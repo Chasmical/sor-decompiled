@@ -32,6 +32,7 @@ public class RandomItems
 		randomList = component.CreateRandomList("ItemTier1", "Items", "Item");
 		component.CreateRandomElement(randomList, "Health1", 9);
 		component.CreateRandomElement(randomList, "Supplies1", 3);
+		component.CreateRandomElement(randomList, "Rock", 3);
 		randomList = component.CreateRandomList("ItemTier2", "Items", "Item");
 		component.CreateRandomElement(randomList, "Health2", 3);
 		component.CreateRandomElement(randomList, "Weapon2", 3);
@@ -410,11 +411,19 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Drugs", 3);
 		randomList = component.CreateRandomList("BartenderSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Alcohol", 3);
+		component.CreateRandomElement(randomList, "Cocktail", 3);
 		randomList = component.CreateRandomList("SoldierSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Gun2", 3);
 		component.CreateRandomElement(randomList, "Gun3", 3);
 		randomList = component.CreateRandomList("GorillaSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Banana", 3);
+		randomList = component.CreateRandomList("ThiefSpecialInv", "Items", "Item");
+		component.CreateRandomElement(randomList, "Crowbar", 3);
+		component.CreateRandomElement(randomList, "Lockpick", 3);
+		component.CreateRandomElement(randomList, "SafeBuster", 3);
+		component.CreateRandomElement(randomList, "CardboardBox", 3);
+		component.CreateRandomElement(randomList, "WallBypasser", 3);
+		component.CreateRandomElement(randomList, "WindowCutter", 3);
 		randomList = component.CreateRandomList("UpperCrusterSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Gun2", 3);
 		component.CreateRandomElement(randomList, "Gun3", 3);

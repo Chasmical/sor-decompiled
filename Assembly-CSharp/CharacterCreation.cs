@@ -995,6 +995,12 @@ public class CharacterCreation : MonoBehaviour
 			"/4 | <color=orange>",
 			num,
 			"</color>\n",
+			this.gc.nameDB.GetName("Speed", "Interface"),
+			": ",
+			this.speed + 1,
+			"/4 | <color=orange>",
+			num3,
+			"</color>\n",
 			this.gc.nameDB.GetName("Strength", "Interface"),
 			": ",
 			this.strength + 1,
@@ -1006,12 +1012,6 @@ public class CharacterCreation : MonoBehaviour
 			this.accuracy + 1,
 			"/4 | <color=orange>",
 			num4,
-			"</color>\n",
-			this.gc.nameDB.GetName("Speed", "Interface"),
-			": ",
-			this.speed + 1,
-			"/4 | <color=orange>",
-			num3,
 			"</color>\n"
 		});
 		if (this.abilityChosen != null && this.abilityChosen != string.Empty)
@@ -1511,16 +1511,16 @@ public class CharacterCreation : MonoBehaviour
 		this.loadMenuTitleText.text = this.gc.nameDB.GetName("LoadCharacterTitle", "Interface");
 		this.attributesMenu.Find("Endurance").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("Endurance", "Interface") + " | <color=orange>2</color>";
+		this.attributesMenu.Find("Speed").Find("Text").GetComponent<Text>()
+			.text = this.gc.nameDB.GetName("Speed", "Interface") + " | <color=orange>2</color>";
 		this.attributesMenu.Find("Strength").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("Strength", "Interface") + " | <color=orange>2</color>";
 		this.attributesMenu.Find("Accuracy").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("Accuracy", "Interface") + " | <color=orange>2</color>";
-		this.attributesMenu.Find("Speed").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("Speed", "Interface") + " | <color=orange>2</color>";
 		this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
+		this.speedTextAmount.text = string.Empty + (this.speed + 1);
 		this.strengthTextAmount.text = string.Empty + (this.strength + 1);
 		this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
-		this.speedTextAmount.text = string.Empty + (this.speed + 1);
 		this.basicDetails.Find("CharacterName").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("CharacterName", "Interface");
 		this.basicDetails.Find("CharacterDescription").Find("Text").GetComponent<Text>()
@@ -2653,6 +2653,10 @@ public class CharacterCreation : MonoBehaviour
 				": ",
 				myButton.saveCharacterData.endurance + 1,
 				"\n",
+				this.gc.nameDB.GetName("Speed", "Interface"),
+				": ",
+				myButton.saveCharacterData.speed + 1,
+				"\n",
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
 				myButton.saveCharacterData.strength + 1,
@@ -2660,10 +2664,6 @@ public class CharacterCreation : MonoBehaviour
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
 				myButton.saveCharacterData.accuracy + 1,
-				"\n",
-				this.gc.nameDB.GetName("Speed", "Interface"),
-				": ",
-				myButton.saveCharacterData.speed + 1,
 				"\n"
 			});
 			if (myButton.saveCharacterData.specialAbility != null && myButton.saveCharacterData.specialAbility != string.Empty)
@@ -3116,34 +3116,34 @@ public class CharacterCreation : MonoBehaviour
 		{
 			if (!(statName == "Endurance"))
 			{
-				if (!(statName == "Strength"))
+				if (!(statName == "Speed"))
 				{
-					if (!(statName == "Accuracy"))
+					if (!(statName == "Strength"))
 					{
-						if (statName == "Speed")
+						if (statName == "Accuracy")
 						{
-							this.speed++;
-							if (this.speed > num)
+							this.accuracy++;
+							if (this.accuracy > num)
 							{
-								this.speed = num;
+								this.accuracy = num;
 							}
 						}
 					}
 					else
 					{
-						this.accuracy++;
-						if (this.accuracy > num)
+						this.strength++;
+						if (this.strength > num)
 						{
-							this.accuracy = num;
+							this.strength = num;
 						}
 					}
 				}
 				else
 				{
-					this.strength++;
-					if (this.strength > num)
+					this.speed++;
+					if (this.speed > num)
 					{
-						this.strength = num;
+						this.speed = num;
 					}
 				}
 			}
@@ -3157,9 +3157,9 @@ public class CharacterCreation : MonoBehaviour
 			}
 		}
 		this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
+		this.speedTextAmount.text = string.Empty + (this.speed + 1);
 		this.strengthTextAmount.text = string.Empty + (this.strength + 1);
 		this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
-		this.speedTextAmount.text = string.Empty + (this.speed + 1);
 		this.CreatePointTallyText();
 	}
 
@@ -3170,34 +3170,34 @@ public class CharacterCreation : MonoBehaviour
 		{
 			if (!(statName == "Endurance"))
 			{
-				if (!(statName == "Strength"))
+				if (!(statName == "Speed"))
 				{
-					if (!(statName == "Accuracy"))
+					if (!(statName == "Strength"))
 					{
-						if (statName == "Speed")
+						if (statName == "Accuracy")
 						{
-							this.speed--;
-							if (this.speed < 0)
+							this.accuracy--;
+							if (this.accuracy < 0)
 							{
-								this.speed = 0;
+								this.accuracy = 0;
 							}
 						}
 					}
 					else
 					{
-						this.accuracy--;
-						if (this.accuracy < 0)
+						this.strength--;
+						if (this.strength < 0)
 						{
-							this.accuracy = 0;
+							this.strength = 0;
 						}
 					}
 				}
 				else
 				{
-					this.strength--;
-					if (this.strength < 0)
+					this.speed--;
+					if (this.speed < 0)
 					{
-						this.strength = 0;
+						this.speed = 0;
 					}
 				}
 			}
@@ -3211,9 +3211,9 @@ public class CharacterCreation : MonoBehaviour
 			}
 		}
 		this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
+		this.speedTextAmount.text = string.Empty + (this.speed + 1);
 		this.strengthTextAmount.text = string.Empty + (this.strength + 1);
 		this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
-		this.speedTextAmount.text = string.Empty + (this.speed + 1);
 		this.CreatePointTallyText();
 	}
 
@@ -4840,9 +4840,9 @@ public class CharacterCreation : MonoBehaviour
 			this.characterNameField.text = this.nameChosen;
 			this.descriptionField.text = this.descriptionChosen;
 			this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
+			this.speedTextAmount.text = string.Empty + (this.speed + 1);
 			this.strengthTextAmount.text = string.Empty + (this.strength + 1);
 			this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
-			this.speedTextAmount.text = string.Empty + (this.speed + 1);
 			this.ShowSlotAgent();
 			foreach (ButtonHelper buttonHelper in this.buttonsTraits)
 			{

@@ -533,7 +533,7 @@ public class BrainUpdate : MonoBehaviour
 							if (this.agent.agentID != agent7.agentID && !agent7.dead && !agent7.ghost && !agent7.invisible && this.agent.prisoner == agent7.prisoner)
 							{
 								Relationship relationship = this.agent.relationships.RelList2[agent7.agentID];
-								if (agent7.isPlayer != 0 && Vector2.Distance(agent7.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent7))
+								if (agent7.isPlayer != 0 && Vector2.Distance(agent7.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent7) && (!(this.agent.agentName == "Thief") || !agent7.statusEffects.hasTrait("HonorAmongThieves")))
 								{
 									Manhole manhole = (Manhole)this.agent.hiddenInObject;
 									this.agent.statusEffects.BecomeNotHidden();
@@ -2158,7 +2158,7 @@ public class BrainUpdate : MonoBehaviour
 			if (num >= num3)
 			{
 				num3 = num;
-				if (this.agent.rescueForQuest != null)
+				if (this.agent.rescueForQuest != null || this.agent.killForQuest != null)
 				{
 					this.tempGoalWalkToExit.myObject = this.gc.startingPoint;
 				}

@@ -2881,20 +2881,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (this.gc.chineseVersion)
 			{
-				this.curNumChoices = 17f;
+				this.curNumChoices = 18f;
 			}
 			else
 			{
-				this.curNumChoices = 18f;
+				this.curNumChoices = 19f;
 			}
 		}
 		else if (this.gc.chineseVersion)
 		{
-			this.curNumChoices = 18f;
+			this.curNumChoices = 19f;
 		}
 		else
 		{
-			this.curNumChoices = 19f;
+			this.curNumChoices = 20f;
 		}
 		this.settingsGameplayContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -2908,6 +2908,7 @@ public class MenuGUI : MonoBehaviour
 		this.SetDamageNumbersText();
 		this.SetObjectGlowText();
 		this.SetMinimapText();
+		this.SetAutoAimText();
 		this.SetAutoSortInventoryText();
 		this.SetAutoEquipWeaponsText();
 		this.SetPvpText();
@@ -2988,6 +2989,8 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
 			this.SetAutoSortInventoryText();
 		}
+		this.gc.sessionDataBig.autoAim = "On";
+		this.SetAutoAimText();
 		this.gc.sessionDataBig.autoEquipWeapons = true;
 		this.SetAutoEquipWeaponsText();
 		this.gc.sessionDataBig.pvp = true;
@@ -6727,6 +6730,40 @@ public class MenuGUI : MonoBehaviour
 		}
 	}
 
+	public void SetAutoAimText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("AutoAimButton").transform.Find("Text2").GetComponent<Text>();
+		string autoAim = this.gc.sessionDataBig.autoAim;
+		if (autoAim != null)
+		{
+			if (!(autoAim == "On"))
+			{
+				if (autoAim == "Off")
+				{
+					component.text = this.gc.nameDB.GetName("Off", "Interface");
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncreaseAutoAim()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.autoAim == "On")
+		{
+			this.gc.sessionDataBig.autoAim = "Off";
+		}
+		else
+		{
+			this.gc.sessionDataBig.autoAim = "On";
+		}
+		this.SetAutoAimText();
+	}
+
 	public void SetAutoEquipWeaponsText()
 	{
 		Text component = this.settingsGameplayContent.transform.Find("AutoEquipWeaponsButton").transform.Find("Text2").GetComponent<Text>();
@@ -10065,6 +10102,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "MinimapButton":
+			text = "AutoAimButton";
+			text2 = "Gameplay";
+			break;
+		case "AutoAimButton":
 			text = "AutoSortInventoryButton";
 			text2 = "Gameplay";
 			break;
@@ -10448,6 +10489,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "CharacterCreationAppearance";
 			break;
 		case "Endurance":
+			text = "Speed";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Speed":
 			text = "Strength";
 			text2 = "CharacterCreationAttributes";
 			break;
@@ -10456,10 +10501,6 @@ public class MenuGUI : MonoBehaviour
 			text2 = "CharacterCreationAttributes";
 			break;
 		case "Accuracy":
-			text = "Speed";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Speed":
 			text = "Endurance";
 			text2 = "CharacterCreationAttributes";
 			break;
@@ -11052,8 +11093,12 @@ public class MenuGUI : MonoBehaviour
 			text = "TimerOnButton";
 			text2 = "Gameplay";
 			break;
-		case "AutoSortInventoryButton":
+		case "AutoAimButton":
 			text = "MinimapButton";
+			text2 = "Gameplay";
+			break;
+		case "AutoSortInventoryButton":
+			text = "AutoAimButton";
 			text2 = "Gameplay";
 			break;
 		case "AutoEquipWeaponsButton":
@@ -11435,19 +11480,19 @@ public class MenuGUI : MonoBehaviour
 			text2 = "CharacterCreationAppearance";
 			break;
 		case "Endurance":
-			text = "Speed";
+			text = "Accuracy";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Speed":
+			text = "Endurance";
 			text2 = "CharacterCreationAttributes";
 			break;
 		case "Strength":
-			text = "Endurance";
+			text = "Speed";
 			text2 = "CharacterCreationAttributes";
 			break;
 		case "Accuracy":
 			text = "Strength";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Speed":
-			text = "Accuracy";
 			text2 = "CharacterCreationAttributes";
 			break;
 		case "CharacterName":
@@ -11650,6 +11695,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "MinimapButton":
 			this.PressedDecreaseMinimap();
+			break;
+		case "AutoAimButton":
+			this.PressedIncreaseAutoAim();
 			break;
 		case "AutoSortInventoryButton":
 			this.PressedDecreaseAutoSortInventory();
@@ -11909,6 +11957,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "MinimapButton":
 			this.PressedIncreaseMinimap();
+			break;
+		case "AutoAimButton":
+			this.PressedIncreaseAutoAim();
 			break;
 		case "AutoSortInventoryButton":
 			this.PressedIncreaseAutoSortInventory();

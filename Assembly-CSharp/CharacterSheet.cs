@@ -160,6 +160,10 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			": ",
 			this.agent.enduranceStatMod + 1,
 			"/4\n",
+			this.gc.nameDB.GetName("Speed", "Interface"),
+			": ",
+			this.agent.speedStatMod + 1,
+			"/4\n",
 			this.gc.nameDB.GetName("Strength", "Interface"),
 			": ",
 			this.agent.strengthStatMod + 1,
@@ -167,10 +171,6 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			this.gc.nameDB.GetName("Accuracy", "Interface"),
 			": ",
 			this.agent.accuracyStatMod + 1,
-			"/4\n",
-			this.gc.nameDB.GetName("Speed", "Interface"),
-			": ",
-			this.agent.speedStatMod + 1,
 			"/4\n"
 		});
 		if (this.statusEffects.TraitList.Count != 0 || this.agent.inventory.equippedSpecialAbility != null)

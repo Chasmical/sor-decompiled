@@ -202,17 +202,12 @@ public class AmmoDispenser : ObjectReal
 			if (combineType == "Combine")
 			{
 				float num = (float)item.invItemCount / (float)item.maxAmmo * (float)item.itemValue;
-				float num2 = 1f;
-				if (this.hacked == 1)
-				{
-					num2 = 0.75f;
-				}
 				if (item.invItemCount == item.maxAmmo)
 				{
 					this.interactingAgent.SayDialogue("AmmoDispenserFull");
 					this.gc.audioHandler.Play(this, "CantDo");
 				}
-				else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)(((float)item.itemValue - num) * num2 * 0.75f)), 0, 9999)))
+				else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)((float)item.itemValue - num), "AmmoDispenser"), 0, 9999)))
 				{
 					item.invItemCount = item.maxAmmo;
 					this.interactingAgent.SayDialogue("AmmoDispenserFilled");

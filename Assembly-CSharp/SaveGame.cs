@@ -37,6 +37,8 @@ public class SaveGame : MonoBehaviour
 		invItem.lowCountThreshold = myItem.lowCountThreshold;
 		invItem.stackable = myItem.stackable;
 		invItem.stackableContents = myItem.stackableContents;
+		invItem.canRepeatInShop = myItem.canRepeatInShop;
+		invItem.nonStackableInShop = myItem.nonStackableInShop;
 		invItem.specialDamage = myItem.specialDamage;
 		invItem.incendiaryDamage = myItem.incendiaryDamage;
 		invItem.throwDistance = myItem.throwDistance;
@@ -95,6 +97,7 @@ public class SaveGame : MonoBehaviour
 		invItem.canBeUsedOnComputer = myItem.canBeUsedOnComputer;
 		invItem.isKey = myItem.isKey;
 		invItem.isSafeCombination = myItem.isSafeCombination;
+		invItem.notInLoadoutMachine = myItem.notInLoadoutMachine;
 		invItem.rechargeAmount = myItem.rechargeAmount;
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.identifiedContents = myItem.identifiedContents;
@@ -148,6 +151,20 @@ public class SaveGame : MonoBehaviour
 		invItemLight.lowCountThreshold = myItem.lowCountThreshold;
 		invItemLight.stackable = myItem.stackable;
 		invItemLight.stackableContents = myItem.stackableContents;
+		try
+		{
+			invItemLight.canRepeatInShop = myItem.canRepeatInShop;
+		}
+		catch
+		{
+		}
+		try
+		{
+			invItemLight.nonStackableInShop = myItem.nonStackableInShop;
+		}
+		catch
+		{
+		}
 		invItemLight.specialDamage = myItem.specialDamage;
 		invItemLight.incendiaryDamage = myItem.incendiaryDamage;
 		invItemLight.throwDistance = myItem.throwDistance;
@@ -206,6 +223,13 @@ public class SaveGame : MonoBehaviour
 		invItemLight.canBeUsedOnComputer = myItem.canBeUsedOnComputer;
 		invItemLight.isKey = myItem.isKey;
 		invItemLight.isSafeCombination = myItem.isSafeCombination;
+		try
+		{
+			invItemLight.notInLoadoutMachine = myItem.notInLoadoutMachine;
+		}
+		catch
+		{
+		}
 		invItemLight.rechargeAmount = myItem.rechargeAmount;
 		invItemLight.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItemLight.identifiedContents = myItem.identifiedContents;
@@ -516,6 +540,14 @@ public class SaveGame : MonoBehaviour
 					saveGameData.syringeReferences = this.gc.sessionData.syringeReferences;
 					saveGameData.syringeColorsAvailable = this.gc.sessionData.syringeColorsAvailable;
 					saveGameData.questItemsGiven = this.gc.sessionData.questItemsGiven;
+					saveGameData.loadoutsForMachine1 = this.gc.sessionDataBig.loadoutsForMachine1;
+					saveGameData.loadoutsForMachine2 = this.gc.sessionDataBig.loadoutsForMachine2;
+					saveGameData.loadoutsForMachine3 = this.gc.sessionDataBig.loadoutsForMachine3;
+					saveGameData.loadoutsForMachine4 = this.gc.sessionDataBig.loadoutsForMachine4;
+					saveGameData.characterStartingItems1 = this.gc.sessionDataBig.characterStartingItems1;
+					saveGameData.characterStartingItems2 = this.gc.sessionDataBig.characterStartingItems2;
+					saveGameData.characterStartingItems3 = this.gc.sessionDataBig.characterStartingItems3;
+					saveGameData.characterStartingItems4 = this.gc.sessionDataBig.characterStartingItems4;
 					saveGameData.usedChunks = this.gc.sessionData.usedChunks;
 					saveGameData.challenges = this.gc.sessionDataBig.challenges;
 					saveGameData.coopMode = this.gc.sessionDataBig.coopMode;
@@ -732,6 +764,20 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.syringeReferences = saveGameData.syringeReferences;
 				this.gc.sessionData.syringeColorsAvailable = saveGameData.syringeColorsAvailable;
 				this.gc.sessionData.questItemsGiven = saveGameData.questItemsGiven;
+				try
+				{
+					this.gc.sessionDataBig.loadoutsForMachine1 = saveGameData.loadoutsForMachine1;
+					this.gc.sessionDataBig.loadoutsForMachine2 = saveGameData.loadoutsForMachine2;
+					this.gc.sessionDataBig.loadoutsForMachine3 = saveGameData.loadoutsForMachine3;
+					this.gc.sessionDataBig.loadoutsForMachine4 = saveGameData.loadoutsForMachine4;
+					this.gc.sessionDataBig.characterStartingItems1 = saveGameData.characterStartingItems1;
+					this.gc.sessionDataBig.characterStartingItems2 = saveGameData.characterStartingItems2;
+					this.gc.sessionDataBig.characterStartingItems3 = saveGameData.characterStartingItems3;
+					this.gc.sessionDataBig.characterStartingItems4 = saveGameData.characterStartingItems4;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.usedChunks = saveGameData.usedChunks;
 				this.gc.sessionDataBig.challenges = saveGameData.challenges;
 				this.gc.sessionDataBig.coopMode = saveGameData.coopMode;

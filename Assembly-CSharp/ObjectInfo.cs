@@ -13,6 +13,8 @@ public class ObjectInfo : MonoBehaviour
 
 	public Text myText3;
 
+	public Text myText4;
+
 	public PlayfieldObject playfieldObject;
 
 	public Agent myAgent;
@@ -35,6 +37,8 @@ public class ObjectInfo : MonoBehaviour
 
 	public CanvasGroup textCanvasGroup3;
 
+	public CanvasGroup textCanvasGroup4;
+
 	public Canvas canvas;
 
 	public bool isActive;
@@ -47,11 +51,15 @@ public class ObjectInfo : MonoBehaviour
 
 	public RectTransform myTextRect3;
 
+	public RectTransform myTextRect4;
+
 	public RectTransform backgroundRect;
 
 	public RectTransform backgroundRect2;
 
 	public RectTransform backgroundRect3;
+
+	public RectTransform backgroundRect4;
 
 	public RectTransform myBackgroundRect;
 
@@ -66,6 +74,8 @@ public class ObjectInfo : MonoBehaviour
 	public GameObject backgroundGo2;
 
 	public GameObject backgroundGo3;
+
+	public GameObject backgroundGo4;
 
 	public string previousRel;
 
@@ -92,21 +102,26 @@ public class ObjectInfo : MonoBehaviour
 		this.myText = this.tr2.Find("ObjectInfoText").GetComponent<Text>();
 		this.myText2 = this.tr2.Find("ObjectInfoText2").GetComponent<Text>();
 		this.myText3 = this.tr2.Find("ObjectInfoText3").GetComponent<Text>();
+		this.myText4 = this.tr2.Find("ObjectInfoText4").GetComponent<Text>();
 		this.rectTransform = base.GetComponent<RectTransform>();
 		this.myTextRect = this.myText.GetComponent<RectTransform>();
 		this.myTextRect2 = this.myText2.GetComponent<RectTransform>();
 		this.myTextRect3 = this.myText3.GetComponent<RectTransform>();
+		this.myTextRect4 = this.myText4.GetComponent<RectTransform>();
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.canvas = base.GetComponent<Canvas>();
 		this.textCanvasGroup = this.tr2.Find("ObjectInfoText").GetComponent<CanvasGroup>();
 		this.textCanvasGroup2 = this.tr2.Find("ObjectInfoText2").GetComponent<CanvasGroup>();
 		this.textCanvasGroup3 = this.tr2.Find("ObjectInfoText3").GetComponent<CanvasGroup>();
+		this.textCanvasGroup4 = this.tr2.Find("ObjectInfoText4").GetComponent<CanvasGroup>();
 		this.backgroundGo = this.tr2.Find("Background").gameObject;
 		this.backgroundRect = this.backgroundGo.GetComponent<RectTransform>();
 		this.backgroundGo2 = this.tr2.Find("Background2").gameObject;
 		this.backgroundRect2 = this.backgroundGo2.GetComponent<RectTransform>();
 		this.backgroundGo3 = this.tr2.Find("Background3").gameObject;
 		this.backgroundRect3 = this.backgroundGo3.GetComponent<RectTransform>();
+		this.backgroundGo4 = this.tr2.Find("Background4").gameObject;
+		this.backgroundRect4 = this.backgroundGo4.GetComponent<RectTransform>();
 		this.myBackgroundRect = null;
 		this.isActive = true;
 		this.canvasGroup.alpha = 0f;
@@ -199,6 +214,7 @@ public class ObjectInfo : MonoBehaviour
 				this.backgroundGo.SetActive(false);
 				this.backgroundGo2.SetActive(true);
 				this.backgroundGo3.SetActive(false);
+				this.backgroundGo4.SetActive(false);
 				if (!this.gc.multiplayerMode)
 				{
 					if (!this.gc.coopMode && !this.gc.fourPlayerMode)
@@ -248,8 +264,10 @@ public class ObjectInfo : MonoBehaviour
 				this.backgroundGo.SetActive(false);
 				this.backgroundGo2.SetActive(false);
 				this.backgroundGo3.SetActive(false);
+				this.backgroundGo4.SetActive(false);
 				this.myText2.text = string.Empty;
 				this.myText3.text = string.Empty;
+				this.myText4.text = string.Empty;
 				if (this.previousRel != relType || flag != this.previousInnocence)
 				{
 					if (relType.Contains("Hateful"))
@@ -260,6 +278,7 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo.SetActive(false);
 						this.backgroundGo2.SetActive(true);
 						this.backgroundGo3.SetActive(false);
+						this.backgroundGo4.SetActive(false);
 					}
 					else if (relType.Contains("Annoyed"))
 					{
@@ -269,6 +288,7 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo.SetActive(false);
 						this.backgroundGo2.SetActive(true);
 						this.backgroundGo3.SetActive(false);
+						this.backgroundGo4.SetActive(false);
 					}
 					else if (relType.Contains("Friendly"))
 					{
@@ -278,6 +298,7 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo.SetActive(false);
 						this.backgroundGo2.SetActive(true);
 						this.backgroundGo3.SetActive(false);
+						this.backgroundGo4.SetActive(false);
 					}
 					else if (relType.Contains("Loyal"))
 					{
@@ -287,6 +308,7 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo.SetActive(false);
 						this.backgroundGo2.SetActive(true);
 						this.backgroundGo3.SetActive(false);
+						this.backgroundGo4.SetActive(false);
 					}
 					else if (relType.Contains("Aligned"))
 					{
@@ -296,6 +318,7 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo.SetActive(false);
 						this.backgroundGo2.SetActive(true);
 						this.backgroundGo3.SetActive(false);
+						this.backgroundGo4.SetActive(false);
 					}
 					else if (relType.Contains("Submissive"))
 					{
@@ -305,6 +328,7 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo.SetActive(false);
 						this.backgroundGo2.SetActive(true);
 						this.backgroundGo3.SetActive(false);
+						this.backgroundGo4.SetActive(false);
 					}
 					else
 					{
@@ -313,10 +337,58 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo.SetActive(true);
 						this.backgroundGo2.SetActive(false);
 						this.backgroundGo3.SetActive(false);
+						this.backgroundGo4.SetActive(false);
+					}
+					if (this.otherAgent.statusEffects.StatusEffectList.Count > 0)
+					{
+						if (this.backgroundGo2.activeSelf)
+						{
+							this.myText3.color = Color.magenta;
+							if (this.otherAgent.statusEffects.StatusEffectList.Count > 1)
+							{
+								this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
+							}
+							else
+							{
+								this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
+							}
+							this.myBackgroundRect = this.backgroundRect3;
+							this.backgroundGo.SetActive(false);
+							this.backgroundGo2.SetActive(false);
+							this.backgroundGo3.SetActive(true);
+							this.backgroundGo4.SetActive(false);
+						}
+						else
+						{
+							this.myText2.color = Color.magenta;
+							if (this.otherAgent.statusEffects.StatusEffectList.Count > 1)
+							{
+								this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
+							}
+							else
+							{
+								this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
+							}
+							this.myBackgroundRect = this.backgroundRect2;
+							this.backgroundGo.SetActive(false);
+							this.backgroundGo2.SetActive(true);
+							this.backgroundGo3.SetActive(false);
+							this.backgroundGo4.SetActive(false);
+						}
 					}
 					if (this.myAgent.enforcer && !flag)
 					{
-						if (this.backgroundGo2.activeSelf)
+						if (this.backgroundGo3.activeSelf)
+						{
+							this.myText4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+							this.myText4.text = "(" + InvInterface.guiltyName + ")";
+							this.myBackgroundRect = this.backgroundRect4;
+							this.backgroundGo.SetActive(false);
+							this.backgroundGo2.SetActive(false);
+							this.backgroundGo3.SetActive(false);
+							this.backgroundGo4.SetActive(true);
+						}
+						else if (this.backgroundGo2.activeSelf)
 						{
 							this.myText3.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 							this.myText3.text = "(" + InvInterface.guiltyName + ")";
@@ -324,6 +396,7 @@ public class ObjectInfo : MonoBehaviour
 							this.backgroundGo.SetActive(false);
 							this.backgroundGo2.SetActive(false);
 							this.backgroundGo3.SetActive(true);
+							this.backgroundGo4.SetActive(false);
 						}
 						else
 						{
@@ -333,6 +406,7 @@ public class ObjectInfo : MonoBehaviour
 							this.backgroundGo.SetActive(false);
 							this.backgroundGo2.SetActive(true);
 							this.backgroundGo3.SetActive(false);
+							this.backgroundGo4.SetActive(false);
 						}
 					}
 				}
@@ -348,6 +422,14 @@ public class ObjectInfo : MonoBehaviour
 		if (this.myTextRect2.rect.width > this.myTextRect.rect.width)
 		{
 			num = this.myTextRect2.rect.width;
+		}
+		if (this.myTextRect3.rect.width > this.myTextRect.rect.width && this.myTextRect3.rect.width > this.myTextRect2.rect.width)
+		{
+			num = this.myTextRect3.rect.width;
+		}
+		if (this.myTextRect4.rect.width > this.myTextRect.rect.width && this.myTextRect4.rect.width > this.myTextRect2.rect.width && this.myTextRect4.rect.width > this.myTextRect3.rect.width)
+		{
+			num = this.myTextRect4.rect.width;
 		}
 		this.myBackgroundRect.sizeDelta = new Vector2(num * 0.5f + 30f, this.myBackgroundRect.sizeDelta.y);
 		if (this.otherAgent != null && this.otherAgent.dead && !this.otherAgent.resurrect)

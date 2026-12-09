@@ -259,14 +259,7 @@ public class ItemFunctions
 				item.database.SubtractFromItemCount(item, 1);
 				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent);
 				this.gc.audioHandler.Play(agent, "UseCigarettes");
-				if (agent.statusEffects.hasTrait("Addict"))
-				{
-					agent.SayDialogue("DrugsTooWeak");
-				}
-				else
-				{
-					agent.SayDialogue("CigaretteSmoked");
-				}
+				agent.SayDialogue("CigaretteSmoked");
 				this.UseItemAnim(item, agent);
 			}
 			else
@@ -857,10 +850,6 @@ public class ItemFunctions
 				}
 			}
 		}
-		if (item.Categories.Contains("Health") && agent.statusEffects.hasTrait("MedicalProfessional"))
-		{
-			num *= 2f;
-		}
 		if (item.Categories.Contains("Food") && agent.inventory.HasItem("MiniFridge"))
 		{
 			num *= 1.2f;
@@ -999,26 +988,50 @@ public class ItemFunctions
 	public bool TargetObject(InvItem item, Agent agent, PlayfieldObject otherObject, string combineType)
 	{
 		this.MyStart();
-		if (item.invItemName == "Laptop" && otherObject.hackable && otherObject.functional && otherObject.interactingAgent == null && otherObject.fire == null && !otherObject.someoneInteracting)
+		bool flag = false;
+		if (otherObject.playfieldObjectType == "Agent" && (otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || (otherObject.playfieldObjectAgent.killerRobot && otherObject.hackable)))
+		{
+			flag = true;
+		}
+		if (item.invItemName == "Laptop" && ((otherObject.hackable && otherObject.functional) || flag) && otherObject.interactingAgent == null && otherObject.fire == null && !otherObject.someoneInteracting)
 		{
 			if (combineType == "Combine")
 			{
-				item.invInterface.HideTarget();
-				otherObject.InteractFar(agent);
-				ObjectReal objectReal = (ObjectReal)otherObject;
-				objectReal.LaptopHack(agent);
+				if (flag)
+				{
+					item.invInterface.HideTarget();
+					otherObject.InteractFar(agent);
+					otherObject.playfieldObjectAgent.agentInteractions.LaptopHack(otherObject.playfieldObjectAgent, agent);
+				}
+				else
+				{
+					item.invInterface.HideTarget();
+					otherObject.InteractFar(agent);
+					ObjectReal objectReal = (ObjectReal)otherObject;
+					objectReal.LaptopHack(agent);
+				}
 			}
 			return true;
 		}
-		if (item.invItemName == "HackingTool" && otherObject.hackable && otherObject.functional && otherObject.interactingAgent == null && !otherObject.someoneInteracting)
+		if (item.invItemName == "HackingTool" && ((otherObject.hackable && otherObject.functional) || flag) && otherObject.functional && otherObject.interactingAgent == null && !otherObject.someoneInteracting)
 		{
 			if (combineType == "Combine")
 			{
-				item.invInterface.HideTarget();
-				otherObject.InteractFar(agent);
-				ObjectReal objectReal2 = (ObjectReal)otherObject;
-				objectReal2.HackingToolHack(agent);
-				agent.interactingUsingItem = item;
+				if (flag)
+				{
+					item.invInterface.HideTarget();
+					otherObject.InteractFar(agent);
+					otherObject.playfieldObjectAgent.agentInteractions.HackingToolHack(otherObject.playfieldObjectAgent, agent);
+					agent.interactingUsingItem = item;
+				}
+				else
+				{
+					item.invInterface.HideTarget();
+					otherObject.InteractFar(agent);
+					ObjectReal objectReal2 = (ObjectReal)otherObject;
+					objectReal2.HackingToolHack(agent);
+					agent.interactingUsingItem = item;
+				}
 			}
 			return true;
 		}
@@ -1308,6 +1321,7 @@ public class ItemFunctions
 						}
 						else if (otherItem.itemType == "Consumable" && otherItem.Categories.Contains("Drugs"))
 						{
+							invItem4.contents.Clear();
 							invItem4.contents.Add(otherItem.statusEffect);
 							invItem4.identifiedContents = true;
 						}

@@ -237,7 +237,10 @@ public class Danger : MonoBehaviour
 	public void DestroyLate()
 	{
 		this.tr.SetParent(this.gc.dangersNest.transform);
-		base.StartCoroutine(this.DestroyLate2());
+		if (this.go.activeSelf)
+		{
+			base.StartCoroutine(this.DestroyLate2());
+		}
 	}
 
 	private IEnumerator DestroyLate2()

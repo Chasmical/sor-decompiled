@@ -77,6 +77,7 @@ public class MeleeHitbox : MonoBehaviour
 		this.hitWall = false;
 		this.hitWall2 = 0;
 		this.myMelee.successfullyBackstabbed = false;
+		this.myMelee.successfullySleepKilled = false;
 		if (this.myMelee.agent.inventory.equippedWeapon != null && this.myMelee.agent.inventory.equippedWeapon.itemType != "WeaponProjectile")
 		{
 			this.myMelee.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = true;
@@ -441,7 +442,7 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
 			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent);
-			if (otherAgent.isPlayer == 0 || this.gc.pvp)
+			if (this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp)
 			{
 				if (invItem != null)
 				{
@@ -662,7 +663,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (!objectReal2.notRealObject && !objectReal2.OnFloor && (!objectReal2.meleeCanPass || this.justHitWindow) && !objectReal2.tempNoMeleeHits)
 					{
 						objectReal2.Damage(this.myMelee, fromClient);
-						if (!objectReal2.noDamageNoise)
+						if (!objectReal2.noDamageNoise && !this.myMelee.successfullySleepKilled)
 						{
 							this.gc.spawnerMain.SpawnNoise(objectReal2.FindDamageNoisePos(objectReal2.tr.position), (float)objectReal2.noiseHitVol, null, null, this.myMelee.agent);
 						}
@@ -792,9 +793,9 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							agent2.zombieWhenDead = true;
 						}
-						if (agent2.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && agent2.agentName != "Zombie" && !agent2.inhuman && this.myMelee.agent.localPlayer && this.myMelee.agent.statusEffects.hasTrait("FleshFeast"))
+						if (agent2.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && !agent2.dead && agent2.agentName != "Zombie" && !agent2.inhuman && this.myMelee.agent.localPlayer && this.myMelee.agent.statusEffects.hasTrait("FleshFeast"))
 						{
-							this.myMelee.agent.statusEffects.ChangeHealth(2f);
+							this.myMelee.agent.statusEffects.ChangeHealth(3f);
 						}
 						agent2.Damage(this.myMelee, fromClient);
 						if (agent2.justDied && this.myMelee.agent.isPlayer > 0 && !this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionCinematic && this.gc.percentChance(25))
@@ -802,7 +803,11 @@ public class MeleeHitbox : MonoBehaviour
 							this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.1f, 0.13f));
 						}
 						float num = 0f;
-						if ((!agent2.dead || agent2.justDied) && !agent2.disappeared)
+						if (this.myMelee.successfullySleepKilled)
+						{
+							num = 0f;
+						}
+						else if ((!agent2.dead || agent2.justDied) && !agent2.disappeared)
 						{
 							num = (float)(agent2.damagedAmount * 20);
 						}
@@ -845,7 +850,7 @@ public class MeleeHitbox : MonoBehaviour
 						this.gc.alienFX.PlayerHitEnemy(this.myMelee.agent);
 						this.myMelee.agent.combat.meleeJustHitCooldown = this.myMelee.agent.combat.meleeJustHitTimeStart;
 						this.myMelee.agent.combat.meleeJustHitCloseCooldown = this.myMelee.agent.combat.meleeJustHitCloseTimeStart;
-						if (this.gc.serverPlayer)
+						if (this.gc.serverPlayer && !this.myMelee.successfullySleepKilled)
 						{
 							this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);
 						}
@@ -881,7 +886,7 @@ public class MeleeHitbox : MonoBehaviour
 					}
 					component.thrower = this.myMelee.agent;
 					component.StartCoroutine(component.HitCauserCoroutine(this.myMelee.agent));
-					if (this.gc.serverPlayer)
+					if (this.gc.serverPlayer && !this.myMelee.successfullySleepKilled)
 					{
 						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);
 					}
@@ -909,7 +914,6 @@ public class MeleeHitbox : MonoBehaviour
 					{
 					}
 				}
-				component.NetworkjustSpilled = false;
 			}
 			else if (hitObject.CompareTag("MeleeHitbox"))
 			{
@@ -951,7 +955,7 @@ public class MeleeHitbox : MonoBehaviour
 					int num5;
 					if (melee.specialLunge)
 					{
-						num5 = Mathf.Clamp(num2 * 20, 100, 200);
+						num5 = Mathf.Clamp(300, 100, 200);
 					}
 					else
 					{
@@ -959,7 +963,7 @@ public class MeleeHitbox : MonoBehaviour
 					}
 					if (this.myMelee.specialLunge && !fromClient)
 					{
-						num4 = Mathf.Clamp(num3 * 20, 100, 200);
+						num4 = Mathf.Clamp(300, 100, 200);
 					}
 					else if (!fromClient)
 					{
@@ -1172,7 +1176,10 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
 					}
-					this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 1f, null, null, this.myMelee.agent);
+					if (!this.myMelee.successfullySleepKilled)
+					{
+						this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 1f, null, null, this.myMelee.agent);
+					}
 					if (flag4 && this.myMelee.agent != null)
 					{
 						this.gc.OwnCheck(this.myMelee.agent, hitObject, "Normal", 0);

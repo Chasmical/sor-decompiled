@@ -558,7 +558,7 @@ public class SawBlade : ObjectReal
 		{
 			this.simulatedRb = isSimulated;
 		}
-		if (!isSimulated)
+		if (!isSimulated && this.rb != null)
 		{
 			this.rb.Sleep();
 		}

@@ -73,6 +73,7 @@ public class FireSpewer : ObjectReal
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
+		base.NetworkdamageThreshold = 15;
 		this.agentsCanMove = true;
 		if (this.gc.levelType == "Tutorial")
 		{

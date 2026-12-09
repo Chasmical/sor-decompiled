@@ -22,6 +22,7 @@ public class AlarmButton : ObjectReal
 		this.animates = true;
 		this.pickUppable = false;
 		base.Networkhackable = true;
+		this.noStrikesIfDestroyed = true;
 	}
 
 	public override void Interact(Agent agent)

@@ -1498,8 +1498,13 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (this.agent.interactionHelper.interactionAgent.moneySuccess(this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, "AgentItemSale")))
 				{
+					bool flag = false;
+					if (this.item.database == this.agent.specialInvDatabase)
+					{
+						flag = true;
+					}
 					this.agent.interactionHelper.interactionAgent.SayDialogue("Bought");
-					bool flag = this.MoveFromChestToInventory();
+					bool flag2 = this.MoveFromChestToInventory();
 					if (this.agent.usingVoucher)
 					{
 						InvItem invItem = this.agent.inventory.FindItem("FreeItemVoucher");
@@ -1509,16 +1514,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							this.agent.usingVoucher = false;
 						}
 					}
-					bool flag2 = false;
-					if (this.item.database == this.agent.specialInvDatabase)
+					if (flag2)
 					{
-						flag2 = true;
+						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag);
 					}
-					if (flag)
-					{
-						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag2);
-					}
-					return flag;
+					return flag2;
 				}
 			}
 			else if (this.agent.interactionHelper.interactionObjectReal != null)
@@ -1526,7 +1526,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, string.Empty)))
 				{
 					bool flag3 = this.MoveFromChestToInventory();
-					if (flag3)
+					if (flag3 && this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>().objectName != "LoadoutMachine")
 					{
 						this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), this.item.invItemName);
 					}
@@ -1937,7 +1937,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				else if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.worldSpaceGUI.openedNPCChest)
 				{
-					int num2 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, string.Empty);
+					int num2 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "LoadoutMachine");
 					if (num2 != this.previousPrice)
 					{
 						this.toolbarNumText.text = "$" + num2;
@@ -2082,7 +2082,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				{
 					if (this.agent.interactionHelper.interactionObjectReal.objectName == "CloneMachine")
 					{
-						int num4 = (int)((float)this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, string.Empty) * 1.5f);
+						int num4 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "CloneMachineItem");
 						if (this.previousPrice != num4)
 						{
 							this.toolbarNumText.text = "$" + num4;
@@ -2093,17 +2093,15 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						AmmoDispenser ammoDispenser = (AmmoDispenser)this.agent.interactionHelper.interactionObjectReal;
 						float num5 = (float)this.item.invItemCount / (float)this.item.maxAmmo * (float)this.item.itemValue;
-						float num6 = 1f;
 						if (ammoDispenser.hacked == 1)
 						{
-							num6 = 0.75f;
 						}
-						int num7 = Mathf.Clamp(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, (int)(((float)this.item.itemValue - num5) * num6 * 0.75f), string.Empty), 0, 9999);
-						if (this.previousPrice != num7)
+						int num6 = Mathf.Clamp(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, (int)((float)this.item.itemValue - num5), "AmmoDispenser"), 0, 9999);
+						if (this.previousPrice != num6)
 						{
-							this.toolbarNumText.text = "$" + num7;
+							this.toolbarNumText.text = "$" + num6;
 						}
-						this.previousPrice = num7;
+						this.previousPrice = num6;
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "Transmogrifier")
 					{
@@ -2112,17 +2110,17 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "PawnShopMachine")
 					{
-						int num8 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue) / 2;
+						int num7 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue, "PawnShopMachine");
 						PawnShopMachine pawnShopMachine = (PawnShopMachine)this.agent.interactionHelper.interactionObjectReal;
 						if (pawnShopMachine.hacked == 1)
 						{
-							num8 = (int)((float)num8 * 1.5f);
+							num7 = (int)((float)num7 * 1.5f);
 						}
-						if (this.previousPrice != num8)
+						if (this.previousPrice != num7)
 						{
-							this.toolbarNumText.text = "$" + num8;
+							this.toolbarNumText.text = "$" + num7;
 						}
-						this.previousPrice = num8;
+						this.previousPrice = num7;
 					}
 					else
 					{

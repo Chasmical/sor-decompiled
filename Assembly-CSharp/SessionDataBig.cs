@@ -245,6 +245,22 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<string> loadouts4;
 
+	public List<string> loadoutsForMachine1;
+
+	public List<string> loadoutsForMachine2;
+
+	public List<string> loadoutsForMachine3;
+
+	public List<string> loadoutsForMachine4;
+
+	public List<string> characterStartingItems1;
+
+	public List<string> characterStartingItems2;
+
+	public List<string> characterStartingItems3;
+
+	public List<string> characterStartingItems4;
+
 	public List<string> newRewardQueue;
 
 	public List<string> newTraitQueue;
@@ -416,6 +432,14 @@ public class SessionDataBig : MonoBehaviour
 			this.loadouts2 = new List<string>();
 			this.loadouts3 = new List<string>();
 			this.loadouts4 = new List<string>();
+			this.loadoutsForMachine1 = new List<string>();
+			this.loadoutsForMachine2 = new List<string>();
+			this.loadoutsForMachine3 = new List<string>();
+			this.loadoutsForMachine4 = new List<string>();
+			this.characterStartingItems1 = new List<string>();
+			this.characterStartingItems2 = new List<string>();
+			this.characterStartingItems3 = new List<string>();
+			this.characterStartingItems4 = new List<string>();
 			this.unlocks = new List<Unlock>();
 			this.homeBaseUnlocks = new List<Unlock>();
 			this.agentUnlocks = new List<Unlock>();
@@ -506,6 +530,14 @@ public class SessionDataBig : MonoBehaviour
 		this.loadouts2.Clear();
 		this.loadouts3.Clear();
 		this.loadouts4.Clear();
+		this.loadoutsForMachine1.Clear();
+		this.loadoutsForMachine2.Clear();
+		this.loadoutsForMachine3.Clear();
+		this.loadoutsForMachine4.Clear();
+		this.characterStartingItems1.Clear();
+		this.characterStartingItems2.Clear();
+		this.characterStartingItems3.Clear();
+		this.characterStartingItems4.Clear();
 	}
 
 	private void Start()

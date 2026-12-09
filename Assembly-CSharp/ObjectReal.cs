@@ -270,8 +270,6 @@ public class ObjectReal : PlayfieldObject
 
 	public ParticleSystem myParticleSystem;
 
-	public bool hackingToolUsed;
-
 	public tk2dSprite attachmentImage;
 
 	public LightSprite lightSprite;
@@ -693,11 +691,14 @@ public class ObjectReal : PlayfieldObject
 		if (agent.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.HackOwnCheck());
-			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, agent, "Normal", agent);
-			this.gc.audioHandler.Play(this, "Hack");
-			this.SpawnParticleEffect("Hack", this.tr.position);
-			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-			this.gc.OwnCheck(agent, this.go, "Normal", 0);
+			if (agent.gc.percentChance(50))
+			{
+				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, agent, "Normal", agent);
+				this.gc.audioHandler.Play(this, "Hack");
+				this.SpawnParticleEffect("Hack", this.tr.position);
+				this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+				this.gc.OwnCheck(agent, this.go, "Normal", 0);
+			}
 		}
 		else
 		{

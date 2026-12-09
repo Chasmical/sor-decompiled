@@ -81,7 +81,7 @@ public class CloneMachine : ObjectReal
 			this.buttons.Add("CloneItem");
 			this.buttonPrices.Add(0);
 			this.buttons.Add("CloneSelf");
-			this.buttonPrices.Add(50);
+			this.buttonPrices.Add(base.determineMoneyCost("CloneMachineAgent"));
 		}
 	}
 
@@ -278,12 +278,13 @@ public class CloneMachine : ObjectReal
 				{
 					this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
 				}
-				else if (base.moneySuccess((int)((float)base.determineMoneyCost(item.itemValue) * 1.5f)))
+				else if (base.moneySuccess(base.determineMoneyCost(item.itemValue, "CloneMachineItem")))
 				{
 					InvItem invItem = new InvItem();
 					invItem.invItemName = item.invItemName;
 					invItem.invItemCount = 1;
 					invItem.contents = item.contents;
+					invItem.identifiedContents = item.identifiedContents;
 					invItem.ItemSetup(true);
 					this.interactingAgent.inventory.AddItem(invItem);
 					this.interactingAgent.SayDialogue("CloneMachineItem");

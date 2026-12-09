@@ -544,6 +544,10 @@ public class SecurityCam : ObjectReal
 
 	public int FindDisarmPercentage()
 	{
+		if (this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+		{
+			return 100;
+		}
 		return 50;
 	}
 

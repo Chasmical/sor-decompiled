@@ -507,7 +507,7 @@ public class Movement : MonoBehaviour
 						for (int k = 0; k < num6; k++)
 						{
 							RaycastHit2D raycastHit2D2 = this.hitsAlloc[k];
-							if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num7 && (!flag || relCode == relStatus.Hostile))
+							if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num7 && (!flag || relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral))
 							{
 								list.Add(agent);
 								agent.aimAtAngle = num4;
@@ -578,32 +578,33 @@ public class Movement : MonoBehaviour
 		}
 		if (list.Count > 0)
 		{
-			string text = "Neutral";
+			relStatus relStatus = relStatus.Neutral;
 			float num13 = 10000f;
 			float num14 = 10000f;
 			float num15 = 10000f;
 			bool flag2 = false;
 			PlayfieldObject playfieldObject = null;
-			foreach (PlayfieldObject playfieldObject2 in list)
+			for (int num16 = 0; num16 < list.Count; num16++)
 			{
+				PlayfieldObject playfieldObject2 = list[num16];
 				if (playfieldObject2.CompareTag("Agent"))
 				{
 					Agent agent4 = (Agent)playfieldObject2;
-					string text2 = agent4.relationships.GetRel(this.agent);
-					if (text2 == "Hateful")
+					relStatus relStatus2 = agent4.relationships.GetRelCode(this.agent);
+					if (relStatus2 == relStatus.Hostile)
 					{
-						text = "Hateful";
+						relStatus = relStatus.Hostile;
 					}
 					else if (agent4.killForQuest != null)
 					{
-						text = "Hateful";
-						text2 = "Hateful";
+						relStatus = relStatus.Hostile;
+						relStatus2 = relStatus.Hostile;
 					}
-					else if (text2 == "Annoyed" && text == "Neutral")
+					else if (relStatus2 == relStatus.Annoyed && relStatus == relStatus.Neutral)
 					{
-						text = "Annoyed";
+						relStatus = relStatus.Annoyed;
 					}
-					if (text2 == "Hateful")
+					if (relStatus2 == relStatus.Hostile)
 					{
 						if (playfieldObject2.aimAtAngle < num14)
 						{
@@ -612,7 +613,7 @@ public class Movement : MonoBehaviour
 							flag2 = false;
 						}
 					}
-					else if (text2 != "Hateful" && text != "Hateful" && !flag2 && playfieldObject2.aimAtAngle < num15)
+					else if (relStatus2 != relStatus.Hostile && relStatus != relStatus.Hostile && !flag2 && playfieldObject2.aimAtAngle < num15)
 					{
 						num15 = agent4.aimAtAngle;
 						playfieldObject = agent4;
@@ -622,7 +623,7 @@ public class Movement : MonoBehaviour
 				else if (playfieldObject2.CompareTag("ObjectReal"))
 				{
 					ObjectReal objectReal2 = (ObjectReal)playfieldObject2;
-					if ((text != "Hateful" || objectReal2.destroyForQuest != null || objectReal2.objectAgent != null || objectReal2.aimAtObject) && playfieldObject2.aimAtAngle < num13)
+					if ((relStatus != relStatus.Hostile || objectReal2.destroyForQuest != null || objectReal2.objectAgent != null || objectReal2.aimAtObject) && playfieldObject2.aimAtAngle < num13)
 					{
 						num13 = playfieldObject2.aimAtAngle;
 						playfieldObject = playfieldObject2;
@@ -1589,7 +1590,6 @@ public class Movement : MonoBehaviour
 				this.agent.jumpSpeed = 0f;
 			}
 			this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
-			this.agent.tr.eulerAngles = this.agent.jumpEuler;
 			return;
 		}
 		if (this.agent.controllerType != "Keyboard")

@@ -33,14 +33,18 @@ public class GoalSteal : Goal
 		this.brain.ReactivateIfFailed(this);
 		Vector3 position = this.agent.tr.position;
 		Vector3 position2 = this.stealingFromAgent.tr.position;
-		if (Vector2.Distance(position, position2) < 1f)
+		if (this.stealingFromAgent.dead || this.stealingFromAgent.disappeared)
+		{
+			this.agent.SetDefaultGoal("WanderFar");
+		}
+		else if (Vector2.Distance(position, position2) < 1f)
 		{
 			this.agent.melee.attackObject = this.stealingFromAgent;
 			this.agent.melee.CheckAttack(true);
 			this.agent.movement.PathStop();
 			this.brain.RemoveAllSubgoals(this);
 		}
-		else if (Vector2.Distance(position, position2) > 13.44f || this.stealingFromAgent.dead)
+		else if (Vector2.Distance(position, position2) > 13.44f)
 		{
 			this.agent.SetDefaultGoal("WanderFar");
 		}

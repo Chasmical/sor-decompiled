@@ -185,6 +185,8 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("BridgeObject", this.objectPrefabList[98]);
 		this.objectPrefabDic.Add("EventTriggerFloor", this.objectPrefabList[99]);
 		this.objectPrefabDic.Add("MovieScreen", this.objectPrefabList[100]);
+		this.objectPrefabDic.Add("LoadoutMachine", this.objectPrefabList[101]);
+		this.objectPrefabDic.Add("VendorCart", this.objectPrefabList[102]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);
@@ -474,6 +476,8 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("Well", this.objectList[85]);
 		this.objectDic.Add("Window", this.objectList[86]);
 		this.objectDic.Add("WaterPump", this.objectList[87]);
+		this.objectDic.Add("LoadoutMachine", this.objectList[88]);
+		this.objectDic.Add("VendorCart", this.objectList[89]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);

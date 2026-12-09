@@ -106,6 +106,8 @@ public class InvInterface : MonoBehaviour
 
 	public GameObject cursorText4;
 
+	public GameObject cursorText5;
+
 	public RectTransform cursorTextRect;
 
 	public RectTransform cursorTextRect2;
@@ -113,6 +115,8 @@ public class InvInterface : MonoBehaviour
 	public RectTransform cursorTextRect3;
 
 	public RectTransform cursorTextRect4;
+
+	public RectTransform cursorTextRect5;
 
 	public GameObject cursorTextBackground;
 
@@ -136,6 +140,8 @@ public class InvInterface : MonoBehaviour
 
 	public Text cursorTextString4;
 
+	public Text cursorTextString5;
+
 	public bool cursorTextActivatedOnce;
 
 	public Canvas cursorTextCanvas;
@@ -145,6 +151,8 @@ public class InvInterface : MonoBehaviour
 	public Canvas cursorTextCanvas3;
 
 	public Canvas cursorTextCanvas4;
+
+	public Canvas cursorTextCanvas5;
 
 	public GameObject invBackground;
 
@@ -334,10 +342,12 @@ public class InvInterface : MonoBehaviour
 		this.cursorTextString2 = this.cursorText2.GetComponent<Text>();
 		this.cursorTextString3 = this.cursorText3.GetComponent<Text>();
 		this.cursorTextString4 = this.cursorText4.GetComponent<Text>();
+		this.cursorTextString5 = this.cursorText5.GetComponent<Text>();
 		this.cursorTextRect = this.cursorText.GetComponent<RectTransform>();
 		this.cursorTextRect2 = this.cursorText2.GetComponent<RectTransform>();
 		this.cursorTextRect3 = this.cursorText3.GetComponent<RectTransform>();
 		this.cursorTextRect4 = this.cursorText4.GetComponent<RectTransform>();
+		this.cursorTextRect5 = this.cursorText5.GetComponent<RectTransform>();
 		this.cursorTextBackgroundRect = this.cursorTextBackground.GetComponent<RectTransform>();
 		this.cursorTextBackgroundRect2 = this.cursorTextBackground2.GetComponent<RectTransform>();
 		this.cursorTextBackgroundImage2 = this.cursorTextBackground2.GetComponent<Image>();
@@ -357,6 +367,7 @@ public class InvInterface : MonoBehaviour
 			this.cursorText2.transform.localPosition = new Vector3(0f, this.cursorText2.transform.localPosition.y, 0f);
 			this.cursorText3.transform.localPosition = new Vector3(0f, this.cursorText3.transform.localPosition.y, 0f);
 			this.cursorText4.transform.localPosition = new Vector3(0f, this.cursorText4.transform.localPosition.y, 0f);
+			this.cursorText5.transform.localPosition = new Vector3(0f, this.cursorText5.transform.localPosition.y, 0f);
 		}
 		try
 		{
@@ -1139,25 +1150,67 @@ public class InvInterface : MonoBehaviour
 				this.cursorTextCanvas2.enabled = false;
 			}
 			this.cursorTextCanvas4.enabled = false;
+			this.cursorTextCanvas5.enabled = false;
 			if (this.mainGUI.agent.enforcer && myPlayfieldObject != null && myPlayfieldObject.playfieldObjectType == "Agent")
 			{
 				Agent agent2 = (Agent)myPlayfieldObject;
+				if (agent2.statusEffects.StatusEffectList.Count > 0)
+				{
+					this.cursorTextCanvas4.enabled = true;
+					this.cursorTextString4.color = Color.magenta;
+					if (this.cursorTextCanvas2.enabled)
+					{
+						this.cursorTextString4.text = "\n\n(";
+					}
+					else
+					{
+						this.cursorTextString4.text = "\n(";
+					}
+					if (agent2.statusEffects.StatusEffectList.Count > 1)
+					{
+						Text text = this.cursorTextString4;
+						text.text = text.text + this.gc.nameDB.GetName(agent2.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
+					}
+					else
+					{
+						Text text2 = this.cursorTextString4;
+						text2.text = text2.text + this.gc.nameDB.GetName(agent2.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
+					}
+				}
 				if (!agent2.statusEffects.IsInnocent(this.mainGUI.agent))
 				{
 					if (!agent2.dead)
 					{
-						this.cursorTextCanvas4.enabled = true;
-						this.cursorTextString4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
-						if (this.cursorTextCanvas2.enabled)
+						if (this.cursorTextCanvas4.enabled)
 						{
-							this.cursorTextString4.text = "\n\n(";
+							this.cursorTextCanvas5.enabled = true;
+							this.cursorTextString5.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+							if (this.cursorTextCanvas2.enabled)
+							{
+								this.cursorTextString5.text = "\n\n\n(";
+							}
+							else
+							{
+								this.cursorTextString5.text = "\n\n(";
+							}
+							Text text3 = this.cursorTextString5;
+							text3.text = text3.text + InvInterface.guiltyName + ")";
 						}
 						else
 						{
-							this.cursorTextString4.text = "\n(";
+							this.cursorTextCanvas4.enabled = true;
+							this.cursorTextString4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+							if (this.cursorTextCanvas2.enabled)
+							{
+								this.cursorTextString4.text = "\n\n(";
+							}
+							else
+							{
+								this.cursorTextString4.text = "\n(";
+							}
+							Text text4 = this.cursorTextString4;
+							text4.text = text4.text + InvInterface.guiltyName + ")";
 						}
-						Text text = this.cursorTextString4;
-						text.text = text.text + InvInterface.guiltyName + ")";
 					}
 				}
 			}
@@ -1195,6 +1248,15 @@ public class InvInterface : MonoBehaviour
 				}
 				num2 += 44f;
 			}
+			if (this.cursorTextCanvas5.enabled)
+			{
+				LayoutRebuilder.ForceRebuildLayoutImmediate(this.cursorTextRect5);
+				if (this.cursorTextRect5.rect.width > num)
+				{
+					num = this.cursorTextRect5.rect.width;
+				}
+				num2 += 44f;
+			}
 			this.cursorTextBackgroundRect.sizeDelta = new Vector2(num * 0.5f + 30f, num2);
 		}
 	}
@@ -1204,6 +1266,7 @@ public class InvInterface : MonoBehaviour
 		this.cursorTextCanvas.enabled = false;
 		this.cursorTextCanvas2.enabled = false;
 		this.cursorTextCanvas4.enabled = false;
+		this.cursorTextCanvas5.enabled = false;
 		this.cursorTextBackgroundCanvas.enabled = false;
 	}
 
@@ -1218,7 +1281,18 @@ public class InvInterface : MonoBehaviour
 				{
 					text += " (";
 				}
-				if (this.gc.syringesIdentified.Contains(item.contents[0]) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience") || item.identifiedContents)
+				if (item.invItemName == "Syringe")
+				{
+					if (this.gc.syringesIdentified.Contains(item.contents[0]) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience") || item.identifiedContents)
+					{
+						text += this.gc.nameDB.GetName(item.contents[0], "StatusEffect");
+					}
+					else
+					{
+						text += "????";
+					}
+				}
+				else if (item.identifiedContents)
 				{
 					text += this.gc.nameDB.GetName(item.contents[0], "StatusEffect");
 				}

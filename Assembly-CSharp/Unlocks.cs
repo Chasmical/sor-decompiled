@@ -733,18 +733,20 @@ public class Unlocks : MonoBehaviour
 		int num21 = -4;
 		int num22 = -5;
 		int num23 = -6;
-		int num24 = -7;
+		int num24 = -10;
 		int num25 = 1;
 		int num26 = 2;
 		int num27 = 3;
 		int num28 = 4;
 		int num29 = 5;
-		Unlock unlock3 = new Unlock("Bite", "Ability", false, 0, 0, num13);
+		Unlock unlock3 = new Unlock("Bite", "Ability", false, 0, 0, num15);
 		Unlock unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Vampire");
+		unlock4.cancellations.Add("CannibalizeRestoresHealth");
 		unlock3 = new Unlock("Cannibalize", "Ability", false, 0, 0, num17);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Cannibal");
+		unlock4.cancellations.Add("BloodRestoresHealth");
 		unlock4.cancellations.Add("Bloodlust");
 		unlock3 = new Unlock("Charge", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
@@ -856,7 +858,6 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("MedicalProfessional", "Trait", false, num3, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
-		unlock6.cancellations.Add("BloodRestoresHealth");
 		unlock5 = new Unlock("RegenerateHealthWhenLow", "Trait", false, num4, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MedicalProfessional");
@@ -922,10 +923,14 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Naked");
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.cancellations.Add("Likeable");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("TechExpert", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("NoTechSkill");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("HonorAmongThieves", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("BadTrader", "Trait", false, 0, 0, num19);
 		unlock6 = this.AddUnlock(unlock5);
@@ -957,6 +962,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("CannibalizeRestoresHealth", "Trait", false, 0, 0, num22);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Cannibal");
+		unlock6.cancellations.Add("Bite");
 		unlock6.cancellations.Add("BloodRestoresHealth");
 		unlock6.cancellations.Add("BloodyMess");
 		unlock6.recommendations.Add("Cannibalize");
@@ -1018,8 +1024,8 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("BloodRestoresHealth", "Trait", false, 0, 0, num21);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Vampire");
+		unlock6.cancellations.Add("Cannibalize");
 		unlock6.cancellations.Add("CannibalizeRestoresHealth");
-		unlock6.cancellations.Add("MedicalProfessional");
 		unlock6.recommendations.Add("Bite");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("InvisibleToCameras", "Trait", false, 0, 0, num12);
@@ -1066,6 +1072,8 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("HatesGorilla");
 		unlock6.cancellations.Add("HatesScientist");
 		unlock6.cancellations.Add("Naked");
+		unlock6.cancellations.Add("Unlikeable");
+		unlock6.cancellations.Add("Suspicious");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Unlikeable", "Trait", false, 0, 0, num23);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1074,6 +1082,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Suspicious");
 		unlock6.cancellations.Add("NoFollowers");
 		unlock6.cancellations.Add("MoreFollowers");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Likeable", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1081,6 +1090,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.cancellations.Add("Naked");
 		unlock6.cancellations.Add("Suspicious");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Addict", "Trait", false, 0, 0, num22);
 		unlock6 = this.AddUnlock(unlock5);

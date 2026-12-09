@@ -181,4 +181,20 @@ public class SaveGameData
 	public int curLevelEndless;
 
 	public bool didCanalHoles;
+
+	public List<string> loadoutsForMachine1;
+
+	public List<string> loadoutsForMachine2;
+
+	public List<string> loadoutsForMachine3;
+
+	public List<string> loadoutsForMachine4;
+
+	public List<string> characterStartingItems1;
+
+	public List<string> characterStartingItems2;
+
+	public List<string> characterStartingItems3;
+
+	public List<string> characterStartingItems4;
 }

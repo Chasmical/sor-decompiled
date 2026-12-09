@@ -325,6 +325,10 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.objectGlowDisabled = settingsSaveData.objectGlowDisabled;
 				this.gc.sessionDataBig.autoSortInventory = settingsSaveData.autoSortInventory;
 				this.gc.sessionDataBig.autoAim = settingsSaveData.autoAim;
+				if (this.gc.sessionDataBig.autoAim == "Full")
+				{
+					this.gc.sessionDataBig.autoAim = "On";
+				}
 				this.gc.sessionDataBig.pvp = settingsSaveData.pvp;
 				this.gc.sessionDataBig.trackpadMode = settingsSaveData.trackpadMode;
 				this.gc.sessionDataBig.showPlayerIdentifier = settingsSaveData.showPlayerIdentifier;
@@ -499,7 +503,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.damageNumbersDisabled = false;
 		this.gc.sessionDataBig.objectGlowDisabled = false;
 		this.gc.sessionDataBig.autoSortInventory = true;
-		this.gc.sessionDataBig.autoAim = "Full";
+		this.gc.sessionDataBig.autoAim = "On";
 		this.gc.sessionDataBig.pvp = true;
 		this.gc.sessionDataBig.trackpadMode = false;
 		this.gc.sessionDataBig.showPlayerIdentifier = false;
@@ -598,7 +602,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.damageNumbersDisabled = false;
 			settingsSaveData.objectGlowDisabled = false;
 			settingsSaveData.autoSortInventory = true;
-			settingsSaveData.autoAim = "Full";
+			settingsSaveData.autoAim = "On";
 			settingsSaveData.pvp = true;
 			settingsSaveData.trackpadMode = false;
 			settingsSaveData.showPlayerIdentifier = false;

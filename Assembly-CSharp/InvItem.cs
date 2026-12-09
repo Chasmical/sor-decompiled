@@ -61,6 +61,10 @@ public class InvItem : IComparable<InvItem>
 
 	public bool stackableContents;
 
+	public bool canRepeatInShop;
+
+	public bool nonStackableInShop;
+
 	public bool specialDamage;
 
 	public bool incendiaryDamage;
@@ -164,6 +168,8 @@ public class InvItem : IComparable<InvItem>
 	public bool isKey;
 
 	public bool isSafeCombination;
+
+	public bool notInLoadoutMachine;
 
 	public int rechargeAmount;
 
@@ -363,6 +369,8 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 10;
 			this.stackable = true;
+			this.canRepeatInShop = true;
+			this.nonStackableInShop = true;
 			this.throwDamage = 0;
 			this.healthChange = 10;
 			this.shadowOffset = 2;
@@ -408,6 +416,8 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 20;
 			this.stackable = true;
+			this.nonStackableInShop = true;
+			this.canRepeatInShop = true;
 			this.specialDamage = true;
 			this.throwDamage = 0;
 			this.healthChange = 15;
@@ -418,7 +428,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 10;
+			this.itemValue = 15;
 			this.initCount = 1;
 			this.rewardCount = 3;
 			this.stackable = true;
@@ -444,13 +454,25 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 30;
+			this.itemValue = 40;
 			this.initCount = 1;
 			this.stackable = false;
 			this.specialDamage = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
 			this.goesInToolbar = true;
+			if (!notNew)
+			{
+				try
+				{
+					this.contents.Add(this.rnd.RandomSelect("SyringeContents", "StatusEffects"));
+				}
+				catch
+				{
+					string text2 = this.gc.Choose<string>("RegenerateHealth", "Fast", new string[] { "Strength", "Invincible", "Invisible", "Giant", "Resurrection", "AlwaysCrit", "Accurate", "IncreaseAllStats" });
+					this.contents.Add(text2);
+				}
+			}
 			break;
 		case "Cologne":
 			this.LoadItemSprite("Cologne");
@@ -521,7 +543,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 50;
+			this.itemValue = 80;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = true;
@@ -620,8 +642,8 @@ public class InvItem : IComparable<InvItem>
 				}
 				catch
 				{
-					string text2 = this.gc.Choose<string>("Poisoned", "RegenerateHealth", new string[] { "Slow", "Fast", "Strength", "Weak", "Acid", "Invincible", "Invisible", "Confused" });
-					this.contents.Add(text2);
+					string text3 = this.gc.Choose<string>("Poisoned", "RegenerateHealth", new string[] { "Slow", "Fast", "Strength", "Weak", "Acid", "Invincible", "Invisible", "Confused" });
+					this.contents.Add(text3);
 				}
 				foreach (SyringeReference syringeReference in this.gc.syringeReferences)
 				{
@@ -981,7 +1003,7 @@ public class InvItem : IComparable<InvItem>
 			this.isWeapon = true;
 			this.specialDamage = true;
 			this.initCount = 1;
-			this.throwDamage = 10;
+			this.throwDamage = 14;
 			this.throwDistance = 8;
 			this.shadowOffset = 0;
 			this.specialDamage = true;
@@ -1107,6 +1129,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "AmmoStealer":
 			this.LoadItemSprite("AmmoStealer");
@@ -1216,6 +1239,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 3;
 			this.goesInToolbar = true;
+			this.notInLoadoutMachine = true;
 			break;
 		case "Crowbar":
 			this.LoadItemSprite("Crowbar");
@@ -1244,6 +1268,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.cantBeCloned = true;
+			this.notInLoadoutMachine = true;
 			break;
 		case "DoorDetonator":
 			this.LoadItemSprite("DoorDetonator");
@@ -1282,6 +1307,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "FourLeafClover":
 			this.LoadItemSprite("FourLeafClover");
@@ -1294,6 +1320,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "FiveLeafClover":
 			this.LoadItemSprite("FiveLeafClover");
@@ -1306,6 +1333,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "PortableSellOMatic":
 			this.LoadItemSprite("PortableSellOMatic");
@@ -1318,6 +1346,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "SixLeafClover":
 			this.LoadItemSprite("SixLeafClover");
@@ -1330,6 +1359,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "ForceField":
 			this.LoadItemSprite("ForceField");
@@ -1354,6 +1384,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "HiringVoucher":
 			this.LoadItemSprite("HiringVoucher");
@@ -1366,6 +1397,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "FriendPhone":
 			this.LoadItemSprite("FriendPhone");
@@ -1540,6 +1572,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
+			this.notInLoadoutMachine = true;
 			break;
 		case "KeyCard":
 			this.LoadItemSprite("KeyCard");
@@ -1565,6 +1598,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "KillProfiterAmmo":
 			this.LoadItemSprite("KillProfiterAmmo");
@@ -1578,6 +1612,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "KillProfiterHealth":
 			this.LoadItemSprite("KillProfiterHealth");
@@ -1590,6 +1625,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "Laptop":
 			this.LoadItemSprite("Laptop");
@@ -1674,6 +1710,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemValue = 50;
 			this.stackable = false;
 			this.throwDamage = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "Necronomicon":
 			this.LoadItemSprite("Necronomicon");
@@ -1773,6 +1810,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 3;
+			this.notInLoadoutMachine = true;
 			break;
 		case "Saw":
 			this.LoadItemSprite("NoImage");
@@ -1815,6 +1853,7 @@ public class InvItem : IComparable<InvItem>
 			this.hasCharges = true;
 			this.cantDropSpecificCharacter = "Slavemaster";
 			this.characterExclusiveSpecificCharacter = "Slavemaster";
+			this.notInLoadoutMachine = true;
 			break;
 		case "SlaveHelmetRemover":
 			this.LoadItemSprite("SlaveHelmetRemover");
@@ -1868,6 +1907,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
+			this.notInLoadoutMachine = true;
 			break;
 		case "VisionDetector":
 			this.LoadItemSprite("NoImage");
@@ -2251,6 +2291,7 @@ public class InvItem : IComparable<InvItem>
 			this.noRefills = true;
 			this.cantDropSpecificCharacter = "Slavemaster";
 			this.characterExclusiveSpecificCharacter = "Slavemaster";
+			this.notInLoadoutMachine = true;
 			break;
 		case "TranquilizerGun":
 			this.LoadItemSprite("TranquilizerGun");
@@ -2260,8 +2301,8 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
-			this.itemValue = 70;
-			this.initCount = 10;
+			this.itemValue = 100;
+			this.initCount = 8;
 			this.initCountAI = 10;
 			this.stackable = true;
 			this.throwDamage = 0;
@@ -2287,6 +2328,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponToBeLoaded = true;
 			this.cantBeCloned = true;
 			this.noRefills = true;
+			this.notInLoadoutMachine = true;
 			break;
 		case "Axe":
 			this.LoadItemSprite("Axe");

@@ -95,6 +95,9 @@ public class SkillPoints : MonoBehaviour
 				myPoints = 20;
 			}
 			break;
+		case "KillPointsRival":
+			myPoints = 150;
+			break;
 		case "ArrestedPoints":
 			myPoints = 100;
 			break;
@@ -120,6 +123,9 @@ public class SkillPoints : MonoBehaviour
 			{
 				myPoints = 15;
 			}
+			break;
+		case "IndirectlyKillRival":
+			myPoints = 90;
 			break;
 		case "FindTreasure":
 			myPoints = 100;
@@ -195,6 +201,9 @@ public class SkillPoints : MonoBehaviour
 			myPoints = 20;
 			break;
 		case "TamperPoliceBoxPoints":
+			myPoints = 20;
+			break;
+		case "TamperLaserEmitterPoints":
 			myPoints = 20;
 			break;
 		case "RemoveSlaveHelmetPoints":

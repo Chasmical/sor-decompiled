@@ -687,7 +687,10 @@ public class SpawnerMain : MonoBehaviour
 					else
 					{
 						Relationships component = myAgent.GetComponent<Relationships>();
-						myAgent.relationships.SetRelHate(cameFromAgent, 5);
+						if (cameFromAgent != null)
+						{
+							myAgent.relationships.SetRelHate(cameFromAgent, 5);
+						}
 						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 						this.gc.audioHandler.Play(myAgent, "Spawn");
 						myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
@@ -698,7 +701,10 @@ public class SpawnerMain : MonoBehaviour
 						myAgent.startingChunkReal = objectReal.startingChunkReal;
 						myAgent.hasStartingChunkReal = true;
 						myAgent.NetworkstartingSector = objectReal.startingSector;
-						myAgent.movement.RotateToObject(cameFromAgent);
+						if (cameFromAgent != null)
+						{
+							myAgent.movement.RotateToObject(cameFromAgent);
+						}
 						myAgent.modLeashes = 1;
 						foreach (Agent agent2 in this.gc.agentList)
 						{
@@ -3194,6 +3200,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		StatusText statusText = null;
 		bool flag = true;
+		bool flag2 = false;
 		if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))
 		{
 			flag = false;
@@ -3265,6 +3272,11 @@ public class SpawnerMain : MonoBehaviour
 				statusText.myText.color = Color.cyan;
 				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
+			case "PrivateBuff":
+				statusText.myText.color = Color.cyan;
+				statusText.animator.Play("StatusTextRise", -1, 0f);
+				flag2 = true;
+				break;
 			case "BuffSend":
 				statusText.myText.color = Color.cyan;
 				statusText.animator.Play("StatusTextRise", -1, 0f);
@@ -3318,7 +3330,7 @@ public class SpawnerMain : MonoBehaviour
 			base.StartCoroutine(this.StatusTextSpawned(myPlayfieldObject));
 			this.gc.statusTextList.Add(statusText);
 		}
-		if (this.gc.multiplayerMode)
+		if (this.gc.multiplayerMode && !flag2)
 		{
 			if (this.gc.serverPlayer)
 			{
@@ -3473,7 +3485,7 @@ public class SpawnerMain : MonoBehaviour
 			Agent agent = (Agent)myPlayfieldObject;
 			if (this.gc.levelType == "Normal")
 			{
-				agent.agentHealthBar.ChangeHealth(false, false);
+				agent.agentHealthBar.ChangeHealth(true, false);
 			}
 			objectInfo.otherAgent = agent;
 			objectInfo.objectReal = null;

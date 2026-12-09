@@ -8,14 +8,9 @@ public class CapsuleMachine : ObjectReal
 	public bool hacked;
 
 	[SyncVar]
-	public int myPrice;
-
-	[SyncVar]
 	public int numPurchases;
 
 	public int normalPrice;
-
-	public int hackedPrice;
 
 	protected override void Awake()
 	{
@@ -29,9 +24,6 @@ public class CapsuleMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
-		this.normalPrice = 60;
-		this.hackedPrice = 45;
-		this.NetworkmyPrice = this.normalPrice;
 	}
 
 	protected override void Start()
@@ -94,7 +86,7 @@ public class CapsuleMachine : ObjectReal
 		else
 		{
 			this.buttons.Add("SpawnCapsuleItem");
-			this.buttonPrices.Add(this.myPrice);
+			this.buttonPrices.Add(base.determineMoneyCost("CapsuleMachine"));
 		}
 	}
 
@@ -142,7 +134,7 @@ public class CapsuleMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkmyPrice = this.hackedPrice;
+			this.Networkhacked = true;
 			base.Networkhackable = false;
 		}
 		else
@@ -179,7 +171,7 @@ public class CapsuleMachine : ObjectReal
 			this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
 			base.StopInteraction();
 		}
-		else if (!base.moneySuccess(base.determineMoneyCost(this.myPrice)))
+		else if (!base.moneySuccess(base.determineMoneyCost("CapsuleMachine")))
 		{
 			base.StopInteraction();
 		}
@@ -230,19 +222,6 @@ public class CapsuleMachine : ObjectReal
 		}
 	}
 
-	public int NetworkmyPrice
-	{
-		get
-		{
-			return this.myPrice;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.myPrice, 2097152U);
-		}
-	}
-
 	public int NetworknumPurchases
 	{
 		get
@@ -252,7 +231,7 @@ public class CapsuleMachine : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.numPurchases, 4194304U);
+			base.SetSyncVar<int>(value, ref this.numPurchases, 2097152U);
 		}
 	}
 
@@ -262,7 +241,6 @@ public class CapsuleMachine : ObjectReal
 		if (forceAll)
 		{
 			writer.Write(this.hacked);
-			writer.WritePackedUInt32((uint)this.myPrice);
 			writer.WritePackedUInt32((uint)this.numPurchases);
 			return true;
 		}
@@ -277,15 +255,6 @@ public class CapsuleMachine : ObjectReal
 			writer.Write(this.hacked);
 		}
 		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.myPrice);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
 		{
 			if (!flag2)
 			{
@@ -307,7 +276,6 @@ public class CapsuleMachine : ObjectReal
 		if (initialState)
 		{
 			this.hacked = reader.ReadBoolean();
-			this.myPrice = (int)reader.ReadPackedUInt32();
 			this.numPurchases = (int)reader.ReadPackedUInt32();
 			return;
 		}
@@ -317,10 +285,6 @@ public class CapsuleMachine : ObjectReal
 			this.hacked = reader.ReadBoolean();
 		}
 		if ((num & 2097152) != 0)
-		{
-			this.myPrice = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 4194304) != 0)
 		{
 			this.numPurchases = (int)reader.ReadPackedUInt32();
 		}

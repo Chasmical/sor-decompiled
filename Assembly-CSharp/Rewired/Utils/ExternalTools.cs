@@ -16,6 +16,11 @@ namespace Rewired.Utils
 			return null;
 		}
 
+		public string GetFocusedEditorWindowTitle()
+		{
+			return string.Empty;
+		}
+
 		public bool LinuxInput_IsJoystickPreconfigured(string name)
 		{
 			return false;
@@ -199,6 +204,24 @@ namespace Rewired.Utils
 				return;
 			}
 			(graphic as Graphic).raycastTarget = value;
+		}
+
+		public bool UnityInput_IsTouchPressureSupported
+		{
+			get
+			{
+				return Input.touchPressureSupported;
+			}
+		}
+
+		public float UnityInput_GetTouchPressure(ref Touch touch)
+		{
+			return touch.pressure;
+		}
+
+		public float UnityInput_GetTouchMaximumPossiblePressure(ref Touch touch)
+		{
+			return touch.maximumPossiblePressure;
 		}
 	}
 }

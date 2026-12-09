@@ -1825,6 +1825,10 @@ public class CharacterSelect : MonoBehaviour
 				": ",
 				this.dummyAgent.enduranceStatMod + 1,
 				"/4\n",
+				this.gc.nameDB.GetName("Speed", "Interface"),
+				": ",
+				this.dummyAgent.speedStatMod + 1,
+				"/4\n",
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
 				this.dummyAgent.strengthStatMod + 1,
@@ -1832,10 +1836,6 @@ public class CharacterSelect : MonoBehaviour
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
 				this.dummyAgent.accuracyStatMod + 1,
-				"/4\n",
-				this.gc.nameDB.GetName("Speed", "Interface"),
-				": ",
-				this.dummyAgent.speedStatMod + 1,
 				"/4\n"
 			});
 			if (this.dummyAgent.inventory.equippedSpecialAbility != null)

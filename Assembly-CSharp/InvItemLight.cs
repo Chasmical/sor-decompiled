@@ -42,6 +42,10 @@ public class InvItemLight
 
 	public bool stackableContents;
 
+	public bool canRepeatInShop;
+
+	public bool nonStackableInShop;
+
 	public bool specialDamage;
 
 	public bool incendiaryDamage;
@@ -75,6 +79,8 @@ public class InvItemLight
 	public bool isKey;
 
 	public bool isSafeCombination;
+
+	public bool notInLoadoutMachine;
 
 	public bool rapidFire;
 

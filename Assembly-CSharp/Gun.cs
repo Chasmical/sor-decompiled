@@ -95,6 +95,10 @@ public class Gun : MonoBehaviour
 
 	public bool firstShotCompleted;
 
+	public bool pressedFire;
+
+	public bool heldFire;
+
 	public bool shootAnimPlaying;
 
 	private void Awake()
@@ -183,6 +187,16 @@ public class Gun : MonoBehaviour
 		bool flag2 = false;
 		bool flag3 = false;
 		float num2 = 999f;
+		float num3 = 999f;
+		int num4 = this.agent.accuracyStatMod;
+		if (this.agent.statusEffects.hasTrait("Withdrawal"))
+		{
+			num4 -= 2;
+			if (num4 < 0)
+			{
+				num4 = 0;
+			}
+		}
 		List<Bullet> list = new List<Bullet>();
 		for (int i = 0; i < num; i++)
 		{
@@ -195,10 +209,29 @@ public class Gun : MonoBehaviour
 				bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletType, this.agent, bulletNetID);
 			}
 			bullet.gun = myWeapon;
-			int num3 = 0;
-			if (myWeapon != null && myWeapon.contents.Contains("AccuracyMod"))
+			int num5 = 0;
+			if (myWeapon != null)
 			{
-				num3++;
+				if (myWeapon.contents.Contains("AccuracyMod"))
+				{
+					num5++;
+					bullet.moreAccuracy++;
+					if (!myWeapon.rapidFire)
+					{
+						this.agent.weaponCooldown -= 0.1f;
+						this.agent.weaponCooldown = Mathf.Clamp(this.agent.weaponCooldown, 0.09f, 100f);
+					}
+				}
+				if (this.agent.statusEffects.hasTrait("Accurate"))
+				{
+					num5 += 2;
+					bullet.moreAccuracy += 2;
+					if (!myWeapon.rapidFire)
+					{
+						this.agent.weaponCooldown -= 0.2f;
+						this.agent.weaponCooldown = Mathf.Clamp(this.agent.weaponCooldown, 0.09f, 100f);
+					}
+				}
 			}
 			if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 			{
@@ -216,9 +249,9 @@ public class Gun : MonoBehaviour
 				{
 					bullet.tr.rotation = Quaternion.Euler(0f, 0f, this.FindWeaponAngleGamepad() - 90f);
 				}
-				if (!flag2)
+				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off")
 				{
-					if (this.gc.percentChance((this.agent.accuracyStatMod + 1 + num3) * 25) && i == 0)
+					if (this.gc.percentChance((num4 + 1 + num5) * 25) && i == 0)
 					{
 						playfieldObject = this.agent.movement.FindAimTarget();
 					}
@@ -228,7 +261,43 @@ public class Gun : MonoBehaviour
 				{
 					bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
 				}
-				if (bulletType != bulletStatus.Shotgun)
+				bool flag4 = true;
+				if (this.agent.inventory.equippedWeapon.rapidFire && this.heldFire)
+				{
+					flag4 = false;
+				}
+				if (!flag4)
+				{
+					if (num3 == 999f)
+					{
+						if (num4 + num5 <= 0)
+						{
+							num3 = (float)global::UnityEngine.Random.Range(-20, 20);
+						}
+						else if (num4 + num5 == 1)
+						{
+							num3 = (float)global::UnityEngine.Random.Range(-10, 10);
+						}
+						else if (num4 + num5 == 2)
+						{
+							num3 = (float)global::UnityEngine.Random.Range(-5, 5);
+						}
+						else
+						{
+							num3 = 0f;
+						}
+					}
+					bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + num3);
+					if (bulletType != bulletStatus.Shotgun)
+					{
+						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, (int)num3);
+					}
+					else
+					{
+						flag3 = true;
+					}
+				}
+				else if (bulletType != bulletStatus.Shotgun)
 				{
 					this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, 0);
 				}
@@ -271,7 +340,7 @@ public class Gun : MonoBehaviour
 					bullet.movement.RotateToObjectOffsetTr(this.agent.opponent.go);
 					if (this.agent.opponent.isPlayer > 0 && this.agent.opponent.statusEffects.hasTrait("HardToShoot"))
 					{
-						num3 -= 2;
+						num5 -= 2;
 					}
 				}
 				else
@@ -280,7 +349,7 @@ public class Gun : MonoBehaviour
 				}
 				if (!flag2)
 				{
-					if ((this.gc.percentChance(Mathf.Clamp(this.agent.accuracyStatMod + 1 + num3, 1, 10) * 25) && i == 0) || this.agent.accuracyStatMod == 90)
+					if (((this.gc.percentChance(Mathf.Clamp(num4 + 1 + num5, 1, 10) * 25) && i == 0) || num4 == 90) && num4 != -90)
 					{
 						flag = true;
 					}
@@ -326,33 +395,29 @@ public class Gun : MonoBehaviour
 					}
 				}
 			}
-			float num4 = bullet.tr.eulerAngles.z;
-			float num5 = (float)((4 - (this.agent.accuracyStatMod + 1 + num3)) * 4);
-			num4 += global::UnityEngine.Random.Range(-num5, num5);
+			float num6 = bullet.tr.eulerAngles.z;
+			float num7 = (float)((4 - (num4 + 1 + num5)) * 4);
+			num6 += global::UnityEngine.Random.Range(-num7, num7);
 			if (this.agent.agentName == "Robot")
 			{
-				num4 = bullet.tr.rotation.z;
-			}
-			if (this.agent.statusEffects.hasTrait("Accurate"))
-			{
-				num4 = bullet.tr.rotation.z;
+				num6 = bullet.tr.rotation.z;
 			}
 			if (bulletType == bulletStatus.Shotgun)
 			{
-				float num6 = bullet.tr.eulerAngles.z;
+				float num8 = bullet.tr.eulerAngles.z;
 				if (i == 0)
 				{
-					num6 += (float)global::UnityEngine.Random.Range(-2, 2);
+					num8 += (float)global::UnityEngine.Random.Range(-2, 2);
 				}
 				else if (i == 1)
 				{
-					num6 += (float)global::UnityEngine.Random.Range(-4, -2);
+					num8 += (float)global::UnityEngine.Random.Range(-4, -2);
 				}
 				else if (i == 2)
 				{
-					num6 += (float)global::UnityEngine.Random.Range(2, 4);
+					num8 += (float)global::UnityEngine.Random.Range(2, 4);
 				}
-				bullet.movement.RotateToAngleTransform(num6);
+				bullet.movement.RotateToAngleTransform(num8);
 				list.Add(bullet);
 			}
 			bullet.movement.MoveForwardTransform(0.32f);
@@ -414,6 +479,26 @@ public class Gun : MonoBehaviour
 
 	public void SetWeaponCooldown(float cooldownTime)
 	{
+		if (!this.agent.inventory.equippedWeapon.rapidFire)
+		{
+			if (this.agent.accuracyStatMod <= 0)
+			{
+				cooldownTime += 0.2f;
+			}
+			else if (this.agent.accuracyStatMod == 1)
+			{
+				cooldownTime += 0.1f;
+			}
+			else if (this.agent.accuracyStatMod == 2)
+			{
+				cooldownTime = cooldownTime;
+			}
+			else if (this.agent.accuracyStatMod == 3)
+			{
+				cooldownTime -= 0.1f;
+			}
+		}
+		cooldownTime = Mathf.Clamp(cooldownTime, 0.09f, 100f);
 		this.agent.weaponCooldown = cooldownTime;
 	}
 
@@ -1135,12 +1220,15 @@ public class Gun : MonoBehaviour
 	{
 		bool flag = false;
 		bool flag2 = false;
+		this.pressedFire = false;
+		this.heldFire = false;
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
 			if (this.gc.playerControl.keyCheck("Attack", this.agent) && !this.agent.ghost)
 			{
 				flag = true;
 				this.holdingAttack = false;
+				this.pressedFire = true;
 				if (this.agent.inventory.equippedWeapon.rapidFire && this.mainGUI.invInterface.thrownItem == null && !this.mainGUI.invInterface.justThrewItem)
 				{
 					this.holdingAttack = true;
@@ -1153,6 +1241,7 @@ public class Gun : MonoBehaviour
 			}
 			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.holdingAttack && this.gc.playerControl.keyCheckHeld("Attack", this.agent))
 			{
+				this.heldFire = true;
 				flag = true;
 			}
 			if (this.agent.agentInvDatabase.equippedSpecialAbility != null && this.agent.agentInvDatabase.equippedSpecialAbility.isWeapon && this.gc.playerControl.keyCheck("SpecialAbility", this.agent) && !this.agent.ghost)

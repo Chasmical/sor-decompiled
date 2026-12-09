@@ -559,6 +559,7 @@ public class tk2dUIScrollableArea : MonoBehaviour
 			if (this.isBackgroundButtonDown && !this.isSwipeScrollingInProgress)
 			{
 				tk2dUIManager.Instance.OnInputUpdate -= this.BackgroundOverUpdate;
+				this.swipeCurrVelocity = 0f;
 			}
 			this.isBackgroundButtonDown = false;
 		}

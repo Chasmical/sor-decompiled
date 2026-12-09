@@ -45,7 +45,6 @@ public class LaserEmitter : ObjectReal
 		base.Awake();
 		this.faceAwayFromWalls = true;
 		this.shiftTowardWalls = true;
-		base.Networkinteractable = false;
 		this.noInterest = true;
 		this.collidersDontDisappear = true;
 		if (this.gc.levelType == "Tutorial")
@@ -125,21 +124,125 @@ public class LaserEmitter : ObjectReal
 		}
 	}
 
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		base.ShowObjectButtons();
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			this.buttons.Add("Deactivate");
+		}
+		else if (this.interactingAgent.inventory.HasItem("Wrench"))
+		{
+			if (!this.startedFlashing)
+			{
+				this.buttons.Add("UseWrenchToDeactivate");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+			}
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("CantOperateLaserEmitter");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "Deactivate")
+			{
+				this.MakeNonFunctional(this.interactingAgent);
+				return;
+			}
+			if (buttonText == "UseWrenchToDeactivate")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (!(myAction == "UseWrenchToDeactivate"))
+			{
+				if (myAction == "TripLaser")
+				{
+					this.TripLaser(causerAgent, false);
+				}
+			}
+			else
+			{
+				this.UseWrenchToDeactivate();
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public override void FinishedOperating()
+	{
+		string invItemName = this.operatingItem.invItemName;
+		if (invItemName != null)
+		{
+			if (invItemName == "Wrench")
+			{
+				this.UseWrenchToDeactivate();
+				base.StopInteraction();
+			}
+		}
+	}
+
+	public void UseWrenchToDeactivate()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.MakeNonFunctional(this.interactingAgent);
+			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
+			this.interactingAgent.skillPoints.AddPoints("TamperLaserEmitterPoints");
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+		}
+		else
+		{
+			base.Networkfunctional = false;
+			base.Networkinteractable = false;
+			base.Networkhackable = false;
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
+		}
+	}
+
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
+			base.Networkinteractable = false;
+			base.Networkhackable = false;
 			base.DestroyLightReal();
 		}
 		if (!this.isOtherEmitter)
 		{
 			this.LaserOff();
+			this.otherLaserEmitter.Networkinteractable = false;
+			this.otherLaserEmitter.Networkhackable = false;
 		}
 		else
 		{
 			this.originalLaserEmitter.LaserOff();
+			this.originalLaserEmitter.Networkinteractable = false;
+			this.originalLaserEmitter.Networkhackable = false;
 		}
 	}
 
@@ -180,21 +283,6 @@ public class LaserEmitter : ObjectReal
 				this.LaserOn();
 			}
 		}
-	}
-
-	public override void Interact(Agent agent)
-	{
-		base.Interact(agent);
-	}
-
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
-	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "TripLaser")
-		{
-			this.TripLaser(causerAgent, false);
-		}
-		this.noMoreObjectActions = false;
 	}
 
 	private IEnumerator SetupPosDelay()

@@ -1137,10 +1137,10 @@ public class WorldSpaceGUI : MonoBehaviour
 		{
 			this.agent.statusEffects.TempExitBox();
 			this.agent.statusEffects.RemoveInvisibleLimited();
-			if (this.agent.interactingUsingItem != null && this.interactionObject != null && this.agent.interactingUsingItem.invItemName != string.Empty && this.ObjectButtonList[buttonNum - 1].buttonName != "ReadEmail" && !this.interactionObject.GetComponent<ObjectReal>().hackingToolUsed)
+			if (this.agent.interactingUsingItem != null && this.interactionObject != null && this.agent.interactingUsingItem.invItemName != string.Empty && this.ObjectButtonList[buttonNum - 1].buttonName != "ReadEmail" && !this.interactionObject.GetComponent<PlayfieldObject>().hackingToolUsed)
 			{
 				this.agent.interactingUsingItem.database.SubtractFromItemCount(this.agent.interactingUsingItem, 1);
-				this.interactionObject.GetComponent<ObjectReal>().hackingToolUsed = true;
+				this.interactionObject.GetComponent<PlayfieldObject>().hackingToolUsed = true;
 			}
 		}
 		if (!this.mainGUI.interfaceAnimPlaying && this.interactionObject != null)

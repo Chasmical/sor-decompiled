@@ -246,6 +246,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool hasTalkText;
 
+	public bool hackingToolUsed;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -305,6 +307,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public string operatingBarType;
 
 	private int firstTicks;
+
+	public bool justFinishedOperating;
 
 	public int timeCountdownClock;
 
@@ -594,6 +598,9 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					if (!agent2.objectAgent)
 					{
+						float num2 = (float)agent2.accuracyStatMod;
+						num2 += (float)component2.moreAccuracy;
+						num *= 0.6f + num2 / 5f;
 						float x = agent2.agentSpriteTransform.localScale.x;
 						if (x <= 0.65f || x >= 0.67f)
 						{
@@ -848,6 +855,10 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 0.5f;
 			}
+			if (agent2.statusEffects.hasTrait("Withdrawal"))
+			{
+				num *= 0.75f;
+			}
 			if (agent2.melee.specialLunge)
 			{
 				if (agent2.agentName == "WerewolfB")
@@ -895,16 +906,18 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			if (flag)
 			{
-				float num2 = num / agent2.agentSpriteTransform.localScale.x;
+				float num3 = num / agent2.agentSpriteTransform.localScale.x;
 				if (!agent.dead && !testOnly && !flag6 && flag5)
 				{
-					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num2, 0, 15));
+					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
 				}
 				if (agent2.statusEffects.hasTrait("SleepKiller") && agent.sleeping)
 				{
 					num = 200f;
+					agent.agentHitboxScript.wholeBodyMode = 0;
+					agent2.melee.successfullySleepKilled = true;
 				}
-				if (agent2.statusEffects.hasTrait("Backstabber") && ((agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee) || agent.frozen) && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead)
+				if (agent2.melee.mustDoBackstab && num != 200f)
 				{
 					agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 					if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall"))
@@ -1056,34 +1069,34 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2.agentID != agent.agentID)
 				{
-					int num3 = (int)(agent2.healthMax / 4f);
-					if (agent2.health <= (float)num3)
+					int num4 = (int)(agent2.healthMax / 4f);
+					if (agent2.health <= (float)num4)
 					{
-						float num4 = agent2.health / (float)num3;
-						num4 = (1f - num4) * num * 1.5f;
-						num += num4;
+						float num5 = agent2.health / (float)num4;
+						num5 = (1f - num5) * num * 1.5f;
+						num += num5;
 					}
 				}
 				if (!testOnly && agent2.agentID != agent.agentID)
 				{
-					int num5 = agent2.critChance;
+					int num6 = agent2.critChance;
 					if (agent2.inventory.HasItem("FourLeafClover"))
 					{
-						num5 += 3;
+						num6 += 3;
 					}
 					if (agent2.inventory.HasItem("FiveLeafClover"))
 					{
-						num5 += 5;
+						num6 += 5;
 					}
 					if (agent2.inventory.HasItem("SixLeafClover"))
 					{
-						num5 += 7;
+						num6 += 7;
 					}
 					if (agent2.statusEffects.hasTrait("IncreasedCritChance"))
 					{
-						num5 += 3;
+						num6 += 3;
 					}
-					if (global::UnityEngine.Random.Range(0, 100) <= num5 - 1 && (!(this.gc.levelType == "Tutorial") || !(text == "Explosion")))
+					if (global::UnityEngine.Random.Range(0, 100) <= num6 - 1 && (!(this.gc.levelType == "Tutorial") || !(text == "Explosion")))
 					{
 						num *= 2f;
 						agent.critted = true;
@@ -1135,14 +1148,14 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num = 200f;
 		}
-		int num6 = Mathf.Clamp((int)num, 1, 1000);
+		int num7 = Mathf.Clamp((int)num, 1, 1000);
 		if (damagerObject.CompareTag("Item") && text == "Throw" && num == 0f)
 		{
-			num6 = 0;
+			num7 = 0;
 		}
 		if (flag2 && flag && !testOnly)
 		{
-			if ((float)num6 < agent.health)
+			if ((float)num7 < agent.health)
 			{
 				bool flag8 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
@@ -1161,7 +1174,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
 					{
-						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num6, 5, 200));
+						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num7, 5, 200));
 					}
 					if (flag8)
 					{
@@ -1203,7 +1216,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			agent.damagedAmount = num6;
+			agent.damagedAmount = num7;
 			if (agent.agentName == "Slave")
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
@@ -1213,27 +1226,35 @@ public class PlayfieldObject : NetworkBehaviour
 				agent2.objectMult.NetworkhasAttacked = true;
 			}
 		}
-		if (flag2 && flag3)
+		if (flag3)
 		{
-			if (!testOnly)
+			if (flag2)
 			{
-				objectReal.lastHitByAgent = agent2;
-				objectReal.damagedAmount = num6;
-				if (objectReal.useForQuest != null || objectReal.destroyForQuest != null)
+				if (!testOnly)
 				{
-					this.gc.OwnCheck(agent2, objectReal.gameObject, "Normal", 0);
+					objectReal.lastHitByAgent = agent2;
+					objectReal.damagedAmount = num7;
+					if (objectReal.useForQuest != null || objectReal.destroyForQuest != null)
+					{
+						this.gc.OwnCheck(agent2, objectReal.gameObject, "Normal", 0);
+					}
+				}
+				if (agent2.agentSpriteTransform.localScale.x > 1f)
+				{
+					num7 = 99;
 				}
 			}
-			if (agent2.agentSpriteTransform.localScale.x > 1f)
+			else if (!testOnly)
 			{
-				num6 = 99;
+				objectReal.lastHitByAgent = null;
+				objectReal.damagedAmount = num7;
 			}
 		}
 		if (!flag4 || flag3 || fromClient)
 		{
-			return num6;
+			return num7;
 		}
-		this.tickEndDamage += num6;
+		this.tickEndDamage += num7;
 		this.tickEndObject = damagerObject;
 		this.tickEndRotation = damagerObject.tr.rotation;
 		if (fromClient)
@@ -2527,6 +2548,11 @@ public class PlayfieldObject : NetworkBehaviour
 		return this.determineMoneyCost(moneyAmt, string.Empty);
 	}
 
+	public int determineMoneyCost(string transactionType)
+	{
+		return this.determineMoneyCost(0, transactionType);
+	}
+
 	public int determineMoneyCost(InvItem myItem, int moneyAmt, string transactionType)
 	{
 		float num = (float)moneyAmt;
@@ -2537,43 +2563,173 @@ public class PlayfieldObject : NetworkBehaviour
 	public int determineMoneyCost(int moneyAmt, string transactionType)
 	{
 		float num = (float)moneyAmt;
-		if (this.playfieldObjectType == "Agent")
+		int num2 = this.gc.FindScenarioDifficulty(this);
+		int num3 = Mathf.Clamp(this.gc.sessionDataBig.curLevel, 1, 15);
+		bool flag = false;
+		bool flag2 = false;
+		bool flag3 = false;
+		switch (transactionType)
 		{
-			if (transactionType == "AgentItemSale")
+		case "AgentItemSale":
+			if (this.interactingAgent.usingVoucher)
 			{
-				if (this.interactingAgent.usingVoucher)
-				{
-					num = 0f;
-				}
-				else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
-				{
-					num *= 0.75f;
-				}
-				else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
-				{
-					num *= 1.25f;
-				}
+				num = 0f;
 			}
-			else if (transactionType == "Job" && this.interactingAgent.statusEffects.hasTrait("LowCostJobs"))
+			if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
+			{
+				num *= 0.65f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
+			{
+				num *= 0.65f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
+			{
+				num *= 1.25f;
+			}
+			flag2 = true;
+			break;
+		case "LoadoutMachine":
+			flag2 = true;
+			break;
+		case "CloneMachineItem":
+			num *= 1.25f;
+			flag2 = true;
+			break;
+		case "AmmoDispenser":
+		{
+			AmmoDispenser ammoDispenser = (AmmoDispenser)this;
+			if (ammoDispenser.hacked == 1)
+			{
+				num *= 0.5625f;
+			}
+			else
 			{
 				num *= 0.75f;
 			}
+			flag2 = true;
+			break;
+		}
+		case "CapsuleMachine":
+		{
+			CapsuleMachine capsuleMachine = (CapsuleMachine)this;
+			if (capsuleMachine.hacked)
+			{
+				num = 45f;
+			}
+			else
+			{
+				num = 60f;
+			}
+			flag3 = true;
+			break;
+		}
+		case "CloneMachineAgent":
+			num = (float)(40 + (num3 - 1) * 2);
+			break;
+		case "HoboAssist":
+			num = (float)(20 + (num3 - 1) * 2);
+			flag = true;
+			break;
+		case "GangbangerHire":
+			num = (float)(40 + (num3 - 1) * 2);
+			flag = true;
+			break;
+		case "SoldierHire":
+			num = (float)(40 + (num3 - 1) * 2);
+			flag = true;
+			break;
+		case "SlavePurchase":
+			num = (float)(40 + (num3 - 1) * 2);
+			break;
+		case "QuestSlavePurchase":
+			num = (float)(30 + num2 * 30);
+			break;
+		case "Bribe":
+			num = (float)(10 + num2 * 15);
+			break;
+		case "BribeItem":
+			flag2 = true;
+			break;
+		case "BribeQuest":
+			num = (float)(40 + num2 * 15);
+			break;
+		case "BribeCops":
+			num = (float)(40 + num3 * 5);
+			break;
+		case "Mug":
+			num = (float)(50 + num3 * 5);
+			break;
+		case "MugItem":
+			flag2 = true;
+			break;
+		case "Heal":
+			num = (float)(55 + num3 * 4);
+			break;
+		case "Revive":
+			num = 70f;
+			break;
+		case "IdentifySyringe":
+			num = 20f;
+			break;
+		case "PlayBadMusic":
+			num = 70f;
+			break;
+		case "BecomeUpperCruster":
+			num = 600f;
+			break;
+		case "BuyKey":
+			num = 40f;
+			flag2 = true;
+			break;
+		case "BuySafeCombination":
+			num = 40f;
+			flag2 = true;
+			break;
+		case "BuyKeyAndSafeCombination":
+			num = 40f;
+			flag2 = true;
+			break;
+		}
+		if (flag2)
+		{
+			float num5 = 1f + (float)(num3 - 1) * 0.075f;
+			num *= num5;
+		}
+		if (flag3)
+		{
+			float num6 = 1f + (float)(num3 - 1) * 0.05f;
+			num *= num6;
+		}
+		if (this.playfieldObjectType == "Agent")
+		{
 			if (this.interactingAgent.agentName == "Shopkeeper")
 			{
 			}
+			if (flag && this.interactingAgent.statusEffects.hasTrait("LowCostJobs"))
+			{
+				num *= 0.75f;
+			}
 			Agent agent = (Agent)this;
-			string rel = agent.relationships.GetRel(this.interactingAgent);
-			if (rel == "Friendly")
+			if (agent.isPlayer == 0)
 			{
-				num *= 0.9f;
-			}
-			else if (rel == "Loyal")
-			{
-				num *= 0.8f;
-			}
-			else if (rel == "Aligned")
-			{
-				num *= 0.7f;
+				string rel = agent.relationships.GetRel(this.interactingAgent);
+				if (rel == "Friendly")
+				{
+					num *= 0.9f;
+				}
+				else if (rel == "Loyal")
+				{
+					num *= 0.8f;
+				}
+				else if (rel == "Aligned")
+				{
+					num *= 0.7f;
+				}
+				else if (rel == "Submissive")
+				{
+					num *= 0.6f;
+				}
 			}
 		}
 		moneyAmt = (int)num;
@@ -2588,21 +2744,35 @@ public class PlayfieldObject : NetworkBehaviour
 	public int determineMoneyCostSelling(InvItem myItem, int moneyAmt, string transactionType)
 	{
 		float num = (float)moneyAmt;
+		bool flag = false;
+		int num2 = Mathf.Clamp(this.gc.sessionDataBig.curLevel, 1, 15);
 		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
 		if (transactionType == "PortableSellOMatic")
 		{
 			num /= 2.5f;
+			flag = true;
+		}
+		else if (transactionType == "PawnShopMachine")
+		{
+			num /= 2f;
+			flag = true;
 		}
 		else if (this.playfieldObjectType == "Agent")
 		{
 			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
 			{
-				num *= 1.25f;
+				num *= 1.3f;
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
 			{
 				num *= 0.75f;
 			}
+			flag = true;
+		}
+		if (flag)
+		{
+			float num3 = 1f + (float)(num2 - 1) * 0.1f;
+			num *= num3;
 		}
 		moneyAmt = (int)num;
 		return moneyAmt;
@@ -2815,6 +2985,15 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void FinishedOperating()
 	{
+		base.StartCoroutine(this.FinishedOperating2());
+	}
+
+	private IEnumerator FinishedOperating2()
+	{
+		this.justFinishedOperating = true;
+		yield return null;
+		this.justFinishedOperating = false;
+		yield break;
 	}
 
 	public void TimeCountdown()
@@ -3009,6 +3188,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 		}
 		this.NetworksomeoneInteracting = false;
+		this.hackingToolUsed = false;
 		if (this.interactingAgent != null)
 		{
 			this.interactingAgent.StartCoroutine(this.interactingAgent.interactionHelper.RefreshMe());

@@ -216,7 +216,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 					if (this.gc.serverPlayer || agent.localPlayer)
 					{
-						agent.statusEffects.GiveRandomBadStatusEffect();
+						agent.statusEffects.GiveRandomDartStatusEffect();
 					}
 					if (this.gc.serverPlayer)
 					{

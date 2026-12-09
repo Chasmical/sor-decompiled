@@ -1837,6 +1837,10 @@ public class Door : ObjectReal
 
 	public int FindDisarmPercentage()
 	{
+		if (this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+		{
+			return 100;
+		}
 		return 50;
 	}
 

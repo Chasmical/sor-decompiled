@@ -430,6 +430,7 @@
     <Compile Include="LightTemp.cs" />
     <Compile Include="LineOfSight.cs" />
     <Compile Include="LoadLevel.cs" />
+    <Compile Include="LoadoutMachine.cs" />
     <Compile Include="MailChimpCore.cs" />
     <Compile Include="MailChimpUI.cs" />
     <Compile Include="MailingList.cs" />
@@ -869,6 +870,9 @@
     <Compile Include="tk2dTileFlags.cs" />
     <Compile Include="tk2dTileMap.cs" />
     <Compile Include="tk2dTileMapData.cs" />
+    <Compile Include="tk2dTileMapDemoCoin.cs" />
+    <Compile Include="tk2dTileMapDemoFollowCam.cs" />
+    <Compile Include="tk2dTileMapDemoPlayer.cs" />
     <Compile Include="tk2dUIAudioManager.cs" />
     <Compile Include="tk2dUIBaseDemoController.cs" />
     <Compile Include="tk2dUIBaseItemControl.cs" />
@@ -974,6 +978,7 @@
     <Compile Include="Unlocks.cs" />
     <Compile Include="UnlockSaveData.cs" />
     <Compile Include="Updater.cs" />
+    <Compile Include="VendorCart.cs" />
     <Compile Include="WallDestroyDetector.cs" />
     <Compile Include="WallDestroyDetector2.cs" />
     <Compile Include="wallMaterialType.cs" />

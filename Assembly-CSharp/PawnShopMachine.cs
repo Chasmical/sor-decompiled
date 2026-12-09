@@ -126,7 +126,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			if (combineType == "Combine")
 			{
-				int num = base.determineMoneyCostSelling(item, item.itemValue) / 2;
+				int num = base.determineMoneyCostSelling(item, item.itemValue, "PawnShopMachine");
 				if (this.hacked == 1)
 				{
 					num = (int)((float)num * 1.5f);

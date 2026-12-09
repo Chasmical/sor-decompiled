@@ -318,7 +318,10 @@ public class Refrigerator : ObjectReal
 		}
 		if (this.activeObject && !this.destroying && !this.destroyed)
 		{
-			this.rb.simulated = true;
+			if (this.rb != null)
+			{
+				this.rb.simulated = true;
+			}
 			this.objectSprite.rb.simulated = true;
 		}
 		else

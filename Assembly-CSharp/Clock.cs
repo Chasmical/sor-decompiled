@@ -68,7 +68,7 @@ public class Clock : MonoBehaviour
 		}
 		else if (this.gc.levelFeeling == "FindBombs")
 		{
-			this.timeLeft = 149.999f;
+			this.timeLeft = 179.999f;
 			this.countingDown = false;
 			this.clockText.text = string.Empty;
 		}

@@ -51,6 +51,8 @@ public class Bullet : PlayfieldObject
 
 	public bool needsOnTriggerStay;
 
+	public int moreAccuracy;
+
 	private bool exploding;
 
 	private string substance;
@@ -236,6 +238,7 @@ public class Bullet : PlayfieldObject
 		this.silenced = false;
 		this.destroying = false;
 		this.needsOnTriggerStay = false;
+		this.moreAccuracy = 0;
 	}
 
 	private void OnDisable()

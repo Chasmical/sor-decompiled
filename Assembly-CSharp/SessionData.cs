@@ -794,8 +794,10 @@ public class SessionData : MonoBehaviour
 		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
 			bool flag = false;
+			int num = 0;
 			do
 			{
+				num++;
 				flag = false;
 				foreach (InvItem invItem2 in myAgent.inventory.InvItemList)
 				{
@@ -807,7 +809,7 @@ public class SessionData : MonoBehaviour
 					}
 				}
 			}
-			while (flag);
+			while (flag && num < 20);
 			foreach (InvItem invItem3 in list)
 			{
 				if (!myAgent.inventory.hasEmptySlot())

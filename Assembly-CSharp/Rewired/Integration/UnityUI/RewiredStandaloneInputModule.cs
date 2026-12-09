@@ -53,6 +53,8 @@ namespace Rewired.Integration.UnityUI
 
 		private Vector2 m_MousePosition;
 
+		private bool m_HasFocus = true;
+
 		[SerializeField]
 		private string m_HorizontalAxis = "UIHorizontal";
 
@@ -316,6 +318,10 @@ namespace Rewired.Integration.UnityUI
 			{
 				return;
 			}
+			if (!this.m_HasFocus && this.ShouldIgnoreEventsOnNoFocus())
+			{
+				return;
+			}
 			if (this.isMouseSupported)
 			{
 				this.m_LastMousePosition = this.m_MousePosition;
@@ -383,6 +389,10 @@ namespace Rewired.Integration.UnityUI
 
 		public override void ActivateModule()
 		{
+			if (!this.m_HasFocus && this.ShouldIgnoreEventsOnNoFocus())
+			{
+				return;
+			}
 			base.ActivateModule();
 			if (this.isMouseSupported)
 			{
@@ -407,6 +417,10 @@ namespace Rewired.Integration.UnityUI
 		public override void Process()
 		{
 			if (!ReInput.isReady)
+			{
+				return;
+			}
+			if (!this.m_HasFocus && this.ShouldIgnoreEventsOnNoFocus())
 			{
 				return;
 			}
@@ -823,6 +837,16 @@ namespace Rewired.Integration.UnityUI
 					base.HandlePointerExitAndEnter(buttonData, gameObject);
 				}
 			}
+		}
+
+		protected virtual void OnApplicationFocus(bool hasFocus)
+		{
+			this.m_HasFocus = hasFocus;
+		}
+
+		private bool ShouldIgnoreEventsOnNoFocus()
+		{
+			return !ReInput.isReady || ReInput.configuration.ignoreInputWhenAppNotInFocus;
 		}
 
 		private void InitializeRewired()

@@ -21,5 +21,6 @@ public class RandomObjects
 		component.CreateRandomElement(randomList, "CloneMachine", 3);
 		component.CreateRandomElement(randomList, "SlotMachine", 6);
 		component.CreateRandomElement(randomList, "CapsuleMachine", 3);
+		component.CreateRandomElement(randomList, "LoadoutMachine", 3);
 	}
 }

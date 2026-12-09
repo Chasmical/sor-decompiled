@@ -124,7 +124,6 @@ public class Computer : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			base.ShowObjectButtons();
-			this.hackingToolUsed = false;
 		}
 	}
 
