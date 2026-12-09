@@ -620,10 +620,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.oma.bodyGuarded && this.agent.bodyguardedWantsRevenge && (this.agent.health <= this.agent.healthMax * 0.3f || flag6) && this.agent.health > 0f && this.agent.isPlayer == 0 && this.gc.serverPlayer && this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.hasEmployer))
 		{
-			this.agent.relationships.SetRel(this.agent.employer, "Aligned");
-			this.agent.SayDialogue("BodyguardedSorryMutiny", true);
-			this.agent.bodyguardedWantsRevenge = false;
-			this.agent.ResetBodyguarded();
+			this.agent.BodyguardedSorryMutiny();
 		}
 		if (this.agent.health <= this.agent.healthMax * 0.4f && this.agent.health > 0f && this.agent.isPlayer == 0 && this.gc.serverPlayer && this.agent.CanShakeDown() && this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.hasEmployer))
 		{
@@ -1065,6 +1062,10 @@ public class StatusEffects : MonoBehaviour
 					if (this.agent.brain.Goals.Count > 0)
 					{
 						this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+					}
+					if (this.agent.brain.Goals.Count > 0)
+					{
+						this.agent.brain.Goals[0].Terminate();
 					}
 					this.agent.brain.Goals.Clear();
 				}
@@ -2893,7 +2894,7 @@ public class StatusEffects : MonoBehaviour
 						agent.bigQuestObjectCountTotalTemp++;
 						if (this.gc.multiplayerMode)
 						{
-							this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent.objectNetID, "Assassin");
+							this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent.objectNetID, "Assassin", false);
 						}
 					}
 				}
@@ -4000,10 +4001,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.bodyguardedWantsRevenge)
 		{
-			this.agent.relationships.SetRel(this.agent.employer, "Aligned");
-			this.agent.SayDialogue("BodyguardedSorryMutiny", true);
-			this.agent.bodyguardedWantsRevenge = false;
-			this.agent.ResetBodyguarded();
+			this.agent.BodyguardedSorryMutiny();
 		}
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
 		this.agent.agentHitboxScript.MustRefresh();
@@ -6650,6 +6648,10 @@ public class StatusEffects : MonoBehaviour
 						{
 							this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
 						}
+						if (this.agent.brain.Goals.Count > 0)
+						{
+							this.agent.brain.Goals[0].Terminate();
+						}
 						this.agent.brain.Goals.Clear();
 					}
 					this.agent.mostRecentGoal = string.Empty;
@@ -7249,10 +7251,6 @@ public class StatusEffects : MonoBehaviour
 				this.agent.ownersNotHostile = false;
 				break;
 			case "BigCollider":
-				if (!this.hasStatusEffect("Giant"))
-				{
-					this.agent.agentCollider.radius = 0.24f;
-				}
 				this.agent.bigCollider = false;
 				break;
 			case "MindControlled":
@@ -7909,6 +7907,10 @@ public class StatusEffects : MonoBehaviour
 				if (this.agent.brain.Goals.Count > 0)
 				{
 					this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+				}
+				if (this.agent.brain.Goals.Count > 0)
+				{
+					this.agent.brain.Goals[0].Terminate();
 				}
 				this.agent.brain.Goals.Clear();
 				if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "Sleep")

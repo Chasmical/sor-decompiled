@@ -1870,11 +1870,11 @@ public class Movement : MonoBehaviour
 		{
 			if (this.agent.brain.Goals.Count > 0)
 			{
-				this.agent.brain.Goals[0].Terminate();
+				this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
 			}
 			if (this.agent.brain.Goals.Count > 0)
 			{
-				this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+				this.agent.brain.Goals[0].Terminate();
 			}
 			this.agent.brain.Goals.Clear();
 		}
@@ -2115,22 +2115,22 @@ public class Movement : MonoBehaviour
 		{
 			int num6 = 0;
 			int num7 = 0;
-			if (this.gc.playerControl.heldLeftK[0])
+			if (this.gc.playerControl.heldLeftK[0] && this.agent.doorStuck != 3)
 			{
 				vector -= Vector2.right;
 				num6++;
 			}
-			if (this.gc.playerControl.heldRightK[0])
+			if (this.gc.playerControl.heldRightK[0] && this.agent.doorStuck != 4)
 			{
 				vector += Vector2.right;
 				num6++;
 			}
-			if (this.gc.playerControl.heldUpK[0])
+			if (this.gc.playerControl.heldUpK[0] && this.agent.doorStuck != 2)
 			{
 				vector += Vector2.up;
 				num7++;
 			}
-			if (this.gc.playerControl.heldDownK[0])
+			if (this.gc.playerControl.heldDownK[0] && this.agent.doorStuck != 1)
 			{
 				vector -= Vector2.up;
 				num7++;

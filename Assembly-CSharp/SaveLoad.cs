@@ -439,6 +439,7 @@ public class SaveLoad : MonoBehaviour
 		this.loadedSettings = true;
 		if (foundFile)
 		{
+			FileStream fileStream = null;
 			try
 			{
 				SettingsSaveData settingsSaveData = null;
@@ -454,7 +455,7 @@ public class SaveLoad : MonoBehaviour
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
+					fileStream = File.Open(text2 + text, FileMode.Open);
 					settingsSaveData = (SettingsSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -559,11 +560,33 @@ public class SaveLoad : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load GameSettings, Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text, "GameSettings.dat", string.Empty);
 					this.LoadSettings(true);
 				}
 				else if (!this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					Debug.LogError("Failed to Load GameSettings, Creating New One");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text, "BackupGameSettings2.dat", string.Empty);
 					this.CreateSettingsFile();
 				}
 				else
@@ -620,6 +643,7 @@ public class SaveLoad : MonoBehaviour
 		this.loadedTechSettings = true;
 		if (foundFile)
 		{
+			FileStream fileStream = null;
 			try
 			{
 				TechSettingsSaveData techSettingsSaveData = null;
@@ -635,7 +659,7 @@ public class SaveLoad : MonoBehaviour
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
+					fileStream = File.Open(text2 + text, FileMode.Open);
 					techSettingsSaveData = (TechSettingsSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -709,11 +733,33 @@ public class SaveLoad : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load TechSettings, Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text, "TechSettings.dat", string.Empty);
 					this.LoadTechSettings(true);
 				}
 				else if (!this.gc.consoleVersion)
 				{
 					Debug.LogError("Failed to Load TechSettings, Creating New One");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text, "BackupTechSettings2.dat", string.Empty);
 					this.CreateTechSettingsFile();
 				}
 				else

@@ -682,6 +682,7 @@ public class Unlocks : MonoBehaviour
 		this.gc.sessionDataBig.loadedUnlockData = true;
 		if (foundFile)
 		{
+			FileStream fileStream = null;
 			try
 			{
 				UnlockSaveData unlockSaveData = null;
@@ -697,7 +698,7 @@ public class Unlocks : MonoBehaviour
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
+					fileStream = File.Open(text2 + text, FileMode.Open);
 					unlockSaveData = (UnlockSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -851,11 +852,33 @@ public class Unlocks : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load GameUnlocks, Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.CopyToCorrupted(text, "GameUnlocks.dat", saveSlotText);
 					this.LoadUnlockData(true);
 				}
 				else
 				{
 					Debug.LogError("Couldn't load unlock data!");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.CopyToCorrupted(text, "BackupGameUnlocks2.dat", saveSlotText);
 					this.LoadInitialUnlocks();
 				}
 			}
@@ -997,6 +1020,34 @@ public class Unlocks : MonoBehaviour
 				Debug.LogError("Couldn't load unlock data!");
 				this.LoadInitialUnlocks();
 			}
+		}
+	}
+
+	public void CopyToCorrupted(string myFileName, string myFileNameOnly, string saveSlot)
+	{
+		try
+		{
+			string text = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text + "/Corrupted/"))
+			{
+				Directory.CreateDirectory(text + "/Corrupted/");
+			}
+			if (File.Exists(text + "/Corrupted/" + saveSlot + myFileNameOnly))
+			{
+				File.Replace(text + myFileName, text + "/Corrupted/" + saveSlot + myFileNameOnly, string.Concat(new string[] { text, "/Corrupted/", saveSlot, "2-", myFileNameOnly }));
+			}
+			else
+			{
+				File.Copy(text + myFileName, text + "/Corrupted/" + saveSlot + myFileNameOnly);
+			}
+		}
+		catch
+		{
+			Debug.LogError("Failed to copy to Corrupted folder");
 		}
 	}
 
@@ -1760,10 +1811,12 @@ public class Unlocks : MonoBehaviour
 		unlock10.upgrade = "KnockWeapons";
 		unlock9 = new Unlock("StrongFists", "Trait", false, num3, 0, num13);
 		unlock10 = this.AddUnlock(unlock9);
+		unlock10.cancellations.Add("AttacksOneDamage");
 		unlock10.categories.Add("Melee");
 		unlock10.upgrade = "StrongFists2";
 		unlock9 = new Unlock("StrongFists2", "Trait", false, 0, 0, num14);
 		unlock10 = this.AddUnlock(unlock9);
+		unlock10.cancellations.Add("AttacksOneDamage");
 		unlock10.categories.Add("Melee");
 		unlock10.isUpgrade = true;
 		unlock10.unavailable = true;
@@ -2318,6 +2371,7 @@ public class Unlocks : MonoBehaviour
 			unlock10.cancellations.Add("CantUseGuns");
 			unlock10.cancellations.Add("CantUseWeapons");
 			unlock10.cancellations.Add("CantUseWeapons2");
+			unlock10.cancellations.Add("StrongFists");
 			unlock10.categories.Add("Negative");
 			unlock10.categories.Add("Melee");
 			unlock10.categories.Add("Guns");
@@ -3352,6 +3406,8 @@ public class Unlocks : MonoBehaviour
 		{
 			unlock11 = new Unlock("BombMaker", "Item", true, 0, num9, num31);
 			unlock12 = this.AddUnlock(unlock11);
+			unlock12.onlyInCharacterCreation = true;
+			unlock12.freeItem = true;
 			unlock12.dcUnlock = true;
 		}
 		GameController.gameController.sessionDataBig.extraUnlocks.Clear();

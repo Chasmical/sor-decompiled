@@ -1004,7 +1004,7 @@ public class QuestMarker : NetworkBehaviour
 			}
 			if (this.gc.multiplayerMode)
 			{
-				this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(this.myObject.objectNetID, "MechPilot");
+				this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(this.myObject.objectNetID, "MechPilot", false);
 			}
 		}
 		if (this.mySprite != null)

@@ -3018,11 +3018,14 @@ public class ObjectReal : PlayfieldObject
 				if (buttonText == "CollectPart")
 				{
 					base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
-					this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
-					this.gc.audioHandler.Play(this, "Hack");
-					this.SpawnParticleEffect("Hack", this.tr.position);
-					this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-					this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+					if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly"))
+					{
+						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
+						this.gc.audioHandler.Play(this, "Hack");
+						this.SpawnParticleEffect("Hack", this.tr.position);
+						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+						this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+					}
 				}
 			}
 			else

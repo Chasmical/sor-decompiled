@@ -12082,7 +12082,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcCreateBigQuestMarker(NetworkInstanceId myPlayerID, string questMarkerType)
+	public void RpcCreateBigQuestMarker(NetworkInstanceId myPlayerID, string questMarkerType, bool extraVar)
 	{
 		if (!this.gc.serverPlayer)
 		{
@@ -12127,7 +12127,7 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			else if (questMarkerType == "Guard")
 			{
-				base.StartCoroutine(this.RpcCreateBigQuestMarker2(myPlayerID, questMarkerType));
+				base.StartCoroutine(this.RpcCreateBigQuestMarker2(myPlayerID, questMarkerType, extraVar));
 			}
 			else if (questMarkerType == "Firefighter")
 			{
@@ -12187,7 +12187,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
-	private IEnumerator RpcCreateBigQuestMarker2(NetworkInstanceId myPlayerID, string questMarkerType)
+	private IEnumerator RpcCreateBigQuestMarker2(NetworkInstanceId myPlayerID, string questMarkerType, bool extraVar)
 	{
 		if (questMarkerType == "Guard" && this.gc.playerAgent.bigQuest == "Guard" && myPlayerID != NetworkInstanceId.Invalid)
 		{
@@ -12200,13 +12200,24 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			this.gc.playerAgent.oma.NetworkbigQuestTarget1 = "x";
 			Agent myPlayer = myGo.GetComponent<Agent>();
-			if (!myPlayer.oma.guardTarget)
+			if (extraVar)
 			{
 				myPlayer.guardTargetKill = true;
 			}
 			else
 			{
 				myPlayer.bigQuestMarkerMustBeDiscovered = true;
+				myPlayer.guardTargetKill = true;
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent.oma.guardTarget && agent != myPlayer)
+					{
+						agent.guardTargetKill = false;
+						agent.oma.guardTarget = false;
+						myPlayer.bigQuestMarkerMustBeDiscovered = false;
+					}
+				}
 			}
 			if (!this.gc.quests.bigQuestObjectList.Contains(myPlayer))
 			{
@@ -23362,7 +23373,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcCreateBigQuestMarker called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcCreateBigQuestMarker(reader.ReadNetworkId(), reader.ReadString());
+		((ObjectMult)obj).RpcCreateBigQuestMarker(reader.ReadNetworkId(), reader.ReadString(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcRecreateQuestMarker(NetworkBehaviour obj, NetworkReader reader)
@@ -26107,7 +26118,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcUpdateQuest");
 	}
 
-	public void CallRpcCreateBigQuestMarker(NetworkInstanceId myPlayerID, string questMarkerType)
+	public void CallRpcCreateBigQuestMarker(NetworkInstanceId myPlayerID, string questMarkerType, bool extraVar)
 	{
 		if (!NetworkServer.active)
 		{
@@ -26121,6 +26132,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myPlayerID);
 		networkWriter.Write(questMarkerType);
+		networkWriter.Write(extraVar);
 		this.SendRPCInternal(networkWriter, 0, "RpcCreateBigQuestMarker");
 	}
 

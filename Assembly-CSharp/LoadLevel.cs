@@ -8023,19 +8023,15 @@ public class LoadLevel : MonoBehaviour
 							base.StartCoroutine(this.SpawnStartingFollowers(agent2, num, false, false));
 						}
 					}
-					bool flag = false;
-					bool flag2 = false;
 					if (agent2.statusEffects.hasTrait("Bodyguard") && (this.gc.sessionDataBig.curLevelActual == 1 || this.gc.challenges.Contains("NewCharacterEveryLevel")))
 					{
-						flag = true;
 						int num = 1;
-						base.StartCoroutine(this.SpawnStartingFollowers(agent2, num, flag, flag2));
+						base.StartCoroutine(this.SpawnStartingFollowers(agent2, num, true, false));
 					}
 					if (agent2.statusEffects.hasSpecialAbility("MechTransform"))
 					{
-						flag2 = true;
 						int num = 1;
-						base.StartCoroutine(this.SpawnStartingFollowers(agent2, num, flag, flag2));
+						base.StartCoroutine(this.SpawnStartingFollowers(agent2, num, false, true));
 					}
 				}
 			}

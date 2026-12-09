@@ -148,12 +148,12 @@ public class LevelFeelings : MonoBehaviour
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					Agent agent2 = this.gc.playerAgentList[j];
-					if (agent2.agentName == "Cop" || agent2.enforcer || agent2.statusEffects.hasTrait("MustPayCops") || agent2.bigQuest == "Courier" || agent2.bigQuest == "Guard")
+					if (agent2.agentName == "Cop" || agent2.enforcer || agent2.agentName == "MechPilot" || agent2.statusEffects.hasTrait("MustPayCops") || agent2.statusEffects.hasSpecialAbility("MechTransform") || agent2.bigQuest == "Courier" || agent2.bigQuest == "Guard")
 					{
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("Cop") || this.gc.networkManagerExtra.nextCharacter.Contains("Courier") || this.gc.networkManagerExtra.nextCharacter.Contains("Guard")))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("Cop") || this.gc.networkManagerExtra.nextCharacter.Contains("Courier") || this.gc.networkManagerExtra.nextCharacter.Contains("Guard") || this.gc.networkManagerExtra.nextCharacter.Contains("MechPilot")))
 				{
 					flag = false;
 				}

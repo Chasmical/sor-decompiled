@@ -5173,7 +5173,7 @@ public class InvDatabase : MonoBehaviour
 			InvItem invItem = this.InvItemList[i];
 			if (invItem.invItemName == "OilContainer")
 			{
-				if (this.agent.mechFilled)
+				if (this.agent.statusEffects.hasTrait("OilRestoresHealth"))
 				{
 					invItem.isWeapon = false;
 					invItem.Categories.Add("Usable");

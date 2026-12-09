@@ -91,6 +91,13 @@ public class SaveGame : MonoBehaviour
 		{
 		}
 		invItem.noRefills = myItem.noRefills;
+		try
+		{
+			invItem.cantStoreInATMMachine = myItem.cantStoreInATMMachine;
+		}
+		catch
+		{
+		}
 		invItem.itemType = myItem.itemType;
 		invItem.weaponCode = myItem.weaponCode;
 		invItem.specificChunk = myItem.specificChunk;
@@ -274,6 +281,13 @@ public class SaveGame : MonoBehaviour
 		{
 		}
 		invItemLight.noRefills = myItem.noRefills;
+		try
+		{
+			invItemLight.cantStoreInATMMachine = myItem.cantStoreInATMMachine;
+		}
+		catch
+		{
+		}
 		invItemLight.itemType = myItem.itemType;
 		invItemLight.weaponCode = myItem.weaponCode;
 		invItemLight.specificChunk = myItem.specificChunk;
@@ -1479,6 +1493,7 @@ public class SaveGame : MonoBehaviour
 		}
 		if (foundFile)
 		{
+			FileStream fileStream = null;
 			try
 			{
 				SaveGameData saveGameData = null;
@@ -1494,7 +1509,7 @@ public class SaveGame : MonoBehaviour
 						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text3 + text2, FileMode.Open);
+					fileStream = File.Open(text3 + text2, FileMode.Open);
 					saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -2127,11 +2142,33 @@ public class SaveGame : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load SavedGame, Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text2, text + ".dat", saveSlotText);
 					this.Load(true, isMultiplayer);
 				}
 				else
 				{
 					Debug.LogError("Failed to Load Saved Game!");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text2, text + "2.dat", saveSlotText);
 				}
 			}
 		}
@@ -2158,6 +2195,7 @@ public class SaveGame : MonoBehaviour
 		}
 		if (foundFile)
 		{
+			FileStream fileStream = null;
 			try
 			{
 				SaveGameData saveGameData;
@@ -2173,7 +2211,7 @@ public class SaveGame : MonoBehaviour
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
+					fileStream = File.Open(text2 + text, FileMode.Open);
 					saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -2184,11 +2222,33 @@ public class SaveGame : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load SavedGameClient, Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text, "SavedGameClient.dat", saveSlotText);
 					this.LoadClient(true);
 				}
 				else
 				{
 					Debug.LogError("Failed to Load Saved Game!");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text, "BackupSavedGameClient2.dat", saveSlotText);
 				}
 			}
 		}

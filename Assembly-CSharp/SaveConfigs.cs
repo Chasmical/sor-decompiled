@@ -220,6 +220,7 @@ public class SaveConfigs : MonoBehaviour
 		this.loadedConfig = true;
 		if (foundFile)
 		{
+			FileStream fileStream = null;
 			try
 			{
 				if (this.gc.consoleVersion && !this.gc.fakeConsole)
@@ -229,7 +230,7 @@ public class SaveConfigs : MonoBehaviour
 				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text + text2, FileMode.Open);
+					fileStream = File.Open(text + text2, FileMode.Open);
 					configSaveData = (ConfigSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -239,11 +240,33 @@ public class SaveConfigs : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Config Data for " + configName + ", Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text2, configName + ".dat", string.Empty);
 					this.LoadConfig(configName, true);
 				}
 				else
 				{
 					Debug.LogError("Failed to Load Config Data for " + configName + "!");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text2, configName + "2.dat", string.Empty);
 				}
 			}
 		}

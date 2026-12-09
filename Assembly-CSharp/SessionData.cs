@@ -2028,7 +2028,6 @@ public class SessionData : MonoBehaviour
 		{
 			if (myAgent.statusEffects.hasTrait("BigCollider"))
 			{
-				myAgent.agentCollider.radius = 0.4f;
 				myAgent.bigCollider = true;
 			}
 		}

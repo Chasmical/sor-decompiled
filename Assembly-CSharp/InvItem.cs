@@ -96,6 +96,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool noRefills;
 
+	public bool cantStoreInATMMachine;
+
 	public string itemType;
 
 	public weaponType weaponCode;
@@ -700,6 +702,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
 			this.goesInToolbar = true;
+			this.cantStoreInATMMachine = true;
 			if (!notNew)
 			{
 				try
@@ -1438,6 +1441,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.cantDropSpecificCharacter = "Demolitionist";
 			this.characterExclusiveSpecificCharacter = "Demolitionist";
+			this.cantStoreInATMMachine = true;
 			this.cantBeCloned = true;
 			break;
 		case "BombTrigger":
@@ -1454,6 +1458,8 @@ public class InvItem : IComparable<InvItem>
 			this.goesInToolbar = true;
 			this.cantDropSpecificCharacter = "Demolitionist";
 			this.characterExclusiveSpecificCharacter = "Demolitionist";
+			this.cantStoreInATMMachine = true;
+			this.cantBeCloned = true;
 			break;
 		case "Boombox":
 			this.LoadItemSprite("Boombox");
@@ -2134,6 +2140,7 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 1;
 			this.incendiaryDamage = true;
 			this.goesInToolbar = true;
+			this.cantStoreInATMMachine = true;
 			break;
 		case "RemoteControl":
 			this.LoadItemSprite("RemoteControl");

@@ -2084,7 +2084,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			bullet.agent = agent;
 			bullet.cameFromCollider = agent.agentColliderNormal;
-			if (bullet.bulletType == bulletStatus.Water2 || bullet.bulletType == bulletStatus.ZombieSpit)
+			if (bullet.bulletType == bulletStatus.Water2 || bullet.bulletType == bulletStatus.ZombieSpit || bullet.bulletType == bulletStatus.Laser)
 			{
 				bullet.cameFromWeapon = agent.inventory.equippedSpecialAbility.invItemName;
 			}

@@ -404,13 +404,14 @@ public class ReadChunks : MonoBehaviour
 		}
 		if (File.Exists(text + "/Chunks/" + myFileName + ".dat"))
 		{
+			FileStream fileStream = null;
 			try
 			{
 				ChunkData chunkData = null;
 				if (!this.gc.switchVersion)
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text + "/Chunks/" + myFileName + ".dat", FileMode.Open);
+					fileStream = File.Open(text + "/Chunks/" + myFileName + ".dat", FileMode.Open);
 					chunkData = (ChunkData)binaryFormatter.Deserialize(fileStream);
 					Debug.LogError(chunkData.chunkName);
 					fileStream.Close();
@@ -422,11 +423,33 @@ public class ReadChunks : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Chunk, Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(myFileName, myFileName + ".dat", string.Empty);
 					this.LoadChunk(true, myFileName);
 				}
 				else
 				{
 					Debug.LogError("Failed to Load Chunk!");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(myFileName, "Backup" + myFileName + ".dat", string.Empty);
 				}
 			}
 		}

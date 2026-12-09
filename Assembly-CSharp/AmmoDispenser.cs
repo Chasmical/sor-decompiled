@@ -176,7 +176,7 @@ public class AmmoDispenser : ObjectReal
 		{
 			this.buttons.Add("RefillGun");
 			this.buttonPrices.Add(0);
-			if (this.interactingAgent.mechFilled)
+			if (this.interactingAgent.statusEffects.hasTrait("OilRestoresHealth"))
 			{
 				InvItem invItem = new InvItem();
 				invItem.invItemName = "OilContainer";

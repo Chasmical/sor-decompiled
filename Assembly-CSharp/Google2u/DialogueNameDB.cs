@@ -120,11 +120,11 @@ namespace Google2u
 			"Demolitionist_Win2", "Demolitionist_Win3", "NA_DemolitionistCrowdWin1", "Demolitionist_Win4", "Alien_Win1", "NA_AlienCrowdWin1", "Alien_Win2", "NA_AlienCrowdWin2", "Alien_Win3", "NA_AlienCrowdWin3",
 			"RobotPlayer_Interact_1", "Courier_Interact_1", "Demolitionist_Interact_1", "MechPilot_Interact_1", "Alien_InteractB_1", "NA_ElevatorWontGoUpBodyguard", "Musician_InteractHB_1", "Musician_InteractB_1", "Bouncer_InteractHB_1", "Guard_InteractHB_1",
 			"Courier_InteractHB_1", "Alien_InteractHB_1", "Demolitionist_InteractHB_1", "MechPilot_InteractHB_1", "NA_MindControlInteract", "NA_MindControlInteract2", "NA_OtherPlayerDelivering", "NA_DeliverySuccess", "NA_DeliveryFail", "NA_DeliveryFail2",
-			"NA_UsedDeliveryApp", "NA_SomeoneHasPackage", "NA_NoDeliveryNoAgentsNeed", "NA_NoDeliveryATMDestroyed", "NA_NoDeliveryATMReady", "NA_DeliveriesDone", "NA_DeliveriesDone2", "NA_DeliverySuccessNext", "NA_PackageNotForYou", "NA_StartGuardSequence",
-			"NA_CantAttack", "NA_CantTransformMech", "NA_MechNeedsOil", "NA_NeedMoreOilForMech", "NA_CantUseBombTrigger", "NA_CantHealOil", "NA_OnlyOilGivesHealth", "NA_CantFit", "NA_CantTeleportTrait", "NA_ThanksForGuarding",
-			"NA_BodyguardedMutiny", "NA_BodyguardedSorryMutiny", "NA_BodyguardedNeedUseToilet", "NA_BodyguardedNeedUseToilet2", "NA_BodyguardedNeedGetSupplies", "NA_BodyguardedNeedGetSupplies2", "NA_BodyguardedNeedGetDrugs", "NA_BodyguardedNeedGetDrugs2", "NA_BodyguardedNeedGetDrink", "NA_BodyguardedNeedGetDrink2",
-			"NA_BodyguardedNeedUseATM", "NA_BodyguardedNeedUseATM2", "NA_BodyguardedCompleteUseToilet", "NA_BodyguardedCompleteGetSupplies", "NA_BodyguardedCompleteGetDrugs", "NA_BodyguardedCompleteGetDrink", "NA_BodyguardedCompleteUseATM", "NA_CantMechTransformPossessing", "NA_CantReviveNoBlood", "NA_CantMechTransformOnDoor",
-			"NA_CantMechUseAugmentationBooth", "NA_AreYouSure", "N_CopBotAnnoyed", "N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese", "testdialogue"
+			"NA_UsedDeliveryApp", "NA_SomeoneHasPackage", "NA_NoDeliveryNoAgentsNeed", "NA_NoDeliveryATMDestroyed", "NA_NoDeliveryATMBusted", "NA_NoDeliveryATMReady", "NA_DeliveriesDone", "NA_DeliveriesDone2", "NA_DeliverySuccessNext", "NA_PackageNotForYou",
+			"NA_StartGuardSequence", "NA_CantAttack", "NA_CantTransformMech", "NA_MechNeedsOil", "NA_NeedMoreOilForMech", "NA_CantUseBombTrigger", "NA_CantHealOil", "NA_OnlyOilGivesHealth", "NA_CantFit", "NA_CantTeleportTrait",
+			"NA_ThanksForGuarding", "NA_BodyguardedMutiny", "NA_BodyguardedSorryMutiny", "NA_BodyguardedNeedUseToilet", "NA_BodyguardedNeedUseToilet2", "NA_BodyguardedNeedGetSupplies", "NA_BodyguardedNeedGetSupplies2", "NA_BodyguardedNeedGetDrugs", "NA_BodyguardedNeedGetDrugs2", "NA_BodyguardedNeedGetDrink",
+			"NA_BodyguardedNeedGetDrink2", "NA_BodyguardedNeedUseATM", "NA_BodyguardedNeedUseATM2", "NA_BodyguardedCompleteUseToilet", "NA_BodyguardedCompleteGetSupplies", "NA_BodyguardedCompleteGetDrugs", "NA_BodyguardedCompleteGetDrink", "NA_BodyguardedCompleteUseATM", "NA_CantMechTransformPossessing", "NA_CantReviveNoBlood",
+			"NA_CantMechTransformOnDoor", "NA_CantMechUseAugmentationBooth", "NA_AreYouSure", "N_CopBotAnnoyed", "N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese", "testdialogue"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1321,6 +1321,7 @@ namespace Google2u
 			NA_SomeoneHasPackage,
 			NA_NoDeliveryNoAgentsNeed,
 			NA_NoDeliveryATMDestroyed,
+			NA_NoDeliveryATMBusted,
 			NA_NoDeliveryATMReady,
 			NA_DeliveriesDone,
 			NA_DeliveriesDone2,

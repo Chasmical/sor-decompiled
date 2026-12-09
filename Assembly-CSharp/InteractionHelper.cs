@@ -59,6 +59,8 @@ public class InteractionHelper : MonoBehaviour
 
 	private bool doRefresh;
 
+	private Vector2 previousFixedPos;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -690,6 +692,7 @@ public class InteractionHelper : MonoBehaviour
 							this.doorStuck = null;
 							this.doorStuckDist = 9999f;
 							this.agent.agentCollider.radius = 0.24f;
+							this.agent.doorStuck = 0;
 							if (this.doorStuckList.Count > 0)
 							{
 								float num = 9999f;
@@ -1191,63 +1194,108 @@ public class InteractionHelper : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		if (this.agent.bigCollider && this.doorStuck != null && this.agent.agentSpriteTransform.localScale.x <= 1f)
+		if (this.agent.bigCollider)
 		{
-			this.doorStuckDist = Vector2.Distance(this.tr.position, this.doorStuck.tr.position);
-			bool flag = true;
-			if (this.doorStuck.isDoor)
+			if (this.doorStuck != null && this.agent.agentSpriteTransform.localScale.x <= 1f)
 			{
-				if (!this.doorStuck.GetComponent<Door>().open && !this.doorStuck.destroyed)
+				this.doorStuckDist = Vector2.Distance(this.tr.position, this.doorStuck.tr.position);
+				bool flag = true;
+				if (this.doorStuck.isDoor)
+				{
+					if (!this.doorStuck.GetComponent<Door>().open && !this.doorStuck.destroyed)
+					{
+						flag = false;
+					}
+				}
+				else if (this.doorStuck.isWindow && !this.doorStuck.destroyed)
 				{
 					flag = false;
 				}
-			}
-			else if (this.doorStuck.isWindow && !this.doorStuck.destroyed)
-			{
-				flag = false;
-			}
-			if (flag)
-			{
-				if (this.doorStuck.direction == "N" || this.doorStuck.direction == "S")
+				if (flag)
 				{
-					Vector3 vector = new Vector3(this.doorStuck.tr.position.x + 0.64f, this.doorStuck.tr.position.y, this.doorStuck.tr.position.z);
-					Vector3 vector2 = new Vector3(this.doorStuck.tr.position.x - 0.64f, this.doorStuck.tr.position.y, this.doorStuck.tr.position.z);
-					if (!this.gc.tileInfo.IsOverlapping(vector, "Wall") || !this.gc.tileInfo.IsOverlapping(vector2, "Wall"))
+					if (this.doorStuck.direction == "N" || this.doorStuck.direction == "S")
 					{
-						flag = false;
+						Vector3 vector = new Vector3(this.doorStuck.tr.position.x + 0.64f, this.doorStuck.tr.position.y, this.doorStuck.tr.position.z);
+						Vector3 vector2 = new Vector3(this.doorStuck.tr.position.x - 0.64f, this.doorStuck.tr.position.y, this.doorStuck.tr.position.z);
+						if (!this.gc.tileInfo.IsOverlapping(vector, "Wall") || !this.gc.tileInfo.IsOverlapping(vector2, "Wall"))
+						{
+							flag = false;
+						}
+					}
+					else
+					{
+						Vector3 vector3 = new Vector3(this.doorStuck.tr.position.x, this.doorStuck.tr.position.y + 0.64f, this.doorStuck.tr.position.z);
+						Vector3 vector4 = new Vector3(this.doorStuck.tr.position.x, this.doorStuck.tr.position.y - 0.64f, this.doorStuck.tr.position.z);
+						if (!this.gc.tileInfo.IsOverlapping(vector3, "Wall") || !this.gc.tileInfo.IsOverlapping(vector4, "Wall"))
+						{
+							flag = false;
+						}
 					}
 				}
-				else
+				if (flag)
 				{
-					Vector3 vector3 = new Vector3(this.doorStuck.tr.position.x, this.doorStuck.tr.position.y + 0.64f, this.doorStuck.tr.position.z);
-					Vector3 vector4 = new Vector3(this.doorStuck.tr.position.x, this.doorStuck.tr.position.y - 0.64f, this.doorStuck.tr.position.z);
-					if (!this.gc.tileInfo.IsOverlapping(vector3, "Wall") || !this.gc.tileInfo.IsOverlapping(vector4, "Wall"))
+					if (this.doorStuck.direction == "N" || this.doorStuck.direction == "S")
 					{
-						flag = false;
+						if (this.agent.tr.position.y > this.doorStuck.tr.position.y)
+						{
+							this.agent.doorStuck = 1;
+							if (this.previousFixedPos.y > this.agent.tr.position.y && this.agent.tr.position.y - this.doorStuck.tr.position.y < 0.52f)
+							{
+								this.agent.tr.position = new Vector2(this.agent.tr.position.x, this.previousFixedPos.y);
+							}
+						}
+						else
+						{
+							this.agent.doorStuck = 2;
+							if (this.previousFixedPos.y < this.agent.tr.position.y && this.doorStuck.tr.position.y - this.agent.tr.position.y < 0.24f)
+							{
+								this.agent.tr.position = new Vector2(this.agent.tr.position.x, this.previousFixedPos.y);
+							}
+						}
+					}
+					else if (this.doorStuck.direction == "E" || this.doorStuck.direction == "W")
+					{
+						if (this.agent.tr.position.x > this.doorStuck.tr.position.x)
+						{
+							this.agent.doorStuck = 3;
+							if (this.previousFixedPos.x > this.agent.tr.position.x && this.agent.tr.position.x - this.doorStuck.tr.position.x < 0.32f)
+							{
+								this.agent.tr.position = new Vector2(this.previousFixedPos.x, this.agent.tr.position.y);
+							}
+						}
+						else
+						{
+							this.agent.doorStuck = 4;
+							if (this.previousFixedPos.x < this.agent.tr.position.x && this.doorStuck.tr.position.x - this.agent.tr.position.x < 0.32f)
+							{
+								this.agent.tr.position = new Vector2(this.previousFixedPos.x, this.agent.tr.position.y);
+							}
+						}
+					}
+					float num = 0.44f;
+					if (this.doorStuckDist <= num && this.agent.doorStuck == 0)
+					{
+						this.agent.doorStuck = 0;
+						if (this.agent.melee.attackAnimPlaying)
+						{
+							this.agent.tr.position = this.agent.previousPosition;
+						}
+					}
+					else if (this.doorStuckDist > num && this.agent.doorStuck != 0)
+					{
+						this.agent.doorStuck = 0;
 					}
 				}
-			}
-			if (flag)
-			{
-				float num = 0.44f;
-				float num2 = 0.5f;
-				if (this.doorStuckDist <= num && this.agent.agentCollider.radius == 0.24f)
+				else if (this.agent.agentCollider.radius != 0.24f || this.agent.doorStuck != 0)
 				{
-					this.agent.agentCollider.radius = num2;
-					if (this.agent.melee.attackAnimPlaying)
-					{
-						this.agent.tr.position = this.agent.previousPosition;
-					}
-				}
-				else if (this.doorStuckDist > num && this.agent.agentCollider.radius == num2)
-				{
-					this.agent.agentCollider.radius = 0.24f;
+					this.agent.doorStuck = 0;
 				}
 			}
-			else if (this.agent.agentCollider.radius != 0.24f)
+			else
 			{
-				this.agent.agentCollider.radius = 0.24f;
+				this.agent.doorStuck = 0;
 			}
+			this.previousFixedPos = this.agent.tr.position;
 		}
 	}
 }

@@ -98,6 +98,8 @@ public class InvItemLight
 
 	public bool noRefills;
 
+	public bool cantStoreInATMMachine;
+
 	public string itemType;
 
 	public weaponType weaponCode;

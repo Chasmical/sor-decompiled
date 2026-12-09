@@ -389,6 +389,10 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			return false;
 		}
+		if ((myUnlock.unlockName == "StrongFists" || myUnlock.unlockName == "StrongFists2") && this.agent.statusEffects.hasTrait("AttacksOneDamage"))
+		{
+			return false;
+		}
 		if ((myUnlock.unlockName == "MoreFollowers" || myUnlock.unlockName == "FollowersExtraHealth" || myUnlock.unlockName == "MoreFollowersLessDamageToPlayer" || myUnlock.unlockName == "MoreFollowersCauseMoreDamage" || myUnlock.unlockName == "HealthItemsGiveFollowersExtraHealth" || myUnlock.unlockName == "MedicalProfessional" || myUnlock.unlockName == "MoreFollowers" || myUnlock.unlockName == "ZombieArmy") && this.agent.statusEffects.hasTrait("NoFollowers") && !this.agent.statusEffects.hasTrait("StartWithFollowers") && !this.agent.statusEffects.hasTrait("StartWithFollowers2"))
 		{
 			return false;
@@ -3667,6 +3671,16 @@ public class ScrollingMenu : MonoBehaviour
 				this.agent.agentInvDatabase.AddItemOrDrop(invItem);
 				this.agent.inventory.DontPlayPickupSounds(false);
 				this.gc.audioHandler.Play(this.agent, "UseItemTeleporter");
+				if (invItem.invItemName == "BombMaker" && !this.agent.agentInvDatabase.HasItem("BombTrigger"))
+				{
+					invItem = new InvItem();
+					invItem.invItemName = "BombTrigger";
+					invItem.SetupDetails(false);
+					invItem.invItemCount = invItem.initCount;
+					this.agent.inventory.DontPlayPickupSounds(true);
+					this.agent.agentInvDatabase.AddItemOrDrop(invItem);
+					this.agent.inventory.DontPlayPickupSounds(false);
+				}
 			}
 			else
 			{

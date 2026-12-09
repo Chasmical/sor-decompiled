@@ -545,7 +545,7 @@ public class ATMMachine : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (item.questItem || !(item.invItemName != "Money") || item.itemValue == 0 || item.CantDrop(this.interactingAgent) || !(item.invItemName != "Syringe"))
+		if (item.questItem || !(item.invItemName != "Money") || item.itemValue == 0 || item.CantDrop(this.interactingAgent) || item.cantStoreInATMMachine)
 		{
 			return false;
 		}
@@ -778,7 +778,7 @@ public class ATMMachine : ObjectReal
 					myPlayer.oma.NetworkbigQuestTarget1 = "x";
 					if (this.gc.multiplayerMode)
 					{
-						this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Courier");
+						this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Courier", false);
 					}
 					agent2.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(agent2, myPlayer);
 				}

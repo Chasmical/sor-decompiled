@@ -622,6 +622,11 @@ public class ItemFunctions
 						this.gc.audioHandler.Play(agent, "CantDo");
 						agent.SayDialogue("NoDeliveryATMDestroyed");
 					}
+					else if (!atmmachine.functional)
+					{
+						this.gc.audioHandler.Play(agent, "CantDo");
+						agent.SayDialogue("NoDeliveryATMBusted");
+					}
 					else if (atmmachine.readyForDelivery)
 					{
 						this.gc.audioHandler.Play(agent, "CantDo");
@@ -901,7 +906,7 @@ public class ItemFunctions
 			}
 			break;
 		case "OilContainer":
-			if (agent.mechFilled)
+			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
 			{
 				int num26 = (int)(agent.healthMax - agent.health);
 				int num27 = (int)agent.health;

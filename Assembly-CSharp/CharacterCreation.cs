@@ -6397,6 +6397,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 		SaveCharacterData saveCharacterData = null;
 		this.gc.mainGUI.characterSelectScript.attemptedCharacterLoad[slotNum] = true;
+		FileStream fileStream = null;
 		if (foundFile)
 		{
 			try
@@ -6408,7 +6409,7 @@ public class CharacterCreation : MonoBehaviour
 				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text2 + text3, FileMode.Open);
+					fileStream = File.Open(text2 + text3, FileMode.Open);
 					saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -6418,11 +6419,34 @@ public class CharacterCreation : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Character Data for " + text + ", Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text3, text + ".dat", string.Empty);
 					this.LoadCharacterLight(slotNum, true);
 				}
 				else
 				{
 					Debug.LogError("Failed to Load Character Data for " + text + "!");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text3, text + "2.dat", string.Empty);
+					this.LoadCharacterLight(slotNum, true);
 				}
 			}
 		}
@@ -6489,6 +6513,7 @@ public class CharacterCreation : MonoBehaviour
 		this.loadedCharacter = true;
 		if (foundFile)
 		{
+			FileStream fileStream = null;
 			try
 			{
 				if (this.gc.consoleVersion && !this.gc.fakeConsole)
@@ -6498,7 +6523,7 @@ public class CharacterCreation : MonoBehaviour
 				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text + text2, FileMode.Open);
+					fileStream = File.Open(text + text2, FileMode.Open);
 					saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -6508,11 +6533,33 @@ public class CharacterCreation : MonoBehaviour
 				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Character Data for " + characterName + ", Trying Backup");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text2, characterName + ".dat", string.Empty);
 					this.LoadCharacter(characterName, true);
 				}
 				else
 				{
 					Debug.LogError("Failed to Load Character Data for " + characterName + "!");
+					try
+					{
+						if (fileStream != null)
+						{
+							fileStream.Close();
+						}
+					}
+					catch
+					{
+					}
+					this.gc.unlocks.CopyToCorrupted(text2, characterName + "2.dat", string.Empty);
 					this.OpenNotification("CantLoadCharacterData");
 				}
 			}

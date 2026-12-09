@@ -685,6 +685,8 @@ public class Agent : PlayfieldObject
 
 	public bool cantBeBountyHunter;
 
+	public int doorStuck;
+
 	public int deliveriesMade;
 
 	public int laserAmmo = -1;
@@ -1942,6 +1944,7 @@ public class Agent : PlayfieldObject
 		this.stomping2 = false;
 		this.mechPilotTarget = false;
 		this.cantBeBountyHunter = false;
+		this.doorStuck = 0;
 		this.deliveriesMade = 0;
 		this.laserAmmo = -1;
 		this.previousIdentifierAgentID = 0;
@@ -6813,7 +6816,7 @@ public class Agent : PlayfieldObject
 	public bool CanCommandAttack(Agent curAgent, Agent otherAgent)
 	{
 		relStatus relCode = curAgent.relationships.GetRelCode(otherAgent);
-		return (!curAgent.mustFlee || curAgent.slaveOwners.Count != 0) && (curAgent.following == otherAgent && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive));
+		return (!curAgent.mustFlee || curAgent.slaveOwners.Count != 0) && (curAgent.following == otherAgent && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive) && !curAgent.oma.bodyGuarded);
 	}
 
 	public int FindNumFollowingCanAttack(Agent myAgent)
@@ -6833,7 +6836,7 @@ public class Agent : PlayfieldObject
 	public bool CanCommandStandGuard(Agent curAgent, Agent otherAgent)
 	{
 		relStatus relCode = curAgent.relationships.GetRelCode(otherAgent);
-		return (curAgent.following == otherAgent || curAgent.employer == otherAgent) && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive);
+		return (curAgent.following == otherAgent || curAgent.employer == otherAgent) && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive) && !curAgent.oma.bodyGuarded;
 	}
 
 	public int FindNumFollowingCanStandGuard(Agent myAgent)
@@ -8248,6 +8251,10 @@ public class Agent : PlayfieldObject
 			if (this.brain.Goals.Count > 0)
 			{
 				this.brain.RemoveAllSubgoals(this.brain.Goals[0]);
+			}
+			if (this.brain.Goals.Count > 0)
+			{
+				this.brain.Goals[0].Terminate();
 			}
 			this.brain.Goals.Clear();
 			this.inCombat = false;
@@ -11161,6 +11168,14 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public void BodyguardedSorryMutiny()
+	{
+		this.relationships.SetRel(this.employer, "Aligned");
+		this.SayDialogue("BodyguardedSorryMutiny", true);
+		this.bodyguardedWantsRevenge = false;
+		this.ResetBodyguarded();
+	}
+
 	public IEnumerator JobTransition()
 	{
 		this.jobTransitioning = true;
@@ -11221,6 +11236,10 @@ public class Agent : PlayfieldObject
 			}
 		}
 		else if ((otherAgent.guardTargetKill && !otherAgent.oma.guardTarget && this.bigQuest == "Guard") || (this.guardTargetKill && !this.oma.guardTarget && otherAgent.bigQuest == "Guard"))
+		{
+			return true;
+		}
+		if ((otherAgent.bigQuestType == "MechPilot" && this.bigQuest == "MechPilot") || (this.bigQuestType == "MechPilot" && otherAgent.bigQuest == "MechPilot"))
 		{
 			return true;
 		}
@@ -11460,7 +11479,7 @@ public class Agent : PlayfieldObject
 							agent2.inventory.DontPlayPickupSounds(false);
 							if (this.gc.multiplayerMode)
 							{
-								this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Firefighter");
+								this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Firefighter", false);
 							}
 							Debug.Log("Set Arsonist: " + agent2);
 						}

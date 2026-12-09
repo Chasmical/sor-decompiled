@@ -867,6 +867,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.quests.guardTargetAssigned = false;
 		this.gc.quests.numGuardSequence = 0;
 		this.gc.quests.createdAssassinTargets = false;
+		this.gc.quests.guardTargetCheck = false;
 		this.gc.quests.questTriesTotal = 4;
 		this.gc.quests.totalQuests = 4;
 		this.gc.quests.oneQuest = string.Empty;
@@ -1205,7 +1206,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_32FD;
+					goto IL_330E;
 				}
 			}
 			try
@@ -1229,7 +1230,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_32FD:
+			IL_330E:
 			if (this.gc.fourPlayerMode)
 			{
 				try

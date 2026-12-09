@@ -274,6 +274,10 @@ public class Hole : PlayfieldObject
 						{
 							component.brain.RemoveAllSubgoals(component.brain.Goals[0]);
 						}
+						if (component.brain.Goals.Count > 0)
+						{
+							component.brain.Goals[0].Terminate();
+						}
 						if (this.gc.serverPlayer)
 						{
 							component.brain.Goals.Clear();
