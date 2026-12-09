@@ -8387,7 +8387,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
 				if (characterName == "Custom")
 				{
-					string[] array = new string[this.agent.statusEffects.TraitList.Count];
+					string[] array = new string[this.gc.sessionDataBig.customData1.traits.Count];
 					for (int i = 0; i < this.gc.sessionDataBig.customData1.traits.Count; i++)
 					{
 						array[i] = this.gc.sessionDataBig.customData1.traits[i];

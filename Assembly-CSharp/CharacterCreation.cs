@@ -2361,7 +2361,7 @@ public class CharacterCreation : MonoBehaviour
 						this.RemoveFromList("Items", buttonHelper.scrollingButtonType);
 					}
 				}
-				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButton");
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
 			}
 			else
 			{
@@ -2378,7 +2378,7 @@ public class CharacterCreation : MonoBehaviour
 					spriteState2.highlightedSprite = myButton.solidObjectButtonSelected;
 					myButton.button.spriteState = spriteState2;
 					this.AddToList("Items", myButton.scrollingButtonType);
-					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButton");
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
 				}
 				else
 				{
@@ -2387,7 +2387,7 @@ public class CharacterCreation : MonoBehaviour
 					spriteState3.highlightedSprite = myButton.solidObjectButton;
 					myButton.button.spriteState = spriteState3;
 					this.RemoveFromList("Items", myButton.scrollingButtonType);
-					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButton");
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
 				}
 			}
 		}
@@ -2406,7 +2406,7 @@ public class CharacterCreation : MonoBehaviour
 						this.RemoveFromList("Traits", buttonHelper2.scrollingButtonType);
 					}
 				}
-				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButton");
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
 			}
 			else
 			{
@@ -2431,7 +2431,7 @@ public class CharacterCreation : MonoBehaviour
 					spriteState5.highlightedSprite = myButton.solidObjectButtonSelected;
 					myButton.button.spriteState = spriteState5;
 					this.AddToList("Traits", myButton.scrollingButtonType);
-					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButton");
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
 				}
 				else
 				{
@@ -2440,7 +2440,7 @@ public class CharacterCreation : MonoBehaviour
 					spriteState6.highlightedSprite = myButton.solidObjectButton;
 					myButton.button.spriteState = spriteState6;
 					this.RemoveFromList("Traits", myButton.scrollingButtonType);
-					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButton");
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
 				}
 			}
 		}
@@ -2466,7 +2466,7 @@ public class CharacterCreation : MonoBehaviour
 				spriteState8.highlightedSprite = myButton.solidObjectButtonSelected;
 				myButton.button.spriteState = spriteState8;
 				this.abilityChosen = myButton.scrollingButtonType;
-				this.gc.audioHandler.PlayMust(this.agent, "ClickButton");
+				this.gc.audioHandler.PlayMust(this.agent, "ClickButtonMenu");
 			}
 			else
 			{
@@ -2475,7 +2475,7 @@ public class CharacterCreation : MonoBehaviour
 				spriteState9.highlightedSprite = myButton.solidObjectButton;
 				myButton.button.spriteState = spriteState9;
 				this.abilityChosen = string.Empty;
-				this.gc.audioHandler.PlayMust(this.agent, "ClickButton");
+				this.gc.audioHandler.PlayMust(this.agent, "ClickButtonMenu");
 			}
 		}
 		this.CreatePointTallyText();

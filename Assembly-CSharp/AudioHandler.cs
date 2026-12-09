@@ -1895,6 +1895,11 @@ public class AudioHandler : MonoBehaviour
 				flag = true;
 				flag2 = true;
 				break;
+			case "ClickButtonMenu":
+				text = "ClickButton";
+				flag = true;
+				flag2 = true;
+				break;
 			case "PickUp":
 				text = this.gc.Choose<string>("PickUp1", "PickUp2", new string[] { "PickUp3" });
 				flag = true;

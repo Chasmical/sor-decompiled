@@ -710,6 +710,8 @@ public class Unlocks : MonoBehaviour
 		unlock3 = new Unlock("Toss", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Wrestler");
+		unlock4.cancellations.Add("Diminutive");
+		unlock4.cancellations.Add("CantUseWeapons2");
 		unlock3 = new Unlock("WerewolfLunge", "Ability", false, 0, 0, num15);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Werewolf");
@@ -894,6 +896,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("TheLaw", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Cop");
+		unlock6.cancellations.Add("Naked");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("CantSpeakEnglish", "Trait", false, 0, 0, num21);
 		unlock6 = this.AddUnlock(unlock5);
@@ -918,11 +921,14 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("Naked", "Trait", false, 0, 0, num20);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("ShapeShifter");
+		unlock6.cancellations.Add("Likeable");
+		unlock6.cancellations.Add("TheLaw");
 		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Diminutive", "Trait", false, 0, 0, num21);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("ShapeShifter");
+		unlock6.cancellations.Add("Toss");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("ArtOfTheDeal", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
@@ -951,6 +957,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("CantUseWeapons2", "Trait", false, 0, 0, num22);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Werewolf");
+		unlock6.cancellations.Add("Toss");
 		unlock6.cancellations.Add("CantUseGuns");
 		unlock6.cancellations.Add("CantUseWeapons");
 		unlock6.onlyInCharacterCreation = true;
@@ -991,6 +998,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Bartender");
 		unlock6.cancellations.Add("Unlikeable");
+		unlock6.cancellations.Add("Naked");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Addict", "Trait", false, 0, 0, num22);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1129,7 +1137,7 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("WallBypasser", "Item", false, num3, num8, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("HologramItem");
-		unlock7 = new Unlock("SafeBuster", "Item", false, num3, num8, num26);
+		unlock7 = new Unlock("SafeBuster", "Item", false, num3, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("WindowCutter");
 		unlock7 = new Unlock("SlaveHelmetRemover", "Item", false, num, num6, num25);
@@ -1207,7 +1215,7 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("GhostBlaster", "Item", true, 0, num8, num27);
 		unlock8 = this.AddUnlock(unlock7);
-		unlock7 = new Unlock("SafeCrackingTool", "Item", true, 0, num7, num26);
+		unlock7 = new Unlock("SafeCrackingTool", "Item", true, 0, num8, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("Translator", "Item", true, 0, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
