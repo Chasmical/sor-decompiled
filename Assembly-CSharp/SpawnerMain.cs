@@ -1020,6 +1020,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		agent.settingRelsLate = true;
 		yield return null;
+		yield return new WaitForEndOfFrame();
 		if (this.gc.serverPlayer && agent.playerColor != 0 && !agent.localPlayer)
 		{
 			while (!agent.readyToEnterLevel)
@@ -1360,6 +1361,7 @@ public class SpawnerMain : MonoBehaviour
 		case "GuardSequence":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.guardSequence = true;
 			myAgent.inventory.DontPlayPickupSounds(true);
 			myAgent.inventory.AddRandWeapon();
 			myAgent.inventory.DontPlayPickupSounds(false);
@@ -1507,6 +1509,13 @@ public class SpawnerMain : MonoBehaviour
 				list[l].inventory.DontPlayPickupSounds(true);
 				list[l].inventory.AddRandWeapon();
 				list[l].inventory.DontPlayPickupSounds(false);
+			}
+		}
+		if (this.gc.levelFeeling == "Lockdown")
+		{
+			for (int m = 0; m < list.Count; m++)
+			{
+				list[m].oma.modProtectsProperty = 1;
 			}
 		}
 	}
@@ -2521,6 +2530,17 @@ public class SpawnerMain : MonoBehaviour
 				component7.attachedToObject = bullet;
 				component7.attachedToObjectTr = bullet.tr;
 				component7.ps.Play();
+				try
+				{
+					bullet.lightTemp.fancyLightRenderer.enabled = true;
+					bullet.lightTemp.fancyLight.bulletChanges = true;
+				}
+				catch
+				{
+				}
+			}
+			else if (bulletType == bulletStatus.Laser)
+			{
 				try
 				{
 					bullet.lightTemp.fancyLightRenderer.enabled = true;
@@ -5918,7 +5938,7 @@ public class SpawnerMain : MonoBehaviour
 		if (flag && myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			if ((agent.invisible && agent.isPlayer == 0 && !agent.KnockedOut() && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep" && myIndicator != "StartBattle"))
+			if (agent.invisible && agent.isPlayer == 0 && !agent.KnockedOut() && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep")
 			{
 				flag = false;
 			}

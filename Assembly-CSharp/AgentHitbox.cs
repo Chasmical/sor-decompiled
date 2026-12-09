@@ -253,6 +253,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public string wholeBodyAnimType;
 
+	public Transform armsTr;
+
+	public Transform legsTr;
+
 	public string prevDir = "None";
 
 	public static bool setColors;
@@ -472,6 +476,8 @@ public class AgentHitbox : MonoBehaviour
 		this.wholeBodyAnim = base.transform.GetChild(4).GetComponent<Animator>();
 		this.wholeBodyContainer = base.transform.Find("WholeBody").transform.Find("WholeBodyContainer").transform;
 		this.wholeBodyGo = base.transform.Find("WholeBody").gameObject;
+		this.armsTr = this.armsAnim.transform;
+		this.legsTr = this.legsAnim.transform;
 		Transform transform3 = base.transform.GetChild(4).transform.GetChild(0).transform;
 		this.hairWB = transform3.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.facialHairWB = transform3.GetChild(0).transform.GetChild(1).GetComponent<tk2dSprite>();
@@ -1623,7 +1629,7 @@ public class AgentHitbox : MonoBehaviour
 				{
 					this.hairType = "GorillaHead";
 				}
-				else
+				else if (this.agent.agentName != "Custom" || !this.agent.localPlayer)
 				{
 					this.hairType = this.rnd.RandomSelect(agentName + "_HairType", "HairTypes");
 				}
@@ -1832,7 +1838,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 			}
 		}
-		if (this.agent.agentName == "Custom" && (this.gc.customCampaign || this.gc.wasLevelEditing))
+		if (this.agent.agentName == "Custom")
 		{
 			this.hasSetup = true;
 		}
@@ -1869,7 +1875,7 @@ public class AgentHitbox : MonoBehaviour
 			this.chooseFacialHairType(this.agent.agentName);
 		}
 		this.SetCantShowHairUnderHeadPiece();
-		if (!this.hasSetup && (!(this.agent.agentName == "Custom") || !flag))
+		if (!this.hasSetup && (!(this.agent.agentName == "Custom") || (!flag && !(this.gc.levelType == "HomeBase"))))
 		{
 			if (!this.agent.zombified || !(this.agent.agentOriginalName != "Zombie"))
 			{
@@ -1970,7 +1976,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			return;
 		}
-		if (!this.agent.dead && (this.prevDir != this.agent.playerDir || this.mustRefresh))
+		if (!this.agent.dead && (this.prevDir != this.agent.playerDir || (this.mustRefresh && !this.agent.onCameraOnce2)))
 		{
 			this.prevDir = this.agent.playerDir;
 			if (this.facialHairType == "None")
@@ -2170,7 +2176,7 @@ public class AgentHitbox : MonoBehaviour
 		int num3 = this.wholeBodyMode;
 		if (this.agent.dead)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.Tripped() || this.agent.oma.sittingDir != 0 || this.agent.justDied)))
+			if (this.wholeBodyMode != 1 || (this.mustRefresh && !this.agent.onCameraOnce2) || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.Tripped() || this.agent.oma.sittingDir != 0 || this.agent.justDied)))
 			{
 				this.headAnim.gameObject.SetActive(false);
 				this.bodyAnim.gameObject.SetActive(false);
@@ -2235,7 +2241,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else if (this.agent.sleeping && this.agent.objectMult.gettingBitByAgent == null)
 		{
-			if (this.wholeBodyMode != 1)
+			if (this.wholeBodyMode != 1 || (this.mustRefresh && !this.agent.onCameraOnce2))
 			{
 				this.wholeBodyMode = 1;
 				this.headAnim.gameObject.SetActive(false);
@@ -2260,7 +2266,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else if (this.agent.oma.sittingDir != 0 && this.agent.objectMult.gettingBitByAgent == null)
 		{
-			if (this.wholeBodyMode != 1)
+			if (this.wholeBodyMode != 1 || (this.mustRefresh && !this.agent.onCameraOnce2))
 			{
 				this.wholeBodyMode = 1;
 				this.headAnim.gameObject.SetActive(false);
@@ -2292,7 +2298,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else if (this.agent.Tripped())
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.oma.sittingDir != 0)))
+			if (this.wholeBodyMode != 1 || (this.mustRefresh && !this.agent.onCameraOnce2) || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.oma.sittingDir != 0)))
 			{
 				this.wholeBodyMode = 1;
 				this.headAnim.gameObject.SetActive(false);
@@ -2317,7 +2323,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else if (this.agent.dancing && this.agent.objectMult.gettingBitByAgent == null)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.Tripped()))
+			if (this.wholeBodyMode != 1 || (this.mustRefresh && !this.agent.onCameraOnce2) || (this.wholeBodyMode == 1 && this.agent.Tripped()))
 			{
 				this.wholeBodyMode = 1;
 				this.headAnim.gameObject.SetActive(false);
@@ -2333,7 +2339,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else if (this.agent.FellInHole())
 		{
-			if (this.wholeBodyMode != 1)
+			if (this.wholeBodyMode != 1 || (this.mustRefresh && !this.agent.onCameraOnce2))
 			{
 				this.wholeBodyMode = 1;
 				this.headAnim.gameObject.SetActive(false);
@@ -3759,7 +3765,14 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.gc.audioHandler.Play(this.agent, "JumpIntoWater");
 				this.agent.justPlayedJumpIntoWater = 2;
-				base.StartCoroutine(this.JustPlayedJumpIntoWater());
+				try
+				{
+					base.StartCoroutine(this.JustPlayedJumpIntoWater());
+				}
+				catch
+				{
+					this.agent.justPlayedJumpIntoWater = 0;
+				}
 			}
 			else
 			{

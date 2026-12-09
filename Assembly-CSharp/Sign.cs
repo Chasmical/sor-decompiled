@@ -16,6 +16,18 @@ public class Sign : ObjectReal
 		}
 	}
 
+	public string signTextOnline
+	{
+		get
+		{
+			return this.ora.objectString1;
+		}
+		set
+		{
+			this.ora.NetworkobjectString1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		base.damageThreshold = 15;
@@ -45,6 +57,7 @@ public class Sign : ObjectReal
 	{
 		base.RevertAllVars();
 		this.signLocation = 0;
+		this.signTextOnline = string.Empty;
 	}
 
 	protected override void Awake()
@@ -80,6 +93,10 @@ public class Sign : ObjectReal
 			{
 				this.signLocation = 1;
 			}
+			if (this.isUserCreated && this.extraVarString != string.Empty)
+			{
+				this.signTextOnline = this.extraVarString;
+			}
 			if (this.gc.sessionDataBig.curLevelEndless != 1 && this.startingChunkReal.shape == 11)
 			{
 				base.StartCoroutine(base.RemoveAtStartOfLevel());
@@ -95,6 +112,10 @@ public class Sign : ObjectReal
 		if (this.isUserCreated && this.extraVarString != string.Empty)
 		{
 			text = this.extraVarString;
+		}
+		else if (!this.gc.serverPlayer && this.signTextOnline != string.Empty)
+		{
+			text = this.signTextOnline;
 		}
 		else if (this.signLocation == 0)
 		{

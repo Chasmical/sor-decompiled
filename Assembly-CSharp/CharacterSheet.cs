@@ -195,120 +195,148 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			text = this.gc.nameDB.GetName("ShapeShifter", "Agent");
 		}
 		this.charText.text = string.Empty;
+		Text text2 = this.charText;
+		string text3 = text2.text;
+		text2.text = string.Concat(new object[]
+		{
+			text3,
+			"<color=yellow>- ",
+			this.gc.nameDB.GetName("Stats", "Interface"),
+			" - </color>\n",
+			text,
+			"\n",
+			this.gc.nameDB.GetName("Level", "Interface"),
+			" ",
+			num,
+			"\n",
+			this.gc.nameDB.GetName("SkillPoints", "Interface"),
+			": ",
+			num2,
+			"/",
+			num3,
+			"\n\n"
+		});
+		Text text4 = this.charText;
+		text3 = text4.text;
+		text4.text = string.Concat(new object[]
+		{
+			text3,
+			this.gc.nameDB.GetName("Endurance", "Interface"),
+			": ",
+			this.agent.enduranceStatMod + 1,
+			"/4\n"
+		});
 		if (this.agent.statusEffects.hasTrait("RollerSkates") || this.agent.statusEffects.hasTrait("RollerSkates2"))
 		{
-			Text text2 = this.charText;
-			string text3 = text2.text;
-			text2.text = string.Concat(new object[]
+			Text text5 = this.charText;
+			text3 = text5.text;
+			text5.text = string.Concat(new string[]
 			{
 				text3,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				text,
-				"\n",
-				this.gc.nameDB.GetName("Level", "Interface"),
-				" ",
-				num,
-				"\n",
-				this.gc.nameDB.GetName("SkillPoints", "Interface"),
-				": ",
-				num2,
-				"/",
-				num3,
-				"\n\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.agent.enduranceStatMod + 1,
-				"/4\n",
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("RollerSkates", "StatusEffect"),
-				"\n",
-				this.gc.nameDB.GetName("Strength", "Interface"),
-				": ",
-				this.agent.strengthStatMod + 1,
-				"/4\n",
-				this.gc.nameDB.GetName("Accuracy", "Interface"),
-				": ",
-				this.agent.accuracyStatMod + 1,
-				"/4\n"
+				"\n"
 			});
 		}
 		else if (this.agent.statusEffects.hasTrait("BigCollider"))
 		{
-			Text text4 = this.charText;
-			string text3 = text4.text;
-			text4.text = string.Concat(new object[]
+			Text text6 = this.charText;
+			text3 = text6.text;
+			text6.text = string.Concat(new string[]
 			{
 				text3,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				text,
-				"\n",
-				this.gc.nameDB.GetName("Level", "Interface"),
-				" ",
-				num,
-				"\n",
-				this.gc.nameDB.GetName("SkillPoints", "Interface"),
-				": ",
-				num2,
-				"/",
-				num3,
-				"\n\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.agent.enduranceStatMod + 1,
-				"/4\n",
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("BigCollider", "StatusEffect"),
-				"\n",
-				this.gc.nameDB.GetName("Strength", "Interface"),
-				": ",
-				this.agent.strengthStatMod + 1,
-				"/4\n",
-				this.gc.nameDB.GetName("Accuracy", "Interface"),
-				": ",
-				this.agent.accuracyStatMod + 1,
-				"/4\n"
+				"\n"
 			});
 		}
 		else
 		{
-			Text text5 = this.charText;
-			string text3 = text5.text;
-			text5.text = string.Concat(new object[]
+			Text text7 = this.charText;
+			text3 = text7.text;
+			text7.text = string.Concat(new object[]
 			{
 				text3,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				text,
-				"\n",
-				this.gc.nameDB.GetName("Level", "Interface"),
-				" ",
-				num,
-				"\n",
-				this.gc.nameDB.GetName("SkillPoints", "Interface"),
-				": ",
-				num2,
-				"/",
-				num3,
-				"\n\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.agent.enduranceStatMod + 1,
-				"/4\n",
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.agent.speedStatMod + 1,
-				"/4\n",
+				"/4\n"
+			});
+		}
+		if (this.agent.statusEffects.hasTrait("CantAttack"))
+		{
+			Text text8 = this.charText;
+			text3 = text8.text;
+			text8.text = string.Concat(new string[]
+			{
+				text3,
+				this.gc.nameDB.GetName("Strength", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
+				"\n"
+			});
+		}
+		else if (this.agent.statusEffects.hasTrait("AttacksOneDamage"))
+		{
+			Text text9 = this.charText;
+			text3 = text9.text;
+			text9.text = string.Concat(new string[]
+			{
+				text3,
+				this.gc.nameDB.GetName("Strength", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
+				"\n"
+			});
+		}
+		else
+		{
+			Text text10 = this.charText;
+			text3 = text10.text;
+			text10.text = string.Concat(new object[]
+			{
+				text3,
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
 				this.agent.strengthStatMod + 1,
-				"/4\n",
+				"/4\n"
+			});
+		}
+		if (this.agent.statusEffects.hasTrait("CantAttack"))
+		{
+			Text text11 = this.charText;
+			text3 = text11.text;
+			text11.text = string.Concat(new string[]
+			{
+				text3,
+				this.gc.nameDB.GetName("Accuracy", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
+				"\n"
+			});
+		}
+		else if (this.agent.statusEffects.hasTrait("AttacksOneDamage"))
+		{
+			Text text12 = this.charText;
+			text3 = text12.text;
+			text12.text = string.Concat(new string[]
+			{
+				text3,
+				this.gc.nameDB.GetName("Accuracy", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
+				"\n"
+			});
+		}
+		else
+		{
+			Text text13 = this.charText;
+			text3 = text13.text;
+			text13.text = string.Concat(new object[]
+			{
+				text3,
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
 				this.agent.accuracyStatMod + 1,
@@ -319,13 +347,13 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		{
 			if (this.statusEffects.StatusEffectList.Count != 0)
 			{
-				Text text6 = this.charText;
-				text6.text = text6.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StatusEffects", "Interface") + " - </color>\n";
+				Text text14 = this.charText;
+				text14.text = text14.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StatusEffects", "Interface") + " - </color>\n";
 				foreach (StatusEffect statusEffect in this.statusEffects.StatusEffectList)
 				{
-					Text text7 = this.charText;
-					string text3 = text7.text;
-					text7.text = string.Concat(new string[]
+					Text text15 = this.charText;
+					text3 = text15.text;
+					text15.text = string.Concat(new string[]
 					{
 						text3,
 						"<color=cyan>",
@@ -338,31 +366,31 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (this.agent.oma.superSpecialAbility && this.agent.agentName != "Custom")
 			{
-				string text8 = this.agent.agentName;
+				string text16 = this.agent.agentName;
 				if (this.agent.agentName == "Cop2")
 				{
-					text8 = "Cop";
+					text16 = "Cop";
 				}
 				else if (this.agent.agentName == "Guard2")
 				{
-					text8 = "Guard";
+					text16 = "Guard";
 				}
 				else if (this.agent.agentName == "UpperCruster")
 				{
-					text8 = "Hobo";
+					text16 = "Hobo";
 				}
-				Text text9 = this.charText;
-				text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SuperSpecialAbilityAllcaps", "Interface") + " - </color>\n";
-				Text text10 = this.charText;
-				text10.text = text10.text + "<color=white>" + this.gc.nameDB.GetName("BQC_" + text8, "Unlock") + "</color>\n";
+				Text text17 = this.charText;
+				text17.text = text17.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SuperSpecialAbilityAllcaps", "Interface") + " - </color>\n";
+				Text text18 = this.charText;
+				text18.text = text18.text + "<color=white>" + this.gc.nameDB.GetName("BQC_" + text16, "Unlock") + "</color>\n";
 			}
 			if (this.agent.inventory.equippedSpecialAbility != null)
 			{
-				Text text11 = this.charText;
-				text11.text = text11.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
-				Text text12 = this.charText;
-				string text3 = text12.text;
-				text12.text = string.Concat(new string[]
+				Text text19 = this.charText;
+				text19.text = text19.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
+				Text text20 = this.charText;
+				text3 = text20.text;
+				text20.text = string.Concat(new string[]
 				{
 					text3,
 					"<color=cyan>",
@@ -383,8 +411,8 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (flag)
 			{
-				Text text13 = this.charText;
-				text13.text = text13.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("ExtraTraits", "Interface") + " - </color>\n";
+				Text text21 = this.charText;
+				text21.text = text21.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("ExtraTraits", "Interface") + " - </color>\n";
 				foreach (Trait trait2 in this.statusEffects.TraitList)
 				{
 					bool flag2 = false;
@@ -398,9 +426,9 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					}
 					if (!flag2)
 					{
-						Text text14 = this.charText;
-						string text3 = text14.text;
-						text14.text = string.Concat(new string[]
+						Text text22 = this.charText;
+						text3 = text22.text;
+						text22.text = string.Concat(new string[]
 						{
 							text3,
 							"<color=cyan>",
@@ -414,8 +442,8 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (!this.agent.possessing && !this.agent.transforming)
 			{
-				Text text15 = this.charText;
-				text15.text = text15.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingTraits", "Interface") + " - </color>\n";
+				Text text23 = this.charText;
+				text23.text = text23.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingTraits", "Interface") + " - </color>\n";
 				foreach (Trait trait3 in this.statusEffects.TraitList)
 				{
 					bool flag3 = false;
@@ -430,9 +458,9 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					}
 					if (!flag3)
 					{
-						Text text16 = this.charText;
-						string text3 = text16.text;
-						text16.text = string.Concat(new string[]
+						Text text24 = this.charText;
+						text3 = text24.text;
+						text24.text = string.Concat(new string[]
 						{
 							text3,
 							"<color=cyan>",

@@ -329,6 +329,11 @@ public class BasicFloor : MonoBehaviour
 					{
 						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), null, "FlameGrate");
 						objectReal.extraVar = 1;
+						objectReal.startingChunkReal = spawner.startingChunkReal;
+						if (spawner.startingChunkReal != null)
+						{
+							objectReal.hasStartingChunkReal = true;
+						}
 					}
 					spawner.floorLayer = -1;
 					this.tileInfo.tileArray[num5, num6].dangerousToWalk = true;
@@ -376,7 +381,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0D4E:
+				IL_0D74:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -420,7 +425,7 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0D4E;
+				goto IL_0D74;
 			}
 		}
 		spawner.spawned = true;
@@ -452,26 +457,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_11D2;
+							goto IL_11F8;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_11D2;
+							goto IL_11F8;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_11D2;
+							goto IL_11F8;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_11D2;
+							goto IL_11F8;
 						}
 					}
 					text = "S";
-					IL_11D2:
+					IL_11F8:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))

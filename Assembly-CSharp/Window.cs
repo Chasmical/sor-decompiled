@@ -414,6 +414,7 @@ public class Window : ObjectReal
 				num = myAgent.health - 1f;
 			}
 			myAgent.statusEffects.ChangeHealth(-num);
+			this.gc.spawnerMain.SpawnNoise(myAgent.tr.position, 0.2f, null, null, myAgent);
 		}
 	}
 

@@ -1769,7 +1769,7 @@ public class Combat : MonoBehaviour
 			{
 				try
 				{
-					if (this.agent.isPlayer != 0 && this.agent.playerIdentifierTr.localPosition.y != -0.3f)
+					if (this.agent.playerIdentifierTr.localPosition.y != -0.3f)
 					{
 						this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
 					}

@@ -1725,11 +1725,11 @@ public class TileInfo : MonoBehaviour
 		}
 		if (this.gc.loadComplete && this.tileArray[num, num2].isNearAttachedObject)
 		{
-			List<ObjectReal> objectRealList2 = this.gc.objectRealList;
-			for (int j = 0; j < objectRealList2.Count; j++)
+			List<ObjectReal> objectRealListWithDestroyed = this.gc.objectRealListWithDestroyed;
+			for (int j = 0; j < objectRealListWithDestroyed.Count; j++)
 			{
-				ObjectReal objectReal2 = objectRealList2[j];
-				if (objectReal2.attachedToWall)
+				ObjectReal objectReal2 = objectRealListWithDestroyed[j];
+				if (objectReal2.attachedToWall && !objectReal2.destroyed && !objectReal2.destroying)
 				{
 					if (objectReal2.objectName == "Crusher")
 					{
@@ -1741,7 +1741,6 @@ public class TileInfo : MonoBehaviour
 								objectReal2.lastHitByAgent = lastHitByAgent;
 							}
 							objectReal2.DestroyMe();
-							break;
 						}
 					}
 					else if (Vector2.Distance(objectReal2.curPosition, new Vector2(x, y)) < 1.28f)
@@ -1751,7 +1750,6 @@ public class TileInfo : MonoBehaviour
 							objectReal2.lastHitByAgent = lastHitByAgent;
 						}
 						objectReal2.DestroyMe();
-						break;
 					}
 				}
 			}

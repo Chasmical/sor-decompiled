@@ -1595,7 +1595,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.previousTimeScale = 1f;
 		}
-		if (!this.gc.multiplayerMode && (this.gc.sessionDataBig.startedGame || this.gc.debugMode))
+		if (!this.gc.multiplayerMode && (this.gc.sessionDataBig.startedGame || this.gc.debugMode || this.gc.wasLevelEditing))
 		{
 			this.gc.SetTimeScaleZero();
 		}
@@ -2779,7 +2779,7 @@ public class MenuGUI : MonoBehaviour
 		this.instructionText = this.customContentMenu.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.customContentMenuContent.transform.Find("LevelEditorButton").GetComponent<Selectable>();
+		this.curSelected = this.customContentMenuContent.transform.Find("LoadCampaignButton").GetComponent<Selectable>();
 	}
 
 	public void CloseCustomContentMenu()
@@ -4428,29 +4428,29 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (this.gc.switchVersion)
 				{
-					this.curNumChoices = 19f;
+					this.curNumChoices = 20f;
 				}
 				else
 				{
-					this.curNumChoices = 21f;
+					this.curNumChoices = 22f;
 				}
 			}
 			else if (this.gc.switchVersion)
 			{
-				this.curNumChoices = 20f;
+				this.curNumChoices = 21f;
 			}
 			else
 			{
-				this.curNumChoices = 22f;
+				this.curNumChoices = 23f;
 			}
 		}
 		else if (this.gc.chineseVersion)
 		{
-			this.curNumChoices = 23f;
+			this.curNumChoices = 24f;
 		}
 		else
 		{
-			this.curNumChoices = 24f;
+			this.curNumChoices = 25f;
 		}
 		this.settingsGameplayContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -4473,6 +4473,7 @@ public class MenuGUI : MonoBehaviour
 		this.SetSlowMotionMenusText();
 		this.SetSlowMotionCinematicText();
 		this.SetShowPlayerIdentifierText();
+		this.SetShowNPCIdentifierText();
 		this.SetTimerOnText();
 		this.SetProfanityFilterText();
 		this.saveSlotSetting = this.gc.sessionDataBig.saveSlot;
@@ -4589,6 +4590,8 @@ public class MenuGUI : MonoBehaviour
 		this.SetSlowMotionCinematicText();
 		this.gc.sessionDataBig.showPlayerIdentifier = false;
 		this.SetShowPlayerIdentifierText();
+		this.gc.sessionDataBig.noShowNPCIdentifier = false;
+		this.SetShowNPCIdentifierText();
 		this.gc.sessionDataBig.timerOn = false;
 		this.SetTimerOnText();
 		this.gc.sessionDataBig.profanityFilter = false;
@@ -6755,10 +6758,17 @@ public class MenuGUI : MonoBehaviour
 			this.yesNoType = "SkipEndingPrompt";
 			this.OpenYesNoScreen();
 		}
-		else if (!this.endedGame && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver && !this.gc.finishedLevel && !this.gc.levelEditing)
+		else if (!this.endedGame)
 		{
-			this.yesNoType = "EndGame";
-			this.OpenYesNoScreen();
+			if (this.gc.wasLevelEditing)
+			{
+				this.gc.levelEditor.ReturnToLevelEditor();
+			}
+			else if (!this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver && !this.gc.finishedLevel && !this.gc.levelEditing)
+			{
+				this.yesNoType = "EndGame";
+				this.OpenYesNoScreen();
+			}
 		}
 	}
 
@@ -9770,6 +9780,55 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		this.SetShowPlayerIdentifierText();
+	}
+
+	public void SetShowNPCIdentifierText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("ShowNPCIdentifierButton").transform.Find("Text2").GetComponent<Text>();
+		bool noShowNPCIdentifier = this.gc.sessionDataBig.noShowNPCIdentifier;
+		if (noShowNPCIdentifier)
+		{
+			if (noShowNPCIdentifier)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseShowNPCIdentifier()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (!this.gc.sessionDataBig.noShowNPCIdentifier)
+		{
+			this.gc.sessionDataBig.noShowNPCIdentifier = true;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.isPlayer == 0 && !agent.objectAgent)
+				{
+					try
+					{
+						if (agent.playerIdentifier.activeSelf)
+						{
+							agent.identifierRel = relStatus.Neutral;
+							agent.playerIdentifier.SetActive(false);
+						}
+					}
+					catch
+					{
+					}
+				}
+			}
+		}
+		else
+		{
+			this.gc.sessionDataBig.noShowNPCIdentifier = false;
+		}
+		this.SetShowNPCIdentifierText();
 	}
 
 	public void SetTimerOnText()
@@ -14087,6 +14146,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "ShowPlayerIdentifierButton":
+			text = "ShowNPCIdentifierButton";
+			text2 = "Gameplay";
+			break;
+		case "ShowNPCIdentifierButton":
 			text = "TimerOnButton";
 			text2 = "Gameplay";
 			break;
@@ -14507,20 +14570,20 @@ public class MenuGUI : MonoBehaviour
 		case "DoneButtonCreditsMenu":
 			this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
 			break;
-		case "LevelEditorButton":
-			text = "LoadCampaignButton";
-			text2 = "CustomContentMenu";
-			break;
 		case "LoadCampaignButton":
 			text = "LoadChunkPackButton";
 			text2 = "CustomContentMenu";
 			break;
 		case "LoadChunkPackButton":
+			text = "LevelEditorButton";
+			text2 = "CustomContentMenu";
+			break;
+		case "LevelEditorButton":
 			text = "GoBackButtonCustomContentMenu";
 			text2 = "CustomContentMenu";
 			break;
 		case "GoBackButtonCustomContentMenu":
-			text = "LevelEditorButton";
+			text = "LoadCampaignButton";
 			text2 = "CustomContentMenu";
 			break;
 		case "GoBackCampaignMenu":
@@ -15309,8 +15372,12 @@ public class MenuGUI : MonoBehaviour
 			text = "ObjectGlowButton";
 			text2 = "Gameplay";
 			break;
-		case "TimerOnButton":
+		case "ShowNPCIdentifierButton":
 			text = "ShowPlayerIdentifierButton";
+			text2 = "Gameplay";
+			break;
+		case "TimerOnButton":
+			text = "ShowNPCIdentifierButton";
 			text2 = "Gameplay";
 			break;
 		case "MinimapButton":
@@ -15729,20 +15796,20 @@ public class MenuGUI : MonoBehaviour
 		case "DoneButtonCreditsMenu":
 			this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
 			break;
-		case "LevelEditorButton":
-			text = "GoBackButtonCustomContentMenu";
-			text2 = "CustomContentMenu";
-			break;
 		case "LoadCampaignButton":
-			text = "LevelEditorButton";
+			text = "GoBackButtonCustomContentMenu";
 			text2 = "CustomContentMenu";
 			break;
 		case "LoadChunkPackButton":
 			text = "LoadCampaignButton";
 			text2 = "CustomContentMenu";
 			break;
-		case "GoBackButtonCustomContentMenu":
+		case "LevelEditorButton":
 			text = "LoadChunkPackButton";
+			text2 = "CustomContentMenu";
+			break;
+		case "GoBackButtonCustomContentMenu":
+			text = "LevelEditorButton";
 			text2 = "CustomContentMenu";
 			break;
 		case "GoBackCampaignMenu":
@@ -16046,6 +16113,9 @@ public class MenuGUI : MonoBehaviour
 		case "ShowPlayerIdentifierButton":
 			this.PressedIncreaseShowPlayerIdentifier();
 			break;
+		case "ShowNPCIdentifierButton":
+			this.PressedIncreaseShowNPCIdentifier();
+			break;
 		case "TimerOnButton":
 			this.PressedIncreaseTimerOn();
 			break;
@@ -16328,6 +16398,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "ShowPlayerIdentifierButton":
 			this.PressedIncreaseShowPlayerIdentifier();
+			break;
+		case "ShowNPCIdentifierButton":
+			this.PressedIncreaseShowNPCIdentifier();
 			break;
 		case "TimerOnButton":
 			this.PressedIncreaseTimerOn();

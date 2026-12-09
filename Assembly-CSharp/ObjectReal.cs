@@ -2033,74 +2033,88 @@ public class ObjectReal : PlayfieldObject
 
 	public void ShiftTowardWalls(string myDir)
 	{
-		if (this.shiftAmountN == 99f)
+		try
 		{
-			this.shiftAmountN = 0.24f;
+			if (this.shiftAmountN == 99f)
+			{
+				this.shiftAmountN = 0.24f;
+			}
+			if (this.shiftAmountS == 99f)
+			{
+				this.shiftAmountS = -0.16f;
+			}
+			if (this.shiftAmountEW == 99f)
+			{
+				this.shiftAmountEW = 0.12f;
+			}
+			int num;
+			int num2;
+			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+			if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
+			}
+			if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
+			}
+			if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+			}
+			if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+			}
+			this.AdjustZ();
 		}
-		if (this.shiftAmountS == 99f)
+		catch
 		{
-			this.shiftAmountS = -0.16f;
+			Debug.LogError("ShiftTowardWalls Error: " + this);
 		}
-		if (this.shiftAmountEW == 99f)
-		{
-			this.shiftAmountEW = 0.12f;
-		}
-		int num;
-		int num2;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
-		}
-		if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
-		}
-		if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
-		}
-		if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
-		}
-		this.AdjustZ();
 	}
 
 	public void ShiftTowardWallsExclusive(string tempDir)
 	{
-		if (this.shiftAmountN == 99f)
+		try
 		{
-			this.shiftAmountN = 0.24f;
+			if (this.shiftAmountN == 99f)
+			{
+				this.shiftAmountN = 0.24f;
+			}
+			if (this.shiftAmountS == 99f)
+			{
+				this.shiftAmountS = -0.16f;
+			}
+			if (this.shiftAmountEW == 99f)
+			{
+				this.shiftAmountEW = 0.12f;
+			}
+			int num;
+			int num2;
+			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+			if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
+			}
+			else if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
+			}
+			else if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+			}
+			else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
+			{
+				base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+			}
+			this.AdjustZ();
 		}
-		if (this.shiftAmountS == 99f)
+		catch
 		{
-			this.shiftAmountS = -0.16f;
+			Debug.LogError("ShiftTowardWallsExclusive Error: " + this);
 		}
-		if (this.shiftAmountEW == 99f)
-		{
-			this.shiftAmountEW = 0.12f;
-		}
-		int num;
-		int num2;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
-		}
-		else if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
-		}
-		else if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
-		}
-		else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
-		{
-			base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
-		}
-		this.AdjustZ();
 	}
 
 	public void AdjustZ()
@@ -2897,9 +2911,10 @@ public class ObjectReal : PlayfieldObject
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (this.vendingMachine && this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3)
+		if (this.vendingMachine && this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor())
 		{
 			this.buttons.Add("CollectPart");
+			this.buttonPrices.Add(0);
 		}
 	}
 

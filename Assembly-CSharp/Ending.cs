@@ -286,6 +286,10 @@ public class Ending : MonoBehaviour
 				}
 			}
 			this.gc.agentList[n].oma.mindControlled = false;
+			if (this.gc.agentList[n].dizzy)
+			{
+				this.gc.agentList[n].statusEffects.RemoveStatusEffect("Dizzy");
+			}
 		}
 		for (int num = 0; num < this.gc.objectRealList.Count; num++)
 		{

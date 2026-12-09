@@ -222,6 +222,10 @@ public class TwitchFunctions : MonoBehaviour
 	private void OnChatMessage(ref TwitchChatMessage msg)
 	{
 		Debug.Log("Received Vote: " + msg.chatMessagePlainText);
+		if (this.timerCount <= 0)
+		{
+			return;
+		}
 		if (this.gc.mainGUI.openedScrollingMenu && !this.voterList1.Contains(msg.userName))
 		{
 			ScrollingMenu scrollingMenuScript = this.gc.mainGUI.scrollingMenuScript;
@@ -456,10 +460,17 @@ public class TwitchFunctions : MonoBehaviour
 		int num2 = -1;
 		for (int i = (playerNum - 1) * 5; i < 5 + (playerNum - 1) * 5; i++)
 		{
-			if (this.voteCount[i] > num2 && this.voteCount[i] != 0)
+			if (this.voteCount[i] != 0)
 			{
-				num = i;
-				num2 = this.voteCount[i];
+				if (this.voteCount[i] > num2)
+				{
+					num = i;
+					num2 = this.voteCount[i];
+				}
+				else if (this.voteCount[i] == num2 && this.gc.percentChance(50))
+				{
+					num = i;
+				}
 			}
 		}
 		if (num == -1)

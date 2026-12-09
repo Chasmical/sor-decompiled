@@ -330,7 +330,7 @@ public class Gun : MonoBehaviour
 					int num6 = (num4 + 1 + num5) * 25;
 					if (this.gc.percentChance(num6) && i == 0)
 					{
-						playfieldObject = this.agent.movement.FindAimTarget();
+						playfieldObject = this.agent.movement.FindAimTarget(specialAbility);
 					}
 					flag2 = true;
 				}
@@ -1640,6 +1640,14 @@ public class Gun : MonoBehaviour
 				flag = false;
 			}
 		}
+		else if (this.agent.oma.mindControlled && this.agent.mindControlAgent.localPlayer)
+		{
+			Agent mindControlAgent = this.agent.mindControlAgent;
+			if (((mindControlAgent.mainGUI.overInterface || mindControlAgent.worldSpaceGUI.overInterface) && mindControlAgent.controllerType == "Keyboard") || mindControlAgent.mainGUI.showingTarget || mindControlAgent.worldSpaceGUI.openedObjectButtons || this.worldSpaceGUI.preventClicks || mindControlAgent.mainGUI.showingInterface || mindControlAgent.mainGUI.preventClicks || mindControlAgent.mainGUI.invInterface.thrownItem != null || mindControlAgent.mainGUI.invInterface.draggedInvItem != null || mindControlAgent.isOperating)
+			{
+				flag = false;
+			}
+		}
 		if (flag && invItem != null && !this.agent.dead && this.agent.weaponCooldown <= 0f && (!this.gc.mainGUI.menuGUI.onMenu || this.gc.multiplayerMode) && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) && !this.agent.melee.meshRendererMelee.enabled)
 		{
 			if (invItem.itemType == "WeaponProjectile")
@@ -1875,26 +1883,34 @@ public class Gun : MonoBehaviour
 		{
 			flag = false;
 		}
-		if (flag)
+		if (this.agent.mindControlling && this.agent.localPlayer)
 		{
-			if (!flag2)
+			bool flag4 = false;
+			bool flag5 = false;
+			bool flag6 = false;
+			if (this.gc.playerControl.keyCheck(buttonType.Attack, this.agent))
 			{
-				bool flag4 = this.CheckAttack(false);
-				if (!this.justSwitchedWeapon)
+				flag4 = true;
+				flag5 = true;
+			}
+			else if (this.gc.playerControl.keyCheckHeld(buttonType.Attack, this.agent))
+			{
+				flag4 = true;
+				flag6 = true;
+			}
+			if (flag4)
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
-					flag4 = this.agent.melee.CheckAttack(false);
-				}
-				if (this.agent.isPlayer != 0 && flag4)
-				{
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					Agent agent = this.gc.agentList[i];
+					if (agent.oma.mindControlled && agent.mindControlAgent == this.agent && !agent.relationships.MindControlPause())
 					{
-						Agent agent = this.gc.agentList[i];
-						if (agent.oma.mindControlled && agent.mindControlAgent == this.agent && !agent.relationships.MindControlPause())
+						InvItem equippedWeapon = agent.inventory.equippedWeapon;
+						if (flag5 || (flag6 && agent.inventory.equippedWeapon.rapidFire))
 						{
-							InvItem equippedWeapon = agent.inventory.equippedWeapon;
 							if (equippedWeapon.weaponCode == weaponType.WeaponMelee)
 							{
-								agent.melee.Attack(false);
+								agent.melee.CheckAttack(false);
 							}
 							else if (equippedWeapon.weaponCode == weaponType.WeaponProjectile)
 							{
@@ -1905,6 +1921,20 @@ public class Gun : MonoBehaviour
 								agent.gun.CheckAttack(false);
 							}
 						}
+					}
+				}
+			}
+		}
+		if (flag)
+		{
+			if (!flag2)
+			{
+				if (!this.agent.mindControlling)
+				{
+					this.CheckAttack(false);
+					if (!this.justSwitchedWeapon)
+					{
+						this.agent.melee.CheckAttack(false);
 					}
 				}
 			}

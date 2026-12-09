@@ -1373,7 +1373,7 @@ public class GameController : MonoBehaviour
 		this.objectNameDisplayGO4 = this.worldSpaceGUI4.transform.Find("Scaler").transform.Find("ObjectNameDisplay").gameObject;
 		this.questMarkerNest = GameObject.Find("QuestMarkerNest");
 		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
-		this.operatingBarNest = GameObject.Find("OperatingBarNest");
+		this.operatingBarNest = GameObject.Find("WorldSpaceGUIMain").transform.Find("Scaler").transform.Find("OperatingBarNest").gameObject;
 		this.playerIndicatorNest = GameObject.Find("PlayerIndicatorNest");
 		this.UIDCount = 16;
 		this.playfieldObjectCount = 16;

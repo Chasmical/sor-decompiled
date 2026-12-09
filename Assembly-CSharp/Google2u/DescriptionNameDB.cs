@@ -74,11 +74,11 @@ namespace Google2u
 			"Revolver", "BlockDebuffs", "NEEDSTRANSLATION", "Mafia", "Revenue", "OweCops1", "OweCops2", "MustPayCops", "Shakedowner", "Shakedowner2",
 			"Mugger", "Mugger2", "RobotPlayer", "PowerSap", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
 			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bouncer", "Bodyguard", "BodyguardTether", "BloodTransfusionKit", "Stomp", "Courier", "RollerSkates",
-			"DeliverPackage", "DeliveryApp", "CourierPackage", "CourierPackageBroken", "Guard", "OwnersNotHostile", "Alien", "CantAttack", "MindControl", "MindControlled",
-			"MechPilot", "MechTransform", "MechTransformItem", "BigCollider", "OilRestoresHealth", "Demolitionist", "BombMaker", "BombTrigger", "RemoteBomb", "LaserGun",
-			"CantTeleport", "CopsDontCare", "BiggerStompRadius", "MusicianTakesLessHealth", "MoreMoneyFromDeliveries", "MoreTimeForDeliveries", "LowerCostRemoteBombs", "BigRemoteBombExplosions", "NPCsDontNoticeRemoteBombs", "LaserMorePowerful",
-			"LaserGunChargesFaster", "OilRestoresMoreHealth", "BiggerMindControlRadius", "MindControlledDamageMore", "MindControlledResistDamage", "MindControlledWalkThroughWalls", "MechHateTrait", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese",
-			"CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese", "testdescription"
+			"DeliverPackage", "DeliveryApp", "CourierPackage", "CourierPackageBroken", "Guard", "OwnersNotHostile", "Alien", "AttacksOneDamage", "CantAttack", "MindControl",
+			"MindControlled", "MindControlling", "MechPilot", "MechTransform", "MechTransformItem", "BigCollider", "OilRestoresHealth", "Demolitionist", "BombMaker", "BombTrigger",
+			"RemoteBomb", "LaserGun", "CantTeleport", "CopsDontCare", "BiggerStompRadius", "MusicianTakesLessHealth", "MoreMoneyFromDeliveries", "MoreTimeForDeliveries", "LowerCostRemoteBombs", "BigRemoteBombExplosions",
+			"NPCsDontNoticeRemoteBombs", "LaserMorePowerful", "LaserGunChargesFaster", "OilRestoresMoreHealth", "BiggerMindControlRadius", "MindControlledDamageMore", "MindControlledResistDamage", "MindControlledWalkThroughWalls", "MechHateTrait", "CannibalizeRestoresHealth_Chinese",
+			"CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese", "testdescription"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -818,9 +818,11 @@ namespace Google2u
 			Guard,
 			OwnersNotHostile,
 			Alien,
+			AttacksOneDamage,
 			CantAttack,
 			MindControl,
 			MindControlled,
+			MindControlling,
 			MechPilot,
 			MechTransform,
 			MechTransformItem,

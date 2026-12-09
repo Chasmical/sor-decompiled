@@ -736,15 +736,18 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.agent.extraVarString != string.Empty && this.agent.extraVarString != null && this.agent.extraVarString != "Randomized" && this.agent.extraVarString != "None")
 			{
-				this.AddItemReal(this.agent.extraVarString);
+				string text3 = this.SwapWeaponTypes(this.agent.extraVarString);
+				this.AddItemReal(text3);
 			}
 			if (this.agent.extraVarString2 != string.Empty && this.agent.extraVarString2 != null && this.agent.extraVarString2 != "Randomized" && this.agent.extraVarString2 != "None")
 			{
-				this.AddItemReal(this.agent.extraVarString2);
+				string text4 = this.SwapWeaponTypes(this.agent.extraVarString2);
+				this.AddItemReal(text4);
 			}
 			if (this.agent.extraVarString3 != string.Empty && this.agent.extraVarString3 != null && this.agent.extraVarString3 != "Randomized" && this.agent.extraVarString3 != "None")
 			{
-				this.AddItemReal(this.agent.extraVarString3);
+				string text5 = this.SwapWeaponTypes(this.agent.extraVarString3);
+				this.AddItemReal(text5);
 			}
 		}
 	}
@@ -851,7 +854,8 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (component.extraVarString != string.Empty && component.extraVarString != null)
 				{
-					invItem = this.AddItemReal(component.extraVarString);
+					string text = this.SwapWeaponTypes(component.extraVarString);
+					invItem = this.AddItemReal(text);
 					if (component.owner > 0)
 					{
 						invItem.stealable = true;
@@ -859,7 +863,8 @@ public class InvDatabase : MonoBehaviour
 				}
 				if (component.extraVarString2 != string.Empty && component.extraVarString2 != null)
 				{
-					invItem2 = this.AddItemReal(component.extraVarString2);
+					string text2 = this.SwapWeaponTypes(component.extraVarString2);
+					invItem2 = this.AddItemReal(text2);
 					if (component.owner > 0)
 					{
 						invItem2.stealable = true;
@@ -867,7 +872,8 @@ public class InvDatabase : MonoBehaviour
 				}
 				if (component.extraVarString3 != string.Empty && component.extraVarString3 != null)
 				{
-					invItem3 = this.AddItemReal(component.extraVarString3);
+					string text3 = this.SwapWeaponTypes(component.extraVarString3);
+					invItem3 = this.AddItemReal(text3);
 					if (component.owner > 0)
 					{
 						invItem3.stealable = true;
@@ -1297,6 +1303,14 @@ public class InvDatabase : MonoBehaviour
 				else if (this.agent.bountyHunter)
 				{
 					text = this.rnd.RandomSelect("BountyHunterWeapon" + num, "AgentWeapons");
+				}
+				else if (this.agent.guardSequence)
+				{
+					text = this.rnd.RandomSelect("InvaderWeapon" + num, "AgentWeapons");
+				}
+				else if (this.agent.mechPilotTarget)
+				{
+					text = this.rnd.RandomSelect("MechPilotTargetWeapon" + num, "AgentWeapons");
 				}
 				else if (this.agent.agentName != "Custom")
 				{
@@ -3995,7 +4009,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			if (this.agent.statusEffects.hasTrait("CantAttack"))
+			if (this.agent.statusEffects.hasTrait("CantAttack") || this.agent.statusEffects.hasTrait("AttacksOneDamage"))
 			{
 				this.agent.SayDialogue("CantAttack");
 			}
@@ -4028,7 +4042,7 @@ public class InvDatabase : MonoBehaviour
 
 	public bool DetermineIfCanUseWeapon(InvItem item)
 	{
-		return ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || item.Categories.Contains("NotRealWeapons") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantAttack"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer);
+		return ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || item.Categories.Contains("NotRealWeapons") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantAttack")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("AttacksOneDamage"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer);
 	}
 
 	public void EquipArmor(InvItem item)
@@ -4750,7 +4764,7 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || newItem.Categories.Contains("NotRealWeapons")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || newItem.Categories.Contains("NonViolent")) && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantAttack") && (!newItem.dontSelectNPC || this.agent.isPlayer != 0) && newItem.invItemCount > 0)
+			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || newItem.Categories.Contains("NotRealWeapons")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || newItem.Categories.Contains("NonViolent")) && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantAttack") && !this.agent.statusEffects.hasTrait("AttacksOneDamage") && (!newItem.dontSelectNPC || this.agent.isPlayer != 0) && newItem.invItemCount > 0)
 			{
 				this.EquipWeapon(newItem);
 			}
@@ -4804,6 +4818,11 @@ public class InvDatabase : MonoBehaviour
 			flag = true;
 		}
 		if (this.agent.statusEffects.hasTrait("CantAttack"))
+		{
+			noGuns = true;
+			flag = true;
+		}
+		if (this.agent.statusEffects.hasTrait("AttacksOneDamage"))
 		{
 			noGuns = true;
 			flag = true;
@@ -4907,24 +4926,19 @@ public class InvDatabase : MonoBehaviour
 					int num = (int)(this.agent.healthMax - this.agent.health);
 					int num2 = (int)this.agent.health;
 					int invItemCount = invItem.invItemCount;
+					float num3 = 1.5f;
 					if (this.agent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.agent.oma.superSpecialAbility)
 					{
-						num /= 2;
+						num3 = 3f;
 					}
+					num = (int)((float)num / num3);
 					if (num > 0)
 					{
 						if (invItemCount > 0)
 						{
 							if (num >= invItemCount)
 							{
-								if (this.agent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.agent.oma.superSpecialAbility)
-								{
-									this.agent.statusEffects.ChangeHealth((float)(invItemCount * 2));
-								}
-								else
-								{
-									this.agent.statusEffects.ChangeHealth((float)invItemCount);
-								}
+								this.agent.statusEffects.ChangeHealth((float)invItemCount * num3);
 								invItem.invItemCount = 0;
 							}
 							else if (num < invItemCount)
@@ -4945,15 +4959,15 @@ public class InvDatabase : MonoBehaviour
 					list.Add(invItem);
 				}
 			}
-			else if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.electronic || (!invItem.Categories.Contains("Food") && !invItem.Categories.Contains("Health"))) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && invItem.invItemName != "BloodBag" && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
+			else if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.electronic || (!invItem.Categories.Contains("Food") && !invItem.Categories.Contains("Health"))) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && (!(invItem.invItemName == "BloodBag") || this.agent.statusEffects.hasTrait("MedicalProfessional")) && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
 			{
 				list.Add(invItem);
 			}
 		}
 		InvItem invItem2 = null;
 		InvItem invItem3 = null;
-		int num3 = 0;
-		int num4 = 9999;
+		int num4 = 0;
+		int num5 = 9999;
 		if (this.agent.health != this.agent.healthMax)
 		{
 			bool flag = false;
@@ -4965,20 +4979,20 @@ public class InvDatabase : MonoBehaviour
 					{
 						if (!invItem4.Categories.Contains("Alcohol"))
 						{
-							int num5 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
+							int num6 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
 							flag = true;
-							if (this.agent.health <= this.agent.healthMax - (float)num5)
+							if (this.agent.health <= this.agent.healthMax - (float)num6)
 							{
-								if (num5 > num3)
+								if (num6 > num4)
 								{
 									invItem2 = invItem4;
-									num3 = num5;
+									num4 = num6;
 								}
 							}
-							else if (num5 < num4)
+							else if (num6 < num5)
 							{
 								invItem3 = invItem4;
-								num4 = num5;
+								num5 = num6;
 							}
 						}
 					}
@@ -4989,12 +5003,12 @@ public class InvDatabase : MonoBehaviour
 					{
 						if (!invItem5.Categories.Contains("Alcohol"))
 						{
-							int num6 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
+							int num7 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
 							flag = true;
-							if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num3)
+							if (this.agent.health <= this.agent.healthMax - (float)num7 && num7 > num4)
 							{
 								invItem2 = invItem5;
-								num3 = num6;
+								num4 = num7;
 							}
 						}
 					}
@@ -5006,9 +5020,9 @@ public class InvDatabase : MonoBehaviour
 				{
 					foreach (InvItem invItem6 in list)
 					{
-						int num7 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
+						int num8 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
 						bool flag2 = false;
-						if (num3 == num7 && num3 != 0)
+						if (num4 == num8 && num4 != 0)
 						{
 							if (invItem6.Categories.Contains("Alcohol"))
 							{
@@ -5017,23 +5031,23 @@ public class InvDatabase : MonoBehaviour
 							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
 							{
 								invItem2 = null;
-								num3 = 0;
+								num4 = 0;
 							}
 						}
 						if (!flag2)
 						{
-							if (this.agent.health <= this.agent.healthMax - (float)num7)
+							if (this.agent.health <= this.agent.healthMax - (float)num8)
 							{
-								if (num7 > num3)
+								if (num8 > num4)
 								{
 									invItem2 = invItem6;
-									num3 = num7;
+									num4 = num8;
 								}
 							}
-							else if (num7 < num4)
+							else if (num8 < num5)
 							{
 								invItem3 = invItem6;
-								num4 = num7;
+								num5 = num8;
 							}
 						}
 					}
@@ -5042,9 +5056,9 @@ public class InvDatabase : MonoBehaviour
 				{
 					foreach (InvItem invItem7 in list)
 					{
-						int num8 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
+						int num9 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
 						bool flag3 = false;
-						if (num3 == num8 && num3 != 0)
+						if (num4 == num9 && num4 != 0)
 						{
 							if (invItem7.Categories.Contains("Alcohol"))
 							{
@@ -5053,15 +5067,15 @@ public class InvDatabase : MonoBehaviour
 							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
 							{
 								invItem2 = null;
-								num3 = 0;
+								num4 = 0;
 							}
 						}
 						if (!flag3)
 						{
-							if (this.agent.health <= this.agent.healthMax - (float)num8 && num8 > num3)
+							if (this.agent.health <= this.agent.healthMax - (float)num9 && num9 > num4)
 							{
 								invItem2 = invItem7;
-								num3 = num8;
+								num4 = num9;
 							}
 						}
 					}
@@ -5404,6 +5418,9 @@ public class InvDatabase : MonoBehaviour
 		{
 		}
 		if (this.agent.statusEffects.hasTrait("CantAttack"))
+		{
+		}
+		if (this.agent.statusEffects.hasTrait("AttacksOneDamage"))
 		{
 		}
 		this.weaponList.Clear();

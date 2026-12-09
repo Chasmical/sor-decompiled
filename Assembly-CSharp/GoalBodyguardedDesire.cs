@@ -14,6 +14,7 @@ public class GoalBodyguardedDesire : Goal
 	public override void Activate()
 	{
 		base.Activate();
+		this.agent.SetTraversable("AttackFlee");
 		if (this.agent.assignedObject != null)
 		{
 			GoalPathToObject goalPathToObject = new GoalPathToObject();
@@ -33,7 +34,14 @@ public class GoalBodyguardedDesire : Goal
 			this.brain.AddSubgoal(this, goalPathTo);
 		}
 		GoalRotateToObject goalRotateToObject = new GoalRotateToObject();
-		goalRotateToObject.playfieldObject = this.agent.assignedObject;
+		if (this.agent.assignedAgent != null)
+		{
+			goalRotateToObject.playfieldObject = this.agent.assignedAgent;
+		}
+		else if (this.agent.assignedObject != null)
+		{
+			goalRotateToObject.playfieldObject = this.agent.assignedObject;
+		}
 		this.brain.AddSubgoal(this, goalRotateToObject);
 		GoalBodyguardedDesireReal goalBodyguardedDesireReal = new GoalBodyguardedDesireReal();
 		this.brain.AddSubgoal(this, goalBodyguardedDesireReal);
@@ -58,7 +66,7 @@ public class GoalBodyguardedDesire : Goal
 				else
 				{
 					float num = Vector2.Distance(this.agent.tr.position, this.agent.assignedAgent.tr.position);
-					if (num <= 1.28f && this.agent.movement.HasLOSPositionNormal(this.agent.assignedAgent.tr.position))
+					if (num <= 1.28f && this.agent.movement.HasLOSPosition360(this.agent.assignedAgent.tr.position))
 					{
 						this.brain.TerminateSubgoalType(this, "PathToAgent");
 						this.brain.RemoveSubgoalType(this, "PathToAgent");
@@ -75,8 +83,9 @@ public class GoalBodyguardedDesire : Goal
 				}
 				else
 				{
+					Debug.LogError("D");
 					float num2 = Vector2.Distance(this.agent.tr.position, this.agent.assignedObject.tr.position);
-					if (num2 <= 0.8f && this.agent.movement.HasLOSPositionNormal(this.agent.assignedObject.tr.position))
+					if (num2 <= 0.8f && this.agent.movement.HasLOSPosition360(this.agent.assignedObject.tr.position))
 					{
 						this.brain.TerminateSubgoalType(this, "PathToObject");
 						this.brain.RemoveSubgoalType(this, "PathToObject");
@@ -87,7 +96,7 @@ public class GoalBodyguardedDesire : Goal
 			else
 			{
 				float num3 = Vector2.Distance(this.agent.tr.position, this.agent.assignedPos);
-				if (num3 <= 1.28f && this.agent.movement.HasLOSPositionNormal(this.agent.assignedPos))
+				if (num3 <= 1.28f && this.agent.movement.HasLOSPosition360(this.agent.assignedPos))
 				{
 					this.brain.TerminateSubgoalType(this, "PathTo");
 					this.brain.RemoveSubgoalType(this, "PathTo");
@@ -101,5 +110,6 @@ public class GoalBodyguardedDesire : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
+		this.agent.SetTraversable("Normal");
 	}
 }

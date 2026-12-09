@@ -46,6 +46,10 @@ public class SaveGameData
 
 	public bool[] preventsMindControl;
 
+	public bool[] wontFlee;
+
+	public bool[] mustFlee;
+
 	public bool[] beast;
 
 	public bool[] enforcer;

@@ -78,7 +78,15 @@ public class AugmentationBooth : ObjectReal
 		base.Interact(agent);
 		if (!base.isBroken())
 		{
-			base.ShowObjectButtons();
+			if (this.interactingAgent.mechFilled)
+			{
+				this.interactingAgent.SayDialogue("CantMechUseAugmentationBooth");
+				base.StopInteraction();
+			}
+			else
+			{
+				base.ShowObjectButtons();
+			}
 		}
 	}
 

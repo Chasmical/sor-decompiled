@@ -118,7 +118,7 @@ public class AmmoDispenser : ObjectReal
 					break;
 				}
 			}
-			if (flag || this.interactingAgent.mechFilled || (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3))
+			if (flag || this.interactingAgent.mechFilled || (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor()))
 			{
 				base.ShowObjectButtons();
 			}
@@ -182,16 +182,18 @@ public class AmmoDispenser : ObjectReal
 				invItem.invItemName = "OilContainer";
 				invItem.invItemCount = 1;
 				invItem.ItemSetup(false);
+				float num = 1.5f;
 				if (this.interactingAgent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.interactingAgent.oma.superSpecialAbility)
 				{
-					invItem.itemValue /= 2;
+					num = 3f;
 				}
-				float num = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
-				int num2 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999);
-				if (num2 > 0)
+				invItem.itemValue = (int)((float)invItem.itemValue / num);
+				float num2 = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
+				int num3 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num2), "AmmoDispenser"), 0, 9999);
+				if (num3 > 0)
 				{
 					this.buttons.Add("GiveMechOil");
-					this.buttonPrices.Add(num2);
+					this.buttonPrices.Add(num3);
 				}
 			}
 		}
@@ -334,32 +336,36 @@ public class AmmoDispenser : ObjectReal
 		invItem.invItemName = "OilContainer";
 		invItem.invItemCount = 1;
 		invItem.ItemSetup(false);
+		float num = 1.5f;
 		if (this.interactingAgent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.interactingAgent.oma.superSpecialAbility)
 		{
-			invItem.itemValue /= 2;
+			num = 3f;
 		}
-		float num = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
-		int num2 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999);
-		int num3 = Mathf.Clamp(base.determineMoneyCost(invItem.itemValue, "AmmoDispenser"), 0, 9999);
-		int num4 = (int)Mathf.Ceil((float)num3 / (float)invItem.maxAmmo);
+		invItem.itemValue = (int)((float)invItem.itemValue / num);
+		float num2 = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
+		int num3 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num2), "AmmoDispenser"), 0, 9999);
+		int num4 = Mathf.Clamp(base.determineMoneyCost(invItem.itemValue, "AmmoDispenser"), 0, 9999);
+		int num5 = (int)Mathf.Ceil((float)num4 / (float)invItem.maxAmmo);
 		if (this.interactingAgent.health == this.interactingAgent.healthMax)
 		{
 			this.interactingAgent.SayDialogue("AmmoDispenserFull");
 			this.gc.audioHandler.Play(this, "CantDo");
 		}
-		else if (this.interactingAgent.inventory.money.invItemCount < num2 && this.interactingAgent.inventory.money.invItemCount >= num4)
+		else if (this.interactingAgent.inventory.money.invItemCount < num3 && this.interactingAgent.inventory.money.invItemCount >= num5)
 		{
-			float num5 = (float)this.interactingAgent.inventory.money.invItemCount / (float)num3;
-			this.interactingAgent.statusEffects.ChangeHealth((float)((int)(num5 * (float)invItem.initCount)));
+			float num6 = (float)this.interactingAgent.inventory.money.invItemCount / (float)num4;
+			this.interactingAgent.statusEffects.ChangeHealth((float)((int)(num6 * (float)invItem.initCount)));
 			base.moneySuccess(this.interactingAgent.inventory.money.invItemCount);
 			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
 			base.PlayAnim("MachineOperate", this.interactingAgent);
+			this.gc.audioHandler.Play(this.interactingAgent, "OilChangeHealth");
 		}
-		else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999)))
+		else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num2), "AmmoDispenser"), 0, 9999)))
 		{
 			this.interactingAgent.statusEffects.ChangeHealth(this.interactingAgent.healthMax);
 			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
 			base.PlayAnim("MachineOperate", this.interactingAgent);
+			this.gc.audioHandler.Play(this.interactingAgent, "OilChangeHealth");
 		}
 	}
 

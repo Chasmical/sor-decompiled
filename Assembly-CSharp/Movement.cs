@@ -439,14 +439,14 @@ public class Movement : MonoBehaviour
 		zero = Vector2.zero;
 	}
 
-	public PlayfieldObject FindAimTarget()
+	public PlayfieldObject FindAimTarget(bool mustUseProjectile)
 	{
 		List<PlayfieldObject> list = new List<PlayfieldObject>();
 		float num = 45f;
 		float num2 = 0f;
 		Vector3 vector = Vector3.zero;
 		bool flag = false;
-		if (this.agent.agentInvDatabase.equippedWeapon.itemType != "WeaponProjectile")
+		if (this.agent.agentInvDatabase.equippedWeapon.itemType != "WeaponProjectile" && !mustUseProjectile)
 		{
 			flag = true;
 			num2 = 4f;
@@ -566,7 +566,7 @@ public class Movement : MonoBehaviour
 			for (int l = 0; l < objectRealList.Count; l++)
 			{
 				ObjectReal objectReal = objectRealList[l];
-				if ((objectReal.destroyForQuest != null || objectReal.attractAutoAim) && this.isAgent && (!flag || !objectReal.dontAttractMelee))
+				if ((objectReal.destroyForQuest != null || objectReal.attractAutoAim) && objectReal.functional && this.isAgent && (!flag || !objectReal.dontAttractMelee))
 				{
 					float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
 					if (num8 < 13.44f)
@@ -785,6 +785,10 @@ public class Movement : MonoBehaviour
 			num2 = Mathf.Clamp(num2 * 1.5f, 0f, (float)num);
 		}
 		if (this.agent.disappeared)
+		{
+			num2 = 0f;
+		}
+		if (this.agent.mechEmpty)
 		{
 			num2 = 0f;
 		}
@@ -1043,7 +1047,7 @@ public class Movement : MonoBehaviour
 				return;
 			}
 			this.agent.knockBackFrom = this.agent.tr.position;
-			if (this.gc.serverPlayer && this.agent.oma.mindControlled && !this.agent.localPlayer && knockerObject != null)
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.oma.mindControlled && !this.agent.localPlayer && knockerObject != null)
 			{
 				this.agent.objectMult.CallRpcKnockBack(rot, strength, offset, knockerObject.objectNetID);
 			}
@@ -1136,6 +1140,16 @@ public class Movement : MonoBehaviour
 				return;
 			}
 			this.agent.knockBackFrom = this.agent.tr.position;
+			if (this.agent.hasMindControl)
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					if (this.gc.agentList[i].oma.mindControlled && this.gc.agentList[i].mindControlAgent == this.agent)
+					{
+						return;
+					}
+				}
+			}
 		}
 		Quaternion rotation = this.tr.rotation;
 		this.tr.rotation = rot;
@@ -1374,12 +1388,12 @@ public class Movement : MonoBehaviour
 			}
 			else if (this.playfieldObject.playfieldObjectAgent != null)
 			{
-				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole)
 				{
 					this.rb.mass = 1.25f;
 					this.rb.drag = 0.75f;
 				}
-				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole)
 				{
 					this.rb.mass = 0.85f;
 					this.rb.drag = 0.75f;
@@ -2036,7 +2050,7 @@ public class Movement : MonoBehaviour
 			}
 			Vector2 vector3 = this.agent.jumpDirection * this.agent.jumpSpeed;
 			this.rb.AddForce(vector3);
-			this.MindControlWalk(vector3, this.mostRecentTargetRot);
+			this.MindControlWalk(vector3, Vector2.zero, this.mostRecentTargetRot, false);
 			return;
 		}
 		if (this.agent.stomping || this.agent.stomping2)
@@ -2152,10 +2166,18 @@ public class Movement : MonoBehaviour
 		Vector2 normalized2 = vector.normalized;
 		Vector2 vector4 = Vector2.zero;
 		float num8 = 0f;
+		bool flag = true;
 		if (this.agent.melee.canMove && normalized2 != Vector2.zero && !this.agent.blockWalking)
 		{
 			vector4 = normalized2 * this.agent.GetCurSpeed();
-			this.rb.AddForce(vector4);
+			if (this.agent.mindControlling)
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				this.rb.AddForce(vector4);
+			}
 		}
 		if (this.agent.walking)
 		{
@@ -2180,10 +2202,14 @@ public class Movement : MonoBehaviour
 		{
 			this.agent.blockWalking = false;
 		}
-		this.MindControlWalk(vector4, num8);
+		this.MindControlWalk(vector4, normalized2, num8, true);
+		if (!flag)
+		{
+			this.agent.walking = false;
+		}
 	}
 
-	private void MindControlWalk(Vector2 playerForce, float targetRot)
+	private void MindControlWalk(Vector2 playerForce, Vector2 dirNormalized, float targetRot, bool useDirNormalized)
 	{
 		if (this.agent.hasMindControl)
 		{
@@ -2192,12 +2218,19 @@ public class Movement : MonoBehaviour
 				Agent agent = this.gc.agentList[i];
 				if (agent.oma.mindControlled && agent.mindControlAgent == this.agent)
 				{
-					if ((this.agent.walking || this.agent.jumped || agent.jumped) && !this.agent.relationships.MindControlPause())
+					if ((this.agent.walking || this.agent.jumped || agent.jumped) && !this.agent.relationships.MindControlPause() && !agent.relationships.MindControlPause())
 					{
 						if (!agent.jumped)
 						{
 							agent.walking = true;
-							agent.rb.AddForce(playerForce);
+							if (useDirNormalized)
+							{
+								agent.rb.AddForce(dirNormalized * agent.GetCurSpeed());
+							}
+							else
+							{
+								agent.rb.AddForce(playerForce);
+							}
 							if (!this.agent.jumped)
 							{
 								agent.movement.mostRecentTargetRot = targetRot;

@@ -63,6 +63,8 @@ public class Unlock : IComparable<Unlock>
 
 	public bool cantLose;
 
+	public bool dcUnlock;
+
 	public int progressCount;
 
 	public List<string> progressList = new List<string>();

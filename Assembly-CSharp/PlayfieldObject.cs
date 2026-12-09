@@ -371,6 +371,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public bool bigQuestMarkerAlwaysSeen;
 
+	public bool bigQuestMarkerMustBeDiscovered;
+
 	public bool doSmoothSync;
 
 	public bool serverSaysStopOperating;
@@ -1330,6 +1332,11 @@ public class PlayfieldObject : MonoBehaviour
 		this.isQuestObject = false;
 		this.isBigQuestObject = false;
 		this.noBigQuestMarker = false;
+		this.showBigQuestMarker = false;
+		this.bigQuestMarkerAlwaysSeen = false;
+		this.bigQuestMarkerMustBeDiscovered = false;
+		this.doSmoothSync = false;
+		this.hasSpecialInvDatabase = false;
 		this.bigQuestType = string.Empty;
 		this.serverSaysStopOperating = false;
 		this.dontPlayMultAudio = false;
@@ -1569,6 +1576,7 @@ public class PlayfieldObject : MonoBehaviour
 		bool flag6 = true;
 		bool flag7 = false;
 		bool flag8 = false;
+		bool flag9 = false;
 		if (damagerObject.isAgent)
 		{
 			Agent component = damagerObject.GetComponent<Agent>();
@@ -1777,9 +1785,16 @@ public class PlayfieldObject : MonoBehaviour
 			if (explosion.agent != null)
 			{
 				flag2 = true;
-				if (flag && explosion.realSource != null && explosion.realSource.isItem && (!agent.movement.HasLOSAgent360(explosion.agent) || Vector2.Distance(agent.curPosition, explosion.agent.curPosition) > explosion.agent.LOSRange / agent.hardToSeeFromDistance))
+				if (flag)
 				{
-					flag4 = false;
+					if (explosion.realSource != null && explosion.realSource.isItem && (!agent.movement.HasLOSAgent360(explosion.agent) || Vector2.Distance(agent.curPosition, explosion.agent.curPosition) > explosion.agent.LOSRange / agent.hardToSeeFromDistance))
+					{
+						flag4 = false;
+					}
+					if (explosion.sourceObject != null && explosion.sourceObject.isBullet && explosion.sourceObject.playfieldObjectBullet.cameFromWeapon == "Fireworks" && (!agent.movement.HasLOSAgent360(explosion.agent) || Vector2.Distance(agent.curPosition, explosion.agent.curPosition) > explosion.agent.LOSRange / agent.hardToSeeFromDistance))
+					{
+						flag4 = false;
+					}
 				}
 			}
 			num = (float)explosion.damage;
@@ -1964,12 +1979,12 @@ public class PlayfieldObject : MonoBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		bool flag9 = false;
+		bool flag10 = false;
 		if (flag2)
 		{
 			if (agent2.isPlayer != 0 && !agent2.localPlayer)
 			{
-				flag9 = true;
+				flag10 = true;
 			}
 			if (flag && agent.isPlayer != 0 && agent2.isPlayer != 0 && !this.gc.pvp)
 			{
@@ -2020,8 +2035,13 @@ public class PlayfieldObject : MonoBehaviour
 					num = 0f;
 					flag8 = true;
 				}
+				else if (agent2.statusEffects.hasTrait("AttacksOneDamage") && this.isAgent)
+				{
+					num = 1f;
+					flag9 = true;
+				}
 			}
-			if (!flag9 && flag6)
+			if (!flag10 && flag6)
 			{
 				if (agent2.inventory.equippedArmor != null && !testOnly)
 				{
@@ -2043,7 +2063,7 @@ public class PlayfieldObject : MonoBehaviour
 			if (flag)
 			{
 				float num3 = num / agent2.agentSpriteTransform.localScale.x;
-				if (!agent.dead && !testOnly && !flag9 && flag6)
+				if (!agent.dead && !testOnly && !flag10 && flag6)
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
 				}
@@ -2078,12 +2098,12 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited"))
 				{
-					bool flag10 = false;
+					bool flag11 = false;
 					if (flag && agent.dead)
 					{
-						flag10 = true;
+						flag11 = true;
 					}
-					if (!flag9 && !flag10 && !agent2.oma.superSpecialAbility && !agent2.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
+					if (!flag10 && !flag11 && !agent2.oma.superSpecialAbility && !agent2.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 					{
 						agent2.statusEffects.RemoveInvisibleLimited();
 					}
@@ -2448,19 +2468,23 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			num17 = 0;
 		}
+		else if (flag9)
+		{
+			num17 = 1;
+		}
 		if (flag2 && flag && !testOnly)
 		{
 			if ((float)num17 < agent.health)
 			{
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				relStatus relStatus = relStatus.Neutral;
-				bool flag11 = false;
+				bool flag12 = false;
 				if (relationship != null)
 				{
 					relStatus = relationship.relTypeCode;
-					flag11 = relationship.sawBecomeHidden;
+					flag12 = relationship.sawBecomeHidden;
 				}
-				if ((!agent2.invisible || flag11) && flag4)
+				if ((!agent2.invisible || flag12) && flag4)
 				{
 					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion || agent2.statusEffects.hasTrait("CantAttack")) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit) && !agent.mechEmpty)
 					{
@@ -3542,6 +3566,30 @@ public class PlayfieldObject : MonoBehaviour
 							}
 						}
 					}
+					if (agent.isPlayer != 0 && agent.hasBitingAgent)
+					{
+						Agent bitingAgent = agent.bitingAgent;
+						if (bitingAgent.isPlayer > 0)
+						{
+							if (bitingAgent.localPlayer)
+							{
+								this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, bitingAgent.isPlayer - 1);
+							}
+							else
+							{
+								bitingAgent.objectMult.CallRpcCantPressGameplayButtons(false, "Bite");
+							}
+						}
+						if (!bitingAgent.dead)
+						{
+							bitingAgent.statusEffects.AddStatusEffect("Dizzy");
+						}
+						bitingAgent.SetGettingBitByAgent(null);
+					}
+					if (agent.isPlayer != 0 && agent.hasArrestingAgent)
+					{
+						agent.arrestingAgent.SetGettingArrestedByAgent(null);
+					}
 					if (agent.isPlayer != 0)
 					{
 						this.gc.playerAgentList.Remove(agent);
@@ -4367,16 +4415,16 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				if (this.playfieldObjectAgent.statusEffects.hasTrait("LowerCostRemoteBombs") || (this.playfieldObjectAgent.oma.superSpecialAbility && this.playfieldObjectAgent.agentName == "Demolitionist"))
 				{
-					num *= 6f;
+					num *= 8f;
 				}
 				else
 				{
-					num *= 4f;
+					num *= 5f;
 				}
 			}
 			else
 			{
-				num *= 4f;
+				num *= 5f;
 			}
 			break;
 		case "BuyRound":
@@ -5023,6 +5071,10 @@ public class PlayfieldObject : MonoBehaviour
 						stoppedOperating = true;
 					}
 					if (myAgent.dead || myAgent.teleporting || myAgent.fellInHole || myAgent.dizzy || myAgent.Tripped() || myAgent.electrocuted)
+					{
+						stoppedOperating = true;
+					}
+					if (myAgent.hasGettingArrestedByAgent || myAgent.hasGettingBitByAgent)
 					{
 						stoppedOperating = true;
 					}

@@ -583,7 +583,7 @@ public class QuestMarker : NetworkBehaviour
 				{
 					if (this.myObject.isBigQuestObject && !this.myObject.noBigQuestMarker)
 					{
-						if (this.myObject.bigQuestMarkerAlwaysSeen)
+						if (this.myObject.bigQuestMarkerAlwaysSeen && !this.myObject.bigQuestMarkerMustBeDiscovered)
 						{
 							this.playerSeen = true;
 						}
@@ -612,17 +612,35 @@ public class QuestMarker : NetworkBehaviour
 						}
 						if (this.hasQuestInvolvement == 2)
 						{
-							this.smallImage2.color = this.invis;
+							if (this.myObject.bigQuestMarkerMustBeDiscovered)
+							{
+								if (this.playerSeen)
+								{
+									this.smallImage2.color = this.vis;
+								}
+								else
+								{
+									this.smallImage2.color = this.transparent;
+								}
+							}
+							else
+							{
+								this.smallImage2.color = this.invis;
+							}
 						}
 						else if (this.playerSeen)
 						{
 							this.smallImage2.color = this.vis;
 						}
+						else if (this.myObject.bigQuestMarkerMustBeDiscovered)
+						{
+							this.smallImage2.color = this.transparent;
+						}
 						else
 						{
 							this.smallImage2.color = this.invis;
 						}
-						if (this.myObject.bigQuestType == "Courier")
+						if (this.myObject.bigQuestType == "Courier" || this.myObject.bigQuestType == "Bouncer")
 						{
 							this.smallImage.sprite = this.nonQuestAgentSprite;
 							this.smallImage.color = this.vis;
@@ -966,6 +984,29 @@ public class QuestMarker : NetworkBehaviour
 
 	private void OnDestroy()
 	{
+		if (this.myObject != null && (this.giver || this.ender || this.target) && this.myObject.isAgent && this.gc.serverPlayer && this.myObject.playfieldObjectAgent.mechPilotTarget)
+		{
+			bool flag = false;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.gc.playerAgentList[i].bigQuest == "MechPilot" && this.gc.playerAgentList[i].localPlayer)
+				{
+					flag = true;
+					break;
+				}
+			}
+			if (flag)
+			{
+				this.myObject.showBigQuestMarker = true;
+				this.myObject.bigQuestMarkerAlwaysSeen = true;
+				this.myObject.bigQuestMarkerMustBeDiscovered = true;
+				this.myObject.SpawnNewMapMarker();
+			}
+			if (this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(this.myObject.objectNetID, "MechPilot");
+			}
+		}
 		if (this.mySprite != null)
 		{
 			global::UnityEngine.Object.Destroy(this.mySprite.gameObject);
@@ -1081,21 +1122,41 @@ public class QuestMarker : NetworkBehaviour
 					}
 					global::UnityEngine.Object.Destroy(base.gameObject);
 				}
-				if (this.isBigQuestMarker && playfieldObjectAgent.bigQuestType == "Guard" && playfieldObjectAgent.oma.guardTarget && this.mySprite.color != this.transparent)
+				if (this.isBigQuestMarker)
 				{
-					bool flag3 = false;
-					for (int j = 0; j < this.gc.agentList.Count; j++)
+					if (playfieldObjectAgent.bigQuestType == "Guard" && playfieldObjectAgent.oma.guardTarget)
 					{
-						Agent agent = this.gc.agentList[j];
-						if (agent.guardTargetKill && agent != playfieldObjectAgent)
+						if (this.mySprite.color != this.transparent)
 						{
-							flag3 = true;
-							break;
+							bool flag3 = false;
+							for (int j = 0; j < this.gc.agentList.Count; j++)
+							{
+								Agent agent = this.gc.agentList[j];
+								if (agent.guardTargetKill && agent != playfieldObjectAgent)
+								{
+									flag3 = true;
+									break;
+								}
+							}
+							if (flag3)
+							{
+								this.mySprite.color = this.transparent;
+							}
 						}
 					}
-					if (flag3)
+					else if (playfieldObjectAgent.oma.bodyGuarded)
 					{
-						this.mySprite.color = this.transparent;
+						if (playfieldObjectAgent.disappeared)
+						{
+							if (this.mySprite.color == this.vis)
+							{
+								this.mySprite.color = this.invis;
+							}
+						}
+						else if (!playfieldObjectAgent.disappeared && this.mySprite.color == this.invis)
+						{
+							this.mySprite.color = this.vis;
+						}
 					}
 				}
 			}

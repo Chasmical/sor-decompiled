@@ -6738,7 +6738,7 @@ public class LoadLevel : MonoBehaviour
 						{
 							agent6.inventory.FillAgent();
 						}
-						if (!agent6.bountyHunter)
+						if (!agent6.bountyHunter || this.gc.challenges.Contains("RocketLaunchers"))
 						{
 							agent6.inventory.ChooseWeapon();
 						}
@@ -6995,7 +6995,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 						{
-							if (agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Aligned" && agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Loyal" && !agent5.zombified && !agent5.ghost)
+							if (agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Aligned" && agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Loyal" && (!agent5.zombified || this.gc.challenges.Contains("ZombiesWelcome")) && !agent5.ghost)
 							{
 								agent5.relationships.SetRel(this.gc.playerAgentList[n], "Hateful");
 								agent5.relationships.SetRelHate(this.gc.playerAgentList[n], 5);
@@ -7262,6 +7262,7 @@ public class LoadLevel : MonoBehaviour
 	private IEnumerator Fade()
 	{
 		Debug.Log("FADE");
+		yield return null;
 		yield return null;
 		for (int j = 0; j < this.doorsMakeHard.Count; j++)
 		{
@@ -8010,7 +8011,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					bool flag = false;
 					bool flag2 = false;
-					if (agent2.statusEffects.hasTrait("Bodyguard") && this.gc.sessionDataBig.curLevelActual == 1)
+					if (agent2.statusEffects.hasTrait("Bodyguard") && (this.gc.sessionDataBig.curLevelActual == 1 || this.gc.challenges.Contains("NewCharacterEveryLevel")))
 					{
 						flag = true;
 						int num = 1;
@@ -8079,7 +8080,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 				}
 			}
-			Agent employedAgent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(employer.tr.position, employer, 0.32f, 0.96f, true, false), employer, this.gc.sessionData.agentName[i], i);
+			Agent employedAgent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(employer.tr.position, employer, 0.96f, 1.8f, true, false), employer, this.gc.sessionData.agentName[i], i);
 			employedAgent.npcFromPreviousLevel = i;
 			employedAgent.agentHitboxScript.StartCoroutine(employedAgent.agentHitboxScript.SetupFeaturesLate());
 			employedAgent.canGoBetweenLevels = true;
@@ -8139,7 +8140,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					text = "MechEmpty";
 				}
-				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(myAgent.tr.position, myAgent, 0.32f, 0.96f, true, false), myAgent, text, string.Empty, myAgent);
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(myAgent.tr.position, myAgent, 0.96f, 1.8f, true, false), myAgent, text, string.Empty, myAgent);
 				if (mechSpawn)
 				{
 					agent.SpawnNewMapMarker();
@@ -8163,6 +8164,7 @@ public class LoadLevel : MonoBehaviour
 				if (bodyguardSpawn)
 				{
 					agent.oma.bodyGuarded = true;
+					agent.wontFlee = true;
 					agent.SpawnNewMapMarker();
 				}
 			}
@@ -10692,7 +10694,7 @@ public class LoadLevel : MonoBehaviour
 							{
 								num3 = 0;
 							}
-							GameObject gameObject = this.chunkList[0];
+							GameObject gameObject = null;
 							ChunkData chunkData = null;
 							if (this.gc.basicSpawns)
 							{

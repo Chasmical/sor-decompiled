@@ -91,7 +91,7 @@ public class Elevator : ObjectReal
 				this.CreateExitPoint();
 			}
 		}
-		if (this.extraVar == 1)
+		if (this.extraVar == 1 && this.gc.levelType == "HomeBase")
 		{
 			this.objectRealRealName = this.gc.nameDB.GetName("ElevatorLevelSkip", "Object");
 		}
@@ -334,7 +334,7 @@ public class Elevator : ObjectReal
 
 	public bool BigQuestRunning(Agent myAgent)
 	{
-		return !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestFailed") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestWaitForNextGame") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestStartFromBeginning") && myAgent.oma.bigQuestObjectCountTotal != 255 && this.gc.sessionDataBig.curLevelEndless > 1 && !(myAgent.bigQuest == "Cop") && !(myAgent.bigQuest == "Doctor") && !(myAgent.bigQuest == "Businessman") && !(myAgent.bigQuest == "Hobo") && !(myAgent.bigQuest == "Firefighter") && !(myAgent.bigQuest == "Mafia") && !(myAgent.bigQuest == string.Empty) && myAgent.bigQuest != null && this.gc.quests.CanHaveBigQuest(myAgent) && !this.gc.quests.CheckIfBigQuestFinishedElevator(myAgent);
+		return !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestFailed") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestWaitForNextGame") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestStartFromBeginning") && myAgent.oma.bigQuestObjectCountTotal != 255 && this.gc.sessionDataBig.curLevelEndless > 1 && !(myAgent.bigQuest == "Cop") && !(myAgent.bigQuest == "Doctor") && !(myAgent.bigQuest == "Businessman") && !(myAgent.bigQuest == "Hobo") && !(myAgent.bigQuest == "Firefighter") && !(myAgent.bigQuest == "Mafia") && !(myAgent.bigQuest == "Courier") && !(myAgent.bigQuest == string.Empty) && myAgent.bigQuest != null && this.gc.quests.CanHaveBigQuest(myAgent) && !this.gc.quests.CheckIfBigQuestFinishedElevator(myAgent);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

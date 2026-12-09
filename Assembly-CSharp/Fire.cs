@@ -609,6 +609,10 @@ public class Fire : PlayfieldObject
 					this.gc.audioHandler.Play(this, "WallDestroyOnClients");
 					this.burningObject.gameObject.layer = 1;
 					this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
+					if (!this.burningObject.name.Contains("Border"))
+					{
+						this.gc.stats.AddDestructionQuestPoints();
+					}
 					if (this.agent != null)
 					{
 						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
@@ -719,7 +723,7 @@ public class Fire : PlayfieldObject
 			}
 			try
 			{
-				if (component.dead && !component.burnt && !component.disappeared && (component.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !component.resurrect)
+				if (component.dead && !component.burnt && !component.disappeared && (component.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !component.resurrect && !component.oma.bodyGuarded)
 				{
 					this.gc.spawnerMain.SpawnFire(component, component.go);
 					component.statusEffects.ChangeHealth(0f);

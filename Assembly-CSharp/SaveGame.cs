@@ -902,6 +902,20 @@ public class SaveGame : MonoBehaviour
 					}
 					try
 					{
+						saveGameData.wontFlee = this.gc.sessionData.wontFlee;
+					}
+					catch
+					{
+					}
+					try
+					{
+						saveGameData.mustFlee = this.gc.sessionData.mustFlee;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.beast = this.gc.sessionData.beast;
 					}
 					catch
@@ -1537,6 +1551,20 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.preventsMindControl = saveGameData.preventsMindControl;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.wontFlee = saveGameData.wontFlee;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.mustFlee = saveGameData.mustFlee;
 				}
 				catch
 				{
@@ -2205,6 +2233,20 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.preventsMindControl[playerColor] = saveGameData.preventsMindControl[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.wontFlee[playerColor] = saveGameData.wontFlee[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.mustFlee[playerColor] = saveGameData.mustFlee[loadedPlayerColor];
 			}
 			catch
 			{

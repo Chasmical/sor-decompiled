@@ -332,6 +332,12 @@ public class Bullet : PlayfieldObject
 			{
 				vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
 			}
+			else if (this.agent.oma.mindControlled)
+			{
+				this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+				vector = this.dirHelper.position - this.agent.tr.position;
+			}
 			else if (this.gc.serverPlayer)
 			{
 				vector = this.agent.opponent.tr.position - this.agent.tr.position;
@@ -343,7 +349,16 @@ public class Bullet : PlayfieldObject
 		}
 		else if (this.agent.controllerType == "Keyboard")
 		{
-			vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+			if (this.gc.sessionDataBig.trackpadMode)
+			{
+				this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+				vector = this.dirHelper.position - this.agent.tr.position;
+			}
+			else
+			{
+				vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+			}
 		}
 		else if (this.agent.target.AttackTowardTarget())
 		{
@@ -522,6 +537,12 @@ public class Bullet : PlayfieldObject
 			{
 				vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
 			}
+			else if (this.agent.oma.mindControlled)
+			{
+				this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+				vector = this.dirHelper.position - this.agent.tr.position;
+			}
 			else if (this.gc.serverPlayer)
 			{
 				vector = this.agent.opponent.tr.position - this.agent.tr.position;
@@ -533,7 +554,16 @@ public class Bullet : PlayfieldObject
 		}
 		else if (this.agent.controllerType == "Keyboard")
 		{
-			vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+			if (this.gc.sessionDataBig.trackpadMode)
+			{
+				this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+				vector = this.dirHelper.position - this.agent.tr.position;
+			}
+			else
+			{
+				vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+			}
 		}
 		else
 		{
@@ -1150,7 +1180,14 @@ public class Bullet : PlayfieldObject
 										{
 											if (objectReal.destroying || objectReal.justDamaged || this.doingFakeHit)
 											{
-												gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+												if (this.bulletType == bulletStatus.Laser)
+												{
+													gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitLaser", this.tr.position, this.tr.eulerAngles.z);
+												}
+												else
+												{
+													gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+												}
 												this.playedBulletHitEffect = true;
 											}
 											if (this.silenced)
@@ -1182,7 +1219,14 @@ public class Bullet : PlayfieldObject
 										}
 										else
 										{
-											gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+											if (this.bulletType == bulletStatus.Laser)
+											{
+												gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitLaser", this.tr.position, this.tr.eulerAngles.z);
+											}
+											else
+											{
+												gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+											}
 											this.playedBulletHitEffect = true;
 											if (this.silenced)
 											{
@@ -1238,18 +1282,6 @@ public class Bullet : PlayfieldObject
 									else if (this.bulletType == bulletStatus.FreezeRay)
 									{
 										gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitFreezeRay", this.tr.position, this.tr.eulerAngles.z);
-										if (this.silenced)
-										{
-											this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
-										}
-										else
-										{
-											this.gc.audioHandler.Play(this, "BulletHitWall");
-										}
-									}
-									else if (this.bulletType == bulletStatus.Laser)
-									{
-										gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitLaser", this.tr.position, this.tr.eulerAngles.z);
 										if (this.silenced)
 										{
 											this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
@@ -1633,6 +1665,10 @@ public class Bullet : PlayfieldObject
 							Quaternion quaternion = Quaternion.Euler(0f, 0f, num4 - 90f);
 							this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
 						}
+						else if (this.agent.oma.mindControlled)
+						{
+							this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+						}
 						else if (this.gc.serverPlayer)
 						{
 							this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
@@ -1644,7 +1680,14 @@ public class Bullet : PlayfieldObject
 					}
 					else if (this.agent.controllerType == "Keyboard")
 					{
-						this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
+						if (this.gc.sessionDataBig.trackpadMode)
+						{
+							this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+						}
+						else
+						{
+							this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
+						}
 					}
 					else if (this.agent.target.AttackTowardTarget())
 					{
@@ -1678,6 +1721,10 @@ public class Bullet : PlayfieldObject
 								Quaternion quaternion2 = Quaternion.Euler(0f, 0f, num5 - 90f);
 								this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion2, Time.deltaTime * 15f);
 							}
+							else if (this.agent.oma.mindControlled)
+							{
+								this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+							}
 							else if (this.gc.serverPlayer)
 							{
 								this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
@@ -1689,7 +1736,14 @@ public class Bullet : PlayfieldObject
 						}
 						else if (this.agent.controllerType == "Keyboard")
 						{
-							this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
+							if (this.gc.sessionDataBig.trackpadMode)
+							{
+								this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+							}
+							else
+							{
+								this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
+							}
 						}
 						else if (this.agent.target.AttackTowardTarget())
 						{
@@ -1721,7 +1775,16 @@ public class Bullet : PlayfieldObject
 							Vector3 vector6 = Vector3.zero;
 							if (this.agent.controllerType == "Keyboard")
 							{
-								vector6 = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+								if (this.gc.sessionDataBig.trackpadMode)
+								{
+									this.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+									this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+									vector6 = this.dirHelper.position;
+								}
+								else
+								{
+									vector6 = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+								}
 							}
 							else if (this.agent.target.AttackTowardTarget())
 							{

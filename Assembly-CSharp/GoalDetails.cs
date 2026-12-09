@@ -272,7 +272,7 @@ public class GoalDetails : MonoBehaviour
 							{
 								if (job == "GetDrink")
 								{
-									if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f)
+									if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f)
 									{
 										this.agent.SayDialogue("BodyguardedCompleteGetDrink");
 										this.gc.audioHandler.Play(this.agent, "UseDrink");
@@ -281,7 +281,7 @@ public class GoalDetails : MonoBehaviour
 									}
 								}
 							}
-							else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f)
+							else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f)
 							{
 								this.agent.SayDialogue("BodyguardedCompleteGetDrugs");
 								this.gc.audioHandler.Play(this.agent, "UseSyringe");
@@ -289,7 +289,7 @@ public class GoalDetails : MonoBehaviour
 								this.goalTimer2 = 9999f;
 							}
 						}
-						else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f)
+						else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f)
 						{
 							this.agent.SayDialogue("BodyguardedCompleteGetSupplies");
 							this.gc.audioHandler.Play(this.agent, "SelectItem");
@@ -321,7 +321,7 @@ public class GoalDetails : MonoBehaviour
 			if (this.agent.job == "UseATM")
 			{
 				this.agent.SayDialogue("BodyguardedCompleteUseATM");
-				this.gc.audioHandler.Play(this.agent, "TakeMoney");
+				this.gc.audioHandler.Play(this.agent, "BuyItem");
 			}
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;

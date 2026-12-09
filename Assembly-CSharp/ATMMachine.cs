@@ -666,7 +666,6 @@ public class ATMMachine : ObjectReal
 
 	public Agent FindDeliveryAgent(Agent myPlayer, bool doTalk)
 	{
-		Debug.LogError("DELIVERY: " + myPlayer);
 		int num = 6;
 		if (myPlayer.statusEffects.hasTrait("MoreDeliveries") || (myPlayer.oma.superSpecialAbility && myPlayer.agentName == "Courier"))
 		{
@@ -683,25 +682,58 @@ public class ATMMachine : ObjectReal
 		}
 		List<Agent> list = new List<Agent>();
 		bool flag = false;
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		if (!this.gc.loadLevel.LevelContainsMayor())
 		{
-			Agent agent = this.gc.agentList[i];
-			bool flag2 = false;
-			if (agent.hasStartingChunkReal && (agent.startingChunkReal.description == "Apartments" || agent.startingChunkReal.description == "House" || agent.startingChunkReal.description == "OfficeBuilding" || agent.startingChunkReal.description == "HouseUptown"))
+			int num2 = 3;
+			if (myPlayer.deliveriesMade == 0)
 			{
-				flag2 = true;
+				num2 = 4;
 			}
-			if (agent.oma.hasCourierPackage)
+			for (int i = 0; i < num2; i++)
 			{
-				flag = true;
-				break;
-			}
-			if (agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || flag2)
-			{
-				relStatus relCode = agent.relationships.GetRelCode(myPlayer);
-				if (agent.startingChunk != 0 && agent.oma.modProtectsProperty != 1 && agent.prisoner == 0 && !agent.isBigQuestObject && !agent.dead && relCode != relStatus.Hostile && relCode != relStatus.Annoyed && Vector2.Distance(agent.tr.position, this.tr.position) > 25f && !agent.oma.previouslyHadCourierPackage && !agent.QuestInvolvementFull())
+				int num3 = 25;
+				if (i == 1)
 				{
-					list.Add(agent);
+					num3 = 20;
+				}
+				else if (i == 2)
+				{
+					num3 = 15;
+				}
+				else if (i == 3)
+				{
+					num3 = 0;
+				}
+				if (list.Count == 0)
+				{
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						Agent agent = this.gc.agentList[j];
+						bool flag2 = false;
+						if (agent.hasStartingChunkReal && (agent.startingChunkReal.description == "Apartments" || agent.startingChunkReal.description == "House" || agent.startingChunkReal.description == "OfficeBuilding" || agent.startingChunkReal.description == "HouseUptown" || agent.startingChunkReal.description == "Cabin" || agent.startingChunkReal.description == "MilitaryOutpost" || agent.startingChunkReal.description == "Farm" || agent.startingChunkReal.description == "Cave"))
+						{
+							flag2 = true;
+						}
+						if (agent.oma.hasCourierPackage)
+						{
+							flag = true;
+							break;
+						}
+						if ((agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || flag2) && (agent.hasStartingChunkReal || agent.ownerID != 0))
+						{
+							relStatus relCode = agent.relationships.GetRelCode(myPlayer);
+							bool flag3 = true;
+							if (myPlayer.deliveriesMade == 0)
+							{
+								flag3 = Vector2.Distance(agent.tr.position, myPlayer.tr.position) > (float)num3;
+							}
+							bool flag4 = Vector2.Distance(agent.tr.position, this.tr.position) > (float)num3;
+							if ((agent.startingChunk != 0 || agent.ownerID != 0) && agent.oma.modProtectsProperty != 1 && agent.prisoner == 0 && !agent.isBigQuestObject && !agent.dead && relCode != relStatus.Hostile && relCode != relStatus.Annoyed && flag4 && flag3 && !agent.oma.previouslyHadCourierPackage && !agent.QuestInvolvementFull())
+							{
+								list.Add(agent);
+							}
+						}
+					}
 				}
 			}
 		}
@@ -730,7 +762,7 @@ public class ATMMachine : ObjectReal
 				else
 				{
 					agent2 = list[global::UnityEngine.Random.Range(0, list.Count)];
-					Debug.LogError("CHOSE: " + agent2);
+					Debug.Log("Chose Delivery Agent: " + agent2);
 					agent2.oma.hasCourierPackage = true;
 					agent2.SpawnNewMapMarker();
 					myPlayer.oma.NetworkbigQuestTarget1 = "x";
@@ -738,18 +770,7 @@ public class ATMMachine : ObjectReal
 					{
 						this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Courier");
 					}
-					for (int j = 0; j < this.gc.agentList.Count; j++)
-					{
-						Agent agent3 = this.gc.agentList[j];
-						if (agent3.startingChunk == agent2.startingChunk && agent3.ownerID == agent2.ownerID && (agent2.startingChunk != 0 || agent3 == agent2))
-						{
-							relStatus relCode2 = agent3.relationships.GetRelCode(myPlayer);
-							if (relCode2 == relStatus.Neutral || relCode2 == relStatus.Annoyed)
-							{
-								agent3.relationships.SetRel(myPlayer, "Friendly");
-							}
-						}
-					}
+					agent2.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(agent2, myPlayer);
 				}
 				if (myPlayer.localPlayer)
 				{
@@ -827,6 +848,7 @@ public class ATMMachine : ObjectReal
 				}
 				invItem.SetupDetails(false);
 				causerAgent.inventory.AddItem(invItem);
+				causerAgent.courierPackageDamage = 0f;
 			}
 			if (this.gc.serverPlayer)
 			{

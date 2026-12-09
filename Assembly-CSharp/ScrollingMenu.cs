@@ -369,19 +369,23 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			return false;
 		}
+		if (myUnlock.unlockName == "CannibalsNeutral" && this.agent.agentName == "Cannibal")
+		{
+			return false;
+		}
 		if (myUnlock.unlockName == "MoreSkillPoints" && this.agent.statusEffects.hasTrait("MoreSkillPoints2"))
 		{
 			return false;
 		}
-		if (myUnlock.unlockName == "FastWhenHealthLow" && (this.agent.statusEffects.hasSpecialAbility("RollerSkates") || this.agent.statusEffects.hasTrait("BigCollider")))
+		if (myUnlock.unlockName == "FastWhenHealthLow" && (this.agent.statusEffects.hasTrait("RollerSkates") || this.agent.statusEffects.hasTrait("RollerSkates2") || this.agent.statusEffects.hasTrait("BigCollider")))
 		{
 			return false;
 		}
-		if ((myUnlock.unlockName == "BigBullets" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons2" || myUnlock.unlockName == "ReloadWeaponsNewLevel" || myUnlock.unlockName == "BulletsCauseFire" || myUnlock.unlockName == "BulletsPassThroughObjects" || myUnlock.unlockName == "BulletsDestroyOtherBullets") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || this.agent.statusEffects.hasTrait("CantAttack") || this.agent.statusEffects.hasTrait("CantUseGuns")))
+		if ((myUnlock.unlockName == "BigBullets" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons2" || myUnlock.unlockName == "ReloadWeaponsNewLevel" || myUnlock.unlockName == "BulletsCauseFire" || myUnlock.unlockName == "BulletsPassThroughObjects" || myUnlock.unlockName == "BulletsDestroyOtherBullets") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || this.agent.statusEffects.hasTrait("CantAttack") || this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasTrait("AttacksOneDamage")))
 		{
 			return false;
 		}
-		if ((myUnlock.unlockName == "MeleeLastLonger" || myUnlock.unlockName == "MeleeHoldDeflectsBullets" || myUnlock.unlockName == "MeleeHoldDeflectsBullets2") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || this.agent.statusEffects.hasTrait("CantAttack")))
+		if ((myUnlock.unlockName == "MeleeLastLonger" || myUnlock.unlockName == "MeleeHoldDeflectsBullets" || myUnlock.unlockName == "MeleeHoldDeflectsBullets2") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || this.agent.statusEffects.hasTrait("CantAttack") || this.agent.statusEffects.hasTrait("AttacksOneDamage")))
 		{
 			return false;
 		}
@@ -1638,11 +1642,11 @@ public class ScrollingMenu : MonoBehaviour
 			List<string> list = new List<string>();
 			if (!this.agent.statusEffects.hasTrait("Rechargeable") && !this.agent.statusEffects.hasTrait("Rechargeable2"))
 			{
-				if (this.agent.accuracyStatMod < 3 && !this.gc.challenges.Contains("NoGuns") && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantUseGuns") && !this.agent.statusEffects.hasTrait("CantAttack"))
+				if (this.agent.accuracyStatMod < 3 && !this.gc.challenges.Contains("NoGuns") && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantUseGuns") && !this.agent.statusEffects.hasTrait("CantAttack") && !this.agent.statusEffects.hasTrait("AttacksOneDamage"))
 				{
 					list.Add("AccuracyTrait");
 				}
-				if (this.agent.strengthStatMod < 3)
+				if (this.agent.strengthStatMod < 3 && !this.agent.statusEffects.hasTrait("CantAttack") && !this.agent.statusEffects.hasTrait("AttacksOneDamage"))
 				{
 					list.Add("StrengthTrait");
 				}
@@ -1650,7 +1654,7 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					list.Add("EnduranceTrait");
 				}
-				if (this.agent.speedStatMod < 3 && !this.agent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasTrait("RollerSkates2"))
+				if (this.agent.speedStatMod < 3 && !this.agent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasTrait("RollerSkates2") && !this.agent.statusEffects.hasTrait("BigCollider"))
 				{
 					list.Add("SpeedTrait");
 				}

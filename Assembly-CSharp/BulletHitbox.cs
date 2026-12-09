@@ -160,7 +160,7 @@ public class BulletHitbox : MonoBehaviour
 		}
 		if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || flag2) && agent.dead)
 		{
-			if (!this.myBullet.doingFakeHit && this.gc.serverPlayer && !agent.burnt && !agent.disappeared && (agent.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent.resurrect)
+			if (!this.myBullet.doingFakeHit && this.gc.serverPlayer && !agent.burnt && !agent.disappeared && (agent.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent.resurrect && !agent.oma.bodyGuarded)
 			{
 				this.gc.spawnerMain.SpawnFire(agent, agent.go);
 				agent.statusEffects.ChangeHealth(0f);
@@ -507,7 +507,7 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
-				if (!this.myBullet.agent.killerRobot && !agent.killerRobot)
+				if (!this.myBullet.agent.killerRobot && !agent.killerRobot && !this.myBullet.agent.statusEffects.isPositiveStatusEffect(this.myBullet.statusEffect))
 				{
 					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
 				}
@@ -1061,7 +1061,14 @@ public class BulletHitbox : MonoBehaviour
 							}
 							if ((this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Revolver || this.myBullet.bulletType == bulletStatus.Laser) && !this.myBullet.fakeDestroyed && !this.myBullet.playedBulletHitEffect)
 							{
-								this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.myBullet.tr.position, this.myBullet.tr.eulerAngles.z);
+								if (this.myBullet.bulletType == bulletStatus.Laser)
+								{
+									this.gc.spawnerMain.SpawnParticleEffect("BulletHitLaser", this.myBullet.tr.position, this.myBullet.tr.eulerAngles.z);
+								}
+								else
+								{
+									this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.myBullet.tr.position, this.myBullet.tr.eulerAngles.z);
+								}
 							}
 							bool flag8 = true;
 							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket && this.myBullet.bulletType != bulletStatus.MindControl)
@@ -1292,7 +1299,14 @@ public class BulletHitbox : MonoBehaviour
 										if (agent3.movement.HasLOSPositionNormal(this.myBullet.tr.position))
 										{
 											flag11 = true;
-											this.gc.spawnerMain.SpawnParticleEffect("BulletHit", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
+											if (this.myBullet.bulletType == bulletStatus.Laser)
+											{
+												this.gc.spawnerMain.SpawnParticleEffect("BulletHitLaser", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
+											}
+											else
+											{
+												this.gc.spawnerMain.SpawnParticleEffect("BulletHit", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
+											}
 											if (agent3.inventory.equippedWeapon.hitSoundType == "Cut")
 											{
 												this.gc.audioHandler.Play(agent3, "MeleeHitMeleeBlade");
@@ -1464,8 +1478,16 @@ public class BulletHitbox : MonoBehaviour
 					{
 						if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets") && this.myBullet.agent != bullet.agent && !bullet.streamBullet)
 						{
-							this.myBullet.BulletHitEffect(hitObject);
-							this.DestroyBullet(hitObject);
+							bool flag13 = false;
+							if (bullet.agent != null && bullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets"))
+							{
+								flag13 = true;
+							}
+							if (this.myBullet.bulletType != bulletStatus.Rocket || flag13)
+							{
+								this.myBullet.BulletHitEffect(hitObject);
+								this.DestroyBullet(hitObject);
+							}
 							bullet.BulletHitEffect(base.gameObject);
 							bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
 						}

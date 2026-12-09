@@ -549,7 +549,7 @@ public class SessionData : MonoBehaviour
 					{
 						flag = true;
 					}
-					if ((agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel"))) || (agent2.oma.bodyGuarded && agent2.employer == agent))
+					if ((agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel")) && (!agent2.oma.bodyGuarded || !gameController.challenges.Contains("NewCharacterEveryLevel"))) || (agent2.oma.bodyGuarded && agent2.employer == agent && !gameController.challenges.Contains("NewCharacterEveryLevel")))
 					{
 						if (agent2.oma.bodyGuarded && agent2.health <= 0f)
 						{

@@ -50,7 +50,6 @@ public class QuestSlotBig : MonoBehaviour
 		this.questColorIndicatorTr = this.questColorIndicator.transform;
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
-			this.questDescription.resizeTextForBestFit = false;
 		}
 	}
 

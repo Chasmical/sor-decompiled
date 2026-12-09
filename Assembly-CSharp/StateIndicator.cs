@@ -29,6 +29,8 @@ public class StateIndicator : MonoBehaviour
 
 	public Canvas canvas;
 
+	public CanvasGroup canvasGroup;
+
 	public Sprite startBattleSpr;
 
 	public Sprite searchSpr;
@@ -66,6 +68,8 @@ public class StateIndicator : MonoBehaviour
 	public bool previouslyOnCamera;
 
 	public bool hasSetParent;
+
+	public bool rogueVision;
 
 	private bool awoken;
 
@@ -112,6 +116,8 @@ public class StateIndicator : MonoBehaviour
 	public void DoEnable()
 	{
 		this.previouslyOnCamera = false;
+		this.rogueVision = false;
+		this.canvasGroup.alpha = 1f;
 		if (this.doTempAwake)
 		{
 			return;
@@ -150,6 +156,7 @@ public class StateIndicator : MonoBehaviour
 			this.werewolfAwarenessSpr = this.gr.stateIndicators[9];
 			this.tr = base.transform;
 			this.image = base.transform.GetChild(0).GetComponent<Image>();
+			this.canvasGroup = base.GetComponent<CanvasGroup>();
 			this.image.enabled = false;
 			this.setupStateIndicator = true;
 		}
@@ -338,6 +345,11 @@ public class StateIndicator : MonoBehaviour
 			break;
 		}
 		}
+		if (this.gc.challenges.Contains("RogueVision") && this.playfieldObject != null && this.playfieldObject.playfieldObjectAgent != null && this.curAnim != "NoAnim" && this.curAnim != string.Empty && this.curAnim != "Sleep" && this.curAnim != "StartBattle")
+		{
+			this.rogueVision = true;
+			this.RogueVisionCheck();
+		}
 	}
 
 	public void StateIndicatorDisappear()
@@ -395,6 +407,22 @@ public class StateIndicator : MonoBehaviour
 		this.DestroyMe();
 	}
 
+	public void RogueVisionCheck()
+	{
+		Agent playfieldObjectAgent = this.playfieldObject.playfieldObjectAgent;
+		if (playfieldObjectAgent.rogueVisionInvisible)
+		{
+			if (this.canvasGroup.alpha == 1f)
+			{
+				this.canvasGroup.alpha = 0f;
+			}
+		}
+		else if (this.canvasGroup.alpha == 0f)
+		{
+			this.canvasGroup.alpha = 1f;
+		}
+	}
+
 	public void DestroyMe()
 	{
 		base.gameObject.Recycle();
@@ -436,6 +464,10 @@ public class StateIndicator : MonoBehaviour
 			this.image.enabled = false;
 			this.animator.enabled = false;
 			this.previouslyOnCamera = false;
+		}
+		if (this.rogueVision)
+		{
+			this.RogueVisionCheck();
 		}
 	}
 }

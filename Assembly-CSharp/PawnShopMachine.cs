@@ -100,7 +100,7 @@ public class PawnShopMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3)
+		if (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor())
 		{
 			base.ShowObjectButtons();
 		}

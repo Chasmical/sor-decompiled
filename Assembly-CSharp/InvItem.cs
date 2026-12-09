@@ -1365,7 +1365,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
 			this.hierarchy = 0f;
-			this.itemValue = 80;
+			this.itemValue = 0;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = false;
@@ -1380,7 +1380,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
 			this.hierarchy = 0f;
-			this.itemValue = 80;
+			this.itemValue = 0;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = false;
@@ -1438,6 +1438,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.cantDropSpecificCharacter = "Demolitionist";
 			this.characterExclusiveSpecificCharacter = "Demolitionist";
+			this.cantBeCloned = true;
 			break;
 		case "BombTrigger":
 			this.LoadItemSprite("BombTrigger");
@@ -2125,9 +2126,9 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
-			this.itemValue = 100;
-			this.initCount = 1;
-			this.rewardCount = 1;
+			this.itemValue = 20;
+			this.initCount = 3;
+			this.rewardCount = 3;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;

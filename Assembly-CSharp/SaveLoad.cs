@@ -211,6 +211,13 @@ public class SaveLoad : MonoBehaviour
 				settingsSaveData.pvp = this.gc.sessionDataBig.pvp;
 				settingsSaveData.trackpadMode = this.gc.sessionDataBig.trackpadMode;
 				settingsSaveData.showPlayerIdentifier = this.gc.sessionDataBig.showPlayerIdentifier;
+				try
+				{
+					settingsSaveData.noShowNPCIdentifier = this.gc.sessionDataBig.noShowNPCIdentifier;
+				}
+				catch
+				{
+				}
 				settingsSaveData.timerOn = this.gc.sessionDataBig.timerOn;
 				try
 				{
@@ -474,6 +481,13 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.pvp = settingsSaveData.pvp;
 				this.gc.sessionDataBig.trackpadMode = settingsSaveData.trackpadMode;
 				this.gc.sessionDataBig.showPlayerIdentifier = settingsSaveData.showPlayerIdentifier;
+				try
+				{
+					this.gc.sessionDataBig.noShowNPCIdentifier = settingsSaveData.noShowNPCIdentifier;
+				}
+				catch
+				{
+				}
 				this.gc.sessionDataBig.timerOn = settingsSaveData.timerOn;
 				try
 				{
@@ -739,6 +753,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.pvp = true;
 		this.gc.sessionDataBig.trackpadMode = false;
 		this.gc.sessionDataBig.showPlayerIdentifier = false;
+		this.gc.sessionDataBig.noShowNPCIdentifier = false;
 		this.gc.sessionDataBig.timerOn = false;
 		this.gc.sessionDataBig.profanityFilter = false;
 		this.gc.sessionDataBig.multLANPlayerName = string.Empty;
@@ -862,6 +877,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.pvp = true;
 		this.gc.sessionDataBig.trackpadMode = false;
 		this.gc.sessionDataBig.showPlayerIdentifier = false;
+		this.gc.sessionDataBig.noShowNPCIdentifier = false;
 		this.gc.sessionDataBig.timerOn = false;
 		this.gc.sessionDataBig.profanityFilter = false;
 		this.gc.sessionDataBig.multLANPlayerName = string.Empty;
@@ -975,6 +991,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.pvp = true;
 			settingsSaveData.trackpadMode = false;
 			settingsSaveData.showPlayerIdentifier = false;
+			settingsSaveData.noShowNPCIdentifier = false;
 			settingsSaveData.timerOn = false;
 			settingsSaveData.profanityFilter = false;
 			settingsSaveData.multLANPlayerName = string.Empty;

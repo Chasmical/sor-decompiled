@@ -148,26 +148,56 @@ public class LevelFeelings : MonoBehaviour
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					Agent agent2 = this.gc.playerAgentList[j];
-					if (agent2.agentName == "Cop" || agent2.enforcer || agent2.statusEffects.hasTrait("MustPayCops"))
+					if (agent2.agentName == "Cop" || agent2.enforcer || agent2.statusEffects.hasTrait("MustPayCops") || agent2.bigQuest == "Courier" || agent2.bigQuest == "Guard")
 					{
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Cop"))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("Cop") || this.gc.networkManagerExtra.nextCharacter.Contains("Courier") || this.gc.networkManagerExtra.nextCharacter.Contains("Guard")))
+				{
+					flag = false;
+				}
+			}
+			if (text == "DropBombs")
+			{
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					Agent agent3 = this.gc.playerAgentList[k];
+					if (agent3.bigQuest == "Alien")
+					{
+						flag = false;
+					}
+				}
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Alien"))
+				{
+					flag = false;
+				}
+			}
+			if (text == "Ooze")
+			{
+				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+				{
+					Agent agent4 = this.gc.playerAgentList[l];
+					if (agent4.bigQuest == "Courier" || agent4.bigQuest == "Guard")
+					{
+						flag = false;
+					}
+				}
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("Courier") || this.gc.networkManagerExtra.nextCharacter.Contains("Guard")))
 				{
 					flag = false;
 				}
 			}
 			if (text == "Bounty")
 			{
-				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				for (int m = 0; m < this.gc.playerAgentList.Count; m++)
 				{
-					Agent agent3 = this.gc.playerAgentList[k];
-					if (agent3.agentName == "ShapeShifter" || agent3.agentName == "Slavemaster" || agent3.agentName == "Zombie")
+					Agent agent5 = this.gc.playerAgentList[m];
+					if (agent5.agentName == "ShapeShifter" || agent5.agentName == "Slavemaster" || agent5.agentName == "Zombie")
 					{
 						flag = false;
 					}
-					if (agent3.statusEffects.hasTrait("EveryoneHatesZombie") || agent3.statusEffects.hasTrait("Naked") || agent3.statusEffects.hasTrait("RandomPeopleSecretHate"))
+					if (agent5.statusEffects.hasTrait("EveryoneHatesZombie") || agent5.statusEffects.hasTrait("Naked") || agent5.statusEffects.hasTrait("RandomPeopleSecretHate"))
 					{
 						flag = false;
 					}
@@ -182,21 +212,25 @@ public class LevelFeelings : MonoBehaviour
 			}
 			if (text == "HarmAtIntervals")
 			{
-				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+				for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 				{
-					Agent agent4 = this.gc.playerAgentList[l];
-					if (agent4.inhuman)
+					Agent agent6 = this.gc.playerAgentList[n];
+					if (agent6.inhuman || agent6.bigQuest == "Courier")
 					{
 						flag = false;
 					}
 				}
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Courier"))
+				{
+					flag = false;
+				}
 			}
 			if (text == "StatusEffectChange")
 			{
-				for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+				for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
 				{
-					Agent agent5 = this.gc.playerAgentList[m];
-					if (agent5.inhuman)
+					Agent agent7 = this.gc.playerAgentList[num2];
+					if (agent7.inhuman)
 					{
 						flag = false;
 					}
@@ -501,7 +535,7 @@ public class LevelFeelings : MonoBehaviour
 							}
 							for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
 							{
-								agent8.relationships.SetSecretHate(this.gc.playerAgentList[num8]);
+								agent8.relationships.SetSecretHate(this.gc.playerAgentList[num8], true);
 							}
 						}
 					}
@@ -1115,6 +1149,10 @@ public class LevelFeelings : MonoBehaviour
 								"Dizzy", "ElectroTouch", "KillerThrower"
 							});
 							if ((agent.shapeShifter || agent.originalWerewolf) && (text == "IncreaseAllStats" || text == "DecreaseAllStats"))
+							{
+								flag = false;
+							}
+							if (agent.bigQuest == "Courier" && text == "Dizzy")
 							{
 								flag = false;
 							}

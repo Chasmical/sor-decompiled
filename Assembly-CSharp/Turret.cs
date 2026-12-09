@@ -567,6 +567,10 @@ public class Turret : ObjectReal
 
 	public void FireGun(int bulletNetID, NetworkInstanceId opponentID)
 	{
+		if (!base.functional)
+		{
+			return;
+		}
 		if (!this.gc.serverPlayer)
 		{
 			this.opponent = ClientScene.FindLocalObject(opponentID).GetComponent<Agent>();
@@ -615,7 +619,7 @@ public class Turret : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (!base.destroyed && this.activeObject && this.gc.serverPlayer)
+		if (!base.destroyed && base.functional && this.activeObject && this.gc.serverPlayer)
 		{
 			if (this.camerasViewing.Count > 0)
 			{

@@ -189,6 +189,9 @@ public class SkillPoints : MonoBehaviour
 		case "Enslaved":
 			myPoints = 30;
 			break;
+		case "Joke":
+			myPoints = 30 * extraNum;
+			break;
 		case "StealPoints":
 			if (extraNum == 1)
 			{

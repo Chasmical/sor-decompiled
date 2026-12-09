@@ -299,6 +299,7 @@ public class Hole : PlayfieldObject
 						component.mainGUI.invInterface.HideTarget();
 					}
 					component.agentHitboxScript.wholeBodyMode = 0;
+					component.movement.SetPhysics("Normal");
 					component.GetComponent<CircleCollider2D>().enabled = false;
 					component.statusEffects.Disappear();
 					component.GetComponent<Rigidbody2D>().isKinematic = false;

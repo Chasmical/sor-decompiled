@@ -1382,7 +1382,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (!this.item.equipped)
 			{
 				this.database.EquipWeapon(this.item);
-				if (this.slotNumber < this.database.playerInvSlots && (!(this.item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || this.item.Categories.Contains("NonViolent")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons2") || !this.item.isWeapon) && (!this.agent.statusEffects.hasTrait("CantAttack") || !this.item.isWeapon) && this.curItemList[this.slotNumber].invItemName == null)
+				if (this.slotNumber < this.database.playerInvSlots && (!(this.item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || this.item.Categories.Contains("NonViolent")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons2") || !this.item.isWeapon) && (!this.agent.statusEffects.hasTrait("CantAttack") || !this.item.isWeapon) && (!this.agent.statusEffects.hasTrait("AttacksOneDamage") || !this.item.isWeapon) && this.curItemList[this.slotNumber].invItemName == null)
 				{
 					this.invInterface.HideTooltip();
 				}
@@ -1720,7 +1720,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							this.agent.usingVoucher = false;
 						}
 					}
-					if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem2"))
+					else if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem2"))
 					{
 						int num2 = this.agent.DetermineLuck(50, "FreeShopItem2", true);
 						if (this.gc.percentChance(num2))
@@ -2507,7 +2507,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.itemImage.gameObject.SetActive(false);
 				}
 			}
-			if (this.gc.unlocks.isBigQuestCompleted(this.characterSelectType) || this.characterSelectType == "UpperCruster")
+			else if (this.gc.unlocks.isBigQuestCompleted(this.characterSelectType) || this.characterSelectType == "UpperCruster")
 			{
 				if (!this.backgroundImage2.enabled)
 				{

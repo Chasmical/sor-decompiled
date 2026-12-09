@@ -332,14 +332,14 @@ public class Explosion : PlayfieldObject
 			}
 			if (flag2)
 			{
-				this.circleCollider2D.radius = 2.4f;
+				this.circleCollider2D.radius = 3.4f;
 			}
 			else
 			{
-				this.circleCollider2D.radius = 1.92f;
+				this.circleCollider2D.radius = 2.6f;
 			}
 			GameObject gameObject11 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionStomp", this.tr.position, 0f);
-			gameObject11.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+			gameObject11.transform.localScale = new Vector3(2f, 2f, 2f);
 			this.gc.FreezeFrames(1);
 			break;
 		}
@@ -728,7 +728,7 @@ public class Explosion : PlayfieldObject
 				if (component.objectName == "Door")
 				{
 					Door door = (Door)component;
-					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "PowerSap" && this.explosionType != "Stomp" && this.explosionType != "MindControl" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
+					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "PowerSap" && this.explosionType != "Stomp" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
 				}
 				if (component.objectName == "LockdownWall")
 				{
@@ -854,7 +854,7 @@ public class Explosion : PlayfieldObject
 					this.FakeHit(hitObject);
 					return;
 				}
-				if (this.HasLOSExplosion(objectReal.go) || this.explosionType == "PowerSap" || this.explosionType == "Stomp" || this.explosionType == "MindControl")
+				if (this.HasLOSExplosion(objectReal.go) || this.explosionType == "PowerSap" || this.explosionType == "Stomp")
 				{
 					if (this.damage > 0)
 					{
@@ -890,6 +890,7 @@ public class Explosion : PlayfieldObject
 						{
 							this.gc.audioHandler.Play(objectReal, "Hack");
 							this.gc.spawnerMain.SpawnParticleEffect("Hack", objectReal.tr.position, 0f);
+							objectReal.lastHitByAgent = this.agent;
 							objectReal.MakeNonFunctional(this.agent);
 						}
 					}
@@ -912,6 +913,7 @@ public class Explosion : PlayfieldObject
 							this.gc.spawnerMain.SpawnParticleEffect("Hack", objectReal.tr.position, 0f);
 							if (this.gc.serverPlayer)
 							{
+								objectReal.lastHitByAgent = this.agent;
 								objectReal.MakeNonFunctional(this.agent);
 							}
 							else
@@ -1074,7 +1076,7 @@ public class Explosion : PlayfieldObject
 						return;
 					}
 				}
-				if ((this.HasLOSExplosion(agent3.go) || this.explosionType == "Stomp" || this.explosionType == "MindControl") && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
+				if ((this.HasLOSExplosion(agent3.go) || this.explosionType == "Stomp") && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
 				{
 					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{
@@ -1205,7 +1207,7 @@ public class Explosion : PlayfieldObject
 							{
 								if (agent3 != null && this.agent != null && agent3.relationships.GetRel(this.agent) != "Aligned" && agent3.isPlayer == 0)
 								{
-									agent3.relationships.SetRel(this.agent, "Friendly");
+									agent3.relationships.SetRel(this.agent, "Loyal");
 								}
 								foreach (Agent agent4 in agent3.slaveOwners)
 								{
@@ -1242,7 +1244,7 @@ public class Explosion : PlayfieldObject
 									{
 										if (agent3 != null && this.agent != null && agent3.relationships.GetRel(this.agent) != "Aligned" && agent3.isPlayer == 0)
 										{
-											agent3.relationships.SetRel(this.agent, "Friendly");
+											agent3.relationships.SetRel(this.agent, "Loyal");
 										}
 										foreach (Agent agent5 in agent3.slaveOwners)
 										{
@@ -1461,7 +1463,7 @@ public class Explosion : PlayfieldObject
 								}
 							}
 						}
-						else if (this.explosionType == "FireBomb" && this.gc.serverPlayer && agent3.dead && !agent3.burnt && !agent3.disappeared && (agent3.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent3.resurrect)
+						else if (this.explosionType == "FireBomb" && this.gc.serverPlayer && agent3.dead && !agent3.burnt && !agent3.disappeared && (agent3.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent3.resurrect && !agent3.oma.bodyGuarded)
 						{
 							this.gc.spawnerMain.SpawnFire(agent3, agent3.go);
 							agent3.statusEffects.ChangeHealth(0f);
@@ -1575,6 +1577,10 @@ public class Explosion : PlayfieldObject
 						hitObject.GetComponent<GraphUpdateScene>().Apply();
 						this.gc.spawnerMain.SpawnNoise(hitObject.transform.position, 1f, null, null, this.agent);
 						this.SpawnNoiseIfNotSpawned();
+						if (!hitObject.name.Contains("Border"))
+						{
+							this.gc.stats.AddDestructionQuestPoints();
+						}
 						if (this.agent != null)
 						{
 							if (!this.noOwnCheck)

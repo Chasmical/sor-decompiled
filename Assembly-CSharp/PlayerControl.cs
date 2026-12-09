@@ -3160,10 +3160,6 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.gc.mainGUI.HideMainMenu();
 							}
-							else if (this.gc.wasLevelEditingChunk || this.gc.wasLevelEditingLevel || this.gc.wasLevelEditingCampaign)
-							{
-								this.gc.levelEditor.ReturnToLevelEditor();
-							}
 							else if ((this.player[k].mainGUI.showingInterface || this.player[k].mainGUI.showingTarget) && !this.rewiredPlayer[k].GetButton(this.menuJStr[k]))
 							{
 								this.CancelThings(k);

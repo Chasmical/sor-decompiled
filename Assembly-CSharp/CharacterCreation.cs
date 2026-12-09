@@ -1025,6 +1025,8 @@ public class CharacterCreation : MonoBehaviour
 		bool flag2 = false;
 		bool flag3 = false;
 		bool flag4 = false;
+		bool flag5 = false;
+		bool flag6 = false;
 		for (int i = 0; i < this.traitsChosen.Count; i++)
 		{
 			if (this.traitsChosen[i].unlockName == "Rechargeable")
@@ -1043,6 +1045,18 @@ public class CharacterCreation : MonoBehaviour
 			{
 				num3 = 0;
 				flag4 = true;
+			}
+			if (this.traitsChosen[i].unlockName == "CantAttack")
+			{
+				num2 = 0;
+				num4 = 0;
+				flag5 = true;
+			}
+			if (this.traitsChosen[i].unlockName == "AttacksOneDamage")
+			{
+				num2 = 0;
+				num4 = 0;
+				flag6 = true;
 			}
 		}
 		this.usedPoints += num + num2 + num3 + num4;
@@ -1086,10 +1100,11 @@ public class CharacterCreation : MonoBehaviour
 		}
 		Text text3 = this.pointTallyText;
 		text3.text += "\n\n";
+		string text5;
 		if (this.usedPoints > this.totalPoints)
 		{
 			Text text4 = this.pointTallyText;
-			string text5 = text4.text;
+			text5 = text4.text;
 			text4.text = string.Concat(new object[]
 			{
 				text5,
@@ -1106,7 +1121,7 @@ public class CharacterCreation : MonoBehaviour
 		else
 		{
 			Text text6 = this.pointTallyText;
-			string text5 = text6.text;
+			text5 = text6.text;
 			text6.text = string.Concat(new object[]
 			{
 				text5,
@@ -1121,7 +1136,7 @@ public class CharacterCreation : MonoBehaviour
 		if (this.traitCount > this.traitLimit)
 		{
 			Text text7 = this.pointTallyText;
-			string text5 = text7.text;
+			text5 = text7.text;
 			text7.text = string.Concat(new object[]
 			{
 				text5,
@@ -1138,7 +1153,7 @@ public class CharacterCreation : MonoBehaviour
 		else
 		{
 			Text text8 = this.pointTallyText;
-			string text5 = text8.text;
+			text5 = text8.text;
 			text8.text = string.Concat(new object[]
 			{
 				text5,
@@ -1153,7 +1168,7 @@ public class CharacterCreation : MonoBehaviour
 		if (this.itemCount > this.itemLimit)
 		{
 			Text text9 = this.pointTallyText;
-			string text5 = text9.text;
+			text5 = text9.text;
 			text9.text = string.Concat(new object[]
 			{
 				text5,
@@ -1170,7 +1185,7 @@ public class CharacterCreation : MonoBehaviour
 		else
 		{
 			Text text10 = this.pointTallyText;
-			string text5 = text10.text;
+			text5 = text10.text;
 			text10.text = string.Concat(new object[]
 			{
 				text5,
@@ -1189,142 +1204,192 @@ public class CharacterCreation : MonoBehaviour
 		}
 		Text text12 = this.pointTallyText;
 		text12.text += "\n";
+		Text text13 = this.pointTallyText;
+		text13.text = text13.text + "<color=yellow>- " + this.gc.nameDB.GetName("Stats", "Interface") + " - </color>\n";
+		Text text14 = this.pointTallyText;
+		text5 = text14.text;
+		text14.text = string.Concat(new object[]
+		{
+			text5,
+			this.gc.nameDB.GetName("Endurance", "Interface"),
+			": ",
+			this.endurance + 1,
+			"/4 | <color=orange>",
+			num,
+			"</color>\n"
+		});
 		if (flag2)
 		{
-			Text text13 = this.pointTallyText;
-			string text5 = text13.text;
-			text13.text = string.Concat(new object[]
+			Text text15 = this.pointTallyText;
+			text5 = text15.text;
+			text15.text = string.Concat(new object[]
 			{
 				text5,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.endurance + 1,
-				"/4 | <color=orange>",
-				num,
-				"</color>\n",
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
 				" | <color=orange>",
 				num3,
-				"</color>\n",
-				this.gc.nameDB.GetName("Strength", "Interface"),
-				": ",
-				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
-				" | <color=orange>",
-				num2,
-				"</color>\n",
-				this.gc.nameDB.GetName("Accuracy", "Interface"),
-				": ",
-				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
-				" | <color=orange>",
-				num4,
 				"</color>\n"
 			});
 		}
 		else if (flag3)
 		{
-			Text text14 = this.pointTallyText;
-			string text5 = text14.text;
-			text14.text = string.Concat(new object[]
+			Text text16 = this.pointTallyText;
+			text5 = text16.text;
+			text16.text = string.Concat(new object[]
 			{
 				text5,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.endurance + 1,
-				"/4 | <color=orange>",
-				num,
-				"</color>\n",
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("RollerSkates", "StatusEffect"),
 				" | <color=orange>",
 				num3,
-				"</color>\n",
-				this.gc.nameDB.GetName("Strength", "Interface"),
-				": ",
-				this.strength + 1,
-				"/4 | <color=orange>",
-				num2,
-				"</color>\n",
-				this.gc.nameDB.GetName("Accuracy", "Interface"),
-				": ",
-				this.accuracy + 1,
-				"/4 | <color=orange>",
-				num4,
 				"</color>\n"
 			});
 		}
 		else if (flag4)
 		{
-			Text text15 = this.pointTallyText;
-			string text5 = text15.text;
-			text15.text = string.Concat(new object[]
+			Text text17 = this.pointTallyText;
+			text5 = text17.text;
+			text17.text = string.Concat(new object[]
 			{
 				text5,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.endurance + 1,
-				"/4 | <color=orange>",
-				num,
-				"</color>\n",
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("BigCollider", "StatusEffect"),
 				" | <color=orange>",
 				num3,
-				"</color>\n",
-				this.gc.nameDB.GetName("Strength", "Interface"),
-				": ",
-				this.strength + 1,
-				"/4 | <color=orange>",
-				num2,
-				"</color>\n",
-				this.gc.nameDB.GetName("Accuracy", "Interface"),
-				": ",
-				this.accuracy + 1,
-				"/4 | <color=orange>",
-				num4,
 				"</color>\n"
 			});
 		}
 		else
 		{
-			Text text16 = this.pointTallyText;
-			string text5 = text16.text;
-			text16.text = string.Concat(new object[]
+			Text text18 = this.pointTallyText;
+			text5 = text18.text;
+			text18.text = string.Concat(new object[]
 			{
 				text5,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.endurance + 1,
-				"/4 | <color=orange>",
-				num,
-				"</color>\n",
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.speed + 1,
 				"/4 | <color=orange>",
 				num3,
-				"</color>\n",
+				"</color>\n"
+			});
+		}
+		if (flag2)
+		{
+			Text text19 = this.pointTallyText;
+			text5 = text19.text;
+			text19.text = string.Concat(new object[]
+			{
+				text5,
+				this.gc.nameDB.GetName("Strength", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
+				" | <color=orange>",
+				num2,
+				"</color>\n"
+			});
+		}
+		else if (flag5)
+		{
+			Text text20 = this.pointTallyText;
+			text5 = text20.text;
+			text20.text = string.Concat(new object[]
+			{
+				text5,
+				this.gc.nameDB.GetName("Strength", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
+				" | <color=orange>",
+				num2,
+				"</color>\n"
+			});
+		}
+		else if (flag6)
+		{
+			Text text21 = this.pointTallyText;
+			text5 = text21.text;
+			text21.text = string.Concat(new object[]
+			{
+				text5,
+				this.gc.nameDB.GetName("Strength", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
+				" | <color=orange>",
+				num2,
+				"</color>\n"
+			});
+		}
+		else
+		{
+			Text text22 = this.pointTallyText;
+			text5 = text22.text;
+			text22.text = string.Concat(new object[]
+			{
+				text5,
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
 				this.strength + 1,
 				"/4 | <color=orange>",
 				num2,
-				"</color>\n",
+				"</color>\n"
+			});
+		}
+		if (flag2)
+		{
+			Text text23 = this.pointTallyText;
+			text5 = text23.text;
+			text23.text = string.Concat(new object[]
+			{
+				text5,
+				this.gc.nameDB.GetName("Accuracy", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
+				" | <color=orange>",
+				num4,
+				"</color>\n"
+			});
+		}
+		else if (flag5)
+		{
+			Text text24 = this.pointTallyText;
+			text5 = text24.text;
+			text24.text = string.Concat(new object[]
+			{
+				text5,
+				this.gc.nameDB.GetName("Accuracy", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
+				" | <color=orange>",
+				num2,
+				"</color>\n"
+			});
+		}
+		else if (flag6)
+		{
+			Text text25 = this.pointTallyText;
+			text5 = text25.text;
+			text25.text = string.Concat(new object[]
+			{
+				text5,
+				this.gc.nameDB.GetName("Accuracy", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
+				" | <color=orange>",
+				num2,
+				"</color>\n"
+			});
+		}
+		else
+		{
+			Text text26 = this.pointTallyText;
+			text5 = text26.text;
+			text26.text = string.Concat(new object[]
+			{
+				text5,
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
 				this.accuracy + 1,
@@ -1335,13 +1400,13 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.abilityChosen != null && this.abilityChosen != string.Empty)
 		{
-			Text text17 = this.pointTallyText;
-			text17.text = text17.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " -</color>\n";
+			Text text27 = this.pointTallyText;
+			text27.text = text27.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " -</color>\n";
 			if (unlock != null)
 			{
-				Text text18 = this.pointTallyText;
-				string text5 = text18.text;
-				text18.text = string.Concat(new object[]
+				Text text28 = this.pointTallyText;
+				text5 = text28.text;
+				text28.text = string.Concat(new object[]
 				{
 					text5,
 					"<color=white>",
@@ -1354,26 +1419,26 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.traitsChosen.Count > 0)
 		{
-			Text text19 = this.pointTallyText;
-			text19.text = text19.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " -</color>\n";
+			Text text29 = this.pointTallyText;
+			text29.text = text29.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " -</color>\n";
 		}
 		foreach (Unlock unlock4 in this.traitsChosen)
 		{
 			try
 			{
-				Text text20 = this.pointTallyText;
-				text20.text += this.gc.nameDB.GetName(unlock4.unlockName, "StatusEffect");
+				Text text30 = this.pointTallyText;
+				text30.text += this.gc.nameDB.GetName(unlock4.unlockName, "StatusEffect");
 				if (unlock4.cost3 < 0)
 				{
-					Text text21 = this.pointTallyText;
-					string text5 = text21.text;
-					text21.text = string.Concat(new object[] { text5, " | <color=lime>", unlock4.cost3, "</color>\n" });
+					Text text31 = this.pointTallyText;
+					text5 = text31.text;
+					text31.text = string.Concat(new object[] { text5, " | <color=lime>", unlock4.cost3, "</color>\n" });
 				}
 				else
 				{
-					Text text22 = this.pointTallyText;
-					string text5 = text22.text;
-					text22.text = string.Concat(new object[] { text5, " | <color=orange>", unlock4.cost3, "</color>\n" });
+					Text text32 = this.pointTallyText;
+					text5 = text32.text;
+					text32.text = string.Concat(new object[] { text5, " | <color=orange>", unlock4.cost3, "</color>\n" });
 				}
 			}
 			catch
@@ -1382,8 +1447,8 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.itemsChosen.Count > 0)
 		{
-			Text text23 = this.pointTallyText;
-			text23.text = text23.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
+			Text text33 = this.pointTallyText;
+			text33.text = text33.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
 		}
 		foreach (Unlock unlock5 in this.itemsChosen)
 		{
@@ -1394,9 +1459,9 @@ public class CharacterCreation : MonoBehaviour
 				invItem.SetupDetails(false);
 				if (invItem.rewardCount != 1 && !invItem.isArmor && !invItem.isArmorHead && invItem.itemType != "WeaponMelee")
 				{
-					Text text24 = this.pointTallyText;
-					string text5 = text24.text;
-					text24.text = string.Concat(new object[]
+					Text text34 = this.pointTallyText;
+					text5 = text34.text;
+					text34.text = string.Concat(new object[]
 					{
 						text5,
 						this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
@@ -1409,9 +1474,9 @@ public class CharacterCreation : MonoBehaviour
 				}
 				else
 				{
-					Text text25 = this.pointTallyText;
-					string text5 = text25.text;
-					text25.text = string.Concat(new object[]
+					Text text35 = this.pointTallyText;
+					text5 = text35.text;
+					text35.text = string.Concat(new object[]
 					{
 						text5,
 						this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
@@ -1420,8 +1485,8 @@ public class CharacterCreation : MonoBehaviour
 						"</color>"
 					});
 				}
-				Text text26 = this.pointTallyText;
-				text26.text += "\n";
+				Text text36 = this.pointTallyText;
+				text36.text += "\n";
 			}
 			catch
 			{
@@ -1429,19 +1494,19 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.bigQuestChosen != null && this.bigQuestChosen != string.Empty)
 		{
-			Text text27 = this.pointTallyText;
-			text27.text = text27.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("BigQuestCaps", "Interface") + " -</color>\n";
+			Text text37 = this.pointTallyText;
+			text37.text = text37.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("BigQuestCaps", "Interface") + " -</color>\n";
 			if (this.bigQuestChosen == "Gangbanger" || this.bigQuestChosen == "GangbangerB")
 			{
-				Text text28 = this.pointTallyText;
-				text28.text = text28.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>";
-				Text text29 = this.pointTallyText;
-				text29.text = text29.text + " (" + this.gc.nameDB.GetName(this.bigQuestChosen + "_N", "Agent") + ")\n";
+				Text text38 = this.pointTallyText;
+				text38.text = text38.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>";
+				Text text39 = this.pointTallyText;
+				text39.text = text39.text + " (" + this.gc.nameDB.GetName(this.bigQuestChosen + "_N", "Agent") + ")\n";
 			}
 			else
 			{
-				Text text30 = this.pointTallyText;
-				text30.text = text30.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>\n";
+				Text text40 = this.pointTallyText;
+				text40.text = text40.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>\n";
 			}
 		}
 	}
@@ -3439,29 +3504,26 @@ public class CharacterCreation : MonoBehaviour
 				text11.text = text11.text + "<color=yellow>" + myButton.saveCharacterData.characterName + "</color>";
 				Text text12 = this.detailsTextLoad;
 				text12.text += "\n\n";
+				Text text13 = this.detailsTextLoad;
+				text13.text = text13.text + "<color=yellow>- " + this.gc.nameDB.GetName("Stats", "Interface") + " - </color>\n";
+				Text text14 = this.detailsTextLoad;
+				string text15 = text14.text;
+				text14.text = string.Concat(new object[]
+				{
+					text15,
+					this.gc.nameDB.GetName("Endurance", "Interface"),
+					": ",
+					myButton.saveCharacterData.endurance + 1,
+					"\n"
+				});
 				if (myButton.saveCharacterData.traits.Contains("Rechargeable"))
 				{
-					Text text13 = this.detailsTextLoad;
-					string text14 = text13.text;
-					text13.text = string.Concat(new object[]
+					Text text16 = this.detailsTextLoad;
+					text15 = text16.text;
+					text16.text = string.Concat(new string[]
 					{
-						text14,
-						"<color=yellow>- ",
-						this.gc.nameDB.GetName("Stats", "Interface"),
-						" - </color>\n",
-						this.gc.nameDB.GetName("Endurance", "Interface"),
-						": ",
-						myButton.saveCharacterData.endurance + 1,
-						"\n",
+						text15,
 						this.gc.nameDB.GetName("Speed", "Interface"),
-						": ",
-						this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
-						"\n",
-						this.gc.nameDB.GetName("Strength", "Interface"),
-						": ",
-						this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
-						"\n",
-						this.gc.nameDB.GetName("Accuracy", "Interface"),
 						": ",
 						this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
 						"\n"
@@ -3469,82 +3531,128 @@ public class CharacterCreation : MonoBehaviour
 				}
 				else if (myButton.saveCharacterData.traits.Contains("RollerSkates"))
 				{
-					Text text15 = this.detailsTextLoad;
-					string text14 = text15.text;
-					text15.text = string.Concat(new object[]
+					Text text17 = this.detailsTextLoad;
+					text15 = text17.text;
+					text17.text = string.Concat(new string[]
 					{
-						text14,
-						"<color=yellow>- ",
-						this.gc.nameDB.GetName("Stats", "Interface"),
-						" - </color>\n",
-						this.gc.nameDB.GetName("Endurance", "Interface"),
-						": ",
-						myButton.saveCharacterData.endurance + 1,
-						"\n",
+						text15,
 						this.gc.nameDB.GetName("Speed", "Interface"),
 						": ",
 						this.gc.nameDB.GetName("RollerSkates", "StatusEffect"),
-						"\n",
-						this.gc.nameDB.GetName("Strength", "Interface"),
-						": ",
-						myButton.saveCharacterData.strength + 1,
-						"\n",
-						this.gc.nameDB.GetName("Accuracy", "Interface"),
-						": ",
-						myButton.saveCharacterData.accuracy + 1,
-						"\n"
-					});
-				}
-				else if (myButton.saveCharacterData.traits.Contains("BigCollider"))
-				{
-					Text text16 = this.detailsTextLoad;
-					string text14 = text16.text;
-					text16.text = string.Concat(new object[]
-					{
-						text14,
-						"<color=yellow>- ",
-						this.gc.nameDB.GetName("Stats", "Interface"),
-						" - </color>\n",
-						this.gc.nameDB.GetName("Endurance", "Interface"),
-						": ",
-						myButton.saveCharacterData.endurance + 1,
-						"\n",
-						this.gc.nameDB.GetName("Speed", "Interface"),
-						": ",
-						this.gc.nameDB.GetName("BigCollider", "StatusEffect"),
-						"\n",
-						this.gc.nameDB.GetName("Strength", "Interface"),
-						": ",
-						myButton.saveCharacterData.strength + 1,
-						"\n",
-						this.gc.nameDB.GetName("Accuracy", "Interface"),
-						": ",
-						myButton.saveCharacterData.accuracy + 1,
 						"\n"
 					});
 				}
 				else
 				{
-					Text text17 = this.detailsTextLoad;
-					string text14 = text17.text;
-					text17.text = string.Concat(new object[]
+					Text text18 = this.detailsTextLoad;
+					text15 = text18.text;
+					text18.text = string.Concat(new object[]
 					{
-						text14,
-						"<color=yellow>- ",
-						this.gc.nameDB.GetName("Stats", "Interface"),
-						" - </color>\n",
-						this.gc.nameDB.GetName("Endurance", "Interface"),
-						": ",
-						myButton.saveCharacterData.endurance + 1,
-						"\n",
+						text15,
 						this.gc.nameDB.GetName("Speed", "Interface"),
 						": ",
 						myButton.saveCharacterData.speed + 1,
-						"\n",
+						"\n"
+					});
+				}
+				if (myButton.saveCharacterData.traits.Contains("Rechargeable"))
+				{
+					Text text19 = this.detailsTextLoad;
+					text15 = text19.text;
+					text19.text = string.Concat(new string[]
+					{
+						text15,
+						this.gc.nameDB.GetName("Strength", "Interface"),
+						": ",
+						this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
+						"\n"
+					});
+				}
+				else if (myButton.saveCharacterData.traits.Contains("CantAttack"))
+				{
+					Text text20 = this.detailsTextLoad;
+					text15 = text20.text;
+					text20.text = string.Concat(new string[]
+					{
+						text15,
+						this.gc.nameDB.GetName("Strength", "Interface"),
+						": ",
+						this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
+						"\n"
+					});
+				}
+				else if (myButton.saveCharacterData.traits.Contains("AttacksOneDamage"))
+				{
+					Text text21 = this.detailsTextLoad;
+					text15 = text21.text;
+					text21.text = string.Concat(new string[]
+					{
+						text15,
+						this.gc.nameDB.GetName("Strength", "Interface"),
+						": ",
+						this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
+						"\n"
+					});
+				}
+				else
+				{
+					Text text22 = this.detailsTextLoad;
+					text15 = text22.text;
+					text22.text = string.Concat(new object[]
+					{
+						text15,
 						this.gc.nameDB.GetName("Strength", "Interface"),
 						": ",
 						myButton.saveCharacterData.strength + 1,
-						"\n",
+						"\n"
+					});
+				}
+				if (myButton.saveCharacterData.traits.Contains("Rechargeable"))
+				{
+					Text text23 = this.detailsTextLoad;
+					text15 = text23.text;
+					text23.text = string.Concat(new string[]
+					{
+						text15,
+						this.gc.nameDB.GetName("Accuracy", "Interface"),
+						": ",
+						this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
+						"\n"
+					});
+				}
+				else if (myButton.saveCharacterData.traits.Contains("CantAttack"))
+				{
+					Text text24 = this.detailsTextLoad;
+					text15 = text24.text;
+					text24.text = string.Concat(new string[]
+					{
+						text15,
+						this.gc.nameDB.GetName("Accuracy", "Interface"),
+						": ",
+						this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
+						"\n"
+					});
+				}
+				else if (myButton.saveCharacterData.traits.Contains("AttacksOneDamage"))
+				{
+					Text text25 = this.detailsTextLoad;
+					text15 = text25.text;
+					text25.text = string.Concat(new string[]
+					{
+						text15,
+						this.gc.nameDB.GetName("Accuracy", "Interface"),
+						": ",
+						this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
+						"\n"
+					});
+				}
+				else
+				{
+					Text text26 = this.detailsTextLoad;
+					text15 = text26.text;
+					text26.text = string.Concat(new object[]
+					{
+						text15,
 						this.gc.nameDB.GetName("Accuracy", "Interface"),
 						": ",
 						myButton.saveCharacterData.accuracy + 1,
@@ -3553,48 +3661,120 @@ public class CharacterCreation : MonoBehaviour
 				}
 				if (myButton.saveCharacterData.specialAbility != null && myButton.saveCharacterData.specialAbility != string.Empty)
 				{
-					Text text18 = this.detailsTextLoad;
-					text18.text = text18.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " -</color>\n";
-					Text text19 = this.detailsTextLoad;
-					text19.text = text19.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.specialAbility, "Item") + "</color>\n";
-				}
-				if (myButton.saveCharacterData.traits.Count > 0)
-				{
-					Text text20 = this.detailsTextLoad;
-					text20.text = text20.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " -</color>\n";
-				}
-				foreach (string text21 in myButton.saveCharacterData.traits)
-				{
-					Text text22 = this.detailsTextLoad;
-					text22.text = text22.text + this.gc.nameDB.GetName(text21, "StatusEffect") + "\n";
-				}
-				Text text23 = this.detailsTextLoad;
-				text23.text += "\n";
-				if (myButton.saveCharacterData.items.Count > 0)
-				{
-					Text text24 = this.detailsTextLoad;
-					text24.text = text24.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
-				}
-				foreach (string text25 in myButton.saveCharacterData.items)
-				{
-					Text text26 = this.detailsTextLoad;
-					text26.text = text26.text + this.gc.nameDB.GetName(text25, "Item") + "\n";
-				}
-				if (myButton.saveCharacterData.bigQuest != null && myButton.saveCharacterData.bigQuest != string.Empty)
-				{
-					Text text27 = this.detailsTextLoad;
-					text27.text = text27.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("BigQuestCaps", "Interface") + " -</color>\n";
-					if (myButton.saveCharacterData.bigQuest == "Gangbanger" || myButton.saveCharacterData.bigQuest == "GangbangerB")
+					bool flag3 = true;
+					Unlock unlock4 = this.gc.unlocks.GetUnlock(myButton.saveCharacterData.specialAbility, "Ability");
+					if (unlock4 != null)
 					{
-						Text text28 = this.detailsTextLoad;
-						text28.text = text28.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.bigQuest + "_BQ", "Unlock") + "</color>";
-						Text text29 = this.detailsTextLoad;
-						text29.text = text29.text + " (" + this.gc.nameDB.GetName(myButton.saveCharacterData.bigQuest + "_N", "Agent") + ")\n";
+						if (unlock4.dcUnlock && !this.gc.dcContent)
+						{
+							flag3 = false;
+						}
 					}
 					else
 					{
-						Text text30 = this.detailsTextLoad;
-						text30.text = text30.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.bigQuest + "_BQ", "Unlock") + "</color>\n";
+						flag3 = false;
+					}
+					Text text27 = this.detailsTextLoad;
+					text27.text = text27.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " -</color>\n";
+					Text text28 = this.detailsTextLoad;
+					text28.text = text28.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.specialAbility, "Item") + "</color>\n";
+					if (!flag3 && this.gc.dcContentReady)
+					{
+						Text text29 = this.detailsTextLoad;
+						text29.text = text29.text + "<color=red>(" + this.gc.nameDB.GetName("RequiresCharacterDLC", "Interface") + ")</color>\n";
+					}
+				}
+				if (myButton.saveCharacterData.traits.Count > 0)
+				{
+					Text text30 = this.detailsTextLoad;
+					text30.text = text30.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " -</color>\n";
+				}
+				foreach (string text31 in myButton.saveCharacterData.traits)
+				{
+					bool flag4 = true;
+					Unlock unlock5 = this.gc.unlocks.GetUnlock(text31, "Trait");
+					if (unlock5 != null)
+					{
+						if (unlock5.dcUnlock && !this.gc.dcContent)
+						{
+							flag4 = false;
+						}
+					}
+					else
+					{
+						flag4 = false;
+					}
+					Text text32 = this.detailsTextLoad;
+					text32.text = text32.text + this.gc.nameDB.GetName(text31, "StatusEffect") + "\n";
+					if (!flag4 && this.gc.dcContentReady)
+					{
+						Text text33 = this.detailsTextLoad;
+						text33.text = text33.text + "<color=red>(" + this.gc.nameDB.GetName("RequiresCharacterDLC", "Interface") + ")</color>\n";
+					}
+				}
+				Text text34 = this.detailsTextLoad;
+				text34.text += "\n";
+				if (myButton.saveCharacterData.items.Count > 0)
+				{
+					Text text35 = this.detailsTextLoad;
+					text35.text = text35.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
+				}
+				foreach (string text36 in myButton.saveCharacterData.items)
+				{
+					bool flag5 = true;
+					Unlock unlock6 = this.gc.unlocks.GetUnlock(text36, "Item");
+					if (unlock6 != null)
+					{
+						if (unlock6.dcUnlock && !this.gc.dcContent)
+						{
+							flag5 = false;
+						}
+					}
+					else
+					{
+						flag5 = false;
+					}
+					Text text37 = this.detailsTextLoad;
+					text37.text = text37.text + this.gc.nameDB.GetName(text36, "Item") + "\n";
+					if (!flag5 && this.gc.dcContentReady)
+					{
+						Text text38 = this.detailsTextLoad;
+						text38.text = text38.text + "<color=red>(" + this.gc.nameDB.GetName("RequiresCharacterDLC", "Interface") + ")</color>\n";
+					}
+				}
+				if (myButton.saveCharacterData.bigQuest != null && myButton.saveCharacterData.bigQuest != string.Empty)
+				{
+					bool flag6 = true;
+					Unlock unlock7 = this.gc.unlocks.GetUnlock(myButton.saveCharacterData.bigQuest + "_BQ", "BigQuest");
+					if (unlock7 != null)
+					{
+						if (unlock7.dcUnlock && !this.gc.dcContent)
+						{
+							flag6 = false;
+						}
+					}
+					else
+					{
+						flag6 = false;
+					}
+					Text text39 = this.detailsTextLoad;
+					text39.text = text39.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("BigQuestCaps", "Interface") + " -</color>\n";
+					if (myButton.saveCharacterData.bigQuest == "Gangbanger" || myButton.saveCharacterData.bigQuest == "GangbangerB")
+					{
+						Text text40 = this.detailsTextLoad;
+						text40.text = text40.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.bigQuest + "_BQ", "Unlock") + "</color>";
+						Text text41 = this.detailsTextLoad;
+						text41.text = text41.text + " (" + this.gc.nameDB.GetName(myButton.saveCharacterData.bigQuest + "_N", "Agent") + ")\n";
+					}
+					else
+					{
+						Text text42 = this.detailsTextLoad;
+						text42.text = text42.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.bigQuest + "_BQ", "Unlock") + "</color>\n";
+					}
+					if (!flag6 && this.gc.dcContentReady)
+					{
+						Text text43 = this.detailsTextLoad;
+						text43.text = text43.text + "<color=red>(" + this.gc.nameDB.GetName("RequiresCharacterDLC", "Interface") + ")</color>\n";
 					}
 				}
 			}
@@ -3607,49 +3787,49 @@ public class CharacterCreation : MonoBehaviour
 				this.detailsTextItems.text = string.Empty;
 				if (myButton.scrollingHighlighted3)
 				{
-					Text text31 = this.detailsTextItems;
-					text31.text = text31.text + "<color=cyan>" + this.gc.nameDB.GetName("UnlockInHomeBase", "Unlock") + "\n</color>";
+					Text text44 = this.detailsTextItems;
+					text44.text = text44.text + "<color=cyan>" + this.gc.nameDB.GetName("UnlockInHomeBase", "Unlock") + "\n</color>";
 				}
-				Text text32 = this.detailsTextItems;
-				text32.text += this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockDescriptionType);
+				Text text45 = this.detailsTextItems;
+				text45.text += this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockDescriptionType);
 				if (myButton.scrollingButtonUnlock.cancellations.Count > 0)
 				{
-					Text text33 = this.detailsTextItems;
-					text33.text = text33.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
+					Text text46 = this.detailsTextItems;
+					text46.text = text46.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
 					for (int i = 0; i < myButton.scrollingButtonUnlock.cancellations.Count; i++)
 					{
 						if (i != 0)
 						{
-							Text text34 = this.detailsTextItems;
-							text34.text += ", ";
+							Text text47 = this.detailsTextItems;
+							text47.text += ", ";
 						}
-						string text35 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[i], "StatusEffect");
-						if (text35.Contains("E_"))
+						string text48 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[i], "StatusEffect");
+						if (text48.Contains("E_"))
 						{
-							text35 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[i], "Item");
+							text48 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[i], "Item");
 						}
-						Text text36 = this.detailsTextItems;
-						text36.text += text35;
+						Text text49 = this.detailsTextItems;
+						text49.text += text48;
 					}
 				}
 				if (myButton.scrollingButtonUnlock.recommendations.Count > 0)
 				{
-					Text text37 = this.detailsTextItems;
-					text37.text = text37.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
+					Text text50 = this.detailsTextItems;
+					text50.text = text50.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
 					for (int j = 0; j < myButton.scrollingButtonUnlock.recommendations.Count; j++)
 					{
 						if (j != 0)
 						{
-							Text text38 = this.detailsTextItems;
-							text38.text += ", ";
+							Text text51 = this.detailsTextItems;
+							text51.text += ", ";
 						}
-						string text39 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[j], "StatusEffect");
-						if (text39.Contains("E_"))
+						string text52 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[j], "StatusEffect");
+						if (text52.Contains("E_"))
 						{
-							text39 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[j], "Item");
+							text52 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[j], "Item");
 						}
-						Text text40 = this.detailsTextItems;
-						text40.text += text39;
+						Text text53 = this.detailsTextItems;
+						text53.text += text52;
 					}
 				}
 				if (myButton.scrollingButtonUnlock.unlockName == "ClearAllItems")
@@ -3675,49 +3855,49 @@ public class CharacterCreation : MonoBehaviour
 				this.detailsTextTraits.text = string.Empty;
 				if (myButton.scrollingHighlighted3)
 				{
-					Text text41 = this.detailsTextTraits;
-					text41.text = text41.text + "<color=cyan>" + this.gc.nameDB.GetName("UnlockInHomeBase", "Unlock") + "\n</color>";
+					Text text54 = this.detailsTextTraits;
+					text54.text = text54.text + "<color=cyan>" + this.gc.nameDB.GetName("UnlockInHomeBase", "Unlock") + "\n</color>";
 				}
-				Text text42 = this.detailsTextTraits;
-				text42.text += this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockDescriptionType);
+				Text text55 = this.detailsTextTraits;
+				text55.text += this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockDescriptionType);
 				if (myButton.scrollingButtonUnlock.cancellations.Count > 0)
 				{
-					Text text43 = this.detailsTextTraits;
-					text43.text = text43.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
+					Text text56 = this.detailsTextTraits;
+					text56.text = text56.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
 					for (int k = 0; k < myButton.scrollingButtonUnlock.cancellations.Count; k++)
 					{
 						if (k != 0)
 						{
-							Text text44 = this.detailsTextTraits;
-							text44.text += ", ";
+							Text text57 = this.detailsTextTraits;
+							text57.text += ", ";
 						}
-						string text45 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[k], "StatusEffect");
-						if (text45.Contains("E_"))
+						string text58 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[k], "StatusEffect");
+						if (text58.Contains("E_"))
 						{
-							text45 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[k], "Item");
+							text58 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[k], "Item");
 						}
-						Text text46 = this.detailsTextTraits;
-						text46.text += text45;
+						Text text59 = this.detailsTextTraits;
+						text59.text += text58;
 					}
 				}
 				if (myButton.scrollingButtonUnlock.recommendations.Count > 0)
 				{
-					Text text47 = this.detailsTextTraits;
-					text47.text = text47.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
+					Text text60 = this.detailsTextTraits;
+					text60.text = text60.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
 					for (int l = 0; l < myButton.scrollingButtonUnlock.recommendations.Count; l++)
 					{
 						if (l != 0)
 						{
-							Text text48 = this.detailsTextTraits;
-							text48.text += ", ";
+							Text text61 = this.detailsTextTraits;
+							text61.text += ", ";
 						}
-						string text49 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[l], "StatusEffect");
-						if (text49.Contains("E_"))
+						string text62 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[l], "StatusEffect");
+						if (text62.Contains("E_"))
 						{
-							text49 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[l], "Item");
+							text62 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[l], "Item");
 						}
-						Text text50 = this.detailsTextTraits;
-						text50.text += text49;
+						Text text63 = this.detailsTextTraits;
+						text63.text += text62;
 					}
 				}
 				this.detailsImageTraits.gameObject.SetActive(false);
@@ -3735,42 +3915,42 @@ public class CharacterCreation : MonoBehaviour
 				this.detailsTextAbilities.text = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockDescriptionType);
 				if (myButton.scrollingButtonUnlock.cancellations.Count > 0)
 				{
-					Text text51 = this.detailsTextAbilities;
-					text51.text = text51.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
+					Text text64 = this.detailsTextAbilities;
+					text64.text = text64.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
 					for (int m = 0; m < myButton.scrollingButtonUnlock.cancellations.Count; m++)
 					{
 						if (m != 0)
 						{
-							Text text52 = this.detailsTextAbilities;
-							text52.text += ", ";
+							Text text65 = this.detailsTextAbilities;
+							text65.text += ", ";
 						}
-						string text53 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[m], "StatusEffect");
-						if (text53.Contains("E_"))
+						string text66 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[m], "StatusEffect");
+						if (text66.Contains("E_"))
 						{
-							text53 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[m], "Item");
+							text66 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[m], "Item");
 						}
-						Text text54 = this.detailsTextAbilities;
-						text54.text += text53;
+						Text text67 = this.detailsTextAbilities;
+						text67.text += text66;
 					}
 				}
 				if (myButton.scrollingButtonUnlock.recommendations.Count > 0)
 				{
-					Text text55 = this.detailsTextAbilities;
-					text55.text = text55.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
+					Text text68 = this.detailsTextAbilities;
+					text68.text = text68.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
 					for (int n = 0; n < myButton.scrollingButtonUnlock.recommendations.Count; n++)
 					{
 						if (n != 0)
 						{
-							Text text56 = this.detailsTextAbilities;
-							text56.text += ", ";
+							Text text69 = this.detailsTextAbilities;
+							text69.text += ", ";
 						}
-						string text57 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[n], "StatusEffect");
-						if (text57.Contains("E_"))
+						string text70 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[n], "StatusEffect");
+						if (text70.Contains("E_"))
 						{
-							text57 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[n], "Item");
+							text70 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[n], "Item");
 						}
-						Text text58 = this.detailsTextAbilities;
-						text58.text += text57;
+						Text text71 = this.detailsTextAbilities;
+						text71.text += text70;
 					}
 				}
 				if (myButton.scrollingButtonUnlock.unlockName == "ClearAllItems")
@@ -3795,48 +3975,48 @@ public class CharacterCreation : MonoBehaviour
 				this.detailsTitleBigQuests.text = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName + "_BQ", "Unlock");
 				if (myButton.scrollingButtonUnlock.unlockName == "Gangbanger" || myButton.scrollingButtonUnlock.unlockName == "GangbangerB")
 				{
-					Text text59 = this.detailsTitleBigQuests;
-					text59.text = text59.text + " (" + this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName + "_N", "Agent") + ")";
+					Text text72 = this.detailsTitleBigQuests;
+					text72.text = text72.text + " (" + this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName + "_N", "Agent") + ")";
 				}
 				this.detailsTextBigQuests.text = this.gc.nameDB.GetName("D_" + myButton.scrollingButtonUnlock.unlockName + "_BQ", "Unlock");
 				if (myButton.scrollingButtonUnlock.cancellations.Count > 0)
 				{
-					Text text60 = this.detailsTextBigQuests;
-					text60.text = text60.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
+					Text text73 = this.detailsTextBigQuests;
+					text73.text = text73.text + "\n<color=orange>" + this.gc.nameDB.GetName("Cancels", "Interface") + ": </color>";
 					for (int num = 0; num < myButton.scrollingButtonUnlock.cancellations.Count; num++)
 					{
 						if (num != 0)
 						{
-							Text text61 = this.detailsTextBigQuests;
-							text61.text += ", ";
+							Text text74 = this.detailsTextBigQuests;
+							text74.text += ", ";
 						}
-						string text62 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[num], "StatusEffect");
-						if (text62.Contains("E_"))
+						string text75 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[num], "StatusEffect");
+						if (text75.Contains("E_"))
 						{
-							text62 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[num], "Item");
+							text75 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.cancellations[num], "Item");
 						}
-						Text text63 = this.detailsTextBigQuests;
-						text63.text += text62;
+						Text text76 = this.detailsTextBigQuests;
+						text76.text += text75;
 					}
 				}
 				if (myButton.scrollingButtonUnlock.recommendations.Count > 0)
 				{
-					Text text64 = this.detailsTextBigQuests;
-					text64.text = text64.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
+					Text text77 = this.detailsTextBigQuests;
+					text77.text = text77.text + "\n<color=cyan>" + this.gc.nameDB.GetName("Recommends", "Interface") + ": </color>";
 					for (int num2 = 0; num2 < myButton.scrollingButtonUnlock.recommendations.Count; num2++)
 					{
 						if (num2 != 0)
 						{
-							Text text65 = this.detailsTextBigQuests;
-							text65.text += ", ";
+							Text text78 = this.detailsTextBigQuests;
+							text78.text += ", ";
 						}
-						string text66 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[num2], "StatusEffect");
-						if (text66.Contains("E_"))
+						string text79 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[num2], "StatusEffect");
+						if (text79.Contains("E_"))
 						{
-							text66 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[num2], "Item");
+							text79 = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.recommendations[num2], "Item");
 						}
-						Text text67 = this.detailsTextBigQuests;
-						text67.text += text66;
+						Text text80 = this.detailsTextBigQuests;
+						text80.text += text79;
 					}
 				}
 				this.detailsImageBigQuests.gameObject.SetActive(false);
@@ -6359,51 +6539,130 @@ public class CharacterCreation : MonoBehaviour
 			foreach (string text3 in saveCharacterData.traits)
 			{
 				Unlock unlock = this.gc.unlocks.GetUnlock(text3, "Trait");
-				if (unlock.replacing != string.Empty && unlock.replacing != null)
+				if (unlock != null)
 				{
-					Unlock unlock2 = this.gc.unlocks.GetUnlock(unlock.replacing, "Trait");
-					if (!unlock2.removal)
+					if (unlock.replacing != string.Empty && unlock.replacing != null)
 					{
-						bool flag = true;
-						for (int i = 0; i < this.traitsChosen.Count; i++)
+						Unlock unlock2 = this.gc.unlocks.GetUnlock(unlock.replacing, "Trait");
+						if (!unlock2.removal)
 						{
-							if (this.traitsChosen[i].unlockName == unlock2.unlockName)
+							bool flag = true;
+							for (int i = 0; i < this.traitsChosen.Count; i++)
 							{
-								flag = false;
+								if (this.traitsChosen[i].unlockName == unlock2.unlockName)
+								{
+									flag = false;
+									break;
+								}
+							}
+							if (flag)
+							{
+								Unlock unlock3 = this.gc.unlocks.GetUnlock(text3, "Trait");
+								if (unlock3 != null)
+								{
+									if (unlock3.dcUnlock && !this.gc.dcContent)
+									{
+										flag = false;
+									}
+								}
+								else
+								{
+									flag = false;
+								}
+							}
+							if (flag)
+							{
+								this.traitsChosen.Add(unlock2);
+							}
+						}
+					}
+					else if (!unlock.removal)
+					{
+						bool flag2 = true;
+						for (int j = 0; j < this.traitsChosen.Count; j++)
+						{
+							if (this.traitsChosen[j].unlockName == unlock.unlockName)
+							{
+								flag2 = false;
 								break;
 							}
 						}
-						if (flag)
+						if (flag2)
 						{
-							this.traitsChosen.Add(unlock2);
+							Unlock unlock4 = this.gc.unlocks.GetUnlock(text3, "Trait");
+							if (unlock4 != null && unlock4.dcUnlock && !this.gc.dcContent)
+							{
+								flag2 = false;
+							}
 						}
-					}
-				}
-				else if (!unlock.removal)
-				{
-					bool flag2 = true;
-					for (int j = 0; j < this.traitsChosen.Count; j++)
-					{
-						if (this.traitsChosen[j].unlockName == unlock.unlockName)
+						if (flag2)
 						{
-							flag2 = false;
-							break;
+							this.traitsChosen.Add(unlock);
 						}
-					}
-					if (flag2)
-					{
-						this.traitsChosen.Add(unlock);
 					}
 				}
 			}
 			foreach (string text4 in saveCharacterData.items)
 			{
-				this.itemsChosen.Add(this.gc.unlocks.GetUnlock(text4, "Item"));
+				bool flag3 = true;
+				if (flag3)
+				{
+					Unlock unlock5 = this.gc.unlocks.GetUnlock(text4, "Item");
+					if (unlock5 != null)
+					{
+						if (unlock5.dcUnlock && !this.gc.dcContent)
+						{
+							flag3 = false;
+						}
+					}
+					else
+					{
+						flag3 = false;
+					}
+				}
+				if (flag3)
+				{
+					this.itemsChosen.Add(this.gc.unlocks.GetUnlock(text4, "Item"));
+				}
 			}
-			this.abilityChosen = saveCharacterData.specialAbility;
+			bool flag4 = true;
+			this.abilityChosen = string.Empty;
+			Unlock unlock6 = this.gc.unlocks.GetUnlock(saveCharacterData.specialAbility, "Ability");
+			if (unlock6 != null)
+			{
+				if (unlock6.dcUnlock && !this.gc.dcContent)
+				{
+					flag4 = false;
+				}
+			}
+			else
+			{
+				flag4 = false;
+			}
+			if (flag4)
+			{
+				this.abilityChosen = saveCharacterData.specialAbility;
+			}
 			try
 			{
-				this.bigQuestChosen = saveCharacterData.bigQuest;
+				bool flag5 = true;
+				this.bigQuestChosen = string.Empty;
+				Unlock unlock7 = this.gc.unlocks.GetUnlock(saveCharacterData.bigQuest + "_BQ", "BigQuest");
+				if (unlock7 != null)
+				{
+					if (unlock7.dcUnlock && !this.gc.dcContent)
+					{
+						flag5 = false;
+					}
+				}
+				else
+				{
+					flag5 = false;
+				}
+				if (flag5)
+				{
+					this.bigQuestChosen = saveCharacterData.bigQuest;
+				}
 			}
 			catch
 			{
@@ -6465,9 +6724,9 @@ public class CharacterCreation : MonoBehaviour
 			}
 			foreach (ButtonData buttonData5 in this.buttonsDataTraits)
 			{
-				foreach (Unlock unlock3 in this.traitsChosen)
+				foreach (Unlock unlock8 in this.traitsChosen)
 				{
-					if (unlock3.unlockName == buttonData5.scrollingButtonType)
+					if (unlock8.unlockName == buttonData5.scrollingButtonType)
 					{
 						buttonData5.scrollingHighlighted = true;
 						buttonData5.highlightedSprite = this.solidObjectButtonSelected;
@@ -6476,9 +6735,9 @@ public class CharacterCreation : MonoBehaviour
 			}
 			foreach (ButtonData buttonData6 in this.buttonsDataItems)
 			{
-				foreach (Unlock unlock4 in this.itemsChosen)
+				foreach (Unlock unlock9 in this.itemsChosen)
 				{
-					if (unlock4.unlockName == buttonData6.scrollingButtonType)
+					if (unlock9.unlockName == buttonData6.scrollingButtonType)
 					{
 						buttonData6.scrollingHighlighted = true;
 						buttonData6.highlightedSprite = this.solidObjectButtonSelected;
@@ -6583,6 +6842,77 @@ public class CharacterCreation : MonoBehaviour
 				{
 					component.isOn = false;
 					component.interactable = true;
+				}
+				bool flag = true;
+				if (this.bigQuestChosen != string.Empty && this.bigQuestChosen != null)
+				{
+					Unlock unlock = this.gc.unlocks.GetUnlock(this.bigQuestChosen + "_BQ", "BigQuest");
+					if (unlock != null)
+					{
+						if (unlock.dcUnlock)
+						{
+							flag = false;
+						}
+					}
+					else
+					{
+						flag = false;
+					}
+				}
+				bool flag2 = true;
+				if (this.abilityChosen != string.Empty && this.abilityChosen != null)
+				{
+					Unlock unlock2 = this.gc.unlocks.GetUnlock(this.abilityChosen, "Ability");
+					if (unlock2 != null)
+					{
+						if (unlock2.dcUnlock)
+						{
+							flag2 = false;
+						}
+					}
+					else
+					{
+						flag2 = false;
+					}
+				}
+				bool flag3 = true;
+				foreach (Unlock unlock3 in this.traitsChosen)
+				{
+					Unlock unlock4 = this.gc.unlocks.GetUnlock(unlock3.unlockName, "Trait");
+					if (unlock4 == null)
+					{
+						flag3 = false;
+						break;
+					}
+					if (unlock4.dcUnlock)
+					{
+						flag3 = false;
+						break;
+					}
+				}
+				bool flag4 = true;
+				foreach (Unlock unlock5 in this.itemsChosen)
+				{
+					Unlock unlock6 = this.gc.unlocks.GetUnlock(unlock5.unlockName, "Item");
+					if (unlock6 == null)
+					{
+						flag4 = false;
+						break;
+					}
+					if (unlock6.dcUnlock)
+					{
+						flag4 = false;
+						break;
+					}
+				}
+				if (!flag2 || !flag || !flag3 || !flag4)
+				{
+					this.workshopSubmission.transform.Find("WorkshopWarning").gameObject.SetActive(true);
+					this.workshopSubmission.transform.Find("WorkshopWarning").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("WorkshopSubmitRequiresDLC", "Interface");
+				}
+				else
+				{
+					this.workshopSubmission.transform.Find("WorkshopWarning").gameObject.SetActive(false);
 				}
 			}
 		}

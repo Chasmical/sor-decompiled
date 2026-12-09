@@ -28,6 +28,8 @@ public class SettingsSaveData
 
 	public bool showPlayerIdentifier;
 
+	public bool noShowNPCIdentifier;
+
 	public bool timerOn;
 
 	public bool profanityFilter;

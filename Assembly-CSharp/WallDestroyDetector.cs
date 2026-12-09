@@ -210,6 +210,10 @@ public class WallDestroyDetector : MonoBehaviour
 							{
 								this.gc.spawnerMain.SpawnNoise(position, 1f, null, null, this.agent);
 							}
+							if (tileData.wallMaterial != wallMaterialType.Border)
+							{
+								this.gc.stats.AddDestructionQuestPoints();
+							}
 							if (this.agent.isPlayer > 0)
 							{
 								this.gc.stats.AddToStat(this.agent, "Destruction", 1);
@@ -344,7 +348,7 @@ public class WallDestroyDetector : MonoBehaviour
 						{
 							objectReal.Damage(this.agent);
 						}
-						if (this.agent.oma.mindControlled && (objectReal.destroyed || objectReal.destroying))
+						if (this.agent.oma.mindControlled && (objectReal.destroyed || objectReal.destroying) && this.gc.multiplayerMode && !this.gc.serverPlayer)
 						{
 							this.gc.playerAgent.objectMult.CallCmdDestroyObjectSimple(objectReal.tr.position);
 						}

@@ -80,6 +80,17 @@ public class Stats : MonoBehaviour
 		this.AddToStat(myAgent, statName, 0, trueFalse, 1);
 	}
 
+	public void AddDestructionQuestPoints()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			if (this.gc.playerAgentList[i].bigQuest == "Demolitionist")
+			{
+				this.gc.quests.AddBigQuestPoints(this.gc.playerAgentList[i], "Destruction");
+			}
+		}
+	}
+
 	public void AddToStat(Agent myAgent, string statName, int numPoints, bool trueFalse, int valueType)
 	{
 		if (this.gc.multiplayerMode)
@@ -129,20 +140,12 @@ public class Stats : MonoBehaviour
 			{
 				myAgent.skillPoints.AddPoints("DestructionPoints");
 			}
-			if (myAgent.bigQuest == "Demolitionist")
-			{
-				this.gc.quests.AddBigQuestPoints(myAgent, "Destruction");
-			}
 			break;
 		case "Destruction2":
 			this.destruction[myAgent.isPlayer] += numPoints;
 			if (myAgent.statusEffects.hasTrait("DestructionXP"))
 			{
 				myAgent.skillPoints.AddPoints("DestructionPoints2");
-			}
-			if (myAgent.bigQuest == "Demolitionist")
-			{
-				this.gc.quests.AddBigQuestPoints(myAgent, "Destruction");
 			}
 			break;
 		case "StoleItems":

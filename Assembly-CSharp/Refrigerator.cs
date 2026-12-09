@@ -175,33 +175,36 @@ public class Refrigerator : ObjectReal
 
 	public void RefrigeratorRun(Agent causerAgent)
 	{
-		if (causerAgent.localPlayer)
+		if (base.functional)
 		{
-			this.gc.unlocks.DoUnlockEarly("RefrigeratorRun", "Extra");
-		}
-		if (this.gc.serverPlayer)
-		{
-			this.myCauserAgent = causerAgent;
-			base.interactable = false;
-			base.hackable = false;
-			base.hazardDamage = 5;
-			base.damageThreshold = 30;
-			this.movingObject = true;
-			this.damageOnTouch = true;
-			this.go.isStatic = false;
-			this.objectCollider.enabled = true;
-			this.objectCollider.isTrigger = true;
-			this.go.layer = 23;
-			this.noBrokenSprite = true;
-			this.running = true;
-			this.collidersDontDisappear = true;
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRunClients");
-		}
-		else
-		{
-			base.interactable = false;
-			base.hackable = false;
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRun");
+			if (causerAgent.localPlayer)
+			{
+				this.gc.unlocks.DoUnlockEarly("RefrigeratorRun", "Extra");
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.myCauserAgent = causerAgent;
+				base.interactable = false;
+				base.hackable = false;
+				base.hazardDamage = 5;
+				base.damageThreshold = 30;
+				this.movingObject = true;
+				this.damageOnTouch = true;
+				this.go.isStatic = false;
+				this.objectCollider.enabled = true;
+				this.objectCollider.isTrigger = true;
+				this.go.layer = 23;
+				this.noBrokenSprite = true;
+				this.running = true;
+				this.collidersDontDisappear = true;
+				causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRunClients");
+			}
+			else
+			{
+				base.interactable = false;
+				base.hackable = false;
+				causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRun");
+			}
 		}
 	}
 

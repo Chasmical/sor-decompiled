@@ -1129,20 +1129,23 @@ public class Door : ObjectReal
 		{
 			if (Door.<>f__switch$map8F == null)
 			{
-				Door.<>f__switch$map8F = new Dictionary<string, int>(12)
+				Door.<>f__switch$map8F = new Dictionary<string, int>(15)
 				{
 					{ "OpenDoor", 0 },
-					{ "CloseDoor", 1 },
-					{ "OpenDoorClient", 2 },
-					{ "CloseDoorClient", 3 },
-					{ "KnockOnDoor", 4 },
-					{ "Lock", 5 },
-					{ "Unlock", 6 },
-					{ "UnlockFromHost", 7 },
-					{ "PlaceDetonator", 8 },
-					{ "PlaceDetonatorCountdown", 9 },
-					{ "Disarm", 10 },
-					{ "AllowImmediateInteractions", 11 }
+					{ "OpenDoorMindControl", 1 },
+					{ "CloseDoor", 2 },
+					{ "CloseDoorMindControl", 3 },
+					{ "OpenDoorClient", 4 },
+					{ "CloseDoorClient", 5 },
+					{ "KnockOnDoor", 6 },
+					{ "Lock", 7 },
+					{ "Unlock", 8 },
+					{ "UnlockFromHost", 9 },
+					{ "MindControlInteract", 10 },
+					{ "PlaceDetonator", 11 },
+					{ "PlaceDetonatorCountdown", 12 },
+					{ "Disarm", 13 },
+					{ "AllowImmediateInteractions", 14 }
 				};
 			}
 			int num;
@@ -1154,24 +1157,30 @@ public class Door : ObjectReal
 					this.OpenDoor(causerAgent);
 					break;
 				case 1:
-					this.CloseDoor(causerAgent);
+					this.OpenDoor(extraObject.playfieldObjectAgent);
 					break;
 				case 2:
-					this.OpenDoorClient(causerAgent);
+					this.CloseDoor(causerAgent);
 					break;
 				case 3:
-					this.CloseDoorClient(causerAgent);
+					this.CloseDoor(extraObject.playfieldObjectAgent);
 					break;
 				case 4:
-					this.KnockOnDoor(causerAgent);
+					this.OpenDoorClient(causerAgent);
 					break;
 				case 5:
-					this.Lock();
+					this.CloseDoorClient(causerAgent);
 					break;
 				case 6:
-					this.Unlock();
+					this.KnockOnDoor(causerAgent);
 					break;
 				case 7:
+					this.Lock();
+					break;
+				case 8:
+					this.Unlock();
+					break;
+				case 9:
 					if (this.doorType == "Hard")
 					{
 						base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
@@ -1181,22 +1190,62 @@ public class Door : ObjectReal
 						base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"));
 					}
 					break;
-				case 8:
-					this.PlaceDetonator();
-					break;
-				case 9:
-					this.PlaceDetonatorCountdown(causerAgent);
-					break;
 				case 10:
-					this.Disarm();
+					this.MindControlInteract(causerAgent, extraObject.playfieldObjectAgent);
 					break;
 				case 11:
+					this.PlaceDetonator();
+					break;
+				case 12:
+					this.PlaceDetonatorCountdown(causerAgent);
+					break;
+				case 13:
+					this.Disarm();
+					break;
+				case 14:
 					this.AllowImmediateInteractions();
 					break;
 				}
 			}
 		}
 		this.noMoreObjectActions = false;
+	}
+
+	public bool MindControlInteract(Agent agent, Agent otherAgent)
+	{
+		if (this.open)
+		{
+			if (this.gc.serverPlayer)
+			{
+				otherAgent.movement.RotateToObject(base.gameObject);
+			}
+			this.CloseDoor(otherAgent);
+			return true;
+		}
+		if (this.locked)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (otherAgent.startingChunk == base.startingChunk && otherAgent.ownerID == base.owner)
+				{
+					otherAgent.movement.RotateToObject(base.gameObject);
+					this.Unlock();
+					this.OpenDoor(otherAgent);
+					return true;
+				}
+			}
+			else
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "MindControlInteract", otherAgent.objectNetID);
+			}
+			return false;
+		}
+		if (this.gc.serverPlayer)
+		{
+			otherAgent.movement.RotateToObject(base.gameObject);
+		}
+		this.OpenDoor(otherAgent);
+		return true;
 	}
 
 	public void DetonatorOrNo()
@@ -1447,7 +1496,12 @@ public class Door : ObjectReal
 
 	public void OpenDoor(Agent myAgent, bool remote)
 	{
-		if (this.gc.serverPlayer || this.gc.clientControlling || (this.immediateInteractions && this.interactingAgent == this.gc.playerAgent))
+		bool flag = false;
+		if (myAgent != null && myAgent.oma.mindControlled)
+		{
+			flag = true;
+		}
+		if (this.gc.serverPlayer || this.gc.clientControlling || (this.immediateInteractions && (this.interactingAgent == this.gc.playerAgent || flag)))
 		{
 			if (this.hasDetonator)
 			{
@@ -1480,7 +1534,19 @@ public class Door : ObjectReal
 					}
 					else
 					{
-						this.gc.audioHandler.Play(this, "DoorOpenAI");
+						bool flag2 = false;
+						if (myAgent.oma.mindControlled && myAgent.mindControlAgent != null && myAgent.mindControlAgent.localPlayer)
+						{
+							flag2 = true;
+						}
+						if (flag2)
+						{
+							this.gc.audioHandler.Play(this, "DoorOpen");
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this, "DoorOpenAI");
+						}
 					}
 				}
 				else if (this.gc.loadCompleteReally)
@@ -1512,18 +1578,26 @@ public class Door : ObjectReal
 				{
 					this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.2f, null, null, myAgent);
 				}
-				bool flag = false;
+				bool flag3 = false;
 				if (this.prisonDoor > 0)
 				{
-					flag = true;
+					flag3 = true;
 				}
 				if (myAgent != null && !remote && !this.boughtKeyInChunk)
 				{
 					this.gc.OwnCheck(myAgent, this.go, "Door", 0);
-					if ((base.prisonObject > 0 || this.doorType == "DoorNoEntry") && this.interactingAgent != null)
+					if (base.prisonObject > 0 || this.doorType == "DoorNoEntry")
 					{
-						base.StartCoroutine(this.delayedOwnCheck(this.interactingAgent));
-						this.openingOwnCheck = true;
+						if (this.interactingAgent != null)
+						{
+							base.StartCoroutine(this.delayedOwnCheck(this.interactingAgent));
+							this.openingOwnCheck = true;
+						}
+						else if (myAgent != null && myAgent.oma.mindControlled)
+						{
+							base.StartCoroutine(this.delayedOwnCheck(myAgent));
+							this.openingOwnCheck = true;
+						}
 					}
 				}
 				if ((this.wasLocked || this.doorType == "DoorNoEntry") && this.outsideDoor)
@@ -1552,7 +1626,7 @@ public class Door : ObjectReal
 						this.usedTutorialKey = true;
 					}
 				}
-				else if (this.wasLocked && !this.locked && ((this.prisonDoor > 0 && flag) || base.startingChunkRealDescription == "Hotel"))
+				else if (this.wasLocked && !this.locked && ((this.prisonDoor > 0 && flag3) || base.startingChunkRealDescription == "Hotel"))
 				{
 					base.DestroyKeyItem("Key");
 				}
@@ -1592,7 +1666,14 @@ public class Door : ObjectReal
 					{
 						if (myAgent != null)
 						{
-							myAgent.objectMult.ObjectAction(this.objectNetID, "OpenDoor");
+							if (myAgent.oma.mindControlled)
+							{
+								this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "OpenDoorMindControl", myAgent.objectNetID);
+							}
+							else
+							{
+								myAgent.objectMult.ObjectAction(this.objectNetID, "OpenDoor");
+							}
 						}
 						else
 						{
@@ -1689,7 +1770,19 @@ public class Door : ObjectReal
 					}
 					else
 					{
-						this.gc.audioHandler.Play(this, "DoorOpenAI");
+						bool flag = false;
+						if (myAgent.oma.mindControlled && myAgent.mindControlAgent != null && myAgent.mindControlAgent.localPlayer)
+						{
+							flag = true;
+						}
+						if (flag)
+						{
+							this.gc.audioHandler.Play(this, "DoorOpen");
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this, "DoorOpenAI");
+						}
 					}
 				}
 				else
@@ -1721,7 +1814,12 @@ public class Door : ObjectReal
 
 	public void CloseDoor(Agent myAgent, bool remote)
 	{
-		if (this.gc.serverPlayer || this.gc.clientControlling || (this.immediateInteractions && this.interactingAgent == this.gc.playerAgent))
+		bool flag = false;
+		if (myAgent != null && myAgent.oma.mindControlled)
+		{
+			flag = true;
+		}
+		if (this.gc.serverPlayer || this.gc.clientControlling || (this.immediateInteractions && (this.interactingAgent == this.gc.playerAgent || flag)))
 		{
 			if (this.open && !base.destroyed)
 			{
@@ -1734,7 +1832,19 @@ public class Door : ObjectReal
 					}
 					else
 					{
-						this.gc.audioHandler.Play(this, "DoorCloseAI");
+						bool flag2 = false;
+						if (myAgent.oma.mindControlled && myAgent.mindControlAgent != null && myAgent.mindControlAgent.localPlayer)
+						{
+							flag2 = true;
+						}
+						if (flag2)
+						{
+							this.gc.audioHandler.Play(this, "DoorClose");
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this, "DoorCloseAI");
+						}
 					}
 				}
 				else
@@ -1823,7 +1933,14 @@ public class Door : ObjectReal
 					{
 						if (myAgent != null)
 						{
-							myAgent.objectMult.ObjectAction(this.objectNetID, "CloseDoor");
+							if (myAgent.oma.mindControlled)
+							{
+								this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "CloseDoorMindControl", myAgent.objectNetID);
+							}
+							else
+							{
+								myAgent.objectMult.ObjectAction(this.objectNetID, "CloseDoor");
+							}
 						}
 						else
 						{
@@ -1901,7 +2018,19 @@ public class Door : ObjectReal
 					}
 					else
 					{
-						this.gc.audioHandler.Play(this, "DoorCloseAI");
+						bool flag = false;
+						if (myAgent.oma.mindControlled && myAgent.mindControlAgent != null && myAgent.mindControlAgent.localPlayer)
+						{
+							flag = true;
+						}
+						if (flag)
+						{
+							this.gc.audioHandler.Play(this, "DoorClose");
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this, "DoorCloseAI");
+						}
 					}
 				}
 				this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, false);
@@ -2750,7 +2879,7 @@ public class Door : ObjectReal
 			{
 				numFreedAgents++;
 			}
-			if (myFreedAgents[i].agentName == "Gorilla" && this.gc.serverPlayer)
+			if (myFreedAgents[i].agentName == "Gorilla" && this.gc.serverPlayer && (!myFreedAgents[i].dead || myFreedAgents[i].teleporting))
 			{
 				this.gc.unlocks.DoUnlock("Gorilla", "Agent");
 				if (this.gc.multiplayerMode)

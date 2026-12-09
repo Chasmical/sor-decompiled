@@ -141,6 +141,7 @@ public class PathfindingAI : MonoBehaviour
 		this.pathDistAgent = otherAgent;
 		this.curSpecialFindDist = specialFindDist;
 		this.effectTime = myEffectTime;
+		this.agent.SetTraversable("AttackFlee");
 		this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist));
 	}
 

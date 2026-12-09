@@ -1574,6 +1574,10 @@ public class MeleeHitbox : MonoBehaviour
 								this.gc.audioHandler.Play(this.myMelee.agent, "WallDestroyGlass");
 							}
 							hitObject.layer = 1;
+							if (!hitObject.name.Contains("Border"))
+							{
+								this.gc.stats.AddDestructionQuestPoints();
+							}
 							if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer)
 							{
 								this.gc.stats.AddToStat(this.myMelee.agent, "Destruction", 1);

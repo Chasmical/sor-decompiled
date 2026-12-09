@@ -398,6 +398,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool showPlayerIdentifier;
 
+	public bool noShowNPCIdentifier;
+
 	public bool timerOn;
 
 	public bool profanityFilter;
