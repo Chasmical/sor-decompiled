@@ -380,6 +380,7 @@ public class ItemFunctions
 						for (int num10 = 0; num10 < list.Count; num10++)
 						{
 							list[num10].cantSleep = true;
+							list[num10].brainUpdate.activeNextUpdate = true;
 						}
 						if (num9 == 0)
 						{
@@ -641,10 +642,10 @@ public class ItemFunctions
 					}
 					else
 					{
-						Agent agent11 = atmmachine.FindDeliveryAgent(agent, true);
+						Agent agent11 = atmmachine.FindDeliveryAgent(agent, true, false);
 						if (agent11 != null)
 						{
-							agent11.pathfindingAI.FindPathDist(agent.tr.position, agent, "AtATM", 0);
+							agent11.pathfindingAI.FindPathDist(agent.tr.position, agent, "AtATM", 0, false);
 						}
 					}
 				}
@@ -675,7 +676,11 @@ public class ItemFunctions
 			break;
 		case "ElectroPill":
 			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
+			if (!agent.electronic)
+			{
+				agent.statusEffects.AddStatusEffect(item.statusEffect);
+			}
+			agent.statusEffects.RechargeRechargeable();
 			this.gc.audioHandler.Play(agent, "UseFood");
 			this.UseItemAnim(item, agent);
 			break;
@@ -1099,39 +1104,60 @@ public class ItemFunctions
 				for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
 				{
 					Agent agent15 = this.gc.agentList[num32];
-					agent15.relationships.ResetAllRelationships();
+					try
+					{
+						agent15.relationships.ResetAllRelationships();
+					}
+					catch
+					{
+						Debug.LogError("MemoryEraser Error 1: " + agent15);
+					}
 				}
 				for (int num33 = 0; num33 < this.gc.agentList.Count; num33++)
 				{
 					Agent agent16 = this.gc.agentList[num33];
-					if (agent16.isPlayer == 0 && !agent16.hasEmployer)
+					try
 					{
-						for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
+						if (agent16.isPlayer == 0 && !agent16.hasEmployer)
 						{
-							Agent agent17 = this.gc.agentList[num34];
-							if (agent17 != agent16)
+							for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
 							{
-								agent16.memoryErasing = true;
-								agent17.memoryErasing = true;
+								Agent agent17 = this.gc.agentList[num34];
 								try
 								{
-									agent17.relationships.SetupRelationshipOriginal(agent16);
-									agent16.relationships.SetupRelationshipOriginal(agent17);
+									if (agent17 != agent16)
+									{
+										agent16.memoryErasing = true;
+										agent17.memoryErasing = true;
+										try
+										{
+											agent17.relationships.SetupRelationshipOriginal(agent16);
+											agent16.relationships.SetupRelationshipOriginal(agent17);
+										}
+										catch
+										{
+										}
+										agent16.memoryErasing = false;
+										agent17.memoryErasing = false;
+									}
 								}
 								catch
 								{
+									Debug.LogError(string.Concat(new object[] { "MemoryEraser Error 3: ", agent16, " - ", agent17 }));
 								}
-								agent16.memoryErasing = false;
-								agent17.memoryErasing = false;
 							}
-						}
-						if (agent16.shapeShifter)
-						{
-							for (int num35 = 0; num35 < this.gc.playerAgentList.Count; num35++)
+							if (agent16.shapeShifter)
 							{
-								agent16.relationships.SetRelHate(this.gc.playerAgentList[num33], 5);
+								for (int num35 = 0; num35 < this.gc.playerAgentList.Count; num35++)
+								{
+									agent16.relationships.SetRelHate(this.gc.playerAgentList[num33], 5);
+								}
 							}
 						}
+					}
+					catch
+					{
+						Debug.LogError("MemoryEraser Error 2: " + agent16);
 					}
 				}
 				for (int num36 = 0; num36 < this.gc.playerAgentList.Count; num36++)

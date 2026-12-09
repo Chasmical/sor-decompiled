@@ -3693,7 +3693,7 @@ public class AgentHitbox : MonoBehaviour
 					bool flag = false;
 					if (this.agent.oma.mindControlled || agent.oma.mindControlled)
 					{
-						flag = true;
+						flag = (!this.agent.oma.mindControlled || agent.oma.mindControlled || agent.isPlayer != 0) && (!agent.oma.mindControlled || this.agent.oma.mindControlled || this.agent.isPlayer != 0);
 					}
 					else if (agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
 					{

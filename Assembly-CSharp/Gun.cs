@@ -403,7 +403,20 @@ public class Gun : MonoBehaviour
 				}
 				else if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent && !this.gc.serverPlayer)
 				{
-					bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+					int num7 = (num4 + 1 + num5) * 25;
+					playfieldObject = null;
+					if (this.gc.percentChance(num7) && i == 0)
+					{
+						playfieldObject = this.agent.movement.FindAimTarget(specialAbility);
+					}
+					if (playfieldObject != null)
+					{
+						bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
+					}
+					else
+					{
+						bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+					}
 					if (bulletType != bulletStatus.Shotgun)
 					{
 						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, flag5, (int)num3);
@@ -424,8 +437,8 @@ public class Gun : MonoBehaviour
 			}
 			else
 			{
-				int num7 = 25;
-				if (this.agent.opponent != null)
+				int num8 = 25;
+				if (this.agent.opponent != null && !this.agent.oma.mindControlled)
 				{
 					bullet.movement.RotateToObjectOffsetTr(this.agent.opponent.go);
 					if (this.agent.opponent.isPlayer > 0)
@@ -437,13 +450,38 @@ public class Gun : MonoBehaviour
 						else if (this.agent.opponent.statusEffects.hasTrait("HardToShoot2"))
 						{
 							num5 -= 2;
-							num7 = 15;
+							num8 = 15;
 						}
 					}
 				}
 				else if (this.agent.oma.mindControlled)
 				{
-					bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+					if (this.agent.melee.attackObject != null)
+					{
+						bullet.movement.RotateToObjectOffsetTr(this.agent.melee.attackObject.go);
+						if (this.clientNPCAngle != 0)
+						{
+							bullet.movement.AutoAim(this.agent, this.agent.melee.attackObject, bullet);
+							bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + (float)this.clientNPCAngle);
+						}
+					}
+					else
+					{
+						playfieldObject = null;
+						int num9 = (num4 + 1 + num5) * 25;
+						if (this.gc.percentChance(num9) && i == 0)
+						{
+							playfieldObject = this.agent.movement.FindAimTarget(specialAbility);
+						}
+						if (playfieldObject != null)
+						{
+							bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
+						}
+						else
+						{
+							bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+						}
+					}
 				}
 				else
 				{
@@ -451,13 +489,13 @@ public class Gun : MonoBehaviour
 				}
 				if (!flag2)
 				{
-					if (((this.gc.percentChance(Mathf.Clamp(num4 + 1 + num5, 1, 10) * num7) && i == 0) || num4 == 90) && num4 != -90)
+					if (((this.gc.percentChance(Mathf.Clamp(num4 + 1 + num5, 1, 10) * num8) && i == 0) || num4 == 90) && num4 != -90)
 					{
 						flag = true;
 					}
 					flag2 = true;
 				}
-				if (flag || this.agent.oma.mindControlled)
+				if (flag)
 				{
 					playfieldObject = this.agent.opponent;
 					if (bulletType != bulletStatus.Shotgun)
@@ -497,29 +535,29 @@ public class Gun : MonoBehaviour
 					}
 				}
 			}
-			float num8 = bullet.tr.eulerAngles.z;
-			float num9 = (float)((4 - (num4 + 1 + num5)) * 4);
-			num8 += global::UnityEngine.Random.Range(-num9, num9);
+			float num10 = bullet.tr.eulerAngles.z;
+			float num11 = (float)((4 - (num4 + 1 + num5)) * 4);
+			num10 += global::UnityEngine.Random.Range(-num11, num11);
 			if (this.agent.killerRobot || this.agent.oma.mindControlled)
 			{
-				num8 = bullet.tr.rotation.z;
+				num10 = bullet.tr.rotation.z;
 			}
 			if (bulletType == bulletStatus.Shotgun)
 			{
-				float num10 = bullet.tr.eulerAngles.z;
+				float num12 = bullet.tr.eulerAngles.z;
 				if (i == 0)
 				{
-					num10 += (float)global::UnityEngine.Random.Range(-2, 2);
+					num12 += (float)global::UnityEngine.Random.Range(-2, 2);
 				}
 				else if (i == 1)
 				{
-					num10 += (float)global::UnityEngine.Random.Range(-4, -2);
+					num12 += (float)global::UnityEngine.Random.Range(-4, -2);
 				}
 				else if (i == 2)
 				{
-					num10 += (float)global::UnityEngine.Random.Range(2, 4);
+					num12 += (float)global::UnityEngine.Random.Range(2, 4);
 				}
-				bullet.movement.RotateToAngleTransform(num10);
+				bullet.movement.RotateToAngleTransform(num12);
 				list.Add(bullet);
 			}
 			bullet.movement.MoveForwardTransform(0.32f);

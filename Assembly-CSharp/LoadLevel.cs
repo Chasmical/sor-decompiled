@@ -2654,7 +2654,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearDoor = 3;
 		}
-		if (tileInfo.WallExist(tileData.posX + 1, tileData.posY))
+		if (tileInfo.WallExist(tileData.posX + 1, tileData.posY) && tileInfo.tileArray[tileData.posX + 1, tileData.posY].wallMaterial != wallMaterialType.Window && tileInfo.tileArray[tileData.posX + 1, tileData.posY].wallMaterial != wallMaterialType.Door && tileInfo.tileArray[tileData.posX + 1, tileData.posY].wallMaterial != wallMaterialType.DoorOpen)
 		{
 			tileInfo.SetupWallTile(tileData.posX + 1, tileData.posY, false);
 		}
@@ -2666,7 +2666,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearDoor = 3;
 		}
-		if (tileInfo.WallExist(tileData.posX + 1, tileData.posY))
+		if (tileInfo.WallExist(tileData.posX - 1, tileData.posY) && tileInfo.tileArray[tileData.posX - 1, tileData.posY].wallMaterial != wallMaterialType.Window && tileInfo.tileArray[tileData.posX - 1, tileData.posY].wallMaterial != wallMaterialType.Door && tileInfo.tileArray[tileData.posX - 1, tileData.posY].wallMaterial != wallMaterialType.DoorOpen)
 		{
 			tileInfo.SetupWallTile(tileData.posX - 1, tileData.posY, false);
 		}

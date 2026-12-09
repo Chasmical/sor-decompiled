@@ -2760,6 +2760,10 @@ public class Door : ObjectReal
 					{
 						flag3 = true;
 					}
+					if (this.gc.tileInfo.IsIndoors(agent.tr.position) && this.outsideDoor && agent.prisoner == 0 && this.prisonDoor == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
+					{
+						flag3 = true;
+					}
 					if (!flag3 && base.prisonObject == 0)
 					{
 						float num = 0.08f;

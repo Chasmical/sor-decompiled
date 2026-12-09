@@ -35,6 +35,8 @@ public class Relationships : MonoBehaviour
 
 	private int protectOwnedNoiseNum;
 
+	private Coroutine recentMindControlAgentCoroutine;
+
 	private bool checkedDefaultGoal;
 
 	private bool defaultGoalCuriousObject;
@@ -2180,7 +2182,7 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 		}
-		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned && !otherAgent.noRandomPeopleAligned && !this.agent.wasPossessing && !this.agent.guardSequence)
+		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned && !otherAgent.noRandomPeopleAligned && !this.agent.wasPossessing && !otherAgent.guardSequence)
 		{
 			otherAgent.choseRandomAligned = true;
 			int num = 7;
@@ -2853,7 +2855,12 @@ public class Relationships : MonoBehaviour
 			{
 				string initialRelType = this.agent.relationships.GetRelationship(agent).initialRelType;
 				string initialRelType2 = agent.relationships.GetRelationship(this.agent).initialRelType;
-				if (initialRelType != "Annoyed" && initialRelType != "Hateful")
+				if (agent.finishedLevel || agent.finishedLevelImmediate)
+				{
+					this.agent.relationships.SetRel(agent, "Friendly");
+					agent.relationships.SetRel(this.agent, "Friendly");
+				}
+				else if (initialRelType != "Annoyed" && initialRelType != "Hateful")
 				{
 					this.agent.relationships.SetRel(agent, initialRelType);
 					agent.relationships.SetRel(this.agent, initialRelType2);
@@ -2899,10 +2906,10 @@ public class Relationships : MonoBehaviour
 		yield break;
 	}
 
-	public IEnumerator RescueFollowFailSafe(Agent rescuer)
+	public IEnumerator RescueFollowFailSafe(Agent rescuer, Quest quest)
 	{
 		yield return new WaitForSeconds(0.1f);
-		if (!this.agent.dead)
+		if (!this.agent.dead && quest.questStatusCode != questStatusType.Failed)
 		{
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;
@@ -2911,7 +2918,7 @@ public class Relationships : MonoBehaviour
 			this.agent.SetFollowing(rescuer);
 		}
 		yield return new WaitForSeconds(0.1f);
-		if (!this.agent.dead)
+		if (!this.agent.dead && quest.questStatusCode != questStatusType.Failed)
 		{
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;
@@ -2920,7 +2927,7 @@ public class Relationships : MonoBehaviour
 			this.agent.SetFollowing(rescuer);
 		}
 		yield return new WaitForSeconds(0.1f);
-		if (!this.agent.dead)
+		if (!this.agent.dead && quest.questStatusCode != questStatusType.Failed)
 		{
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;
@@ -3685,7 +3692,7 @@ public class Relationships : MonoBehaviour
 	{
 		relStatus relTypeCode = myRelationship.relTypeCode;
 		TileData curTileData = otherAgent.curTileData;
-		if (relTypeCode != relStatus.Aligned && relTypeCode != relStatus.Loyal && relTypeCode != relStatus.Friendly && relTypeCode != relStatus.Submissive && relTypeCode != relStatus.Hostile && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && (curTileData.wallMaterial != wallMaterialType.Glass || curTileData.destroyedWall) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2 || (this.agent.enforcer && !this.gc.tileInfo.IsIndoors(otherAgent.curPosition) && this.gc.policeLockdown)) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (!otherAgent.copsDontCare || !this.agent.enforcer || this.agent.startingChunk != 0 || !this.gc.policeLockdown) && !otherAgent.mechEmpty && !otherAgent.inventory.HasItem("PropertyDeed") && curTileData.wallSide == wallSideType.None)
+		if (relTypeCode != relStatus.Aligned && relTypeCode != relStatus.Loyal && relTypeCode != relStatus.Friendly && relTypeCode != relStatus.Submissive && relTypeCode != relStatus.Hostile && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && (curTileData.wallMaterial != wallMaterialType.Glass || curTileData.destroyedWall) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2 || (this.agent.enforcer && !this.gc.tileInfo.IsIndoors(otherAgent.curPosition) && this.gc.policeLockdown)) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0 || otherAgent.hasEmployer) && (!otherAgent.firefighter || otherAgent.isPlayer != 0 || otherAgent.hasEmployer) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f || otherAgent.hasEmployer) && (!otherAgent.copsDontCare || !this.agent.enforcer || this.agent.startingChunk != 0 || !this.gc.policeLockdown) && !otherAgent.mechEmpty && !otherAgent.inventory.HasItem("PropertyDeed") && curTileData.wallSide == wallSideType.None)
 		{
 			this.SetRelHate(otherAgent, 5);
 		}
@@ -4417,13 +4424,24 @@ public class Relationships : MonoBehaviour
 							}
 							if (flag2 && !otherAgent.statusEffects.hasStatusEffect("Invisible") && (flag12 || !this.agent.statusEffects.hasStatusEffect("HearingBlocked")) && !this.agent.haunted)
 							{
-								this.agent.job = "Follow";
-								this.agent.jobCode = jobType.Follow;
-								this.agent.SetFollowing(otherAgent);
-								base.StartCoroutine(this.StopFollowing("Door", otherAgent));
-								if (this.agent.brain.Goals[0].goalCode != goalType.Battle && this.agent.brain.Goals[0].goalCode != goalType.Flee)
+								TileData tileData2 = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
+								if (tileData2 != null && this.gc.tileInfo.IsIndoors(otherAgent.tr.position) && num2 == tileData2.chunkID)
 								{
-									this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
+									this.agent.job = "Follow";
+									this.agent.jobCode = jobType.Follow;
+									this.agent.SetFollowing(otherAgent);
+									base.StartCoroutine(this.StopFollowing("Door", otherAgent));
+								}
+								try
+								{
+									if (this.agent.brain.Goals[0].goalCode != goalType.Battle && this.agent.brain.Goals[0].goalCode != goalType.Flee)
+									{
+										base.StartCoroutine(this.SpawnSearchIndicatorLate());
+									}
+								}
+								catch
+								{
+									base.StartCoroutine(this.SpawnSearchIndicatorLate());
 								}
 							}
 							break;
@@ -4512,10 +4530,14 @@ public class Relationships : MonoBehaviour
 						}
 						if ((Vector2.Distance(this.agent.curPosition, affectedGameObject.transform.position) < 1.92f || this.agent.movement.HasLOSAgent(otherAgent)) && !flag21 && this.agent.following == null)
 						{
-							this.agent.job = "Follow";
-							this.agent.jobCode = jobType.Follow;
-							this.agent.SetFollowing(otherAgent);
-							base.StartCoroutine(this.StopFollowing("DoorSetHate", otherAgent));
+							TileData tileData3 = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
+							if (tileData3 != null && this.gc.tileInfo.IsIndoors(otherAgent.tr.position) && num2 == tileData3.chunkID)
+							{
+								this.agent.job = "Follow";
+								this.agent.jobCode = jobType.Follow;
+								this.agent.SetFollowing(otherAgent);
+								base.StartCoroutine(this.StopFollowing("DoorSetHate", otherAgent));
+							}
 						}
 					}
 					else
@@ -4604,6 +4626,13 @@ public class Relationships : MonoBehaviour
 			this.agent.job = string.Empty;
 			this.agent.jobCode = jobType.None;
 		}
+		yield break;
+	}
+
+	public IEnumerator SpawnSearchIndicatorLate()
+	{
+		yield return new WaitForSeconds(0.1f);
+		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 		yield break;
 	}
 
@@ -4769,6 +4798,11 @@ public class Relationships : MonoBehaviour
 		if (this.agent.dead)
 		{
 			this.agent.oma.mindControlled = false;
+			if (this.recentMindControlAgentCoroutine != null)
+			{
+				base.StopCoroutine(this.recentMindControlAgentCoroutine);
+				this.agent.recentMindControlAgent = null;
+			}
 			this.agent.mindControlAgent = null;
 		}
 		else if (this.agent.isPlayer != 0 || this.agent.statusEffects.hasSpecialAbility("MindControl") || this.agent.statusEffects.hasStatusEffect("MindControlled") || this.agent.preventsMindControl || this.agent.oma.bodyGuarded)
@@ -4779,6 +4813,11 @@ public class Relationships : MonoBehaviour
 		{
 			Debug.Log(string.Concat(new object[] { "MC ", this.agent, " - ", myPlayer }));
 			this.agent.oma.mindControlled = true;
+			if (this.recentMindControlAgentCoroutine != null)
+			{
+				base.StopCoroutine(this.recentMindControlAgentCoroutine);
+				this.agent.recentMindControlAgent = null;
+			}
 			this.agent.mindControlAgent = myPlayer;
 			this.agent.pathing = 0;
 			this.agent.movement.PathStop();
@@ -4897,12 +4936,13 @@ public class Relationships : MonoBehaviour
 		}
 		else if (this.agent.oma.mindControlled)
 		{
+			Agent mindControlAgent = this.agent.mindControlAgent;
 			if (this.gc.serverPlayer)
 			{
 				this.agent.SpawnParticleEffect("Hack2", this.agent.tr.position);
 				if (this.agent.mindControlAgent != null && !this.agent.mindControlAgent.localPlayer && this.agent.objectMult.clientHasControl)
 				{
-					this.agent.objectMult.StopGiveClientControl(false);
+					base.StartCoroutine(this.StopGiveClientMindControlWait());
 				}
 				this.agent.justHypnotized = true;
 				if (this.agent.mindControlRel != "Loyal" && this.agent.mindControlRel != "Aligned" && this.agent.mindControlRel != "Submissive")
@@ -4944,18 +4984,76 @@ public class Relationships : MonoBehaviour
 					this.agent.mindControlAgent.statusEffects.RemoveStatusEffect("MindControlling", true, false);
 				}
 			}
+			if (this.recentMindControlAgentCoroutine != null)
+			{
+				base.StopCoroutine(this.recentMindControlAgentCoroutine);
+				this.agent.recentMindControlAgent = null;
+			}
+			this.recentMindControlAgentCoroutine = base.StartCoroutine(this.SetRecentMindControlAgent());
 			this.agent.mindControlAgent = null;
 			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector(true));
-			this.agent.networkTransform.enabled = true;
+			if (!this.gc.serverPlayer)
+			{
+				this.gc.playerAgent.objectMultPlayfield.TempDisableNetworkTransform(this.agent);
+			}
+			else
+			{
+				base.StartCoroutine(this.JustUnderMindControl(mindControlAgent));
+			}
 		}
 	}
 
 	public void StopMindControlLight()
 	{
+		Agent mindControlAgent = this.agent.mindControlAgent;
 		this.agent.oma.mindControlled = false;
+		if (this.recentMindControlAgentCoroutine != null)
+		{
+			base.StopCoroutine(this.recentMindControlAgentCoroutine);
+			this.agent.recentMindControlAgent = null;
+		}
+		this.recentMindControlAgentCoroutine = base.StartCoroutine(this.SetRecentMindControlAgent());
 		this.agent.mindControlAgent = null;
 		base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector(true));
-		this.agent.networkTransform.enabled = true;
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMultPlayfield.TempDisableNetworkTransform(this.agent);
+		}
+		else
+		{
+			base.StartCoroutine(this.JustUnderMindControl(mindControlAgent));
+		}
+	}
+
+	private IEnumerator JustUnderMindControl(Agent justMindControlling)
+	{
+		this.agent.justUnderMindControl = true;
+		this.agent.justUnderMindControlAgent = justMindControlling;
+		yield return null;
+		this.agent.justUnderMindControl = false;
+		this.agent.justUnderMindControlAgent = null;
+		yield break;
+	}
+
+	private IEnumerator StopGiveClientMindControlWait()
+	{
+		yield return new WaitForSeconds(0.2f);
+		if (!this.agent.dead)
+		{
+			this.agent.objectMult.StopGiveClientControl(false);
+		}
+		yield break;
+	}
+
+	private IEnumerator SetRecentMindControlAgent()
+	{
+		this.agent.recentMindControlAgent = this.agent.mindControlAgent;
+		yield return new WaitForSeconds(5f);
+		if (!this.agent.oma.mindControlled)
+		{
+			this.agent.recentMindControlAgent = null;
+		}
+		yield break;
 	}
 
 	public void StopAgentsUnderMindControl()

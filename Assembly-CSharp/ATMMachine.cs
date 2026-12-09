@@ -290,7 +290,7 @@ public class ATMMachine : ObjectReal
 		{
 			if (ATMMachine.<>f__switch$map8B == null)
 			{
-				ATMMachine.<>f__switch$map8B = new Dictionary<string, int>(9)
+				ATMMachine.<>f__switch$map8B = new Dictionary<string, int>(10)
 				{
 					{ "PayBackDebt2", 0 },
 					{ "FundResearch2", 1 },
@@ -299,8 +299,9 @@ public class ATMMachine : ObjectReal
 					{ "DeliverPackageSuccess", 4 },
 					{ "DeliverPackageSuccessBroken", 5 },
 					{ "FindDeliveryAgent", 6 },
-					{ "DidPayCops", 7 },
-					{ "EndDelivery", 8 }
+					{ "FindDeliveryAgentBroken", 7 },
+					{ "DidPayCops", 8 },
+					{ "EndDelivery", 9 }
 				};
 			}
 			int num;
@@ -324,16 +325,18 @@ public class ATMMachine : ObjectReal
 					this.DeliverPackage(causerAgent, true, true, (int)extraFloat);
 					break;
 				case 5:
-					this.DeliverPackage(causerAgent, true, false, 0);
+					this.DeliverPackage(causerAgent, true, false, (int)extraFloat);
 					break;
 				case 6:
-					this.FindDeliveryAgent(causerAgent, true);
+					this.FindDeliveryAgent(causerAgent, true, false);
 					break;
 				case 7:
-					this.DidPayCops(causerAgent);
+					this.FindDeliveryAgent(causerAgent, true, true);
 					break;
 				case 8:
-					Debug.LogError("5");
+					this.DidPayCops(causerAgent);
+					break;
+				case 9:
 					this.EndDelivery(true);
 					break;
 				}
@@ -679,7 +682,7 @@ public class ATMMachine : ObjectReal
 		}
 	}
 
-	public Agent FindDeliveryAgent(Agent myPlayer, bool doTalk)
+	public Agent FindDeliveryAgent(Agent myPlayer, bool doTalk, bool brokenPackage)
 	{
 		int num = 6;
 		if (myPlayer.statusEffects.hasTrait("MoreDeliveries") || (myPlayer.oma.superSpecialAbility && myPlayer.agentName == "Courier"))
@@ -734,7 +737,7 @@ public class ATMMachine : ObjectReal
 							flag = true;
 							break;
 						}
-						if ((agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || flag2) && (agent.hasStartingChunkReal || agent.ownerID != 0) && agent.defaultGoalCode != goalType.WanderFar)
+						if ((agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || agent.agentName == "Clerk" || agent.agentName == "Bartender" || flag2) && (agent.hasStartingChunkReal || agent.ownerID != 0) && agent.startingChunkRealDescription != "DeportationCenter" && agent.startingChunkRealDescription != "ConfiscationCenter" && agent.defaultGoalCode != goalType.WanderFar)
 						{
 							relStatus relCode = agent.relationships.GetRelCode(myPlayer);
 							bool flag3 = true;
@@ -754,14 +757,17 @@ public class ATMMachine : ObjectReal
 		}
 		if (flag)
 		{
-			this.gc.audioHandler.Play(myPlayer, "CantDo");
-			if (!myPlayer.statusEffects.hasStatusEffect("DeliverPackage"))
+			if (myPlayer.localPlayer)
 			{
-				myPlayer.SayDialogue("OtherPlayerDelivering");
-			}
-			else
-			{
-				myPlayer.SayDialogue("SomeoneHasPackage");
+				this.gc.audioHandler.Play(myPlayer, "CantDo");
+				if (!myPlayer.statusEffects.hasStatusEffect("DeliverPackage"))
+				{
+					myPlayer.SayDialogue("OtherPlayerDelivering");
+				}
+				else
+				{
+					myPlayer.SayDialogue("SomeoneHasPackage");
+				}
 			}
 		}
 		else
@@ -771,7 +777,14 @@ public class ATMMachine : ObjectReal
 				Agent agent2;
 				if (!this.gc.serverPlayer)
 				{
-					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FindDeliveryAgent");
+					if (brokenPackage)
+					{
+						this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FindDeliveryAgentBroken");
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FindDeliveryAgent");
+					}
 					agent2 = list[global::UnityEngine.Random.Range(0, list.Count)];
 				}
 				else
@@ -789,7 +802,10 @@ public class ATMMachine : ObjectReal
 				}
 				if (myPlayer.localPlayer)
 				{
-					this.gc.audioHandler.Play(myPlayer, "UseDeliveryApp");
+					if (!brokenPackage)
+					{
+						this.gc.audioHandler.Play(myPlayer, "UseDeliveryApp");
+					}
 					if (doTalk)
 					{
 					}
@@ -816,44 +832,12 @@ public class ATMMachine : ObjectReal
 
 	public void DeliverPackage(Agent causerAgent, bool knowResult, bool resultSuccess, int effectTime)
 	{
+		bool flag = false;
 		if (causerAgent.inventory.HasItem("CourierPackageBroken") || (knowResult && !resultSuccess))
 		{
-			if (causerAgent.localPlayer)
-			{
-				if (this.nonQuestObjectMarker != null)
-				{
-					global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
-				}
-				causerAgent.SayDialogue("DeliveryFail");
-				this.gc.audioHandler.Play(this.interactingAgent, "Fail");
-			}
-			if (this.gc.serverPlayer)
-			{
-				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-				{
-					if (this.gc.playerAgentList[i].statusEffects.hasStatusEffect("DeliverPackage"))
-					{
-						if (effectTime == 0)
-						{
-							foreach (StatusEffect statusEffect in this.gc.playerAgentList[i].statusEffects.StatusEffectList)
-							{
-								if (statusEffect.statusEffectName == "DeliverPackage")
-								{
-									effectTime = statusEffect.curTime;
-									break;
-								}
-							}
-						}
-						this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("DeliverPackage");
-					}
-				}
-			}
-			else
-			{
-				causerAgent.objectMult.ObjectAction(this.objectNetID, "DeliverPackageSuccessBroken");
-			}
+			flag = true;
 		}
-		else if (causerAgent.inventory.HasItem("CourierPackage") || (knowResult && resultSuccess))
+		if (causerAgent.inventory.HasItem("CourierPackage") || (knowResult && resultSuccess) || flag)
 		{
 			int num = 6;
 			if (causerAgent.statusEffects.hasTrait("MoreDeliveries") || (causerAgent.oma.superSpecialAbility && causerAgent.agentName == "Courier"))
@@ -866,75 +850,124 @@ public class ATMMachine : ObjectReal
 				{
 					global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
 				}
-				InvItem invItem = new InvItem();
-				invItem.invItemName = "Money";
-				invItem.invItemCount = 5 + causerAgent.deliveriesMade * 2;
-				if (causerAgent.statusEffects.hasTrait("MoreMoneyFromDeliveries") || (causerAgent.oma.superSpecialAbility && causerAgent.agentName == "Courier"))
+				if (!flag)
 				{
-					invItem.invItemCount *= 2;
+					InvItem invItem = new InvItem();
+					invItem.invItemName = "Money";
+					invItem.invItemCount = 5 + causerAgent.deliveriesMade * 2;
+					if (causerAgent.statusEffects.hasTrait("MoreMoneyFromDeliveries") || (causerAgent.oma.superSpecialAbility && causerAgent.agentName == "Courier"))
+					{
+						invItem.invItemCount *= 2;
+					}
+					invItem.SetupDetails(false);
+					causerAgent.inventory.AddItem(invItem);
 				}
-				invItem.SetupDetails(false);
-				causerAgent.inventory.AddItem(invItem);
 				causerAgent.courierPackageDamage = 0f;
 			}
 			if (this.gc.serverPlayer)
 			{
 				causerAgent.deliveriesMade++;
 				Agent agent = this.interactingAgent;
-				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					if (this.gc.playerAgentList[j].statusEffects.hasStatusEffect("DeliverPackage"))
+					if (this.gc.playerAgentList[i].statusEffects.hasStatusEffect("DeliverPackage"))
 					{
-						agent = this.gc.playerAgentList[j];
+						agent = this.gc.playerAgentList[i];
 						if (effectTime == 0)
 						{
-							foreach (StatusEffect statusEffect2 in agent.statusEffects.StatusEffectList)
+							foreach (StatusEffect statusEffect in agent.statusEffects.StatusEffectList)
 							{
-								if (statusEffect2.statusEffectName == "DeliverPackage")
+								if (statusEffect.statusEffectName == "DeliverPackage")
 								{
-									effectTime = statusEffect2.curTime;
+									effectTime = statusEffect.curTime;
 									break;
 								}
 							}
 						}
-						this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("DeliverPackage", false);
+						this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("DeliverPackage", false);
 					}
 				}
-				this.gc.quests.AddBigQuestPoints(causerAgent, "DeliverPackage");
-				Agent agent2 = this.FindDeliveryAgent(causerAgent, false);
+				if (!flag)
+				{
+					this.gc.quests.AddBigQuestPoints(causerAgent, "DeliverPackage");
+				}
+				Agent agent2 = this.FindDeliveryAgent(causerAgent, false, flag);
 				if (agent2 != null && causerAgent.deliveriesMade < num)
 				{
-					agent2.pathfindingAI.FindPathDist(this.tr.position, agent, "AtATM", effectTime);
-					this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+					agent2.pathfindingAI.FindPathDist(this.tr.position, agent, "AtATM", effectTime, flag);
+					if (this.interactingAgent.localPlayer)
+					{
+						if (flag)
+						{
+							this.gc.audioHandler.Play(this.interactingAgent, "Fail");
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+						}
+					}
 				}
 				else
 				{
-					causerAgent.SayDialogue("DeliverySuccess");
-					this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+					if (this.interactingAgent.localPlayer)
+					{
+						if (flag)
+						{
+							causerAgent.SayDialogue("DeliveryFail");
+							this.gc.audioHandler.Play(this.interactingAgent, "Fail");
+						}
+						else
+						{
+							causerAgent.SayDialogue("DeliverySuccess");
+							this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+						}
+					}
 					this.EndDelivery(true);
 				}
 			}
 			else
 			{
 				causerAgent.deliveriesMade++;
-				foreach (StatusEffect statusEffect3 in causerAgent.statusEffects.StatusEffectList)
+				foreach (StatusEffect statusEffect2 in causerAgent.statusEffects.StatusEffectList)
 				{
-					if (statusEffect3.statusEffectName == "DeliverPackage")
+					if (statusEffect2.statusEffectName == "DeliverPackage")
 					{
-						effectTime = statusEffect3.curTime;
+						effectTime = statusEffect2.curTime;
 						break;
 					}
 				}
-				causerAgent.objectMult.ObjectAction(this.objectNetID, "DeliverPackageSuccess", (float)effectTime);
-				Agent agent3 = this.FindDeliveryAgent(causerAgent, false);
-				if (agent3 != null && causerAgent.deliveriesMade < num)
+				if (flag)
 				{
-					this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+					causerAgent.objectMult.ObjectAction(this.objectNetID, "DeliverPackageSuccessBroken", (float)effectTime);
 				}
 				else
 				{
-					causerAgent.SayDialogue("DeliverySuccess");
-					this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+					causerAgent.objectMult.ObjectAction(this.objectNetID, "DeliverPackageSuccess", (float)effectTime);
+				}
+				Agent agent3 = this.FindDeliveryAgent(causerAgent, false, flag);
+				if (agent3 != null && causerAgent.deliveriesMade < num)
+				{
+					if (flag)
+					{
+						this.gc.audioHandler.Play(this.interactingAgent, "Fail");
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+					}
+				}
+				else
+				{
+					if (flag)
+					{
+						causerAgent.SayDialogue("DeliveryFail");
+						this.gc.audioHandler.Play(this.interactingAgent, "Fail");
+					}
+					else
+					{
+						causerAgent.SayDialogue("DeliverySuccess");
+						this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
+					}
 					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "EndDelivery");
 				}
 			}

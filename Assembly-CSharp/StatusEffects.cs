@@ -33,6 +33,14 @@ public class StatusEffects : MonoBehaviour
 
 	public bool clientMechTransforming;
 
+	public int savedLaserAmmo = -1;
+
+	public string previousChargeLevel;
+
+	public int previousChargeTime;
+
+	public int previousAddictTime = -10;
+
 	public GameObject electrocutionParticles;
 
 	public Coroutine destroySoonCoroutine;
@@ -154,7 +162,11 @@ public class StatusEffects : MonoBehaviour
 		this.respawnAsGhostCoroutine = null;
 		this.destroySoonCoroutine = null;
 		this.clientMechTransforming = false;
+		this.previousChargeLevel = string.Empty;
+		this.previousChargeTime = 0;
+		this.previousAddictTime = -10;
 		this.mechTiedToPlayerTemp = 0;
+		this.savedLaserAmmo = -1;
 		base.StopAllCoroutines();
 		base.CancelInvoke();
 	}
@@ -491,6 +503,10 @@ public class StatusEffects : MonoBehaviour
 			if (this.gc.levelType == "Tutorial" && this.agent.isPlayer > 0)
 			{
 				this.gc.tutorial.LoseHealth();
+				if (this.agent.health < 0f)
+				{
+					this.agent.health = 1f;
+				}
 			}
 			if (this.agent.isPlayer > 0)
 			{
@@ -1116,9 +1132,16 @@ public class StatusEffects : MonoBehaviour
 					{
 						agent9 = this.agent.killedByAgent;
 					}
-					else if (this.agent.killedByAgent.employer != null && this.agent.killedByAgent.employer.isPlayer > 0)
+					else if (this.agent.killedByAgent.employer != null)
 					{
-						agent9 = this.agent.killedByAgent.employer;
+						if (this.agent.killedByAgent.employer.isPlayer > 0)
+						{
+							agent9 = this.agent.killedByAgent.employer;
+						}
+					}
+					else if (this.agent.recentMindControlAgent != null)
+					{
+						agent8 = this.agent.recentMindControlAgent;
 					}
 					flag18 = this.IsInnocent(agent9);
 				}
@@ -1609,7 +1632,7 @@ public class StatusEffects : MonoBehaviour
 			else if ((this.agent.health <= -20f || healthNum <= -20f || (num <= -20f && healthNum <= 0f) || (this.gc.levelType == "Tutorial" && healthNum <= -10f) || flag12 || this.agent.bloodyMessed) && this.agent.dead && !this.agent.KnockedOut() && !this.agent.resurrect && !this.agent.FellInHole() && !this.agent.inhuman && !this.agent.disappeared && !flag8 && !this.agent.oma.bodyGuarded)
 			{
 				bool flag21 = true;
-				if (this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.melee.successfullyBackstabbed || this.agent.justHitByAgent2.melee.successfullySleepKilled) && !this.agent.justHitByAgent2.statusEffects.hasTrait("BloodyMess"))
+				if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.melee != null && (this.agent.justHitByAgent2.melee.successfullyBackstabbed || this.agent.justHitByAgent2.melee.successfullySleepKilled) && !this.agent.justHitByAgent2.statusEffects.hasTrait("BloodyMess"))
 				{
 					flag21 = false;
 					this.agent.health = 0f;
@@ -1676,7 +1699,7 @@ public class StatusEffects : MonoBehaviour
 
 	public bool GotNonHitDamage()
 	{
-		return !(this.agent.deathMethod != "Poison") || !(this.agent.deathMethod != "Nicotine") || !(this.agent.deathMethod != "Acid") || !(this.agent.deathMethod != "Cyanide") || !(this.agent.deathMethod != "Revival") || !(this.agent.deathMethod != "Withdrawal") || !(this.agent.deathMethod != "GaveBlood") || !(this.agent.deathMethod != "GaveBlood") || !(this.agent.deathMethod != "ZombieSpit") || !(this.agent.deathMethod != "RadiationBlast") || !(this.agent.deathMethod != "BrokenGlass") || !(this.agent.deathMethod != "ChargeLevel3") || !(this.agent.deathMethod != "ChargeLevel2") || !(this.agent.deathMethod != "ChargeLevel1");
+		return !(this.agent.deathMethod != "Poison") || !(this.agent.deathMethod != "Nicotine") || !(this.agent.deathMethod != "Acid") || !(this.agent.deathMethod != "Cyanide") || !(this.agent.deathMethod != "Revival") || !(this.agent.deathMethod != "Withdrawal") || !(this.agent.deathMethod != "GaveBlood") || !(this.agent.deathMethod != "GaveBlood") || !(this.agent.deathMethod != "ZombieSpit") || !(this.agent.deathMethod != "RadiationBlast") || !(this.agent.deathMethod != "BrokenGlass") || !(this.agent.deathMethod != "ChargeLevel3") || !(this.agent.deathMethod != "ChargeLevel2") || !(this.agent.deathMethod != "ChargeLevel1") || !(this.agent.deathMethod != "TransfuseBlood");
 	}
 
 	public bool IsInnocent(Agent playerGettingPoints)
@@ -2324,7 +2347,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.unlocks.DoUnlockEarly("KillVampireAsWerewolf", "Extra");
 			}
-			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.justHitByAgent2.isPlayer != 0 && !this.agent.justHitByAgent2.localPlayer && !this.agent.objectMult.clientHasControl && !this.agent.objectMult.givingClientControl)
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.agent.justHitByAgent2.isPlayer != 0 || (this.agent.justHitByAgent2.mindControlAgent != null && this.agent.justHitByAgent2.mindControlAgent != this.gc.playerAgent)) && !this.agent.justHitByAgent2.localPlayer && !this.agent.objectMult.clientHasControl && !this.agent.objectMult.givingClientControl)
 			{
 				this.agent.objectMult.giveClientControlCoroutine = this.agent.objectMult.StartCoroutine(this.agent.objectMult.GiveClientControl(this.agent.justHitByAgent2));
 			}
@@ -4827,8 +4850,11 @@ public class StatusEffects : MonoBehaviour
 				{
 					flag = false;
 				}
-				this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
-				this.gc.quests.AddBigQuestPoints(this.agent, "Withdrawal");
+				if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
+				{
+					this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+					this.gc.quests.AddBigQuestPoints(this.agent, "Withdrawal");
+				}
 				break;
 			case "FeelingGood":
 				if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
@@ -4847,21 +4873,30 @@ public class StatusEffects : MonoBehaviour
 				{
 					flag = false;
 				}
-				this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+				if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
+				{
+					this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+				}
 				break;
 			case "ChargeLevel2":
 				if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 				{
 					flag = false;
 				}
-				this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+				if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
+				{
+					this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+				}
 				break;
 			case "ChargeLevel1":
 				if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 				{
 					flag = false;
 				}
-				this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+				if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
+				{
+					this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+				}
 				break;
 			case "WerewolfEffect":
 				flag = false;
@@ -5278,18 +5313,66 @@ public class StatusEffects : MonoBehaviour
 											{
 												if (!this.hasStatusEffect("ChargeLevel1") && !this.hasStatusEffect("ChargeLevel2") && !this.hasStatusEffect("ChargeLevel3") && !this.hasStatusEffect("ChargeLevel4") && !this.agent.dead && !this.agent.ghost)
 												{
-													this.AddStatusEffect("ChargeLevel4", false, true);
+													if (this.previousChargeLevel != string.Empty)
+													{
+														this.AddStatusEffect(this.previousChargeLevel, false, true);
+														foreach (StatusEffect statusEffect in this.StatusEffectList)
+														{
+															if (statusEffect != null && statusEffect.statusEffectName.Contains("ChargeLevel") && statusEffect.statusEffectName != "ChargeLevel1")
+															{
+																statusEffect.curTime = Mathf.Clamp(this.previousChargeTime, 1, 1000);
+																this.myStatusEffectDisplay.RefreshStatusEffectText();
+															}
+														}
+													}
+													else
+													{
+														this.AddStatusEffect("ChargeLevel4", false, true);
+													}
 												}
 											}
 										}
 										else if (!this.hasStatusEffect("ChargeLevel1") && !this.hasStatusEffect("ChargeLevel2") && !this.hasStatusEffect("ChargeLevel3") && !this.hasStatusEffect("ChargeLevel4") && !this.agent.dead && !this.agent.ghost)
 										{
-											this.AddStatusEffect("ChargeLevel4", false, true);
+											if (this.previousChargeLevel != string.Empty)
+											{
+												this.AddStatusEffect(this.previousChargeLevel, false, true);
+												foreach (StatusEffect statusEffect2 in this.StatusEffectList)
+												{
+													if (statusEffect2 != null && statusEffect2.statusEffectName.Contains("ChargeLevel") && statusEffect2.statusEffectName != "ChargeLevel1")
+													{
+														statusEffect2.curTime = Mathf.Clamp(this.previousChargeTime, 1, 1000);
+														this.myStatusEffectDisplay.RefreshStatusEffectText();
+													}
+												}
+											}
+											else
+											{
+												this.AddStatusEffect("ChargeLevel4", false, true);
+											}
 										}
 									}
 									else if (!this.hasStatusEffect("Withdrawal") && !this.hasStatusEffect("FeelingGood") && !this.agent.dead && !this.agent.ghost)
 									{
-										this.AddStatusEffect("FeelingGood", false, true);
+										if (this.previousAddictTime == -5)
+										{
+											this.AddStatusEffect("Withdrawal", false, true);
+										}
+										else
+										{
+											this.AddStatusEffect("FeelingGood", false, true);
+										}
+										if (this.previousAddictTime != -5 && this.previousAddictTime != -10)
+										{
+											foreach (StatusEffect statusEffect3 in this.StatusEffectList)
+											{
+												if (statusEffect3 != null && statusEffect3.statusEffectName == "FeelingGood")
+												{
+													statusEffect3.curTime = Mathf.Clamp(this.previousAddictTime, 1, 1000);
+													this.myStatusEffectDisplay.RefreshStatusEffectText();
+												}
+											}
+										}
 									}
 								}
 								else
@@ -5451,30 +5534,45 @@ public class StatusEffects : MonoBehaviour
 				flag = false;
 				foreach (StatusEffect statusEffect in this.StatusEffectList)
 				{
-					if ((!(statusEffect.statusEffectName == "Resurrection") && !(statusEffect.statusEffectName == "ExtraLife") && !statusEffect.dontRemoveOnDeath && (statusEffect.removeOnKnockout || !this.agent.KnockedOut() || this.agent.isPlayer == 0)) || (!this.agent.dead && !this.agent.ghost))
+					try
 					{
-						bool flag2 = true;
-						if (this.agent.resurrect)
+						if ((!(statusEffect.statusEffectName == "Resurrection") && !(statusEffect.statusEffectName == "ExtraLife") && !statusEffect.dontRemoveOnDeath && (statusEffect.removeOnKnockout || !this.agent.KnockedOut() || this.agent.isPlayer == 0)) || (!this.agent.dead && !this.agent.ghost))
 						{
-							if (this.agent.inventory.equippedArmor != null && this.agent.inventory.equippedArmor.contents.Contains(statusEffect.statusEffectName))
+							bool flag2 = true;
+							if (this.agent.resurrect)
+							{
+								if (this.agent.inventory.equippedArmor != null && this.agent.inventory.equippedArmor.contents.Contains(statusEffect.statusEffectName))
+								{
+									flag2 = false;
+								}
+								if (this.agent.inventory.equippedArmorHead != null && this.agent.inventory.equippedArmorHead.contents.Contains(statusEffect.statusEffectName))
+								{
+									flag2 = false;
+								}
+							}
+							if (statusEffect.statusEffectName == "AboveTheLaw" && !this.gc.finishedLevel)
 							{
 								flag2 = false;
 							}
-							if (this.agent.inventory.equippedArmorHead != null && this.agent.inventory.equippedArmorHead.contents.Contains(statusEffect.statusEffectName))
+							if (flag2)
 							{
-								flag2 = false;
+								this.RemoveStatusEffect(statusEffect.statusEffectName, showText);
+								flag = true;
 							}
+							break;
 						}
-						if (statusEffect.statusEffectName == "AboveTheLaw" && !this.gc.finishedLevel)
-						{
-							flag2 = false;
-						}
-						if (flag2)
+					}
+					catch
+					{
+						Debug.LogError("Error removing status effect");
+						try
 						{
 							this.RemoveStatusEffect(statusEffect.statusEffectName, showText);
-							flag = true;
 						}
-						break;
+						catch
+						{
+							Debug.LogError("Error removing status effect 2");
+						}
 					}
 				}
 			}
@@ -7299,7 +7397,14 @@ public class StatusEffects : MonoBehaviour
 				this.agent.doorStuck = 0;
 				break;
 			case "MindControlled":
-				this.agent.agentHitboxScript.GetColorFromString(this.agent.customCharacterData.eyesColorName, "Eyes");
+				if (this.agent.oma.secretShapeShifter)
+				{
+					this.agent.agentHitboxScript.GetColorFromString("Red", "Eyes");
+				}
+				else
+				{
+					this.agent.agentHitboxScript.GetColorFromString(this.agent.customCharacterData.eyesColorName, "Eyes");
+				}
 				this.agent.objectSprite.agentColorDirty = true;
 				this.agent.agentHitboxScript.MustRefresh();
 				this.agent.agentHitboxScript.UpdateAnim();
@@ -7920,6 +8025,25 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.justTempExitedBox = false;
 		yield break;
+	}
+
+	public void RechargeRechargeable()
+	{
+		if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
+		{
+			this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
+		}
+		if (this.agent.electronic)
+		{
+			if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+			{
+				this.agent.statusEffects.ChangeHealth(40f);
+			}
+			else
+			{
+				this.agent.statusEffects.ChangeHealth(25f);
+			}
+		}
 	}
 
 	public void CantDoAnything(string cantPressButtonsType)
@@ -9208,6 +9332,46 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.oma.defaultSwimming = true;
 		}
+		if (this.hasStatusEffect("ChargeLevel4"))
+		{
+			this.previousChargeLevel = "ChargeLevel4";
+		}
+		else if (this.hasStatusEffect("ChargeLevel3"))
+		{
+			this.previousChargeLevel = "ChargeLevel3";
+		}
+		else if (this.hasStatusEffect("ChargeLevel2"))
+		{
+			this.previousChargeLevel = "ChargeLevel2";
+		}
+		else if (this.hasStatusEffect("ChargeLevel1"))
+		{
+			this.previousChargeLevel = "ChargeLevel1";
+		}
+		if (this.previousChargeLevel != string.Empty)
+		{
+			foreach (StatusEffect statusEffect in this.StatusEffectList)
+			{
+				if (statusEffect != null && statusEffect.statusEffectName.Contains("ChargeLevel"))
+				{
+					this.previousChargeTime = statusEffect.curTime;
+				}
+			}
+		}
+		if (this.hasStatusEffect("FeelingGood"))
+		{
+			foreach (StatusEffect statusEffect2 in this.StatusEffectList)
+			{
+				if (statusEffect2 != null && statusEffect2.statusEffectName.Contains("FeelingGood"))
+				{
+					this.previousAddictTime = statusEffect2.curTime;
+				}
+			}
+		}
+		else if (this.hasStatusEffect("Withdrawal"))
+		{
+			this.previousAddictTime = -5;
+		}
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 		this.gc.spawnerMain.SpawnParticleEffect("Hack2", chosenAgent.tr.position, 0f);
 		this.agent.tr.position = chosenAgent.tr.position;
@@ -9380,7 +9544,10 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (flag)
 		{
-			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			if (this.agent.isPlayer != 0)
+			{
+				this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			}
 			this.agent.SetEndurance(this.agent.enduranceStatMod);
 		}
 		if (this.gc.serverPlayer)
@@ -10158,6 +10325,13 @@ public class StatusEffects : MonoBehaviour
 				depossessedAgent.relationships.AddRelHate(this.agent, 5);
 			}
 		}
+		yield return new WaitForSeconds(1f);
+		if (!this.agent.possessing)
+		{
+			this.previousChargeLevel = string.Empty;
+			this.previousChargeTime = 0;
+			this.previousAddictTime = -10;
+		}
 		yield break;
 	}
 
@@ -10252,6 +10426,46 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.ExitBox(false);
 		this.storedTransformHealth = this.agent.health;
+		if (this.hasStatusEffect("ChargeLevel4"))
+		{
+			this.previousChargeLevel = "ChargeLevel4";
+		}
+		else if (this.hasStatusEffect("ChargeLevel3"))
+		{
+			this.previousChargeLevel = "ChargeLevel3";
+		}
+		else if (this.hasStatusEffect("ChargeLevel2"))
+		{
+			this.previousChargeLevel = "ChargeLevel2";
+		}
+		else if (this.hasStatusEffect("ChargeLevel1"))
+		{
+			this.previousChargeLevel = "ChargeLevel1";
+		}
+		if (this.previousChargeLevel != string.Empty)
+		{
+			foreach (StatusEffect statusEffect in this.StatusEffectList)
+			{
+				if (statusEffect != null && statusEffect.statusEffectName.Contains("ChargeLevel"))
+				{
+					this.previousChargeTime = statusEffect.curTime;
+				}
+			}
+		}
+		if (this.hasStatusEffect("FeelingGood"))
+		{
+			foreach (StatusEffect statusEffect2 in this.StatusEffectList)
+			{
+				if (statusEffect2 != null && statusEffect2.statusEffectName.Contains("FeelingGood"))
+				{
+					this.previousAddictTime = statusEffect2.curTime;
+				}
+			}
+		}
+		else if (this.hasStatusEffect("Withdrawal"))
+		{
+			this.previousAddictTime = -5;
+		}
 		int enduranceStatMod = this.agent.enduranceStatMod;
 		float z = this.agent.tr.eulerAngles.z;
 		if (this.agent.localPlayer)
@@ -10396,7 +10610,10 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (flag)
 		{
-			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			if (this.agent.isPlayer != 0)
+			{
+				this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			}
 			this.agent.SetEndurance(this.agent.enduranceStatMod);
 		}
 		if (this.gc.serverPlayer)
@@ -10791,6 +11008,9 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.FindSpeed();
 		this.agent.noEnforcerAlert = false;
+		this.previousChargeLevel = string.Empty;
+		this.previousChargeTime = 0;
+		this.previousAddictTime = -10;
 		this.agent.objectSprite.agentColorDirty = true;
 		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
@@ -10901,6 +11121,46 @@ public class StatusEffects : MonoBehaviour
 		if (this.agent.localPlayer)
 		{
 			this.agent.mainGUI.characterSheetScript.ResetScrollBar();
+		}
+		if (this.hasStatusEffect("ChargeLevel4"))
+		{
+			this.previousChargeLevel = "ChargeLevel4";
+		}
+		else if (this.hasStatusEffect("ChargeLevel3"))
+		{
+			this.previousChargeLevel = "ChargeLevel3";
+		}
+		else if (this.hasStatusEffect("ChargeLevel2"))
+		{
+			this.previousChargeLevel = "ChargeLevel2";
+		}
+		else if (this.hasStatusEffect("ChargeLevel1"))
+		{
+			this.previousChargeLevel = "ChargeLevel1";
+		}
+		if (this.previousChargeLevel != string.Empty)
+		{
+			foreach (StatusEffect statusEffect in this.StatusEffectList)
+			{
+				if (statusEffect != null && statusEffect.statusEffectName.Contains("ChargeLevel"))
+				{
+					this.previousChargeTime = statusEffect.curTime;
+				}
+			}
+		}
+		if (this.hasStatusEffect("FeelingGood"))
+		{
+			foreach (StatusEffect statusEffect2 in this.StatusEffectList)
+			{
+				if (statusEffect2 != null && statusEffect2.statusEffectName.Contains("FeelingGood"))
+				{
+					this.previousAddictTime = statusEffect2.curTime;
+				}
+			}
+		}
+		else if (this.hasStatusEffect("Withdrawal"))
+		{
+			this.previousAddictTime = -5;
 		}
 		this.gc.audioHandler.Play(this.agent, "EnterMech");
 		if (this.agent.localPlayer)
@@ -11068,9 +11328,17 @@ public class StatusEffects : MonoBehaviour
 			num = chosenMech.health;
 			this.mechTiedToPlayerTemp = chosenMech.mechTiedToPlayer;
 		}
-		if (chosenMech != null && chosenMech.laserAmmo != -1)
+		if (chosenMech != null && this.gc.serverPlayer && chosenMech.laserAmmo != -1)
 		{
 			num2 = chosenMech.laserAmmo;
+		}
+		if (!this.gc.serverPlayer)
+		{
+			if (this.savedLaserAmmo == -1)
+			{
+				this.savedLaserAmmo = 15;
+			}
+			num2 = this.savedLaserAmmo;
 		}
 		if (this.gc.serverPlayer && chosenMech != null)
 		{
@@ -11087,7 +11355,10 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (flag)
 		{
-			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			if (this.agent.isPlayer != 0)
+			{
+				this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			}
 			this.agent.SetEndurance(this.agent.enduranceStatMod);
 		}
 		if (flag)
@@ -11211,6 +11482,7 @@ public class StatusEffects : MonoBehaviour
 				num = this.agent.inventory.equippedSpecialAbility.invItemCount;
 			}
 		}
+		this.savedLaserAmmo = num;
 		if (this.agent.localPlayer)
 		{
 			this.gc.playerControl.player[this.agent.isPlayer - 1].statusEffects.ReleasedSpecialAbility();
@@ -11472,6 +11744,9 @@ public class StatusEffects : MonoBehaviour
 			this.agent.inventory.SwitchOilContainer();
 		}
 		this.agent.gun.HideGun();
+		this.previousChargeLevel = string.Empty;
+		this.previousChargeTime = 0;
+		this.previousAddictTime = -10;
 		this.agent.doorStuck = 0;
 		if (this.agent.interactionHelper != null)
 		{
@@ -11796,7 +12071,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.inventory.CopyAllFromOtherAgent(chosenAgent);
 			chosenAgent.DestroyMe();
 		}
-		if (flag)
+		if (flag && this.agent.isPlayer != 0)
 		{
 			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
 		}

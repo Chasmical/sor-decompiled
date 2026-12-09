@@ -636,7 +636,7 @@ public class Combat : MonoBehaviour
 				}
 			}
 			bool flag4 = false;
-			if ((opponent.isPlayer == 0 || opponent.outOfControl) && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent && !flag3)
+			if ((opponent.isPlayer == 0 || opponent.outOfControl) && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent && !flag3 && !opponent.oma.mindControlled)
 			{
 				this.agent.SetFinalDestObject(opponent);
 				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);

@@ -371,7 +371,7 @@ public class AlarmButton : ObjectReal
 				}
 			}
 		}
-		else if (this.gc.levelTheme == 4)
+		else if (this.gc.levelTheme == 4 || this.gc.loadLevel.hasLockdownWalls)
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 			for (int j = 0; j < this.gc.objectRealList.Count; j++)
@@ -427,7 +427,7 @@ public class AlarmButton : ObjectReal
 
 	public void DoLockdown()
 	{
-		if (this.gc.levelTheme == 4)
+		if (this.gc.levelTheme == 4 || this.gc.loadLevel.hasLockdownWalls)
 		{
 			if (AlarmButton.lockdownTimerCooldown > 0f)
 			{
@@ -553,7 +553,7 @@ public class AlarmButton : ObjectReal
 		{
 			base.StartCoroutine(this.LockdownCooldown());
 		}
-		if (this.gc.levelTheme == 4)
+		if (this.gc.levelTheme == 4 || this.gc.loadLevel.hasLockdownWalls)
 		{
 			if (this.gc.serverPlayer)
 			{

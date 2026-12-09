@@ -129,6 +129,44 @@ public class Updater : MonoBehaviour
 							agent.agentHitboxScript.headAnim.enabled = false;
 							agent.agentHitboxScript.armsAnim.enabled = false;
 							agent.agentHitboxScript.legsAnim.enabled = false;
+							agent.reenabledRendererHead = false;
+							agent.reenabledRendererArm1 = false;
+							agent.reenabledRendererArm2 = false;
+							agent.reenabledRendererLeg1 = false;
+							agent.reenabledRendererLeg2 = false;
+						}
+						if (agent.onCamera && agent.agentHitboxScript.agentSpriteRendererList.Count > 0)
+						{
+							if (!agent.reenabledRendererHead && agent.agentHitboxScript.agentSpriteRendererList[4].isVisible)
+							{
+								agent.agentHitboxScript.agentSpriteRendererList[4].enabled = false;
+								agent.agentHitboxScript.agentSpriteRendererList[4].enabled = true;
+								agent.reenabledRendererHead = true;
+							}
+							if (!agent.reenabledRendererArm1 && agent.agentHitboxScript.agentSpriteRendererList[6].isVisible)
+							{
+								agent.agentHitboxScript.agentSpriteRendererList[6].enabled = false;
+								agent.agentHitboxScript.agentSpriteRendererList[6].enabled = true;
+								agent.reenabledRendererArm1 = true;
+							}
+							if (!agent.reenabledRendererArm2 && agent.agentHitboxScript.agentSpriteRendererList[7].isVisible)
+							{
+								agent.agentHitboxScript.agentSpriteRendererList[7].enabled = false;
+								agent.agentHitboxScript.agentSpriteRendererList[7].enabled = true;
+								agent.reenabledRendererArm2 = true;
+							}
+							if (!agent.reenabledRendererLeg1 && agent.agentHitboxScript.agentSpriteRendererList[10].isVisible)
+							{
+								agent.agentHitboxScript.agentSpriteRendererList[10].enabled = false;
+								agent.agentHitboxScript.agentSpriteRendererList[10].enabled = true;
+								agent.reenabledRendererLeg1 = true;
+							}
+							if (!agent.reenabledRendererLeg2 && agent.agentHitboxScript.agentSpriteRendererList[11].isVisible)
+							{
+								agent.agentHitboxScript.agentSpriteRendererList[11].enabled = false;
+								agent.agentHitboxScript.agentSpriteRendererList[11].enabled = true;
+								agent.reenabledRendererLeg2 = true;
+							}
 						}
 					}
 					try
@@ -143,7 +181,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_01E7;
+							goto IL_03F8;
 						}
 					}
 					try
@@ -165,7 +203,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_01E7:
+					IL_03F8:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();

@@ -382,17 +382,26 @@ public class Ending : MonoBehaviour
 				Agent agent = this.gc.agentList[j];
 				if (agent.agentName == "Musician" && agent.employer == this.winnerAgent)
 				{
+					bool flag = false;
 					if (agent.dead)
 					{
 						agent.statusEffects.Resurrect(false);
+						flag = true;
 					}
 					if (Vector2.Distance(agent.tr.position, this.winnerAgent.tr.position) > 14f)
 					{
 						agent.SpawnParticleEffect("Spawn", agent.tr.position);
-						agent.tr.position = new Vector3(this.winnerAgent.tr.position.x + 1.28f, this.winnerAgent.tr.position.y, this.winnerAgent.tr.position.z);
+						agent.tr.position = new Vector3(this.winnerAgent.tr.position.x + 1.28f, this.winnerAgent.tr.position.y - 4f, agent.tr.position.z);
 						agent.SpawnParticleEffect("Spawn", agent.tr.position);
 						this.gc.audioHandler.Play(agent, "SpawnOnClients");
-						agent.movement.RotateToAngle(270f);
+						flag = true;
+					}
+					if (flag)
+					{
+						agent.brainUpdate.activeNextUpdate = true;
+						agent.SetBrainActive(true);
+						agent.AgentOnCamera();
+						agent.AgentLateUpdate();
 					}
 				}
 			}

@@ -208,4 +208,8 @@ public class ConsoleFunctions : MonoBehaviour
 	{
 		this.gc.loadLevel.QuitToMainMenu("InvitedToMatch");
 	}
+
+	public void BuyDLC()
+	{
+	}
 }

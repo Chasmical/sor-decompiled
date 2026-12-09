@@ -2264,7 +2264,7 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				num /= 1.5f;
 			}
-			if (flag2 && flag6)
+			if (flag2 && flag6 && !agent2.dead)
 			{
 				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2.agentID != agent.agentID)
 				{
@@ -4250,7 +4250,7 @@ public class PlayfieldObject : MonoBehaviour
 			else if (myItem.itemType == "WeaponMelee")
 			{
 				int num = myItem.invItemCount;
-				if (num > myItem.initCount && (transactionType == "AgentItemSale" || transactionType == "ArtOfTheDealSale"))
+				if (num > myItem.initCount && (transactionType == "AgentItemSale" || transactionType == "ArtOfTheDealSale" || transactionType == "LoadoutMachine"))
 				{
 					num = myItem.initCount;
 				}
@@ -5754,7 +5754,7 @@ public class PlayfieldObject : MonoBehaviour
 				if (this.tickEndBullet.agent != null)
 				{
 				}
-				if (this.tickEndBullet.agent != null && !this.gc.serverPlayer && this.tickEndBullet.agent.localPlayer && !agent.localPlayer && this.tickEndBullet.dirHelper != null)
+				if (this.tickEndBullet.agent != null && !this.gc.serverPlayer && (this.tickEndBullet.agent.localPlayer || this.tickEndBullet.agent.mindControlAgent == this.gc.playerAgent) && !agent.localPlayer && this.tickEndBullet.dirHelper != null)
 				{
 					this.tickEndBullet.agent.objectMultPlayfield.TempDisableNetworkTransform(agent);
 					Quaternion localRotation = this.tickEndBullet.dirHelper.localRotation;
@@ -5775,7 +5775,14 @@ public class PlayfieldObject : MonoBehaviour
 					{
 						num = this.tickEndDamage * 20;
 					}
-					this.tickEndBullet.agent.objectMult.CallCmdBulletHitAgentTickEnd(agent.objectNetID, this.tickEndBullet.bulletNetID, this.tickEndDamage, position, num, agent.tr.position);
+					if (this.tickEndBullet.agent.localPlayer)
+					{
+						this.tickEndBullet.agent.objectMult.CallCmdBulletHitAgentTickEnd(agent.objectNetID, this.tickEndBullet.bulletNetID, this.tickEndDamage, position, num, agent.tr.position);
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.CallCmdBulletHitAgentTickEndNPC(this.tickEndBullet.agent.objectNetID, agent.objectNetID, this.tickEndBullet.bulletNetID, this.tickEndDamage, position, num, agent.tr.position);
+					}
 				}
 				if (this.tickEndShakes && this.tickEndBullet.tr != null)
 				{

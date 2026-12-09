@@ -2037,6 +2037,17 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
+			if (myAgent.statusEffects.hasTrait("AlwaysCrit"))
+			{
+				myAgent.critChance += 100;
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 6.7");
+		}
+		try
+		{
 			if (myAgent.isPlayer > 0 || myAgent.playerColor != 0)
 			{
 				if (myAgent.localPlayer)

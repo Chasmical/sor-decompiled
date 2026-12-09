@@ -685,6 +685,16 @@ public class Agent : PlayfieldObject
 
 	public bool cantBeBountyHunter;
 
+	public bool reenabledRendererHead;
+
+	public bool reenabledRendererArm1;
+
+	public bool reenabledRendererArm2;
+
+	public bool reenabledRendererLeg1;
+
+	public bool reenabledRendererLeg2;
+
 	public int doorStuck;
 
 	public int deliveriesMade;
@@ -1003,6 +1013,8 @@ public class Agent : PlayfieldObject
 
 	public Agent mindControlAgent;
 
+	public Agent recentMindControlAgent;
+
 	public bool bloodyMessed;
 
 	public Vector3 wanderFarDest;
@@ -1072,6 +1084,10 @@ public class Agent : PlayfieldObject
 	public bool hasMindControl;
 
 	public bool mindControlling;
+
+	public bool justUnderMindControl;
+
+	public Agent justUnderMindControlAgent;
 
 	public int myAIOffsetGroup;
 
@@ -1960,6 +1976,11 @@ public class Agent : PlayfieldObject
 		this.stomping2 = false;
 		this.mechPilotTarget = false;
 		this.cantBeBountyHunter = false;
+		this.reenabledRendererHead = false;
+		this.reenabledRendererArm1 = false;
+		this.reenabledRendererArm2 = false;
+		this.reenabledRendererLeg1 = false;
+		this.reenabledRendererLeg2 = false;
 		this.doorStuck = 0;
 		this.deliveriesMade = 0;
 		this.laserAmmo = -1;
@@ -2136,6 +2157,7 @@ public class Agent : PlayfieldObject
 		this.hasOpponent = false;
 		this.previousOpponent = null;
 		this.mindControlAgent = null;
+		this.recentMindControlAgent = null;
 		this.hasPreviousOpponent = false;
 		this.bloodyMessed = false;
 		this.wanderFarDest = Vector3.zero;
@@ -2173,6 +2195,8 @@ public class Agent : PlayfieldObject
 		this.justSpawnedMult = false;
 		this.hasMindControl = false;
 		this.mindControlling = false;
+		this.justUnderMindControl = false;
+		this.justUnderMindControlAgent = null;
 		this.myAIOffsetGroup = 0;
 		this.justKnocked = 0f;
 		this.mostRecentLandPos = Vector3.zero;
@@ -3530,6 +3554,7 @@ public class Agent : PlayfieldObject
 			this.normalEndurance = false;
 		}
 		this.firefighter = false;
+		this.inventory.startingHeadPiece = string.Empty;
 		if (!flag)
 		{
 			if (this.agentName == "Custom")
@@ -3563,15 +3588,15 @@ public class Agent : PlayfieldObject
 				{
 					this.inventory.AddItemPlayerStart("MechTransformItem", 0);
 				}
-				if (this.bigQuest == "Scientist")
+				if (this.bigQuest == "Scientist" && !this.wasPossessing && !this.wasTransforming)
 				{
 					this.inventory.AddItemPlayerStart("ResearchGun", 0);
 				}
-				else if (this.bigQuest == "Courier")
+				else if (this.bigQuest == "Courier" && !this.wasPossessing && !this.wasTransforming)
 				{
 					this.inventory.AddItemPlayerStart("DeliveryApp", 0);
 				}
-				if (this.statusEffects.hasTrait("Bodyguard"))
+				if (this.statusEffects.hasTrait("Bodyguard") && !this.wasPossessing && !this.wasTransforming)
 				{
 					this.inventory.AddItemPlayerStart("BodyguardTether", 0);
 					this.inventory.AddItemPlayerStart("BloodTransfusionKit", 0);
@@ -3593,7 +3618,10 @@ public class Agent : PlayfieldObject
 					}
 					if (text2 == "BombMaker" && (this.isPlayer != 0 || this.isDummy) && !this.possessing)
 					{
-						this.inventory.AddItemPlayerStart("BombTrigger", 0);
+						if (!this.inventory.HasItem("BombTrigger"))
+						{
+							this.inventory.AddItemPlayerStart("BombTrigger", 0);
+						}
 						this.inventory.AddItemPlayerStart("RemoteBomb", 0);
 					}
 				}
@@ -3773,6 +3801,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Weapons");
 				this.inventory.AddItemPlayerStart("BodyguardTether", 0);
 				this.inventory.AddItemPlayerStart("BloodTransfusionKit", 0);
+				this.inventory.AddItemPlayerStart("MiniFridge", 0);
 				this.inventory.AddItemPlayerStart("BaseballBat", 0);
 				if (this.defaultGoal == string.Empty || this.defaultGoal == "None")
 				{
@@ -4283,7 +4312,10 @@ public class Agent : PlayfieldObject
 				if (this.gc.dcContentReady)
 				{
 					this.statusEffects.AddTrait("OwnersNotHostile");
-					this.statusEffects.AddTrait("HardToSeeFromDistance");
+					if (this.isPlayer != 0 || this.isDummy)
+					{
+						this.statusEffects.AddTrait("DontHitAligned");
+					}
 					if (this.oma.superSpecialAbility)
 					{
 						this.hardToSeeFromDistance = 2.5f;
@@ -4296,6 +4328,8 @@ public class Agent : PlayfieldObject
 				this.AddJob("Bribe", 5);
 				this.AddDesire("Weapons");
 				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.AddItemPlayerStart("Knife", 0);
+				this.inventory.AddItemPlayerStart("KillProfiterAmmo", 1);
 				this.inventory.startingHeadPiece = "Sunglasses";
 				if (this.defaultGoal == string.Empty || this.defaultGoal == "None")
 				{
@@ -4316,7 +4350,10 @@ public class Agent : PlayfieldObject
 				if (this.gc.dcContentReady)
 				{
 					this.statusEffects.AddTrait("OwnersNotHostile");
-					this.statusEffects.AddTrait("HardToSeeFromDistance");
+					if (this.isPlayer != 0 || this.isDummy)
+					{
+						this.statusEffects.AddTrait("DontHitAligned");
+					}
 					if (this.oma.superSpecialAbility)
 					{
 						this.hardToSeeFromDistance = 2.5f;
@@ -4329,6 +4366,8 @@ public class Agent : PlayfieldObject
 				this.AddJob("Bribe", 5);
 				this.AddDesire("Weapons");
 				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.AddItemPlayerStart("Knife", 0);
+				this.inventory.AddItemPlayerStart("KillProfiterAmmo", 1);
 				this.inventory.startingHeadPiece = "Sunglasses";
 				if (this.defaultGoal == string.Empty || this.defaultGoal == "None")
 				{
@@ -5466,7 +5505,7 @@ public class Agent : PlayfieldObject
 							{
 								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[k], -1);
 							}
-							if (this.gc.sessionDataBig.loadouts1[k] == "BombMaker")
+							if (this.gc.sessionDataBig.loadouts1[k] == "BombMaker" && !this.inventory.HasItem("BombTrigger"))
 							{
 								this.inventory.AddItemPlayerStart("BombTrigger", 0);
 							}
@@ -5498,7 +5537,7 @@ public class Agent : PlayfieldObject
 							{
 								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[m], -1);
 							}
-							if (this.gc.sessionDataBig.loadouts2[m] == "BombMaker")
+							if (this.gc.sessionDataBig.loadouts2[m] == "BombMaker" && !this.inventory.HasItem("BombTrigger"))
 							{
 								this.inventory.AddItemPlayerStart("BombTrigger", 0);
 							}
@@ -5532,7 +5571,7 @@ public class Agent : PlayfieldObject
 								{
 									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[num], -1);
 								}
-								if (this.gc.sessionDataBig.loadouts3[num] == "BombMaker")
+								if (this.gc.sessionDataBig.loadouts3[num] == "BombMaker" && !this.inventory.HasItem("BombTrigger"))
 								{
 									this.inventory.AddItemPlayerStart("BombTrigger", 0);
 								}
@@ -5564,7 +5603,7 @@ public class Agent : PlayfieldObject
 								{
 									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[num3], -1);
 								}
-								if (this.gc.sessionDataBig.loadouts4[num3] == "BombMaker")
+								if (this.gc.sessionDataBig.loadouts4[num3] == "BombMaker" && !this.inventory.HasItem("BombTrigger"))
 								{
 									this.inventory.AddItemPlayerStart("BombTrigger", 0);
 								}
@@ -7544,7 +7583,7 @@ public class Agent : PlayfieldObject
 		{
 			return true;
 		}
-		if (otherAgent.mechEmpty)
+		if (this.mechEmpty || otherAgent.mechEmpty)
 		{
 			return true;
 		}
@@ -7709,7 +7748,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map11 == null)
 			{
-				Agent.<>f__switch$map11 = new Dictionary<string, int>(96)
+				Agent.<>f__switch$map11 = new Dictionary<string, int>(97)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -7805,8 +7844,9 @@ public class Agent : PlayfieldObject
 					{ "PayCops", 91 },
 					{ "ReviveBodyguard", 92 },
 					{ "GetCourierPackage", 93 },
-					{ "DeliverPackageBroken", 94 },
-					{ "GuardSequence", 95 }
+					{ "GetCourierPackageBroken", 94 },
+					{ "DeliverPackageBroken", 95 },
+					{ "GuardSequence", 96 }
 				};
 			}
 			int num;
@@ -8094,12 +8134,15 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.ReviveBodyguard(this, causerAgent);
 					break;
 				case 93:
-					this.agentInteractions.GetCourierPackage(this, causerAgent, (int)extraFloat);
+					this.agentInteractions.GetCourierPackage(this, causerAgent, (int)extraFloat, false);
 					break;
 				case 94:
-					this.agentInteractions.DeliverPackageBroken(this, causerAgent);
+					this.agentInteractions.GetCourierPackage(this, causerAgent, (int)extraFloat, true);
 					break;
 				case 95:
+					this.agentInteractions.DeliverPackageBroken(this, causerAgent);
+					break;
+				case 96:
 					this.agentInteractions.GuardSequence(this, causerAgent);
 					break;
 				}
@@ -8434,6 +8477,9 @@ public class Agent : PlayfieldObject
 			if (this.isPlayer == 0)
 			{
 				this.brainUpdate.activeNextUpdate = true;
+				this.SetBrainActive(true);
+				this.AgentOnCamera();
+				this.AgentLateUpdate();
 			}
 		}
 		yield break;
@@ -11672,6 +11718,7 @@ public class Agent : PlayfieldObject
 					break;
 				case 2:
 					text = this.gc.rnd.RandomSelect("ShopkeeperRewards", "Items");
+					text = this.inventory.SwapWeaponTypes(text);
 					num4 = 0;
 					break;
 				case 3:

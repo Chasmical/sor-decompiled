@@ -58,6 +58,8 @@ public class PathfindingAI : MonoBehaviour
 
 	private Vector3 curMyPos;
 
+	private bool brokenPackage;
+
 	private bool hasThisPosition;
 
 	public float pickNextWaypointDist = 0.32f;
@@ -141,12 +143,13 @@ public class PathfindingAI : MonoBehaviour
 		}
 	}
 
-	public void FindPathDist(Vector3 myPos, Agent otherAgent, string specialFindDist, int myEffectTime)
+	public void FindPathDist(Vector3 myPos, Agent otherAgent, string specialFindDist, int myEffectTime, bool myBrokenPackage)
 	{
 		this.findingCourierPath = true;
 		this.pathDistAgent = otherAgent;
 		this.curSpecialFindDist = specialFindDist;
 		this.effectTime = myEffectTime;
+		this.brokenPackage = myBrokenPackage;
 		this.agent.SetTraversable("AttackFlee");
 		this.curMyPos = myPos;
 		this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist));
@@ -160,20 +163,20 @@ public class PathfindingAI : MonoBehaviour
 			float num = Vector3.Distance(this.tr.position, this.curMyPos);
 			if (this.curSpecialFindDist == "AtDeliveryAgent")
 			{
-				this.agent.agentInteractions.FoundCourierPackageDistance(num, this.pathDistAgent, false, this.effectTime);
+				this.agent.agentInteractions.FoundCourierPackageDistance(num, this.pathDistAgent, false, this.effectTime, this.brokenPackage);
 			}
 			else if (this.curSpecialFindDist == "AtATM")
 			{
-				this.agent.agentInteractions.FoundCourierPackageDistance(num, this.pathDistAgent, true, this.effectTime);
+				this.agent.agentInteractions.FoundCourierPackageDistance(num, this.pathDistAgent, true, this.effectTime, this.brokenPackage);
 			}
 		}
 		else if (this.curSpecialFindDist == "AtDeliveryAgent")
 		{
-			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, false, this.effectTime);
+			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, false, this.effectTime, this.brokenPackage);
 		}
 		else if (this.curSpecialFindDist == "AtATM")
 		{
-			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true, this.effectTime);
+			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true, this.effectTime, this.brokenPackage);
 		}
 		this.findingCourierPath = false;
 	}

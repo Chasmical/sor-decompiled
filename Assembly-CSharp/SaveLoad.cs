@@ -18,6 +18,10 @@ public class SaveLoad : MonoBehaviour
 
 	public int couldNotCreateFile;
 
+	public int settingsLoadTries;
+
+	public int techSettingsLoadTries;
+
 	public bool savingSettings;
 
 	public bool savingTechSettings;
@@ -777,6 +781,7 @@ public class SaveLoad : MonoBehaviour
 
 	public void LoadSettingsNoFile()
 	{
+		Debug.LogError("LoadSettingsNoFile");
 		this.gc = GameController.gameController;
 		if (this.gc.consoleVersion)
 		{
@@ -883,6 +888,7 @@ public class SaveLoad : MonoBehaviour
 
 	public void LoadTechSettingsNoFile()
 	{
+		Debug.LogError("LoadTechSettingsNoFile");
 		this.gc = GameController.gameController;
 		if (this.gc.consoleVersion)
 		{
@@ -1115,7 +1121,16 @@ public class SaveLoad : MonoBehaviour
 				this.gc.steamGog.CloudSave(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
 				Debug.Log("CreateSettings 4");
 			}
-			this.LoadSettings(false);
+			if (this.settingsLoadTries < 3)
+			{
+				this.settingsLoadTries++;
+				this.LoadSettings(false);
+			}
+			else
+			{
+				this.LoadSettingsNoFile();
+			}
+			this.settingsLoadTries = 0;
 		}
 		catch
 		{
@@ -1178,7 +1193,16 @@ public class SaveLoad : MonoBehaviour
 			this.LoadSettingsNoFile();
 			this.couldNotCreateFile++;
 		}
-		this.LoadTechSettings(false);
+		if (this.techSettingsLoadTries < 3)
+		{
+			this.techSettingsLoadTries++;
+			this.LoadTechSettings(false);
+		}
+		else
+		{
+			this.LoadTechSettingsNoFile();
+		}
+		this.techSettingsLoadTries = 0;
 		if (this.gc.specialShowVersion)
 		{
 			GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = false;

@@ -265,7 +265,6 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	private IEnumerator TempDisableNetworkTransform2(PlayfieldObject myObject)
 	{
-		Debug.LogError("TempDisableNetworkTransform2 " + myObject);
 		yield return new WaitForSeconds(0.3f);
 		myObject.objectMultPlayfield.lerpingPosition = true;
 		myObject.objectMultPlayfield.lerpingA = 10;
@@ -306,7 +305,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		bool canContinue = true;
 		if (this.playfieldObject.isAgent)
 		{
-			if (this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor && !shortTime && this.agent.mostRecentGoalCode == goalType.Battle && !this.agent.dead)
+			if ((this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor || this.agent.oma.combatMeleeOpponentNum == -1) && !shortTime && this.agent.mostRecentGoalCode == goalType.Battle && !this.agent.dead)
 			{
 				canContinue = false;
 			}
@@ -335,31 +334,39 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			{
 				base.StartCoroutine(this.DeadSetPos());
 			}
-			do
+			bool currentlyMindControlled = false;
+			if (this.agent != null && this.agent.mindControlAgent == this.gc.playerAgent)
 			{
-				if (!this.stoppingLerp.Contains(myLerp))
+				currentlyMindControlled = true;
+			}
+			if (!currentlyMindControlled)
+			{
+				do
 				{
-					this.lerpingA--;
-					this.lerpingB++;
-					if (this.lerpingA > 0)
+					if (!this.stoppingLerp.Contains(myLerp))
 					{
-						float extraTime = 0f;
-						yield return new WaitForSeconds(myTime + extraTime);
+						this.lerpingA--;
+						this.lerpingB++;
+						if (this.lerpingA > 0)
+						{
+							float extraTime = 0f;
+							yield return new WaitForSeconds(myTime + extraTime);
+						}
+					}
+					else
+					{
+						stopEarly = true;
+						this.stoppingLerp.Remove(myLerp);
 					}
 				}
-				else
-				{
-					stopEarly = true;
-					this.stoppingLerp.Remove(myLerp);
-				}
+				while (this.lerpingA > 0 && !stopEarly);
 			}
-			while (this.lerpingA > 0 && !stopEarly);
 			this.deadSetPosOn = false;
 			if (!stopEarly)
 			{
 				this.lerpingPosition = false;
 				bool reEnable = true;
-				if (this.agent != null && this.agent.combat.clientBattle && !this.agent.dead)
+				if (this.agent != null && (this.agent.combat.clientBattle || this.agent.mindControlAgent == this.gc.playerAgent) && !this.agent.dead)
 				{
 					reEnable = false;
 				}
@@ -414,6 +421,15 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public void StopGiveClientControl(bool givingControl)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"StopGiveClientControl: ",
+			this.agent,
+			" - ",
+			this.agent.opponent,
+			" - ",
+			Time.timeSinceLevelLoad
+		}));
 		this.clientHasControl = false;
 		this.stoppingGiveClientControl.Add(this.currentLerp);
 		if (!givingControl && this.giveClientControlCoroutine != null)
@@ -427,6 +443,15 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	{
 		this.givingClientControl = true;
 		this.StopGiveClientControl(true);
+		Debug.Log(string.Concat(new object[]
+		{
+			"GiveClientControl: ",
+			this.agent,
+			" - ",
+			this.agent.opponent,
+			" - ",
+			Time.timeSinceLevelLoad
+		}));
 		while (Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) > 8f)
 		{
 			yield return null;
@@ -1076,7 +1101,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				bool flag = false;
 				if (this.agent != null)
 				{
-					if (this.agent.opponent != null && this.agent.opponent.isPlayer != 0 && !this.agent.localPlayer)
+					if (this.agent.opponent != null && (this.agent.opponent.isPlayer != 0 || (this.agent.opponent.mindControlAgent != null && this.agent.opponent.mindControlAgent != this.gc.playerAgent) || (this.agent.mindControlAgent != null && this.agent.mindControlAgent != this.gc.playerAgent)) && !this.agent.localPlayer)
 					{
 						flag = true;
 					}

@@ -1169,7 +1169,7 @@ public class Quests : MonoBehaviour
 				{
 					agent2.oma.modProtectsProperty = 0;
 				}
-				if (quest.questGiver.relationships.GetRel(agent2) == "Annoyed")
+				if (quest.questGiver.relationships.GetRel(agent2) == "Annoyed" && (agent2.isPlayer != 0 || agent2.hasEmployer))
 				{
 					quest.questGiver.relationships.SetRel(agent2, "Neutral");
 				}
@@ -4615,7 +4615,7 @@ public class Quests : MonoBehaviour
 						quest.playerTally[agent4.isPlayer - 1]++;
 					}
 					quest.tookRetrieveTarget = true;
-					agent.relationships.StartCoroutine(agent.relationships.RescueFollowFailSafe(agent4));
+					agent.relationships.StartCoroutine(agent.relationships.RescueFollowFailSafe(agent4, quest));
 					agent.relationships.JoinParty(agent4);
 					agent.job = "Follow";
 					agent.jobCode = jobType.Follow;
@@ -5157,7 +5157,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_3AD4:
+			IL_3AD5:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -5196,7 +5196,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_3AD4;
+			goto IL_3AD5;
 		}
 	}
 

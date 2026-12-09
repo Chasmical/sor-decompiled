@@ -15260,6 +15260,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		list.Add("Firefighter");
 		list.Add("Mafia");
 		list.Add("RobotPlayer");
+		if (this.gc.dcContent)
+		{
+			list.Add("Guard");
+			list.Add("Bouncer");
+			list.Add("Alien");
+			list.Add("Courier");
+			list.Add("MechPilot");
+			list.Add("Demolitionist");
+		}
 		string text = Application.persistentDataPath;
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{

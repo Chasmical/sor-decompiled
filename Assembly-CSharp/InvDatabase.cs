@@ -1017,7 +1017,11 @@ public class InvDatabase : MonoBehaviour
 									{
 										invItem2.invItemCount = 1;
 									}
-									this.AddItem(invItem2);
+									InvItem invItem3 = this.AddItem(invItem2);
+									if (invItem3.itemType == "WeaponMelee")
+									{
+										invItem3.invItemCount = 200;
+									}
 									num--;
 								}
 							}
@@ -1035,9 +1039,9 @@ public class InvDatabase : MonoBehaviour
 						{
 							string text = list3[global::UnityEngine.Random.Range(0, list3.Count)];
 							list3.Remove(text);
-							InvItem invItem3 = new InvItem();
-							invItem3.invItemName = text;
-							invItem3.ItemSetup(false);
+							InvItem invItem4 = new InvItem();
+							invItem4.invItemName = text;
+							invItem4.ItemSetup(false);
 							bool flag = false;
 							for (int k = 0; k < list.Count; k++)
 							{
@@ -1046,7 +1050,7 @@ public class InvDatabase : MonoBehaviour
 									flag = true;
 								}
 							}
-							if ((!invItem3.CantDrop(agent) || invItem3.invItemName == "OilContainer") && !invItem3.permanentHeadPiece && !invItem3.notInLoadoutMachine && !flag)
+							if ((!invItem4.CantDrop(agent) || invItem4.invItemName == "OilContainer") && !invItem4.permanentHeadPiece && !invItem4.notInLoadoutMachine && !flag)
 							{
 								list4.Add(text);
 								num--;
@@ -1054,20 +1058,24 @@ public class InvDatabase : MonoBehaviour
 						}
 						for (int l = 0; l < list4.Count; l++)
 						{
-							InvItem invItem4 = new InvItem();
-							invItem4.invItemName = list4[l];
-							invItem4.ItemSetup(false);
-							if ((!invItem4.CantDrop(agent) || invItem4.invItemName == "OilContainer") && !invItem4.permanentHeadPiece && !invItem4.notInLoadoutMachine)
+							InvItem invItem5 = new InvItem();
+							invItem5.invItemName = list4[l];
+							invItem5.ItemSetup(false);
+							if ((!invItem5.CantDrop(agent) || invItem5.invItemName == "OilContainer") && !invItem5.permanentHeadPiece && !invItem5.notInLoadoutMachine)
 							{
-								if (invItem4.itemType == "WeaponProjectile" || invItem4.itemType == "WeaponMelee" || invItem4.itemType == "WeaponThrown" || invItem4.isArmor || invItem4.isArmorHead)
+								if (invItem5.itemType == "WeaponProjectile" || invItem5.itemType == "WeaponMelee" || invItem5.itemType == "WeaponThrown" || invItem5.isArmor || invItem5.isArmorHead)
 								{
-									invItem4.invItemCount = invItem4.initCount;
+									invItem5.invItemCount = invItem5.initCount;
 								}
 								else
 								{
-									invItem4.invItemCount = 1;
+									invItem5.invItemCount = 1;
 								}
-								this.AddItem(invItem4);
+								InvItem invItem6 = this.AddItem(invItem5);
+								if (invItem6.itemType == "WeaponMelee")
+								{
+									invItem6.invItemCount = 200;
+								}
 							}
 						}
 					}
@@ -1550,7 +1558,7 @@ public class InvDatabase : MonoBehaviour
 				case "SniperRifle":
 					return "Knife";
 				}
-				if (invItem.Categories.Contains("GunAccessory"))
+				if (invItem.Categories.Contains("GunAccessory") && invItem.invItemName != "BombMaker")
 				{
 					return string.Empty;
 				}
@@ -1656,7 +1664,14 @@ public class InvDatabase : MonoBehaviour
 				}
 				if (itemCount == 0)
 				{
-					invItem.invItemCount = invItem.initCount;
+					if (invItem.itemType == "WeaponMelee" && invItem.rewardCount == 200)
+					{
+						invItem.invItemCount = 200;
+					}
+					else
+					{
+						invItem.invItemCount = invItem.initCount;
+					}
 				}
 				else if (itemCount == -1)
 				{

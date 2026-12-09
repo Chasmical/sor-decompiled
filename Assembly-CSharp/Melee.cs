@@ -345,16 +345,26 @@ public class Melee : PlayfieldObject
 		}
 		else if ((this.agent.isPlayer > 0 && !this.agent.outOfControl && !this.agent.localPlayer) || (!this.gc.serverPlayer && !this.agent.localPlayer))
 		{
-			if (this.attackObject != null)
+			if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent && !this.gc.serverPlayer)
+			{
+				this.agent.agentSpriteContainer.rotation = Quaternion.identity;
+				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
+				PlayfieldObject playfieldObject = this.agent.movement.FindAimTarget(false);
+				if (playfieldObject != null)
+				{
+					this.meleeContainerMovement.RotateToObjectTr(playfieldObject.gameObject);
+				}
+				else
+				{
+					this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
+				}
+				this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
+				this.agent.objectMult.ThrowItem(null, noMoreLeft, myItem);
+			}
+			else if (this.attackObject != null)
 			{
 				this.meleeContainerMovement.RotateToObjectTr(this.attackObject.gameObject);
 				this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
-			}
-			else if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent && !this.gc.serverPlayer)
-			{
-				this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
-				this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
-				this.agent.objectMult.ThrowItem(null, noMoreLeft, myItem);
 			}
 			else
 			{
@@ -364,7 +374,17 @@ public class Melee : PlayfieldObject
 		}
 		else if (this.agent.oma.mindControlled)
 		{
-			this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
+			this.agent.agentSpriteContainer.rotation = Quaternion.identity;
+			this.agent.agentSpriteTransform.rotation = Quaternion.identity;
+			PlayfieldObject playfieldObject2 = this.agent.movement.FindAimTarget(false);
+			if (playfieldObject2 != null)
+			{
+				this.meleeContainerMovement.RotateToObjectTr(playfieldObject2.gameObject);
+			}
+			else
+			{
+				this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
+			}
 			this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
 			this.agent.objectMult.ThrowItem(null, noMoreLeft, myItem);
 		}
@@ -559,7 +579,17 @@ public class Melee : PlayfieldObject
 							}
 							else
 							{
-								this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
+								this.agent.agentSpriteContainer.rotation = Quaternion.identity;
+								this.agent.agentSpriteTransform.rotation = Quaternion.identity;
+								playfieldObject = this.agent.movement.FindAimTarget(false);
+								if (playfieldObject != null)
+								{
+									this.meleeContainerMovement.RotateToObjectTr(playfieldObject.gameObject);
+								}
+								else
+								{
+									this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
+								}
 								if (this.agent.oma.mindControlled && this.agent.mindControlAgent.localPlayer)
 								{
 									this.agent.objectMult.MultAttackMelee(null, specialAbility, flag2);
@@ -578,21 +608,31 @@ public class Melee : PlayfieldObject
 								this.agent.agentCamera
 							}));
 						}
-						goto IL_0807;
+						goto IL_08C3;
 					}
 				}
 				try
 				{
-					if (this.attackObject != null)
+					if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent && !this.gc.serverPlayer)
+					{
+						this.agent.agentSpriteContainer.rotation = Quaternion.identity;
+						this.agent.agentSpriteTransform.rotation = Quaternion.identity;
+						playfieldObject = this.agent.movement.FindAimTarget(false);
+						if (playfieldObject != null)
+						{
+							this.meleeContainerMovement.RotateToObjectTr(playfieldObject.gameObject);
+						}
+						else
+						{
+							this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
+						}
+						this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
+						this.agent.objectMult.MultAttackMelee(this.attackObject, specialAbility, flag2);
+					}
+					else if (this.attackObject != null)
 					{
 						this.meleeContainerMovement.RotateToObjectTr(this.attackObject.gameObject);
 						this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
-					}
-					else if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent && !this.gc.serverPlayer)
-					{
-						this.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z);
-						this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
-						this.agent.objectMult.MultAttackMelee(this.attackObject, specialAbility, flag2);
 					}
 					else
 					{
@@ -617,7 +657,7 @@ public class Melee : PlayfieldObject
 					}));
 				}
 			}
-			IL_0807:
+			IL_08C3:
 			float num = 20f;
 			float num2 = 20f;
 			float num3 = 40f;
@@ -773,7 +813,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponFist");
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
-					goto IL_1F86;
+					goto IL_2042;
 				}
 				case "ChloroformHankie":
 					this.SetWeaponCooldown(1f);
@@ -792,7 +832,7 @@ public class Melee : PlayfieldObject
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
 					this.animClass = "Fist";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Handcuffs":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -809,7 +849,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
-					goto IL_1F86;
+					goto IL_2042;
 				case "StealingGlove":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -827,7 +867,7 @@ public class Melee : PlayfieldObject
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
 					this.animClass = "Fist";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Axe":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -846,7 +886,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "BaseballBat":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -865,7 +905,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Blowtorch":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -877,7 +917,7 @@ public class Melee : PlayfieldObject
 					this.realArm1.enabled = false;
 					this.realArm2.enabled = false;
 					this.twoHandSwing = true;
-					goto IL_1F86;
+					goto IL_2042;
 				case "Chainsaw":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -892,7 +932,7 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "ChainsawSwing");
 					this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Crowbar":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -911,7 +951,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Duster":
 					this.SetWeaponCooldown(0f);
 					this.meleeContainerAnim.speed = 2f;
@@ -924,7 +964,7 @@ public class Melee : PlayfieldObject
 					this.realArm1.enabled = false;
 					this.gc.audioHandler.Play(this.agent, "ButlerBotClean");
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "FlamingSword":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -943,11 +983,11 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "FlamingHook":
-					goto IL_1F86;
+					goto IL_2042;
 				case "Jackhammer":
-					goto IL_1F86;
+					goto IL_2042;
 				case "Knife":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -965,9 +1005,9 @@ public class Melee : PlayfieldObject
 					}
 					this.hitParticlesTr.localPosition = new Vector3(0.3f, 0f, 0f);
 					this.animClass = "Stab";
-					goto IL_1F86;
+					goto IL_2042;
 				case "KnockerMelee":
-					goto IL_1F86;
+					goto IL_2042;
 				case "PlasmaSword":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -986,7 +1026,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "PoliceBaton":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -1003,7 +1043,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Shovel":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -1022,7 +1062,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Sledgehammer":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -1041,7 +1081,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Sword":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -1060,7 +1100,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				case "Wrench":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -1077,7 +1117,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
 					this.animClass = "Swing";
-					goto IL_1F86;
+					goto IL_2042;
 				}
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
@@ -1095,7 +1135,7 @@ public class Melee : PlayfieldObject
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
 				this.animClass = "Fist";
-				IL_1F86:
+				IL_2042:
 				if (flag2)
 				{
 					this.animClass += "Lunge";

@@ -1288,9 +1288,16 @@ public class ObjectReal : PlayfieldObject
 				{
 					this.DamagedObject(damagerObject, (float)num);
 				}
-				if (!this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.localPlayer)
+				if (!this.gc.serverPlayer && this.lastHitByAgent != null && (this.lastHitByAgent.localPlayer || this.lastHitByAgent.mindControlAgent == this.gc.playerAgent))
 				{
-					this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+					if (this.lastHitByAgent.localPlayer)
+					{
+						this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.CallCmdDamageObjectNPC(this.lastHitByAgent.objectNetID, this.objectNetID, num);
+					}
 					if (this.damageImmediateOnClient)
 					{
 						this.DamagedObject(damagerObject, this.damageTotal);
@@ -1321,10 +1328,17 @@ public class ObjectReal : PlayfieldObject
 						this.damageTotal += (float)num;
 						this.DamagedObject(damagerObject, this.damageTotal);
 					}
-					if (!this.gc.serverPlayer && this.lastHitByAgent != null && (this.lastHitByAgent.localPlayer || this.lastHitByAgent.oma.mindControlled))
+					if (!this.gc.serverPlayer && this.lastHitByAgent != null && (this.lastHitByAgent.localPlayer || this.lastHitByAgent.mindControlAgent == this.gc.playerAgent))
 					{
 						this.damageThisTick += num;
-						this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+						if (this.lastHitByAgent.localPlayer)
+						{
+							this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+						}
+						else
+						{
+							this.gc.playerAgent.objectMult.CallCmdDamageObjectNPC(this.lastHitByAgent.objectNetID, this.objectNetID, num);
+						}
 						if (this.damageImmediateOnClient)
 						{
 							this.DamagedObject(damagerObject, (float)num);

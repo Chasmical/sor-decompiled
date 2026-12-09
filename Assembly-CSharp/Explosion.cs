@@ -933,21 +933,7 @@ public class Explosion : PlayfieldObject
 							{
 								this.gc.OwnCheck(this.agent, hitObject, "Explosion", 0);
 							}
-							if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
-							{
-								this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
-							}
-							if (this.agent.electronic)
-							{
-								if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
-								{
-									this.agent.statusEffects.ChangeHealth(40f);
-								}
-								else
-								{
-									this.agent.statusEffects.ChangeHealth(25f);
-								}
-							}
+							this.agent.statusEffects.RechargeRechargeable();
 						}
 					}
 					else if (this.explosionType == "FireBomb")
@@ -1019,7 +1005,10 @@ public class Explosion : PlayfieldObject
 						Vector3 position = item.itemHelperTr.position;
 						item.itemHelperTr.localPosition = Vector3.zero;
 						item.tr.rotation = rotation;
-						this.agent.objectMult.CallCmdExplosionHitObject2(item.objectNetID, this.explosionNetID, position, 300, item.tr.position);
+						if (this.damage > 0)
+						{
+							this.agent.objectMult.CallCmdExplosionHitObject2(item.objectNetID, this.explosionNetID, position, 300, item.tr.position);
+						}
 					}
 				}
 			}
@@ -1276,21 +1265,7 @@ public class Explosion : PlayfieldObject
 									}
 									if (this.agent.isPlayer == 0 || agent3.isPlayer == 0 || this.gc.pvp)
 									{
-										if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
-										{
-											this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
-										}
-										if (this.agent.electronic)
-										{
-											if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
-											{
-												this.agent.statusEffects.ChangeHealth(40f);
-											}
-											else
-											{
-												this.agent.statusEffects.ChangeHealth(25f);
-											}
-										}
+										this.agent.statusEffects.RechargeRechargeable();
 									}
 								}
 								else if (this.agent.DontHitAlignedCheck(agent3))
@@ -1323,21 +1298,7 @@ public class Explosion : PlayfieldObject
 										}
 										if (this.agent.isPlayer == 0 || agent3.isPlayer == 0 || this.gc.pvp)
 										{
-											if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
-											{
-												this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
-											}
-											if (this.agent.electronic)
-											{
-												if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
-												{
-													this.agent.statusEffects.ChangeHealth(40f);
-												}
-												else
-												{
-													this.agent.statusEffects.ChangeHealth(25f);
-												}
-											}
+											this.agent.statusEffects.RechargeRechargeable();
 										}
 									}
 									if ((this.agent.statusEffects.hasTrait("MoreDamagePowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility)) && this.damage != 200)

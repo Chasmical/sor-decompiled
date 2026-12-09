@@ -458,7 +458,14 @@ public class TwitchFunctions : MonoBehaviour
 	{
 		int num = -1;
 		int num2 = -1;
-		for (int i = (playerNum - 1) * 5; i < 5 + (playerNum - 1) * 5; i++)
+		int num3 = (playerNum - 1) * 5;
+		int num4 = 5 + (playerNum - 1) * 5;
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI.openedScrollingMenu)
+		{
+			num3 = 0;
+			num4 = 5;
+		}
+		for (int i = num3; i < num4; i++)
 		{
 			if (this.voteCount[i] != 0)
 			{
@@ -476,6 +483,10 @@ public class TwitchFunctions : MonoBehaviour
 		if (num == -1)
 		{
 			return -1;
+		}
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI.openedScrollingMenu)
+		{
+			return num;
 		}
 		return num - (playerNum - 1) * 5;
 	}

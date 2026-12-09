@@ -213,7 +213,7 @@ public class InteractionHelper : MonoBehaviour
 								if (!flag && !objectReal.lowInteractionPriority)
 								{
 									flag3 = true;
-									if (objectReal.interactable)
+									if (objectReal.interactable && !this.agent.mindControlling)
 									{
 										flag = true;
 									}
@@ -235,17 +235,13 @@ public class InteractionHelper : MonoBehaviour
 								{
 									agent = gameObject.GetComponent<ObjectSprite>().agent;
 								}
-								if (agent.isPlayer != 0 && !agent.ghost)
+								if ((agent.isPlayer != 0 || agent.employer == this.agent) && !agent.ghost)
 								{
 									agent.lowInteractionPriority = true;
 								}
 								else
 								{
 									agent.lowInteractionPriority = false;
-								}
-								if (agent.oma.mindControlled)
-								{
-									agent.lowInteractionPriority = true;
 								}
 								if (agent.dead)
 								{
@@ -691,7 +687,10 @@ public class InteractionHelper : MonoBehaviour
 						{
 							this.doorStuck = null;
 							this.doorStuckDist = 9999f;
-							this.agent.agentCollider.radius = 0.24f;
+							if (this.agent.agentSpriteTransform.localScale.x <= 1f)
+							{
+								this.agent.agentCollider.radius = 0.24f;
+							}
 							this.agent.doorStuck = 0;
 							if (this.doorStuckList.Count > 0)
 							{

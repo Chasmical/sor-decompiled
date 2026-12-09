@@ -1455,7 +1455,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						text3,
 						"#",
-						k + 1 + (this.agent.isPlayer - 1) * 5,
+						k + 1,
 						" - ",
 						this.gc.nameDB.GetName(this.smallRewardList[k].invItemName, "Item")
 					});
@@ -1474,7 +1474,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						text3,
 						"#",
-						l + 1 + (this.agent.isPlayer - 1) * 5,
+						l + 1,
 						" - ",
 						this.gc.nameDB.GetName("LevelFeeling" + this.smallLevelFeelingList[l] + "_Name", "Interface")
 					});
@@ -4619,7 +4619,7 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					text,
 					" <color=yellow>#",
-					buttonNum + 1 + (this.agent.isPlayer - 1) * 5,
+					buttonNum + 1,
 					"</color> <color=cyan>(",
 					this.gc.twitchFunctions.voteCount[buttonNum],
 					")</color>"
@@ -4639,7 +4639,7 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					text,
 					" <color=yellow>#",
-					buttonNum + 1 + (this.agent.isPlayer - 1) * 5,
+					buttonNum + 1,
 					"</color> <color=cyan>(",
 					this.gc.twitchFunctions.voteCount[buttonNum],
 					")</color>"

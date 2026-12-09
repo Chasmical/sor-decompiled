@@ -1438,7 +1438,7 @@ public class InvItem : IComparable<InvItem>
 			this.hasCharges = true;
 			this.stackable = true;
 			this.initCount = 0;
-			this.rewardCount = 1;
+			this.rewardCount = 0;
 			this.cantDropSpecificCharacter = "Demolitionist";
 			this.characterExclusiveSpecificCharacter = "Demolitionist";
 			this.cantStoreInATMMachine = true;
@@ -1531,6 +1531,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy2 = 3f;
 			this.itemValue = 40;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 8;
 			this.throwDamage = 0;
@@ -1595,6 +1596,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
 			break;
 		case "ExplosiveStimulator":
 			this.LoadItemSprite("ExplosiveStimulator");
@@ -1885,6 +1887,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 15f;
 			this.itemValue = 5;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 10;
 			this.throwDamage = 0;
@@ -2228,6 +2231,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 14f;
 			this.itemValue = 40;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 8;
 			this.throwDamage = 0;
@@ -2265,6 +2269,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
+			this.notInLoadoutMachine = true;
 			break;
 		case "Teleporter":
 			this.LoadItemSprite("Teleporter");
@@ -2399,6 +2404,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy2 = 2f;
 			this.itemValue = 40;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 8;
 			this.throwDamage = 0;
@@ -2918,6 +2924,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 6f;
 			this.itemValue = 70;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 11;
 			this.throwDamage = 0;
@@ -2933,6 +2940,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 5f;
 			this.itemValue = 50;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 8;
 			this.throwDamage = 0;
@@ -2949,6 +2957,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 2f;
 			this.itemValue = 5;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 10;
 			this.throwDamage = 0;
@@ -2963,6 +2972,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 10f;
 			this.itemValue = 100;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 15;
 			this.throwDamage = 0;
@@ -3029,6 +3039,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 7f;
 			this.itemValue = 30;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 8;
 			this.throwDamage = 0;
@@ -3056,6 +3067,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 4f;
 			this.itemValue = 30;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 8;
 			this.throwDamage = 0;
@@ -3072,6 +3084,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 10f;
 			this.itemValue = 100;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 15;
 			this.throwDamage = 0;
@@ -3086,6 +3099,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 11f;
 			this.itemValue = 80;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 15;
 			this.throwDamage = 0;
@@ -3118,6 +3132,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 8f;
 			this.itemValue = 60;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 11;
 			this.throwDamage = 0;
@@ -3133,6 +3148,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 9f;
 			this.itemValue = 100;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 15;
 			this.throwDamage = 0;
@@ -3148,6 +3164,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 9f;
 			this.itemValue = 60;
 			this.initCount = 100;
+			this.rewardCount = 200;
 			this.stackable = true;
 			this.meleeDamage = 13;
 			this.throwDamage = 0;

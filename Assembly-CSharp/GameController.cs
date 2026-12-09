@@ -1989,6 +1989,31 @@ public class GameController : MonoBehaviour
 		this.nameDB.RealAwake();
 		this.nameDB.setupNameDB = true;
 		this.menuGUI.RealAwake();
+		if (!this.dcContent && !this.freeVersion)
+		{
+			Transform transform = this.menuGUI.transform.Find("FollowButtons").transform.Find("DLCBannerButton").transform;
+			Text component = transform.Find("Text").GetComponent<Text>();
+			Image component2 = transform.Find("DLCGamepadButton").GetComponent<Image>();
+			transform.gameObject.SetActive(true);
+			if (this.consoleVersion)
+			{
+				transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, -72f);
+				component.text = this.nameDB.GetName("TooltipBuyJoy", "Interface");
+				if (this.sessionDataBig.gameLanguage != "english")
+				{
+					component.transform.localPosition = new Vector2(component.transform.localPosition.x, -74f);
+				}
+				component2.sprite = this.playerControl.buttonY;
+				ColorBlock colors = transform.GetComponent<Button>().colors;
+				colors.normalColor = Color.white;
+				transform.GetComponent<Button>().colors = colors;
+			}
+			else
+			{
+				component.gameObject.SetActive(false);
+				component2.gameObject.SetActive(false);
+			}
+		}
 		if (this.multiplayerMode)
 		{
 			base.StartCoroutine(this.WaitForRealStart());

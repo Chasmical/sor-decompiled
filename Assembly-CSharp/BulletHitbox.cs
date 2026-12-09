@@ -726,11 +726,15 @@ public class BulletHitbox : MonoBehaviour
 		int num = 0;
 		if (this.myBullet.agent != null)
 		{
-			if (this.myBullet.agent.localPlayer)
+			if (this.myBullet.agent.localPlayer || (!this.gc.serverPlayer && this.myBullet.agent.mindControlAgent == this.gc.playerAgent))
 			{
 				flag = true;
 			}
 			num = this.myBullet.agent.isPlayer;
+			if (this.myBullet.agent.mindControlAgent != null && this.myBullet.agent.mindControlAgent != this.gc.playerAgent)
+			{
+				num = -1;
+			}
 		}
 		if (fromClient && hitObject.CompareTag("AgentSprite"))
 		{
@@ -755,7 +759,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 					flag2 = false;
 				}
-				if (agent2.localPlayer && num > 0 && !flag)
+				if (agent2.localPlayer && num != 0 && !flag)
 				{
 					flag2 = false;
 				}
@@ -1033,7 +1037,7 @@ public class BulletHitbox : MonoBehaviour
 											this.gc.OwnCheck(this.myBullet.agent, hitObject, "Normal", 1);
 										}
 									}
-									if ((objectReal.destroying || objectReal.justDamaged) && this.myBullet.agent != null && num > 0 && flag)
+									if ((objectReal.destroying || objectReal.justDamaged) && this.myBullet.agent != null && num != 0 && flag)
 									{
 										this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, this.myBullet.agent);
 										if (objectReal.destroying && !objectReal.noDestroyEffects)
@@ -1113,7 +1117,14 @@ public class BulletHitbox : MonoBehaviour
 						}
 						if (!this.gc.serverPlayer && flag)
 						{
-							this.myBullet.agent.objectMult.CallCmdBulletHitObjectReal(objectReal.objectNetID, this.myBullet.bulletNetID);
+							if (this.myBullet.agent.localPlayer)
+							{
+								this.myBullet.agent.objectMult.CallCmdBulletHitObjectReal(objectReal.objectNetID, this.myBullet.bulletNetID);
+							}
+							else
+							{
+								this.gc.playerAgent.objectMult.CallCmdBulletHitObjectRealNPC(this.myBullet.agent.objectNetID, objectReal.objectNetID, this.myBullet.bulletNetID);
+							}
 						}
 					}
 				}
@@ -1139,19 +1150,19 @@ public class BulletHitbox : MonoBehaviour
 								{
 									this.myBullet.doingFakeHit = true;
 								}
-								if (!this.gc.serverPlayer && num == 0 && !agent3.localPlayer && agent3 != this.myBullet.agent)
+								if (!this.gc.serverPlayer && num == 0 && !agent3.localPlayer && this.myBullet.agent.mindControlAgent != this.gc.playerAgent && agent3 != this.myBullet.agent)
 								{
 									this.myBullet.doingFakeHit = true;
 								}
-								if (!this.gc.serverPlayer && num > 0 && !flag && !agent3.localPlayer && agent3 != this.myBullet.agent)
+								if (!this.gc.serverPlayer && num != 0 && !flag && !agent3.localPlayer && this.myBullet.agent.mindControlAgent != this.gc.playerAgent && agent3 != this.myBullet.agent)
 								{
 									this.myBullet.doingFakeHit = true;
 								}
-								if (!this.gc.serverPlayer && flag && agent3.isPlayer > 0 && !agent3.localPlayer && agent3 != this.myBullet.agent)
+								if (!this.gc.serverPlayer && flag && agent3.isPlayer > 0 && !agent3.localPlayer && this.myBullet.agent.mindControlAgent != this.gc.playerAgent && agent3 != this.myBullet.agent)
 								{
 									this.myBullet.doingFakeHit = true;
 								}
-								if (!this.gc.serverPlayer && num != 0 && !flag && agent3.isPlayer != 0 && !agent3.localPlayer && agent3 != this.myBullet.agent)
+								if (!this.gc.serverPlayer && num != 0 && !flag && agent3.isPlayer != 0 && !agent3.localPlayer && this.myBullet.agent.mindControlAgent != this.gc.playerAgent && agent3 != this.myBullet.agent)
 								{
 									this.myBullet.doingFakeHit = true;
 								}
@@ -1412,7 +1423,14 @@ public class BulletHitbox : MonoBehaviour
 								{
 									num2 *= 2;
 								}
-								this.myBullet.agent.objectMult.CallCmdBulletHitAgent(agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position);
+								if (this.myBullet.agent.localPlayer)
+								{
+									this.myBullet.agent.objectMult.CallCmdBulletHitAgent(agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position);
+								}
+								else
+								{
+									this.gc.playerAgent.objectMult.CallCmdBulletHitAgentNPC(this.myBullet.agent.objectNetID, agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position);
+								}
 							}
 						}
 					}
@@ -1455,7 +1473,14 @@ public class BulletHitbox : MonoBehaviour
 						}
 						if (!this.gc.serverPlayer && flag)
 						{
-							this.myBullet.agent.objectMult.CallCmdBulletHitItem(item.objectNetID, this.myBullet.bulletNetID);
+							if (this.myBullet.agent.localPlayer)
+							{
+								this.myBullet.agent.objectMult.CallCmdBulletHitItem(item.objectNetID, this.myBullet.bulletNetID);
+							}
+							else
+							{
+								this.gc.playerAgent.objectMult.CallCmdBulletHitItemNPC(this.myBullet.agent.objectNetID, item.objectNetID, this.myBullet.bulletNetID);
+							}
 						}
 					}
 				}
@@ -1569,7 +1594,14 @@ public class BulletHitbox : MonoBehaviour
 			myFire.DestroyMe();
 			if (!this.gc.serverPlayer && bulletLocalPlayer && flag)
 			{
-				this.myBullet.agent.objectMult.CallCmdBulletHitFire(myFire.objectNetID, this.myBullet.bulletNetID);
+				if (this.myBullet.agent.localPlayer)
+				{
+					this.myBullet.agent.objectMult.CallCmdBulletHitFire(myFire.objectNetID, this.myBullet.bulletNetID);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.CallCmdBulletHitFireNPC(this.myBullet.agent.objectNetID, myFire.objectNetID, this.myBullet.bulletNetID);
+				}
 			}
 		}
 	}

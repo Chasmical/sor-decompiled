@@ -64,7 +64,7 @@ public class Podium : ObjectReal
 	{
 		base.DetermineButtons();
 		bool flag = false;
-		if (this.interactingAgent.inventory.HasItem("MayorHat"))
+		if (this.interactingAgent.inventory.HasItem("MayorHat") || this.gc.debugMode || this.gc.debugControls)
 		{
 			this.buttons.Add("MakeSpeech");
 			flag = true;

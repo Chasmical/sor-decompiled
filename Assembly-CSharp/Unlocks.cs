@@ -1663,7 +1663,7 @@ public class Unlocks : MonoBehaviour
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Bouncer");
 			unlock8.dcUnlock = true;
-			unlock7 = new Unlock("MechTransform", "Ability", true, 0, 0, num18);
+			unlock7 = new Unlock("MechTransform", "Ability", true, 0, 0, num17);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.recommendations.Add("OilContainer");
 			unlock8.prerequisites.Add("MechPilot");
@@ -3428,6 +3428,10 @@ public class Unlocks : MonoBehaviour
 		unlock12 = this.AddUnlock(unlock11);
 		unlock12.freeItem = true;
 		unlock12.onlyInCharacterCreation = true;
+		unlock11 = new Unlock("RemoteBomb", "Item", true, 0, num7, num29);
+		unlock12 = this.AddUnlock(unlock11);
+		unlock12.freeItem = true;
+		unlock12.unavailable = true;
 		unlock11 = new Unlock("DrinkMixer", "Item", false, 0, 0, num11);
 		unlock12 = this.AddUnlock(unlock11);
 		unlock12.prerequisites.Add("Bartender");

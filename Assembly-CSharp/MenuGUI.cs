@@ -853,7 +853,16 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.gc.consoleVersion)
 		{
-			base.transform.Find("FollowButtons").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("SteamButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("WebsiteButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("Forums").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("TwitterButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("WikiButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("Discord").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("FacebookButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("DevlogButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("Troubleshooting").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("LatestDevlogButton").gameObject.SetActive(false);
 			if (!this.gc.xboxVersion)
 			{
 				base.transform.Find("GiveFeedback").gameObject.SetActive(false);
@@ -1652,6 +1661,7 @@ public class MenuGUI : MonoBehaviour
 				Color color3 = this.startNewGame.transform.Find("Text").GetComponent<Text>().color;
 				this.startNewGame.transform.Find("Text").GetComponent<Text>().color = new Color(color3.r, color3.g, color3.b, 1f);
 			}
+			base.transform.Find("FollowButtons").transform.Find("DLCBannerButton").gameObject.SetActive(false);
 		}
 		if (!this.gc.multiplayerMode)
 		{
@@ -6482,18 +6492,27 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedLoadCampaignReal(CampaignData myCampaign)
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		if (this.customContentFromMultiplayer)
+		if (!this.gc.dcContent && (myCampaign.character == "Guard" || myCampaign.character == "Bouncer" || myCampaign.character == "Alien" || myCampaign.character == "Courier" || myCampaign.character == "MechPilot" || myCampaign.character == "Demolitionist" || myCampaign.character2 == "Guard" || myCampaign.character2 == "Bouncer" || myCampaign.character2 == "Alien" || myCampaign.character2 == "Courier" || myCampaign.character2 == "MechPilot" || myCampaign.character2 == "Demolitionist" || myCampaign.character3 == "Guard" || myCampaign.character3 == "Bouncer" || myCampaign.character3 == "Alien" || myCampaign.character3 == "Courier" || myCampaign.character3 == "MechPilot" || myCampaign.character3 == "Demolitionist" || myCampaign.character4 == "Guard" || myCampaign.character4 == "Bouncer" || myCampaign.character4 == "Alien" || myCampaign.character4 == "Courier" || myCampaign.character4 == "MechPilot" || myCampaign.character4 == "Demolitionist"))
 		{
-			this.gc.sessionDataBig.multChunkPackData = null;
-			this.gc.sessionDataBig.multCampaignData = myCampaign;
-			this.SetMultCustomContentText();
-			this.CloseCampaignMenu();
-			this.CloseCustomContentMenu();
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "RequiresCharacterDLC";
+			this.OpenNotification();
 		}
 		else
 		{
-			this.OpenCharSelect("QuickStart", myCampaign);
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+			if (this.customContentFromMultiplayer)
+			{
+				this.gc.sessionDataBig.multChunkPackData = null;
+				this.gc.sessionDataBig.multCampaignData = myCampaign;
+				this.SetMultCustomContentText();
+				this.CloseCampaignMenu();
+				this.CloseCustomContentMenu();
+			}
+			else
+			{
+				this.OpenCharSelect("QuickStart", myCampaign);
+			}
 		}
 	}
 
@@ -13276,6 +13295,11 @@ public class MenuGUI : MonoBehaviour
 		Application.OpenURL("https://steamcommunity.com/app/512900/workshop/");
 	}
 
+	public void PressedDLCBannerButton()
+	{
+		Application.OpenURL("https://store.steampowered.com/app/1285810/Streets_of_Rogue_Character_Pack/");
+	}
+
 	public void TextChangedHostName()
 	{
 		if (this.gc.linuxVersion)
@@ -13458,6 +13482,11 @@ public class MenuGUI : MonoBehaviour
 				if (((this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 1)) || (!this.titleScreen && (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 2)) || (!this.titleScreen && (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 3)) || (!this.titleScreen && (this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 4)))
 				{
 					this.SelectButton();
+				}
+				if (this.gc.consoleVersion && this.titleScreen && this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UIExtra2") && this.curSelected != null && (this.curSelected.name == "ResumeGame" || this.curSelected.name == "StartNewGame" || this.curSelected.name == "SettingsButton" || this.curSelected.name == "ReadThisButton" || this.curSelected.name == "GiveFeedback" || this.curSelected.name == "Quit"))
+				{
+					Debug.Log("Pressed DLC Purchase");
+					this.gc.consoleFunctions.BuyDLC();
 				}
 				if (num == 0 || num == 2)
 				{
