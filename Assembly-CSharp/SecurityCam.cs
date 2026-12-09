@@ -516,6 +516,7 @@ public class SecurityCam : ObjectReal
 	public void SwitchOff()
 	{
 		this.RemoveParticles(true, false);
+		this.gc.audioHandler.Stop(this, "SecurityCamTurn");
 		for (int i = 0; i < this.turrets.Count; i++)
 		{
 			this.turrets[i].opponent = null;

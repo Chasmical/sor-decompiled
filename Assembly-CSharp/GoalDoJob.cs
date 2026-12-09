@@ -72,7 +72,7 @@ public class GoalDoJob : Goal
 					this.agent.SetTraversable("AttackingDangerousObject");
 				}
 				GoalPathToObject goalPathToObject = new GoalPathToObject();
-				goalPathToObject.pathToObject = this.agent.assignedAgent.assignedObjectReal;
+				goalPathToObject.pathToObject = this.agent.assignedAgent.assignedObjectReal.objectAgent;
 				this.brain.AddSubgoal(this, goalPathToObject);
 			}
 			else

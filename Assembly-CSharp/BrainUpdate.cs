@@ -495,8 +495,11 @@ public class BrainUpdate : MonoBehaviour
 									this.agent.relationships.LastSaw(agent5);
 								}
 							}
-							this.GoalArbitrate();
-							this.brain.Goals[0].Process();
+							if (this.gc.loadComplete)
+							{
+								this.GoalArbitrate();
+								this.brain.Goals[0].Process();
+							}
 						}
 						else if (this.agent.objectMultExtra.hidden)
 						{

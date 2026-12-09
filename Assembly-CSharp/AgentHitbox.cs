@@ -3040,7 +3040,7 @@ public class AgentHitbox : MonoBehaviour
 						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num);
 					}
 				}
-				if ((agent.underBox || agent.invisible) && !this.agent.ghost)
+				if (agent.underBox && !this.agent.ghost)
 				{
 					string rel = this.agent.relationships.GetRel(agent);
 					if (!this.agent.sleeping && !this.agent.dead && (rel == "Hateful" || rel == "Annoyed" || (rel == "Neutral" && this.agent.objectMult.modProtectsProperty > 0)))

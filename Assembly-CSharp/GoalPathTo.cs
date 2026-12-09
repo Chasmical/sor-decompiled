@@ -26,10 +26,10 @@ public class GoalPathTo : Goal
 		{
 			this.agent.pathing = 1;
 		}
-		if (Vector2.Distance(this.agent.tr.position, this.pathToPosition) <= 0.64f)
+		if (Vector2.Distance(this.agent.tr.position, this.pathToPosition) <= 0.72f)
 		{
 			base.SetGoalState("Completed");
-			if (this.agent.wanderFarDest != Vector3.zero && Vector2.Distance(this.agent.tr.position, this.agent.wanderFarDest) <= 0.64f)
+			if (this.agent.wanderFarDest != Vector3.zero && Vector2.Distance(this.agent.tr.position, this.agent.wanderFarDest) <= 0.72f)
 			{
 				this.agent.wanderFarDest = Vector3.zero;
 			}

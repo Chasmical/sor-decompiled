@@ -2558,22 +2558,18 @@ public class SpawnerMain : MonoBehaviour
 				break;
 			case "Gas":
 				danger2.dangerHate = 5;
-				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			case "BadMusic1":
 				danger2.dangerHate = 5;
-				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			case "BadMusic2":
 				danger2.dangerHate = 5;
-				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			case "Fire":
 				danger2.dangerHate = 5;
-				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			case "Prison":

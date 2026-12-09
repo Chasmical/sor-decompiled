@@ -1942,18 +1942,29 @@ public class InvInterface : MonoBehaviour
 					this.tooltipText2[num].text = this.gc.nameDB.GetName(this.useOnType, "Interface");
 					this.tooltipButtonImageCanvas[num].enabled = true;
 					this.tooltipButtonImageCanvas2[num].enabled = false;
-					this.tooltipButtonImageCanvas3[num].enabled = false;
+					this.tooltipButtonImageCanvas3[num].enabled = true;
 				}
 				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
+				this.tooltipText4[num].text = this.dropItem;
 			}
 			else if (invSlot.slotType == "UseOn")
 			{
-				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipButtonImageCanvas[num].enabled = false;
-				this.tooltipButtonImageCanvas2[num].enabled = false;
-				this.tooltipButtonImageCanvas3[num].enabled = false;
+				if (this.mainGUI.agent.controllerType == "Keyboard")
+				{
+					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText4[num].text = this.dropItem;
+					this.tooltipButtonImageCanvas[num].enabled = false;
+					this.tooltipButtonImageCanvas2[num].enabled = false;
+					this.tooltipButtonImageCanvas3[num].enabled = false;
+				}
+				else
+				{
+					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText4[num].text = this.dropItem;
+					this.tooltipButtonImageCanvas[num].enabled = false;
+					this.tooltipButtonImageCanvas2[num].enabled = false;
+					this.tooltipButtonImageCanvas3[num].enabled = true;
+				}
 			}
 			if (invItem.CantDrop(this.mainGUI.agent))
 			{

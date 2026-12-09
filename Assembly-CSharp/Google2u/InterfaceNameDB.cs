@@ -118,7 +118,7 @@ namespace Google2u
 			"JukeboxPlay", "HackJukebox", "ShuttingDown", "HackPowerBox", "ShutDownPowerBox", "FourPlayerCameraButton_Instr", "PoolRewards1", "PoolRewards2", "PoolRewards3", "PoolTraits1",
 			"PoolTraits2", "PoolTraits3", "AddToPool", "RemoveFromPool", "TrackpadModeButton", "TrackpadModeButton_Instr", "ShowPlayerIdentifierButton", "ShowPlayerIdentifierButton_Instr", "TimerOnButton", "TimerOnButton_Instr",
 			"TurnOffGas", "AllFollow", "DeactivateHelmet", "BlowUpHelmet", "TamperRobotAim", "ThreatenLeaveTown", "AskLeaveTown", "KillPointsRival", "IndirectlyKillRival", "MultMsg_CompletedQuest2Everyone",
-			"AutoAimButton", "AutoAimButton_Instr", "Deactivate", "AdministerTreatment"
+			"AutoAimButton", "AutoAimButton_Instr", "Deactivate", "AdministerTreatment", "BorderlessWindowButton", "BorderlessWindowButton_Instr", "gfg"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1294,7 +1294,10 @@ namespace Google2u
 			AutoAimButton,
 			AutoAimButton_Instr,
 			Deactivate,
-			AdministerTreatment
+			AdministerTreatment,
+			BorderlessWindowButton,
+			BorderlessWindowButton_Instr,
+			gfg
 		}
 	}
 }

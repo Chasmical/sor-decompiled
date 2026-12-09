@@ -2649,7 +2649,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = this.settingsGraphicsContent.transform.Find("ResolutionButton").GetComponent<Selectable>();
 		this.instructionText = this.settingsGraphics.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
-		this.curNumChoices = 7f;
+		this.curNumChoices = 8f;
 		this.curScrollBar = this.settingsGraphics.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		this.SetLightingTypeText();
@@ -10005,6 +10005,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Graphics";
 			break;
 		case "VSyncButton":
+			text = "BorderlessWindowButton";
+			text2 = "Graphics";
+			break;
+		case "BorderlessWindowButton":
 			text = "ResetDefaultsButtonGraphics";
 			text2 = "Graphics";
 			break;
@@ -10991,8 +10995,12 @@ public class MenuGUI : MonoBehaviour
 			text = "LightingButton";
 			text2 = "Graphics";
 			break;
-		case "ResetDefaultsButtonGraphics":
+		case "BorderlessWindowButton":
 			text = "VSyncButton";
+			text2 = "Graphics";
+			break;
+		case "ResetDefaultsButtonGraphics":
+			text = "BorderlessWindowButton";
 			text2 = "Graphics";
 			break;
 		case "DoneButtonGraphics":

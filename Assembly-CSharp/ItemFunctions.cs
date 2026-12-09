@@ -1317,7 +1317,12 @@ public class ItemFunctions
 						invItem4.SetupDetails(false);
 						if (otherItem.invItemName == "Syringe")
 						{
+							invItem4.contents.Clear();
 							invItem4.contents.Add(otherItem.contents[0]);
+							if (this.gc.syringesIdentified.Contains(otherItem.contents[0]) || agent.statusEffects.hasTrait("IdentifyScience") || otherItem.identifiedContents)
+							{
+								invItem4.identifiedContents = true;
+							}
 						}
 						else if (otherItem.itemType == "Consumable" && otherItem.Categories.Contains("Drugs"))
 						{

@@ -1737,7 +1737,27 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
+			Vector3 position = this.tr.position;
+			if (this.objectName == "Door")
+			{
+				if (this.direction == "N")
+				{
+					position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
+				}
+				else if (this.direction == "S")
+				{
+					position = new Vector3(this.tr.position.x, this.tr.position.y + 0.4f, this.tr.position.z);
+				}
+				else if (this.direction == "E")
+				{
+					position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+				}
+				else if (this.direction == "W")
+				{
+					position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+				}
+			}
+			this.objectAgent = this.gc.spawnerMain.SpawnAgent(position, this, "ObjectAgent", this);
 			base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 			this.hasObjectAgent = true;
 		}

@@ -917,7 +917,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.agentHitboxScript.wholeBodyMode = 0;
 					agent2.melee.successfullySleepKilled = true;
 				}
-				if (agent2.melee.mustDoBackstab && num != 200f)
+				if ((agent2.melee.mustDoBackstab && num != 200f) || (agent2.statusEffects.hasTrait("Backstabber") && ((agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee) || agent.frozen) && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead))
 				{
 					agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 					if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall"))
@@ -2514,7 +2514,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (myItem.itemType == "WeaponMelee")
 			{
-				moneyAmtFloat *= (float)myItem.invItemCount / 100f;
+				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.initCount;
 				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
 				{
 					moneyAmtFloat = (float)moneyAmt * 0.3f;
@@ -2523,21 +2523,21 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (myItem.isArmor)
 			{
-				moneyAmtFloat *= (float)myItem.invItemCount / 100f;
+				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.initCount;
 				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
 				{
 					moneyAmtFloat = (float)moneyAmt * 0.3f;
 				}
-				moneyAmtFloat += (float)(myItem.contents.Count * 30);
+				moneyAmtFloat += (float)Mathf.Clamp((myItem.contents.Count - 1) * 30, 0, 100);
 			}
 			else if (myItem.isArmorHead)
 			{
-				moneyAmtFloat *= (float)myItem.invItemCount / 100f;
+				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.initCount;
 				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
 				{
 					moneyAmtFloat = (float)moneyAmt * 0.3f;
 				}
-				moneyAmtFloat += (float)(myItem.contents.Count * 30);
+				moneyAmtFloat += (float)Mathf.Clamp((myItem.contents.Count - 1) * 30, 0, 100);
 			}
 		}
 		return moneyAmtFloat;
@@ -2819,167 +2819,227 @@ public class PlayfieldObject : NetworkBehaviour
 		do
 		{
 			yield return new WaitForFixedUpdate();
-			if (!myAgent.interactionHelper.TriggerList.Contains(this.objectSprite.go) && !myAgent.interactionHelper.interactingFar)
+			try
 			{
-				stoppedOperating = true;
-			}
-			if (myAgent.interactionHelper.interactingFar)
-			{
-				Vector3 vector = myAgent.agentCamera.originalCamera.WorldToScreenPoint(myAgent.tr.position);
-				if (!this.gc.splitScreen)
+				if (!myAgent.interactionHelper.TriggerList.Contains(this.objectSprite.go) && !myAgent.interactionHelper.interactingFar)
 				{
-					if (vector.x < 0f || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
-					{
-						stoppedOperating = true;
-					}
+					stoppedOperating = true;
 				}
-				else if (this.gc.coopMode)
+				if (myAgent.interactionHelper.interactingFar)
 				{
-					if (myAgent.isPlayer == 1)
+					Vector3 vector = myAgent.agentCamera.originalCamera.WorldToScreenPoint(myAgent.tr.position);
+					if (!this.gc.splitScreen)
 					{
-						if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
+						if (vector.x < 0f || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
 						{
 							stoppedOperating = true;
 						}
 					}
-					else if (myAgent.isPlayer == 2 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height))
+					else if (this.gc.coopMode)
+					{
+						if (myAgent.isPlayer == 1)
+						{
+							if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
+							{
+								stoppedOperating = true;
+							}
+						}
+						else if (myAgent.isPlayer == 2 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height))
+						{
+							stoppedOperating = true;
+						}
+					}
+					else if (myAgent.isPlayer == 1)
+					{
+						if (vector.x < 0f || vector.y < (float)(Screen.height / 2) || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
+						{
+							stoppedOperating = true;
+						}
+					}
+					else if (myAgent.isPlayer == 2)
+					{
+						if (vector.x < (float)(Screen.width / 2) || vector.y < (float)(Screen.height / 2) || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
+						{
+							stoppedOperating = true;
+						}
+					}
+					else if (myAgent.isPlayer == 3)
+					{
+						if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)(Screen.height / 2))
+						{
+							stoppedOperating = true;
+						}
+					}
+					else if (myAgent.isPlayer == 4 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)(Screen.height / 2)))
 					{
 						stoppedOperating = true;
 					}
 				}
-				else if (myAgent.isPlayer == 1)
-				{
-					if (vector.x < 0f || vector.y < (float)(Screen.height / 2) || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
-					{
-						stoppedOperating = true;
-					}
-				}
-				else if (myAgent.isPlayer == 2)
-				{
-					if (vector.x < (float)(Screen.width / 2) || vector.y < (float)(Screen.height / 2) || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
-					{
-						stoppedOperating = true;
-					}
-				}
-				else if (myAgent.isPlayer == 3)
-				{
-					if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)(Screen.height / 2))
-					{
-						stoppedOperating = true;
-					}
-				}
-				else if (myAgent.isPlayer == 4 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)(Screen.height / 2)))
+				if (!this.objectSprite.meshRenderer.enabled && this.playfieldObjectType != "Agent")
 				{
 					stoppedOperating = true;
 				}
-			}
-			if (!this.objectSprite.meshRenderer.enabled && this.playfieldObjectType != "Agent")
-			{
-				stoppedOperating = true;
-			}
-			if (this.interactingAgent != myAgent)
-			{
-				stoppedOperating = true;
-			}
-			if (myObjectReal != null && myObjectReal.startedFlashing)
-			{
-				stoppedOperating = true;
-			}
-			if (this.playfieldObjectAgent != null && this.playfieldObjectAgent.dead)
-			{
-				stoppedOperating = true;
-			}
-			timeToUnlock -= Time.deltaTime;
-			timeToOwnCheck -= Time.deltaTime;
-			if (timeToOwnCheck <= 0f)
-			{
-				if (makeNoise && myAgent.prisoner == 0)
+				if (this.interactingAgent != myAgent)
 				{
-					this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.5f, null, null, myAgent);
+					stoppedOperating = true;
 				}
-				if (this.objectName == "Slave")
+				if (myObjectReal != null && myObjectReal.startedFlashing)
 				{
-					Agent agent = (Agent)this;
-					if (this.gc.serverPlayer)
-					{
-						base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent.operatingAgent));
-					}
-					else
-					{
-						myAgent.objectMult.CallCmdOwnCheckSlaveOwners(agent.objectNetID);
-					}
+					stoppedOperating = true;
 				}
-				else if (barType == "Enslaving")
+				if (this.playfieldObjectAgent != null && this.playfieldObjectAgent.dead)
 				{
-					Agent agent2 = (Agent)this;
-					this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					stoppedOperating = true;
+				}
+				timeToUnlock -= Time.deltaTime;
+				timeToOwnCheck -= Time.deltaTime;
+				if (timeToOwnCheck <= 0f)
+				{
+					if (makeNoise && myAgent.prisoner == 0)
 					{
-						Agent agent3 = this.gc.agentList[i];
-						if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
+						this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.5f, null, null, myAgent);
+					}
+					if (this.objectName == "Slave")
+					{
+						Agent agent = (Agent)this;
+						if (this.gc.serverPlayer)
 						{
-							string rel = agent3.relationships.GetRel(myAgent);
-							if (rel == "Neutral" && agent3.relationships.RelDic[myAgent.UID].hasLOS)
+							base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent.operatingAgent));
+						}
+						else
+						{
+							myAgent.objectMult.CallCmdOwnCheckSlaveOwners(agent.objectNetID);
+						}
+					}
+					else if (barType == "Enslaving")
+					{
+						Agent agent2 = (Agent)this;
+						this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
+						for (int i = 0; i < this.gc.agentList.Count; i++)
+						{
+							Agent agent3 = this.gc.agentList[i];
+							if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
 							{
-								agent3.relationships.SetStrikes(myAgent, 2);
+								string rel = agent3.relationships.GetRel(myAgent);
+								if (rel == "Neutral" && agent3.relationships.RelDic[myAgent.UID].hasLOS)
+								{
+									agent3.relationships.SetStrikes(myAgent, 2);
+								}
 							}
 						}
 					}
+					else
+					{
+						this.gc.OwnCheck(myAgent, this.go, "Normal", 0);
+					}
+					timeToOwnCheck = 0.1f;
 				}
-				else
+				float num = timeToUnlock / originalTimeToUnlock;
+				myAgent.operatingBar.dTr.localScale = new Vector3(num, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
+				if (this.firstTicks > 40 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
 				{
-					this.gc.OwnCheck(myAgent, this.go, "Normal", 0);
+					stoppedOperating = true;
 				}
-				timeToOwnCheck = 0.1f;
+				if (myAgent.mainGUI.showingInterface || myAgent.mainGUI.invInterface.draggedItem.activeSelf)
+				{
+					stoppedOperating = true;
+				}
+				this.firstTicks++;
 			}
-			float operatingBarLength = timeToUnlock / originalTimeToUnlock;
-			myAgent.operatingBar.dTr.localScale = new Vector3(operatingBarLength, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
-			if (this.firstTicks > 40 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
+			catch
 			{
+				Debug.LogError("Operating Bar Error");
 				stoppedOperating = true;
 			}
-			if (myAgent.mainGUI.showingInterface || myAgent.mainGUI.invInterface.draggedItem.activeSelf)
+			if (stoppedOperating)
 			{
-				stoppedOperating = true;
+				break;
 			}
-			this.firstTicks++;
 		}
-		while (!stoppedOperating && timeToUnlock > 0f);
-		if (!stoppedOperating)
+		while (timeToUnlock > 0f);
+		try
 		{
-			if (this.operatingBarType == "Hacking")
+			if (!stoppedOperating)
 			{
-				this.gc.audioHandler.Play(myAgent, "OperatingElectronicsSuccess");
+				if (this.operatingBarType == "Hacking")
+				{
+					this.gc.audioHandler.Play(myAgent, "OperatingElectronicsSuccess");
+				}
+				this.gc.sessionData.endStats[myAgent.isPlayer].itemsUsed++;
+				this.FinishedOperating();
 			}
-			this.gc.sessionData.endStats[myAgent.isPlayer].itemsUsed++;
-			this.FinishedOperating();
+			else
+			{
+				this.firstTicks = 50;
+				this.StopInteraction();
+				myAgent.StopInteraction();
+				this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", this.gc.nameDB.GetName("Canceled", "Interface"));
+				if (this.operatingBarType == "Arresting")
+				{
+					Agent agent4 = (Agent)this;
+					agent4.agentInteractions.CancelArrest(agent4);
+				}
+				else if (this.operatingBarType == "Enslaving")
+				{
+					Agent agent5 = (Agent)this;
+					agent5.agentInteractions.CancelEnslave(agent5);
+				}
+			}
+			this.gc.audioHandler.StopOnClients(myAgent, "Operating");
+			this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
+			myAgent.NetworkisOperating = false;
+			if (!this.gc.serverPlayer)
+			{
+				myAgent.objectMult.CallCmdStopOperating();
+			}
+			myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
+			this.firstTicks = 0;
 		}
-		else
+		catch
 		{
-			this.firstTicks = 50;
-			this.StopInteraction();
-			myAgent.StopInteraction();
-			this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", this.gc.nameDB.GetName("Canceled", "Interface"));
-			if (this.operatingBarType == "Arresting")
+			try
 			{
-				Agent agent4 = (Agent)this;
-				agent4.agentInteractions.CancelArrest(agent4);
+				Debug.LogError("Operating Bar Error 2");
+				this.firstTicks = 50;
+				this.StopInteraction();
+				myAgent.StopInteraction();
+				this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", this.gc.nameDB.GetName("Canceled", "Interface"));
+				if (this.operatingBarType == "Arresting")
+				{
+					Agent agent6 = (Agent)this;
+					agent6.agentInteractions.CancelArrest(agent6);
+				}
+				else if (this.operatingBarType == "Enslaving")
+				{
+					Agent agent7 = (Agent)this;
+					agent7.agentInteractions.CancelEnslave(agent7);
+				}
+				this.gc.audioHandler.StopOnClients(myAgent, "Operating");
+				this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
+				myAgent.NetworkisOperating = false;
+				if (!this.gc.serverPlayer)
+				{
+					myAgent.objectMult.CallCmdStopOperating();
+				}
+				myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
+				this.firstTicks = 0;
 			}
-			else if (this.operatingBarType == "Enslaving")
+			catch
 			{
-				Agent agent5 = (Agent)this;
-				agent5.agentInteractions.CancelEnslave(agent5);
+				Debug.LogError("Error in Operating Bar 3");
+				this.gc.audioHandler.StopOnClients(myAgent, "Operating");
+				this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
+				myAgent.NetworkisOperating = false;
+				if (!this.gc.serverPlayer)
+				{
+					myAgent.objectMult.CallCmdStopOperating();
+				}
+				myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
+				this.firstTicks = 0;
+				this.StopInteraction();
+				myAgent.StopInteraction();
 			}
 		}
-		this.gc.audioHandler.StopOnClients(myAgent, "Operating");
-		this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
-		myAgent.NetworkisOperating = false;
-		if (!this.gc.serverPlayer)
-		{
-			myAgent.objectMult.CallCmdStopOperating();
-		}
-		myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
-		this.firstTicks = 0;
 		yield break;
 	}
 

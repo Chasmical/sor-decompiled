@@ -520,7 +520,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						}
 						else if (Input.GetKey("left shift"))
 						{
-							if (this.slotType != "Chest" && this.slotType != "NPCChest" && this.slotType != "UseOn")
+							if (this.slotType != "Chest" && this.slotType != "NPCChest")
 							{
 								if (InvSlot.autoSort)
 								{
@@ -579,7 +579,22 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			else if (this.slotType == "UseOn" && this.invInterface.draggedInvItem == null)
 			{
-				this.UseOnSlot();
+				if (Input.GetKey("left shift"))
+				{
+					if (InvSlot.autoSort)
+					{
+						invDatabase.DropItem(this.database.newUsableItemList[this.slotNumber]);
+					}
+					else
+					{
+						invDatabase.DropItem(this.slotNumber);
+					}
+					this.invInterface.HideTooltip();
+				}
+				else
+				{
+					this.UseOnSlot();
+				}
 			}
 			else if (this.slotType == "Chest" && this.invInterface.draggedInvItem == null)
 			{
@@ -1359,6 +1374,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							if (this.database.newUsableItemList[this.slotNumber].invItemName != null)
 							{
 							}
+							if (this.database.newUsableItemList[this.slotNumber].invItemName != null && !this.database.newUsableItemList[this.slotNumber].CantDrop(this.agent))
+							{
+								this.database.DropItem(this.item);
+							}
 						}
 						else if (this.curItemList[this.slotNumber].invItemName != null && !this.curItemList[this.slotNumber].CantDrop(this.agent))
 						{
@@ -1546,7 +1565,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 	}
 
-	public void SortItems()
+	public void SortItems(bool doToolbar)
 	{
 		this.database.sortedItemList.Clear();
 		this.toolbarItems.Clear();
@@ -1565,12 +1584,15 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		this.armorHeadItems.Clear();
 		this.questItems.Clear();
 		this.junkItems.Clear();
-		for (int i = 0; i < this.database.InvItemList.Count; i++)
+		if (doToolbar)
 		{
-			InvItem invItem = this.database.InvItemList[i];
-			if (invItem.invItemName != null && invItem.invItemName != string.Empty && invItem.autoSortToolbarSlot != -1)
+			for (int i = 0; i < this.database.InvItemList.Count; i++)
 			{
-				this.toolbarItems.Add(invItem);
+				InvItem invItem = this.database.InvItemList[i];
+				if (invItem.invItemName != null && invItem.invItemName != string.Empty && invItem.autoSortToolbarSlot != -1)
+				{
+					this.toolbarItems.Add(invItem);
+				}
 			}
 		}
 		for (int j = 0; j < this.database.InvItemList.Count; j++)
@@ -1578,7 +1600,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			InvItem invItem2 = this.database.InvItemList[j];
 			if (invItem2.invItemName != null && invItem2.invItemName != string.Empty && !this.toolbarItems.Contains(invItem2))
 			{
-				if (invItem2.goesInToolbar)
+				if (invItem2.goesInToolbar && doToolbar)
 				{
 					if (this.toolbarItems.Count < 5)
 					{
@@ -1644,6 +1666,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						this.junkItems.Add(invItem2);
 					}
+					else if (invItem2.goesInToolbar && !doToolbar)
+					{
+						this.useItems.Add(invItem2);
+						this.nonUseItems.Remove(invItem2);
+					}
 				}
 			}
 		}
@@ -1652,31 +1679,34 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			this.database.sortedItemList.Add(this.blankItem);
 		}
 		int num = 20;
-		for (int l = 0; l < 5; l++)
+		if (doToolbar)
 		{
-			bool flag = false;
-			foreach (InvItem invItem3 in this.toolbarItems)
+			for (int l = 0; l < 5; l++)
 			{
-				if (invItem3.autoSortToolbarSlot == l)
+				bool flag = false;
+				foreach (InvItem invItem3 in this.toolbarItems)
 				{
-					flag = true;
-					this.database.sortedItemList[num] = invItem3;
-					break;
-				}
-			}
-			if (!flag)
-			{
-				foreach (InvItem invItem4 in this.toolbarItems)
-				{
-					if (invItem4.autoSortToolbarSlot == -1)
+					if (invItem3.autoSortToolbarSlot == l)
 					{
-						invItem4.autoSortToolbarSlot = l;
-						this.database.sortedItemList[num] = invItem4;
+						flag = true;
+						this.database.sortedItemList[num] = invItem3;
 						break;
 					}
 				}
+				if (!flag)
+				{
+					foreach (InvItem invItem4 in this.toolbarItems)
+					{
+						if (invItem4.autoSortToolbarSlot == -1)
+						{
+							invItem4.autoSortToolbarSlot = l;
+							this.database.sortedItemList[num] = invItem4;
+							break;
+						}
+					}
+				}
+				num++;
 			}
-			num++;
 		}
 		num = 0;
 		for (int m = 0; m < this.useItems.Count; m++)
@@ -1798,7 +1828,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			if (InvSlot.autoSort && !this.database.invItemListCreated && this.database.InvItemList != null)
 			{
-				this.SortItems();
+				this.SortItems(true);
 			}
 			if (this.curItemList.Count == 0)
 			{
@@ -1996,12 +2026,16 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		else if (this.slotType == "UseOn")
 		{
+			if (InvSlot.autoSort && !this.database.invItemListCreated && this.database.InvItemList != null)
+			{
+				this.SortItems(false);
+			}
 			if (!this.database.usableItemListCreated)
 			{
 				this.database.newUsableItemList.Clear();
 				List<InvItem> list = new List<InvItem>();
 				List<InvItem> list2 = new List<InvItem>();
-				foreach (InvItem invItem in this.database.InvItemList)
+				foreach (InvItem invItem in this.curItemList)
 				{
 					if (invItem.invItemName != null)
 					{

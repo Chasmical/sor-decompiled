@@ -6827,7 +6827,7 @@ public class Agent : PlayfieldObject
 			}
 			break;
 		case "NoDoors":
-			num13 = num | num2 | num3 | num9 | num5 | num8 | num10 | num11;
+			num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
 			break;
 		case "AttackingDangerousObject":
 			num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11 | num12;
@@ -6910,7 +6910,7 @@ public class Agent : PlayfieldObject
 		bool flag3 = otherAgent.statusEffects.hasTrait("DontHitAligned");
 		relStatus relCode = this.relationships.GetRelCode(otherAgent);
 		relStatus relCode2 = otherAgent.relationships.GetRelCode(this);
-		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")) && ((otherAgent.killForQuest == null && (relCode != relStatus.Hostile || otherAgent.isPlayer != 0) && (relCode2 != relStatus.Hostile || this.isPlayer != 0)) || (this.isPlayer != 0 && otherAgent.isPlayer != 0)))
+		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")) && ((otherAgent.killForQuest == null && (relCode != relStatus.Hostile || this.isPlayer != 0) && (relCode2 != relStatus.Hostile || otherAgent.isPlayer != 0)) || (this.isPlayer != 0 && otherAgent.isPlayer != 0)))
 		{
 			return false;
 		}

@@ -768,7 +768,7 @@ public class InvDatabase : MonoBehaviour
 							invItem4.ItemSetup(false);
 							if (!invItem4.CantDrop(agent) && !invItem4.permanentHeadPiece && !invItem4.notInLoadoutMachine)
 							{
-								if (invItem4.itemType == "WeaponProjectile" || invItem4.itemType == "WeaponMelee")
+								if (invItem4.itemType == "WeaponProjectile" || invItem4.itemType == "WeaponMelee" || invItem4.isArmor || invItem4.isArmorHead)
 								{
 									invItem4.invItemCount = invItem4.initCount;
 								}
