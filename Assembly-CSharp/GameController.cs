@@ -1866,18 +1866,18 @@ public class GameController : MonoBehaviour
 			{
 				this.player2Joy = true;
 			}
-			if (this.sessionDataBig.lightingType == "Med")
-			{
-				this.lightingType = "Med";
-			}
-			else if (this.sessionDataBig.lightingType == "None")
-			{
-				this.lightingType = "None";
-			}
-			else
-			{
-				this.lightingType = "Full";
-			}
+		}
+		if (this.sessionDataBig.lightingType == "Med")
+		{
+			this.lightingType = "Med";
+		}
+		else if (this.sessionDataBig.lightingType == "None")
+		{
+			this.lightingType = "None";
+		}
+		else
+		{
+			this.lightingType = "Full";
 		}
 	}
 

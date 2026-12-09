@@ -2180,8 +2180,8 @@ public class SpawnerMain : MonoBehaviour
 			if (fire3.startingChunkReal == null)
 			{
 				fire3.startingChunkReal = this.gc.loadLevel.staticChunk;
-				fire3.hasStartingChunkReal = true;
 			}
+			fire3.hasStartingChunkReal = true;
 			if (oilFire)
 			{
 				fire3.oilFireTime = 2;
@@ -2270,17 +2270,24 @@ public class SpawnerMain : MonoBehaviour
 						break;
 					}
 				}
-				if (fire3.startingChunkReal.description == "Factory" || fire3.startingChunkReal.description == "Hideout")
+				if (fire3.startingChunkReal != null)
 				{
-					flag7 = false;
-					try
+					if (fire3.startingChunkReal.description == "Factory" || fire3.startingChunkReal.description == "Hideout")
 					{
-						Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+						flag7 = false;
+						try
+						{
+							Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+						}
+						catch
+						{
+							Debug.LogError("Fire SpawnDanger Error 4: " + fire3);
+						}
 					}
-					catch
-					{
-						Debug.LogError("Fire SpawnDanger Error 4: " + fire3);
-					}
+				}
+				else
+				{
+					fire3.hasStartingChunkReal = false;
 				}
 				fire3.getOut = true;
 				if (fire3.startingChunk != 0)
@@ -2294,7 +2301,7 @@ public class SpawnerMain : MonoBehaviour
 					}
 				}
 			}
-			if (flag7)
+			if (flag7 && fire3.startingChunkReal != null)
 			{
 				try
 				{
@@ -2307,6 +2314,10 @@ public class SpawnerMain : MonoBehaviour
 				{
 					Debug.LogError("Fire SpawnDanger Error 5: " + fire3);
 				}
+			}
+			else
+			{
+				fire3.hasStartingChunkReal = false;
 			}
 			if (!noObject)
 			{
@@ -2382,6 +2393,10 @@ public class SpawnerMain : MonoBehaviour
 		if (gas.startingChunkReal != null)
 		{
 			gas.hasStartingChunkReal = true;
+		}
+		else
+		{
+			gas.hasStartingChunkReal = false;
 		}
 		bool flag = true;
 		for (int i = 0; i < this.gc.dangerList.Count; i++)

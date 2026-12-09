@@ -497,7 +497,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.inventory.RechargeItem(myWeapon, true);
 		}
-		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && (!this.agent.objectMultExtraVars.superSpecialAbility || !(this.agent.agentName == "Firefighter") || !(myWeapon.invItemName == "WaterCannon")))
+		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && ((!this.agent.objectMultExtraVars.superSpecialAbility && this.agent.isPlayer != 0) || !this.agent.firefighter || !(myWeapon.invItemName == "WaterCannon")))
 		{
 			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
 			{

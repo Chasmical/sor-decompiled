@@ -9584,7 +9584,8 @@ public class Agent : PlayfieldObject
 						for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 						{
 							Agent agent = this.gc.activeBrainAgentList[i];
-							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
+							relStatus relCode = agent.relationships.GetRelCode(this);
+							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
 							{
 								list.Add(agent);
 							}

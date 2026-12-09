@@ -816,6 +816,11 @@ public class Door : ObjectReal
 			}
 			else
 			{
+				if (this.doorType == "DoorNoEntry")
+				{
+					this.buttons.Add("Open");
+					this.buttonsExtra.Add(string.Empty);
+				}
 				if (this.prisonObject == 0 && this.gc.levelShape == 0 && this.extraVar != 7 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
 					this.buttons.Add("Knock");
@@ -823,8 +828,6 @@ public class Door : ObjectReal
 				}
 				if (this.doorType == "DoorNoEntry")
 				{
-					this.buttons.Add("Open");
-					this.buttonsExtra.Add(string.Empty);
 					if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
 					{
 						this.buttons.Add("PlaceDetonator");

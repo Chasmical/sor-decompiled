@@ -253,219 +253,267 @@ public class LevelFeelings : MonoBehaviour
 
 	public void StartLevelFeelings()
 	{
-		if (this.gc.challenges.Contains("NoLevelFeelings") || this.CanceledAllLevelFeelings())
+		try
 		{
-			return;
-		}
-		if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
-		{
-			if (((!this.gc.sessionDataBig.challenges.Contains("Endless") && (this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 10)) || (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.curLevelEndless % 4 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
+			if (!this.gc.challenges.Contains("NoLevelFeelings") && !this.CanceledAllLevelFeelings())
 			{
-				if (this.gc.sessionData.nextLevelFeeling != string.Empty && this.gc.sessionData.nextLevelFeeling != null)
+				if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
 				{
-					this.gc.levelFeeling = this.gc.sessionData.nextLevelFeeling;
-					this.gc.sessionData.nextLevelFeeling = string.Empty;
-				}
-				else
-				{
-					this.gc.levelFeeling = this.GetLevelFeeling();
-				}
-			}
-		}
-		else if ((this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 9 || this.gc.sessionDataBig.curLevel == 12 || this.gc.sessionDataBig.curLevel == 15 || (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.curLevel % 3 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
-		{
-			if (this.gc.sessionData.nextLevelFeeling != string.Empty && this.gc.sessionData.nextLevelFeeling != null)
-			{
-				this.gc.levelFeeling = this.gc.sessionData.nextLevelFeeling;
-				this.gc.sessionData.nextLevelFeeling = string.Empty;
-			}
-			else
-			{
-				this.gc.levelFeeling = this.GetLevelFeeling();
-			}
-		}
-		if (this.gc.levelFeeling == "Lockdown")
-		{
-			this.RemoveOutdoorAgents("Lockdown");
-			for (int i = 0; i < this.gc.agentList.Count; i++)
-			{
-				Agent agent = this.gc.agentList[i];
-				if (agent.ownerID > 0)
-				{
-					if (agent.objectMult.modProtectsProperty == 0)
+					if (((!this.gc.sessionDataBig.challenges.Contains("Endless") && (this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 10)) || (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.curLevelEndless % 4 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
 					{
-						agent.objectMult.NetworkmodProtectsProperty = 2;
-					}
-					if (agent.modVigilant == 1)
-					{
-						agent.modVigilant = 2;
-					}
-					for (int j = 0; j < this.gc.agentList.Count; j++)
-					{
-						Agent agent2 = this.gc.agentList[j];
-						string rel = agent.relationships.GetRel(agent2);
-						if (agent.startingChunk == agent2.startingChunk && this.gc.tileInfo.IsIndoors(agent2.tr.position) && agent2.ownerID == 0 && (rel == "Neutral" || rel == "Annoyed"))
+						if (this.gc.sessionData.nextLevelFeeling != string.Empty && this.gc.sessionData.nextLevelFeeling != null)
 						{
-							agent.relationships.SetRel(agent2, "Friendly");
+							this.gc.levelFeeling = this.gc.sessionData.nextLevelFeeling;
+							this.gc.sessionData.nextLevelFeeling = string.Empty;
+						}
+						else
+						{
+							this.gc.levelFeeling = this.GetLevelFeeling();
 						}
 					}
 				}
-			}
-			base.StartCoroutine(this.LockDoors());
-		}
-		else if (this.gc.levelFeeling == "Riot")
-		{
-			this.Riot();
-		}
-		else if (this.gc.levelFeeling == "Zombies")
-		{
-			int num = global::UnityEngine.Random.Range(25, 36);
-			for (int k = 0; k < num; k++)
-			{
-				Vector2 vector = Vector2.zero;
-				int num2 = 0;
-				do
+				else if ((this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 9 || this.gc.sessionDataBig.curLevel == 12 || this.gc.sessionDataBig.curLevel == 15 || (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.curLevel % 3 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
 				{
-					vector = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
-				}
-				while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
-				string text = "Zombie";
-				Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
-				agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-				agent3.lowerItemChance = true;
-				global::UnityEngine.Object.Destroy(agent3.nonQuestObjectMarker);
-			}
-		}
-		else if (this.gc.levelFeeling == "Killer")
-		{
-			Vector2 vector2 = Vector2.zero;
-			int num3 = 0;
-			int num4 = 40;
-			do
-			{
-				vector2 = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
-				num3++;
-				if (num3 > 100)
-				{
-					num4 = 20;
-				}
-			}
-			while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 200);
-			this.gc.spawnerMain.SpawnAgent(vector2, null, "Robot");
-		}
-		else if (this.gc.levelFeeling == "PlanetOfApes")
-		{
-			for (int l = 0; l < this.gc.agentList.Count; l++)
-			{
-				Agent agent4 = this.gc.agentList[l];
-				agent4.agentHitboxScript.chooseSkinColor(agent4.agentName);
-				agent4.agentHitboxScript.chooseHairType(agent4.agentName);
-				agent4.agentHitboxScript.chooseHairColor(agent4.agentName, false);
-				agent4.agentHitboxScript.chooseFacialHairType(agent4.agentName);
-			}
-			Vector2 vector3 = new Vector2(47.41f, 59.1f);
-			Agent agent5 = this.gc.spawnerMain.SpawnAgent(vector3, null, "Gorilla");
-			agent5.movement.RotateToAngleTransform(270f);
-			agent5.statusEffects.AddTrait("ActualGiant");
-			agent5.statusEffects.AddStatusEffect("Giant");
-			agent5.healthMax = 1000f;
-			agent5.health = 1000f;
-			agent5.SetSpeed(0);
-			agent5.SetDefaultGoal("Idle");
-			for (int m = 0; m < this.gc.playerAgentList.Count; m++)
-			{
-				agent5.relationships.SetRelHate(this.gc.playerAgentList[m], 5);
-				this.gc.playerAgentList[m].relationships.SetRelHate(agent5, 5);
-			}
-		}
-		else if (this.gc.levelFeeling == "Bounty")
-		{
-			int num5 = (int)(12f * this.gc.loadLevel.levelSizeModifier);
-			List<Agent> list = new List<Agent>();
-			for (int n = 0; n < this.gc.agentList.Count; n++)
-			{
-				Agent agent6 = this.gc.agentList[n];
-				if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.objectMult.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
-				{
-					bool flag = true;
-					for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
+					if (this.gc.sessionData.nextLevelFeeling != string.Empty && this.gc.sessionData.nextLevelFeeling != null)
 					{
-						Agent agent7 = this.gc.playerAgentList[num6];
-						relStatus relCode = agent6.relationships.GetRelCode(agent7);
-						if (relCode == relStatus.Hostile)
+						this.gc.levelFeeling = this.gc.sessionData.nextLevelFeeling;
+						this.gc.sessionData.nextLevelFeeling = string.Empty;
+					}
+					else
+					{
+						this.gc.levelFeeling = this.GetLevelFeeling();
+					}
+				}
+				if (this.gc.levelFeeling == "Lockdown")
+				{
+					try
+					{
+						this.RemoveOutdoorAgents("Lockdown");
+						for (int i = 0; i < this.gc.agentList.Count; i++)
 						{
-							flag = false;
+							Agent agent = this.gc.agentList[i];
+							if (agent.ownerID > 0)
+							{
+								if (agent.objectMult.modProtectsProperty == 0)
+								{
+									agent.objectMult.NetworkmodProtectsProperty = 2;
+								}
+								if (agent.modVigilant == 1)
+								{
+									agent.modVigilant = 2;
+								}
+								for (int j = 0; j < this.gc.agentList.Count; j++)
+								{
+									Agent agent2 = this.gc.agentList[j];
+									string rel = agent.relationships.GetRel(agent2);
+									if (agent.startingChunk == agent2.startingChunk && this.gc.tileInfo.IsIndoors(agent2.tr.position) && agent2.ownerID == 0 && (rel == "Neutral" || rel == "Annoyed"))
+									{
+										agent.relationships.SetRel(agent2, "Friendly");
+									}
+								}
+							}
+						}
+						base.StartCoroutine(this.LockDoors());
+					}
+					catch
+					{
+						Debug.LogError("Error in StartLevelFeelings: Lockdown");
+					}
+				}
+				else if (this.gc.levelFeeling == "Riot")
+				{
+					this.Riot();
+				}
+				else if (this.gc.levelFeeling == "Zombies")
+				{
+					try
+					{
+						int num = global::UnityEngine.Random.Range(25, 36);
+						for (int k = 0; k < num; k++)
+						{
+							Vector2 vector = Vector2.zero;
+							int num2 = 0;
+							do
+							{
+								vector = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
+							}
+							while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
+							string text = "Zombie";
+							Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
+							agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+							agent3.lowerItemChance = true;
+							global::UnityEngine.Object.Destroy(agent3.nonQuestObjectMarker);
 						}
 					}
-					if (flag)
+					catch
 					{
-						list.Add(agent6);
+						Debug.LogError("Error in StartLevelFeelings: Zombies");
 					}
 				}
-			}
-			if (list.Count < num5)
-			{
-				num5 = list.Count;
-			}
-			for (int num7 = 0; num7 < num5; num7++)
-			{
-				Agent agent8 = list[global::UnityEngine.Random.Range(0, list.Count)];
-				agent8.bountyHunter = true;
-				list.Remove(agent8);
-				agent8.inventory.DontPlayPickupSounds(true);
-				InvItem invItem = agent8.inventory.AddRandWeapon();
-				agent8.inventory.EquipWeapon(agent8.inventory.fist);
-				agent8.inventory.DontPlayPickupSounds(false);
-				if (invItem.itemType == "WeaponProjectile")
+				else if (this.gc.levelFeeling == "Killer")
 				{
-					agent8.bountyHunterProjectileWeapon = true;
-				}
-				for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
-				{
-					agent8.relationships.SetSecretHate(this.gc.playerAgentList[num8]);
-				}
-			}
-		}
-		else if (this.gc.levelFeeling == "HarmAtIntervals")
-		{
-			this.RemoveOutdoorAgents("HarmAtIntervals");
-		}
-		else if (!(this.gc.levelFeeling == "DropBombs"))
-		{
-			if (this.gc.levelFeeling == "FindBombs")
-			{
-				this.gc.quests.oneQuest = "FindBombs";
-			}
-			else if (this.gc.levelFeeling == "Mines")
-			{
-				int num9 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
-				for (int num10 = 0; num10 < num9; num10++)
-				{
-					Vector2 vector4 = Vector2.zero;
-					int num11 = 0;
-					do
+					try
 					{
-						vector4 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-						num11++;
-					}
-					while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num11 < 100);
-					num11 = 0;
-					if (vector4 == Vector2.zero)
-					{
+						Vector2 vector2 = Vector2.zero;
+						int num3 = 0;
+						int num4 = 40;
 						do
 						{
-							vector4 = this.gc.tileInfo.FindRandLocationGeneral();
-							num11++;
+							vector2 = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
+							num3++;
+							if (num3 > 100)
+							{
+								num4 = 20;
+							}
 						}
-						while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num11 < 50);
+						while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 200);
+						this.gc.spawnerMain.SpawnAgent(vector2, null, "Robot");
 					}
-					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector4, null, "Mine");
+					catch
+					{
+						Debug.LogError("Error in StartLevelFeelings: Killer");
+					}
+				}
+				else if (this.gc.levelFeeling == "PlanetOfApes")
+				{
+					try
+					{
+						for (int l = 0; l < this.gc.agentList.Count; l++)
+						{
+							Agent agent4 = this.gc.agentList[l];
+							agent4.agentHitboxScript.chooseSkinColor(agent4.agentName);
+							agent4.agentHitboxScript.chooseHairType(agent4.agentName);
+							agent4.agentHitboxScript.chooseHairColor(agent4.agentName, false);
+							agent4.agentHitboxScript.chooseFacialHairType(agent4.agentName);
+						}
+						Vector2 vector3 = new Vector2(47.41f, 59.1f);
+						Agent agent5 = this.gc.spawnerMain.SpawnAgent(vector3, null, "Gorilla");
+						agent5.movement.RotateToAngleTransform(270f);
+						agent5.statusEffects.AddTrait("ActualGiant");
+						agent5.statusEffects.AddStatusEffect("Giant");
+						agent5.healthMax = 1000f;
+						agent5.health = 1000f;
+						agent5.SetSpeed(0);
+						agent5.SetDefaultGoal("Idle");
+						for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+						{
+							agent5.relationships.SetRelHate(this.gc.playerAgentList[m], 5);
+							this.gc.playerAgentList[m].relationships.SetRelHate(agent5, 5);
+						}
+					}
+					catch
+					{
+						Debug.LogError("Error in StartLevelFeelings: PlanetOfApes");
+					}
+				}
+				else if (this.gc.levelFeeling == "Bounty")
+				{
+					try
+					{
+						int num5 = (int)(12f * this.gc.loadLevel.levelSizeModifier);
+						List<Agent> list = new List<Agent>();
+						for (int n = 0; n < this.gc.agentList.Count; n++)
+						{
+							Agent agent6 = this.gc.agentList[n];
+							if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.objectMult.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
+							{
+								bool flag = true;
+								for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
+								{
+									Agent agent7 = this.gc.playerAgentList[num6];
+									relStatus relCode = agent6.relationships.GetRelCode(agent7);
+									if (relCode == relStatus.Hostile)
+									{
+										flag = false;
+									}
+								}
+								if (flag)
+								{
+									list.Add(agent6);
+								}
+							}
+						}
+						if (list.Count < num5)
+						{
+							num5 = list.Count;
+						}
+						for (int num7 = 0; num7 < num5; num7++)
+						{
+							Agent agent8 = list[global::UnityEngine.Random.Range(0, list.Count)];
+							agent8.bountyHunter = true;
+							list.Remove(agent8);
+							agent8.inventory.DontPlayPickupSounds(true);
+							InvItem invItem = agent8.inventory.AddRandWeapon();
+							agent8.inventory.EquipWeapon(agent8.inventory.fist);
+							agent8.inventory.DontPlayPickupSounds(false);
+							if (invItem != null && invItem.itemType == "WeaponProjectile")
+							{
+								agent8.bountyHunterProjectileWeapon = true;
+							}
+							for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
+							{
+								agent8.relationships.SetSecretHate(this.gc.playerAgentList[num8]);
+							}
+						}
+					}
+					catch
+					{
+						Debug.LogError("Error in StartLevelFeelings: Bounty");
+					}
+				}
+				else if (this.gc.levelFeeling == "HarmAtIntervals")
+				{
+					this.RemoveOutdoorAgents("HarmAtIntervals");
+				}
+				else if (!(this.gc.levelFeeling == "DropBombs"))
+				{
+					if (this.gc.levelFeeling == "FindBombs")
+					{
+						this.gc.quests.oneQuest = "FindBombs";
+					}
+					else if (this.gc.levelFeeling == "Mines")
+					{
+						try
+						{
+							int num9 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
+							for (int num10 = 0; num10 < num9; num10++)
+							{
+								Vector2 vector4 = Vector2.zero;
+								int num11 = 0;
+								do
+								{
+									vector4 = this.gc.tileInfo.FindRandLocationGeneral(1f);
+									num11++;
+								}
+								while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num11 < 100);
+								num11 = 0;
+								if (vector4 == Vector2.zero)
+								{
+									do
+									{
+										vector4 = this.gc.tileInfo.FindRandLocationGeneral();
+										num11++;
+									}
+									while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num11 < 50);
+								}
+								ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector4, null, "Mine");
+							}
+						}
+						catch
+						{
+							Debug.LogError("Error in StartLevelFeelings: Mines");
+						}
+					}
+					else if (this.gc.levelFeeling == "WarZone")
+					{
+						this.RemoveOutdoorAgents("WarZone");
+					}
 				}
 			}
-			else if (this.gc.levelFeeling == "WarZone")
-			{
-				this.RemoveOutdoorAgents("WarZone");
-			}
+		}
+		catch
+		{
+			Debug.LogError("Error in StartLevelFeelings");
 		}
 	}
 

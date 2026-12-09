@@ -1290,6 +1290,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Firefighter");
 		unlock6.categories.Add("Defense");
+		unlock6.onlyInCharacterCreation = true;
 		unlock6.upgrade = "FireproofSkin2";
 		unlock5 = new Unlock("FireproofSkin2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1956,6 +1957,15 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("Likeable", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Bartender");
+		unlock6.cancellations.Add("Unlikeable");
+		unlock6.cancellations.Add("Naked");
+		unlock6.cancellations.Add("Suspicious");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
+		unlock6.onlyInCharacterCreation = true;
+		unlock6.categories.Add("Social");
+		unlock5 = new Unlock("FightsFires", "Trait", false, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Firefighter");
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.cancellations.Add("Naked");
 		unlock6.cancellations.Add("Suspicious");
