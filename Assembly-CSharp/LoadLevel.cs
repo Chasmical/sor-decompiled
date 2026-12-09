@@ -2935,7 +2935,7 @@ public class LoadLevel : MonoBehaviour
 	private IEnumerator SetupMore2_2()
 	{
 		float maxChunkTime = 0.02f;
-		float num = Time.realtimeSinceStartup;
+		float chunkStartTime = Time.realtimeSinceStartup;
 		int l;
 		if (!this.gc.serverPlayer && !this.gc.streamingWorld)
 		{
@@ -2960,10 +2960,10 @@ public class LoadLevel : MonoBehaviour
 				{
 					TileData tileData = this.gc.tileInfo.tileArray[i, j];
 					this.gc.tileInfo.BuildWallObject(tileData, null, false);
-					if (Time.realtimeSinceStartup - num > maxChunkTime)
+					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 					{
 						yield return null;
-						num = Time.realtimeSinceStartup;
+						chunkStartTime = Time.realtimeSinceStartup;
 					}
 					l = j;
 				}
@@ -2975,12 +2975,12 @@ public class LoadLevel : MonoBehaviour
 		Transform wallsPoolTr = this.gc.poolsScene.transform.Find("WallsPool").transform;
 		for (int i = 0; i < this.gc.poolsScene.bigNumWalls; i = l + 1)
 		{
-			int num2 = this.gc.poolsScene.wallIterator[i];
-			int num3 = this.gc.poolsScene.wallCount[i];
-			if (num3 > 5)
+			int num = this.gc.poolsScene.wallIterator[i];
+			int num2 = this.gc.poolsScene.wallCount[i];
+			if (num2 > 5)
 			{
-				int num4 = num3 - num2;
-				int j = recycledWallsWanted - num4;
+				int num3 = num2 - num;
+				int j = recycledWallsWanted - num3;
 				if (j > 0)
 				{
 					for (int k = 0; k < j; k = l + 1)
@@ -2993,10 +2993,10 @@ public class LoadLevel : MonoBehaviour
 						}
 						this.gc.poolsScene.wallCount[i]++;
 						gameObject.SetActive(false);
-						if (Time.realtimeSinceStartup - num > maxChunkTime)
+						if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 						{
 							yield return null;
-							num = Time.realtimeSinceStartup;
+							chunkStartTime = Time.realtimeSinceStartup;
 						}
 						global::UnityEngine.Random.InitState(this.randomSeedNum + i + k);
 						l = k;
@@ -3019,66 +3019,66 @@ public class LoadLevel : MonoBehaviour
 			this.gc.playerAgent.readyForObjects = true;
 		}
 		this.tilemapFloors2.Build();
-		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 		{
 			yield return null;
-			num = Time.realtimeSinceStartup;
+			chunkStartTime = Time.realtimeSinceStartup;
 		}
 		if (!this.gc.streamingWorld)
 		{
 			this.tilemapWalls.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapWallTops.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapFloors.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapFloors3.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapFloors4.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapLiquid.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapShadows.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapOutsideW.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.tilemapOutsideE.Build();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 		}
 		if (this.gc.serverPlayer && !this.gc.streamingWorld)
@@ -3088,18 +3088,22 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (!this.gc.sessionData.gotData && !this.gc.debugMode && !this.gc.sessionDataBig.startedGame && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 		{
+			while (this.gc.spawnerMain.creatingPools)
+			{
+				yield return null;
+			}
 			this.gc.mainGUI.menuGUI.titleScreen = true;
 			this.gc.playerControl.SetInGameControllers();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.gc.mainGUI.ShowMainMenu();
-			if (Time.realtimeSinceStartup - num > maxChunkTime)
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
 				yield return null;
-				num = Time.realtimeSinceStartup;
+				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.gc.timer.myTimerOn = false;
 			this.gc.timer.timeTakenLevel = 0f;
@@ -3326,10 +3330,10 @@ public class LoadLevel : MonoBehaviour
 					agent.tr.position = new Vector2(9.6f, 9.6f);
 				}
 				agent.relationships.SetupRelationshipList();
-				if (Time.realtimeSinceStartup - num > maxChunkTime)
+				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{
 					yield return null;
-					num = Time.realtimeSinceStartup;
+					chunkStartTime = Time.realtimeSinceStartup;
 				}
 				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
 				l = i;
@@ -3382,15 +3386,15 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
-			for (int num5 = 0; num5 < this.gc.objectRealList.Count; num5++)
+			for (int num4 = 0; num4 < this.gc.objectRealList.Count; num4++)
 			{
-				ObjectReal objectReal3 = this.gc.objectRealList[num5];
+				ObjectReal objectReal3 = this.gc.objectRealList[num4];
 				if (objectReal3.important)
 				{
 					bool flag = false;
-					for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+					for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 					{
-						Agent agent2 = this.gc.agentList[num6];
+						Agent agent2 = this.gc.agentList[num5];
 						if (agent2.ownerID == objectReal3.owner && agent2.startingChunk == objectReal3.startingChunk)
 						{
 							flag = true;
@@ -3407,9 +3411,9 @@ public class LoadLevel : MonoBehaviour
 					objectReal3.startingChunkReal.importantObjects.Add(objectReal3);
 				}
 			}
-			for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
+			for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 			{
-				Agent agent3 = this.gc.agentList[num7];
+				Agent agent3 = this.gc.agentList[num6];
 				if (agent3.important && !agent3.ghost)
 				{
 					this.gc.importantObjectList.Add(agent3);
@@ -7519,6 +7523,10 @@ public class LoadLevel : MonoBehaviour
 
 	private IEnumerator SetupMore5_2()
 	{
+		while (this.gc.spawnerMain.creatingPools)
+		{
+			yield return null;
+		}
 		float maxChunkTime = 0.02f;
 		float num = Time.realtimeSinceStartup;
 		this.gc.loadComplete = true;

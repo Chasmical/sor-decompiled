@@ -58,7 +58,7 @@ public class LogoMenu : MonoBehaviour
 	private IEnumerator LogoAnimation2()
 	{
 		this.logoBlockerTr.gameObject.SetActive(true);
-		while (!this.gc.menuGUI.onMenu)
+		while (!this.gc.menuGUI.onMenu || this.gc.spawnerMain.creatingPools)
 		{
 			yield return null;
 		}

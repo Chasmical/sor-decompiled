@@ -1889,14 +1889,14 @@ public class GameController : MonoBehaviour
 								if (gameLanguage == "brazilian")
 								{
 									this.bwfSources[0] = "portuguese";
-									goto IL_03EE;
+									goto IL_03FC;
 								}
 							}
 						}
 						else if (gameLanguage == "russian")
 						{
 							this.bwfSources[0] = "russian";
-							goto IL_03EE;
+							goto IL_03FC;
 						}
 					}
 					else if (num != 599131013U)
@@ -1906,14 +1906,14 @@ public class GameController : MonoBehaviour
 							if (gameLanguage == "english")
 							{
 								this.bwfSources[0] = "english";
-								goto IL_03EE;
+								goto IL_03FC;
 							}
 						}
 					}
 					else if (gameLanguage == "french")
 					{
 						this.bwfSources[0] = "french";
-						goto IL_03EE;
+						goto IL_03FC;
 					}
 				}
 				else if (num <= 3210859552U)
@@ -1925,14 +1925,14 @@ public class GameController : MonoBehaviour
 							if (gameLanguage == "koreana")
 							{
 								this.bwfSources = new string[0];
-								goto IL_03EE;
+								goto IL_03FC;
 							}
 						}
 					}
 					else if (gameLanguage == "schinese")
 					{
 						this.bwfSources = new string[0];
-						goto IL_03EE;
+						goto IL_03FC;
 					}
 				}
 				else if (num != 3405445907U)
@@ -1942,19 +1942,19 @@ public class GameController : MonoBehaviour
 						if (gameLanguage == "spanish")
 						{
 							this.bwfSources[0] = "spanish";
-							goto IL_03EE;
+							goto IL_03FC;
 						}
 					}
 				}
 				else if (gameLanguage == "german")
 				{
 					this.bwfSources[0] = "german";
-					goto IL_03EE;
+					goto IL_03FC;
 				}
 			}
 			this.bwfSources[0] = "english";
 		}
-		IL_03EE:
+		IL_03FC:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
@@ -2193,6 +2193,7 @@ public class GameController : MonoBehaviour
 		}
 		Transform transform2 = this.menuGUI.transform.Find("FollowButtons").transform.Find("SequelBannerButton").transform;
 		Transform transform3 = this.menuGUI.transform.Find("FollowButtons").transform.Find("SurveyButton").transform;
+		Transform transform4 = this.menuGUI.transform.Find("FollowButtons").transform.Find("NewsletterButton").transform;
 		if (this.usingGDK || this.consoleVersion)
 		{
 			transform2.gameObject.SetActive(false);
@@ -2202,11 +2203,13 @@ public class GameController : MonoBehaviour
 		{
 			transform2.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 124f, transform2.transform.localPosition.z);
 			transform3.gameObject.SetActive(false);
+			transform4.gameObject.SetActive(false);
 		}
 		else if (!this.dcContent)
 		{
 			transform2.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 164f, transform2.transform.localPosition.z);
-			transform3.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 111f, transform2.transform.localPosition.z);
+			transform3.transform.localPosition = new Vector3(transform2.transform.localPosition.x - 48f, 111f, transform2.transform.localPosition.z);
+			transform4.transform.localPosition = new Vector3(transform2.transform.localPosition.x + 48f, 111f, transform2.transform.localPosition.z);
 		}
 		if (this.multiplayerMode)
 		{

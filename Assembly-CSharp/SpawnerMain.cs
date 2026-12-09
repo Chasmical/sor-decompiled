@@ -538,6 +538,8 @@ public class SpawnerMain : MonoBehaviour
 
 	private Color32 mallColor;
 
+	public bool creatingPools;
+
 	private bool sortingLayerNameFloors;
 
 	public bool changingOilFirePathing;
@@ -568,169 +570,6 @@ public class SpawnerMain : MonoBehaviour
 
 	private void Start()
 	{
-		this.bulletPrefab.CreatePool(30);
-		this.bulletNormalPrefab.CreatePool(30);
-		this.bulletShotgunPrefab.CreatePool(30);
-		this.bulletRevolverPrefab.CreatePool(5);
-		this.bulletWaterPrefab.CreatePool(30);
-		this.bulletWater2Prefab.CreatePool(30);
-		this.bulletFireExtinguisherPrefab.CreatePool(30);
-		this.bulletLeafBlowerPrefab.CreatePool(30);
-		this.bulletResearchGunPrefab.CreatePool(30);
-		this.bulletFirePrefab.CreatePool(30);
-		this.bulletTaserPrefab.CreatePool(5);
-		this.bulletWaterPistolPrefab.CreatePool(5);
-		this.bulletFreezeRayPrefab.CreatePool(5);
-		this.bulletLaserPrefab.CreatePool(10);
-		this.bulletShrinkPrefab.CreatePool(5);
-		this.bulletZombieSpitPrefab.CreatePool(5);
-		this.bulletMindControlPrefab.CreatePool(5);
-		this.bulletRocketPrefab.CreatePool(5);
-		this.bulletTranquilizerPrefab.CreatePool(5);
-		this.bulletGhostBlasterPrefab.CreatePool(5);
-		this.bulletPrefab_S.CreatePool(10);
-		this.bulletNormalPrefab_S.CreatePool(10);
-		this.bulletShotgunPrefab_S.CreatePool(10);
-		this.bulletRevolverPrefab_S.CreatePool(5);
-		this.bulletWaterPrefab_S.CreatePool(10);
-		this.bulletWater2Prefab_S.CreatePool(10);
-		this.bulletFireExtinguisherPrefab_S.CreatePool(10);
-		this.bulletLeafBlowerPrefab_S.CreatePool(10);
-		this.bulletResearchGunPrefab_S.CreatePool(10);
-		this.bulletFirePrefab_S.CreatePool(10);
-		this.bulletTaserPrefab_S.CreatePool(3);
-		this.bulletWaterPistolPrefab_S.CreatePool(3);
-		this.bulletFreezeRayPrefab_S.CreatePool(3);
-		this.bulletLaserPrefab_S.CreatePool(3);
-		this.bulletShrinkPrefab_S.CreatePool(3);
-		this.bulletZombieSpitPrefab_S.CreatePool(3);
-		this.bulletMindControlPrefab_S.CreatePool(3);
-		this.bulletRocketPrefab_S.CreatePool(3);
-		this.bulletTranquilizerPrefab_S.CreatePool(3);
-		this.bulletPrefab_M.CreatePool(10);
-		this.bulletNormalPrefab_M.CreatePool(10);
-		this.bulletShotgunPrefab_M.CreatePool(10);
-		this.bulletRevolverPrefab_M.CreatePool(5);
-		this.bulletWaterPrefab_M.CreatePool(10);
-		this.bulletWater2Prefab_M.CreatePool(10);
-		this.bulletFireExtinguisherPrefab_M.CreatePool(10);
-		this.bulletLeafBlowerPrefab_M.CreatePool(10);
-		this.bulletResearchGunPrefab_M.CreatePool(10);
-		this.bulletFirePrefab_M.CreatePool(10);
-		this.bulletTaserPrefab_M.CreatePool(3);
-		this.bulletWaterPistolPrefab_M.CreatePool(3);
-		this.bulletFreezeRayPrefab_M.CreatePool(3);
-		this.bulletLaserPrefab_M.CreatePool(3);
-		this.bulletShrinkPrefab_M.CreatePool(3);
-		this.bulletZombieSpitPrefab_M.CreatePool(3);
-		this.bulletMindControlPrefab_M.CreatePool(3);
-		this.bulletRocketPrefab_M.CreatePool(3);
-		this.bulletTranquilizerPrefab_M.CreatePool(3);
-		this.bulletPrefab_B.CreatePool(10);
-		this.bulletNormalPrefab_B.CreatePool(10);
-		this.bulletShotgunPrefab_B.CreatePool(10);
-		this.bulletRevolverPrefab_B.CreatePool(5);
-		this.bulletWaterPrefab_B.CreatePool(10);
-		this.bulletWater2Prefab_B.CreatePool(10);
-		this.bulletFireExtinguisherPrefab_B.CreatePool(10);
-		this.bulletLeafBlowerPrefab_B.CreatePool(10);
-		this.bulletResearchGunPrefab_B.CreatePool(10);
-		this.bulletFirePrefab_B.CreatePool(10);
-		this.bulletTaserPrefab_B.CreatePool(3);
-		this.bulletWaterPistolPrefab_B.CreatePool(3);
-		this.bulletFreezeRayPrefab_B.CreatePool(3);
-		this.bulletLaserPrefab_B.CreatePool(3);
-		this.bulletShrinkPrefab_B.CreatePool(3);
-		this.bulletZombieSpitPrefab_B.CreatePool(3);
-		this.bulletMindControlPrefab_B.CreatePool(3);
-		this.bulletRocketPrefab_B.CreatePool(3);
-		this.bulletTranquilizerPrefab_B.CreatePool(3);
-		this.explosionPrefab.CreatePool(10);
-		this.firePrefab.CreatePool(50);
-		this.gasPrefab.CreatePool(20);
-		this.itemPrefab.CreatePool(100);
-		this.factoryObjectPrefab.CreatePool(30);
-		this.wreckagePrefab.CreatePool(100);
-		this.wreckage2Prefab.CreatePool(400);
-		this.noisePrefab.CreatePool(100);
-		this.dangerPrefab.CreatePool(60);
-		this.dangerCircleColliderPrefab.CreatePool(20);
-		this.dangerBoxColliderPrefab.CreatePool(20);
-		this.floorDecalPrefab.CreatePool(50);
-		this.lightTempPrefab.CreatePool(80);
-		this.lightTemp2Prefab.CreatePool(80);
-		this.uiAnimPrefab.CreatePool(10);
-		this.statusTextPrefab.CreatePool(40);
-		this.talkTextPrefab.CreatePool(15);
-		this.objectInfoPrefab.CreatePool(15);
-		this.dizzyStarsPrefab.CreatePool(30);
-		this.dizzyBStarsPrefab.CreatePool(30);
-		this.stateIndicatorPrefab.CreatePool(20);
-		this.agentHealthBarPrefab.CreatePool(150);
-		this.soundHelperPrefab.CreatePool(50);
-		this.statusEffectDisplayPiecePrefab.CreatePool(20);
-		this.particleAirParticlesPrefab.CreatePool(10);
-		this.particleBloodExplosionPrefab.CreatePool(10);
-		this.particleBloodExplosionGhostPrefab.CreatePool(5);
-		this.particleBloodHitPrefab.CreatePool(30);
-		this.particleBloodHitMedPrefab.CreatePool(30);
-		this.particleBloodHitLargePrefab.CreatePool(30);
-		this.particleBloodHitYellowPrefab.CreatePool(30);
-		this.particleBloodHitYellowMedPrefab.CreatePool(30);
-		this.particleBloodHitYellowLargePrefab.CreatePool(30);
-		this.particleBloodTrailPrefab.CreatePool(10);
-		this.particleSlimeExplosionPrefab.CreatePool(5);
-		this.particleOozeExplosionPrefab.CreatePool(1);
-		this.particleWaterExplosionPrefab.CreatePool(5);
-		this.particleBulletHitPrefab.CreatePool(30);
-		this.particleBulletHitTranquilizerPrefab.CreatePool(10);
-		this.particleBulletHitTaserPrefab.CreatePool(10);
-		this.particleBulletHitShrinkRayPrefab.CreatePool(10);
-		this.particleBulletHitFreezeRayPrefab.CreatePool(10);
-		this.particleBulletHitLaserPrefab.CreatePool(10);
-		this.particleBulletHitZombieSpitPrefab.CreatePool(10);
-		this.particleBulletHitMindControlPrefab.CreatePool(10);
-		this.particleBulletTrailPrefab.CreatePool(10);
-		this.particleBulletTrailTranquilizerPrefab.CreatePool(10);
-		this.particleBulletTrailTaserPrefab.CreatePool(10);
-		this.particleBulletTrailShrinkRayPrefab.CreatePool(10);
-		this.particleBulletTrailFreezeRayPrefab.CreatePool(10);
-		this.particleBulletTrailLaserPrefab.CreatePool(10);
-		this.particleBulletTrailZombieSpitPrefab.CreatePool(10);
-		this.particleBulletTrailMindControlPrefab.CreatePool(10);
-		this.particleBulletTrailGhostBlasterPrefab.CreatePool(5);
-		this.particleBulletTrailClearPrefab.CreatePool(10);
-		this.particleElectrocutionPrefab.CreatePool(10);
-		this.particleExplosionPrefab.CreatePool(10);
-		this.particleExplosionEMPPrefab.CreatePool(10);
-		this.particleExplosionDizzyPrefab.CreatePool(10);
-		this.particleExplosionWarpPrefab.CreatePool(10);
-		this.particleExplosionPowerSapPrefab.CreatePool(5);
-		this.particleExplosionStompPrefab.CreatePool(5);
-		this.particleExplosionMindControlPrefab.CreatePool(10);
-		this.particleFireBarrelPrefab.CreatePool(15);
-		this.particleFirePrefab.CreatePool(30);
-		this.particleFireExtinguisherPrefab.CreatePool(20);
-		this.particleFlamethrowerPrefab.CreatePool(30);
-		this.particleWaterSprayPrefab.CreatePool(30);
-		this.particleLeafBlowerPrefab.CreatePool(30);
-		this.particleResearchGunPrefab.CreatePool(30);
-		this.particleGasPrefab.CreatePool(30);
-		this.particleMeleeTrailPrefab.CreatePool(20);
-		this.particleObjectDestroyedPrefab.CreatePool(20);
-		this.particleSecurityCamBeamPrefab.CreatePool(30);
-		this.particleSecurityCamBeam2Prefab.CreatePool(48);
-		this.particleSecurityCamBeam3Prefab.CreatePool(30);
-		this.particleSecurityCamBeam4Prefab.CreatePool(30);
-		this.particleSecurityCamBeam5Prefab.CreatePool(30);
-		this.particleSecurityCamBeam6Prefab.CreatePool(30);
-		this.particleObjectDestroyedSmokePrefab.CreatePool(20);
-		this.particleSmokePrefab.CreatePool(10);
-		this.particleSmokePuffsPrefab.CreatePool(5);
-		this.particleHackPrefab.CreatePool(5);
-		this.particleHack2Prefab.CreatePool(5);
-		this.particleSpawnPrefab.CreatePool(10);
-		this.particleWallDestroyedPrefab.CreatePool(20);
 		this.agentTransform = this.gc.agentsNest.transform;
 		this.bulletTransform = this.gc.bulletsNest.transform;
 		this.explosionTransform = this.gc.explosionsNest.transform;
@@ -773,6 +612,994 @@ public class SpawnerMain : MonoBehaviour
 		this.lakeColor = new Color32(0, 213, byte.MaxValue, 85);
 		this.privateClubColor = new Color32(163, 178, 110, 160);
 		this.mallColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 80);
+		base.StartCoroutine(this.CreatePoolsInitial());
+	}
+
+	private IEnumerator CreatePoolsInitial()
+	{
+		float maxChunkTime = 0.02f;
+		float num = Time.realtimeSinceStartup;
+		this.creatingPools = true;
+		this.bulletPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletNormalPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShotgunPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRevolverPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWater2Prefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFireExtinguisherPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLeafBlowerPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletResearchGunPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFirePrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTaserPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPistolPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFreezeRayPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLaserPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShrinkPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletZombieSpitPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletMindControlPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRocketPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTranquilizerPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletGhostBlasterPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletPrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletNormalPrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShotgunPrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRevolverPrefab_S.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWater2Prefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFireExtinguisherPrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLeafBlowerPrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletResearchGunPrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFirePrefab_S.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTaserPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPistolPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFreezeRayPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLaserPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShrinkPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletZombieSpitPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletMindControlPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRocketPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTranquilizerPrefab_S.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletPrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletNormalPrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShotgunPrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRevolverPrefab_M.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWater2Prefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFireExtinguisherPrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLeafBlowerPrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletResearchGunPrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFirePrefab_M.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTaserPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPistolPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFreezeRayPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLaserPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShrinkPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletZombieSpitPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletMindControlPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRocketPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTranquilizerPrefab_M.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletPrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletNormalPrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShotgunPrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRevolverPrefab_B.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWater2Prefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFireExtinguisherPrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLeafBlowerPrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletResearchGunPrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFirePrefab_B.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTaserPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletWaterPistolPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletFreezeRayPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletLaserPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletShrinkPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletZombieSpitPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletMindControlPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletRocketPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.bulletTranquilizerPrefab_B.CreatePool(3);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.explosionPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.firePrefab.CreatePool(50);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.gasPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.itemPrefab.CreatePool(100);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.factoryObjectPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.wreckagePrefab.CreatePool(100);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.wreckage2Prefab.CreatePool(400);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.noisePrefab.CreatePool(100);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.dangerPrefab.CreatePool(60);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.dangerCircleColliderPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.dangerBoxColliderPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.floorDecalPrefab.CreatePool(50);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.lightTempPrefab.CreatePool(80);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.lightTemp2Prefab.CreatePool(80);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.uiAnimPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.statusTextPrefab.CreatePool(40);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.talkTextPrefab.CreatePool(15);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.objectInfoPrefab.CreatePool(15);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.dizzyStarsPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.dizzyBStarsPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.stateIndicatorPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.agentHealthBarPrefab.CreatePool(150);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.soundHelperPrefab.CreatePool(50);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.statusEffectDisplayPiecePrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleAirParticlesPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodExplosionPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodExplosionGhostPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodHitPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodHitMedPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodHitLargePrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodHitYellowPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodHitYellowMedPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodHitYellowLargePrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBloodTrailPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSlimeExplosionPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleOozeExplosionPrefab.CreatePool(1);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleWaterExplosionPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitTranquilizerPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitTaserPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitShrinkRayPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitFreezeRayPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitLaserPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitZombieSpitPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletHitMindControlPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailTranquilizerPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailTaserPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailShrinkRayPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailFreezeRayPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailLaserPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailZombieSpitPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailMindControlPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailGhostBlasterPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleBulletTrailClearPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleElectrocutionPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleExplosionPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleExplosionEMPPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleExplosionDizzyPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleExplosionWarpPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleExplosionPowerSapPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleExplosionStompPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleExplosionMindControlPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleFireBarrelPrefab.CreatePool(15);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleFirePrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleFireExtinguisherPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleFlamethrowerPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleWaterSprayPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleLeafBlowerPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleResearchGunPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleGasPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleMeleeTrailPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleObjectDestroyedPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSecurityCamBeamPrefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSecurityCamBeam2Prefab.CreatePool(48);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSecurityCamBeam3Prefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSecurityCamBeam4Prefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSecurityCamBeam5Prefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSecurityCamBeam6Prefab.CreatePool(30);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleObjectDestroyedSmokePrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSmokePrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSmokePuffsPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleHackPrefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleHack2Prefab.CreatePool(5);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleSpawnPrefab.CreatePool(10);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.particleWallDestroyedPrefab.CreatePool(20);
+		if (Time.realtimeSinceStartup - num > maxChunkTime)
+		{
+			yield return null;
+			num = Time.realtimeSinceStartup;
+		}
+		this.creatingPools = false;
+		yield break;
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor)

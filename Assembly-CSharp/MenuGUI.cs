@@ -709,6 +709,7 @@ public class MenuGUI : MonoBehaviour
 			this.followButtons.transform.Find("DLCBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
 			this.followButtons.transform.Find("SequelBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
 			this.followButtons.transform.Find("SurveyButton").transform.localPosition = new Vector2(0.1087799f, -66f);
+			this.followButtons.transform.Find("NewsletterButton").transform.localPosition = new Vector2(0.1087799f, -66f);
 		}
 		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
 		this.mainInstructionText = base.transform.Find("InstructionText").transform;
@@ -1210,6 +1211,8 @@ public class MenuGUI : MonoBehaviour
 		component.text = "Wishlist!";
 		Text component2 = base.transform.Find("FollowButtons").transform.Find("SurveyButton").transform.Find("Text").GetComponent<Text>();
 		component2.text = "SOR2 Survey";
+		Text component3 = base.transform.Find("FollowButtons").transform.Find("NewsletterButton").transform.Find("Text").GetComponent<Text>();
+		component3.text = "Newsletter";
 		string gameLanguage = this.gc.sessionDataBig.gameLanguage;
 		if (gameLanguage != null)
 		{
@@ -1225,7 +1228,8 @@ public class MenuGUI : MonoBehaviour
 							if (gameLanguage == "brazilian")
 							{
 								component.text = "+ Lista de desejos!";
-								component2.text = "Levantamento SOR2";
+								component2.text = "Enquete";
+								component3.text = "Boletim de Notícias";
 								return;
 							}
 						}
@@ -1233,7 +1237,8 @@ public class MenuGUI : MonoBehaviour
 					else if (gameLanguage == "russian")
 					{
 						component.text = "В желаемое!";
-						component2.text = "Опрос SOR2";
+						component2.text = "Опрос";
+						component3.text = "Новостная рассылка";
 						return;
 					}
 				}
@@ -1244,7 +1249,8 @@ public class MenuGUI : MonoBehaviour
 						if (gameLanguage == "english")
 						{
 							component.text = "Wishlist!";
-							component2.text = "SOR2 Survey";
+							component2.text = "Survey";
+							component3.text = "Newsletter";
 							return;
 						}
 					}
@@ -1252,7 +1258,8 @@ public class MenuGUI : MonoBehaviour
 				else if (gameLanguage == "french")
 				{
 					component.text = "Ajouter à la liste de souhaits!";
-					component2.text = "Enquête SOR2";
+					component2.text = "Enquête";
+					component3.text = "Bulletin";
 					return;
 				}
 			}
@@ -1265,7 +1272,8 @@ public class MenuGUI : MonoBehaviour
 						if (gameLanguage == "koreana")
 						{
 							component.text = "찜하기";
-							component2.text = "SOR2 조사";
+							component2.text = "조사";
+							component3.text = "뉴스 레터";
 							return;
 						}
 					}
@@ -1273,7 +1281,8 @@ public class MenuGUI : MonoBehaviour
 				else if (gameLanguage == "schinese")
 				{
 					component.text = "添加至您的愿望单";
-					component2.text = "SOR2调查";
+					component2.text = "察勘";
+					component3.text = "通讯";
 					return;
 				}
 			}
@@ -1284,7 +1293,8 @@ public class MenuGUI : MonoBehaviour
 					if (gameLanguage == "spanish")
 					{
 						component.text = "¡Añadir a tu lista de deseados!";
-						component2.text = "Encuesta SOR2";
+						component2.text = "Encuesta";
+						component3.text = "Boletin informativo";
 						return;
 					}
 				}
@@ -1292,12 +1302,14 @@ public class MenuGUI : MonoBehaviour
 			else if (gameLanguage == "german")
 			{
 				component.text = "+ Wunschliste!";
-				component2.text = "SOR2-Umfrage";
+				component2.text = "Umfrage";
+				component3.text = "Newsletter";
 				return;
 			}
 		}
 		component.text = "Wishlist!";
-		component2.text = "SOR2 Survey";
+		component2.text = "Survey";
+		component3.text = "Newsletter";
 	}
 
 	private IEnumerator SetTextLate()
@@ -1648,6 +1660,7 @@ public class MenuGUI : MonoBehaviour
 			base.transform.Find("FollowButtons").transform.Find("DLCBannerButton").gameObject.SetActive(false);
 			base.transform.Find("FollowButtons").transform.Find("SequelBannerButton").gameObject.SetActive(false);
 			base.transform.Find("FollowButtons").transform.Find("SurveyButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("NewsletterButton").gameObject.SetActive(false);
 		}
 		if (!this.gc.multiplayerMode)
 		{
@@ -14590,6 +14603,11 @@ public class MenuGUI : MonoBehaviour
 			return;
 		}
 		Application.OpenURL("https://forms.gle/eRBC8CKx3MethMju6");
+	}
+
+	public void PressedNewsletterButton()
+	{
+		Application.OpenURL("https://tinybuild.us7.list-manage.com/subscribe?u=7c5ba06b8b6710be2a32d1afc&id=e02414faa4");
 	}
 
 	public void TextChangedHostName()
