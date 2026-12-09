@@ -12780,7 +12780,10 @@ public class StatusEffects : MonoBehaviour
 			this.agent.inCombat = false;
 			this.agent.inFleeCombat = false;
 		}
-		this.agent.mainGUI.invInterface.PutDraggedItemBack();
+		if (this.agent.isPlayer != 0 && this.agent.localPlayer)
+		{
+			this.agent.mainGUI.invInterface.PutDraggedItemBack();
+		}
 		if (this.agent.gun.visibleGun != null)
 		{
 			this.agent.gun.HideGun();

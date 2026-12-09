@@ -2381,15 +2381,16 @@ public class InvDatabase : MonoBehaviour
 	public void CopyAllFromOtherAgent(Agent otherAgent)
 	{
 		this.gc.mainGUI.invInterface.DirtySlots();
-		foreach (InvItem invItem in otherAgent.inventory.InvItemList)
+		for (int i = 0; i < otherAgent.inventory.InvItemList.Count; i++)
 		{
+			InvItem invItem = otherAgent.inventory.InvItemList[i];
 			if (invItem != null && invItem.invItemName != "" && invItem.invItemName != null)
 			{
 				if (!this.agent.inventory.hasEmptySlotForItem(invItem) && invItem.invItemName == "SlaveHelmet")
 				{
-					for (int i = 0; i < this.InvItemList.Count; i++)
+					for (int j = 0; j < this.InvItemList.Count; j++)
 					{
-						InvItem invItem2 = this.InvItemList[i];
+						InvItem invItem2 = this.InvItemList[j];
 						if (!invItem2.CantDrop(this.agent))
 						{
 							this.agent.inventory.DropItem(invItem2);

@@ -309,7 +309,10 @@ public class Hole : PlayfieldObject
 					component.GetComponent<CircleCollider2D>().enabled = false;
 					component.statusEffects.Disappear();
 					component.GetComponent<Rigidbody2D>().isKinematic = false;
-					component.mainGUI.invInterface.PutDraggedItemBack();
+					if (component.isPlayer != 0 && component.localPlayer)
+					{
+						component.mainGUI.invInterface.PutDraggedItemBack();
+					}
 					this.gc.spawnerMain.SpawnStateIndicator(component, "NoAnim");
 					if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && component.isPlayer > 0 && component.playerIdentifier != null)
 					{

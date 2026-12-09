@@ -5020,19 +5020,11 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (Input.GetAxis("Mouse ScrollWheel") < 0f)
 						{
-							this.scrollBar.value -= this.yOffset / ((this.numButtons - this.numButtonsOnScreen) * this.yOffset) * 2f;
-							if (this.scrollBar.value < 0f)
-							{
-								this.scrollBar.value = 0f;
-							}
+							this.scrollBar.value = Mathf.Clamp01(this.scrollBar.value - this.yOffset / ((this.numButtons - this.numButtonsOnScreen) * this.yOffset) * 2f);
 						}
 						else if (Input.GetAxis("Mouse ScrollWheel") > 0f)
 						{
-							this.scrollBar.value += this.yOffset / ((this.numButtons - this.numButtonsOnScreen) * this.yOffset) * 2f;
-							if (this.scrollBar.value > 1f)
-							{
-								this.scrollBar.value = 1f;
-							}
+							this.scrollBar.value = Mathf.Clamp01(this.scrollBar.value + this.yOffset / ((this.numButtons - this.numButtonsOnScreen) * this.yOffset) * 2f);
 						}
 						if (this.gc.playerControl.pressButtonDown("SpecialAbilityK", this.agent) && !this.gc.finishedLevel && this.menuType != "Rewards" && this.menuType != "CharacterSelect" && !this.justOpened)
 						{

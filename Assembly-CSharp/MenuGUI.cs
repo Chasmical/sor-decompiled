@@ -14091,30 +14091,22 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (this.multiplayerJoin.activeSelf || this.campaignMenu.activeSelf || this.chunkPackMenu.activeSelf)
 				{
-					this.curScrollBar.value -= 30f / (((float)this.matchesGo.Count - 5f) * 30f);
+					this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value - 30f / (((float)this.matchesGo.Count - 5f) * 30f));
 				}
 				else
 				{
-					this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
-				}
-				if (this.curScrollBar.value < 0f)
-				{
-					this.curScrollBar.value = 0f;
+					this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value - 40f / ((this.curNumChoices - 8f) * 40f));
 				}
 			}
 			else if (Input.GetAxis("Mouse ScrollWheel") > 0f)
 			{
 				if (this.multiplayerJoin.activeSelf || this.campaignMenu.activeSelf || this.chunkPackMenu.activeSelf)
 				{
-					this.curScrollBar.value += 30f / (((float)this.matchesGo.Count - 5f) * 30f);
+					this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value + 30f / (((float)this.matchesGo.Count - 5f) * 30f));
 				}
 				else
 				{
-					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
-				}
-				if (this.curScrollBar.value > 1f)
-				{
-					this.curScrollBar.value = 1f;
+					this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value + 40f / ((this.curNumChoices - 8f) * 40f));
 				}
 			}
 		}
@@ -17543,7 +17535,7 @@ public class MenuGUI : MonoBehaviour
 							}
 							else if (name == "DoneButtonCreditsMenu")
 							{
-								this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
+								this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value + 40f / ((this.curNumChoices - 8f) * 40f));
 							}
 						}
 						else if (name == "CharacterDescription")
@@ -18599,7 +18591,7 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (!this.gc.demoMode && this.curSelected.transform.position.y > this.scrollHelperN.position.y && this.curScrollBar != null)
 				{
-					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
+					this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value + 40f / ((this.curNumChoices - 8f) * 40f));
 				}
 			}
 		}

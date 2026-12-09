@@ -9440,7 +9440,10 @@ public class Agent : PlayfieldObject
 		base.GetComponent<CircleCollider2D>().enabled = false;
 		this.statusEffects.Disappear();
 		base.GetComponent<Rigidbody2D>().isKinematic = false;
-		this.mainGUI.invInterface.PutDraggedItemBack();
+		if (this.isPlayer != 0 && this.localPlayer)
+		{
+			this.mainGUI.invInterface.PutDraggedItemBack();
+		}
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];

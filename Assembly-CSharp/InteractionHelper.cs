@@ -678,7 +678,24 @@ public class InteractionHelper : MonoBehaviour
 		{
 			if (this.justStartedInteracting)
 			{
-				return;
+				bool flag = true;
+				if (myObject.CompareTag("ObjectRealSprite"))
+				{
+					try
+					{
+						if (myObject.GetComponent<ObjectSprite>().objectReal.isDoor)
+						{
+							flag = false;
+						}
+					}
+					catch
+					{
+					}
+				}
+				if (flag)
+				{
+					return;
+				}
 			}
 			this.TriggerList.Remove(myObject);
 			if (this.agent.bigCollider && myObject.CompareTag("ObjectRealSprite"))
