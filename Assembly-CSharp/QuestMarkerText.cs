@@ -73,9 +73,27 @@ public class QuestMarkerText : NetworkBehaviour
 			{
 				yield return null;
 			}
-			this.StartReal();
+			if (!this.gc.streamingWorld)
+			{
+				this.StartReal();
+			}
 		}
 		yield break;
+	}
+
+	public void RevertAllVars()
+	{
+		this.canvas = null;
+		this.playfieldObject = null;
+		this.quest = null;
+		this.questMarker = null;
+		this.NetworkquestMarkerID = NetworkInstanceId.Invalid;
+		this.reallyStarted = false;
+		this.NetworkcontrolledByServer = false;
+		this.NetworkcurrentText = string.Empty;
+		this.previousText = string.Empty;
+		this.isBigQuest = false;
+		this.bigQuestType = string.Empty;
 	}
 
 	private IEnumerator ClientWaitToStart()

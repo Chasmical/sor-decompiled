@@ -133,19 +133,34 @@ public class FireSpewer : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.state = 0;
+		if (this.state != 0)
+		{
+			this.state = 0;
+		}
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastFlamethrowerFire = 0f;
 		this.timeSinceLastPathChange = 0f;
 		this.movementDirection = string.Empty;
 		this.movingDanger = null;
-		this.particleStoppingPointFireSpewer = Vector3.zero;
+		if (this.particleStoppingPointFireSpewer != Vector3.zero)
+		{
+			this.particleStoppingPointFireSpewer = Vector3.zero;
+		}
 		this.movingDangerPos = Vector3.zero;
 		this.myBlockerPos = Vector2.zero;
 		this.originalPosition = Vector3.zero;
-		this.firstTrackPosition = Vector3.zero;
-		this.limit1 = 99999f;
-		this.limit2 = 0f;
+		if (this.firstTrackPosition != Vector3.zero)
+		{
+			this.firstTrackPosition = Vector3.zero;
+		}
+		if (this.limit1 != 99999f)
+		{
+			this.limit1 = 99999f;
+		}
+		if (this.limit2 != 0f)
+		{
+			this.limit2 = 0f;
+		}
 		this.myBlocker = null;
 		this.myBlockerMoving1 = null;
 		this.myBlockerMoving2 = null;
@@ -154,7 +169,10 @@ public class FireSpewer : ObjectReal
 		this.stepCount = 0;
 		base.StopAllCoroutines();
 		this.dangerHelper.RevertAllVars();
-		this.pathingHelper.RevertAllVars();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RevertAllVars();
+		}
 		this.objectSprite.rb.simulated = true;
 	}
 
@@ -164,6 +182,10 @@ public class FireSpewer : ObjectReal
 		this.SetVars();
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		if (this.gc.streamingWorld)
+		{
+			this.pathingHelper.gameObject.SetActive(false);
+		}
 	}
 
 	public override void RecycleAwake()
@@ -171,7 +193,10 @@ public class FireSpewer : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.dangerHelper.RecycleAwake();
-		this.pathingHelper.RecycleAwake();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RecycleAwake();
+		}
 	}
 
 	protected override void Start()
@@ -189,7 +214,7 @@ public class FireSpewer : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -492,22 +517,25 @@ public class FireSpewer : ObjectReal
 		if (this.myBlockerPos == Vector2.zero)
 		{
 			float num = 5f;
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num);
-			if (base.direction == "S")
+			if (!this.gc.streamingWorld)
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num / 2f);
-			}
-			else if (base.direction == "N")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num / 2f);
-			}
-			else if (base.direction == "E")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f, this.tr.position.y);
-			}
-			else if (base.direction == "W")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num, this.tr.position.y);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num);
+				if (base.direction == "S")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num / 2f);
+				}
+				else if (base.direction == "N")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num / 2f);
+				}
+				else if (base.direction == "E")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f, this.tr.position.y);
+				}
+				else if (base.direction == "W")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num, this.tr.position.y);
+				}
 			}
 		}
 		else
@@ -522,47 +550,50 @@ public class FireSpewer : ObjectReal
 				danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
 			}
 			float num2 = Vector2.Distance(this.tr.position, this.myBlockerPos);
-			BoxCollider2D component = this.pathingHelper.GetComponent<BoxCollider2D>();
-			BoxCollider2D component2 = danger.GetComponent<BoxCollider2D>();
-			if (component.size.y != num2)
+			BoxCollider2D component = danger.GetComponent<BoxCollider2D>();
+			if (!this.gc.streamingWorld)
 			{
-				component.size = new Vector2(1f, num2);
-				component.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f);
+				BoxCollider2D component2 = this.pathingHelper.GetComponent<BoxCollider2D>();
+				if (component2.size.y != num2)
+				{
+					component2.size = new Vector2(1f, num2);
+					component2.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f);
+				}
 			}
 			if (base.direction == "N")
 			{
 				float num3 = num2 - 0.32f;
-				if (num3 != component2.size.y)
+				if (num3 != component.size.y)
 				{
-					component2.size = new Vector2(3f, num3);
-					component2.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f - 0.16f);
+					component.size = new Vector2(3f, num3);
+					component.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f - 0.16f);
 				}
 			}
 			else if (base.direction == "S")
 			{
 				float num4 = num2 - 0.64f;
-				if (num4 != component2.size.y)
+				if (num4 != component.size.y)
 				{
-					component2.size = new Vector2(3f, num4);
-					component2.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f + 0.32f);
+					component.size = new Vector2(3f, num4);
+					component.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f + 0.32f);
 				}
 			}
 			else if (base.direction == "E")
 			{
 				float num5 = num2 - 0.32f;
-				if (num5 != component2.size.x)
+				if (num5 != component.size.x)
 				{
-					component2.size = new Vector2(num5, 3f);
-					component2.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f - 0.16f, (this.tr.position.y + this.myBlockerPos.y) / 2f);
+					component.size = new Vector2(num5, 3f);
+					component.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f - 0.16f, (this.tr.position.y + this.myBlockerPos.y) / 2f);
 				}
 			}
 			else if (base.direction == "W")
 			{
 				float num6 = num2 - 0.32f;
-				if (num6 != component2.size.y)
+				if (num6 != component.size.y)
 				{
-					component2.size = new Vector2(num6, 3f);
-					component2.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f + 0.16f, (this.tr.position.y + this.myBlockerPos.y) / 2f);
+					component.size = new Vector2(num6, 3f);
+					component.transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f + 0.16f, (this.tr.position.y + this.myBlockerPos.y) / 2f);
 				}
 			}
 			if (this.movingObject)
@@ -579,8 +610,11 @@ public class FireSpewer : ObjectReal
 				}
 				this.movingDanger = danger;
 				this.movingDangerPos = danger.transform.position;
-				this.pathingHelper.GetComponent<BoxCollider2D>().size = this.movingDanger.GetComponent<BoxCollider2D>().size;
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = this.movingDanger.GetComponent<BoxCollider2D>().transform.position;
+				if (!this.gc.streamingWorld)
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().size = this.movingDanger.GetComponent<BoxCollider2D>().size;
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = this.movingDanger.GetComponent<BoxCollider2D>().transform.position;
+				}
 			}
 			this.objectCollider.offset = new Vector2(0f, -0.06f);
 			danger.curPosition = danger.tr.position;

@@ -668,6 +668,10 @@ public class SkillPoints : MonoBehaviour
 						this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
 					}
 				}
+				else
+				{
+					this.agent.fullHealthAfterResurrect = true;
+				}
 				if (this.agent.localPlayer && !dontShowOnUI)
 				{
 					if (this.gc.fourPlayerMode)

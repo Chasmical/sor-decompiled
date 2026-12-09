@@ -21,6 +21,7 @@ public class Fountain : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.tossedAgents.Clear();
 	}
 
 	protected override void Awake()
@@ -38,9 +39,12 @@ public class Fountain : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.spr.transform.localPosition = new Vector3(0f, 0.24f, 0f);
-		this.objectCollider.size = new Vector2(1.12f, this.objectCollider.size.y);
-		this.objectHitbox.size = new Vector2(0.6f, this.objectHitbox.size.y);
+		if (!this.gc.streamingWorld)
+		{
+			this.spr.transform.localPosition = new Vector3(0f, 0.24f, 0f);
+			this.objectCollider.size = new Vector2(1.12f, this.objectCollider.size.y);
+			this.objectHitbox.size = new Vector2(0.6f, this.objectHitbox.size.y);
+		}
 		base.StartCoroutine(this.SetLightExtras());
 	}
 

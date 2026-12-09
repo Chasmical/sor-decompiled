@@ -150,21 +150,34 @@ public class SecurityCam : ObjectReal
 		this.RemoveParticles(false, false);
 		this.opponent = null;
 		this.stage = 0;
-		this.agentsInView = new List<Agent>();
-		this.turrets = new List<Turret>();
-		this.particles = new List<GameObject>();
-		this.particlesTr = new List<Transform>();
-		this.particleSystems = new List<ParticleSystem>();
-		this.beam = new List<Transform>();
-		this.beamDirHelper = new List<Transform>();
-		this.beamMovement = new List<Movement>();
-		this.beamDirection = new List<int>();
-		this.initialRotation = 0f;
-		this.securityType = string.Empty;
+		this.agentsInView.Clear();
+		this.turrets.Clear();
+		this.particles.Clear();
+		this.particlesTr.Clear();
+		this.particleSystems.Clear();
+		this.beam.Clear();
+		this.beamDirHelper.Clear();
+		this.beamMovement.Clear();
+		this.beamDirection.Clear();
+		if (this.initialRotation != 0f)
+		{
+			this.initialRotation = 0f;
+		}
+		if (this.targets != string.Empty)
+		{
+			this.targets = string.Empty;
+		}
+		if (this.securityType != string.Empty)
+		{
+			this.securityType = string.Empty;
+		}
 		this.agentsPreviouslyInView = false;
 		this.countdownToNoise = 0f;
 		this.spottedSomeone = false;
-		this.cameraTurningState = 0;
+		if (this.cameraTurningState != 0)
+		{
+			this.cameraTurningState = 0;
+		}
 		this.zRot = 0f;
 		this.pauseTime = 0f;
 		this.rogueVisionOn = false;
@@ -204,7 +217,7 @@ public class SecurityCam : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -216,8 +229,11 @@ public class SecurityCam : ObjectReal
 				yield return null;
 			}
 		}
-		this.objectHitbox.offset = new Vector2(0.16f, 0f);
-		this.objectHitbox.size = new Vector2(0.8f, 0.8f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectHitbox.offset = new Vector2(0.16f, 0f);
+			this.objectHitbox.size = new Vector2(0.8f, 0.8f);
+		}
 		this.SetupBeams();
 		if (this.gc.serverPlayer)
 		{
@@ -243,9 +259,6 @@ public class SecurityCam : ObjectReal
 				}
 			}
 			base.StartCoroutine(this.MyUpdate());
-			int num = 0;
-			int num2 = 0;
-			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(this.tr.position.x, this.tr.position.y - 0.16f), out num, out num2);
 			string direction = base.direction;
 			if (direction != null)
 			{
@@ -270,12 +283,12 @@ public class SecurityCam : ObjectReal
 					else
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-						if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
+						if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
 							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 						}
-						else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
+						else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
 							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
@@ -289,12 +302,12 @@ public class SecurityCam : ObjectReal
 				else
 				{
 					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-					if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
+					if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
 						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
 					}
-					else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
+					else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
 						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
@@ -524,9 +537,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map94 == null)
+			if (SecurityCam.<>f__switch$map95 == null)
 			{
-				SecurityCam.<>f__switch$map94 = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map95 = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -542,7 +555,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map94.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map95.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1016,13 +1029,38 @@ public class SecurityCam : ObjectReal
 		}
 		if (flag)
 		{
-			for (int j = 0; j < this.gc.loadLevel.levelSizeAxis * 16; j++)
+			if (this.gc.streamingWorld)
 			{
-				for (int k = 0; k < this.gc.loadLevel.levelSizeAxis * 16; k++)
+				for (int j = 0; j < this.gc.streamingWorldController.tileArrays.Count; j++)
 				{
-					if (this.gc.tileInfo.tileArray[j, k].prison == base.prisonObject && this.gc.tileInfo.tileArray[j, k].chunkID == base.startingChunk)
+					StreamingTileArray streamingTileArray = this.gc.streamingWorldController.tileArrays[j];
+					if (streamingTileArray.chunkID == base.startingChunk)
 					{
-						this.gc.tileInfo.tileArray[j, k].prisonOpened = true;
+						Chunk chunk = streamingTileArray.chunk;
+						TileData[,] tileArray = streamingTileArray.tileArray;
+						for (int k = 0; k < 16; k++)
+						{
+							for (int l = 0; l < 16; l++)
+							{
+								if (tileArray[k, l].prison == base.prisonObject && tileArray[k, l].chunkID == base.startingChunk)
+								{
+									tileArray[k, l].prisonOpened = false;
+								}
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				for (int m = 0; m < this.gc.loadLevel.levelSizeAxis * 16; m++)
+				{
+					for (int n = 0; n < this.gc.loadLevel.levelSizeAxis * 16; n++)
+					{
+						if (this.gc.tileInfo.tileArray[m, n].prison == base.prisonObject && this.gc.tileInfo.tileArray[m, n].chunkID == base.startingChunk)
+						{
+							this.gc.tileInfo.tileArray[m, n].prisonOpened = true;
+						}
 					}
 				}
 			}

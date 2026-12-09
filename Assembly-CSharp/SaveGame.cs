@@ -488,7 +488,7 @@ public class SaveGame : MonoBehaviour
 				string text2 = Application.persistentDataPath;
 				if (!this.gc.consoleVersion || this.gc.fakeConsole)
 				{
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
@@ -513,6 +513,10 @@ public class SaveGame : MonoBehaviour
 					if (this.gc.consoleVersion && !this.gc.fakeConsole)
 					{
 						this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text);
+					}
+					else if (this.gc.usingUWP)
+					{
+						this.gc.uwpFunctions.SaveData(saveGameData, saveSlotText + text);
 					}
 					else
 					{
@@ -539,7 +543,7 @@ public class SaveGame : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
@@ -563,6 +567,10 @@ public class SaveGame : MonoBehaviour
 			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + "SavedGameClient");
+			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.SaveData(saveGameData, saveSlotText + "SavedGameClient");
 			}
 			else
 			{
@@ -599,10 +607,14 @@ public class SaveGame : MonoBehaviour
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + text, "IsValid", false);
 		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData(saveSlotText + text, "IsValid", false);
+		}
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -637,14 +649,14 @@ public class SaveGame : MonoBehaviour
 				}
 				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 				SaveGameData saveGameData;
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
@@ -668,7 +680,19 @@ public class SaveGame : MonoBehaviour
 						this.isValidMultiplayerCheck = false;
 					}
 				}
-				if (!saveGameData.invalidate)
+				bool flag = false;
+				if (!this.gc.dcContent)
+				{
+					for (int i = 0; i < saveGameData.agentName.Length; i++)
+					{
+						string text3 = saveGameData.agentName[i];
+						if (text3 == "Guard" || text3 == "Guard2" || text3 == "Alien" || text3 == "Courier" || text3 == "Demolitionist" || text3 == "MechPilot" || text3 == "Bouncer")
+						{
+							flag = true;
+						}
+					}
+				}
+				if (!saveGameData.invalidate && !flag)
 				{
 					if (isMultiplayer)
 					{
@@ -739,10 +763,14 @@ public class SaveGame : MonoBehaviour
 			{
 				this.gc.consoleFunctions.LoadData(saveSlotText + text, "DepleteContinue", false);
 			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.LoadData(saveSlotText + text, "DepleteContinue", false);
+			}
 			else
 			{
 				string text2 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -769,14 +797,14 @@ public class SaveGame : MonoBehaviour
 			}
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			SaveGameData saveGameData;
-			if (this.gc.consoleVersion && !this.gc.fakeConsole)
+			if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 			{
 				saveGameData = (SaveGameData)mySaveObject;
 			}
 			else
 			{
 				string text2 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -794,10 +822,14 @@ public class SaveGame : MonoBehaviour
 			{
 				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text);
 			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.SaveData(saveGameData, saveSlotText + text);
+			}
 			else
 			{
 				string text3 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -824,7 +856,7 @@ public class SaveGame : MonoBehaviour
 				string text = Application.persistentDataPath;
 				if (!this.gc.consoleVersion || this.gc.fakeConsole)
 				{
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
@@ -1407,17 +1439,31 @@ public class SaveGame : MonoBehaviour
 					{
 						this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text3);
 					}
+					else if (this.gc.usingUWP)
+					{
+						this.gc.uwpFunctions.SaveData(saveGameData, saveSlotText + text3);
+					}
 					else
 					{
-						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
-						if (!File.Exists(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" })))
+						if (this.gc.usingUWP)
 						{
-							File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
+							BinaryFormatter binaryFormatter = new BinaryFormatter();
+							FileStream fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
+							binaryFormatter.Serialize(fileStream, saveGameData);
+							fileStream.Close();
 						}
-						binaryFormatter.Serialize(fileStream, saveGameData);
-						fileStream.Close();
-						File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text3, ".dat" }));
+						else
+						{
+							BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+							FileStream fileStream2 = File.Create(text + "/CloudData/Temp.dat");
+							if (!File.Exists(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" })))
+							{
+								File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
+							}
+							binaryFormatter2.Serialize(fileStream2, saveGameData);
+							fileStream2.Close();
+							File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text3, ".dat" }));
+						}
 						base.StartCoroutine(this.BackupSavedGame(text, saveSlotText, saveGameData, text3));
 						this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
 					}
@@ -1433,11 +1479,21 @@ public class SaveGame : MonoBehaviour
 	private IEnumerator BackupSavedGame(string myDataPath, string saveSlot, SaveGameData data, string saveName)
 	{
 		yield return new WaitForSeconds(1.5f);
-		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
-		bf.Serialize(file, data);
-		file.Close();
-		File.Replace(myDataPath + "/BackupData/Temp.dat", string.Concat(new string[] { myDataPath, "/BackupData/", saveSlot, "Backup", saveName, ".dat" }), string.Concat(new string[] { myDataPath, "/BackupData/", saveSlot, "Backup", saveName, "2.dat" }));
+		if (this.gc.usingUWP)
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Create(string.Concat(new string[] { myDataPath, "/BackupData/", saveSlot, "Backup", saveName, ".dat" }));
+			binaryFormatter.Serialize(fileStream, data);
+			fileStream.Close();
+		}
+		else
+		{
+			BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+			FileStream fileStream2 = File.Create(myDataPath + "/BackupData/Temp.dat");
+			binaryFormatter2.Serialize(fileStream2, data);
+			fileStream2.Close();
+			File.Replace(myDataPath + "/BackupData/Temp.dat", string.Concat(new string[] { myDataPath, "/BackupData/", saveSlot, "Backup", saveName, ".dat" }), string.Concat(new string[] { myDataPath, "/BackupData/", saveSlot, "Backup", saveName, "2.dat" }));
+		}
 		yield break;
 	}
 
@@ -1459,10 +1515,14 @@ public class SaveGame : MonoBehaviour
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + text, "Load", secondTry);
 		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData(saveSlotText + text, "Load", secondTry);
+		}
 		else
 		{
 			string text3 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -1497,14 +1557,14 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				SaveGameData saveGameData = null;
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}
 				else
 				{
 					string text3 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
@@ -2026,7 +2086,7 @@ public class SaveGame : MonoBehaviour
 						this.gc.customLevel = true;
 						this.gc.customCampaign = true;
 						string text5 = Application.persistentDataPath;
-						if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+						if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 						{
 							text5 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 						}
@@ -2085,7 +2145,7 @@ public class SaveGame : MonoBehaviour
 						{
 							this.gc.sessionDataBig.useCustomLevelChunks = true;
 							string text9 = Application.persistentDataPath;
-							if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+							if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 							{
 								text9 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 							}
@@ -2139,7 +2199,7 @@ public class SaveGame : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load SavedGame, Trying Backup");
 					try
@@ -2172,7 +2232,7 @@ public class SaveGame : MonoBehaviour
 				}
 			}
 		}
-		else if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+		else if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 		{
 			Debug.Log("Failed to Load SavedGame (File Not Found), Trying Backup");
 			this.Load(true, isMultiplayer);
@@ -2199,14 +2259,14 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				SaveGameData saveGameData;
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
@@ -2219,7 +2279,7 @@ public class SaveGame : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load SavedGameClient, Trying Backup");
 					try
@@ -2252,7 +2312,7 @@ public class SaveGame : MonoBehaviour
 				}
 			}
 		}
-		else if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+		else if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 		{
 			Debug.LogError("Failed to Load SavedGameClient (File Not Found), Trying Backup");
 			this.LoadClient(true);

@@ -1182,7 +1182,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				if (this.justGotKnockedBackTimer > 0f)
 				{
 					this.justGotKnockedBackTimer -= Time.deltaTime;
-					if (this.justGotKnockedBackTimer <= 0f)
+					if (this.justGotKnockedBackTimer <= 0f && base.gameObject.activeSelf)
 					{
 						base.StartCoroutine(this.StartLerpingPosition(false));
 					}

@@ -60,11 +60,17 @@ public class AmmoDispenser : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.hacked = 0;
+		if (this.hacked != 0)
+		{
+			this.hacked = 0;
+		}
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
-		this.collectedPart = false;
+		if (this.collectedPart)
+		{
+			this.collectedPart = false;
+		}
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;

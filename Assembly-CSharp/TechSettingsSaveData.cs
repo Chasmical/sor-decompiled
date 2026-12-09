@@ -9,6 +9,8 @@ public class TechSettingsSaveData
 
 	public bool vSyncEnabled;
 
+	public bool softwareCursor;
+
 	public int monitorNum;
 
 	public int resNum;

@@ -152,7 +152,7 @@ public class Consts
 
 	public const float zObjects = -2f;
 
-	public const float zShadowTiles = -0.3f;
+	public const float zShadowTiles = -0.4f;
 
 	public const float zWallTopTiles = -0.2f;
 

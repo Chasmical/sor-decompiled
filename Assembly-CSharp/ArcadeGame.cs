@@ -35,7 +35,10 @@ public class ArcadeGame : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.isHighVolume = false;
+		if (this.isHighVolume)
+		{
+			this.isHighVolume = false;
+		}
 		base.StopAllCoroutines();
 	}
 

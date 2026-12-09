@@ -30,6 +30,10 @@ public class MouseCursorSet : MonoBehaviour
 
 	public string curCursor;
 
+	public float cursorScale;
+
+	private CursorMode cursorMode;
+
 	private bool realStarted;
 
 	private void Start()
@@ -54,16 +58,85 @@ public class MouseCursorSet : MonoBehaviour
 		this.realStarted = true;
 		this.mainGUI = this.gc.playerAgent.mainGUI;
 		this.worldSpaceGUI = this.gc.playerAgent.worldSpaceGUI;
-		this.cursorNormal = this.gr.mouseCursors[0];
-		this.cursorNormalRed = this.gr.mouseCursors[5];
-		this.cursorTarget = this.gr.mouseCursors[1];
-		this.cursorTarget2 = this.gr.mouseCursors[2];
-		this.cursorTargetHighlight = this.gr.mouseCursors[3];
+	}
+
+	public void SetupCursors()
+	{
+		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
+		if (this.gc.consoleVersion)
+		{
+			return;
+		}
+		if (this.gc.sessionDataBig.softwareCursor)
+		{
+			this.cursorMode = CursorMode.ForceSoftware;
+			this.cursorScale = 0.5f;
+			float num = (float)Screen.currentResolution.height / 1080f;
+			this.cursorScale *= num;
+			for (int i = 0; i < 6; i++)
+			{
+				switch (i)
+				{
+				case 0:
+					this.cursorNormal = this.gr.mouseCursors[i];
+					break;
+				case 1:
+					this.cursorTarget = this.gr.mouseCursors[i];
+					break;
+				case 2:
+					this.cursorTarget2 = this.gr.mouseCursors[i];
+					break;
+				case 3:
+					this.cursorTargetHighlight = this.gr.mouseCursors[i];
+					break;
+				case 5:
+					this.cursorNormalRed = this.gr.mouseCursors[i];
+					break;
+				}
+				Texture2D texture2D = global::UnityEngine.Object.Instantiate<Texture2D>(this.gr.mouseCursors[i]);
+				TextureScale.Bilinear(texture2D, (int)((float)this.gr.mouseCursors[i].width * this.cursorScale), (int)((float)this.gr.mouseCursors[i].height * this.cursorScale));
+				switch (i)
+				{
+				case 0:
+					this.cursorNormal = texture2D;
+					break;
+				case 1:
+					this.cursorTarget = texture2D;
+					break;
+				case 2:
+					this.cursorTarget2 = texture2D;
+					break;
+				case 3:
+					this.cursorTargetHighlight = texture2D;
+					break;
+				case 5:
+					this.cursorNormalRed = texture2D;
+					break;
+				}
+			}
+		}
+		else
+		{
+			this.cursorNormal = this.gr.mouseCursors[0];
+			this.cursorTarget = this.gr.mouseCursors[1];
+			this.cursorTarget2 = this.gr.mouseCursors[2];
+			this.cursorTargetHighlight = this.gr.mouseCursors[3];
+			this.cursorNormalRed = this.gr.mouseCursors[5];
+			this.cursorMode = CursorMode.Auto;
+			this.cursorScale = 1f;
+		}
+		this.SetCursor("Normal", true);
 	}
 
 	public void SetCursor(string cursorType)
 	{
-		if (this.curCursor != cursorType)
+		this.SetCursor(cursorType, false);
+	}
+
+	public void SetCursor(string cursorType, bool forceChange)
+	{
+		if (this.curCursor != cursorType || forceChange)
 		{
 			this.curCursor = cursorType;
 			if (cursorType != null)
@@ -78,31 +151,31 @@ public class MouseCursorSet : MonoBehaviour
 							{
 								if (cursorType == "TargetHighlight")
 								{
-									Cursor.SetCursor(this.cursorTargetHighlight, new Vector2(32f, 32f), CursorMode.Auto);
-									this.gc.SetCursorLocked(true);
+									Cursor.SetCursor(this.cursorTargetHighlight, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
+									this.gc.SetCursorLocked(false);
 								}
 							}
 							else
 							{
-								Cursor.SetCursor(this.cursorTarget2, new Vector2(32f, 32f), CursorMode.Auto);
-								this.gc.SetCursorLocked(true);
+								Cursor.SetCursor(this.cursorTarget2, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
+								this.gc.SetCursorLocked(false);
 							}
 						}
 						else
 						{
-							Cursor.SetCursor(this.cursorTarget, new Vector2(32f, 32f), CursorMode.Auto);
-							this.gc.SetCursorLocked(true);
+							Cursor.SetCursor(this.cursorTarget, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
+							this.gc.SetCursorLocked(false);
 						}
 					}
 					else
 					{
-						Cursor.SetCursor(this.cursorNormalRed, Vector2.zero, CursorMode.Auto);
+						Cursor.SetCursor(this.cursorNormalRed, Vector2.zero, this.cursorMode);
 						this.gc.SetCursorLocked(false);
 					}
 				}
 				else
 				{
-					Cursor.SetCursor(this.cursorNormal, Vector2.zero, CursorMode.Auto);
+					Cursor.SetCursor(this.cursorNormal, Vector2.zero, this.cursorMode);
 					this.gc.SetCursorLocked(false);
 				}
 			}

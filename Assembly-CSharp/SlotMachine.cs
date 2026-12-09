@@ -39,7 +39,10 @@ public class SlotMachine : ObjectReal
 		base.RevertAllVars();
 		SlotMachine.numPlays = 0;
 		SlotMachine.numPlaysPossible = 0;
-		this.advantage = 0;
+		if (this.advantage != 0)
+		{
+			this.advantage = 0;
+		}
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -68,7 +71,7 @@ public class SlotMachine : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

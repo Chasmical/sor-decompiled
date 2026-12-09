@@ -243,6 +243,10 @@ public class LoadLevel : MonoBehaviour
 
 	public bool memoryTest;
 
+	public bool loadedPoolAgents;
+
+	public bool spawningAgentPool;
+
 	public bool loadedObjectAgents;
 
 	public bool waitingForCompletedRebuildChangedObjectsOverTime;
@@ -254,6 +258,8 @@ public class LoadLevel : MonoBehaviour
 	public bool dontUseOnlyChunkPackChunks;
 
 	public bool doReturnToLevelEditor;
+
+	public bool settingUpInitialStreamingObjects;
 
 	public bool revertBackToBasicSpawns;
 
@@ -344,7 +350,7 @@ public class LoadLevel : MonoBehaviour
 		this.tilemapFloors3.transform.position = new Vector3(0f, 0f, -0.003f);
 		this.tilemapFloors4.transform.position = new Vector3(0f, 0f, -0.005f);
 		this.tilemapLiquid.transform.position = new Vector3(0f, 0f, -0.007f);
-		this.tilemapShadows.transform.position = new Vector3(-0.12f, 0f, -0.3f);
+		this.tilemapShadows.transform.position = new Vector3(-0.12f, 0f, -0.4f);
 		this.tilemapOutsideW.transform.position = new Vector3(-102.4f, 0f, -0.003f);
 		this.tilemapOutsideE.transform.position = new Vector3(102.4f, 0f, -0.003f);
 		this.tilemapOverlays.transform.position = new Vector3(0f, 0f, -5f);
@@ -437,6 +443,16 @@ public class LoadLevel : MonoBehaviour
 		}
 	}
 
+	public List<ChunkData> GetChunkListStreaming()
+	{
+		return this.chunkListBasic;
+	}
+
+	public List<ChunkData> GetChunkListStreamingBackup()
+	{
+		return this.chunkListBasicBackup;
+	}
+
 	public IEnumerator loadStuffWait()
 	{
 		if (this.gc.playerAgent.oma.randomSeedNum == 0)
@@ -489,9 +505,13 @@ public class LoadLevel : MonoBehaviour
 			string text4 = string.Empty;
 			List<string> list = new List<string>();
 			List<string> list2 = new List<string>();
-			if (this.gc.playerAgent.oma.serverVersion.Contains("Cpk^"))
+			if (this.gc.playerAgent.oma.serverVersion.Contains("Cpk^") || this.gc.playerAgent.oma.serverVersion.Contains("Cpk#"))
 			{
 				string[] array = text.Split(new char[] { '^' });
+				if (this.gc.usingUNetMatchmaking)
+				{
+					array = text.Split(new char[] { '#' });
+				}
 				text = array[0];
 				try
 				{
@@ -526,9 +546,13 @@ public class LoadLevel : MonoBehaviour
 				{
 				}
 			}
-			else if (this.gc.playerAgent.oma.serverVersion.Contains("^"))
+			else if (this.gc.playerAgent.oma.serverVersion.Contains("^") || this.gc.playerAgent.oma.serverVersion.Contains("#"))
 			{
 				string[] array2 = text.Split(new char[] { '^' });
+				if (this.gc.usingUNetMatchmaking)
+				{
+					array2 = text.Split(new char[] { '#' });
+				}
 				text = array2[0];
 				try
 				{
@@ -599,19 +623,19 @@ public class LoadLevel : MonoBehaviour
 										if (this.gc.playerAgent.playerColor == 2)
 										{
 											this.gc.sessionDataBig.newCharacter = "Custom";
-											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
+											this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
 											this.gc.sessionDataBig.customData1 = saveCharacterData;
 										}
 										else if (this.gc.playerAgent.playerColor == 3)
 										{
 											this.gc.sessionDataBig.newCharacter = "Custom";
-											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
+											this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
 											this.gc.sessionDataBig.customData1 = saveCharacterData;
 										}
 										else if (this.gc.playerAgent.playerColor == 4)
 										{
 											this.gc.sessionDataBig.newCharacter = "Custom";
-											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
+											this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
 											this.gc.sessionDataBig.customData1 = saveCharacterData;
 										}
 										this.gc.mainGUI.doingInitialCharacterSelect = false;
@@ -624,17 +648,17 @@ public class LoadLevel : MonoBehaviour
 										if (this.gc.playerAgent.playerColor == 2)
 										{
 											this.gc.sessionDataBig.newCharacter = this.customCampaign.character2;
-											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character2;
+											this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character2;
 										}
 										if (this.gc.playerAgent.playerColor == 3)
 										{
 											this.gc.sessionDataBig.newCharacter = this.customCampaign.character3;
-											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character3;
+											this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character3;
 										}
 										if (this.gc.playerAgent.playerColor == 4)
 										{
 											this.gc.sessionDataBig.newCharacter = this.customCampaign.character4;
-											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character4;
+											this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character4;
 										}
 										this.gc.mainGUI.doingInitialCharacterSelect = false;
 									}
@@ -1469,6 +1493,46 @@ public class LoadLevel : MonoBehaviour
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		this.memoryTest = false;
+		if (this.gc.streamingWorld)
+		{
+			this.settingUpInitialStreamingObjects = true;
+			foreach (KeyValuePair<string, ObjectVar> entry2 in this.gc.objectVars.objectVarDic)
+			{
+				ObjectVar myObjectVar = entry2.Value;
+				for (int i = 0; i < myObjectVar.initialSpawns; i++)
+				{
+					ObjectReal myObjectReal = this.gc.poolsScene.SpawnObjectReal(entry2.Key, this.gr.objectPrefabDic[entry2.Key], Vector3.zero).GetComponent<ObjectReal>();
+					if (!myObjectReal.movingObject)
+					{
+						myObjectReal.gameObject.isStatic = true;
+					}
+					if (myObjectReal.transform.childCount != 0)
+					{
+						Transform child = myObjectReal.transform.GetChild(0);
+						if (child.localPosition.z != -1E-06f)
+						{
+							child.localPosition = new Vector3(child.localPosition.x, child.localPosition.y, -1E-06f);
+						}
+					}
+					if (myObjectVar.originalName != string.Empty && myObjectVar.originalName != null)
+					{
+						myObjectReal.objectRealRealName = this.gc.nameDB.GetName(myObjectVar.originalName, "Object");
+					}
+					else
+					{
+						myObjectReal.objectRealRealName = this.gc.nameDB.GetName(entry2.Key, "Object");
+					}
+					myObjectReal.go.SetActive(false);
+					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+					{
+						yield return null;
+						chunkStartTime = Time.realtimeSinceStartup;
+					}
+				}
+			}
+			this.gc.poolsScene.ResetPoolObjectReal();
+			this.settingUpInitialStreamingObjects = false;
+		}
 		if (this.gc.basicSpawns)
 		{
 			if (highFrameRate)
@@ -1489,10 +1553,10 @@ public class LoadLevel : MonoBehaviour
 					wallList[num16] = wallList[num17];
 					wallList[num17] = spawnerBasic3;
 				}
-				for (int i = 0; i < wallList.Count; i++)
+				for (int j = 0; j < wallList.Count; j++)
 				{
-					SpawnerBasic mySpawner = wallList[i];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+					SpawnerBasic mySpawner = wallList[j];
+					global::UnityEngine.Random.InitState(this.randomSeedNum + j);
 					this.gc.basicSpawn.DetermineSpawnType(mySpawner);
 					wallSpawners++;
 					this.spawnersBasic.Remove(mySpawner);
@@ -1534,10 +1598,10 @@ public class LoadLevel : MonoBehaviour
 				wallList2[num20] = wallList2[num21];
 				wallList2[num21] = spawner;
 			}
-			for (int j = 0; j < wallList2.Count; j++)
+			for (int k = 0; k < wallList2.Count; k++)
 			{
-				global::UnityEngine.Random.InitState(this.randomSeedNum + j);
-				Spawner mySpawner2 = wallList2[j];
+				global::UnityEngine.Random.InitState(this.randomSeedNum + k);
+				Spawner mySpawner2 = wallList2[k];
 				mySpawner2.DetermineSpawnType();
 				wallSpawners++;
 				this.spawners.Remove(mySpawner2.gameObject);
@@ -1590,10 +1654,10 @@ public class LoadLevel : MonoBehaviour
 					floorList[num24] = floorList[num25];
 					floorList[num25] = spawnerBasic6;
 				}
-				for (int k = 0; k < floorList.Count; k++)
+				for (int l = 0; l < floorList.Count; l++)
 				{
-					SpawnerBasic mySpawner3 = floorList[k];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + k);
+					SpawnerBasic mySpawner3 = floorList[l];
+					global::UnityEngine.Random.InitState(this.randomSeedNum + l);
 					this.gc.basicSpawn.DetermineSpawnType(mySpawner3);
 					floorSpawners++;
 					this.spawnersBasic.Remove(mySpawner3);
@@ -1635,10 +1699,10 @@ public class LoadLevel : MonoBehaviour
 				floorList2[num28] = floorList2[num29];
 				floorList2[num29] = spawner2;
 			}
-			for (int l = 0; l < floorList2.Count; l++)
+			for (int m = 0; m < floorList2.Count; m++)
 			{
-				Spawner mySpawner4 = floorList2[l];
-				global::UnityEngine.Random.InitState(this.randomSeedNum + l);
+				Spawner mySpawner4 = floorList2[m];
+				global::UnityEngine.Random.InitState(this.randomSeedNum + m);
 				mySpawner4.DetermineSpawnType();
 				floorSpawners++;
 				this.spawners.Remove(mySpawner4.gameObject);
@@ -1750,10 +1814,10 @@ public class LoadLevel : MonoBehaviour
 					lightList[num37] = lightList[num38];
 					lightList[num38] = spawnerBasic9;
 				}
-				for (int m = 0; m < lightList.Count; m++)
+				for (int n = 0; n < lightList.Count; n++)
 				{
-					SpawnerBasic mySpawner5 = lightList[m];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + m);
+					SpawnerBasic mySpawner5 = lightList[n];
+					global::UnityEngine.Random.InitState(this.randomSeedNum + n);
 					this.gc.basicSpawn.DetermineSpawnType(mySpawner5);
 					lightSpawners++;
 					this.spawnersBasic.Remove(mySpawner5);
@@ -1795,10 +1859,10 @@ public class LoadLevel : MonoBehaviour
 				lightList2[num41] = lightList2[num42];
 				lightList2[num42] = spawner3;
 			}
-			for (int n = 0; n < lightList2.Count; n++)
+			for (int i2 = 0; i2 < lightList2.Count; i2++)
 			{
-				Spawner mySpawner6 = lightList2[n];
-				global::UnityEngine.Random.InitState(this.randomSeedNum + n);
+				Spawner mySpawner6 = lightList2[i2];
+				global::UnityEngine.Random.InitState(this.randomSeedNum + i2);
 				mySpawner6.DetermineSpawnType();
 				lightSpawners++;
 				this.spawners.Remove(mySpawner6.gameObject);
@@ -1845,10 +1909,10 @@ public class LoadLevel : MonoBehaviour
 						otherSpawnerList[num45] = otherSpawnerList[num46];
 						otherSpawnerList[num46] = spawnerBasic12;
 					}
-					for (int i2 = 0; i2 < otherSpawnerList.Count; i2++)
+					for (int i3 = 0; i3 < otherSpawnerList.Count; i3++)
 					{
-						SpawnerBasic mySpawner7 = otherSpawnerList[i2];
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i2);
+						SpawnerBasic mySpawner7 = otherSpawnerList[i3];
+						global::UnityEngine.Random.InitState(this.randomSeedNum + i3);
 						this.gc.basicSpawn.DetermineSpawnType(mySpawner7);
 						this.spawnersBasic.Remove(mySpawner7);
 						if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
@@ -1888,10 +1952,10 @@ public class LoadLevel : MonoBehaviour
 					otherSpawnerList2[num49] = otherSpawnerList2[num50];
 					otherSpawnerList2[num50] = spawner4;
 				}
-				for (int i3 = 0; i3 < otherSpawnerList2.Count; i3++)
+				for (int i4 = 0; i4 < otherSpawnerList2.Count; i4++)
 				{
-					Spawner mySpawner8 = otherSpawnerList2[i3];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + i3);
+					Spawner mySpawner8 = otherSpawnerList2[i4];
+					global::UnityEngine.Random.InitState(this.randomSeedNum + i4);
 					if (this.memoryTest)
 					{
 						if (mySpawner8.spawnerType == "Agent")
@@ -2078,10 +2142,10 @@ public class LoadLevel : MonoBehaviour
 			this.hasLockdownWalls = this.customLevel.levelFeatures.Contains("LockdownWall");
 		}
 		Debug.Log("RANDOM NUMBER 6: " + global::UnityEngine.Random.Range(0, 1000));
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && !this.gc.streamingWorld)
 		{
-			this.tileInfo.SetupWallTiles(false);
-			this.tileInfo.SetupFloorTiles(false);
+			this.tileInfo.SetupWallTiles(false, null);
+			this.tileInfo.SetupFloorTiles(false, null);
 			GameObject[] chunkHelpers = GameObject.FindGameObjectsWithTag("ChunkHelper");
 			foreach (GameObject gameObject3 in chunkHelpers)
 			{
@@ -2095,12 +2159,12 @@ public class LoadLevel : MonoBehaviour
 			{
 				this.gc.poolsScene.NLWalls = true;
 			}
-			for (int i4 = 0; i4 < this.gc.tileInfo.tileArray.GetLength(0); i4++)
+			for (int i5 = 0; i5 < this.gc.tileInfo.tileArray.GetLength(0); i5++)
 			{
 				for (int j2 = 0; j2 < this.gc.tileInfo.tileArray.GetLength(1); j2++)
 				{
-					TileData myTileData = this.gc.tileInfo.tileArray[i4, j2];
-					this.gc.tileInfo.BuildWallObject(myTileData, null);
+					TileData myTileData = this.gc.tileInfo.tileArray[i5, j2];
+					this.gc.tileInfo.BuildWallObject(myTileData, null, false);
 					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 					{
 						yield return null;
@@ -2543,35 +2607,38 @@ public class LoadLevel : MonoBehaviour
 			this.gc.audioHandler.MusicLoad();
 		}
 		List<ObjectReal> objectRealList = this.gc.objectRealList;
-		for (int i = 0; i < objectRealList.Count; i++)
+		if (!this.gc.streamingWorld)
 		{
-			ObjectReal objectReal = objectRealList[i];
-			if (objectReal.objectName == "Door" || objectReal.objectName == "Window")
+			for (int i = 0; i < objectRealList.Count; i++)
 			{
-				if (objectReal.objectName == "Door")
+				ObjectReal objectReal = objectRealList[i];
+				if (objectReal.objectName == "Door" || objectReal.objectName == "Window")
 				{
-					this.ClearDoorWindowWalls("Door", objectReal.tr.position.x, objectReal.tr.position.y);
-					if (this.gc.serverPlayer && !this.gc.tileInfo.doorPositions.Contains(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y)))
+					if (objectReal.objectName == "Door")
 					{
-						this.gc.tileInfo.doorPositions.Add(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y));
-					}
-				}
-				else if (objectReal.objectName == "Window")
-				{
-					if (objectReal.direction == "N" || objectReal.direction == "S")
-					{
-						this.ClearDoorWindowWalls("WindowNS", objectReal.tr.position.x, objectReal.tr.position.y);
-						if (this.gc.serverPlayer && !this.gc.tileInfo.windowPositionsNS.Contains(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y)))
+						this.ClearDoorWindowWalls("Door", objectReal.tr.position.x, objectReal.tr.position.y);
+						if (this.gc.serverPlayer && !this.gc.tileInfo.doorPositions.Contains(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y)))
 						{
-							this.gc.tileInfo.windowPositionsNS.Add(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y));
+							this.gc.tileInfo.doorPositions.Add(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y));
 						}
 					}
-					else
+					else if (objectReal.objectName == "Window")
 					{
-						this.ClearDoorWindowWalls("WindowEW", objectReal.tr.position.x, objectReal.tr.position.y);
-						if (this.gc.serverPlayer && !this.gc.tileInfo.windowPositionsEW.Contains(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y)))
+						if (objectReal.direction == "N" || objectReal.direction == "S")
 						{
-							this.gc.tileInfo.windowPositionsEW.Add(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y));
+							this.ClearDoorWindowWalls("WindowNS", objectReal.tr.position.x, objectReal.tr.position.y);
+							if (this.gc.serverPlayer && !this.gc.tileInfo.windowPositionsNS.Contains(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y)))
+							{
+								this.gc.tileInfo.windowPositionsNS.Add(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y));
+							}
+						}
+						else
+						{
+							this.ClearDoorWindowWalls("WindowEW", objectReal.tr.position.x, objectReal.tr.position.y);
+							if (this.gc.serverPlayer && !this.gc.tileInfo.windowPositionsEW.Contains(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y)))
+							{
+								this.gc.tileInfo.windowPositionsEW.Add(new Vector2(objectReal.tr.position.x, objectReal.tr.position.y));
+							}
 						}
 					}
 				}
@@ -2641,57 +2708,141 @@ public class LoadLevel : MonoBehaviour
 	public void ClearDoorWindowWalls(string objectType, float xPosition, float yPosition)
 	{
 		TileInfo tileInfo = this.gc.tileInfo;
-		tileInfo.DestroyWallTileAtPosition(xPosition, yPosition, false, null);
+		tileInfo.clearingDoorWindowWalls = true;
+		if (!this.gc.streamingWorld || !this.gc.serverPlayer)
+		{
+			tileInfo.DestroyWallTileAtPosition(xPosition, yPosition, false, null);
+		}
+		tileInfo.clearingDoorWindowWalls = false;
+		StreamingTilemaps streamingTilemaps = null;
+		StreamingTileArray streamingTileArray = null;
+		StreamingTileArray streamingTileArray2 = null;
+		TileData tileData;
+		TileData tileData2;
+		TileData tileData3;
+		TileData tileData4;
+		TileData tileData5;
+		TileData tileData6;
+		bool flag;
+		bool flag2;
 		if (this.gc.streamingWorld)
 		{
-		}
-		TileData tileData = tileInfo.GetTileData(new Vector2(xPosition, yPosition));
-		if (tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearDoor == 0)
-		{
-			tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearDoor = 2;
+			int num = (int)((xPosition + 0.32f) / 0.64f);
+			int num2 = (int)((yPosition + 0.32f) / 0.64f);
+			int num3 = num + 1;
+			int num4 = num - 1;
+			int num5 = num2 + 1;
+			int num6 = num2 - 1;
+			tileData = tileInfo.GetTileData(new Vector2(xPosition, yPosition));
+			tileData2 = tileData;
+			tileData3 = tileInfo.GetTileData(new Vector2(xPosition + this.tileSize, yPosition));
+			tileData4 = tileInfo.GetTileData(new Vector2(xPosition - this.tileSize, yPosition));
+			tileData5 = tileInfo.GetTileData(new Vector2(xPosition, yPosition + this.tileSize));
+			tileData6 = tileInfo.GetTileData(new Vector2(xPosition, yPosition - this.tileSize));
+			TileData[,] array = this.gc.tileInfo.GetTileArray(num + 1, num2);
+			streamingTileArray = this.gc.tileInfo.curStreamingTileArray;
+			array = this.gc.tileInfo.GetTileArray(num - 1, num2);
+			streamingTileArray2 = this.gc.tileInfo.curStreamingTileArray;
+			array = this.gc.tileInfo.GetTileArray(num, num2);
+			streamingTilemaps = this.gc.tileInfo.curStreamingTileArray.streamingTileMaps;
+			this.gc.tileInfo.tileArray = this.gc.tileInfo.curStreamingTileArray.tileArray;
+			this.gc.tileInfo.lastStreamingTileArray = streamingTilemaps.streamingTileArray;
+			flag = tileInfo.WallExist(tileData.posX + 1, tileData.posY);
+			flag2 = tileInfo.WallExist(tileData.posX - 1, tileData.posY);
 		}
 		else
 		{
-			tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearDoor = 3;
+			tileData = tileInfo.GetTileData(new Vector2(xPosition, yPosition));
+			flag = tileInfo.WallExist(tileData.posX + 1, tileData.posY);
+			flag2 = tileInfo.WallExist(tileData.posX - 1, tileData.posY);
+			tileData2 = tileInfo.tileArray[tileData.posX, tileData.posY];
+			tileData3 = tileInfo.tileArray[tileData.posX + 1, tileData.posY];
+			tileData4 = tileInfo.tileArray[tileData.posX - 1, tileData.posY];
+			tileData5 = tileInfo.tileArray[tileData.posX, tileData.posY + 1];
+			tileData6 = tileInfo.tileArray[tileData.posX, tileData.posY - 1];
 		}
-		if (tileInfo.WallExist(tileData.posX + 1, tileData.posY) && tileInfo.tileArray[tileData.posX + 1, tileData.posY].wallMaterial != wallMaterialType.Window && tileInfo.tileArray[tileData.posX + 1, tileData.posY].wallMaterial != wallMaterialType.Door && tileInfo.tileArray[tileData.posX + 1, tileData.posY].wallMaterial != wallMaterialType.DoorOpen)
+		if (tileData3.isNearDoor == 0 || (this.gc.streamingWorld && this.gc.serverPlayer))
 		{
-			tileInfo.SetupWallTile(tileData.posX + 1, tileData.posY, false);
-		}
-		if (tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearDoor == 0)
-		{
-			tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearDoor = 1;
+			tileData3.isNearDoor = 2;
 		}
 		else
 		{
-			tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearDoor = 3;
+			tileData3.isNearDoor = 3;
 		}
-		if (tileInfo.WallExist(tileData.posX - 1, tileData.posY) && tileInfo.tileArray[tileData.posX - 1, tileData.posY].wallMaterial != wallMaterialType.Window && tileInfo.tileArray[tileData.posX - 1, tileData.posY].wallMaterial != wallMaterialType.Door && tileInfo.tileArray[tileData.posX - 1, tileData.posY].wallMaterial != wallMaterialType.DoorOpen)
+		if (flag && tileData3.wallMaterial != wallMaterialType.Window && tileData3.wallMaterial != wallMaterialType.Door && tileData3.wallMaterial != wallMaterialType.DoorOpen)
 		{
-			tileInfo.SetupWallTile(tileData.posX - 1, tileData.posY, false);
+			StreamingTileArray streamingTileArray3 = null;
+			if (this.gc.streamingWorld)
+			{
+				streamingTileArray3 = this.gc.tileInfo.curStreamingTileArray;
+				this.gc.tileInfo.curStreamingTileArray = streamingTileArray;
+			}
+			else if (!this.gc.streamingWorld || !this.gc.serverPlayer)
+			{
+				tileInfo.SetupWallTile(tileData.posX + 1, tileData.posY, false);
+			}
+			if (this.gc.streamingWorld)
+			{
+				this.gc.tileInfo.curStreamingTileArray = streamingTileArray3;
+				this.gc.tileInfo.lastStreamingTileArray = streamingTileArray3;
+			}
 		}
-		tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearDoorGeneral = true;
-		tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearDoorGeneral = true;
-		tileInfo.tileArray[tileData.posX, tileData.posY + 1].isNearDoorGeneral = true;
-		tileInfo.tileArray[tileData.posX, tileData.posY - 1].isNearDoorGeneral = true;
+		if (tileData4.isNearDoor == 0 || (this.gc.streamingWorld && this.gc.serverPlayer))
+		{
+			tileData4.isNearDoor = 1;
+		}
+		else
+		{
+			tileData4.isNearDoor = 3;
+		}
+		if (flag2 && tileData4.wallMaterial != wallMaterialType.Window && tileData4.wallMaterial != wallMaterialType.Door && tileData4.wallMaterial != wallMaterialType.DoorOpen)
+		{
+			StreamingTileArray streamingTileArray4 = null;
+			if (this.gc.streamingWorld)
+			{
+				streamingTileArray4 = this.gc.tileInfo.curStreamingTileArray;
+				this.gc.tileInfo.curStreamingTileArray = streamingTileArray2;
+			}
+			else if (!this.gc.streamingWorld || !this.gc.serverPlayer)
+			{
+				tileInfo.SetupWallTile(tileData.posX - 1, tileData.posY, false);
+			}
+			if (this.gc.streamingWorld)
+			{
+				this.gc.tileInfo.curStreamingTileArray = streamingTileArray4;
+				this.gc.tileInfo.lastStreamingTileArray = streamingTileArray4;
+			}
+		}
+		tileData3.isNearDoorGeneral = true;
+		tileData4.isNearDoorGeneral = true;
+		tileData5.isNearDoorGeneral = true;
+		tileData6.isNearDoorGeneral = true;
 		if (objectType == "Door")
 		{
-			tileInfo.tileArray[tileData.posX, tileData.posY].wallMaterial = wallMaterialType.Door;
+			tileData2.wallMaterial = wallMaterialType.Door;
 		}
 		if (objectType == "WindowEW")
 		{
-			tileInfo.tileArray[tileData.posX, tileData.posY + 1].isNearWindowS = 1;
+			tileData5.isNearWindowS = 1;
 			tileInfo.SetupWallTile(tileData.posX, tileData.posY + 1, true);
 		}
 		if (objectType == "WindowNS" || objectType == "WindowEW")
 		{
-			tileInfo.tileArray[tileData.posX, tileData.posY].wallMaterial = wallMaterialType.Window;
+			tileData2.wallMaterial = wallMaterialType.Window;
 		}
 		tileInfo.SetupWallTile(tileData.posX, tileData.posY, true);
 		if (objectType == "WindowNS")
 		{
-			tileInfo.tilemapWalls.SetTile(tileData.posX, tileData.posY, 0, 1 + tileInfo.tileArray[tileData.posX + 1, tileData.posY].wallMaterialOffset + 6);
+			if (this.gc.streamingWorld)
+			{
+				streamingTilemaps.tilemapWalls.SetTile(tileData.posX, tileData.posY, 0, 1 + tileData3.wallMaterialOffset + 6);
+			}
+			else
+			{
+				tileInfo.tilemapWalls.SetTile(tileData.posX, tileData.posY, 0, 1 + tileData3.wallMaterialOffset + 6);
+			}
 		}
+		this.gc.tileInfo.curStreamingTileArray = null;
 	}
 
 	public void SetupMore2()
@@ -2743,10 +2894,10 @@ public class LoadLevel : MonoBehaviour
 	{
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
-		if (!this.gc.serverPlayer)
+		if (!this.gc.serverPlayer && !this.gc.streamingWorld)
 		{
-			this.tileInfo.SetupWallTiles(false);
-			this.tileInfo.SetupFloorTiles(false);
+			this.tileInfo.SetupWallTiles(false, null);
+			this.tileInfo.SetupFloorTiles(false, null);
 			GameObject[] chunkHelpers = GameObject.FindGameObjectsWithTag("ChunkHelper");
 			foreach (GameObject gameObject in chunkHelpers)
 			{
@@ -2765,7 +2916,7 @@ public class LoadLevel : MonoBehaviour
 				for (int j = 0; j < this.gc.tileInfo.tileArray.GetLength(1); j++)
 				{
 					TileData myTileData = this.gc.tileInfo.tileArray[i, j];
-					this.gc.tileInfo.BuildWallObject(myTileData, null);
+					this.gc.tileInfo.BuildWallObject(myTileData, null, false);
 					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 					{
 						yield return null;
@@ -2820,70 +2971,73 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.playerAgent.readyForObjects = true;
 		}
-		this.tilemapWalls.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
-		this.tilemapWallTops.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
-		this.tilemapFloors.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
 		this.tilemapFloors2.Build();
 		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 		{
 			yield return null;
 			chunkStartTime = Time.realtimeSinceStartup;
 		}
-		this.tilemapFloors3.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+		if (!this.gc.streamingWorld)
 		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
+			this.tilemapWalls.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapWallTops.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapFloors.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapFloors3.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapFloors4.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapLiquid.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapShadows.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapOutsideW.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
+			this.tilemapOutsideE.Build();
+			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+			{
+				yield return null;
+				chunkStartTime = Time.realtimeSinceStartup;
+			}
 		}
-		this.tilemapFloors4.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+		if (this.gc.serverPlayer && !this.gc.streamingWorld)
 		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
-		this.tilemapLiquid.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
-		this.tilemapShadows.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
-		this.tilemapOutsideW.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
-		this.tilemapOutsideE.Build();
-		if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-		{
-			yield return null;
-			chunkStartTime = Time.realtimeSinceStartup;
-		}
-		if (this.gc.serverPlayer)
-		{
-			this.tileInfo.DeterminePrivateProperty();
-			this.tileInfo.DeterminePrisons();
+			this.tileInfo.DeterminePrivateProperty(0);
+			this.tileInfo.DeterminePrisons(0);
 		}
 		if (!this.gc.sessionData.gotData && !this.gc.debugMode && !this.gc.sessionDataBig.startedGame && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 		{
@@ -5386,7 +5540,10 @@ public class LoadLevel : MonoBehaviour
 								}
 							}
 						}
-						EventTriggerFloor eventTriggerFloor2 = list4[global::UnityEngine.Random.Range(0, list4.Count)];
+						if (list4.Count > 0)
+						{
+							EventTriggerFloor eventTriggerFloor2 = list4[global::UnityEngine.Random.Range(0, list4.Count)];
+						}
 					}
 					else if (mayorLocation == "Drinking")
 					{
@@ -5462,7 +5619,10 @@ public class LoadLevel : MonoBehaviour
 								}
 							}
 						}
-						EventTriggerFloor eventTriggerFloor4 = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+						if (list5.Count > 0)
+						{
+							EventTriggerFloor eventTriggerFloor4 = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+						}
 					}
 					else if (mayorLocation == "WalkingInOffice")
 					{
@@ -6488,7 +6648,7 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
-		else if (!this.memoryTest)
+		else if (!this.memoryTest && !this.gc.streamingWorld)
 		{
 			this.gc.levelFeeling = this.gc.playerAgent.oma.convertIntToLevelFeeling(this.gc.playerAgent.oma.levelFeeling);
 			for (int i32 = 0; i32 < this.gc.tileInfo.simpleObjects.Count; i32++)
@@ -6502,13 +6662,54 @@ public class LoadLevel : MonoBehaviour
 				global::UnityEngine.Random.InitState(this.randomSeedNum + i32);
 			}
 		}
+		if (!this.loadedPoolAgents && this.gc.streamingWorld && this.gc.streamingWorldController.usePools)
+		{
+			Debug.Log("Loading Pool Agents");
+			this.spawningAgentPool = true;
+			List<Agent> poolAgents = new List<Agent>();
+			for (int i33 = 0; i33 < 149; i33++)
+			{
+				Agent myAgent9 = this.gc.spawnerMain.SpawnAgent(Vector3.zero, null, string.Empty);
+				if (!this.gc.serverPlayer)
+				{
+					myAgent9.tr.SetParent(this.gc.agentsNest.transform);
+				}
+				poolAgents.Add(myAgent9);
+				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+				{
+					yield return null;
+					chunkStartTime = Time.realtimeSinceStartup;
+				}
+				global::UnityEngine.Random.InitState(this.randomSeedNum + i33);
+			}
+			yield return null;
+			for (int i34 = 0; i34 < poolAgents.Count; i34++)
+			{
+				poolAgents[i34].DestroyMe();
+				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+				{
+					yield return null;
+					chunkStartTime = Time.realtimeSinceStartup;
+				}
+				global::UnityEngine.Random.InitState(this.randomSeedNum + i34);
+			}
+			this.loadedPoolAgents = true;
+			this.spawningAgentPool = false;
+		}
+		if (this.gc.streamingWorld)
+		{
+			while (this.gc.streamingWorldController.settingUpPools)
+			{
+				yield return null;
+			}
+		}
 		for (int num68 = 0; num68 < this.levelChunks.Count; num68++)
 		{
 			this.levelChunks[num68].chunkPos = this.levelChunks[num68].transform.position;
 		}
 		if (!this.gc.serverPlayer)
 		{
-			this.tileInfo.SetupFloorTiles(false);
+			this.tileInfo.SetupFloorTiles(false, null);
 		}
 		this.gc.tileInfo.SetupOrganicTiles(false);
 		this.gc.tileInfo.SetupOrganicTiles2(false);
@@ -7384,8 +7585,8 @@ public class LoadLevel : MonoBehaviour
 			Debug.Log("FADE5");
 			if (this.gc.customCampaign && !this.gc.serverPlayer && (this.gc.playerAgent.agentName == string.Empty || this.gc.playerAgent.agentName == null))
 			{
-				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent, this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1]);
-				this.gc.playerAgent.objectMult.CharacterSelected(this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1]);
+				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent, this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1]);
+				this.gc.playerAgent.objectMult.CharacterSelected(this.gc.networkManagerB.nextCharacter[this.gc.playerAgent.playerColor - 1]);
 			}
 			if (!this.gc.serverPlayer && (this.gc.playerAgent.agentName == string.Empty || this.gc.playerAgent.agentName == null))
 			{
@@ -8137,6 +8338,10 @@ public class LoadLevel : MonoBehaviour
 
 	public IEnumerator SpawnStartingFollowers(Agent myAgent, int newFollowers, bool bodyguardSpawn, bool mechSpawn)
 	{
+		if (this.gc.levelEditing)
+		{
+			yield break;
+		}
 		if (this.gc.multiplayerMode && !myAgent.localPlayer && myAgent != null)
 		{
 			while (!myAgent.readyToEnterLevel)
@@ -8202,7 +8407,7 @@ public class LoadLevel : MonoBehaviour
 
 	public IEnumerator SpawnEmployedAgentsWait()
 	{
-		while (this.gc.playerAgentList.Count != this.gc.networkManagerExtra.FindNumPlayers())
+		while (this.gc.playerAgentList.Count != this.gc.networkManagerB.FindNumPlayers())
 		{
 			yield return null;
 		}
@@ -11636,7 +11841,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.multiplayerMode)
 		{
-			num = this.gc.networkManagerExtra.FindNumPlayers() - 1;
+			num = this.gc.networkManagerB.FindNumPlayers() - 1;
 		}
 		else if (this.gc.coopMode)
 		{
@@ -12048,7 +12253,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.sessionDataBig.restoringGame = true;
 			this.gc.saveGame.Load(false, this.gc.multiplayerMode);
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion || this.gc.usingUWP)
 			{
 				while (!this.gc.saveGame.loadedGame)
 				{
@@ -12061,7 +12266,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.sessionDataBig.restoringGame = true;
 			this.gc.saveGame.LoadClient(false);
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion || this.gc.usingUWP)
 			{
 				while (!this.gc.saveGame.loadedGame)
 				{
@@ -12204,6 +12409,16 @@ public class LoadLevel : MonoBehaviour
 
 	public void LoadLevel2()
 	{
+		if (this.gc.customLevel)
+		{
+			for (int i = 0; i < this.customLevel.levelMutators.Count; i++)
+			{
+				string text = this.customLevel.levelMutators[i];
+				this.gc.challenges.Remove(text);
+				this.gc.sessionDataBig.challenges.Remove(text);
+				this.gc.sessionDataBig.originalChallenges.Remove(text);
+			}
+		}
 		if (this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial")
 		{
 			this.gc.saveGame.Save();
@@ -12412,9 +12627,9 @@ public class LoadLevel : MonoBehaviour
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				Agent agent = this.gc.playerAgentList[i];
-				if (this.gc.networkManagerExtra.nextCharacter[agent.playerColor - 1] == string.Empty || this.gc.networkManagerExtra.nextCharacter[agent.playerColor - 1] == null)
+				if (this.gc.networkManagerB.nextCharacter[agent.playerColor - 1] == string.Empty || this.gc.networkManagerB.nextCharacter[agent.playerColor - 1] == null)
 				{
-					this.gc.networkManagerExtra.nextCharacter[agent.playerColor - 1] = agent.agentName;
+					this.gc.networkManagerB.nextCharacter[agent.playerColor - 1] = agent.agentName;
 				}
 			}
 		}
@@ -12552,6 +12767,16 @@ public class LoadLevel : MonoBehaviour
 
 	public void RestartGame2()
 	{
+		if (this.gc.customLevel)
+		{
+			for (int i = 0; i < this.customLevel.levelMutators.Count; i++)
+			{
+				string text = this.customLevel.levelMutators[i];
+				this.gc.challenges.Remove(text);
+				this.gc.sessionDataBig.challenges.Remove(text);
+				this.gc.sessionDataBig.originalChallenges.Remove(text);
+			}
+		}
 		this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 		if (this.gc.consoleVersion)
 		{
@@ -12588,46 +12813,46 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.elevatorLevel = -1;
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
-				for (int i = 0; i < this.gc.networkManagerExtra.currentCharacter.Count; i++)
+				for (int j = 0; j < this.gc.networkManagerB.currentCharacter.Count; j++)
 				{
-					if (this.gc.networkManagerExtra.currentCharacter[i] != string.Empty)
+					if (this.gc.networkManagerB.currentCharacter[j] != string.Empty)
 					{
-						this.gc.networkManagerExtra.nextCharacter[i] = this.gc.networkManagerExtra.currentCharacter[i];
-						this.gc.networkManagerExtra.currentCharacter[i] = string.Empty;
+						this.gc.networkManagerB.nextCharacter[j] = this.gc.networkManagerB.currentCharacter[j];
+						this.gc.networkManagerB.currentCharacter[j] = string.Empty;
 					}
 				}
 			}
 			try
 			{
-				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
-					if (this.gc.playerAgentList[j].possessing || this.gc.playerAgentList[j].transforming)
+					if (this.gc.playerAgentList[k].possessing || this.gc.playerAgentList[k].transforming)
 					{
-						int num = this.gc.playerAgentList[j].isPlayer;
+						int num = this.gc.playerAgentList[k].isPlayer;
 						if (this.gc.multiplayerMode)
 						{
-							num = this.gc.playerAgentList[j].playerColor;
+							num = this.gc.playerAgentList[k].playerColor;
 						}
 						if (num == 1)
 						{
-							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent1.customCharacterData;
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[k].isPlayer] = this.gc.backupAgent1.customCharacterData;
 						}
 						else if (num == 2)
 						{
-							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent2.customCharacterData;
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[k].isPlayer] = this.gc.backupAgent2.customCharacterData;
 						}
 						else if (num == 3)
 						{
-							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent3.customCharacterData;
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[k].isPlayer] = this.gc.backupAgent3.customCharacterData;
 						}
 						else if (num == 4)
 						{
-							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent4.customCharacterData;
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[k].isPlayer] = this.gc.backupAgent4.customCharacterData;
 						}
 					}
 					else
 					{
-						this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.playerAgentList[j].customCharacterData;
+						this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].customCharacterData;
 					}
 				}
 			}
@@ -12764,43 +12989,43 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (this.gc.sessionDataBig.nextLevelType == "HomeBase")
 		{
-			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 			{
-				if (this.gc.playerAgentList[k].mechFilled && this.gc.playerAgentList[k].localPlayer)
+				if (this.gc.playerAgentList[l].mechFilled && this.gc.playerAgentList[l].localPlayer)
 				{
-					if (this.gc.playerAgentList[k].statusEffects.customShapeShifter)
+					if (this.gc.playerAgentList[l].statusEffects.customShapeShifter)
 					{
-						this.gc.playerAgentList[k].agentName = "Custom";
+						this.gc.playerAgentList[l].agentName = "Custom";
 					}
 					else
 					{
-						this.gc.playerAgentList[k].agentName = "MechPilot";
+						this.gc.playerAgentList[l].agentName = "MechPilot";
 					}
-					if (this.gc.playerAgentList[k].localPlayer)
+					if (this.gc.playerAgentList[l].localPlayer)
 					{
 						Agent agent = this.gc.backupAgent1;
-						if (this.gc.playerAgentList[k].isPlayer == 2)
+						if (this.gc.playerAgentList[l].isPlayer == 2)
 						{
 							agent = this.gc.backupAgent2;
 						}
-						else if (this.gc.playerAgentList[k].isPlayer == 3)
+						else if (this.gc.playerAgentList[l].isPlayer == 3)
 						{
 							agent = this.gc.backupAgent3;
 						}
-						else if (this.gc.playerAgentList[k].isPlayer == 4)
+						else if (this.gc.playerAgentList[l].isPlayer == 4)
 						{
 							agent = this.gc.backupAgent4;
 						}
-						this.gc.playerAgentList[k].agentHitboxScript.skinColorName = agent.agentHitboxScript.skinColorName;
-						this.gc.playerAgentList[k].agentHitboxScript.skinColor = agent.agentHitboxScript.skinColor;
+						this.gc.playerAgentList[l].agentHitboxScript.skinColorName = agent.agentHitboxScript.skinColorName;
+						this.gc.playerAgentList[l].agentHitboxScript.skinColor = agent.agentHitboxScript.skinColor;
 					}
 					else
 					{
-						this.gc.playerAgentList[k].agentHitboxScript.chooseSkinColor(this.gc.playerAgentList[k].agentName);
+						this.gc.playerAgentList[l].agentHitboxScript.chooseSkinColor(this.gc.playerAgentList[l].agentName);
 					}
-					this.gc.sessionDataBig.skinColor[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColorName;
-					this.gc.sessionDataBig.skinColor32[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColor;
-					this.gc.sessionDataBig.newCharacter = this.gc.playerAgentList[k].agentName;
+					this.gc.sessionDataBig.skinColor[this.gc.playerAgentList[l].isPlayer] = this.gc.playerAgentList[l].agentHitboxScript.skinColorName;
+					this.gc.sessionDataBig.skinColor32[this.gc.playerAgentList[l].isPlayer] = this.gc.playerAgentList[l].agentHitboxScript.skinColor;
+					this.gc.sessionDataBig.newCharacter = this.gc.playerAgentList[l].agentName;
 				}
 			}
 		}
@@ -12859,13 +13084,7 @@ public class LoadLevel : MonoBehaviour
 
 	public void ResetStatics()
 	{
-		try
-		{
-			BarbedWire.recentlyHitAgents.Clear();
-		}
-		catch
-		{
-		}
+		this.gc.recentlyHitAgents.Clear();
 		try
 		{
 			Door.freerAgent = null;
@@ -12889,28 +13108,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		try
 		{
-			Fire.recentlyHitAgents.Clear();
-		}
-		catch
-		{
-		}
-		try
-		{
 			Fire.AgentCollisions.Clear();
-		}
-		catch
-		{
-		}
-		try
-		{
-			KillerPlant.recentlyHitAgents.Clear();
-		}
-		catch
-		{
-		}
-		try
-		{
-			MineCart.recentlyHitAgents.Clear();
 		}
 		catch
 		{
@@ -12966,20 +13164,6 @@ public class LoadLevel : MonoBehaviour
 		}
 		try
 		{
-			Refrigerator.recentlyHitAgents.Clear();
-		}
-		catch
-		{
-		}
-		try
-		{
-			SawBlade.recentlyHitAgents.Clear();
-		}
-		catch
-		{
-		}
-		try
-		{
 			SelectableHelper.biggestSize = 0f;
 		}
 		catch
@@ -13002,13 +13186,6 @@ public class LoadLevel : MonoBehaviour
 		try
 		{
 			SelectableHelper.revertBiggestSize2 = false;
-		}
-		catch
-		{
-		}
-		try
-		{
-			Train.recentlyHitAgents.Clear();
 		}
 		catch
 		{
@@ -13164,6 +13341,13 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.customData2 = null;
 		this.gc.sessionDataBig.customData3 = null;
 		this.gc.sessionDataBig.customData4 = null;
+		if (this.gc.usingUWP)
+		{
+			while (this.gc.uwpFunctions.savingData)
+			{
+				yield return null;
+			}
+		}
 		if (!this.gc.multiplayerMode)
 		{
 			if (this.gc.networkManagerExtra == null)
@@ -13174,7 +13358,7 @@ public class LoadLevel : MonoBehaviour
 			else
 			{
 				Debug.Log("Destroy NetworkManager (LoadLevel)");
-				this.gc.networkManagerExtra.DestroyNetworkManager(true);
+				this.gc.networkManagerB.DestroyNetworkManager(true);
 			}
 			if (this.gc.noSceneChangeReturn)
 			{
@@ -13205,7 +13389,7 @@ public class LoadLevel : MonoBehaviour
 			if (this.gc.serverPlayer)
 			{
 				this.gc.sessionDataBig.progressedToLevel2 = false;
-				this.gc.networkManagerExtra.StopHostingExtra();
+				this.gc.networkManagerB.StopHostingExtra();
 				Debug.Log("StopHost");
 				if (this.gc.noSceneChangeReturn)
 				{
@@ -13231,7 +13415,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			else
 			{
-				this.gc.networkManagerExtra.StopClientingExtra();
+				this.gc.networkManagerB.StopClientingExtra();
 				if (this.gc.noSceneChangeReturn)
 				{
 					this.gc.returningToMainMenu = true;

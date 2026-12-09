@@ -551,11 +551,21 @@ public class PoolsScene : MonoBehaviour
 
 	public Dictionary<string, GameObject> objectRealAssetIDDic = new Dictionary<string, GameObject>();
 
+	public List<GameObject> streamingChunkWallList = new List<GameObject>();
+
+	public List<ObjectReal> streamingChunkObjectRealList = new List<ObjectReal>();
+
 	public bool NLWalls;
+
+	public bool spawnStreamingInitial;
+
+	private bool resettingPoolChunk;
 
 	public Dictionary<string, ObjectRealPool> objectRealPoolDic = new Dictionary<string, ObjectRealPool>();
 
 	public Dictionary<string, ObjectRealPool> objectRealLocalPoolDic = new Dictionary<string, ObjectRealPool>();
+
+	private bool resettingPoolObjectRealChunk;
 
 	public List<GameObject> agentListGo = new List<GameObject>();
 
@@ -580,6 +590,8 @@ public class PoolsScene : MonoBehaviour
 	public int objectAgentIterator;
 
 	public int objectAgentCount;
+
+	private bool resettingPoolAgentChunk;
 
 	public NetworkHash128 agentAssetId { get; set; }
 
@@ -878,15 +890,15 @@ public class PoolsScene : MonoBehaviour
 		yield break;
 	}
 
-	public GameObject SpawnWall(bool isFront, wallMaterialType myWallMaterial, Vector3 myPos, TileData myTileData)
+	public GameObject SpawnWall(bool isFront, wallMaterialType myWallMaterial, Vector3 myPos, TileData myTileData, int streamingSize, int streamingOffset, bool buildingStreamingChunk)
 	{
 		Vector2 vector = myTileData.wallSize;
 		int num = 0;
 		GameObject gameObject;
 		int num2;
-		if (vector == this.wallSize[0])
+		if (vector == this.wallSize[0] || streamingSize == 0)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -898,7 +910,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -910,7 +922,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -922,7 +934,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -934,7 +946,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -946,7 +958,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -958,7 +970,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -970,7 +982,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -992,9 +1004,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 0;
 		}
-		else if (vector == this.wallSize[3])
+		else if (vector == this.wallSize[3] || streamingSize == 3)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1006,7 +1018,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1018,7 +1030,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1030,7 +1042,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1042,7 +1054,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1054,7 +1066,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1066,7 +1078,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1078,7 +1090,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1100,9 +1112,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 3;
 		}
-		else if (vector == this.wallSize[5])
+		else if (vector == this.wallSize[5] || streamingSize == 5)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1114,7 +1126,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1126,7 +1138,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1138,7 +1150,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1150,7 +1162,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1162,7 +1174,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1174,7 +1186,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1186,7 +1198,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1208,9 +1220,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 5;
 		}
-		else if (vector == this.wallSize[2])
+		else if (vector == this.wallSize[2] || streamingSize == 2)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1222,7 +1234,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1234,7 +1246,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1246,7 +1258,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1258,7 +1270,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1270,7 +1282,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1282,7 +1294,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1294,7 +1306,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1316,9 +1328,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 2;
 		}
-		else if (vector == this.wallSize[1])
+		else if (vector == this.wallSize[1] || streamingSize == 1)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1330,7 +1342,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1342,7 +1354,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1354,7 +1366,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1366,7 +1378,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1378,7 +1390,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1390,7 +1402,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1402,7 +1414,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1424,9 +1436,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 1;
 		}
-		else if (vector == this.wallSize[7])
+		else if (vector == this.wallSize[7] || streamingSize == 7)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1438,7 +1450,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1450,7 +1462,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1462,7 +1474,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1474,7 +1486,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1486,7 +1498,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1498,7 +1510,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1510,7 +1522,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1532,9 +1544,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 7;
 		}
-		else if (vector == this.wallSize[4])
+		else if (vector == this.wallSize[4] || streamingSize == 4)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1546,7 +1558,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1558,7 +1570,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1570,7 +1582,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1582,7 +1594,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1594,7 +1606,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1606,7 +1618,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1618,7 +1630,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1640,9 +1652,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 4;
 		}
-		else if (vector == this.wallSize[6])
+		else if (vector == this.wallSize[6] || streamingSize == 6)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1654,7 +1666,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1666,7 +1678,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1678,7 +1690,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1690,7 +1702,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1702,7 +1714,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1714,7 +1726,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1726,7 +1738,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1748,9 +1760,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 6;
 		}
-		else if (vector == this.wallSize[8])
+		else if (vector == this.wallSize[8] || streamingSize == 8)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1762,7 +1774,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1774,7 +1786,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1786,7 +1798,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1798,7 +1810,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1810,7 +1822,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1822,7 +1834,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1834,7 +1846,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1856,9 +1868,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			num2 = 8;
 		}
-		else if (vector == this.wallSize[9])
+		else if (vector == this.wallSize[9] || streamingSize == 9)
 		{
-			if (myTileData.wallOffset == this.wallOffset[0])
+			if (myTileData.wallOffset == this.wallOffset[0] || streamingOffset == 0)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1870,7 +1882,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 1;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[1])
+			else if (myTileData.wallOffset == this.wallOffset[1] || streamingOffset == 1)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1882,7 +1894,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 2;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[2])
+			else if (myTileData.wallOffset == this.wallOffset[2] || streamingOffset == 2)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1894,7 +1906,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 3;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[3])
+			else if (myTileData.wallOffset == this.wallOffset[3] || streamingOffset == 3)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1906,7 +1918,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 4;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[4])
+			else if (myTileData.wallOffset == this.wallOffset[4] || streamingOffset == 4)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1918,7 +1930,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 5;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[5])
+			else if (myTileData.wallOffset == this.wallOffset[5] || streamingOffset == 5)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1930,7 +1942,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 6;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[6])
+			else if (myTileData.wallOffset == this.wallOffset[6] || streamingOffset == 6)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1942,7 +1954,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				num = 7;
 			}
-			else if (myTileData.wallOffset == this.wallOffset[7])
+			else if (myTileData.wallOffset == this.wallOffset[7] || streamingOffset == 7)
 			{
 				if (this.gc.consoleVersion || this.NLWalls)
 				{
@@ -1966,7 +1978,6 @@ public class PoolsScene : MonoBehaviour
 		}
 		else
 		{
-			Debug.LogError("NEW WALL: " + vector);
 			if (this.gc.consoleVersion || this.NLWalls)
 			{
 				gameObject = this.wallPrefab1_NL;
@@ -1979,9 +1990,10 @@ public class PoolsScene : MonoBehaviour
 		}
 		num2 = num2 * 10 + num;
 		this.wallPrefabs[num2] = gameObject;
-		GameObject gameObject2;
-		if (this.wallIterator[num2] >= this.wallCount[num2])
+		GameObject gameObject2 = null;
+		if (this.spawnStreamingInitial)
 		{
+			this.gc.streamingWorldController.curWallType = num2;
 			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
 			this.wallList[num2].Add(gameObject2);
 			if (!this.gc.consoleVersion && !this.NLWalls)
@@ -1989,70 +2001,120 @@ public class PoolsScene : MonoBehaviour
 				this.wallLightObstacleList[num2].Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
 			}
 			this.wallCount[num2]++;
+			gameObject2.SetActive(false);
 		}
-		gameObject2 = this.wallList[num2][this.wallIterator[num2]];
-		gameObject2.transform.position = myPos;
-		switch (myWallMaterial)
+		else
 		{
-		case wallMaterialType.Normal:
-			gameObject2.layer = 8;
-			if (isFront)
+			bool flag = false;
+			if (this.gc.streamingWorld)
 			{
-				gameObject2.name = "WallNormalFront";
+				for (int i = 0; i < this.wallList[num2].Count; i++)
+				{
+					if (!this.wallList[num2][i].activeSelf)
+					{
+						TileData tileData = this.gc.tileInfo.GetTileData(this.wallList[num2][i].transform.position);
+						bool flag2 = false;
+						if (tileData != null && tileData.wallJustDestroyed)
+						{
+							flag2 = true;
+						}
+						if (!flag2)
+						{
+							gameObject2 = this.wallList[num2][i];
+							flag = true;
+							break;
+						}
+					}
+				}
 			}
 			else
 			{
-				gameObject2.name = "WallNormal";
+				flag = true;
 			}
-			break;
-		case wallMaterialType.Wood:
-			gameObject2.layer = 8;
-			if (isFront)
+			if (!flag || (!this.gc.streamingWorld && this.wallIterator[num2] >= this.wallCount[num2]))
 			{
-				gameObject2.name = "WallWoodFront";
+				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
+				this.wallList[num2].Add(gameObject2);
+				if (!this.gc.consoleVersion && !this.NLWalls)
+				{
+					this.wallLightObstacleList[num2].Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+				}
+				this.wallCount[num2]++;
 			}
-			else
+			if (!this.gc.streamingWorld)
 			{
-				gameObject2.name = "WallWood";
+				gameObject2 = this.wallList[num2][this.wallIterator[num2]];
 			}
-			break;
-		case wallMaterialType.Border:
-			gameObject2.layer = 9;
-			if (isFront)
+			gameObject2.transform.position = myPos;
+			switch (myWallMaterial)
 			{
-				gameObject2.name = "WallBorderFront";
+			case wallMaterialType.Normal:
+				gameObject2.layer = 8;
+				if (isFront)
+				{
+					gameObject2.name = "WallNormalFront";
+				}
+				else
+				{
+					gameObject2.name = "WallNormal";
+				}
+				break;
+			case wallMaterialType.Wood:
+				gameObject2.layer = 8;
+				if (isFront)
+				{
+					gameObject2.name = "WallWoodFront";
+				}
+				else
+				{
+					gameObject2.name = "WallWood";
+				}
+				break;
+			case wallMaterialType.Border:
+				gameObject2.layer = 9;
+				if (isFront)
+				{
+					gameObject2.name = "WallBorderFront";
+				}
+				else
+				{
+					gameObject2.name = "WallBorder";
+				}
+				break;
+			case wallMaterialType.Steel:
+				gameObject2.layer = 9;
+				if (isFront)
+				{
+					gameObject2.name = "WallSteelFront";
+				}
+				else
+				{
+					gameObject2.name = "WallSteel";
+				}
+				break;
+			case wallMaterialType.Glass:
+				gameObject2.layer = 21;
+				if (isFront)
+				{
+					gameObject2.name = "WallGlassFront";
+				}
+				else
+				{
+					gameObject2.name = "WallGlass";
+				}
+				break;
 			}
-			else
+			gameObject2.SetActive(true);
+			if (buildingStreamingChunk)
 			{
-				gameObject2.name = "WallBorder";
+				this.streamingChunkWallList.Add(gameObject2);
 			}
-			break;
-		case wallMaterialType.Steel:
-			gameObject2.layer = 9;
-			if (isFront)
+			else if (!this.gc.streamingWorldController.settingUpPools)
 			{
-				gameObject2.name = "WallSteelFront";
+				gameObject2.GetComponent<GraphUpdateScene>().Apply();
 			}
-			else
-			{
-				gameObject2.name = "WallSteel";
-			}
-			break;
-		case wallMaterialType.Glass:
-			gameObject2.layer = 21;
-			if (isFront)
-			{
-				gameObject2.name = "WallGlassFront";
-			}
-			else
-			{
-				gameObject2.name = "WallGlass";
-			}
-			break;
+			this.wallIterator[num2]++;
 		}
-		gameObject2.SetActive(true);
-		gameObject2.GetComponent<GraphUpdateScene>().Apply();
-		this.wallIterator[num2]++;
 		return gameObject2;
 	}
 
@@ -2086,7 +2148,10 @@ public class PoolsScene : MonoBehaviour
 		{
 			for (int j = 0; j < this.wallIterator[i]; j++)
 			{
-				this.wallList[i][j].GetComponent<GraphUpdateScene>().Apply();
+				if (!this.resettingPoolChunk)
+				{
+					this.wallList[i][j].GetComponent<GraphUpdateScene>().Apply();
+				}
 				this.wallList[i][j].SetActive(false);
 				if (!this.gc.consoleVersion && !this.NLWalls)
 				{
@@ -2100,10 +2165,15 @@ public class PoolsScene : MonoBehaviour
 
 	public void ResetPoolChunk(List<GameObject> wallsListChunk)
 	{
+		this.resettingPoolChunk = true;
 		for (int i = 0; i < wallsListChunk.Count; i++)
 		{
-			this.ResetWall(wallsListChunk[i]);
+			TileData tileData = this.gc.tileInfo.GetTileData(wallsListChunk[i].transform.position);
+			this.ResetWall(wallsListChunk[i], tileData);
+			tileData.wallCollider = null;
 		}
+		wallsListChunk.Clear();
+		this.resettingPoolChunk = false;
 	}
 
 	public int GetWallType(GameObject myWall)
@@ -2475,17 +2545,23 @@ public class PoolsScene : MonoBehaviour
 		return num * 10 + num2;
 	}
 
-	public void ResetWall(GameObject myWall)
+	public void ResetWall(GameObject myWall, TileData myTileData)
 	{
 		int wallType = this.GetWallType(myWall);
-		this.wallList[wallType].Remove(myWall);
-		this.wallList[wallType].Insert(this.wallList[wallType].Count, myWall);
-		if (!this.gc.consoleVersion && !this.NLWalls)
+		if (!this.gc.streamingWorld)
 		{
-			this.wallLightObstacleList[wallType].Remove(myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-			this.wallLightObstacleList[wallType].Insert(this.wallLightObstacleList[wallType].Count, myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			this.wallList[wallType].Remove(myWall);
+			this.wallList[wallType].Insert(this.wallList[wallType].Count, myWall);
+			if (!this.gc.consoleVersion && !this.NLWalls)
+			{
+				this.wallLightObstacleList[wallType].Remove(myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+				this.wallLightObstacleList[wallType].Insert(this.wallLightObstacleList[wallType].Count, myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			}
 		}
-		myWall.GetComponent<GraphUpdateScene>().Apply();
+		if (!this.resettingPoolChunk)
+		{
+			myWall.GetComponent<GraphUpdateScene>().Apply();
+		}
 		myWall.SetActive(false);
 		if (!this.gc.consoleVersion && !this.NLWalls)
 		{
@@ -2532,121 +2608,248 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public bool CanPoolObject(string objectRealName)
+	public string GetObjectPrefabName(string objectType, Vector2 myPos, string dir, int extraVar)
 	{
-		return true;
+		if ((this.gc.objectVars.objectVarDic[objectType].fourDirection || objectType == "LockdownWall") && (dir == "E" || dir == "W"))
+		{
+			string text = objectType + "B";
+			if (this.gc.objectVars.objectVarDic.ContainsKey(text))
+			{
+				return text;
+			}
+		}
+		else if (objectType == "Door" || objectType == "Window")
+		{
+			bool flag = false;
+			if (objectType == "Door" && (!this.gc.tileInfo.IsIndoors(new Vector3(myPos.x, myPos.y + 0.64f, 0f)) || !this.gc.tileInfo.IsIndoors(new Vector3(myPos.x, myPos.y - 0.64f, 0f)) || !this.gc.tileInfo.IsIndoors(new Vector3(myPos.x + 0.64f, myPos.y, 0f)) || !this.gc.tileInfo.IsIndoors(new Vector3(myPos.x - 0.64f, myPos.y, 0f))))
+			{
+				flag = true;
+			}
+			if (objectType == "Door" && (this.gc.serverPlayer || this.gc.clientControlling) && (flag || extraVar == 1 || extraVar == 7 || extraVar == 8 || extraVar == 9 || extraVar == 10))
+			{
+				if (dir == "S")
+				{
+					return objectType + "E";
+				}
+				if (dir == "N")
+				{
+					return objectType + "F";
+				}
+				if (dir == "E")
+				{
+					return objectType + "G";
+				}
+				if (dir == "W")
+				{
+					return objectType + "H";
+				}
+			}
+			else
+			{
+				if (dir == "N")
+				{
+					return objectType + "B";
+				}
+				if (dir == "E")
+				{
+					return objectType + "C";
+				}
+				if (dir == "W")
+				{
+					return objectType + "D";
+				}
+			}
+		}
+		if (this.gc.streamingWorld)
+		{
+			if (objectType != null)
+			{
+				if (!(objectType == "Bars"))
+				{
+					if (!(objectType == "BarbedWire"))
+					{
+						if (!(objectType == "Counter"))
+						{
+							if (objectType == "Shelf")
+							{
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.56f, 0.64f))
+								{
+									return "Shelf";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+								{
+									return "ShelfB";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.4f))
+								{
+									return "ShelfC";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.13f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.38f))
+								{
+									return "ShelfD";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.04f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.16f))
+								{
+									return "ShelfE";
+								}
+								return "Shelf";
+							}
+						}
+						else
+						{
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.02f) && this.gc.objectVars.curColliderSize == new Vector2(0.64f, 0.12f))
+							{
+								return "Counter";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.12f))
+							{
+								return "CounterB";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.64f))
+							{
+								return "CounterC";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.1f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.36f))
+							{
+								return "CounterD";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.32f))
+							{
+								return "CounterE";
+							}
+							return "Counter";
+						}
+					}
+					else
+					{
+						if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+						{
+							return "BarbedWireB";
+						}
+						return "BarbedWire";
+					}
+				}
+				else
+				{
+					if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+					{
+						return "BarsB";
+					}
+					return "Bars";
+				}
+			}
+			return objectType;
+		}
+		return objectType;
 	}
 
 	public GameObject SpawnObjectReal(string objectRealName, GameObject objectRealPrefab, Vector3 spawnPosition)
 	{
 		GameObject gameObject = null;
-		if (this.CanPoolObject(objectRealName))
+		ObjectRealPool objectRealPool = null;
+		if (this.gc.multiplayerMode)
 		{
-			ObjectRealPool objectRealPool = null;
-			if (this.gc.multiplayerMode)
+			if (!(this.gc.levelType == "HomeBase"))
 			{
-				if (!(this.gc.levelType == "HomeBase"))
+				if (!this.gc.justCameFromHomeBase)
 				{
-					if (!this.gc.justCameFromHomeBase)
-					{
-						goto IL_007A;
-					}
+					goto IL_006E;
 				}
-				try
-				{
-					objectRealPool = this.objectRealLocalPoolDic[objectRealName];
-				}
-				catch
-				{
-					objectRealPool = new ObjectRealPool();
-					this.objectRealLocalPoolDic.Add(objectRealName, objectRealPool);
-				}
-				goto IL_00A5;
 			}
 			try
 			{
-				IL_007A:
-				objectRealPool = this.objectRealPoolDic[objectRealName];
+				objectRealPool = this.objectRealLocalPoolDic[objectRealName];
 			}
 			catch
 			{
 				objectRealPool = new ObjectRealPool();
-				this.objectRealPoolDic.Add(objectRealName, objectRealPool);
+				this.objectRealLocalPoolDic.Add(objectRealName, objectRealPool);
 			}
-			IL_00A5:
-			bool flag = false;
-			ObjectReal objectReal = null;
-			if (objectRealPool.objectIterator >= objectRealPool.objectCount)
+			goto IL_0099;
+		}
+		try
+		{
+			IL_006E:
+			objectRealPool = this.objectRealPoolDic[objectRealName];
+		}
+		catch
+		{
+			objectRealPool = new ObjectRealPool();
+			this.objectRealPoolDic.Add(objectRealName, objectRealPool);
+		}
+		IL_0099:
+		bool flag = false;
+		ObjectReal objectReal = null;
+		if (objectRealPool.objectIterator >= objectRealPool.objectCount)
+		{
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+			objectReal = gameObject.GetComponent<ObjectReal>();
+			objectReal.dirtyObject = true;
+			objectRealPool.objectRealList.Add(objectReal);
+			objectRealPool.objectCount++;
+			flag = true;
+			if (!this.gc.loadComplete || this.gc.streamingWorld)
 			{
-				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
-				objectRealPool.objectGoList.Add(gameObject);
-				objectReal = gameObject.GetComponent<ObjectReal>();
-				objectReal.dirtyObject = true;
-				objectRealPool.objectRealList.Add(objectReal);
-				objectRealPool.objectCount++;
-				flag = true;
 			}
-			if (!flag)
+		}
+		if (!flag)
+		{
+			if (!this.gc.serverPlayer && !this.gc.clientControlling)
 			{
-				if (!this.gc.serverPlayer && !this.gc.clientControlling)
+				objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+				if (objectReal == null)
 				{
-					gameObject = objectRealPool.objectGoList[objectRealPool.objectIterator];
-					if (gameObject == null)
-					{
-						gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
-						objectRealPool.objectGoList[objectRealPool.objectIterator] = gameObject;
-						objectReal = gameObject.GetComponent<ObjectReal>();
-						objectReal.dirtyObject = true;
-						objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
-						Debug.LogError("Pool Object Null, created new object: " + objectReal);
-					}
-					else
-					{
-						objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
-						objectReal.dirtyObject = true;
-						gameObject.SetActive(true);
-						objectReal.RecycleAwake();
-						objectReal.RecycleStart();
-						if (!this.gc.serverPlayer && !this.gc.clientControlling && objectReal.simpleObject)
-						{
-							gameObject.transform.position = spawnPosition;
-						}
-					}
+					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+					objectReal = gameObject.GetComponent<ObjectReal>();
+					objectReal.dirtyObject = true;
+					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
+					Debug.LogError("Pool Object Null, created new object: " + objectReal);
 				}
 				else
 				{
-					gameObject = objectRealPool.objectGoList[objectRealPool.objectIterator];
-					if (gameObject == null)
-					{
-						gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
-						objectRealPool.objectGoList[objectRealPool.objectIterator] = gameObject;
-						objectReal = gameObject.GetComponent<ObjectReal>();
-						objectReal.dirtyObject = true;
-						objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
-						Debug.LogError("Pool Object Null, created new object: " + objectReal);
-					}
-					else
+					gameObject = objectReal.gameObject;
+					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+					objectReal.dirtyObject = true;
+					gameObject.SetActive(true);
+					objectReal.RecycleAwake();
+					objectReal.RecycleStart();
+					if (!this.gc.serverPlayer && !this.gc.clientControlling && objectReal.simpleObject)
 					{
 						gameObject.transform.position = spawnPosition;
-						gameObject.SetActive(true);
-						objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
-						objectReal.dirtyObject = true;
-						objectReal.RecycleAwake();
-						objectReal.RecycleStart();
 					}
 				}
 			}
-			objectRealPool.objectIterator++;
-			if (objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle)
+			else
 			{
-				objectRealPool.objectGoList.Remove(gameObject);
-				objectRealPool.objectRealList.Remove(objectReal);
-				objectRealPool.objectCount--;
-				objectRealPool.objectIterator--;
+				objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+				if (objectReal == null)
+				{
+					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+					objectReal = gameObject.GetComponent<ObjectReal>();
+					objectReal.dirtyObject = true;
+					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
+					Debug.LogError("Pool Object Null, created new object: " + objectReal);
+				}
+				else
+				{
+					gameObject = objectReal.gameObject;
+					gameObject.transform.position = spawnPosition;
+					gameObject.SetActive(true);
+					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+					objectReal.dirtyObject = true;
+					objectReal.RecycleAwake();
+					objectReal.RecycleStart();
+				}
 			}
-			return gameObject;
 		}
-		return global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+		objectRealPool.objectIterator++;
+		if (objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle)
+		{
+			objectRealPool.objectRealList.Remove(objectReal);
+			objectRealPool.objectCount--;
+			objectRealPool.objectIterator--;
+		}
+		return gameObject;
 	}
 
 	private IEnumerator WaitToRecycleObject(GameObject myObject, ObjectReal myObjectReal)
@@ -2692,6 +2895,7 @@ public class PoolsScene : MonoBehaviour
 
 	public void ResetPoolObjectRealChunk(int chunkID)
 	{
+		this.resettingPoolObjectRealChunk = true;
 		Dictionary<string, ObjectRealPool> dictionary = this.objectRealPoolDic;
 		if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
 		{
@@ -2701,6 +2905,7 @@ public class PoolsScene : MonoBehaviour
 		{
 			ObjectRealPool value = keyValuePair.Value;
 			int objectIterator = value.objectIterator;
+			List<ObjectReal> list = new List<ObjectReal>();
 			for (int i = 0; i < value.objectRealList.Count; i++)
 			{
 				try
@@ -2708,6 +2913,7 @@ public class PoolsScene : MonoBehaviour
 					if (value.objectRealList[i].startingChunk == chunkID)
 					{
 						this.ResetObjectReal(value.objectRealList[i], value);
+						list.Add(value.objectRealList[i]);
 					}
 				}
 				catch
@@ -2721,7 +2927,26 @@ public class PoolsScene : MonoBehaviour
 					}));
 				}
 			}
+			for (int j = 0; j < list.Count; j++)
+			{
+				this.ResetObjectRealStreamingExtras(list[j], value);
+			}
 		}
+		this.resettingPoolObjectRealChunk = false;
+	}
+
+	public void ResetObjectRealStreamingExtras(ObjectReal myObjectReal, ObjectRealPool myPool)
+	{
+		myPool.objectRealList.Remove(myObjectReal);
+		myPool.objectRealList.Insert(myPool.objectRealList.Count, myObjectReal);
+		this.gc.playfieldObjectDic.Remove(myObjectReal.UID);
+		this.gc.objectRealList.Remove(myObjectReal);
+		this.gc.objectRealListActive.Remove(myObjectReal);
+		this.gc.objectRealListAnimator.Remove(myObjectReal);
+		this.gc.objectRealListAnimatedSprite.Remove(myObjectReal);
+		this.gc.objectRealListUpdate.Remove(myObjectReal);
+		this.gc.objectRealListLateUpdate.Remove(myObjectReal);
+		this.gc.quests.RemoveObjectFromQuestLists(myObjectReal);
 	}
 
 	public void ResetPoolObjectRealClient()
@@ -2762,7 +2987,7 @@ public class PoolsScene : MonoBehaviour
 		{
 			try
 			{
-				if (myObjectReal.graphUpdateScene.enabled)
+				if (myObjectReal.graphUpdateScene.enabled && !this.resettingPoolObjectRealChunk)
 				{
 					myObjectReal.graphUpdateScene.Apply();
 				}
@@ -2774,6 +2999,10 @@ public class PoolsScene : MonoBehaviour
 		}
 		catch
 		{
+		}
+		if (this.gc.streamingWorld && myObjectReal.stateIndicator != null)
+		{
+			myObjectReal.stateIndicator.StateIndicatorOff();
 		}
 		bool simpleObject = myObjectReal.simpleObject;
 		if (myObjectReal.objectInvDatabase != null)
@@ -2792,7 +3021,7 @@ public class PoolsScene : MonoBehaviour
 			myObjectReal.objectMultObject.networkIdentity.RebuildObservers(true);
 			myObjectReal.objectMultObject.clearObservers = false;
 		}
-		if (myObjectReal.pathingHelper != null)
+		if (myObjectReal.pathingHelper != null && !this.resettingPoolObjectRealChunk && myObjectReal.pathingHelper.gameObject.activeSelf)
 		{
 			myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
@@ -2816,6 +3045,39 @@ public class PoolsScene : MonoBehaviour
 				}
 			}
 		}
+		if (this.gc.streamingWorld)
+		{
+			if (myObjectReal.objectShadow != null)
+			{
+				this.gc.streamingWorldController.shadowIterator--;
+				this.gc.streamingWorldController.shadowList.Remove(myObjectReal.objectShadow);
+				this.gc.streamingWorldController.shadowList.Insert(this.gc.streamingWorldController.shadowList.Count, myObjectReal.objectShadow);
+				myObjectReal.objectShadow.gameObject.SetActive(false);
+				myObjectReal.objectShadow = null;
+			}
+			if (myObjectReal.objectShadowCustom != null)
+			{
+				this.gc.streamingWorldController.shadowIterator--;
+				this.gc.streamingWorldController.shadowList.Remove(myObjectReal.objectShadowCustom);
+				this.gc.streamingWorldController.shadowList.Insert(this.gc.streamingWorldController.shadowList.Count, myObjectReal.objectShadowCustom);
+				myObjectReal.objectShadowCustom.gameObject.SetActive(false);
+				myObjectReal.objectShadowCustom = null;
+			}
+			if (myObjectReal.objectShadowMaterial != null)
+			{
+				this.gc.streamingWorldController.shadowMaterialIterator--;
+				this.gc.streamingWorldController.shadowMaterialList.Remove(myObjectReal.objectShadowMaterial);
+				this.gc.streamingWorldController.shadowMaterialList.Insert(this.gc.streamingWorldController.shadowMaterialList.Count, myObjectReal.objectShadowMaterial);
+				myObjectReal.objectShadowMaterial = null;
+			}
+			if (myObjectReal.objectShadowCustomMaterial != null)
+			{
+				this.gc.streamingWorldController.shadowMaterialIterator--;
+				this.gc.streamingWorldController.shadowMaterialList.Remove(myObjectReal.objectShadowCustomMaterial);
+				this.gc.streamingWorldController.shadowMaterialList.Insert(this.gc.streamingWorldController.shadowMaterialList.Count, myObjectReal.objectShadowCustomMaterial);
+				myObjectReal.objectShadowCustomMaterial = null;
+			}
+		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !simpleObject)
 		{
 			NetworkServer.UnSpawn(myObjectReal.go);
@@ -2830,10 +3092,30 @@ public class PoolsScene : MonoBehaviour
 	{
 		ObjectRealPool objectRealPool = this.objectRealPoolDic[myObjectReal.objectName];
 		this.ResetObjectReal(myObjectReal, objectRealPool);
-		objectRealPool.objectRealList.Remove(myObjectReal);
-		objectRealPool.objectRealList.Insert(objectRealPool.objectRealList.Count, myObjectReal);
-		objectRealPool.objectGoList.Remove(myObjectReal.go);
-		objectRealPool.objectGoList.Insert(objectRealPool.objectGoList.Count, myObjectReal.go);
+		if (this.gc.streamingWorld)
+		{
+			this.ResetObjectRealStreamingExtras(myObjectReal, objectRealPool);
+		}
+		else
+		{
+			objectRealPool.objectRealList.Remove(myObjectReal);
+			objectRealPool.objectRealList.Insert(objectRealPool.objectRealList.Count, myObjectReal);
+		}
+	}
+
+	public void TransferObjectRealPool(ObjectReal myObjectReal, string originalObjectType, string newObjectType)
+	{
+		if (originalObjectType != newObjectType)
+		{
+			ObjectRealPool objectRealPool = this.gc.poolsScene.objectRealPoolDic[originalObjectType];
+			ObjectRealPool objectRealPool2 = this.gc.poolsScene.objectRealPoolDic[newObjectType];
+			objectRealPool.objectCount--;
+			objectRealPool.objectIterator--;
+			objectRealPool.objectRealList.Remove(myObjectReal);
+			objectRealPool2.objectCount++;
+			objectRealPool2.objectIterator++;
+			objectRealPool2.objectRealList.Insert(0, myObjectReal);
+		}
 	}
 
 	public GameObject SpawnAgent(string agentName, Vector3 spawnPosition)
@@ -2851,6 +3133,10 @@ public class PoolsScene : MonoBehaviour
 				this.objectAgentList.Add(component);
 				this.objectAgentCount++;
 				flag = true;
+				if (this.gc.loadComplete && this.gc.streamingWorld)
+				{
+					Debug.LogError(string.Concat(new object[] { "Instantiate ObjectAgent 1: ", component, " - ", agentName }));
+				}
 			}
 			if (!flag)
 			{
@@ -2863,6 +3149,10 @@ public class PoolsScene : MonoBehaviour
 					component2.dirtyObject = true;
 					this.agentLocalList.Add(component2);
 					this.agentLocalCount++;
+					if (this.gc.loadComplete && this.gc.streamingWorld)
+					{
+						Debug.LogError(string.Concat(new object[] { "Instantiate ObjectAgent 2: ", component2, " - ", agentName }));
+					}
 				}
 				else
 				{
@@ -2930,6 +3220,10 @@ public class PoolsScene : MonoBehaviour
 			this.agentList.Add(component5);
 			this.agentCount++;
 			flag3 = true;
+			if (this.gc.loadComplete && this.gc.streamingWorld)
+			{
+				Debug.LogError(string.Concat(new object[] { "Instantiate Agent: ", component5, " - ", agentName }));
+			}
 		}
 		if (!flag3)
 		{
@@ -3182,14 +3476,18 @@ public class PoolsScene : MonoBehaviour
 
 	public void ResetPoolAgentChunk(int chunkID)
 	{
+		this.resettingPoolAgentChunk = true;
 		int num = this.agentIterator;
+		List<Agent> list = new List<Agent>();
 		for (int i = 0; i < this.agentList.Count; i++)
 		{
 			try
 			{
 				if (this.agentList[i].startingChunk == chunkID)
 				{
+					this.agentList[i].brainUpdate.TurnOnCollision();
 					this.ResetAgent(this.agentList[i]);
+					list.Add(this.agentList[i]);
 				}
 			}
 			catch
@@ -3197,21 +3495,51 @@ public class PoolsScene : MonoBehaviour
 				Debug.LogError("Error in ResetPoolAgentChunk: " + this.agentList[i]);
 			}
 		}
+		for (int j = 0; j < list.Count; j++)
+		{
+			this.agentList.Remove(list[j]);
+			this.agentList.Insert(this.agentList.Count, list[j]);
+			this.agentListGo.Remove(list[j].go);
+			this.agentListGo.Insert(this.agentListGo.Count, list[j].go);
+			if (this.gc.agentList.Contains(list[j]))
+			{
+				this.gc.playfieldObjectDic.Remove(list[j].UID);
+				this.gc.agentDic.Remove(list[j].agentID);
+				this.gc.agentList.Remove(list[j]);
+				this.gc.activeBrainAgentList.Remove(list[j]);
+				this.gc.activeBrainAgentListIDs.Remove(list[j].agentID);
+				this.gc.agentFixedUpdateList.Remove(list[j]);
+				this.gc.lastSawAgentList.Remove(list[j]);
+				this.gc.deadAgentList.Remove(list[j]);
+				this.gc.quests.RemoveAgentFromQuestLists(list[j]);
+				this.gc.quests.bigQuestObjectList.Remove(list[j]);
+			}
+		}
 		num = this.objectAgentIterator;
-		for (int j = 0; j < this.objectAgentList.Count; j++)
+		List<Agent> list2 = new List<Agent>();
+		for (int k = 0; k < this.objectAgentList.Count; k++)
 		{
 			try
 			{
-				if (this.objectAgentList[j].startingChunk == chunkID)
+				if (this.objectAgentList[k].startingChunk == chunkID)
 				{
-					this.ResetAgent(this.objectAgentList[j]);
+					this.ResetAgent(this.objectAgentList[k]);
+					list2.Add(this.objectAgentList[k]);
 				}
 			}
 			catch
 			{
-				Debug.LogError("Error in ResetPoolAgentChunk2: " + this.objectAgentList[j]);
+				Debug.LogError("Error in ResetPoolAgentChunk2: " + this.objectAgentList[k]);
 			}
 		}
+		for (int l = 0; l < list2.Count; l++)
+		{
+			this.objectAgentList.Remove(list2[l]);
+			this.objectAgentList.Insert(this.objectAgentList.Count, list2[l]);
+			this.objectAgentListGo.Remove(list2[l].go);
+			this.objectAgentListGo.Insert(this.objectAgentListGo.Count, list2[l].go);
+		}
+		this.resettingPoolAgentChunk = false;
 	}
 
 	public void ResetLocalPoolAgent()
@@ -3246,6 +3574,10 @@ public class PoolsScene : MonoBehaviour
 			if (myAgent.isPlayer == 0)
 			{
 				myAgent.gameObject.SetActive(false);
+			}
+			if (this.gc.streamingWorld && myAgent.stateIndicator != null)
+			{
+				myAgent.stateIndicator.StateIndicatorOff();
 			}
 			myAgent.RevertAllVars();
 			myAgent.gun.enabled = true;
@@ -3341,11 +3673,20 @@ public class PoolsScene : MonoBehaviour
 					this.agentIterator--;
 				}
 			}
+			bool flag = false;
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && myAgent.isPlayer == 0)
 			{
 				NetworkServer.UnSpawn(myAgent.go);
 			}
 			else if (!this.gc.serverPlayer || myAgent.isPlayer != 0)
+			{
+				flag = true;
+			}
+			if (this.gc.streamingWorld)
+			{
+				flag = true;
+			}
+			if (flag && this.gc.agentList.Contains(myAgent))
 			{
 				if (myAgent.melee != null)
 				{

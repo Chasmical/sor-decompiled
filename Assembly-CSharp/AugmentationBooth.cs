@@ -40,9 +40,12 @@ public class AugmentationBooth : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.collectedPart = false;
-		this.potentialTraitList = new List<string>();
-		this.finalTraitList = new List<string>();
+		if (this.collectedPart)
+		{
+			this.collectedPart = false;
+		}
+		this.potentialTraitList.Clear();
+		this.finalTraitList.Clear();
 	}
 
 	protected override void Awake()

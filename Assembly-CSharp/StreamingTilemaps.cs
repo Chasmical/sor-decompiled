@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class StreamingTilemaps
 {
+	public List<GameObject> tilemapStreamingObjects = new List<GameObject>();
+
 	public tk2dTileMap tilemapWalls;
 
 	public tk2dTileMap tilemapWallTops;
@@ -18,12 +21,6 @@ public class StreamingTilemaps
 	public tk2dTileMap tilemapLiquid;
 
 	public tk2dTileMap tilemapShadows;
-
-	public tk2dTileMap tilemapOutsideE;
-
-	public tk2dTileMap tilemapOutsideW;
-
-	public tk2dTileMap tilemapOverlays;
 
 	public StreamingTilemaps tilemapsN;
 
@@ -63,5 +60,15 @@ public class StreamingTilemaps
 
 	public int chunkID;
 
+	public int chunkShape;
+
+	public int chunkDirX;
+
+	public int chunkDirY;
+
+	public int chunkRotate;
+
 	public Vector2 pos;
+
+	public Vector2 worldChunkPos;
 }

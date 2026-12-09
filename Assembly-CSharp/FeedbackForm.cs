@@ -156,6 +156,11 @@ public class FeedbackForm : MonoBehaviour
 					isMultiplayer = "4 Player";
 				}
 			}
+			string myVersion = this.gc.version;
+			if (this.gc.usingUWP)
+			{
+				myVersion += "UWP";
+			}
 			string url = string.Concat(new string[]
 			{
 				"http://mattdabrowski.net/MailScript.php?message=",
@@ -167,7 +172,7 @@ public class FeedbackForm : MonoBehaviour
 					"\n",
 					steamName,
 					"\n\n",
-					this.gc.version,
+					myVersion,
 					" - ",
 					this.gc.versionDate,
 					" - ",

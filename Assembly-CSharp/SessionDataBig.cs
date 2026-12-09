@@ -140,6 +140,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool vSyncEnabled;
 
+	public bool softwareCursor;
+
 	public int monitorNum;
 
 	public float cameraSpeedKeyboard;
@@ -700,10 +702,21 @@ public class SessionDataBig : MonoBehaviour
 
 	public string GetSaveSlotText()
 	{
-		if (this.saveSlot <= 1)
+		if (GameController.gameController.usingUWP)
 		{
-			return string.Empty;
+			if (this.saveSlot == 0)
+			{
+				return "playerSlot_1";
+			}
+			return "playerSlot_" + this.saveSlot;
 		}
-		return this.saveSlot + "_";
+		else
+		{
+			if (this.saveSlot <= 1)
+			{
+				return string.Empty;
+			}
+			return this.saveSlot + "_";
+		}
 	}
 }

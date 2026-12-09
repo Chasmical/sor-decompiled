@@ -239,6 +239,10 @@ public class PlayfieldObject : MonoBehaviour
 
 	public Vector2 curPosition;
 
+	public Vector2 originalSpawnerPos;
+
+	public Vector2 originalPosReal;
+
 	public bool hasDanger;
 
 	public bool dangerWasEnabled;
@@ -400,6 +404,8 @@ public class PlayfieldObject : MonoBehaviour
 	public bool justFinishedOperating;
 
 	public bool tempNoOperating;
+
+	public bool mustStopOperating;
 
 	public int timeCountdownClock;
 
@@ -1206,28 +1212,61 @@ public class PlayfieldObject : MonoBehaviour
 		this.objectNetID = NetworkInstanceId.Invalid;
 		try
 		{
-			this.objectName = string.Empty;
+			if (this.objectName != string.Empty)
+			{
+				this.objectName = string.Empty;
+			}
 		}
 		catch
 		{
 		}
-		this.functional = true;
-		this.hackable = false;
-		this.interactable = true;
-		this.startingChunk = 0;
-		this.startingChunkRealDescription = string.Empty;
-		this.startingSector = 0;
-		this.startingPosition = Vector2.zero;
-		this.hazardDamage = 0;
-		this.someoneInteracting = false;
-		this.noHighlighting = false;
+		if (!this.functional)
+		{
+			this.functional = true;
+		}
+		if (this.hackable)
+		{
+			this.hackable = false;
+		}
+		if (!this.interactable)
+		{
+			this.interactable = true;
+		}
+		if (this.startingChunk != 0)
+		{
+			this.startingChunk = 0;
+		}
+		if (this.startingChunkRealDescription != string.Empty)
+		{
+			this.startingChunkRealDescription = string.Empty;
+		}
+		if (this.startingSector != 0)
+		{
+			this.startingSector = 0;
+		}
+		if (this.startingPosition != Vector2.zero)
+		{
+			this.startingPosition = Vector2.zero;
+		}
+		if (this.hazardDamage != 0)
+		{
+			this.hazardDamage = 0;
+		}
+		if (this.someoneInteracting)
+		{
+			this.someoneInteracting = false;
+		}
+		if (this.noHighlighting)
+		{
+			this.noHighlighting = false;
+		}
 		this.fakeActive = false;
 		this.immediateInteractions = false;
 		this.justInteractedImmediate = false;
 		this.playerInvDatabase = null;
-		this.buttons = new List<string>();
-		this.buttonsExtra = new List<string>();
-		this.buttonPrices = new List<int>();
+		this.buttons.Clear();
+		this.buttonsExtra.Clear();
+		this.buttonPrices.Clear();
 		this.buttonsBeforePush = 0;
 		this.defaultShader = null;
 		this.particleEffect = null;
@@ -1283,6 +1322,8 @@ public class PlayfieldObject : MonoBehaviour
 		this.lowInteractionPriority = false;
 		this.specialCaseAmbient = false;
 		this.curPosition = Vector2.zero;
+		this.originalSpawnerPos = Vector2.zero;
+		this.originalPosReal = Vector2.zero;
 		this.hasDanger = false;
 		this.dangerWasEnabled = false;
 		this.hasTalkText = false;
@@ -1316,7 +1357,7 @@ public class PlayfieldObject : MonoBehaviour
 		this.tempRun = false;
 		this.hasOptionalQuest = false;
 		this.noAngerOnHit = false;
-		this.potentialQuestTypes = new List<string>();
+		this.potentialQuestTypes.Clear();
 		this.noMoreObjectActions = false;
 		this.removingObjectRealLate = false;
 		this.operatingAgent = null;
@@ -1392,7 +1433,7 @@ public class PlayfieldObject : MonoBehaviour
 			this.worldSpaceGUI = this.gc.worldSpaceGUI;
 		}
 		this.UID = this.gc.UIDCount++;
-		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
+		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent") && !this.gc.loadLevel.settingUpInitialStreamingObjects)
 		{
 			this.gc.playfieldObjectDic.Add(this.UID, this);
 		}
@@ -2065,7 +2106,7 @@ public class PlayfieldObject : MonoBehaviour
 				float num3 = num / agent2.agentSpriteTransform.localScale.x;
 				if (!agent.dead && !testOnly && !flag10 && flag6 && !agent.butlerBot && !agent.mechEmpty)
 				{
-					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
+					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15), damagerObject.playfieldObjectMelee.invItem);
 				}
 				if ((agent2.statusEffects.hasTrait("SleepKiller") || agent2.statusEffects.hasTrait("Backstabber")) && agent.sleeping)
 				{
@@ -2669,7 +2710,14 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		if (this.nonQuestObjectMarker != null && (!this.isBigQuestObject || !component.breakForAthleteQuest))
 		{
-			global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+			if (this.gc.streamingWorld)
+			{
+				this.nonQuestObjectMarker.DestroyStreaming(false);
+			}
+			else
+			{
+				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+			}
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
@@ -3545,7 +3593,7 @@ public class PlayfieldObject : MonoBehaviour
 						{
 							try
 							{
-								if ((this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1] || agent.verifiedAgent) && !this.gc.levelTransitioning && !this.gc.levelJustTransitioned)
+								if ((this.gc.networkManagerB.verifiedList[agent.playerColor - 1] || agent.verifiedAgent) && !this.gc.levelTransitioning && !this.gc.levelJustTransitioned)
 								{
 									this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
 								}
@@ -3696,12 +3744,12 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				Debug.Log(string.Concat(new object[] { "Destroy Player: ", this, " - ", agent.isPlayer }));
 				agent.clientQuitting = true;
-				for (int m = 0; m < this.gc.networkManagerExtra.agentListSolid.Count; m++)
+				for (int m = 0; m < this.gc.networkManagerB.agentListSolid.Count; m++)
 				{
-					if (this.gc.networkManagerExtra.agentListSolid[m] == agent)
+					if (this.gc.networkManagerB.agentListSolid[m] == agent)
 					{
 						Debug.Log("Destroy Player DisconnectReal: " + m);
-						this.gc.networkManagerExtra.DisconnectReal(m);
+						this.gc.networkManagerB.DisconnectReal(m);
 						break;
 					}
 				}
@@ -3829,7 +3877,14 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			if (agent.nonQuestObjectMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
+				if (this.gc.streamingWorld)
+				{
+					agent.nonQuestObjectMarker.DestroyStreaming(false);
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
+				}
 			}
 		}
 		if (agent.talkText != null)
@@ -4121,11 +4176,25 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			if (this.nonQuestObjectMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+				if (this.gc.streamingWorld)
+				{
+					this.nonQuestObjectMarker.DestroyStreaming(false);
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+				}
 			}
 			if (this.homeBaseMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(this.homeBaseMarker);
+				if (this.gc.streamingWorld)
+				{
+					this.homeBaseMarker.DestroyStreaming(false);
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(this.homeBaseMarker);
+				}
 			}
 			this.gc.audioHandler.StopSoundsOnDeath(this);
 			if (component.animator != null)
@@ -4146,11 +4215,47 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			if (component.objectShadow != null)
 			{
-				global::UnityEngine.Object.Destroy(component.objectShadow.gameObject);
+				if (this.gc.streamingWorld)
+				{
+					this.gc.streamingWorldController.shadowIterator--;
+					this.gc.streamingWorldController.shadowList.Remove(component.objectShadow);
+					this.gc.streamingWorldController.shadowList.Insert(this.gc.streamingWorldController.shadowList.Count, component.objectShadow);
+					component.objectShadow.gameObject.SetActive(false);
+					component.objectShadow = null;
+					if (component.objectShadowMaterial != null)
+					{
+						this.gc.streamingWorldController.shadowMaterialIterator--;
+						this.gc.streamingWorldController.shadowMaterialList.Remove(component.objectShadowMaterial);
+						this.gc.streamingWorldController.shadowMaterialList.Insert(this.gc.streamingWorldController.shadowMaterialList.Count, component.objectShadowMaterial);
+						component.objectShadowMaterial = null;
+					}
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(component.objectShadow.gameObject);
+				}
 			}
 			if (component.objectShadowCustom != null)
 			{
-				global::UnityEngine.Object.Destroy(component.objectShadowCustom.gameObject);
+				if (this.gc.streamingWorld)
+				{
+					this.gc.streamingWorldController.shadowIterator--;
+					this.gc.streamingWorldController.shadowList.Remove(component.objectShadowCustom);
+					this.gc.streamingWorldController.shadowList.Insert(this.gc.streamingWorldController.shadowList.Count, component.objectShadowCustom);
+					component.objectShadowCustom.gameObject.SetActive(false);
+					component.objectShadowCustom = null;
+					if (component.objectShadowCustomMaterial != null)
+					{
+						this.gc.streamingWorldController.shadowMaterialIterator--;
+						this.gc.streamingWorldController.shadowMaterialList.Remove(component.objectShadowCustomMaterial);
+						this.gc.streamingWorldController.shadowMaterialList.Insert(this.gc.streamingWorldController.shadowMaterialList.Count, component.objectShadowCustomMaterial);
+						component.objectShadowCustomMaterial = null;
+					}
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(component.objectShadowCustom.gameObject);
+				}
 			}
 			if (component.pathingHelper != null)
 			{
@@ -5066,10 +5171,6 @@ public class PlayfieldObject : MonoBehaviour
 					{
 						stoppedOperating = true;
 					}
-					if (this.interactingAgent != myAgent)
-					{
-						stoppedOperating = true;
-					}
 					if (myAgent.dead || myAgent.teleporting || myAgent.fellInHole || myAgent.dizzy || myAgent.Tripped() || myAgent.electrocuted)
 					{
 						stoppedOperating = true;
@@ -5077,6 +5178,21 @@ public class PlayfieldObject : MonoBehaviour
 					if (myAgent.hasGettingArrestedByAgent || myAgent.hasGettingBitByAgent)
 					{
 						stoppedOperating = true;
+					}
+					if (this.interactingAgent == null)
+					{
+						stoppedOperating = true;
+					}
+					else
+					{
+						if (this.interactingAgent.mustStopOperating)
+						{
+							stoppedOperating = true;
+						}
+						if (this.interactingAgent != myAgent)
+						{
+							stoppedOperating = true;
+						}
 					}
 					if (myObjectReal != null && (myObjectReal.startedFlashing || myObjectReal.destroyed))
 					{
@@ -5279,6 +5395,19 @@ public class PlayfieldObject : MonoBehaviour
 		yield break;
 	}
 
+	public void MustStopOperating()
+	{
+		base.StartCoroutine(this.MustStopOperating2());
+	}
+
+	private IEnumerator MustStopOperating2()
+	{
+		this.mustStopOperating = true;
+		yield return null;
+		this.mustStopOperating = false;
+		yield break;
+	}
+
 	public IEnumerator ServerSaysStopOperating()
 	{
 		this.serverSaysStopOperating = true;
@@ -5478,7 +5607,14 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			if (this.nonQuestObjectMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker.gameObject);
+				if (this.gc.streamingWorld)
+				{
+					this.nonQuestObjectMarker.DestroyStreaming(false);
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker.gameObject);
+				}
 			}
 			this.MinimapDisplay(true);
 			base.StartCoroutine(this.SpawnedBigQuestMarkerRecently());

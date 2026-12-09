@@ -73,7 +73,7 @@ public class DartTrap : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

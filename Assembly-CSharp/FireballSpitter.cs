@@ -64,7 +64,10 @@ public class FireballSpitter : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.state = 0;
+		if (this.state != 0)
+		{
+			this.state = 0;
+		}
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastFlamethrowerFire = 0f;
 		this.timeSinceLastPathChange = 0f;
@@ -108,7 +111,7 @@ public class FireballSpitter : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

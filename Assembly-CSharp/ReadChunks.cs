@@ -329,7 +329,7 @@ public class ReadChunks : MonoBehaviour
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -357,15 +357,25 @@ public class ReadChunks : MonoBehaviour
 		{
 			if (!this.gc.xboxVersion)
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(text + "/Chunks/Temp.dat");
-				if (!File.Exists(text + "/Chunks/" + myChunk.name + ".dat"))
+				if (this.gc.usingUWP)
 				{
-					File.Create(text + "/Chunks/" + myChunk.name + ".dat");
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(text + "/Chunks/" + myChunk.name + ".dat");
+					binaryFormatter.Serialize(fileStream, data);
+					fileStream.Close();
 				}
-				binaryFormatter.Serialize(fileStream, data);
-				fileStream.Close();
-				File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + myChunk.name + ".dat", text + "/Chunks/Backup" + myChunk.name + ".dat");
+				else
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					FileStream fileStream2 = File.Create(text + "/Chunks/Temp.dat");
+					if (!File.Exists(text + "/Chunks/" + myChunk.name + ".dat"))
+					{
+						File.Create(text + "/Chunks/" + myChunk.name + ".dat");
+					}
+					binaryFormatter2.Serialize(fileStream2, data);
+					fileStream2.Close();
+					File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + myChunk.name + ".dat", text + "/Chunks/Backup" + myChunk.name + ".dat");
+				}
 			}
 		}
 	}
@@ -373,7 +383,7 @@ public class ReadChunks : MonoBehaviour
 	public void LoadAllChunks()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -394,7 +404,7 @@ public class ReadChunks : MonoBehaviour
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -420,7 +430,7 @@ public class ReadChunks : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Chunk, Trying Backup");
 					try

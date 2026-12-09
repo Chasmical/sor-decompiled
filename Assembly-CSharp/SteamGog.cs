@@ -37,6 +37,10 @@ public class SteamGog : MonoBehaviour
 		{
 			return !(GalaxyManager.Instance == null) && GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().SignedIn();
 		}
+		if (this.gc.usingUWP)
+		{
+			return true;
+		}
 		try
 		{
 			return SteamManager.Initialized;
@@ -69,6 +73,10 @@ public class SteamGog : MonoBehaviour
 					{
 						Debug.LogError(string.Concat(new object[] { "Error: Failed to check for DLC - ", dlcType, " - ", error }));
 					}
+				}
+				if (this.gc.usingUWP)
+				{
+					Debug.Log("Attempting to load DLC by checking UWP");
 				}
 				if (this.gc.sessionDataBig.usingSteamReal)
 				{
@@ -133,12 +141,16 @@ public class SteamGog : MonoBehaviour
 		{
 			return !(GalaxyManager.Instance == null) && GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().IsLoggedOn();
 		}
-		try
+		if (!this.gc.usingUWP)
 		{
-			return SteamManager.Initialized;
-		}
-		catch
-		{
+			try
+			{
+				return SteamManager.Initialized;
+			}
+			catch
+			{
+			}
+			return false;
 		}
 		return false;
 	}
@@ -156,9 +168,12 @@ public class SteamGog : MonoBehaviour
 				Debug.LogError("GetPersonaName Error: " + error);
 			}
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.usingUWP)
 		{
-			return SteamFriends.GetPersonaName();
+			if (this.gc.sessionDataBig.usingSteam)
+			{
+				return SteamFriends.GetPersonaName();
+			}
 		}
 		return string.Empty;
 	}
@@ -208,7 +223,7 @@ public class SteamGog : MonoBehaviour
 
 	public string GetLobbyData(ulong id, string key)
 	{
-		if (this.gc.usingGalaxy)
+		if (this.gc.usingGalaxy && !this.gc.usingUWP && !this.gc.usingUWPFake)
 		{
 			try
 			{
@@ -345,6 +360,10 @@ public class SteamGog : MonoBehaviour
 			}
 			return string.Empty;
 		}
+		if (this.gc.usingUWP)
+		{
+			return string.Empty;
+		}
 		if (!this.gc.consoleVersion)
 		{
 			return SteamApps.GetCurrentGameLanguage();
@@ -366,9 +385,12 @@ public class SteamGog : MonoBehaviour
 			}
 			return 0UL;
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.usingUWP)
 		{
-			return SteamUser.GetSteamID().m_SteamID;
+			if (this.gc.sessionDataBig.usingSteam)
+			{
+				return SteamUser.GetSteamID().m_SteamID;
+			}
 		}
 		return 0UL;
 	}
@@ -387,9 +409,12 @@ public class SteamGog : MonoBehaviour
 			}
 			return;
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.usingUWP)
 		{
-			SteamUserStats.SetAchievement(achievementName);
+			if (this.gc.sessionDataBig.usingSteam)
+			{
+				SteamUserStats.SetAchievement(achievementName);
+			}
 		}
 	}
 
@@ -407,9 +432,12 @@ public class SteamGog : MonoBehaviour
 			}
 			return;
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.usingUWP)
 		{
-			SteamUserStats.ClearAchievement(achievementName);
+			if (this.gc.sessionDataBig.usingSteam)
+			{
+				SteamUserStats.ClearAchievement(achievementName);
+			}
 		}
 	}
 
@@ -427,9 +455,12 @@ public class SteamGog : MonoBehaviour
 			}
 			return;
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.usingUWP)
 		{
-			SteamUserStats.StoreStats();
+			if (this.gc.sessionDataBig.usingSteam)
+			{
+				SteamUserStats.StoreStats();
+			}
 		}
 	}
 
@@ -466,7 +497,7 @@ public class SteamGog : MonoBehaviour
 	{
 		try
 		{
-			string text = "lobby_" + this.gc.networkManagerExtra.myLobby.ToString();
+			string text = "lobby_" + this.gc.networkManagerB.myLobby.ToString();
 			GalaxyInstance.Friends().ShowOverlayInviteDialog(text);
 		}
 		catch (GalaxyInstance.Error error)
@@ -500,9 +531,12 @@ public class SteamGog : MonoBehaviour
 
 	public void OnEnable()
 	{
-		this.Callback_ItemInstalled = Callback<ItemInstalled_t>.Create(new Callback<ItemInstalled_t>.DispatchDelegate(this.OnItemInstalled));
-		this.Callresult_createItemResult = CallResult<CreateItemResult_t>.Create(new CallResult<CreateItemResult_t>.APIDispatchDelegate(this.OnCreateItemResult));
-		this.Callresult_submitItemUpdateResult = CallResult<SubmitItemUpdateResult_t>.Create(new CallResult<SubmitItemUpdateResult_t>.APIDispatchDelegate(this.OnSubmitItemUpdateResult));
+		if (!this.gc.usingUWP)
+		{
+			this.Callback_ItemInstalled = Callback<ItemInstalled_t>.Create(new Callback<ItemInstalled_t>.DispatchDelegate(this.OnItemInstalled));
+			this.Callresult_createItemResult = CallResult<CreateItemResult_t>.Create(new CallResult<CreateItemResult_t>.APIDispatchDelegate(this.OnCreateItemResult));
+			this.Callresult_submitItemUpdateResult = CallResult<SubmitItemUpdateResult_t>.Create(new CallResult<SubmitItemUpdateResult_t>.APIDispatchDelegate(this.OnSubmitItemUpdateResult));
+		}
 	}
 
 	public void CreateItem()
@@ -748,7 +782,7 @@ public class SteamGog : MonoBehaviour
 				SteamUGC.GetSubscribedItems(array, numSubscribedItems);
 				Debug.Log("Got Workshop Items: " + numSubscribedItems);
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}

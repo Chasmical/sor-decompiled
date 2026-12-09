@@ -67,17 +67,17 @@ public class Movement : MonoBehaviour
 
 	public bool knockBackBumpedRecently;
 
-	private bool continueBumping;
+	public bool continueBumping;
 
-	private Coroutine knockBackBumpWait2Coroutine;
+	public Coroutine knockBackBumpWait2Coroutine;
 
-	private Coroutine knockBackAfterCoroutine;
+	public Coroutine knockBackAfterCoroutine;
 
-	private Coroutine stunLockCoroutine;
+	public Coroutine stunLockCoroutine;
 
 	public string curPhysicsType;
 
-	private Coroutine stopChargingFailSafeCoroutine;
+	public Coroutine stopChargingFailSafeCoroutine;
 
 	public float dizzyCountdown;
 
@@ -110,6 +110,24 @@ public class Movement : MonoBehaviour
 
 	private void Start()
 	{
+	}
+
+	public void RevertAllVars()
+	{
+		this.SetPhysics("Normal");
+		this.knockBackBumpedRecently = false;
+		this.continueBumping = false;
+		this.knockBackBumpWait2Coroutine = null;
+		this.knockBackAfterCoroutine = null;
+		this.stunLockCoroutine = null;
+		this.stopChargingFailSafeCoroutine = null;
+		this.dizzyCountdown = 0f;
+		this.EWDizzyDir = 0f;
+		this.NSDizzyDir = 0f;
+		this.chargingForwardInPlaceTime = 0f;
+		this.prevChargePos = Vector3.zero;
+		this.mostRecentTargetRot = 0f;
+		this.wasWalking = false;
 	}
 
 	public void MoveNormal(int speed, tk2dCamera myCamera)

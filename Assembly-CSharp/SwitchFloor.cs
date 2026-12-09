@@ -61,14 +61,17 @@ public class SwitchFloor : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.switchOn = false;
+		if (this.switchOn)
+		{
+			this.switchOn = false;
+		}
 		this.moveNS = false;
 		this.stepCountN = 0;
 		this.stepCountS = 0;
 		this.stepCountE = 0;
 		this.stepCountW = 0;
 		this.originalPosition = Vector3.zero;
-		this.myTraps = new List<ObjectReal>();
+		this.myTraps.Clear();
 		base.SetObjectSprite("SwitchFloor");
 		base.StopAllCoroutines();
 	}
@@ -91,7 +94,7 @@ public class SwitchFloor : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -119,8 +122,11 @@ public class SwitchFloor : ObjectReal
 		{
 			base.StartCoroutine(this.FindPosLate());
 		}
-		this.objectCollider.offset = new Vector2(0f, 0.2f);
-		this.objectCollider.size = new Vector2(0.4f, 0.16f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.offset = new Vector2(0f, 0.2f);
+			this.objectCollider.size = new Vector2(0.4f, 0.16f);
+		}
 	}
 
 	public override void Interact(Agent agent)
@@ -145,7 +151,7 @@ public class SwitchFloor : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -345,6 +351,7 @@ public class SwitchFloor : ObjectReal
 			component.objectName = trapType;
 			component.owner = base.owner;
 			component.startingChunk = base.startingChunk;
+			component.startingChunkReal = this.startingChunkReal;
 			component.startingPosition = component.transform.position;
 			component.transform.parent = this.gc.objectRealsNest.transform;
 			component.extraVar = this.extraVar;
@@ -375,27 +382,26 @@ public class SwitchFloor : ObjectReal
 			}
 			if (component.attachedToWall)
 			{
-				TileData tileData = this.gc.tileInfo.GetTileData(component.tr.position);
-				this.gc.tileInfo.tileArray[tileData.posX, tileData.posY].isNearAttachedObject = true;
+				this.gc.tileInfo.GetTileData(component.tr.position).isNearAttachedObject = true;
 				if (component.direction == "W")
 				{
-					this.gc.tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearAttachedObject = true;
-					this.gc.tileInfo.tileArray[tileData.posX + 2, tileData.posY].isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x + 0.64f, component.tr.position.y)).isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x + 1.28f, component.tr.position.y)).isNearAttachedObject = true;
 				}
 				else if (component.direction == "E")
 				{
-					this.gc.tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearAttachedObject = true;
-					this.gc.tileInfo.tileArray[tileData.posX - 2, tileData.posY].isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x - 0.64f, component.tr.position.y)).isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x - 1.28f, component.tr.position.y)).isNearAttachedObject = true;
 				}
 				else if (component.direction == "S")
 				{
-					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].isNearAttachedObject = true;
-					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 2].isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x, component.tr.position.y + 0.64f)).isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x, component.tr.position.y + 1.28f)).isNearAttachedObject = true;
 				}
 				else if (component.direction == "N")
 				{
-					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].isNearAttachedObject = true;
-					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 2].isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x, component.tr.position.y - 0.64f)).isNearAttachedObject = true;
+					this.gc.tileInfo.GetTileData(new Vector2(component.tr.position.x, component.tr.position.y - 1.28f)).isNearAttachedObject = true;
 				}
 			}
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)

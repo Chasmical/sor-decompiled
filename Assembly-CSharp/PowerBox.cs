@@ -38,7 +38,7 @@ public class PowerBox : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.chunksAffected = new List<int>();
+		this.chunksAffected.Clear();
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
 		this.savedDamagerObject = null;
@@ -68,7 +68,7 @@ public class PowerBox : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

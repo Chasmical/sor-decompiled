@@ -84,8 +84,11 @@ public class EventTriggerFloor : ObjectReal
 		this.meleeCanPass = true;
 		this.noInterest = true;
 		this.noShadow = true;
-		base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
-		this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
+		if (!this.gc.streamingWorld)
+		{
+			base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
+			this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
+		}
 		this.hasLateUpdate = true;
 		this.canEnter = true;
 		this.powerBoxShutDown = true;
@@ -97,11 +100,26 @@ public class EventTriggerFloor : ObjectReal
 		base.RevertAllVars();
 		base.StopAllCoroutines();
 		this.agentsOnEventTrigger = new List<Agent>();
-		this.triggerState = string.Empty;
-		this.triggerCount = 0;
-		this.triggerBool = false;
-		this.triggerInt = 0;
-		this.triggerType = string.Empty;
+		if (this.triggerState != string.Empty)
+		{
+			this.triggerState = string.Empty;
+		}
+		if (this.triggerCount != 0)
+		{
+			this.triggerCount = 0;
+		}
+		if (this.triggerBool)
+		{
+			this.triggerBool = false;
+		}
+		if (this.triggerInt != 0)
+		{
+			this.triggerInt = 0;
+		}
+		if (this.triggerType != string.Empty)
+		{
+			this.triggerType = string.Empty;
+		}
 		this.triggerAgent = null;
 		this.canEnter = false;
 		this.canExit = false;
@@ -445,7 +463,7 @@ public class EventTriggerFloor : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

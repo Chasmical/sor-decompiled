@@ -183,6 +183,7 @@
     <Compile Include="BrainUpdate.cs" />
     <Compile Include="BridgeObject.cs" />
     <Compile Include="BuffDisplay.cs" />
+    <Compile Include="BuildMode.cs" />
     <Compile Include="Bullet.cs" />
     <Compile Include="BulletCollider.cs" />
     <Compile Include="BulletHitbox.cs" />
@@ -557,6 +558,9 @@
     <Compile Include="MenuGUI.cs" />
     <Compile Include="MenuLayout.cs" />
     <Compile Include="MenuStack.cs" />
+    <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\GameSaveStatus.cs" />
+    <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\StorageContainerInfo.cs" />
+    <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\StorageContainerQueryResult.cs" />
     <Compile Include="Mine.cs" />
     <Compile Include="MineCart.cs" />
     <Compile Include="Minimap.cs" />
@@ -574,7 +578,9 @@
     <Compile Include="NATHelperTester.cs" />
     <Compile Include="NATTraversal\ExamplePlayer.cs" />
     <Compile Include="NavAgent.cs" />
+    <Compile Include="NetworkManagerB.cs" />
     <Compile Include="NetworkManagerExtra.cs" />
+    <Compile Include="NetworkManagerUWP.cs" />
     <Compile Include="NetworkVisibility.cs" />
     <Compile Include="NetworkVisibility2.cs" />
     <Compile Include="NetworkVisibilityPlayer.cs" />
@@ -605,6 +611,8 @@
     <Compile Include="ObjectReal.cs" />
     <Compile Include="ObjectRealPool.cs" />
     <Compile Include="ObjectSprite.cs" />
+    <Compile Include="ObjectVar.cs" />
+    <Compile Include="ObjectVars.cs" />
     <Compile Include="OneOfEachTracker.cs" />
     <Compile Include="OnScreenLog.cs" />
     <Compile Include="OozeEdge.cs" />
@@ -612,6 +620,7 @@
     <Compile Include="OverHoleProtector.cs" />
     <Compile Include="ParticleEffect.cs" />
     <Compile Include="PathfindingAI.cs" />
+    <Compile Include="PathStreaming.cs" />
     <Compile Include="PatrolPoint.cs" />
     <Compile Include="PatrolPointInterest.cs" />
     <Compile Include="PauseFreeCamera.cs" />
@@ -741,6 +750,8 @@
     <Compile Include="SaveGame.cs" />
     <Compile Include="SaveGameData.cs" />
     <Compile Include="SaveLoad.cs" />
+    <Compile Include="SaveLoadStreaming.cs" />
+    <Compile Include="SaveTileData.cs" />
     <Compile Include="SawBlade.cs" />
     <Compile Include="Scenario.cs" />
     <Compile Include="ScrollerController.cs" />
@@ -806,6 +817,7 @@
     <Compile Include="SteamManager.cs" />
     <Compile Include="SteamScript.cs" />
     <Compile Include="Stove.cs" />
+    <Compile Include="StreamingGen.cs" />
     <Compile Include="StreamingTileArray.cs" />
     <Compile Include="StreamingTilemaps.cs" />
     <Compile Include="StreamingWorld.cs" />
@@ -830,9 +842,11 @@
     <Compile Include="Test.cs" />
     <Compile Include="Test1.cs" />
     <Compile Include="TestAI.cs" />
+    <Compile Include="TestClass2.cs" />
     <Compile Include="TestGamepads.cs" />
     <Compile Include="Testing.cs" />
     <Compile Include="TestScript.cs" />
+    <Compile Include="TextureScale.cs" />
     <Compile Include="TileData.cs" />
     <Compile Include="tileExistType.cs" />
     <Compile Include="TileInfo.cs" />
@@ -1015,6 +1029,7 @@
     <Compile Include="Unlocks.cs" />
     <Compile Include="UnlockSaveData.cs" />
     <Compile Include="Updater.cs" />
+    <Compile Include="UWPFunctions.cs" />
     <Compile Include="VendorCart.cs" />
     <Compile Include="WallDestroyDetector.cs" />
     <Compile Include="WallDestroyDetector2.cs" />
@@ -1032,8 +1047,17 @@
     <Compile Include="Wife.cs" />
     <Compile Include="Window.cs" />
     <Compile Include="WindowHelper.cs" />
+    <Compile Include="WorldChunk.cs" />
+    <Compile Include="WorldDataAgent.cs" />
+    <Compile Include="WorldDataFloor.cs" />
+    <Compile Include="WorldDataItem.cs" />
+    <Compile Include="WorldDataLight.cs" />
+    <Compile Include="WorldDataObject.cs" />
+    <Compile Include="WorldDataUnmodified.cs" />
+    <Compile Include="WorldDataWall.cs" />
     <Compile Include="WorldSpaceGUI.cs" />
     <Compile Include="XboxFunctions.cs" />
+    <Compile Include="XboxLiveExample.cs" />
     <Compile Include="XboxSaveLoad.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

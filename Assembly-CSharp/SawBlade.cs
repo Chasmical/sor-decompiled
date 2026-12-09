@@ -20,8 +20,6 @@ public class SawBlade : ObjectReal
 
 	public bool clientCanStartMoving;
 
-	public static List<Agent> recentlyHitAgents;
-
 	public bool doAnimate;
 
 	public int animateSpriteID;
@@ -104,7 +102,6 @@ public class SawBlade : ObjectReal
 		this.movementDirection = "S";
 		this.usingObjectColliderChild = true;
 		this.animates = true;
-		SawBlade.recentlyHitAgents = new List<Agent>();
 		this.specialCaseAmbient = true;
 		this.ambientAudio = "SawBladeRun";
 		this.hasUpdate = true;
@@ -116,21 +113,36 @@ public class SawBlade : ObjectReal
 		base.RevertAllVars();
 		this.movementDirection = string.Empty;
 		this.agentsCanMove = false;
-		Vector3 zero = Vector3.zero;
+		if (this.originalPosition != Vector3.zero)
+		{
+			this.originalPosition = Vector3.zero;
+		}
 		this.myBlocker = null;
 		this.pathingHelperOriginalPos = Vector3.zero;
 		this.dangerHelperOriginalPos = Vector3.zero;
-		this.sawBladeTrackOriginalPos = Vector3.zero;
+		if (this.sawBladeTrackOriginalPos != Vector3.zero)
+		{
+			this.sawBladeTrackOriginalPos = Vector3.zero;
+		}
 		this.clientCanStartMoving = false;
-		this.limit1 = 99999f;
-		this.limit2 = 0f;
+		if (this.limit1 != 99999f)
+		{
+			this.limit1 = 99999f;
+		}
+		if (this.limit2 != 0f)
+		{
+			this.limit2 = 0f;
+		}
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
 		this.foundWall = false;
 		this.stepCount = 0;
 		this.dangerHelper.RevertAllVars();
-		this.pathingHelper.RevertAllVars();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RevertAllVars();
+		}
 		this.objectSprite.rb.simulated = true;
 	}
 
@@ -140,6 +152,10 @@ public class SawBlade : ObjectReal
 		this.SetVars();
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		if (this.gc.streamingWorld)
+		{
+			this.pathingHelper.gameObject.SetActive(false);
+		}
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 		this.originalBoxColliderSize = this.objectCollider.size;
 		this.originalBoxColliderOffset = this.objectCollider.offset;
@@ -152,7 +168,10 @@ public class SawBlade : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.dangerHelper.RecycleAwake();
-		this.pathingHelper.RecycleAwake();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RecycleAwake();
+		}
 	}
 
 	protected override void Start()
@@ -175,7 +194,7 @@ public class SawBlade : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -347,26 +366,25 @@ public class SawBlade : ObjectReal
 	public void SetupDanger()
 	{
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "SawBlade", "Varied");
-		this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
-		this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+		}
 		if (base.direction == "N")
 		{
-			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.16f);
 		}
 		else if (base.direction == "S")
 		{
-			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.64f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.32f);
 		}
 		else if (base.direction == "E")
 		{
-			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
 		}
 		else if (base.direction == "W")
 		{
-			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
 		}
 		if (base.direction == "N" || base.direction == "S")
@@ -388,13 +406,19 @@ public class SawBlade : ObjectReal
 		this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 		danger.GetComponent<GraphUpdateScene>().setTag = 0;
 		danger.GetComponent<GraphUpdateScene>().Apply();
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-		this.pathingHelperOriginalPos = this.pathingHelper.transform.position;
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			this.pathingHelperOriginalPos = this.pathingHelper.transform.position;
+		}
 		this.dangerHelperOriginalPos = this.dangerHelper.transform.position;
 		danger.tr.position = this.tr.position;
 		danger.curPosition = danger.tr.position;
-		this.pathingHelper.tr.position = this.tr.position;
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.tr.position = this.tr.position;
+		}
 	}
 
 	public void DangerOff()
@@ -537,7 +561,7 @@ public class SawBlade : ObjectReal
 			{
 				return;
 			}
-			if (SawBlade.recentlyHitAgents.Contains(agent))
+			if (this.gc.recentlyHitAgents.Contains(agent))
 			{
 				return;
 			}
@@ -546,7 +570,7 @@ public class SawBlade : ObjectReal
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 115f, this);
 				this.gc.audioHandler.Play(agent, "SawBladeHit");
-				base.StartCoroutine(this.RecentlyHit(agent));
+				this.gc.StartCoroutine(this.gc.RecentlyHitAgent(agent, 0.3f));
 			}
 		}
 		else if (collidingObject.CompareTag("Item"))
@@ -583,14 +607,6 @@ public class SawBlade : ObjectReal
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartMoving");
 			}
 		}
-	}
-
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		SawBlade.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.3f);
-		SawBlade.recentlyHitAgents.Remove(myAgent);
-		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

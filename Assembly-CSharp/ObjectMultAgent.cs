@@ -400,7 +400,7 @@ public class ObjectMultAgent : ObjectMult
 		bool flag = true;
 		if (this.agent != this.gc.playerAgent)
 		{
-			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && this.gc.networkManagerExtra.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
+			if (this.gc.networkManagerB.savedMatchPassword != string.Empty && this.gc.networkManagerB.savedMatchPassword != null && this.gc.networkManagerB.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
@@ -409,7 +409,7 @@ public class ObjectMultAgent : ObjectMult
 					"Password Disconnect: ",
 					this.agent,
 					" - ",
-					this.gc.networkManagerExtra.savedMatchPassword.ToLower().Trim(),
+					this.gc.networkManagerB.savedMatchPassword.ToLower().Trim(),
 					" - ",
 					myX.ToLower().Trim()
 				}));
@@ -426,7 +426,7 @@ public class ObjectMultAgent : ObjectMult
 			try
 			{
 				this.agent.verifiedAgent = true;
-				this.gc.networkManagerExtra.verifiedList[this.agent.playerColor - 1] = true;
+				this.gc.networkManagerB.verifiedList[this.agent.playerColor - 1] = true;
 				if (this.agent != this.gc.playerAgent)
 				{
 					this.CallTargetVerify(base.connectionToClient);
@@ -443,11 +443,11 @@ public class ObjectMultAgent : ObjectMult
 			{
 				Debug.LogError("Error verifying player: " + this.agent.playerColor);
 			}
-			for (int i = 0; i < this.gc.networkManagerExtra.networkConnectionList.Count; i++)
+			for (int i = 0; i < this.gc.networkManagerB.networkConnectionList.Count; i++)
 			{
-				if (this.gc.networkManagerExtra.networkConnectionList[i] == base.connectionToClient)
+				if (this.gc.networkManagerB.networkConnectionList[i] == base.connectionToClient)
 				{
-					this.gc.networkManagerExtra.verifiedList[i] = true;
+					this.gc.networkManagerB.verifiedList[i] = true;
 					Debug.Log("Player verified (list): " + i);
 					break;
 				}
@@ -466,7 +466,7 @@ public class ObjectMultAgent : ObjectMult
 	public void TargetVerify(NetworkConnection targetConnection)
 	{
 		Debug.Log("Verified by host");
-		this.gc.networkManagerExtra.clientVerified = true;
+		this.gc.networkManagerB.clientVerified = true;
 		base.CallCmdRetrieveLoadLevelStuff();
 		if (!this.gc.serverPlayer)
 		{

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class SecurityBot : ObjectReal
@@ -8,8 +6,6 @@ public class SecurityBot : ObjectReal
 	private float timeRunning;
 
 	private Agent myCauserAgent;
-
-	public static List<Agent> recentlyHitAgents;
 
 	public Collider2D movingObjectItemCollider;
 
@@ -47,14 +43,16 @@ public class SecurityBot : ObjectReal
 			base.interactable = false;
 		}
 		this.itemObjectStatusEffect = "Frozen";
-		SecurityBot.recentlyHitAgents = new List<Agent>();
 		this.hasUpdate = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.running = false;
+		if (this.running)
+		{
+			this.running = false;
+		}
 		this.timeRunning = 0f;
 		this.myCauserAgent = null;
 		base.StopAllCoroutines();
@@ -299,7 +297,7 @@ public class SecurityBot : ObjectReal
 			{
 				return;
 			}
-			if (SecurityBot.recentlyHitAgents.Contains(agent))
+			if (this.gc.recentlyHitAgents.Contains(agent))
 			{
 				return;
 			}
@@ -308,17 +306,9 @@ public class SecurityBot : ObjectReal
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 200f, this);
 				this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
-				base.StartCoroutine(this.RecentlyHit(agent));
+				this.gc.StartCoroutine(this.gc.RecentlyHitAgent(agent, 0.1f));
 			}
 		}
-	}
-
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		SecurityBot.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.1f);
-		SecurityBot.recentlyHitAgents.Remove(myAgent);
-		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

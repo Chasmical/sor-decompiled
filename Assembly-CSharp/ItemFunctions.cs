@@ -804,7 +804,7 @@ public class ItemFunctions
 		case "Flask":
 			if (item.contents.Count > 0)
 			{
-				item.addStatusEffectFromContents(agent);
+				item.addStatusEffectFromContents(agent, agent);
 				item.contents.Clear();
 				this.gc.audioHandler.Play(agent, "UseDrink");
 				this.UseItemAnim(item, agent);
@@ -1118,7 +1118,7 @@ public class ItemFunctions
 					Agent agent16 = this.gc.agentList[num33];
 					try
 					{
-						if (agent16.isPlayer == 0 && !agent16.hasEmployer)
+						if (agent16.isPlayer == 0 && !agent16.hasEmployer && !agent16.oma.mindControlled)
 						{
 							for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
 							{
@@ -1525,7 +1525,7 @@ public class ItemFunctions
 			if (item.contents.Count > 0)
 			{
 				item.database.SubtractFromItemCount(item, 1);
-				item.addStatusEffectFromContents(agent);
+				item.addStatusEffectFromContents(agent, agent);
 				if (!agent.preventStatusEffects)
 				{
 					agent.statusEffects.IdentifySyringe(item.contents[0]);
@@ -2206,7 +2206,22 @@ public class ItemFunctions
 					if (combineType == "Combine")
 					{
 						item.invInterface.HideTarget();
-						item.database.SubtractFromItemCount(agent.agentInvDatabase.FindItem("BodySwapper"), 1);
+						bool flag4 = true;
+						if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
+						{
+							if (this.gc.percentChance(agent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
+							{
+								flag4 = false;
+							}
+						}
+						else if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(agent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+						{
+							flag4 = false;
+						}
+						if (flag4)
+						{
+							item.database.SubtractFromItemCount(agent.agentInvDatabase.FindItem("BodySwapper"), 1);
+						}
 						agent4.agentInteractions.UseBodySwapper(agent4, agent);
 					}
 					return true;

@@ -155,6 +155,12 @@ public class Item : PlayfieldObject
 
 	public int justPlayedJumpIntoWater;
 
+	public bool streamingOutOfView;
+
+	public bool streamingItemMoving;
+
+	public Vector2 streamingSavePos;
+
 	private bool awoken;
 
 	private bool doTempAwake;
@@ -444,6 +450,9 @@ public class Item : PlayfieldObject
 		this.noJump = false;
 		this.timeInLevelAirborne = 0f;
 		this.justPlayedJumpIntoWater = 0;
+		this.streamingOutOfView = false;
+		this.streamingItemMoving = false;
+		this.streamingSavePos = Vector2.zero;
 		this.tr.parent = this.gc.spawnerMain.itemTransform;
 		base.name = string.Concat(new object[] { this.itemName, " (", this.UID, ")" });
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
@@ -470,14 +479,14 @@ public class Item : PlayfieldObject
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_0211;
+				goto IL_022A;
 			}
 		}
 		component.radius = 0.16f;
 		component.offset = new Vector2(0f, 0f);
 		component2.radius = 0.32f;
 		component2.offset = new Vector2(0f, 0f);
-		IL_0211:
+		IL_022A:
 		this.FakeStart();
 	}
 
@@ -488,7 +497,7 @@ public class Item : PlayfieldObject
 			return;
 		}
 		base.Interact(agent);
-		if (!this.cantPickUp && this.invItem.itemType != "NonItem")
+		if (!this.cantPickUp && this.invItem.itemType != "NonItem" && !this.airborne)
 		{
 			bool flag = false;
 			bool flag2 = false;
@@ -496,7 +505,7 @@ public class Item : PlayfieldObject
 			{
 				flag = true;
 			}
-			if (!agent.inventory.AddItemAtEmptySlot(this.invItem, true, false))
+			if (!agent.inventory.AddItemAtEmptySlot(this.invItem, true, false) && (!this.gc.serverPlayer || agent.isPlayer == 0 || agent.localPlayer))
 			{
 				flag2 = true;
 			}
@@ -578,7 +587,7 @@ public class Item : PlayfieldObject
 
 	private void OnEnable()
 	{
-		if (!this.gc.serverPlayer && base.CompareTag("Item"))
+		if (!this.gc.serverPlayer && base.CompareTag("Item") && !this.destroyingFromClient)
 		{
 			this.DoEnable();
 		}
@@ -709,6 +718,9 @@ public class Item : PlayfieldObject
 			this.noJump = false;
 			this.timeInLevelAirborne = 0f;
 			this.justPlayedJumpIntoWater = 0;
+			this.streamingOutOfView = false;
+			this.streamingItemMoving = false;
+			this.streamingSavePos = Vector2.zero;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -1873,6 +1885,10 @@ public class Item : PlayfieldObject
 			case "RemoteBomb":
 				if (!this.airborne && this.cantPickUp && touchType == "MeleeHitbox" && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
 				{
+					if (playfieldObject.playfieldObjectType == "Agent" && !this.gc.serverPlayer)
+					{
+						this.owner = playfieldObject.playfieldObjectAgent;
+					}
 					this.Explode();
 				}
 				break;
@@ -1940,7 +1956,7 @@ public class Item : PlayfieldObject
 		this.rb.velocity = Vector2.zero;
 		if ((this.go.activeSelf || this.destroyingFromClient) && !this.destroySafeguard)
 		{
-			if (this.destroyingFromClient)
+			if (this.destroyingFromClient && !this.go.activeSelf)
 			{
 				this.go.SetActive(true);
 			}
@@ -2104,6 +2120,14 @@ public class Item : PlayfieldObject
 		if (this.movement != null)
 		{
 			this.movement.SetPhysics("Normal");
+		}
+		if (!this.streamingOutOfView)
+		{
+			this.gc.saveLoadStreaming.UpdateTileItem(this, true);
+		}
+		else
+		{
+			this.streamingOutOfView = false;
 		}
 		base.DestroyMe();
 		yield break;
@@ -2622,6 +2646,20 @@ public class Item : PlayfieldObject
 			if (this.recentlyKnockedBack > 0f)
 			{
 				this.recentlyKnockedBack -= Time.deltaTime;
+			}
+			if (this.gc.streamingWorld)
+			{
+				if (magnitude > 0.1f)
+				{
+					this.streamingItemMoving = true;
+				}
+				else if (this.streamingItemMoving)
+				{
+					this.streamingItemMoving = false;
+					this.gc.saveLoadStreaming.UpdateTileItem(this, true);
+					this.streamingSavePos = this.tr.position;
+					this.gc.saveLoadStreaming.UpdateTileItem(this, false);
+				}
 			}
 		}
 		if (this.timer > 0f && !this.fellInHole && !this.gc.cinematic)

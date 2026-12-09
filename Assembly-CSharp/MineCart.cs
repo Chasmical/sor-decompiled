@@ -16,8 +16,6 @@ public class MineCart : ObjectReal
 
 	public Vector3 dangerHelperOriginalPos;
 
-	public static List<Agent> recentlyHitAgents;
-
 	public Vector3 originalPosition
 	{
 		get
@@ -51,7 +49,6 @@ public class MineCart : ObjectReal
 		this.mustDestroyNotRecycle = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
-		MineCart.recentlyHitAgents = new List<Agent>();
 		this.ambientAudio = "MineCart";
 		this.specialCaseAmbient = true;
 		this.hasUpdate = true;
@@ -60,8 +57,11 @@ public class MineCart : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		string empty = string.Empty;
-		this.originalPosition = Vector3.zero;
+		this.movementDirection = string.Empty;
+		if (this.originalPosition != Vector3.zero)
+		{
+			this.originalPosition = Vector3.zero;
+		}
 		this.myBlocker = null;
 		this.pathingHelperOriginalPos = Vector3.zero;
 		this.dangerHelperOriginalPos = Vector3.zero;
@@ -107,8 +107,11 @@ public class MineCart : ObjectReal
 				Debug.LogError("Couldn't set up danger: " + this);
 			}
 		}
-		this.objectCollider.offset = new Vector2(0f, 0.05f);
-		this.objectCollider.size = new Vector2(0.4f, 0.42f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.offset = new Vector2(0f, 0.05f);
+			this.objectCollider.size = new Vector2(0.4f, 0.42f);
+		}
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
 		if (!this.gc.serverPlayer)
 		{
@@ -120,7 +123,7 @@ public class MineCart : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -193,7 +196,10 @@ public class MineCart : ObjectReal
 				}
 			}
 		}
-		this.objectCollider.offset = new Vector2(0f, -0.06f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.offset = new Vector2(0f, -0.06f);
+		}
 		this.UpdateDanger();
 		danger.noFlee = true;
 		danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
@@ -349,7 +355,7 @@ public class MineCart : ObjectReal
 				{
 					return;
 				}
-				if (MineCart.recentlyHitAgents.Contains(agent))
+				if (this.gc.recentlyHitAgents.Contains(agent))
 				{
 					return;
 				}
@@ -369,7 +375,7 @@ public class MineCart : ObjectReal
 						agent.Damage(this);
 						agent.movement.KnockBack(base.gameObject, 200f, this);
 						this.gc.audioHandler.Play(agent, "TrainHitAgent");
-						base.StartCoroutine(this.RecentlyHit(agent));
+						this.gc.StartCoroutine(this.gc.RecentlyHitAgent(agent, 1f));
 					}
 				}
 			}
@@ -404,14 +410,6 @@ public class MineCart : ObjectReal
 				this.movementDirection = "E";
 			}
 		}
-	}
-
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		MineCart.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(1f);
-		MineCart.recentlyHitAgents.Remove(myAgent);
-		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

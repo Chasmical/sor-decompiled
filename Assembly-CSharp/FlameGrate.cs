@@ -43,7 +43,10 @@ public class FlameGrate : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.state = 0;
+		if (this.state != 0)
+		{
+			this.state = 0;
+		}
 		this.myFire = null;
 		this.fireCycleCoroutine = null;
 		this.startedFlamePitSound = false;
@@ -69,7 +72,7 @@ public class FlameGrate : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -104,7 +107,7 @@ public class FlameGrate : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -117,7 +120,6 @@ public class FlameGrate : ObjectReal
 			}
 		}
 		TileData myTileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		myTileData.incinerator = true;
 		this.TurnOn();
 		while (!this.gc.loadComplete)
 		{
@@ -126,6 +128,7 @@ public class FlameGrate : ObjectReal
 		if (this.extraVar == 1)
 		{
 			this.pathingHelper.go.SetActive(false);
+			myTileData.incinerator = true;
 		}
 		yield break;
 	}

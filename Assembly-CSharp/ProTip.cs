@@ -335,7 +335,7 @@ public class ProTip : MonoBehaviour
 			if (this.gc.serverPlayer)
 			{
 				this.gc.sessionDataBig.multiplayerMode = true;
-				this.gc.networkManagerExtra.WaitForClientsToExitLevel();
+				this.gc.networkManagerB.WaitForClientsToExitLevel();
 			}
 			else
 			{
@@ -499,7 +499,7 @@ public class ProTip : MonoBehaviour
 		yield return null;
 		if (this.gc.serverPlayer)
 		{
-			this.gc.networkManagerExtra.DisconnectEveryone();
+			this.gc.networkManagerB.DisconnectEveryone();
 		}
 		if (this.gc.sessionDataBig.multGameType == "LAN")
 		{

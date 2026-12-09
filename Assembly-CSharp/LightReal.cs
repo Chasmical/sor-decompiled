@@ -55,6 +55,8 @@ public class LightReal : MonoBehaviour
 
 	public bool agentLight;
 
+	public bool isLightReal2;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -77,9 +79,35 @@ public class LightReal : MonoBehaviour
 		}
 		this.lightReal2Color = Color.black;
 		this.lightSize = -1;
+		if (base.name.Contains("LightReal2"))
+		{
+			this.isLightReal2 = true;
+		}
 	}
 
 	private void Start()
+	{
+		if (!this.gc.streamingWorld)
+		{
+			this.StartLight();
+		}
+	}
+
+	public void RevertAllVars()
+	{
+		this.startingChunk = 0;
+		this.startingChunkReal = null;
+		this.lightReal2Color = Color.black;
+		this.lightSize = -1;
+		this.lightSizeMedX = 0;
+		this.lightSizeMedY = 0;
+		this.curPosition = Vector2.zero;
+		this.curPosX = 0f;
+		this.curPosY = 0f;
+		this.agentLight = false;
+	}
+
+	public void StartLight()
 	{
 		if (this.lightReal2Color != Color.black)
 		{
@@ -142,6 +170,18 @@ public class LightReal : MonoBehaviour
 		{
 			this.gc.lightRealsList.Add(this);
 		}
+		if (this.gc.streamingWorld && this.fancyLight != null)
+		{
+			base.StartCoroutine(this.LightRefresh());
+		}
+	}
+
+	private IEnumerator LightRefresh()
+	{
+		this.fancyLight.enabled = false;
+		yield return null;
+		this.fancyLight.enabled = true;
+		yield break;
 	}
 
 	private void OnDestroy()

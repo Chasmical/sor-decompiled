@@ -48,9 +48,12 @@ public class Bed : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -2f + (base.transform.position.y + 1.28f) * 100f / 100000f);
-		base.transform.position = vector;
-		base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+		if (!this.gc.streamingWorld)
+		{
+			Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -2f + (base.transform.position.y + 1.28f) * 100f / 100000f);
+			base.transform.position = vector;
+			base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+		}
 	}
 
 	public void SetSleeperAgent(Agent myAgent)

@@ -3211,7 +3211,7 @@ public class AgentInteractions
 				interactingAgent.statusEffects.ignoreInvincible = true;
 				interactingAgent.deathMethod = "TransfuseBlood";
 				interactingAgent.statusEffects.ChangeHealth((float)(-(float)num5));
-				agent.statusEffects.ChangeHealth((float)(num6 * 2));
+				this.TransfuseBlood(agent, interactingAgent, num6);
 				interactingAgent.statusEffects.ignoreInvincible = false;
 				agent.gc.audioHandler.Play(agent, "UseSyringe");
 			}
@@ -4755,7 +4755,7 @@ public class AgentInteractions
 			for (int j = 0; j < agent.gc.agentList.Count; j++)
 			{
 				Agent agent2 = agent.gc.agentList[j];
-				if (agent2.employer == interactingAgent && vector != Vector3.zero && agent2.jobCode != jobType.GoHere)
+				if (agent2.employer == interactingAgent && vector != Vector3.zero && agent2.jobCode != jobType.GoHere && !agent2.dead)
 				{
 					agent2.Teleport(vector);
 				}
@@ -7439,6 +7439,18 @@ public class AgentInteractions
 		else
 		{
 			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "ReviveBodyguard");
+		}
+	}
+
+	public void TransfuseBlood(Agent agent, Agent interactingAgent, int healthChangeOriginal)
+	{
+		if (agent.gc.serverPlayer)
+		{
+			agent.statusEffects.ChangeHealth((float)(healthChangeOriginal * 2));
+		}
+		else
+		{
+			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "TransfuseBlood", (float)healthChangeOriginal);
 		}
 	}
 

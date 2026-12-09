@@ -30,8 +30,6 @@ namespace Light2D
 			}
 			base.gameObject.layer = LightingSystem.Instance.LightObstaclesLayer;
 			this.UpdateMeshData(true);
-			GameController.gameController.lightObstacles.Add(base.gameObject);
-			GameController.gameController.lightObstaclePositions.Add(base.transform.position);
 		}
 
 		private void UpdateSecondaryColor()

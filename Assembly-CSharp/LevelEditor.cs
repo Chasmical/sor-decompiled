@@ -630,6 +630,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.chunkPacksButton = this.objectTypeButtons.transform.Find("ModeButtons").transform.Find("ChunkPacksButton").gameObject;
 			this.campaignBackground = this.objectTypeButtons.transform.Find("CampaignBackground").gameObject;
 			this.chunkPackBackground = this.objectTypeButtons.transform.Find("ChunkPackBackground").gameObject;
+			if (this.gc.usingUWP)
+			{
+				this.campaignEditingButtons.transform.Find("CampaignWorkshopSubmit").gameObject.SetActive(false);
+				this.chunkPackEditingButtons.transform.Find("ChunkPackWorkshopSubmit").gameObject.SetActive(false);
+			}
 			this.levelEditorInterfaces = base.transform.Find("LevelEditorInterfaces").gameObject;
 			this.wallInterface = this.levelEditorInterfaces.transform.Find("LevelEditorWallInterface").gameObject;
 			this.floorInterface = this.levelEditorInterfaces.transform.Find("LevelEditorFloorInterface").gameObject;
@@ -1561,7 +1566,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.lightingButton.transform.localPosition = new Vector3(-154.5f, 930.7f, 0f);
 		this.helpScreenButtonPlay.transform.localPosition = new Vector3(-154.5f, 890.7f, 0f);
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -1862,7 +1867,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			ChunkData chunkData = this.SaveChunkData(false, false);
 			string text = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -1968,7 +1973,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			List<CampaignData> list4 = new List<CampaignData>();
 			string text = "/Campaigns/";
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -2076,7 +2081,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			List<ChunkPackData> list4 = new List<ChunkPackData>();
 			string text = "/ChunkPacks/";
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -2176,7 +2181,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			List<CampaignData> list4 = new List<CampaignData>();
 			string text = "/Campaigns/";
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -2276,7 +2281,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			List<CampaignData> list4 = new List<CampaignData>();
 			string text = "/Campaigns/";
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -2373,7 +2378,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void RefreshChunks()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -2482,7 +2487,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void RefreshChunksPack()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -2557,7 +2562,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void RefreshLevels()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -2632,7 +2637,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void RefreshChunkPacks()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -2707,7 +2712,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void RefreshCustomCharacters()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -2825,7 +2830,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		List<ChunkData> list = this.chunkDataLevelList;
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -2850,7 +2855,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		List<ChunkData> list = this.curChunkPackList;
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -2950,7 +2955,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		List<LevelData> list = this.curLevelList;
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -3050,7 +3055,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		List<ChunkPackData> list = this.curChunkPackToCampaignList;
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -3164,7 +3169,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			list.Add(this.curCustomCharacterData4);
 		}
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -3773,9 +3778,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.extraVarStringObject.gameObject.SetActive(true);
 				this.extraVarString2Object.gameObject.SetActive(true);
 				this.extraVarString3Object.gameObject.SetActive(true);
-				this.SetNameText(this.extraVarStringObject, text17, "Interface");
-				this.SetNameText(this.extraVarString2Object, text18, "Interface");
-				this.SetNameText(this.extraVarString3Object, text19, "Interface");
+				this.SetNameText(this.extraVarStringObject, text17, "Item");
+				this.SetNameText(this.extraVarString2Object, text18, "Item");
+				this.SetNameText(this.extraVarString3Object, text19, "Item");
 			}
 			else if (text10 == "Sign")
 			{
@@ -5691,7 +5696,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.curVersionNum++;
 			campaignData.versionNum = this.curVersionNum;
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -5811,7 +5816,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		if (saveToFile)
 		{
 			string text = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -6070,7 +6075,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		else
 		{
 			string text = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -6116,7 +6121,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		if (saveToFile)
 		{
 			string text = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -6589,78 +6594,121 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void PressedLoadExtraVarStringList()
 	{
-		string text = this.tileNameObject.text;
+		string text = this.currentInterface;
 		if (text != null)
 		{
-			if (text == "ChestBasic")
+			if (!(text == "Objects"))
 			{
-				this.scrollingMenuType = "LoadExtraVarsStringChest";
-				this.CreateExtraVarsStringChestList();
-				return;
+				if (text == "Agents")
+				{
+					this.scrollingMenuType = "LoadExtraVarsStringAgentItems";
+					this.CreateExtraVarsStringChestList();
+				}
 			}
-			if (text == "Safe")
+			else
 			{
-				this.scrollingMenuType = "LoadExtraVarsStringChest";
-				this.CreateExtraVarsStringChestList();
-				return;
-			}
-			if (text == "Sign")
-			{
-				this.OpenLongDescription("Sign");
-				return;
+				string text2 = this.tileNameObject.text;
+				if (text2 != null)
+				{
+					if (!(text2 == "ChestBasic"))
+					{
+						if (!(text2 == "Safe"))
+						{
+							if (text2 == "Sign")
+							{
+								this.OpenLongDescription("Sign");
+							}
+						}
+						else
+						{
+							this.scrollingMenuType = "LoadExtraVarsStringChest";
+							this.CreateExtraVarsStringChestList();
+						}
+					}
+					else
+					{
+						this.scrollingMenuType = "LoadExtraVarsStringChest";
+						this.CreateExtraVarsStringChestList();
+					}
+				}
 			}
 		}
-		this.scrollingMenuType = "LoadExtraVarsStringAgentItems";
-		this.CreateExtraVarsStringChestList();
 	}
 
 	public void PressedLoadExtraVarString2List()
 	{
-		string text = this.tileNameObject.text;
+		string text = this.currentInterface;
 		if (text != null)
 		{
-			if (text == "ChestBasic")
+			if (!(text == "Objects"))
 			{
-				this.scrollingMenuType = "LoadExtraVarsString2Chest";
-				this.CreateExtraVarsStringChestList();
-				return;
+				if (text == "Agents")
+				{
+					this.scrollingMenuType = "LoadExtraVarsStringAgentItems2";
+					this.CreateExtraVarsStringChestList();
+				}
 			}
-			if (text == "Safe")
+			else
 			{
-				this.scrollingMenuType = "LoadExtraVarsString2Chest";
-				this.CreateExtraVarsStringChestList();
-				return;
+				string text2 = this.tileNameObject.text;
+				if (text2 != null)
+				{
+					if (!(text2 == "ChestBasic"))
+					{
+						if (text2 == "Safe")
+						{
+							this.scrollingMenuType = "LoadExtraVarsString2Chest";
+							this.CreateExtraVarsStringChestList();
+						}
+					}
+					else
+					{
+						this.scrollingMenuType = "LoadExtraVarsString2Chest";
+						this.CreateExtraVarsStringChestList();
+					}
+				}
 			}
 		}
-		this.scrollingMenuType = "LoadExtraVarsStringAgentItems2";
-		this.CreateExtraVarsStringChestList();
 	}
 
 	public void PressedLoadExtraVarString3List()
 	{
-		string text = this.tileNameObject.text;
+		string text = this.currentInterface;
 		if (text != null)
 		{
-			if (text == "ChestBasic")
+			if (!(text == "Objects"))
 			{
-				this.scrollingMenuType = "LoadExtraVarsString3Chest";
-				this.CreateExtraVarsStringChestList();
-				return;
+				if (text == "Agents")
+				{
+					this.scrollingMenuType = "LoadExtraVarsStringAgentItems3";
+					this.CreateExtraVarsStringChestList();
+				}
 			}
-			if (text == "Safe")
+			else
 			{
-				this.scrollingMenuType = "LoadExtraVarsString3Chest";
-				this.CreateExtraVarsStringChestList();
-				return;
+				string text2 = this.tileNameObject.text;
+				if (text2 != null)
+				{
+					if (!(text2 == "ChestBasic"))
+					{
+						if (text2 == "Safe")
+						{
+							this.scrollingMenuType = "LoadExtraVarsString3Chest";
+							this.CreateExtraVarsStringChestList();
+						}
+					}
+					else
+					{
+						this.scrollingMenuType = "LoadExtraVarsString3Chest";
+						this.CreateExtraVarsStringChestList();
+					}
+				}
 			}
 		}
-		this.scrollingMenuType = "LoadExtraVarsStringAgentItems3";
-		this.CreateExtraVarsStringChestList();
 	}
 
 	public void PressedLoadExtraVarString4List()
 	{
-		string text = this.tileNameObject.text;
 		this.OpenLongDescription("AgentTalk");
 	}
 
@@ -6834,11 +6882,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 				this.extraVarObject.gameObject.SetActive(false);
 				this.extraVarStringObject.gameObject.SetActive(true);
-				this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Interface");
+				this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Item");
 				this.extraVarString2Object.gameObject.SetActive(true);
-				this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Interface");
+				this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Item");
 				this.extraVarString3Object.gameObject.SetActive(true);
-				this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Interface");
+				this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Item");
 			}
 			else if (myButtonHelper.scrollingButtonType == "Sign")
 			{
@@ -7299,7 +7347,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.tileNameChunk.text = myButtonHelper.scrollingButtonType;
 			this.SetNameText(this.tileNameChunk, myButtonHelper.myText.text, "Interface");
 			string text3 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -8657,7 +8705,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		this.ActivateLoadMenu();
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -8897,7 +8945,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	private LevelData LoadFileLevel(string fileName)
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -8921,7 +8969,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			text = "/ChunkPackDownloads/";
 		}
 		string text2 = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -9206,7 +9254,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			text = "/CampaignDownloads/";
 		}
 		string text2 = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -9293,7 +9341,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		this.ActivateLoadMenu();
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -9409,7 +9457,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		this.ActivateLoadMenu();
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -9490,7 +9538,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void LoadData(string myFileName)
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -9516,7 +9564,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void LoadLevelData(string myFileName, bool lightLoad)
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -9684,7 +9732,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			text2 = "/CampaignDownloads/";
 			flag = true;
 		}
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -9761,7 +9809,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			text2 = "/ChunkPackDownloads/";
 			flag = true;
 		}
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -10751,7 +10799,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void OpenWorkshopSubmission()
 	{
-		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.usingGog && !this.gc.usingUWP && this.gc.sessionDataBig.usingSteam)
 		{
 			if (this.CheckCanSave())
 			{
@@ -10760,7 +10808,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.workshopSubmission.transform.Find("WorkshopContentName").GetComponent<InputField>().text = this.curPublishedFileName;
 				string name = this.gc.nameDB.GetName("WorkshopContentImage", "Interface");
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -10856,7 +10904,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void SubmitWorkshopContent3()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -11666,7 +11714,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			Text text = component;
 			text.text = text.text + "\n" + this.gc.nameDB.GetName("Help_LoadFile", "Interface");
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -11726,7 +11774,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
 			string text10 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text10 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -11737,7 +11785,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
 			string text12 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text12 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -11748,7 +11796,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
 			string text14 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text14 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -11759,7 +11807,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
 			string text16 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text16 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -11770,7 +11818,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
 			string text18 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text18 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -14120,7 +14168,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		this.loadInstructions.text = string.Empty;
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -15270,7 +15318,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			list.Add("Demolitionist");
 		}
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}

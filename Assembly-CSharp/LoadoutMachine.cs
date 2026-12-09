@@ -42,7 +42,10 @@ public class LoadoutMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.collectedPart = false;
+		if (this.collectedPart)
+		{
+			this.collectedPart = false;
+		}
 		this.inventory1.RevertAllVars();
 		this.inventory2.RevertAllVars();
 		this.inventory3.RevertAllVars();
@@ -84,7 +87,7 @@ public class LoadoutMachine : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

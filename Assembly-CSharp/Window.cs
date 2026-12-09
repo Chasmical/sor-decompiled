@@ -80,6 +80,7 @@ public class Window : ObjectReal
 		this.damageImmediateOnClient = true;
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
+		this.windowHelper = this.tr.Find("WindowHelper").GetComponent<WindowHelper>();
 		this.gc.windowList.Add(this);
 		this.isWindow = true;
 	}
@@ -87,22 +88,37 @@ public class Window : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.broken = false;
+		if (this.broken)
+		{
+			this.broken = false;
+		}
 		this.windowHelperDir = string.Empty;
 		this.windowType = string.Empty;
-		this.hitWindowOnce = false;
+		if (this.hitWindowOnce)
+		{
+			this.hitWindowOnce = false;
+		}
 		this.wallMaterial = wallMaterialType.None;
-		this.windowHelperPosition = Vector3.zero;
+		if (this.windowHelperPosition != Vector3.zero)
+		{
+			this.windowHelperPosition = Vector3.zero;
+		}
 		try
 		{
-			this.windowHelper.tr.localPosition = Vector3.zero;
+			if (!this.gc.streamingWorld && this.windowHelper.tr.localPosition != Vector3.zero)
+			{
+				this.windowHelper.tr.localPosition = Vector3.zero;
+			}
 			this.windowHelper.RevertAllVars();
 		}
 		catch
 		{
 			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars windowHelper: ", this, " - ", this.windowHelper }));
 		}
-		this.windowMeleeCanPass = false;
+		if (this.windowMeleeCanPass)
+		{
+			this.windowMeleeCanPass = false;
+		}
 		this.reallyDestroyedWindow = false;
 		this.tempNoNoise = false;
 		this.specialDestroying = false;
@@ -133,19 +149,24 @@ public class Window : ObjectReal
 		{
 			if (this.tr.Find("WindowHelper") != null)
 			{
-				this.windowHelper = this.tr.Find("WindowHelper").GetComponent<WindowHelper>();
 				this.windowHelper.window = this;
-				this.windowHelper.tr.position = this.windowHelperPosition;
+				if (!this.gc.streamingWorld)
+				{
+					this.windowHelper.tr.position = this.windowHelperPosition;
+				}
 				this.windowHelper.startingChunk = base.startingChunk;
 				this.windowHelper.startingChunkReal = this.startingChunkReal;
 			}
-			if (base.direction == "N" || base.direction == "S")
+			if (!this.gc.streamingWorld)
 			{
-				this.tr.GetChild(0).transform.localPosition = new Vector3(0f, 0.12f, -1E-06f);
-			}
-			else
-			{
-				this.tr.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+				if (base.direction == "N" || base.direction == "S")
+				{
+					this.tr.GetChild(0).transform.localPosition = new Vector3(0f, 0.12f, -1E-06f);
+				}
+				else
+				{
+					this.tr.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+				}
 			}
 			if (this.windowMeleeCanPass)
 			{
@@ -157,7 +178,7 @@ public class Window : ObjectReal
 		{
 			base.fireProof = true;
 		}
-		if (base.direction == "E" || base.direction == "W")
+		if ((base.direction == "E" || base.direction == "W") && !this.gc.streamingWorld)
 		{
 			this.objectCollider.size = new Vector2(0.32f, 0.84f);
 			this.objectSprite.objectHitbox.size = new Vector2(0.4f, 1.04f);
@@ -166,8 +187,10 @@ public class Window : ObjectReal
 
 	public void SpawnActions(Vector3 spawnPosition2, Vector3 spawnPosition3, int ownedByID, int myStartingChunk, string tempDir, int myExtraVar, BoxCollider2D boxCollider2D, tk2dTileMap tilemapWalls)
 	{
-		this.windowHelper = base.transform.Find("WindowHelper").GetComponent<WindowHelper>();
-		this.windowHelper.transform.position = spawnPosition2;
+		if (!this.gc.streamingWorld)
+		{
+			this.windowHelper.transform.position = spawnPosition2;
+		}
 		this.windowHelper.objectName = "WindowHelper";
 		this.windowHelper.owner = ownedByID;
 		this.windowHelper.startingChunk = myStartingChunk;
@@ -177,28 +200,31 @@ public class Window : ObjectReal
 		this.windowHelper.window = this;
 		base.direction = tempDir;
 		this.windowHelperPosition = this.windowHelper.transform.position;
-		int num;
-		int num2;
-		tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
 		if (tempDir == "N" || tempDir == "S")
 		{
-			boxCollider2D.size = new Vector2(0.64f, 0.44f);
-			boxCollider2D.offset = new Vector2(0f, 0.1f);
-			base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0.12f, -1E-06f);
+			if (!this.gc.streamingWorld)
+			{
+				boxCollider2D.size = new Vector2(0.64f, 0.44f);
+				boxCollider2D.offset = new Vector2(0f, 0.1f);
+				base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0.12f, -1E-06f);
+			}
 		}
 		else if (tempDir == "W" || tempDir == "E")
 		{
-			boxCollider2D.size = new Vector2(0.24f, 0.84f);
-			boxCollider2D.offset = new Vector2(0f, -0.02f);
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.28f, base.transform.position.z);
+			if (!this.gc.streamingWorld)
+			{
+				boxCollider2D.size = new Vector2(0.24f, 0.84f);
+				boxCollider2D.offset = new Vector2(0f, -0.02f);
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.28f, base.transform.position.z);
+				base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+			}
 			this.spr.SetSprite(this.spr.GetSpriteIdByName("WindowNS"));
 			base.startingObjectSprite = "WindowNS";
-			base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
 		}
-		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffset = 0;
-		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffsetTop = 0;
-		this.wallMaterial = this.gc.tileInfo.tileArray[num, num2].wallMaterial;
-		this.gc.tileInfo.tileArray[num, num2].wallMaterial = wallMaterialType.Window;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterialOffset = 0;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterialOffsetTop = 0;
+		this.wallMaterial = this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.Window;
 	}
 
 	public override void Interact(Agent agent)
@@ -422,7 +448,7 @@ public class Window : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -434,12 +460,38 @@ public class Window : ObjectReal
 				yield return null;
 			}
 		}
+		if (this.gc.streamingWorld)
+		{
+			if (base.direction == "N" || base.direction == "S")
+			{
+				this.gc.loadLevel.ClearDoorWindowWalls("WindowNS", this.tr.position.x, this.tr.position.y);
+				if (this.gc.serverPlayer && !this.gc.tileInfo.windowPositionsNS.Contains(new Vector2(this.tr.position.x, this.tr.position.y)))
+				{
+					this.gc.tileInfo.windowPositionsNS.Add(new Vector2(this.tr.position.x, this.tr.position.y));
+				}
+			}
+			else
+			{
+				this.gc.loadLevel.ClearDoorWindowWalls("WindowEW", this.tr.position.x, this.tr.position.y);
+				if (this.gc.serverPlayer && !this.gc.tileInfo.windowPositionsEW.Contains(new Vector2(this.tr.position.x, this.tr.position.y)))
+				{
+					this.gc.tileInfo.windowPositionsEW.Add(new Vector2(this.tr.position.x, this.tr.position.y));
+				}
+			}
+		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Window;
 		this.gc.tileInfo.settingDoorFirstTime = true;
 		if (!base.destroyed)
 		{
-			this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, false);
+			if (!this.gc.streamingWorld || !this.gc.serverPlayer)
+			{
+				this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, false);
+			}
+			else
+			{
+				this.gc.tileInfo.DetermineDoorLightObstacle(this);
+			}
 		}
 		else
 		{
@@ -585,9 +637,9 @@ public class Window : ObjectReal
 		this.DestroyMe(damagerObject);
 		if (base.direction == "E" || base.direction == "W")
 		{
-			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY].destroyedWindow = true;
-			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].destroyedWindow = true;
-			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow = true;
+			this.gc.tileInfo.GetTileData(this.tr.position).destroyedWindow = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).destroyedWindow = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).destroyedWindow = true;
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
 				this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);
@@ -606,9 +658,9 @@ public class Window : ObjectReal
 		if (base.direction == "E" || base.direction == "W")
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY].destroyedWindow = true;
-			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].destroyedWindow = true;
-			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow = true;
+			this.gc.tileInfo.GetTileData(this.tr.position).destroyedWindow = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).destroyedWindow = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).destroyedWindow = true;
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
 				this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);

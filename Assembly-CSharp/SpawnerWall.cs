@@ -137,9 +137,9 @@ public class SpawnerWall : Spawner
 					{
 						goto IL_08DF;
 					}
-					if (SpawnerWall.<>f__switch$mapCB == null)
+					if (SpawnerWall.<>f__switch$mapCC == null)
 					{
-						SpawnerWall.<>f__switch$mapCB = new Dictionary<string, int>(10)
+						SpawnerWall.<>f__switch$mapCC = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -157,7 +157,7 @@ public class SpawnerWall : Spawner
 						};
 					}
 					int num13;
-					if (!SpawnerWall.<>f__switch$mapCB.TryGetValue(wallName, out num13))
+					if (!SpawnerWall.<>f__switch$mapCC.TryGetValue(wallName, out num13))
 					{
 						goto IL_08DF;
 					}

@@ -42,7 +42,7 @@ public class SaveConfigs : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -62,10 +62,15 @@ public class SaveConfigs : MonoBehaviour
 			}
 			ConfigSaveData configSaveData = new ConfigSaveData();
 			configSaveData.configName = this.nameChosen;
+			configSaveData.configType = this.gc.mainGUI.scrollingMenuScript.menuType;
 			this.SaveElements(configSaveData, 0);
 			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(configSaveData, "RC_" + this.nameChosen);
+			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.SaveData(configSaveData, "RC_" + this.nameChosen, "RC_" + this.nameChosen);
 			}
 			else
 			{
@@ -76,6 +81,10 @@ public class SaveConfigs : MonoBehaviour
 					flag = true;
 					fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }));
 				}
+				else if (this.gc.usingUWP)
+				{
+					fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }));
+				}
 				else
 				{
 					fileStream = File.Create(text + "/CloudData/" + this.configType + "/Temp.dat");
@@ -84,7 +93,10 @@ public class SaveConfigs : MonoBehaviour
 				fileStream.Close();
 				if (!flag)
 				{
-					File.Replace(text + "/CloudData/" + this.configType + "/Temp.dat", string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }), text + "/BackupData/Backup" + this.nameChosen + ".dat");
+					if (!this.gc.usingUWP)
+					{
+						File.Replace(text + "/CloudData/" + this.configType + "/Temp.dat", string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }), text + "/BackupData/Backup" + this.nameChosen + ".dat");
+					}
 					base.StartCoroutine(this.BackupConfig(text, this.nameChosen, configSaveData));
 				}
 				this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }));
@@ -168,7 +180,7 @@ public class SaveConfigs : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		string text = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -181,6 +193,10 @@ public class SaveConfigs : MonoBehaviour
 		{
 			this.loadedConfig = false;
 			this.gc.consoleFunctions.LoadData("RC_" + configName, "LoadConfig", secondTry);
+		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData("RC_" + configName, this.gc.mainGUI.scrollingMenuScript.menuType, secondTry, 0, string.Empty, "RC_" + configName);
 		}
 		else if (File.Exists(text + text2))
 		{
@@ -195,11 +211,21 @@ public class SaveConfigs : MonoBehaviour
 	private IEnumerator BackupConfig(string myDataPath, string nameChosen, ConfigSaveData data)
 	{
 		yield return new WaitForSeconds(1f);
-		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
-		bf.Serialize(file, data);
-		file.Close();
-		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/Backup" + nameChosen + ".dat", myDataPath + "/BackupData/Backup" + nameChosen + "2.dat");
+		if (this.gc.usingUWP)
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Create(myDataPath + "/BackupData/Backup" + nameChosen + ".dat");
+			binaryFormatter.Serialize(fileStream, data);
+			fileStream.Close();
+		}
+		else
+		{
+			BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+			FileStream fileStream2 = File.Create(myDataPath + "/BackupData/Temp.dat");
+			binaryFormatter2.Serialize(fileStream2, data);
+			fileStream2.Close();
+			File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/Backup" + nameChosen + ".dat", myDataPath + "/BackupData/Backup" + nameChosen + "2.dat");
+		}
 		yield break;
 	}
 
@@ -207,7 +233,7 @@ public class SaveConfigs : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		string text = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -223,7 +249,7 @@ public class SaveConfigs : MonoBehaviour
 			FileStream fileStream = null;
 			try
 			{
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					configSaveData = (ConfigSaveData)mySaveObject;
 				}
@@ -237,7 +263,7 @@ public class SaveConfigs : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Config Data for " + configName + ", Trying Backup");
 					try
@@ -340,12 +366,19 @@ public class SaveConfigs : MonoBehaviour
 	public void DeleteConfigData()
 	{
 		string text = this.curDeleting;
-		string text2 = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingUWP)
 		{
-			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			this.gc.uwpFunctions.DeleteIndividualDataUWP("RC_" + this.curDeleting);
 		}
-		File.Delete(string.Concat(new string[] { text2, "/CloudData/", this.configType, "/", text, ".dat" }));
+		else
+		{
+			string text2 = Application.persistentDataPath;
+			if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			File.Delete(string.Concat(new string[] { text2, "/CloudData/", this.configType, "/", text, ".dat" }));
+		}
 	}
 
 	public void OpenLoadConfig(string myConfigType)
@@ -402,32 +435,50 @@ public class SaveConfigs : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingUWP)
 				{
-					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
-				}
-				if (!Directory.Exists(text + "/CloudData/" + this.configType + "/"))
-				{
-					DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/" + this.configType + "/");
-				}
-				DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/" + this.configType + "/");
-				FileInfo[] files = directoryInfo2.GetFiles();
-				this.dataList = new List<ConfigSaveData>();
-				for (int l = 0; l < files.Length; l++)
-				{
-					string text2 = files[l].Name.ToString();
-					if (File.Exists(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 })))
+					this.dataList.Clear();
+					for (int l = 0; l < this.gc.uwpFunctions.fileNamesMultiple.Count; l++)
 					{
-						try
+						if (this.gc.uwpFunctions.fileNamesMultiple[l].Contains("RC_"))
 						{
-							BinaryFormatter binaryFormatter = new BinaryFormatter();
-							FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 }), FileMode.Open);
-							this.dataList.Add((ConfigSaveData)binaryFormatter.Deserialize(fileStream));
-							fileStream.Close();
+							ConfigSaveData configSaveData4 = (ConfigSaveData)this.gc.uwpFunctions.fileObjectsMultiple[l];
+							if (configSaveData4.configType == this.gc.mainGUI.scrollingMenuScript.menuType)
+							{
+								this.dataList.Add(configSaveData4);
+							}
 						}
-						catch
+					}
+				}
+				else
+				{
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+					{
+						text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+					}
+					if (!Directory.Exists(text + "/CloudData/" + this.configType + "/"))
+					{
+						DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/" + this.configType + "/");
+					}
+					DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/" + this.configType + "/");
+					FileInfo[] files = directoryInfo2.GetFiles();
+					this.dataList = new List<ConfigSaveData>();
+					for (int m = 0; m < files.Length; m++)
+					{
+						string text2 = files[m].Name.ToString();
+						if (File.Exists(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 })))
 						{
-							Debug.LogError("Couldn't load config data!");
+							try
+							{
+								BinaryFormatter binaryFormatter = new BinaryFormatter();
+								FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 }), FileMode.Open);
+								this.dataList.Add((ConfigSaveData)binaryFormatter.Deserialize(fileStream));
+								fileStream.Close();
+							}
+							catch
+							{
+								Debug.LogError("Couldn't load config data!");
+							}
 						}
 					}
 				}

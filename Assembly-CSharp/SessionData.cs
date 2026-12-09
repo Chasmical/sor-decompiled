@@ -639,19 +639,19 @@ public class SessionData : MonoBehaviour
 				{
 					if (agent.playerColor == 1)
 					{
-						gameController.networkManagerExtra.nextCharacter[0] = gameController.playerAgent.objectMult.setNewChar1;
+						gameController.networkManagerB.nextCharacter[0] = gameController.playerAgent.objectMult.setNewChar1;
 					}
 					else if (agent.playerColor == 2)
 					{
-						gameController.networkManagerExtra.nextCharacter[1] = gameController.playerAgent.objectMult.setNewChar2;
+						gameController.networkManagerB.nextCharacter[1] = gameController.playerAgent.objectMult.setNewChar2;
 					}
 					else if (agent.playerColor == 3)
 					{
-						gameController.networkManagerExtra.nextCharacter[2] = gameController.playerAgent.objectMult.setNewChar3;
+						gameController.networkManagerB.nextCharacter[2] = gameController.playerAgent.objectMult.setNewChar3;
 					}
 					else if (agent.playerColor == 4)
 					{
-						gameController.networkManagerExtra.nextCharacter[3] = gameController.playerAgent.objectMult.setNewChar4;
+						gameController.networkManagerB.nextCharacter[3] = gameController.playerAgent.objectMult.setNewChar4;
 					}
 					this.availableAgentsNewCharacterEveryLevel.Remove(this.agentName[playerNum]);
 				}

@@ -80,7 +80,7 @@ public class MovieScreen : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -143,7 +143,7 @@ public class MovieScreen : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -173,53 +173,74 @@ public class MovieScreen : ObjectReal
 		if (this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectRealSprite", "MovieScreen") && this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectRealSprite", "MovieScreen"))
 		{
 			base.SetObjectSprite("MovieScreenEW");
-			this.objectCollider.offset = new Vector2(0f, 0.02f);
-			this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEW");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEW2");
 		}
 		else if (this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectRealSprite", "MovieScreen") && this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectRealSprite", "MovieScreen"))
 		{
 			base.SetObjectSprite("MovieScreenNS");
-			this.objectCollider.offset = new Vector2(0f, 0f);
-			this.objectCollider.size = new Vector2(0.36f, 0.64f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectCollider.size = new Vector2(0.36f, 0.64f);
+			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNS");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNS2");
 		}
 		else if (this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectRealSprite", "MovieScreen"))
 		{
 			base.SetObjectSprite("MovieScreenEWEndW");
-			this.objectCollider.offset = new Vector2(0f, 0.02f);
-			this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEWEndW");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEWEndW2");
 		}
 		else if (this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectRealSprite", "MovieScreen"))
 		{
 			base.SetObjectSprite("MovieScreenEWEndE");
-			this.objectCollider.offset = new Vector2(0f, 0.02f);
-			this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEWEndE");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEWEndE2");
 		}
 		else if (this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectRealSprite", "MovieScreen"))
 		{
 			base.SetObjectSprite("MovieScreenNSEndS");
-			this.objectCollider.offset = new Vector2(0f, 0.12f);
-			this.objectCollider.size = new Vector2(0.36f, 0.32f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, 0.12f);
+				this.objectCollider.size = new Vector2(0.36f, 0.32f);
+			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNSEndS");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNSEndS2");
 		}
 		else if (this.gc.tileInfo.IsOverlappingObjectSprite(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectRealSprite", "MovieScreen"))
 		{
 			base.SetObjectSprite("MovieScreenNSEndN");
-			this.objectCollider.offset = new Vector2(0f, -0.1f);
-			this.objectCollider.size = new Vector2(0.36f, 0.36f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, -0.1f);
+				this.objectCollider.size = new Vector2(0.36f, 0.36f);
+			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNSEndN");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNSEndN2");
 		}
-		base.startingBoxColliderOffset = this.objectCollider.offset;
-		base.startingBoxColliderSize = this.objectCollider.size;
+		if (!this.gc.streamingWorld)
+		{
+			base.startingBoxColliderOffset = this.objectCollider.offset;
+			base.startingBoxColliderSize = this.objectCollider.size;
+		}
 	}
 
 	public void SetMovieScreenSpriteClient()

@@ -51,6 +51,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public string myMatchPassword;
 
+	public string myMatchVersionNum;
+
+	public string myLobbyID;
+
 	public string myMatchIpAddress;
 
 	public string myMatchPort;
@@ -209,7 +213,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "version").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "version"));
 			}
-			if (this.gc.usingGalaxy)
+			if (this.gc.usingGalaxy && !this.gc.usingUWP && !this.gc.usingUNetMatchmaking)
 			{
 				return this.gc.steamGog.GetPingWith(this.myMatchSteam).CompareTo(this.gc.steamGog.GetPingWith(otherMenuButtonHelper.myMatchSteam));
 			}
@@ -253,7 +257,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.gc.menuGUI.PressedJoinMatchConsole(this.myMatchConsoleID, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
 		}
-		else if (this.gc.sessionDataBig.usingSteam)
+		else if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
 		{
 			if (this.gc.usingGalaxy)
 			{
@@ -266,7 +270,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		}
 		else
 		{
-			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent);
+			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent, this.myLobbyID);
 		}
 	}
 

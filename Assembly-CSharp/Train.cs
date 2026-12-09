@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
 
@@ -15,8 +14,6 @@ public class Train : ObjectReal
 	public Vector3 pathingHelperOriginalPos;
 
 	public Vector3 dangerHelperOriginalPos;
-
-	public static List<Agent> recentlyHitAgents;
 
 	private LightReal light1;
 
@@ -58,7 +55,6 @@ public class Train : ObjectReal
 		this.alwaysVisibleRogueVision = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
-		Train.recentlyHitAgents = new List<Agent>();
 		this.ambientAudio = "Train";
 		this.specialCaseAmbient = true;
 		this.hasUpdate = true;
@@ -72,8 +68,11 @@ public class Train : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		string empty = string.Empty;
-		this.originalPosition = Vector3.zero;
+		this.movementDirection = string.Empty;
+		if (this.originalPosition != Vector3.zero)
+		{
+			this.originalPosition = Vector3.zero;
+		}
 		this.myBlocker = null;
 		this.pathingHelperOriginalPos = Vector3.zero;
 		this.dangerHelperOriginalPos = Vector3.zero;
@@ -138,8 +137,11 @@ public class Train : ObjectReal
 				Debug.LogError("Couldn't set up danger: " + this);
 			}
 		}
-		this.objectCollider.offset = new Vector2(0f, 0.05f);
-		this.objectCollider.size = new Vector2(5.12f, 0.42f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.offset = new Vector2(0f, 0.05f);
+			this.objectCollider.size = new Vector2(5.12f, 0.42f);
+		}
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
 		base.StartCoroutine(this.WaitToChangeSprite());
 		if (!this.gc.serverPlayer)
@@ -152,7 +154,7 @@ public class Train : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -240,7 +242,10 @@ public class Train : ObjectReal
 				}
 			}
 		}
-		this.objectCollider.offset = new Vector2(0f, -0.06f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.offset = new Vector2(0f, -0.06f);
+		}
 		this.UpdateDanger();
 		danger.noFlee = true;
 		danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
@@ -393,7 +398,7 @@ public class Train : ObjectReal
 				{
 					return;
 				}
-				if (Train.recentlyHitAgents.Contains(agent))
+				if (this.gc.recentlyHitAgents.Contains(agent))
 				{
 					return;
 				}
@@ -413,7 +418,7 @@ public class Train : ObjectReal
 						agent.Damage(this);
 						agent.movement.KnockBack(base.gameObject, 200f, this);
 						this.gc.audioHandler.Play(agent, "TrainHitAgent");
-						base.StartCoroutine(this.RecentlyHit(agent));
+						this.gc.StartCoroutine(this.gc.RecentlyHitAgent(agent, 1f));
 					}
 				}
 			}
@@ -448,14 +453,6 @@ public class Train : ObjectReal
 				this.movementDirection = "E";
 			}
 		}
-	}
-
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		Train.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(1f);
-		Train.recentlyHitAgents.Remove(myAgent);
-		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

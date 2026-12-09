@@ -597,7 +597,7 @@ public class CharacterCreation : MonoBehaviour
 		this.sortByText = this.tr.Find("SortByText").GetComponent<Text>();
 		this.clearCharacterButton = this.tr.Find("ClearCharacterButton").GetComponent<MenuButtonHelper>();
 		this.workshopSubmitButton = this.tr.Find("BasicDetails").transform.Find("WorkshopSubmit").GetComponent<MenuButtonHelper>();
-		if (this.gc.consoleVersion || !this.gc.allowLevelEditor)
+		if (this.gc.consoleVersion || this.gc.usingGog || this.gc.usingUWP || !this.gc.allowLevelEditor)
 		{
 			this.workshopSubmitButton.gameObject.SetActive(false);
 		}
@@ -741,7 +741,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.bodyTypes.Add("Courier");
 			this.bodyTypes.Add("MechPilot");
-			this.bodyTypes.Add("Mech");
+			this.bodyTypes.Add("MechFilled");
 			this.bodyTypes.Add("Demolitionist");
 		}
 		this.bodyTypes.Add("G_Assassin");
@@ -785,7 +785,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.bodyTypes.Add("G_Courier");
 			this.bodyTypes.Add("G_MechPilot");
-			this.bodyTypes.Add("G_Mech");
+			this.bodyTypes.Add("G_MechFilled");
 			this.bodyTypes.Add("G_Demolitionist");
 		}
 		this.bodyColors.Add("White");
@@ -4369,8 +4369,28 @@ public class CharacterCreation : MonoBehaviour
 		this.CreatePointTallyText();
 	}
 
+	public bool CanHaveStartingHeadpiece()
+	{
+		return !(this.hairType == "RobotPlayerHead") && !(this.hairType == "ButlerBotHead");
+	}
+
+	public bool CanHaveFacialHair()
+	{
+		return !(this.hairType == "RobotHead") && !(this.hairType == "RobotPlayerHead") && !(this.hairType == "ButlerBotHead") && !(this.hairType == "AlienHead") && !(this.hairType == "WerewolfHead") && !(this.hairType == "GorillaHead") && !(this.hairType == "SlavemasterMask") && !(this.hairType == "AssassinMask");
+	}
+
 	public void IncreaseAppearance(string statName)
 	{
+		if (statName == "StartingHeadPiece" && !this.CanHaveStartingHeadpiece())
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
+		if (statName == "FacialHair" && !this.CanHaveFacialHair())
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		List<string> list = new List<string>();
 		string empty = string.Empty;
@@ -4480,6 +4500,16 @@ public class CharacterCreation : MonoBehaviour
 
 	public void DecreaseAppearance(string statName)
 	{
+		if (statName == "StartingHeadPiece" && !this.CanHaveStartingHeadpiece())
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
+		if (statName == "FacialHair" && !this.CanHaveFacialHair())
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		List<string> list = new List<string>();
 		string empty = string.Empty;
@@ -5177,6 +5207,10 @@ public class CharacterCreation : MonoBehaviour
 		Vector2 vector = new Vector2(this.gr.hairDic[text3 + "S"].bounds.size.x * 100f, this.gr.hairDic[text3 + "S"].bounds.size.y * 100f);
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		string text4 = this.facialHair;
+		if (!this.CanHaveFacialHair())
+		{
+			text4 = "None";
+		}
 		if (text4 == string.Empty || text4 == "None")
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
@@ -5241,9 +5275,14 @@ public class CharacterCreation : MonoBehaviour
 		}
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
 		this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(false);
-		if (this.startingHeadPiece != string.Empty && this.startingHeadPiece != null)
+		string empty = this.startingHeadPiece;
+		if (!this.CanHaveStartingHeadpiece())
 		{
-			this.dummyAgent.agentInvDatabase.AddStartingHeadPiece(this.startingHeadPiece);
+			empty = string.Empty;
+		}
+		if (empty != string.Empty && empty != null)
+		{
+			this.dummyAgent.agentInvDatabase.AddStartingHeadPiece(empty);
 		}
 		if (this.dummyAgent.inventory.equippedArmorHead == null && this.dummyAgent.inventory.defaultArmorHead != null)
 		{
@@ -5619,9 +5658,13 @@ public class CharacterCreation : MonoBehaviour
 			this.cantPressButtons = true;
 			this.gc.consoleFunctions.LoadAllCharacters();
 		}
+		else if (this.gc.usingUWP)
+		{
+			base.StartCoroutine(this.OpenLoadAsync());
+		}
 		else
 		{
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -5657,6 +5700,52 @@ public class CharacterCreation : MonoBehaviour
 		}
 	}
 
+	private IEnumerator OpenLoadAsync()
+	{
+		Debug.Log("OpenLoadAsync");
+		this.gc.mainGUI.noInterfaceControlExternal = true;
+		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
+		this.gc.mainGUI.noInterfaceControl = true;
+		this.cantPressButtons = true;
+		this.gc.uwpFunctions.fileNames.Clear();
+		this.gc.uwpFunctions.GetContainerInfo();
+		while (this.gc.uwpFunctions.gettingContainerInfo)
+		{
+			yield return null;
+		}
+		this.gc.uwpFunctions.fileNamesMultiple.Clear();
+		this.gc.uwpFunctions.fileObjectsMultiple.Clear();
+		this.gc.uwpFunctions.loadingMultipleData = 0;
+		for (int i = 0; i < this.gc.uwpFunctions.fileNames.Count; i++)
+		{
+			if (this.gc.uwpFunctions.fileNames[i].Contains("Ch_"))
+			{
+				this.gc.uwpFunctions.loadingMultipleData++;
+				this.gc.uwpFunctions.LoadMultipleData(this.gc.uwpFunctions.fileNames[i], this.gc.uwpFunctions.fileNames[i]);
+			}
+		}
+		while (this.gc.uwpFunctions.loadingMultipleData > 0)
+		{
+			yield return null;
+		}
+		List<SaveCharacterData> dataList = new List<SaveCharacterData>();
+		for (int j = 0; j < this.gc.uwpFunctions.fileNamesMultiple.Count; j++)
+		{
+			if (this.gc.uwpFunctions.fileNamesMultiple[j].Contains("Ch_"))
+			{
+				SaveCharacterData saveCharacterData = (SaveCharacterData)this.gc.uwpFunctions.fileObjectsMultiple[j];
+				dataList.Add(saveCharacterData);
+			}
+		}
+		Debug.Log("DataList Count: " + dataList.Count);
+		for (int k = 0; k < dataList.Count; k++)
+		{
+			Debug.Log(dataList[k].characterName);
+		}
+		this.OpenLoadExtra(dataList);
+		yield break;
+	}
+
 	private IEnumerator Testt2(List<SaveCharacterData> dataList)
 	{
 		Debug.LogError("LOADING...");
@@ -5678,7 +5767,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void OpenLoadExtra(List<SaveCharacterData> dataList)
 	{
-		if (this.gc.consoleVersion && !this.gc.fakeConsole)
+		if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 		{
 			this.gc.mainGUI.noInterfaceControlExternal = false;
 			this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = false;
@@ -5777,7 +5866,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if (!this.gc.consoleVersion || this.gc.fakeConsole)
 		{
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -5846,6 +5935,10 @@ public class CharacterCreation : MonoBehaviour
 			{
 				this.gc.consoleFunctions.LoadData("Ch_" + this.characterName, "OpenLoad", false, num2);
 			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.LoadData("Ch_" + this.characterName, "OpenLoad", false, num2, string.Empty, "Ch_" + this.characterName);
+			}
 			else
 			{
 				if (File.Exists(text + "/CloudData/Characters/" + buttonData2.scrollingButtonType + ".dat"))
@@ -5877,7 +5970,7 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		string text = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -5887,7 +5980,7 @@ public class CharacterCreation : MonoBehaviour
 		if (this.openLoadCount == this.buttonsDataLoad.Count)
 		{
 			SaveCharacterData saveCharacterData;
-			if (this.gc.consoleVersion && !this.gc.fakeConsole)
+			if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 			{
 				saveCharacterData = (SaveCharacterData)mySaveObject;
 			}
@@ -6121,7 +6214,7 @@ public class CharacterCreation : MonoBehaviour
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
 		this.gc.mainGUI.noInterfaceControl = true;
 		this.cantPressButtons = true;
-		if (this.gc.consoleVersion && !this.gc.fakeConsole)
+		if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 		{
 			while (!this.loadedCharacter)
 			{
@@ -6239,7 +6332,7 @@ public class CharacterCreation : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -6276,12 +6369,26 @@ public class CharacterCreation : MonoBehaviour
 				saveCharacterData.bodyColorName = this.bodyColor;
 				saveCharacterData.hairType = this.hairType;
 				saveCharacterData.hairColorName = this.hairColor;
-				saveCharacterData.facialHair = this.facialHair;
+				if (this.CanHaveFacialHair())
+				{
+					saveCharacterData.facialHair = this.facialHair;
+				}
+				else
+				{
+					saveCharacterData.facialHair = "None";
+				}
 				saveCharacterData.skinColorName = this.skinColor;
 				saveCharacterData.legsColorName = this.legsColor;
 				saveCharacterData.eyesType = this.eyesType;
 				saveCharacterData.eyesColorName = this.eyesColor;
-				saveCharacterData.startingHeadPiece = this.startingHeadPiece;
+				if (this.CanHaveStartingHeadpiece())
+				{
+					saveCharacterData.startingHeadPiece = this.startingHeadPiece;
+				}
+				else
+				{
+					saveCharacterData.startingHeadPiece = string.Empty;
+				}
 				saveCharacterData.endurance = this.endurance;
 				saveCharacterData.strength = this.strength;
 				saveCharacterData.accuracy = this.accuracy;
@@ -6315,6 +6422,10 @@ public class CharacterCreation : MonoBehaviour
 				{
 					this.gc.consoleFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen);
 				}
+				else if (this.gc.usingUWP)
+				{
+					this.gc.uwpFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen, "Ch_" + this.nameChosen);
+				}
 				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
@@ -6322,6 +6433,10 @@ public class CharacterCreation : MonoBehaviour
 					if (!File.Exists(string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" })))
 					{
 						flag = true;
+						fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
+					}
+					else if (this.gc.usingUWP)
+					{
 						fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
 					}
 					else
@@ -6332,7 +6447,10 @@ public class CharacterCreation : MonoBehaviour
 					fileStream.Close();
 					if (!flag)
 					{
-						File.Replace(text + "/CloudData/Characters/" + this.nameChosen + "/Temp.dat", string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }), text + "/BackupData/Backup" + this.nameChosen + ".dat");
+						if (!this.gc.usingUWP)
+						{
+							File.Replace(text + "/CloudData/Characters/" + this.nameChosen + "/Temp.dat", string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }), text + "/BackupData/Backup" + this.nameChosen + ".dat");
+						}
 						base.StartCoroutine(this.BackupCharacter(text, this.nameChosen, saveCharacterData));
 					}
 					this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
@@ -6353,10 +6471,25 @@ public class CharacterCreation : MonoBehaviour
 	{
 		yield return new WaitForSeconds(1f);
 		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
-		bf.Serialize(file, data);
-		file.Close();
-		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/Backup" + nameChosen + ".dat", myDataPath + "/BackupData/Backup" + nameChosen + "2.dat");
+		if (this.gc.usingUWP)
+		{
+			FileStream fileStream = File.Create(myDataPath + "/BackupData/Backup" + nameChosen + ".dat");
+			bf.Serialize(fileStream, data);
+			fileStream.Close();
+		}
+		else if (this.gc.usingUWP)
+		{
+			FileStream fileStream2 = File.Create(myDataPath + "/BackupData/Backup" + nameChosen + ".dat");
+			bf.Serialize(fileStream2, data);
+			fileStream2.Close();
+		}
+		else
+		{
+			FileStream fileStream3 = File.Create(myDataPath + "/BackupData/Temp.dat");
+			bf.Serialize(fileStream3, data);
+			fileStream3.Close();
+			File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/Backup" + nameChosen + ".dat", myDataPath + "/BackupData/Backup" + nameChosen + "2.dat");
+		}
 		yield break;
 	}
 
@@ -6365,7 +6498,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
 		string text2 = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -6377,6 +6510,10 @@ public class CharacterCreation : MonoBehaviour
 		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData("Ch_" + text, "LoadCharacterLight", secondTry, slotNum);
+		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData("Ch_" + text, "LoadCharacterLight", secondTry, slotNum, string.Empty, "Ch_" + text);
 		}
 		else if (File.Exists(text2 + text3))
 		{
@@ -6393,7 +6530,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
 		string text2 = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -6409,7 +6546,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			try
 			{
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					saveCharacterData = (SaveCharacterData)mySaveObject;
 				}
@@ -6423,7 +6560,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Character Data for " + text + ", Trying Backup");
 					try
@@ -6470,7 +6607,7 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		string text = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -6483,6 +6620,10 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.loadedCharacter = false;
 			this.gc.consoleFunctions.LoadData("Ch_" + characterName, "LoadCharacter", secondTry);
+		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData("Ch_" + characterName, "LoadCharacter", secondTry, 0, string.Empty, "Ch_" + characterName);
 		}
 		else if (File.Exists(text + text2))
 		{
@@ -6507,7 +6648,7 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		string text = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
@@ -6523,7 +6664,7 @@ public class CharacterCreation : MonoBehaviour
 			FileStream fileStream = null;
 			try
 			{
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					saveCharacterData = (SaveCharacterData)mySaveObject;
 				}
@@ -6537,7 +6678,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Character Data for " + characterName + ", Trying Backup");
 					try
@@ -6829,18 +6970,25 @@ public class CharacterCreation : MonoBehaviour
 	public void DeleteCharacterData()
 	{
 		string text = this.curDeleting;
-		string text2 = Application.persistentDataPath;
-		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingUWP)
 		{
-			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			this.gc.uwpFunctions.DeleteIndividualDataUWP("Ch_" + this.curDeleting);
 		}
-		string[] files = Directory.GetFiles(text2 + "/CloudData/Characters/" + text + "/");
-		for (int i = 0; i < files.Length; i++)
+		else
 		{
-			File.Delete(files[i]);
+			string text2 = Application.persistentDataPath;
+			if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			string[] files = Directory.GetFiles(text2 + "/CloudData/Characters/" + text + "/");
+			for (int i = 0; i < files.Length; i++)
+			{
+				File.Delete(files[i]);
+			}
+			Directory.Delete(text2 + "/CloudData/Characters/" + text + "/");
+			File.Delete(text2 + "/CloudData/Characters/" + text + ".dat");
 		}
-		Directory.Delete(text2 + "/CloudData/Characters/" + text + "/");
-		File.Delete(text2 + "/CloudData/Characters/" + text + ".dat");
 	}
 
 	public void ToggleDeleteMode()
@@ -6889,7 +7037,7 @@ public class CharacterCreation : MonoBehaviour
 				this.workshopSubmission.transform.Find("WorkshopContentName").GetComponent<InputField>().text = this.curPublishedFileName;
 				string name = this.gc.nameDB.GetName("WorkshopContentImage", "Interface");
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -7120,7 +7268,7 @@ public class CharacterCreation : MonoBehaviour
 	public void SubmitWorkshopContent3()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}

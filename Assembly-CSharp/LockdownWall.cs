@@ -50,7 +50,10 @@ public class LockdownWall : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.wallUp = false;
+		if (this.wallUp)
+		{
+			this.wallUp = false;
+		}
 		this.doingAnim = false;
 		base.StopAllCoroutines();
 	}
@@ -76,9 +79,6 @@ public class LockdownWall : ObjectReal
 		base.Start();
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Bars;
-		int num = 0;
-		int num2 = 0;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
 		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "LockdownWall");
 		bool flag = false;
 		if (gameObject != null && gameObject != base.gameObject)
@@ -88,9 +88,12 @@ public class LockdownWall : ObjectReal
 		}
 		if (!flag)
 		{
-			this.objectCollider.offset = new Vector2(0f, -0.08f);
-			this.objectCollider.size = new Vector2(0.24f, 0.88f);
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, -0.08f);
+				this.objectCollider.size = new Vector2(0.24f, 0.88f);
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+			}
 			base.StartCoroutine(this.SetSpriteDelay());
 		}
 	}
@@ -101,7 +104,7 @@ public class LockdownWall : ObjectReal
 		{
 			if (this.gc.streamingWorld)
 			{
-				while (!this.startingChunkReal.streamingLoaded)
+				while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 				{
 					yield return null;
 				}
@@ -132,11 +135,14 @@ public class LockdownWall : ObjectReal
 	{
 		if (base.direction == "E" || base.direction == "W")
 		{
-			this.objectCollider.offset = new Vector2(0f, -0.08f);
-			this.objectCollider.size = new Vector2(0.64f, 0.88f);
-			this.objectSprite.objectHitbox.size = new Vector2(0.4f, 0.64f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.offset = new Vector2(0f, -0.08f);
+				this.objectCollider.size = new Vector2(0.64f, 0.88f);
+				this.objectSprite.objectHitbox.size = new Vector2(0.4f, 0.64f);
+			}
 		}
-		else
+		else if (!this.gc.streamingWorld)
 		{
 			this.objectCollider.size = new Vector2(0.96f, 0.4f);
 			this.objectCollider.offset = new Vector2(0f, 0.02f);
@@ -144,7 +150,10 @@ public class LockdownWall : ObjectReal
 		}
 		base.startingBoxColliderOffset = this.objectCollider.offset;
 		base.startingBoxColliderSize = this.objectCollider.size;
-		base.AdjustZ();
+		if (!this.gc.streamingWorld)
+		{
+			base.AdjustZ();
+		}
 	}
 
 	public void SetWallUp()

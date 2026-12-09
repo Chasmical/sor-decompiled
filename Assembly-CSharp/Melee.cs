@@ -156,7 +156,7 @@ public class Melee : PlayfieldObject
 		this.canDamage = false;
 		this.attackObject = null;
 		this.attackPosition = Vector3.zero;
-		this.attackPositionList = new List<Vector2>();
+		this.attackPositionList.Clear();
 		this.meleeState = 0;
 		this.visibleTime = 0f;
 		this.visibleMelee = null;
@@ -175,8 +175,8 @@ public class Melee : PlayfieldObject
 		this.diminutiveScale = new Vector3(1.5f, 1.5f, 1f);
 		this.meleeScale = new Vector3(1.3f, 1.3f, 1f);
 		this.fakeHitAgent = false;
-		this.recentFakeHitObjects = new List<GameObject>();
-		this.recentFakeHitObjectTimers = new List<float>();
+		this.recentFakeHitObjects.Clear();
+		this.recentFakeHitObjectTimers.Clear();
 		this.arm1Sprite.color = this.agent.agentHitboxScript.skinColor;
 		this.arm2Sprite.color = this.agent.agentHitboxScript.skinColor;
 		this.specialLunge = false;

@@ -23,7 +23,7 @@ public class Well : ObjectReal
 	{
 		base.RevertAllVars();
 		this.hole = null;
-		this.tossedAgents = new List<Agent>();
+		this.tossedAgents.Clear();
 	}
 
 	protected override void Awake()
@@ -41,9 +41,12 @@ public class Well : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.objectCollider.offset = new Vector2(0f, -0.06f);
-		this.objectCollider.size = new Vector2(0.8f, 0.48f);
-		this.objectHitbox.size = new Vector2(0.72f, 0.56f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.offset = new Vector2(0f, -0.06f);
+			this.objectCollider.size = new Vector2(0.8f, 0.48f);
+			this.objectHitbox.size = new Vector2(0.72f, 0.56f);
+		}
 		if (this.gc.serverPlayer)
 		{
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)

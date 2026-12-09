@@ -184,17 +184,14 @@ public class ObjectSprite : MonoBehaviour
 		this.player2Highlight = false;
 		this.player3Highlight = false;
 		this.player4Highlight = false;
-		this.curHighlight = new string[4];
 		this.curHighlight[0] = "Off";
 		this.curHighlight[1] = "Off";
 		this.curHighlight[2] = "Off";
 		this.curHighlight[3] = "Off";
-		this.curShader = new string[4];
 		this.curShader[0] = "Off";
 		this.curShader[1] = "Off";
 		this.curShader[2] = "Off";
 		this.curShader[3] = "Off";
-		this.bigHighlight = new string[4];
 		this.bigHighlight[0] = "BigHighlightOff";
 		this.bigHighlight[1] = "BigHighlightOff";
 		this.bigHighlight[2] = "BigHighlightOff";
@@ -210,12 +207,15 @@ public class ObjectSprite : MonoBehaviour
 		this.dangerousOn = false;
 		this.dangerousTime = 0f;
 		this.flashedOrDangerousThisFrame = false;
-		this.useWithItem = new bool[4];
-		this.useWithItemB = new bool[4];
-		this.useWithItemBrightening = new bool[4];
-		this.useWithItemBrightness = new float[4];
-		this.useWithItem2 = new bool[4];
-		this.targetOver = new bool[4];
+		for (int i = 0; i < 4; i++)
+		{
+			this.useWithItem[i] = false;
+			this.useWithItemB[i] = false;
+			this.useWithItemBrightening[i] = false;
+			this.useWithItemBrightness[i] = 0f;
+			this.useWithItem2[i] = false;
+			this.targetOver[i] = false;
+		}
 		this.playerText = string.Empty;
 		this.player1Text = string.Empty;
 		this.player2Text = string.Empty;

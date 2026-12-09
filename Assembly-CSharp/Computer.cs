@@ -87,8 +87,14 @@ public class Computer : ObjectReal
 		this.justTurnedOnSecuritySystem = false;
 		this.justInstalledMalware = false;
 		this.openedTutorialDoor = false;
-		this.canPoison = false;
-		this.electionHacked = false;
+		if (this.canPoison)
+		{
+			this.canPoison = false;
+		}
+		if (this.electionHacked)
+		{
+			this.electionHacked = false;
+		}
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
@@ -119,7 +125,7 @@ public class Computer : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -162,7 +168,7 @@ public class Computer : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

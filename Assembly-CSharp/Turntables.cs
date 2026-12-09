@@ -58,9 +58,15 @@ public class Turntables : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.agentsSpun = new List<Agent>();
-		this.clubMusicPlaying = true;
-		this.playedEvidence = false;
+		this.agentsSpun.Clear();
+		if (!this.clubMusicPlaying)
+		{
+			this.clubMusicPlaying = true;
+		}
+		if (this.playedEvidence)
+		{
+			this.playedEvidence = false;
+		}
 		this.badMusicPlaying = false;
 		this.badMusicDanger = null;
 	}
@@ -91,7 +97,7 @@ public class Turntables : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

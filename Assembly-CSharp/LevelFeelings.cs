@@ -134,7 +134,7 @@ public class LevelFeelings : MonoBehaviour
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("Cannibal") || this.gc.networkManagerExtra.nextCharacter.Contains("Bouncer")))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerB.nextCharacter.Contains("Cannibal") || this.gc.networkManagerB.nextCharacter.Contains("Bouncer")))
 				{
 					flag = false;
 				}
@@ -153,7 +153,7 @@ public class LevelFeelings : MonoBehaviour
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("Cop") || this.gc.networkManagerExtra.nextCharacter.Contains("Courier") || this.gc.networkManagerExtra.nextCharacter.Contains("Guard") || this.gc.networkManagerExtra.nextCharacter.Contains("MechPilot") || this.gc.networkManagerExtra.nextCharacter.Contains("Bouncer")))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerB.nextCharacter.Contains("Cop") || this.gc.networkManagerB.nextCharacter.Contains("Courier") || this.gc.networkManagerB.nextCharacter.Contains("Guard") || this.gc.networkManagerB.nextCharacter.Contains("MechPilot") || this.gc.networkManagerB.nextCharacter.Contains("Bouncer")))
 				{
 					flag = false;
 				}
@@ -168,7 +168,7 @@ public class LevelFeelings : MonoBehaviour
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Alien"))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerB.nextCharacter.Contains("Alien"))
 				{
 					flag = false;
 				}
@@ -183,7 +183,7 @@ public class LevelFeelings : MonoBehaviour
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("Courier") || this.gc.networkManagerExtra.nextCharacter.Contains("Guard") || this.gc.networkManagerExtra.nextCharacter.Contains("Bouncer")))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerB.nextCharacter.Contains("Courier") || this.gc.networkManagerB.nextCharacter.Contains("Guard") || this.gc.networkManagerB.nextCharacter.Contains("Bouncer")))
 				{
 					flag = false;
 				}
@@ -202,7 +202,7 @@ public class LevelFeelings : MonoBehaviour
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("ShapeShifter") || this.gc.networkManagerExtra.nextCharacter.Contains("Slavemaster") || this.gc.networkManagerExtra.nextCharacter.Contains("Zombie")))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerB.nextCharacter.Contains("ShapeShifter") || this.gc.networkManagerB.nextCharacter.Contains("Slavemaster") || this.gc.networkManagerB.nextCharacter.Contains("Zombie")))
 				{
 					flag = false;
 				}
@@ -220,7 +220,7 @@ public class LevelFeelings : MonoBehaviour
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Courier"))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerB.nextCharacter.Contains("Courier"))
 				{
 					flag = false;
 				}

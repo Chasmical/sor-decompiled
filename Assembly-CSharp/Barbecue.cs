@@ -44,8 +44,14 @@ public class Barbecue : ObjectReal
 	{
 		base.RevertAllVars();
 		this.savedDamagerObject = null;
-		this.burntOut = false;
-		this.fudGrilled = 5;
+		if (this.burntOut)
+		{
+			this.burntOut = false;
+		}
+		if (this.fudGrilled != 5)
+		{
+			this.fudGrilled = 5;
+		}
 	}
 
 	protected override void Awake()

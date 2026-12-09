@@ -40,10 +40,13 @@ public class BoulderSmall : ObjectReal
 		{
 			this.spr.SetSprite("BoulderSmall2");
 		}
-		this.objectCollider.size = new Vector2(0.4f, 0.2f);
-		this.objectCollider.offset = new Vector2(0f, 0.12f);
-		this.objectHitbox.size = new Vector2(0.56f, 0.56f);
-		this.objectHitbox.offset = new Vector2(0f, 0f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.size = new Vector2(0.4f, 0.2f);
+			this.objectCollider.offset = new Vector2(0f, 0.12f);
+			this.objectHitbox.size = new Vector2(0.56f, 0.56f);
+			this.objectHitbox.offset = new Vector2(0f, 0f);
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

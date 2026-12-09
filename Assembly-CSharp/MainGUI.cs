@@ -1066,6 +1066,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				if (!this.agent.isOperating)
 				{
+					component.interactingAgent = this.agent;
 					component.StopInteraction();
 					if (!this.gc.serverPlayer)
 					{
@@ -2461,6 +2462,49 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 		}
 		this.curSelectedChild = 0;
+		if (this.gc.usingUWP && (type == "RewardConfigs" || type == "TraitConfigs" || type == "MutatorConfigs"))
+		{
+			base.StartCoroutine(this.ShowScrollingMenuAsync(type, otherObject, myAgent));
+		}
+		else
+		{
+			this.scrollingMenuScript.OpenScrollingMenu();
+			base.StartCoroutine(this.ShowInterfaceAnim("ScrollingMenu"));
+			base.StartCoroutine(this.scrollingMenuScript.ScrollingMenuCoroutine());
+			this.HideExtraInfoAndMinimap();
+			if (type == "FreeItems" && !this.gc.multiplayerMode)
+			{
+				this.gc.mainTimeScale = 0.2f;
+			}
+		}
+	}
+
+	private IEnumerator ShowScrollingMenuAsync(string type, PlayfieldObject otherObject, Agent myAgent)
+	{
+		this.gc.mainGUI.noInterfaceControlExternal = true;
+		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
+		this.gc.mainGUI.noInterfaceControl = true;
+		this.gc.uwpFunctions.fileNames.Clear();
+		this.gc.uwpFunctions.GetContainerInfo();
+		while (this.gc.uwpFunctions.gettingContainerInfo)
+		{
+			yield return null;
+		}
+		this.gc.uwpFunctions.fileNamesMultiple.Clear();
+		this.gc.uwpFunctions.fileObjectsMultiple.Clear();
+		this.gc.uwpFunctions.loadingMultipleData = 0;
+		for (int i = 0; i < this.gc.uwpFunctions.fileNames.Count; i++)
+		{
+			if (this.gc.uwpFunctions.fileNames[i].Contains("RC_"))
+			{
+				this.gc.uwpFunctions.loadingMultipleData++;
+				this.gc.uwpFunctions.LoadMultipleData(this.gc.uwpFunctions.fileNames[i], this.gc.uwpFunctions.fileNames[i]);
+			}
+		}
+		while (this.gc.uwpFunctions.loadingMultipleData > 0)
+		{
+			yield return null;
+		}
 		this.scrollingMenuScript.OpenScrollingMenu();
 		base.StartCoroutine(this.ShowInterfaceAnim("ScrollingMenu"));
 		base.StartCoroutine(this.scrollingMenuScript.ScrollingMenuCoroutine());
@@ -2469,6 +2513,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.gc.mainTimeScale = 0.2f;
 		}
+		myAgent.mainGUI.invInterface.justPressedInteract = false;
+		this.gc.mainGUI.noInterfaceControlExternal = false;
+		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = false;
+		this.gc.mainGUI.noInterfaceControl = false;
+		yield break;
 	}
 
 	public void HideScrollingMenu()
@@ -2662,7 +2711,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
 		this.gc.mainGUI.noInterfaceControl = true;
-		if (this.gc.consoleVersion && !this.gc.fakeConsole)
+		if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 		{
 			while (!this.characterCreationScript.loadedCharacter)
 			{

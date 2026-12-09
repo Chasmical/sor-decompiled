@@ -81,11 +81,23 @@ public class CloneMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.itemsCloned = 0;
+		if (this.itemsCloned != 0)
+		{
+			this.itemsCloned = 0;
+		}
 		this.itemsClonedClient = 0;
-		this.peopleCloned = 0;
-		this.hacked = false;
-		this.collectedPart = false;
+		if (this.peopleCloned != 0)
+		{
+			this.peopleCloned = 0;
+		}
+		if (this.hacked)
+		{
+			this.hacked = false;
+		}
+		if (this.collectedPart)
+		{
+			this.collectedPart = false;
+		}
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;

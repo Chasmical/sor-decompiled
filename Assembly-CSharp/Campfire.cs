@@ -35,7 +35,10 @@ public class Campfire : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.state = 0;
+		if (this.state != 0)
+		{
+			this.state = 0;
+		}
 		this.myFire = null;
 	}
 

@@ -14,7 +14,7 @@ namespace Light2D
 
 		public float LightObstacleScale = 1f;
 
-		private void Start()
+		private void Awake()
 		{
 			if (!Application.isPlaying)
 			{
@@ -35,6 +35,9 @@ namespace Light2D
 				lightObstacleSprite.Color = this.MultiplicativeColor;
 				lightObstacleSprite.AdditiveColor = this.AdditiveColor;
 				lightObstacleSprite.Material = this.Material;
+				if (!GameController.gameController.streamingWorld || GameController.gameController.loadComplete)
+				{
+				}
 			}
 			else
 			{

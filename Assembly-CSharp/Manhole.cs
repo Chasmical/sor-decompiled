@@ -48,10 +48,16 @@ public class Manhole : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.opened = false;
+		if (this.opened)
+		{
+			this.opened = false;
+		}
 		this.hole = null;
 		this.objectSprite.meshRenderer.enabled = true;
-		this.normalHole = false;
+		if (this.normalHole)
+		{
+			this.normalHole = false;
+		}
 		base.StopAllCoroutines();
 		this.pathingHelper.RevertAllVars();
 	}
@@ -119,7 +125,7 @@ public class Manhole : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -140,7 +146,7 @@ public class Manhole : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

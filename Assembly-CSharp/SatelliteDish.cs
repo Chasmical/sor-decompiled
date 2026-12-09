@@ -61,11 +61,20 @@ public class SatelliteDish : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.chunksAffected = new List<int>();
+		this.chunksAffected.Clear();
 		this.mustSpawnExplosionOnClients = false;
-		this.adjustedSatellite = false;
-		this.broadcasted = false;
-		this.broadcastedHappy = false;
+		if (this.adjustedSatellite)
+		{
+			this.adjustedSatellite = false;
+		}
+		if (this.broadcasted)
+		{
+			this.broadcasted = false;
+		}
+		if (this.broadcastedHappy)
+		{
+			this.broadcastedHappy = false;
+		}
 	}
 
 	protected override void Awake()
@@ -83,9 +92,12 @@ public class SatelliteDish : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.spr.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-		this.objectCollider.offset = new Vector2(0f, 0.04f);
-		this.objectCollider.size = new Vector2(0.96f, 0.32f);
+		if (!this.gc.streamingWorld)
+		{
+			this.spr.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			this.objectCollider.offset = new Vector2(0f, 0.04f);
+			this.objectCollider.size = new Vector2(0.96f, 0.32f);
+		}
 		base.MinimapDisplay();
 	}
 

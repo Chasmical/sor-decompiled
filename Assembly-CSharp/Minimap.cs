@@ -433,6 +433,10 @@ public class Minimap : MonoBehaviour
 
 	public void UpdateMiniMap()
 	{
+		if (this.gc.streamingWorld)
+		{
+			return;
+		}
 		for (int i = 0; i < 160; i++)
 		{
 			for (int j = 0; j < 160; j++)
@@ -514,8 +518,11 @@ public class Minimap : MonoBehaviour
 				}
 			}
 		}
-		base.StartCoroutine(this.SetStartingChunkLate());
-		base.StartCoroutine(this.SetEndingChunkLate());
+		if (!this.gc.streamingWorld)
+		{
+			base.StartCoroutine(this.SetStartingChunkLate());
+			base.StartCoroutine(this.SetEndingChunkLate());
+		}
 		if (this.gc.loadLevel.LevelContainsMayor())
 		{
 			this.endingChunk.gameObject.SetActive(false);

@@ -188,9 +188,57 @@ public class QuestMarker : NetworkBehaviour
 			{
 				yield return null;
 			}
-			this.StartReal();
+			if (this.gc.streamingWorld)
+			{
+				while (this.tr.parent.name == "QuestMarkerNest")
+				{
+					yield return null;
+				}
+			}
+			if (!this.gc.streamingWorld)
+			{
+				this.StartReal();
+			}
 		}
 		yield break;
+	}
+
+	public void RevertAllVars()
+	{
+		this.quest = null;
+		this.NetworkquestNum = -1;
+		this.playerSeen = false;
+		this.Networkgiver = false;
+		this.Networkender = false;
+		this.Networktarget = false;
+		this.NetworknonQuestObject = false;
+		this.NetworknonQuestAgent = false;
+		this.NetworkhomeBaseMarkerType = string.Empty;
+		this.questMarkerSmall = null;
+		this.questMarkerSmall2 = null;
+		this.questMarkerText = null;
+		this.smallImage = null;
+		this.smallImage2 = null;
+		this.myObject = null;
+		this.NetworkmyObjectID = NetworkInstanceId.Invalid;
+		this.myObjectIDSaved = NetworkInstanceId.Invalid;
+		this.NetworkquestMarkerSmallID = NetworkInstanceId.Invalid;
+		this.NetworkquestMarkerSmall2ID = NetworkInstanceId.Invalid;
+		this.NetworkquestMarkerTextID = NetworkInstanceId.Invalid;
+		this.objectNetID = NetworkInstanceId.Invalid;
+		this.reallyStarted = false;
+		this.NetworkcontrolledByServer = false;
+		this.objectPos = Vector3.zero;
+		this.previouslyOnCamera = false;
+		this.rescuePart2 = false;
+		this.curQuestStatusCode = questStatusType.None;
+		this.previousPlayerSeen = false;
+		this.previousDiscovered = false;
+		this.specialQuestCheck = false;
+		this.isHomeBaseMarker = false;
+		this.hasRogueVision = false;
+		this.hasQuestInvolvement = 0;
+		this.isBigQuestMarker = false;
 	}
 
 	private IEnumerator ClientWaitToStart()
@@ -988,6 +1036,70 @@ public class QuestMarker : NetworkBehaviour
 		yield break;
 	}
 
+	public void DestroyStreaming(bool changeIterator)
+	{
+		if (this.gc.streamingWorld)
+		{
+			if (!this.gc.streamingWorldController.settingUpPools)
+			{
+				if (this.gc.streamingWorldController.questMarkerIterator > 0 && !changeIterator)
+				{
+					this.gc.streamingWorldController.questMarkerIterator--;
+				}
+				this.gc.streamingWorldController.questMarkerList.Remove(base.gameObject);
+				this.gc.streamingWorldController.questMarkerList.Insert(this.gc.streamingWorldController.questMarkerList.Count, base.gameObject);
+				this.RevertAllVars();
+				base.StopAllCoroutines();
+			}
+			base.gameObject.SetActive(false);
+			if (this.questMarkerSmall != null)
+			{
+				if (!this.gc.streamingWorldController.settingUpPools)
+				{
+					if (this.gc.streamingWorldController.questMarkerSmallIterator > 0 && !changeIterator)
+					{
+						this.gc.streamingWorldController.questMarkerSmallIterator--;
+					}
+					this.gc.streamingWorldController.questMarkerSmallList.Remove(this.questMarkerSmall.gameObject);
+					this.gc.streamingWorldController.questMarkerSmallList.Insert(this.gc.streamingWorldController.questMarkerList.Count, this.questMarkerSmall.gameObject);
+					this.questMarkerSmall.RevertAllVars();
+					this.questMarkerSmall.StopAllCoroutines();
+				}
+				this.questMarkerSmall.gameObject.SetActive(false);
+			}
+			if (this.questMarkerSmall2 != null)
+			{
+				if (!this.gc.streamingWorldController.settingUpPools)
+				{
+					if (this.gc.streamingWorldController.questMarkerSmallIterator > 0 && !changeIterator)
+					{
+						this.gc.streamingWorldController.questMarkerSmallIterator--;
+					}
+					this.gc.streamingWorldController.questMarkerSmallList.Remove(this.questMarkerSmall2.gameObject);
+					this.gc.streamingWorldController.questMarkerSmallList.Insert(this.gc.streamingWorldController.questMarkerList.Count, this.questMarkerSmall2.gameObject);
+					this.questMarkerSmall2.RevertAllVars();
+					this.questMarkerSmall2.StopAllCoroutines();
+				}
+				this.questMarkerSmall2.gameObject.SetActive(false);
+			}
+			if (this.questMarkerText != null)
+			{
+				if (!this.gc.streamingWorldController.settingUpPools)
+				{
+					if (this.gc.streamingWorldController.questMarkerTextIterator > 0 && !changeIterator)
+					{
+						this.gc.streamingWorldController.questMarkerTextIterator--;
+					}
+					this.gc.streamingWorldController.questMarkerTextList.Remove(this.questMarkerText.gameObject);
+					this.gc.streamingWorldController.questMarkerTextList.Insert(this.gc.streamingWorldController.questMarkerList.Count, this.questMarkerText.gameObject);
+					this.questMarkerText.RevertAllVars();
+					this.questMarkerText.StopAllCoroutines();
+				}
+				this.questMarkerText.gameObject.SetActive(false);
+			}
+		}
+	}
+
 	private void OnDestroy()
 	{
 		if (this.myObject != null && (this.giver || this.ender || this.target) && this.myObject.isAgent && this.gc.serverPlayer && this.myObject.playfieldObjectAgent.mechPilotTarget)
@@ -1013,45 +1125,66 @@ public class QuestMarker : NetworkBehaviour
 				this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(this.myObject.objectNetID, "MechPilot", false);
 			}
 		}
-		if (this.mySprite != null)
+		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Object.Destroy(this.mySprite.gameObject);
+			this.DestroyStreaming(true);
 		}
-		if (this.questMarkerSmall != null)
+		else
 		{
-			global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
-		}
-		if (this.questMarkerSmall2 != null)
-		{
-			global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
-		}
-		if (this.questMarkerText != null)
-		{
-			global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+			if (this.mySprite != null)
+			{
+				global::UnityEngine.Object.Destroy(this.mySprite.gameObject);
+			}
+			if (this.questMarkerSmall != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+			}
+			if (this.questMarkerSmall2 != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+			}
+			if (this.questMarkerText != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+			}
 		}
 		this.gc.questMarkerList.Remove(this);
 	}
 
 	private void OnDisable()
 	{
-		if (this.questMarkerSmall != null)
+		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+			this.DestroyStreaming(false);
 		}
-		if (this.questMarkerSmall2 != null)
+		else
 		{
-			global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+			if (this.questMarkerSmall != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+			}
+			if (this.questMarkerSmall2 != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+			}
+			if (this.questMarkerText != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+			}
+			global::UnityEngine.Object.Destroy(base.gameObject);
 		}
-		if (this.questMarkerText != null)
-		{
-			global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
-		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
 	public void DestroyMe()
 	{
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		if (this.gc.streamingWorld)
+		{
+			this.DestroyStreaming(false);
+		}
+		else
+		{
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
 	}
 
 	public void LateUpdate()

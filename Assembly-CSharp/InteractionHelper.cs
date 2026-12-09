@@ -243,7 +243,7 @@ public class InteractionHelper : MonoBehaviour
 								{
 									agent.lowInteractionPriority = false;
 								}
-								if (agent.dead)
+								if (agent.dead && (!agent.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard")))
 								{
 									agent.lowInteractionPriority = true;
 								}
@@ -465,7 +465,7 @@ public class InteractionHelper : MonoBehaviour
 									if (agent2.brain.Goals.Count > 0 || agent2.oma.mindControlled)
 									{
 										relStatus relCode = agent2.relationships.GetRelCode(this.agent);
-										if (agent2.dead || (agent2.mostRecentGoalCode == goalType.Battle && agent2.questGiverQuest == null) || (agent2.mostRecentGoalCode == goalType.Flee && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.FleeDanger && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && agent2.isPlayer == 0)) || (agent2.canWarn != null && !agent2.gangLeader && !agent2.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2")) || agent2.frozen || agent2.dizzy || agent2.electrocuted || agent2.listeningToAgentsJoke != null || agent2.isOperating || agent2.disappeared || agent2.oma.hidden || agent2.challengedToFight != 0)
+										if (agent2.dead || (agent2.mostRecentGoalCode == goalType.Battle && agent2.questGiverQuest == null) || (agent2.mostRecentGoalCode == goalType.Flee && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.FleeDanger && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && agent2.isPlayer == 0 && !agent2.mechEmpty)) || (agent2.canWarn != null && !agent2.gangLeader && !agent2.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2")) || agent2.frozen || agent2.dizzy || agent2.electrocuted || agent2.listeningToAgentsJoke != null || agent2.isOperating || agent2.disappeared || agent2.oma.hidden || agent2.challengedToFight != 0)
 										{
 											flag7 = false;
 										}
@@ -624,7 +624,7 @@ public class InteractionHelper : MonoBehaviour
 				else
 				{
 					relStatus relCode = counterAgent.relationships.GetRelCode(this.agent);
-					if ((counterAgent.mostRecentGoalCode == goalType.Battle && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoalCode == goalType.Flee && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.FleeDanger && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && counterAgent.isPlayer == 0)) || (counterAgent.jobCode == jobType.Ruckus || (counterAgent.canWarn != null && !counterAgent.gangLeader && !counterAgent.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || counterAgent.frozen || counterAgent.dizzy || counterAgent.electrocuted || counterAgent.listeningToAgentsJoke != null || counterAgent.isOperating || counterAgent.disappeared || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0 || counterAgent.challengedToFight != 0)
+					if ((counterAgent.mostRecentGoalCode == goalType.Battle && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoalCode == goalType.Flee && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.FleeDanger && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && counterAgent.isPlayer == 0 && !counterAgent.mechEmpty)) || (counterAgent.jobCode == jobType.Ruckus || (counterAgent.canWarn != null && !counterAgent.gangLeader && !counterAgent.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || counterAgent.frozen || counterAgent.dizzy || counterAgent.electrocuted || counterAgent.listeningToAgentsJoke != null || counterAgent.isOperating || counterAgent.disappeared || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0 || counterAgent.challengedToFight != 0)
 					{
 						flag = false;
 					}
@@ -810,7 +810,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || (otherAgent.frozen || otherAgent.dizzy || otherAgent.electrocuted || otherAgent.listeningToAgentsJoke != null || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
+		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0 && !otherAgent.mechEmpty)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || (otherAgent.frozen || otherAgent.dizzy || otherAgent.electrocuted || otherAgent.listeningToAgentsJoke != null || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
 		{
 			return false;
 		}

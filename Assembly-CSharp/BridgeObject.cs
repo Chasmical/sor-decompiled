@@ -39,8 +39,14 @@ public class BridgeObject : ObjectReal
 	{
 		base.RevertAllVars();
 		this.mySprite = null;
-		this.hasDir = false;
-		this.facingNS = false;
+		if (this.hasDir)
+		{
+			this.hasDir = false;
+		}
+		if (this.facingNS)
+		{
+			this.facingNS = false;
+		}
 	}
 
 	protected override void Awake()

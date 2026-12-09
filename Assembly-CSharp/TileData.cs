@@ -55,6 +55,8 @@ public class TileData
 
 	public bool panicRoom;
 
+	public bool wallJustDestroyed;
+
 	public List<string> poisonWaterType = new List<string>();
 
 	public Water waterReal;
@@ -68,6 +70,8 @@ public class TileData
 	public int barsOwner;
 
 	public wallMaterialType wallMaterial;
+
+	public wallMaterialType wallMaterialOriginal;
 
 	public int wallTileBeforeOffset;
 

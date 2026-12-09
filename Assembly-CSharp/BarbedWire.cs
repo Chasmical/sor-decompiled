@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class BarbedWire : ObjectReal
 {
-	public static List<Agent> recentlyHitAgents;
-
 	public void SetVars()
 	{
 		this.colliderSize = "Wide";
@@ -23,7 +20,6 @@ public class BarbedWire : ObjectReal
 		this.mouseable = false;
 		this.simpleObject = true;
 		this.objectWall = true;
-		BarbedWire.recentlyHitAgents = new List<Agent>();
 		this.noStrikesIfDestroyed = true;
 		this.alwaysVisibleRogueVision = true;
 		this.customShadowLate = true;
@@ -56,7 +52,7 @@ public class BarbedWire : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -70,10 +66,7 @@ public class BarbedWire : ObjectReal
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Bars;
-		int xPosition = 0;
-		int yPosition = 0;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out xPosition, out yPosition);
-		this.gc.tileInfo.tileArray[xPosition, yPosition].wallMaterial = wallMaterialType.BarbedWire;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.BarbedWire;
 		GameObject otherObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "BarbedWire");
 		bool justRemoved = false;
 		if (otherObject != null && otherObject != base.gameObject)
@@ -83,31 +76,67 @@ public class BarbedWire : ObjectReal
 		}
 		if (!justRemoved)
 		{
-			if ((!this.gc.serverPlayer && this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall")) || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
+			if (!this.gc.streamingWorld)
 			{
-				base.SetObjectSprite("BarbedWireNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "BarbedWire") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "BarbedWire"))
-			{
-				base.SetObjectSprite("BarbedWireNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else if (base.direction == "E" || base.direction == "W")
-			{
-				base.SetObjectSprite("BarbedWireNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else
-			{
-				this.objectCollider.size = new Vector2(0.64f, 0.2f);
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				if ((!this.gc.serverPlayer && this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall")) || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
+				{
+					base.SetObjectSprite("BarbedWireNS20");
+					if (this.objectCollider.offset != Vector2.zero)
+					{
+						this.objectCollider.offset = Vector2.zero;
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.64f);
+					}
+					if (!this.gc.streamingWorld)
+					{
+						base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+					}
+				}
+				else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "BarbedWire") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "BarbedWire"))
+				{
+					base.SetObjectSprite("BarbedWireNS20");
+					if (this.objectCollider.offset != Vector2.zero)
+					{
+						this.objectCollider.offset = Vector2.zero;
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.64f);
+					}
+					if (!this.gc.streamingWorld)
+					{
+						base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+					}
+				}
+				else if (base.direction == "E" || base.direction == "W")
+				{
+					base.SetObjectSprite("BarbedWireNS20");
+					if (this.objectCollider.offset != Vector2.zero)
+					{
+						this.objectCollider.offset = Vector2.zero;
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.64f);
+					}
+					if (!this.gc.streamingWorld)
+					{
+						base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+					}
+				}
+				else
+				{
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.02f);
+					}
+					if (this.objectCollider.size != new Vector2(0.64f, 0.2f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.2f);
+					}
+				}
 			}
 			base.startingBoxColliderOffset = this.objectCollider.offset;
 			base.startingBoxColliderSize = this.objectCollider.size;
@@ -121,7 +150,10 @@ public class BarbedWire : ObjectReal
 					break;
 				}
 			}
-			base.AdjustZ();
+			if (!this.gc.streamingWorld)
+			{
+				base.AdjustZ();
+			}
 		}
 		yield break;
 	}
@@ -146,7 +178,7 @@ public class BarbedWire : ObjectReal
 		if (collidingObject.CompareTag("Agent"))
 		{
 			Agent agent = (Agent)collidingObject;
-			if (BarbedWire.recentlyHitAgents.Contains(agent))
+			if (this.gc.recentlyHitAgents.Contains(agent))
 			{
 				return;
 			}
@@ -166,17 +198,9 @@ public class BarbedWire : ObjectReal
 					agent.movement.KnockBack(base.gameObject, 40f, this);
 				}
 				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmallClients");
-				base.StartCoroutine(this.RecentlyHit(agent));
+				this.gc.StartCoroutine(this.gc.RecentlyHitAgent(agent, 0.1f));
 			}
 		}
-	}
-
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		BarbedWire.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.1f);
-		BarbedWire.recentlyHitAgents.Remove(myAgent);
-		yield break;
 	}
 
 	public override void DestroyMe(PlayfieldObject damagerObject)

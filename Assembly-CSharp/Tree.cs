@@ -38,8 +38,11 @@ public class Tree : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.spr.transform.localPosition = new Vector3(0f, 0.24f, 0f);
-		this.objectCollider.size = new Vector2(0.64f, this.objectCollider.size.y);
+		if (!this.gc.streamingWorld)
+		{
+			this.spr.transform.localPosition = new Vector3(0f, 0.24f, 0f);
+			this.objectCollider.size = new Vector2(0.64f, this.objectCollider.size.y);
+		}
 		base.StartCoroutine(this.SetLightExtras());
 	}
 

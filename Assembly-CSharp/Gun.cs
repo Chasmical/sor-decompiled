@@ -124,7 +124,7 @@ public class Gun : MonoBehaviour
 		this.timeSinceLastExtendedFire = 0f;
 		this.timeSinceLastBulletSpawn = 0f;
 		this.fleeingAndCanFire = 0f;
-		this.bulletNetIDList = new List<int>();
+		this.bulletNetIDList.Clear();
 		this.stopHoldAttack = false;
 		this.holdAttackAimPoint = Vector3.zero;
 		this.clientNPCAngle = 0;

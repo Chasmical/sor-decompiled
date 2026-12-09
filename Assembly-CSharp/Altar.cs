@@ -30,7 +30,10 @@ public class Altar : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.offeringsMade = 0;
+		if (this.offeringsMade != 0)
+		{
+			this.offeringsMade = 0;
+		}
 		base.StopAllCoroutines();
 	}
 

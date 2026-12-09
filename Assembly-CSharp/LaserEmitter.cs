@@ -21,7 +21,7 @@ public class LaserEmitter : ObjectReal
 
 	public Vector3 laserScale;
 
-	private PlayfieldObject savedDamagerObject;
+	public PlayfieldObject savedDamagerObject;
 
 	public bool emittingLaser
 	{
@@ -124,17 +124,35 @@ public class LaserEmitter : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.emittingLaser = true;
+		if (this.emittingLaser)
+		{
+			this.emittingLaser = true;
+		}
 		this.laser = null;
 		this.otherLaserEmitter = null;
 		this.originalLaserEmitter = null;
-		this.securityType = string.Empty;
-		this.isOtherEmitter = false;
+		if (this.securityType != string.Empty)
+		{
+			this.securityType = string.Empty;
+		}
+		if (this.isOtherEmitter)
+		{
+			this.isOtherEmitter = false;
+		}
 		this.stepCount = 0;
 		this.justPlayedNoise = false;
-		this.laserID = NetworkInstanceId.Invalid;
-		this.otherLaserEmitterID = NetworkInstanceId.Invalid;
-		this.originalLaserEmitterID = NetworkInstanceId.Invalid;
+		if (this.laserID != NetworkInstanceId.Invalid)
+		{
+			this.laserID = NetworkInstanceId.Invalid;
+		}
+		if (this.otherLaserEmitterID != NetworkInstanceId.Invalid)
+		{
+			this.otherLaserEmitterID = NetworkInstanceId.Invalid;
+		}
+		if (this.originalLaserEmitterID != NetworkInstanceId.Invalid)
+		{
+			this.originalLaserEmitterID = NetworkInstanceId.Invalid;
+		}
 		this.savedDamagerObject = null;
 	}
 
@@ -160,7 +178,7 @@ public class LaserEmitter : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -425,7 +443,7 @@ public class LaserEmitter : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -525,6 +543,7 @@ public class LaserEmitter : ObjectReal
 				component.objectName = "LaserEmitter";
 				component.owner = base.owner;
 				component.startingChunk = base.startingChunk;
+				component.startingChunkReal = this.startingChunkReal;
 				component.startingPosition = component.transform.position;
 				component.transform.parent = this.gc.objectRealsNest.transform;
 				component.extraVar = this.extraVar;
@@ -629,6 +648,7 @@ public class LaserEmitter : ObjectReal
 			component.objectName = "Laser";
 			component.owner = base.owner;
 			component.startingChunk = base.startingChunk;
+			component.startingChunkReal = this.startingChunkReal;
 			component.startingPosition = component.transform.position;
 			this.gc.spawnerMain.SetLighting(component);
 			component.transform.parent = this.gc.objectRealsNest.transform;
@@ -781,8 +801,10 @@ public class LaserEmitter : ObjectReal
 					}
 					if (this.securityType == "Explosive" && !this.isOtherEmitter)
 					{
+						this.savedDamagerObject = myAgent;
 						if (this.gc.serverPlayer)
 						{
+							this.otherLaserEmitter.savedDamagerObject = myAgent;
 							this.otherLaserEmitter.DestroyMe();
 						}
 						this.DestroyMe();

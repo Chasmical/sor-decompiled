@@ -27,7 +27,7 @@ public class TileLogic : MonoBehaviour
 		bool flag6 = this.ti.WallExist(x + 1, y - 1, tileExistType.SameType);
 		bool flag7 = this.ti.WallExist(x - 1, y + 1, tileExistType.SameType);
 		bool flag8 = this.ti.WallExist(x + 1, y + 1, tileExistType.SameType);
-		if (this.gc.streamingWorld)
+		if (this.gc.streamingWorld && this.gc.tileInfo.testStuf)
 		{
 			Debug.LogError(string.Concat(new object[]
 			{
@@ -751,7 +751,13 @@ public class TileLogic : MonoBehaviour
 	{
 		if (this.ti.WallExist(x, y))
 		{
-			int wallTileBeforeOffsetTop = this.ti.tileArray[x, y + 1].wallTileBeforeOffsetTop;
+			TileData[,] array = this.gc.tileInfo.tileArray;
+			if (this.gc.streamingWorld)
+			{
+				this.gc.tileInfo.GetEdgeMaps(x, y + 1, this.gc.tileInfo.curStreamingTileArray.streamingTileMaps, this.gc.tileInfo.curStreamingTileArray);
+				array = this.gc.tileInfo.curMyTileArray;
+			}
+			int wallTileBeforeOffsetTop = array[x, y + 1].wallTileBeforeOffsetTop;
 			if (wallTileBeforeOffsetTop == 0)
 			{
 				if (nearDoor == 1)

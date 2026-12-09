@@ -1,0 +1,12 @@
+﻿using System;
+using System.Collections.Generic;
+
+[Serializable]
+public class WorldDataLight
+{
+	public List<int> xList = new List<int>();
+
+	public List<int> yList = new List<int>();
+
+	public List<bool> destroyedList = new List<bool>();
+}

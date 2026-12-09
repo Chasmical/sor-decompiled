@@ -60,10 +60,19 @@ public class CapsuleMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.hacked = false;
-		this.numPurchases = 0;
+		if (this.hacked)
+		{
+			this.hacked = false;
+		}
+		if (this.numPurchases != 0)
+		{
+			this.numPurchases = 0;
+		}
 		this.normalPrice = 0;
-		this.collectedPart = false;
+		if (this.collectedPart)
+		{
+			this.collectedPart = false;
+		}
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;

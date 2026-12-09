@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class Shelf : ObjectReal
 {
+	public bool setFirstSprite;
+
 	public void SetVars()
 	{
 		this.colliderSize = "Wide";
@@ -25,6 +27,7 @@ public class Shelf : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.setFirstSprite = false;
 	}
 
 	protected override void Awake()
@@ -65,7 +68,7 @@ public class Shelf : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -85,7 +88,7 @@ public class Shelf : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -101,6 +104,53 @@ public class Shelf : ObjectReal
 		yield break;
 	}
 
+	public void RePoolObject(Vector2 originalOffset, Vector2 originalSize, Vector2 newOffset, Vector2 newSize)
+	{
+		string text = "Shelf";
+		string text2 = "Shelf";
+		if (originalOffset == new Vector2(0f, 0f) && originalSize == new Vector2(0.56f, 0.64f))
+		{
+			text = "Shelf";
+		}
+		else if (originalOffset == new Vector2(0f, 0f) && originalSize == new Vector2(0.24f, 0.64f))
+		{
+			text = "ShelfB";
+		}
+		else if (originalOffset == new Vector2(0f, 0.12f) && originalSize == new Vector2(0.24f, 0.4f))
+		{
+			text = "ShelfC";
+		}
+		else if (originalOffset == new Vector2(0f, -0.13f) && originalSize == new Vector2(0.24f, 0.38f))
+		{
+			text = "ShelfD";
+		}
+		else if (originalOffset == new Vector2(0f, 0.04f) && originalSize == new Vector2(0.24f, 0.16f))
+		{
+			text = "ShelfE";
+		}
+		if (newOffset == new Vector2(0f, 0f) && newSize == new Vector2(0.56f, 0.64f))
+		{
+			text2 = "Shelf";
+		}
+		else if (newOffset == new Vector2(0f, 0f) && newSize == new Vector2(0.24f, 0.64f))
+		{
+			text2 = "ShelfB";
+		}
+		else if (newOffset == new Vector2(0f, 0.12f) && newSize == new Vector2(0.24f, 0.4f))
+		{
+			text2 = "ShelfC";
+		}
+		else if (newOffset == new Vector2(0f, -0.13f) && newSize == new Vector2(0.24f, 0.38f))
+		{
+			text2 = "ShelfD";
+		}
+		else if (newOffset == new Vector2(0f, 0.04f) && newSize == new Vector2(0.24f, 0.16f))
+		{
+			text2 = "ShelfE";
+		}
+		this.gc.poolsScene.TransferObjectRealPool(this, text, text2);
+	}
+
 	public void SetShelfSprite()
 	{
 		if (base.direction == "E" || base.direction == "W")
@@ -108,27 +158,88 @@ public class Shelf : ObjectReal
 			base.SetObjectSprite("ShelfNS");
 			if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Shelf") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Shelf"))
 			{
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0f), new Vector2(0.24f, 0.64f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0f);
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.64f);
+					}
+					if (this.objectSprite.objectHitbox.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+					}
+				}
 			}
 			else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Shelf"))
 			{
-				this.objectCollider.offset = new Vector2(0f, 0.12f);
-				this.objectCollider.size = new Vector2(0.24f, 0.4f);
-				this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.12f), new Vector2(0.24f, 0.4f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0.12f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.12f);
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.4f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.4f);
+					}
+					if (this.objectSprite.objectHitbox.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+					}
+				}
 			}
 			else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Shelf"))
 			{
-				this.objectCollider.offset = new Vector2(0f, -0.13f);
-				this.objectCollider.size = new Vector2(0.24f, 0.38f);
-				this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, -0.13f), new Vector2(0.24f, 0.38f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, -0.13f))
+					{
+						this.objectCollider.offset = new Vector2(0f, -0.13f);
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.38f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.38f);
+					}
+					if (this.objectSprite.objectHitbox.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+					}
+				}
 			}
-			else
+			else if (!this.gc.streamingWorld || this.setFirstSprite)
 			{
-				this.objectCollider.offset = new Vector2(0f, 0.04f);
-				this.objectCollider.size = new Vector2(0.24f, 0.16f);
-				this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.04f), new Vector2(0.24f, 0.16f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0.04f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0.04f);
+				}
+				if (this.objectCollider.size != new Vector2(0.24f, 0.16f))
+				{
+					this.objectCollider.size = new Vector2(0.24f, 0.16f);
+				}
+				if (this.objectSprite.objectHitbox.size != new Vector2(0.24f, 0.64f))
+				{
+					this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
+				}
 			}
 			base.startingBoxColliderOffset = this.objectCollider.offset;
 			base.startingBoxColliderSize = this.objectCollider.size;
@@ -138,6 +249,21 @@ public class Shelf : ObjectReal
 		else
 		{
 			base.SetObjectSprite("ShelfEW");
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0f), new Vector2(0.56f, 0.64f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0f);
+				}
+				if (this.objectCollider.size != new Vector2(0.56f, 0.64f))
+				{
+					this.objectCollider.size = new Vector2(0.56f, 0.64f);
+				}
+			}
 		}
 		if (base.direction == "S")
 		{
@@ -156,15 +282,13 @@ public class Shelf : ObjectReal
 			this.observeLocation = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
 		}
 		this.observeDistance = 0.8f;
+		this.setFirstSprite = true;
 	}
 
 	private IEnumerator ReverseDirection()
 	{
 		yield return new WaitForSeconds(0.1f);
-		int xPosition;
-		int yPosition;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out xPosition, out yPosition);
-		if (this.gc.tileInfo.tileArray[xPosition, yPosition].wallMaterial != wallMaterialType.None)
+		if (this.gc.tileInfo.GetTileData(base.transform.position).wallMaterial != wallMaterialType.None)
 		{
 			this.objectSprite.tr.localScale = new Vector3(-1f, 1f, 1f);
 			if (this.objectShadow != null)

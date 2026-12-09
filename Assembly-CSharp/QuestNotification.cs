@@ -935,9 +935,9 @@ public class QuestNotification : MonoBehaviour
 			this.continues = 0;
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
-				for (int i = 0; i < this.gc.networkManagerExtra.currentCharacter.Count; i++)
+				for (int i = 0; i < this.gc.networkManagerB.currentCharacter.Count; i++)
 				{
-					this.gc.networkManagerExtra.currentCharacter[i] = this.gc.networkManagerExtra.nextCharacter[i];
+					this.gc.networkManagerB.currentCharacter[i] = this.gc.networkManagerB.nextCharacter[i];
 				}
 			}
 			for (int j = 0; j < this.gc.playerAgentList.Count; j++)

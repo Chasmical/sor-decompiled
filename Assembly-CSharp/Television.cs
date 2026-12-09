@@ -48,7 +48,10 @@ public class Television : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.isHighVolume = false;
+		if (this.isHighVolume)
+		{
+			this.isHighVolume = false;
+		}
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;

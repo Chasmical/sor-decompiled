@@ -46,8 +46,14 @@ public class Crate : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.supplyCrate = string.Empty;
-		this.locked = true;
+		if (this.supplyCrate != string.Empty)
+		{
+			this.supplyCrate = string.Empty;
+		}
+		if (!this.locked)
+		{
+			this.locked = true;
+		}
 		this.scientistForBigQuest = null;
 	}
 

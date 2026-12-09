@@ -87,7 +87,10 @@ public class Tube : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.state = 0;
+		if (this.state != 0)
+		{
+			this.state = 0;
+		}
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastFlamethrowerFire = 0f;
 		this.timeSinceLastPathChange = 0f;
@@ -101,7 +104,10 @@ public class Tube : ObjectReal
 		this.conveyorBeltDist = 0f;
 		base.StopAllCoroutines();
 		base.CancelInvoke();
-		this.pathingHelper.RevertAllVars();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RevertAllVars();
+		}
 	}
 
 	protected override void Awake()
@@ -109,13 +115,20 @@ public class Tube : ObjectReal
 		base.Awake();
 		this.SetVars();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		if (this.gc.streamingWorld)
+		{
+			this.pathingHelper.gameObject.SetActive(false);
+		}
 	}
 
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
 		this.SetVars();
-		this.pathingHelper.RecycleAwake();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RecycleAwake();
+		}
 	}
 
 	protected override void Start()
@@ -171,49 +184,48 @@ public class Tube : ObjectReal
 
 	public void FindConveyorBelt()
 	{
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		this.conveyorBeltDist = 4f;
 		if (base.direction == "N")
 		{
-			if (this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 1f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 2].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.28f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 2f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 3].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.92f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 3f;
 			}
 		}
 		else if (base.direction == "S")
 		{
-			if (this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 1f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 2].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.28f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 2f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 3].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.92f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 3f;
 			}
 		}
 		else if (base.direction == "E")
 		{
-			if (this.gc.tileInfo.tileArray[tileData.posX + 1, tileData.posY].conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 1f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX + 2, tileData.posY].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.28f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 2f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX + 3, tileData.posY].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.92f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 3f;
 			}
@@ -221,15 +233,15 @@ public class Tube : ObjectReal
 		}
 		else if (base.direction == "W")
 		{
-			if (this.gc.tileInfo.tileArray[tileData.posX - 1, tileData.posY].conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 1f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX - 2, tileData.posY].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.28f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 2f;
 			}
-			else if (this.gc.tileInfo.tileArray[tileData.posX - 3, tileData.posY].conveyorBelt)
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.92f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 3f;
 			}
@@ -451,32 +463,38 @@ public class Tube : ObjectReal
 		}
 		if (this.myBlocker == null)
 		{
-			float num6 = 5f;
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num6);
-			if (base.direction == "S")
+			if (!this.gc.streamingWorld)
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num6 / 2f);
+				float num6 = 5f;
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num6);
+				if (base.direction == "S")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num6 / 2f);
+				}
+				else if (base.direction == "N")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num6 / 2f);
+				}
+				else if (base.direction == "E")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num6 / 2f, this.tr.position.y);
+				}
+				else if (base.direction == "W")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num6, this.tr.position.y);
+				}
+				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+				this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 			}
-			else if (base.direction == "N")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num6 / 2f);
-			}
-			else if (base.direction == "E")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num6 / 2f, this.tr.position.y);
-			}
-			else if (base.direction == "W")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num6, this.tr.position.y);
-			}
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}
 		else
 		{
 			Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
-			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			if (!this.gc.streamingWorld)
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			}
 			if (base.direction == "N")
 			{
 				danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
@@ -511,8 +529,11 @@ public class Tube : ObjectReal
 				}
 				this.movingDanger = danger;
 				this.movingDangerPos = danger.transform.position;
-				this.pathingHelper.GetComponent<BoxCollider2D>().size = this.movingDanger.GetComponent<BoxCollider2D>().size;
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = this.movingDanger.GetComponent<BoxCollider2D>().transform.position;
+				if (!this.gc.streamingWorld)
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().size = this.movingDanger.GetComponent<BoxCollider2D>().size;
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = this.movingDanger.GetComponent<BoxCollider2D>().transform.position;
+				}
 			}
 			this.objectCollider.offset = new Vector2(0f, -0.06f);
 			if (!this.movingObject)
@@ -526,15 +547,18 @@ public class Tube : ObjectReal
 				danger.GetComponent<GraphUpdateScene>().Apply();
 				danger.curPosition = danger.tr.position;
 			}
-			if (this.movingObject)
+			if (!this.gc.streamingWorld)
 			{
-				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+				if (this.movingObject)
+				{
+					this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+				}
+				else
+				{
+					this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
+				}
+				this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 			}
-			else
-			{
-				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
-			}
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}
 	}
 
@@ -689,8 +713,11 @@ public class Tube : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
 		base.CancelInvoke();
 		base.DestroyMe(damagerObject);
 	}

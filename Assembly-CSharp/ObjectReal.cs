@@ -11,6 +11,8 @@ public class ObjectReal : PlayfieldObject
 
 	public int chestID;
 
+	public string prefabName;
+
 	public Vector2 originalBoxColliderSize;
 
 	public Vector2 originalBoxColliderOffset;
@@ -231,6 +233,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool strikeOnHit;
 
+	public bool spawningStreamingObjectReal;
+
 	public int chestMoneyTier;
 
 	public int noiseHitVol = 1;
@@ -274,6 +278,10 @@ public class ObjectReal : PlayfieldObject
 	public Agent fireAgent;
 
 	public TileData curTileData;
+
+	public Material objectShadowMaterial;
+
+	public Material objectShadowCustomMaterial;
 
 	public string objectType;
 
@@ -544,26 +552,86 @@ public class ObjectReal : PlayfieldObject
 		base.RevertAllVars();
 		this.objectRealID = 0;
 		this.chestID = 0;
-		this.direction = string.Empty;
-		this.startingBoxColliderSize = Vector2.zero;
-		this.startingBoxColliderOffset = Vector2.zero;
-		this.startingSpriteBoxColliderSize = Vector2.zero;
-		this.startingSpriteBoxColliderOffset = Vector2.zero;
-		this.startingObjectSpritePosition = Vector3.zero;
-		this.destroyed = false;
-		this.cantMakeFollowersAttack = false;
-		this.damageThreshold = 0;
-		this.damageTotal = 0f;
-		this.objectAgentID = NetworkInstanceId.Invalid;
-		this.damageAccumulates = true;
-		this.fireProof = false;
-		this.startingObjectSprite = string.Empty;
-		this.trapSwitch = NetworkInstanceId.Invalid;
-		this.prisonObject = 0;
-		this.noLight = false;
-		this.owner = 0;
-		this.usedObject = false;
-		this.questChest = false;
+		if (this.direction != string.Empty)
+		{
+			this.direction = string.Empty;
+		}
+		if (this.startingBoxColliderSize != Vector2.zero)
+		{
+			this.startingBoxColliderSize = Vector2.zero;
+		}
+		if (this.startingBoxColliderOffset != Vector2.zero)
+		{
+			this.startingBoxColliderOffset = Vector2.zero;
+		}
+		if (this.startingSpriteBoxColliderSize != Vector2.zero)
+		{
+			this.startingSpriteBoxColliderSize = Vector2.zero;
+		}
+		if (this.startingSpriteBoxColliderOffset != Vector2.zero)
+		{
+			this.startingSpriteBoxColliderOffset = Vector2.zero;
+		}
+		if (this.startingObjectSpritePosition != Vector3.zero)
+		{
+			this.startingObjectSpritePosition = Vector3.zero;
+		}
+		if (this.destroyed)
+		{
+			this.destroyed = false;
+		}
+		if (this.cantMakeFollowersAttack)
+		{
+			this.cantMakeFollowersAttack = false;
+		}
+		if (this.damageThreshold != 0)
+		{
+			this.damageThreshold = 0;
+		}
+		if (this.damageTotal != 0f)
+		{
+			this.damageTotal = 0f;
+		}
+		if (this.objectAgentID != NetworkInstanceId.Invalid)
+		{
+			this.objectAgentID = NetworkInstanceId.Invalid;
+		}
+		if (!this.damageAccumulates)
+		{
+			this.damageAccumulates = true;
+		}
+		if (this.fireProof)
+		{
+			this.fireProof = false;
+		}
+		if (this.startingObjectSprite != string.Empty)
+		{
+			this.startingObjectSprite = string.Empty;
+		}
+		if (this.trapSwitch != NetworkInstanceId.Invalid)
+		{
+			this.trapSwitch = NetworkInstanceId.Invalid;
+		}
+		if (this.prisonObject != 0)
+		{
+			this.prisonObject = 0;
+		}
+		if (this.noLight)
+		{
+			this.noLight = false;
+		}
+		if (this.owner != 0)
+		{
+			this.owner = 0;
+		}
+		if (this.usedObject)
+		{
+			this.usedObject = false;
+		}
+		if (this.questChest)
+		{
+			this.questChest = false;
+		}
 		this.fireDoesntDestroy = false;
 		this.fireDoesntDamage = false;
 		this.removeClientVersion = false;
@@ -659,6 +727,7 @@ public class ObjectReal : PlayfieldObject
 		this.noStrikesIfHit = false;
 		this.cantBeDestroyed = false;
 		this.strikeOnHit = false;
+		this.spawningStreamingObjectReal = false;
 		this.chestMoneyTier = 0;
 		this.noiseHitVol = 1;
 		this.damagerExplosion = null;
@@ -677,9 +746,12 @@ public class ObjectReal : PlayfieldObject
 		this.curTileData = null;
 		this.objectType = string.Empty;
 		this.colliderSize = string.Empty;
-		this.objectRealRealName = string.Empty;
+		if (!this.gc.streamingWorld)
+		{
+			this.objectRealRealName = string.Empty;
+		}
 		this.objectRealRealName2 = string.Empty;
-		this.extraSprites = new List<ObjectSprite>();
+		this.extraSprites.Clear();
 		this.mult_ID = 0;
 		this.go.layer = this.originalLayer;
 		base.tag = this.originalTag;
@@ -705,10 +777,17 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.objectMultObject.RevertAllVars();
 		}
-		this.AgentCollisions = new List<Agent>();
-		this.potentialTraps = new List<ObjectReal>();
-		this.potentialTrapTypes = new List<string>();
-		this.tr.localScale = Vector3.one;
+		this.AgentCollisions.Clear();
+		this.potentialTraps.Clear();
+		this.potentialTrapTypes.Clear();
+		if (this.tr.localScale != Vector3.one)
+		{
+			this.tr.localScale = Vector3.one;
+		}
+		if (this.spr != null && this.gc.streamingWorld && this.spr.scale != Vector3.one)
+		{
+			this.spr.scale = Vector3.one;
+		}
 		if (this.rb != null)
 		{
 			this.rb.simulated = true;
@@ -719,8 +798,11 @@ public class ObjectReal : PlayfieldObject
 	{
 		base.Awake();
 		this.objectRealID = this.gc.objectRealCount++;
-		this.gc.objectRealList.Add(this);
-		this.gc.objectRealListWithDestroyed.Add(this);
+		if (!this.gc.loadLevel.settingUpInitialStreamingObjects)
+		{
+			this.gc.objectRealList.Add(this);
+			this.gc.objectRealListWithDestroyed.Add(this);
+		}
 		this.isObjectReal = true;
 		this.damageAccumulates = true;
 		base.interactable = true;
@@ -856,9 +938,12 @@ public class ObjectReal : PlayfieldObject
 			this.gc.chestDic.Add(this.chestID, this);
 			this.gc.chestList.Add(this);
 		}
-		this.objectRealRealName = this.gc.nameDB.GetName(base.objectName, "Object");
+		if (!this.gc.streamingWorld || this.objectRealRealName == string.Empty)
+		{
+			this.objectRealRealName = this.gc.nameDB.GetName(base.objectName, "Object");
+			this.description = this.gc.nameDB.GetName(base.objectName, "Description");
+		}
 		this.objectRealRealName2 = null;
-		this.description = this.gc.nameDB.GetName(base.objectName, "Description");
 		this.destroyForQuest = null;
 		this.useForQuest = null;
 		if (!this.removeClientVersion)
@@ -887,6 +972,11 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.gc.tileInfo.simpleObjects.Add(base.objectName);
 			this.gc.tileInfo.simpleObjectPositions.Add(this.originalLocation);
+		}
+		if (this.spawningStreamingObjectReal)
+		{
+			this.gc.poolsScene.streamingChunkObjectRealList.Add(this);
+			this.spawningStreamingObjectReal = false;
 		}
 		if (!this.gc.serverPlayer)
 		{
@@ -934,7 +1024,7 @@ public class ObjectReal : PlayfieldObject
 				base.StartCoroutine(this.TurnOffLightReal());
 				base.StartCoroutine(this.TurnOffLightTemp());
 			}
-			if ((this.gc.loadCompleteEarly || this.gc.levelType == "HomeBase") && this.graphUpdateScene != null && this.graphUpdateScene.enabled)
+			if ((this.gc.loadCompleteEarly || (this.gc.levelType == "HomeBase" && !this.gc.streamingWorldController.settingUpPools)) && this.graphUpdateScene != null && this.graphUpdateScene.enabled)
 			{
 				this.graphUpdateScene.Apply();
 			}
@@ -1363,6 +1453,7 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
+		this.gc.saveLoadStreaming.UpdateTileObject(this);
 	}
 
 	public override void DestroyMe()
@@ -1378,6 +1469,7 @@ public class ObjectReal : PlayfieldObject
 		if (!this.destroying)
 		{
 			base.StartCoroutine(this.DestroyMe2(damagerObject));
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
 		}
 	}
 
@@ -1881,18 +1973,21 @@ public class ObjectReal : PlayfieldObject
 		{
 			return;
 		}
-		this.objectSprite.meshRenderer.material = this.gc.spawnerMain.objectRealsMaterial;
-		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+		if (!this.gc.streamingWorld)
 		{
-			this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
-			this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.litShader;
-			this.objectSprite.meshRenderer.material.shader = this.gc.litShader;
-		}
-		else
-		{
-			this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
-			this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.normalShader;
-			this.objectSprite.meshRenderer.material.shader = this.gc.normalShader;
+			this.objectSprite.meshRenderer.material = this.gc.spawnerMain.objectRealsMaterial;
+			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+			{
+				this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
+				this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.litShader;
+				this.objectSprite.meshRenderer.material.shader = this.gc.litShader;
+			}
+			else
+			{
+				this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
+				this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.normalShader;
+				this.objectSprite.meshRenderer.material.shader = this.gc.normalShader;
+			}
 		}
 	}
 
@@ -1985,7 +2080,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -2102,6 +2197,10 @@ public class ObjectReal : PlayfieldObject
 
 	public void ShiftTowardWalls(string myDir)
 	{
+		if (this.gc.streamingWorld)
+		{
+			return;
+		}
 		try
 		{
 			if (this.shiftAmountN == 99f)
@@ -2116,23 +2215,9 @@ public class ObjectReal : PlayfieldObject
 			{
 				this.shiftAmountEW = 0.12f;
 			}
-			if (this.gc.streamingWorld)
-			{
-				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
-			}
-			int num;
-			int num2;
-			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-			if (this.gc.streamingWorld)
-			{
-				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
-				this.gc.tileInfo.tileArray = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray.tileArray;
-				num = this.gc.tileInfo.CorrectTile(num);
-				num2 = this.gc.tileInfo.CorrectTile(num2);
-			}
 			try
 			{
-				if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
 				}
@@ -2142,7 +2227,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			try
 			{
-				if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
 				}
@@ -2152,7 +2237,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			try
 			{
-				if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 				}
@@ -2162,7 +2247,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			try
 			{
-				if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 				}
@@ -2180,6 +2265,10 @@ public class ObjectReal : PlayfieldObject
 
 	public void ShiftTowardWallsExclusive(string tempDir)
 	{
+		if (this.gc.streamingWorld)
+		{
+			return;
+		}
 		try
 		{
 			if (this.shiftAmountN == 99f)
@@ -2194,33 +2283,38 @@ public class ObjectReal : PlayfieldObject
 			{
 				this.shiftAmountEW = 0.12f;
 			}
-			if (this.gc.streamingWorld)
-			{
-				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
-			}
+			StreamingTilemaps streamingTilemaps = null;
 			int num;
 			int num2;
+			if (this.gc.streamingWorld)
+			{
+				num = (int)((this.tr.position.x + 0.32f) / 0.64f);
+				num2 = (int)((this.tr.position.y + 0.32f) / 0.64f);
+				TileData[,] tileArray = this.gc.tileInfo.GetTileArray(num, num2);
+				streamingTilemaps = this.gc.tileInfo.curStreamingTileArray.streamingTileMaps;
+				this.gc.tileInfo.tilemapWalls = streamingTilemaps.tilemapWalls;
+			}
 			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
 			if (this.gc.streamingWorld)
 			{
-				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
-				this.gc.tileInfo.tileArray = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray.tileArray;
+				this.gc.tileInfo.tilemapWalls = streamingTilemaps.tilemapWalls;
+				this.gc.tileInfo.tileArray = streamingTilemaps.streamingTileArray.tileArray;
 				num = this.gc.tileInfo.CorrectTile(num);
 				num2 = this.gc.tileInfo.CorrectTile(num2);
 			}
-			if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
 			{
 				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
 			}
-			else if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
 			{
 				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
 			}
-			else if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
 			{
 				base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 			}
-			else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
+			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
 			{
 				base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 			}
@@ -2244,10 +2338,34 @@ public class ObjectReal : PlayfieldObject
 			}
 			else
 			{
-				this.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
-				Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.3f);
+				Vector3 vector;
+				if (!this.onShadowLayer)
+				{
+					this.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
+					vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.3f);
+				}
+				else
+				{
+					vector = new Vector3(base.transform.position.x, base.transform.position.y, -2f + base.transform.position.y * 100f / 100000f);
+				}
 				base.transform.position = vector;
 				base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	public void AdjustZLight()
+	{
+		try
+		{
+			Vector3 localPosition = base.transform.GetChild(0).transform.localPosition;
+			Vector3 vector = new Vector3(localPosition.x, localPosition.y, -1E-06f);
+			if (base.transform.GetChild(0).transform.localPosition != vector)
+			{
+				base.transform.GetChild(0).transform.localPosition = vector;
 			}
 		}
 		catch
@@ -2262,7 +2380,7 @@ public class ObjectReal : PlayfieldObject
 		{
 			if (this.gc.streamingWorld)
 			{
-				while (!this.startingChunkReal.streamingLoaded || !this.gc.loadComplete)
+				while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal) || !this.gc.loadComplete)
 				{
 					yield return null;
 				}
@@ -2282,7 +2400,30 @@ public class ObjectReal : PlayfieldObject
 			{
 				if (this.objectShadow == null)
 				{
-					this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+					if (this.gc.streamingWorld)
+					{
+						if (this.gc.streamingWorldController.shadowIterator >= this.gc.streamingWorldController.shadowCount)
+						{
+							this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+							this.gc.streamingWorldController.shadowList.Add(this.objectShadow);
+							this.gc.streamingWorldController.shadowCount++;
+						}
+						this.gc.streamingWorldController.shadowList[this.gc.streamingWorldController.shadowIterator].gameObject.SetActive(true);
+						this.objectShadow = this.gc.streamingWorldController.shadowList[this.gc.streamingWorldController.shadowIterator];
+						if (this.objectShadow.transform.position != this.tr.position)
+						{
+							this.objectShadow.transform.position = this.tr.position;
+						}
+						if (this.objectShadow.transform.parent != this.spr.transform)
+						{
+							this.objectShadow.transform.parent = this.spr.transform;
+						}
+						this.gc.streamingWorldController.shadowIterator++;
+					}
+					else
+					{
+						this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+					}
 				}
 				else
 				{
@@ -2293,9 +2434,25 @@ public class ObjectReal : PlayfieldObject
 				{
 					this.objectShadow.transform.localScale = new Vector3(1f, 1f, 1f);
 				}
-				Material material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+				Material material;
+				if (this.gc.streamingWorld)
+				{
+					if (this.gc.streamingWorldController.shadowMaterialIterator >= this.gc.streamingWorldController.shadowMaterialCount)
+					{
+						material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+						this.gc.streamingWorldController.shadowMaterialList.Add(material);
+						this.gc.streamingWorldController.shadowMaterialCount++;
+					}
+					material = this.gc.streamingWorldController.shadowMaterialList[this.gc.streamingWorldController.shadowMaterialIterator];
+					this.gc.streamingWorldController.shadowMaterialIterator++;
+				}
+				else
+				{
+					material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+				}
 				material.shader = this.gc.litShader;
 				this.objectShadow.GetComponent<Renderer>().sharedMaterial = material;
+				this.objectShadowMaterial = material;
 				if (!this.gc.serverPlayer)
 				{
 					this.objectShadow.SetSprite(this.spr.GetSpriteIdByName("Clear"));
@@ -2306,7 +2463,30 @@ public class ObjectReal : PlayfieldObject
 			{
 				if (this.objectShadowCustom == null)
 				{
-					this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+					if (this.gc.streamingWorld)
+					{
+						if (this.gc.streamingWorldController.shadowIterator >= this.gc.streamingWorldController.shadowCount)
+						{
+							this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+							this.gc.streamingWorldController.shadowList.Add(this.objectShadowCustom);
+							this.gc.streamingWorldController.shadowCount++;
+						}
+						this.gc.streamingWorldController.shadowList[this.gc.streamingWorldController.shadowIterator].gameObject.SetActive(true);
+						this.objectShadowCustom = this.gc.streamingWorldController.shadowList[this.gc.streamingWorldController.shadowIterator];
+						if (this.objectShadowCustom.transform.position != this.tr.position)
+						{
+							this.objectShadowCustom.transform.position = this.tr.position;
+						}
+						if (this.objectShadowCustom.transform.parent != this.spr.transform)
+						{
+							this.objectShadowCustom.transform.parent = this.spr.transform;
+						}
+						this.gc.streamingWorldController.shadowIterator++;
+					}
+					else
+					{
+						this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+					}
 				}
 				else
 				{
@@ -2314,9 +2494,25 @@ public class ObjectReal : PlayfieldObject
 				}
 				this.objectShadowCustom.transform.localPosition = new Vector3(0f, -0.08f, 0f);
 				this.objectShadowCustom.color = new Color32(0, 0, 0, 96);
-				Material material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+				Material material2;
+				if (this.gc.streamingWorld)
+				{
+					if (this.gc.streamingWorldController.shadowMaterialIterator >= this.gc.streamingWorldController.shadowMaterialCount)
+					{
+						material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+						this.gc.streamingWorldController.shadowMaterialList.Add(material2);
+						this.gc.streamingWorldController.shadowMaterialCount++;
+					}
+					material2 = this.gc.streamingWorldController.shadowMaterialList[this.gc.streamingWorldController.shadowMaterialIterator];
+					this.gc.streamingWorldController.shadowMaterialIterator++;
+				}
+				else
+				{
+					material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+				}
 				material2.shader = this.gc.litShader;
 				this.objectShadowCustom.GetComponent<Renderer>().sharedMaterial = material2;
+				this.objectShadowCustomMaterial = material2;
 				if (!this.gc.serverPlayer)
 				{
 					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName("Clear"));
@@ -2428,7 +2624,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.gc.objectPools)
 		{
-			if (this.gc.poolsScene.CanPoolObject(base.objectName) && !this.gc.multiplayerMode)
+			if (!this.gc.multiplayerMode)
 			{
 				base.gameObject.SetActive(false);
 			}
@@ -2472,7 +2668,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -2493,7 +2689,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -2529,7 +2725,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -2553,7 +2749,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -2577,7 +2773,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -2622,7 +2818,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -2753,7 +2949,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -3140,6 +3336,11 @@ public class ObjectReal : PlayfieldObject
 				}
 			}
 		}
+	}
+
+	public virtual void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		this.damageTotal = (float)worldData.damageTotalList[elementPosition];
 	}
 
 	public void SetLightBrightness()

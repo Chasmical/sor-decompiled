@@ -121,7 +121,10 @@ public class GalaxyManager : MonoBehaviour
 			this.achievementRetrieveListener = new GalaxyManager.UserStatsAndAchievementsRetrieveListener();
 		}
 		Debug.Log("ListenersInit");
-		this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse));
+		if (!this.gc.usingUWP)
+		{
+			this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse));
+		}
 	}
 
 	private void ListenersDispose()
@@ -175,7 +178,11 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (!this.gc.usingGog)
 			{
-				if (SteamManager.Initialized)
+				if (this.gc.usingUWP)
+				{
+					Debug.Log("UWP Galaxy Sign In");
+				}
+				else if (SteamManager.Initialized)
 				{
 					Debug.Log("Steam Galaxy Sign In");
 					SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
@@ -388,11 +395,19 @@ public class GalaxyManager : MonoBehaviour
 
 		public override void OnAuthSuccess()
 		{
-			if (this.myGc.usingGog && !GameController.gameController.debugControls && SteamManager.Initialized)
+			if (this.myGc.usingGog && !GameController.gameController.debugControls)
 			{
-				Debug.LogError("Reverting to using Steam A");
-				this.myGc.sessionDataBig.usingSteamReal = true;
-				this.myGc.usingGog = false;
+				if (this.myGc.usingUWP)
+				{
+					Debug.LogError("Reverting to using UWP A");
+					this.myGc.usingGog = false;
+				}
+				else if (SteamManager.Initialized)
+				{
+					Debug.LogError("Reverting to using Steam A");
+					this.myGc.sessionDataBig.usingSteamReal = true;
+					this.myGc.usingGog = false;
+				}
 			}
 			Debug.Log("Successfully signed in");
 			GalaxyManager.myGalaxyID = GalaxyInstance.User().GetGalaxyID();
@@ -400,22 +415,38 @@ public class GalaxyManager : MonoBehaviour
 
 		public override void OnAuthFailure(IAuthListener.FailureReason failureReason)
 		{
-			if (this.myGc.usingGog && !this.myGc.debugControls && SteamManager.Initialized)
+			if (this.myGc.usingGog && !this.myGc.debugControls)
 			{
-				Debug.LogError("Reverting to using Steam B");
-				this.myGc.sessionDataBig.usingSteamReal = true;
-				this.myGc.usingGog = false;
+				if (this.myGc.usingUWP)
+				{
+					Debug.LogError("Reverting to using UWP B");
+					this.myGc.usingGog = false;
+				}
+				else if (SteamManager.Initialized)
+				{
+					Debug.LogError("Reverting to using Steam B");
+					this.myGc.sessionDataBig.usingSteamReal = true;
+					this.myGc.usingGog = false;
+				}
 			}
 			Debug.LogWarning("Failed to sign in for reason " + failureReason);
 		}
 
 		public override void OnAuthLost()
 		{
-			if (this.myGc.usingGog && !this.myGc.debugControls && SteamManager.Initialized)
+			if (this.myGc.usingGog && !this.myGc.debugControls)
 			{
-				Debug.LogError("Reverting to using Steam C");
-				this.myGc.sessionDataBig.usingSteamReal = true;
-				this.myGc.usingGog = false;
+				if (this.myGc.usingUWP)
+				{
+					Debug.LogError("Reverting to using UWP C");
+					this.myGc.usingGog = false;
+				}
+				else if (SteamManager.Initialized)
+				{
+					Debug.LogError("Reverting to using Steam C");
+					this.myGc.sessionDataBig.usingSteamReal = true;
+					this.myGc.usingGog = false;
+				}
 			}
 			Debug.LogWarning("Authorization lost");
 		}

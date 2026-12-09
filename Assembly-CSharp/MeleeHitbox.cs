@@ -42,7 +42,7 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void RevertAllVars()
 	{
-		this.objectList = new List<GameObject>();
+		this.objectList.Clear();
 		this.hitWall = false;
 		this.hitWall2 = 0;
 		this.canHitMore = true;
@@ -158,9 +158,21 @@ public class MeleeHitbox : MonoBehaviour
 				else
 				{
 					ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
-					if (component != playfieldObject && (component.objectName == "Door" || component.objectWall) && Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+					if (component != playfieldObject)
 					{
-						num2 = Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position);
+						bool flag = false;
+						if (this.myMelee.invItem.invItemName == "StealingGlove" && component.objectName == "Window")
+						{
+							Window window = (Window)component;
+							if (!window.hitWindowOnce)
+							{
+								flag = true;
+							}
+						}
+						if ((component.objectName == "Door" || component.objectWall || flag) && Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+						{
+							num2 = Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position);
+						}
 					}
 				}
 			}
@@ -585,7 +597,7 @@ public class MeleeHitbox : MonoBehaviour
 		else if (meleeType == "StealingGlove")
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
-			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent.isPlayer != 0);
+			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent.isPlayer != 0, false);
 			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible && this.gc.serverPlayer && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves")) && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves2")))
 			{
 				if (invItem != null)
@@ -1090,7 +1102,7 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							agent3.zombieWhenDead = true;
 						}
-						if (agent3.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && !agent3.dead && agent3.agentName != "Zombie" && !agent3.inhuman && this.myMelee.agent.localPlayer && !agent3.statusEffects.hasStatusEffect("Invincible"))
+						if (agent3.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && !agent3.dead && agent3.agentName != "Zombie" && !agent3.inhuman && !agent3.mechEmpty && !agent3.mechFilled && this.myMelee.agent.localPlayer && !agent3.statusEffects.hasStatusEffect("Invincible"))
 						{
 							if (this.myMelee.agent.statusEffects.hasTrait("FleshFeast2"))
 							{
@@ -1111,6 +1123,11 @@ public class MeleeHitbox : MonoBehaviour
 							int num = agent3.DetermineLuck(20, "AttacksDamageAttacker", true);
 							if (this.gc.percentChance(num))
 							{
+								this.myMelee.agent.lastHitByAgent = agent3;
+								this.myMelee.agent.justHitByAgent2 = agent3;
+								this.myMelee.agent.lastHitByAgent = agent3;
+								this.myMelee.agent.deathMethod = "AttacksDamageAttacker";
+								this.myMelee.agent.deathKiller = agent3.agentName;
 								this.myMelee.agent.statusEffects.ChangeHealth(-10f);
 							}
 						}
@@ -1119,6 +1136,11 @@ public class MeleeHitbox : MonoBehaviour
 							int num2 = agent3.DetermineLuck(20, "AttacksDamageAttacker", true);
 							if (this.gc.percentChance(num2))
 							{
+								this.myMelee.agent.lastHitByAgent = agent3;
+								this.myMelee.agent.justHitByAgent2 = agent3;
+								this.myMelee.agent.lastHitByAgent = agent3;
+								this.myMelee.agent.deathMethod = "AttacksDamageAttacker";
+								this.myMelee.agent.deathKiller = agent3.agentName;
 								this.myMelee.agent.statusEffects.ChangeHealth(-5f);
 							}
 						}
@@ -1588,6 +1610,9 @@ public class MeleeHitbox : MonoBehaviour
 							this.hitWall2 = 1;
 						}
 					}
+					if (this.gc.streamingWorld)
+					{
+					}
 					int num12 = 30;
 					int num13 = 50;
 					int num14 = 50;
@@ -1623,7 +1648,7 @@ public class MeleeHitbox : MonoBehaviour
 						if ((tileData2.wallMaterial == wallMaterialType.Wood && num11 >= num12) || (tileData2.wallMaterial == wallMaterialType.Normal && num11 >= num13) || (tileData2.wallMaterial == wallMaterialType.Steel && num11 >= num16) || (tileData2.wallMaterial == wallMaterialType.Border && num11 >= num15) || (tileData2.wallMaterial == wallMaterialType.Glass && num11 >= num14) || (num11 == num16 && tileData2.wallMaterial != wallMaterialType.Steel) || (num11 == num15 && tileData2.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial != wallMaterialType.Steel && tileData2.wallMaterial != wallMaterialType.LockdownWall))
 						{
 							Door.freerAgent = this.myMelee.agent;
-							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, Vector3.zero, true, this.myMelee.agent, false, true, false, this.myMelee.agent);
+							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, Vector3.zero, true, this.myMelee.agent, false, true, false, this.myMelee.agent, false);
 							this.gc.audioHandler.Play(this.myMelee.agent, "WallDestroy");
 							if (hitObject.name.Contains("Glass"))
 							{

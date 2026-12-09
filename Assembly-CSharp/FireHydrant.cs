@@ -70,11 +70,17 @@ public class FireHydrant : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.state = 0;
+		if (this.state != 0)
+		{
+			this.state = 0;
+		}
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastPathChange = 0f;
 		this.movementDirection = string.Empty;
-		this.particleStoppingPointFireHydrant = Vector3.zero;
+		if (this.particleStoppingPointFireHydrant != Vector3.zero)
+		{
+			this.particleStoppingPointFireHydrant = Vector3.zero;
+		}
 		this.originalPosition = Vector3.zero;
 		this.myBlockerPos = Vector2.zero;
 		this.myBlocker = null;

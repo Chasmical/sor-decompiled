@@ -39,7 +39,10 @@ public class Mine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.setOff = false;
+		if (this.setOff)
+		{
+			this.setOff = false;
+		}
 		this.savedDamagerObject = null;
 		base.CancelInvoke();
 	}

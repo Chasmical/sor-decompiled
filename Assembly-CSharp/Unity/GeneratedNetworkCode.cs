@@ -2022,7 +2022,92 @@ namespace Unity
 			}
 		}
 
+		public static void _WriteArrayVector2_None(NetworkWriter writer, Vector2[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayVector2_None(NetworkWriter writer, Vector2[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
 		public static void _WriteArrayString_None(NetworkWriter writer, string[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayVector2_None(NetworkWriter writer, Vector2[] value)
 		{
 			if (value == null)
 			{
@@ -2210,6 +2295,578 @@ namespace Unity
 		}
 
 		public static void _WriteArrayString_None(NetworkWriter writer, string[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayString_None(NetworkWriter writer, string[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayString_None(NetworkWriter writer, string[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static wallMaterialType[] _ReadArraywallMaterialType_None(NetworkReader reader)
+		{
+			int num = (int)reader.ReadUInt16();
+			if (num == 0)
+			{
+				return new wallMaterialType[0];
+			}
+			wallMaterialType[] array = new wallMaterialType[num];
+			for (int i = 0; i < num; i++)
+			{
+				array[i] = (wallMaterialType)reader.ReadInt32();
+			}
+			return array;
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayBoolean_None(NetworkWriter writer, bool[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArraywallMaterialType_None(NetworkWriter writer, wallMaterialType[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write((int)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayBoolean_None(NetworkWriter writer, bool[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayBoolean_None(NetworkWriter writer, bool[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArraywallMaterialType_None(NetworkWriter writer, wallMaterialType[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write((int)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static floorMaterialType[] _ReadArrayfloorMaterialType_None(NetworkReader reader)
+		{
+			int num = (int)reader.ReadUInt16();
+			if (num == 0)
+			{
+				return new floorMaterialType[0];
+			}
+			floorMaterialType[] array = new floorMaterialType[num];
+			for (int i = 0; i < num; i++)
+			{
+				array[i] = (floorMaterialType)reader.ReadInt32();
+			}
+			return array;
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayBoolean_None(NetworkWriter writer, bool[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayfloorMaterialType_None(NetworkWriter writer, floorMaterialType[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write((int)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayBoolean_None(NetworkWriter writer, bool[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayBoolean_None(NetworkWriter writer, bool[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static float[] _ReadArraySingle_None(NetworkReader reader)
+		{
+			int num = (int)reader.ReadUInt16();
+			if (num == 0)
+			{
+				return new float[0];
+			}
+			float[] array = new float[num];
+			for (int i = 0; i < num; i++)
+			{
+				array[i] = reader.ReadSingle();
+			}
+			return array;
+		}
+
+		public static void _WriteArraySingle_None(NetworkWriter writer, float[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArraySingle_None(NetworkWriter writer, float[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayString_None(NetworkWriter writer, string[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayBoolean_None(NetworkWriter writer, bool[] value)
 		{
 			if (value == null)
 			{

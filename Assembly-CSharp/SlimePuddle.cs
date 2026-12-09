@@ -23,6 +23,7 @@ public class SlimePuddle : ObjectReal
 		base.SetSDangerousToWalk(true);
 		this.dontRecycleOrDestroy = true;
 		this.notRealObject = true;
+		this.colliderSize = "InPrefab";
 	}
 
 	public override void RevertAllVars()
@@ -59,15 +60,18 @@ public class SlimePuddle : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 		}
-		this.objectCollider.offset = new Vector2(0f, 0f);
-		this.objectCollider.size = new Vector2(0.8f, 0.8f);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(0.8f, 0.8f);
+		}
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

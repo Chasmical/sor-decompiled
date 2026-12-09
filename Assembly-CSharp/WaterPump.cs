@@ -22,7 +22,7 @@ public class WaterPump : ObjectReal
 	{
 		base.RevertAllVars();
 		this.lake = null;
-		this.lakeList = new List<Water>();
+		this.lakeList.Clear();
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -64,7 +64,7 @@ public class WaterPump : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -77,48 +77,47 @@ public class WaterPump : ObjectReal
 			}
 		}
 		bool removing = false;
-		TileData myTileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		if (this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY + 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY + 1].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY - 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY - 1].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY + 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY + 1].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY - 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY - 1].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY + 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY + 1].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
 		}
-		if (this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY - 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY - 1].waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
 			removing = true;
@@ -130,7 +129,7 @@ public class WaterPump : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

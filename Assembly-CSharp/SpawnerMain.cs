@@ -538,6 +538,8 @@ public class SpawnerMain : MonoBehaviour
 
 	private Color32 mallColor;
 
+	private bool sortingLayerNameFloors;
+
 	public bool changingOilFirePathing;
 
 	public List<Fire> oilFiresPathApply = new List<Fire>();
@@ -809,7 +811,7 @@ public class SpawnerMain : MonoBehaviour
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor, Fire assignedFire, bool superSpecial)
 	{
-		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase")
+		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && !this.gc.loadLevel.spawningAgentPool)
 		{
 			this.gc.playerAgent.objectMult.CallCmdSpawnAgent(agentPos, cameFromAgent.objectNetID, agentType, spawnType);
 			return null;
@@ -831,9 +833,9 @@ public class SpawnerMain : MonoBehaviour
 		{
 			gameObject2 = this.gc.poolsScene.SpawnAgent(agentType, vector);
 		}
-		else if (this.gc.networkManagerExtra.agentListSolid[playerColor - 1] != null)
+		else if (this.gc.networkManagerB.agentListSolid[playerColor - 1] != null)
 		{
-			gameObject2 = this.gc.networkManagerExtra.agentListSolid[playerColor - 1].gameObject;
+			gameObject2 = this.gc.networkManagerB.agentListSolid[playerColor - 1].gameObject;
 			Agent component = gameObject2.GetComponent<Agent>();
 			component.transform.position = vector;
 			gameObject2.SetActive(true);
@@ -1016,7 +1018,7 @@ public class SpawnerMain : MonoBehaviour
 		yield break;
 	}
 
-	private IEnumerator SetRelsLate(Agent agent, Relationships rel)
+	public IEnumerator SetRelsLate(Agent agent, Relationships rel)
 	{
 		agent.settingRelsLate = true;
 		yield return null;
@@ -1545,6 +1547,35 @@ public class SpawnerMain : MonoBehaviour
 		agent.brainUpdate.activeNextUpdate = true;
 	}
 
+	public float AdjustZObject(Vector2 myPos, bool onFloor, bool onShadowLayer, bool beneathPlayer)
+	{
+		float num = 0f;
+		try
+		{
+			if (beneathPlayer)
+			{
+				num = -2f + (myPos.y + 1.28f) * 100f / 100000f;
+			}
+			else if (!onFloor)
+			{
+				num = -2f + myPos.y * 100f / 100000f;
+			}
+			else if (!onShadowLayer)
+			{
+				this.sortingLayerNameFloors = true;
+				num = -0.3f;
+			}
+			else
+			{
+				num = -2f + myPos.y * 100f / 100000f;
+			}
+		}
+		catch
+		{
+		}
+		return num;
+	}
+
 	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType)
 	{
 		return this.spawnObjectReal(objectPos, objectSource, objectType, string.Empty);
@@ -1553,22 +1584,76 @@ public class SpawnerMain : MonoBehaviour
 	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType, string myDir)
 	{
 		Vector3 vector = new Vector3(objectPos.x, objectPos.y, 0f);
-		GameObject gameObject;
+		Vector2 zero = Vector2.zero;
+		GameObject gameObject = this.gr.objectPrefabDic[objectType];
+		string text = objectType;
+		if (this.gc.streamingWorld)
+		{
+			StreamingTileArray streamingTileArray = null;
+			if (this.gc.loadComplete)
+			{
+				int num = (int)((objectPos.x + 0.32f) / 0.64f);
+				int num2 = (int)((objectPos.y + 0.32f) / 0.64f);
+				this.gc.tileInfo.GetTileArray(num, num2);
+				streamingTileArray = this.gc.tileInfo.curStreamingTileArray;
+				tk2dTileMap tilemapWalls = streamingTileArray.streamingTileMaps.tilemapWalls;
+				TileData[,] tileArray = streamingTileArray.tileArray;
+				this.gc.tileInfo.curStreamingTileArray = null;
+			}
+			TileData tileData = this.gc.tileInfo.GetTileData32(objectPos);
+			zero = new Vector2((float)tileData.posX, (float)tileData.posY);
+			Vector2 vector2 = Vector2.zero;
+			bool flag = false;
+			for (int i = 0; i < this.gc.streamingWorldController.chunksLoaded.Count; i++)
+			{
+				Chunk chunk = this.gc.streamingWorldController.chunksLoaded[i];
+				if (chunk.chunkID == tileData.chunkID)
+				{
+					flag = true;
+					vector2 = chunk.worldChunkPos;
+					break;
+				}
+			}
+			if (!this.gc.buildMode.buildingObject && streamingTileArray != null)
+			{
+				WorldDataObject chunkWorldDataObject = this.gc.saveLoadStreaming.GetChunkWorldDataObject((int)streamingTileArray.worldChunkPos.x, (int)streamingTileArray.worldChunkPos.y);
+				if (chunkWorldDataObject != null && flag)
+				{
+					int objectElementInWorldDataObject = this.gc.saveLoadStreaming.GetObjectElementInWorldDataObject(chunkWorldDataObject, tileData.posX, tileData.posY);
+					if (objectElementInWorldDataObject != -99 && chunkWorldDataObject.destroyedList[objectElementInWorldDataObject])
+					{
+						return null;
+					}
+				}
+			}
+			objectPos = new Vector2(objectPos.x - 0.64f, objectPos.y - 0.64f);
+			ObjectVar objectVar = this.gc.objectVars.objectVarDic[objectType];
+			Vector2 vector3 = this.gc.objectVars.SetInitialPos(objectPos, Vector2.zero, objectType, string.Empty, 0, 0, 0);
+			vector = new Vector2(objectPos.x + vector3.x, objectPos.y + vector3.y);
+			text = this.gc.poolsScene.GetObjectPrefabName(objectType, objectPos, string.Empty, 0);
+			gameObject = this.gr.objectPrefabDic[text];
+			float num3 = this.AdjustZObject(vector, objectVar.onFloor, objectVar.onShadowLayer, objectVar.beneathPlayer);
+			vector = new Vector3(vector.x, vector.y, num3);
+		}
+		GameObject gameObject2;
 		if (this.gc.objectPools)
 		{
-			gameObject = this.gc.poolsScene.SpawnObjectReal(objectType, this.gr.objectPrefabDic[objectType], vector);
+			gameObject2 = this.gc.poolsScene.SpawnObjectReal(objectType, gameObject, vector);
 		}
 		else
 		{
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gr.objectPrefabDic[objectType], vector, Quaternion.Euler(0f, 0f, 0f));
+			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 		}
-		ObjectReal component = gameObject.GetComponent<ObjectReal>();
-		gameObject.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
+		ObjectReal component = gameObject2.GetComponent<ObjectReal>();
+		gameObject2.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
 		component.objectName = objectType;
 		component.startingChunk = 0;
 		component.startingPosition = component.tr.position;
 		component.startingChunkReal = null;
 		component.hasStartingChunkReal = false;
+		component.originalSpawnerPos = zero;
+		component.originalPosReal = objectPos;
+		component.prefabName = text;
 		if (!component.movingObject)
 		{
 			component.gameObject.isStatic = true;
@@ -1585,23 +1670,31 @@ public class SpawnerMain : MonoBehaviour
 		{
 			component.direction = myDir;
 		}
-		TileData tileData = this.gc.tileInfo.GetTileData(objectPos);
-		component.startingChunk = tileData.chunkID;
-		Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
-		component.transform.position = vector2;
+		TileData tileData2 = this.gc.tileInfo.GetTileData(objectPos);
+		component.startingChunk = tileData2.chunkID;
+		Vector3 vector4 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
+		component.transform.position = vector4;
+		if (this.sortingLayerNameFloors)
+		{
+			component.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
+			this.sortingLayerNameFloors = false;
+		}
 		if (component.OnFloor)
 		{
 			if (!component.onShadowLayer)
 			{
 				component.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
 			}
-			vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -0.3f);
+			vector4 = new Vector3(component.transform.position.x, component.transform.position.y, -0.3f);
 		}
 		if (component.transform.childCount != 0)
 		{
 			component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
 		}
-		this.gc.tileInfo.DirtyWalls(1.5f);
+		if (!this.gc.loadLevel.settingUpInitialStreamingObjects)
+		{
+			this.gc.tileInfo.DirtyWalls(1.5f);
+		}
 		if (component.objectCollider != null)
 		{
 			component.startingBoxColliderSize = component.objectCollider.size;
@@ -1613,23 +1706,23 @@ public class SpawnerMain : MonoBehaviour
 			component.startingSpriteBoxColliderOffset = component.objectHitbox.offset;
 		}
 		component.startingObjectSprite = component.objectName;
-		if (this.gc.multiplayerMode && this.gc.serverPlayer && !component.simpleObject)
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && !component.simpleObject && !this.gc.loadLevel.settingUpInitialStreamingObjects)
 		{
 			if (this.gc.objectPools)
 			{
-				NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId);
+				NetworkServer.Spawn(gameObject2, gameObject2.GetComponent<NetworkIdentity>().assetId);
 			}
 			else
 			{
-				NetworkServer.Spawn(gameObject);
+				NetworkServer.Spawn(gameObject2);
 			}
 			if (this.gc.loadCompleteReally)
 			{
-				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
-					if (!this.gc.playerAgentList[i].localPlayer)
+					if (!this.gc.playerAgentList[j].localPlayer)
 					{
-						this.gc.playerAgentList[i].objectMultAgent.RefreshAll();
+						this.gc.playerAgentList[j].objectMultAgent.RefreshAll();
 					}
 				}
 			}
@@ -3309,20 +3402,25 @@ public class SpawnerMain : MonoBehaviour
 		invItem.invItemName = itemName;
 		invItem.invItemCount = 1;
 		invItem.ItemSetup(false);
-		return this.SpawnItem(itemPos, invItem, false, null);
+		return this.SpawnItem(itemPos, invItem, false, null, true);
 	}
 
 	public Item SpawnItem(Vector3 itemPos, InvItem item)
 	{
-		return this.SpawnItem(itemPos, item, false, null);
+		return this.SpawnItem(itemPos, item, false, null, true);
 	}
 
 	public Item SpawnItem(Vector3 itemPos, InvItem item, bool actionsAfterDrop)
 	{
-		return this.SpawnItem(itemPos, item, actionsAfterDrop, null);
+		return this.SpawnItem(itemPos, item, actionsAfterDrop, null, true);
 	}
 
 	public Item SpawnItem(Vector3 itemPos, InvItem item, bool actionsAfterDrop, Agent owner)
+	{
+		return this.SpawnItem(itemPos, item, actionsAfterDrop, owner, true);
+	}
+
+	public Item SpawnItem(Vector3 itemPos, InvItem item, bool actionsAfterDrop, Agent owner, bool streamingSave)
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
 		Item item2;
@@ -3406,6 +3504,14 @@ public class SpawnerMain : MonoBehaviour
 			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		item2.FakeStart();
+		if (this.gc.streamingWorld && !item2.cantPickUp)
+		{
+			item2.streamingSavePos = vector;
+			if (streamingSave)
+			{
+				this.gc.saveLoadStreaming.UpdateTileItem(item2, false);
+			}
+		}
 		return item2;
 	}
 
@@ -4594,11 +4700,52 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(lightPos.x, lightPos.y, -0.5f);
 		GameObject gameObject = this.lightRealPrefab;
+		bool flag = false;
 		if (playfieldObject != null && playfieldObject.objectName == "LightObject")
 		{
 			gameObject = this.lightReal2Prefab;
+			flag = true;
 		}
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject2;
+		if (this.gc.streamingWorld)
+		{
+			if (!flag)
+			{
+				if (this.gc.streamingWorldController.lightRealIterator >= this.gc.streamingWorldController.lightRealCount)
+				{
+					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+					this.gc.streamingWorldController.lightRealList.Add(gameObject2);
+					this.gc.streamingWorldController.lightRealCount++;
+				}
+				this.gc.streamingWorldController.lightRealList[this.gc.streamingWorldController.lightRealIterator].SetActive(true);
+				gameObject2 = this.gc.streamingWorldController.lightRealList[this.gc.streamingWorldController.lightRealIterator];
+				if (gameObject2.transform.position != vector)
+				{
+					gameObject2.transform.position = vector;
+				}
+				this.gc.streamingWorldController.lightRealIterator++;
+			}
+			else
+			{
+				if (this.gc.streamingWorldController.lightReal2Iterator >= this.gc.streamingWorldController.lightReal2Count)
+				{
+					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+					this.gc.streamingWorldController.lightReal2List.Add(gameObject2);
+					this.gc.streamingWorldController.lightReal2Count++;
+				}
+				this.gc.streamingWorldController.lightReal2List[this.gc.streamingWorldController.lightReal2Iterator].SetActive(true);
+				gameObject2 = this.gc.streamingWorldController.lightReal2List[this.gc.streamingWorldController.lightReal2Iterator];
+				if (gameObject2.transform.position != vector)
+				{
+					gameObject2.transform.position = vector;
+				}
+				this.gc.streamingWorldController.lightReal2Iterator++;
+			}
+		}
+		else
+		{
+			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+		}
 		LightReal component = gameObject2.GetComponent<LightReal>();
 		if (playfieldObject != null)
 		{
@@ -4611,6 +4758,7 @@ public class SpawnerMain : MonoBehaviour
 				component.tr.SetParent(playfieldObject.tr);
 			}
 			playfieldObject.lightReal = component;
+			component.startingChunk = playfieldObject.startingChunk;
 			if (playfieldObject.objectName == "LightObject")
 			{
 				LightObject lightObject = (LightObject)playfieldObject;
@@ -4622,6 +4770,10 @@ public class SpawnerMain : MonoBehaviour
 			}
 		}
 		component.lightRange = lightRange;
+		if (this.gc.streamingWorld)
+		{
+			component.StartLight();
+		}
 		return component;
 	}
 
@@ -5936,7 +6088,7 @@ public class SpawnerMain : MonoBehaviour
 		bool flag = true;
 		if (myPlayfieldObject.stateIndicator != null)
 		{
-			if ((myPlayfieldObject.stateIndicator.curAnim == "Search" || myPlayfieldObject.stateIndicator.curAnim == "SearchStatic") && myIndicator == "Search")
+			if ((myPlayfieldObject.stateIndicator.curAnim == "Search" || myPlayfieldObject.stateIndicator.curAnim == "SearchStatic" || myPlayfieldObject.stateIndicator.curAnim == "StartBattle") && myIndicator == "Search")
 			{
 				flag = false;
 			}
@@ -6190,7 +6342,7 @@ public class SpawnerMain : MonoBehaviour
 	private IEnumerator SetLightingLater(ObjectReal objectReal)
 	{
 		yield return null;
-		if (objectReal != null)
+		if (objectReal != null && objectReal.lightReal == null && objectReal.gameObject.activeSelf)
 		{
 			if (this.gc.tileInfo.IsIndoors(objectReal.tr.position))
 			{

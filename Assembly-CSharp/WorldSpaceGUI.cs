@@ -617,7 +617,7 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public void SetStartingInfo()
 	{
-		if (this.gc.levelEditing || this.gc.customCampaign)
+		if (this.gc.levelEditing || this.gc.customCampaign || this.gc.streamingWorld)
 		{
 			this.destroyStartingInfo = true;
 		}

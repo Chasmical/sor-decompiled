@@ -191,7 +191,7 @@ public class WallDestroyDetector : MonoBehaviour
 						{
 							GameObject gameObject = other.gameObject;
 							Door.freerAgent = this.agent.lastHitByAgent;
-							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, Vector3.zero, true, this.agent.lastHitByAgent, false, true, false, this.agent);
+							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, Vector3.zero, true, this.agent.lastHitByAgent, false, true, false, this.agent, false);
 							if (this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward && !flag && !isRaycast)
 							{
 								this.agent.rb.velocity = this.agent.curWallDestroyVelocity;

@@ -166,7 +166,7 @@ public class CreditsList : MonoBehaviour
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("PortingDevelopers", "Interface") + "</color>";
 		text += "\nWytze de Groot";
 		text += "\nNicky van de Groep";
-		text += "\nMarcel Missle";
+		text += "\nMarcel Missler";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("CommunityManagers", "Interface") + "</color>";
 		text += "\nKeith Muelas";
 		text += "\nDaniel Lyozov";

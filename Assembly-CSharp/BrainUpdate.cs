@@ -146,8 +146,11 @@ public class BrainUpdate : MonoBehaviour
 		this.tileInfo = this.gc.tileInfo;
 		this.go = base.gameObject;
 		this.tr = base.transform;
-		this.collidersEnabled = true;
-		if (this.gc.staticChunk != string.Empty)
+		if (!this.gc.streamingWorld)
+		{
+			this.collidersEnabled = true;
+		}
+		if (this.gc.staticChunk != string.Empty && !this.gc.streamingWorld)
 		{
 			this.chunkStatic = true;
 		}
@@ -159,8 +162,11 @@ public class BrainUpdate : MonoBehaviour
 
 	public void RecycleStart()
 	{
-		this.collidersEnabled = true;
-		if (this.gc.staticChunk != string.Empty)
+		if (!this.gc.streamingWorld)
+		{
+			this.collidersEnabled = true;
+		}
+		if (this.gc.staticChunk != string.Empty && !this.gc.streamingWorld)
 		{
 			this.chunkStatic = true;
 		}
@@ -206,7 +212,7 @@ public class BrainUpdate : MonoBehaviour
 		}
 		this.gc.loadLevel.totalAISpeedOffset += 0.016f;
 		this.startedBrain = true;
-		while (!this.gc.loadCompleteReally && this.agent.dirtyObject)
+		while (!this.gc.loadCompleteReally && (this.agent.dirtyObject || this.gc.streamingWorld))
 		{
 			yield return null;
 		}
@@ -1735,13 +1741,26 @@ public class BrainUpdate : MonoBehaviour
 			{
 				this.agent.SimulateMouseboxesRb(false);
 			}
-			base.StartCoroutine(this.TurnOffCollisionLate());
+			if (this.gc.streamingWorld && !this.agent.gameObject.activeSelf)
+			{
+				this.TurnOffCollisionLate2();
+			}
+			else
+			{
+				base.StartCoroutine(this.TurnOffCollisionLate());
+			}
 		}
 	}
 
 	private IEnumerator TurnOffCollisionLate()
 	{
 		yield return new WaitForSeconds(1f);
+		this.TurnOffCollisionLate2();
+		yield break;
+	}
+
+	private void TurnOffCollisionLate2()
+	{
 		if (!this.collidersEnabled)
 		{
 			this.agent.rb.Sleep();
@@ -1755,7 +1774,6 @@ public class BrainUpdate : MonoBehaviour
 				this.agent.agentMouseBoxDeadRb.Sleep();
 			}
 		}
-		yield break;
 	}
 
 	public void TurnOnCollision()

@@ -1125,6 +1125,10 @@ public class PlayerControl : MonoBehaviour
 				yield return null;
 			}
 		}
+		while (this.rewiredPlayer[0] == null)
+		{
+			yield return null;
+		}
 		this.rewiredPlayer[0].controllers.maps.SetMapsEnabled(false, ControllerType.Keyboard, "Default", "Default");
 		this.rewiredPlayer[0].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Default", "Default");
 		if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard" || this.gc.sessionDataBig.player1Controller == "Keyboard")

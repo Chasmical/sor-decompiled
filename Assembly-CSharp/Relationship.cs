@@ -92,6 +92,54 @@ public class Relationship
 
 	public float lastHomeCheckDistance;
 
+	public void RevertRelationship()
+	{
+		this.agent = null;
+		this.thisAgent = null;
+		this.relType = string.Empty;
+		this.initialRelType = string.Empty;
+		this.relBeforeRage = string.Empty;
+		this.relBeforeRageOtherAgent = string.Empty;
+		this.relTypeCode = relStatus.Neutral;
+		this.initialRelTypeCode = relStatus.Neutral;
+		this.relBeforeRageCode = relStatus.Neutral;
+		this.relBeforeRageOtherAgentCode = relStatus.Neutral;
+		this.relHate = 0f;
+		this.relHateBeforeRage = 0f;
+		this.relStrikes = 0;
+		this.lastSawPosition = Vector3.zero;
+		this.lastSawAngle = 0f;
+		this.annoyedCountdown = 10f;
+		this.distance = 0f;
+		this.hasLOS = false;
+		this.hasLOS360 = false;
+		this.checkedLOS = true;
+		this.checkedLOS360 = true;
+		this.didLOS360Check = false;
+		this.LOS360CheckResult = false;
+		this.didDeadBodySearch = false;
+		this.sawProjectileWeapon = false;
+		this.saidStrike1 = false;
+		this.saidStrike2 = false;
+		this.didAnger = false;
+		this.didHostile = false;
+		this.sawUnderBox = false;
+		this.sawBecomeHidden = false;
+		this.secretHate = false;
+		this.mechHate = false;
+		this.didCologne = false;
+		this.hitNumberOfTimes = 0;
+		this.hitNumberOfTimesInCombat = 0;
+		this.waterHitNumberOfTimes = 0;
+		this.damageDone = 0;
+		this.canBeSetBack = true;
+		this.toldJoke = 0;
+		this.randomPeopleAligned = false;
+		this.lastSawTimer = 0;
+		this.brainCyclesSinceLastHomeCheck = 0;
+		this.lastHomeCheckDistance = 0f;
+	}
+
 	public bool HasLOS(string LOStype)
 	{
 		if (LOStype == "360")

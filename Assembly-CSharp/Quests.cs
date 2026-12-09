@@ -318,13 +318,13 @@ public class Quests : MonoBehaviour
 												}
 												if (this.gc.multiplayerMode && this.gc.serverPlayer)
 												{
-													for (int num4 = 0; num4 < this.gc.networkManagerExtra.nextCharacter.Count; num4++)
+													for (int num4 = 0; num4 < this.gc.networkManagerB.nextCharacter.Count; num4++)
 													{
-														if (!agent2.relationships.RelForRescueQuestOkayMult(this.gc.networkManagerExtra.nextCharacter[num4]))
+														if (!agent2.relationships.RelForRescueQuestOkayMult(this.gc.networkManagerB.nextCharacter[num4]))
 														{
 															flag10 = false;
 														}
-														if (agent2.agentName == "Gorilla" && this.gc.networkManagerExtra.nextCharacter[num4] == "Gorilla" && flag3)
+														if (agent2.agentName == "Gorilla" && this.gc.networkManagerB.nextCharacter[num4] == "Gorilla" && flag3)
 														{
 															flag10 = false;
 														}
@@ -408,13 +408,13 @@ public class Quests : MonoBehaviour
 												}
 												if (this.gc.multiplayerMode && this.gc.serverPlayer)
 												{
-													for (int num8 = 0; num8 < this.gc.networkManagerExtra.nextCharacter.Count; num8++)
+													for (int num8 = 0; num8 < this.gc.networkManagerB.nextCharacter.Count; num8++)
 													{
-														if (!agent2.relationships.RelForRescueQuestOkayMult(this.gc.networkManagerExtra.nextCharacter[num8]))
+														if (!agent2.relationships.RelForRescueQuestOkayMult(this.gc.networkManagerB.nextCharacter[num8]))
 														{
 															flag12 = false;
 														}
-														if (agent2.agentName == "Gorilla" && this.gc.networkManagerExtra.nextCharacter[num8] == "Gorilla" && flag3)
+														if (agent2.agentName == "Gorilla" && this.gc.networkManagerB.nextCharacter[num8] == "Gorilla" && flag3)
 														{
 															flag12 = false;
 														}
@@ -622,13 +622,13 @@ public class Quests : MonoBehaviour
 											}
 											if (this.gc.multiplayerMode && this.gc.serverPlayer)
 											{
-												for (int num16 = 0; num16 < this.gc.networkManagerExtra.nextCharacter.Count; num16++)
+												for (int num16 = 0; num16 < this.gc.networkManagerB.nextCharacter.Count; num16++)
 												{
-													if ((objectReal.objectName == "Generator" || objectReal.objectName == "Generator2") && this.gc.networkManagerExtra.nextCharacter[num16] == "Soldier" && flag3)
+													if ((objectReal.objectName == "Generator" || objectReal.objectName == "Generator2") && this.gc.networkManagerB.nextCharacter[num16] == "Soldier" && flag3)
 													{
 														flag17 = false;
 													}
-													if (objectReal.objectName == "PowerBox" && this.gc.networkManagerExtra.nextCharacter[num16] == "RobotPlayer" && flag3)
+													if (objectReal.objectName == "PowerBox" && this.gc.networkManagerB.nextCharacter[num16] == "RobotPlayer" && flag3)
 													{
 														flag17 = false;
 													}
@@ -2626,7 +2626,28 @@ public class Quests : MonoBehaviour
 	public void CreateQuestMarker(PlayfieldObject myObject, Quest newQuest, string markerType, string homeBaseMarkerType)
 	{
 		Vector3 vector = new Vector3(0f, 0f, 0f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerPrefab, vector, Quaternion.Euler(0f, 0f, 0f), myObject.transform);
+		GameObject gameObject;
+		if (this.gc.streamingWorld)
+		{
+			if (this.gc.streamingWorldController.questMarkerIterator >= this.gc.streamingWorldController.questMarkerCount)
+			{
+				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerPrefab, vector, Quaternion.Euler(0f, 0f, 0f), myObject.transform);
+				this.gc.streamingWorldController.questMarkerList.Add(gameObject);
+				this.gc.streamingWorldController.questMarkerCount++;
+			}
+			this.gc.streamingWorldController.questMarkerList[this.gc.streamingWorldController.questMarkerIterator].SetActive(true);
+			gameObject = this.gc.streamingWorldController.questMarkerList[this.gc.streamingWorldController.questMarkerIterator];
+			if (gameObject.transform.position != vector || vector == Vector3.zero)
+			{
+				gameObject.transform.position = vector;
+				gameObject.transform.SetParent(myObject.transform);
+			}
+			this.gc.streamingWorldController.questMarkerIterator++;
+		}
+		else
+		{
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerPrefab, vector, Quaternion.Euler(0f, 0f, 0f), myObject.transform);
+		}
 		if (newQuest != null)
 		{
 			gameObject.name = markerType + " (" + newQuest.questType + ")";
@@ -2642,9 +2663,45 @@ public class Quests : MonoBehaviour
 		QuestMarker component = gameObject.GetComponent<QuestMarker>();
 		component.quest = newQuest;
 		Vector3 vector2 = new Vector3(0f, 0f, 0f);
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimap.transform);
+		GameObject gameObject2;
+		GameObject gameObject3;
+		if (this.gc.streamingWorld)
+		{
+			if (this.gc.streamingWorldController.questMarkerSmallIterator >= this.gc.streamingWorldController.questMarkerSmallCount)
+			{
+				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimap.transform);
+				this.gc.streamingWorldController.questMarkerSmallList.Add(gameObject2);
+				this.gc.streamingWorldController.questMarkerSmallCount++;
+			}
+			this.gc.streamingWorldController.questMarkerSmallList[this.gc.streamingWorldController.questMarkerSmallIterator].SetActive(true);
+			gameObject2 = this.gc.streamingWorldController.questMarkerSmallList[this.gc.streamingWorldController.questMarkerSmallIterator];
+			if (gameObject2.transform.position != vector2 || vector2 == Vector3.zero)
+			{
+				gameObject2.transform.position = vector2;
+				gameObject2.transform.SetParent(this.gc.minimap.transform);
+			}
+			this.gc.streamingWorldController.questMarkerSmallIterator++;
+			if (this.gc.streamingWorldController.questMarkerSmallIterator >= this.gc.streamingWorldController.questMarkerSmallCount)
+			{
+				gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimapBig.transform);
+				this.gc.streamingWorldController.questMarkerSmallList.Add(gameObject3);
+				this.gc.streamingWorldController.questMarkerSmallCount++;
+			}
+			this.gc.streamingWorldController.questMarkerSmallList[this.gc.streamingWorldController.questMarkerSmallIterator].SetActive(true);
+			gameObject3 = this.gc.streamingWorldController.questMarkerSmallList[this.gc.streamingWorldController.questMarkerSmallIterator];
+			if (gameObject3.transform.position != vector2 || vector2 == Vector3.zero)
+			{
+				gameObject3.transform.position = vector2;
+				gameObject3.transform.SetParent(this.gc.minimap.transform);
+			}
+			this.gc.streamingWorldController.questMarkerSmallIterator++;
+		}
+		else
+		{
+			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimap.transform);
+			gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimapBig.transform);
+		}
 		gameObject2.GetComponent<CircleCollider2D>().enabled = false;
-		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimapBig.transform);
 		if (newQuest != null)
 		{
 			gameObject2.name = markerType + " (" + newQuest.questType + ")";
@@ -2681,7 +2738,28 @@ public class Quests : MonoBehaviour
 		}
 		if (markerType == "QuestTarget")
 		{
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+			GameObject gameObject4;
+			if (this.gc.streamingWorld)
+			{
+				if (this.gc.streamingWorldController.questMarkerTextIterator >= this.gc.streamingWorldController.questMarkerTextCount)
+				{
+					gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+					this.gc.streamingWorldController.questMarkerTextList.Add(gameObject4);
+					this.gc.streamingWorldController.questMarkerTextCount++;
+				}
+				this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator].SetActive(true);
+				gameObject4 = this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator];
+				if (gameObject4.transform.position != vector || vector == Vector3.zero)
+				{
+					gameObject4.transform.position = vector;
+					gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				}
+				this.gc.streamingWorldController.questMarkerTextIterator++;
+			}
+			else
+			{
+				gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+			}
 			gameObject4.name = markerType + " (" + newQuest.questType + ")";
 			questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 			questMarkerText.playfieldObject = myObject;
@@ -2824,7 +2902,28 @@ public class Quests : MonoBehaviour
 				component3.bigQuest = myObject.bigQuestType;
 				component2.isBigQuest = true;
 				component3.isBigQuest = true;
-				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				GameObject gameObject4;
+				if (this.gc.streamingWorld)
+				{
+					if (this.gc.streamingWorldController.questMarkerTextIterator >= this.gc.streamingWorldController.questMarkerTextCount)
+					{
+						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+						this.gc.streamingWorldController.questMarkerTextList.Add(gameObject4);
+						this.gc.streamingWorldController.questMarkerTextCount++;
+					}
+					this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator].SetActive(true);
+					gameObject4 = this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator];
+					if (gameObject4.transform.position != vector || vector == Vector3.zero)
+					{
+						gameObject4.transform.position = vector;
+						gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+					}
+					this.gc.streamingWorldController.questMarkerTextIterator++;
+				}
+				else
+				{
+					gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				}
 				gameObject4.name = "BigQuestTarget (" + homeBaseMarkerType + ")";
 				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 				questMarkerText.playfieldObject = myObject;
@@ -2843,7 +2942,28 @@ public class Quests : MonoBehaviour
 				component3.bigQuest = myObject.bigQuestType;
 				component2.isBigQuest = true;
 				component3.isBigQuest = true;
-				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				GameObject gameObject4;
+				if (this.gc.streamingWorld)
+				{
+					if (this.gc.streamingWorldController.questMarkerTextIterator >= this.gc.streamingWorldController.questMarkerTextCount)
+					{
+						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+						this.gc.streamingWorldController.questMarkerTextList.Add(gameObject4);
+						this.gc.streamingWorldController.questMarkerTextCount++;
+					}
+					this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator].SetActive(true);
+					gameObject4 = this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator];
+					if (gameObject4.transform.position != vector || vector == Vector3.zero)
+					{
+						gameObject4.transform.position = vector;
+						gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+					}
+					this.gc.streamingWorldController.questMarkerTextIterator++;
+				}
+				else
+				{
+					gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				}
 				gameObject4.name = "BigQuestTarget (" + homeBaseMarkerType + ")";
 				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 				questMarkerText.playfieldObject = myObject;
@@ -2858,7 +2978,28 @@ public class Quests : MonoBehaviour
 			component.isHomeBaseMarker = true;
 			component.NetworkhomeBaseMarkerType = homeBaseMarkerType;
 			myObject.homeBaseMarker = component;
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+			GameObject gameObject4;
+			if (this.gc.streamingWorld)
+			{
+				if (this.gc.streamingWorldController.questMarkerTextIterator >= this.gc.streamingWorldController.questMarkerTextCount)
+				{
+					gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+					this.gc.streamingWorldController.questMarkerTextList.Add(gameObject4);
+					this.gc.streamingWorldController.questMarkerTextCount++;
+				}
+				this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator].SetActive(true);
+				gameObject4 = this.gc.streamingWorldController.questMarkerTextList[this.gc.streamingWorldController.questMarkerTextIterator];
+				if (gameObject4.transform.position != vector || vector == Vector3.zero)
+				{
+					gameObject4.transform.position = vector;
+					gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				}
+				this.gc.streamingWorldController.questMarkerTextIterator++;
+			}
+			else
+			{
+				gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+			}
 			gameObject4.name = markerType + " (" + homeBaseMarkerType + ")";
 			questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 			questMarkerText.playfieldObject = myObject;
@@ -2867,7 +3008,11 @@ public class Quests : MonoBehaviour
 			break;
 		}
 		}
-		if (this.gc.multiplayerMode && markerType != "NonQuestObject" && markerType != "NonQuestAgent" && this.gc.levelType != "HomeBase")
+		if (this.gc.streamingWorld)
+		{
+			base.StartCoroutine(this.StartQuestMarkers(component, component2, component3, questMarkerText));
+		}
+		else if (this.gc.multiplayerMode && markerType != "NonQuestObject" && markerType != "NonQuestAgent" && this.gc.levelType != "HomeBase")
 		{
 			base.StartCoroutine(this.StartQuestMarkers(component, component2, component3, questMarkerText));
 		}
@@ -3239,7 +3384,7 @@ public class Quests : MonoBehaviour
 				{
 					if (myQuest.reward1.invItemName != "TwitchMystery")
 					{
-						myAgent.inventory.dontPlayPickupSound = true;
+						myAgent.inventory.DontPlayPickupSounds(true);
 						if (!flag)
 						{
 							if (myQuest.reward1 != null)
@@ -3262,6 +3407,7 @@ public class Quests : MonoBehaviour
 								myAgent.inventory.AddItem(myQuest.reward2.invItemName, myQuest.reward2.invItemCount);
 							}
 						}
+						myAgent.inventory.DontPlayPickupSounds(false);
 					}
 					else if ((this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)) && !this.gc.multiplayerMode)
 					{

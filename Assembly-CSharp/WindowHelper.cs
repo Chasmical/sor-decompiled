@@ -16,8 +16,16 @@ public class WindowHelper : ObjectReal
 		this.noInterest = true;
 		this.noShadow = true;
 		this.dontRecycleOrDestroy = true;
-		base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
-		this.objectSprite.GetComponent<BoxCollider2D>().size = Vector2.zero;
+		BoxCollider2D component = base.GetComponent<BoxCollider2D>();
+		BoxCollider2D component2 = this.objectSprite.GetComponent<BoxCollider2D>();
+		if (component.size != new Vector2(0.64f, 0.64f))
+		{
+			component.size = new Vector2(0.64f, 0.64f);
+		}
+		if (component2.size != Vector2.zero)
+		{
+			component2.GetComponent<BoxCollider2D>().size = Vector2.zero;
+		}
 	}
 
 	public override void RevertAllVars()

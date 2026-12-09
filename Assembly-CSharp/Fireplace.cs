@@ -50,8 +50,11 @@ public class Fireplace : ObjectReal
 			{
 				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.4f, base.transform.position.z);
 			}
-			this.objectCollider.size = new Vector2(0.64f, 0.24f);
-			this.objectCollider.offset = new Vector2(0f, 0.04f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.size = new Vector2(0.64f, 0.24f);
+				this.objectCollider.offset = new Vector2(0f, 0.04f);
+			}
 		}
 		if (!this.ora.hasParticleEffect)
 		{

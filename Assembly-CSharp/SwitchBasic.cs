@@ -46,8 +46,14 @@ public class SwitchBasic : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.switchOn = false;
-		this.countdownSwitch = false;
+		if (this.switchOn)
+		{
+			this.switchOn = false;
+		}
+		if (this.countdownSwitch)
+		{
+			this.countdownSwitch = false;
+		}
 		this.countdownSwitchToggled = false;
 		this.setCountdown = false;
 		base.CancelInvoke();
@@ -83,7 +89,7 @@ public class SwitchBasic : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

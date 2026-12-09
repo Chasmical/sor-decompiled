@@ -29,7 +29,10 @@ public class AmbientObject : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.ambientAudioForObject = string.Empty;
+		if (this.ambientAudioForObject != string.Empty)
+		{
+			this.ambientAudioForObject = string.Empty;
+		}
 	}
 
 	protected override void Awake()

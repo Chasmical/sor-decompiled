@@ -85,9 +85,18 @@ public class Laser : ObjectReal
 		base.RevertAllVars();
 		this.laserEmitter = null;
 		this.laserEmitter2 = null;
-		this.laserEmitterID = NetworkInstanceId.Invalid;
-		this.laserEmitter2ID = NetworkInstanceId.Invalid;
-		this.laserScale = Vector3.zero;
+		if (this.laserEmitterID != NetworkInstanceId.Invalid)
+		{
+			this.laserEmitterID = NetworkInstanceId.Invalid;
+		}
+		if (this.laserEmitter2ID != NetworkInstanceId.Invalid)
+		{
+			this.laserEmitter2ID = NetworkInstanceId.Invalid;
+		}
+		if (this.laserScale != Vector3.zero)
+		{
+			this.laserScale = Vector3.zero;
+		}
 		this.clientFoundLaserEmitters = false;
 		this.tripLaserWaiting = false;
 		base.StopAllCoroutines();

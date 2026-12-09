@@ -5,8 +5,8 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Sprite/tk2dStaticSpriteBatcher")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
+[RequireComponent(typeof(MeshFilter))]
 public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuild
 {
 	public static int CURRENT_VERSION = 3;

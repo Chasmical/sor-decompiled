@@ -64,10 +64,19 @@ public class ATMMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.didSpitOutMoney = false;
-		this.readyForDelivery = false;
+		if (this.didSpitOutMoney)
+		{
+			this.didSpitOutMoney = false;
+		}
+		if (this.readyForDelivery)
+		{
+			this.readyForDelivery = false;
+		}
 		this.destroyingItem = false;
-		this.collectedPart = false;
+		if (this.collectedPart)
+		{
+			this.collectedPart = false;
+		}
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -99,7 +108,7 @@ public class ATMMachine : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

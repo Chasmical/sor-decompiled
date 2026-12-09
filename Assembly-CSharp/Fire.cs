@@ -67,8 +67,6 @@ public class Fire : PlayfieldObject
 
 	public bool getOut;
 
-	public static List<Agent> recentlyHitAgents;
-
 	public int wallOwner;
 
 	public int wallStartingChunk;
@@ -223,7 +221,6 @@ public class Fire : PlayfieldObject
 		this.wallOwner = -1;
 		this.wallStartingChunk = -1;
 		this.numOwnChecks = 0;
-		Fire.recentlyHitAgents = new List<Agent>();
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		this.curPosition = this.tr.position;
 		this.originalLocation = this.tr.position;
@@ -749,10 +746,10 @@ public class Fire : PlayfieldObject
 					}
 					else
 					{
-						if (!Fire.recentlyHitAgents.Contains(component))
+						if (!this.gc.recentlyHitAgents.Contains(component))
 						{
 							component.Damage(this);
-							this.gc.StartCoroutine(this.gc.FireRecentlyHit(component));
+							this.gc.StartCoroutine(this.gc.RecentlyHitAgent(component, 0.5f));
 						}
 						this.gc.audioHandler.Play(component, "Singe");
 						component.movement.KnockBackSameForEveryone(this.go, 75f, this);

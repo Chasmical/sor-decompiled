@@ -31,7 +31,10 @@ public class WasteBasket : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.itemPlanted = false;
+		if (this.itemPlanted)
+		{
+			this.itemPlanted = false;
+		}
 	}
 
 	protected override void Awake()

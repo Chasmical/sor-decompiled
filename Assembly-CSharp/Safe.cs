@@ -39,7 +39,10 @@ public class Safe : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.locked = true;
+		if (!this.locked)
+		{
+			this.locked = true;
+		}
 		this.distributedKey = null;
 	}
 

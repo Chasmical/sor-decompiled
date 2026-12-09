@@ -37,7 +37,10 @@ public class Jukebox : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.jukeboxPlaying = false;
+		if (this.jukeboxPlaying)
+		{
+			this.jukeboxPlaying = false;
+		}
 		this.jukeboxDanger = null;
 		base.StopAllCoroutines();
 	}

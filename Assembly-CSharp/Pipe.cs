@@ -56,7 +56,10 @@ public class Pipe : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.state = 0;
+		if (this.state != 0)
+		{
+			this.state = 0;
+		}
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastPipeFire = 0f;
 		this.timeSinceLastPathChange = 0f;
@@ -67,7 +70,10 @@ public class Pipe : ObjectReal
 		this.stepCount = 0;
 		base.StopAllCoroutines();
 		this.dangerHelper.RevertAllVars();
-		this.pathingHelper.RevertAllVars();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RevertAllVars();
+		}
 	}
 
 	protected override void Awake()
@@ -76,6 +82,10 @@ public class Pipe : ObjectReal
 		this.SetVars();
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		if (this.gc.streamingWorld)
+		{
+			this.pathingHelper.gameObject.SetActive(false);
+		}
 	}
 
 	public override void RecycleAwake()
@@ -83,7 +93,10 @@ public class Pipe : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.dangerHelper.RecycleAwake();
-		this.pathingHelper.RecycleAwake();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RecycleAwake();
+		}
 	}
 
 	protected override void Start()
@@ -102,7 +115,7 @@ public class Pipe : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -217,32 +230,38 @@ public class Pipe : ObjectReal
 		}
 		if (this.myBlocker == null)
 		{
-			float num2 = 5f;
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num2);
-			if (base.direction == "S")
+			if (!this.gc.streamingWorld)
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num2 / 2f);
+				float num2 = 5f;
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num2);
+				if (base.direction == "S")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num2 / 2f);
+				}
+				else if (base.direction == "N")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num2 / 2f);
+				}
+				else if (base.direction == "E")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num2 / 2f, this.tr.position.y);
+				}
+				else if (base.direction == "W")
+				{
+					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num2, this.tr.position.y);
+				}
+				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+				this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 			}
-			else if (base.direction == "N")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num2 / 2f);
-			}
-			else if (base.direction == "E")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num2 / 2f, this.tr.position.y);
-			}
-			else if (base.direction == "W")
-			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num2, this.tr.position.y);
-			}
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}
 		else
 		{
 			Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
-			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			if (!this.gc.streamingWorld)
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			}
 			if (base.direction == "N")
 			{
 				danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
@@ -272,8 +291,11 @@ public class Pipe : ObjectReal
 			danger.GetComponent<GraphUpdateScene>().setTag = 0;
 			danger.GetComponent<GraphUpdateScene>().Apply();
 			danger.curPosition = danger.tr.position;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			if (!this.gc.streamingWorld)
+			{
+				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
+				this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			}
 		}
 	}
 
@@ -451,8 +473,11 @@ public class Pipe : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
 		if (this.dangerHelper.danger != null)
 		{
 			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)

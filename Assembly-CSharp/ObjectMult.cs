@@ -754,6 +754,30 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcDestroyWall;
 
+	private static int kRpcRpcBuildWall;
+
+	private static int kCmdCmdBuildWall;
+
+	private static int kRpcRpcRemoveWall;
+
+	private static int kCmdCmdRemoveWall;
+
+	private static int kRpcRpcBuildFloor;
+
+	private static int kCmdCmdBuildFloor;
+
+	private static int kRpcRpcRemoveFloor;
+
+	private static int kCmdCmdRemoveFloor;
+
+	private static int kRpcRpcBuildObject;
+
+	private static int kCmdCmdBuildObject;
+
+	private static int kRpcRpcRemoveObject;
+
+	private static int kCmdCmdRemoveObject;
+
 	private static int kRpcRpcSpillLiquid;
 
 	private static int kRpcRpcSpillOoze;
@@ -847,6 +871,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kCmdCmdRetrieveLoadLevelStuff5;
 
 	private static int kTargetRpcTargetRetrieveLoadLevelStuff5;
+
+	private static int kTargetRpcTargetRetrieveLoadLevelStuff5Streaming;
 
 	private static int kTargetRpcTargetGotAllQuests;
 
@@ -1016,6 +1042,28 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcSetMindControlOpponentNull;
 
+	private static int kRpcRpcStreamingLoadChunkWorldDataWallObject;
+
+	private static int kRpcRpcStreamingLoadChunkWorldDataWall;
+
+	private static int kRpcRpcStreamingLoadChunkWorldDataFloor;
+
+	private static int kRpcRpcStreamingLoadChunkWorldDataObject;
+
+	private static int kRpcRpcStreamingLoadChunkWorldDataAgent;
+
+	private static int kRpcRpcStreamingLoadChunkWorldDataItem;
+
+	private static int kRpcRpcStreamingLoadChunkWorldDataLight;
+
+	private static int kRpcRpcStreamingLoadChunkWorldDataUnmodified;
+
+	private static int kCmdCmdStreamingLoadChunkWorldData;
+
+	private static int kRpcRpcStreamingLoadedChunk;
+
+	private static int kRpcRpcStreamingDestroyedChunk;
+
 	private static int kRpcRpcCantPressGameplayButtons;
 
 	private static int kRpcRpcClearPlayerData;
@@ -1056,51 +1104,186 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public new void RevertAllVars()
 	{
-		this.oma.hostPlayer = false;
-		this.oma.NetworkequippedWeapon = string.Empty;
-		this.oma.equippedArmor = 0;
-		this.oma.equippedArmorHead = 0;
-		this.oma.NetworkemployerID = NetworkInstanceId.Invalid;
-		this.oma.previousEmployerID = NetworkInstanceId.Invalid;
-		this.oma.NetworkfollowingID = NetworkInstanceId.Invalid;
-		this.oma.previousFollowingID = NetworkInstanceId.Invalid;
-		this.oma.NetworkopponentID = NetworkInstanceId.Invalid;
-		this.oma.previousOpponentID = NetworkInstanceId.Invalid;
-		this.oma.ownerID = 0;
-		this.oma.previousOwnerID = 0;
-		this.oma.ghost = false;
-		this.oma.previousGhost = false;
-		this.oma.frozen = false;
-		this.oma.previousFrozen = false;
-		this.oma.burnt = false;
-		this.oma.previousBurnt = false;
-		this.oma.shrunk = false;
-		this.oma.previousShrunk = false;
-		this.oma.job = 0;
-		this.oma.previousJob = jobType.None;
-		this.oma.prisoner = 0;
-		this.oma.previousPrisoner = 0;
-		this.oma.skinColor = 0;
-		this.oma.hairColor = 0;
-		this.oma.hairType = 0;
-		this.oma.facialHairType = 0;
-		this.oma.questStatus1 = 0;
-		this.oma.previousQuestStatus1 = string.Empty;
-		this.oma.questStatus2 = 0;
-		this.oma.previousQuestStatus2 = string.Empty;
-		this.oma.questStatus3 = 0;
-		this.oma.previousQuestStatus3 = string.Empty;
-		this.oma.questStatus4 = 0;
-		this.oma.previousQuestStatus4 = string.Empty;
-		this.oma.hasKey = false;
-		this.oma.hasSafeCombination = false;
-		this.oma.hasQuestItem = false;
-		this.oma.hasAttacked = false;
-		this.oma.rescuingForQuest = false;
-		this.oma.modProtectsProperty = 0;
-		this.oma.mustBeGuilty = false;
-		this.oma.mustBeInnocent = false;
-		this.oma.rioter = false;
+		if (this.oma.hostPlayer)
+		{
+			this.oma.hostPlayer = false;
+		}
+		if (this.oma.equippedWeapon != string.Empty)
+		{
+			this.oma.NetworkequippedWeapon = string.Empty;
+		}
+		if (this.oma.equippedArmor != 0)
+		{
+			this.oma.equippedArmor = 0;
+		}
+		if (this.oma.equippedArmorHead != 0)
+		{
+			this.oma.equippedArmorHead = 0;
+		}
+		if (this.oma.employerID != NetworkInstanceId.Invalid)
+		{
+			this.oma.NetworkemployerID = NetworkInstanceId.Invalid;
+		}
+		if (this.oma.previousEmployerID != NetworkInstanceId.Invalid)
+		{
+			this.oma.previousEmployerID = NetworkInstanceId.Invalid;
+		}
+		if (this.oma.followingID != NetworkInstanceId.Invalid)
+		{
+			this.oma.NetworkfollowingID = NetworkInstanceId.Invalid;
+		}
+		if (this.oma.previousFollowingID != NetworkInstanceId.Invalid)
+		{
+			this.oma.previousFollowingID = NetworkInstanceId.Invalid;
+		}
+		if (this.oma.opponentID != NetworkInstanceId.Invalid)
+		{
+			this.oma.NetworkopponentID = NetworkInstanceId.Invalid;
+		}
+		if (this.oma.previousOpponentID != NetworkInstanceId.Invalid)
+		{
+			this.oma.previousOpponentID = NetworkInstanceId.Invalid;
+		}
+		if (this.oma.ownerID != 0)
+		{
+			this.oma.ownerID = 0;
+		}
+		if (this.oma.previousOwnerID != 0)
+		{
+			this.oma.previousOwnerID = 0;
+		}
+		if (this.oma.ghost)
+		{
+			this.oma.ghost = false;
+		}
+		if (this.oma.previousGhost)
+		{
+			this.oma.previousGhost = false;
+		}
+		if (this.oma.frozen)
+		{
+			this.oma.frozen = false;
+		}
+		if (this.oma.previousFrozen)
+		{
+			this.oma.previousFrozen = false;
+		}
+		if (this.oma.burnt)
+		{
+			this.oma.burnt = false;
+		}
+		if (this.oma.previousBurnt)
+		{
+			this.oma.previousBurnt = false;
+		}
+		if (this.oma.shrunk)
+		{
+			this.oma.shrunk = false;
+		}
+		if (this.oma.previousShrunk)
+		{
+			this.oma.previousShrunk = false;
+		}
+		if (this.oma.job != 0)
+		{
+			this.oma.job = 0;
+		}
+		if (this.oma.previousJob != jobType.None)
+		{
+			this.oma.previousJob = jobType.None;
+		}
+		if (this.oma.prisoner != 0)
+		{
+			this.oma.prisoner = 0;
+		}
+		if (this.oma.previousPrisoner != 0)
+		{
+			this.oma.previousPrisoner = 0;
+		}
+		if (this.oma.skinColor != 0)
+		{
+			this.oma.skinColor = 0;
+		}
+		if (this.oma.hairColor != 0)
+		{
+			this.oma.hairColor = 0;
+		}
+		if (this.oma.hairType != 0)
+		{
+			this.oma.hairType = 0;
+		}
+		if (this.oma.facialHairType != 0)
+		{
+			this.oma.facialHairType = 0;
+		}
+		if (this.oma.questStatus1 != 0)
+		{
+			this.oma.questStatus1 = 0;
+		}
+		if (this.oma.previousQuestStatus1 != string.Empty)
+		{
+			this.oma.previousQuestStatus1 = string.Empty;
+		}
+		if (this.oma.questStatus2 != 0)
+		{
+			this.oma.questStatus2 = 0;
+		}
+		if (this.oma.previousQuestStatus2 != string.Empty)
+		{
+			this.oma.previousQuestStatus2 = string.Empty;
+		}
+		if (this.oma.questStatus3 != 0)
+		{
+			this.oma.questStatus3 = 0;
+		}
+		if (this.oma.previousQuestStatus3 != string.Empty)
+		{
+			this.oma.previousQuestStatus3 = string.Empty;
+		}
+		if (this.oma.questStatus4 != 0)
+		{
+			this.oma.questStatus4 = 0;
+		}
+		if (this.oma.previousQuestStatus4 != string.Empty)
+		{
+			this.oma.previousQuestStatus4 = string.Empty;
+		}
+		if (this.oma.hasKey)
+		{
+			this.oma.hasKey = false;
+		}
+		if (this.oma.hasSafeCombination)
+		{
+			this.oma.hasSafeCombination = false;
+		}
+		if (this.oma.hasQuestItem)
+		{
+			this.oma.hasQuestItem = false;
+		}
+		if (this.oma.hasAttacked)
+		{
+			this.oma.hasAttacked = false;
+		}
+		if (this.oma.rescuingForQuest)
+		{
+			this.oma.rescuingForQuest = false;
+		}
+		if (this.oma.modProtectsProperty != 0)
+		{
+			this.oma.modProtectsProperty = 0;
+		}
+		if (this.oma.mustBeGuilty)
+		{
+			this.oma.mustBeGuilty = false;
+		}
+		if (this.oma.mustBeInnocent)
+		{
+			this.oma.mustBeInnocent = false;
+		}
+		if (this.oma.rioter)
+		{
+			this.oma.rioter = false;
+		}
 		this.previousKnockedOut = false;
 		this.previousArrested = false;
 		this.previousChargingSpecialLunge = false;
@@ -1131,71 +1314,230 @@ public class ObjectMult : ObjectMultPlayfield
 		this.didSetRelPlayer4 = false;
 		this.oma.NetworkrandomSeedLetter = string.Empty;
 		this.oma.NetworkrandomSeedNum = 0;
-		this.oma.clientDifficulty = 0;
-		this.oma.curLevel = 0;
-		this.oma.curLevelEndless = 0;
-		this.oma.levelFeeling = 0;
-		this.oma.levelType = 0;
-		this.oma.hasTracks = false;
-		this.oma.quickGame = false;
+		if (this.oma.clientDifficulty != 0)
+		{
+			this.oma.clientDifficulty = 0;
+		}
+		if (this.oma.curLevel != 0)
+		{
+			this.oma.curLevel = 0;
+		}
+		if (this.oma.curLevelEndless != 0)
+		{
+			this.oma.curLevelEndless = 0;
+		}
+		if (this.oma.levelFeeling != 0)
+		{
+			this.oma.levelFeeling = 0;
+		}
+		if (this.oma.levelType != 0)
+		{
+			this.oma.levelType = 0;
+		}
+		if (this.oma.hasTracks)
+		{
+			this.oma.hasTracks = false;
+		}
+		if (this.oma.quickGame)
+		{
+			this.oma.quickGame = false;
+		}
 		this.oma.NetworkserverVersion = string.Empty;
-		this.oma.pvp = false;
-		this.oma.serverInitiallyFull = false;
-		this.oma.notReadyToEnterLevel = false;
-		this.oma.finishedLevel = false;
+		if (this.oma.pvp)
+		{
+			this.oma.pvp = false;
+		}
+		if (this.oma.serverInitiallyFull)
+		{
+			this.oma.serverInitiallyFull = false;
+		}
+		if (this.oma.notReadyToEnterLevel)
+		{
+			this.oma.notReadyToEnterLevel = false;
+		}
+		if (this.oma.finishedLevel)
+		{
+			this.oma.finishedLevel = false;
+		}
 		this.oma.NetworkmultPos = Vector2.zero;
-		this.oma.hidden = false;
-		this.oma.sittingDir = 0;
-		this.oma.didAsk = false;
-		this.oma.clockTime = 0;
-		this.oma.relPlayer2 = 0;
-		this.oma.relPlayer3 = 0;
-		this.oma.relPlayer4 = 0;
-		this.oma.bodyColor = 0;
+		if (this.oma.hidden)
+		{
+			this.oma.hidden = false;
+		}
+		if (this.oma.sittingDir != 0)
+		{
+			this.oma.sittingDir = 0;
+		}
+		if (this.oma.didAsk)
+		{
+			this.oma.didAsk = false;
+		}
+		if (this.oma.clockTime != 0)
+		{
+			this.oma.clockTime = 0;
+		}
+		if (this.oma.relPlayer2 != 0)
+		{
+			this.oma.relPlayer2 = 0;
+		}
+		if (this.oma.relPlayer3 != 0)
+		{
+			this.oma.relPlayer3 = 0;
+		}
+		if (this.oma.relPlayer4 != 0)
+		{
+			this.oma.relPlayer4 = 0;
+		}
+		if (this.oma.bodyColor != 0)
+		{
+			this.oma.bodyColor = 0;
+		}
 		this.oma.NetworkbodyType = string.Empty;
-		this.oma.legsColor = 0;
-		this.oma.eyesType = 0;
-		this.oma.eyesColor = 0;
-		this.oma.startingHeadPiece = 0;
+		if (this.oma.legsColor != 0)
+		{
+			this.oma.legsColor = 0;
+		}
+		if (this.oma.eyesType != 0)
+		{
+			this.oma.eyesType = 0;
+		}
+		if (this.oma.eyesColor != 0)
+		{
+			this.oma.eyesColor = 0;
+		}
+		if (this.oma.startingHeadPiece != 0)
+		{
+			this.oma.startingHeadPiece = 0;
+		}
 		this.oma.NetworkrealName = string.Empty;
-		this.oma.effectsOnSpawn = false;
+		if (this.oma.effectsOnSpawn)
+		{
+			this.oma.effectsOnSpawn = false;
+		}
 		this.oma.NetworkgameCode = string.Empty;
-		this.oma.levelTheme = -1;
+		if (this.oma.levelTheme != -1)
+		{
+			this.oma.levelTheme = -1;
+		}
 		this.oma.NetworkbigQuestObjectCount = 0;
-		this.oma.bigQuestObjectCountTotal = 0;
+		if (this.oma.bigQuestObjectCountTotal != 0)
+		{
+			this.oma.bigQuestObjectCountTotal = 0;
+		}
 		this.oma.NetworkbigQuestTarget1 = string.Empty;
 		this.oma.NetworkbigQuestTarget2 = string.Empty;
-		this.oma.continues = 0;
+		if (this.oma.continues != 0)
+		{
+			this.oma.continues = 0;
+		}
 		this.oma.NetworkoriginalName = string.Empty;
-		this.oma.hasMayorBadge = false;
-		this.oma.secretWerewolf = false;
-		this.oma.assassinTarget = false;
-		this.oma.assassinTargetExtra = false;
-		this.oma.offeredOfficeDrone = false;
-		this.oma.cantDoMoreTasks = false;
-		this.oma.endingCrowdAgent = 0;
-		this.oma.mayorTurnover = 0;
-		this.oma.defaultGoalCode = 0;
-		this.oma.superSpecialAbility = false;
-		this.oma.equippedSpecialAbility = 0;
-		this.oma.diminutive = false;
+		if (this.oma.hasMayorBadge)
+		{
+			this.oma.hasMayorBadge = false;
+		}
+		if (this.oma.secretWerewolf)
+		{
+			this.oma.secretWerewolf = false;
+		}
+		if (this.oma.assassinTarget)
+		{
+			this.oma.assassinTarget = false;
+		}
+		if (this.oma.assassinTargetExtra)
+		{
+			this.oma.assassinTargetExtra = false;
+		}
+		if (this.oma.offeredOfficeDrone)
+		{
+			this.oma.offeredOfficeDrone = false;
+		}
+		if (this.oma.cantDoMoreTasks)
+		{
+			this.oma.cantDoMoreTasks = false;
+		}
+		if (this.oma.endingCrowdAgent != 0)
+		{
+			this.oma.endingCrowdAgent = 0;
+		}
+		if (this.oma.mayorTurnover != 0)
+		{
+			this.oma.mayorTurnover = 0;
+		}
+		if (this.oma.defaultGoalCode != 0)
+		{
+			this.oma.defaultGoalCode = 0;
+		}
+		if (this.oma.superSpecialAbility)
+		{
+			this.oma.superSpecialAbility = false;
+		}
+		if (this.oma.equippedSpecialAbility != 0)
+		{
+			this.oma.equippedSpecialAbility = 0;
+		}
+		if (this.oma.diminutive)
+		{
+			this.oma.diminutive = false;
+		}
 		this.oma.previousDiminutive = false;
-		this.oma.shirtless = false;
+		if (this.oma.shirtless)
+		{
+			this.oma.shirtless = false;
+		}
 		this.oma.previousShirtless = false;
-		this.oma.pantsless = false;
+		if (this.oma.pantsless)
+		{
+			this.oma.pantsless = false;
+		}
 		this.oma.previousPantsless = false;
-		this.oma.offeredDrink = false;
-		this.oma.defaultSwimming = false;
-		this.oma.networkTransformOff = false;
-		this.oma.secretShapeShifter = false;
-		this.oma.explosiveStimulatorRunning = false;
-		this.oma.emptyInventoryPickpocket = false;
-		this.oma.shookDown = false;
-		this.oma.bodyGuarded = false;
-		this.oma.hasCourierPackage = false;
-		this.oma.previouslyHadCourierPackage = false;
-		this.oma.guardTarget = false;
-		this.oma.mindControlled = false;
+		if (this.oma.offeredDrink)
+		{
+			this.oma.offeredDrink = false;
+		}
+		if (this.oma.defaultSwimming)
+		{
+			this.oma.defaultSwimming = false;
+		}
+		if (this.oma.networkTransformOff)
+		{
+			this.oma.networkTransformOff = false;
+		}
+		if (this.oma.secretShapeShifter)
+		{
+			this.oma.secretShapeShifter = false;
+		}
+		if (this.oma.explosiveStimulatorRunning)
+		{
+			this.oma.explosiveStimulatorRunning = false;
+		}
+		if (this.oma.emptyInventoryPickpocket)
+		{
+			this.oma.emptyInventoryPickpocket = false;
+		}
+		if (this.oma.shookDown)
+		{
+			this.oma.shookDown = false;
+		}
+		if (this.oma.bodyGuarded)
+		{
+			this.oma.bodyGuarded = false;
+		}
+		if (this.oma.hasCourierPackage)
+		{
+			this.oma.hasCourierPackage = false;
+		}
+		if (this.oma.previouslyHadCourierPackage)
+		{
+			this.oma.previouslyHadCourierPackage = false;
+		}
+		if (this.oma.guardTarget)
+		{
+			this.oma.guardTarget = false;
+		}
+		if (this.oma.mindControlled)
+		{
+			this.oma.mindControlled = false;
+		}
 		this.previousEmployerID = NetworkInstanceId.Invalid;
 		this.previousFollowingID = NetworkInstanceId.Invalid;
 		this.previousOpponentID = NetworkInstanceId.Invalid;
@@ -4554,7 +4896,7 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			if (this.gc.serverPlayer)
 			{
-				Debug.Log(string.Concat(new object[] { "RpcSpawnExplosion normal ", myExplosion.explosionNetID, " - ", myExplosion.mustHitOnServer }));
+				Debug.Log(string.Concat(new object[] { "RpcSpawnExplosion normal ", myExplosion.explosionNetID, " - ", myExplosion.mustHitOnServer, " - ", myExplosion.agent }));
 				if (myExplosion.agent != null)
 				{
 					this.CallRpcSpawnExplosion(myExplosion.agent.objectNetID, myExplosion.tr.position, b, myExplosion.immediateHit, myExplosion.explosionNetID, myExplosion.mustHitOnServer, myExplosion.mustSpawnOnClients);
@@ -4650,7 +4992,6 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		Agent agent = null;
 		bool flag = false;
-		Debug.Log("RpcSpawnExplosion " + explosionNetID);
 		if (agentID != NetworkInstanceId.Invalid)
 		{
 			GameObject gameObject = ClientScene.FindLocalObject(agentID);
@@ -4663,6 +5004,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 			}
 		}
+		Debug.Log(string.Concat(new object[] { "RpcSpawnExplosion ", explosionNetID, " - ", agent }));
 		for (int i = 0; i < this.gc.explosionList.Count; i++)
 		{
 			if (this.gc.explosionList[i].explosionNetID == explosionNetID)
@@ -7089,8 +7431,8 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.agent.agentName = "UpperCruster";
 		}
-		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = this.agent.agentName;
-		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = true;
+		this.gc.networkManagerB.nextCharacter[this.agent.playerColor - 1] = this.agent.agentName;
+		this.gc.networkManagerB.nextCharacterSuperSpecial[this.agent.playerColor - 1] = true;
 	}
 
 	[Command]
@@ -7724,11 +8066,26 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.agent.statusEffects.ExplodeAfterDeathChecks();
 			}
+			if (this.gc.serverPlayer)
+			{
+				for (int j = 0; j < this.gc.agentList.Count; j++)
+				{
+					if (this.gc.agentList[j].challengedToFightAgent == this.agent)
+					{
+						this.gc.agentList[j].challengedToFight = 0;
+						this.gc.agentList[j].challengedToFightAgentID = 0;
+						this.gc.agentList[j].challengedToFightAgent = null;
+						this.gc.agentList[j].SetFollowing(null);
+						this.gc.agentList[j].relationships.SetRelHate(this.agent, 0);
+						this.gc.agentList[j].relationships.SetRel(this.agent, "Neutral");
+					}
+				}
+			}
 		}
 		this.agent.killedOnClient = false;
-		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 		{
-			Agent agent2 = this.gc.playerAgentList[j];
+			Agent agent2 = this.gc.playerAgentList[k];
 			if (agent2.localPlayer && agent2.interactionHelper.isActiveAndEnabled)
 			{
 				agent2.interactionHelper.StartCoroutine(agent2.interactionHelper.RefreshMe());
@@ -8548,11 +8905,11 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				if (objectPos.Length == wallPos.Length)
 				{
-					this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], true, this.agent, burntDown, makeNoise, true, agent);
+					this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], true, this.agent, burntDown, makeNoise, true, agent, false);
 				}
 				else
 				{
-					this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, Vector3.zero, true, this.agent, burntDown, makeNoise, true, agent);
+					this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, Vector3.zero, true, this.agent, burntDown, makeNoise, true, agent, false);
 				}
 			}
 			catch
@@ -8597,11 +8954,11 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					if (objectPos.Length == wallPos.Length)
 					{
-						this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], false, null, burntDown, makeNoise, true, agent);
+						this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], false, null, burntDown, makeNoise, true, agent, false);
 					}
 					else
 					{
-						this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, Vector3.zero, false, null, burntDown, makeNoise, true, agent);
+						this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, Vector3.zero, false, null, burntDown, makeNoise, true, agent, false);
 					}
 				}
 				catch
@@ -8626,6 +8983,192 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 			}
 			this.gc.tileInfo.destroyingWallRpc = false;
+		}
+	}
+
+	public void BuildWall(Vector2 pos)
+	{
+		if (this.gc.multiplayerMode && (this.gc.serverPlayer || this.agent.localPlayer))
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcBuildWall(pos);
+			}
+			else
+			{
+				this.CallCmdBuildWall(pos);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcBuildWall(Vector2 pos)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.gc.buildMode.BuildWall(pos, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdBuildWall(Vector2 pos)
+	{
+		this.gc.buildMode.BuildWall(pos, this.agent);
+	}
+
+	public void RemoveWall(Vector2 pos)
+	{
+		if (this.gc.multiplayerMode && (this.gc.serverPlayer || this.agent.localPlayer))
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcRemoveWall(pos);
+			}
+			else
+			{
+				this.CallCmdRemoveWall(pos);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcRemoveWall(Vector2 pos)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.gc.buildMode.RemoveWall(pos, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdRemoveWall(Vector2 pos)
+	{
+		this.gc.buildMode.RemoveWall(pos, this.agent);
+	}
+
+	public void BuildFloor(Vector2 pos)
+	{
+		if (this.gc.multiplayerMode && (this.gc.serverPlayer || this.agent.localPlayer))
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcBuildFloor(pos);
+			}
+			else
+			{
+				this.CallCmdBuildFloor(pos);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcBuildFloor(Vector2 pos)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.gc.buildMode.BuildFloor(pos, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdBuildFloor(Vector2 pos)
+	{
+		this.gc.buildMode.BuildFloor(pos, this.agent);
+	}
+
+	public void RemoveFloor(Vector2 pos)
+	{
+		if (this.gc.multiplayerMode && (this.gc.serverPlayer || this.agent.localPlayer))
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcRemoveFloor(pos);
+			}
+			else
+			{
+				this.CallCmdRemoveFloor(pos);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcRemoveFloor(Vector2 pos)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.gc.buildMode.RemoveFloor(pos, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdRemoveFloor(Vector2 pos)
+	{
+		this.gc.buildMode.RemoveFloor(pos, this.agent);
+	}
+
+	public void BuildObject(Vector2 pos, string objectName)
+	{
+		if (this.gc.multiplayerMode && (this.gc.serverPlayer || this.agent.localPlayer))
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcBuildObject(pos, objectName);
+			}
+			else
+			{
+				this.CallCmdBuildObject(pos, objectName);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcBuildObject(Vector2 pos, string objectName)
+	{
+		if (this.gc.serverPlayer || !this.agent.localPlayer)
+		{
+		}
+	}
+
+	[Command]
+	public void CmdBuildObject(Vector2 pos, string objectName)
+	{
+		this.gc.buildMode.BuildObject(pos, objectName, this.agent);
+	}
+
+	public void RemoveObject(ObjectReal myObject)
+	{
+		if (this.gc.multiplayerMode && (this.gc.serverPlayer || this.agent.localPlayer))
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcRemoveObject(myObject.objectNetID);
+			}
+			else
+			{
+				this.CallCmdRemoveObject(myObject.objectNetID);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcRemoveObject(NetworkInstanceId objectNetID)
+	{
+		if (this.gc.serverPlayer || !this.agent.localPlayer)
+		{
+		}
+	}
+
+	[Command]
+	public void CmdRemoveObject(NetworkInstanceId objectNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectNetID);
+		if (gameObject != null)
+		{
+			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			if (component != null)
+			{
+				this.gc.buildMode.RemoveObject(component, this.agent);
+			}
 		}
 	}
 
@@ -9857,6 +10400,10 @@ public class ObjectMult : ObjectMultPlayfield
 					text = this.gc.nameDB.GetName("Chat_Welcome_PS4", "Interface");
 				}
 			}
+			else if (this.gc.usingUWP || this.gc.usingUWPFake)
+			{
+				text = this.gc.nameDB.GetName("Chat_Welcome_UWP", "Interface");
+			}
 			else
 			{
 				text = this.gc.nameDB.GetName("Chat_Welcome", "Interface");
@@ -9907,7 +10454,7 @@ public class ObjectMult : ObjectMultPlayfield
 			break;
 		}
 		case "/invite":
-			if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && this.gc.steamGog.Initialized())
+			if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && !this.gc.usingUWP && !this.gc.usingUWPFake && this.gc.steamGog.Initialized())
 			{
 				if (this.gc.usingGalaxy)
 				{
@@ -10080,7 +10627,7 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.KickPlayer(myMessage, true);
 		}
-		else if (myMessage.Contains("/invite ") && this.gc.usingGalaxy && !this.gc.usingGog)
+		else if (myMessage.Contains("/invite ") && this.gc.usingGalaxy && !this.gc.usingGog && !this.gc.usingUWP && !this.gc.usingUWPFake)
 		{
 			bool flag3 = false;
 			for (int n = 0; n < SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagAll); n++)
@@ -10089,7 +10636,7 @@ public class ObjectMult : ObjectMultPlayfield
 				if (myMessage.ToLower().Contains(friendPersonaName2.ToLower()))
 				{
 					CSteamID friendByIndex2 = SteamFriends.GetFriendByIndex(n, EFriendFlags.k_EFriendFlagAll);
-					string text4 = "lobby_" + this.gc.networkManagerExtra.myLobby.ToString();
+					string text4 = "lobby_" + this.gc.networkManagerB.myLobby.ToString();
 					SteamFriends.InviteUserToGame(friendByIndex2, text4);
 					flag3 = true;
 					Debug.Log("Invite: " + friendPersonaName2 + " - " + text4);
@@ -10121,7 +10668,7 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 					if (csteamID.m_SteamID != 0UL)
 					{
-						string text5 = "lobby_" + this.gc.networkManagerExtra.myLobby.ToString();
+						string text5 = "lobby_" + this.gc.networkManagerB.myLobby.ToString();
 						SteamFriends.InviteUserToGame(csteamID, text5);
 						string friendPersonaName3 = SteamFriends.GetFriendPersonaName(csteamID);
 						flag3 = true;
@@ -10245,15 +10792,15 @@ public class ObjectMult : ObjectMultPlayfield
 			agent.clientQuitting = true;
 			if (isBanned)
 			{
-				for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
+				for (int j = 0; j < this.gc.networkManagerB.agentListSolid.Count; j++)
 				{
-					if (this.gc.networkManagerExtra.agentListSolid[j] == agent)
+					if (this.gc.networkManagerB.agentListSolid[j] == agent)
 					{
 						try
 						{
-							if (!this.gc.sessionDataBig.banList.Contains(this.gc.networkManagerExtra.networkConnectionList[j].address))
+							if (!this.gc.sessionDataBig.banList.Contains(this.gc.networkManagerB.networkConnectionList[j].address))
 							{
-								this.gc.sessionDataBig.banList.Add(this.gc.networkManagerExtra.networkConnectionList[j].address);
+								this.gc.sessionDataBig.banList.Add(this.gc.networkManagerB.networkConnectionList[j].address);
 							}
 							break;
 						}
@@ -10276,11 +10823,11 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				agent.clientBeingKicked = true;
 			}
-			for (int k = 0; k < this.gc.networkManagerExtra.agentListSolid.Count; k++)
+			for (int k = 0; k < this.gc.networkManagerB.agentListSolid.Count; k++)
 			{
-				if (this.gc.networkManagerExtra.agentListSolid[k] == agent)
+				if (this.gc.networkManagerB.agentListSolid[k] == agent)
 				{
-					this.gc.networkManagerExtra.DisconnectReal(k);
+					this.gc.networkManagerB.DisconnectReal(k);
 					break;
 				}
 			}
@@ -10318,11 +10865,11 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				agent.clientBeingKicked = true;
 			}
-			for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
+			for (int j = 0; j < this.gc.networkManagerB.agentListSolid.Count; j++)
 			{
-				if (this.gc.networkManagerExtra.agentListSolid[j] == agent)
+				if (this.gc.networkManagerB.agentListSolid[j] == agent)
 				{
-					this.gc.networkManagerExtra.DisconnectReal(j);
+					this.gc.networkManagerB.DisconnectReal(j);
 					break;
 				}
 			}
@@ -11216,7 +11763,7 @@ public class ObjectMult : ObjectMultPlayfield
 	public void RetrieveLoadLevelStuff(NetworkConnection conn)
 	{
 		int num = 0;
-		if (this.gc.networkManagerExtra.waitingForClientsToExitLevel)
+		if (this.gc.networkManagerB.waitingForClientsToExitLevel)
 		{
 			this.agent.multExitedLevel = true;
 		}
@@ -11325,7 +11872,7 @@ public class ObjectMult : ObjectMultPlayfield
 				"TargetRetrieveLoadLevelStuff: ",
 				conn,
 				" - ",
-				this.gc.networkManagerExtra.networkConnectionList[this.agent.playerColor - 1],
+				this.gc.networkManagerB.networkConnectionList[this.agent.playerColor - 1],
 				" - ",
 				this.agent
 			}));
@@ -11432,7 +11979,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.playerUniqueID
 		}));
 		int num = 0;
-		if (this.gc.networkManagerExtra.waitingForClientsToExitLevel)
+		if (this.gc.networkManagerB.waitingForClientsToExitLevel)
 		{
 			this.agent.multExitedLevel = true;
 		}
@@ -11582,18 +12129,43 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			array5[m] = this.gc.challenges[m];
 		}
-		this.CallTargetRetrieveLoadLevelStuff5(base.connectionToClient, array, array2, array3, array4, array5, userSetSeed, charactersExceed, this.gc.sessionData.stockPrice, this.gc.loadLevel.hasLakes);
+		if (this.gc.streamingWorld)
+		{
+			int[] array6 = new int[this.gc.streamingWorldController.chunksLoaded.Count];
+			Vector2[] array7 = new Vector2[this.gc.streamingWorldController.chunksLoaded.Count];
+			for (int n = 0; n < this.gc.streamingWorldController.chunksLoaded.Count; n++)
+			{
+				array6[n] = this.gc.streamingWorldController.chunksLoaded[n].chunkID;
+				array7[n] = this.gc.streamingWorldController.chunksLoaded[n].worldChunkPos;
+			}
+			this.CallTargetRetrieveLoadLevelStuff5Streaming(base.connectionToClient, array, array2, array3, array4, array5, userSetSeed, charactersExceed, this.gc.sessionData.stockPrice, this.gc.loadLevel.hasLakes, array6, array7);
+		}
+		else
+		{
+			this.CallTargetRetrieveLoadLevelStuff5(base.connectionToClient, array, array2, array3, array4, array5, userSetSeed, charactersExceed, this.gc.sessionData.stockPrice, this.gc.loadLevel.hasLakes);
+		}
 	}
 
 	[TargetRpc]
 	public void TargetRetrieveLoadLevelStuff5(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
+	{
+		this.RetrieveLoadLevelStuff5_1(targetConnection, simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice, hasLakes, null, null);
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveLoadLevelStuff5Streaming(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes, int[] chunkIDArray, Vector2[] worldChunkPosArray)
+	{
+		this.RetrieveLoadLevelStuff5_1(targetConnection, simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice, hasLakes, chunkIDArray, worldChunkPosArray);
+	}
+
+	public void RetrieveLoadLevelStuff5_1(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes, int[] chunkIDArray, Vector2[] worldChunkPosArray)
 	{
 		Debug.Log("TARGETRETRIEVELOADLEVELSTUFF " + this.gc.serverPlayer);
 		if (this.gc.serverPlayer)
 		{
 			return;
 		}
-		base.StartCoroutine(this.RetrieveLoadLevelStuff5(simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice, hasLakes));
+		base.StartCoroutine(this.RetrieveLoadLevelStuff5(simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice, hasLakes, chunkIDArray, worldChunkPosArray));
 	}
 
 	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
@@ -11619,7 +12191,7 @@ public class ObjectMult : ObjectMultPlayfield
 			base.StartCoroutine(this.RetrieveGameState2(gameState));
 			for (int i = 0; i < destroyedWallArray.Length; i++)
 			{
-				this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false, false, true, null);
+				this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false, false, true, null, false);
 			}
 			for (int j = 0; j < lakeArray.Length; j++)
 			{
@@ -11724,9 +12296,12 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff3 (2) - ", gameState, " - ", destroyedWallArray.Length }));
 			this.gotGameState = true;
 			base.StartCoroutine(this.RetrieveGameState2(gameState));
-			for (int i = 0; i < destroyedWallArray.Length; i++)
+			if (!this.gc.streamingWorld)
 			{
-				this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false, false, true, null);
+				for (int i = 0; i < destroyedWallArray.Length; i++)
+				{
+					this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false, false, true, null, false);
+				}
 			}
 			for (int j = 0; j < lakeArray.Length; j++)
 			{
@@ -11783,17 +12358,20 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.tileInfo.SpillOoze(new Vector2(oozeArray[k].x * 0.64f, oozeArray[k].y * 0.64f));
 			}
-			for (int l = 0; l < doorPositionsArray.Length; l++)
+			if (!this.gc.streamingWorld)
 			{
-				this.gc.loadLevel.ClearDoorWindowWalls("Door", doorPositionsArray[l].x, doorPositionsArray[l].y);
-			}
-			for (int m = 0; m < windowPositionsNSArray.Length; m++)
-			{
-				this.gc.loadLevel.ClearDoorWindowWalls("WindowNS", windowPositionsNSArray[m].x, windowPositionsNSArray[m].y);
-			}
-			for (int n = 0; n < windowPositionsEWArray.Length; n++)
-			{
-				this.gc.loadLevel.ClearDoorWindowWalls("WindowEW", windowPositionsEWArray[n].x, windowPositionsEWArray[n].y);
+				for (int l = 0; l < doorPositionsArray.Length; l++)
+				{
+					this.gc.loadLevel.ClearDoorWindowWalls("Door", doorPositionsArray[l].x, doorPositionsArray[l].y);
+				}
+				for (int m = 0; m < windowPositionsNSArray.Length; m++)
+				{
+					this.gc.loadLevel.ClearDoorWindowWalls("WindowNS", windowPositionsNSArray[m].x, windowPositionsNSArray[m].y);
+				}
+				for (int n = 0; n < windowPositionsEWArray.Length; n++)
+				{
+					this.gc.loadLevel.ClearDoorWindowWalls("WindowEW", windowPositionsEWArray[n].x, windowPositionsEWArray[n].y);
+				}
 			}
 			this.setupRetrieveLoadLevelStuff4 = true;
 			this.CallCmdRetrieveLoadLevelStuff5();
@@ -11802,7 +12380,7 @@ public class ObjectMult : ObjectMultPlayfield
 		yield break;
 	}
 
-	private IEnumerator RetrieveLoadLevelStuff5(string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
+	private IEnumerator RetrieveLoadLevelStuff5(string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes, int[] chunkIDArray, Vector2[] worldChunkPosArray)
 	{
 		if (!this.gotLoadLevelStuff5)
 		{
@@ -11819,33 +12397,50 @@ public class ObjectMult : ObjectMultPlayfield
 				yield return null;
 			}
 			Debug.Log("RetrieveLoadLevelStuff5 (2) - ");
-			if (!this.gc.clientControlling)
+			if (this.gc.streamingWorld)
 			{
-				for (int i = 0; i < simpleObjectArray.Length; i++)
+				for (int i = 0; i < chunkIDArray.Length; i++)
 				{
-					this.gc.tileInfo.simpleObjects.Add(simpleObjectArray[i]);
+					if (!this.gc.streamingWorldController.clientLoadedChunkIDs.Contains(chunkIDArray[i]))
+					{
+						this.gc.streamingWorldController.clientLoadedChunkIDs.Add(chunkIDArray[i]);
+					}
 				}
-				for (int j = 0; j < simpleObjectPositionArray.Length; j++)
+				for (int j = 0; j < worldChunkPosArray.Length; j++)
 				{
-					this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[j]);
+					if (!this.gc.streamingWorldController.clientLoadedChunkPositions.Contains(worldChunkPosArray[j]))
+					{
+						this.gc.streamingWorldController.clientLoadedChunkPositions.Add(worldChunkPosArray[j]);
+					}
 				}
 			}
-			for (int k = 0; k < bushShakingArray.Length; k++)
+			else if (!this.gc.clientControlling)
 			{
-				this.gc.tileInfo.bushShakingPositions.Add(bushShakingArray[k]);
+				for (int k = 0; k < simpleObjectArray.Length; k++)
+				{
+					this.gc.tileInfo.simpleObjects.Add(simpleObjectArray[k]);
+				}
+				for (int l = 0; l < simpleObjectPositionArray.Length; l++)
+				{
+					this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[l]);
+				}
 			}
-			for (int l = 0; l < lightsOffArray.Length; l++)
+			for (int m = 0; m < bushShakingArray.Length; m++)
 			{
-				this.gc.tileInfo.TurnOffLights(lightsOffArray[l], true);
+				this.gc.tileInfo.bushShakingPositions.Add(bushShakingArray[m]);
+			}
+			for (int n = 0; n < lightsOffArray.Length; n++)
+			{
+				this.gc.tileInfo.TurnOffLights(lightsOffArray[n], true);
 			}
 			this.gc.sessionDataBig.challenges.Clear();
 			this.gc.sessionDataBig.originalChallenges.Clear();
-			for (int m = 0; m < challengesArray.Length; m++)
+			for (int num = 0; num < challengesArray.Length; num++)
 			{
-				if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[m]))
+				if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[num]))
 				{
-					this.gc.challenges.Add(challengesArray[m]);
-					this.gc.originalChallenges.Add(challengesArray[m]);
+					this.gc.challenges.Add(challengesArray[num]);
+					this.gc.originalChallenges.Add(challengesArray[num]);
 					this.gc.sessionDataBig.challenges = this.gc.challenges;
 					this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 				}
@@ -13149,7 +13744,7 @@ public class ObjectMult : ObjectMultPlayfield
 						{
 							if (this.gc.playerAgentList[i].playerColor != 0)
 							{
-								this.gc.networkManagerExtra.networkConnectionList[this.gc.playerAgentList[i].playerColor - 1].Disconnect();
+								this.gc.networkManagerB.networkConnectionList[this.gc.playerAgentList[i].playerColor - 1].Disconnect();
 							}
 							fiveMoreSeconds = true;
 						}
@@ -13181,7 +13776,7 @@ public class ObjectMult : ObjectMultPlayfield
 					{
 						if (this.gc.playerAgentList[j].oma.notReadyToEnterLevel && this.gc.playerAgentList[j].playerColor != 0)
 						{
-							this.gc.networkManagerExtra.networkConnectionList[this.gc.playerAgentList[j].playerColor - 1].Disconnect();
+							this.gc.networkManagerB.networkConnectionList[this.gc.playerAgentList[j].playerColor - 1].Disconnect();
 						}
 					}
 					catch
@@ -13210,7 +13805,7 @@ public class ObjectMult : ObjectMultPlayfield
 					{
 						if (this.gc.playerAgentList[k].oma.notReadyToEnterLevel && this.gc.playerAgentList[k].playerColor != 0)
 						{
-							this.gc.networkManagerExtra.networkConnectionList[this.gc.playerAgentList[k].playerColor - 1].Disconnect();
+							this.gc.networkManagerB.networkConnectionList[this.gc.playerAgentList[k].playerColor - 1].Disconnect();
 						}
 					}
 					catch
@@ -13254,8 +13849,8 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					this.agent.multNextCharacter = characterName;
 				}
-				this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-				this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = this.gc.unlocks.isBigQuestCompleted(characterName);
+				this.gc.networkManagerB.nextCharacter[this.agent.playerColor - 1] = characterName;
+				this.gc.networkManagerB.nextCharacterSuperSpecial[this.agent.playerColor - 1] = this.gc.unlocks.isBigQuestCompleted(characterName);
 				if (characterName == "Custom")
 				{
 					string[] array = new string[this.gc.sessionDataBig.customData1.traits.Count];
@@ -13342,8 +13937,8 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.agent.multNextCharacter = characterName;
 		}
-		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = superSpecial;
+		this.gc.networkManagerB.nextCharacter[this.agent.playerColor - 1] = characterName;
+		this.gc.networkManagerB.nextCharacterSuperSpecial[this.agent.playerColor - 1] = superSpecial;
 		this.CallRpcLoadSavedClient(characterName, traitArray, statusEffectArray, invItemArray);
 	}
 
@@ -13376,8 +13971,8 @@ public class ObjectMult : ObjectMultPlayfield
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.agent.multNextCharacter = characterName;
-			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = finishedBigQuest;
+			this.gc.networkManagerB.nextCharacter[this.agent.playerColor - 1] = characterName;
+			this.gc.networkManagerB.nextCharacterSuperSpecial[this.agent.playerColor - 1] = finishedBigQuest;
 			this.CallRpcCharacterSelected(characterName, finishedBigQuest);
 		}
 	}
@@ -13388,7 +13983,7 @@ public class ObjectMult : ObjectMultPlayfield
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.agent.multNextCharacter = characterName;
-			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+			this.gc.networkManagerB.nextCharacter[this.agent.playerColor - 1] = characterName;
 			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray, strength, endurance, accuracy, speed, bigQuest);
 		}
 	}
@@ -13398,8 +13993,8 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
-			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = finishedBigQuest;
+			this.gc.networkManagerB.nextCharacter[this.agent.playerColor - 1] = characterName;
+			this.gc.networkManagerB.nextCharacterSuperSpecial[this.agent.playerColor - 1] = finishedBigQuest;
 			this.CallRpcCharacterSelected(characterName, finishedBigQuest);
 		}
 	}
@@ -13409,7 +14004,7 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
-			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+			this.gc.networkManagerB.nextCharacter[this.agent.playerColor - 1] = characterName;
 			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, null, strength, endurance, accuracy, speed, bigQuest);
 		}
 	}
@@ -13875,7 +14470,7 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 				}
 			}
-			if (this.gc.playerAgentList.Count != this.gc.networkManagerExtra.FindNumPlayers())
+			if (this.gc.playerAgentList.Count != this.gc.networkManagerB.FindNumPlayers())
 			{
 				everyoneDied = 0;
 			}
@@ -14117,11 +14712,11 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.playerUniqueID
 		}));
 		this.agent.clientQuitting = true;
-		for (int i = 0; i < this.gc.networkManagerExtra.agentListSolid.Count; i++)
+		for (int i = 0; i < this.gc.networkManagerB.agentListSolid.Count; i++)
 		{
-			if (this.gc.networkManagerExtra.agentListSolid[i] == this.agent)
+			if (this.gc.networkManagerB.agentListSolid[i] == this.agent)
 			{
-				this.gc.networkManagerExtra.DisconnectReal(i);
+				this.gc.networkManagerB.DisconnectReal(i);
 				break;
 			}
 		}
@@ -14504,6 +15099,554 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	public void StreamingLoadChunkWorldData(int chunkPosX, int chunkPosY, int chunkID)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				Vector3 vector = new Vector3((float)chunkPosX, (float)chunkPosY, (float)chunkID);
+				bool flag = false;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (!this.gc.playerAgentList[i].streamingLoadChunkWorldDataList.Contains(vector))
+					{
+						flag = true;
+						break;
+					}
+				}
+				if (flag)
+				{
+					string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+					if (this.gc.saveLoadStreaming.allWorldDataWall.ContainsKey(text) && this.gc.saveLoadStreaming.allWorldDataObject.ContainsKey(text))
+					{
+						WorldDataWall worldDataWall = this.gc.saveLoadStreaming.allWorldDataWall[text];
+						int[] array = new int[worldDataWall.xList.Count];
+						int[] array2 = new int[worldDataWall.yList.Count];
+						bool[] array3 = new bool[worldDataWall.destroyedList.Count];
+						wallMaterialType[] array4 = new wallMaterialType[worldDataWall.wallTypeList.Count];
+						for (int j = 0; j < worldDataWall.xList.Count; j++)
+						{
+							array[j] = worldDataWall.xList[j];
+						}
+						for (int k = 0; k < worldDataWall.yList.Count; k++)
+						{
+							array2[k] = worldDataWall.yList[k];
+						}
+						for (int l = 0; l < worldDataWall.destroyedList.Count; l++)
+						{
+							array3[l] = worldDataWall.destroyedList[l];
+						}
+						for (int m = 0; m < worldDataWall.wallTypeList.Count; m++)
+						{
+							array4[m] = worldDataWall.wallTypeList[m];
+						}
+						WorldDataObject worldDataObject = this.gc.saveLoadStreaming.allWorldDataObject[text];
+						int[] array5 = new int[worldDataObject.xList.Count];
+						int[] array6 = new int[worldDataObject.yList.Count];
+						bool[] array7 = new bool[worldDataObject.destroyedList.Count];
+						int[] array8 = new int[worldDataObject.damageTotalList.Count];
+						for (int n = 0; n < worldDataObject.xList.Count; n++)
+						{
+							array5[n] = worldDataObject.xList[n];
+						}
+						for (int num = 0; num < worldDataObject.yList.Count; num++)
+						{
+							array6[num] = worldDataObject.yList[num];
+						}
+						for (int num2 = 0; num2 < worldDataObject.destroyedList.Count; num2++)
+						{
+							array7[num2] = worldDataObject.destroyedList[num2];
+						}
+						for (int num3 = 0; num3 < worldDataObject.damageTotalList.Count; num3++)
+						{
+							array8[num3] = worldDataObject.damageTotalList[num3];
+						}
+						this.CallRpcStreamingLoadChunkWorldDataWallObject(chunkPosX, chunkPosY, chunkID, array, array2, array3, array4, array5, array6, array7, array8);
+					}
+					else if (this.gc.saveLoadStreaming.allWorldDataWall.ContainsKey(text))
+					{
+						WorldDataWall worldDataWall2 = this.gc.saveLoadStreaming.allWorldDataWall[text];
+						int[] array9 = new int[worldDataWall2.xList.Count];
+						int[] array10 = new int[worldDataWall2.yList.Count];
+						bool[] array11 = new bool[worldDataWall2.destroyedList.Count];
+						wallMaterialType[] array12 = new wallMaterialType[worldDataWall2.wallTypeList.Count];
+						for (int num4 = 0; num4 < worldDataWall2.xList.Count; num4++)
+						{
+							array9[num4] = worldDataWall2.xList[num4];
+						}
+						for (int num5 = 0; num5 < worldDataWall2.yList.Count; num5++)
+						{
+							array10[num5] = worldDataWall2.yList[num5];
+						}
+						for (int num6 = 0; num6 < worldDataWall2.destroyedList.Count; num6++)
+						{
+							array11[num6] = worldDataWall2.destroyedList[num6];
+						}
+						for (int num7 = 0; num7 < worldDataWall2.wallTypeList.Count; num7++)
+						{
+							array12[num7] = worldDataWall2.wallTypeList[num7];
+						}
+						this.CallRpcStreamingLoadChunkWorldDataWall(chunkPosX, chunkPosY, chunkID, array9, array10, array11, array12);
+					}
+					else if (this.gc.saveLoadStreaming.allWorldDataObject.ContainsKey(text))
+					{
+						WorldDataObject worldDataObject2 = this.gc.saveLoadStreaming.allWorldDataObject[text];
+						int[] array13 = new int[worldDataObject2.xList.Count];
+						int[] array14 = new int[worldDataObject2.yList.Count];
+						bool[] array15 = new bool[worldDataObject2.destroyedList.Count];
+						int[] array16 = new int[worldDataObject2.damageTotalList.Count];
+						for (int num8 = 0; num8 < worldDataObject2.xList.Count; num8++)
+						{
+							array13[num8] = worldDataObject2.xList[num8];
+						}
+						for (int num9 = 0; num9 < worldDataObject2.yList.Count; num9++)
+						{
+							array14[num9] = worldDataObject2.yList[num9];
+						}
+						for (int num10 = 0; num10 < worldDataObject2.destroyedList.Count; num10++)
+						{
+							array15[num10] = worldDataObject2.destroyedList[num10];
+						}
+						for (int num11 = 0; num11 < worldDataObject2.damageTotalList.Count; num11++)
+						{
+							array16[num11] = worldDataObject2.damageTotalList[num11];
+						}
+						this.CallRpcStreamingLoadChunkWorldDataObject(chunkPosX, chunkPosY, chunkID, array13, array14, array15, array16);
+					}
+					else
+					{
+						this.CallRpcStreamingLoadChunkWorldDataUnmodified(chunkPosX, chunkPosY, chunkID);
+					}
+					if (this.gc.saveLoadStreaming.allWorldDataFloor.ContainsKey(text))
+					{
+						WorldDataFloor worldDataFloor = this.gc.saveLoadStreaming.allWorldDataFloor[text];
+						int[] array17 = new int[worldDataFloor.xList.Count];
+						int[] array18 = new int[worldDataFloor.yList.Count];
+						bool[] array19 = new bool[worldDataFloor.destroyedList.Count];
+						floorMaterialType[] array20 = new floorMaterialType[worldDataFloor.floorTypeList.Count];
+						for (int num12 = 0; num12 < worldDataFloor.xList.Count; num12++)
+						{
+							array17[num12] = worldDataFloor.xList[num12];
+						}
+						for (int num13 = 0; num13 < worldDataFloor.yList.Count; num13++)
+						{
+							array18[num13] = worldDataFloor.yList[num13];
+						}
+						for (int num14 = 0; num14 < worldDataFloor.destroyedList.Count; num14++)
+						{
+							array19[num14] = worldDataFloor.destroyedList[num14];
+						}
+						for (int num15 = 0; num15 < worldDataFloor.floorTypeList.Count; num15++)
+						{
+							array20[num15] = worldDataFloor.floorTypeList[num15];
+						}
+						this.CallRpcStreamingLoadChunkWorldDataFloor(chunkPosX, chunkPosY, chunkID, array17, array18, array19, array20);
+					}
+					if (this.gc.saveLoadStreaming.allWorldDataAgent.ContainsKey(text))
+					{
+					}
+					if (this.gc.saveLoadStreaming.allWorldDataLight.ContainsKey(text))
+					{
+					}
+					if (this.gc.saveLoadStreaming.allWorldDataItem.ContainsKey(text))
+					{
+					}
+					for (int num16 = 0; num16 < this.gc.playerAgentList.Count; num16++)
+					{
+						if (!this.gc.playerAgentList[num16].streamingLoadChunkWorldDataList.Contains(vector))
+						{
+							this.gc.playerAgentList[num16].streamingLoadChunkWorldDataList.Add(vector);
+						}
+					}
+				}
+			}
+			else
+			{
+				string text2 = chunkPosX.ToString() + "," + chunkPosY.ToString();
+				if (!this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text2))
+				{
+					this.CallCmdStreamingLoadChunkWorldData(chunkPosX, chunkPosY);
+				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataWallObject(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, wallMaterialType[] wallTypeArray, int[] xArray2, int[] yArray2, bool[] destroyedArray2, int[] damageTotalArray2)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.LoadChunkWorldDataWall(chunkPosX, chunkPosY, chunkID, xArray, yArray, destroyedArray, wallTypeArray);
+			this.LoadChunkWorldDataObject(chunkPosX, chunkPosY, chunkID, xArray2, yArray2, destroyedArray2, damageTotalArray2);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataWall(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, wallMaterialType[] wallTypeArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.LoadChunkWorldDataWall(chunkPosX, chunkPosY, chunkID, xArray, yArray, destroyedArray, wallTypeArray);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataFloor(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, floorMaterialType[] floorTypeArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.LoadChunkWorldDataFloor(chunkPosX, chunkPosY, chunkID, xArray, yArray, destroyedArray, floorTypeArray);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataObject(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, int[] damageTotalArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.LoadChunkWorldDataObject(chunkPosX, chunkPosY, chunkID, xArray, yArray, destroyedArray, damageTotalArray);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataAgent(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] deadArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.LoadChunkWorldDataAgent(chunkPosX, chunkPosY, chunkID, xArray, yArray, deadArray);
+		}
+	}
+
+	public void LoadChunkWorldDataWall(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, wallMaterialType[] wallTypeArray)
+	{
+		string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+		WorldDataWall worldDataWall = new WorldDataWall();
+		if (this.gc.saveLoadStreaming.allWorldDataWall.ContainsKey(text))
+		{
+			worldDataWall = this.gc.saveLoadStreaming.allWorldDataWall[text];
+		}
+		else
+		{
+			this.gc.saveLoadStreaming.allWorldDataWall[text] = worldDataWall;
+		}
+		WorldDataUnmodified worldDataUnmodified = new WorldDataUnmodified();
+		if (this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text))
+		{
+			worldDataUnmodified = this.gc.saveLoadStreaming.allWorldDataUnmodified[text];
+		}
+		else
+		{
+			this.gc.saveLoadStreaming.allWorldDataUnmodified[text] = worldDataUnmodified;
+		}
+		worldDataUnmodified.chunkID = chunkID;
+		List<int> list = new List<int>();
+		List<int> list2 = new List<int>();
+		List<bool> list3 = new List<bool>();
+		List<wallMaterialType> list4 = new List<wallMaterialType>();
+		for (int i = 0; i < xArray.Length; i++)
+		{
+			list.Add(xArray[i]);
+		}
+		for (int j = 0; j < yArray.Length; j++)
+		{
+			list2.Add(yArray[j]);
+		}
+		for (int k = 0; k < destroyedArray.Length; k++)
+		{
+			list3.Add(destroyedArray[k]);
+		}
+		for (int l = 0; l < wallTypeArray.Length; l++)
+		{
+			list4.Add(wallTypeArray[l]);
+		}
+		worldDataWall.xList = list;
+		worldDataWall.yList = list2;
+		worldDataWall.destroyedList = list3;
+		worldDataWall.wallTypeList = list4;
+	}
+
+	public void LoadChunkWorldDataFloor(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, floorMaterialType[] floorTypeArray)
+	{
+		string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+		WorldDataFloor worldDataFloor = new WorldDataFloor();
+		if (this.gc.saveLoadStreaming.allWorldDataFloor.ContainsKey(text))
+		{
+			worldDataFloor = this.gc.saveLoadStreaming.allWorldDataFloor[text];
+		}
+		else
+		{
+			this.gc.saveLoadStreaming.allWorldDataFloor[text] = worldDataFloor;
+		}
+		WorldDataUnmodified worldDataUnmodified = new WorldDataUnmodified();
+		if (this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text))
+		{
+			worldDataUnmodified = this.gc.saveLoadStreaming.allWorldDataUnmodified[text];
+		}
+		else
+		{
+			this.gc.saveLoadStreaming.allWorldDataUnmodified[text] = worldDataUnmodified;
+		}
+		worldDataUnmodified.chunkID = chunkID;
+		List<int> list = new List<int>();
+		List<int> list2 = new List<int>();
+		List<bool> list3 = new List<bool>();
+		List<floorMaterialType> list4 = new List<floorMaterialType>();
+		for (int i = 0; i < xArray.Length; i++)
+		{
+			list.Add(xArray[i]);
+		}
+		for (int j = 0; j < yArray.Length; j++)
+		{
+			list2.Add(yArray[j]);
+		}
+		for (int k = 0; k < destroyedArray.Length; k++)
+		{
+			list3.Add(destroyedArray[k]);
+		}
+		for (int l = 0; l < floorTypeArray.Length; l++)
+		{
+			list4.Add(floorTypeArray[l]);
+		}
+		worldDataFloor.xList = list;
+		worldDataFloor.yList = list2;
+		worldDataFloor.destroyedList = list3;
+		worldDataFloor.floorTypeList = list4;
+	}
+
+	public void LoadChunkWorldDataObject(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, int[] damageTotalArray)
+	{
+		string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+		WorldDataObject worldDataObject = new WorldDataObject();
+		if (this.gc.saveLoadStreaming.allWorldDataObject.ContainsKey(text))
+		{
+			worldDataObject = this.gc.saveLoadStreaming.allWorldDataObject[text];
+		}
+		else
+		{
+			this.gc.saveLoadStreaming.allWorldDataObject[text] = worldDataObject;
+		}
+		WorldDataUnmodified worldDataUnmodified = new WorldDataUnmodified();
+		if (this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text))
+		{
+			worldDataUnmodified = this.gc.saveLoadStreaming.allWorldDataUnmodified[text];
+		}
+		else
+		{
+			this.gc.saveLoadStreaming.allWorldDataUnmodified[text] = worldDataUnmodified;
+		}
+		worldDataUnmodified.chunkID = chunkID;
+		List<int> list = new List<int>();
+		List<int> list2 = new List<int>();
+		List<bool> list3 = new List<bool>();
+		List<int> list4 = new List<int>();
+		for (int i = 0; i < xArray.Length; i++)
+		{
+			list.Add(xArray[i]);
+		}
+		for (int j = 0; j < yArray.Length; j++)
+		{
+			list2.Add(yArray[j]);
+		}
+		for (int k = 0; k < destroyedArray.Length; k++)
+		{
+			list3.Add(destroyedArray[k]);
+		}
+		for (int l = 0; l < damageTotalArray.Length; l++)
+		{
+			list4.Add(damageTotalArray[l]);
+		}
+		worldDataObject.xList = list;
+		worldDataObject.yList = list2;
+		worldDataObject.destroyedList = list3;
+		worldDataObject.damageTotalList = list4;
+	}
+
+	public void LoadChunkWorldDataAgent(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] deadArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+			WorldDataAgent worldDataAgent = new WorldDataAgent();
+			if (this.gc.saveLoadStreaming.allWorldDataAgent.ContainsKey(text))
+			{
+				worldDataAgent = this.gc.saveLoadStreaming.allWorldDataAgent[text];
+			}
+			else
+			{
+				this.gc.saveLoadStreaming.allWorldDataAgent[text] = worldDataAgent;
+			}
+			WorldDataUnmodified worldDataUnmodified = new WorldDataUnmodified();
+			if (this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text))
+			{
+				worldDataUnmodified = this.gc.saveLoadStreaming.allWorldDataUnmodified[text];
+			}
+			else
+			{
+				this.gc.saveLoadStreaming.allWorldDataUnmodified[text] = worldDataUnmodified;
+			}
+			worldDataUnmodified.chunkID = chunkID;
+			List<int> list = new List<int>();
+			List<int> list2 = new List<int>();
+			List<bool> list3 = new List<bool>();
+			for (int i = 0; i < xArray.Length; i++)
+			{
+				list.Add(xArray[i]);
+			}
+			for (int j = 0; j < yArray.Length; j++)
+			{
+				list2.Add(yArray[j]);
+			}
+			for (int k = 0; k < deadArray.Length; k++)
+			{
+				list3.Add(deadArray[k]);
+			}
+			worldDataAgent.xList = list;
+			worldDataAgent.yList = list2;
+			worldDataAgent.deadList = list3;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataItem(int chunkPosX, int chunkPosY, int chunkID, float[] xArray, float[] yArray, string[] itemNameArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+			WorldDataItem worldDataItem = new WorldDataItem();
+			if (this.gc.saveLoadStreaming.allWorldDataItem.ContainsKey(text))
+			{
+				worldDataItem = this.gc.saveLoadStreaming.allWorldDataItem[text];
+			}
+			else
+			{
+				this.gc.saveLoadStreaming.allWorldDataItem[text] = worldDataItem;
+			}
+			WorldDataUnmodified worldDataUnmodified = new WorldDataUnmodified();
+			if (this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text))
+			{
+				worldDataUnmodified = this.gc.saveLoadStreaming.allWorldDataUnmodified[text];
+			}
+			else
+			{
+				this.gc.saveLoadStreaming.allWorldDataUnmodified[text] = worldDataUnmodified;
+			}
+			worldDataUnmodified.chunkID = chunkID;
+			List<float> list = new List<float>();
+			List<float> list2 = new List<float>();
+			List<string> list3 = new List<string>();
+			for (int i = 0; i < xArray.Length; i++)
+			{
+				list.Add(xArray[i]);
+			}
+			for (int j = 0; j < yArray.Length; j++)
+			{
+				list2.Add(yArray[j]);
+			}
+			for (int k = 0; k < itemNameArray.Length; k++)
+			{
+				list3.Add(itemNameArray[k]);
+			}
+			worldDataItem.xList = list;
+			worldDataItem.yList = list2;
+			worldDataItem.itemNameList = list3;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataLight(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+			WorldDataLight worldDataLight = new WorldDataLight();
+			if (this.gc.saveLoadStreaming.allWorldDataLight.ContainsKey(text))
+			{
+				worldDataLight = this.gc.saveLoadStreaming.allWorldDataLight[text];
+			}
+			else
+			{
+				this.gc.saveLoadStreaming.allWorldDataLight[text] = worldDataLight;
+			}
+			WorldDataUnmodified worldDataUnmodified = new WorldDataUnmodified();
+			if (this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text))
+			{
+				worldDataUnmodified = this.gc.saveLoadStreaming.allWorldDataUnmodified[text];
+			}
+			else
+			{
+				this.gc.saveLoadStreaming.allWorldDataUnmodified[text] = worldDataUnmodified;
+			}
+			worldDataUnmodified.chunkID = chunkID;
+			List<int> list = new List<int>();
+			List<int> list2 = new List<int>();
+			List<bool> list3 = new List<bool>();
+			for (int i = 0; i < xArray.Length; i++)
+			{
+				list.Add(xArray[i]);
+			}
+			for (int j = 0; j < yArray.Length; j++)
+			{
+				list2.Add(yArray[j]);
+			}
+			for (int k = 0; k < destroyedArray.Length; k++)
+			{
+				list3.Add(destroyedArray[k]);
+			}
+			worldDataLight.xList = list;
+			worldDataLight.yList = list2;
+			worldDataLight.destroyedList = list3;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadChunkWorldDataUnmodified(int chunkPosX, int chunkPosY, int chunkID)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			string text = chunkPosX.ToString() + "," + chunkPosY.ToString();
+			if (!this.gc.saveLoadStreaming.allWorldDataUnmodified.ContainsKey(text))
+			{
+				WorldDataUnmodified worldDataUnmodified = new WorldDataUnmodified();
+				worldDataUnmodified.chunkID = chunkID;
+				this.gc.saveLoadStreaming.allWorldDataUnmodified[text] = worldDataUnmodified;
+			}
+		}
+	}
+
+	[Command]
+	public void CmdStreamingLoadChunkWorldData(int chunkPosX, int chunkPosY)
+	{
+		int chunkID = this.gc.streamingWorldController.GetChunkID(chunkPosX, chunkPosY);
+		this.StreamingLoadChunkWorldData(chunkPosX, chunkPosY, chunkID);
+	}
+
+	[ClientRpc]
+	public void RpcStreamingLoadedChunk(int chunkID, Vector2 chunkWorldPos)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			if (!this.gc.streamingWorldController.clientLoadedChunkIDs.Contains(chunkID))
+			{
+				this.gc.streamingWorldController.clientLoadedChunkIDs.Add(chunkID);
+			}
+			if (!this.gc.streamingWorldController.clientLoadedChunkPositions.Contains(chunkWorldPos))
+			{
+				this.gc.streamingWorldController.clientLoadedChunkPositions.Add(chunkWorldPos);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStreamingDestroyedChunk(int chunkID, Vector2 chunkWorldPos)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.streamingWorldController.clientLoadedChunkIDs.Remove(chunkID);
+			this.gc.streamingWorldController.clientLoadedChunkPositions.Remove(chunkWorldPos);
+		}
+	}
+
 	[ClientRpc]
 	public void RpcCantPressGameplayButtons(bool cantPress, string myType)
 	{
@@ -14821,9 +15964,9 @@ public class ObjectMult : ObjectMultPlayfield
 	public void CmdDontDisconnectMe(string playerUniqueID)
 	{
 		Debug.Log("Received DontDisconnect: " + playerUniqueID);
-		if (this.gc.networkManagerExtra.disconnectingIDs.Contains(playerUniqueID) && !this.gc.networkManagerExtra.dontDisconnectIDs.Contains(playerUniqueID))
+		if (this.gc.networkManagerB.disconnectingIDs.Contains(playerUniqueID) && !this.gc.networkManagerB.dontDisconnectIDs.Contains(playerUniqueID))
 		{
-			this.gc.networkManagerExtra.dontDisconnectIDs.Add(playerUniqueID);
+			this.gc.networkManagerB.dontDisconnectIDs.Add(playerUniqueID);
 		}
 	}
 
@@ -14868,24 +16011,24 @@ public class ObjectMult : ObjectMultPlayfield
 			" - ",
 			this.agent.playerUniqueID
 		}));
-		this.gc.networkManagerExtra.timeSinceLastPing[this.agent.playerColor - 1] = 0f;
+		this.gc.networkManagerB.timeSinceLastPing[this.agent.playerColor - 1] = 0f;
 		base.StartCoroutine(this.CheckTimeSinceLastPing2());
 	}
 
 	private IEnumerator CheckTimeSinceLastPing2()
 	{
 		int i = this.agent.playerColor - 1;
-		while (this.gc.networkManagerExtra.timeSinceLastPing[i] < (float)this.timeLimitForPing && this.gc.networkManagerExtra.timeSinceLastPing[i] >= 0f)
+		while (this.gc.networkManagerB.timeSinceLastPing[i] < (float)this.timeLimitForPing && this.gc.networkManagerB.timeSinceLastPing[i] >= 0f)
 		{
-			if (this.gc.loadComplete && !this.gc.networkManagerExtra.waitingForClientsToExitLevel && !this.gc.loadLevel.restartingGame && !this.gc.loadLevel.switchingLevel)
+			if (this.gc.loadComplete && !this.gc.networkManagerB.waitingForClientsToExitLevel && !this.gc.loadLevel.restartingGame && !this.gc.loadLevel.switchingLevel)
 			{
 				List<float> timeSinceLastPing;
 				int num;
-				(timeSinceLastPing = this.gc.networkManagerExtra.timeSinceLastPing)[num = i] = timeSinceLastPing[num] + Time.deltaTime;
+				(timeSinceLastPing = this.gc.networkManagerB.timeSinceLastPing)[num = i] = timeSinceLastPing[num] + Time.deltaTime;
 			}
 			yield return null;
 		}
-		if (this.gc.networkManagerExtra.timeSinceLastPing[i] >= 0f)
+		if (this.gc.networkManagerB.timeSinceLastPing[i] >= 0f)
 		{
 			try
 			{
@@ -14903,7 +16046,7 @@ public class ObjectMult : ObjectMultPlayfield
 					" - ",
 					this.agent.localPlayer,
 					" - ",
-					this.gc.networkManagerExtra.agentList[i],
+					this.gc.networkManagerB.agentList[i],
 					" - Too long since last ping, disconnecting"
 				}));
 			}
@@ -14929,17 +16072,17 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.agent.clientQuitting = true;
 			}
-			for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
+			for (int j = 0; j < this.gc.networkManagerB.agentListSolid.Count; j++)
 			{
-				if (this.agent == this.gc.networkManagerExtra.agentListSolid[j])
+				if (this.agent == this.gc.networkManagerB.agentListSolid[j])
 				{
-					this.gc.networkManagerExtra.DisconnectReal(j);
+					this.gc.networkManagerB.DisconnectReal(j);
 				}
 			}
 		}
 		else
 		{
-			this.gc.networkManagerExtra.timeSinceLastPing[i] = -1f;
+			this.gc.networkManagerB.timeSinceLastPing[i] = -1f;
 		}
 		yield break;
 	}
@@ -14949,7 +16092,7 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (this.agent.playerColor != 0)
 		{
-			this.gc.networkManagerExtra.timeSinceLastPing[this.agent.playerColor - 1] = 0f;
+			this.gc.networkManagerB.timeSinceLastPing[this.agent.playerColor - 1] = 0f;
 		}
 		this.timeLimitForPing = 20;
 	}
@@ -15496,7 +16639,7 @@ public class ObjectMult : ObjectMultPlayfield
 					{
 						this.agent.go.layer = 17;
 					}
-					if ((float)this.oma.healthMax != this.oma.previousHealthMax && !this.gc.loadComplete && !this.gc.serverPlayer && !this.agent.killerRobot && !this.agent.statusEffects.hasTrait("ActualGiant"))
+					if ((float)this.oma.healthMax != this.oma.previousHealthMax && (!this.gc.loadComplete || (this.gc.streamingWorld && this.agent.healthMax == 0f)) && !this.gc.serverPlayer && !this.agent.killerRobot && !this.agent.statusEffects.hasTrait("ActualGiant"))
 					{
 						this.oma.previousHealthMax = (float)this.oma.healthMax;
 						this.agent.healthMax = (float)this.oma.healthMax;
@@ -15505,7 +16648,7 @@ public class ObjectMult : ObjectMultPlayfield
 							this.agent.agentHealthBar.ChangeHealth();
 						}
 					}
-					if ((float)this.currentHealth != this.previousHealth && (!this.gc.loadComplete || this.agent.isPlayer != 0) && !this.gc.serverPlayer)
+					if ((float)this.currentHealth != this.previousHealth && (!this.gc.loadComplete || this.agent.isPlayer != 0 || (this.gc.streamingWorld && this.agent.health == 0f)) && !this.gc.serverPlayer)
 					{
 						this.previousHealth = (float)this.currentHealth;
 						this.agent.health = (float)this.currentHealth;
@@ -17886,6 +19029,66 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadNetworkId());
 	}
 
+	protected static void InvokeCmdCmdBuildWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBuildWall called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBuildWall(reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdRemoveWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRemoveWall called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRemoveWall(reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdBuildFloor(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBuildFloor called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBuildFloor(reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdRemoveFloor(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRemoveFloor called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRemoveFloor(reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdBuildObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBuildObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBuildObject(reader.ReadVector2(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdRemoveObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRemoveObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRemoveObject(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeCmdCmdSayDialogue(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -18384,6 +19587,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdRetrieveSyringes();
+	}
+
+	protected static void InvokeCmdCmdStreamingLoadChunkWorldData(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStreamingLoadChunkWorldData called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStreamingLoadChunkWorldData((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdOpenQuestSheet(NetworkBehaviour obj, NetworkReader reader)
@@ -21798,6 +23011,133 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdDestroyWall");
 	}
 
+	public void CallCmdBuildWall(Vector2 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBuildWall called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBuildWall(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBuildWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		base.SendCommandInternal(networkWriter, 0, "CmdBuildWall");
+	}
+
+	public void CallCmdRemoveWall(Vector2 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRemoveWall called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRemoveWall(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRemoveWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		base.SendCommandInternal(networkWriter, 0, "CmdRemoveWall");
+	}
+
+	public void CallCmdBuildFloor(Vector2 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBuildFloor called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBuildFloor(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBuildFloor);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		base.SendCommandInternal(networkWriter, 0, "CmdBuildFloor");
+	}
+
+	public void CallCmdRemoveFloor(Vector2 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRemoveFloor called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRemoveFloor(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRemoveFloor);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		base.SendCommandInternal(networkWriter, 0, "CmdRemoveFloor");
+	}
+
+	public void CallCmdBuildObject(Vector2 pos, string objectName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBuildObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBuildObject(pos, objectName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBuildObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		networkWriter.Write(objectName);
+		base.SendCommandInternal(networkWriter, 0, "CmdBuildObject");
+	}
+
+	public void CallCmdRemoveObject(NetworkInstanceId objectNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRemoveObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRemoveObject(objectNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRemoveObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdRemoveObject");
+	}
+
 	public void CallCmdSayDialogue(string type, bool importantText, NetworkInstanceId agentNetID)
 	{
 		if (!NetworkClient.active)
@@ -22887,6 +24227,28 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRetrieveSyringes);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		base.SendCommandInternal(networkWriter, 0, "CmdRetrieveSyringes");
+	}
+
+	public void CallCmdStreamingLoadChunkWorldData(int chunkPosX, int chunkPosY)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStreamingLoadChunkWorldData called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStreamingLoadChunkWorldData(chunkPosX, chunkPosY);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStreamingLoadChunkWorldData);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		base.SendCommandInternal(networkWriter, 0, "CmdStreamingLoadChunkWorldData");
 	}
 
 	public void CallCmdOpenQuestSheet()
@@ -23985,6 +25347,66 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadNetworkId());
 	}
 
+	protected static void InvokeRpcRpcBuildWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcBuildWall called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcBuildWall(reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcRemoveWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRemoveWall called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRemoveWall(reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcBuildFloor(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcBuildFloor called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcBuildFloor(reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcRemoveFloor(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRemoveFloor called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRemoveFloor(reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcBuildObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcBuildObject called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcBuildObject(reader.ReadVector2(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcRemoveObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRemoveObject called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRemoveObject(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeRpcRpcSpillLiquid(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -24685,6 +26107,106 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcSetMindControlOpponentNull();
 	}
 
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataWallObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataWallObject called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataWallObject((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArraywallMaterialType_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataWall called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataWall((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArraywallMaterialType_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataFloor(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataFloor called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataFloor((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayfloorMaterialType_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataObject called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataObject((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataAgent called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataAgent((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataItem called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataItem((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArraySingle_None(reader), GeneratedNetworkCode._ReadArraySingle_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataLight(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataLight called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataLight((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadChunkWorldDataUnmodified(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadChunkWorldDataUnmodified called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadChunkWorldDataUnmodified((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcStreamingLoadedChunk(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingLoadedChunk called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingLoadedChunk((int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcStreamingDestroyedChunk(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStreamingDestroyedChunk called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStreamingDestroyedChunk((int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
 	protected static void InvokeRpcRpcCantPressGameplayButtons(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -24873,6 +26395,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).TargetRetrieveLoadLevelStuff5(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadString(), reader.ReadBoolean(), reader.ReadSingle(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcTargetRetrieveLoadLevelStuff5Streaming(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff5Streaming called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff5Streaming(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadString(), reader.ReadBoolean(), reader.ReadSingle(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader));
 	}
 
 	protected static void InvokeRpcTargetGotAllQuests(NetworkBehaviour obj, NetworkReader reader)
@@ -26602,6 +28134,103 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyWall");
 	}
 
+	public void CallRpcBuildWall(Vector2 pos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcBuildWall called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcBuildWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		this.SendRPCInternal(networkWriter, 0, "RpcBuildWall");
+	}
+
+	public void CallRpcRemoveWall(Vector2 pos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRemoveWall called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRemoveWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		this.SendRPCInternal(networkWriter, 0, "RpcRemoveWall");
+	}
+
+	public void CallRpcBuildFloor(Vector2 pos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcBuildFloor called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcBuildFloor);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		this.SendRPCInternal(networkWriter, 0, "RpcBuildFloor");
+	}
+
+	public void CallRpcRemoveFloor(Vector2 pos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRemoveFloor called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRemoveFloor);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		this.SendRPCInternal(networkWriter, 0, "RpcRemoveFloor");
+	}
+
+	public void CallRpcBuildObject(Vector2 pos, string objectName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcBuildObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcBuildObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		networkWriter.Write(objectName);
+		this.SendRPCInternal(networkWriter, 0, "RpcBuildObject");
+	}
+
+	public void CallRpcRemoveObject(NetworkInstanceId objectNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRemoveObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRemoveObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcRemoveObject");
+	}
+
 	public void CallRpcSpillLiquid(Vector2 pos, string liquidType)
 	{
 		if (!NetworkServer.active)
@@ -27745,6 +29374,213 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcSetMindControlOpponentNull");
 	}
 
+	public void CallRpcStreamingLoadChunkWorldDataWallObject(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, wallMaterialType[] wallTypeArray, int[] xArray2, int[] yArray2, bool[] destroyedArray2, int[] damageTotalArray2)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataWallObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataWallObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, xArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, yArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, destroyedArray);
+		GeneratedNetworkCode._WriteArraywallMaterialType_None(networkWriter, wallTypeArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, xArray2);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, yArray2);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, destroyedArray2);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, damageTotalArray2);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataWallObject");
+	}
+
+	public void CallRpcStreamingLoadChunkWorldDataWall(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, wallMaterialType[] wallTypeArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataWall called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, xArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, yArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, destroyedArray);
+		GeneratedNetworkCode._WriteArraywallMaterialType_None(networkWriter, wallTypeArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataWall");
+	}
+
+	public void CallRpcStreamingLoadChunkWorldDataFloor(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, floorMaterialType[] floorTypeArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataFloor called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataFloor);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, xArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, yArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, destroyedArray);
+		GeneratedNetworkCode._WriteArrayfloorMaterialType_None(networkWriter, floorTypeArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataFloor");
+	}
+
+	public void CallRpcStreamingLoadChunkWorldDataObject(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray, int[] damageTotalArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, xArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, yArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, destroyedArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, damageTotalArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataObject");
+	}
+
+	public void CallRpcStreamingLoadChunkWorldDataAgent(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] deadArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataAgent called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, xArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, yArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, deadArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataAgent");
+	}
+
+	public void CallRpcStreamingLoadChunkWorldDataItem(int chunkPosX, int chunkPosY, int chunkID, float[] xArray, float[] yArray, string[] itemNameArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataItem called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		GeneratedNetworkCode._WriteArraySingle_None(networkWriter, xArray);
+		GeneratedNetworkCode._WriteArraySingle_None(networkWriter, yArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemNameArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataItem");
+	}
+
+	public void CallRpcStreamingLoadChunkWorldDataLight(int chunkPosX, int chunkPosY, int chunkID, int[] xArray, int[] yArray, bool[] destroyedArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataLight called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataLight);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, xArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, yArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, destroyedArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataLight");
+	}
+
+	public void CallRpcStreamingLoadChunkWorldDataUnmodified(int chunkPosX, int chunkPosY, int chunkID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadChunkWorldDataUnmodified called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadChunkWorldDataUnmodified);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkPosX);
+		networkWriter.WritePackedUInt32((uint)chunkPosY);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadChunkWorldDataUnmodified");
+	}
+
+	public void CallRpcStreamingLoadedChunk(int chunkID, Vector2 chunkWorldPos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingLoadedChunk called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingLoadedChunk);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		networkWriter.Write(chunkWorldPos);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingLoadedChunk");
+	}
+
+	public void CallRpcStreamingDestroyedChunk(int chunkID, Vector2 chunkWorldPos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStreamingDestroyedChunk called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStreamingDestroyedChunk);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		networkWriter.Write(chunkWorldPos);
+		this.SendRPCInternal(networkWriter, 0, "RpcStreamingDestroyedChunk");
+	}
+
 	public void CallRpcCantPressGameplayButtons(bool cantPress, string myType)
 	{
 		if (!NetworkServer.active)
@@ -28122,6 +29958,37 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(stockPrice);
 		networkWriter.Write(hasLakes);
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff5");
+	}
+
+	public void CallTargetRetrieveLoadLevelStuff5Streaming(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes, int[] chunkIDArray, Vector2[] worldChunkPosArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff5Streaming called on client.");
+			return;
+		}
+		if (targetConnection is ULocalConnectionToServer)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff5Streaming called on connection to server");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5Streaming);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, simpleObjectArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, simpleObjectPositionArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, bushShakingArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, lightsOffArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, challengesArray);
+		networkWriter.Write(userSetSeed);
+		networkWriter.Write(charactersExceed);
+		networkWriter.Write(stockPrice);
+		networkWriter.Write(hasLakes);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunkIDArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, worldChunkPosArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff5Streaming");
 	}
 
 	public void CallTargetGotAllQuests(NetworkConnection targetConnection)
@@ -28583,6 +30450,18 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveUsedChunks, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveUsedChunks));
 		ObjectMult.kCmdCmdDestroyWall = 1015818741;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyWall));
+		ObjectMult.kCmdCmdBuildWall = -2139683159;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBuildWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBuildWall));
+		ObjectMult.kCmdCmdRemoveWall = -328653507;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRemoveWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRemoveWall));
+		ObjectMult.kCmdCmdBuildFloor = -1921037555;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBuildFloor, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBuildFloor));
+		ObjectMult.kCmdCmdRemoveFloor = -1613693191;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRemoveFloor, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRemoveFloor));
+		ObjectMult.kCmdCmdBuildObject = 825646174;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBuildObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBuildObject));
+		ObjectMult.kCmdCmdRemoveObject = 1763386866;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRemoveObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRemoveObject));
 		ObjectMult.kCmdCmdSayDialogue = 797372404;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSayDialogue, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSayDialogue));
 		ObjectMult.kCmdCmdSendChatAnnouncement = -1576958346;
@@ -28683,6 +30562,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBodyguardedDialogue, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBodyguardedDialogue));
 		ObjectMult.kCmdCmdRetrieveSyringes = -388534609;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveSyringes, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveSyringes));
+		ObjectMult.kCmdCmdStreamingLoadChunkWorldData = 1610867720;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStreamingLoadChunkWorldData, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStreamingLoadChunkWorldData));
 		ObjectMult.kCmdCmdOpenQuestSheet = -857618218;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOpenQuestSheet, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOpenQuestSheet));
 		ObjectMult.kCmdCmdCloseQuestSheet = 1760646726;
@@ -28887,6 +30768,18 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFellInHoleReturnNPC, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFellInHoleReturnNPC));
 		ObjectMult.kRpcRpcDestroyWall = -782605217;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyWall));
+		ObjectMult.kRpcRpcBuildWall = 562353043;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcBuildWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcBuildWall));
+		ObjectMult.kRpcRpcRemoveWall = 1830090131;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRemoveWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRemoveWall));
+		ObjectMult.kRpcRpcBuildFloor = 237706083;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcBuildFloor, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcBuildFloor));
+		ObjectMult.kRpcRpcRemoveFloor = 882850147;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRemoveFloor, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRemoveFloor));
+		ObjectMult.kRpcRpcBuildObject = -972777784;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcBuildObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcBuildObject));
+		ObjectMult.kRpcRpcRemoveObject = 1846819016;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRemoveObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRemoveObject));
 		ObjectMult.kRpcRpcSpillLiquid = -2042716157;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSpillLiquid, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSpillLiquid));
 		ObjectMult.kRpcRpcSpillOoze = -216555118;
@@ -29027,6 +30920,26 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetMindControlOpponent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetMindControlOpponent));
 		ObjectMult.kRpcRpcSetMindControlOpponentNull = -1576811214;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetMindControlOpponentNull, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetMindControlOpponentNull));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataWallObject = -625991237;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataWallObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataWallObject));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataWall = 885950300;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataWall));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataFloor = 1679286458;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataFloor, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataFloor));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataObject = 766540881;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataObject));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataAgent = 1674510259;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataAgent));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataItem = 885551269;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataItem));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataLight = 1684730308;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataLight, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataLight));
+		ObjectMult.kRpcRpcStreamingLoadChunkWorldDataUnmodified = -1537120140;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadChunkWorldDataUnmodified, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadChunkWorldDataUnmodified));
+		ObjectMult.kRpcRpcStreamingLoadedChunk = -344356213;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadedChunk, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadedChunk));
+		ObjectMult.kRpcRpcStreamingDestroyedChunk = -541720623;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingDestroyedChunk, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingDestroyedChunk));
 		ObjectMult.kRpcRpcCantPressGameplayButtons = 707117281;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCantPressGameplayButtons, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCantPressGameplayButtons));
 		ObjectMult.kRpcRpcClearPlayerData = 757371475;
@@ -29065,6 +30978,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff4, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff4));
 		ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5 = 827258369;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff5));
+		ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5Streaming = 1376875361;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5Streaming, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff5Streaming));
 		ObjectMult.kTargetRpcTargetGotAllQuests = 2097197864;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetGotAllQuests, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetGotAllQuests));
 		ObjectMult.kTargetRpcTargetRetrieveQuests = -885976017;

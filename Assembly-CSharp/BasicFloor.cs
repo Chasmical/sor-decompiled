@@ -39,13 +39,6 @@ public class BasicFloor : MonoBehaviour
 
 	public void Spawn(SpawnerBasic spawner, string floorName, Vector2 myPos, Vector2 myScale)
 	{
-		if (this.gc.streamingWorld)
-		{
-			this.tilemapFloors = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors;
-			this.tilemapFloors2 = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors2;
-			this.tilemapFloors3 = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors3;
-			this.tilemapFloors4 = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors4;
-		}
 		if (this.gc.levelTheme == 2 && floorName == "FlamePit")
 		{
 			floorName = "Hole";
@@ -71,6 +64,22 @@ public class BasicFloor : MonoBehaviour
 				int num9 = 0;
 				num7 = Mathf.Round(num7 * 100f) / 100f;
 				num8 = Mathf.Round(num8 * 100f) / 100f;
+				TileData[,] array = this.gc.tileInfo.tileArray;
+				if (this.gc.streamingWorld)
+				{
+					float num10 = num7 - 0.64f;
+					float num11 = num8 - 0.64f;
+					int num12 = (int)((num10 + 0.32f) / 0.64f);
+					int num13 = (int)((num11 + 0.32f) / 0.64f);
+					this.gc.tileInfo.GetTileArray(num12, num13);
+					StreamingTileArray curStreamingTileArray = this.gc.tileInfo.curStreamingTileArray;
+					this.tilemapFloors = curStreamingTileArray.streamingTileMaps.tilemapFloors;
+					this.tilemapFloors2 = curStreamingTileArray.streamingTileMaps.tilemapFloors2;
+					this.tilemapFloors3 = curStreamingTileArray.streamingTileMaps.tilemapFloors3;
+					this.tilemapFloors4 = curStreamingTileArray.streamingTileMaps.tilemapFloors4;
+					array = curStreamingTileArray.tileArray;
+					this.gc.tileInfo.curStreamingTileArray = null;
+				}
 				this.tilemapFloors.GetTileAtPosition(new Vector2(num7, num8), out num5, out num6);
 				if (this.gc.streamingWorld)
 				{
@@ -234,16 +243,16 @@ public class BasicFloor : MonoBehaviour
 					break;
 				case "Bridge":
 					floorMaterialType = floorMaterialType.Bridge;
-					this.tileInfo.tileArray[num5, num6].bridge = true;
+					array[num5, num6].bridge = true;
 					break;
 				case "IceRink":
 					num9 = 984;
-					this.tileInfo.tileArray[num5, num6].ice = true;
+					array[num5, num6].ice = true;
 					floorMaterialType = floorMaterialType.IceRink;
 					break;
 				case "Pool":
 					num9 = 1024;
-					this.tileInfo.tileArray[num5, num6].water = true;
+					array[num5, num6].water = true;
 					spawner.floorLayer = 2;
 					floorMaterialType = floorMaterialType.Pool;
 					list3.Add(new Vector2((float)num5, (float)num6));
@@ -252,14 +261,14 @@ public class BasicFloor : MonoBehaviour
 					if (!this.gc.canalHoles)
 					{
 						num9 = 1004;
-						this.tileInfo.tileArray[num5, num6].water = true;
+						array[num5, num6].water = true;
 						spawner.floorLayer = 0;
 						floorMaterialType = floorMaterialType.Canal;
 					}
 					else
 					{
 						num9 = 1144;
-						TileData tileData = this.tileInfo.tileArray[num5, num6];
+						TileData tileData = array[num5, num6];
 						tileData.hole = true;
 						this.tilemapFloors.SetTile(num5, num6, 0, 1);
 						tileData.floorMaterialOffset = num9;
@@ -328,7 +337,7 @@ public class BasicFloor : MonoBehaviour
 						return;
 					}
 					num9 = 192;
-					this.tileInfo.tileArray[num5, num6].hole = true;
+					array[num5, num6].hole = true;
 					spawner.floorLayer = 2;
 					floorMaterialType = floorMaterialType.Hole;
 					break;
@@ -348,7 +357,7 @@ public class BasicFloor : MonoBehaviour
 						}
 					}
 					spawner.floorLayer = -1;
-					this.tileInfo.tileArray[num5, num6].dangerousToWalk = true;
+					array[num5, num6].dangerousToWalk = true;
 					floorMaterialType = floorMaterialType.FlamePit;
 					break;
 				case "ConveyorBelt":
@@ -357,30 +366,30 @@ public class BasicFloor : MonoBehaviour
 						return;
 					}
 					num9 = 628;
-					this.tileInfo.tileArray[num5, num6].conveyorBelt = true;
-					list.Add(this.tileInfo.tileArray[num5, num6]);
+					array[num5, num6].conveyorBelt = true;
+					list.Add(array[num5, num6]);
 					list2.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.conveyorBeltImagePrefab, new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), Quaternion.Euler(0f, 0f, 0f)));
 					spawner.floorLayer = 2;
 					floorMaterialType = floorMaterialType.ConveyorBelt;
 					break;
 				case "Water":
 					num9 = 688;
-					this.tileInfo.tileArray[num5, num6].water = true;
-					this.tileInfo.tileArray[num5, num6].organic = true;
+					array[num5, num6].water = true;
+					array[num5, num6].organic = true;
 					spawner.floorLayer = 2;
 					floorMaterialType = floorMaterialType.Water;
 					list3.Add(new Vector2((float)num5, (float)num6));
 					break;
 				case "Ice":
 					num9 = 712;
-					this.tileInfo.tileArray[num5, num6].ice = true;
-					this.tileInfo.tileArray[num5, num6].organic = true;
+					array[num5, num6].ice = true;
+					array[num5, num6].organic = true;
 					spawner.floorLayer = 2;
 					floorMaterialType = floorMaterialType.Ice;
 					break;
 				case "ArenaFloor":
 					num9 = 712;
-					this.tileInfo.tileArray[num5, num6].arenaFloor = true;
+					array[num5, num6].arenaFloor = true;
 					break;
 				case "BrickIndoor":
 					num9 = 1376;
@@ -393,51 +402,51 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0E0C:
+				IL_0DF3:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
 					{
 						spawner.ownedByID = 88;
 					}
-					this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType);
+					this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType, array);
 				}
 				else if (floorName == "ClearFloor2")
 				{
-					this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType);
+					this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType, array);
 				}
 				else if (!(floorName == "Bridge"))
 				{
 					if (spawner.floorLayer == 0)
 					{
 						this.tilemapFloors.SetTile(num5, num6, 0, 1);
-						this.tileInfo.tileArray[num5, num6].floorMaterialOffset = num9;
-						this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType);
+						array[num5, num6].floorMaterialOffset = num9;
+						this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType, array);
 					}
 					else if (spawner.floorLayer == 1)
 					{
 						this.tilemapFloors3.SetTile(num5, num6, 0, 1);
-						this.tileInfo.tileArray[num5, num6].floorMaterialOffset3 = num9;
-						this.tileInfo.tileArray[num5, num6].floorMaterial3 = floorMaterialType;
-						if (this.tileInfo.tileArray[num5, num6].prison == 0)
+						array[num5, num6].floorMaterialOffset3 = num9;
+						array[num5, num6].floorMaterial3 = floorMaterialType;
+						if (array[num5, num6].prison == 0)
 						{
-							this.tileInfo.tileArray[num5, num6].prison = spawner.prison;
+							array[num5, num6].prison = spawner.prison;
 						}
 					}
 					else if (spawner.floorLayer == 2)
 					{
 						this.tilemapFloors4.SetTile(num5, num6, 0, 1);
-						this.tileInfo.tileArray[num5, num6].floorMaterialOffset4 = num9;
-						this.tileInfo.tileArray[num5, num6].floorMaterial4 = floorMaterialType;
-						if (this.tileInfo.tileArray[num5, num6].prison == 0)
+						array[num5, num6].floorMaterialOffset4 = num9;
+						array[num5, num6].floorMaterial4 = floorMaterialType;
+						if (array[num5, num6].prison == 0)
 						{
-							this.tileInfo.tileArray[num5, num6].prison = spawner.prison;
+							array[num5, num6].prison = spawner.prison;
 						}
 					}
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0E0C;
+				goto IL_0DF3;
 			}
 		}
 		spawner.spawned = true;
@@ -469,26 +478,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_1290;
+							goto IL_122C;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_1290;
+							goto IL_122C;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_1290;
+							goto IL_122C;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_1290;
+							goto IL_122C;
 						}
 					}
 					text = "S";
-					IL_1290:
+					IL_122C:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))
@@ -592,10 +601,30 @@ public class BasicFloor : MonoBehaviour
 					{
 						spawner.ownedByID = 1;
 					}
-					if (spawner.ownedByID != 0)
+					if (spawner.ownedByID != 0 && !this.gc.streamingWorld)
 					{
 						Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
-						GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+						GameObject gameObject2;
+						if (this.gc.streamingWorld)
+						{
+							if (this.gc.streamingWorldController.ownerPropertyIterator >= this.gc.streamingWorldController.ownerPropertyCount)
+							{
+								gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+								this.gc.streamingWorldController.ownerPropertyList.Add(gameObject2);
+								this.gc.streamingWorldController.ownerPropertyCount++;
+							}
+							this.gc.streamingWorldController.ownerPropertyList[this.gc.streamingWorldController.ownerPropertyIterator].SetActive(true);
+							gameObject2 = this.gc.streamingWorldController.ownerPropertyList[this.gc.streamingWorldController.ownerPropertyIterator];
+							if (gameObject2.transform.position != vector)
+							{
+								gameObject2.transform.position = vector;
+							}
+							this.gc.streamingWorldController.ownerPropertyIterator++;
+						}
+						else
+						{
+							gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+						}
 						BoxCollider2D component2 = gameObject2.GetComponent<BoxCollider2D>();
 						if (base.transform.rotation.z > 0f)
 						{
@@ -613,9 +642,9 @@ public class BasicFloor : MonoBehaviour
 		}
 	}
 
-	public void SetExtraFloorParams(SpawnerBasic spawner, int xPosition, int yPosition, floorMaterialType floorType)
+	public void SetExtraFloorParams(SpawnerBasic spawner, int xPosition, int yPosition, floorMaterialType floorType, TileData[,] myTileArray)
 	{
-		TileData tileData = this.tileInfo.tileArray[xPosition, yPosition];
+		TileData tileData = myTileArray[xPosition, yPosition];
 		if (tileData.owner == 88 && spawner.ownedByID != 88)
 		{
 			tileData.owner = 0;

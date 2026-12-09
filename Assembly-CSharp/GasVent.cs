@@ -77,11 +77,23 @@ public class GasVent : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.releasedGas = false;
-		this.stoppedGas = false;
-		this.constantSpew = false;
-		this.contents = new List<string>();
-		this.initialContents = string.Empty;
+		if (this.releasedGas)
+		{
+			this.releasedGas = false;
+		}
+		if (this.stoppedGas)
+		{
+			this.stoppedGas = false;
+		}
+		if (this.constantSpew)
+		{
+			this.constantSpew = false;
+		}
+		this.contents.Clear();
+		if (this.initialContents != string.Empty)
+		{
+			this.initialContents = string.Empty;
+		}
 		this.syringe = null;
 		this.fumigationSelected = false;
 	}
@@ -118,7 +130,7 @@ public class GasVent : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -217,7 +229,7 @@ public class GasVent : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

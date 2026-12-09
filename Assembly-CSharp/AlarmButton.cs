@@ -77,10 +77,19 @@ public class AlarmButton : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.switchOn = false;
-		this.numSpawns = 0;
+		if (this.switchOn)
+		{
+			this.switchOn = false;
+		}
+		if (this.numSpawns != 0)
+		{
+			this.numSpawns = 0;
+		}
 		this.noLockdown = false;
-		this.hacked = false;
+		if (this.hacked)
+		{
+			this.hacked = false;
+		}
 		this.endLockDownGoing = false;
 		this.keepGoing = false;
 		this.firstTick = false;
@@ -226,7 +235,7 @@ public class AlarmButton : ObjectReal
 				}
 				else if (!this.gc.serverPlayer)
 				{
-					this.DoLockdown();
+					this.DoLockdown(true);
 				}
 			}
 			else
@@ -327,7 +336,7 @@ public class AlarmButton : ObjectReal
 			}
 			if (criminal != null && criminal.isPlayer != 0)
 			{
-				this.DoLockdown();
+				this.DoLockdown(true);
 			}
 		}
 		else
@@ -425,7 +434,7 @@ public class AlarmButton : ObjectReal
 		}
 	}
 
-	public void DoLockdown()
+	public void DoLockdown(bool closePanicRoomDoors)
 	{
 		if (this.gc.levelTheme == 4 || this.gc.loadLevel.hasLockdownWalls)
 		{
@@ -474,7 +483,7 @@ public class AlarmButton : ObjectReal
 					lockdownWall.SetWallUpAnim();
 				}
 			}
-			if (this.gc.serverPlayer)
+			if (this.gc.serverPlayer && closePanicRoomDoors)
 			{
 				int prison = this.gc.tileInfo.GetTileData(this.tr.position).prison;
 				for (int k = 0; k < this.gc.objectRealList.Count; k++)
@@ -644,7 +653,7 @@ public class AlarmButton : ObjectReal
 			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
 			if (this.lastHitByAgent != null && this.lastHitByAgent.isPlayer != 0)
 			{
-				this.DoLockdown();
+				this.DoLockdown(false);
 			}
 		}
 		base.DestroyMe(damagerObject);

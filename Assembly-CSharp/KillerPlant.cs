@@ -1,13 +1,10 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
 
 public class KillerPlant : ObjectReal
 {
-	public static List<Agent> recentlyHitAgents;
-
 	public bool snapping;
 
 	public Transform plantHeadContainer;
@@ -34,7 +31,6 @@ public class KillerPlant : ObjectReal
 		base.hazardDamage = 10;
 		this.pickUppable = false;
 		this.customShadow = true;
-		KillerPlant.recentlyHitAgents = new List<Agent>();
 		this.usingObjectColliderChild = true;
 		this.dangerousAttackable = true;
 		this.specialDamageSound = "BulletHitAgent";
@@ -53,9 +49,15 @@ public class KillerPlant : ObjectReal
 		base.CancelInvoke();
 		base.StopAllCoroutines();
 		this.plantHeadSprite.SetSprite("KillerPlantHead");
-		this.plantHeadContainer.localEulerAngles = Vector3.zero;
+		if (this.plantHeadContainer.localEulerAngles != Vector3.zero)
+		{
+			this.plantHeadContainer.localEulerAngles = Vector3.zero;
+		}
 		this.plantHeadAnimator.speed = 1f;
-		this.plantHeadContainer.transform.rotation = Quaternion.identity;
+		if (this.plantHeadContainer.transform.rotation != Quaternion.identity)
+		{
+			this.plantHeadContainer.transform.rotation = Quaternion.identity;
+		}
 		this.plantHeadAnimator.Play("PlantNormal");
 		this.pathingHelper.RevertAllVars();
 	}
@@ -92,7 +94,7 @@ public class KillerPlant : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -234,7 +236,7 @@ public class KillerPlant : ObjectReal
 		if (collidingObject.CompareTag("Agent"))
 		{
 			Agent agent = (Agent)collidingObject;
-			if (KillerPlant.recentlyHitAgents.Contains(agent))
+			if (this.gc.recentlyHitAgents.Contains(agent))
 			{
 				return;
 			}
@@ -255,17 +257,9 @@ public class KillerPlant : ObjectReal
 				}
 				this.gc.audioHandler.Play(agent, "KillerPlantBite");
 				this.didBiteAgent = true;
-				base.StartCoroutine(this.RecentlyHit(agent));
+				this.gc.StartCoroutine(this.gc.RecentlyHitAgent(agent, 0.1f));
 			}
 		}
-	}
-
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		KillerPlant.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.1f);
-		KillerPlant.recentlyHitAgents.Remove(myAgent);
-		yield break;
 	}
 
 	public override void SimulateRb(bool isSimulated, bool changeStatus)

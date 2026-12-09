@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Refrigerator : ObjectReal
@@ -8,8 +6,6 @@ public class Refrigerator : ObjectReal
 	private float timeRunning;
 
 	private Agent myCauserAgent;
-
-	public static List<Agent> recentlyHitAgents;
 
 	public Collider2D movingObjectItemCollider;
 
@@ -50,7 +46,6 @@ public class Refrigerator : ObjectReal
 			base.interactable = false;
 		}
 		this.itemObjectStatusEffect = "Frozen";
-		Refrigerator.recentlyHitAgents = new List<Agent>();
 		this.hasUpdate = true;
 		this.breakForAthleteQuest = true;
 	}
@@ -58,7 +53,10 @@ public class Refrigerator : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.running = false;
+		if (this.running)
+		{
+			this.running = false;
+		}
 		this.timeRunning = 0f;
 		this.myCauserAgent = null;
 		this.movingObject = false;
@@ -322,7 +320,7 @@ public class Refrigerator : ObjectReal
 			{
 				return;
 			}
-			if (Refrigerator.recentlyHitAgents.Contains(agent))
+			if (this.gc.recentlyHitAgents.Contains(agent))
 			{
 				return;
 			}
@@ -331,17 +329,9 @@ public class Refrigerator : ObjectReal
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 200f, this);
 				this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
-				base.StartCoroutine(this.RecentlyHit(agent));
+				this.gc.StartCoroutine(this.gc.RecentlyHitAgent(agent, 0.1f));
 			}
 		}
-	}
-
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		Refrigerator.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.1f);
-		Refrigerator.recentlyHitAgents.Remove(myAgent);
-		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

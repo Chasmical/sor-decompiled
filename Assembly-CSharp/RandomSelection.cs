@@ -105,25 +105,46 @@ public class RandomSelection : MonoBehaviour
 		}
 		else
 		{
-			text = randomList.elementList[0].rName;
-			text2 = randomList.elementList[0].rName;
-			randomList.elementList.RemoveAt(0);
-			if (randomList.elementList.Count == 0)
+			bool flag = false;
+			if (this.gc.streamingWorld && (rCategory == "RandomFloorsWalls" || rCategory == "Basic"))
 			{
-				foreach (RandomElement randomElement in randomList.elementListDefinition)
+				flag = true;
+			}
+			if (flag)
+			{
+				int num = global::UnityEngine.Random.Range(0, randomList.elementList.Count);
+				text = randomList.elementList[num].rName;
+				text2 = randomList.elementList[num].rName;
+				try
 				{
-					for (int i = 0; i < randomElement.rChance; i++)
-					{
-						randomList.elementList.Insert(global::UnityEngine.Random.Range(0, randomList.elementList.Count + 1), randomElement);
-					}
+					text = this.RandomSelect(text2, rCategory);
+				}
+				catch
+				{
 				}
 			}
-			try
+			else
 			{
-				text = this.RandomSelect(text2, rCategory);
-			}
-			catch
-			{
+				text = randomList.elementList[0].rName;
+				text2 = randomList.elementList[0].rName;
+				randomList.elementList.RemoveAt(0);
+				if (randomList.elementList.Count == 0)
+				{
+					foreach (RandomElement randomElement in randomList.elementListDefinition)
+					{
+						for (int i = 0; i < randomElement.rChance; i++)
+						{
+							randomList.elementList.Insert(global::UnityEngine.Random.Range(0, randomList.elementList.Count + 1), randomElement);
+						}
+					}
+				}
+				try
+				{
+					text = this.RandomSelect(text2, rCategory);
+				}
+				catch
+				{
+				}
 			}
 		}
 		if (text2 == string.Empty)

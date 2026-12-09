@@ -578,7 +578,7 @@ public class AgentHitbox : MonoBehaviour
 		this.facialHairClear = false;
 		this.ChangeHitBox("Normal");
 		this.skinColorChoice = string.Empty;
-		this.objectList = new List<GameObject>();
+		this.objectList.Clear();
 		this.dontHitItems = true;
 		this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
 		this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -2876,7 +2876,14 @@ public class AgentHitbox : MonoBehaviour
 			}
 			else
 			{
-				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("Eyes" + text2));
+				if (text2 == "NE" || text2 == "NW" || text2 == "N")
+				{
+					this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("Clear"));
+				}
+				else
+				{
+					this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("Eyes" + text2));
+				}
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("Head" + text2));
 			}
 			if (this.agent.agentName == "Custom")
@@ -3950,7 +3957,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		this.agent.timeInWater = 0f;
 		this.agent.depthMask.SetActive(false);
-		if ((!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible) && (!this.agent.invisible || this.agent.isPlayer != 0))
+		if ((!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible) && (!this.agent.invisible || this.agent.isPlayer != 0) && !this.agent.disappeared)
 		{
 			this.shadowGO.SetActive(true);
 		}

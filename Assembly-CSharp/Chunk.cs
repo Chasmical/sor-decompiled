@@ -71,6 +71,8 @@ public class Chunk : MonoBehaviour
 
 	public Vector2 chunkPos;
 
+	public Vector2 worldChunkPos;
+
 	public List<SpawnerBasic> spawnerList;
 
 	public List<SpawnerBasic> wallList;

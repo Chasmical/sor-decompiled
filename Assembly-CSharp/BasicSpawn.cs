@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BasicSpawn : MonoBehaviour
@@ -45,6 +46,11 @@ public class BasicSpawn : MonoBehaviour
 	{
 		bool flag = false;
 		bool flag2 = true;
+		List<SpawnerBasic> list = this.gc.spawnerBasicList;
+		if (this.gc.streamingWorld)
+		{
+			list = this.gc.streamingWorldController.spawnersBasic;
+		}
 		if ((spawnerBasic.spawnChance2 != 0 || spawnerBasic.spawnChance3 != 0) && spawnerBasic.spawnChance == 0)
 		{
 			spawnerBasic.scenarioChunk = "ScenarioDifficulty";
@@ -95,7 +101,7 @@ public class BasicSpawn : MonoBehaviour
 							text = "ScenarioDifficulty3";
 						}
 					}
-					else if (this.gc.staticChunk != string.Empty)
+					else if (this.gc.staticChunk != string.Empty && !this.gc.streamingWorld)
 					{
 						Debug.Log("Scenario Difficulty: " + this.gc.staticChunkDifficulty);
 						text = "ScenarioDifficulty" + this.gc.staticChunkDifficulty;
@@ -120,6 +126,10 @@ public class BasicSpawn : MonoBehaviour
 						else
 						{
 							num5 = this.gc.loadLevel.clientDifficulty;
+						}
+						if (num5 == 0)
+						{
+							num5 = 1;
 						}
 						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num5, "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
@@ -159,7 +169,7 @@ public class BasicSpawn : MonoBehaviour
 							patrolPoint.scenarioChoice = text;
 						}
 					}
-					foreach (SpawnerBasic spawnerBasic2 in this.gc.spawnerBasicList)
+					foreach (SpawnerBasic spawnerBasic2 in list)
 					{
 						if (spawnerBasic2.startingChunk == spawnerBasic.startingChunk && spawnerBasic2.scenarioChunk == string.Empty)
 						{
@@ -185,7 +195,7 @@ public class BasicSpawn : MonoBehaviour
 			{
 				text = this.gc.scenario;
 			}
-			foreach (SpawnerBasic spawnerBasic3 in this.gc.spawnerBasicList)
+			foreach (SpawnerBasic spawnerBasic3 in list)
 			{
 				if ((spawnerBasic3.spawnChance2 != 0 || spawnerBasic3.spawnChance3 != 0) && spawnerBasic3.spawnChance == 0)
 				{
@@ -236,7 +246,7 @@ public class BasicSpawn : MonoBehaviour
 			{
 				text = this.gc.scenario;
 			}
-			foreach (SpawnerBasic spawnerBasic4 in this.gc.spawnerBasicList)
+			foreach (SpawnerBasic spawnerBasic4 in list)
 			{
 				if (!spawnerBasic4.spawned && spawnerBasic4.scenarioYes2 == 0 && spawnerBasic4.scenarioScene == spawnerBasic.scenarioScene)
 				{
@@ -453,7 +463,7 @@ public class BasicSpawn : MonoBehaviour
 			}
 			if (spawnerBasic.allOrNothingChunk != 0 || spawnerBasic.allOrNothingYes != 0)
 			{
-				foreach (SpawnerBasic spawnerBasic5 in this.gc.spawnerBasicList)
+				foreach (SpawnerBasic spawnerBasic5 in list)
 				{
 					if (!spawnerBasic5.spawned && spawnerBasic5.startingChunk == spawnerBasic.startingChunk && spawnerBasic5.allOrNothingChunk == spawnerBasic.allOrNothingChunk && spawnerBasic5.allOrNothingYes == 0)
 					{
@@ -463,7 +473,7 @@ public class BasicSpawn : MonoBehaviour
 			}
 			if (!(spawnerBasic.allOrNothingScene == string.Empty) || spawnerBasic.allOrNothingYes2 != 0)
 			{
-				foreach (SpawnerBasic spawnerBasic6 in this.gc.spawnerBasicList)
+				foreach (SpawnerBasic spawnerBasic6 in list)
 				{
 					if (!spawnerBasic6.spawned && spawnerBasic6.allOrNothingScene == spawnerBasic.allOrNothingScene && spawnerBasic6.allOrNothingYes2 == 0)
 					{
@@ -477,7 +487,7 @@ public class BasicSpawn : MonoBehaviour
 			}
 			else if (!flag5)
 			{
-				foreach (SpawnerBasic spawnerBasic7 in this.gc.spawnerBasicList)
+				foreach (SpawnerBasic spawnerBasic7 in list)
 				{
 					if (!spawnerBasic7.spawned && spawnerBasic7.startingChunk == spawnerBasic.startingChunk && spawnerBasic7.spawnerID != spawnerBasic.spawnerID && spawnerBasic7.multipleInChunk == spawnerBasic.multipleInChunk && spawnerBasic7.spawnerType == spawnerBasic.spawnerType)
 					{
@@ -486,7 +496,7 @@ public class BasicSpawn : MonoBehaviour
 				}
 				this.Spawn(spawnerBasic, text2);
 			}
-			foreach (SpawnerBasic spawnerBasic8 in this.gc.spawnerBasicList)
+			foreach (SpawnerBasic spawnerBasic8 in list)
 			{
 				if (!spawnerBasic8.spawned && spawnerBasic8.multipleInScene != string.Empty && spawnerBasic8.multipleInScene != "0" && spawnerBasic8.multipleInScene == spawnerBasic.multipleInScene && spawnerBasic8.spawnerType == spawnerBasic.spawnerType)
 				{
@@ -498,7 +508,7 @@ public class BasicSpawn : MonoBehaviour
 		{
 			if (spawnerBasic.allOrNothingChunk != 0)
 			{
-				foreach (SpawnerBasic spawnerBasic9 in this.gc.spawnerBasicList)
+				foreach (SpawnerBasic spawnerBasic9 in list)
 				{
 					if (!spawnerBasic9.spawned && spawnerBasic9.allOrNothingYes == 0 && spawnerBasic9.startingChunk == spawnerBasic.startingChunk && spawnerBasic9.allOrNothingChunk == spawnerBasic.allOrNothingChunk)
 					{
@@ -508,7 +518,7 @@ public class BasicSpawn : MonoBehaviour
 			}
 			if (spawnerBasic.allOrNothingScene != string.Empty)
 			{
-				foreach (SpawnerBasic spawnerBasic10 in this.gc.spawnerBasicList)
+				foreach (SpawnerBasic spawnerBasic10 in list)
 				{
 					if (!spawnerBasic10.spawned && spawnerBasic10.allOrNothingYes2 == 0 && spawnerBasic10.allOrNothingScene == spawnerBasic.allOrNothingScene)
 					{

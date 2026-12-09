@@ -97,6 +97,10 @@ public class GameController : MonoBehaviour
 
 	public bool usingGog;
 
+	public bool usingUWP;
+
+	public bool usingUWPFake;
+
 	public bool dcContent;
 
 	public bool streamingWorld;
@@ -122,6 +126,8 @@ public class GameController : MonoBehaviour
 	public bool noSceneChangeMainMenu;
 
 	public bool usingGalaxy;
+
+	public bool usingUNetMatchmaking;
 
 	public bool logoAnimationOn;
 
@@ -185,6 +191,8 @@ public class GameController : MonoBehaviour
 
 	public NetworkManager networkManagerPrefab;
 
+	public NetworkManager networkManagerUWPPrefab;
+
 	public GameResources gameResourcesPrefab;
 
 	public GalaxyManager galaxyManagerPrefab;
@@ -202,6 +210,12 @@ public class GameController : MonoBehaviour
 	public PS4Functions ps4FunctionsPrefab;
 
 	public LevelEditor levelEditorPrefab;
+
+	public AstarPath astarPathPrefab;
+
+	public AstarPath astarPathStreamingPrefab;
+
+	public GameObject xboxLiveServicesPrefab;
 
 	public Movie moviePrefab;
 
@@ -541,6 +555,10 @@ public class GameController : MonoBehaviour
 
 	public NetworkManagerExtra networkManagerExtra;
 
+	public NetworkManagerUWP networkManagerUWP;
+
+	public NetworkManagerB networkManagerB;
+
 	public RandomSelection randomSelection;
 
 	public PlayerControl playerControl;
@@ -595,6 +613,10 @@ public class GameController : MonoBehaviour
 
 	public SaveGame saveGame;
 
+	public SaveLoadStreaming saveLoadStreaming;
+
+	public UWPFunctions uwpFunctions;
+
 	public SaveConfigs saveConfigs;
 
 	public SessionData sessionData;
@@ -604,6 +626,8 @@ public class GameController : MonoBehaviour
 	public Unlocks unlocks;
 
 	public PoolsScene poolsScene;
+
+	public BuildMode buildMode;
 
 	public Stats stats;
 
@@ -617,6 +641,8 @@ public class GameController : MonoBehaviour
 
 	public AlienFX alienFX;
 
+	public ObjectVars objectVars;
+
 	public Updater updater;
 
 	public MultFailSafes multFailSafes;
@@ -626,6 +652,10 @@ public class GameController : MonoBehaviour
 	public Movie movie;
 
 	public StreamingWorld streamingWorldController;
+
+	public StreamingGen streamingGen;
+
+	public PathStreaming pathStreaming;
 
 	public LevelFeelings levelFeelingsScript;
 
@@ -917,6 +947,8 @@ public class GameController : MonoBehaviour
 
 	private ulong inviteLobbyGalaxy;
 
+	public List<Agent> recentlyHitAgents = new List<Agent>();
+
 	private Coroutine cameraSwitchCoroutine;
 
 	public float selectedTimeScale = 1f;
@@ -983,9 +1015,11 @@ public class GameController : MonoBehaviour
 			this.gameResources.SetupDics();
 		}
 		this.streamingWorldController = this.scriptObject.GetComponent<StreamingWorld>();
+		this.streamingGen = this.scriptObject.GetComponent<StreamingGen>();
 		if (!this.streamingWorld)
 		{
 			this.streamingWorldController.enabled = false;
+			this.streamingGen.enabled = false;
 		}
 		if (this.basicSpawns || this.levelEditing)
 		{
@@ -1056,12 +1090,31 @@ public class GameController : MonoBehaviour
 			this.basicLight = this.chunkLoadBasic.GetComponent<BasicLight>();
 			this.basicPatrolPoint = this.chunkLoadBasic.GetComponent<BasicPatrolPoint>();
 		}
+		if (this.streamingWorld)
+		{
+			if (this.coopMode || this.fourPlayerMode || this.multiplayerMode)
+			{
+				AstarPath astarPath = global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathStreamingPrefab);
+				astarPath.name = "A*";
+			}
+			else
+			{
+				AstarPath astarPath2 = global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab);
+				astarPath2.name = "A*";
+			}
+		}
+		else
+		{
+			AstarPath astarPath3 = global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab);
+			astarPath3.name = "A*";
+		}
 		this.updater = this.scriptObject.GetComponent<Updater>();
 		this.levelTransition = this.scriptObject.GetComponent<LevelTransition>();
 		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
 		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
 		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
+		this.uwpFunctions = this.scriptObject.GetComponent<UWPFunctions>();
 		if (this.sessionDataBig.levelEditing)
 		{
 			this.levelEditing = true;
@@ -1083,6 +1136,10 @@ public class GameController : MonoBehaviour
 		{
 			Debug.Log("Using Galaxy");
 			this.usingGog = true;
+		}
+		if (this.usingUWP)
+		{
+			this.uwpFunctions.RealAwake();
 		}
 		if (this.usingGalaxy && !this.sessionDataBig.spawnedGalaxyManager)
 		{
@@ -1178,12 +1235,15 @@ public class GameController : MonoBehaviour
 		{
 			this.originalLevelTheme = this.levelTheme;
 		}
+		this.networkManagerB = this.scriptObject.GetComponent<NetworkManagerB>();
 		this.rnd = this.scriptObject.GetComponent<RandomSelection>();
 		this.loadLevel = this.scriptObject.GetComponent<LoadLevel>();
 		this.saveLoad = this.scriptObject.GetComponent<SaveLoad>();
 		this.saveGame = this.scriptObject.GetComponent<SaveGame>();
+		this.saveLoadStreaming = this.scriptObject.GetComponent<SaveLoadStreaming>();
 		this.saveConfigs = this.scriptObject.GetComponent<SaveConfigs>();
 		this.unlocks = this.scriptObject.GetComponent<Unlocks>();
+		this.buildMode = this.scriptObject.GetComponent<BuildMode>();
 		this.nameDB = this.scriptObject.GetComponent<NameDB>();
 		this.spawnerMain = this.scriptObject.GetComponent<SpawnerMain>();
 		this.playerControl = this.scriptObject.GetComponent<PlayerControl>();
@@ -1198,6 +1258,7 @@ public class GameController : MonoBehaviour
 		this.quests = this.scriptObject.GetComponent<Quests>();
 		this.musicPlayer = this.scriptObject.GetComponent<AudioSource>();
 		this.mouseCursorSet = this.scriptObject.GetComponent<MouseCursorSet>();
+		this.mouseCursorSet.SetupCursors();
 		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
 		this.fpsCounter = this.mainGUI.transform.Find("FPSCounter").GetComponent<FPSCounter>();
 		this.ambientTr = GameObject.Find("Ambient").transform;
@@ -1207,8 +1268,10 @@ public class GameController : MonoBehaviour
 		this.cinematics = this.scriptObject.GetComponent<Cinematics>();
 		this.tutorial = this.scriptObject.GetComponent<Tutorial>();
 		this.ending = this.scriptObject.GetComponent<Ending>();
+		this.objectVars = this.scriptObject.GetComponent<ObjectVars>();
 		this.alienFX = this.scriptObject.GetComponent<AlienFX>();
 		this.multFailSafes = this.scriptObject.GetComponent<MultFailSafes>();
+		this.pathStreaming = this.scriptObject.GetComponent<PathStreaming>();
 		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
 		this.analyticsFunctions = this.scriptObject.GetComponent<AnalyticsFunctions>();
 		if (this.demoMode)
@@ -1410,10 +1473,17 @@ public class GameController : MonoBehaviour
 			{
 				string text2 = "/" + this.dataFolder + "/";
 				string text3 = Application.persistentDataPath;
-				string text4 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-				if (this.macVersion || this.linuxVersion)
+				string text4 = string.Empty;
+				if (!this.usingUWP)
 				{
-					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
+					text4 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+				}
+				if (this.macVersion || this.linuxVersion || this.usingUWP)
+				{
+					if (!this.usingUWP)
+					{
+						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
+					}
 					text4 = Application.persistentDataPath;
 					text2 = "/";
 				}
@@ -1474,7 +1544,7 @@ public class GameController : MonoBehaviour
 					Directory.CreateDirectory(text4 + text2 + "CloudData/MutatorConfigs/");
 				}
 				string text5 = Application.persistentDataPath;
-				if (this.usingMyDocuments && !this.macVersion && !this.linuxVersion)
+				if (this.usingMyDocuments && !this.macVersion && !this.linuxVersion && !this.usingUWP)
 				{
 					text5 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
 				}
@@ -1490,7 +1560,10 @@ public class GameController : MonoBehaviour
 						if (!Directory.Exists(text5 + "/CloudData/Characters/" + text7 + "/"))
 						{
 							Directory.CreateDirectory(text5 + "/CloudData/Characters/" + text7 + "/");
-							File.Copy(text5 + "/CloudData/Characters/" + text6, string.Concat(new string[] { text5, "/CloudData/Characters/", text7, "/", text6 }));
+							if (!this.usingUWP)
+							{
+								File.Copy(text5 + "/CloudData/Characters/" + text6, string.Concat(new string[] { text5, "/CloudData/Characters/", text7, "/", text6 }));
+							}
 						}
 					}
 				}
@@ -1643,14 +1716,14 @@ public class GameController : MonoBehaviour
 
 	private IEnumerator Awake2()
 	{
-		if (!this.sessionDataBig.loaded && !this.debugMode && this.consoleVersion && !this.levelEditing && !this.wasLevelEditing)
+		if (!this.sessionDataBig.loaded && !this.debugMode && (this.consoleVersion || this.usingUWP) && !this.levelEditing && !this.wasLevelEditing)
 		{
 			while (!this.saveLoad.loadedSettings || !this.saveLoad.loadedTechSettings)
 			{
 				yield return null;
 			}
 		}
-		if (this.consoleVersion)
+		if (this.consoleVersion || this.usingUWP)
 		{
 			yield return null;
 		}
@@ -1691,7 +1764,7 @@ public class GameController : MonoBehaviour
 			this.unlocks.LoadInitialUnlocks();
 			this.unlocks.UnlockEverything();
 		}
-		if (!this.sessionDataBig.loaded && !this.debugMode && this.consoleVersion)
+		if (!this.sessionDataBig.loaded && !this.debugMode && (this.consoleVersion || this.usingUWP))
 		{
 			while (!this.sessionDataBig.loadedUnlockData && this.doLoadUnlockData)
 			{
@@ -1977,7 +2050,7 @@ public class GameController : MonoBehaviour
 			this.sessionDataBig.didInitialInvite = true;
 			this.consoleFunctions.CheckIfInvitedToMatch();
 		}
-		if (this.sessionDataBig.usingSteam)
+		if (this.sessionDataBig.usingSteam && !this.usingUWP && !this.usingUWPFake && !this.usingUNetMatchmaking)
 		{
 			this.gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(new Callback<GameLobbyJoinRequested_t>.DispatchDelegate(this.OnGameLobbyJoinRequested));
 			this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
@@ -4385,11 +4458,11 @@ public class GameController : MonoBehaviour
 		yield break;
 	}
 
-	public IEnumerator FireRecentlyHit(Agent myAgent)
+	public IEnumerator RecentlyHitAgent(Agent myAgent, float timeAmount)
 	{
-		Fire.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.5f);
-		Fire.recentlyHitAgents.Remove(myAgent);
+		this.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(timeAmount);
+		this.recentlyHitAgents.Remove(myAgent);
 		yield break;
 	}
 

@@ -1064,6 +1064,10 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			{
 				this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathMethodObject, "Object");
 			}
+			if (this.deathMethod.text.Contains("E_"))
+			{
+				this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathMethod, "StatusEffect");
+			}
 			if (this.agent.deathKiller.Contains("Playerr") || this.agent.deathKiller == "Nature" || this.agent.deathKiller == "Self" || this.agent.deathKiller == string.Empty || this.agent.deathKiller.Contains("ObjectAgent"))
 			{
 				this.deathKiller.text = string.Empty;

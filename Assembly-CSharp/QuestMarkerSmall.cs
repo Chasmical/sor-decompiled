@@ -153,9 +153,38 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 			{
 				yield return null;
 			}
-			this.StartReal();
+			if (!this.gc.streamingWorld)
+			{
+				this.StartReal();
+			}
 		}
 		yield break;
+	}
+
+	public void RevertAllVars()
+	{
+		this.quest = null;
+		this.questMarker = null;
+		this.NetworkquestMarkerID = NetworkInstanceId.Invalid;
+		this.NetworkminimapBig = false;
+		this.lineExists = false;
+		this.showingLine = false;
+		this.myLine = null;
+		this.myLineObject = null;
+		this.myLineObjectImage = null;
+		this.myLineObjectRectTr = null;
+		this.myLineObjectTr = null;
+		this.questColorIndicatorTr = null;
+		this.questSlot = null;
+		this.questSlotBig = null;
+		this.simpleMarker = false;
+		this.simpleMarkerObject = null;
+		this.highlighted = false;
+		this.reallyStarted = false;
+		this.minimap = null;
+		this.NetworkcontrolledByServer = false;
+		this.isBigQuest = false;
+		this.bigQuest = string.Empty;
 	}
 
 	private IEnumerator ClientWaitToStart()

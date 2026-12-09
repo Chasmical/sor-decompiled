@@ -40,7 +40,10 @@ public class Bars : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.counterAgentID = NetworkInstanceId.Invalid;
+		if (this.counterAgentID != NetworkInstanceId.Invalid)
+		{
+			this.counterAgentID = NetworkInstanceId.Invalid;
+		}
 	}
 
 	protected override void Awake()
@@ -65,7 +68,7 @@ public class Bars : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -79,10 +82,7 @@ public class Bars : ObjectReal
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Bars;
-		int xPosition = 0;
-		int yPosition = 0;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out xPosition, out yPosition);
-		this.gc.tileInfo.tileArray[xPosition, yPosition].wallMaterial = wallMaterialType.Bars;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.Bars;
 		GameObject otherObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "Bars");
 		bool justRemoved = false;
 		if (otherObject != null && otherObject != base.gameObject)
@@ -96,39 +96,87 @@ public class Bars : ObjectReal
 			{
 				base.StartCoroutine(this.RemoveShadowNearHole());
 			}
-			if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars"))
+			if (!this.gc.streamingWorld)
 			{
-				base.SetObjectSprite("BarsNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+				if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars"))
+				{
+					base.SetObjectSprite("BarsNS20");
+					if (this.objectCollider.offset != Vector2.zero)
+					{
+						this.objectCollider.offset = Vector2.zero;
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.64f);
+					}
+					if (!this.gc.streamingWorld)
+					{
+						base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+					}
+				}
+				else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Bars"))
+				{
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+					}
+					this.objectCollider.offset = new Vector2(0f, 0.02f);
+					if (this.objectCollider.size != new Vector2(0.64f, 0.2f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.2f);
+					}
+				}
+				else if (this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall") || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
+				{
+					base.SetObjectSprite("BarsNS20");
+					if (this.objectCollider.offset != Vector2.zero)
+					{
+						this.objectCollider.offset = Vector2.zero;
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.64f);
+					}
+					if (!this.gc.streamingWorld)
+					{
+						base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+					}
+				}
+				else if (base.direction == "E" || base.direction == "W")
+				{
+					base.SetObjectSprite("BarsNS20");
+					if (this.objectCollider.offset != Vector2.zero)
+					{
+						this.objectCollider.offset = Vector2.zero;
+					}
+					if (this.objectCollider.size != new Vector2(0.24f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.24f, 0.64f);
+					}
+					if (!this.gc.streamingWorld)
+					{
+						base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+					}
+				}
+				else
+				{
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.02f);
+					}
+					if (this.objectCollider.size != new Vector2(0.64f, 0.2f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.2f);
+					}
+				}
 			}
-			else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Bars"))
+			if (base.startingBoxColliderOffset != this.objectCollider.offset)
 			{
-				this.objectCollider.size = new Vector2(0.64f, 0.2f);
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				base.startingBoxColliderOffset = this.objectCollider.offset;
 			}
-			else if (this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall") || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
+			if (base.startingBoxColliderSize != this.objectCollider.size)
 			{
-				base.SetObjectSprite("BarsNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+				base.startingBoxColliderSize = this.objectCollider.size;
 			}
-			else if (base.direction == "E" || base.direction == "W")
-			{
-				base.SetObjectSprite("BarsNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else
-			{
-				this.objectCollider.size = new Vector2(0.64f, 0.2f);
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-			}
-			base.startingBoxColliderOffset = this.objectCollider.offset;
-			base.startingBoxColliderSize = this.objectCollider.size;
 			this.counterAgent = null;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
@@ -144,7 +192,10 @@ public class Bars : ObjectReal
 			{
 				base.StartCoroutine(this.WaitForCounterAgentSpawn());
 			}
-			base.AdjustZ();
+			if (!this.gc.streamingWorld)
+			{
+				base.AdjustZ();
+			}
 		}
 		yield break;
 	}
@@ -153,7 +204,7 @@ public class Bars : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

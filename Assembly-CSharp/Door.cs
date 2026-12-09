@@ -199,6 +199,8 @@ public class Door : ObjectReal
 		this.collidersDontDisappear = true;
 		this.attachmentImage = this.tr.Find("AttachmentImage").GetComponent<tk2dSprite>();
 		this.cornerCombatHelper = this.tr.Find("CornerCombatHelper").GetComponent<CornerCombatHelper>();
+		this.doorHelper = base.transform.Find("DoorHelper").GetComponent<DoorHelper>();
+		this.doorHelper2 = base.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
 		this.needsObjectCollideStay = true;
@@ -206,16 +208,36 @@ public class Door : ObjectReal
 		this.hasLateUpdate = true;
 		base.damageAccumulates = true;
 		this.isDoor = true;
+		if (!this.gc.streamingWorld && this.doorHelper.transform.localScale != Vector3.one)
+		{
+			this.doorHelper.transform.localScale = new Vector3(1f, 1f, 1f);
+		}
+		if (!this.gc.streamingWorld && this.doorHelper2.transform.localScale != Vector3.one)
+		{
+			this.doorHelper2.transform.localScale = new Vector3(1f, 1f, 1f);
+		}
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.locked = false;
-		this.wasLocked = false;
-		this.open = false;
+		if (this.locked)
+		{
+			this.locked = false;
+		}
+		if (this.wasLocked)
+		{
+			this.wasLocked = false;
+		}
+		if (this.open)
+		{
+			this.open = false;
+		}
 		this.outsideDoor = false;
-		this.placedDetonatorInitial = 0;
+		if (this.placedDetonatorInitial != 0)
+		{
+			this.placedDetonatorInitial = 0;
+		}
 		this.distributedKey = null;
 		this.prisonDoor = 0;
 		this.prisonWallDown = false;
@@ -229,27 +251,57 @@ public class Door : ObjectReal
 			this.lightObstacle.gameObject.SetActive(true);
 		}
 		this.lightObstacle = null;
-		this.doorType = string.Empty;
+		if (this.doorType != string.Empty)
+		{
+			this.doorType = string.Empty;
+		}
 		Door.freerAgent = null;
 		Door.playerFreed = false;
 		this.openingOwnCheck = false;
 		this.doorDetonatorAgent = null;
-		this.hasDetonator = false;
+		if (this.hasDetonator)
+		{
+			this.hasDetonator = false;
+		}
 		this.hasLightObstacle = false;
 		Door.freedPrisoners = 0;
 		this.boughtKeyInChunk = false;
 		this.doorMustBeHard = false;
 		this.usedTutorialKey = false;
-		this.doMakeHard = false;
+		if (this.doMakeHard)
+		{
+			this.doMakeHard = false;
+		}
 		this.destroyingDoor = false;
-		this.doorHelperPosition = Vector3.zero;
-		this.doorHelper2Position = Vector3.zero;
-		this.doorHelperScale = Vector3.zero;
-		this.doorHelper2Scale = Vector3.zero;
+		if (this.doorHelperPosition != Vector3.zero)
+		{
+			this.doorHelperPosition = Vector3.zero;
+		}
+		if (this.doorHelper2Position != Vector3.zero)
+		{
+			this.doorHelper2Position = Vector3.zero;
+		}
+		if (this.doorHelperScale != Vector3.zero)
+		{
+			this.doorHelperScale = Vector3.zero;
+		}
+		if (this.doorHelper2Scale != Vector3.zero)
+		{
+			this.doorHelper2Scale = Vector3.zero;
+		}
 		try
 		{
-			this.doorHelper.tr.localScale = Vector3.one;
-			this.doorHelper.tr.localPosition = Vector3.zero;
+			if (!this.gc.streamingWorld)
+			{
+				if (this.doorHelper.tr.localScale != Vector3.one)
+				{
+					this.doorHelper.tr.localScale = Vector3.one;
+				}
+				if (this.doorHelper.tr.localPosition != Vector3.zero)
+				{
+					this.doorHelper.tr.localPosition = Vector3.zero;
+				}
+			}
 			this.doorHelper.gameObject.SetActive(true);
 			this.doorHelper.RevertAllVars();
 		}
@@ -259,8 +311,17 @@ public class Door : ObjectReal
 		}
 		try
 		{
-			this.doorHelper2.tr.localScale = Vector3.one;
-			this.doorHelper2.tr.localPosition = Vector3.zero;
+			if (!this.gc.streamingWorld)
+			{
+				if (this.doorHelper2.tr.localScale != Vector3.one)
+				{
+					this.doorHelper2.tr.localScale = Vector3.one;
+				}
+				if (this.doorHelper2.tr.localPosition != Vector3.zero)
+				{
+					this.doorHelper2.tr.localPosition = Vector3.zero;
+				}
+			}
 			this.doorHelper2.gameObject.SetActive(true);
 			this.doorHelper2.RevertAllVars();
 		}
@@ -326,20 +387,32 @@ public class Door : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (base.direction == "N" || base.direction == "S")
+		{
+			this.customShadow = true;
+		}
+		else
+		{
+			this.customShadow = false;
+		}
 		base.StartCoroutine(this.WaitToStart());
 	}
 
 	public void SpawnActions(Vector3 spawnPosition2, Vector3 spawnPosition3, int ownedByID, int myStartingChunk, string tempDir, int myExtraVar, BoxCollider2D boxCollider2D, tk2dTileMap tilemapWalls)
 	{
-		this.doorHelper = base.transform.Find("DoorHelper").GetComponent<DoorHelper>();
-		this.doorHelper.transform.position = spawnPosition2;
+		if (!this.gc.streamingWorld)
+		{
+			this.doorHelper.transform.position = spawnPosition2;
+		}
 		this.doorHelper.objectName = "DoorHelper";
 		this.doorHelper.owner = ownedByID;
 		this.doorHelper.startingChunk = myStartingChunk;
 		this.doorHelper.startingPosition = base.transform.position;
 		this.doorHelper.transform.SetParent(base.transform);
-		this.doorHelper2 = base.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
-		this.doorHelper2.transform.position = spawnPosition3;
+		if (!this.gc.streamingWorld)
+		{
+			this.doorHelper2.transform.position = spawnPosition3;
+		}
 		this.doorHelper2.objectName = "DoorHelper2";
 		this.doorHelper2.owner = ownedByID;
 		this.doorHelper2.startingChunk = myStartingChunk;
@@ -350,15 +423,21 @@ public class Door : ObjectReal
 		base.direction = tempDir;
 		if (tempDir == "N" || tempDir == "S")
 		{
-			boxCollider2D.size = new Vector2(0.64f, 0.4f);
-			boxCollider2D.offset = new Vector2(0f, 0.12f);
-			this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.12f, this.spr.transform.position.z);
+			if (!this.gc.streamingWorld)
+			{
+				boxCollider2D.size = new Vector2(0.64f, 0.4f);
+				boxCollider2D.offset = new Vector2(0f, 0.12f);
+				this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.12f, this.spr.transform.position.z);
+			}
 		}
 		else if (tempDir == "W" || tempDir == "E")
 		{
-			boxCollider2D.size = new Vector2(0.24f, 0.84f);
-			boxCollider2D.offset = new Vector2(0f, -0.1f);
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.28f, base.transform.position.z);
+			if (!this.gc.streamingWorld)
+			{
+				boxCollider2D.size = new Vector2(0.24f, 0.84f);
+				boxCollider2D.offset = new Vector2(0f, -0.1f);
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.28f, base.transform.position.z);
+			}
 			base.ChangeSprite("DoorNS");
 		}
 		if (myExtraVar == 1 && (this.gc.serverPlayer || this.gc.clientControlling))
@@ -413,19 +492,23 @@ public class Door : ObjectReal
 			this.doorType = "DoorPanicRoom";
 			this.openAfterLoad = true;
 		}
-		int num;
-		int num2;
-		tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffset = 0;
-		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffsetTop = 0;
-		this.gc.tileInfo.tileArray[num, num2].wallMaterial = wallMaterialType.Door;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterialOffset = 0;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterialOffsetTop = 0;
+		if (this.gc.streamingWorld && this.open)
+		{
+			this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.DoorOpen;
+		}
+		else
+		{
+			this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.Door;
+		}
 	}
 
 	private IEnumerator WaitToStart()
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -467,25 +550,37 @@ public class Door : ObjectReal
 
 	public void Start2()
 	{
+		if (this.gc.streamingWorld)
+		{
+			this.gc.loadLevel.ClearDoorWindowWalls("Door", this.tr.position.x, this.tr.position.y);
+			if (this.gc.serverPlayer && !this.gc.tileInfo.doorPositions.Contains(new Vector2(this.tr.position.x, this.tr.position.y)))
+			{
+				this.gc.tileInfo.doorPositions.Add(new Vector2(this.tr.position.x, this.tr.position.y));
+			}
+		}
 		this.attachmentImage.transform.position = new Vector3(this.tr.position.x, this.tr.position.y, this.objectSprite.tr.position.z - 0.0001f);
 		if (!this.gc.serverPlayer && !this.gc.clientControlling)
 		{
 			if (this.tr.Find("DoorHelper") != null)
 			{
-				this.doorHelper = this.tr.Find("DoorHelper").GetComponent<ObjectReal>();
 				this.doorHelper.GetComponent<DoorHelper>().door = this;
-				this.doorHelper.tr.position = this.doorHelperPosition;
-				this.doorHelper.tr.localScale = new Vector3(this.doorHelperScale.x, this.doorHelperScale.y, 1f);
+				if (!this.gc.streamingWorld)
+				{
+					this.doorHelper.tr.position = this.doorHelperPosition;
+					this.doorHelper.tr.localScale = new Vector3(this.doorHelperScale.x, this.doorHelperScale.y, 1f);
+				}
 				this.doorHelper.startingChunk = base.startingChunk;
 				this.doorHelper.startingChunkReal = this.startingChunkReal;
 				this.doorHelper.hasStartingChunkReal = true;
 			}
 			if (this.tr.Find("DoorHelper2") != null)
 			{
-				this.doorHelper2 = this.tr.Find("DoorHelper2").GetComponent<ObjectReal>();
 				this.doorHelper2.GetComponent<DoorHelper2>().door = this;
-				this.doorHelper2.tr.position = this.doorHelper2Position;
-				this.doorHelper2.tr.localScale = new Vector3(this.doorHelper2Scale.x, this.doorHelper2Scale.y, 1f);
+				if (!this.gc.streamingWorld)
+				{
+					this.doorHelper2.tr.position = this.doorHelper2Position;
+					this.doorHelper2.tr.localScale = new Vector3(this.doorHelper2Scale.x, this.doorHelper2Scale.y, 1f);
+				}
 				this.doorHelper2.startingChunk = base.startingChunk;
 				this.doorHelper2.startingChunkReal = this.startingChunkReal;
 				this.doorHelper.hasStartingChunkReal = true;
@@ -592,14 +687,6 @@ public class Door : ObjectReal
 			base.damageAccumulates = false;
 			base.damageThreshold = 50;
 		}
-		if (base.direction == "N" || base.direction == "S")
-		{
-			this.customShadow = true;
-		}
-		else
-		{
-			this.customShadow = false;
-		}
 		this.DetermineIfOutsideDoor();
 		if (this.doorType == "Normal" && this.outsideDoor && (base.startingChunkRealDescription == "Hideout" || base.startingChunkRealDescription == "Factory" || base.startingChunkRealDescription == "Greenhouse" || base.startingChunkRealDescription == "MilitaryOutpost") && !this.locked && !this.hasDetonator)
 		{
@@ -635,14 +722,40 @@ public class Door : ObjectReal
 		}
 		if (this.doorType == "DoorPanicRoom")
 		{
-			for (int i = 0; i < 160; i++)
+			if (this.gc.streamingWorld)
 			{
-				for (int j = 0; j < 160; j++)
+				for (int i = 0; i < this.gc.streamingWorldController.tileArrays.Count; i++)
 				{
-					TileData tileData = this.gc.tileInfo.tileArray[i, j];
-					if (tileData.prison == this.curTileData.prison && tileData.chunkID == base.startingChunk)
+					StreamingTileArray streamingTileArray = this.gc.streamingWorldController.tileArrays[i];
+					if (streamingTileArray.chunkID == base.startingChunk)
 					{
-						tileData.panicRoom = true;
+						Chunk chunk = streamingTileArray.chunk;
+						TileData[,] tileArray = streamingTileArray.tileArray;
+						for (int j = 0; j < 16; j++)
+						{
+							for (int k = 0; k < 16; k++)
+							{
+								TileData tileData = this.gc.tileInfo.tileArray[j, k];
+								if (tileData.prison == this.curTileData.prison && tileData.chunkID == base.startingChunk)
+								{
+									tileData.panicRoom = true;
+								}
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				for (int l = 0; l < 160; l++)
+				{
+					for (int m = 0; m < 160; m++)
+					{
+						TileData tileData2 = this.gc.tileInfo.tileArray[l, m];
+						if (tileData2.prison == this.curTileData.prison && tileData2.chunkID == base.startingChunk)
+						{
+							tileData2.panicRoom = true;
+						}
 					}
 				}
 			}
@@ -660,7 +773,10 @@ public class Door : ObjectReal
 		this.lightObstacle.SetActive(true);
 		if (base.direction == "E" || base.direction == "W")
 		{
-			this.objectSprite.objectHitbox.size = new Vector2(0.56f, 1.04f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectSprite.objectHitbox.size = new Vector2(0.56f, 1.04f);
+			}
 			this.lightObstacle.transform.position = new Vector3(this.lightObstacle.transform.position.x, this.lightObstacle.transform.position.y - 0.3f, this.lightObstacle.transform.position.z);
 			this.lightObstacle.transform.position = new Vector3(base.transform.position.x + 0.24f, this.lightObstacle.transform.position.y, this.lightObstacle.transform.position.z);
 			this.lightObstacle.transform.localScale = new Vector3(0.4f, 1.14f, 1f);
@@ -668,7 +784,10 @@ public class Door : ObjectReal
 		}
 		else
 		{
-			this.objectSprite.objectHitbox.size = new Vector2(0.64f, 0.56f);
+			if (!this.gc.streamingWorld)
+			{
+				this.objectSprite.objectHitbox.size = new Vector2(0.64f, 0.56f);
+			}
 			this.lightObstacle.transform.position = new Vector3(this.lightObstacle.transform.position.x, this.lightObstacle.transform.position.y - 0.36f + 0.25f, this.lightObstacle.transform.position.z);
 			this.lightObstacle.transform.localScale = new Vector3(1.5f, 1.2f, 1f);
 			this.lightObstacle.transform.localScale = new Vector3(1.1f, 0.2f, 1f);
@@ -676,7 +795,7 @@ public class Door : ObjectReal
 			base.StartCoroutine(this.SetLightObstacleStuff());
 		}
 		base.StartCoroutine(this.SetDoorAsWall());
-		if (!this.outsideDoor && !this.locked && (this.gc.serverPlayer || this.gc.clientControlling))
+		if (!this.outsideDoor && !this.locked && (this.gc.serverPlayer || this.gc.clientControlling) && !this.gc.streamingWorld)
 		{
 			if (base.direction == "N" || base.direction == "S")
 			{
@@ -715,7 +834,7 @@ public class Door : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -758,7 +877,7 @@ public class Door : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -779,7 +898,14 @@ public class Door : ObjectReal
 
 	public IEnumerator SetLightObstacleStuff()
 	{
-		if (!this.gc.serverPlayer && !this.gc.clientControlling)
+		if (this.gc.streamingWorld)
+		{
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
+			{
+				yield return null;
+			}
+		}
+		else if (!this.gc.serverPlayer && !this.gc.clientControlling)
 		{
 			while (!this.gc.loadComplete)
 			{
@@ -836,7 +962,7 @@ public class Door : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -854,7 +980,14 @@ public class Door : ObjectReal
 		this.gc.tileInfo.settingDoorFirstTime = true;
 		if (!base.destroyed)
 		{
-			this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, this.open);
+			if (!this.gc.streamingWorld || !this.gc.serverPlayer)
+			{
+				this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, this.open);
+			}
+			else
+			{
+				this.gc.tileInfo.DetermineDoorLightObstacle(this);
+			}
 		}
 		else
 		{
@@ -1940,7 +2073,7 @@ public class Door : ObjectReal
 						{
 							Agent agent = this.gc.agentList[i];
 							TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
-							if (tileData.chunkID == agent.startingChunk && tileData.prison == agent.prisoner && tileData.prison > 0)
+							if (tileData.chunkID == base.startingChunk && tileData.prison == base.prisonObject && tileData.prison > 0)
 							{
 								agent.prisoner = base.prisonObject;
 							}
@@ -2143,19 +2276,44 @@ public class Door : ObjectReal
 				agent.prisoner = tileData.prison;
 			}
 		}
-		for (int j = 0; j < this.gc.loadLevel.levelSizeAxis * 16; j++)
+		if (this.gc.streamingWorld)
 		{
-			for (int k = 0; k < this.gc.loadLevel.levelSizeAxis * 16; k++)
+			for (int j = 0; j < this.gc.streamingWorldController.tileArrays.Count; j++)
 			{
-				if (this.gc.tileInfo.tileArray[j, k].prison == base.prisonObject && this.gc.tileInfo.tileArray[j, k].chunkID == base.startingChunk)
+				StreamingTileArray streamingTileArray = this.gc.streamingWorldController.tileArrays[j];
+				if (streamingTileArray.chunkID == base.startingChunk)
 				{
-					this.gc.tileInfo.tileArray[j, k].prisonOpened = false;
+					Chunk chunk = streamingTileArray.chunk;
+					TileData[,] tileArray = streamingTileArray.tileArray;
+					for (int k = 0; k < 16; k++)
+					{
+						for (int l = 0; l < 16; l++)
+						{
+							if (tileArray[k, l].prison == base.prisonObject && tileArray[k, l].chunkID == base.startingChunk)
+							{
+								tileArray[k, l].prisonOpened = false;
+							}
+						}
+					}
 				}
 			}
 		}
-		for (int l = 0; l < this.gc.objectRealList.Count; l++)
+		else
 		{
-			ObjectReal objectReal = this.gc.objectRealList[l];
+			for (int m = 0; m < this.gc.loadLevel.levelSizeAxis * 16; m++)
+			{
+				for (int n = 0; n < this.gc.loadLevel.levelSizeAxis * 16; n++)
+				{
+					if (this.gc.tileInfo.tileArray[m, n].prison == base.prisonObject && this.gc.tileInfo.tileArray[m, n].chunkID == base.startingChunk)
+					{
+						this.gc.tileInfo.tileArray[m, n].prisonOpened = false;
+					}
+				}
+			}
+		}
+		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[num];
 			if (objectReal.startingChunk == base.startingChunk)
 			{
 				TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal.tr.position);
@@ -2181,7 +2339,7 @@ public class Door : ObjectReal
 
 	public void FreeFromPrison(string openedType)
 	{
-		Debug.Log(string.Concat(new object[] { "FreeFromPrison: ", this, " - ", base.prisonObject, " - ", this.prisonWallDown }));
+		Debug.Log(string.Concat(new object[] { "FreeFromPrison: ", this, " - ", base.prisonObject, " - ", this.prisonWallDown, " - ", base.startingChunkRealDescription }));
 		if (this.gc.serverPlayer)
 		{
 			for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -2212,13 +2370,38 @@ public class Door : ObjectReal
 					value.prisonObject = 0;
 				}
 			}
-			for (int k = 0; k < this.gc.loadLevel.levelSizeAxis * 16; k++)
+			if (this.gc.streamingWorld)
 			{
-				for (int l = 0; l < this.gc.loadLevel.levelSizeAxis * 16; l++)
+				for (int k = 0; k < this.gc.streamingWorldController.tileArrays.Count; k++)
 				{
-					if (this.gc.tileInfo.tileArray[k, l].prison == base.prisonObject && this.gc.tileInfo.tileArray[k, l].chunkID == base.startingChunk)
+					StreamingTileArray streamingTileArray = this.gc.streamingWorldController.tileArrays[k];
+					if (streamingTileArray.chunkID == base.startingChunk)
 					{
-						this.gc.tileInfo.tileArray[k, l].prisonOpened = true;
+						Chunk chunk = streamingTileArray.chunk;
+						TileData[,] tileArray = streamingTileArray.tileArray;
+						for (int l = 0; l < 16; l++)
+						{
+							for (int m = 0; m < 16; m++)
+							{
+								if (tileArray[l, m].prison == base.prisonObject && tileArray[l, m].chunkID == base.startingChunk)
+								{
+									tileArray[l, m].prisonOpened = true;
+								}
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				for (int n = 0; n < this.gc.loadLevel.levelSizeAxis * 16; n++)
+				{
+					for (int num = 0; num < this.gc.loadLevel.levelSizeAxis * 16; num++)
+					{
+						if (this.gc.tileInfo.tileArray[n, num].prison == base.prisonObject && this.gc.tileInfo.tileArray[n, num].chunkID == base.startingChunk)
+						{
+							this.gc.tileInfo.tileArray[n, num].prisonOpened = true;
+						}
 					}
 				}
 			}

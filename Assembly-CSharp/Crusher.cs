@@ -162,20 +162,35 @@ public class Crusher : ObjectReal
 		base.RevertAllVars();
 		this.causerAgent = null;
 		this.crushing = false;
-		Vector3 zero = Vector3.zero;
-		Vector3 zero2 = Vector3.zero;
+		if (this.originalPosition != Vector3.zero)
+		{
+			this.originalPosition = Vector3.zero;
+		}
+		if (this.finalPosition != Vector3.zero)
+		{
+			this.finalPosition = Vector3.zero;
+		}
 		this.dangerHelperPosition = Vector3.zero;
-		this.myCollisionObjects = new List<PlayfieldObject>();
+		this.myCollisionObjects.Clear();
 		this.myBlocker = null;
-		this.blockerPos = Vector3.zero;
+		if (this.blockerPos != Vector3.zero)
+		{
+			this.blockerPos = Vector3.zero;
+		}
 		this.continuous = false;
-		this.continuousState = 0;
+		if (this.continuousState != 0)
+		{
+			this.continuousState = 0;
+		}
 		this.previousContinuousState = 0;
 		this.timeSinceLastPathChange = 0f;
 		this.stepCount = 0;
 		base.StopAllCoroutines();
 		this.dangerHelper.RevertAllVars();
-		this.pathingHelper.RevertAllVars();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RevertAllVars();
+		}
 		this.continuousCrushCoroutine = null;
 	}
 
@@ -186,6 +201,10 @@ public class Crusher : ObjectReal
 		this.movingObjectItemColliderRb = this.movingObjectItemCollider.GetComponent<Rigidbody2D>();
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		if (this.gc.streamingWorld)
+		{
+			this.pathingHelper.gameObject.SetActive(false);
+		}
 		this.crusherCoil = this.tr.Find("CrusherCoil").transform;
 		this.crusherCoilCollider = this.crusherCoil.GetComponent<BoxCollider2D>();
 		this.crusherCoilRenderer = this.crusherCoil.transform.Find("CrusherCoilSprite").GetComponent<MeshRenderer>();
@@ -208,7 +227,10 @@ public class Crusher : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.dangerHelper.RecycleAwake();
-		this.pathingHelper.RecycleAwake();
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.RecycleAwake();
+		}
 	}
 
 	protected override void Start()
@@ -221,7 +243,7 @@ public class Crusher : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -246,26 +268,56 @@ public class Crusher : ObjectReal
 		this.dangerHelper.tr.position = new Vector3((this.originalPosition.x + this.finalPosition.x) / 2f, (this.originalPosition.y + this.finalPosition.y) / 2f, this.dangerHelper.tr.position.z);
 		if (base.direction == "N" || base.direction == "S")
 		{
-			this.crusherCoil.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
-			this.crusherCoil.GetComponent<BoxCollider2D>().offset = new Vector2(0f, 0f);
-			this.objectCollider.size = new Vector2(0.64f, 0.64f);
-			this.objectCollider.offset = new Vector2(0f, 0f);
-			this.objectHitbox.size = new Vector2(0.64f, 0.64f);
-			this.objectHitbox.offset = new Vector2(0f, 0f);
-			this.dangerHelper.tr.localScale = new Vector3(1f, (float)(this.stepCount - 2), 1f);
-			this.crusherCoil.transform.localEulerAngles = Vector3.zero;
+			if (this.crusherCoil.GetComponent<BoxCollider2D>().size != new Vector2(0.64f, 0.64f))
+			{
+				this.crusherCoil.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
+			}
+			if (this.crusherCoil.GetComponent<BoxCollider2D>().offset != new Vector2(0f, 0f))
+			{
+				this.crusherCoil.GetComponent<BoxCollider2D>().offset = new Vector2(0f, 0f);
+			}
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.size = new Vector2(0.64f, 0.64f);
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectHitbox.size = new Vector2(0.64f, 0.64f);
+				this.objectHitbox.offset = new Vector2(0f, 0f);
+			}
+			if (this.dangerHelper.tr.localScale != new Vector3(1f, (float)(this.stepCount - 2), 1f))
+			{
+				this.dangerHelper.tr.localScale = new Vector3(1f, (float)(this.stepCount - 2), 1f);
+			}
+			if (this.crusherCoil.transform.localEulerAngles != Vector3.zero)
+			{
+				this.crusherCoil.transform.localEulerAngles = Vector3.zero;
+			}
 			base.ChangeSprite("Crusher");
 		}
 		else
 		{
-			this.crusherCoil.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
-			this.crusherCoil.GetComponent<BoxCollider2D>().offset = new Vector2(0f, 0f);
-			this.objectCollider.size = new Vector2(0.64f, 0.64f);
-			this.objectCollider.offset = new Vector2(0f, 0f);
-			this.objectHitbox.size = new Vector2(0.64f, 0.64f);
-			this.objectHitbox.offset = new Vector2(0f, 0f);
-			this.dangerHelper.tr.localScale = new Vector3((float)(this.stepCount - 2), 1f, 1f);
-			this.crusherCoil.transform.localEulerAngles = new Vector3(0f, 0f, 90f);
+			if (this.crusherCoil.GetComponent<BoxCollider2D>().size != new Vector2(0.64f, 0.64f))
+			{
+				this.crusherCoil.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
+			}
+			if (this.crusherCoil.GetComponent<BoxCollider2D>().offset != new Vector2(0f, 0f))
+			{
+				this.crusherCoil.GetComponent<BoxCollider2D>().offset = new Vector2(0f, 0f);
+			}
+			if (!this.gc.streamingWorld)
+			{
+				this.objectCollider.size = new Vector2(0.64f, 0.64f);
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectHitbox.size = new Vector2(0.64f, 0.64f);
+				this.objectHitbox.offset = new Vector2(0f, 0f);
+			}
+			if (this.dangerHelper.tr.localScale != new Vector3((float)(this.stepCount - 2), 1f, 1f))
+			{
+				this.dangerHelper.tr.localScale = new Vector3((float)(this.stepCount - 2), 1f, 1f);
+			}
+			if (this.crusherCoil.transform.localEulerAngles != new Vector3(0f, 0f, 90f))
+			{
+				this.crusherCoil.transform.localEulerAngles = new Vector3(0f, 0f, 90f);
+			}
 			if (base.direction == "E")
 			{
 				base.ChangeSprite("CrusherE");
@@ -334,17 +386,20 @@ public class Crusher : ObjectReal
 			return;
 		}
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
-		if (base.direction == "N" || base.direction == "S")
+		if (!this.gc.streamingWorld)
 		{
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(0.32f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
-			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			if (base.direction == "N" || base.direction == "S")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(0.32f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			}
+			else
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position), 0.32f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			}
+			this.pathingHelper.transform.SetParent(this.dangerHelper.transform);
 		}
-		else
-		{
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position), 0.32f);
-			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
-		}
-		this.pathingHelper.transform.SetParent(this.dangerHelper.transform);
 		if (base.direction == "N")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
@@ -368,7 +423,10 @@ public class Crusher : ObjectReal
 		this.objectCollider.offset = new Vector2(0f, -0.06f);
 		this.UpdateDanger();
 		danger.noFlee = true;
-		this.pathingHelper.GetComponent<BoxCollider2D>().enabled = false;
+		if (!this.gc.streamingWorld)
+		{
+			this.pathingHelper.GetComponent<BoxCollider2D>().enabled = false;
+		}
 		danger.curPosition = danger.tr.position;
 	}
 
@@ -414,7 +472,7 @@ public class Crusher : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

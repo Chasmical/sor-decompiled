@@ -88,7 +88,7 @@ public class BasicLight : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			spawner.spawned = true;
-			if (this.gc.loadLevel.startedSetupMore)
+			if (this.gc.loadLevel.startedSetupMore && !this.gc.streamingWorld)
 			{
 				return;
 			}
@@ -202,9 +202,33 @@ public class BasicLight : MonoBehaviour
 		{
 			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 			{
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				GameObject gameObject;
+				if (this.gc.streamingWorld)
+				{
+					if (this.gc.streamingWorldController.lightReal2Iterator >= this.gc.streamingWorldController.lightReal2Count)
+					{
+						gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+						this.gc.streamingWorldController.lightReal2List.Add(gameObject);
+						this.gc.streamingWorldController.lightReal2Count++;
+					}
+					this.gc.streamingWorldController.lightReal2List[this.gc.streamingWorldController.lightReal2Iterator].SetActive(true);
+					gameObject = this.gc.streamingWorldController.lightReal2List[this.gc.streamingWorldController.lightReal2Iterator];
+					if (gameObject.transform.position != vector)
+					{
+						gameObject.transform.position = vector;
+					}
+					this.gc.streamingWorldController.lightReal2Iterator++;
+				}
+				else
+				{
+					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				}
 				LightReal component = gameObject.GetComponent<LightReal>();
 				this.gc.spawnerMain.SetLightRealDetails(component, gameObject, spawner.startingChunk, startingChunkReal, spawner.lightSize, spawner.lightSizeMedX, spawner.lightSizeMedY, lightRealName);
+				if (this.gc.streamingWorld)
+				{
+					component.StartLight();
+				}
 			}
 		}
 		if (this.gc.multiplayerMode)

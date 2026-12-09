@@ -169,9 +169,9 @@ public class Ending : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			for (int k = 0; k < this.gc.networkManagerExtra.currentCharacter.Count; k++)
+			for (int k = 0; k < this.gc.networkManagerB.currentCharacter.Count; k++)
 			{
-				this.gc.networkManagerExtra.currentCharacter[k] = this.gc.networkManagerExtra.nextCharacter[k];
+				this.gc.networkManagerB.currentCharacter[k] = this.gc.networkManagerB.nextCharacter[k];
 			}
 		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
@@ -1487,7 +1487,7 @@ public class Ending : MonoBehaviour
 		List<Agent> list = new List<Agent>();
 		for (int j = 0; j < this.crowdAgentsListening.Count; j++)
 		{
-			if (!this.crowdAgentsListening[j].statusEffects.hasTrait("CantSpeakEnglish"))
+			if (!this.crowdAgentsListening[j].statusEffects.hasTrait("CantSpeakEnglish") && !this.crowdAgentsListening[j].mechEmpty && !this.crowdAgentsListening[j].copBot && !this.crowdAgentsListening[j].hologram)
 			{
 				list.Add(this.crowdAgentsListening[j]);
 			}
@@ -1714,9 +1714,9 @@ public class Ending : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			for (int k = 0; k < this.gc.networkManagerExtra.currentCharacter.Count; k++)
+			for (int k = 0; k < this.gc.networkManagerB.currentCharacter.Count; k++)
 			{
-				this.gc.networkManagerExtra.currentCharacter[k] = this.gc.networkManagerExtra.nextCharacter[k];
+				this.gc.networkManagerB.currentCharacter[k] = this.gc.networkManagerB.nextCharacter[k];
 			}
 		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));

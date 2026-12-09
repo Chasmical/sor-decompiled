@@ -87,11 +87,18 @@ public class Turret : ObjectReal
 		this.opponent = null;
 		this.stage = 0;
 		this.timeSinceLastBullet = 0f;
-		this.initialTurretRotation = 0f;
-		this.agentsWhoObjectHates = new List<Agent>();
-		this.agentsInView = new List<Agent>();
-		this.camerasViewing = new List<int>();
-		this.camerasViewingReal = new List<SecurityCam>();
+		if (this.targets != string.Empty)
+		{
+			this.targets = string.Empty;
+		}
+		if (this.initialTurretRotation != 0f)
+		{
+			this.initialTurretRotation = 0f;
+		}
+		this.agentsWhoObjectHates.Clear();
+		this.agentsInView.Clear();
+		this.camerasViewing.Clear();
+		this.camerasViewingReal.Clear();
 		this.superTurret = false;
 		base.StopAllCoroutines();
 	}
@@ -130,11 +137,11 @@ public class Turret : ObjectReal
 			return;
 		}
 		base.StartCoroutine(base.SpawnObjectAgentAtStart());
-		this.objectHitbox.offset = new Vector2(0.16f, 0f);
-		this.objectHitbox.size = new Vector2(0.8f, 0.8f);
-		int num = 0;
-		int num2 = 0;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(this.tr.position.x, this.tr.position.y - 0.16f), out num, out num2);
+		if (!this.gc.streamingWorld)
+		{
+			this.objectHitbox.offset = new Vector2(0.16f, 0f);
+			this.objectHitbox.size = new Vector2(0.8f, 0.8f);
+		}
 		if (this.gc.serverPlayer)
 		{
 			string direction = base.direction;
@@ -161,12 +168,12 @@ public class Turret : ObjectReal
 					else
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-						if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
+						if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
 							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 						}
-						else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
+						else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
 							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
@@ -180,12 +187,12 @@ public class Turret : ObjectReal
 				else
 				{
 					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-					if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
+					if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
 						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
 					}
-					else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
+					else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
 						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
@@ -208,7 +215,7 @@ public class Turret : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

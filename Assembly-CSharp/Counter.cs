@@ -33,7 +33,10 @@ public class Counter : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.counterAgentID = NetworkInstanceId.Invalid;
+		if (this.counterAgentID != NetworkInstanceId.Invalid)
+		{
+			this.counterAgentID = NetworkInstanceId.Invalid;
+		}
 		this.setFirstSprite = false;
 	}
 
@@ -57,9 +60,9 @@ public class Counter : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		if (this.gc.streamingWorld)
+		if (this.gc.streamingWorld && this.gc.serverPlayer)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -161,7 +164,7 @@ public class Counter : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}
@@ -190,6 +193,53 @@ public class Counter : ObjectReal
 		}
 	}
 
+	public void RePoolObject(Vector2 originalOffset, Vector2 originalSize, Vector2 newOffset, Vector2 newSize)
+	{
+		string text = "Counter";
+		string text2 = "Counter";
+		if (originalOffset == new Vector2(0f, 0.02f) && originalSize == new Vector2(0.64f, 0.12f))
+		{
+			text = "Counter";
+		}
+		else if (originalOffset == new Vector2(0f, 0f) && originalSize == new Vector2(0.36f, 0.12f))
+		{
+			text = "CounterB";
+		}
+		else if (originalOffset == new Vector2(0f, 0f) && originalSize == new Vector2(0.36f, 0.64f))
+		{
+			text = "CounterC";
+		}
+		else if (originalOffset == new Vector2(0f, -0.1f) && originalSize == new Vector2(0.36f, 0.36f))
+		{
+			text = "CounterD";
+		}
+		else if (originalOffset == new Vector2(0f, 0.12f) && originalSize == new Vector2(0.36f, 0.32f))
+		{
+			text = "CounterE";
+		}
+		if (newOffset == new Vector2(0f, 0.02f) && newSize == new Vector2(0.64f, 0.12f))
+		{
+			text2 = "Counter";
+		}
+		else if (newOffset == new Vector2(0f, 0f) && newSize == new Vector2(0.36f, 0.12f))
+		{
+			text2 = "CounterB";
+		}
+		else if (newOffset == new Vector2(0f, 0f) && newSize == new Vector2(0.36f, 0.64f))
+		{
+			text2 = "CounterC";
+		}
+		else if (newOffset == new Vector2(0f, -0.1f) && newSize == new Vector2(0.36f, 0.36f))
+		{
+			text2 = "CounterD";
+		}
+		else if (newOffset == new Vector2(0f, 0.12f) && newSize == new Vector2(0.36f, 0.32f))
+		{
+			text2 = "CounterE";
+		}
+		this.gc.poolsScene.TransferObjectRealPool(this, text, text2);
+	}
+
 	public void SetCounterSprite()
 	{
 		if (!this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
@@ -197,32 +247,97 @@ public class Counter : ObjectReal
 			if (this.spr.CurrentSprite.name == "CounterEW" || this.spr.CurrentSprite.name == "CounterEWEndE" || this.spr.CurrentSprite.name == "CounterEWEndW")
 			{
 				base.SetObjectSprite("CounterEWEndEW");
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.02f);
+					}
+					if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.12f);
+					}
+				}
 			}
 			if (this.spr.CurrentSprite.name == "CounterEWEndEWall" || this.spr.CurrentSprite.name == "CounterEWEndWWall")
 			{
 				base.SetObjectSprite("CounterEWEndEWWall");
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.02f);
+					}
+					if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.12f);
+					}
+				}
 			}
 			else if (this.spr.CurrentSprite.name == "CounterNS" || this.spr.CurrentSprite.name == "CounterNSEndN" || this.spr.CurrentSprite.name == "CounterNSEndS")
 			{
 				base.SetObjectSprite("CounterNSEndNS");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.36f, 0.12f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0f), new Vector2(0.36f, 0.12f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0f);
+					}
+					if (this.objectCollider.size != new Vector2(0.36f, 0.12f))
+					{
+						this.objectCollider.size = new Vector2(0.36f, 0.12f);
+					}
+				}
 			}
 			else if (this.spr.CurrentSprite.name == "CounterNSEndNWall" || this.spr.CurrentSprite.name == "CounterNSEndSWall")
 			{
 				base.SetObjectSprite("CounterNSEndNSWall");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.36f, 0.64f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0f), new Vector2(0.36f, 0.64f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0f);
+					}
+					if (this.objectCollider.size != new Vector2(0.36f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.36f, 0.64f);
+					}
+				}
 			}
 			else
 			{
 				base.SetObjectSprite("CounterEWEndEW");
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.02f);
+					}
+					if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.12f);
+					}
+				}
 			}
 			if (this.objectShadowCustom != null)
 			{
@@ -232,88 +347,279 @@ public class Counter : ObjectReal
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterEW");
-			this.objectCollider.offset = new Vector2(0f, 0.02f);
-			this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0.02f);
+				}
+				if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+				{
+					this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				}
+			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterNS");
-			this.objectCollider.offset = new Vector2(0f, 0f);
-			this.objectCollider.size = new Vector2(0.36f, 0.64f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0f), new Vector2(0.36f, 0.64f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0f);
+				}
+				if (this.objectCollider.size != new Vector2(0.36f, 0.64f))
+				{
+					this.objectCollider.size = new Vector2(0.36f, 0.64f);
+				}
+			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterNW");
-			this.objectCollider.offset = new Vector2(0f, -0.1f);
-			this.objectCollider.size = new Vector2(0.36f, 0.36f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, -0.1f), new Vector2(0.36f, 0.36f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, -0.1f))
+				{
+					this.objectCollider.offset = new Vector2(0f, -0.1f);
+				}
+				if (this.objectCollider.size != new Vector2(0.36f, 0.36f))
+				{
+					this.objectCollider.size = new Vector2(0.36f, 0.36f);
+				}
+			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterNE");
-			this.objectCollider.offset = new Vector2(0f, -0.1f);
-			this.objectCollider.size = new Vector2(0.36f, 0.36f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, -0.1f), new Vector2(0.36f, 0.36f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, -0.1f))
+				{
+					this.objectCollider.offset = new Vector2(0f, -0.1f);
+				}
+				if (this.objectCollider.size != new Vector2(0.36f, 0.36f))
+				{
+					this.objectCollider.size = new Vector2(0.36f, 0.36f);
+				}
+			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterSW");
-			this.objectCollider.offset = new Vector2(0f, 0.12f);
-			this.objectCollider.size = new Vector2(0.36f, 0.32f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.12f), new Vector2(0.36f, 0.32f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0.12f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0.12f);
+				}
+				if (this.objectCollider.size != new Vector2(0.36f, 0.32f))
+				{
+					this.objectCollider.size = new Vector2(0.36f, 0.32f);
+				}
+			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterSE");
-			this.objectCollider.offset = new Vector2(0f, 0.12f);
-			this.objectCollider.size = new Vector2(0.36f, 0.32f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.12f), new Vector2(0.36f, 0.32f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0.12f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0.12f);
+				}
+				if (this.objectCollider.size != new Vector2(0.36f, 0.32f))
+				{
+					this.objectCollider.size = new Vector2(0.36f, 0.32f);
+				}
+			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterEWEndW");
-			this.objectCollider.offset = new Vector2(0f, 0.02f);
-			this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0.02f);
+				}
+				if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+				{
+					this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				}
+			}
 			if (this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x - 0.48f, this.tr.position.y), "Wall"))
 			{
-				this.tr.position = new Vector3(this.tr.position.x - 0.06f, this.tr.position.y, this.tr.position.z);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					this.tr.position = new Vector3(this.tr.position.x - 0.06f, this.tr.position.y, this.tr.position.z);
+				}
 				base.SetObjectSprite("CounterEWEndWWall");
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.02f);
+					}
+					if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.12f);
+					}
+				}
 			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterEWEndE");
-			this.objectCollider.offset = new Vector2(0f, 0.02f);
-			this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0.02f);
+				}
+				if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+				{
+					this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				}
+			}
 			if (this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x + 0.48f, this.tr.position.y), "Wall"))
 			{
-				this.tr.position = new Vector3(this.tr.position.x + 0.06f, this.tr.position.y, this.tr.position.z);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					this.tr.position = new Vector3(this.tr.position.x + 0.06f, this.tr.position.y, this.tr.position.z);
+				}
 				base.SetObjectSprite("CounterEWEndEWall");
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.02f), new Vector2(0.64f, 0.12f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0.02f);
+					}
+					if (this.objectCollider.size != new Vector2(0.64f, 0.12f))
+					{
+						this.objectCollider.size = new Vector2(0.64f, 0.12f);
+					}
+				}
 			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterNSEndS");
-			this.objectCollider.offset = new Vector2(0f, 0.12f);
-			this.objectCollider.size = new Vector2(0.36f, 0.32f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0.12f), new Vector2(0.36f, 0.32f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, 0.12f))
+				{
+					this.objectCollider.offset = new Vector2(0f, 0.12f);
+				}
+				if (this.objectCollider.size != new Vector2(0.36f, 0.32f))
+				{
+					this.objectCollider.size = new Vector2(0.36f, 0.32f);
+				}
+			}
 			if (this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
 			{
 				base.SetObjectSprite("CounterNSEndSWall");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.36f, 0.64f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0f), new Vector2(0.36f, 0.64f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0f);
+					}
+					if (this.objectCollider.size != new Vector2(0.36f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.36f, 0.64f);
+					}
+				}
 			}
 		}
 		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterNSEndN");
-			this.objectCollider.offset = new Vector2(0f, -0.1f);
-			this.objectCollider.size = new Vector2(0.36f, 0.36f);
+			if (!this.gc.streamingWorld || this.setFirstSprite)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, -0.1f), new Vector2(0.36f, 0.36f));
+				}
+				if (this.objectCollider.offset != new Vector2(0f, -0.1f))
+				{
+					this.objectCollider.offset = new Vector2(0f, -0.1f);
+				}
+				if (this.objectCollider.size != new Vector2(0.36f, 0.36f))
+				{
+					this.objectCollider.size = new Vector2(0.36f, 0.36f);
+				}
+			}
 			if (this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall"))
 			{
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.06f, this.tr.position.z);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.06f, this.tr.position.z);
+				}
 				base.SetObjectSprite("CounterNSEndNWall");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.36f, 0.64f);
+				if (!this.gc.streamingWorld || this.setFirstSprite)
+				{
+					if (this.gc.streamingWorld)
+					{
+						this.RePoolObject(this.objectCollider.offset, this.objectCollider.size, new Vector2(0f, 0f), new Vector2(0.36f, 0.64f));
+					}
+					if (this.objectCollider.offset != new Vector2(0f, 0f))
+					{
+						this.objectCollider.offset = new Vector2(0f, 0f);
+					}
+					if (this.objectCollider.size != new Vector2(0.36f, 0.64f))
+					{
+						this.objectCollider.size = new Vector2(0.36f, 0.64f);
+					}
+				}
 			}
 		}
 		if (this.setFirstSprite || (!this.gc.serverPlayer && this.gc.loadComplete))

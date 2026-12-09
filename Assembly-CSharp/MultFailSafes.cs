@@ -15,7 +15,7 @@ public class MultFailSafes : MonoBehaviour
 	{
 		Debug.Log("RetryVerifyCheck " + this);
 		int checkNum = 1;
-		while (!this.gc.networkManagerExtra.clientVerified)
+		while (!this.gc.networkManagerB.clientVerified)
 		{
 			yield return new WaitForSeconds(5f);
 			if (myAgent == null)
@@ -25,7 +25,7 @@ public class MultFailSafes : MonoBehaviour
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				break;
 			}
-			if (!this.gc.networkManagerExtra.clientVerified)
+			if (!this.gc.networkManagerB.clientVerified)
 			{
 				checkNum++;
 				if (checkNum >= 3)

@@ -70,10 +70,19 @@ public class PawnShopMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.hacked = 0;
-		this.moneyEarned = 0f;
+		if (this.hacked != 0)
+		{
+			this.hacked = 0;
+		}
+		if (this.moneyEarned != 0f)
+		{
+			this.moneyEarned = 0f;
+		}
 		this.moneyEarnedClient = 0f;
-		this.collectedPart = false;
+		if (this.collectedPart)
+		{
+			this.collectedPart = false;
+		}
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;

@@ -418,7 +418,7 @@ public class Unlocks : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
@@ -549,17 +549,31 @@ public class Unlocks : MonoBehaviour
 				{
 					this.gc.consoleFunctions.SaveData(unlockSaveData, saveSlotText + "GameUnlocks");
 				}
+				else if (this.gc.usingUWP)
+				{
+					this.gc.uwpFunctions.SaveData(unlockSaveData, saveSlotText + "GameUnlocks");
+				}
 				else
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
-					if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat"))
+					if (this.gc.usingUWP)
 					{
-						File.Create(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Create(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+						binaryFormatter.Serialize(fileStream, unlockSaveData);
+						fileStream.Close();
 					}
-					binaryFormatter.Serialize(fileStream, unlockSaveData);
-					fileStream.Close();
-					File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameUnlocks.dat", text + "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat");
+					else
+					{
+						BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+						FileStream fileStream2 = File.Create(text + "/CloudData/Temp.dat");
+						if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat"))
+						{
+							File.Create(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+						}
+						binaryFormatter2.Serialize(fileStream2, unlockSaveData);
+						fileStream2.Close();
+						File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameUnlocks.dat", text + "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat");
+					}
 					base.StartCoroutine(this.BackupGameUnlocks(text, saveSlotText, unlockSaveData));
 					this.gc.steamGog.CloudSave(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
 				}
@@ -575,11 +589,21 @@ public class Unlocks : MonoBehaviour
 	private IEnumerator BackupGameUnlocks(string myDataPath, string saveSlot, UnlockSaveData data)
 	{
 		yield return new WaitForSeconds(1.5f);
-		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
-		bf.Serialize(file, data);
-		file.Close();
-		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameUnlocks.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameUnlocks2.dat");
+		if (this.gc.usingUWP)
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Create(myDataPath + "/BackupData/" + saveSlot + "BackupGameUnlocks.dat");
+			binaryFormatter.Serialize(fileStream, data);
+			fileStream.Close();
+		}
+		else
+		{
+			BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+			FileStream fileStream2 = File.Create(myDataPath + "/BackupData/Temp.dat");
+			binaryFormatter2.Serialize(fileStream2, data);
+			fileStream2.Close();
+			File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameUnlocks.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameUnlocks2.dat");
+		}
 		yield break;
 	}
 
@@ -652,10 +676,14 @@ public class Unlocks : MonoBehaviour
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + "GameUnlocks", "LoadUnlockData", secondTry);
 		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData(saveSlotText + "GameUnlocks", "LoadUnlockData", secondTry);
+		}
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -686,14 +714,14 @@ public class Unlocks : MonoBehaviour
 			try
 			{
 				UnlockSaveData unlockSaveData = null;
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					unlockSaveData = (UnlockSaveData)mySaveObject;
 				}
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
@@ -849,7 +877,7 @@ public class Unlocks : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load GameUnlocks, Trying Backup");
 					try
@@ -883,7 +911,7 @@ public class Unlocks : MonoBehaviour
 				}
 			}
 		}
-		else if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+		else if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 		{
 			Debug.Log("Failed to Load GameUnlocks (File Not Found), Trying Backup");
 			this.LoadUnlockData(true);
@@ -1001,10 +1029,14 @@ public class Unlocks : MonoBehaviour
 				{
 					this.gc.consoleFunctions.SaveData(unlockSaveData2, saveSlotText + "GameUnlocks");
 				}
+				else if (this.gc.usingUWP)
+				{
+					this.gc.uwpFunctions.SaveData(unlockSaveData2, saveSlotText + "GameUnlocks");
+				}
 				else
 				{
 					string text9 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text9 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
@@ -1028,7 +1060,7 @@ public class Unlocks : MonoBehaviour
 		try
 		{
 			string text = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -1038,9 +1070,12 @@ public class Unlocks : MonoBehaviour
 			}
 			if (File.Exists(text + "/Corrupted/" + saveSlot + myFileNameOnly))
 			{
-				File.Replace(text + myFileName, text + "/Corrupted/" + saveSlot + myFileNameOnly, string.Concat(new string[] { text, "/Corrupted/", saveSlot, "2-", myFileNameOnly }));
+				if (!this.gc.usingUWP)
+				{
+					File.Replace(text + myFileName, text + "/Corrupted/" + saveSlot + myFileNameOnly, string.Concat(new string[] { text, "/Corrupted/", saveSlot, "2-", myFileNameOnly }));
+				}
 			}
-			else
+			else if (!this.gc.usingUWP)
 			{
 				File.Copy(text + myFileName, text + "/Corrupted/" + saveSlot + myFileNameOnly);
 			}
@@ -1058,10 +1093,14 @@ public class Unlocks : MonoBehaviour
 		{
 			this.gc.consoleFunctions.DeleteData(saveSlotText + "GameUnlocks");
 		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.DeleteData();
+		}
 		else
 		{
 			string text = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -1078,6 +1117,11 @@ public class Unlocks : MonoBehaviour
 			File.Delete(text + "/BackupData/" + saveSlotText + "BackupSavedGameClient.dat");
 			File.Delete(text + "/BackupData/" + saveSlotText + "BackupSavedGameClient2.dat");
 		}
+		this.PostDeleteData();
+	}
+
+	public void PostDeleteData()
+	{
 		this.ResetStaticVars();
 		this.gc.sessionDataBig.loaded = false;
 		SessionDataBig.sessionDataBig = null;
@@ -1602,7 +1646,6 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Cannibal");
 		unlock8.cancellations.Add("BloodRestoresHealth");
-		unlock8.cancellations.Add("Bloodlust");
 		unlock8.cancellations.Add("Electronic");
 		if (this.gc.dcContent)
 		{
@@ -1649,6 +1692,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.prerequisites.Add("Wrestler");
 		unlock8.cancellations.Add("Diminutive");
 		unlock8.cancellations.Add("CantUseWeapons2");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("AttacksOneDamage");
+		}
 		unlock7 = new Unlock("ZombieSpit", "Ability", false, 0, 0, num13);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Zombie");
@@ -2373,6 +2420,7 @@ public class Unlocks : MonoBehaviour
 			unlock10.cancellations.Add("CantUseWeapons");
 			unlock10.cancellations.Add("CantUseWeapons2");
 			unlock10.cancellations.Add("StrongFists");
+			unlock10.cancellations.Add("Toss");
 			unlock10.categories.Add("Negative");
 			unlock10.categories.Add("Melee");
 			unlock10.categories.Add("Guns");
@@ -2778,7 +2826,6 @@ public class Unlocks : MonoBehaviour
 		unlock9 = new Unlock("Bloodlust", "Trait", false, 0, 0, num17);
 		unlock10 = this.AddUnlock(unlock9);
 		unlock10.prerequisites.Add("Werewolf");
-		unlock10.cancellations.Add("Cannibalize");
 		unlock10.onlyInCharacterCreation = true;
 		unlock10.categories.Add("Melee");
 		unlock10.categories.Add("Guns");
@@ -2787,7 +2834,6 @@ public class Unlocks : MonoBehaviour
 		unlock9 = new Unlock("Bloodlust2", "Trait", false, 0, 0, num17);
 		unlock10 = this.AddUnlock(unlock9);
 		unlock10.prerequisites.Add("Werewolf");
-		unlock10.cancellations.Add("Cannibalize");
 		unlock10.onlyInCharacterCreation = true;
 		unlock10.categories.Add("Melee");
 		unlock10.categories.Add("Guns");

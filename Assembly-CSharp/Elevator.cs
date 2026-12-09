@@ -38,7 +38,10 @@ public class Elevator : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.elevatorLocation = 0;
+		if (this.elevatorLocation != 0)
+		{
+			this.elevatorLocation = 0;
+		}
 		this.showingSecondButtonSet = false;
 		this.myStartingPoint.RevertAllVars();
 		this.myExitPoint.RevertAllVars();
@@ -149,7 +152,7 @@ public class Elevator : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			while (!this.startingChunkReal.streamingLoaded)
+			while (!this.gc.streamingWorldController.StreamingLoaded(base.startingChunk, this.startingChunkReal))
 			{
 				yield return null;
 			}

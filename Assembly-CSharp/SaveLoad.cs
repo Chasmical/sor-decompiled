@@ -173,7 +173,7 @@ public class SaveLoad : MonoBehaviour
 		string myDataPath = Application.persistentDataPath;
 		if (!this.gc.consoleVersion || this.gc.fakeConsole)
 		{
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				myDataPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
@@ -286,17 +286,31 @@ public class SaveLoad : MonoBehaviour
 				{
 					this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
 				}
+				else if (this.gc.usingUWP)
+				{
+					this.gc.uwpFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
+				}
 				else
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(myDataPath + "/CloudData/Temp.dat");
-					if (!File.Exists(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat"))
+					if (this.gc.usingUWP)
 					{
-						File.Create(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat");
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Create(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat");
+						binaryFormatter.Serialize(fileStream, settingsSaveData);
+						fileStream.Close();
 					}
-					binaryFormatter.Serialize(fileStream, settingsSaveData);
-					fileStream.Close();
-					File.Replace(myDataPath + "/CloudData/Temp.dat", myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat", myDataPath + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
+					else
+					{
+						BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+						FileStream fileStream2 = File.Create(myDataPath + "/CloudData/Temp.dat");
+						if (!File.Exists(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat"))
+						{
+							File.Create(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat");
+						}
+						binaryFormatter2.Serialize(fileStream2, settingsSaveData);
+						fileStream2.Close();
+						File.Replace(myDataPath + "/CloudData/Temp.dat", myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat", myDataPath + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
+					}
 					base.StartCoroutine(this.BackupGameSettings(myDataPath, saveSlotText, settingsSaveData));
 					this.gc.steamGog.CloudSave(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat");
 				}
@@ -312,11 +326,21 @@ public class SaveLoad : MonoBehaviour
 	private IEnumerator BackupGameSettings(string myDataPath, string saveSlot, SettingsSaveData data)
 	{
 		yield return new WaitForSeconds(1f);
-		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
-		bf.Serialize(file, data);
-		file.Close();
-		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameSettings.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameSettings2.dat");
+		if (this.gc.usingUWP)
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Create(myDataPath + "/BackupData/" + saveSlot + "BackupGameSettings.dat");
+			binaryFormatter.Serialize(fileStream, data);
+			fileStream.Close();
+		}
+		else
+		{
+			BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+			FileStream fileStream2 = File.Create(myDataPath + "/BackupData/Temp.dat");
+			binaryFormatter2.Serialize(fileStream2, data);
+			fileStream2.Close();
+			File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameSettings.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameSettings2.dat");
+		}
 		yield break;
 	}
 
@@ -349,6 +373,7 @@ public class SaveLoad : MonoBehaviour
 			}
 			techSettingsSaveData.lightingType = this.gc.sessionDataBig.lightingType;
 			techSettingsSaveData.vSyncEnabled = this.gc.sessionDataBig.vSyncEnabled;
+			techSettingsSaveData.softwareCursor = this.gc.sessionDataBig.softwareCursor;
 			techSettingsSaveData.monitorNum = this.gc.sessionDataBig.monitorNum;
 			techSettingsSaveData.resNum = this.gc.sessionDataBig.resNum;
 			techSettingsSaveData.fullScreen = this.gc.sessionDataBig.fullScreen;
@@ -363,22 +388,36 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.consoleFunctions.SaveData(techSettingsSaveData, techSettingsSaveData + "TechSettings");
 			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.SaveData(techSettingsSaveData, "TechSettings");
+			}
 			else
 			{
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(text + "/Temp.dat");
-				if (!File.Exists(text + "/TechSettings.dat"))
+				if (this.gc.usingUWP)
 				{
-					File.Create(text + "/TechSettings.dat");
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(text + "/TechSettings.dat");
+					binaryFormatter.Serialize(fileStream, techSettingsSaveData);
+					fileStream.Close();
 				}
-				binaryFormatter.Serialize(fileStream, techSettingsSaveData);
-				fileStream.Close();
-				File.Replace(text + "/Temp.dat", text + "/TechSettings.dat", text + "/BackupData/BackupTechSettings.dat");
+				else
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					FileStream fileStream2 = File.Create(text + "/Temp.dat");
+					if (!File.Exists(text + "/TechSettings.dat"))
+					{
+						File.Create(text + "/TechSettings.dat");
+					}
+					binaryFormatter2.Serialize(fileStream2, techSettingsSaveData);
+					fileStream2.Close();
+					File.Replace(text + "/Temp.dat", text + "/TechSettings.dat", text + "/BackupData/BackupTechSettings.dat");
+				}
 				base.StartCoroutine(this.BackupTechSettings(text, techSettingsSaveData));
 			}
 		}
@@ -392,11 +431,21 @@ public class SaveLoad : MonoBehaviour
 	private IEnumerator BackupTechSettings(string myDataPath, TechSettingsSaveData data)
 	{
 		yield return new WaitForSeconds(1f);
-		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
-		bf.Serialize(file, data);
-		file.Close();
-		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/BackupTechSettings.dat", myDataPath + "/BackupData/BackupTechSettings2.dat");
+		if (this.gc.usingUWP)
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Create(myDataPath + "/BackupData/BackupTechSettings.dat");
+			binaryFormatter.Serialize(fileStream, data);
+			fileStream.Close();
+		}
+		else
+		{
+			BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+			FileStream fileStream2 = File.Create(myDataPath + "/BackupData/Temp.dat");
+			binaryFormatter2.Serialize(fileStream2, data);
+			fileStream2.Close();
+			File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/BackupTechSettings.dat", myDataPath + "/BackupData/BackupTechSettings2.dat");
+		}
 		yield break;
 	}
 
@@ -413,10 +462,14 @@ public class SaveLoad : MonoBehaviour
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + "GameSettings", "LoadSettings", secondTry);
 		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData(saveSlotText + "GameSettings", "LoadSettings", secondTry);
+		}
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -440,21 +493,24 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupGameSettings2.dat";
 		}
-		this.loadedSettings = true;
+		if (foundFile || !this.gc.usingUWP)
+		{
+			this.loadedSettings = true;
+		}
 		if (foundFile)
 		{
 			FileStream fileStream = null;
 			try
 			{
 				SettingsSaveData settingsSaveData = null;
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					settingsSaveData = (SettingsSaveData)mySaveObject;
 				}
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
@@ -561,7 +617,7 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load GameSettings, Trying Backup");
 					try
@@ -618,10 +674,14 @@ public class SaveLoad : MonoBehaviour
 		{
 			this.gc.consoleFunctions.LoadData("TechSettings", "LoadTechSettings", secondTry);
 		}
+		else if (this.gc.usingUWP)
+		{
+			this.gc.uwpFunctions.LoadData("TechSettings", "LoadTechSettings", secondTry);
+		}
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
@@ -644,21 +704,24 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/BackupData/BackupTechSettings2.dat";
 		}
-		this.loadedTechSettings = true;
+		if (foundFile || !this.gc.usingUWP)
+		{
+			this.loadedTechSettings = true;
+		}
 		if (foundFile)
 		{
 			FileStream fileStream = null;
 			try
 			{
 				TechSettingsSaveData techSettingsSaveData = null;
-				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
 				{
 					techSettingsSaveData = (TechSettingsSaveData)mySaveObject;
 				}
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
@@ -670,6 +733,14 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.setupFirstTime = techSettingsSaveData.setupFirstTime;
 				this.gc.sessionDataBig.lightingType = techSettingsSaveData.lightingType;
 				this.gc.sessionDataBig.vSyncEnabled = techSettingsSaveData.vSyncEnabled;
+				try
+				{
+					this.gc.sessionDataBig.softwareCursor = techSettingsSaveData.softwareCursor;
+					this.gc.mouseCursorSet.SetupCursors();
+				}
+				catch
+				{
+				}
 				this.gc.sessionDataBig.monitorNum = techSettingsSaveData.monitorNum;
 				this.gc.sessionDataBig.fullScreen = techSettingsSaveData.fullScreen;
 				Resolution[] resolutions = Screen.resolutions;
@@ -699,7 +770,7 @@ public class SaveLoad : MonoBehaviour
 				{
 					this.gc.sessionDataBig.saveSlot = 1;
 				}
-				if (techSettingsSaveData.currentVersion != this.gc.version || techSettingsSaveData.currentVersion == null)
+				if (techSettingsSaveData.currentVersion != this.gc.version || techSettingsSaveData.currentVersion == null || techSettingsSaveData.currentVersion == string.Empty)
 				{
 					string currentVersion = techSettingsSaveData.currentVersion;
 					this.SaveTechSettings();
@@ -734,7 +805,7 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+				if (!secondTry && !this.gc.usingUWP && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load TechSettings, Trying Backup");
 					try
@@ -816,7 +887,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.multGameTitle = string.Empty;
 		this.gc.sessionDataBig.multPassword = string.Empty;
 		this.gc.sessionDataBig.multPlayerLimit = 4;
-		if (this.gc.usingGalaxy)
+		if (this.gc.usingGalaxy || this.gc.usingUWP || this.gc.usingUWPFake)
 		{
 			this.gc.sessionDataBig.multFilter = "VersionNum";
 		}
@@ -835,6 +906,15 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
 		this.gc.sessionDataBig.vSyncEnabled = true;
+		if (this.gc.usingUWP)
+		{
+			this.gc.sessionDataBig.softwareCursor = true;
+		}
+		else
+		{
+			this.gc.sessionDataBig.softwareCursor = false;
+		}
+		this.gc.mouseCursorSet.SetupCursors();
 		this.gc.sessionDataBig.monitorNum = 0;
 		this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
 		this.gc.sessionDataBig.saveSlot = 1;
@@ -899,6 +979,15 @@ public class SaveLoad : MonoBehaviour
 			this.gc.sessionDataBig.lightingType = "Full";
 		}
 		this.gc.sessionDataBig.vSyncEnabled = true;
+		if (this.gc.usingUWP)
+		{
+			this.gc.sessionDataBig.softwareCursor = true;
+		}
+		else
+		{
+			this.gc.sessionDataBig.softwareCursor = false;
+		}
+		this.gc.mouseCursorSet.SetupCursors();
 		this.gc.sessionDataBig.monitorNum = 0;
 		Resolution[] resolutions = Screen.resolutions;
 		int num = 0;
@@ -941,7 +1030,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.multGameTitle = string.Empty;
 		this.gc.sessionDataBig.multPassword = string.Empty;
 		this.gc.sessionDataBig.multPlayerLimit = 4;
-		if (this.gc.usingGalaxy)
+		if (this.gc.usingGalaxy || this.gc.usingUWP || this.gc.usingUWPFake)
 		{
 			this.gc.sessionDataBig.multFilter = "VersionNum";
 		}
@@ -1005,7 +1094,7 @@ public class SaveLoad : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if (!this.gc.consoleVersion || this.gc.fakeConsole)
 		{
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
@@ -1055,7 +1144,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.multGameTitle = string.Empty;
 			settingsSaveData.multPassword = string.Empty;
 			settingsSaveData.multPlayerLimit = 4;
-			if (this.gc.usingGalaxy)
+			if (this.gc.usingGalaxy || this.gc.usingUWP || this.gc.usingUWPFake)
 			{
 				settingsSaveData.multFilter = "VersionNum";
 			}
@@ -1111,6 +1200,10 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
 			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
+			}
 			else
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
@@ -1156,6 +1249,14 @@ public class SaveLoad : MonoBehaviour
 				techSettingsSaveData.lightingType = "Full";
 			}
 			techSettingsSaveData.vSyncEnabled = true;
+			if (this.gc.usingUWP)
+			{
+				techSettingsSaveData.softwareCursor = true;
+			}
+			else
+			{
+				techSettingsSaveData.softwareCursor = false;
+			}
 			techSettingsSaveData.monitorNum = 0;
 			techSettingsSaveData.fullScreen = true;
 			Resolution[] resolutions = Screen.resolutions;
@@ -1174,10 +1275,14 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.consoleFunctions.SaveData(techSettingsSaveData, "TechSettings");
 			}
+			else if (this.gc.usingUWP)
+			{
+				this.gc.uwpFunctions.SaveData(techSettingsSaveData, "TechSettings");
+			}
 			else
 			{
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -1244,27 +1349,27 @@ public class SaveLoad : MonoBehaviour
 			this.gc.unlocks.LoadUnlockData2(secondTry, true, o);
 			break;
 		case "IsValid":
-			if (loadedFileName == "SavedGame")
-			{
-				this.gc.saveGame.IsValid2(true, o, false, false);
-			}
-			else if (loadedFileName == "SavedGameHost")
+			if (loadedFileName.Contains("SavedGameHost"))
 			{
 				this.gc.saveGame.IsValid2(true, o, true, false);
 			}
-			else if (loadedFileName == "SavedGameClient")
+			else if (loadedFileName.Contains("SavedGameClient"))
 			{
 				this.gc.saveGame.IsValid2(true, o, true, true);
 			}
+			else
+			{
+				this.gc.saveGame.IsValid2(true, o, false, false);
+			}
 			break;
 		case "Load":
-			if (loadedFileName == "SavedGame")
-			{
-				this.gc.saveGame.Load2(secondTry, true, o, false);
-			}
-			else if (loadedFileName == "SavedGameHost")
+			if (loadedFileName.Contains("SavedGameHost"))
 			{
 				this.gc.saveGame.Load2(secondTry, true, o, true);
+			}
+			else
+			{
+				this.gc.saveGame.Load2(secondTry, true, o, false);
 			}
 			break;
 		case "LoadClient":
@@ -1274,13 +1379,34 @@ public class SaveLoad : MonoBehaviour
 			this.gc.saveGame.DepleteContinue2(true, o);
 			break;
 		case "LoadCharacterLight":
+			if (this.gc.mainGUI.characterCreationScript == null)
+			{
+				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+			}
 			this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(extraNum, secondTry, true, o);
 			break;
 		case "LoadCharacter":
+			if (this.gc.mainGUI.characterCreationScript == null)
+			{
+				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+			}
 			this.gc.mainGUI.characterCreationScript.LoadCharacter2(extraString, secondTry, true, o);
 			break;
 		case "OpenLoad":
+			if (this.gc.mainGUI.characterCreationScript == null)
+			{
+				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+			}
 			this.gc.mainGUI.characterCreationScript.OpenLoad2(extraNum, o);
+			break;
+		case "RewardConfigs":
+			this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, true, o);
+			break;
+		case "TraitConfigs":
+			this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, true, o);
+			break;
+		case "MutatorConfigs":
+			this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, true, o);
 			break;
 		}
 	}
@@ -1299,27 +1425,27 @@ public class SaveLoad : MonoBehaviour
 			this.gc.unlocks.LoadUnlockData2(secondTry, false, null);
 			break;
 		case "IsValid":
-			if (loadedFileName == "SavedGame")
-			{
-				this.gc.saveGame.IsValid2(false, null, false, false);
-			}
-			else if (loadedFileName == "SavedGameHost")
+			if (loadedFileName.Contains("SavedGameHost"))
 			{
 				this.gc.saveGame.IsValid2(false, null, true, false);
 			}
-			else if (loadedFileName == "SavedGameClient")
+			else if (loadedFileName.Contains("SavedGameClient"))
 			{
 				this.gc.saveGame.IsValid2(false, null, true, true);
 			}
+			else
+			{
+				this.gc.saveGame.IsValid2(false, null, false, false);
+			}
 			break;
 		case "Load":
-			if (loadedFileName == "SavedGame")
-			{
-				this.gc.saveGame.Load2(secondTry, false, null, false);
-			}
-			else if (loadedFileName == "SavedGameHost")
+			if (loadedFileName.Contains("SavedGameHost"))
 			{
 				this.gc.saveGame.Load2(secondTry, false, null, true);
+			}
+			else
+			{
+				this.gc.saveGame.Load2(secondTry, false, null, false);
 			}
 			break;
 		case "LoadClient":
@@ -1329,13 +1455,34 @@ public class SaveLoad : MonoBehaviour
 			this.gc.saveGame.DepleteContinue2(false, null);
 			break;
 		case "LoadCharacterLight":
+			if (this.gc.mainGUI.characterCreationScript == null)
+			{
+				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+			}
 			this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(0, secondTry, false, null);
 			break;
 		case "LoadCharacter":
+			if (this.gc.mainGUI.characterCreationScript == null)
+			{
+				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+			}
 			this.gc.mainGUI.characterCreationScript.LoadCharacter2(string.Empty, secondTry, false, null);
 			break;
 		case "OpenLoad":
+			if (this.gc.mainGUI.characterCreationScript == null)
+			{
+				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+			}
 			this.gc.mainGUI.characterCreationScript.OpenLoad2(0, null);
+			break;
+		case "RewardConfigs":
+			this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, false, null);
+			break;
+		case "TraitConfigs":
+			this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, false, null);
+			break;
+		case "MutatorConfigs":
+			this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, false, null);
 			break;
 		}
 	}

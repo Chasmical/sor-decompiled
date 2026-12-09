@@ -38,6 +38,10 @@ public class VendorCart : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		if (this.hacked != 0)
+		{
+			this.hacked = 0;
+		}
 	}
 
 	protected override void Awake()
@@ -55,9 +59,12 @@ public class VendorCart : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.spr.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-		this.objectCollider.offset = new Vector2(0f, 0.04f);
-		this.objectCollider.size = new Vector2(0.96f, 0.32f);
+		if (!this.gc.streamingWorld)
+		{
+			this.spr.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			this.objectCollider.offset = new Vector2(0f, 0.04f);
+			this.objectCollider.size = new Vector2(0.96f, 0.32f);
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

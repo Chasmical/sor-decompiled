@@ -1079,7 +1079,7 @@ public class BulletHitbox : MonoBehaviour
 								}
 							}
 							bool flag8 = true;
-							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket && this.myBullet.bulletType != bulletStatus.MindControl)
+							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket && this.myBullet.bulletType != bulletStatus.MindControl && objectReal.damageAccumulates)
 							{
 								flag8 = false;
 							}
@@ -1104,7 +1104,7 @@ public class BulletHitbox : MonoBehaviour
 								this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
 							}
 						}
-						if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
+						if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.FreezeRay)
 						{
 							if (objectReal.canStartFireInObject)
 							{
@@ -1486,7 +1486,7 @@ public class BulletHitbox : MonoBehaviour
 				}
 				else if (hitObject.CompareTag("Fire"))
 				{
-					if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
+					if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.FreezeRay)
 					{
 						this.PutOutFire(hitObject.GetComponent<Fire>(), flag);
 					}
@@ -1646,7 +1646,7 @@ public class BulletHitbox : MonoBehaviour
 						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
 					}
 				}
-				if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
+				if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.FreezeRay)
 				{
 					TileData tileData2 = this.gc.tileInfo.GetTileData(other.transform.position);
 					if (tileData2.wallMaterial == wallMaterialType.Wood)
