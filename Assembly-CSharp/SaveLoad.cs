@@ -63,6 +63,7 @@ public class SaveLoad : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 28");
 		this.buildsToBeCleared.Add("Free 31");
 		this.buildsToBeCleared.Add("Free 36");
+		this.buildsToBeCleared.Add("Free 52");
 		this.controlsToBeCleared.Add("IGF Alpha");
 		this.controlsToBeCleared.Add("Alpha 2");
 		this.controlsToBeCleared.Add("Alpha 3");
@@ -101,6 +102,7 @@ public class SaveLoad : MonoBehaviour
 		this.controlsToBeCleared.Add("Free 28");
 		this.controlsToBeCleared.Add("Free 31");
 		this.controlsToBeCleared.Add("Free 36");
+		this.controlsToBeCleared.Add("Free 52");
 		this.controlsToBeCleared.Add("Alpha 20");
 		this.controlsToBeCleared.Add("Alpha 20b");
 		this.controlsToBeCleared.Add("Alpha 20c");
@@ -151,7 +153,7 @@ public class SaveLoad : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if (!this.gc.consoleVersion)
 		{
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
@@ -296,7 +298,7 @@ public class SaveLoad : MonoBehaviour
 			else
 			{
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				}
@@ -333,7 +335,7 @@ public class SaveLoad : MonoBehaviour
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
@@ -370,7 +372,7 @@ public class SaveLoad : MonoBehaviour
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					}
@@ -480,7 +482,7 @@ public class SaveLoad : MonoBehaviour
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
@@ -516,7 +518,7 @@ public class SaveLoad : MonoBehaviour
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					}
@@ -699,7 +701,7 @@ public class SaveLoad : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if (!this.gc.consoleVersion)
 		{
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
@@ -840,7 +842,7 @@ public class SaveLoad : MonoBehaviour
 			else
 			{
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				}

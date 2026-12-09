@@ -249,6 +249,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public Animator wholeBodyAnim;
 
+	public string wholeBodyAnimType;
+
 	public string prevDir = "None";
 
 	public static bool setColors;
@@ -1809,6 +1811,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		this.wholeBodyAnim.enabled = true;
 		this.wholeBodyAnim.Play(animType, -1, 0f);
+		this.wholeBodyAnimType = animType;
 		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 		if ((animType == "Dead" || animType == "Sleep" || animType == "Sit") && this.gc.loadCompleteReally && this.go.activeSelf)
 		{
@@ -1820,8 +1823,11 @@ public class AgentHitbox : MonoBehaviour
 	{
 		yield return null;
 		yield return null;
-		this.wholeBodyAnim.enabled = false;
-		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		if (this.wholeBodyAnimType == "Dead" || this.wholeBodyAnimType == "Sleep" || this.wholeBodyAnimType == "Sit")
+		{
+			this.wholeBodyAnim.enabled = false;
+			this.wholeBodyAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		}
 		yield break;
 	}
 
@@ -1893,11 +1899,11 @@ public class AgentHitbox : MonoBehaviour
 						}
 						if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 						{
+							flag = true;
 							if (!this.hairClear)
 							{
 								this.hair.SetSprite("Clear");
 								this.hairClear = true;
-								flag = true;
 							}
 						}
 						else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
@@ -1937,11 +1943,11 @@ public class AgentHitbox : MonoBehaviour
 					}
 					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
 					{
+						flag = true;
 						if (!this.hairClear)
 						{
 							this.hair.SetSprite("Clear");
 							this.hairClear = true;
-							flag = true;
 						}
 					}
 					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
@@ -2061,6 +2067,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else if (this.agent.arrested)
 				{
+					Debug.LogError("ARRESTED " + this.agent);
 					this.wholeBodyAnim.speed = 1f;
 					if (this.agent.knockedOut)
 					{

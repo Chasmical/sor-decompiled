@@ -672,6 +672,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcUpdateQuest;
 
+	private static int kRpcRpcCreateBigQuestMarker;
+
 	private static int kRpcRpcUnlock;
 
 	private static int kRpcRpcUnlockAll;
@@ -2657,14 +2659,14 @@ public class ObjectMult : NetworkBehaviour
 		switch (myAction)
 		{
 		case "Bite":
-			if (this.agent.bitingAgent == null)
+			if (this.agent.bitingAgent == null && !this.agent.dead)
 			{
 				this.agent.statusEffects.StartBiting((Agent)playfieldObject);
 				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Bite((Agent)playfieldObject));
 			}
 			break;
 		case "Cannibalize":
-			if (this.agent.bitingAgent == null)
+			if (this.agent.bitingAgent == null && !this.agent.disappeared)
 			{
 				this.agent.statusEffects.StartCannibalizing((Agent)playfieldObject);
 				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Cannibalize((Agent)playfieldObject));
@@ -2677,14 +2679,14 @@ public class ObjectMult : NetworkBehaviour
 			}
 			break;
 		case "Arrest":
-			if (this.agent.arrestingAgent == null)
+			if (this.agent.arrestingAgent == null && !this.agent.arrested)
 			{
 				this.agent.statusEffects.StartArrest((Agent)playfieldObject);
 				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Arrest());
 			}
 			break;
 		case "Enslave":
-			if (this.agent.arrestingAgent == null)
+			if (this.agent.arrestingAgent == null && this.agent.slaveOwners.Count == 0)
 			{
 				this.agent.statusEffects.StartEnslave((Agent)playfieldObject);
 				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Enslave());
@@ -8833,6 +8835,30 @@ public class ObjectMult : NetworkBehaviour
 						}
 					}
 				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcCreateBigQuestMarker(NetworkInstanceId myPlayerID, string questMarkerType)
+	{
+		if (!this.gc.serverPlayer && questMarkerType == "Assassin" && myPlayerID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myPlayerID);
+			if (gameObject != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				component.objectMultExtraVars.NetworkassassinTargetExtra = true;
+				if (!this.gc.quests.bigQuestObjectList.Contains(component))
+				{
+					this.gc.quests.bigQuestObjectList.Add(component);
+				}
+				component.isBigQuestObject = true;
+				component.bigQuestType = "Assassin";
+				component.showBigQuestMarker = true;
+				component.bigQuestMarkerAlwaysSeen = true;
+				component.SpawnNewMapMarker();
+				component.bigQuestObjectCountTotalTemp++;
 			}
 		}
 	}
@@ -17397,6 +17423,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcUpdateQuest(reader.ReadString());
 	}
 
+	protected static void InvokeRpcRpcCreateBigQuestMarker(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcCreateBigQuestMarker called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcCreateBigQuestMarker(reader.ReadNetworkId(), reader.ReadString());
+	}
+
 	protected static void InvokeRpcRpcUnlock(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -19471,6 +19507,23 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcUpdateQuest");
 	}
 
+	public void CallRpcCreateBigQuestMarker(NetworkInstanceId myPlayerID, string questMarkerType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcCreateBigQuestMarker called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcCreateBigQuestMarker);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myPlayerID);
+		networkWriter.Write(questMarkerType);
+		this.SendRPCInternal(networkWriter, 0, "RpcCreateBigQuestMarker");
+	}
+
 	public void CallRpcUnlock(string unlockName, string unlockType)
 	{
 		if (!NetworkServer.active)
@@ -20873,6 +20926,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayQuestNotification, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayQuestNotification));
 		ObjectMult.kRpcRpcUpdateQuest = 613372180;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUpdateQuest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUpdateQuest));
+		ObjectMult.kRpcRpcCreateBigQuestMarker = 1928553885;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCreateBigQuestMarker, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCreateBigQuestMarker));
 		ObjectMult.kRpcRpcUnlock = 1413288681;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlock, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlock));
 		ObjectMult.kRpcRpcUnlockAll = -281241096;

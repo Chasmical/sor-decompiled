@@ -29,6 +29,18 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public string originalName;
 
+	[SyncVar]
+	public bool hasMayorBadge;
+
+	[SyncVar]
+	public bool secretWerewolf;
+
+	[SyncVar]
+	public bool assassinTarget;
+
+	[SyncVar]
+	public bool assassinTargetExtra;
+
 	public void RevertAllVars()
 	{
 		this.NetworkgameCode = string.Empty;
@@ -39,6 +51,10 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		this.NetworkbigQuestTarget2 = string.Empty;
 		this.Networkcontinues = 0;
 		this.NetworkoriginalName = string.Empty;
+		this.NetworkhasMayorBadge = false;
+		this.NetworksecretWerewolf = false;
+		this.NetworkassassinTarget = false;
+		this.NetworkassassinTargetExtra = false;
 	}
 
 	private void UNetVersion()
@@ -149,6 +165,58 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
+	public bool NetworkhasMayorBadge
+	{
+		get
+		{
+			return this.hasMayorBadge;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hasMayorBadge, 256U);
+		}
+	}
+
+	public bool NetworksecretWerewolf
+	{
+		get
+		{
+			return this.secretWerewolf;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.secretWerewolf, 512U);
+		}
+	}
+
+	public bool NetworkassassinTarget
+	{
+		get
+		{
+			return this.assassinTarget;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.assassinTarget, 1024U);
+		}
+	}
+
+	public bool NetworkassassinTargetExtra
+	{
+		get
+		{
+			return this.assassinTargetExtra;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.assassinTargetExtra, 2048U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -166,6 +234,10 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.Write(this.bigQuestTarget2);
 			writer.WritePackedUInt32((uint)this.continues);
 			writer.Write(this.originalName);
+			writer.Write(this.hasMayorBadge);
+			writer.Write(this.secretWerewolf);
+			writer.Write(this.assassinTarget);
+			writer.Write(this.assassinTargetExtra);
 			return true;
 		}
 		bool flag = false;
@@ -241,6 +313,42 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			}
 			writer.Write(this.originalName);
 		}
+		if ((base.syncVarDirtyBits & 256U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hasMayorBadge);
+		}
+		if ((base.syncVarDirtyBits & 512U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.secretWerewolf);
+		}
+		if ((base.syncVarDirtyBits & 1024U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.assassinTarget);
+		}
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.assassinTargetExtra);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -260,6 +368,10 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.bigQuestTarget2 = reader.ReadString();
 			this.continues = (int)reader.ReadPackedUInt32();
 			this.originalName = reader.ReadString();
+			this.hasMayorBadge = reader.ReadBoolean();
+			this.secretWerewolf = reader.ReadBoolean();
+			this.assassinTarget = reader.ReadBoolean();
+			this.assassinTargetExtra = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -294,6 +406,22 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		if ((num & 128) != 0)
 		{
 			this.originalName = reader.ReadString();
+		}
+		if ((num & 256) != 0)
+		{
+			this.hasMayorBadge = reader.ReadBoolean();
+		}
+		if ((num & 512) != 0)
+		{
+			this.secretWerewolf = reader.ReadBoolean();
+		}
+		if ((num & 1024) != 0)
+		{
+			this.assassinTarget = reader.ReadBoolean();
+		}
+		if ((num & 2048) != 0)
+		{
+			this.assassinTargetExtra = reader.ReadBoolean();
 		}
 	}
 }

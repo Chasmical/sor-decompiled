@@ -643,6 +643,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			case "DizzyBStarsHigh":
 				b = 13;
 				break;
+			case "WerewolfAwareness":
+				b = 14;
+				break;
 			}
 			this.CallRpcSpawnStateIndicator(b);
 		}
@@ -703,6 +706,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				break;
 			case 13:
 				text = "DizzyBStarsHigh";
+				break;
+			case 14:
+				text = "WerewolfAwareness";
 				break;
 			}
 			this.gc.spawnerMain.SpawnStateIndicator(this.playfieldObject, text);

@@ -293,7 +293,7 @@ public class ReadChunks : MonoBehaviour
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
@@ -337,7 +337,7 @@ public class ReadChunks : MonoBehaviour
 	public void LoadAllChunks()
 	{
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
@@ -358,7 +358,7 @@ public class ReadChunks : MonoBehaviour
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
 		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments)
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}

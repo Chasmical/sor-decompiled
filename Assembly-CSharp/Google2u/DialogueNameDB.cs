@@ -72,8 +72,9 @@ namespace Google2u
 			"Musician_DontTouchTurntables", "NA_SpeakersBusted", "NA_AlreadySpunRecords", "NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "Soldier_WontJoinA", "Soldier_WontJoinC", "Soldier_WontJoinD", "Soldier_WontJoinE", "Thief_InteractB_1",
 			"NA_AskLeaveTownSucceeded", "NA_AskLeaveTownFailed", "NA_ThreatenedScaredLeaveTown", "NA_WontAdministerTreatment", "NA_CantTeleportLockdown", "CopBot_Mug", "CopBot_MugID", "CopBot_MugWeapons", "CopBot_TeleportedItems", "CopBot_DroppedItemAccosting",
 			"CopBot_RobotNoJoke", "CopBot_LaptopDetected", "CopBot_GettingHacked", "Clerk_CanPassDeportationCenter", "Clerk_DontNeedMoney", "Clerk_NoDeportationUpperCrusty", "NA_AskLeaveTownSlave", "NA_PaidDebtSelf", "NA_NoReasonToUse", "Sign_Uptown",
-			"Sign_Uptown2", "Sign_Uptown3", "Sign_Uptown4", "Alien_Interact_1", "Alien_NonEnglish", "NA_FundedResearch", "NA_FundedResearchSelf", "NA_PromotedToSupercop", "NA_CuredAddiction", "NA_FightChallenge",
-			"NA_FightChallenge2", "NA_NotFair", "CopBot_Interact_1", "hfghgfh", "hjytut"
+			"Sign_Uptown2", "Sign_Uptown3", "Sign_Uptown4", "Alien_Interact_1", "Alien_NonEnglish", "NA_FundedResearch", "NA_FundedResearchSelf", "NA_PutMoneyTowardHome", "NA_PutMoneyTowardHomeSelf", "NA_PromotedToSupercop",
+			"NA_CuredAddiction", "NA_FightChallenge", "NA_FightChallenge2", "NA_NotFair", "CopBot_Interact_1", "NA_CantMakeSpeech", "NA_MugMayor", "NA_CantTeleportMayor", "NA_CantPutMoreMoneyTowardHome", "hfghgfh",
+			"hjytut"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -793,12 +794,18 @@ namespace Google2u
 			Alien_NonEnglish,
 			NA_FundedResearch,
 			NA_FundedResearchSelf,
+			NA_PutMoneyTowardHome,
+			NA_PutMoneyTowardHomeSelf,
 			NA_PromotedToSupercop,
 			NA_CuredAddiction,
 			NA_FightChallenge,
 			NA_FightChallenge2,
 			NA_NotFair,
 			CopBot_Interact_1,
+			NA_CantMakeSpeech,
+			NA_MugMayor,
+			NA_CantTeleportMayor,
+			NA_CantPutMoreMoneyTowardHome,
 			hfghgfh,
 			hjytut
 		}

@@ -150,6 +150,9 @@
     <Compile Include="ArcadeGUI.cs" />
     <Compile Include="Ash.cs" />
     <Compile Include="AstarPath.cs" />
+    <Compile Include="Asteroid.cs" />
+    <Compile Include="AsteroidBullet.cs" />
+    <Compile Include="AsteroidPlayer.cs" />
     <Compile Include="ATMMachine.cs" />
     <Compile Include="AudioHandler.cs" />
     <Compile Include="AugmentationBooth.cs" />
@@ -255,6 +258,7 @@
     <Compile Include="ExitPoint.cs" />
     <Compile Include="ExplodingBarrel.cs" />
     <Compile Include="Explosion.cs" />
+    <Compile Include="ExtendShadows.cs" />
     <Compile Include="FactoryItem.cs" />
     <Compile Include="Fader.cs" />
     <Compile Include="Fan.cs" />
@@ -267,6 +271,7 @@
     <Compile Include="FireSpewer.cs" />
     <Compile Include="FlameGrate.cs" />
     <Compile Include="FlamingBarrel.cs" />
+    <Compile Include="FlickerLight.cs" />
     <Compile Include="floorMaterialType.cs" />
     <Compile Include="FollowButtonHelper.cs" />
     <Compile Include="FontCacher.cs" />
@@ -464,6 +469,7 @@
     <Compile Include="MineCart.cs" />
     <Compile Include="Minimap.cs" />
     <Compile Include="MoneySlot.cs" />
+    <Compile Include="MoonMan.cs" />
     <Compile Include="MouseCursorSet.cs" />
     <Compile Include="Movement.cs" />
     <Compile Include="Movie.cs" />
@@ -776,10 +782,15 @@
     <Compile Include="SessionData.cs" />
     <Compile Include="SessionDataBig.cs" />
     <Compile Include="SettingsSaveData.cs" />
+    <Compile Include="SFLight.cs" />
+    <Compile Include="SFPolygon.cs" />
+    <Compile Include="SFRenderer.cs" />
+    <Compile Include="SFSample.cs" />
     <Compile Include="ShaderPropertyChangerGroup.cs" />
     <Compile Include="ShaderPropertyChangerSingle.cs" />
     <Compile Include="Shelf.cs" />
     <Compile Include="Sign.cs" />
+    <Compile Include="SimpleAnimation.cs" />
     <Compile Include="SingleNodeBlocker.cs" />
     <Compile Include="SkillBar.cs" />
     <Compile Include="SkillBarDynamicText.cs" />
@@ -801,6 +812,7 @@
     <Compile Include="SpawnerWall.cs" />
     <Compile Include="Speaker.cs" />
     <Compile Include="SpecialAbilityIndicator.cs" />
+    <Compile Include="Spinner.cs" />
     <Compile Include="spriteColor.cs" />
     <Compile Include="StartingPoint.cs" />
     <Compile Include="StartScreen.cs" />
@@ -965,6 +977,8 @@
     <Compile Include="TwitchFunctions.cs" />
     <Compile Include="UIAnim.cs" />
     <Compile Include="UnityEngine\Networking\NetworkTransformMod.cs" />
+    <Compile Include="UnityStandardAssets\Effects\ParticleSystemMultiplier.cs" />
+    <Compile Include="UnityStandardAssets\Effects\SmokeParticles.cs" />
     <Compile Include="UnityStandardAssets\ImageEffects\AAMode.cs" />
     <Compile Include="UnityStandardAssets\ImageEffects\Antialiasing.cs" />
     <Compile Include="UnityStandardAssets\ImageEffects\Bloom.cs" />
@@ -1019,6 +1033,7 @@
     <Compile Include="WallDestroyDetector2.cs" />
     <Compile Include="wallMaterialType.cs" />
     <Compile Include="wallSideType.cs" />
+    <Compile Include="WarningLinearColorSpace.cs" />
     <Compile Include="WasteBasket.cs" />
     <Compile Include="Water.cs" />
     <Compile Include="WaterPump.cs" />

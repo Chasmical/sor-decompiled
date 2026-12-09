@@ -627,6 +627,11 @@ public class WorldSpaceGUI : MonoBehaviour
 			myStartingInfo = this.startingInfo2;
 			this.startingInfo2.SetActive(false);
 		}
+		if (this.gc.arcadeMode)
+		{
+			this.startingInfo.SetActive(false);
+			this.startingInfo2.SetActive(false);
+		}
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode && this.startingInfo2 != null)
 		{
 			this.startingInfo2.SetActive(false);
@@ -1532,6 +1537,11 @@ public class WorldSpaceGUI : MonoBehaviour
 			if (this.previousZoomFactor != this.agent.agentCamera.actualCamera.ZoomFactor)
 			{
 				this.worldSpaceGUIScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+				if (this.gc.arcadeMode)
+				{
+					this.worldSpaceGUIMainScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+					this.worldSpaceGUIAltScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+				}
 				if (this.agent == this.gc.playerAgent)
 				{
 					this.worldSpaceGUIMainScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);

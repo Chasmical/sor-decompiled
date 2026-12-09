@@ -31,6 +31,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet bulletLeafBlowerPrefab;
 
+	public Bullet bulletResearchGunPrefab;
+
 	public Bullet bulletFirePrefab;
 
 	public Explosion explosionPrefab;
@@ -178,6 +180,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject particleWaterSprayPrefab;
 
 	public GameObject particleLeafBlowerPrefab;
+
+	public GameObject particleResearchGunPrefab;
 
 	public GameObject particleGasPrefab;
 
@@ -345,6 +349,7 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletWaterPrefab.CreatePool(30);
 		this.bulletFireExtinguisherPrefab.CreatePool(30);
 		this.bulletLeafBlowerPrefab.CreatePool(30);
+		this.bulletResearchGunPrefab.CreatePool(30);
 		this.bulletFirePrefab.CreatePool(30);
 		this.explosionPrefab.CreatePool(10);
 		this.firePrefab.CreatePool(50);
@@ -404,6 +409,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleFlamethrowerPrefab.CreatePool(30);
 		this.particleWaterSprayPrefab.CreatePool(30);
 		this.particleLeafBlowerPrefab.CreatePool(30);
+		this.particleResearchGunPrefab.CreatePool(30);
 		this.particleGasPrefab.CreatePool(30);
 		this.particleMeleeTrailPrefab.CreatePool(20);
 		this.particleObjectDestroyedPrefab.CreatePool(20);
@@ -1016,6 +1022,16 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !component.simpleObject)
 		{
 			NetworkServer.Spawn(gameObject);
+			if (this.gc.loadCompleteReally)
+			{
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (!this.gc.playerAgentList[i].localPlayer)
+					{
+						this.gc.playerAgentList[i].networkVisibilityPlayer.RefreshAll();
+					}
+				}
+			}
 		}
 		return component;
 	}
@@ -1030,32 +1046,36 @@ public class SpawnerMain : MonoBehaviour
 		Bullet bullet = null;
 		switch (bulletType)
 		{
-		case bulletStatus.Normal:
-			bullet = this.bulletNormalPrefab.Spawn(bulletPos);
-			break;
-		case bulletStatus.Shotgun:
-			bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
-			break;
-		case bulletStatus.Fire:
-			bullet = this.bulletFirePrefab.Spawn(bulletPos);
+		case bulletStatus.Water:
+			bullet = this.bulletWaterPrefab.Spawn(bulletPos);
 			break;
 		default:
 			switch (bulletType)
 			{
-			case bulletStatus.Water:
-				bullet = this.bulletWaterPrefab.Spawn(bulletPos);
-				goto IL_00B6;
-			case bulletStatus.LeafBlower:
-				bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
-				goto IL_00B6;
-			case bulletStatus.FireExtinguisher:
-				bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
-				goto IL_00B6;
+			case bulletStatus.Normal:
+				bullet = this.bulletNormalPrefab.Spawn(bulletPos);
+				break;
+			case bulletStatus.Shotgun:
+				bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
+				break;
+			case bulletStatus.Fire:
+				bullet = this.bulletFirePrefab.Spawn(bulletPos);
+				break;
+			default:
+				bullet = this.bulletPrefab.Spawn(bulletPos);
+				break;
 			}
-			bullet = this.bulletPrefab.Spawn(bulletPos);
+			break;
+		case bulletStatus.LeafBlower:
+			bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
+			break;
+		case bulletStatus.FireExtinguisher:
+			bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
+			break;
+		case bulletStatus.ResearchGun:
+			bullet = this.bulletResearchGunPrefab.Spawn(bulletPos);
 			break;
 		}
-		IL_00B6:
 		bullet.bulletType = bulletType;
 		bullet.spr.transform.localScale = Vector3.one;
 		bullet.bulletNetID = bulletNetID;
@@ -1319,110 +1339,153 @@ public class SpawnerMain : MonoBehaviour
 			component4.ps.Play();
 			bullet.particleEffectGetsDeattached = true;
 		}
+		else if (bulletType == bulletStatus.ResearchGun)
+		{
+			GameObject gameObject6 = null;
+			try
+			{
+				gameObject6 = bullet.tr.Find("P_ResearchGun").gameObject;
+				gameObject6.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			}
+			catch
+			{
+				try
+				{
+					gameObject6 = bullet.particles;
+					gameObject6.transform.SetParent(bullet.tr);
+					gameObject6.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+					gameObject6.transform.localEulerAngles = Vector3.zero;
+				}
+				catch
+				{
+					gameObject6 = this.SpawnParticleEffect("ResearchGun", bulletPos, bullet.tr.eulerAngles.z);
+					gameObject6.transform.SetParent(bullet.tr);
+					gameObject6.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+					gameObject6.transform.localEulerAngles = Vector3.zero;
+				}
+			}
+			if (agent != null)
+			{
+				float x6 = agent.spr.transform.localScale.x;
+				if (x6 != 1f && !flag2)
+				{
+					gameObject6.transform.localScale = new Vector3(x6, x6, x6);
+				}
+				bullet.myParticleScale = gameObject6.transform.localScale.x;
+			}
+			bullet.particles = gameObject6;
+			bullet.FloorChecks();
+			ParticleEffect component5 = bullet.particles.GetComponent<ParticleEffect>();
+			component5.hasAttachedToObject = true;
+			component5.attachedToObject = bullet;
+			component5.attachedToObjectTr = bullet.tr;
+			component5.ps.Play();
+			bullet.particleEffectGetsDeattached = true;
+		}
 		else if (bulletType == bulletStatus.GhostBlaster)
 		{
-			GameObject gameObject6 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
-			gameObject6.transform.SetParent(bullet.tr);
-			gameObject6.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-			gameObject6.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
-			gameObject6.transform.localScale = Vector3.one;
+			GameObject gameObject7 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject7.transform.SetParent(bullet.tr);
+			gameObject7.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			gameObject7.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
+			gameObject7.transform.localScale = Vector3.one;
 			bullet.tr.localScale = Vector3.one;
 			bullet.myParticleScale = 1f;
-			gameObject6.GetComponent<ParticleSystem>().emissionRate = 0f;
-			gameObject6.GetComponent<ParticleSystem>().shape.length = 0f;
-			bullet.particles = gameObject6;
+			gameObject7.GetComponent<ParticleSystem>().emissionRate = 0f;
+			gameObject7.GetComponent<ParticleSystem>().shape.length = 0f;
+			bullet.particles = gameObject7;
 		}
 		else
 		{
-			GameObject gameObject7 = null;
+			GameObject gameObject8 = null;
 			if (bulletType == bulletStatus.Tranquilizer)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Taser)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailTaser", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailTaser", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Dart)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.WaterPistol)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Shrink)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.FreezeRay)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Fire)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Water)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Fireball)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.ZombieSpit)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrailZombieSpit", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrailZombieSpit", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Rocket)
 			{
-				gameObject7 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else
 			{
 				try
 				{
-					gameObject7 = bullet.tr.Find("P_BulletTrail").gameObject;
-					gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+					gameObject8 = bullet.tr.Find("P_BulletTrail").gameObject;
+					gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 				}
 				catch
 				{
 					try
 					{
-						gameObject7 = bullet.particles;
-						gameObject7.transform.SetParent(bullet.tr);
-						gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-						gameObject7.transform.localEulerAngles = Vector3.zero;
+						gameObject8 = bullet.particles;
+						gameObject8.transform.SetParent(bullet.tr);
+						gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+						gameObject8.transform.localEulerAngles = Vector3.zero;
 					}
 					catch
 					{
-						gameObject7 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
-						gameObject7.transform.SetParent(bullet.tr);
-						gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-						gameObject7.transform.localEulerAngles = Vector3.zero;
+						gameObject8 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+						gameObject8.transform.SetParent(bullet.tr);
+						gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+						gameObject8.transform.localEulerAngles = Vector3.zero;
 					}
 				}
 			}
 			if (bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
 			{
-				gameObject7.transform.SetParent(bullet.tr);
-				gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-				bullet.particles = gameObject7;
-				ParticleEffect component5 = bullet.particles.GetComponent<ParticleEffect>();
-				component5.hasAttachedToObject = true;
-				component5.attachedToObject = bullet;
-				component5.attachedToObjectTr = bullet.tr;
-				component5.ps.Play();
-			}
-			else
-			{
-				bullet.particles = gameObject7;
+				gameObject8.transform.SetParent(bullet.tr);
+				gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+				bullet.particles = gameObject8;
 				ParticleEffect component6 = bullet.particles.GetComponent<ParticleEffect>();
 				component6.hasAttachedToObject = true;
 				component6.attachedToObject = bullet;
 				component6.attachedToObjectTr = bullet.tr;
 				component6.ps.Play();
+			}
+			else
+			{
+				bullet.particles = gameObject8;
+				ParticleEffect component7 = bullet.particles.GetComponent<ParticleEffect>();
+				component7.hasAttachedToObject = true;
+				component7.attachedToObject = bullet;
+				component7.attachedToObjectTr = bullet.tr;
+				component7.ps.Play();
 				bullet.particleEffectGetsDeattached = true;
 				try
 				{
@@ -1434,19 +1497,19 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x6 = agent.spr.transform.localScale.x;
-				if (x6 != 1f && !flag2)
+				float x7 = agent.spr.transform.localScale.x;
+				if (x7 != 1f && !flag2)
 				{
-					gameObject7.transform.localScale = new Vector3(x6, x6, x6);
+					gameObject8.transform.localScale = new Vector3(x7, x7, x7);
 				}
 				else if (agent.statusEffects.hasTrait("BigBullets"))
 				{
-					gameObject7.transform.localScale = new Vector3(2f, 2f, 2f);
+					gameObject8.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
 			}
-			bullet.particles = gameObject7;
+			bullet.particles = gameObject8;
 		}
-		if (bulletType != bulletStatus.LeafBlower && bulletType != bulletStatus.Water && bulletType != bulletStatus.Fire && bulletType != bulletStatus.FireExtinguisher && bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
+		if (bulletType != bulletStatus.LeafBlower && bulletType != bulletStatus.Water && bulletType != bulletStatus.Fire && bulletType != bulletStatus.FireExtinguisher && bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun && bulletType != bulletStatus.ResearchGun)
 		{
 			string text = string.Empty;
 			switch (bulletType)
@@ -1498,6 +1561,9 @@ public class SpawnerMain : MonoBehaviour
 				break;
 			case bulletStatus.FireExtinguisher:
 				text = "FireExtinguisher";
+				break;
+			case bulletStatus.ResearchGun:
+				text = "ResearchGun";
 				break;
 			}
 			this.SpawnLightTemp(bulletPos, bullet, "Bullet" + text);
@@ -3357,6 +3423,12 @@ public class SpawnerMain : MonoBehaviour
 			gameObject = this.particleLeafBlowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
+		case "ResearchGun":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleResearchGunPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
 		case "MeleeTrail":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
@@ -3503,7 +3575,11 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(animPos.x, animPos.y, 1f);
 		UIAnim uianim = this.uiAnimPrefab.Spawn(vector);
-		uianim.tr.SetParent(this.UIAnimTransform);
+		if (!uianim.hasSetParent)
+		{
+			uianim.tr.SetParent(this.UIAnimTransform);
+			uianim.hasSetParent = true;
+		}
 		if (animType != null)
 		{
 			if (!(animType == "UseItem"))

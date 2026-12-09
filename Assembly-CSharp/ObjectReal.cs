@@ -242,6 +242,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool noMetallicSound;
 
+	public bool noOwnCheck;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -428,6 +430,9 @@ public class ObjectReal : PlayfieldObject
 		this.powerBoxShutDown = false;
 		this.onShadowLayer = false;
 		this.onPrisonEdge = false;
+		this.breakForAthleteQuest = false;
+		this.noMetallicSound = false;
+		this.noOwnCheck = false;
 		this.fireDamage = 0;
 		this.destroying = false;
 		this.justDamaged = false;

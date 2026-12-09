@@ -41,6 +41,8 @@ public class StateIndicator : MonoBehaviour
 
 	public Sprite highVolumeSpr;
 
+	public Sprite werewolfAwarenessSpr;
+
 	public string curAnim = "NoAnim";
 
 	public string prevAnim;
@@ -139,6 +141,7 @@ public class StateIndicator : MonoBehaviour
 			this.sleepSpr = this.gr.stateIndicators[6];
 			this.musicNotesSpr = this.gr.stateIndicators[8];
 			this.highVolumeSpr = this.gr.stateIndicators[7];
+			this.werewolfAwarenessSpr = this.gr.stateIndicators[9];
 			this.tr = base.transform;
 			this.image = base.transform.GetChild(0).GetComponent<Image>();
 			this.image.enabled = false;
@@ -180,7 +183,10 @@ public class StateIndicator : MonoBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				this.playfieldObject.objectMultPlayfield.SpawnStateIndicator(myAnim);
+				if (myAnim != "WerewolfAwareness")
+				{
+					this.playfieldObject.objectMultPlayfield.SpawnStateIndicator(myAnim);
+				}
 			}
 			else if (myAnim == "NoAnim")
 			{
@@ -281,6 +287,12 @@ public class StateIndicator : MonoBehaviour
 			this.dizzyStars2.transform.localPosition = new Vector3(0f, -10f, 0f);
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			break;
+		case "WerewolfAwareness":
+			this.image.sprite = this.werewolfAwarenessSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 2f;
+			this.animator.Play("HighVolume", -1, 0f);
+			break;
 		}
 	}
 
@@ -327,7 +339,7 @@ public class StateIndicator : MonoBehaviour
 			global::UnityEngine.Object.Destroy(this.dizzyStars1);
 			global::UnityEngine.Object.Destroy(this.dizzyStars2);
 		}
-		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.prevAnim != string.Empty && this.prevAnim != "NoAnim" && this.prevAnim != "StartBattle" && this.prevAnim != "Flee" && this.prevAnim != "HighVolume")
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.prevAnim != string.Empty && this.prevAnim != "NoAnim" && this.prevAnim != "StartBattle" && this.prevAnim != "Flee" && this.prevAnim != "HighVolume" && this.prevAnim != "WerewolfAwareness")
 		{
 			this.playfieldObject.objectMultPlayfield.StateIndicatorOff();
 		}

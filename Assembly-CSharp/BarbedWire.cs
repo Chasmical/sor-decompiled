@@ -27,6 +27,7 @@ public class BarbedWire : ObjectReal
 		BarbedWire.recentlyHitAgents = new List<Agent>();
 		this.noStrikesIfDestroyed = true;
 		this.alwaysVisibleRogueVision = true;
+		this.customShadowLate = true;
 	}
 
 	public override void RevertAllVars()
@@ -49,20 +50,29 @@ public class BarbedWire : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Bars;
-		int num = 0;
-		int num2 = 0;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		this.gc.tileInfo.tileArray[num, num2].wallMaterial = wallMaterialType.BarbedWire;
-		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "BarbedWire");
-		bool flag = false;
-		if (gameObject != null && gameObject != base.gameObject)
+		int xPosition = 0;
+		int yPosition = 0;
+		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out xPosition, out yPosition);
+		this.gc.tileInfo.tileArray[xPosition, yPosition].wallMaterial = wallMaterialType.BarbedWire;
+		GameObject otherObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "BarbedWire");
+		bool justRemoved = false;
+		if (otherObject != null && otherObject != base.gameObject)
 		{
-			flag = true;
+			justRemoved = true;
 			base.RemoveMe();
 		}
-		if (!flag)
+		if (!justRemoved)
 		{
 			if ((!this.gc.serverPlayer && this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall")) || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
 			{
@@ -104,6 +114,7 @@ public class BarbedWire : ObjectReal
 			}
 			base.AdjustZ();
 		}
+		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

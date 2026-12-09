@@ -348,6 +348,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool noBigQuestMarker;
 
+	public bool showBigQuestMarker;
+
+	public bool bigQuestMarkerAlwaysSeen;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -733,7 +737,14 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (flag)
 				{
-					num = 10f;
+					if (!agent2.superSpecialAbility)
+					{
+						num = 10f;
+					}
+					else
+					{
+						num = 50f;
+					}
 					if (!agent.dead && !testOnly)
 					{
 						agent.deathMethod = "Charge";
@@ -2875,6 +2886,11 @@ public class PlayfieldObject : NetworkBehaviour
 				num *= 1.25f;
 			}
 			flag2 = true;
+			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+			{
+				num = 1f;
+				flag2 = false;
+			}
 			break;
 		case "LoadoutMachine":
 			flag2 = true;
@@ -2991,6 +3007,10 @@ public class PlayfieldObject : NetworkBehaviour
 			num = 50f;
 			flag2 = false;
 			break;
+		case "BribeMayorBadge":
+			num = 300f;
+			flag2 = false;
+			break;
 		}
 		if (flag2)
 		{
@@ -3050,6 +3070,10 @@ public class PlayfieldObject : NetworkBehaviour
 		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
 		if (transactionType == "PortableSellOMatic")
 		{
+			if (this.playfieldObjectAgent.bigQuest == "Shopkeeper" && this.playfieldObjectAgent.objectMultExtraVars.bigQuestTarget1 == myItem.invItemName)
+			{
+				num *= 2.5f;
+			}
 			num /= 2.5f;
 			flag = true;
 		}

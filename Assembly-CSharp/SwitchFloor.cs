@@ -23,7 +23,7 @@ public class SwitchFloor : ObjectReal
 
 	public Vector3 originalPosition;
 
-	private List<ObjectReal> myTraps = new List<ObjectReal>();
+	public List<ObjectReal> myTraps = new List<ObjectReal>();
 
 	public void SetVars()
 	{
@@ -311,6 +311,7 @@ public class SwitchFloor : ObjectReal
 			if (trapType == "TrapDoor")
 			{
 				component.Networkdirection = myDir;
+				component.GetComponent<TrapDoor>().switchFloor = this;
 			}
 			this.myTraps.Add(component);
 			component.NetworktrapSwitch = this.objectNetID;

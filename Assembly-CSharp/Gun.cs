@@ -217,6 +217,10 @@ public class Gun : MonoBehaviour
 				num4 = 0;
 			}
 		}
+		if (bulletType == bulletStatus.ResearchGun)
+		{
+			num4 = 4;
+		}
 		List<Bullet> list = new List<Bullet>();
 		for (int i = 0; i < num; i++)
 		{
@@ -269,7 +273,7 @@ public class Gun : MonoBehaviour
 				{
 					bullet.tr.rotation = Quaternion.Euler(0f, 0f, this.FindWeaponAngleGamepad() - 90f);
 				}
-				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off")
+				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off" && bulletType != bulletStatus.ResearchGun)
 				{
 					if (this.gc.percentChance((num4 + 1 + num5) * 25) && i == 0)
 					{
@@ -1073,6 +1077,34 @@ public class Gun : MonoBehaviour
 					this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
 				}
 				this.agent.StartCoroutine(this.agent.StartedFire(bullet6));
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			}
+			case "ResearchGun":
+			{
+				Bullet bullet7 = this.spawnBullet(bulletStatus.ResearchGun, invItem, bulletNetID, false);
+				bullet = bullet7;
+				bullet.needsOnTriggerStay = true;
+				this.SetWeaponCooldown(0.05f);
+				float num2 = 1f;
+				if (this.gc.debugMode)
+				{
+					num2 *= 0.8f;
+				}
+				else
+				{
+					num2 *= this.gc.SFXVolume / 100f;
+				}
+				if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
+				{
+					this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
+				}
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerLoop"))
+				{
+					this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
+				}
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet7));
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;

@@ -158,6 +158,10 @@ public class GameController : MonoBehaviour
 
 	public Font polishFont;
 
+	public bool macVersion;
+
+	public bool linuxVersion;
+
 	public GameObject scriptObject;
 
 	public RandomSelection rnd;
@@ -1031,82 +1035,93 @@ public class GameController : MonoBehaviour
 		{
 			if (this.usingMyDocuments && !this.consoleVersion)
 			{
-				string persistentDataPath = Application.persistentDataPath;
-				string folderPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-				if (!Directory.Exists(folderPath + "/Streets of Rogue/"))
+				string text2 = "/Streets of Rogue/";
+				string text3 = Application.persistentDataPath;
+				string text4 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+				if (this.macVersion || this.linuxVersion)
+				{
+					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					text4 = Application.persistentDataPath;
+					text2 = "/";
+				}
+				if (!Directory.Exists(text4 + text2))
 				{
 					try
 					{
-						Directory.CreateDirectory(folderPath + "/Streets of Rogue/");
+						Directory.CreateDirectory(text4 + text2);
 					}
 					catch
 					{
 						Debug.LogError("Couldn't Create Streets of Rogue directory");
 					}
 				}
-				if (!Directory.Exists(folderPath + "/Streets of Rogue/CloudData/"))
+				if (!Directory.Exists(text4 + text2 + "BackupData/"))
 				{
-					if (Directory.Exists(persistentDataPath) && File.Exists(persistentDataPath + "/TechSettings.dat"))
+					if (Directory.Exists(text3) && File.Exists(text3 + "/TechSettings.dat"))
 					{
 						try
 						{
-							File.Copy(persistentDataPath + "/TechSettings.dat", folderPath + "/Streets of Rogue/TechSettings.dat");
+							File.Copy(text3 + "/TechSettings.dat", text4 + text2 + "TechSettings.dat");
 						}
 						catch
 						{
 						}
 					}
-					try
+					if (!Directory.Exists(text4 + text2 + "CloudData/"))
 					{
-						Directory.CreateDirectory(folderPath + "/Streets of Rogue/CloudData/");
+						try
+						{
+							Directory.CreateDirectory(text4 + text2 + "CloudData/");
+						}
+						catch
+						{
+							Debug.LogError("Couldn't Create CloudData directory");
+						}
 					}
-					catch
+					if (Directory.Exists(text3 + "/CloudData/"))
 					{
-						Debug.LogError("Couldn't Create CloudData directory");
-					}
-					if (Directory.Exists(persistentDataPath + "/CloudData/"))
-					{
-						if (File.Exists(persistentDataPath + "/CloudData/GameSettings.dat"))
+						if (File.Exists(text3 + "/CloudData/GameSettings.dat"))
 						{
 							try
 							{
-								File.Copy(persistentDataPath + "/CloudData/GameSettings.dat", folderPath + "/Streets of Rogue/CloudData/GameSettings.dat");
+								File.Copy(text3 + "/CloudData/GameSettings.dat", text4 + text2 + "CloudData/GameSettings.dat");
 							}
 							catch
 							{
 							}
 						}
-						if (File.Exists(persistentDataPath + "/CloudData/GameUnlocks.dat"))
+						if (File.Exists(text3 + "/CloudData/GameUnlocks.dat"))
 						{
 							try
 							{
-								File.Copy(persistentDataPath + "/CloudData/GameUnlocks.dat", folderPath + "/Streets of Rogue/CloudData/GameUnlocks.dat");
+								File.Copy(text3 + "/CloudData/GameUnlocks.dat", text4 + text2 + "CloudData/GameUnlocks.dat");
 							}
 							catch
 							{
 							}
 						}
-						if (File.Exists(persistentDataPath + "/CloudData/SavedGame.dat"))
+						if (File.Exists(text3 + "/CloudData/SavedGame.dat"))
 						{
 							try
 							{
-								File.Copy(persistentDataPath + "/CloudData/SavedGame.dat", folderPath + "/Streets of Rogue/CloudData/SavedGame.dat");
+								File.Copy(text3 + "/CloudData/SavedGame.dat", text4 + text2 + "CloudData/SavedGame.dat");
 							}
 							catch
 							{
 							}
 						}
 					}
-					if (Directory.Exists(folderPath + "/Streets of Rogue/Characters/"))
+					if (Directory.Exists(text4 + text2 + "Characters/"))
 					{
-						DirectoryInfo directoryInfo = new DirectoryInfo(folderPath + "/Streets of Rogue/Characters/");
+						DirectoryInfo directoryInfo = new DirectoryInfo(text4 + text2 + "Characters/");
 						DirectoryInfo[] directories = directoryInfo.GetDirectories();
 						for (int j = 0; j < directories.Length; j++)
 						{
 							if (File.Exists(string.Concat(new string[]
 							{
-								folderPath,
-								"/Streets of Rogue/Characters/",
+								text4,
+								text2,
+								"Characters/",
 								directories[j].Name,
 								"/",
 								directories[j].Name,
@@ -1117,13 +1132,21 @@ public class GameController : MonoBehaviour
 								{
 									File.Copy(string.Concat(new string[]
 									{
-										folderPath,
-										"/Streets of Rogue/Characters/",
+										text4,
+										text2,
+										"Characters/",
 										directories[j].Name,
 										"/",
 										directories[j].Name,
 										".dat"
-									}), folderPath + "/Streets of Rogue/Characters/" + directories[j].Name + ".dat");
+									}), string.Concat(new string[]
+									{
+										text4,
+										text2,
+										"Characters/",
+										directories[j].Name,
+										".dat"
+									}));
 								}
 								catch
 								{
@@ -1132,22 +1155,42 @@ public class GameController : MonoBehaviour
 						}
 					}
 				}
-				if (!Directory.Exists(folderPath + "/Streets of Rogue/BackupData/"))
+				if (!Directory.Exists(text4 + text2 + "BackupData/"))
 				{
 					try
 					{
-						Directory.CreateDirectory(folderPath + "/Streets of Rogue/BackupData/");
+						Directory.CreateDirectory(text4 + text2 + "BackupData/");
 					}
 					catch
 					{
 						Debug.LogError("Couldn't Create BackupData directory");
 					}
 				}
-				if (!Directory.Exists(folderPath + "/Streets of Rogue/Characters/"))
+				if (!Directory.Exists(text4 + text2 + "Characters/"))
 				{
 					try
 					{
-						Directory.CreateDirectory(folderPath + "/Streets of Rogue/Characters/");
+						Directory.CreateDirectory(text4 + text2 + "Characters/");
+						if (!this.macVersion)
+						{
+							if (!this.linuxVersion)
+							{
+								goto IL_1142;
+							}
+						}
+						try
+						{
+							DirectoryInfo directoryInfo2 = new DirectoryInfo(text3 + "/Characters/");
+							FileInfo[] files = directoryInfo2.GetFiles();
+							for (int k = 0; k < files.Length; k++)
+							{
+								File.Copy(text3 + "/Characters/" + files[k].Name, text4 + text2 + "Characters/" + files[k].Name);
+							}
+						}
+						catch
+						{
+						}
+						IL_1142:;
 					}
 					catch
 					{
@@ -1249,7 +1292,10 @@ public class GameController : MonoBehaviour
 		if (this.sessionDataBig.nextLevelType != string.Empty)
 		{
 			this.levelType = this.sessionDataBig.nextLevelType;
-			this.sessionDataBig.nextLevelType = string.Empty;
+			if (this.sessionDataBig.nextLevelType != "Attract")
+			{
+				this.sessionDataBig.nextLevelType = string.Empty;
+			}
 		}
 		this.SetControllersAndLighting();
 		this.ChangeFont();
@@ -1380,6 +1426,10 @@ public class GameController : MonoBehaviour
 			}
 			for (int j = 0; j < commandLineArgs.Length; j++)
 			{
+				if (commandLineArgs[j].Contains("+demoAllMusic"))
+				{
+					this.sessionDataBig.demoAllMusic = true;
+				}
 				if (commandLineArgs[j].Contains("screen-fullscreen"))
 				{
 					try
@@ -1688,10 +1738,13 @@ public class GameController : MonoBehaviour
 		this.proTip.IncreaseLoadAmount();
 		if (playerNum == 1)
 		{
-			if (this.sessionDataBig.nextLevelType != string.Empty)
+			if (this.sessionDataBig.nextLevelType != string.Empty && this.sessionDataBig.nextLevelType != "Attract")
 			{
 				this.levelType = this.sessionDataBig.nextLevelType;
-				this.sessionDataBig.nextLevelType = string.Empty;
+				if (this.sessionDataBig.nextLevelType != "Attract")
+				{
+					this.sessionDataBig.nextLevelType = string.Empty;
+				}
 			}
 			this.RealAwake();
 			this.AwakenObjects();
@@ -1922,6 +1975,7 @@ public class GameController : MonoBehaviour
 			this.basicItem.GetInfo();
 			this.basicLight.GetInfo();
 			this.basicPatrolPoint.GetInfo();
+			this.minimap.SetMinimapPosition();
 		}
 		else
 		{
@@ -2160,6 +2214,7 @@ public class GameController : MonoBehaviour
 					questSlot.invSlots[l].RealStartB();
 				}
 			}
+			this.minimap.SetMinimapPosition();
 		}
 		this.SpawnDummyAndBackupAgents();
 		if (this.serverPlayer)
@@ -2442,6 +2497,17 @@ public class GameController : MonoBehaviour
 			catch
 			{
 			}
+		}
+		if (this.arcadeMode)
+		{
+			if (this.sessionDataBig.curLevel == 0 || this.sessionDataBig.curLevel == 201)
+			{
+				this.nonClickableGUI.GetComponent<Canvas>().enabled = false;
+				this.nonClickableGUI2.GetComponent<Canvas>().enabled = false;
+				this.nonClickableGUI3.GetComponent<Canvas>().enabled = false;
+				this.nonClickableGUI4.GetComponent<Canvas>().enabled = false;
+			}
+			this.mainGUI.transform.Find("TitleTextBottom").gameObject.SetActive(true);
 		}
 		this.playerAgent.mainGUI = this.mainGUI;
 		this.mainGUI.agent = this.playerAgent;

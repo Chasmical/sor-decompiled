@@ -562,8 +562,6 @@ public class Agent : PlayfieldObject
 
 	public bool cantChallengeToFight;
 
-	public bool secretWerewolf;
-
 	public bool originalWerewolf;
 
 	public bool cantCannibalize;
@@ -578,6 +576,20 @@ public class Agent : PlayfieldObject
 
 	public bool onCameraOnce;
 
+	public bool guardingMayor;
+
+	public bool isMayor;
+
+	public bool dontWalkGang;
+
+	public bool superSpecialAbility;
+
+	public int researchedAmount;
+
+	public bool researchedFully;
+
+	public float distanceFromMayor = 99f;
+
 	public string bigQuest;
 
 	public int bigQuestObjectCountTemp;
@@ -587,6 +599,8 @@ public class Agent : PlayfieldObject
 	public string previousStatusEffectChange;
 
 	public float timeSinceCleaned;
+
+	public float timeSinceWerewolfAlert;
 
 	public int quitOnLevel;
 
@@ -958,6 +972,8 @@ public class Agent : PlayfieldObject
 
 	public string strike2Owner;
 
+	public string mugMayor;
+
 	public int mult_PeerID;
 
 	public int mult_ID;
@@ -1283,7 +1299,6 @@ public class Agent : PlayfieldObject
 		this.noEnforcerAlert = false;
 		this.canChallengeToFight = false;
 		this.cantChallengeToFight = false;
-		this.secretWerewolf = false;
 		this.originalWerewolf = false;
 		this.cantCannibalize = false;
 		this.AICanGo = false;
@@ -1291,10 +1306,18 @@ public class Agent : PlayfieldObject
 		this.readyToEnterLevel = false;
 		this.recentlyAddedStatusEffect = false;
 		this.onCameraOnce = false;
+		this.guardingMayor = false;
+		this.isMayor = false;
+		this.dontWalkGang = false;
+		this.superSpecialAbility = false;
+		this.researchedAmount = 0;
+		this.researchedFully = true;
+		this.distanceFromMayor = 99f;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
 		this.timeSinceCleaned = 0f;
+		this.timeSinceWerewolfAlert = 0f;
 		this.quitOnLevel = 0;
 		this.zombieSpiritAgent = null;
 		this.hasProtector = false;
@@ -1502,23 +1525,27 @@ public class Agent : PlayfieldObject
 		this.strike1 = string.Empty;
 		this.strike2 = string.Empty;
 		this.strike2Owner = string.Empty;
-		this.brain.RevertAllVars();
-		this.statusEffects.RevertAllVars();
-		this.pathfindingAI.RevertAllVars();
-		this.agentSecurityBeams.RevertAllVars();
-		this.inventory.RevertAllVars();
-		this.objectSprite.RevertAllVars();
-		this.combat.RevertAllVars();
-		this.relationships.RevertAllVars();
-		this.brainUpdate.RevertAllVars();
-		this.agentHitboxScript.RevertAllVars();
-		this.objectMult.RevertAllVars();
-		this.objectMultExtra.RevertAllVars();
-		this.objectMultExtraVars.RevertAllVars();
-		this.melee.RevertAllVars();
-		this.melee.meleeHitbox.RevertAllVars();
-		this.gun.RevertAllVars();
-		this.wallDestroyDetector.RevertAllVars();
+		this.mugMayor = string.Empty;
+		if (this.isPlayer == 0 || !this.gc.demoMode)
+		{
+			this.brain.RevertAllVars();
+			this.statusEffects.RevertAllVars();
+			this.pathfindingAI.RevertAllVars();
+			this.agentSecurityBeams.RevertAllVars();
+			this.inventory.RevertAllVars();
+			this.objectSprite.RevertAllVars();
+			this.combat.RevertAllVars();
+			this.relationships.RevertAllVars();
+			this.brainUpdate.RevertAllVars();
+			this.agentHitboxScript.RevertAllVars();
+			this.objectMult.RevertAllVars();
+			this.objectMultExtra.RevertAllVars();
+			this.objectMultExtraVars.RevertAllVars();
+			this.melee.RevertAllVars();
+			this.melee.meleeHitbox.RevertAllVars();
+			this.gun.RevertAllVars();
+			this.wallDestroyDetector.RevertAllVars();
+		}
 		base.GetComponent<Rigidbody2D>().isKinematic = false;
 		this.spr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
@@ -3291,6 +3318,7 @@ public class Agent : PlayfieldObject
 				base.SetupSpecialInvDatabase();
 				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
 				this.inventory.startingHeadPiece = "MayorHat";
+				this.isMayor = true;
 			}
 			else if (this.agentName == "Mortician")
 			{
@@ -3490,9 +3518,11 @@ public class Agent : PlayfieldObject
 				this.modVigilant = 0;
 				this.AddDesire("Technology");
 				this.AddDesire("Supplies");
+				this.inventory.AddItemPlayerStart("ResearchGun", 0);
 				this.inventory.AddItemPlayerStart("LeafBlower", 0);
 				this.inventory.AddItemPlayerStart("ShrinkRay", 0);
 				this.inventory.AddItemPlayerStart("FreezeRay", 0);
+				this.inventory.AddItemPlayerStart("WaterPistol", 0);
 				this.inventory.AddItemPlayerStart("GhostBlaster", 0);
 				this.inventory.AddItemPlayerStart("Giantizer", 2);
 				this.inventory.AddItemPlayerStart("RagePoison", 3);
@@ -3704,6 +3734,7 @@ public class Agent : PlayfieldObject
 				this.statusEffects.GiveSpecialAbility("Bite");
 				this.statusEffects.AddTrait("BloodRestoresHealth");
 				this.statusEffects.AddTrait("InvisibleToCameras");
+				this.statusEffects.AddTrait("WerewolfAwareness");
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
@@ -3739,7 +3770,7 @@ public class Agent : PlayfieldObject
 			else if (this.agentName == "WerewolfB")
 			{
 				this.SetStrength(5);
-				if (this.originalWerewolf)
+				if (this.originalWerewolf && !this.superSpecialAbility)
 				{
 					this.SetEndurance(0);
 				}
@@ -3750,6 +3781,10 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(7);
 				this.statusEffects.GiveSpecialAbility("WerewolfLunge");
+				if (this.superSpecialAbility)
+				{
+					this.statusEffects.AddStatusEffect("ResistDamageLarge");
+				}
 				this.statusEffects.AddTrait("Bloodlust");
 				this.statusEffects.AddTrait("LongLunge");
 				this.statusEffects.AddTrait("CantInteract");
@@ -3856,6 +3891,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Alcohol");
 				this.agentHitboxScript.GetColorFromString("Yellow", "Eyes");
 				this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+				this.cantChallengeToFight = true;
 			}
 			else
 			{
@@ -4224,6 +4260,7 @@ public class Agent : PlayfieldObject
 			this.strike1 = this.gc.nameDB.GetName(this.agentName + "_Strike1", "Dialogue");
 			this.strike2 = this.gc.nameDB.GetName(this.agentName + "_Strike2", "Dialogue");
 			this.strike2Owner = this.gc.nameDB.GetName(this.agentName + "_Strike2Owner", "Dialogue");
+			this.mugMayor = this.gc.nameDB.GetName("NA_MugMayor", "Dialogue");
 		}
 		this.objectSprite.RefreshRenderer();
 		if (this.isPlayer == 0 && this.playerColor == 0 && !this.zombified)
@@ -4233,6 +4270,9 @@ public class Agent : PlayfieldObject
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
 			this.healthBar.UpdateHealthText();
+		}
+		if (this.bigQuest == "Comedian" || this.bigQuest == "Werewolf" || this.bigQuest == "Athlete" || this.bigQuest == "Thief" || this.bigQuest == "Businessman" || this.bigQuest == "Shopkeeper")
+		{
 		}
 	}
 
@@ -5347,33 +5387,44 @@ public class Agent : PlayfieldObject
 
 	public bool SomeoneSaying(string myMessage)
 	{
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+		for (int i = 0; i < activeBrainAgentList.Count; i++)
 		{
-			Agent agent = this.gc.agentList[i];
-			if (agent.hasTalkText && agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && this.ownerID != 0)
+			Agent agent = activeBrainAgentList[i];
+			if (agent.hasTalkText && agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && (this.ownerID != 0 || myMessage == "MugMayor") && myMessage != null)
 			{
-				if (myMessage == "AnnoyedGetOut")
+				if (!(myMessage == "AnnoyedGetOut"))
 				{
-					if (agent.talkText.myText.text != agent.annoyedGetOut)
+					if (!(myMessage == "Strike1"))
+					{
+						if (!(myMessage == "Strike2"))
+						{
+							if (!(myMessage == "Strike2Owner"))
+							{
+								if (myMessage == "MugMayor")
+								{
+									if (agent.talkText.myText.text == agent.mugMayor)
+									{
+										return true;
+									}
+								}
+							}
+							else if (agent.talkText.myText.text != agent.strike2Owner)
+							{
+								return true;
+							}
+						}
+						else if (agent.talkText.myText.text != agent.strike2)
+						{
+							return true;
+						}
+					}
+					else if (agent.talkText.myText.text != agent.strike1)
 					{
 						return true;
 					}
 				}
-				else if (myMessage == "Strike1")
-				{
-					if (agent.talkText.myText.text != agent.strike1)
-					{
-						return true;
-					}
-				}
-				else if (myMessage == "Strike2")
-				{
-					if (agent.talkText.myText.text != agent.strike2)
-					{
-						return true;
-					}
-				}
-				else if (myMessage == "Strike2Owner" && agent.talkText.myText.text != agent.strike2Owner)
+				else if (agent.talkText.myText.text != agent.annoyedGetOut)
 				{
 					return true;
 				}
@@ -5538,7 +5589,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(66)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(72)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5605,7 +5656,13 @@ public class Agent : PlayfieldObject
 					{ "PutMoneyTowardHome", 62 },
 					{ "PromoteMeToSupercop", 63 },
 					{ "CureAddiction", 64 },
-					{ "ChallengeToFight", 65 }
+					{ "ChallengeToFight", 65 },
+					{ "GiveMeMayorBadge", 66 },
+					{ "BribeMayorBadgeMoney", 67 },
+					{ "ThreatenMayorBadge", 68 },
+					{ "BribeMayorBadge", 69 },
+					{ "ThreatenMayor", 70 },
+					{ "RunForOffice", 71 }
 				};
 			}
 			int num;
@@ -5810,6 +5867,24 @@ public class Agent : PlayfieldObject
 					break;
 				case 65:
 					this.agentInteractions.ChallengeToFight(this, causerAgent);
+					break;
+				case 66:
+					this.agentInteractions.GiveMeMayorBadge(this, causerAgent);
+					break;
+				case 67:
+					this.agentInteractions.BribeMayorBadgeMoney(this, causerAgent);
+					break;
+				case 68:
+					this.agentInteractions.ThreatenMayorBadge(this, causerAgent);
+					break;
+				case 69:
+					this.agentInteractions.BribeMayorBadge(this, causerAgent);
+					break;
+				case 70:
+					this.agentInteractions.ThreatenMayor(this, causerAgent);
+					break;
+				case 71:
+					this.agentInteractions.RunForOffice(this, causerAgent);
 					break;
 				}
 			}
@@ -6274,6 +6349,14 @@ public class Agent : PlayfieldObject
 						this.SayDialogue("CantTeleportLockdown");
 					}
 					text = "CantTeleportLockdown";
+				}
+				else if (this.gc.levelTheme == 5)
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportMayor");
+					}
+					text = "CantTeleportMayor";
 				}
 				else
 				{
@@ -8003,6 +8086,24 @@ public class Agent : PlayfieldObject
 				this.DestroyMe();
 			}
 		}
+		if (this.objectMultExtraVars.secretWerewolf && !this.dead && !this.transforming)
+		{
+			List<Agent> playerAgentList = this.gc.playerAgentList;
+			for (int i = 0; i < playerAgentList.Count; i++)
+			{
+				Agent agent = playerAgentList[i];
+				if (agent.statusEffects.hasTrait("WerewolfAwareness") && agent.localPlayer && !agent.dead && !agent.ghost)
+				{
+					this.timeSinceWerewolfAlert += Time.deltaTime;
+					float num = Vector2.Distance(agent.curPosition, this.curPosition);
+					if (num < 9f && this.timeSinceWerewolfAlert >= Mathf.Clamp(num / 3f, 0.5f, 5f))
+					{
+						this.gc.spawnerMain.SpawnStateIndicator(agent, "WerewolfAwareness");
+						this.timeSinceWerewolfAlert = 0f;
+					}
+				}
+			}
+		}
 		if (this.curTileData.spillOoze)
 		{
 			if (!this.ghost && !this.disappeared && !this.preventStatusEffects && !this.jumped && (this.isPlayer == 0 || this.localPlayer) && (this.gc.serverPlayer || this.localPlayer))
@@ -8091,16 +8192,16 @@ public class Agent : PlayfieldObject
 		}
 		if (this.isPlayer > 0 && this.gc.coopMode && this.ghost)
 		{
-			Agent agent = null;
+			Agent agent2 = null;
 			if (this.isPlayer == 1)
 			{
-				agent = this.gc.playerAgent2;
+				agent2 = this.gc.playerAgent2;
 			}
 			else if (this.isPlayer == 2)
 			{
-				agent = this.gc.playerAgent;
+				agent2 = this.gc.playerAgent;
 			}
-			if (Vector2.Distance(this.tr.position, agent.tr.position) > 13.44f && !this.finishedLevel && !agent.finishedLevel)
+			if (Vector2.Distance(this.tr.position, agent2.tr.position) > 13.44f && !this.finishedLevel && !agent2.finishedLevel)
 			{
 				this.TeleportToOtherPlayer();
 			}
@@ -8109,55 +8210,55 @@ public class Agent : PlayfieldObject
 		{
 			if (this.prevItemList.Count == 0)
 			{
-				for (int i = 0; i < this.inventory.InvItemList.Count; i++)
+				for (int j = 0; j < this.inventory.InvItemList.Count; j++)
 				{
-					this.prevItemList.Add(this.inventory.InvItemList[i]);
+					this.prevItemList.Add(this.inventory.InvItemList[j]);
 				}
 				this.checkUseWithItemsAgain = true;
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
-					for (int j = 0; j < this.gc.playerAgent2.inventory.InvItemList.Count; j++)
+					for (int k = 0; k < this.gc.playerAgent2.inventory.InvItemList.Count; k++)
 					{
-						this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[j]);
+						this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[k]);
 					}
 					this.checkUseWithItemsAgain = true;
 					if (this.gc.fourPlayerMode)
 					{
-						for (int k = 0; k < this.gc.playerAgent3.inventory.InvItemList.Count; k++)
+						for (int l = 0; l < this.gc.playerAgent3.inventory.InvItemList.Count; l++)
 						{
-							this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[k]);
+							this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[l]);
 						}
 						this.checkUseWithItemsAgain = true;
-						for (int l = 0; l < this.gc.playerAgent4.inventory.InvItemList.Count; l++)
+						for (int m = 0; m < this.gc.playerAgent4.inventory.InvItemList.Count; m++)
 						{
-							this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[l]);
+							this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[m]);
 						}
 						this.checkUseWithItemsAgain = true;
 					}
 				}
 			}
-			for (int m = 0; m < this.inventory.InvItemList.Count; m++)
+			for (int n = 0; n < this.inventory.InvItemList.Count; n++)
 			{
-				if (this.inventory.InvItemList[m].invItemName != this.prevItemList[m].invItemName)
+				if (this.inventory.InvItemList[n].invItemName != this.prevItemList[n].invItemName)
 				{
 					this.checkUseWithItemsAgain = true;
 				}
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
-				for (int n = 0; n < this.inventory.InvItemList.Count; n++)
+				for (int num2 = 0; num2 < this.inventory.InvItemList.Count; num2++)
 				{
-					if (this.gc.playerAgent2.inventory.InvItemList[n].invItemName != this.prevItemList2[n].invItemName)
+					if (this.gc.playerAgent2.inventory.InvItemList[num2].invItemName != this.prevItemList2[num2].invItemName)
 					{
 						this.checkUseWithItemsAgain = true;
 					}
 					if (this.gc.fourPlayerMode)
 					{
-						if (this.gc.playerAgent3.inventory.InvItemList[n].invItemName != this.prevItemList3[n].invItemName)
+						if (this.gc.playerAgent3.inventory.InvItemList[num2].invItemName != this.prevItemList3[num2].invItemName)
 						{
 							this.checkUseWithItemsAgain = true;
 						}
-						if (this.gc.playerAgent4.inventory.InvItemList[n].invItemName != this.prevItemList4[n].invItemName)
+						if (this.gc.playerAgent4.inventory.InvItemList[num2].invItemName != this.prevItemList4[num2].invItemName)
 						{
 							this.checkUseWithItemsAgain = true;
 						}
@@ -8177,17 +8278,17 @@ public class Agent : PlayfieldObject
 			if (this.checkUseWithItemsAgain)
 			{
 				List<ObjectReal> objectRealList = this.gc.objectRealList;
-				int num = objectRealList.Count;
+				int num3 = objectRealList.Count;
 				if (flag)
 				{
 					objectRealList = this.objectRealCheckList;
-					num = this.objectRealCheckList.Count;
+					num3 = this.objectRealCheckList.Count;
 				}
 				List<InvItem> invItemList = this.inventory.InvItemList;
 				int count = invItemList.Count;
-				for (int num2 = 0; num2 < num; num2++)
+				for (int num4 = 0; num4 < num3; num4++)
 				{
-					ObjectReal objectReal = objectRealList[num2];
+					ObjectReal objectReal = objectRealList[num4];
 					if (objectReal.objectSprite != null && !objectReal.destroyed && objectReal.fire == null && objectReal.interactingAgent == null)
 					{
 						objectReal.objectSprite.useWithItem[0] = false;
@@ -8206,9 +8307,9 @@ public class Agent : PlayfieldObject
 						{
 							flag5 = true;
 						}
-						for (int num3 = 0; num3 < count; num3++)
+						for (int num5 = 0; num5 < count; num5++)
 						{
-							InvItem invItem = invItemList[num3];
+							InvItem invItem = invItemList[num5];
 							if (objectReal.playerHasUsableItem(invItem))
 							{
 								objectReal.objectSprite.useWithItem[0] = true;
@@ -8239,16 +8340,16 @@ public class Agent : PlayfieldObject
 						}
 						if (this.gc.coopMode || this.gc.fourPlayerMode)
 						{
-							for (int num4 = 0; num4 < this.gc.playerAgentList.Count; num4++)
+							for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
 							{
-								Agent agent2 = this.gc.playerAgentList[num4];
-								if (agent2.isPlayer != 1)
+								Agent agent3 = this.gc.playerAgentList[num6];
+								if (agent3.isPlayer != 1)
 								{
-									List<InvItem> invItemList2 = agent2.inventory.InvItemList;
+									List<InvItem> invItemList2 = agent3.inventory.InvItemList;
 									int count2 = invItemList2.Count;
-									for (int num5 = 0; num5 < count2; num5++)
+									for (int num7 = 0; num7 < count2; num7++)
 									{
-										InvItem invItem2 = invItemList2[num5];
+										InvItem invItem2 = invItemList2[num7];
 										if (objectReal.playerHasUsableItem(invItem2))
 										{
 											objectReal.objectSprite.useWithItem[1] = true;
@@ -8320,28 +8421,28 @@ public class Agent : PlayfieldObject
 			this.checkUseWithItemsAgain = false;
 			this.glowDirty = false;
 			this.prevItemList.Clear();
-			for (int num6 = 0; num6 < this.inventory.InvItemList.Count; num6++)
+			for (int num8 = 0; num8 < this.inventory.InvItemList.Count; num8++)
 			{
-				this.prevItemList.Add(this.inventory.InvItemList[num6]);
+				this.prevItemList.Add(this.inventory.InvItemList[num8]);
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.prevItemList2.Clear();
-				for (int num7 = 0; num7 < this.gc.playerAgent2.inventory.InvItemList.Count; num7++)
+				for (int num9 = 0; num9 < this.gc.playerAgent2.inventory.InvItemList.Count; num9++)
 				{
-					this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[num7]);
+					this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[num9]);
 				}
 				if (this.gc.fourPlayerMode)
 				{
 					this.prevItemList3.Clear();
-					for (int num8 = 0; num8 < this.gc.playerAgent3.inventory.InvItemList.Count; num8++)
+					for (int num10 = 0; num10 < this.gc.playerAgent3.inventory.InvItemList.Count; num10++)
 					{
-						this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[num8]);
+						this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[num10]);
 					}
 					this.prevItemList4.Clear();
-					for (int num9 = 0; num9 < this.gc.playerAgent4.inventory.InvItemList.Count; num9++)
+					for (int num11 = 0; num11 < this.gc.playerAgent4.inventory.InvItemList.Count; num11++)
 					{
-						this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[num9]);
+						this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[num11]);
 					}
 				}
 			}

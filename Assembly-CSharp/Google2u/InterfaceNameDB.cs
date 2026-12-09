@@ -127,8 +127,9 @@ namespace Google2u
 			"P3", "P4", "Remove", "SkipTutorialPrompt", "SaveSlot", "SaveSlotWarning", "SaveSlotCantChange", "ChangeSaveSlotButton", "ChangeSaveSlotButton_Instr", "Kick",
 			"Ban", "WhichPlayerKick", "NoPlayersToKick", "Banned", "MultMsg_BannedPlayer", "Chat_HelpBan", "WhichPlayerBan", "NoPlayersToBan", "DrinksServed", "Freed",
 			"Robbed", "Defeat", "Entertained", "Enslave", "Destroyed", "KillWerewolf", "KilledWerewolf", "CannibalEat", "ChallengeToFight", "ChangeUser",
-			"Chat_Welcome_Console", "UserNotFound", "NoUserSelected", "ControllerDisconnected", "SkipEnding", "SkipEndingPrompt", "MultMsg_WonGame", "yyuyuyuyu", "bvbnbb", "aartrrsdrf",
-			"hghyuy", "CannibalEat_Chinese"
+			"Chat_Welcome_Console", "UserNotFound", "NoUserSelected", "ControllerDisconnected", "SkipEnding", "SkipEndingPrompt", "MultMsg_WonGame", "MayorQuestMarker", "PodiumQuestMarker", "MakeSpeech",
+			"GiveSpeech", "GiveMeMayorBadge", "BribeMayorBadge", "BribeMayorBadgeMoney", "ThreatenMayorBadge", "ThreatenMayor", "CantTeleportMayor", "BigQuestFailedEnd", "Researched", "Research",
+			"PutMoneyTowardHome", "InfectedWith", "Withdrawals", "Sell", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1398,6 +1399,23 @@ namespace Google2u
 			SkipEnding,
 			SkipEndingPrompt,
 			MultMsg_WonGame,
+			MayorQuestMarker,
+			PodiumQuestMarker,
+			MakeSpeech,
+			GiveSpeech,
+			GiveMeMayorBadge,
+			BribeMayorBadge,
+			BribeMayorBadgeMoney,
+			ThreatenMayorBadge,
+			ThreatenMayor,
+			CantTeleportMayor,
+			BigQuestFailedEnd,
+			Researched,
+			Research,
+			PutMoneyTowardHome,
+			InfectedWith,
+			Withdrawals,
+			Sell,
 			yyuyuyuyu,
 			bvbnbb,
 			aartrrsdrf,

@@ -1473,6 +1473,11 @@ public class Relationships : MonoBehaviour
 			{
 				this.SetRelInitial(otherAgent, "Loyal");
 			}
+			else if (otherAgent.agentName == "Mayor")
+			{
+				this.SetRelInitial(otherAgent, "Aligned");
+				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
+			}
 		}
 		if (this.agent.agentName == "CopBot")
 		{
@@ -1501,6 +1506,11 @@ public class Relationships : MonoBehaviour
 			else if (otherAgent.agentName == "UpperCruster" && this.agent.isPlayer == 0)
 			{
 				this.SetRelInitial(otherAgent, "Loyal");
+			}
+			else if (otherAgent.agentName == "Mayor")
+			{
+				this.SetRelInitial(otherAgent, "Aligned");
+				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
 		}
 		if (this.agent.agentName == "Firefighter" && otherAgent.agentName == "Firefighter")
@@ -2501,7 +2511,7 @@ public class Relationships : MonoBehaviour
 					}
 				}
 			}
-			if ((this.agent.objectMult.modProtectsProperty == 2 || (this.agent.gangLeader && !this.agent.hasMugged) || this.agent.copBot) && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost)
+			if ((this.agent.objectMult.modProtectsProperty == 2 || (this.agent.gangLeader && !this.agent.isMayor && !this.agent.hasMugged) || this.agent.copBot || (this.agent.guardingMayor && otherAgent.distanceFromMayor < 3f)) && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost)
 			{
 				if (flag || this.agent.brain.Goals[0].goalCode == goalType.Follow || this.agent.answeringDoor)
 				{
@@ -2873,13 +2883,18 @@ public class Relationships : MonoBehaviour
 				return;
 			}
 		}
-		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
+		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot || this.agent.guardingMayor) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
 		{
 			bool flag2 = true;
 			bool flag3 = false;
-			if ((!otherAgent.inventory.HasItem("PropertyDeed") || this.agent.gangLeader || this.agent.copBot) && (!this.agent.gangLeader || !otherAgent.statusEffects.hasTrait("CantSpeakEnglish")) && (!this.agent.gangLeader || !otherAgent.inCombatRecently) && (!this.agent.gangLeader || !otherAgent.hasProtector))
+			bool flag4 = false;
+			if (this.agent.guardingMayor && otherAgent.inventory.equippedArmor != null && otherAgent.inventory.equippedArmor.invItemName == "MayorBadge")
 			{
-				if (!this.agent.gangLeader && !this.agent.copBot)
+				flag4 = true;
+			}
+			if (((!otherAgent.inventory.HasItem("PropertyDeed") && !this.agent.gangLeader && !this.agent.copBot && !this.agent.guardingMayor) || this.agent.gangLeader || this.agent.copBot || (this.agent.guardingMayor && !flag4)) && (!this.agent.gangLeader || !otherAgent.statusEffects.hasTrait("CantSpeakEnglish")) && (!this.agent.gangLeader || !otherAgent.inCombatRecently) && (!this.agent.gangLeader || !otherAgent.hasProtector))
+			{
+				if (!this.agent.gangLeader && !this.agent.copBot && !this.agent.guardingMayor)
 				{
 					if (relTypeCode != relStatus.Annoyed)
 					{
@@ -2893,26 +2908,29 @@ public class Relationships : MonoBehaviour
 				}
 				else if (this.agent.gangLeader)
 				{
-					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+					if (!this.agent.guardingMayor)
 					{
-						this.gc.playerAgentList[i].gangMugging = this.agent.gang;
-					}
-					for (int j = 0; j < this.agent.gangMembers.Count; j++)
-					{
-						Agent agent = this.agent.gangMembers[j];
-						agent.objectMult.SetGangMugging();
-						if (agent.gang == this.agent.gang)
+						for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 						{
-							if (agent.agentID != this.agent.agentID)
+							this.gc.playerAgentList[i].gangMugging = this.agent.gang;
+						}
+						for (int j = 0; j < this.agent.gangMembers.Count; j++)
+						{
+							Agent agent = this.agent.gangMembers[j];
+							agent.objectMult.SetGangMugging();
+							if (agent.gang == this.agent.gang)
 							{
-								agent.SetFollowing(this.agent);
+								if (agent.agentID != this.agent.agentID)
+								{
+									agent.SetFollowing(this.agent);
+								}
+								if (agent.someoneInteracting)
+								{
+									flag2 = false;
+									flag3 = true;
+								}
+								agent.objectMult.NetworkmustBeGuilty = true;
 							}
-							if (agent.someoneInteracting)
-							{
-								flag2 = false;
-								flag3 = true;
-							}
-							agent.objectMult.NetworkmustBeGuilty = true;
 						}
 					}
 				}
@@ -2953,6 +2971,13 @@ public class Relationships : MonoBehaviour
 								}
 							}
 						}
+						else if (this.agent.guardingMayor)
+						{
+							if (!this.agent.SomeoneSaying("MugMayor") && myRelationship.annoyedCountdown > 0f)
+							{
+								this.agent.SayDialogue("MugMayor");
+							}
+						}
 						else if (!this.agent.SomeoneSaying("AnnoyedGetOut"))
 						{
 							this.agent.SayDialogue("AnnoyedGetOut");
@@ -2989,12 +3014,12 @@ public class Relationships : MonoBehaviour
 					this.agent.justWarnedID = otherAgent.agentID;
 					if (myRelationship.annoyedCountdown <= 0f && this.agent.listeningToAgentsJoke == null)
 					{
-						bool flag4 = true;
+						bool flag5 = true;
 						if (this.agent.gangLeader)
 						{
 							if (this.EnforcerCheck() != null)
 							{
-								flag4 = false;
+								flag5 = false;
 								if (myRelationship.annoyedCountdown != -5f)
 								{
 									this.agent.SayDialogue("CopsNearby");
@@ -3003,14 +3028,14 @@ public class Relationships : MonoBehaviour
 							}
 							if (flag3)
 							{
-								flag4 = false;
+								flag5 = false;
 							}
 						}
 						else if (this.agent.copBot && this.agent.someoneInteracting)
 						{
-							flag4 = false;
+							flag5 = false;
 						}
-						if (flag4)
+						if (flag5)
 						{
 							this.agent.Say(string.Empty);
 							this.SetRelHate(otherAgent, 5);
@@ -3073,6 +3098,13 @@ public class Relationships : MonoBehaviour
 				else if (this.agent.copBot)
 				{
 					if (this.agent.talkText.myText.text == this.gc.nameDB.GetName("CopBot_Mug", "Dialogue"))
+					{
+						this.agent.Say(string.Empty);
+					}
+				}
+				else if (this.agent.guardingMayor)
+				{
+					if (this.agent.talkText.myText.text == this.gc.nameDB.GetName("NA_MugMayor", "Dialogue"))
 					{
 						this.agent.Say(string.Empty);
 					}
@@ -3244,6 +3276,10 @@ public class Relationships : MonoBehaviour
 			num = objectReal.owner;
 			num2 = objectReal.startingChunk;
 			if (objectReal.prisonObject > 0 && objectReal.objectName != "Door" && objectReal.objectName != "Window" && objectReal.objectName != "SecurityCam" && objectReal.objectName != "LaserEmitter")
+			{
+				flag = false;
+			}
+			if (objectReal.noOwnCheck)
 			{
 				flag = false;
 			}

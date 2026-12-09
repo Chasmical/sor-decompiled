@@ -11,6 +11,8 @@ public class TrapDoor : ObjectReal
 
 	public float openTime;
 
+	public SwitchFloor switchFloor;
+
 	public void SetVars()
 	{
 		this.OnFloor = true;
@@ -59,6 +61,7 @@ public class TrapDoor : ObjectReal
 		this.hole.noWalkZone.GetComponent<MeshRenderer>().enabled = true;
 		this.hole.noWalkZone.transform.localPosition = new Vector3(0f, 0f, 1f);
 		this.hole.gameObject.SetActive(false);
+		this.hole.trapDoor = this;
 	}
 
 	public override void Trap(Agent myAgent)

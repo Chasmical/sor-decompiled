@@ -2917,7 +2917,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = string.Empty;
 		foreach (char c in this.characterNameField.text)
 		{
-			if ((c >= '0' && c <= '9') || (char.IsWhiteSpace(c) || (c >= 'A' && c <= 'Z')) || (c >= 'a' && c <= 'z'))
+			if (!char.IsSymbol(c) && !char.IsPunctuation(c))
 			{
 				text += c;
 			}
@@ -4263,15 +4263,17 @@ public class CharacterCreation : MonoBehaviour
 			this.agent.mainGUI.curSelectedChild = 0;
 		}
 		this.selectedSpace = "Load";
-		string text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-		text += "/Streets of Rogue";
-		if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+		string text = Application.persistentDataPath;
+		if (!this.gc.consoleVersion)
 		{
-			Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
-		}
-		if (!Directory.Exists(text + "/Characters/"))
-		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (!Directory.Exists(text + "/Characters/"))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
+			}
 		}
 		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Characters/");
 		FileInfo[] files = directoryInfo2.GetFiles();
@@ -4686,85 +4688,89 @@ public class CharacterCreation : MonoBehaviour
 		try
 		{
 			bool flag = false;
-			string text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-			if (!Directory.Exists(text + "/Streets of Rogue/"))
+			string text = Application.persistentDataPath;
+			if (!this.gc.consoleVersion)
 			{
-				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Streets of Rogue/");
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				{
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				}
+				if (!Directory.Exists(text))
+				{
+					DirectoryInfo directoryInfo = Directory.CreateDirectory(text);
+				}
+				if (!Directory.Exists(text + "/Characters/"))
+				{
+					DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/Characters/");
+				}
+				if (!Directory.Exists(text + "/Characters/"))
+				{
+					Debug.LogError("Could not create directory");
+					this.OpenNotification("CantCreateFile");
+					return;
+				}
 			}
-			text += "/Streets of Rogue";
-			if (!Directory.Exists(text + "/Characters/"))
+			SaveCharacterData saveCharacterData = new SaveCharacterData();
+			saveCharacterData.characterName = this.nameChosen;
+			saveCharacterData.characterDescription = this.descriptionChosen;
+			saveCharacterData.bodyType = this.bodyType;
+			saveCharacterData.bodyColorName = this.bodyColor;
+			saveCharacterData.hairType = this.hairType;
+			saveCharacterData.hairColorName = this.hairColor;
+			saveCharacterData.facialHair = this.facialHair;
+			saveCharacterData.skinColorName = this.skinColor;
+			saveCharacterData.legsColorName = this.legsColor;
+			saveCharacterData.eyesType = this.eyesType;
+			saveCharacterData.eyesColorName = this.eyesColor;
+			saveCharacterData.startingHeadPiece = this.startingHeadPiece;
+			saveCharacterData.endurance = this.endurance;
+			saveCharacterData.strength = this.strength;
+			saveCharacterData.accuracy = this.accuracy;
+			saveCharacterData.speed = this.speed;
+			foreach (Unlock unlock in this.traitsChosen)
 			{
-				DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/Characters/");
+				saveCharacterData.traits.Add(unlock.unlockName);
 			}
-			if (!Directory.Exists(text + "/Characters/"))
+			foreach (Unlock unlock2 in this.itemsChosen)
 			{
-				Debug.LogError("Could not create directory");
-				this.OpenNotification("CantCreateFile");
+				saveCharacterData.items.Add(unlock2.unlockName);
+			}
+			saveCharacterData.specialAbility = this.abilityChosen;
+			if (this.usedPoints > this.totalPoints || this.itemCount > this.itemLimit || this.traitCount > this.traitLimit)
+			{
+				saveCharacterData.exceededPoints = true;
 			}
 			else
 			{
-				SaveCharacterData saveCharacterData = new SaveCharacterData();
-				saveCharacterData.characterName = this.nameChosen;
-				saveCharacterData.characterDescription = this.descriptionChosen;
-				saveCharacterData.bodyType = this.bodyType;
-				saveCharacterData.bodyColorName = this.bodyColor;
-				saveCharacterData.hairType = this.hairType;
-				saveCharacterData.hairColorName = this.hairColor;
-				saveCharacterData.facialHair = this.facialHair;
-				saveCharacterData.skinColorName = this.skinColor;
-				saveCharacterData.legsColorName = this.legsColor;
-				saveCharacterData.eyesType = this.eyesType;
-				saveCharacterData.eyesColorName = this.eyesColor;
-				saveCharacterData.startingHeadPiece = this.startingHeadPiece;
-				saveCharacterData.endurance = this.endurance;
-				saveCharacterData.strength = this.strength;
-				saveCharacterData.accuracy = this.accuracy;
-				saveCharacterData.speed = this.speed;
-				foreach (Unlock unlock in this.traitsChosen)
-				{
-					saveCharacterData.traits.Add(unlock.unlockName);
-				}
-				foreach (Unlock unlock2 in this.itemsChosen)
-				{
-					saveCharacterData.items.Add(unlock2.unlockName);
-				}
-				saveCharacterData.specialAbility = this.abilityChosen;
-				if (this.usedPoints > this.totalPoints || this.itemCount > this.itemLimit || this.traitCount > this.traitLimit)
-				{
-					saveCharacterData.exceededPoints = true;
-				}
-				else
-				{
-					saveCharacterData.exceededPoints = false;
-				}
-				if (this.gc.consoleVersion)
-				{
-					this.gc.consoleFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen);
-				}
-				else
-				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream;
-					if (!File.Exists(text + "/Characters/" + this.nameChosen + ".dat"))
-					{
-						flag = true;
-						fileStream = File.Create(text + "/Characters/" + this.nameChosen + ".dat");
-					}
-					else
-					{
-						fileStream = File.Create(text + "/Characters/Temp.dat");
-					}
-					binaryFormatter.Serialize(fileStream, saveCharacterData);
-					fileStream.Close();
-					if (!flag)
-					{
-						File.Replace(text + "/Characters/Temp.dat", text + "/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
-					}
-				}
-				this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
-				this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber] = saveCharacterData;
-				this.gc.unlocks.SaveUnlockData();
+				saveCharacterData.exceededPoints = false;
 			}
+			if (this.gc.consoleVersion)
+			{
+				this.gc.consoleFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen);
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream;
+				if (!File.Exists(text + "/Characters/" + this.nameChosen + ".dat"))
+				{
+					flag = true;
+					fileStream = File.Create(text + "/Characters/" + this.nameChosen + ".dat");
+				}
+				else
+				{
+					fileStream = File.Create(text + "/Characters/Temp.dat");
+				}
+				binaryFormatter.Serialize(fileStream, saveCharacterData);
+				fileStream.Close();
+				if (!flag)
+				{
+					File.Replace(text + "/Characters/Temp.dat", text + "/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
+				}
+			}
+			this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
+			this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber] = saveCharacterData;
+			this.gc.unlocks.SaveUnlockData();
 		}
 		catch
 		{
@@ -4777,12 +4783,11 @@ public class CharacterCreation : MonoBehaviour
 	{
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
-		string text2 = string.Empty;
-		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		string text2 = Application.persistentDataPath;
+		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
-		text2 += "/Streets of Rogue";
 		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
 		{
@@ -4806,12 +4811,11 @@ public class CharacterCreation : MonoBehaviour
 	{
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
-		string text2 = string.Empty;
-		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		string text2 = Application.persistentDataPath;
+		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
-		text2 += "/Streets of Rogue";
 		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
 		{
@@ -4860,12 +4864,11 @@ public class CharacterCreation : MonoBehaviour
 	public void LoadCharacter(string characterName, bool secondTry)
 	{
 		this.gc = GameController.gameController;
-		string text = string.Empty;
-		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		string text = Application.persistentDataPath;
+		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
-		text += "/Streets of Rogue";
 		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
@@ -4888,12 +4891,11 @@ public class CharacterCreation : MonoBehaviour
 	public void LoadCharacter2(string characterName, bool secondTry, bool foundFile, object mySaveObject)
 	{
 		this.gc = GameController.gameController;
-		string text = string.Empty;
-		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		string text = Application.persistentDataPath;
+		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
-		text += "/Streets of Rogue";
 		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
@@ -5048,8 +5050,11 @@ public class CharacterCreation : MonoBehaviour
 	public void DeleteCharacterData()
 	{
 		string text = this.curDeleting;
-		string text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-		text2 += "/Streets of Rogue";
+		string text2 = Application.persistentDataPath;
+		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+		}
 		File.Delete(text2 + "/Characters/" + text + ".dat");
 	}
 

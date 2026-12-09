@@ -49,8 +49,6 @@ public class AudioHandler : MonoBehaviour
 
 	public bool readInFiles;
 
-	public bool demoAllMusic;
-
 	public bool newCraig;
 
 	public Coroutine musicFadeCoroutine;
@@ -754,7 +752,7 @@ public class AudioHandler : MonoBehaviour
 		{
 			if (this.gc.demoMode)
 			{
-				if (!this.demoAllMusic)
+				if (!this.gc.sessionDataBig.demoAllMusic)
 				{
 					switch (curTrack)
 					{
@@ -1011,7 +1009,7 @@ public class AudioHandler : MonoBehaviour
 		{
 			this.gc.sessionDataBig.demoMusicTrack++;
 			int num = 5;
-			if (this.demoAllMusic)
+			if (this.gc.sessionDataBig.demoAllMusic)
 			{
 				num = 15;
 			}

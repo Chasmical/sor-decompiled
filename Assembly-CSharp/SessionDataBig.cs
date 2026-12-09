@@ -387,6 +387,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public string multFilter;
 
+	public bool demoAllMusic;
+
 	public SaveCharacterData[] homeBaseCustomCharacter;
 
 	public CSteamID inviteLobby;

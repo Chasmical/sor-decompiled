@@ -9270,7 +9270,7 @@ public class MenuGUI : MonoBehaviour
 			ReInput.userDataStore.Save();
 			this.gc.saveLoad.SaveSettings();
 			this.gc.saveLoad.SaveTechSettings();
-			if (this.gc.sessionDataBig.finishedTutorial && this.gc.levelType != "HomeBase" && !this.firstStartup)
+			if ((this.gc.sessionDataBig.finishedTutorial || this.gc.freeVersion) && this.gc.levelType != "HomeBase" && !this.firstStartup)
 			{
 				base.StartCoroutine(this.ChangeControllerTypeReload());
 			}

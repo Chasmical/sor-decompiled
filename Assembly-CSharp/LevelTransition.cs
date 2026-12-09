@@ -504,6 +504,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.quests.numQuests = 0;
 		this.gc.quests.floorComplete = false;
 		this.gc.quests.secretWerewolfAssigned = false;
+		this.gc.quests.createdAssassinTargets = false;
 		this.gc.quests.questTriesTotal = 4;
 		this.gc.quests.totalQuests = 4;
 		this.gc.quests.oneQuest = string.Empty;
@@ -592,7 +593,9 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.switchLevelMessage = string.Empty;
 		this.gc.loadLevel.restartingGame = false;
 		this.gc.loadLevel.didComeFromElevator = false;
+		this.gc.loadLevel.replaceCopWithGangbanger = false;
 		this.gc.loadLevel.allChunksFilled = false;
+		this.gc.loadLevel.setSecretWerewolf = false;
 		try
 		{
 			this.gc.loadLevel.StopCoroutine(this.gc.loadLevel.AIOffsetGroupsCoroutine);
@@ -748,7 +751,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_217E;
+					goto IL_21B1;
 				}
 			}
 			try
@@ -772,7 +775,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_217E:
+			IL_21B1:
 			if (this.gc.fourPlayerMode)
 			{
 				try

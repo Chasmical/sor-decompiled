@@ -16,13 +16,19 @@ public class UIAnim : MonoBehaviour
 
 	public Image image;
 
-	private void OnEnable()
+	public bool hasSetParent;
+
+	private void Awake()
 	{
-		base.Invoke("DestroyMe", 0.9f);
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.animator = base.GetComponent<Animator>();
 		this.image = base.GetComponent<Image>();
+	}
+
+	private void OnEnable()
+	{
+		base.Invoke("DestroyMe", 0.9f);
 	}
 
 	private void OnDisable()

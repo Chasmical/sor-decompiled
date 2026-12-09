@@ -428,6 +428,10 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.StartCoroutine(this.agent.JustSpawnedFourPlayer());
 		this.agent.relationships.RelList.Clear();
 		this.agent.relationships.RelList2.Clear();
+		for (int i = 0; i < 1200; i++)
+		{
+			this.agent.relationships.RelList2.Add(new Relationship());
+		}
 		this.agent.relationships.RelDic.Clear();
 		this.agent.relationships.ResetAllRelationships();
 		this.agent.relationships.SetupRelationshipList();
@@ -446,15 +450,15 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.StartCoroutine(this.agent.DisplayPlayerIndicator(2f));
 		this.agent.playerIndicator.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.64f, -9f);
 		this.agent.objectSprite.agentColorDirty = true;
-		for (int i = 0; i < this.savedTraits.Count; i++)
+		for (int j = 0; j < this.savedTraits.Count; j++)
 		{
-			if (!this.agent.statusEffects.hasTrait(this.savedTraits[i].traitName))
+			if (!this.agent.statusEffects.hasTrait(this.savedTraits[j].traitName))
 			{
-				this.agent.statusEffects.AddTrait(this.savedTraits[i].traitName);
-				for (int j = 0; j < this.agent.statusEffects.TraitList.Count; j++)
+				this.agent.statusEffects.AddTrait(this.savedTraits[j].traitName);
+				for (int k = 0; k < this.agent.statusEffects.TraitList.Count; k++)
 				{
-					Trait trait = this.agent.statusEffects.TraitList[j];
-					if (trait.traitName == this.savedTraits[i].traitName)
+					Trait trait = this.agent.statusEffects.TraitList[k];
+					if (trait.traitName == this.savedTraits[j].traitName)
 					{
 						trait.addedInGame = true;
 					}
@@ -544,7 +548,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.SetTextColor();
 		if (this.gc.fourPlayerMode)
 		{
-			if (this.gc.demoMode && this.agent.isPlayer == 1 && this.gc.loadComplete && !this.gc.loadLevel.recentlyStartedLevel && this.gc.playerAgentList.Count == 0 && this.gc.levelType != "Attract" && !this.restartingDemo)
+			if (this.gc.demoMode && this.agent.isPlayer == 1 && this.gc.loadComplete && !this.gc.loadLevel.recentlyStartedLevel && !this.gc.levelTransitioning && !this.gc.loadLevel.restartingGame && this.gc.playerAgentList.Count == 0 && this.gc.levelType != "Attract" && !this.restartingDemo)
 			{
 				this.restartingDemo = true;
 				this.gc.loadLevel.RestartGame(201);
@@ -560,6 +564,7 @@ public class ArcadeGUI : MonoBehaviour
 						if (this.gc.levelType == "Attract")
 						{
 							this.gc.sessionDataBig.fourPlayerStarted = this.agent.isPlayer;
+							this.gc.sessionDataBig.nextLevelType = string.Empty;
 							this.gc.menuGUI.PressedStartGame(1);
 						}
 						else

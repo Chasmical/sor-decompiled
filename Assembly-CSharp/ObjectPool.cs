@@ -229,6 +229,12 @@ public sealed class ObjectPool : MonoBehaviour
 						{
 							gameObject11.GetComponent<SoundHelper>().RealAwake();
 						}
+						else if (gameObject11.GetComponent<UIAnim>())
+						{
+							gameObject11.transform.SetParent(GameObject.Find("UIAnimNest").transform);
+							gameObject11.transform.localScale = new Vector3(1f, 1f, 1f);
+							gameObject11.GetComponent<UIAnim>().hasSetParent = true;
+						}
 					}
 					prefab.SetActive(activeSelf2);
 				}
@@ -473,6 +479,22 @@ public sealed class ObjectPool : MonoBehaviour
 						return gameObject;
 					}
 				}
+				else if (prefab.CompareTag("UIAnim"))
+				{
+					while (gameObject == null && list.Count > 0)
+					{
+						gameObject = list[0];
+						list.RemoveAt(0);
+					}
+					if (gameObject != null)
+					{
+						transform = gameObject.transform;
+						transform.position = position;
+						gameObject.SetActive(true);
+						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+						return gameObject;
+					}
+				}
 				else if (prefab.CompareTag("Light"))
 				{
 					while (gameObject == null && list.Count > 0)
@@ -645,6 +667,12 @@ public sealed class ObjectPool : MonoBehaviour
 			component2.textTimer = 3f;
 		}
 		else if (prefab.CompareTag("StateIndicator"))
+		{
+			ObjectPool.instance.pooledObjects[prefab].Add(obj);
+			ObjectPool.instance.spawnedObjects.Remove(obj);
+			obj.SetActive(false);
+		}
+		else if (prefab.CompareTag("UIAnim"))
 		{
 			ObjectPool.instance.pooledObjects[prefab].Add(obj);
 			ObjectPool.instance.spawnedObjects.Remove(obj);

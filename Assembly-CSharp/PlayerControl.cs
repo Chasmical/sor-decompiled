@@ -2438,7 +2438,7 @@ public class PlayerControl : MonoBehaviour
 						if (this.gc.mainGUI.questNotification.showingWinMessage)
 						{
 							this.gc.mainGUI.questNotification.showingWinMessage = false;
-							if (this.mainGUI[j].openedBigMessage)
+							if (this.gc.mainGUI.openedBigMessage)
 							{
 								this.gc.mainGUI.HideBigMessage();
 							}

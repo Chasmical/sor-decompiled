@@ -15,7 +15,7 @@ namespace Google2u
 			"DecreaseStrength", "DecreaseEndurance", "DecreaseAccuracy", "DecreaseSpeed", "Giant", "HatesGorilla", "HatesScientist", "HatesRivalGang", "Invincible", "Invisible",
 			"InvisibleLimited", "InvisibleToCameras", "InvisibleToHumans", "KillerThrower", "KnockbackLess", "KnockbackMore", "LessDamageAligned", "Likeable", "Unlikeable", "LowCostJobs",
 			"HighCostJobs", "NoCostJobs", "MedicalProfessional", "MoreFollowers", "NoFollowers", "NiceSmelling", "Nicotine", "NoEffect", "NumbToPain", "OnFire",
-			"Paralyzed", "Pickpocket", "Poisoned", "RegenerateHealth", "RegenerateHealthWhenLow", "ResistDamageSmall", "ResistDamageMedium", "ResistDamageLarge", "ResistBullets", "ResistBulletsSmall",
+			"Paralyzed", "Pickpocket", "Poisoned", "RegenerateHealth", "RegenerateHealthWhenLow", "ResistDamageSmall", "ResistDamageMed", "ResistDamageLarge", "ResistBullets", "ResistBulletsSmall",
 			"ResistFire", "ResistGas", "Resurrection", "ScienceExpert", "Shrunk", "Frozen", "SleepKiller", "Slow", "StatusEffectsLonger", "StatusEffectsShorter",
 			"Strength", "StrengthPlus1", "Weak", "StrongLunge", "SuperchargeHealth", "TechExpert", "NoTechSkill", "TheLaw", "TouchDamage", "Tranquilized",
 			"Loud", "Confused", "MoreKnockingThroughWalls", "StrongFists", "StartWithFollowers", "NoOwnCheckOnBreak", "GenericAgentsAligned", "LongLunge", "HardToShoot", "DontHitAligned",
@@ -27,7 +27,7 @@ namespace Google2u
 			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "StrengthSmall", "ClearAllTraits", "KnockedOut",
 			"KnockbackLess2", "KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpirit", "DontHitOwnKind",
 			"FleshFeast", "HatesBlahds", "HatesCrepes", "UpperCrusty", "FleshFeast_Chinese", "Zombify_Chinese", "Bloodlust_Chinese", "Addict_Chinese", "Withdrawal_Chinese", "Nicotine_Chinese",
-			"AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "HonorAmongThieves", "Ooze", "fdfds"
+			"AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "HonorAmongThieves", "Ooze", "Euphoric", "WerewolfAwareness", "GoodTrader2", "fdfds"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -176,7 +176,7 @@ namespace Google2u
 			RegenerateHealth,
 			RegenerateHealthWhenLow,
 			ResistDamageSmall,
-			ResistDamageMedium,
+			ResistDamageMed,
 			ResistDamageLarge,
 			ResistBullets,
 			ResistBulletsSmall,
@@ -294,6 +294,9 @@ namespace Google2u
 			CannibalizeRestoresHealth_Chinese,
 			HonorAmongThieves,
 			Ooze,
+			Euphoric,
+			WerewolfAwareness,
+			GoodTrader2,
 			fdfds
 		}
 	}

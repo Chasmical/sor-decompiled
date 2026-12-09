@@ -309,8 +309,12 @@ public class LevelFeelings : MonoBehaviour
 		}
 		else if (this.gc.levelFeeling == "Riot")
 		{
-			int num = global::UnityEngine.Random.Range(30, 41);
-			for (int l = 0; l < 35; l++)
+			this.Riot();
+		}
+		else if (this.gc.levelFeeling == "Zombies")
+		{
+			int num = global::UnityEngine.Random.Range(25, 36);
+			for (int l = 0; l < num; l++)
 			{
 				Vector2 vector = Vector2.zero;
 				int num2 = 0;
@@ -319,90 +323,69 @@ public class LevelFeelings : MonoBehaviour
 					vector = this.gc.tileInfo.FindRandLocationGeneral();
 				}
 				while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
-				string text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
+				string text = "Zombie";
 				Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
 				agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 				agent3.lowerItemChance = true;
-				agent3.objectMult.Networkrioter = true;
 				global::UnityEngine.Object.Destroy(agent3.nonQuestObjectMarker);
-			}
-			base.Invoke("Riot", 0.1f);
-		}
-		else if (this.gc.levelFeeling == "Zombies")
-		{
-			int num3 = global::UnityEngine.Random.Range(25, 36);
-			for (int m = 0; m < num3; m++)
-			{
-				Vector2 vector2 = Vector2.zero;
-				int num4 = 0;
-				do
-				{
-					vector2 = this.gc.tileInfo.FindRandLocationGeneral();
-				}
-				while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 20f) && num4 < 200);
-				string text2 = "Zombie";
-				Agent agent4 = this.gc.spawnerMain.SpawnAgent(vector2, null, text2);
-				agent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-				agent4.lowerItemChance = true;
-				global::UnityEngine.Object.Destroy(agent4.nonQuestObjectMarker);
 			}
 		}
 		else if (this.gc.levelFeeling == "Killer")
 		{
-			Vector2 vector3 = Vector2.zero;
-			int num5 = 0;
-			int num6 = 40;
+			Vector2 vector2 = Vector2.zero;
+			int num3 = 0;
+			int num4 = 40;
 			do
 			{
-				vector3 = this.gc.tileInfo.FindRandLocationGeneral();
-				num5++;
-				if (num5 > 100)
+				vector2 = this.gc.tileInfo.FindRandLocationGeneral();
+				num3++;
+				if (num3 > 100)
 				{
-					num6 = 20;
+					num4 = 20;
 				}
 			}
-			while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < (float)num6) && num5 < 200);
-			this.gc.spawnerMain.SpawnAgent(vector3, null, "Robot");
+			while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 200);
+			this.gc.spawnerMain.SpawnAgent(vector2, null, "Robot");
 		}
 		else if (this.gc.levelFeeling == "PlanetOfApes")
 		{
-			for (int n = 0; n < this.gc.agentList.Count; n++)
+			for (int m = 0; m < this.gc.agentList.Count; m++)
 			{
-				Agent agent5 = this.gc.agentList[n];
-				agent5.agentHitboxScript.chooseSkinColor(agent5.agentName);
-				agent5.agentHitboxScript.chooseHairType(agent5.agentName);
-				agent5.agentHitboxScript.chooseHairColor(agent5.agentName, false);
-				agent5.agentHitboxScript.chooseFacialHairType(agent5.agentName);
+				Agent agent4 = this.gc.agentList[m];
+				agent4.agentHitboxScript.chooseSkinColor(agent4.agentName);
+				agent4.agentHitboxScript.chooseHairType(agent4.agentName);
+				agent4.agentHitboxScript.chooseHairColor(agent4.agentName, false);
+				agent4.agentHitboxScript.chooseFacialHairType(agent4.agentName);
 			}
-			Vector2 vector4 = new Vector2(47.41f, 59.1f);
-			Agent agent6 = this.gc.spawnerMain.SpawnAgent(vector4, null, "Gorilla");
-			agent6.movement.RotateToAngleTransform(270f);
-			agent6.statusEffects.AddTrait("ActualGiant");
-			agent6.statusEffects.AddStatusEffect("Giant");
-			agent6.healthMax = 1000f;
-			agent6.health = 1000f;
-			agent6.SetSpeed(0);
-			agent6.SetDefaultGoal("Idle");
-			for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+			Vector2 vector3 = new Vector2(47.41f, 59.1f);
+			Agent agent5 = this.gc.spawnerMain.SpawnAgent(vector3, null, "Gorilla");
+			agent5.movement.RotateToAngleTransform(270f);
+			agent5.statusEffects.AddTrait("ActualGiant");
+			agent5.statusEffects.AddStatusEffect("Giant");
+			agent5.healthMax = 1000f;
+			agent5.health = 1000f;
+			agent5.SetSpeed(0);
+			agent5.SetDefaultGoal("Idle");
+			for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 			{
-				agent6.relationships.SetRelHate(this.gc.playerAgentList[num7], 5);
-				this.gc.playerAgentList[num7].relationships.SetRelHate(agent6, 5);
+				agent5.relationships.SetRelHate(this.gc.playerAgentList[n], 5);
+				this.gc.playerAgentList[n].relationships.SetRelHate(agent5, 5);
 			}
 		}
 		else if (this.gc.levelFeeling == "Bounty")
 		{
-			int num8 = (int)(12f * this.gc.loadLevel.levelSizeModifier);
+			int num5 = (int)(12f * this.gc.loadLevel.levelSizeModifier);
 			List<Agent> list = new List<Agent>();
-			for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+			for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 			{
-				Agent agent7 = this.gc.agentList[num9];
-				if (agent7.isPlayer == 0 && !agent7.QuestInvolvementFull() && agent7.objectMult.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent7.tr.position).prison == 0 && !agent7.ghost && agent7.gang == 0 && agent7.agentName != "UpperCruster" && agent7.agentName != "ButlerBot" && agent7.agentName != "CopBot" && agent7.agentName != "Alien" && !agent7.enforcer && !agent7.arenaBattler && (!(agent7.agentName == "Slavemaster") || (!(agent7.agentName == "Slavemaster") && !agent7.statusEffects.hasSpecialAbility("Enslave") && !(agent7.agentName == "Slave"))))
+				Agent agent6 = this.gc.agentList[num6];
+				if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.objectMult.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
 				{
 					bool flag = true;
-					for (int num10 = 0; num10 < this.gc.playerAgentList.Count; num10++)
+					for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
 					{
-						Agent agent8 = this.gc.playerAgentList[num10];
-						relStatus relCode = agent7.relationships.GetRelCode(agent8);
+						Agent agent7 = this.gc.playerAgentList[num7];
+						relStatus relCode = agent6.relationships.GetRelCode(agent7);
 						if (relCode == relStatus.Hostile)
 						{
 							flag = false;
@@ -410,30 +393,30 @@ public class LevelFeelings : MonoBehaviour
 					}
 					if (flag)
 					{
-						list.Add(agent7);
+						list.Add(agent6);
 					}
 				}
 			}
-			if (list.Count < num8)
+			if (list.Count < num5)
 			{
-				num8 = list.Count;
+				num5 = list.Count;
 			}
-			for (int num11 = 0; num11 < num8; num11++)
+			for (int num8 = 0; num8 < num5; num8++)
 			{
-				Agent agent9 = list[global::UnityEngine.Random.Range(0, list.Count)];
-				agent9.bountyHunter = true;
-				list.Remove(agent9);
-				agent9.inventory.DontPlayPickupSounds(true);
-				InvItem invItem = agent9.inventory.AddRandWeapon();
-				agent9.inventory.EquipWeapon(agent9.inventory.fist);
-				agent9.inventory.DontPlayPickupSounds(false);
+				Agent agent8 = list[global::UnityEngine.Random.Range(0, list.Count)];
+				agent8.bountyHunter = true;
+				list.Remove(agent8);
+				agent8.inventory.DontPlayPickupSounds(true);
+				InvItem invItem = agent8.inventory.AddRandWeapon();
+				agent8.inventory.EquipWeapon(agent8.inventory.fist);
+				agent8.inventory.DontPlayPickupSounds(false);
 				if (invItem.itemType == "WeaponProjectile")
 				{
-					agent9.bountyHunterProjectileWeapon = true;
+					agent8.bountyHunterProjectileWeapon = true;
 				}
-				for (int num12 = 0; num12 < this.gc.playerAgentList.Count; num12++)
+				for (int num9 = 0; num9 < this.gc.playerAgentList.Count; num9++)
 				{
-					agent9.relationships.SetSecretHate(this.gc.playerAgentList[num12]);
+					agent8.relationships.SetSecretHate(this.gc.playerAgentList[num9]);
 				}
 			}
 		}
@@ -449,28 +432,28 @@ public class LevelFeelings : MonoBehaviour
 			}
 			else if (this.gc.levelFeeling == "Mines")
 			{
-				int num13 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
-				for (int num14 = 0; num14 < num13; num14++)
+				int num10 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
+				for (int num11 = 0; num11 < num10; num11++)
 				{
-					Vector2 vector5 = Vector2.zero;
-					int num15 = 0;
+					Vector2 vector4 = Vector2.zero;
+					int num12 = 0;
 					do
 					{
-						vector5 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-						num15++;
+						vector4 = this.gc.tileInfo.FindRandLocationGeneral(1f);
+						num12++;
 					}
-					while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num15 < 100);
-					num15 = 0;
-					if (vector5 == Vector2.zero)
+					while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num12 < 100);
+					num12 = 0;
+					if (vector4 == Vector2.zero)
 					{
 						do
 						{
-							vector5 = this.gc.tileInfo.FindRandLocationGeneral();
-							num15++;
+							vector4 = this.gc.tileInfo.FindRandLocationGeneral();
+							num12++;
 						}
-						while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num15 < 50);
+						while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num12 < 50);
 					}
-					ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector5, null, "Mine");
+					ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector4, null, "Mine");
 				}
 			}
 			else if (this.gc.levelFeeling == "WarZone")
@@ -536,6 +519,28 @@ public class LevelFeelings : MonoBehaviour
 	}
 
 	public void Riot()
+	{
+		int num = global::UnityEngine.Random.Range(30, 41);
+		for (int i = 0; i < 35; i++)
+		{
+			Vector2 vector = Vector2.zero;
+			int num2 = 0;
+			do
+			{
+				vector = this.gc.tileInfo.FindRandLocationGeneral();
+			}
+			while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
+			string text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
+			Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
+			agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+			agent.lowerItemChance = true;
+			agent.objectMult.Networkrioter = true;
+			global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
+		}
+		base.Invoke("Riot2", 0.1f);
+	}
+
+	public void Riot2()
 	{
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{

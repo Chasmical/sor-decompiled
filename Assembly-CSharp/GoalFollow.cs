@@ -22,6 +22,10 @@ public class GoalFollow : Goal
 		{
 			this.followDistance = 0f;
 		}
+		else if (this.agent.isMayor && this.agent.defaultGoalCode == goalType.WanderFar)
+		{
+			this.followDistance = 9f;
+		}
 		else if (rel == "Annoyed")
 		{
 			this.followDistance = 1.6f;

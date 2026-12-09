@@ -1437,7 +1437,7 @@ public class InvInterface : MonoBehaviour
 			{
 				Text text2 = this.tooltipText1[num];
 				text2.text += "\n";
-				if (invItem.itemType == "WeaponProjectile")
+				if (invItem.itemType == "WeaponProjectile" && !invItem.noCountText)
 				{
 					if (invItem.rechargeAmount == 0)
 					{

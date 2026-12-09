@@ -383,6 +383,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
+				this.AddItem("MayorBadge", 1);
 				this.AddItem("Syringe", 1);
 			}
 			if (this.agent.isPlayer == 0)
@@ -619,6 +620,12 @@ public class InvDatabase : MonoBehaviour
 				this.agent.wontFlee = true;
 			}
 		}
+		if (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "MayorOffice")
+		{
+			InvItem invItem4 = this.AddItem("MayorBadge", 1);
+			this.agent.objectMultExtraVars.NetworkhasMayorBadge = true;
+			num++;
+		}
 		int num2 = 1;
 		int num3;
 		if (this.agent.lowerItemChance)
@@ -667,6 +674,11 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem = null;
 		InvItem invItem2 = null;
 		InvItem invItem3 = null;
+		if (component.objectName == "Crate" && component.GetComponent<Crate>().supplyCrate != string.Empty)
+		{
+			component.GetComponent<Crate>().AddSupplies();
+			return;
+		}
 		if (this.gc.levelType == "Tutorial")
 		{
 			if (component.objectName == "ChestBasic")
@@ -2484,11 +2496,12 @@ public class InvDatabase : MonoBehaviour
 		string text = null;
 		bool flag = false;
 		bool flag2 = false;
+		bool flag3 = false;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
 			if (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped))
 			{
-				if ((!invItem2.isArmor && !invItem2.isArmorHead) || (this.agent.isPlayer != 0 && !invItem2.equipped))
+				if (!invItem2.isArmor || (this.agent.isPlayer != 0 && !invItem2.equipped))
 				{
 					if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
 					{
@@ -2515,6 +2528,13 @@ public class InvDatabase : MonoBehaviour
 									flag2 = true;
 								}
 							}
+							else if (invItem2.isArmorHead && invItem2.equipped)
+							{
+								if (stealingAgent.isPlayer != 0)
+								{
+									flag3 = true;
+								}
+							}
 							else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
 							{
 								list.Add(invItem2);
@@ -2535,6 +2555,10 @@ public class InvDatabase : MonoBehaviour
 		else if (flag2)
 		{
 			invItem = this.FindItem("Key");
+		}
+		else if (flag3)
+		{
+			invItem = this.equippedArmorHead;
 		}
 		else if (list.Count > 0)
 		{
@@ -3021,6 +3045,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.agent.objectMult.NetworkhasSafeCombination = false;
 		}
+		if (invItem.invItemName == "MayorBadge")
+		{
+			this.agent.objectMultExtraVars.NetworkhasMayorBadge = false;
+		}
 		if (invItem.invItemName == "PropertyDeed")
 		{
 			this.hasPropertyDeed = false;
@@ -3086,6 +3114,10 @@ public class InvDatabase : MonoBehaviour
 		if (item.invItemName == "SafeCombination" && this.agent != null)
 		{
 			this.agent.objectMult.NetworkhasSafeCombination = false;
+		}
+		if (item.invItemName == "MayorBadge")
+		{
+			this.agent.objectMultExtraVars.NetworkhasMayorBadge = false;
 		}
 		if (item.questItem && this.agent != null)
 		{

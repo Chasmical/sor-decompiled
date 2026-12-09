@@ -153,7 +153,7 @@ public class EquippedItemSlot : MonoBehaviour
 				{
 					this.countText.text = this.item.invItemCount.ToString();
 				}
-				if (this.item.invItemName == "TossItem")
+				if (this.item.noCountText)
 				{
 					this.countText.text = string.Empty;
 				}

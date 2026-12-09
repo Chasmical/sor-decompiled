@@ -195,11 +195,17 @@ public class LoadLevel : MonoBehaviour
 
 	public bool didComeFromElevator;
 
+	public bool replaceCopWithGangbanger;
+
 	public bool allChunksFilled;
 
 	public bool placedDeportationCenter;
 
 	public bool placedConfiscationCenter;
+
+	public bool placedPodiumPark;
+
+	public bool setSecretWerewolf;
 
 	public List<OneOfEachTracker> oneOfEachList = new List<OneOfEachTracker>();
 
@@ -942,6 +948,17 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
+		if (this.gc.levelTheme == 5)
+		{
+			for (int num14 = 0; num14 < this.gc.sessionData.bigQuestsCompleted.Count; num14++)
+			{
+				string text4 = this.gc.sessionData.bigQuestsCompleted[num14];
+				if (text4 == "Gangbanger")
+				{
+					this.replaceCopWithGangbanger = true;
+				}
+			}
+		}
 		Debug.Log("RANDOM NUMBER 2: " + global::UnityEngine.Random.Range(0, 1000));
 		int wallSpawners = 0;
 		int floorSpawners = 0;
@@ -956,9 +973,9 @@ public class LoadLevel : MonoBehaviour
 			{
 				Debug.LogError("HIGH");
 				List<SpawnerBasic> wallList = new List<SpawnerBasic>();
-				for (int num14 = 0; num14 < this.spawnersBasic.Count; num14++)
+				for (int num15 = 0; num15 < this.spawnersBasic.Count; num15++)
 				{
-					SpawnerBasic spawnerBasic3 = this.spawnersBasic[num14];
+					SpawnerBasic spawnerBasic3 = this.spawnersBasic[num15];
 					if (spawnerBasic3.spawnerType == "Wall")
 					{
 						wallList.Add(spawnerBasic3);
@@ -980,9 +997,9 @@ public class LoadLevel : MonoBehaviour
 			}
 			else
 			{
-				for (int num15 = 0; num15 < this.spawnersBasic.Count; num15++)
+				for (int num16 = 0; num16 < this.spawnersBasic.Count; num16++)
 				{
-					SpawnerBasic spawnerBasic4 = this.spawnersBasic[num15];
+					SpawnerBasic spawnerBasic4 = this.spawnersBasic[num16];
 					if (spawnerBasic4.spawnerType == "Wall")
 					{
 						this.gc.basicSpawn.DetermineSpawnType(spawnerBasic4);
@@ -994,9 +1011,9 @@ public class LoadLevel : MonoBehaviour
 		else if (highFrameRate)
 		{
 			List<Spawner> wallList2 = new List<Spawner>();
-			for (int num16 = 0; num16 < this.spawners.Count; num16++)
+			for (int num17 = 0; num17 < this.spawners.Count; num17++)
 			{
-				Spawner component3 = this.spawners[num16].GetComponent<Spawner>();
+				Spawner component3 = this.spawners[num17].GetComponent<Spawner>();
 				if (component3.spawnerType == "Wall")
 				{
 					wallList2.Add(component3);
@@ -1018,9 +1035,9 @@ public class LoadLevel : MonoBehaviour
 		}
 		else
 		{
-			for (int num17 = 0; num17 < this.spawners.Count; num17++)
+			for (int num18 = 0; num18 < this.spawners.Count; num18++)
 			{
-				Spawner component4 = this.spawners[num17].GetComponent<Spawner>();
+				Spawner component4 = this.spawners[num18].GetComponent<Spawner>();
 				if (component4.spawnerType == "Wall")
 				{
 					component4.DetermineSpawnType();
@@ -1042,9 +1059,9 @@ public class LoadLevel : MonoBehaviour
 			if (highFrameRate && !tempStop)
 			{
 				List<SpawnerBasic> floorList = new List<SpawnerBasic>();
-				for (int num18 = 0; num18 < this.spawnersBasic.Count; num18++)
+				for (int num19 = 0; num19 < this.spawnersBasic.Count; num19++)
 				{
-					SpawnerBasic spawnerBasic5 = this.spawnersBasic[num18];
+					SpawnerBasic spawnerBasic5 = this.spawnersBasic[num19];
 					if (spawnerBasic5.spawnerType == "Floor")
 					{
 						floorList.Add(spawnerBasic5);
@@ -1066,9 +1083,9 @@ public class LoadLevel : MonoBehaviour
 			}
 			else
 			{
-				for (int num19 = 0; num19 < this.spawnersBasic.Count; num19++)
+				for (int num20 = 0; num20 < this.spawnersBasic.Count; num20++)
 				{
-					SpawnerBasic spawnerBasic6 = this.spawnersBasic[num19];
+					SpawnerBasic spawnerBasic6 = this.spawnersBasic[num20];
 					if (spawnerBasic6.spawnerType == "Floor")
 					{
 						this.gc.basicSpawn.DetermineSpawnType(spawnerBasic6);
@@ -1080,9 +1097,9 @@ public class LoadLevel : MonoBehaviour
 		else if (highFrameRate)
 		{
 			List<Spawner> floorList2 = new List<Spawner>();
-			for (int num20 = 0; num20 < this.spawners.Count; num20++)
+			for (int num21 = 0; num21 < this.spawners.Count; num21++)
 			{
-				Spawner component5 = this.spawners[num20].GetComponent<Spawner>();
+				Spawner component5 = this.spawners[num21].GetComponent<Spawner>();
 				if (component5.spawnerType == "Floor")
 				{
 					floorList2.Add(component5);
@@ -1104,9 +1121,9 @@ public class LoadLevel : MonoBehaviour
 		}
 		else
 		{
-			for (int num21 = 0; num21 < this.spawners.Count; num21++)
+			for (int num22 = 0; num22 < this.spawners.Count; num22++)
 			{
-				Spawner component6 = this.spawners[num21].GetComponent<Spawner>();
+				Spawner component6 = this.spawners[num22].GetComponent<Spawner>();
 				if (component6.spawnerType == "Floor")
 				{
 					component6.DetermineSpawnType();
@@ -1143,24 +1160,24 @@ public class LoadLevel : MonoBehaviour
 			this.gc.syringeColorsAvailable.Add("Black");
 			this.gc.syringeColorsAvailable.Add("Brown");
 			RandomList randomList = this.gc.randomSelection.randomListTable["SyringeContents"];
-			for (int num22 = 0; num22 < randomList.elementListDefinition.Count; num22++)
+			for (int num23 = 0; num23 < randomList.elementListDefinition.Count; num23++)
 			{
-				RandomElement randomElement = randomList.elementListDefinition[num22];
+				RandomElement randomElement = randomList.elementListDefinition[num23];
 				SyringeReference syringeReference = new SyringeReference();
 				syringeReference.myEffect = randomElement.rName;
-				int num23 = global::UnityEngine.Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
-				syringeReference.myColor = this.gc.syringeColorsAvailable[num23];
+				int num24 = global::UnityEngine.Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
+				syringeReference.myColor = this.gc.syringeColorsAvailable[num24];
 				this.gc.syringeReferences.Add(syringeReference);
 				this.gc.sessionData.syringeReferences.Add(syringeReference);
-				this.gc.syringeColorsAvailable.RemoveAt(num23);
+				this.gc.syringeColorsAvailable.RemoveAt(num24);
 			}
 		}
 		else if (this.gc.multiplayerMode)
 		{
 			RandomList randomList2 = this.gc.randomSelection.randomListTable["SyringeContents"];
-			for (int num24 = 0; num24 < randomList2.elementListDefinition.Count; num24++)
+			for (int num25 = 0; num25 < randomList2.elementListDefinition.Count; num25++)
 			{
-				int num25 = global::UnityEngine.Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
+				int num26 = global::UnityEngine.Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
 			}
 		}
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
@@ -1170,9 +1187,9 @@ public class LoadLevel : MonoBehaviour
 			if (highFrameRate && !tempStop)
 			{
 				List<SpawnerBasic> lightList = new List<SpawnerBasic>();
-				for (int num26 = 0; num26 < this.spawnersBasic.Count; num26++)
+				for (int num27 = 0; num27 < this.spawnersBasic.Count; num27++)
 				{
-					SpawnerBasic spawnerBasic7 = this.spawnersBasic[num26];
+					SpawnerBasic spawnerBasic7 = this.spawnersBasic[num27];
 					if (spawnerBasic7.spawnerType == "Light")
 					{
 						lightList.Add(spawnerBasic7);
@@ -1194,9 +1211,9 @@ public class LoadLevel : MonoBehaviour
 			}
 			else
 			{
-				for (int num27 = 0; num27 < this.spawnersBasic.Count; num27++)
+				for (int num28 = 0; num28 < this.spawnersBasic.Count; num28++)
 				{
-					SpawnerBasic spawnerBasic8 = this.spawnersBasic[num27];
+					SpawnerBasic spawnerBasic8 = this.spawnersBasic[num28];
 					if (spawnerBasic8.spawnerType == "Light")
 					{
 						this.gc.basicSpawn.DetermineSpawnType(spawnerBasic8);
@@ -1208,9 +1225,9 @@ public class LoadLevel : MonoBehaviour
 		else if (highFrameRate)
 		{
 			List<Spawner> lightList2 = new List<Spawner>();
-			for (int num28 = 0; num28 < this.spawners.Count; num28++)
+			for (int num29 = 0; num29 < this.spawners.Count; num29++)
 			{
-				Spawner component7 = this.spawners[num28].GetComponent<Spawner>();
+				Spawner component7 = this.spawners[num29].GetComponent<Spawner>();
 				if (component7.spawnerType == "Light")
 				{
 					lightList2.Add(component7);
@@ -1232,9 +1249,9 @@ public class LoadLevel : MonoBehaviour
 		}
 		else
 		{
-			for (int num29 = 0; num29 < this.spawners.Count; num29++)
+			for (int num30 = 0; num30 < this.spawners.Count; num30++)
 			{
-				Spawner component8 = this.spawners[num29].GetComponent<Spawner>();
+				Spawner component8 = this.spawners[num30].GetComponent<Spawner>();
 				if (component8.spawnerType == "Light")
 				{
 					component8.DetermineSpawnType();
@@ -1250,9 +1267,9 @@ public class LoadLevel : MonoBehaviour
 				if (highFrameRate && !tempStop)
 				{
 					List<SpawnerBasic> otherSpawnerList = new List<SpawnerBasic>();
-					for (int num30 = 0; num30 < this.spawnersBasic.Count; num30++)
+					for (int num31 = 0; num31 < this.spawnersBasic.Count; num31++)
 					{
-						SpawnerBasic spawnerBasic9 = this.spawnersBasic[num30];
+						SpawnerBasic spawnerBasic9 = this.spawnersBasic[num31];
 						if (spawnerBasic9.spawnerType != "Wall" && spawnerBasic9.spawnerType != "Floor" && spawnerBasic9.spawnerType != "Light")
 						{
 							otherSpawnerList.Add(spawnerBasic9);
@@ -1273,9 +1290,9 @@ public class LoadLevel : MonoBehaviour
 				}
 				else
 				{
-					for (int num31 = 0; num31 < this.spawnersBasic.Count; num31++)
+					for (int num32 = 0; num32 < this.spawnersBasic.Count; num32++)
 					{
-						SpawnerBasic spawnerBasic10 = this.spawnersBasic[num31];
+						SpawnerBasic spawnerBasic10 = this.spawnersBasic[num32];
 						if (spawnerBasic10.spawnerType != "Wall" && spawnerBasic10.spawnerType != "Floor" && spawnerBasic10.spawnerType != "Light")
 						{
 							this.gc.basicSpawn.DetermineSpawnType(spawnerBasic10);
@@ -1286,9 +1303,9 @@ public class LoadLevel : MonoBehaviour
 			else if (highFrameRate)
 			{
 				List<Spawner> otherSpawnerList2 = new List<Spawner>();
-				for (int num32 = 0; num32 < this.spawners.Count; num32++)
+				for (int num33 = 0; num33 < this.spawners.Count; num33++)
 				{
-					Spawner component9 = this.spawners[num32].GetComponent<Spawner>();
+					Spawner component9 = this.spawners[num33].GetComponent<Spawner>();
 					if (component9.spawnerType != "Wall" && component9.spawnerType != "Floor" && component9.spawnerType != "Light")
 					{
 						otherSpawnerList2.Add(component9);
@@ -1309,9 +1326,9 @@ public class LoadLevel : MonoBehaviour
 			}
 			else
 			{
-				for (int num33 = 0; num33 < this.spawners.Count; num33++)
+				for (int num34 = 0; num34 < this.spawners.Count; num34++)
 				{
-					Spawner component10 = this.spawners[num33].GetComponent<Spawner>();
+					Spawner component10 = this.spawners[num34].GetComponent<Spawner>();
 					if (component10.spawnerType != "Wall" && component10.spawnerType != "Floor" && component10.spawnerType != "Light")
 					{
 						component10.DetermineSpawnType();
@@ -1320,35 +1337,35 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		Debug.Log("RANDOM NUMBER 5: " + global::UnityEngine.Random.Range(0, 1000));
-		for (int num34 = 0; num34 < this.levelSizeAxis; num34++)
+		for (int num35 = 0; num35 < this.levelSizeAxis; num35++)
 		{
-			for (int num35 = 0; num35 < this.levelSizeAxis; num35++)
+			for (int num36 = 0; num36 < this.levelSizeAxis; num36++)
 			{
-				int num36 = num34 * 16;
-				int num37 = num34 * 16 + 16;
-				int num38 = 160 - num35 * 16;
-				int num39 = 160 - num35 * 16 - 16;
-				for (int num40 = num36; num40 < num37; num40++)
+				int num37 = num35 * 16;
+				int num38 = num35 * 16 + 16;
+				int num39 = 160 - num36 * 16;
+				int num40 = 160 - num36 * 16 - 16;
+				for (int num41 = num37; num41 < num38; num41++)
 				{
-					for (int num41 = num38; num41 > num39; num41--)
+					for (int num42 = num39; num42 > num40; num42--)
 					{
-						if (num40 == 0 || num41 == 160 || num40 == (this.levelSizeAxis - 1) * 16 + 16 - 1 || num41 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1)
+						if (num41 == 0 || num42 == 160 || num41 == (this.levelSizeAxis - 1) * 16 + 16 - 1 || num42 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1)
 						{
-							this.tilemapWalls.ClearTile(num40, num41 - 1, 0);
-							TileData tileData = this.tileInfo.tileArray[num40, num41 - 1];
+							this.tilemapWalls.ClearTile(num41, num42 - 1, 0);
+							TileData tileData = this.tileInfo.tileArray[num41, num42 - 1];
 							tileData.wallMaterialOffset = 0;
 							tileData.wallMaterialOffsetTop = 0;
 							tileData.wallMaterial = wallMaterialType.None;
-							this.tilemapFloors.SetTile(num40, num41 - 1, 0, 206);
-							this.tilemapFloors2.SetTile(num40, num41 - 1, 0, 206);
+							this.tilemapFloors.SetTile(num41, num42 - 1, 0, 206);
+							this.tilemapFloors2.SetTile(num41, num42 - 1, 0, 206);
 							tileData.hole = true;
-							if (num41 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1 && num40 != 0 && num40 != (this.levelSizeAxis - 1) * 16 + 16 - 1)
+							if (num42 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1 && num41 != 0 && num41 != (this.levelSizeAxis - 1) * 16 + 16 - 1)
 							{
-								this.tilemapFloors.SetTile(num40, num41 - 1, 0, this.gc.Choose<int>(194, 208, new int[] { 209, 210, 211 }));
+								this.tilemapFloors.SetTile(num41, num42 - 1, 0, this.gc.Choose<int>(194, 208, new int[] { 209, 210, 211 }));
 							}
 							else
 							{
-								this.tilemapFloors.SetTile(num40, num41 - 1, 0, 193);
+								this.tilemapFloors.SetTile(num41, num42 - 1, 0, 193);
 							}
 							tileData.floorMaterialOffset = 192;
 							tileData.floorMaterial = floorMaterialType.Hole;
@@ -1359,100 +1376,100 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (this.gc.levelShape == 0)
 		{
-			for (int num42 = 0; num42 < this.levelSizeAxis; num42++)
+			for (int num43 = 0; num43 < this.levelSizeAxis; num43++)
 			{
-				for (int num43 = 0; num43 < this.levelSizeAxis; num43++)
+				for (int num44 = 0; num44 < this.levelSizeAxis; num44++)
 				{
-					int num44 = num42 * 16;
-					int num45 = num42 * 16 + 16;
-					int num46 = 160 - num43 * 16;
-					int num47 = 160 - num43 * 16 - 16;
-					for (int num48 = num44; num48 < num45; num48++)
+					int num45 = num43 * 16;
+					int num46 = num43 * 16 + 16;
+					int num47 = 160 - num44 * 16;
+					int num48 = 160 - num44 * 16 - 16;
+					for (int num49 = num45; num49 < num46; num49++)
 					{
-						for (int num49 = num46; num49 > num47; num49--)
+						for (int num50 = num47; num50 > num48; num50--)
 						{
-							if (num48 % 16 == 15 && num49 % 16 == 0)
+							if (num49 % 16 == 15 && num50 % 16 == 0)
 							{
-								if (this.tileInfo.tileArray[num48, num49 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 + 1, num49].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 - 1, num49 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 - 1, num49 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48, num49 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 + 1, num49 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num48, num49].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num48, num49].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num48 - 1, num49].wallMaterial == wallMaterialType.None)
+								if (this.tileInfo.tileArray[num49, num50 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 + 1, num50].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 - 1, num50 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 - 1, num50 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49, num50 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 + 1, num50 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num49, num50].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num49, num50].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num49 - 1, num50].wallMaterial == wallMaterialType.None)
 								{
-									int num50 = 0;
+									int num51 = 0;
 									if (this.gc.levelTheme == 0)
 									{
-										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
+										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 1)
 									{
-										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 2)
 									{
-										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
+										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 3)
 									{
-										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
+										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 4)
 									{
-										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 5)
 									{
-										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 									}
-									TileData tileData2 = this.tileInfo.tileArray[num48, num49 - 1];
-									this.tilemapWalls.ClearTile(num48, num49 - 1, 0);
+									TileData tileData2 = this.tileInfo.tileArray[num49, num50 - 1];
+									this.tilemapWalls.ClearTile(num49, num50 - 1, 0);
 									tileData2.wallMaterialOffset = 0;
 									tileData2.wallMaterialOffsetTop = 0;
 									tileData2.wallMaterial = wallMaterialType.None;
-									this.tilemapFloors2.SetTile(num48, num49 - 1, 0, num50);
-									tileData2 = this.tileInfo.tileArray[num48 + 1, num49];
-									this.tilemapWalls.ClearTile(num48 + 1, num49, 0);
+									this.tilemapFloors2.SetTile(num49, num50 - 1, 0, num51);
+									tileData2 = this.tileInfo.tileArray[num49 + 1, num50];
+									this.tilemapWalls.ClearTile(num49 + 1, num50, 0);
 									tileData2.wallMaterialOffset = 0;
 									tileData2.wallMaterialOffsetTop = 0;
 									tileData2.wallMaterial = wallMaterialType.None;
-									this.tilemapFloors2.SetTile(num48 + 1, num49, 0, num50);
+									this.tilemapFloors2.SetTile(num49 + 1, num50, 0, num51);
 								}
 							}
-							else if (num48 % 16 == 0 && num49 % 16 == 0 && this.tileInfo.tileArray[num48, num49 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 + 1, num49 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 + 1, num49 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48, num49 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 - 1, num49].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num48 - 1, num49 - 2].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num48 - 1, num49 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num48, num49].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num48 + 1, num49].wallMaterial == wallMaterialType.None)
+							else if (num49 % 16 == 0 && num50 % 16 == 0 && this.tileInfo.tileArray[num49, num50 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 + 1, num50 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 + 1, num50 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49, num50 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 - 1, num50].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num49 - 1, num50 - 2].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num49 - 1, num50 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num49, num50].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num49 + 1, num50].wallMaterial == wallMaterialType.None)
 							{
-								int num51 = 0;
+								int num52 = 0;
 								if (this.gc.levelTheme == 0)
 								{
-									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
+									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
 								}
 								else if (this.gc.levelTheme == 1)
 								{
-									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
 								}
 								else if (this.gc.levelTheme == 2)
 								{
-									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
+									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
 								}
 								else if (this.gc.levelTheme == 3)
 								{
-									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
+									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
 								}
 								else if (this.gc.levelTheme == 4)
 								{
-									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 								}
 								else if (this.gc.levelTheme == 5)
 								{
-									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 								}
-								TileData tileData3 = this.tileInfo.tileArray[num48, num49 - 1];
-								this.tilemapWalls.ClearTile(num48, num49 - 1, 0);
+								TileData tileData3 = this.tileInfo.tileArray[num49, num50 - 1];
+								this.tilemapWalls.ClearTile(num49, num50 - 1, 0);
 								tileData3.wallMaterialOffset = 0;
 								tileData3.wallMaterialOffsetTop = 0;
 								tileData3.wallMaterial = wallMaterialType.None;
-								this.tilemapFloors2.SetTile(num48, num49 - 1, 0, num51);
-								tileData3 = this.tileInfo.tileArray[num48 - 1, num49];
-								this.tilemapWalls.ClearTile(num48 - 1, num49, 0);
+								this.tilemapFloors2.SetTile(num49, num50 - 1, 0, num52);
+								tileData3 = this.tileInfo.tileArray[num49 - 1, num50];
+								this.tilemapWalls.ClearTile(num49 - 1, num50, 0);
 								tileData3.wallMaterialOffset = 0;
 								tileData3.wallMaterialOffsetTop = 0;
 								tileData3.wallMaterial = wallMaterialType.None;
-								this.tilemapFloors2.SetTile(num48 - 1, num49, 0, num51);
+								this.tilemapFloors2.SetTile(num49 - 1, num50, 0, num52);
 							}
 						}
 					}
@@ -1549,7 +1566,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				flag6 = false;
 			}
-			if (this.gc.debugMode)
+			if (this.gc.debugMode || this.gc.arcadeMode)
 			{
 				flag6 = false;
 				flag7 = false;
@@ -2852,6 +2869,10 @@ public class LoadLevel : MonoBehaviour
 									if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 									{
 										text = "Cop2";
+									}
+									if (this.replaceCopWithGangbanger)
+									{
+										text = "Gangbanger";
 									}
 									Agent agent = this.gc.spawnerMain.SpawnAgent(vector4, null, text);
 									agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -4285,26 +4306,176 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasBigQuestEffects)
 				{
-					for (int num41 = 0; num41 < this.gc.sessionData.bigQuestsCompleted.Count; num41++)
+					for (int k2 = 0; k2 < this.gc.sessionData.bigQuestsCompleted.Count; k2++)
 					{
-						string text8 = this.gc.sessionData.bigQuestsCompleted[num41];
-						if (text8 == "Zombies")
+						string myBigQuest = this.gc.sessionData.bigQuestsCompleted[k2];
+						if (myBigQuest == "Zombie")
 						{
-							int num42 = global::UnityEngine.Random.Range(25, 36);
-							for (int num43 = 0; num43 < num42; num43++)
+							Debug.Log("Loading Big Quest Zombies");
+							int num41 = global::UnityEngine.Random.Range(25, 36);
+							for (int num42 = 0; num42 < num41; num42++)
 							{
 								Vector2 vector6 = Vector2.zero;
-								int num44 = 0;
+								int num43 = 0;
 								do
 								{
 									vector6 = this.gc.tileInfo.FindRandLocationGeneral();
 								}
-								while ((vector6 == Vector2.zero || Vector2.Distance(vector6, this.gc.playerAgent.tr.position) < 20f) && num44 < 200);
-								string text9 = "Zombie";
-								Agent agent5 = this.gc.spawnerMain.SpawnAgent(vector6, null, text9);
+								while ((vector6 == Vector2.zero || Vector2.Distance(vector6, this.gc.playerAgent.tr.position) < 20f) && num43 < 200);
+								string text8 = "Zombie";
+								Agent agent5 = this.gc.spawnerMain.SpawnAgent(vector6, null, text8);
 								agent5.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 								agent5.lowerItemChance = true;
 								global::UnityEngine.Object.Destroy(agent5.nonQuestObjectMarker);
+							}
+						}
+						if (myBigQuest == "Gorilla")
+						{
+							Debug.Log("Loading Big Quest Gorillas");
+							int num44 = global::UnityEngine.Random.Range(25, 36);
+							for (int num45 = 0; num45 < num44; num45++)
+							{
+								Vector2 vector7 = Vector2.zero;
+								int num46 = 0;
+								do
+								{
+									vector7 = this.gc.tileInfo.FindRandLocationGeneral();
+								}
+								while ((vector7 == Vector2.zero || Vector2.Distance(vector7, this.gc.playerAgent.tr.position) < 20f) && num46 < 200);
+								string text9 = "Gorilla";
+								Agent agent6 = this.gc.spawnerMain.SpawnAgent(vector7, null, text9);
+								agent6.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent6.lowerItemChance = true;
+								global::UnityEngine.Object.Destroy(agent6.nonQuestObjectMarker);
+							}
+						}
+						if (myBigQuest == "ShapeShifter")
+						{
+							Debug.Log("Starting Big Quest Riot");
+							this.gc.levelFeelingsScript.Riot();
+						}
+						if (myBigQuest == "Hacker")
+						{
+							Debug.Log("Turning Off Lights for Hacker Big Quest");
+							for (int num47 = 0; num47 < this.levelChunks.Count; num47++)
+							{
+								this.gc.tileInfo.TurnOffLights(this.levelChunks[num47].chunkID);
+								List<ObjectReal> objectRealList = this.gc.objectRealList;
+								for (int num48 = 0; num48 < objectRealList.Count; num48++)
+								{
+									ObjectReal objectReal28 = objectRealList[num48];
+									if (objectReal28.startingChunk == this.levelChunks[num47].chunkID && objectReal28.functional)
+									{
+										if (!objectReal28.electronic)
+										{
+											if (!objectReal28.powerBoxShutDown)
+											{
+												goto IL_8E8E;
+											}
+										}
+										try
+										{
+											objectReal28.MakeNonFunctional(null);
+										}
+										catch
+										{
+										}
+									}
+									IL_8E8E:;
+								}
+							}
+						}
+						if (myBigQuest == "Soldier")
+						{
+							Debug.Log("Loading Big Quest Crates for Soldier");
+							int numObjects25 = (int)((float)global::UnityEngine.Random.Range(8, 10) * this.levelSizeModifier);
+							List<int> spawnedInChunks4 = new List<int>();
+							for (int i23 = 0; i23 < numObjects25; i23++)
+							{
+								Vector2 myObjectLocation25 = Vector2.zero;
+								int tries28 = 0;
+								do
+								{
+									myObjectLocation25 = this.gc.tileInfo.FindRandLocationGeneral(1f);
+									if (myObjectLocation25 != Vector2.zero)
+									{
+										TileData tileData11 = this.gc.tileInfo.GetTileData(myObjectLocation25);
+										int num49 = 0;
+										for (int num50 = 0; num50 < spawnedInChunks4.Count; num50++)
+										{
+											if (spawnedInChunks4[num50] == tileData11.chunkID)
+											{
+												num49++;
+											}
+										}
+										if (num49 >= 3)
+										{
+											myObjectLocation25 = Vector2.zero;
+										}
+									}
+									if (myObjectLocation25 != Vector2.zero)
+									{
+										if (this.gc.tileInfo.WaterNearby(myObjectLocation25))
+										{
+											myObjectLocation25 = Vector2.zero;
+										}
+										if (this.gc.tileInfo.IceNearby(myObjectLocation25))
+										{
+											myObjectLocation25 = Vector2.zero;
+										}
+										if (this.gc.tileInfo.BridgeNearby(myObjectLocation25))
+										{
+											myObjectLocation25 = Vector2.zero;
+										}
+									}
+									tries28++;
+								}
+								while ((myObjectLocation25 == Vector2.zero || Vector2.Distance(myObjectLocation25, this.gc.playerAgent.tr.position) < 5f) && tries28 < 100);
+								if (myObjectLocation25 != Vector2.zero)
+								{
+									Crate component = this.gc.spawnerMain.spawnObjectReal(myObjectLocation25, null, "Crate").GetComponent<Crate>();
+									component.supplyCrate = "Soldier";
+									TileData tileData12 = this.gc.tileInfo.GetTileData(myObjectLocation25);
+									spawnedInChunks4.Add(tileData12.chunkID);
+								}
+								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+								{
+									yield return null;
+									chunkStartTime = Time.realtimeSinceStartup;
+								}
+								global::UnityEngine.Random.InitState(this.randomSeedNum + i23);
+							}
+						}
+						if (myBigQuest == "Bartender")
+						{
+							Debug.Log("Loading Big Quest Crate for Bartender");
+							int numObjects26 = (int)((float)global::UnityEngine.Random.Range(8, 10) * this.levelSizeModifier);
+							Vector2 myObjectLocation26 = Vector2.zero;
+							Vector2 podiumLocation = Vector2.zero;
+							for (int num51 = 0; num51 < this.gc.objectRealList.Count; num51++)
+							{
+								if (this.gc.objectRealList[num51].objectName == "Podium")
+								{
+									podiumLocation = this.gc.objectRealList[num51].tr.position;
+									break;
+								}
+							}
+							int tries29 = 0;
+							do
+							{
+								myObjectLocation26 = this.gc.tileInfo.FindLocationNearLocation(podiumLocation, null, 1.28f, 2.56f, true, true);
+								tries29++;
+							}
+							while (myObjectLocation26 == Vector2.zero && tries29 < 100);
+							if (myObjectLocation26 != Vector2.zero)
+							{
+								Crate component2 = this.gc.spawnerMain.spawnObjectReal(myObjectLocation26, null, "Crate").GetComponent<Crate>();
+								component2.supplyCrate = "Bartender";
+							}
+							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+							{
+								yield return null;
+								chunkStartTime = Time.realtimeSinceStartup;
 							}
 						}
 					}
@@ -4317,55 +4488,83 @@ public class LoadLevel : MonoBehaviour
 				if (hasMayor)
 				{
 					Debug.Log("Loading Mayor");
-					string mayorLocation = this.gc.Choose<string>("Wandering", "Sleeping", new string[] { "Dancing", "InPanicRoom" });
+					List<string> potentialMayorLocations = new List<string>();
+					potentialMayorLocations.Add("Wandering");
+					potentialMayorLocations.Add("Wandering");
+					potentialMayorLocations.Add("Wandering");
+					potentialMayorLocations.Add("Sleeping");
+					for (int num52 = 0; num52 < this.levelChunks.Count; num52++)
+					{
+						if (this.levelChunks[num52].description == "DanceClub" && !potentialMayorLocations.Contains("Dancing"))
+						{
+							potentialMayorLocations.Add("Dancing");
+						}
+						if (this.levelChunks[num52].description == "Bar" && !potentialMayorLocations.Contains("Drinking"))
+						{
+							potentialMayorLocations.Add("Drinking");
+						}
+						if (this.levelChunks[num52].description == "PrivateClub" && !potentialMayorLocations.Contains("WatchingShow"))
+						{
+							potentialMayorLocations.Add("WatchingShow");
+						}
+					}
+					string mayorLocation = potentialMayorLocations[global::UnityEngine.Random.Range(0, potentialMayorLocations.Count)];
+					mayorLocation = "Wandering";
 					if (mayorLocation == "Wandering")
 					{
 						Vector2 myLocation = Vector2.zero;
-						int tries28 = 0;
+						int tries30 = 0;
 						do
 						{
 							myLocation = this.gc.tileInfo.FindRandLocationGeneral();
-							tries28++;
+							tries30++;
 						}
-						while ((myLocation == Vector2.zero || Vector2.Distance(myLocation, this.gc.playerAgent.tr.position) < 10f) && tries28 < 300);
+						while ((myLocation == Vector2.zero || Vector2.Distance(myLocation, this.gc.playerAgent.tr.position) < 10f) && tries30 < 300);
 						string agentType = "Mayor";
 						Agent myAgent = this.gc.spawnerMain.SpawnAgent(myLocation, null, agentType);
 						myAgent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 						myAgent.SetDefaultGoal("WanderFar");
 						myLocation = Vector2.zero;
-						tries28 = 0;
+						tries30 = 0;
 						do
 						{
 							myLocation = this.gc.tileInfo.FindLocationNearLocation(myAgent.tr.position, null, 0.32f, 1.28f, true, true);
-							tries28++;
+							tries30++;
 						}
-						while (myLocation == Vector2.zero && tries28 < 300);
+						while (myLocation == Vector2.zero && tries30 < 300);
 						Agent.gangCount++;
 						myAgent.gang = Agent.gangCount;
 						myAgent.modLeashes = 0;
-						int numGuards = global::UnityEngine.Random.Range(2, 4);
+						int numGuards = global::UnityEngine.Random.Range(4, 6);
 						for (int j4 = 0; j4 < numGuards; j4++)
 						{
-							agentType = "Guard";
+							agentType = "Cop2";
+							if (this.replaceCopWithGangbanger)
+							{
+								agentType = "Gangbanger";
+							}
 							Agent myGuard = this.gc.spawnerMain.SpawnAgent(myLocation, null, agentType);
 							myGuard.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 							myGuard.SetDefaultGoal("WanderFar");
 							myGuard.gang = Agent.gangCount;
 							myGuard.modLeashes = 0;
-							for (int num45 = 0; num45 < this.gc.agentList.Count; num45++)
+							myGuard.modVigilant = 0;
+							myGuard.guardingMayor = true;
+							myGuard.specialWalkSpeed = myAgent.speedMax;
+							for (int num53 = 0; num53 < this.gc.agentList.Count; num53++)
 							{
-								Agent agent6 = this.gc.agentList[num45];
-								if (agent6.gang == myAgent.gang)
+								Agent agent7 = this.gc.agentList[num53];
+								if (agent7.gang == myAgent.gang)
 								{
-									myGuard.relationships.SetRelInitial(agent6, "Aligned");
-									agent6.relationships.SetRelInitial(myGuard, "Aligned");
-									if (!agent6.gangMembers.Contains(myGuard))
+									myGuard.relationships.SetRelInitial(agent7, "Aligned");
+									agent7.relationships.SetRelInitial(myGuard, "Aligned");
+									if (!agent7.gangMembers.Contains(myGuard))
 									{
-										agent6.gangMembers.Add(myGuard);
+										agent7.gangMembers.Add(myGuard);
 									}
-									if (!myGuard.gangMembers.Contains(agent6))
+									if (!myGuard.gangMembers.Contains(agent7))
 									{
-										myGuard.gangMembers.Add(agent6);
+										myGuard.gangMembers.Add(agent7);
 									}
 								}
 							}
@@ -4379,38 +4578,66 @@ public class LoadLevel : MonoBehaviour
 					}
 					else if (mayorLocation == "Sleeping")
 					{
-						for (int num46 = 0; num46 < this.gc.objectRealList.Count; num46++)
+						for (int num54 = 0; num54 < this.gc.objectRealList.Count; num54++)
 						{
-							ObjectReal objectReal28 = this.gc.objectRealList[num46];
-							if (objectReal28.objectName == "Bed" && objectReal28.startingChunkRealDescription == "MayorHouse")
+							ObjectReal objectReal29 = this.gc.objectRealList[num54];
+							if (objectReal29.objectName == "Bed" && objectReal29.startingChunkRealDescription == "MayorHouse")
 							{
-								Vector2 vector7 = objectReal28.tr.position;
+								Vector2 vector8 = objectReal29.tr.position;
 								string text10 = "Mayor";
-								Agent agent7 = this.gc.spawnerMain.SpawnAgent(vector7, null, text10);
-								agent7.SetDefaultGoal("Sleep");
+								Agent agent8 = this.gc.spawnerMain.SpawnAgent(vector8, null, text10);
+								agent8.SetDefaultGoal("Sleep");
 							}
 						}
 					}
 					else if (mayorLocation == "Dancing")
 					{
 						List<EventTriggerFloor> list2 = new List<EventTriggerFloor>();
-						for (int num47 = 0; num47 < this.gc.objectRealList.Count; num47++)
+						for (int num55 = 0; num55 < this.gc.objectRealList.Count; num55++)
 						{
-							ObjectReal objectReal29 = this.gc.objectRealList[num47];
-							if (objectReal29.objectName == "EventTriggerFloor")
+							ObjectReal objectReal30 = this.gc.objectRealList[num55];
+							if (objectReal30.objectName == "EventTriggerFloor")
 							{
-								EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal29;
+								EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal30;
 								if (eventTriggerFloor.triggerType == "MayorDancePosition")
 								{
 									list2.Add(eventTriggerFloor);
-									Vector2 vector8 = objectReal29.tr.position;
+									Vector2 vector9 = objectReal30.tr.position;
 									string text11 = "Mayor";
-									Agent agent8 = this.gc.spawnerMain.SpawnAgent(vector8, null, text11);
-									agent8.SetDefaultGoal("Sleep");
+									Agent agent9 = this.gc.spawnerMain.SpawnAgent(vector9, null, text11);
+									agent9.SetDefaultGoal("Sleep");
 								}
 							}
 						}
 						EventTriggerFloor eventTriggerFloor2 = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+					}
+					else if (mayorLocation == "Drinking")
+					{
+						for (int num56 = 0; num56 < this.gc.objectRealList.Count; num56++)
+						{
+							ObjectReal objectReal31 = this.gc.objectRealList[num56];
+							if (objectReal31.objectName == "BarStool" && objectReal31.startingChunkRealDescription == "Bar")
+							{
+								Vector2 vector10 = objectReal31.tr.position;
+								string text12 = "Mayor";
+								Agent agent10 = this.gc.spawnerMain.SpawnAgent(vector10, null, text12);
+								agent10.SetDefaultGoal("Sit");
+							}
+						}
+					}
+					else if (mayorLocation == "WatchingShow")
+					{
+						for (int num57 = 0; num57 < this.gc.objectRealList.Count; num57++)
+						{
+							ObjectReal objectReal32 = this.gc.objectRealList[num57];
+							if (objectReal32.objectName == "Chair" && objectReal32.startingChunkRealDescription == "Bar")
+							{
+								Vector2 vector11 = objectReal32.tr.position;
+								string text13 = "Mayor";
+								Agent agent11 = this.gc.spawnerMain.SpawnAgent(vector11, null, text13);
+								agent11.SetDefaultGoal("Sit");
+							}
+						}
 					}
 				}
 				if (this.gc.levelFeeling != "HarmAtIntervals")
@@ -4424,16 +4651,16 @@ public class LoadLevel : MonoBehaviour
 					{
 						Debug.Log("Loading Slum Dwellers");
 						int numAgents = (int)((float)global::UnityEngine.Random.Range(16, 20) * this.levelSizeModifier);
-						for (int i23 = 0; i23 < numAgents; i23++)
+						for (int i24 = 0; i24 < numAgents; i24++)
 						{
 							Vector2 myLocation2 = Vector2.zero;
-							int tries29 = 0;
+							int tries31 = 0;
 							do
 							{
 								myLocation2 = this.gc.tileInfo.FindRandLocationGeneral();
-								tries29++;
+								tries31++;
 							}
-							while ((myLocation2 == Vector2.zero || Vector2.Distance(myLocation2, this.gc.playerAgent.tr.position) < 10f) && tries29 < 300);
+							while ((myLocation2 == Vector2.zero || Vector2.Distance(myLocation2, this.gc.playerAgent.tr.position) < 10f) && tries31 < 300);
 							string agentType2 = "Hobo";
 							if (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33))
 							{
@@ -4521,33 +4748,33 @@ public class LoadLevel : MonoBehaviour
 							if (agentType2 == "UpperCruster" && this.gc.percentChance(20))
 							{
 								myLocation2 = Vector2.zero;
-								tries29 = 0;
+								tries31 = 0;
 								do
 								{
 									myLocation2 = this.gc.tileInfo.FindLocationNearLocation(myAgent2.tr.position, null, 0.32f, 1.28f, true, true);
-									tries29++;
+									tries31++;
 								}
-								while (myLocation2 == Vector2.zero && tries29 < 300);
+								while (myLocation2 == Vector2.zero && tries31 < 300);
 								agentType2 = "Slave";
-								Agent agent9 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
-								agent9.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent9.relationships.SetRelInitial(myAgent2, "Submissive");
-								myAgent2.relationships.SetRelInitial(agent9, "Aligned");
-								agent9.slaveOwners.Add(myAgent2);
+								Agent agent12 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
+								agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent12.relationships.SetRelInitial(myAgent2, "Submissive");
+								myAgent2.relationships.SetRelInitial(agent12, "Aligned");
+								agent12.slaveOwners.Add(myAgent2);
 								Agent.gangCount++;
 								myAgent2.gang = Agent.gangCount;
-								agent9.gang = Agent.gangCount;
-								agent9.modLeashes = 0;
-								myAgent2.gangMembers.Add(agent9);
-								agent9.gangMembers.Add(myAgent2);
-								agent9.SetDefaultGoal("WanderFar");
+								agent12.gang = Agent.gangCount;
+								agent12.modLeashes = 0;
+								myAgent2.gangMembers.Add(agent12);
+								agent12.gangMembers.Add(myAgent2);
+								agent12.SetDefaultGoal("WanderFar");
 							}
 							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 							{
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i23);
+							global::UnityEngine.Random.InitState(this.randomSeedNum + i24);
 						}
 					}
 					bool hasMusician = false;
@@ -4559,28 +4786,28 @@ public class LoadLevel : MonoBehaviour
 					{
 						Debug.Log("Loading Musician");
 						int numAgents2 = 1;
-						for (int i24 = 0; i24 < numAgents2; i24++)
+						for (int i25 = 0; i25 < numAgents2; i25++)
 						{
 							Vector2 myLocation3 = Vector2.zero;
-							int tries30 = 0;
+							int tries32 = 0;
 							do
 							{
 								myLocation3 = this.gc.tileInfo.FindRandLocationGeneral();
-								tries30++;
+								tries32++;
 							}
-							while ((myLocation3 == Vector2.zero || Vector2.Distance(myLocation3, this.gc.playerAgent.tr.position) < 10f) && tries30 < 300);
+							while ((myLocation3 == Vector2.zero || Vector2.Distance(myLocation3, this.gc.playerAgent.tr.position) < 10f) && tries32 < 300);
 							string agentType3 = "Musician";
 							Agent myAgent3 = this.gc.spawnerMain.SpawnAgent(myLocation3, null, agentType3);
 							myAgent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 							myAgent3.SetDefaultGoal("WanderFar");
 							myLocation3 = Vector2.zero;
-							tries30 = 0;
+							tries32 = 0;
 							do
 							{
 								myLocation3 = this.gc.tileInfo.FindLocationNearLocation(myAgent3.tr.position, null, 0.32f, 1.28f, true, true);
-								tries30++;
+								tries32++;
 							}
-							while (myLocation3 == Vector2.zero && tries30 < 300);
+							while (myLocation3 == Vector2.zero && tries32 < 300);
 							Agent.gangCount++;
 							myAgent3.gang = Agent.gangCount;
 							myAgent3.modLeashes = 0;
@@ -4593,20 +4820,21 @@ public class LoadLevel : MonoBehaviour
 								myGuard2.SetDefaultGoal("WanderFar");
 								myGuard2.gang = Agent.gangCount;
 								myGuard2.modLeashes = 0;
-								for (int num48 = 0; num48 < this.gc.agentList.Count; num48++)
+								myGuard2.modVigilant = 0;
+								for (int num58 = 0; num58 < this.gc.agentList.Count; num58++)
 								{
-									Agent agent10 = this.gc.agentList[num48];
-									if (agent10.gang == myAgent3.gang)
+									Agent agent13 = this.gc.agentList[num58];
+									if (agent13.gang == myAgent3.gang)
 									{
-										myGuard2.relationships.SetRelInitial(agent10, "Aligned");
-										agent10.relationships.SetRelInitial(myGuard2, "Aligned");
-										if (!agent10.gangMembers.Contains(myGuard2))
+										myGuard2.relationships.SetRelInitial(agent13, "Aligned");
+										agent13.relationships.SetRelInitial(myGuard2, "Aligned");
+										if (!agent13.gangMembers.Contains(myGuard2))
 										{
-											agent10.gangMembers.Add(myGuard2);
+											agent13.gangMembers.Add(myGuard2);
 										}
-										if (!myGuard2.gangMembers.Contains(agent10))
+										if (!myGuard2.gangMembers.Contains(agent13))
 										{
-											myGuard2.gangMembers.Add(agent10);
+											myGuard2.gangMembers.Add(agent13);
 										}
 									}
 								}
@@ -4633,20 +4861,24 @@ public class LoadLevel : MonoBehaviour
 						Debug.Log("Loading Cops");
 						int numAgents3 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 						numAgents3 -= earlyCops;
-						for (int i25 = 0; i25 < numAgents3; i25++)
+						for (int i26 = 0; i26 < numAgents3; i26++)
 						{
 							Vector2 myCopLocation = Vector2.zero;
-							int tries31 = 0;
+							int tries33 = 0;
 							do
 							{
 								myCopLocation = this.gc.tileInfo.FindRandLocationGeneral();
-								tries31++;
+								tries33++;
 							}
-							while ((myCopLocation == Vector2.zero || Vector2.Distance(myCopLocation, this.gc.playerAgent.tr.position) < 20f) && tries31 < 300);
+							while ((myCopLocation == Vector2.zero || Vector2.Distance(myCopLocation, this.gc.playerAgent.tr.position) < 20f) && tries33 < 300);
 							string agentType4 = "Cop";
 							if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 							{
 								agentType4 = "Cop2";
+							}
+							if (this.replaceCopWithGangbanger)
+							{
+								agentType4 = "Gangbanger";
 							}
 							Agent myAgent4 = this.gc.spawnerMain.SpawnAgent(myCopLocation, null, agentType4);
 							myAgent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -4655,7 +4887,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i25);
+							global::UnityEngine.Random.InitState(this.randomSeedNum + i26);
 						}
 					}
 					bool hasCopBots = false;
@@ -4668,23 +4900,23 @@ public class LoadLevel : MonoBehaviour
 						Debug.Log("Loading CopBots");
 						int numAgents4 = (int)((float)global::UnityEngine.Random.Range(4, 6) * this.levelSizeModifier);
 						string curSecurityType = "Normal";
-						for (int i26 = 0; i26 < numAgents4; i26++)
+						for (int i27 = 0; i27 < numAgents4; i27++)
 						{
 							Vector2 myCopLocation2 = Vector2.zero;
-							int tries32 = 0;
+							int tries34 = 0;
 							do
 							{
 								myCopLocation2 = this.gc.tileInfo.FindRandLocationGeneral();
-								for (int num49 = 0; num49 < this.gc.agentList.Count; num49++)
+								for (int num59 = 0; num59 < this.gc.agentList.Count; num59++)
 								{
-									if (this.gc.agentList[num49].agentName == "CopBot" && Vector2.Distance(this.gc.agentList[num49].tr.position, myCopLocation2) < 14f)
+									if (this.gc.agentList[num59].agentName == "CopBot" && Vector2.Distance(this.gc.agentList[num59].tr.position, myCopLocation2) < 14f)
 									{
 										myCopLocation2 = Vector2.zero;
 									}
 								}
-								tries32++;
+								tries34++;
 							}
-							while ((myCopLocation2 == Vector2.zero || Vector2.Distance(myCopLocation2, this.gc.playerAgent.tr.position) < 20f) && tries32 < 500);
+							while ((myCopLocation2 == Vector2.zero || Vector2.Distance(myCopLocation2, this.gc.playerAgent.tr.position) < 20f) && tries34 < 500);
 							string agentType5 = "CopBot";
 							Agent myAgent5 = this.gc.spawnerMain.SpawnAgent(myCopLocation2, null, agentType5);
 							myAgent5.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -4706,7 +4938,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i26);
+							global::UnityEngine.Random.InitState(this.randomSeedNum + i27);
 						}
 					}
 					bool hasZombies = false;
@@ -4718,16 +4950,16 @@ public class LoadLevel : MonoBehaviour
 					{
 						Debug.Log("Loading Zombies");
 						int numZombies = (int)((float)global::UnityEngine.Random.Range(25, 36) * this.levelSizeModifier);
-						for (int i27 = 0; i27 < numZombies; i27++)
+						for (int i28 = 0; i28 < numZombies; i28++)
 						{
 							Vector2 myZombieLocation = Vector2.zero;
-							int tries33 = 0;
+							int tries35 = 0;
 							do
 							{
 								myZombieLocation = this.gc.tileInfo.FindRandLocationGeneral();
-								tries33++;
+								tries35++;
 							}
-							while ((myZombieLocation == Vector2.zero || Vector2.Distance(myZombieLocation, this.gc.playerAgent.tr.position) < 20f) && tries33 < 200);
+							while ((myZombieLocation == Vector2.zero || Vector2.Distance(myZombieLocation, this.gc.playerAgent.tr.position) < 20f) && tries35 < 200);
 							string agentType6 = "Zombie";
 							Agent myAgent6 = this.gc.spawnerMain.SpawnAgent(myZombieLocation, null, agentType6);
 							myAgent6.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -4738,7 +4970,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i27);
+							global::UnityEngine.Random.InitState(this.randomSeedNum + i28);
 						}
 					}
 					bool hasRovingGangs = false;
@@ -4750,102 +4982,42 @@ public class LoadLevel : MonoBehaviour
 					{
 						Debug.Log("Loading Roving Gangs");
 						int numGangs = this.gc.Choose<int>(0, 0, new int[] { 0, 0, 1, 1, 2 });
-						for (int k2 = 0; k2 < numGangs; k2++)
+						for (int k3 = 0; k3 < numGangs; k3++)
 						{
 							string gangType = this.gc.Choose<string>("Gangbanger", "GangbangerB", new string[0]);
 							Agent.gangCount++;
 							int numAgents5 = global::UnityEngine.Random.Range(3, 5);
 							Vector2 gangLocation = Vector2.zero;
-							for (int num50 = 0; num50 < numAgents5; num50++)
+							for (int num60 = 0; num60 < numAgents5; num60++)
 							{
-								Vector2 vector9 = Vector2.zero;
-								int num51 = 0;
-								if (num50 == 0)
+								Vector2 vector12 = Vector2.zero;
+								int num61 = 0;
+								if (num60 == 0)
 								{
 									do
 									{
-										vector9 = this.gc.tileInfo.FindRandLocationGeneral();
-										num51++;
+										vector12 = this.gc.tileInfo.FindRandLocationGeneral();
+										num61++;
 									}
-									while ((vector9 == Vector2.zero || Vector2.Distance(vector9, this.gc.playerAgent.tr.position) < 20f) && num51 < 300);
-									gangLocation = vector9;
+									while ((vector12 == Vector2.zero || Vector2.Distance(vector12, this.gc.playerAgent.tr.position) < 20f) && num61 < 300);
+									gangLocation = vector12;
 								}
 								else
 								{
-									vector9 = this.gc.tileInfo.FindLocationNearLocation(gangLocation, null, 0.32f, 1.28f, true, true);
+									vector12 = this.gc.tileInfo.FindLocationNearLocation(gangLocation, null, 0.32f, 1.28f, true, true);
 								}
-								Agent agent11 = this.gc.spawnerMain.SpawnAgent(vector9, null, gangType);
-								agent11.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent11.gang = Agent.gangCount;
-								agent11.modLeashes = 0;
-								for (int num52 = 0; num52 < this.gc.agentList.Count; num52++)
+								Agent agent14 = this.gc.spawnerMain.SpawnAgent(vector12, null, gangType);
+								agent14.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent14.gang = Agent.gangCount;
+								agent14.modLeashes = 0;
+								for (int num62 = 0; num62 < this.gc.agentList.Count; num62++)
 								{
-									if (this.gc.agentList[num52].gang == agent11.gang)
+									if (this.gc.agentList[num62].gang == agent14.gang)
 									{
-										this.gc.agentList[num52].gangMembers.Add(agent11);
-										if (!agent11.gangMembers.Contains(this.gc.agentList[num52]))
+										this.gc.agentList[num62].gangMembers.Add(agent14);
+										if (!agent14.gangMembers.Contains(this.gc.agentList[num62]))
 										{
-											agent11.gangMembers.Add(this.gc.agentList[num52]);
-										}
-									}
-								}
-							}
-							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-							{
-								yield return null;
-								chunkStartTime = Time.realtimeSinceStartup;
-							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + k2);
-						}
-					}
-					bool hasMafia = false;
-					if (this.gc.levelTheme == 3 || (this.gc.sessionDataBig.curLevel >= 2 && this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
-					{
-						hasMafia = true;
-					}
-					if (hasMafia && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
-					{
-						Debug.Log("Loading Mafia");
-						int numGangs2 = global::UnityEngine.Random.Range(3, 5);
-						for (int k3 = 0; k3 < numGangs2; k3++)
-						{
-							Agent.gangCount++;
-							int numAgents6 = global::UnityEngine.Random.Range(3, 5);
-							Vector2 mafiaGangLocation = Vector2.zero;
-							for (int num53 = 0; num53 < numAgents6; num53++)
-							{
-								Vector2 vector10 = Vector2.zero;
-								int num54 = 0;
-								if (num53 == 0)
-								{
-									do
-									{
-										vector10 = this.gc.tileInfo.FindRandLocationGeneral();
-										num54++;
-									}
-									while ((vector10 == Vector2.zero || Vector2.Distance(vector10, this.gc.playerAgent.tr.position) < 20f) && num54 < 300);
-									mafiaGangLocation = vector10;
-								}
-								else
-								{
-									vector10 = this.gc.tileInfo.FindLocationNearLocation(mafiaGangLocation, null, 0.32f, 1.28f, true, true);
-								}
-								Agent agent12 = this.gc.spawnerMain.SpawnAgent(vector10, null, "Mafia");
-								agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent12.gang = Agent.gangCount;
-								agent12.modLeashes = 0;
-								if (num53 == 0 && k3 == 0)
-								{
-									agent12.gangLeader = true;
-								}
-								for (int num55 = 0; num55 < this.gc.agentList.Count; num55++)
-								{
-									if (this.gc.agentList[num55].gang == agent12.gang)
-									{
-										this.gc.agentList[num55].gangMembers.Add(agent12);
-										if (!agent12.gangMembers.Contains(this.gc.agentList[num55]))
-										{
-											agent12.gangMembers.Add(this.gc.agentList[num55]);
+											agent14.gangMembers.Add(this.gc.agentList[num62]);
 										}
 									}
 								}
@@ -4858,35 +5030,95 @@ public class LoadLevel : MonoBehaviour
 							global::UnityEngine.Random.InitState(this.randomSeedNum + k3);
 						}
 					}
+					bool hasMafia = false;
+					if (this.gc.levelTheme == 3 || (this.gc.sessionDataBig.curLevel >= 2 && this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
+					{
+						hasMafia = true;
+					}
+					if (hasMafia && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
+					{
+						Debug.Log("Loading Mafia");
+						int numGangs2 = global::UnityEngine.Random.Range(3, 5);
+						for (int k4 = 0; k4 < numGangs2; k4++)
+						{
+							Agent.gangCount++;
+							int numAgents6 = global::UnityEngine.Random.Range(3, 5);
+							Vector2 mafiaGangLocation = Vector2.zero;
+							for (int num63 = 0; num63 < numAgents6; num63++)
+							{
+								Vector2 vector13 = Vector2.zero;
+								int num64 = 0;
+								if (num63 == 0)
+								{
+									do
+									{
+										vector13 = this.gc.tileInfo.FindRandLocationGeneral();
+										num64++;
+									}
+									while ((vector13 == Vector2.zero || Vector2.Distance(vector13, this.gc.playerAgent.tr.position) < 20f) && num64 < 300);
+									mafiaGangLocation = vector13;
+								}
+								else
+								{
+									vector13 = this.gc.tileInfo.FindLocationNearLocation(mafiaGangLocation, null, 0.32f, 1.28f, true, true);
+								}
+								Agent agent15 = this.gc.spawnerMain.SpawnAgent(vector13, null, "Mafia");
+								agent15.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent15.gang = Agent.gangCount;
+								agent15.modLeashes = 0;
+								if (num63 == 0 && k4 == 0)
+								{
+									agent15.gangLeader = true;
+								}
+								for (int num65 = 0; num65 < this.gc.agentList.Count; num65++)
+								{
+									if (this.gc.agentList[num65].gang == agent15.gang)
+									{
+										this.gc.agentList[num65].gangMembers.Add(agent15);
+										if (!agent15.gangMembers.Contains(this.gc.agentList[num65]))
+										{
+											agent15.gangMembers.Add(this.gc.agentList[num65]);
+										}
+									}
+								}
+							}
+							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+							{
+								yield return null;
+								chunkStartTime = Time.realtimeSinceStartup;
+							}
+							global::UnityEngine.Random.InitState(this.randomSeedNum + k4);
+						}
+					}
 				}
-				for (int k4 = 0; k4 < this.gc.agentList.Count; k4++)
+				for (int k5 = 0; k5 < this.gc.agentList.Count; k5++)
 				{
-					if (this.gc.agentList[k4].isPlayer > 0 && this.gc.agentList[k4].statusEffects.hasStatusEffect("InDebt3"))
+					if (this.gc.agentList[k5].isPlayer > 0 && this.gc.agentList[k5].statusEffects.hasStatusEffect("InDebt3"))
 					{
 						Debug.Log("Loading Assassins");
 						List<Agent> assassinGang = new List<Agent>();
 						Agent.gangCount++;
-						this.gc.agentList[k4].gangStalking = Agent.gangCount;
+						this.gc.agentList[k5].gangStalking = Agent.gangCount;
 						Vector2 assassinGangLocation = Vector2.zero;
 						int numAgents7 = 0;
-						int currentDebt = this.gc.agentList[k4].CalculateDebt();
+						int currentDebt = this.gc.agentList[k5].CalculateDebt();
 						while (currentDebt > 0)
 						{
 							currentDebt -= 50;
 							numAgents7++;
 						}
-						for (int i28 = 0; i28 < numAgents7; i28++)
+						for (int i29 = 0; i29 < numAgents7; i29++)
 						{
 							Vector2 myAssassinLocation = Vector2.zero;
-							int tries34 = 0;
-							if (i28 == 0)
+							int tries36 = 0;
+							if (i29 == 0)
 							{
 								do
 								{
 									myAssassinLocation = this.gc.tileInfo.FindRandLocationGeneral();
-									tries34++;
+									tries36++;
 								}
-								while ((myAssassinLocation == Vector2.zero || Vector2.Distance(myAssassinLocation, this.gc.playerAgent.tr.position) < 20f) && tries34 < 300);
+								while ((myAssassinLocation == Vector2.zero || Vector2.Distance(myAssassinLocation, this.gc.playerAgent.tr.position) < 20f) && tries36 < 300);
 								assassinGangLocation = myAssassinLocation;
 							}
 							else
@@ -4905,25 +5137,25 @@ public class LoadLevel : MonoBehaviour
 							assassinGang.Add(myAgent7);
 							if (assassinGang.Count > 1)
 							{
-								for (int num56 = 0; num56 < assassinGang.Count; num56++)
+								for (int num66 = 0; num66 < assassinGang.Count; num66++)
 								{
-									if (assassinGang[num56] != myAgent7)
+									if (assassinGang[num66] != myAgent7)
 									{
-										myAgent7.relationships.SetRelInitial(assassinGang[num56], "Aligned");
-										assassinGang[num56].relationships.SetRelInitial(myAgent7, "Aligned");
+										myAgent7.relationships.SetRelInitial(assassinGang[num66], "Aligned");
+										assassinGang[num66].relationships.SetRelInitial(myAgent7, "Aligned");
 									}
 								}
 							}
-							myAgent7.relationships.SetRel(this.gc.agentList[k4], "Hateful");
-							myAgent7.relationships.SetRelHate(this.gc.agentList[k4], 5);
-							this.gc.agentList[k4].relationships.SetRel(myAgent7, "Hateful");
-							this.gc.agentList[k4].relationships.SetRelHate(myAgent7, 5);
+							myAgent7.relationships.SetRel(this.gc.agentList[k5], "Hateful");
+							myAgent7.relationships.SetRelHate(this.gc.agentList[k5], 5);
+							this.gc.agentList[k5].relationships.SetRel(myAgent7, "Hateful");
+							this.gc.agentList[k5].relationships.SetRelHate(myAgent7, 5);
 							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 							{
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i28);
+							global::UnityEngine.Random.InitState(this.randomSeedNum + i29);
 						}
 					}
 				}
@@ -4932,15 +5164,15 @@ public class LoadLevel : MonoBehaviour
 		else
 		{
 			this.gc.levelFeeling = this.gc.playerAgent.objectMultExtra.levelFeeling;
-			for (int i29 = 0; i29 < this.gc.tileInfo.simpleObjects.Count; i29++)
+			for (int i30 = 0; i30 < this.gc.tileInfo.simpleObjects.Count; i30++)
 			{
-				ObjectReal myNewObject = this.gc.spawnerMain.spawnObjectReal(this.gc.tileInfo.simpleObjectPositions[i29], null, this.gc.tileInfo.simpleObjects[i29]);
+				ObjectReal myNewObject = this.gc.spawnerMain.spawnObjectReal(this.gc.tileInfo.simpleObjectPositions[i30], null, this.gc.tileInfo.simpleObjects[i30]);
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i29);
+				global::UnityEngine.Random.InitState(this.randomSeedNum + i30);
 			}
 		}
 		if (!this.gc.serverPlayer)
@@ -5519,7 +5751,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		Debug.Log("FADE9");
-		if (this.gc.sessionDataBig.curLevel > 0 && !this.gc.playerAgent.objectMult.finishedLevelAll && !this.gc.playerAgent.objectMult.allDead && (!this.gc.demoMode || this.gc.sessionDataBig.curLevel != 1))
+		if (this.gc.sessionDataBig.curLevel > 0 && !this.gc.playerAgent.objectMult.finishedLevelAll && !this.gc.playerAgent.objectMult.allDead && (!this.gc.demoMode || (this.gc.sessionDataBig.curLevel > 1 && this.gc.sessionDataBig.curLevel != 201)))
 		{
 			base.StartCoroutine(this.gc.mainGUI.questNotification.LevelStart());
 		}
@@ -6081,6 +6313,10 @@ public class LoadLevel : MonoBehaviour
 			if (this.gc.levelTheme == 4)
 			{
 				this.levelSizeMax = 40;
+			}
+			if (this.gc.levelTheme == 5)
+			{
+				this.levelSizeMax = 30;
 			}
 			if (this.squareMap)
 			{
@@ -8518,6 +8754,10 @@ public class LoadLevel : MonoBehaviour
 									this.placedConfiscationCenter = true;
 								}
 							}
+							else if (this.gc.levelTheme == 5 && component3.description == "CityPark")
+							{
+								this.placedPodiumPark = true;
+							}
 							if (questsAdded < maxQuests && component3.description != "Generic" && component3.description != "Graveyard" && component3.description != "Bathroom")
 							{
 								int num20 = 0;
@@ -8823,7 +9063,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					return false;
 				}
-				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Greenhouse" || text == "Farm" || text == "Arena" || text == "DanceClub" || text == "MusicHall" || text == "Arcade" || text == "Hotel" || text == "IceRink" || text == "Mall" || text == "MovieTheater" || text == "TVStation" || text == "CityPark" || text == "Church" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit" || text == "FireStation")
+				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Greenhouse" || text == "Farm" || text == "Arena" || text == "DanceClub" || text == "MusicHall" || text == "Arcade" || text == "Hotel" || text == "IceRink" || text == "Mall" || text == "MovieTheater" || text == "TVStation" || text == "CityPark" || text == "Church" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit" || text == "FireStation" || text == "PodiumPark" || text == "MayorOffice")
 				{
 					return false;
 				}
@@ -8845,7 +9085,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (text != "Generic")
 			{
-				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Greenhouse" || text == "Farm" || text == "Arena" || text == "DanceClub" || text == "MusicHall" || text == "Arcade" || text == "Hotel" || text == "IceRink" || text == "Mall" || text == "MovieTheater" || text == "TVStation" || text == "CityPark" || text == "Church" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit")
+				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Greenhouse" || text == "Farm" || text == "Arena" || text == "DanceClub" || text == "MusicHall" || text == "Arcade" || text == "Hotel" || text == "IceRink" || text == "Mall" || text == "MovieTheater" || text == "TVStation" || text == "CityPark" || text == "Church" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit" || text == "PodiumPark" || text == "MayorOffice")
 				{
 					return false;
 				}
@@ -8865,7 +9105,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.levelTheme == 2)
 		{
-			if (text == "Arena" || text == "DanceClub" || text == "MusicHall" || text == "Arcade" || text == "Hotel" || text == "IceRink" || text == "Mall" || text == "MovieTheater" || text == "TVStation" || text == "CityPark" || text == "Church" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit" || text == "FireStation")
+			if (text == "Arena" || text == "DanceClub" || text == "MusicHall" || text == "Arcade" || text == "Hotel" || text == "IceRink" || text == "Mall" || text == "MovieTheater" || text == "TVStation" || text == "CityPark" || text == "Church" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit" || text == "FireStation" || text == "PodiumPark" || text == "MayorOffice")
 			{
 				return false;
 			}
@@ -8938,7 +9178,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (text != "Generic")
 			{
-				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Greenhouse" || text == "Farm" || text == "Shack" || text == "Lab" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Hospital" || text == "Bank" || text == "TVStation" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit")
+				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Greenhouse" || text == "Farm" || text == "Shack" || text == "Lab" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Hospital" || text == "Bank" || text == "TVStation" || text == "GatedCommunity" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PrivateClub" || text == "ConfiscationCenter" || text == "DeportationCenter" || text == "PoliceOutpost" || text == "HouseUptown" || text == "Pit" || text == "PodiumPark" || text == "MayorOffice")
 				{
 					return false;
 				}
@@ -8960,7 +9200,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (text != "Generic")
 			{
-				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Farm" || text == "Shack" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Casino" || text == "Bar" || text == "Arcade" || text == "MovieTheater" || text == "Arena" || text == "DanceClub" || text == "Hotel" || text == "Hideout")
+				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Farm" || text == "Shack" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Casino" || text == "Bar" || text == "Arcade" || text == "MovieTheater" || text == "Arena" || text == "DanceClub" || text == "Hotel" || text == "Hideout" || text == "PodiumPark" || text == "MayorOffice")
 				{
 					return false;
 				}
@@ -9000,7 +9240,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				return false;
 			}
-			if (num >= 1 && !this.squareMap && (text == "Bank" || text == "Graveyard" || text == "Hideout" || text == "Shop" || text == "SlaveShop" || text == "IceRink" || text == "TVStation" || text == "Church" || text == "CityPark" || text == "Mall" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PoliceStation" || text == "Pit" || text == "FireStation"))
+			if (num >= 1 && !this.squareMap && (text == "Bank" || text == "Graveyard" || text == "Hideout" || text == "Shop" || text == "SlaveShop" || text == "IceRink" || text == "TVStation" || text == "Church" || text == "CityPark" || text == "Mall" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PoliceStation" || text == "Pit" || text == "FireStation" || text == "PodiumPark" || text == "MayorOffice"))
 			{
 				return false;
 			}

@@ -506,8 +506,16 @@ public class QuestMarker : NetworkBehaviour
 					}
 				}
 				bool flag3 = false;
-				if (this.nonQuestObject && this.myObject.isBigQuestObject)
+				if (this.myObject.showBigQuestMarker)
 				{
+					flag3 = true;
+				}
+				if (this.nonQuestObject && this.myObject.isBigQuestObject && !this.myObject.noBigQuestMarker)
+				{
+					if (this.myObject.bigQuestMarkerAlwaysSeen)
+					{
+						this.playerSeen = true;
+					}
 					this.nonQuestObjectSprite = this.gr.minimapImages[15];
 					if (flag3)
 					{
@@ -543,7 +551,7 @@ public class QuestMarker : NetworkBehaviour
 					this.colorInvis = false;
 					this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
 				}
-				else if (this.playerSeen && this.nonQuestObject && !this.myObject.isBigQuestObject)
+				else if (this.playerSeen && this.nonQuestObject && (!this.myObject.isBigQuestObject || this.myObject.noBigQuestMarker))
 				{
 					this.smallImage2.sprite = this.nonQuestSprite;
 					this.smallImage2.color = this.vis;
@@ -553,8 +561,12 @@ public class QuestMarker : NetworkBehaviour
 				}
 				else if (this.nonQuestAgent)
 				{
-					if (this.myObject.isBigQuestObject)
+					if (this.myObject.isBigQuestObject && !this.myObject.noBigQuestMarker)
 					{
+						if (this.myObject.bigQuestMarkerAlwaysSeen)
+						{
+							this.playerSeen = true;
+						}
 						this.nonQuestAgentSprite = this.gr.minimapImages[15];
 						if (flag3)
 						{

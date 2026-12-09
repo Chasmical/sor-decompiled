@@ -1088,7 +1088,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
 			}
 			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
-			if (this.item != null && (this.item.questItem || this.item.invItemName == "Money" || this.item.itemValue == 0))
+			if (this.item != null && ((this.item.questItem && !this.item.questItemCanBuy) || this.item.invItemName == "Money" || this.item.itemValue == 0))
 			{
 				this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
 				this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
@@ -1527,7 +1527,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public bool BuyItem()
 	{
-		if (this.item != null && !this.item.questItem && this.item.invItemName != "Money" && this.item.itemValue != 0)
+		if (this.item != null && (!this.item.questItem || this.item.questItemCanBuy) && this.item.invItemName != "Money" && this.item.itemValue != 0)
 		{
 			if (!this.agent.inventory.hasEmptySlotForItem(this.item))
 			{
@@ -2054,7 +2054,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							this.itemText.text = string.Empty;
 						}
 					}
-					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+					else if ((this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead) && !this.item.noCountText)
 					{
 						this.itemText.text = this.item.invItemCount.ToString();
 						this.itemText.color = Color.white;
@@ -2137,7 +2137,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.itemText.color = this.whiteVisible;
 				}
 				this.toolbarNumText.enabled = true;
-				if (this.item.questItem || this.item.invItemName == "Money" || this.item.itemValue == 0)
+				if ((this.item.questItem && !this.item.questItemCanBuy) || this.item.invItemName == "Money" || this.item.itemValue == 0)
 				{
 					this.toolbarNumText.enabled = false;
 					this.itemText.color = this.whiteTransparent;

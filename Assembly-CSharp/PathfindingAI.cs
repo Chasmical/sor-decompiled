@@ -236,7 +236,7 @@ public class PathfindingAI : MonoBehaviour
 		{
 			return;
 		}
-		if (this.agent.pathing == 0 || this.agent.isBlockedByDoor || this.pathNull)
+		if (this.agent.pathing == 0 || this.agent.isBlockedByDoor || this.pathNull || this.agent.dontWalkGang)
 		{
 			this.hasPath = false;
 			if (this.agent.isPlayer == 0 && !this.agent.inCombat && !this.agent.dizzy && this.agent.walking)
@@ -282,7 +282,7 @@ public class PathfindingAI : MonoBehaviour
 				{
 					this.agent.walking = false;
 				}
-				IL_0275:
+				IL_0285:
 				if (this.agent.jumped)
 				{
 					this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
@@ -369,6 +369,6 @@ public class PathfindingAI : MonoBehaviour
 		{
 			this.agent.walking = false;
 		}
-		goto IL_0275;
+		goto IL_0285;
 	}
 }

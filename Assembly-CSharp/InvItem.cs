@@ -123,6 +123,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool questItem;
 
+	public bool questItemCanBuy;
+
 	public bool permanentHeadPiece;
 
 	public bool behindHair;
@@ -174,6 +176,8 @@ public class InvItem : IComparable<InvItem>
 	public bool isSafeCombination;
 
 	public bool notInLoadoutMachine;
+
+	public bool noCountText;
 
 	public int rechargeAmount;
 
@@ -893,21 +897,31 @@ public class InvItem : IComparable<InvItem>
 				this.contents.Add("IgnoreLasers");
 			}
 			break;
+		case "MayorBadge":
+			this.LoadItemSprite("MayorBadge");
+			this.itemType = "Wearable";
+			this.isArmor = true;
+			this.hierarchy = 1f;
+			this.itemValue = 0;
+			this.stackable = false;
+			this.throwDamage = 0;
+			this.noCountText = true;
+			break;
 		case "MayorHat":
 			this.LoadItemSprite("MayorHat");
 			this.itemType = "Wearable";
-			this.Categories.Add("Weapons");
-			this.Categories.Add("Supplies");
 			this.isArmorHead = true;
 			this.behindHair = false;
 			this.cantShowHair = true;
 			this.hierarchy = 9f;
-			this.itemValue = 100;
-			this.initCount = 100;
+			this.itemValue = 2000;
+			this.initCount = 1;
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 5;
 			this.questItem = true;
+			this.questItemCanBuy = true;
+			this.noCountText = true;
 			break;
 		case "MoodRing":
 			this.LoadItemSprite("MoodRing");
@@ -919,6 +933,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 4;
+			this.noCountText = true;
 			break;
 		case "SlaveHelmet":
 			this.LoadItemSprite("SlaveHelmet");
@@ -1035,6 +1050,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDistance = 8;
 			this.shadowOffset = 0;
 			this.specialDamage = true;
+			this.noCountText = true;
 			break;
 		case "TutorialAbility":
 			this.LoadItemSprite("TutorialAbility");
@@ -2223,6 +2239,29 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 2;
 			break;
+		case "ResearchGun":
+			this.LoadItemSprite("ResearchGun");
+			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
+			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
+			this.Categories.Add("NonStandardWeapons2");
+			this.Categories.Add("NotRealWeapons");
+			this.isWeapon = true;
+			this.rapidFire = true;
+			this.hierarchy = 30.5f;
+			this.itemValue = 0;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.dontAutomaticallySelect = true;
+			this.shadowOffset = 3;
+			this.gunKnockback = 0;
+			this.noRefills = true;
+			this.cantDropSpecificCharacter = "Scientist";
+			this.characterExclusiveSpecificCharacter = "Scientist";
+			this.notInLoadoutMachine = true;
+			this.noCountText = true;
+			break;
 		case "RocketLauncher":
 			this.LoadItemSprite("RocketLauncher");
 			this.itemType = "WeaponProjectile";
@@ -2361,11 +2400,11 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonStandardWeapons2");
 			this.isWeapon = false;
-			this.hierarchy = 37f;
+			this.hierarchy = 30f;
 			this.itemValue = 30;
 			this.initCount = 0;
-			this.maxAmmo = 8;
-			this.initCountAI = 8;
+			this.maxAmmo = 5;
+			this.initCountAI = 5;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
@@ -2481,6 +2520,7 @@ public class InvItem : IComparable<InvItem>
 			this.meleeDamage = 5;
 			this.throwDamage = 0;
 			this.hitSoundType = "Normal";
+			this.noCountText = true;
 			break;
 		case "Handcuffs":
 			this.LoadItemSprite("Handcuffs");

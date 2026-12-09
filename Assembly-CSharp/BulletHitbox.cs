@@ -410,6 +410,26 @@ public class BulletHitbox : MonoBehaviour
 				}
 			}
 		}
+		else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
+		{
+			if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.objectMultExtraVars.bigQuestTarget1 && this.myBullet.agent.objectMultExtraVars.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.objectMultExtraVars.bigQuestTarget2))
+			{
+				agent.researchedAmount++;
+				if (agent.researchedAmount > 30)
+				{
+					agent.researchedFully = true;
+					if (this.gc.serverPlayer)
+					{
+						this.gc.quests.AddBigQuestPoints(this.myBullet.agent, agent, "Research");
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("Research");
+					}
+					this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickup", this.gc.nameDB.GetName("Researched", "Interface"));
+				}
+			}
+		}
 		else if (this.myBullet.bulletType == bulletStatus.ZombieSpit)
 		{
 			if (!this.myBullet.doingFakeHit)
@@ -571,7 +591,7 @@ public class BulletHitbox : MonoBehaviour
 			this.objectList.Add(hitObject);
 			if (this.myBullet.bulletType != bulletStatus.GhostBlaster)
 			{
-				if (hitObject.CompareTag("ObjectRealSprite") && this.myBullet.bulletType != bulletStatus.LeafBlower)
+				if (hitObject.CompareTag("ObjectRealSprite") && this.myBullet.bulletType != bulletStatus.LeafBlower && this.myBullet.bulletType != bulletStatus.ResearchGun)
 				{
 					ObjectReal objectReal;
 					if (hitObject.name.Contains("ExtraSprite"))
@@ -630,6 +650,11 @@ public class BulletHitbox : MonoBehaviour
 									this.DestroyBullet(hitObject);
 								}
 								else if (this.myBullet.bulletType == bulletStatus.LeafBlower)
+								{
+									this.myBullet.BulletHitEffect(hitObject);
+									this.DestroyBullet(hitObject);
+								}
+								else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
 								{
 									this.myBullet.BulletHitEffect(hitObject);
 									this.DestroyBullet(hitObject);
@@ -723,6 +748,10 @@ public class BulletHitbox : MonoBehaviour
 								}
 							}
 							else if (this.myBullet.bulletType == bulletStatus.LeafBlower)
+							{
+								this.myBullet.BulletHitEffect(hitObject);
+							}
+							else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
 							{
 								this.myBullet.BulletHitEffect(hitObject);
 							}
@@ -822,7 +851,7 @@ public class BulletHitbox : MonoBehaviour
 				else if (hitObject.CompareTag("AgentSprite"))
 				{
 					Agent agent3 = hitObject.GetComponent<ObjectSprite>().agent;
-					if (this.HasLOSBullet(agent3) && (!agent3.bulletsCanPass || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.LeafBlower) && !agent3.ghost)
+					if (this.HasLOSBullet(agent3) && (!agent3.bulletsCanPass || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.LeafBlower || this.myBullet.bulletType == bulletStatus.ResearchGun) && !agent3.ghost)
 					{
 						bool flag6 = true;
 						if (this.myBullet.agent != null)
@@ -962,6 +991,13 @@ public class BulletHitbox : MonoBehaviour
 									this.HitAftermath(agent3, num, flag, fromClient);
 								}
 							}
+							else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
+							{
+								if (!this.myBullet.doingFakeHit && !fromClient)
+								{
+									this.HitAftermath(agent3, num, flag, fromClient);
+								}
+							}
 							else if (this.myBullet.bulletType == bulletStatus.FireExtinguisher)
 							{
 								if (!this.myBullet.doingFakeHit && !fromClient)
@@ -1021,7 +1057,7 @@ public class BulletHitbox : MonoBehaviour
 									this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
 								}
 							}
-							if (this.myBullet.bulletType != bulletStatus.Fire && (!agent3.dead || this.myBullet.bulletType != bulletStatus.FireExtinguisher))
+							if (this.myBullet.bulletType != bulletStatus.Fire && (!agent3.dead || this.myBullet.bulletType != bulletStatus.FireExtinguisher) && this.myBullet.bulletType != bulletStatus.ResearchGun)
 							{
 								this.DestroyBullet(hitObject);
 							}
@@ -1057,7 +1093,7 @@ public class BulletHitbox : MonoBehaviour
 				else if (hitObject.CompareTag("ItemImage"))
 				{
 					Item item = hitObject.GetComponent<ItemHitbox>().item;
-					if (this.myBullet.bulletType == bulletStatus.LeafBlower || ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball) && item.invItem.canCatchFire))
+					if (this.myBullet.bulletType == bulletStatus.LeafBlower || ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || this.myBullet.bulletType == bulletStatus.ResearchGun) && item.invItem.canCatchFire))
 					{
 						if (!this.gc.serverPlayer && !flag)
 						{

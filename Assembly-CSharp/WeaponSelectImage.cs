@@ -242,7 +242,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 			this.canvasGroup.alpha = 1f - Mathf.Abs(this.tr.localPosition.x) * num;
 			if (this.isActive && this.item != null)
 			{
-				if (this.item.invItemName == "Fist")
+				if (this.item.noCountText)
 				{
 					this.myText.text = string.Empty;
 				}

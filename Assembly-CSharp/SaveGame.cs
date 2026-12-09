@@ -91,6 +91,13 @@ public class SaveGame : MonoBehaviour
 		invItem.isArmor = myItem.isArmor;
 		invItem.isArmorHead = myItem.isArmorHead;
 		invItem.questItem = myItem.questItem;
+		try
+		{
+			invItem.questItemCanBuy = myItem.questItemCanBuy;
+		}
+		catch
+		{
+		}
 		invItem.permanentHeadPiece = myItem.permanentHeadPiece;
 		invItem.behindHair = myItem.behindHair;
 		invItem.cantShowHair = myItem.cantShowHair;
@@ -118,6 +125,7 @@ public class SaveGame : MonoBehaviour
 		invItem.isKey = myItem.isKey;
 		invItem.isSafeCombination = myItem.isSafeCombination;
 		invItem.notInLoadoutMachine = myItem.notInLoadoutMachine;
+		invItem.noCountText = myItem.noCountText;
 		invItem.rechargeAmount = myItem.rechargeAmount;
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.identifiedContents = myItem.identifiedContents;
@@ -231,6 +239,13 @@ public class SaveGame : MonoBehaviour
 		invItemLight.isArmor = myItem.isArmor;
 		invItemLight.isArmorHead = myItem.isArmorHead;
 		invItemLight.questItem = myItem.questItem;
+		try
+		{
+			invItemLight.questItemCanBuy = myItem.questItemCanBuy;
+		}
+		catch
+		{
+		}
 		invItemLight.permanentHeadPiece = myItem.permanentHeadPiece;
 		invItemLight.behindHair = myItem.behindHair;
 		invItemLight.cantShowHair = myItem.cantShowHair;
@@ -260,6 +275,13 @@ public class SaveGame : MonoBehaviour
 		try
 		{
 			invItemLight.notInLoadoutMachine = myItem.notInLoadoutMachine;
+		}
+		catch
+		{
+		}
+		try
+		{
+			invItemLight.noCountText = myItem.noCountText;
 		}
 		catch
 		{
@@ -363,7 +385,7 @@ public class SaveGame : MonoBehaviour
 				string text2 = Application.persistentDataPath;
 				if (!this.gc.consoleVersion)
 				{
-					if (this.gc.usingMyDocuments)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
@@ -409,7 +431,7 @@ public class SaveGame : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion)
 			{
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
@@ -471,7 +493,7 @@ public class SaveGame : MonoBehaviour
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
@@ -511,7 +533,7 @@ public class SaveGame : MonoBehaviour
 			else
 			{
 				string text2 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				}
@@ -583,7 +605,7 @@ public class SaveGame : MonoBehaviour
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
@@ -616,7 +638,7 @@ public class SaveGame : MonoBehaviour
 			else
 			{
 				string text2 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				}
@@ -637,7 +659,7 @@ public class SaveGame : MonoBehaviour
 			else
 			{
 				string text3 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				}
@@ -671,7 +693,7 @@ public class SaveGame : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion)
 			{
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
@@ -939,7 +961,7 @@ public class SaveGame : MonoBehaviour
 		else
 		{
 			string text3 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
@@ -980,7 +1002,7 @@ public class SaveGame : MonoBehaviour
 				else
 				{
 					string text3 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
 						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					}
@@ -1239,7 +1261,7 @@ public class SaveGame : MonoBehaviour
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
@@ -1275,7 +1297,7 @@ public class SaveGame : MonoBehaviour
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					}

@@ -298,7 +298,7 @@ public class Unlocks : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion)
 			{
-				if (this.gc.usingMyDocuments)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
@@ -391,6 +391,7 @@ public class Unlocks : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 28");
 		this.buildsToBeCleared.Add("Free 31");
 		this.buildsToBeCleared.Add("Free 36");
+		this.buildsToBeCleared.Add("Free 52");
 		this.resetCertainAbilities.Add("Alpha 29");
 		this.resetCertainAbilities.Add("Alpha 29b");
 		this.resetCertainAbilities.Add("Alpha 29c");
@@ -424,7 +425,7 @@ public class Unlocks : MonoBehaviour
 		else
 		{
 			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
@@ -461,7 +462,7 @@ public class Unlocks : MonoBehaviour
 				else
 				{
 					string text2 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					}
@@ -548,7 +549,7 @@ public class Unlocks : MonoBehaviour
 				else
 				{
 					string text3 = Application.persistentDataPath;
-					if (this.gc.usingMyDocuments)
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
 						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 					}
@@ -577,7 +578,7 @@ public class Unlocks : MonoBehaviour
 		else
 		{
 			string text = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments)
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}

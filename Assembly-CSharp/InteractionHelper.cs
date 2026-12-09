@@ -802,7 +802,7 @@ public class InteractionHelper : MonoBehaviour
 						{
 							if (objectReal != null)
 							{
-								if (objectReal.objectName != "Elevator")
+								if (objectReal.objectName != "Elevator" && objectReal.objectName != "Podium")
 								{
 									this.agent.SayDialogue("CantInteract");
 									flag4 = false;

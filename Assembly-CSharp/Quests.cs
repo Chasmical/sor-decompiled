@@ -48,6 +48,8 @@ public class Quests : MonoBehaviour
 
 	public bool secretWerewolfAssigned;
 
+	public bool createdAssassinTargets;
+
 	public QuestSheet questSheet;
 
 	public int questTriesTotal;
@@ -202,13 +204,21 @@ public class Quests : MonoBehaviour
 							for (int j = 0; j < this.gc.agentList.Count; j++)
 							{
 								Agent agent3 = this.gc.agentList[j];
-								if (agent3.gang != 0 && ((agent3.agentName == "Musician" && flag5) || (agent3.agentName == "Mafia" && flag6) || (agent3.agentName == "Gangbanger" && flag6) || (agent3.agentName == "GangbangerB" && flag6)))
+								if (agent3.gang != 0 && !agent3.isBigQuestObject && ((agent3.agentName == "Musician" && flag5) || (agent3.agentName == "Mafia" && flag6) || (agent3.agentName == "Gangbanger" && flag6) || (agent3.agentName == "GangbangerB" && flag6)))
 								{
 									bool flag7 = true;
 									for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 									{
 										Agent agent4 = this.gc.playerAgentList[k];
 										if ((agent3.agentName == "Mafia" || agent3.agentName == "Gangbanger" || agent3.agentName == "GangbangerB") && agent4.agentName == agent3.agentName)
+										{
+											flag7 = false;
+										}
+									}
+									for (int l = 0; l < this.gc.agentList.Count; l++)
+									{
+										Agent agent5 = this.gc.agentList[l];
+										if (agent5.gang == agent3.gang && agent5.isBigQuestObject)
 										{
 											flag7 = false;
 										}
@@ -237,9 +247,9 @@ public class Quests : MonoBehaviour
 										if (agent2.prisoner > 0 && agent2.ownerID == 0)
 										{
 											bool flag8 = false;
-											for (int l = 0; l < this.gc.agentList.Count; l++)
+											for (int m = 0; m < this.gc.agentList.Count; m++)
 											{
-												if (this.gc.agentList[l].startingChunk == agent2.startingChunk && this.gc.agentList[l].prisoner > 0 && this.gc.agentList[l].prisoner != agent2.prisoner)
+												if (this.gc.agentList[m].startingChunk == agent2.startingChunk && this.gc.agentList[m].prisoner > 0 && this.gc.agentList[m].prisoner != agent2.prisoner)
 												{
 													flag8 = true;
 													break;
@@ -259,9 +269,9 @@ public class Quests : MonoBehaviour
 													list.Add("PrisonBreak");
 												}
 												bool flag9 = true;
-												for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+												for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[m]) == "Hateful")
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[n]) == "Hateful")
 													{
 														flag9 = false;
 													}
@@ -279,9 +289,9 @@ public class Quests : MonoBehaviour
 													}
 												}
 												bool flag10 = true;
-												for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+												for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[n]) == "Aligned" || ((this.gc.playerAgentList[n].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[n].agentName == agent2.agentName))
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[num5]) == "Aligned" || ((this.gc.playerAgentList[num5].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num5].agentName == agent2.agentName))
 													{
 														flag10 = false;
 													}
@@ -302,9 +312,9 @@ public class Quests : MonoBehaviour
 													text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
 												}
 												bool flag11 = true;
-												for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+												for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[num5]) == "Hateful")
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[num6]) == "Hateful")
 													{
 														flag11 = false;
 													}
@@ -323,9 +333,9 @@ public class Quests : MonoBehaviour
 													}
 												}
 												bool flag12 = true;
-												for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
+												for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[num6]) == "Aligned" || ((this.gc.playerAgentList[num6].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num6].agentName == agent2.agentName))
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[num7]) == "Aligned" || ((this.gc.playerAgentList[num7].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num7].agentName == agent2.agentName))
 													{
 														flag12 = false;
 													}
@@ -353,14 +363,14 @@ public class Quests : MonoBehaviour
 										else
 										{
 											bool flag13 = false;
-											int num7 = 0;
+											int num8 = 0;
 											do
 											{
 												text = this.gc.Choose<string>("Kill", "KillAll", new string[] { "KillAll", "KillAndRetrieve" });
 												bool flag14 = true;
-												for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
+												for (int num9 = 0; num9 < this.gc.playerAgentList.Count; num9++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[num8]) == "Aligned" || ((this.gc.playerAgentList[num8].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num8].agentName == agent2.agentName))
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[num9]) == "Aligned" || ((this.gc.playerAgentList[num9].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num9].agentName == agent2.agentName))
 													{
 														flag14 = false;
 													}
@@ -384,15 +394,15 @@ public class Quests : MonoBehaviour
 												}
 												if (agent2.ownerID != 0)
 												{
-													for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+													for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 													{
-														Agent agent5 = this.gc.agentList[num9];
-														if (agent2 != agent5 && agent2.startingChunk == agent5.startingChunk && agent2.ownerID == agent5.ownerID && agent2.agentName != "Bouncer" && agent2.agentName != "Guard" && agent5.agentName != "Bouncer" && agent5.agentName != "Guard")
+														Agent agent6 = this.gc.agentList[num10];
+														if (agent2 != agent6 && agent2.startingChunk == agent6.startingChunk && agent2.ownerID == agent6.ownerID && agent2.agentName != "Bouncer" && agent2.agentName != "Guard" && agent6.agentName != "Bouncer" && agent6.agentName != "Guard")
 														{
 															bool flag15 = true;
-															for (int num10 = 0; num10 < this.gc.playerAgentList.Count; num10++)
+															for (int num11 = 0; num11 < this.gc.playerAgentList.Count; num11++)
 															{
-																if (agent2.relationships.GetRel(this.gc.playerAgentList[num10]) == "Aligned" || ((this.gc.playerAgentList[num10].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num10].agentName == agent2.agentName))
+																if (agent2.relationships.GetRel(this.gc.playerAgentList[num11]) == "Aligned" || ((this.gc.playerAgentList[num11].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num11].agentName == agent2.agentName))
 																{
 																	flag15 = false;
 																}
@@ -409,9 +419,9 @@ public class Quests : MonoBehaviour
 														}
 													}
 												}
-												num7++;
+												num8++;
 											}
-											while (!flag13 && num7 < 100);
+											while (!flag13 && num8 < 100);
 										}
 									}
 								}
@@ -446,9 +456,9 @@ public class Quests : MonoBehaviour
 										}
 										else if (objectReal.usable)
 										{
-											for (int num11 = 0; num11 < this.gc.objectRealList.Count; num11++)
+											for (int num12 = 0; num12 < this.gc.objectRealList.Count; num12++)
 											{
-												ObjectReal objectReal5 = this.gc.objectRealList[num11];
+												ObjectReal objectReal5 = this.gc.objectRealList[num12];
 												if (objectReal != objectReal5 && objectReal.startingChunk == objectReal5.startingChunk && objectReal.objectName == objectReal5.objectName)
 												{
 													text = "UseAll";
@@ -469,9 +479,9 @@ public class Quests : MonoBehaviour
 											{
 												list.Add("Destroy");
 											}
-											for (int num12 = 0; num12 < this.gc.objectRealList.Count; num12++)
+											for (int num13 = 0; num13 < this.gc.objectRealList.Count; num13++)
 											{
-												ObjectReal objectReal6 = this.gc.objectRealList[num12];
+												ObjectReal objectReal6 = this.gc.objectRealList[num13];
 												if (objectReal != objectReal6 && objectReal.startingChunk == objectReal6.startingChunk && objectReal.objectName == objectReal6.objectName)
 												{
 													text = "DestroyAll";
@@ -489,15 +499,15 @@ public class Quests : MonoBehaviour
 							}
 							agent2 = null;
 							objectReal = null;
-							int num13 = 0;
+							int num14 = 0;
 							if (list.Count > 0)
 							{
 								do
 								{
 									text = list[global::UnityEngine.Random.Range(0, list.Count)];
-									num13++;
+									num14++;
 								}
-								while (num13 < 30 && this.levelQuestTypes.Contains(text));
+								while (num14 < 30 && this.levelQuestTypes.Contains(text));
 								this.levelQuestTypes.Add(text);
 								foreach (PlayfieldObject playfieldObject2 in this.chosenChunk.importantObjects)
 								{
@@ -527,11 +537,11 @@ public class Quests : MonoBehaviour
 						if (this.oneQuest == "MayorQuest")
 						{
 							text = "MayorQuest";
-							for (int num14 = 0; num14 < this.gc.agentList.Count; num14++)
+							for (int num15 = 0; num15 < this.gc.agentList.Count; num15++)
 							{
-								if (this.gc.agentList[num14].agentName == "Mayor")
+								if (this.gc.agentList[num15].agentName == "Mayor")
 								{
-									agent2 = this.gc.agentList[num14];
+									agent2 = this.gc.agentList[num15];
 									break;
 								}
 							}
@@ -539,7 +549,7 @@ public class Quests : MonoBehaviour
 						else if (this.oneQuest == "FindBombs")
 						{
 							text = "FindBombs";
-							int num15 = 0;
+							int num16 = 0;
 							foreach (Chunk chunk3 in this.gc.loadLevel.levelChunks)
 							{
 								if (chunk3.giveQuest > 0 && !chunk3.quested)
@@ -549,31 +559,31 @@ public class Quests : MonoBehaviour
 										ObjectReal value = keyValuePair.Value;
 										if (value.startingChunkReal == chunk3 && value.canSpill && this.gc.tileInfo.IsIndoors(value.tr.position) && value.objectName != "WasteBasket")
 										{
-											if (num15 == 0)
+											if (num16 == 0)
 											{
 												objectReal = value;
 											}
-											else if (num15 == 1)
+											else if (num16 == 1)
 											{
 												objectReal2 = value;
 											}
-											else if (num15 == 2)
+											else if (num16 == 2)
 											{
 												objectReal3 = value;
 											}
-											num15++;
+											num16++;
 											chunk3.quested = true;
 											break;
 										}
 									}
-									if (num15 == 3)
+									if (num16 == 3)
 									{
 										break;
 									}
 								}
 							}
-							int num16 = 0;
-							while (num15 < 3 && num16 < 5)
+							int num17 = 0;
+							while (num16 < 3 && num17 < 5)
 							{
 								foreach (Chunk chunk4 in this.gc.loadLevel.levelChunks)
 								{
@@ -584,60 +594,60 @@ public class Quests : MonoBehaviour
 											ObjectReal value2 = keyValuePair2.Value;
 											if (value2.startingChunkReal == chunk4 && value2.canSpill && this.gc.tileInfo.IsIndoors(value2.tr.position))
 											{
-												if (num15 == 0)
+												if (num16 == 0)
 												{
 													objectReal = value2;
 												}
-												else if (num15 == 1)
+												else if (num16 == 1)
 												{
 													objectReal2 = value2;
 												}
-												else if (num15 == 2)
+												else if (num16 == 2)
 												{
 													objectReal3 = value2;
 												}
-												num15++;
+												num16++;
 												chunk4.quested = true;
 												break;
 											}
 										}
-										if (num15 == 3)
+										if (num16 == 3)
 										{
 											break;
 										}
 									}
 								}
-								num16++;
+								num17++;
 							}
-							num16 = 0;
-							while (num15 < 3 && num16 < 5)
+							num17 = 0;
+							while (num16 < 3 && num17 < 5)
 							{
 								foreach (KeyValuePair<int, ObjectReal> keyValuePair3 in this.gc.chestDic)
 								{
 									ObjectReal value3 = keyValuePair3.Value;
 									if (value3.canSpill && value3 != objectReal && value3 != objectReal2 && value3 != objectReal3)
 									{
-										if (num15 == 0)
+										if (num16 == 0)
 										{
 											objectReal = value3;
 										}
-										else if (num15 == 1)
+										else if (num16 == 1)
 										{
 											objectReal2 = value3;
 										}
-										else if (num15 == 2)
+										else if (num16 == 2)
 										{
 											objectReal3 = value3;
 										}
-										num15++;
+										num16++;
 										break;
 									}
 								}
-								if (num15 == 3)
+								if (num16 == 3)
 								{
 									break;
 								}
-								num16++;
+								num17++;
 							}
 						}
 					}
@@ -892,10 +902,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1DB2:
+					IL_1E19:
 					num++;
 					continue;
-					goto IL_1DB2;
+					goto IL_1E19;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -2302,7 +2312,7 @@ public class Quests : MonoBehaviour
 		{
 			gameObject.name = markerType + " (" + newQuest.questType + ")";
 		}
-		else if (myObject.isBigQuestObject)
+		else if (myObject.isBigQuestObject && !myObject.noBigQuestMarker)
 		{
 			gameObject.name = "BigQuestTarget (" + myObject.objectName + ")";
 		}
@@ -2320,7 +2330,7 @@ public class Quests : MonoBehaviour
 			gameObject2.name = markerType + " (" + newQuest.questType + ")";
 			gameObject3.name = markerType + " (" + newQuest.questType + ")";
 		}
-		else if (myObject.isBigQuestObject)
+		else if (myObject.isBigQuestObject && !myObject.noBigQuestMarker)
 		{
 			gameObject2.name = "BigQuestTarget (" + myObject.objectName + ")";
 			gameObject3.name = "BigQuestTarget (" + myObject.objectName + ")";
@@ -2461,7 +2471,7 @@ public class Quests : MonoBehaviour
 		case "NonQuestObject":
 			component.NetworknonQuestObject = true;
 			myObject.nonQuestObjectMarker = component;
-			if (myObject.isBigQuestObject)
+			if (myObject.isBigQuestObject && !myObject.noBigQuestMarker)
 			{
 				component2.bigQuest = myObject.bigQuestType;
 				component3.bigQuest = myObject.bigQuestType;
@@ -2480,7 +2490,7 @@ public class Quests : MonoBehaviour
 		case "NonQuestAgent":
 			component.NetworknonQuestAgent = true;
 			myObject.nonQuestObjectMarker = component;
-			if (myObject.isBigQuestObject)
+			if (myObject.isBigQuestObject && !myObject.noBigQuestMarker)
 			{
 				component2.bigQuest = myObject.bigQuestType;
 				component3.bigQuest = myObject.bigQuestType;
@@ -3472,7 +3482,7 @@ public class Quests : MonoBehaviour
 			case "MayorQuest":
 			{
 				Agent agent = (Agent)quest.questTarget1;
-				if (agent.dead && (!agent.resurrect || agent.zombified) && !agent.teleporting && quest.triggerPoint == 0)
+				if ((agent.dead || agent.inventory.equippedArmorHead == null) && (!agent.resurrect || agent.zombified) && !agent.teleporting && quest.triggerPoint == 0)
 				{
 					quest.triggerPoint = 1;
 					bool flag6 = false;
@@ -3505,6 +3515,10 @@ public class Quests : MonoBehaviour
 					if (agent.questObjectMarker != null)
 					{
 						global::UnityEngine.Object.Destroy(agent.questObjectMarker.gameObject);
+						if (this.gc.serverPlayer && this.gc.multiplayerMode)
+						{
+							this.gc.playerAgent.objectMult.CallRpcDestroyQuestMarker(agent.objectNetID);
+						}
 					}
 				}
 				else if (this.gc.playerAgent.inventory.HasItem(quest.questTargetName1) && quest.triggerPoint < 2)
@@ -4452,7 +4466,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_3061:
+			IL_30AE:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -4485,7 +4499,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_3061;
+			goto IL_30AE;
 		}
 	}
 
@@ -4730,234 +4744,342 @@ public class Quests : MonoBehaviour
 			if ((agent.localPlayer || this.gc.serverPlayer) && this.CanHaveBigQuest(agent.agentName))
 			{
 				string bigQuest = agent.bigQuest;
-				if (bigQuest != null)
+				switch (bigQuest)
 				{
-					if (bigQuest == "Gangbanger")
+				case "Gangbanger":
+					if (myObject.objectName == "GangbangerB")
 					{
-						if (myObject.objectName == "GangbangerB")
+						Agent agent2 = (Agent)myObject;
+						if (agent2.isPlayer == 0)
 						{
-							Agent agent2 = (Agent)myObject;
-							if (agent2.isPlayer == 0)
-							{
-								if (!this.bigQuestObjectList.Contains(myObject))
-								{
-									this.bigQuestObjectList.Add(myObject);
-								}
-								if (!agent.localPlayer)
-								{
-									myObject.noBigQuestMarker = true;
-								}
-								myObject.isBigQuestObject = true;
-								myObject.bigQuestType = agent.bigQuest;
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
-								for (int j = 0; j < this.gc.playerAgentList.Count; j++)
-								{
-									if (this.gc.playerAgentList[j].bigQuest == agent.bigQuest)
-									{
-										this.gc.playerAgentList[j].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
-									}
-								}
-								return true;
-							}
-						}
-						goto IL_07F2;
-					}
-					if (bigQuest == "Gorilla")
-					{
-						if (myObject.objectName == "Gorilla")
-						{
-							Agent agent3 = (Agent)myObject;
-							if (agent3.prisoner != 0 && agent3.isPlayer == 0)
-							{
-								if (!this.bigQuestObjectList.Contains(myObject))
-								{
-									this.bigQuestObjectList.Add(myObject);
-								}
-								if (!agent.localPlayer)
-								{
-									myObject.noBigQuestMarker = true;
-								}
-								myObject.isBigQuestObject = true;
-								myObject.bigQuestType = agent.bigQuest;
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
-								if (this.gc.serverPlayer && this.gc.multiplayerMode)
-								{
-									for (int k = 0; k < this.gc.playerAgentList.Count; k++)
-									{
-										if (this.gc.playerAgentList[k].bigQuest == agent.bigQuest)
-										{
-											this.gc.playerAgentList[k].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
-										}
-									}
-								}
-								return true;
-							}
-						}
-						goto IL_07F2;
-					}
-					if (!(bigQuest == "Thief"))
-					{
-						if (!(bigQuest == "Athlete"))
-						{
-							if (!(bigQuest == "Soldier"))
-							{
-								if (bigQuest == string.Empty)
-								{
-									goto IL_07F2;
-								}
-							}
-							else
-							{
-								if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && myObject.startingChunkRealDescription != "MilitaryOutpost")
-								{
-									ObjectReal objectReal = (ObjectReal)myObject;
-									if (!this.bigQuestObjectList.Contains(myObject))
-									{
-										this.bigQuestObjectList.Add(myObject);
-									}
-									if (!agent.localPlayer)
-									{
-										myObject.noBigQuestMarker = true;
-									}
-									myObject.isBigQuestObject = true;
-									myObject.bigQuestType = agent.bigQuest;
-									agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
-									if (this.gc.serverPlayer && this.gc.multiplayerMode)
-									{
-										for (int l = 0; l < this.gc.playerAgentList.Count; l++)
-										{
-											if (this.gc.playerAgentList[l].bigQuest == agent.bigQuest)
-											{
-												this.gc.playerAgentList[l].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
-											}
-										}
-									}
-									return true;
-								}
-								goto IL_07F2;
-							}
-						}
-						else
-						{
-							if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
-							{
-								List<string> list = new List<string>();
-								List<int> list2 = new List<int>();
-								for (int m = 0; m < this.gc.objectRealList.Count; m++)
-								{
-									ObjectReal objectReal2 = this.gc.objectRealList[m];
-									if (objectReal2.breakForAthleteQuest)
-									{
-										if (!list.Contains(objectReal2.objectName))
-										{
-											list.Add(objectReal2.objectName);
-											list2.Add(1);
-										}
-										else
-										{
-											for (int n = 0; n < list.Count; n++)
-											{
-												if (list[n] == objectReal2.objectName)
-												{
-													List<int> list3;
-													int num;
-													(list3 = list2)[num = n] = list3[num] + 1;
-												}
-											}
-										}
-									}
-								}
-								if (list.Count > 0)
-								{
-									bool flag = false;
-									int num2 = 0;
-									do
-									{
-										int num3 = global::UnityEngine.Random.Range(0, list.Count);
-										agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[global::UnityEngine.Random.Range(0, list.Count)];
-										if (list2[num3] >= 3 && list2[num3] <= 12)
-										{
-											flag = true;
-										}
-										num2++;
-									}
-									while (!flag && num2 < 100);
-									if (!flag)
-									{
-										num2 = 0;
-										do
-										{
-											int num4 = global::UnityEngine.Random.Range(0, list.Count);
-											agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[global::UnityEngine.Random.Range(0, list.Count)];
-											if (list2[num4] >= 2 && list2[num4] <= 16)
-											{
-												flag = true;
-											}
-											num2++;
-										}
-										while (!flag && num2 < 100);
-										if (!flag)
-										{
-											num2 = 0;
-											do
-											{
-												int num5 = global::UnityEngine.Random.Range(0, list.Count);
-												agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[global::UnityEngine.Random.Range(0, list.Count)];
-												if (list2[num5] >= 1)
-												{
-													flag = true;
-												}
-												num2++;
-											}
-											while (!flag && num2 < 100);
-										}
-									}
-								}
-							}
-							if (myObject.objectName == agent.objectMultExtraVars.bigQuestTarget1 && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty)
-							{
-								ObjectReal objectReal3 = (ObjectReal)myObject;
-								if (!this.bigQuestObjectList.Contains(myObject))
-								{
-									this.bigQuestObjectList.Add(myObject);
-								}
-								if (!agent.localPlayer)
-								{
-									myObject.noBigQuestMarker = true;
-								}
-								myObject.isBigQuestObject = true;
-								myObject.bigQuestType = agent.bigQuest;
-								return true;
-							}
-							goto IL_07F2;
-						}
-					}
-					else
-					{
-						if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
-						{
-							ObjectReal objectReal4 = (ObjectReal)myObject;
 							if (!this.bigQuestObjectList.Contains(myObject))
 							{
 								this.bigQuestObjectList.Add(myObject);
 							}
+							if (!agent.localPlayer)
+							{
+								myObject.noBigQuestMarker = true;
+							}
 							myObject.isBigQuestObject = true;
 							myObject.bigQuestType = agent.bigQuest;
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+							for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+							{
+								if (this.gc.playerAgentList[j].bigQuest == agent.bigQuest)
+								{
+									this.gc.playerAgentList[j].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+								}
+							}
+							return true;
+						}
+					}
+					goto IL_0CE1;
+				case "GangbangerB":
+					if (myObject.objectName == "Gangbanger")
+					{
+						Agent agent3 = (Agent)myObject;
+						if (agent3.isPlayer == 0)
+						{
+							if (!this.bigQuestObjectList.Contains(myObject))
+							{
+								this.bigQuestObjectList.Add(myObject);
+							}
+							if (!agent.localPlayer)
+							{
+								myObject.noBigQuestMarker = true;
+							}
+							myObject.isBigQuestObject = true;
+							myObject.bigQuestType = agent.bigQuest;
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+							for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+							{
+								if (this.gc.playerAgentList[k].bigQuest == agent.bigQuest)
+								{
+									this.gc.playerAgentList[k].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+								}
+							}
+							return true;
+						}
+					}
+					goto IL_0CE1;
+				case "Gorilla":
+					if (myObject.objectName == "Gorilla")
+					{
+						Agent agent4 = (Agent)myObject;
+						if (agent4.prisoner != 0 && agent4.isPlayer == 0)
+						{
+							if (!this.bigQuestObjectList.Contains(myObject))
+							{
+								this.bigQuestObjectList.Add(myObject);
+							}
+							if (!agent.localPlayer)
+							{
+								myObject.noBigQuestMarker = true;
+							}
+							myObject.isBigQuestObject = true;
+							myObject.bigQuestType = agent.bigQuest;
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
 							if (this.gc.serverPlayer && this.gc.multiplayerMode)
 							{
-								for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
+								for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 								{
-									if (this.gc.playerAgentList[num6].bigQuest == agent.bigQuest)
+									if (this.gc.playerAgentList[l].bigQuest == agent.bigQuest)
 									{
-										this.gc.playerAgentList[num6].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+										this.gc.playerAgentList[l].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
 									}
 								}
 							}
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
 							return true;
 						}
-						goto IL_07F2;
 					}
+					goto IL_0CE1;
+				case "Thief":
+					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
+					{
+						ObjectReal objectReal = (ObjectReal)myObject;
+						if (!this.bigQuestObjectList.Contains(myObject))
+						{
+							this.bigQuestObjectList.Add(myObject);
+						}
+						myObject.isBigQuestObject = true;
+						myObject.bigQuestType = agent.bigQuest;
+						if (this.gc.serverPlayer && this.gc.multiplayerMode)
+						{
+							for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+							{
+								if (this.gc.playerAgentList[m].bigQuest == agent.bigQuest)
+								{
+									this.gc.playerAgentList[m].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+								}
+							}
+						}
+						agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+						return true;
+					}
+					goto IL_0CE1;
+				case "Athlete":
+					if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
+					{
+						List<string> list = new List<string>();
+						List<int> list2 = new List<int>();
+						for (int n = 0; n < this.gc.objectRealList.Count; n++)
+						{
+							ObjectReal objectReal2 = this.gc.objectRealList[n];
+							if (objectReal2.breakForAthleteQuest)
+							{
+								if (!list.Contains(objectReal2.objectName))
+								{
+									list.Add(objectReal2.objectName);
+									list2.Add(1);
+								}
+								else
+								{
+									for (int num2 = 0; num2 < list.Count; num2++)
+									{
+										if (list[num2] == objectReal2.objectName)
+										{
+											int num;
+											List<int> list3;
+											(list3 = list2)[num = num2] = list3[num] + 1;
+										}
+									}
+								}
+							}
+						}
+						if (list.Count > 0)
+						{
+							bool flag = false;
+							int num3 = 0;
+							do
+							{
+								int num4 = global::UnityEngine.Random.Range(0, list.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[global::UnityEngine.Random.Range(0, list.Count)];
+								if (list2[num4] >= 3 && list2[num4] <= 12)
+								{
+									flag = true;
+								}
+								num3++;
+							}
+							while (!flag && num3 < 100);
+							if (!flag)
+							{
+								num3 = 0;
+								do
+								{
+									int num5 = global::UnityEngine.Random.Range(0, list.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[global::UnityEngine.Random.Range(0, list.Count)];
+									if (list2[num5] >= 2 && list2[num5] <= 16)
+									{
+										flag = true;
+									}
+									num3++;
+								}
+								while (!flag && num3 < 100);
+								if (!flag)
+								{
+									num3 = 0;
+									do
+									{
+										int num6 = global::UnityEngine.Random.Range(0, list.Count);
+										agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[global::UnityEngine.Random.Range(0, list.Count)];
+										if (list2[num6] >= 1)
+										{
+											flag = true;
+										}
+										num3++;
+									}
+									while (!flag && num3 < 100);
+								}
+							}
+						}
+					}
+					if (myObject.objectName == agent.objectMultExtraVars.bigQuestTarget1 && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty)
+					{
+						ObjectReal objectReal3 = (ObjectReal)myObject;
+						if (!this.bigQuestObjectList.Contains(myObject))
+						{
+							this.bigQuestObjectList.Add(myObject);
+						}
+						if (!agent.localPlayer)
+						{
+							myObject.noBigQuestMarker = true;
+						}
+						myObject.isBigQuestObject = true;
+						myObject.bigQuestType = agent.bigQuest;
+						return true;
+					}
+					goto IL_0CE1;
+				case "Soldier":
+					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && myObject.startingChunkRealDescription != "MilitaryOutpost")
+					{
+						ObjectReal objectReal4 = (ObjectReal)myObject;
+						if (!this.bigQuestObjectList.Contains(myObject))
+						{
+							this.bigQuestObjectList.Add(myObject);
+						}
+						if (!agent.localPlayer)
+						{
+							myObject.noBigQuestMarker = true;
+						}
+						myObject.isBigQuestObject = true;
+						myObject.bigQuestType = agent.bigQuest;
+						agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+						if (this.gc.serverPlayer && this.gc.multiplayerMode)
+						{
+							for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+							{
+								if (this.gc.playerAgentList[num7].bigQuest == agent.bigQuest)
+								{
+									this.gc.playerAgentList[num7].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+								}
+							}
+						}
+						return true;
+					}
+					goto IL_0CE1;
+				case "Vampire":
+				{
+					List<Agent> list4 = new List<Agent>();
+					if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer && !this.gc.loadLevel.setSecretWerewolf)
+					{
+						for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
+						{
+							Agent agent5 = this.gc.agentList[num8];
+							if (agent5.isPlayer == 0 && !agent5.dead && !agent5.objectAgent && !agent5.ghost && !agent5.inhuman && !agent5.usesNewHead && !agent5.QuestInvolvementFull())
+							{
+								list4.Add(agent5);
+							}
+						}
+						int num9 = global::UnityEngine.Random.Range(0, list4.Count);
+						Agent agent6 = list4[num9];
+						agent6.objectMultExtraVars.NetworksecretWerewolf = true;
+						agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+						if (!this.bigQuestObjectList.Contains(agent6))
+						{
+							this.bigQuestObjectList.Add(agent6);
+						}
+						if (!agent.localPlayer)
+						{
+							agent6.noBigQuestMarker = true;
+						}
+						agent6.isBigQuestObject = true;
+						agent6.bigQuestType = agent.bigQuest;
+						agent6.noBigQuestMarker = true;
+						this.gc.loadLevel.setSecretWerewolf = true;
+					}
+					if (myObject.isAgent)
+					{
+						Agent agent7 = (Agent)myObject;
+						if (agent7.objectMultExtraVars.secretWerewolf)
+						{
+							return true;
+						}
+					}
+					goto IL_0CE1;
+				}
+				case "Assassin":
+					if (myObject.isAgent)
+					{
+						if (myObject.objectMultExtraVars.assassinTarget)
+						{
+							Agent agent8 = (Agent)myObject;
+							if (agent8.isPlayer == 0)
+							{
+								if (!this.bigQuestObjectList.Contains(myObject))
+								{
+									this.bigQuestObjectList.Add(myObject);
+								}
+								if (!agent.localPlayer)
+								{
+									myObject.noBigQuestMarker = true;
+								}
+								myObject.isBigQuestObject = true;
+								myObject.bigQuestType = agent.bigQuest;
+								myObject.showBigQuestMarker = true;
+								myObject.bigQuestMarkerAlwaysSeen = true;
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+								for (int num10 = 0; num10 < this.gc.playerAgentList.Count; num10++)
+								{
+									if (this.gc.playerAgentList[num10].bigQuest == agent.bigQuest)
+									{
+										this.gc.playerAgentList[num10].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+									}
+								}
+								return true;
+							}
+						}
+						else if (myObject.objectMultExtraVars.assassinTargetExtra)
+						{
+							Agent agent9 = (Agent)myObject;
+							if (agent9.isPlayer == 0)
+							{
+								if (!this.bigQuestObjectList.Contains(myObject))
+								{
+									this.bigQuestObjectList.Add(myObject);
+								}
+								if (!agent.localPlayer)
+								{
+									myObject.noBigQuestMarker = true;
+								}
+								myObject.isBigQuestObject = true;
+								myObject.bigQuestType = agent.bigQuest;
+								myObject.showBigQuestMarker = true;
+								myObject.bigQuestMarkerAlwaysSeen = true;
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+								for (int num11 = 0; num11 < this.gc.playerAgentList.Count; num11++)
+								{
+									if (this.gc.playerAgentList[num11].bigQuest == agent.bigQuest)
+									{
+										this.gc.playerAgentList[num11].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+									}
+								}
+								return true;
+							}
+						}
+					}
+					goto IL_0CE1;
+
+					goto IL_0CE1;
 				}
 				if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
 				{
@@ -4965,7 +5087,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_07F2:;
+			IL_0CE1:;
 		}
 		return false;
 	}
@@ -4977,6 +5099,12 @@ public class Quests : MonoBehaviour
 		switch (bigQuest)
 		{
 		case "Gangbanger":
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal)
+			{
+				return true;
+			}
+			break;
+		case "GangbangerB":
 			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal)
 			{
 				return true;
@@ -5008,14 +5136,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Businessman":
-			if ((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9))
-			{
-				if (!myPlayer.statusEffects.hasTrait("Addict"))
-				{
-					return true;
-				}
-			}
-			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= 1)
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount < 2)
 			{
 				return true;
 			}
@@ -5086,7 +5207,44 @@ public class Quests : MonoBehaviour
 				return true;
 			}
 			break;
+		case "Vampire":
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal)
+			{
+				return true;
+			}
+			break;
+		case "Hobo":
+			if ((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9))
+			{
+				if (myPlayer.agentName == "UpperCruster")
+				{
+					return true;
+				}
+			}
+			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= 50)
+			{
+				return true;
+			}
+			break;
 		case "Cannibal":
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			{
+				return true;
+			}
+			break;
+		case "Shopkeeper":
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			{
+				return true;
+			}
+			break;
+		case "Assassin":
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal)
+			{
+				return true;
+			}
+			break;
+		case "Scientist":
 			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
 			{
 				return true;
@@ -5109,6 +5267,12 @@ public class Quests : MonoBehaviour
 		switch (bigQuest)
 		{
 		case "Gangbanger":
+			if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
+			{
+				return true;
+			}
+			break;
+		case "GangbangerB":
 			if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
 			{
 				return true;
@@ -5154,21 +5318,14 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Businessman":
-			if ((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9))
+			if (flag)
 			{
-				if (!ignoreFloor)
-				{
-					if (!myPlayer.statusEffects.hasTrait("Addict"))
-					{
-						return true;
-					}
-				}
-				else if (this.FinalFloorsRunCheck(myPlayer))
+				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 4 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
 				{
 					return true;
 				}
 			}
-			else if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
+			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 6 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
 			{
 				return true;
 			}
@@ -5239,7 +5396,51 @@ public class Quests : MonoBehaviour
 				return true;
 			}
 			break;
+		case "Vampire":
+			if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
+			{
+				return true;
+			}
+			break;
+		case "Hobo":
+			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
+			{
+				if (myPlayer.agentName == "UpperCruster")
+				{
+					return true;
+				}
+			}
+			else if (flag)
+			{
+				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] >= 100)
+				{
+					return true;
+				}
+			}
+			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] >= 150)
+			{
+				return true;
+			}
+			break;
 		case "Cannibal":
+			if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
+			{
+				return true;
+			}
+			break;
+		case "Shopkeeper":
+			if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
+			{
+				return true;
+			}
+			break;
+		case "Assassin":
+			if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
+			{
+				return true;
+			}
+			break;
+		case "Scientist":
 			if (this.standardThemeCheck(myPlayer) && this.CheckIfBigQuestCompleteFloor(myPlayer))
 			{
 				return true;
@@ -5271,6 +5472,8 @@ public class Quests : MonoBehaviour
 		switch (bigQuest)
 		{
 		case "Gangbanger":
+			return this.StandardRunCheck(myPlayer);
+		case "GangbangerB":
 			return this.StandardRunCheck(myPlayer);
 		case "Zombie":
 			return this.StandardRunCheck(myPlayer);
@@ -5308,18 +5511,14 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Businessman":
-			if ((flag || this.gc.sessionDataBig.curLevel < 13) && (!flag || this.gc.sessionDataBig.curLevel < 9))
+			if (flag)
 			{
-				return this.StandardRunCheck(myPlayer);
-			}
-			if (!ignoreFloor)
-			{
-				if (!myPlayer.statusEffects.hasTrait("Addict"))
+				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 20 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
 				{
 					return true;
 				}
 			}
-			else if (this.FinalFloorsRunCheck(myPlayer))
+			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 30 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
 			{
 				return true;
 			}
@@ -5346,7 +5545,35 @@ public class Quests : MonoBehaviour
 			return this.StandardRunCheck(myPlayer);
 		case "Soldier":
 			return this.StandardRunCheck(myPlayer);
+		case "Vampire":
+			return this.StandardRunCheck(myPlayer);
+		case "Hobo":
+			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
+			{
+				if (myPlayer.agentName == "UpperCruster")
+				{
+					return true;
+				}
+			}
+			else if (flag)
+			{
+				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 500)
+				{
+					return true;
+				}
+			}
+			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 750)
+			{
+				return true;
+			}
+			break;
 		case "Cannibal":
+			return this.StandardRunCheck(myPlayer);
+		case "Shopkeeper":
+			return this.StandardRunCheck(myPlayer);
+		case "Assassin":
+			return this.StandardRunCheck(myPlayer);
+		case "Scientist":
 			return this.StandardRunCheck(myPlayer);
 		}
 		return false;
@@ -5416,71 +5643,14 @@ public class Quests : MonoBehaviour
 				array[i] = true;
 				break;
 			case "Businessman":
-				if (agent.objectMultExtraVars.bigQuestObjectCountTotal == 999 || agent.objectMultExtraVars.bigQuestObjectCountTotal == 0)
-				{
-					agent.bigQuestObjectCountTotalTemp = agent.objectMultExtraVars.bigQuestObjectCountTotal;
-				}
-				else
-				{
-					agent.bigQuestObjectCountTotalTemp = 100;
-				}
 				array[i] = true;
-				this.bigQuestUpdateTimer[i]++;
-				if (this.bigQuestUpdateTimer[i] >= 10)
-				{
-					this.bigQuestUpdateTimer[i] = 0;
-					bool flag = false;
-					bool flag2 = false;
-					agent.bigQuestObjectCountTotalTemp = 0;
-					if (this.gc.loadCompleteEarly && !this.CheckIfBigQuestCompleteFloor(agent))
-					{
-						for (int k = 0; k < this.gc.objectRealListWithDestroyed.Count; k++)
-						{
-							if (this.gc.objectRealListWithDestroyed[k].objectName == "ATMMachine")
-							{
-								flag2 = true;
-								agent.bigQuestObjectCountTotalTemp = 100;
-								if (!this.gc.objectRealListWithDestroyed[k].destroyed)
-								{
-									flag = true;
-									break;
-								}
-							}
-						}
-						if (!flag)
-						{
-							for (int l = 0; l < this.gc.agentList.Count; l++)
-							{
-								Agent agent3 = this.gc.agentList[l];
-								if (agent3.agentName == "Doctor" || (agent3.agentName == "Clerk" && agent3.startingChunkRealDescription == "Bank"))
-								{
-									flag2 = true;
-									agent.bigQuestObjectCountTotalTemp = 100;
-									if (!agent3.dead || (agent3.resurrect && !agent3.zombified) || agent3.teleporting)
-									{
-										flag = true;
-										break;
-									}
-								}
-							}
-						}
-					}
-					if (this.CheckIfBigQuestCompleteFloor(agent))
-					{
-						agent.bigQuestObjectCountTotalTemp = 1;
-					}
-					else if (!flag && flag2)
-					{
-						agent.bigQuestObjectCountTotalTemp = 999;
-					}
-				}
 				break;
 			case "ShapeShifter":
 			{
 				array[i] = true;
 				array2[i] = true;
 				this.bigQuestUpdateTimer[i]++;
-				bool flag3 = false;
+				bool flag = false;
 				if (this.bigQuestUpdateTimer[i] >= 10)
 				{
 					this.bigQuestUpdateTimer[i] = 0;
@@ -5488,29 +5658,29 @@ public class Quests : MonoBehaviour
 					{
 						int num4 = 0;
 						int num5 = 0;
-						for (int m = 0; m < this.gc.agentList.Count; m++)
+						for (int k = 0; k < this.gc.agentList.Count; k++)
 						{
-							Agent agent4 = this.gc.agentList[m];
-							if (agent4.agentName == agent.objectMultExtraVars.bigQuestTarget1)
+							Agent agent3 = this.gc.agentList[k];
+							if (agent3.agentName == agent.objectMultExtraVars.bigQuestTarget1)
 							{
-								if (agent4.isPlayer == 0 && !agent4.dead && !agent4.objectAgent && !agent4.ghost && !agent4.inhuman && !agent4.QuestInvolvementFull())
+								if (agent3.isPlayer == 0 && !agent3.dead && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && !agent3.QuestInvolvementFull())
 								{
 									num4++;
 								}
 							}
-							else if (agent4.agentName == agent.objectMultExtraVars.bigQuestTarget2 && agent4.isPlayer == 0 && !agent4.dead && !agent4.objectAgent && !agent4.ghost && !agent4.inhuman && agent4.questEnderQuest == null && agent4.questGiverQuest == null && agent4.rescueForQuest == null)
+							else if (agent3.agentName == agent.objectMultExtraVars.bigQuestTarget2 && agent3.isPlayer == 0 && !agent3.dead && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && agent3.questEnderQuest == null && agent3.questGiverQuest == null && agent3.rescueForQuest == null)
 							{
 								num5++;
 							}
 						}
-						for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+						for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 						{
-							Agent agent5 = this.gc.playerAgentList[n];
-							if (agent5.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent5.possessing)
+							Agent agent4 = this.gc.playerAgentList[l];
+							if (agent4.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent4.possessing)
 							{
 								num4++;
 							}
-							if (agent5.agentName == agent.objectMultExtraVars.bigQuestTarget2 && agent5.possessing)
+							if (agent4.agentName == agent.objectMultExtraVars.bigQuestTarget2 && agent4.possessing)
 							{
 								num5++;
 							}
@@ -5527,7 +5697,7 @@ public class Quests : MonoBehaviour
 							agent.objectMultExtraVars.NetworkbigQuestTarget1 = string.Empty;
 							agent.objectMultExtraVars.NetworkbigQuestTarget2 = string.Empty;
 							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
-							flag3 = true;
+							flag = true;
 						}
 					}
 				}
@@ -5538,48 +5708,48 @@ public class Quests : MonoBehaviour
 					List<string> list2 = new List<string>();
 					List<int> list3 = new List<int>();
 					List<int> list4 = new List<int>();
-					for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+					for (int m = 0; m < this.gc.agentList.Count; m++)
 					{
-						Agent agent6 = this.gc.agentList[num6];
-						if (agent6.isPlayer == 0 && !agent6.dead && !agent6.objectAgent && !agent6.ghost)
+						Agent agent5 = this.gc.agentList[m];
+						if (agent5.isPlayer == 0 && !agent5.dead && !agent5.objectAgent && !agent5.ghost)
 						{
-							if (!agent6.QuestInvolvementFull())
+							if (!agent5.QuestInvolvementFull())
 							{
-								if (!list.Contains(agent6.agentName))
+								if (!list.Contains(agent5.agentName))
 								{
-									list.Add(agent6.agentName);
+									list.Add(agent5.agentName);
 									list3.Add(1);
 								}
 								else
 								{
-									for (int num7 = 0; num7 < list.Count; num7++)
+									for (int n = 0; n < list.Count; n++)
 									{
-										if (list[num7] == agent6.agentName)
+										if (list[n] == agent5.agentName)
 										{
 											int num;
 											List<int> list5;
-											(list5 = list3)[num = num7] = list5[num] + 1;
+											(list5 = list3)[num = n] = list5[num] + 1;
 											break;
 										}
 									}
 								}
 							}
-							if (agent6.questEnderQuest == null && agent6.questGiverQuest == null && agent6.rescueForQuest == null)
+							if (agent5.questEnderQuest == null && agent5.questGiverQuest == null && agent5.rescueForQuest == null)
 							{
-								if (!list2.Contains(agent6.agentName))
+								if (!list2.Contains(agent5.agentName))
 								{
-									list2.Add(agent6.agentName);
+									list2.Add(agent5.agentName);
 									list4.Add(1);
 								}
 								else
 								{
-									for (int num8 = 0; num8 < list2.Count; num8++)
+									for (int num6 = 0; num6 < list2.Count; num6++)
 									{
-										if (list2[num8] == agent6.agentName)
+										if (list2[num6] == agent5.agentName)
 										{
 											List<int> list5;
-											int num9;
-											(list5 = list4)[num9 = num8] = list5[num9] + 1;
+											int num7;
+											(list5 = list4)[num7 = num6] = list5[num7] + 1;
 											break;
 										}
 									}
@@ -5587,111 +5757,111 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					bool flag4 = false;
-					bool flag5 = false;
-					int num10 = 0;
+					bool flag2 = false;
+					bool flag3 = false;
+					int num8 = 0;
 					do
 					{
 						if (list.Count > 0)
 						{
-							int num11 = global::UnityEngine.Random.Range(0, list.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num11];
-							if (list3[num11] >= 3)
+							int num9 = global::UnityEngine.Random.Range(0, list.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num9];
+							if (list3[num9] >= 3)
 							{
-								flag4 = true;
+								flag2 = true;
 							}
 						}
-						num10++;
+						num8++;
 					}
-					while (!flag4 && num10 < 100);
-					if (!flag4)
+					while (!flag2 && num8 < 100);
+					if (!flag2)
 					{
-						num10 = 0;
+						num8 = 0;
 						do
 						{
 							if (list.Count > 0)
 							{
-								int num12 = global::UnityEngine.Random.Range(0, list.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num12];
-								if (list3[num12] >= 2)
+								int num10 = global::UnityEngine.Random.Range(0, list.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num10];
+								if (list3[num10] >= 2)
 								{
-									flag4 = true;
+									flag2 = true;
 								}
 							}
-							num10++;
+							num8++;
 						}
-						while (!flag4 && num10 < 100);
-						if (!flag4)
+						while (!flag2 && num8 < 100);
+						if (!flag2)
 						{
-							num10 = 0;
+							num8 = 0;
 							do
 							{
 								if (list.Count > 0)
 								{
-									int num13 = global::UnityEngine.Random.Range(0, list.Count);
-									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num13];
-									if (list3[num13] >= 1)
+									int num11 = global::UnityEngine.Random.Range(0, list.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num11];
+									if (list3[num11] >= 1)
 									{
-										flag4 = true;
+										flag2 = true;
 									}
 								}
-								num10++;
+								num8++;
 							}
-							while (!flag4 && num10 < 100);
+							while (!flag2 && num8 < 100);
 						}
 					}
-					num10 = 0;
+					num8 = 0;
 					do
 					{
 						if (list2.Count > 0)
 						{
-							int num14 = global::UnityEngine.Random.Range(0, list2.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num14];
-							if (list4[num14] >= 3 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+							int num12 = global::UnityEngine.Random.Range(0, list2.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num12];
+							if (list4[num12] >= 3 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
 							{
-								flag5 = true;
+								flag3 = true;
 							}
 						}
-						num10++;
+						num8++;
 					}
-					while (!flag5 && num10 < 100);
-					if (!flag5)
+					while (!flag3 && num8 < 100);
+					if (!flag3)
 					{
-						num10 = 0;
+						num8 = 0;
 						do
 						{
 							if (list2.Count > 0)
 							{
-								int num15 = global::UnityEngine.Random.Range(0, list2.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num15];
-								if (list4[num15] >= 2 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+								int num13 = global::UnityEngine.Random.Range(0, list2.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num13];
+								if (list4[num13] >= 2 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
 								{
-									flag5 = true;
+									flag3 = true;
 								}
 							}
-							num10++;
+							num8++;
 						}
-						while (!flag5 && num10 < 100);
-						if (!flag5)
+						while (!flag3 && num8 < 100);
+						if (!flag3)
 						{
-							num10 = 0;
+							num8 = 0;
 							do
 							{
 								if (list2.Count > 0)
 								{
-									int num16 = global::UnityEngine.Random.Range(0, list2.Count);
-									agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num16];
-									if (list4[num16] >= 1 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+									int num14 = global::UnityEngine.Random.Range(0, list2.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num14];
+									if (list4[num14] >= 1 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
 									{
-										flag5 = true;
+										flag3 = true;
 									}
 								}
-								num10++;
+								num8++;
 							}
-							while (!flag5 && num10 < 100);
+							while (!flag3 && num8 < 100);
 						}
 					}
-					if (!flag4 || !flag5)
+					if (!flag2 || !flag3)
 					{
 						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
 					}
@@ -5699,7 +5869,7 @@ public class Quests : MonoBehaviour
 					{
 						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 1;
 					}
-					if (flag3 && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty && agent.objectMultExtraVars.bigQuestTarget2 != string.Empty && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+					if (flag && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty && agent.objectMultExtraVars.bigQuestTarget2 != string.Empty && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
 					{
 						this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickupSlow", this.gc.nameDB.GetName("BigQuestRequirementsChanged", "Interface"));
 					}
@@ -5720,25 +5890,25 @@ public class Quests : MonoBehaviour
 				if (this.bigQuestUpdateTimer[i] >= 10)
 				{
 					this.bigQuestUpdateTimer[i] = 0;
-					bool flag6 = false;
-					bool flag7 = false;
+					bool flag4 = false;
+					bool flag5 = false;
 					agent.bigQuestObjectCountTotalTemp = 0;
 					if (this.gc.loadCompleteEarly && !this.CheckIfBigQuestCompleteFloor(agent))
 					{
-						for (int num17 = 0; num17 < this.gc.objectRealListWithDestroyed.Count; num17++)
+						for (int num15 = 0; num15 < this.gc.objectRealListWithDestroyed.Count; num15++)
 						{
-							if (this.gc.objectRealListWithDestroyed[num17].objectName == "Computer")
+							if (this.gc.objectRealListWithDestroyed[num15].objectName == "Computer")
 							{
-								flag7 = true;
-								Computer computer = (Computer)this.gc.objectRealListWithDestroyed[num17];
+								flag5 = true;
+								Computer computer = (Computer)this.gc.objectRealListWithDestroyed[num15];
 								if (computer.installedMalware && agent.objectMultExtraVars.bigQuestObjectCount == 0)
 								{
 									agent.objectMultExtraVars.NetworkbigQuestObjectCount = 1;
 								}
 								agent.bigQuestObjectCountTotalTemp = 100;
-								if (!this.gc.objectRealListWithDestroyed[num17].destroyed)
+								if (!this.gc.objectRealListWithDestroyed[num15].destroyed)
 								{
-									flag6 = true;
+									flag4 = true;
 									break;
 								}
 							}
@@ -5748,7 +5918,7 @@ public class Quests : MonoBehaviour
 					{
 						agent.bigQuestObjectCountTotalTemp = 1;
 					}
-					else if (!flag6 && flag7)
+					else if (!flag4 && flag5)
 					{
 						agent.bigQuestObjectCountTotalTemp = 999;
 					}
@@ -5767,35 +5937,35 @@ public class Quests : MonoBehaviour
 				array[i] = true;
 				array2[i] = true;
 				this.bigQuestUpdateTimer[i]++;
-				bool flag3 = false;
+				bool flag = false;
 				if (this.bigQuestUpdateTimer[i] >= 10)
 				{
 					this.bigQuestUpdateTimer[i] = 0;
 					if (agent.setUpBigQuestDetails && this.gc.loadCompleteEarly && !this.CheckIfBigQuestCompleteFloor(agent))
 					{
-						int num18 = 0;
-						for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
+						int num16 = 0;
+						for (int num17 = 0; num17 < this.gc.agentList.Count; num17++)
 						{
-							Agent agent7 = this.gc.agentList[num19];
-							if (agent7.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent7.isPlayer == 0 && !agent7.dead && !agent7.objectAgent && !agent7.ghost && !agent7.inhuman && !agent7.QuestInvolvementFull())
+							Agent agent6 = this.gc.agentList[num17];
+							if (agent6.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent6.isPlayer == 0 && !agent6.dead && !agent6.objectAgent && !agent6.ghost && !agent6.inhuman && !agent6.QuestInvolvementFull())
 							{
-								num18++;
+								num16++;
 							}
 						}
-						for (int num20 = 0; num20 < this.gc.playerAgentList.Count; num20++)
+						for (int num18 = 0; num18 < this.gc.playerAgentList.Count; num18++)
 						{
-							Agent agent8 = this.gc.playerAgentList[num20];
-							if (agent8.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent8.possessing)
+							Agent agent7 = this.gc.playerAgentList[num18];
+							if (agent7.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent7.possessing)
 							{
-								num18++;
+								num16++;
 							}
 						}
-						if (num18 == 0)
+						if (num16 == 0)
 						{
 							agent.setUpBigQuestDetails = false;
 							agent.objectMultExtraVars.NetworkbigQuestTarget1 = string.Empty;
 							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
-							flag3 = true;
+							flag = true;
 						}
 					}
 				}
@@ -5805,26 +5975,26 @@ public class Quests : MonoBehaviour
 					List<string> list6 = new List<string>();
 					List<int> list7 = new List<int>();
 					List<bool> list8 = new List<bool>();
-					for (int num21 = 0; num21 < this.gc.agentList.Count; num21++)
+					for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
 					{
-						Agent agent9 = this.gc.agentList[num21];
-						if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.cantChallengeToFight && agent9.objectMult.modProtectsProperty == 0 && agent9.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent9.prisoner == 0 && !agent9.objectMult.rioter && (!agent9.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent9.QuestInvolvementFull())
+						Agent agent8 = this.gc.agentList[num19];
+						if (agent8.isPlayer == 0 && !agent8.dead && !agent8.objectAgent && !agent8.ghost && !agent8.cantChallengeToFight && agent8.objectMult.modProtectsProperty == 0 && agent8.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent8.prisoner == 0 && !agent8.objectMult.rioter && (!agent8.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent8.QuestInvolvementFull())
 						{
-							if (!list6.Contains(agent9.agentName))
+							if (!list6.Contains(agent8.agentName))
 							{
-								list6.Add(agent9.agentName);
+								list6.Add(agent8.agentName);
 								list7.Add(1);
-								list8.Add(agent9.canChallengeToFight);
+								list8.Add(agent8.canChallengeToFight);
 							}
 							else
 							{
-								for (int num22 = 0; num22 < list6.Count; num22++)
+								for (int num20 = 0; num20 < list6.Count; num20++)
 								{
-									if (list6[num22] == agent9.agentName)
+									if (list6[num20] == agent8.agentName)
 									{
 										List<int> list5;
-										int num23;
-										(list5 = list7)[num23 = num22] = list5[num23] + 1;
+										int num21;
+										(list5 = list7)[num21 = num20] = list5[num21] + 1;
 										break;
 									}
 								}
@@ -5833,82 +6003,82 @@ public class Quests : MonoBehaviour
 					}
 					List<string> list9 = new List<string>();
 					List<int> list10 = new List<int>();
-					bool flag8 = false;
-					for (int num24 = 0; num24 < list6.Count; num24++)
+					bool flag6 = false;
+					for (int num22 = 0; num22 < list6.Count; num22++)
 					{
-						string text = list6[num24];
-						if (list8[num24])
+						string text = list6[num22];
+						if (list8[num22])
 						{
-							list9.Add(list6[num24]);
-							list10.Add(list7[num24]);
-							flag8 = true;
+							list9.Add(list6[num22]);
+							list10.Add(list7[num22]);
+							flag6 = true;
 						}
 					}
-					bool flag9 = false;
-					if (flag8)
+					bool flag7 = false;
+					if (flag6)
 					{
 						if (list9.Count > 0)
 						{
-							int num25 = global::UnityEngine.Random.Range(0, list9.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list9[num25];
-							flag9 = true;
+							int num23 = global::UnityEngine.Random.Range(0, list9.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list9[num23];
+							flag7 = true;
 						}
 					}
 					else
 					{
-						int num26 = 0;
+						int num24 = 0;
 						do
 						{
 							if (list6.Count > 0)
 							{
-								int num27 = global::UnityEngine.Random.Range(0, list6.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num27];
-								if (list7[num27] >= 3)
+								int num25 = global::UnityEngine.Random.Range(0, list6.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num25];
+								if (list7[num25] >= 3)
 								{
-									flag9 = true;
+									flag7 = true;
 								}
 							}
-							num26++;
+							num24++;
 						}
-						while (!flag9 && num26 < 100);
-						if (!flag9)
+						while (!flag7 && num24 < 100);
+						if (!flag7)
 						{
-							num26 = 0;
+							num24 = 0;
 							do
 							{
 								if (list6.Count > 0)
 								{
-									int num28 = global::UnityEngine.Random.Range(0, list6.Count);
-									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num28];
-									if (list7[num28] >= 2)
+									int num26 = global::UnityEngine.Random.Range(0, list6.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num26];
+									if (list7[num26] >= 2)
 									{
-										flag9 = true;
+										flag7 = true;
 									}
 								}
-								num26++;
+								num24++;
 							}
-							while (!flag9 && num26 < 100);
-							if (!flag9)
+							while (!flag7 && num24 < 100);
+							if (!flag7)
 							{
-								num26 = 0;
+								num24 = 0;
 								do
 								{
 									if (list6.Count > 0)
 									{
-										int num29 = global::UnityEngine.Random.Range(0, list6.Count);
-										agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num29];
-										if (list7[num29] >= 1)
+										int num27 = global::UnityEngine.Random.Range(0, list6.Count);
+										agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num27];
+										if (list7[num27] >= 1)
 										{
-											flag9 = true;
+											flag7 = true;
 										}
 									}
-									num26++;
+									num24++;
 								}
-								while (!flag9 && num26 < 100);
+								while (!flag7 && num24 < 100);
 							}
 						}
 					}
-					if (!flag9)
+					if (!flag7)
 					{
 						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
 					}
@@ -5916,7 +6086,7 @@ public class Quests : MonoBehaviour
 					{
 						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 1;
 					}
-					if (flag3 && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty)
+					if (flag && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty)
 					{
 						this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickupSlow", this.gc.nameDB.GetName("BigQuestRequirementsChanged", "Interface"));
 					}
@@ -5925,30 +6095,30 @@ public class Quests : MonoBehaviour
 			}
 			case "Comedian":
 			{
-				float num30 = 0f;
-				float num31 = 0f;
-				for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
+				float num28 = 0f;
+				float num29 = 0f;
+				for (int num30 = 0; num30 < this.gc.agentList.Count; num30++)
 				{
-					Agent agent10 = this.gc.agentList[num32];
-					if (agent10.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.zombified && !agent10.warZoneAgent)
+					Agent agent9 = this.gc.agentList[num30];
+					if (agent9.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.zombified && !agent9.warZoneAgent)
 					{
-						num31 += 1f;
+						num29 += 1f;
 					}
 					try
 					{
-						if (agent10.relationships.GetRelationship(agent).toldJoke != 0)
+						if (agent9.relationships.GetRelationship(agent).toldJoke != 0)
 						{
-							num30 += 1f;
+							num28 += 1f;
 						}
 					}
 					catch
 					{
 					}
 				}
-				agent.bigQuestObjectCountTemp = (int)num30;
+				agent.bigQuestObjectCountTemp = (int)num28;
 				if (agent.objectMultExtraVars.bigQuestObjectCountTotal == 0)
 				{
-					agent.bigQuestObjectCountTotalTemp = (int)(num31 * 0.3f);
+					agent.bigQuestObjectCountTotalTemp = (int)(num29 * 0.3f);
 				}
 				else
 				{
@@ -5961,64 +6131,64 @@ public class Quests : MonoBehaviour
 				array[i] = true;
 				array2[i] = true;
 				this.bigQuestUpdateTimer[i]++;
-				bool flag3 = false;
+				bool flag = false;
 				if (this.bigQuestUpdateTimer[i] >= 10)
 				{
 					this.bigQuestUpdateTimer[i] = 0;
 					if (agent.setUpBigQuestDetails && this.gc.loadCompleteEarly && !this.CheckIfBigQuestCompleteFloor(agent))
 					{
-						int num33 = 0;
-						for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
+						int num31 = 0;
+						for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
 						{
-							Agent agent11 = this.gc.agentList[num34];
-							if (agent11.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent11.isPlayer == 0 && !agent11.dead && !agent11.objectAgent && !agent11.ghost && !agent11.inhuman && !agent11.QuestInvolvementFull())
+							Agent agent10 = this.gc.agentList[num32];
+							if (agent10.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.QuestInvolvementFull())
 							{
-								num33++;
+								num31++;
 							}
 						}
-						for (int num35 = 0; num35 < this.gc.playerAgentList.Count; num35++)
+						for (int num33 = 0; num33 < this.gc.playerAgentList.Count; num33++)
 						{
-							Agent agent12 = this.gc.playerAgentList[num35];
-							if (agent12.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent12.possessing)
+							Agent agent11 = this.gc.playerAgentList[num33];
+							if (agent11.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent11.possessing)
 							{
-								num33++;
+								num31++;
 							}
 						}
-						if (num33 == 0 && agent.objectMultExtraVars.bigQuestObjectCount == 0)
+						if (num31 == 0 && agent.objectMultExtraVars.bigQuestObjectCount == 0)
 						{
 							agent.setUpBigQuestDetails = false;
 							agent.objectMultExtraVars.NetworkbigQuestTarget1 = string.Empty;
 							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
-							flag3 = true;
+							flag = true;
 						}
 					}
 					List<Agent> list11 = new List<Agent>();
-					for (int num36 = 0; num36 < this.gc.agentList.Count; num36++)
+					for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
 					{
-						Agent agent13 = this.gc.agentList[num36];
-						if (agent13.slaveOwners.Count > 0 && agent13.slaveOwners.Contains(agent) && agent13.agentName == agent.objectMultExtraVars.bigQuestTarget1)
+						Agent agent12 = this.gc.agentList[num34];
+						if (agent12.slaveOwners.Count > 0 && agent12.slaveOwners.Contains(agent) && agent12.agentName == agent.objectMultExtraVars.bigQuestTarget1)
 						{
-							list11.Add(agent13);
+							list11.Add(agent12);
 						}
 					}
 					if (list11.Count >= 1 && agent.objectMultExtraVars.bigQuestObjectCount == 0)
 					{
-						int num37 = 0;
-						for (int num38 = 0; num38 < list11.Count; num38++)
+						int num35 = 0;
+						for (int num36 = 0; num36 < list11.Count; num36++)
 						{
-							Agent agent14 = list11[num38];
-							if (!agent14.wantsToExit && Vector2.Distance(agent14.transform.position, this.gc.startingPoint.tr.position) < this.loadLevel.halfChunkSize)
+							Agent agent13 = list11[num36];
+							if (!agent13.wantsToExit && Vector2.Distance(agent13.transform.position, this.gc.startingPoint.tr.position) < this.loadLevel.halfChunkSize)
 							{
-								num37++;
+								num35++;
 							}
 						}
-						if (num37 >= 1)
+						if (num35 >= 1)
 						{
-							for (int num39 = 0; num39 < list11.Count; num39++)
+							for (int num37 = 0; num37 < list11.Count; num37++)
 							{
-								Agent agent15 = list11[num39];
-								agent15.wantsToExit = true;
-								agent15.slaveWantsToExit = true;
+								Agent agent14 = list11[num37];
+								agent14.wantsToExit = true;
+								agent14.slaveWantsToExit = true;
 							}
 							this.AddBigQuestPoints(agent, "DeliverSlave");
 						}
@@ -6029,84 +6199,84 @@ public class Quests : MonoBehaviour
 					agent.setUpBigQuestDetails = true;
 					List<string> list12 = new List<string>();
 					List<int> list13 = new List<int>();
-					for (int num40 = 0; num40 < this.gc.agentList.Count; num40++)
+					for (int num38 = 0; num38 < this.gc.agentList.Count; num38++)
 					{
-						Agent agent16 = this.gc.agentList[num40];
-						if (agent16.isPlayer == 0 && !agent16.dead && !agent16.objectAgent && !agent16.ghost && !agent16.inhuman && !agent16.zombified && agent16.slaveOwners.Count == 0 && agent16.agentName != "Slave" && !agent16.QuestInvolvementFull())
+						Agent agent15 = this.gc.agentList[num38];
+						if (agent15.isPlayer == 0 && !agent15.dead && !agent15.objectAgent && !agent15.ghost && !agent15.inhuman && !agent15.zombified && agent15.slaveOwners.Count == 0 && agent15.agentName != "Slave" && !agent15.QuestInvolvementFull())
 						{
-							if (!list12.Contains(agent16.agentName))
+							if (!list12.Contains(agent15.agentName))
 							{
-								list12.Add(agent16.agentName);
+								list12.Add(agent15.agentName);
 								list13.Add(1);
 							}
 							else
 							{
-								for (int num41 = 0; num41 < list12.Count; num41++)
+								for (int num39 = 0; num39 < list12.Count; num39++)
 								{
-									if (list12[num41] == agent16.agentName)
+									if (list12[num39] == agent15.agentName)
 									{
 										List<int> list5;
-										int num42;
-										(list5 = list13)[num42 = num41] = list5[num42] + 1;
+										int num40;
+										(list5 = list13)[num40 = num39] = list5[num40] + 1;
 										break;
 									}
 								}
 							}
 						}
 					}
-					bool flag10 = false;
-					int num43 = 0;
+					bool flag8 = false;
+					int num41 = 0;
 					do
 					{
 						if (list12.Count > 0)
 						{
-							int num44 = global::UnityEngine.Random.Range(0, list12.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num44];
-							if (list13[num44] >= 3)
+							int num42 = global::UnityEngine.Random.Range(0, list12.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num42];
+							if (list13[num42] >= 3)
 							{
-								flag10 = true;
+								flag8 = true;
 							}
 						}
-						num43++;
+						num41++;
 					}
-					while (!flag10 && num43 < 100);
-					if (!flag10)
+					while (!flag8 && num41 < 100);
+					if (!flag8)
 					{
-						num43 = 0;
+						num41 = 0;
 						do
 						{
 							if (list12.Count > 0)
 							{
-								int num45 = global::UnityEngine.Random.Range(0, list12.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num45];
-								if (list13[num45] >= 2)
+								int num43 = global::UnityEngine.Random.Range(0, list12.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num43];
+								if (list13[num43] >= 2)
 								{
-									flag10 = true;
+									flag8 = true;
 								}
 							}
-							num43++;
+							num41++;
 						}
-						while (!flag10 && num43 < 100);
-						if (!flag10)
+						while (!flag8 && num41 < 100);
+						if (!flag8)
 						{
-							num43 = 0;
+							num41 = 0;
 							do
 							{
 								if (list12.Count > 0)
 								{
-									int num46 = global::UnityEngine.Random.Range(0, list12.Count);
-									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num46];
-									if (list13[num46] >= 1)
+									int num44 = global::UnityEngine.Random.Range(0, list12.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num44];
+									if (list13[num44] >= 1)
 									{
-										flag10 = true;
+										flag8 = true;
 									}
 								}
-								num43++;
+								num41++;
 							}
-							while (!flag10 && num43 < 100);
+							while (!flag8 && num41 < 100);
 						}
 					}
-					if (!flag10)
+					if (!flag8)
 					{
 						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
 					}
@@ -6114,13 +6284,16 @@ public class Quests : MonoBehaviour
 					{
 						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 1;
 					}
-					if (flag3 && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty)
+					if (flag && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty)
 					{
 						this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickupSlow", this.gc.nameDB.GetName("BigQuestRequirementsChanged", "Interface"));
 					}
 				}
 				break;
 			}
+			case "Hobo":
+				array[i] = true;
+				break;
 			case "Cannibal":
 				array[i] = true;
 				array2[i] = true;
@@ -6129,84 +6302,84 @@ public class Quests : MonoBehaviour
 					agent.setUpBigQuestDetails = true;
 					List<string> list14 = new List<string>();
 					List<int> list15 = new List<int>();
-					for (int num47 = 0; num47 < this.gc.agentList.Count; num47++)
+					for (int num45 = 0; num45 < this.gc.agentList.Count; num45++)
 					{
-						Agent agent17 = this.gc.agentList[num47];
-						if (agent17.isPlayer == 0 && !agent17.dead && !agent17.objectAgent && !agent17.ghost && !agent17.inhuman && agent17.agentName != "Slave" && !agent17.cantCannibalize && !agent17.QuestInvolvementFull())
+						Agent agent16 = this.gc.agentList[num45];
+						if (agent16.isPlayer == 0 && !agent16.dead && !agent16.objectAgent && !agent16.ghost && !agent16.inhuman && agent16.agentName != "Slave" && !agent16.cantCannibalize && !agent16.QuestInvolvementFull())
 						{
-							if (!list14.Contains(agent17.agentName))
+							if (!list14.Contains(agent16.agentName))
 							{
-								list14.Add(agent17.agentName);
+								list14.Add(agent16.agentName);
 								list15.Add(1);
 							}
 							else
 							{
-								for (int num48 = 0; num48 < list14.Count; num48++)
+								for (int num46 = 0; num46 < list14.Count; num46++)
 								{
-									if (list14[num48] == agent17.agentName)
+									if (list14[num46] == agent16.agentName)
 									{
 										List<int> list5;
-										int num49;
-										(list5 = list15)[num49 = num48] = list5[num49] + 1;
+										int num47;
+										(list5 = list15)[num47 = num46] = list5[num47] + 1;
 										break;
 									}
 								}
 							}
 						}
 					}
-					bool flag11 = false;
-					int num50 = 0;
+					bool flag9 = false;
+					int num48 = 0;
 					do
 					{
 						if (list14.Count > 0)
 						{
-							int num51 = global::UnityEngine.Random.Range(0, list14.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num51];
-							if (list15[num51] >= 3 && list15[num51] <= 12)
+							int num49 = global::UnityEngine.Random.Range(0, list14.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num49];
+							if (list15[num49] >= 3 && list15[num49] <= 12)
 							{
-								flag11 = true;
+								flag9 = true;
 							}
 						}
-						num50++;
+						num48++;
 					}
-					while (!flag11 && num50 < 100);
-					if (!flag11)
+					while (!flag9 && num48 < 100);
+					if (!flag9)
 					{
-						num50 = 0;
+						num48 = 0;
 						do
 						{
 							if (list14.Count > 0)
 							{
-								int num52 = global::UnityEngine.Random.Range(0, list14.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num52];
-								if (list15[num52] >= 2 && list15[num52] <= 16)
+								int num50 = global::UnityEngine.Random.Range(0, list14.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num50];
+								if (list15[num50] >= 2 && list15[num50] <= 16)
 								{
-									flag11 = true;
+									flag9 = true;
 								}
 							}
-							num50++;
+							num48++;
 						}
-						while (!flag11 && num50 < 100);
-						if (!flag11)
+						while (!flag9 && num48 < 100);
+						if (!flag9)
 						{
-							num50 = 0;
+							num48 = 0;
 							do
 							{
 								if (list14.Count > 0)
 								{
-									int num53 = global::UnityEngine.Random.Range(0, list14.Count);
-									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num53];
-									if (list15[num53] >= 1)
+									int num51 = global::UnityEngine.Random.Range(0, list14.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num51];
+									if (list15[num51] >= 1)
 									{
-										flag11 = true;
+										flag9 = true;
 									}
 								}
-								num50++;
+								num48++;
 							}
-							while (!flag11 && num50 < 100);
+							while (!flag9 && num48 < 100);
 						}
 					}
-					if (!flag11)
+					if (!flag9)
 					{
 						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
 					}
@@ -6219,11 +6392,231 @@ public class Quests : MonoBehaviour
 				if (this.bigQuestUpdateTimer[i] >= 10)
 				{
 					this.bigQuestUpdateTimer[i] = 0;
-					bool flag12 = false;
-					for (int num54 = 0; num54 < this.gc.agentList.Count; num54++)
+					bool flag10 = false;
+					for (int num52 = 0; num52 < this.gc.agentList.Count; num52++)
 					{
-						Agent agent18 = this.gc.agentList[num54];
-						if (agent18.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent18.isPlayer == 0 && !agent18.disappeared && !agent18.objectAgent && !agent18.ghost)
+						Agent agent17 = this.gc.agentList[num52];
+						if (agent17.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent17.isPlayer == 0 && !agent17.disappeared && !agent17.objectAgent && !agent17.ghost)
+						{
+							flag10 = true;
+							break;
+						}
+					}
+					if (!flag10 && agent.objectMultExtraVars.bigQuestObjectCountTotal != 0 && agent.objectMultExtraVars.bigQuestObjectCount == 0)
+					{
+						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+					}
+				}
+				break;
+			case "Shopkeeper":
+				array[i] = true;
+				array2[i] = true;
+				if (!agent.setUpBigQuestDetails && this.gc.loadCompleteEarly)
+				{
+					agent.setUpBigQuestDetails = true;
+					List<string> list16 = new List<string>();
+					List<int> list17 = new List<int>();
+					for (int num53 = 0; num53 < this.gc.agentList.Count; num53++)
+					{
+						Agent agent18 = this.gc.agentList[num53];
+						if (agent18.isPlayer == 0 && !agent18.dead && !agent18.objectAgent && !agent18.ghost && !agent18.QuestInvolvementFull())
+						{
+							for (int num54 = 0; num54 < agent18.inventory.InvItemList.Count; num54++)
+							{
+								InvItem invItem = agent18.inventory.InvItemList[num54];
+								if ((invItem.itemType == "Food" || invItem.itemType == "Consumable" || invItem.itemType == "Wearable" || invItem.itemType == "Tool" || invItem.itemType == "Combine" || invItem.itemType == "WeaponMelee" || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponThrown") && invItem.invItemName != "Key" && invItem.invItemName != "KeyCard" && invItem.invItemName != "SafeCombination")
+								{
+									if (!list16.Contains(invItem.invItemName))
+									{
+										list16.Add(invItem.invItemName);
+										list17.Add(1);
+									}
+									else
+									{
+										for (int num55 = 0; num55 < list16.Count; num55++)
+										{
+											if (list16[num55] == invItem.invItemName)
+											{
+												List<int> list5;
+												int num56;
+												(list5 = list17)[num56 = num55] = list5[num56] + 1;
+												break;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+					for (int num57 = 0; num57 < this.gc.objectRealList.Count; num57++)
+					{
+						ObjectReal objectReal = this.gc.objectRealList[num57];
+						if (!objectReal.destroyed && objectReal.chestReal)
+						{
+							for (int num58 = 0; num58 < objectReal.objectInvDatabase.InvItemList.Count; num58++)
+							{
+								InvItem invItem2 = objectReal.objectInvDatabase.InvItemList[num58];
+								if ((invItem2.itemType == "Food" || invItem2.itemType == "Consumable" || invItem2.itemType == "Wearable" || invItem2.itemType == "Tool" || invItem2.itemType == "Combine" || invItem2.itemType == "WeaponMelee" || invItem2.itemType == "WeaponProjectile" || invItem2.itemType == "WeaponThrown") && invItem2.invItemName != "Key" && invItem2.invItemName != "KeyCard" && invItem2.invItemName != "SafeCombination")
+								{
+									if (!list16.Contains(invItem2.invItemName))
+									{
+										list16.Add(invItem2.invItemName);
+										list17.Add(1);
+									}
+									else
+									{
+										for (int num59 = 0; num59 < list16.Count; num59++)
+										{
+											if (list16[num59] == invItem2.invItemName)
+											{
+												List<int> list5;
+												int num60;
+												(list5 = list17)[num60 = num59] = list5[num60] + 1;
+												break;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+					bool flag11 = false;
+					int num61 = 0;
+					do
+					{
+						if (list16.Count > 0)
+						{
+							int num62 = global::UnityEngine.Random.Range(0, list16.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list16[num62];
+							if (list17[num62] >= 4)
+							{
+								flag11 = true;
+							}
+						}
+						num61++;
+					}
+					while (!flag11 && num61 < 100);
+					if (!flag11)
+					{
+						num61 = 0;
+						do
+						{
+							if (list16.Count > 0)
+							{
+								int num63 = global::UnityEngine.Random.Range(0, list16.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list16[num63];
+								if (list17[num63] >= 2)
+								{
+									flag11 = true;
+								}
+							}
+							num61++;
+						}
+						while (!flag11 && num61 < 100);
+						if (!flag11)
+						{
+							num61 = 0;
+							do
+							{
+								if (list16.Count > 0)
+								{
+									int num64 = global::UnityEngine.Random.Range(0, list16.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list16[num64];
+									if (list17[num64] >= 1)
+									{
+										flag11 = true;
+									}
+								}
+								num61++;
+							}
+							while (!flag11 && num61 < 100);
+						}
+					}
+					if (!flag11)
+					{
+						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+					}
+					else
+					{
+						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 1;
+					}
+				}
+				this.bigQuestUpdateTimer[i]++;
+				if (this.bigQuestUpdateTimer[i] >= 30)
+				{
+					this.bigQuestUpdateTimer[i] = 0;
+					bool flag12 = false;
+					for (int num65 = 0; num65 < this.gc.itemList.Count; num65++)
+					{
+						Item item = this.gc.itemList[num65];
+						if (item.invItem.invItemName == agent.objectMultExtraVars.bigQuestTarget1)
+						{
+							flag12 = true;
+							break;
+						}
+					}
+					if (!flag12)
+					{
+						for (int num66 = 0; num66 < this.gc.objectRealList.Count; num66++)
+						{
+							ObjectReal objectReal2 = this.gc.objectRealList[num66];
+							if (!objectReal2.destroyed && objectReal2.chestReal)
+							{
+								for (int num67 = 0; num67 < objectReal2.objectInvDatabase.InvItemList.Count; num67++)
+								{
+									InvItem invItem3 = objectReal2.objectInvDatabase.InvItemList[num67];
+									if (invItem3.invItemName == agent.objectMultExtraVars.bigQuestTarget1)
+									{
+										flag12 = true;
+										break;
+									}
+								}
+							}
+							if (flag12)
+							{
+								break;
+							}
+						}
+					}
+					if (!flag12)
+					{
+						for (int num68 = 0; num68 < this.gc.agentList.Count; num68++)
+						{
+							Agent agent19 = this.gc.agentList[num68];
+							if (!agent19.dead && !agent19.objectAgent && !agent19.ghost)
+							{
+								for (int num69 = 0; num69 < agent19.inventory.InvItemList.Count; num69++)
+								{
+									InvItem invItem4 = agent19.inventory.InvItemList[num69];
+									if (invItem4.invItemName == agent.objectMultExtraVars.bigQuestTarget1)
+									{
+										flag12 = true;
+										break;
+									}
+								}
+								if (agent19.specialInvDatabase != null)
+								{
+									for (int num70 = 0; num70 < agent19.specialInvDatabase.InvItemList.Count; num70++)
+									{
+										InvItem invItem5 = agent19.specialInvDatabase.InvItemList[num70];
+										if (invItem5.invItemName == agent.objectMultExtraVars.bigQuestTarget1)
+										{
+											flag12 = true;
+											break;
+										}
+									}
+								}
+							}
+							if (flag12)
+							{
+								break;
+							}
+						}
+					}
+					for (int num71 = 0; num71 < this.gc.agentList.Count; num71++)
+					{
+						Agent agent20 = this.gc.agentList[num71];
+						if (agent20.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent20.isPlayer == 0 && !agent20.disappeared && !agent20.objectAgent && !agent20.ghost)
 						{
 							flag12 = true;
 							break;
@@ -6235,148 +6628,487 @@ public class Quests : MonoBehaviour
 					}
 				}
 				break;
-			}
-		}
-		for (int num55 = 0; num55 < this.bigQuestObjectList.Count; num55++)
-		{
-			PlayfieldObject playfieldObject = this.bigQuestObjectList[num55];
-			string bigQuestType = playfieldObject.bigQuestType;
-			if (bigQuestType != null)
-			{
-				if (!(bigQuestType == "Gangbanger"))
+			case "Assassin":
+				if (!this.gc.loadCompleteReally && !this.createdAssassinTargets)
 				{
-					if (!(bigQuestType == "Gorilla"))
+					this.createdAssassinTargets = true;
+					if (this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
 					{
-						if (!(bigQuestType == "Thief"))
+						Debug.Log("Loading Big Quest Assassin Gang");
+						int num72 = 1;
+						for (int num73 = 0; num73 < num72; num73++)
 						{
-							if (!(bigQuestType == "Athlete"))
+							Vector2 vector = Vector2.zero;
+							int num74 = 0;
+							do
 							{
-								if (bigQuestType == "Soldier")
-								{
-									ObjectReal objectReal = (ObjectReal)playfieldObject;
-									bool flag13 = false;
-									if (objectReal.destroyed)
-									{
-										flag13 = true;
-									}
-									for (int num56 = 0; num56 < this.gc.playerAgentList.Count; num56++)
-									{
-										Agent agent19 = this.gc.playerAgentList[num56];
-										if (agent19.bigQuest == playfieldObject.bigQuestType)
-										{
-											agent19.bigQuestObjectCountTotalTemp++;
-											if (flag13)
-											{
-												agent19.bigQuestObjectCountTemp++;
-											}
-										}
-									}
-								}
+								vector = this.gc.tileInfo.FindRandLocationGeneral();
+								num74++;
 							}
-							else
+							while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 10f) && num74 < 300);
+							string text2 = this.gc.Choose<string>("Musician", "DrugDealer", new string[] { "Athlete", "Businessman", "Comedian", "Mafia", "UpperCruster", "Wrestler" });
+							Agent agent21 = this.gc.spawnerMain.SpawnAgent(vector, null, text2);
+							agent21.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+							agent21.SetDefaultGoal("WanderFar");
+							agent21.objectMultExtraVars.NetworkassassinTarget = true;
+							if (!this.bigQuestObjectList.Contains(agent21))
 							{
-								ObjectReal objectReal = (ObjectReal)playfieldObject;
-								bool flag13 = false;
-								if (objectReal.destroyed)
+								this.bigQuestObjectList.Add(agent21);
+							}
+							agent21.isBigQuestObject = true;
+							agent21.bigQuestType = "Assassin";
+							agent21.showBigQuestMarker = true;
+							agent21.bigQuestMarkerAlwaysSeen = true;
+							agent21.SpawnNewMapMarker();
+							agent.bigQuestObjectCountTotalTemp++;
+							vector = Vector2.zero;
+							num74 = 0;
+							do
+							{
+								vector = this.gc.tileInfo.FindLocationNearLocation(agent21.tr.position, null, 0.32f, 1.28f, true, true);
+								num74++;
+							}
+							while (vector == Vector2.zero && num74 < 300);
+							Agent.gangCount++;
+							agent21.gang = Agent.gangCount;
+							agent21.modLeashes = 0;
+							int num75 = global::UnityEngine.Random.Range(3, 5);
+							text2 = this.gc.Choose<string>("Guard", "Mafia", new string[] { "Athlete", "Cop" });
+							for (int num76 = 0; num76 < num75; num76++)
+							{
+								Agent agent22 = this.gc.spawnerMain.SpawnAgent(vector, null, text2);
+								agent22.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent22.SetDefaultGoal("WanderFar");
+								agent22.gang = Agent.gangCount;
+								agent22.modLeashes = 0;
+								agent22.modVigilant = 0;
+								agent22.specialWalkSpeed = agent21.speedMax;
+								for (int num77 = 0; num77 < this.gc.agentList.Count; num77++)
 								{
-									flag13 = true;
-								}
-								for (int num57 = 0; num57 < this.gc.playerAgentList.Count; num57++)
-								{
-									Agent agent20 = this.gc.playerAgentList[num57];
-									if (agent20.bigQuest == playfieldObject.bigQuestType)
+									Agent agent23 = this.gc.agentList[num77];
+									if (agent23.gang == agent21.gang)
 									{
-										agent20.bigQuestObjectCountTotalTemp++;
-										if (flag13)
+										agent22.relationships.SetRelInitial(agent23, "Aligned");
+										agent23.relationships.SetRelInitial(agent22, "Aligned");
+										if (!agent23.gangMembers.Contains(agent22))
 										{
-											agent20.bigQuestObjectCountTemp++;
+											agent23.gangMembers.Add(agent22);
+										}
+										if (!agent22.gangMembers.Contains(agent23))
+										{
+											agent22.gangMembers.Add(agent23);
 										}
 									}
 								}
 							}
 						}
-						else
+					}
+				}
+				break;
+			case "Scientist":
+			{
+				array[i] = true;
+				array2[i] = true;
+				this.bigQuestUpdateTimer[i]++;
+				bool flag = false;
+				if (this.bigQuestUpdateTimer[i] >= 10)
+				{
+					this.bigQuestUpdateTimer[i] = 0;
+					if (agent.setUpBigQuestDetails && this.gc.loadCompleteEarly && !this.CheckIfBigQuestCompleteFloor(agent))
+					{
+						int num78 = 0;
+						for (int num79 = 0; num79 < this.gc.agentList.Count; num79++)
 						{
-							ObjectReal objectReal = (ObjectReal)playfieldObject;
-							bool flag13 = false;
-							if (objectReal.objectInvDatabase.isEmpty() || objectReal.destroyed)
+							Agent agent24 = this.gc.agentList[num79];
+							if (agent24.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent24.isPlayer == 0 && !agent24.dead && !agent24.objectAgent && !agent24.ghost && !agent24.inhuman && !agent24.QuestInvolvementFull())
 							{
-								flag13 = true;
+								num78++;
 							}
-							for (int num58 = 0; num58 < this.gc.playerAgentList.Count; num58++)
+						}
+						for (int num80 = 0; num80 < this.gc.playerAgentList.Count; num80++)
+						{
+							Agent agent25 = this.gc.playerAgentList[num80];
+							if (agent25.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent25.possessing)
 							{
-								Agent agent21 = this.gc.playerAgentList[num58];
-								if (agent21.bigQuest == playfieldObject.bigQuestType)
+								num78++;
+							}
+						}
+						if (num78 == 0)
+						{
+							agent.setUpBigQuestDetails = false;
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = string.Empty;
+							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+							flag = true;
+						}
+					}
+				}
+				if (!agent.setUpBigQuestDetails)
+				{
+					if (!flag)
+					{
+						Vector2 vector2 = Vector2.zero;
+						int num81 = 0;
+						do
+						{
+							vector2 = this.gc.tileInfo.FindRandLocationGeneral(1f);
+							if (vector2 != Vector2.zero)
+							{
+								TileData tileData = this.gc.tileInfo.GetTileData(vector2);
+							}
+							if (vector2 != Vector2.zero)
+							{
+								if (this.gc.tileInfo.WaterNearby(vector2))
 								{
-									agent21.bigQuestObjectCountTotalTemp++;
-									if (flag13)
+									vector2 = Vector2.zero;
+								}
+								if (this.gc.tileInfo.IceNearby(vector2))
+								{
+									vector2 = Vector2.zero;
+								}
+								if (this.gc.tileInfo.BridgeNearby(vector2))
+								{
+									vector2 = Vector2.zero;
+								}
+							}
+							num81++;
+						}
+						while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 5f) && num81 < 100);
+						if (vector2 != Vector2.zero)
+						{
+							Crate component = this.gc.spawnerMain.spawnObjectReal(vector2, null, "Crate").GetComponent<Crate>();
+							component.supplyCrate = "Scientist";
+							component.scientistForBigQuest = agent;
+							component.AddSuppliesLate();
+							if (this.gc.loadCompleteReally)
+							{
+								this.gc.spawnerMain.SpawnParticleEffect("Spawn", component.tr.position, 0f);
+								this.gc.audioHandler.Play(component, "Spawn");
+							}
+						}
+					}
+					agent.setUpBigQuestDetails = true;
+					List<string> list18 = new List<string>();
+					List<int> list19 = new List<int>();
+					List<bool> list20 = new List<bool>();
+					for (int num82 = 0; num82 < this.gc.agentList.Count; num82++)
+					{
+						Agent agent26 = this.gc.agentList[num82];
+						if (agent26.isPlayer == 0 && !agent26.dead && !agent26.objectAgent && !agent26.ghost && !agent26.preventStatusEffects && !agent26.inhuman && !agent26.QuestInvolvementFull())
+						{
+							if (!list18.Contains(agent26.agentName))
+							{
+								list18.Add(agent26.agentName);
+								list19.Add(1);
+								list20.Add(agent26.canChallengeToFight);
+							}
+							else
+							{
+								for (int num83 = 0; num83 < list18.Count; num83++)
+								{
+									if (list18[num83] == agent26.agentName)
 									{
-										agent21.bigQuestObjectCountTemp++;
+										List<int> list5;
+										int num84;
+										(list5 = list19)[num84 = num83] = list5[num84] + 1;
+										break;
 									}
 								}
 							}
+						}
+					}
+					List<string> list21 = new List<string>();
+					List<int> list22 = new List<int>();
+					bool flag13 = false;
+					for (int num85 = 0; num85 < list18.Count; num85++)
+					{
+						string text3 = list18[num85];
+						if (list20[num85])
+						{
+							list21.Add(list18[num85]);
+							list22.Add(list19[num85]);
+							flag13 = true;
+						}
+					}
+					bool flag14 = false;
+					if (flag13)
+					{
+						if (list21.Count > 0)
+						{
+							int num86 = global::UnityEngine.Random.Range(0, list21.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list21[num86];
+							flag14 = true;
 						}
 					}
 					else
 					{
-						Agent agent22 = (Agent)playfieldObject;
-						bool flag13 = false;
-						if (agent22.prisoner == 0 || agent22.dead)
+						int num87 = 0;
+						do
 						{
-							flag13 = true;
-						}
-						for (int num59 = 0; num59 < this.gc.playerAgentList.Count; num59++)
-						{
-							Agent agent23 = this.gc.playerAgentList[num59];
-							if (agent23.bigQuest == playfieldObject.bigQuestType)
+							if (list18.Count > 0)
 							{
-								agent23.bigQuestObjectCountTotalTemp++;
-								if (flag13)
+								int num88 = global::UnityEngine.Random.Range(0, list18.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list18[num88];
+								if (list19[num88] >= 3)
 								{
-									agent23.bigQuestObjectCountTemp++;
+									flag14 = true;
 								}
 							}
+							num87++;
 						}
-					}
-				}
-				else
-				{
-					Agent agent22 = (Agent)playfieldObject;
-					bool flag13 = false;
-					if (agent22.dead && (!agent22.resurrect || agent22.zombified) && !agent22.teleporting)
-					{
-						flag13 = true;
-					}
-					for (int num60 = 0; num60 < this.gc.playerAgentList.Count; num60++)
-					{
-						Agent agent24 = this.gc.playerAgentList[num60];
-						if (agent24.bigQuest == playfieldObject.bigQuestType)
+						while (!flag14 && num87 < 100);
+						if (!flag14)
 						{
-							agent24.bigQuestObjectCountTotalTemp++;
-							if (flag13)
+							num87 = 0;
+							do
 							{
-								agent24.bigQuestObjectCountTemp++;
+								if (list18.Count > 0)
+								{
+									int num89 = global::UnityEngine.Random.Range(0, list18.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list18[num89];
+									if (list19[num89] >= 2)
+									{
+										flag14 = true;
+									}
+								}
+								num87++;
+							}
+							while (!flag14 && num87 < 100);
+							if (!flag14)
+							{
+								num87 = 0;
+								do
+								{
+									if (list18.Count > 0)
+									{
+										int num90 = global::UnityEngine.Random.Range(0, list18.Count);
+										agent.objectMultExtraVars.NetworkbigQuestTarget1 = list18[num90];
+										if (list19[num90] >= 1)
+										{
+											flag14 = true;
+										}
+									}
+									num87++;
+								}
+								while (!flag14 && num87 < 100);
 							}
 						}
 					}
+					if (!flag14)
+					{
+						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+					}
+					else
+					{
+						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 1;
+					}
+					if (flag && agent.objectMultExtraVars.bigQuestTarget1 != string.Empty)
+					{
+						this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickupSlow", this.gc.nameDB.GetName("BigQuestRequirementsChanged", "Interface"));
+					}
 				}
+				break;
+			}
 			}
 		}
-		for (int num61 = 0; num61 < this.gc.playerAgentList.Count; num61++)
+		for (int num91 = 0; num91 < this.bigQuestObjectList.Count; num91++)
 		{
-			Agent agent25 = this.gc.playerAgentList[num61];
-			if (!array[num61])
+			PlayfieldObject playfieldObject = this.bigQuestObjectList[num91];
+			string bigQuestType = playfieldObject.bigQuestType;
+			switch (bigQuestType)
 			{
-				if (agent25.bigQuestObjectCountTemp != agent25.objectMultExtraVars.bigQuestObjectCount)
+			case "Gangbanger":
+			{
+				Agent agent27 = (Agent)playfieldObject;
+				bool flag15 = false;
+				if (agent27.dead && (!agent27.resurrect || agent27.zombified) && !agent27.teleporting)
 				{
-					agent25.objectMultExtraVars.NetworkbigQuestObjectCount = agent25.bigQuestObjectCountTemp;
+					flag15 = true;
+				}
+				for (int num93 = 0; num93 < this.gc.playerAgentList.Count; num93++)
+				{
+					Agent agent28 = this.gc.playerAgentList[num93];
+					if (agent28.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent28.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent28.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			case "GangbangerB":
+			{
+				Agent agent27 = (Agent)playfieldObject;
+				bool flag15 = false;
+				if (agent27.dead && (!agent27.resurrect || agent27.zombified) && !agent27.teleporting)
+				{
+					flag15 = true;
+				}
+				for (int num94 = 0; num94 < this.gc.playerAgentList.Count; num94++)
+				{
+					Agent agent29 = this.gc.playerAgentList[num94];
+					if (agent29.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent29.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent29.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			case "Gorilla":
+			{
+				Agent agent27 = (Agent)playfieldObject;
+				bool flag15 = false;
+				if (agent27.prisoner == 0 || agent27.dead)
+				{
+					flag15 = true;
+				}
+				for (int num95 = 0; num95 < this.gc.playerAgentList.Count; num95++)
+				{
+					Agent agent30 = this.gc.playerAgentList[num95];
+					if (agent30.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent30.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent30.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			case "Thief":
+			{
+				ObjectReal objectReal3 = (ObjectReal)playfieldObject;
+				bool flag15 = false;
+				if (objectReal3.objectInvDatabase.isEmpty() || objectReal3.destroyed)
+				{
+					flag15 = true;
+				}
+				for (int num96 = 0; num96 < this.gc.playerAgentList.Count; num96++)
+				{
+					Agent agent31 = this.gc.playerAgentList[num96];
+					if (agent31.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent31.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent31.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			case "Athlete":
+			{
+				ObjectReal objectReal3 = (ObjectReal)playfieldObject;
+				bool flag15 = false;
+				if (objectReal3.destroyed)
+				{
+					flag15 = true;
+				}
+				for (int num97 = 0; num97 < this.gc.playerAgentList.Count; num97++)
+				{
+					Agent agent32 = this.gc.playerAgentList[num97];
+					if (agent32.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent32.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent32.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			case "Soldier":
+			{
+				ObjectReal objectReal3 = (ObjectReal)playfieldObject;
+				bool flag15 = false;
+				if (objectReal3.destroyed)
+				{
+					flag15 = true;
+				}
+				for (int num98 = 0; num98 < this.gc.playerAgentList.Count; num98++)
+				{
+					Agent agent33 = this.gc.playerAgentList[num98];
+					if (agent33.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent33.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent33.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			case "Vampire":
+			{
+				Agent agent27 = (Agent)playfieldObject;
+				bool flag15 = false;
+				if (agent27.dead && (!agent27.resurrect || agent27.zombified) && !agent27.teleporting)
+				{
+					flag15 = true;
+				}
+				for (int num99 = 0; num99 < this.gc.playerAgentList.Count; num99++)
+				{
+					Agent agent34 = this.gc.playerAgentList[num99];
+					if (agent34.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent34.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent34.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			case "Assassin":
+			{
+				Agent agent27 = (Agent)playfieldObject;
+				bool flag15 = false;
+				if (agent27.dead && (!agent27.resurrect || agent27.zombified) && !agent27.teleporting)
+				{
+					flag15 = true;
+				}
+				for (int num100 = 0; num100 < this.gc.playerAgentList.Count; num100++)
+				{
+					Agent agent35 = this.gc.playerAgentList[num100];
+					if (agent35.bigQuest == playfieldObject.bigQuestType)
+					{
+						agent35.bigQuestObjectCountTotalTemp++;
+						if (flag15)
+						{
+							agent35.bigQuestObjectCountTemp++;
+						}
+					}
+				}
+				break;
+			}
+			}
+		}
+		for (int num101 = 0; num101 < this.gc.playerAgentList.Count; num101++)
+		{
+			Agent agent36 = this.gc.playerAgentList[num101];
+			if (!array[num101])
+			{
+				if (agent36.bigQuestObjectCountTemp != agent36.objectMultExtraVars.bigQuestObjectCount)
+				{
+					agent36.objectMultExtraVars.NetworkbigQuestObjectCount = agent36.bigQuestObjectCountTemp;
 				}
 			}
-			if (!array2[num61])
+			if (!array2[num101])
 			{
-				if (agent25.bigQuestObjectCountTotalTemp != agent25.objectMultExtraVars.bigQuestObjectCountTotal)
+				if (agent36.bigQuestObjectCountTotalTemp != agent36.objectMultExtraVars.bigQuestObjectCountTotal)
 				{
-					agent25.objectMultExtraVars.NetworkbigQuestObjectCountTotal = agent25.bigQuestObjectCountTotalTemp;
+					agent36.objectMultExtraVars.NetworkbigQuestObjectCountTotal = agent36.bigQuestObjectCountTotalTemp;
 				}
 			}
 		}
@@ -6454,7 +7186,7 @@ public class Quests : MonoBehaviour
 			case "Businessman":
 				if (pointsType != null)
 				{
-					if (pointsType == "FundResearch")
+					if (pointsType == "Withdrawal")
 					{
 						num = 1;
 					}
@@ -6530,6 +7262,15 @@ public class Quests : MonoBehaviour
 					}
 				}
 				break;
+			case "Hobo":
+				if (pointsType != null)
+				{
+					if (pointsType == "PutMoneyTowardHome")
+					{
+						num = 50;
+					}
+				}
+				break;
 			case "Cannibal":
 				if (pointsType != null)
 				{
@@ -6542,6 +7283,24 @@ public class Quests : MonoBehaviour
 					}
 				}
 				break;
+			case "Shopkeeper":
+				if (pointsType != null)
+				{
+					if (pointsType == "SellItem")
+					{
+						num = 1;
+					}
+				}
+				break;
+			case "Scientist":
+				if (pointsType != null)
+				{
+					if (pointsType == "Research")
+					{
+						num = 1;
+					}
+				}
+				break;
 			}
 			ObjectMultExtraVars objectMultExtraVars = myAgent.objectMultExtraVars;
 			objectMultExtraVars.NetworkbigQuestObjectCount = objectMultExtraVars.bigQuestObjectCount + num;
@@ -6550,7 +7309,7 @@ public class Quests : MonoBehaviour
 
 	public bool BigQuestBasedOnTotal(Agent myAgent)
 	{
-		return myAgent.bigQuest == "Cop" || myAgent.bigQuest == "Doctor" || myAgent.bigQuest == "Hobo";
+		return myAgent.bigQuest == "Cop" || myAgent.bigQuest == "Doctor" || myAgent.bigQuest == "Hobo" || myAgent.bigQuest == "Businessman";
 	}
 
 	private void Update()

@@ -87,10 +87,10 @@ public class ATMMachine : ObjectReal
 				this.buttonPrices.Add(this.interactingAgent.CalculateDebt());
 				flag = true;
 			}
-			if (this.interactingAgent.bigQuest == "Businessman" && this.interactingAgent.objectMultExtraVars.bigQuestObjectCount == 0)
+			if (this.interactingAgent.bigQuest == "Hobo")
 			{
-				this.buttons.Add("FundResearch");
-				this.buttonPrices.Add(base.determineMoneyCost("FundResearch"));
+				this.buttons.Add("PutMoneyTowardHome");
+				this.buttonPrices.Add(base.determineMoneyCost("PutMoneyTowardHome"));
 				flag = true;
 			}
 			if (!flag)
@@ -229,7 +229,11 @@ public class ATMMachine : ObjectReal
 
 	public void PutMoneyTowardHome()
 	{
-		if (!base.moneySuccess(base.determineMoneyCost("PutMoneyTowardHome")))
+		if (this.interactingAgent.objectMultExtraVars.bigQuestObjectCount >= 100)
+		{
+			this.interactingAgent.SayDialogue("CantPutMoreMoneyTowardHome");
+		}
+		else if (!base.moneySuccess(base.determineMoneyCost("PutMoneyTowardHome")))
 		{
 			base.StopInteraction();
 		}

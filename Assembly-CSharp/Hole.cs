@@ -23,6 +23,8 @@ public class Hole : PlayfieldObject
 
 	public Vector3 holePos;
 
+	public TrapDoor trapDoor;
+
 	[SyncVar]
 	public string objectHoleType;
 
@@ -417,7 +419,42 @@ public class Hole : PlayfieldObject
 				myAgent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 				myAgent.SetOverHole(false);
 				myAgent.NetworkfellInHole = false;
-				myAgent.tr.position = myAgent.mostRecentLandPos2;
+				if (this.trapDoor != null)
+				{
+					if (this.gc.serverPlayer)
+					{
+						for (int i = 0; i < this.trapDoor.switchFloor.myTraps.Count; i++)
+						{
+							TrapDoor trapDoor = (TrapDoor)this.trapDoor.switchFloor.myTraps[i];
+							if (trapDoor.opened)
+							{
+								trapDoor.CloseTrapDoor();
+							}
+						}
+					}
+					else
+					{
+						for (int j = 0; j < this.gc.objectRealList.Count; j++)
+						{
+							if (this.gc.objectRealList[j].objectName == "TrapDoor")
+							{
+								TrapDoor trapDoor2 = (TrapDoor)this.gc.objectRealList[j];
+								if (trapDoor2.opened)
+								{
+									trapDoor2.CloseTrapDoor();
+								}
+							}
+						}
+					}
+				}
+				if (this.gc.tileInfo.GetTileData(myAgent.mostRecentLandPos2).hole || this.gc.tileInfo.IsOverlapping(myAgent.mostRecentLandPos2, "Hole"))
+				{
+					myAgent.tr.position = this.gc.tileInfo.FindLocationNearLocation(myAgent.mostRecentLandPos2, myAgent, 2f, 5f, true, false);
+				}
+				else
+				{
+					myAgent.tr.position = myAgent.mostRecentLandPos2;
+				}
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", myAgent.tr.position, 0f);
 				this.gc.audioHandler.Play(myAgent, "Spawn");
 			}
@@ -440,18 +477,18 @@ public class Hole : PlayfieldObject
 				this.gc.butlerBotList.Remove(myAgent);
 				this.gc.spawnerMain.SpawnButlerBot();
 			}
-			for (int i = 0; i < myAgent.inventory.InvItemList.Count; i++)
+			for (int k = 0; k < myAgent.inventory.InvItemList.Count; k++)
 			{
-				InvItem invItem = myAgent.inventory.InvItemList[i];
+				InvItem invItem = myAgent.inventory.InvItemList[k];
 				if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
 				{
 					float num = 1000000f;
 					Agent agent = this.gc.playerAgent;
-					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 					{
-						if (Vector2.Distance(this.gc.playerAgentList[j].tr.position, this.tr.position) < num && !this.gc.playerAgentList[j].dead && !this.gc.playerAgentList[j].ghost)
+						if (Vector2.Distance(this.gc.playerAgentList[l].tr.position, this.tr.position) < num && !this.gc.playerAgentList[l].dead && !this.gc.playerAgentList[l].ghost)
 						{
-							agent = this.gc.playerAgentList[j];
+							agent = this.gc.playerAgentList[l];
 							num = Vector2.Distance(agent.tr.position, this.tr.position);
 						}
 					}

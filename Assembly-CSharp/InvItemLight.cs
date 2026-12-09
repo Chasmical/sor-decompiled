@@ -82,6 +82,8 @@ public class InvItemLight
 
 	public bool notInLoadoutMachine;
 
+	public bool noCountText;
+
 	public bool rapidFire;
 
 	public bool shortRangeProjectile;
@@ -119,6 +121,8 @@ public class InvItemLight
 	public bool isArmorHead;
 
 	public bool questItem;
+
+	public bool questItemCanBuy;
 
 	public bool permanentHeadPiece;
 

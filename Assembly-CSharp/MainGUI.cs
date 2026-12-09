@@ -2965,6 +2965,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				finalSize = new Vector3(2f, 2f, 1f);
 			}
+			if (interfaceType == "Minimap")
+			{
+				myGameObject.GetComponent<Canvas>().enabled = true;
+			}
 			while (elapsedTime4 < totalTime4 && this.IsInterfaceOpened(interfaceType))
 			{
 				if (Time.timeScale != 0f)

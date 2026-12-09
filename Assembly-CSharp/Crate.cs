@@ -1,8 +1,15 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class Crate : ObjectReal
 {
+	public string supplyCrate;
+
+	public Agent scientistForBigQuest;
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -18,6 +25,8 @@ public class Crate : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.supplyCrate = string.Empty;
+		this.scientistForBigQuest = null;
 	}
 
 	protected override void Awake()
@@ -35,7 +44,139 @@ public class Crate : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		base.StartCoroutine(base.RemoveUseObjectIfNoQuest());
+		if (this.supplyCrate == string.Empty)
+		{
+			base.StartCoroutine(base.RemoveUseObjectIfNoQuest());
+		}
+		else
+		{
+			this.noOwnCheck = true;
+		}
+	}
+
+	public void AddSuppliesLate()
+	{
+		base.StartCoroutine(this.AddSuppliesLate2());
+	}
+
+	private IEnumerator AddSuppliesLate2()
+	{
+		while (this.objectInvDatabase == null)
+		{
+			yield return null;
+		}
+		this.AddSupplies();
+		yield break;
+	}
+
+	public void AddSupplies()
+	{
+		if (this.supplyCrate == "Soldier")
+		{
+			List<string> list = new List<string>();
+			List<string> list2 = new List<string>();
+			list.Add("FirstAidKit");
+			list.Add("MachineGun");
+			list.Add("Grenade");
+			list.Add("RocketLauncher");
+			list.Add("Sledgehammer");
+			list.Add("BulletproofVest");
+			list.Add("LandMine");
+			list.Add("TimeBomb");
+			int count = list.Count;
+			while (list.Count > count - 3)
+			{
+				int num = global::UnityEngine.Random.Range(0, list.Count);
+				list2.Add(list[num]);
+				list.RemoveAt(num);
+			}
+			for (int i = 0; i < list2.Count; i++)
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = list2[i];
+				invItem.SetupDetails(false);
+				string text = list2[i];
+				switch (text)
+				{
+				case "FirstAidKit":
+					invItem.invItemCount = 1;
+					break;
+				case "MachineGun":
+					invItem.invItemCount = invItem.initCount;
+					break;
+				case "Grenade":
+					invItem.invItemCount = 8;
+					break;
+				case "RocketLauncher":
+					invItem.invItemCount = invItem.initCount;
+					break;
+				case "Sledgehammer":
+					invItem.invItemCount = invItem.initCount;
+					break;
+				case "BulletproofVest":
+					invItem.invItemCount = invItem.initCount;
+					break;
+				case "LandMine":
+					invItem.invItemCount = 8;
+					break;
+				case "TimeBomb":
+					invItem.invItemCount = 1;
+					break;
+				}
+				this.objectInvDatabase.AddItem(invItem);
+			}
+		}
+		else if (this.supplyCrate == "Bartender")
+		{
+			InvItem invItem2 = new InvItem();
+			invItem2.invItemName = "CyanidePill";
+			invItem2.SetupDetails(false);
+			invItem2.invItemCount = 1;
+			this.objectInvDatabase.AddItem(invItem2);
+		}
+		else if (this.supplyCrate == "Scientist")
+		{
+			string text2 = this.gc.Choose<string>("Syringe", "Syringe", new string[] { "Syringe", "Syringe", "Syringe", "Syringe", "Syringe", "Syringe", "Giantizer", "Shrinker", "RagePoison", "ElectroPill" });
+			InvItem invItem3 = new InvItem();
+			if (text2 == "Syringe")
+			{
+				invItem3.invItemName = "Syringe";
+				invItem3.SetupDetails(false);
+				invItem3.invItemCount = 1;
+				invItem3.contents[0] = this.gc.Choose<string>("Poisoned", "RegenerateHealth", new string[] { "Slow", "Fast", "Strength", "Weak", "Invincible", "Confused" });
+				foreach (SyringeReference syringeReference in this.gc.syringeReferences)
+				{
+					if (syringeReference.myEffect == invItem3.contents[0])
+					{
+						invItem3.LoadItemSprite("Syringe" + syringeReference.myColor);
+					}
+				}
+				this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = invItem3.contents[0];
+			}
+			else
+			{
+				invItem3.invItemName = text2;
+				invItem3.SetupDetails(false);
+				invItem3.invItemCount = 1;
+				if (text2 == "Giantizer")
+				{
+					this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "Giant";
+				}
+				else if (text2 == "Shrinker")
+				{
+					this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "Shrunk";
+				}
+				else if (text2 == "RagePoison")
+				{
+					this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "Enraged";
+				}
+				else if (text2 == "ElectroPill")
+				{
+					this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "ElectroTouch";
+				}
+			}
+			this.objectInvDatabase.AddItem(invItem3);
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
