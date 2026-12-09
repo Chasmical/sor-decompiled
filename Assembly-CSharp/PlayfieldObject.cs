@@ -218,6 +218,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool lowInteractionPriority;
 
+	public string ambientAudio;
+
+	public bool specialCaseAmbient;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -2578,6 +2582,17 @@ public class PlayfieldObject : NetworkBehaviour
 				this.countdownReachedZero();
 			}
 		}
+	}
+
+	public IEnumerator WaitToStartAmbientAudio()
+	{
+		while (!this.gc.loadCompleteReally)
+		{
+			yield return null;
+		}
+		yield return new WaitForSeconds(0.1f);
+		this.gc.audioHandler.Play(this, this.ambientAudio);
+		yield break;
 	}
 
 	public virtual void countdownReachedZero()

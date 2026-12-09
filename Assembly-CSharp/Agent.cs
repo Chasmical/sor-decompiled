@@ -1085,6 +1085,11 @@ public class Agent : PlayfieldObject
 		this.cantShowHealthBar = 0f;
 		this.pathing = 0;
 		this.turning = false;
+		this.curQuest = null;
+		this.questGiverQuest = null;
+		this.questEnderQuest = null;
+		this.killForQuest = null;
+		this.rescueForQuest = null;
 		this.agentFamily = string.Empty;
 		this.Desires.Clear();
 		this.Jobs.Clear();
@@ -3029,7 +3034,7 @@ public class Agent : PlayfieldObject
 			this.strike2Owner = this.gc.nameDB.GetName(this.agentName + "_Strike2Owner", "Dialogue");
 		}
 		this.objectSprite.RefreshRenderer();
-		if (this.isPlayer == 0 && this.playerColor == 0)
+		if (this.isPlayer == 0 && this.playerColor == 0 && !this.zombified)
 		{
 			base.SpawnNewMapMarker();
 		}
@@ -3234,7 +3239,7 @@ public class Agent : PlayfieldObject
 
 	public void SetTempDontMove(bool myType)
 	{
-		if (this.zombified && this.employer == null)
+		if ((this.zombified && this.employer == null) || this.ghost)
 		{
 			this.tempDontMove = false;
 		}
@@ -5520,9 +5525,13 @@ public class Agent : PlayfieldObject
 			{
 				num13 = num | num2 | num3;
 			}
-			else if (this.employer != null || this.zombified)
+			else if (this.employer != null || (this.zombified && this.employer != null))
 			{
 				num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
+			}
+			else if ((this.zombified && this.employer == null) || this.ghost)
+			{
+				num13 = num | num2 | num3 | num9 | num8 | num10 | num11 | num12;
 			}
 			else
 			{

@@ -17,13 +17,8 @@ public class WholeBody : MonoBehaviour
 	{
 		if (this.damagerItem == null)
 		{
-			if (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0))
+			if (this.agent.localPlayer || !this.gc.serverPlayer || this.agent.isPlayer == 0)
 			{
-				this.agent.deathMethod = "Charge";
-				this.agent.deathKiller = "Self";
-				this.damagerItem.otherDamageMode = true;
-				this.agent.Damage(this.agent);
-				this.damagerItem.otherDamageMode = false;
 			}
 			this.gc.audioHandler.Play(this.agent, "ChargeLand");
 		}

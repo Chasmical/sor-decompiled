@@ -448,7 +448,6 @@ public class LevelFeelings : MonoBehaviour
 		{
 			this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget3, this.gc.playerAgent.myQuests[0].questTarget3.tr.position, "Ridiculous");
 		}
-		this.gc.audioHandler.Play(this.gc.playerAgent, "ExplodeGiant");
 		this.PlayGiantBombAnimation();
 		this.gc.playerAgent.objectMult.SpawnScreenEffect("GiantExplosion");
 	}

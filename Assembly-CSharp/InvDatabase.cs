@@ -274,7 +274,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Money", 1500);
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
-				this.AddItem("Syringe", 1000);
+				this.AddItem("Chainsaw", 1000);
 				this.AddItem("ItemTeleporter", 1000);
 			}
 			if (this.agent.isPlayer == 0)

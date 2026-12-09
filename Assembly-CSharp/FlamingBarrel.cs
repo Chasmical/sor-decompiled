@@ -19,6 +19,7 @@ public class FlamingBarrel : ObjectReal
 		this.customShadow = true;
 		this.aimAtObject = true;
 		this.canStartFireInObject = true;
+		this.ambientAudio = "FlamingBarrelCrackle";
 	}
 
 	public override void StartFireInObject()
@@ -30,7 +31,7 @@ public class FlamingBarrel : ObjectReal
 			this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect("FireBarrel", vector, 0f).GetComponent<ParticleEffect>();
 			this.attachedParticleEffect.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
 			this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();
-			this.gc.audioHandler.Play(this, "FlamingBarrelCrackle");
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
 	}
 

@@ -332,6 +332,7 @@ public class Item : PlayfieldObject
 			this.rogueVisionInvisible = false;
 			this.cameFromTube = null;
 			this.onIce = false;
+			this.rb.drag = 5f;
 		}
 	}
 
@@ -1456,7 +1457,10 @@ public class Item : PlayfieldObject
 		}
 		this.SetupDestroyStuff(false);
 		this.animator.Play("ItemFall", 0, 0f);
-		this.gc.audioHandler.Play(this, "ItemFallInHole");
+		if (!this.cantPickUp)
+		{
+			this.gc.audioHandler.Play(this, "ItemFallInHole");
+		}
 	}
 
 	public IEnumerator TemporarilyStopBeforeFalling(PlayfieldObject myHole)

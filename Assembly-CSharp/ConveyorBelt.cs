@@ -26,6 +26,9 @@ public class ConveyorBelt : PlayfieldObject
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		base.NetworkobjectName = "ConveyorBelt";
 		this.beltSpeed = 4f;
+		this.ambientAudio = "ConveyorBelt";
+		this.specialCaseAmbient = true;
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)

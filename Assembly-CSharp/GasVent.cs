@@ -30,6 +30,8 @@ public class GasVent : ObjectReal
 		base.NetworknoLight = true;
 		base.NetworkfireProof = true;
 		this.syringe = null;
+		this.ambientAudio = "GasConstant";
+		this.specialCaseAmbient = true;
 	}
 
 	protected override void Start()
@@ -154,7 +156,7 @@ public class GasVent : ObjectReal
 		if (this.extraVar == 1)
 		{
 			gas.neverGoAway = true;
-			this.gc.audioHandler.Play(this, "GasConstant");
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
 		else
 		{

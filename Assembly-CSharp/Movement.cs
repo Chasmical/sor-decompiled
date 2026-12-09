@@ -542,6 +542,29 @@ public class Movement : MonoBehaviour
 	{
 		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.up).normalized;
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f, 5f, 50f), ForceMode2D.Impulse);
+		Debug.Log(string.Concat(new object[]
+		{
+			"Throw: ",
+			this.playfieldObject,
+			" - ",
+			strength,
+			" - ",
+			this.rb.velocity.magnitude
+		}));
+		base.StartCoroutine(this.Testtt());
+	}
+
+	private IEnumerator Testtt()
+	{
+		yield return null;
+		Debug.Log(string.Concat(new object[]
+		{
+			"Throw2: ",
+			this.playfieldObject,
+			" - ",
+			this.rb.velocity.magnitude
+		}));
+		yield break;
 	}
 
 	public void Spill(float strength, GameObject towardObject, GameObject awayObject)

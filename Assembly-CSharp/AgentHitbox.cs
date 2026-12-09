@@ -2097,7 +2097,7 @@ public class AgentHitbox : MonoBehaviour
 			}
 			else if (this.agent.agentName == "Zombie")
 			{
-				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesZombieE"));
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
 			}
 			else if (this.agent.knockedOut)
@@ -2532,6 +2532,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.jumped = false;
 		this.agent.justGotUp = true;
 		this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
+		this.gc.audioHandler.Play(this.agent, "Land");
 		this.agent.justLanded = true;
 		this.agent.SetOverHole(false);
 	}
@@ -2589,9 +2590,16 @@ public class AgentHitbox : MonoBehaviour
 
 	public void ExitWater()
 	{
+		if (this.agent.underWater)
+		{
+			this.gc.audioHandler.Play(this.agent, "JumpOutWater");
+		}
+		else
+		{
+			this.gc.audioHandler.Play(this.agent, "Jump");
+		}
 		this.agent.NetworkunderWater = false;
 		this.agent.depthMask.SetActive(false);
-		this.gc.audioHandler.Play(this.agent, "JumpOutWater");
 		if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
 		{
 			this.shadowGO.SetActive(true);

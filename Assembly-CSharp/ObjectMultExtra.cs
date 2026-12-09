@@ -28,18 +28,6 @@ public class ObjectMultExtra : NetworkBehaviour
 	public string levelType;
 
 	[SyncVar]
-	public Vector2 multPos;
-
-	[SyncVar]
-	public Vector2 finalDest;
-
-	[SyncVar]
-	public bool hidden;
-
-	[SyncVar]
-	public int clockTime;
-
-	[SyncVar]
 	public string serverVersion;
 
 	[SyncVar]
@@ -52,6 +40,21 @@ public class ObjectMultExtra : NetworkBehaviour
 	public bool notReadyToEnterLevel;
 
 	[SyncVar]
+	public bool finishedLevel;
+
+	[SyncVar]
+	public Vector2 multPos;
+
+	[SyncVar]
+	public Vector2 finalDest;
+
+	[SyncVar]
+	public bool hidden;
+
+	[SyncVar]
+	public int clockTime;
+
+	[SyncVar]
 	public int relPlayer2;
 
 	[SyncVar]
@@ -59,9 +62,6 @@ public class ObjectMultExtra : NetworkBehaviour
 
 	[SyncVar]
 	public int relPlayer4;
-
-	[SyncVar]
-	public bool finishedLevel;
 
 	public bool didSetRelPlayer2;
 
@@ -183,58 +183,6 @@ public class ObjectMultExtra : NetworkBehaviour
 		}
 	}
 
-	public Vector2 NetworkmultPos
-	{
-		get
-		{
-			return this.multPos;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.multPos, 128U);
-		}
-	}
-
-	public Vector2 NetworkfinalDest
-	{
-		get
-		{
-			return this.finalDest;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.finalDest, 256U);
-		}
-	}
-
-	public bool Networkhidden
-	{
-		get
-		{
-			return this.hidden;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hidden, 512U);
-		}
-	}
-
-	public int NetworkclockTime
-	{
-		get
-		{
-			return this.clockTime;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.clockTime, 1024U);
-		}
-	}
-
 	public string NetworkserverVersion
 	{
 		get
@@ -244,7 +192,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.serverVersion, 2048U);
+			base.SetSyncVar<string>(value, ref this.serverVersion, 128U);
 		}
 	}
 
@@ -257,7 +205,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.pvp, 4096U);
+			base.SetSyncVar<bool>(value, ref this.pvp, 256U);
 		}
 	}
 
@@ -270,7 +218,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.serverInitiallyFull, 8192U);
+			base.SetSyncVar<bool>(value, ref this.serverInitiallyFull, 512U);
 		}
 	}
 
@@ -283,46 +231,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.notReadyToEnterLevel, 16384U);
-		}
-	}
-
-	public int NetworkrelPlayer2
-	{
-		get
-		{
-			return this.relPlayer2;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.relPlayer2, 32768U);
-		}
-	}
-
-	public int NetworkrelPlayer3
-	{
-		get
-		{
-			return this.relPlayer3;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.relPlayer3, 65536U);
-		}
-	}
-
-	public int NetworkrelPlayer4
-	{
-		get
-		{
-			return this.relPlayer4;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.relPlayer4, 131072U);
+			base.SetSyncVar<bool>(value, ref this.notReadyToEnterLevel, 1024U);
 		}
 	}
 
@@ -335,7 +244,98 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.finishedLevel, 262144U);
+			base.SetSyncVar<bool>(value, ref this.finishedLevel, 2048U);
+		}
+	}
+
+	public Vector2 NetworkmultPos
+	{
+		get
+		{
+			return this.multPos;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.multPos, 4096U);
+		}
+	}
+
+	public Vector2 NetworkfinalDest
+	{
+		get
+		{
+			return this.finalDest;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.finalDest, 8192U);
+		}
+	}
+
+	public bool Networkhidden
+	{
+		get
+		{
+			return this.hidden;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hidden, 16384U);
+		}
+	}
+
+	public int NetworkclockTime
+	{
+		get
+		{
+			return this.clockTime;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.clockTime, 32768U);
+		}
+	}
+
+	public int NetworkrelPlayer2
+	{
+		get
+		{
+			return this.relPlayer2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.relPlayer2, 65536U);
+		}
+	}
+
+	public int NetworkrelPlayer3
+	{
+		get
+		{
+			return this.relPlayer3;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.relPlayer3, 131072U);
+		}
+	}
+
+	public int NetworkrelPlayer4
+	{
+		get
+		{
+			return this.relPlayer4;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.relPlayer4, 262144U);
 		}
 	}
 
@@ -355,18 +355,18 @@ public class ObjectMultExtra : NetworkBehaviour
 			writer.WritePackedUInt32((uint)this.curLevelEndless);
 			writer.Write(this.levelFeeling);
 			writer.Write(this.levelType);
-			writer.Write(this.multPos);
-			writer.Write(this.finalDest);
-			writer.Write(this.hidden);
-			writer.WritePackedUInt32((uint)this.clockTime);
 			writer.Write(this.serverVersion);
 			writer.Write(this.pvp);
 			writer.Write(this.serverInitiallyFull);
 			writer.Write(this.notReadyToEnterLevel);
+			writer.Write(this.finishedLevel);
+			writer.Write(this.multPos);
+			writer.Write(this.finalDest);
+			writer.Write(this.hidden);
+			writer.WritePackedUInt32((uint)this.clockTime);
 			writer.WritePackedUInt32((uint)this.relPlayer2);
 			writer.WritePackedUInt32((uint)this.relPlayer3);
 			writer.WritePackedUInt32((uint)this.relPlayer4);
-			writer.Write(this.finishedLevel);
 			return true;
 		}
 		bool flag = false;
@@ -440,7 +440,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.multPos);
+			writer.Write(this.serverVersion);
 		}
 		if ((base.syncVarDirtyBits & 256U) != 0U)
 		{
@@ -449,7 +449,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.finalDest);
+			writer.Write(this.pvp);
 		}
 		if ((base.syncVarDirtyBits & 512U) != 0U)
 		{
@@ -458,7 +458,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.hidden);
+			writer.Write(this.serverInitiallyFull);
 		}
 		if ((base.syncVarDirtyBits & 1024U) != 0U)
 		{
@@ -467,7 +467,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.clockTime);
+			writer.Write(this.notReadyToEnterLevel);
 		}
 		if ((base.syncVarDirtyBits & 2048U) != 0U)
 		{
@@ -476,7 +476,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.serverVersion);
+			writer.Write(this.finishedLevel);
 		}
 		if ((base.syncVarDirtyBits & 4096U) != 0U)
 		{
@@ -485,7 +485,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.pvp);
+			writer.Write(this.multPos);
 		}
 		if ((base.syncVarDirtyBits & 8192U) != 0U)
 		{
@@ -494,7 +494,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.serverInitiallyFull);
+			writer.Write(this.finalDest);
 		}
 		if ((base.syncVarDirtyBits & 16384U) != 0U)
 		{
@@ -503,7 +503,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.notReadyToEnterLevel);
+			writer.Write(this.hidden);
 		}
 		if ((base.syncVarDirtyBits & 32768U) != 0U)
 		{
@@ -512,7 +512,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer2);
+			writer.WritePackedUInt32((uint)this.clockTime);
 		}
 		if ((base.syncVarDirtyBits & 65536U) != 0U)
 		{
@@ -521,7 +521,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer3);
+			writer.WritePackedUInt32((uint)this.relPlayer2);
 		}
 		if ((base.syncVarDirtyBits & 131072U) != 0U)
 		{
@@ -530,7 +530,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer4);
+			writer.WritePackedUInt32((uint)this.relPlayer3);
 		}
 		if ((base.syncVarDirtyBits & 262144U) != 0U)
 		{
@@ -539,7 +539,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.finishedLevel);
+			writer.WritePackedUInt32((uint)this.relPlayer4);
 		}
 		if (!flag)
 		{
@@ -559,18 +559,18 @@ public class ObjectMultExtra : NetworkBehaviour
 			this.curLevelEndless = (int)reader.ReadPackedUInt32();
 			this.levelFeeling = reader.ReadString();
 			this.levelType = reader.ReadString();
-			this.multPos = reader.ReadVector2();
-			this.finalDest = reader.ReadVector2();
-			this.hidden = reader.ReadBoolean();
-			this.clockTime = (int)reader.ReadPackedUInt32();
 			this.serverVersion = reader.ReadString();
 			this.pvp = reader.ReadBoolean();
 			this.serverInitiallyFull = reader.ReadBoolean();
 			this.notReadyToEnterLevel = reader.ReadBoolean();
+			this.finishedLevel = reader.ReadBoolean();
+			this.multPos = reader.ReadVector2();
+			this.finalDest = reader.ReadVector2();
+			this.hidden = reader.ReadBoolean();
+			this.clockTime = (int)reader.ReadPackedUInt32();
 			this.relPlayer2 = (int)reader.ReadPackedUInt32();
 			this.relPlayer3 = (int)reader.ReadPackedUInt32();
 			this.relPlayer4 = (int)reader.ReadPackedUInt32();
-			this.finishedLevel = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -604,51 +604,51 @@ public class ObjectMultExtra : NetworkBehaviour
 		}
 		if ((num & 128) != 0)
 		{
-			this.multPos = reader.ReadVector2();
+			this.serverVersion = reader.ReadString();
 		}
 		if ((num & 256) != 0)
 		{
-			this.finalDest = reader.ReadVector2();
+			this.pvp = reader.ReadBoolean();
 		}
 		if ((num & 512) != 0)
 		{
-			this.hidden = reader.ReadBoolean();
+			this.serverInitiallyFull = reader.ReadBoolean();
 		}
 		if ((num & 1024) != 0)
 		{
-			this.clockTime = (int)reader.ReadPackedUInt32();
+			this.notReadyToEnterLevel = reader.ReadBoolean();
 		}
 		if ((num & 2048) != 0)
 		{
-			this.serverVersion = reader.ReadString();
+			this.finishedLevel = reader.ReadBoolean();
 		}
 		if ((num & 4096) != 0)
 		{
-			this.pvp = reader.ReadBoolean();
+			this.multPos = reader.ReadVector2();
 		}
 		if ((num & 8192) != 0)
 		{
-			this.serverInitiallyFull = reader.ReadBoolean();
+			this.finalDest = reader.ReadVector2();
 		}
 		if ((num & 16384) != 0)
 		{
-			this.notReadyToEnterLevel = reader.ReadBoolean();
+			this.hidden = reader.ReadBoolean();
 		}
 		if ((num & 32768) != 0)
 		{
-			this.relPlayer2 = (int)reader.ReadPackedUInt32();
+			this.clockTime = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 65536) != 0)
 		{
-			this.relPlayer3 = (int)reader.ReadPackedUInt32();
+			this.relPlayer2 = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 131072) != 0)
 		{
-			this.relPlayer4 = (int)reader.ReadPackedUInt32();
+			this.relPlayer3 = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 262144) != 0)
 		{
-			this.finishedLevel = reader.ReadBoolean();
+			this.relPlayer4 = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

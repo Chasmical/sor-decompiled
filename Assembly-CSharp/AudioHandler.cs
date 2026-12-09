@@ -294,6 +294,7 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("ExplodeGiant", Resources.Load<AudioClip>("ExplodeGiant"));
 			this.audioClipDic.Add("UseCigaretteLighter", Resources.Load<AudioClip>("UseCigaretteLighter"));
 			this.audioClipDic.Add("ItemFallInHole", Resources.Load<AudioClip>("ItemFallInHole"));
+			this.audioClipDic.Add("ItemFallInHole2", Resources.Load<AudioClip>("ItemFallInHole2"));
 			this.audioClipDic.Add("FireHydrantBreak", Resources.Load<AudioClip>("FireHydrantBreak"));
 			this.audioClipDic.Add("BushDestroy", Resources.Load<AudioClip>("BushDestroy"));
 			this.audioClipDic.Add("PolluteWater", Resources.Load<AudioClip>("PolluteWater"));
@@ -304,7 +305,11 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("BiteCannibal3", Resources.Load<AudioClip>("BiteCannibal3"));
 			this.audioClipDic.Add("CannibalFinish", Resources.Load<AudioClip>("CannibalFinish"));
 			this.audioClipDic.Add("JumpIntoWater", Resources.Load<AudioClip>("JumpIntoWater"));
+			this.audioClipDic.Add("JumpIntoWater2", Resources.Load<AudioClip>("JumpIntoWater2"));
+			this.audioClipDic.Add("JumpIntoWater3", Resources.Load<AudioClip>("JumpIntoWater3"));
 			this.audioClipDic.Add("JumpOutWater", Resources.Load<AudioClip>("JumpOutWater"));
+			this.audioClipDic.Add("Jump", Resources.Load<AudioClip>("Jump"));
+			this.audioClipDic.Add("Land", Resources.Load<AudioClip>("Land"));
 			this.audioClipDic.Add("SilencedGun", Resources.Load<AudioClip>("SilencedGun"));
 			this.audioClipDic.Add("SilencedGun2", Resources.Load<AudioClip>("SilencedGun2"));
 			this.audioClipDic.Add("SilencedGun3", Resources.Load<AudioClip>("SilencedGun3"));
@@ -319,6 +324,8 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("TaserHitAgent", Resources.Load<AudioClip>("TaserHitAgent"));
 			this.audioClipDic.Add("KillerPlantBite", Resources.Load<AudioClip>("KillerPlantBite"));
 			this.audioClipDic.Add("KillerPlantSnap", Resources.Load<AudioClip>("KillerPlantSnap"));
+			this.audioClipDic.Add("KillerPlantSnap2", Resources.Load<AudioClip>("KillerPlantSnap2"));
+			this.audioClipDic.Add("KillerPlantSnapOther", Resources.Load<AudioClip>("KillerPlantSnapOther"));
 			this.audioClipDic.Add("SpitFireball", Resources.Load<AudioClip>("SpitFireball"));
 			this.audioClipDic.Add("FireballHitAgent", Resources.Load<AudioClip>("FireballHitAgent"));
 			this.audioClipDic.Add("WaterFire", Resources.Load<AudioClip>("WaterFire"));
@@ -326,10 +333,12 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("MineCart", Resources.Load<AudioClip>("MineCart"));
 			this.audioClipDic.Add("SecurityCamTurn", Resources.Load<AudioClip>("SecurityCamTurn"));
 			this.audioClipDic.Add("FlamingBarrelCrackle", Resources.Load<AudioClip>("FlamingBarrelCrackle"));
+			this.audioClipDic.Add("SawBladeRun", Resources.Load<AudioClip>("SawBladeRun"));
 			this.audioClipDic.Add("GasConstant", Resources.Load<AudioClip>("GasConstant"));
 			this.audioClipDic.Add("FireConstant", Resources.Load<AudioClip>("FireConstant"));
 			this.audioClipDic.Add("RobotWalk", Resources.Load<AudioClip>("RobotWalk"));
 			this.audioClipDic.Add("Countdown", Resources.Load<AudioClip>("Countdown"));
+			this.audioClipDic.Add("CountdownEnd", Resources.Load<AudioClip>("CountdownEnd"));
 			this.audioClipDic.Add("AgentReviveZombie", Resources.Load<AudioClip>("AgentReviveZombie"));
 			this.audioClipDic.Add("ZombieSpitCharge", Resources.Load<AudioClip>("ZombieSpitCharge"));
 			this.audioClipDic.Add("ZombieSpitFire", Resources.Load<AudioClip>("ZombieSpitFire"));
@@ -341,6 +350,12 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("WithdrawalDamage", Resources.Load<AudioClip>("WithdrawalDamage"));
 			this.audioClipDic.Add("Poisoned", Resources.Load<AudioClip>("Poisoned"));
 			this.audioClipDic.Add("PoisonDamage", Resources.Load<AudioClip>("PoisonDamage"));
+			this.audioClipDic.Add("LampDestroy", Resources.Load<AudioClip>("LampDestroy"));
+			this.audioClipDic.Add("ChooseDisaster", Resources.Load<AudioClip>("ChooseDisaster"));
+			this.audioClipDic.Add("ChooseReward", Resources.Load<AudioClip>("ChooseReward"));
+			this.audioClipDic.Add("TreeDestroy", Resources.Load<AudioClip>("TreeDestroy"));
+			this.audioClipDic.Add("RobotDeath", Resources.Load<AudioClip>("RobotDeath"));
+			this.audioClipDic.Add("ConveyorBelt", Resources.Load<AudioClip>("ConveyorBelt"));
 		}
 		else
 		{
@@ -563,6 +578,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("ExplodeGiant"));
 			base.StartCoroutine(this.LoadFile("UseCigaretteLighter"));
 			base.StartCoroutine(this.LoadFile("ItemFallInHole"));
+			base.StartCoroutine(this.LoadFile("ItemFallInHole2"));
 			base.StartCoroutine(this.LoadFile("FireHydrantBreak"));
 			base.StartCoroutine(this.LoadFile("BushDestroy"));
 			base.StartCoroutine(this.LoadFile("PolluteWater"));
@@ -573,7 +589,11 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("BiteCannibal3"));
 			base.StartCoroutine(this.LoadFile("CannibalFinish"));
 			base.StartCoroutine(this.LoadFile("JumpIntoWater"));
+			base.StartCoroutine(this.LoadFile("JumpIntoWater2"));
+			base.StartCoroutine(this.LoadFile("JumpIntoWater3"));
 			base.StartCoroutine(this.LoadFile("JumpOutWater"));
+			base.StartCoroutine(this.LoadFile("Jump"));
+			base.StartCoroutine(this.LoadFile("Land"));
 			base.StartCoroutine(this.LoadFile("SilencedGun"));
 			base.StartCoroutine(this.LoadFile("SilencedGun2"));
 			base.StartCoroutine(this.LoadFile("SilencedGun3"));
@@ -588,6 +608,8 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("TaserHitAgent"));
 			base.StartCoroutine(this.LoadFile("KillerPlantBite"));
 			base.StartCoroutine(this.LoadFile("KillerPlantSnap"));
+			base.StartCoroutine(this.LoadFile("KillerPlantSnap2"));
+			base.StartCoroutine(this.LoadFile("KillerPlantSnapOther"));
 			base.StartCoroutine(this.LoadFile("SpitFireball"));
 			base.StartCoroutine(this.LoadFile("FireballHitAgent"));
 			base.StartCoroutine(this.LoadFile("WaterFire"));
@@ -595,10 +617,12 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("MineCart"));
 			base.StartCoroutine(this.LoadFile("SecurityCamTurn"));
 			base.StartCoroutine(this.LoadFile("FlamingBarrelCrackle"));
+			base.StartCoroutine(this.LoadFile("SawBladeRun"));
 			base.StartCoroutine(this.LoadFile("GasConstant"));
 			base.StartCoroutine(this.LoadFile("FireConstant"));
 			base.StartCoroutine(this.LoadFile("RobotWalk"));
 			base.StartCoroutine(this.LoadFile("Countdown"));
+			base.StartCoroutine(this.LoadFile("CountdownEnd"));
 			base.StartCoroutine(this.LoadFile("AgentReviveZombie"));
 			base.StartCoroutine(this.LoadFile("ZombieSpitCharge"));
 			base.StartCoroutine(this.LoadFile("ZombieSpitFire"));
@@ -610,6 +634,12 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("WithdrawalDamage"));
 			base.StartCoroutine(this.LoadFile("Poisoned"));
 			base.StartCoroutine(this.LoadFile("PoisonDamage"));
+			base.StartCoroutine(this.LoadFile("LampDestroy"));
+			base.StartCoroutine(this.LoadFile("ChooseDisaster"));
+			base.StartCoroutine(this.LoadFile("ChooseReward"));
+			base.StartCoroutine(this.LoadFile("TreeDestroy"));
+			base.StartCoroutine(this.LoadFile("RobotDeath"));
+			base.StartCoroutine(this.LoadFile("ConveyorBelt"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1125,11 +1155,17 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "SecurityCamTurn":
-				num4 = 18;
+				num4 = 16;
+				num2 = 0.8f;
 				flag6 = true;
 				break;
 			case "ClickButton":
 				flag7 = true;
+				break;
+			case "ConveyorBelt":
+				flag5 = true;
+				num4 = 18;
+				flag6 = true;
 				break;
 			case "DoorKnock":
 				num3 = 0.35f;
@@ -1148,8 +1184,15 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "FlamingBarrelCrackle":
+				num2 = 0.8f;
 				flag5 = true;
-				num4 = 18;
+				num4 = 12;
+				flag6 = true;
+				break;
+			case "SawBladeRun":
+				num2 = 0.7f;
+				flag5 = true;
+				num4 = 12;
 				flag6 = true;
 				break;
 			case "FloorTrap":
@@ -1166,19 +1209,35 @@ public class AudioHandler : MonoBehaviour
 			case "HighVolume":
 				flag7 = true;
 				break;
+			case "JumpIntoWater":
+				text = this.gc.Choose<string>("JumpIntoWater", "JumpIntoWater2", new string[] { "JumpIntoWater3" });
+				break;
 			case "KillerPlantBite":
 				if (!this.newCraig)
 				{
 					text = "UseFood";
 				}
 				break;
+			case "KillerPlantSnap":
+				text = this.gc.Choose<string>("KillerPlantSnap", "KillerPlantSnap2", new string[0]);
+				break;
 			case "MineCart":
+				num2 = 0.8f;
 				flag5 = true;
-				num4 = 18;
+				num4 = 27;
 				flag6 = true;
 				break;
 			case "PolluteWater":
 				flag7 = true;
+				break;
+			case "PushTrap":
+				num4 = 18;
+				break;
+			case "PushTrapHitWall":
+				num4 = 18;
+				break;
+			case "PushTrapRetract":
+				num4 = 18;
 				break;
 			case "RobotWalk":
 				flag5 = true;
@@ -1383,7 +1442,7 @@ public class AudioHandler : MonoBehaviour
 				flag = true;
 				break;
 			case "ChainsawSwing":
-				text = this.gc.Choose<string>("ChainsawSwing", "ChainsawSwing2", new string[0]);
+				text = "ChainsawSwing2";
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
@@ -1488,6 +1547,9 @@ public class AudioHandler : MonoBehaviour
 			case "AmmoOut":
 				text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", new string[0]);
 				flag7 = true;
+				break;
+			case "ItemFallInHole":
+				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
 				break;
 			case "Hack":
 				flag7 = true;
@@ -1610,7 +1672,13 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
+			case "LampDestroy":
+				num3 = 0.1f;
+				break;
 			case "ObjectDestroy":
+				num3 = 0.1f;
+				break;
+			case "TreeDestroy":
 				num3 = 0.1f;
 				break;
 			case "ObjectHit":
@@ -1769,6 +1837,15 @@ public class AudioHandler : MonoBehaviour
 				flag = true;
 				flag3 = true;
 				break;
+			case "Poisoned":
+				flag = true;
+				flag3 = true;
+				break;
+			case "PoisonDamage":
+				num2 = 0.6f;
+				flag = true;
+				flag3 = true;
+				break;
 			case "BuyItem":
 				flag = true;
 				flag3 = true;
@@ -1830,6 +1907,12 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				break;
 			case "Countdown":
+				num2 = 0.7f;
+				flag2 = true;
+				flag = true;
+				break;
+			case "CountdownEnd":
+				num2 = 0.7f;
 				flag2 = true;
 				flag = true;
 				break;
@@ -1850,6 +1933,12 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				break;
 			case "AddTrait":
+				flag2 = true;
+				break;
+			case "ChooseDisaster":
+				flag2 = true;
+				break;
+			case "ChooseReward":
 				flag2 = true;
 				break;
 			case "MenuChangeOption":
@@ -2061,16 +2150,21 @@ public class AudioHandler : MonoBehaviour
 					this.gc.playerAgent.objectMultPlayfield.CallRpcPlayAudioObject(playfieldObject.objectNetID, this.FindClipNum(text), cameFromClient);
 				}
 			}
-			if (!this.soundList.Contains(text) && this.audioClipList.Contains(text))
+			bool flag8 = false;
+			if (num4 != 25 && playfieldObject != null)
 			{
-				bool flag8 = true;
+				flag8 = true;
+			}
+			if ((!this.soundList.Contains(text) && this.audioClipList.Contains(text)) || flag8)
+			{
+				bool flag9 = true;
 				if (flag4 && this.soundsPlaying.Contains(text))
 				{
 					for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 					{
 						if (this.gc.soundHelperList[i].playfieldObject == playfieldObject && this.gc.soundHelperList[i].clipName == clipName && this.gc.soundHelperList[i].fadeOut == -1f)
 						{
-							flag8 = false;
+							flag9 = false;
 						}
 					}
 				}
@@ -2080,19 +2174,19 @@ public class AudioHandler : MonoBehaviour
 					{
 						if (this.gc.soundHelperList[j].playfieldObject == playfieldObject && this.gc.soundHelperList[j].clipName == clipName && this.gc.soundHelperList[j].fadeOut == -1f && this.gc.soundHelperList[j].delayBeforeOthersCanPlay > 0f)
 						{
-							flag8 = false;
+							flag9 = false;
 						}
 					}
 				}
 				if (!flag2 && this.stopThreeDSounds)
 				{
-					flag8 = false;
+					flag9 = false;
 				}
 				if (playfieldObject == null)
 				{
-					flag8 = false;
+					flag9 = false;
 				}
-				if (flag8)
+				if (flag9)
 				{
 					this.soundList.Add(text);
 					this.soundsPlaying.Add(text);

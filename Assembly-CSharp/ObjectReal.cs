@@ -154,6 +154,8 @@ public class ObjectReal : PlayfieldObject
 
 	public string specialDamageSound;
 
+	public string specialDestroySoundAddition;
+
 	public bool allowedToSteal;
 
 	public bool attachedToWall;
@@ -185,6 +187,8 @@ public class ObjectReal : PlayfieldObject
 	public bool damageOnTouch;
 
 	public bool chargeSpecialDestroy;
+
+	public bool tempCanOwnCheck;
 
 	public int fireDamage;
 
@@ -831,6 +835,10 @@ public class ObjectReal : PlayfieldObject
 		else if (!this.noDestroySound)
 		{
 			this.gc.audioHandler.Play(this, "ObjectDestroy");
+		}
+		if (this.specialDestroySoundAddition != string.Empty && this.specialDestroySoundAddition != null)
+		{
+			this.gc.audioHandler.Play(this, this.specialDestroySoundAddition);
 		}
 		yield return new WaitForSeconds(0.05f);
 		if (this.objectInvDatabase != null && this.canSpill && this.gc.serverPlayer)

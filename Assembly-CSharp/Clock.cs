@@ -113,6 +113,10 @@ public class Clock : MonoBehaviour
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
 		}
+		else if ((this.gc.levelFeeling == "FindBombs" || this.gc.challenges.Contains("TimeLimit") || this.gc.challenges.Contains("TimeLimit2") || this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime")) && prevSecondsInt == 1)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "CountdownEnd");
+		}
 		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
@@ -124,6 +128,10 @@ public class Clock : MonoBehaviour
 		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
+		}
+		if (this.gc.levelFeeling == "FindBombs" && prevSecondsInt == 2)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "ExplodeGiant");
 		}
 		yield return null;
 		yield return null;

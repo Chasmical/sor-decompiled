@@ -1148,6 +1148,7 @@ public class GameController : MonoBehaviour
 
 	public void AwakenObjects()
 	{
+		Debug.Log("AwakenObjects");
 		this.gameEventsStarted = true;
 		this.cameraScript.RealAwake();
 		this.cameraScript.RealStart();
@@ -1347,11 +1348,19 @@ public class GameController : MonoBehaviour
 		}
 		this.playerAgent.mainGUI.characterSelectScript.RealStart();
 		this.SpawnDummyAndBackupAgents();
-		this.loadLevel.loadStuff();
+		if (this.serverPlayer)
+		{
+			this.loadLevel.loadStuff();
+		}
+		else
+		{
+			base.StartCoroutine(this.loadLevel.loadStuffWait());
+		}
 	}
 
 	public void RealAwake()
 	{
+		Debug.Log("GC RealAwake");
 		if (this.scaledDown)
 		{
 			this.playerAgent.transform.localScale = new Vector3(0.66f, 0.66f, 1f);

@@ -183,7 +183,7 @@ public class ScrollingMenu : MonoBehaviour
 
 	public bool CanHaveTrait(Unlock myUnlock)
 	{
-		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "MedicalProfessional") || !this.agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
+		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "MedicalProfessional") || !this.agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "BigBullets") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantUseGuns"))) && (!(myUnlock.unlockName == "MeleeLastLonger") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
 	}
 
 	public void SortUnlocks(List<Unlock> myUnlockList, string unlockType)
@@ -1737,7 +1737,7 @@ public class ScrollingMenu : MonoBehaviour
 				SpriteState spriteState9 = default(SpriteState);
 				spriteState9.highlightedSprite = myButton.solidObjectButtonSelected;
 				myButton.button.spriteState = spriteState9;
-				this.gc.audioHandler.Play(this.agent, "Win");
+				this.gc.audioHandler.Play(this.agent, "ChooseReward");
 				this.canPressButtons = false;
 				this.gc.twitchFunctions.twitchVoteText.text = this.gc.nameDB.GetName("Winner", "Interface") + "\n<color=yellow>" + this.gc.nameDB.GetName(myButton.scrollingButtonItem.invItemName, "Item") + "</color> ";
 				this.gc.twitchFunctions.PostMessage(string.Concat(new string[]
@@ -1760,7 +1760,7 @@ public class ScrollingMenu : MonoBehaviour
 				spriteState10.highlightedSprite = myButton.solidObjectButtonSelected;
 				myButton.button.spriteState = spriteState10;
 				this.gc.sessionData.nextLevelFeeling = myButton.scrollingButtonLevelFeeling;
-				this.gc.audioHandler.Play(this.agent, "Win");
+				this.gc.audioHandler.Play(this.agent, "ChooseDisaster");
 				this.canPressButtons = false;
 				this.gc.twitchFunctions.twitchVoteText.text = this.gc.nameDB.GetName("Winner", "Interface") + "\n<color=yellow>" + this.gc.nameDB.GetName("LevelFeeling" + myButton.scrollingButtonLevelFeeling + "_Name", "Interface") + "</color> ";
 				this.gc.twitchFunctions.PostMessage(string.Concat(new string[]

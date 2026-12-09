@@ -118,10 +118,6 @@ public class BulletHitbox : MonoBehaviour
 				agent.justHitByAgent = this.myBullet.agent;
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
-				if (this.myBullet.agent != null && !this.myBullet.agent.inhuman && !agent.inhuman)
-				{
-					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
-				}
 			}
 		}
 		else if (this.myBullet.bulletType == "Tranquilizer")

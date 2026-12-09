@@ -7,7 +7,6 @@ using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.Networking.Match;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MenuGUI : MonoBehaviour
@@ -8067,12 +8066,12 @@ public class MenuGUI : MonoBehaviour
 					}
 					else
 					{
-						SceneManager.LoadScene("MainGame");
+						this.gc.loadLevel.LoadScene("MainGame");
 					}
 				}
 				else
 				{
-					SceneManager.LoadScene("MainGame");
+					this.gc.loadLevel.LoadScene("MainGame");
 				}
 			}
 		}

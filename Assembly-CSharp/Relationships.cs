@@ -751,7 +751,7 @@ public class Relationships : MonoBehaviour
 			{
 				if (relationship.agent == otherAgent)
 				{
-					if (newRel == "Hateful" && this.agent.zombified && otherAgent.zombified)
+					if (newRel == "Hateful" && (this.agent.zombified || this.agent.agentName == "Zombie") && (otherAgent.zombified || otherAgent.agentName == "Zombie"))
 					{
 						break;
 					}
@@ -1860,7 +1860,7 @@ public class Relationships : MonoBehaviour
 				{
 					relationship.lastSawPosition = otherAgent.tr.position;
 					relationship.lastSawAngle = otherAgent.tr.eulerAngles.z;
-					if (!this.agent.objectMult.rioter)
+					if (!this.agent.objectMult.rioter && !this.agent.zombified)
 					{
 						this.AlignmentCheck(otherAgent, relationship, false);
 						this.DeadBodyCheck(otherAgent, relationship);
@@ -2386,7 +2386,7 @@ public class Relationships : MonoBehaviour
 			}
 			else if (!objectReal.strikeOnHit)
 			{
-				if (!objectReal.destroying && strikes != 0 && objectReal != otherAgent.hoistingObject)
+				if (!objectReal.destroying && strikes != 0 && objectReal != otherAgent.hoistingObject && !objectReal.tempCanOwnCheck)
 				{
 					flag = false;
 				}

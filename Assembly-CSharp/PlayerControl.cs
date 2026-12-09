@@ -3,7 +3,6 @@ using System.Collections;
 using Rewired;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class PlayerControl : MonoBehaviour
@@ -1624,13 +1623,13 @@ public class PlayerControl : MonoBehaviour
 					{
 						this.gc.sessionDataBig.extraLifeMode = true;
 						Debug.Log("Extra Life Mode On");
-						SceneManager.LoadScene("MainGame");
+						this.gc.loadLevel.LoadScene("MainGame");
 					}
 					else
 					{
 						this.gc.sessionDataBig.extraLifeMode = false;
 						Debug.Log("Extra Life Mode Off");
-						SceneManager.LoadScene("MainGame");
+						this.gc.loadLevel.LoadScene("MainGame");
 					}
 				}
 				if (Input.GetKeyDown("."))

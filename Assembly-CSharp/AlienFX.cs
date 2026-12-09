@@ -28,11 +28,7 @@ public class AlienFX : MonoBehaviour
 		if (!this.initializedAlienFX)
 		{
 			LFX_Result lfx_Result = this.lightFX.LFX_Initialize();
-			if (lfx_Result != LFX_Result.LFX_Success)
-			{
-				Console.WriteLine("Error initializing ...");
-			}
-			else
+			if (lfx_Result == LFX_Result.LFX_Success)
 			{
 				this.initializedAlienFX = true;
 				this.lightFX.LFX_Reset();

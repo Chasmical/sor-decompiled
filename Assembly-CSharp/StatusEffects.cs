@@ -478,6 +478,10 @@ public class StatusEffects : MonoBehaviour
 					}
 					this.agent.zombified = true;
 					this.agent.resurrect = true;
+					if (this.agent.nonQuestObjectMarker != null)
+					{
+						global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+					}
 				}
 				if (this.agent.zombified && this.agent.isPlayer != 0 && !this.agent.suicided)
 				{
@@ -617,7 +621,14 @@ public class StatusEffects : MonoBehaviour
 			}
 			else
 			{
-				this.gc.audioHandler.Play(this.agent, "AgentDie");
+				if (this.agent.agentName == "Robot")
+				{
+					this.gc.audioHandler.Play(this.agent, "RobotDeath");
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "AgentDie");
+				}
 				if (this.agent.isPlayer != 0)
 				{
 					this.gc.audioHandler.Play(this.agent, "PlayerDeath");
@@ -996,7 +1007,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			return true;
 		}
-		if (this.agent.objectMult.rioter)
+		if (this.agent.objectMult.rioter || this.agent.zombified)
 		{
 			return false;
 		}
@@ -1692,7 +1703,14 @@ public class StatusEffects : MonoBehaviour
 			else
 			{
 				this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", this.agent.tr.position, 0f);
-				this.gc.audioHandler.Play(this.agent, "AgentDie");
+				if (this.agent.agentName == "Robot")
+				{
+					this.gc.audioHandler.Play(this.agent, "RobotDeath");
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "AgentDie");
+				}
 			}
 			if (this.agent.isPlayer != 0 && !this.playedPlayerDeath)
 			{
@@ -2902,6 +2920,10 @@ public class StatusEffects : MonoBehaviour
 						{
 							this.agent.deathKiller = myStatusEffect.causingAgent.agentName;
 						}
+						if (myStatusEffect.curTime != myStatusEffect.startTime - 1)
+						{
+							this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
+						}
 						if (this.gc.challenges.Contains("LowHealth"))
 						{
 							this.ChangeHealth(-1f);
@@ -2955,10 +2977,10 @@ public class StatusEffects : MonoBehaviour
 						showTextOnRemoval = false;
 						break;
 					}
-					IL_0594:
+					IL_05D6:
 					if (this.agent.tranqTime != 11 || this.agent.statusEffects.hasStatusEffect("Invincible"))
 					{
-						goto IL_075F;
+						goto IL_07A1;
 					}
 					this.agent.NetworkknockedOut = true;
 					this.gc.tileInfo.DirtyWalls();
@@ -2977,12 +2999,12 @@ public class StatusEffects : MonoBehaviour
 					{
 						this.agent.relationships.SetRel(this.agent.tranqer, "Hateful");
 						this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
-						goto IL_075F;
+						goto IL_07A1;
 					}
-					goto IL_075F;
-					goto IL_0594;
+					goto IL_07A1;
+					goto IL_05D6;
 				}
-				IL_075F:
+				IL_07A1:
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
 				{
 					this.myStatusEffectDisplay.RefreshStatusEffectText();
@@ -6477,7 +6499,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode)
 		{
-			this.agent.StartCoroutine(this.agent.DisplayPlayerIndicator(2.5f));
+			this.agent.StartCoroutine(this.agent.DisplayPlayerIndicator(3f));
 		}
 		else
 		{

@@ -366,6 +366,14 @@ public class FireHydrant : ObjectReal
 			this.SetupDangerStart();
 		}
 		base.StartCoroutine(this.SetupBrokenFireHydrant());
+		Debug.LogError("HERE: " + this.lastHitByAgent);
+		this.tempCanOwnCheck = true;
+		this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, null, null, this.lastHitByAgent);
+		if (this.lastHitByAgent != null && this.gc.serverPlayer)
+		{
+			this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 1);
+		}
+		this.tempCanOwnCheck = false;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -430,7 +438,6 @@ public class FireHydrant : ObjectReal
 			if (myAction == "BreakHydrant")
 			{
 				base.Networkdirection = extraString;
-				Debug.Log("BREAK");
 				this.BreakHydrant();
 			}
 		}

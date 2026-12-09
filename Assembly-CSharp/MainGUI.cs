@@ -1030,6 +1030,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowQuestSheet(Agent questGiver)
 	{
+		Debug.Log("ShowQuestSheet");
 		if (questGiver == null)
 		{
 			this.HideEverything();
@@ -1231,6 +1232,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideQuestSheet()
 	{
+		Debug.Log("HideQuestSheet");
 		if (this.questSheetScript.openedByPlayer != this.agent && this.gc.loadComplete)
 		{
 			return;
@@ -1694,6 +1696,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.agent.invisible = true;
 		this.agent.statusEffects.Disappear(true);
+		Debug.Log("InitialCharacterSelect");
 		if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase" && !this.questNotification.gameIsOver)
 		{
 			this.doingInitialCharacterSelect = true;
@@ -1702,11 +1705,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			yield return null;
 		}
+		Debug.Log("InitialCharacterSelect2");
 		do
 		{
 			yield return null;
 		}
 		while (this.gc.mainGUI.menuGUI.gameObject.activeSelf);
+		Debug.Log("InitialCharacterSelect3 " + this.gc.levelType);
 		if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase")
 		{
 			this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();

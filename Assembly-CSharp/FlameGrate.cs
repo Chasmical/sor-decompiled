@@ -36,6 +36,7 @@ public class FlameGrate : ObjectReal
 		base.SetSDangerousToWalk(true);
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
+		this.ambientAudio = "FireConstant";
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()
@@ -103,7 +104,7 @@ public class FlameGrate : ObjectReal
 				this.Operate(null);
 				if (!this.startedFlamePitSound)
 				{
-					this.gc.audioHandler.Play(this, "FireConstant");
+					base.StartCoroutine(base.WaitToStartAmbientAudio());
 					for (int i = 0; i < this.gc.objectRealList.Count; i++)
 					{
 						if (this.gc.objectRealList[i].objectName == "FlameGrate" && this.gc.objectRealList[i].startingChunk == this.startingChunk)
@@ -125,6 +126,7 @@ public class FlameGrate : ObjectReal
 			{
 				base.StopCoroutine(this.fireCycleCoroutine);
 			}
+			this.gc.audioHandler.Stop(this, "FireConstant");
 			this.danger.DestroyMe(false);
 		}
 	}

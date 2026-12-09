@@ -21,6 +21,10 @@ public class KillerPlant : ObjectReal
 
 	public bool justBit;
 
+	public Agent snappingAtAgent;
+
+	public bool didBiteAgent;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -78,6 +82,7 @@ public class KillerPlant : ObjectReal
 			}
 			if (agent != null)
 			{
+				this.snappingAtAgent = agent;
 				this.Snap(agent, true);
 			}
 		}
@@ -123,6 +128,7 @@ public class KillerPlant : ObjectReal
 		}
 		this.plantHeadAnimator.speed = 1f;
 		this.plantHeadAnimator.Play("PlantNormal");
+		this.snappingAtAgent = null;
 	}
 
 	public void Bite()
@@ -130,7 +136,6 @@ public class KillerPlant : ObjectReal
 		if (!this.destroyed && !this.destroying)
 		{
 			this.plantHeadSprite.SetSprite("KillerPlantHeadBite2");
-			this.gc.audioHandler.Play(this, "KillerPlantSnap");
 			base.StartCoroutine(this.JustBit());
 		}
 	}
@@ -139,7 +144,24 @@ public class KillerPlant : ObjectReal
 	{
 		this.justBit = true;
 		yield return null;
+		if (!this.didBiteAgent)
+		{
+			bool flag = false;
+			if (this.snappingAtAgent != null && this.snappingAtAgent.isPlayer != 0)
+			{
+				flag = true;
+			}
+			if (flag)
+			{
+				this.gc.audioHandler.Play(this, "KillerPlantSnap");
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this, "KillerPlantSnapOther");
+			}
+		}
 		this.justBit = false;
+		this.didBiteAgent = false;
 		yield break;
 	}
 
@@ -177,6 +199,7 @@ public class KillerPlant : ObjectReal
 					agent.movement.KnockBack(base.gameObject, 100f, this);
 				}
 				this.gc.audioHandler.Play(agent, "KillerPlantBite");
+				this.didBiteAgent = true;
 				base.StartCoroutine(this.RecentlyHit(agent));
 			}
 		}

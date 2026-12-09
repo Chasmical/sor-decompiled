@@ -80,6 +80,8 @@ public class SawBlade : ObjectReal
 			this.NetworknorthLimit = 99999f;
 		}
 		SawBlade.recentlyHitAgents = new List<Agent>();
+		this.specialCaseAmbient = true;
+		this.ambientAudio = "SawBladeRun";
 	}
 
 	protected override void Start()
@@ -203,6 +205,7 @@ public class SawBlade : ObjectReal
 		{
 			this.SetupDanger();
 		}
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
 	}
 
 	public void SetupDanger()
@@ -501,6 +504,7 @@ public class SawBlade : ObjectReal
 		if (!this.functional)
 		{
 			base.Networkfunctional = true;
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
 	}
 
@@ -510,6 +514,7 @@ public class SawBlade : ObjectReal
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
+			this.gc.audioHandler.Stop(this, "SawBladeRun");
 		}
 	}
 

@@ -59,6 +59,7 @@ public class SlimePuddle : ObjectReal
 			Agent agent = (Agent)collidingObject;
 			if (!agent.statusEffects.hasStatusEffect("Poisoned"))
 			{
+				this.gc.audioHandler.Play(agent, "Poisoned");
 				agent.statusEffects.AddStatusEffect("Poisoned");
 			}
 		}

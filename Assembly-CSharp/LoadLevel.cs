@@ -249,11 +249,52 @@ public class LoadLevel : MonoBehaviour
 		this.gc.playerControl.cantPressButtons = true;
 	}
 
+	public IEnumerator loadStuffWait()
+	{
+		if (this.gc.playerAgent.objectMultExtra.randomSeedNum == 0)
+		{
+			Debug.LogError("loadStuff Data not received from server, waiting...");
+			while (this.gc.playerAgent.objectMultExtra.randomSeedNum == 0)
+			{
+				yield return null;
+			}
+		}
+		this.loadStuff();
+		yield break;
+	}
+
 	public void loadStuff()
 	{
 		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);
 		if (!this.gc.serverPlayer)
 		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"LoadStuff - RandomSeedLetter",
+				this.gc.playerAgent.objectMultExtra.randomSeedLetter,
+				" - randomSeedNum",
+				this.gc.playerAgent.objectMultExtra.randomSeedNum,
+				" - clientDifficulty",
+				this.gc.playerAgent.objectMultExtra.clientDifficulty,
+				" - curLevel",
+				this.gc.playerAgent.objectMultExtra.curLevel,
+				" - curLevelEndless",
+				this.gc.playerAgent.objectMultExtra.curLevelEndless,
+				" - levelFeeling",
+				this.gc.playerAgent.objectMultExtra.levelFeeling,
+				" - levelType",
+				this.gc.playerAgent.objectMultExtra.levelType,
+				" - serverVersion",
+				this.gc.playerAgent.objectMultExtra.serverVersion,
+				" - pvp",
+				this.gc.playerAgent.objectMultExtra.pvp,
+				" - serverInitiallyFull",
+				this.gc.playerAgent.objectMultExtra.serverInitiallyFull,
+				" - notReadyToEnterLevel",
+				this.gc.playerAgent.objectMultExtra.notReadyToEnterLevel,
+				" - finishedLevel",
+				this.gc.playerAgent.objectMultExtra.finishedLevel
+			}));
 			if (this.gc.playerAgent.objectMultExtra.serverVersion != this.gc.version)
 			{
 				this.QuitToMainMenu("WrongVersion");
@@ -277,7 +318,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			if (!this.gc.sessionData.gotData)
 			{
-				Debug.Log("CmdRetrieveUsedChunks");
+				Debug.Log("Client - CmdRetrieveUsedChunks");
 				this.gc.playerAgent.objectMult.CallCmdRetrieveUsedChunks();
 			}
 			else
@@ -1025,6 +1066,7 @@ public class LoadLevel : MonoBehaviour
 				this.gc.objectRealList.Remove(objectReal);
 				global::UnityEngine.Object.Destroy(objectReal.gameObject);
 			}
+			Debug.Log("readyForSetupMore2 true");
 			this.readyForSetupMore2 = true;
 		}
 		else
@@ -5703,6 +5745,7 @@ public class LoadLevel : MonoBehaviour
 	{
 		if (!this.switchingLevel)
 		{
+			Debug.Log("NextLevel");
 			this.switchingLevel = true;
 			this.gc.sessionDataBig.progressedToLevel2 = true;
 			if (this.gc.multiplayerMode)
@@ -6085,7 +6128,7 @@ public class LoadLevel : MonoBehaviour
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<NetworkManager>(this.gc.networkManagerPrefab).gameObject;
 			gameObject.name = "NetworkManager";
 			gameObject.GetComponent<NetworkManagerExtra>().RealAwake();
-			SceneManager.LoadScene("MainGame");
+			this.gc.loadLevel.LoadScene("MainGame");
 		}
 		else
 		{
@@ -6096,7 +6139,7 @@ public class LoadLevel : MonoBehaviour
 				this.gc.sessionDataBig.progressedToLevel2 = false;
 				this.gc.networkManagerExtra.StopHostingExtra();
 				Debug.Log("StopHost");
-				SceneManager.LoadScene("MainGame");
+				this.gc.loadLevel.LoadScene("MainGame");
 			}
 			else
 			{
@@ -6107,6 +6150,13 @@ public class LoadLevel : MonoBehaviour
 		yield break;
 	}
 
+	public void LoadScene(string sceneName)
+	{
+		this.gc.sessionData.StopAllCoroutines();
+		this.gc.sessionDataBig.StopAllCoroutines();
+		SceneManager.LoadScene(sceneName);
+	}
+
 	private IEnumerator MultQuitFailSafe()
 	{
 		for (int i = 0; i < 120; i++)
@@ -6114,7 +6164,7 @@ public class LoadLevel : MonoBehaviour
 			yield return null;
 		}
 		Debug.Log("Used StopClient FailSafe");
-		SceneManager.LoadScene("MainGame");
+		this.gc.loadLevel.LoadScene("MainGame");
 		yield break;
 	}
 

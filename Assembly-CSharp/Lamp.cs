@@ -15,6 +15,7 @@ public class Lamp : ObjectReal
 		this.colliderSize = "Long";
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.specialDestroySoundAddition = "LampDestroy";
 	}
 
 	protected override void Start()

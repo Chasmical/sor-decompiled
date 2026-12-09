@@ -437,6 +437,11 @@ public class SpawnerMain : MonoBehaviour
 		component.startingChunkReal = null;
 		component.npcFromPreviousLevel = fromPreviousLevel;
 		component.SetTraversable("Normal");
+		component.curQuest = null;
+		component.questGiverQuest = null;
+		component.questEnderQuest = null;
+		component.killForQuest = null;
+		component.rescueForQuest = null;
 		Relationships component2 = component.GetComponent<Relationships>();
 		component2.SetupInterests();
 		if (!multPlayer)

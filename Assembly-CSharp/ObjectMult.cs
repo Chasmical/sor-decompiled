@@ -5507,6 +5507,13 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdRetrieveUsedChunks()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdRetrieveUsedChunks: ",
+			this.agent,
+			" - ",
+			this.agent.playerUniqueID
+		}));
 		short[] array = new short[this.gc.loadLevel.usedChunksBeforeLevelLoad.Count];
 		for (int i = 0; i < this.gc.loadLevel.usedChunksBeforeLevelLoad.Count; i++)
 		{
@@ -5518,6 +5525,7 @@ public class ObjectMult : NetworkBehaviour
 	[TargetRpc]
 	public void TargetRetrieveUsedChunks(NetworkConnection targetConnection, short[] usedChunksArray)
 	{
+		Debug.Log("TargetRetrieveUsedChunks - " + usedChunksArray.Length);
 		if (this.gc.serverPlayer)
 		{
 			return;
@@ -7195,6 +7203,13 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdRetrieveLoadLevelStuff()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdRetrieveLoadLevelStuff ",
+			this.agent,
+			" - ",
+			this.agent.playerUniqueID
+		}));
 		this.RetrieveLoadLevelStuff(base.connectionToClient);
 	}
 
@@ -7361,7 +7376,7 @@ public class ObjectMult : NetworkBehaviour
 	[TargetRpc]
 	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray)
 	{
-		Debug.Log("RetrieveLoadLevelStuff");
+		Debug.Log("TargetRetrieveLoadLevelStuff " + this.gc.serverPlayer);
 		if (this.gc.serverPlayer)
 		{
 			return;
@@ -7371,11 +7386,18 @@ public class ObjectMult : NetworkBehaviour
 
 	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RetrieveLoadLevelStuff2 - ",
+			gameState,
+			" - ",
+			this.gc.loadLevel.readyForSetupMore2
+		}));
 		while (!this.gc.loadLevel.readyForSetupMore2)
 		{
 			yield return null;
 		}
-		Debug.Log("RetrieveLoadLevelStuff2");
+		Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff2 - ", gameState, " - ", destroyedWallArray.Length }));
 		this.gotGameState = true;
 		base.StartCoroutine(this.RetrieveGameState2(gameState));
 		for (int i = 0; i < destroyedWallArray.Length; i++)
@@ -7443,6 +7465,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			yield return null;
 		}
+		Debug.Log("GameState: " + gameState);
 		if (this.gc.playerAgent.objectMult.waitingForClientCharacterSelection)
 		{
 			gameState = 2;
@@ -8713,6 +8736,13 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdQuitToMainMenu()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdQuitToMainMenu: ",
+			this.agent,
+			" - ",
+			this.agent.playerUniqueID
+		}));
 		this.agent.clientQuitting = true;
 		for (int i = 0; i < this.gc.networkManagerExtra.agentList.Count; i++)
 		{
@@ -8735,6 +8765,13 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdExitLevel()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdExitLevel: ",
+			this.agent,
+			" - ",
+			this.agent.playerUniqueID
+		}));
 		this.agent.multExitedLevel = true;
 	}
 

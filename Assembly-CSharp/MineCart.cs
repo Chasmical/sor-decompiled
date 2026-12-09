@@ -48,6 +48,8 @@ public class MineCart : ObjectReal
 		this.usingObjectColliderChild = true;
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 		MineCart.recentlyHitAgents = new List<Agent>();
+		this.ambientAudio = "MineCart";
+		this.specialCaseAmbient = true;
 	}
 
 	protected override void Start()
@@ -60,7 +62,7 @@ public class MineCart : ObjectReal
 		}
 		this.objectCollider.offset = new Vector2(this.objectCollider.offset.x, 0.05f);
 		this.objectCollider.size = new Vector2(this.objectCollider.size.x, 0.42f);
-		this.gc.audioHandler.Play(this, "MineCart");
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
 	}
 
 	public void SetupDanger()

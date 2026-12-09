@@ -92,7 +92,7 @@ public class ProTip : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame)
+		if ((this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode)
 		{
 			base.gameObject.SetActive(false);
 		}
@@ -153,7 +153,10 @@ public class ProTip : MonoBehaviour
 		{
 			this.protipEscTextJ.text = this.gc.sessionDataBig.proTipEscText;
 			this.protipEscTextJ.gameObject.SetActive(true);
-			this.protipEscImage.gameObject.SetActive(true);
+			if (!this.gc.debugMode)
+			{
+				this.protipEscImage.gameObject.SetActive(true);
+			}
 		}
 	}
 

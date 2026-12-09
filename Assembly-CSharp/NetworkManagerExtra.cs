@@ -32,6 +32,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	private List<CSteamID> lobbyIDS;
 
+	public List<Coroutine> myCoroutineList = new List<Coroutine>();
+
 	public bool checkedFacilitator;
 
 	public bool canAddPlayer;
@@ -52,11 +54,11 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public List<float> timeSinceLastPing = new List<float>();
 
-	public bool waitingForClientsToExitLevel;
-
 	public List<string> disconnectingIDs = new List<string>();
 
 	public List<string> dontDisconnectIDs = new List<string>();
+
+	public bool waitingForClientsToExitLevel;
 
 	private List<MatchInfoSnapshot> matchList = new List<MatchInfoSnapshot>();
 
@@ -91,7 +93,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		Debug.Log("CLIENTCONNECT");
 		this.checkedFacilitator = true;
 		this.RegisterHandlerClient(global::MsgType.OtherTestMessage, new NetworkMessageDelegate(this.OnTestMessage));
-		NetworkManagerExtra.networkManagerExtra.StartCoroutine(NetworkManagerExtra.networkManagerExtra.CheckIfClientConnected());
+		Coroutine coroutine = NetworkManagerExtra.networkManagerExtra.StartCoroutine(NetworkManagerExtra.networkManagerExtra.CheckIfClientConnected());
+		this.myCoroutineList.Add(coroutine);
 	}
 
 	public void RealAwake()
@@ -219,18 +222,24 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer: ", conn, " - ", playerControllerId }));
 		this.gc = GameController.gameController;
+		Coroutine coroutine = null;
 		if (this.playerNum == 0 && this.gc.menuGUI.startingGame)
 		{
-			base.StartCoroutine(this.OnServerAddPlayer2(conn, playerControllerId));
+			coroutine = base.StartCoroutine(this.OnServerAddPlayer2(conn, playerControllerId));
 		}
 		else
 		{
 			this.OnServerAddPlayer3(conn, playerControllerId);
 		}
+		if (coroutine != null)
+		{
+			this.myCoroutineList.Add(coroutine);
+		}
 	}
 
 	private IEnumerator OnServerAddPlayer2(NetworkConnection conn, short playerControllerId)
 	{
+		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer2: ", conn, " - ", playerControllerId }));
 		while (!this.canAddPlayer)
 		{
 			yield return null;
@@ -242,17 +251,23 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void OnServerAddPlayer3(NetworkConnection conn, short playerControllerId)
 	{
+		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer3: ", conn, " - ", playerControllerId }));
 		Debug.Log("ADDED PLAYER");
 		Debug.Log(string.Concat(new object[] { this.playerNum, " - ", playerControllerId, " - ", conn }));
-		bool flag = false;
+		Debug.Log("networkConnectionList: - " + this.networkConnectionList.Count);
 		for (int i = 0; i < this.networkConnectionList.Count; i++)
 		{
-			if (conn == this.networkConnectionList[i])
+			Debug.Log("conn: " + this.networkConnectionList[i]);
+		}
+		bool flag = false;
+		for (int j = 0; j < this.networkConnectionList.Count; j++)
+		{
+			if (conn == this.networkConnectionList[j])
 			{
-				this.playerNum = i;
-				if (i != 0)
+				this.playerNum = j;
+				if (j != 0)
 				{
-					this.playerNum = i + 2;
+					this.playerNum = j + 2;
 				}
 				Debug.Log("PLAYER NUM CHOSEN: " + this.playerNum);
 				flag = true;
@@ -308,16 +323,19 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else if (this.gc.multiplayerMode)
 		{
-			base.StartCoroutine(this.WaitUntilLoadComplete(conn, playerControllerId, flag, this.playerNum));
+			Coroutine coroutine = base.StartCoroutine(this.WaitUntilLoadComplete(conn, playerControllerId, flag, this.playerNum));
+			this.myCoroutineList.Add(coroutine);
 		}
 	}
 
 	private IEnumerator WaitUntilLoadComplete(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum)
 	{
+		Debug.Log(string.Concat(new object[] { "Network WaitUntilLoadComplete: ", conn, " - ", playerControllerId, " - ", foundPreviousConnection, " - ", myPlayerNum }));
 		while (!this.gc.loadCompleteEarly)
 		{
 			yield return null;
 		}
+		Debug.Log(string.Concat(new object[] { "Network WaitUntilLoadComplete2: ", conn, " - ", playerControllerId, " - ", foundPreviousConnection, " - ", myPlayerNum }));
 		if (conn != null)
 		{
 			Vector3 vector = new Vector3(7f, 1f, 0f);
@@ -466,7 +484,13 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				if (!this.networkConnectionList.Contains(NetworkServer.connections[l]))
 				{
 					list2.Add(NetworkServer.connections[l]);
-					Debug.Log("Adding ClearConnection: " + NetworkServer.connections[l].hostId);
+					Debug.Log(string.Concat(new object[]
+					{
+						"Adding ClearConnection: ",
+						NetworkServer.connections[l],
+						" - ",
+						NetworkServer.connections[l].hostId
+					}));
 				}
 			}
 			for (int m = 0; m < list2.Count; m++)
@@ -474,7 +498,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				Debug.Log("Disconnect: " + list2[m].hostId);
 				list2[m].Disconnect();
 			}
-			Debug.Log("RetrieveLoadLevelStuff");
+			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", agent, " - ", agent.playerUniqueID, " - ", agent.playerUniqueNum }));
 			agent.objectMult.RetrieveLoadLevelStuff(conn);
 			if (this.usingSteam)
 			{
@@ -487,8 +511,10 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void WaitForClientsToExitLevel()
 	{
+		Debug.Log("WaitForClientsToExitLevel");
 		this.waitingForClientsToExitLevel = true;
-		base.StartCoroutine(this.WaitForClientsToExitLevel2());
+		Coroutine coroutine = base.StartCoroutine(this.WaitForClientsToExitLevel2());
+		this.myCoroutineList.Add(coroutine);
 	}
 
 	private IEnumerator WaitForClientsToExitLevel2()
@@ -509,9 +535,31 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			yield return null;
 		}
 		while (!everyoneExited && myTimer < 10f);
+		Debug.Log("Clients All Exited Level");
 		this.waitingForClientsToExitLevel = false;
-		this.ServerChangeScene("MainGame");
+		this.SceneChange();
 		yield break;
+	}
+
+	public void SceneChange()
+	{
+		Debug.Log("ServerChangeScene");
+		for (int i = 0; i < this.myCoroutineList.Count; i++)
+		{
+			try
+			{
+				base.StopCoroutine(this.myCoroutineList[i]);
+			}
+			catch
+			{
+			}
+		}
+		this.myCoroutineList.Clear();
+		this.gc.sessionData.StopAllCoroutines();
+		this.gc.sessionDataBig.StopAllCoroutines();
+		this.disconnectingIDs.Clear();
+		this.dontDisconnectIDs.Clear();
+		this.ServerChangeScene("MainGame");
 	}
 
 	public override void OnServerSceneChanged(string sceneName)
@@ -531,13 +579,16 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public override void OnClientSceneChanged(NetworkConnection conn)
 	{
 		Debug.Log("CLIENT SCENE CHANGED");
-		NetworkManagerExtra.networkManagerExtra.StartCoroutine(NetworkManagerExtra.networkManagerExtra.CheckIfClientConnected());
+		Coroutine coroutine = NetworkManagerExtra.networkManagerExtra.StartCoroutine(NetworkManagerExtra.networkManagerExtra.CheckIfClientConnected());
+		this.myCoroutineList.Add(coroutine);
 		if (this.gc.sessionDataBig.multGameType == "Internet")
 		{
+			Debug.Log("ClientSceneChanged Method 1");
 			base.OnClientSceneChanged(conn);
 		}
 		else
 		{
+			Debug.Log("ClientSceneChanged Method 2");
 			ClientScene.Ready(conn);
 			bool flag = ClientScene.localPlayers.Count == 0;
 			bool flag2 = false;
@@ -570,7 +621,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			" - ",
 			conn.ToString().Contains("channel count: 0")
 		}));
-		base.StartCoroutine(this.DisconnectWait(conn));
+		Coroutine coroutine = base.StartCoroutine(this.DisconnectWait(conn));
+		this.myCoroutineList.Add(coroutine);
 	}
 
 	private IEnumerator DisconnectWait(NetworkConnection conn)
@@ -615,6 +667,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			yield return null;
 		}
+		Debug.Log("Disconnecting Agent (LoadCompleteEarly): " + disconnectingAgent);
 		while (waitTime < 4f)
 		{
 			yield return new WaitForFixedUpdate();
@@ -662,6 +715,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			waitTime += Time.deltaTime;
 		}
+		Debug.Log("Disconnecting Agent (Wait Time Over): " + disconnectingAgent);
 		bool doReconnectMethod = false;
 		if (doReconnectMethod)
 		{
@@ -693,6 +747,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					break;
 				}
 			}
+			bool flag2 = false;
 			if (!flag)
 			{
 				Debug.Log("Connection was null");
@@ -701,10 +756,12 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					if (this.networkConnectionList[l] == null && !this.colorsAvailable[l])
 					{
 						this.DisconnectReal(l);
+						flag2 = true;
 						break;
 					}
 				}
 			}
+			Debug.Log(string.Concat(new object[] { "Disconnect: ", myPlayerUniqueID, " - ", flag, " - ", flag2 }));
 		}
 		this.dontDisconnectIDs.Remove(myPlayerUniqueID);
 		this.disconnectingIDs.Remove(myPlayerUniqueID);
@@ -856,6 +913,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void DestroyNetworkManager(bool managerIsHost)
 	{
+		Debug.Log("DestroyNetworkManager");
 		if (this.usingSteam)
 		{
 			if (managerIsHost)
@@ -1035,7 +1093,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else
 		{
-			base.StartCoroutine(this.ListMatchesAfterTicks());
+			Coroutine coroutine = base.StartCoroutine(this.ListMatchesAfterTicks());
+			this.myCoroutineList.Add(coroutine);
 		}
 	}
 
@@ -1083,6 +1142,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				SteamAPICall_t steamAPICall_t = SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypePublic, this.savedMatchSize);
 			}
 			this.gc.menuGUI.checkForHostStartedCoroutine = this.gc.menuGUI.StartCoroutine(this.gc.menuGUI.CheckForHostStarted());
+			this.myCoroutineList.Add(this.gc.menuGUI.checkForHostStartedCoroutine);
 			if (!this.usingNATTraversal)
 			{
 				this.StartHost(myMatchInfo);
@@ -1218,6 +1278,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				NetworkClient networkClient = new NetworkClient();
 				networkClient.RegisterHandler(32, new NetworkMessageDelegate(this.OnConnected));
 				this.gc.menuGUI.checkForInternetConnectCoroutine = this.gc.menuGUI.StartCoroutine(this.gc.menuGUI.CheckForInternetConnect());
+				this.myCoroutineList.Add(this.gc.menuGUI.checkForInternetConnectCoroutine);
 				base.StartClient(myMatchInfo);
 			}
 		}
