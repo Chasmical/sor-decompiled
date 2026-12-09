@@ -662,17 +662,18 @@ public class SteamGog : MonoBehaviour
 					Debug.Log(string.Concat(new object[] { "Workshop File Info 2: ", num, " - ", text2, " - ", num2 }));
 					DirectoryInfo directoryInfo = new DirectoryInfo(text2);
 					FileInfo[] files = directoryInfo.GetFiles();
+					FileInfo fileInfo = null;
 					if (files.Length > 0)
 					{
 						string text3 = string.Empty;
 						string text4 = "/CampaignDownloads/";
-						foreach (FileInfo fileInfo in files)
+						foreach (FileInfo fileInfo2 in files)
 						{
-							if (fileInfo.Name.Contains(".dat"))
+							if (fileInfo2.Name.Contains(".dat"))
 							{
-								text3 = fileInfo.Name;
+								text3 = fileInfo2.Name;
 								BinaryFormatter binaryFormatter = new BinaryFormatter();
-								FileStream fileStream = fileInfo.OpenRead();
+								FileStream fileStream = fileInfo2.OpenRead();
 								try
 								{
 									CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
@@ -681,7 +682,7 @@ public class SteamGog : MonoBehaviour
 								{
 									try
 									{
-										fileStream = fileInfo.OpenRead();
+										fileStream = fileInfo2.OpenRead();
 										text4 = "/ChunkPackDownloads/";
 										try
 										{
@@ -689,7 +690,7 @@ public class SteamGog : MonoBehaviour
 										}
 										catch
 										{
-											fileStream = fileInfo.OpenRead();
+											fileStream = fileInfo2.OpenRead();
 											text4 = "/CloudData/Characters/";
 											SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 										}
@@ -699,6 +700,7 @@ public class SteamGog : MonoBehaviour
 										text4 = string.Empty;
 									}
 								}
+								fileInfo = fileInfo2;
 								fileStream.Close();
 								break;
 							}
@@ -713,7 +715,7 @@ public class SteamGog : MonoBehaviour
 						}
 						else
 						{
-							text3 = files[0].Name.Replace(".dat", string.Empty);
+							text3 = fileInfo.Name.Replace(".dat", string.Empty);
 							if (!Directory.Exists(text + text4))
 							{
 								Directory.CreateDirectory(text + text4);
@@ -723,25 +725,25 @@ public class SteamGog : MonoBehaviour
 							{
 								Directory.CreateDirectory(text5);
 							}
-							foreach (FileInfo fileInfo2 in files)
+							foreach (FileInfo fileInfo3 in files)
 							{
 								bool flag = false;
 								try
 								{
-									flag = File.GetLastWriteTime(text2 + "/" + fileInfo2.Name) == File.GetLastWriteTime(text5 + fileInfo2.Name);
+									flag = File.GetLastWriteTime(text2 + "/" + fileInfo3.Name) == File.GetLastWriteTime(text5 + fileInfo3.Name);
 								}
 								catch
 								{
 								}
 								if (!flag)
 								{
-									File.Copy(text2 + "/" + fileInfo2.Name, text5 + fileInfo2.Name, true);
-									Debug.Log(string.Concat(new string[] { "Copied ", text2, "/", fileInfo2.Name, " to ", text5, fileInfo2.Name }));
-									Debug.Log(File.GetLastWriteTime(text2 + "/" + fileInfo2.Name) + " - " + File.GetLastWriteTime(text5 + fileInfo2.Name));
+									File.Copy(text2 + "/" + fileInfo3.Name, text5 + fileInfo3.Name, true);
+									Debug.Log(string.Concat(new string[] { "Copied ", text2, "/", fileInfo3.Name, " to ", text5, fileInfo3.Name }));
+									Debug.Log(File.GetLastWriteTime(text2 + "/" + fileInfo3.Name) + " - " + File.GetLastWriteTime(text5 + fileInfo3.Name));
 								}
 								else
 								{
-									Debug.Log(string.Concat(new string[] { "Files Match: ", text2, "/", fileInfo2.Name, " and ", text5, fileInfo2.Name }));
+									Debug.Log(string.Concat(new string[] { "Files Match: ", text2, "/", fileInfo3.Name, " and ", text5, fileInfo3.Name }));
 								}
 							}
 						}

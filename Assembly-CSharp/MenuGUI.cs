@@ -30,6 +30,8 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject characterSelect;
 
+	public GameObject gameTypeSelect;
+
 	public GameObject blackScreen;
 
 	public GameObject gameStartMenu;
@@ -382,7 +384,11 @@ public class MenuGUI : MonoBehaviour
 
 	private List<ChunkPackData> curChunkPackData = new List<ChunkPackData>();
 
+	private string gameTypeChunkPacks;
+
 	public Selectable previousCurSelected;
+
+	public Selectable previousCurSelected2;
 
 	private bool dontRevertResolution;
 
@@ -578,6 +584,7 @@ public class MenuGUI : MonoBehaviour
 		this.controlSetupOld = base.transform.Find("ControlSetup-Old").gameObject;
 		this.screenBlocker = this.controlSetupOld.transform.Find("ScreenBlocker").gameObject;
 		this.characterSelect = base.transform.Find("CharacterSelect").gameObject;
+		this.gameTypeSelect = base.transform.Find("GameTypeSelect").gameObject;
 		this.blackScreen = base.transform.Find("BlackScreen").gameObject;
 		this.blackScreenCanvasGroup = this.blackScreen.GetComponent<CanvasGroup>();
 		this.feedbackFormGo = base.transform.Find("Feedback").gameObject;
@@ -5066,6 +5073,77 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curChunkPackData.Clear();
 		}
+		if (this.chunkPackMenu.activeSelf && !this.gc.sessionDataBig.startedGame)
+		{
+			this.gameTypeSelect.SetActive(true);
+		}
+	}
+
+	public void OpenGameTypeSelect(string menuType)
+	{
+		this.OpenGameTypeSelect(menuType, null, null);
+	}
+
+	public void OpenGameTypeSelect(string menuType, CampaignData myCampaignData)
+	{
+		this.OpenGameTypeSelect(menuType, myCampaignData, null);
+	}
+
+	public void OpenGameTypeSelect(string menuType, List<ChunkPackData> myChunkPackData)
+	{
+		this.OpenGameTypeSelect(menuType, null, myChunkPackData);
+	}
+
+	public void OpenGameTypeSelect(string menuType, CampaignData myCampaignData, List<ChunkPackData> myChunkPackData)
+	{
+		this.gameTypeSelect.SetActive(true);
+		this.charSelectType = menuType;
+		this.curCampaignData = myCampaignData;
+		this.curChunkPackData = myChunkPackData;
+		this.previousCurSelected2 = this.curSelected;
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.gameTypeSelect.transform.Find("StartButtonGameType").GetComponent<Selectable>();
+	}
+
+	public void PressedCloseGameTypeSelect()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseGameTypeSelect();
+	}
+
+	public void CloseGameTypeSelect()
+	{
+		this.gameTypeSelect.SetActive(false);
+		this.yesNoScreen.gameObject.SetActive(false);
+		IEnumerator enumerator = this.gameTypeSelect.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.previousCurSelected2;
+		this.curCampaignData = null;
+		if (this.curChunkPackData != null)
+		{
+			this.curChunkPackData.Clear();
+		}
+		this.gameTypeChunkPacks = string.Empty;
 	}
 
 	public void OpenFeedbackForm()
@@ -6127,6 +6205,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.CloseCharSelect();
 		}
+		else if (this.gameTypeSelect.gameObject.activeSelf)
+		{
+			this.CloseGameTypeSelect();
+		}
 		else if (this.campaignMenu.activeSelf)
 		{
 			this.CloseCampaignMenu();
@@ -6433,7 +6515,7 @@ public class MenuGUI : MonoBehaviour
 	public void PressedStartChunkPackGame()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		this.OpenCharSelect("QuickStartCustomChunks", this.selectedChunkPacksReal);
+		this.OpenGameTypeSelect("QuickStartCustomChunks", this.selectedChunkPacksReal);
 	}
 
 	public void PressedQuickStartCustom()
@@ -11941,6 +12023,20 @@ public class MenuGUI : MonoBehaviour
 		this.lightingSelectText.text = this.gc.nameDB.GetName(this.lightingType, "Interface");
 	}
 
+	public void PressedGameTypeQuick()
+	{
+		this.gameTypeChunkPacks = "Quick";
+		this.OpenCharSelect("QuickStartCustomChunks", this.curCampaignData, this.curChunkPackData);
+		this.gameTypeSelect.SetActive(false);
+	}
+
+	public void PressedGameTypeHomeBase()
+	{
+		this.gameTypeChunkPacks = "HomeBase";
+		this.OpenCharSelect("HomeBaseCustomChunks", this.curCampaignData, this.curChunkPackData);
+		this.gameTypeSelect.SetActive(false);
+	}
+
 	public void PressedStartGame(int numPlayers)
 	{
 		if (this.gc.noSceneChangeMainMenu)
@@ -14270,6 +14366,18 @@ public class MenuGUI : MonoBehaviour
 			text = "StartButton";
 			text2 = "CharacterSelect";
 			break;
+		case "StartButtonGameType":
+			text = "StartButtonGameType2";
+			text2 = "GameTypeSelect";
+			break;
+		case "StartButtonGameType2":
+			text = "StartBackButtonGameType";
+			text2 = "GameTypeSelect";
+			break;
+		case "StartBackButtonGameType":
+			text = "StartButtonGameType";
+			text2 = "GameTypeSelect";
+			break;
 		case "BodyType":
 			text = "BodyColor";
 			text2 = "CharacterCreationAppearance";
@@ -14521,6 +14629,10 @@ public class MenuGUI : MonoBehaviour
 				else if (text2 == "CharacterSelect")
 				{
 					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "GameTypeSelect")
+				{
+					this.curSelected = this.gameTypeSelect.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "CharacterCreationAppearance")
 				{
@@ -15465,6 +15577,18 @@ public class MenuGUI : MonoBehaviour
 			}
 			text2 = "CharacterSelect";
 			break;
+		case "StartButtonGameType":
+			text = "StartBackButtonGameType";
+			text2 = "GameTypeSelect";
+			break;
+		case "StartButtonGameType2":
+			text = "StartButtonGameType";
+			text2 = "GameTypeSelect";
+			break;
+		case "StartBackButtonGameType":
+			text = "StartButtonGameType2";
+			text2 = "GameTypeSelect";
+			break;
 		case "BodyType":
 			text = "Randomize";
 			text2 = "CharacterCreationAppearance";
@@ -15737,6 +15861,10 @@ public class MenuGUI : MonoBehaviour
 				else if (text2 == "CharacterSelect")
 				{
 					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "GameTypeSelect")
+				{
+					this.curSelected = this.gameTypeSelect.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "CharacterCreationAppearance")
 				{
@@ -16599,6 +16727,15 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "StartBackButton":
 			this.PressedCloseCharSelect();
+			break;
+		case "StartButtonGameType":
+			this.PressedGameTypeQuick();
+			break;
+		case "StartButtonGameType2":
+			this.PressedGameTypeHomeBase();
+			break;
+		case "StartBackButtonGameType":
+			this.PressedCloseGameTypeSelect();
 			break;
 		case "ReadThisCloseButton":
 			this.CloseReadThis();

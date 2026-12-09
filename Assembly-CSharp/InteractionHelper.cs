@@ -279,6 +279,10 @@ public class InteractionHelper : MonoBehaviour
 											flag4 = false;
 										}
 									}
+									if ((objectReal.isWindow || objectReal.isDoor) && objectReal.destroyed)
+									{
+										flag4 = false;
+									}
 									if (flag && objectReal.lowInteractionPriority)
 									{
 										flag4 = false;

@@ -52,6 +52,8 @@ public class PathfindingAI : MonoBehaviour
 
 	private string curSpecialFindDist;
 
+	private int effectTime;
+
 	private bool hasThisPosition;
 
 	public float pickNextWaypointDist = 0.32f;
@@ -134,10 +136,11 @@ public class PathfindingAI : MonoBehaviour
 		}
 	}
 
-	public void FindPathDist(Vector3 myPos, Agent otherAgent, string specialFindDist)
+	public void FindPathDist(Vector3 myPos, Agent otherAgent, string specialFindDist, int myEffectTime)
 	{
 		this.pathDistAgent = otherAgent;
 		this.curSpecialFindDist = specialFindDist;
+		this.effectTime = myEffectTime;
 		this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist));
 	}
 
@@ -149,11 +152,11 @@ public class PathfindingAI : MonoBehaviour
 		}
 		else if (this.curSpecialFindDist == "AtDeliveryAgent")
 		{
-			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, false);
+			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, false, this.effectTime);
 		}
 		else if (this.curSpecialFindDist == "AtATM")
 		{
-			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true);
+			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true, this.effectTime);
 		}
 	}
 

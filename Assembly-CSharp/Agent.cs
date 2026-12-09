@@ -671,6 +671,8 @@ public class Agent : PlayfieldObject
 
 	public int deliveriesMade;
 
+	public int deliverySegment;
+
 	public int pickpocketedTimes;
 
 	public int justPlayedJumpIntoWater;
@@ -1875,6 +1877,7 @@ public class Agent : PlayfieldObject
 		this.guardSequence = false;
 		this.stomping = false;
 		this.deliveriesMade = 0;
+		this.deliverySegment = 0;
 		this.pickpocketedTimes = 0;
 		this.justPlayedJumpIntoWater = 0;
 		this.stunLocked = 0;
@@ -7864,7 +7867,7 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.ReviveBodyguard(this, causerAgent);
 					break;
 				case 92:
-					this.agentInteractions.GetCourierPackage(this, causerAgent);
+					this.agentInteractions.GetCourierPackage(this, causerAgent, (int)extraFloat);
 					break;
 				case 93:
 					this.agentInteractions.GuardSequence(this, causerAgent);

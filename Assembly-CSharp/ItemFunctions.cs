@@ -627,7 +627,7 @@ public class ItemFunctions
 						Agent agent11 = atmmachine.FindDeliveryAgent(agent, true);
 						if (agent11 != null)
 						{
-							agent11.pathfindingAI.FindPathDist(agent.tr.position, agent, "AtATM");
+							agent11.pathfindingAI.FindPathDist(agent.tr.position, agent, "AtATM", 0);
 						}
 					}
 				}

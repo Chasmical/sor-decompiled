@@ -2802,7 +2802,7 @@ public class CharacterSelect : MonoBehaviour
 
 	public bool CanChangeBodyParts(Agent curPlayer, string bodyPart)
 	{
-		return !(this.curSelected[curPlayer.isPlayer - 1] == "Gorilla") && !(this.curSelected[curPlayer.isPlayer - 1] == "RobotPlayer") && (!(this.curSelected[curPlayer.isPlayer - 1] == "DrugDealer") || !(bodyPart == "HairType")) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Assassin") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType"))) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Slavemaster") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType")));
+		return !(this.curSelected[curPlayer.isPlayer - 1] == "Gorilla") && !(this.curSelected[curPlayer.isPlayer - 1] == "RobotPlayer") && !(this.curSelected[curPlayer.isPlayer - 1] == "Alien") && (!(this.curSelected[curPlayer.isPlayer - 1] == "DrugDealer") || !(bodyPart == "HairType")) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Assassin") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType"))) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Slavemaster") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType")));
 	}
 
 	public void ChangeHairType(string dir)

@@ -691,7 +691,7 @@ public class ATMMachine : ObjectReal
 				flag = true;
 				break;
 			}
-			if (agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || agent.ownerID == 0 || flag2)
+			if (agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || flag2)
 			{
 				relStatus relCode = agent.relationships.GetRelCode(myPlayer);
 				if (agent.startingChunk != 0 && agent.oma.modProtectsProperty != 1 && agent.prisoner == 0 && !agent.isBigQuestObject && !agent.dead && relCode != relStatus.Hostile && relCode != relStatus.Annoyed && Vector2.Distance(agent.tr.position, this.tr.position) > 25f && !agent.oma.previouslyHadCourierPackage && !agent.QuestInvolvementFull())
@@ -752,6 +752,7 @@ public class ATMMachine : ObjectReal
 
 	public void DeliverPackage(Agent causerAgent, bool knowResult, bool resultSuccess)
 	{
+		int num = 0;
 		if (causerAgent.inventory.HasItem("CourierPackageBroken") || (knowResult && !resultSuccess))
 		{
 			if (causerAgent.localPlayer)
@@ -769,6 +770,14 @@ public class ATMMachine : ObjectReal
 				{
 					if (this.gc.playerAgentList[i].statusEffects.hasStatusEffect("DeliverPackage"))
 					{
+						foreach (StatusEffect statusEffect in this.gc.playerAgentList[i].statusEffects.StatusEffectList)
+						{
+							if (statusEffect.statusEffectName == "DeliverPackage")
+							{
+								num = statusEffect.curTime;
+								break;
+							}
+						}
 						this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("DeliverPackage");
 					}
 				}
@@ -787,12 +796,21 @@ public class ATMMachine : ObjectReal
 			if (this.gc.serverPlayer)
 			{
 				causerAgent.deliveriesMade++;
+				causerAgent.deliverySegment++;
 				Agent agent = this.interactingAgent;
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					if (this.gc.playerAgentList[j].statusEffects.hasStatusEffect("DeliverPackage"))
 					{
 						agent = this.gc.playerAgentList[j];
+						foreach (StatusEffect statusEffect2 in agent.statusEffects.StatusEffectList)
+						{
+							if (statusEffect2.statusEffectName == "DeliverPackage")
+							{
+								num = statusEffect2.curTime;
+								break;
+							}
+						}
 						this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("DeliverPackage", false);
 					}
 				}
@@ -800,8 +818,7 @@ public class ATMMachine : ObjectReal
 				Agent agent2 = this.FindDeliveryAgent(causerAgent, false);
 				if (agent2 != null && causerAgent.deliveriesMade < 3)
 				{
-					agent2.pathfindingAI.FindPathDist(this.tr.position, agent, "AtATM");
-					causerAgent.SayDialogue("DeliverySuccessNext");
+					agent2.pathfindingAI.FindPathDist(this.tr.position, agent, "AtATM", num);
 					this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				}
 				else
@@ -814,11 +831,11 @@ public class ATMMachine : ObjectReal
 			else
 			{
 				causerAgent.deliveriesMade++;
+				causerAgent.deliverySegment++;
 				causerAgent.objectMult.ObjectAction(this.objectNetID, "DeliverPackageSuccess");
 				Agent agent3 = this.FindDeliveryAgent(causerAgent, false);
 				if (agent3 != null && causerAgent.deliveriesMade < 3)
 				{
-					causerAgent.SayDialogue("DeliverySuccessNext");
 					this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				}
 				else

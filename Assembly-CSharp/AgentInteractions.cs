@@ -3283,7 +3283,7 @@ public class AgentInteractions
 			}
 			else
 			{
-				this.GetCourierPackage(agent, interactingAgent);
+				this.GetCourierPackage(agent, interactingAgent, 0);
 			}
 			agent.StopInteraction();
 			return;
@@ -3635,7 +3635,7 @@ public class AgentInteractions
 		}
 	}
 
-	public void GetCourierPackage(Agent agent, Agent interactingAgent)
+	public void GetCourierPackage(Agent agent, Agent interactingAgent, int effectTime)
 	{
 		if (agent.gc.serverPlayer)
 		{
@@ -3644,7 +3644,20 @@ public class AgentInteractions
 				ObjectReal objectReal = agent.gc.objectRealList[i];
 				if (objectReal.objectName == "ATMMachine")
 				{
-					agent.pathfindingAI.FindPathDist(objectReal.tr.position, interactingAgent, "AtDeliveryAgent");
+					if (effectTime == 0)
+					{
+						foreach (StatusEffect statusEffect in agent.statusEffects.StatusEffectList)
+						{
+							if (statusEffect.statusEffectName == "DeliverPackage")
+							{
+								effectTime = statusEffect.curTime;
+								break;
+							}
+						}
+					}
+					interactingAgent.deliverySegment++;
+					Debug.LogError("S EffectTime: " + effectTime);
+					agent.pathfindingAI.FindPathDist(objectReal.tr.position, interactingAgent, "AtDeliveryAgent", effectTime);
 					agent.oma.hasCourierPackage = false;
 					agent.oma.previouslyHadCourierPackage = true;
 					agent.gc.quests.bigQuestObjectList.Remove(agent);
@@ -3666,14 +3679,32 @@ public class AgentInteractions
 		}
 		else
 		{
-			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "GetCourierPackage");
+			effectTime = 0;
+			foreach (StatusEffect statusEffect2 in interactingAgent.statusEffects.StatusEffectList)
+			{
+				if (statusEffect2.statusEffectName == "DeliverPackage")
+				{
+					effectTime = statusEffect2.curTime;
+					break;
+				}
+			}
+			interactingAgent.deliverySegment++;
+			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "GetCourierPackage", (float)effectTime);
 		}
 	}
 
-	public void FoundCourierPackageDistance(float myDist, Agent myDeliveryAgent, bool atATM)
+	public void FoundCourierPackageDistance(float myDist, Agent myDeliveryAgent, bool atATM, int effectTime)
 	{
-		int num = Mathf.Clamp((int)myDist, 10, 30);
-		myDeliveryAgent.statusEffects.AddStatusEffect("DeliverPackage", true, true, num);
+		float num = (float)myDeliveryAgent.deliverySegment;
+		int num2 = (int)(myDist * 0.5f * (1f / (num / 2f + 1f)));
+		if (num == 0f)
+		{
+			num2 = Mathf.Clamp(num2, 10, 30);
+		}
+		myDeliveryAgent.gc.spawnerMain.SpawnStatusText(myDeliveryAgent, "SkillPointsUp", num2.ToString(), "AddMoreTime", string.Empty);
+		Debug.LogError(string.Concat(new object[] { "H: ", myDist, " - ", num, " - ", num2, " - ", effectTime }));
+		int num3 = num2 + effectTime;
+		myDeliveryAgent.statusEffects.AddStatusEffect("DeliverPackage", false, true, num3);
 		if (!atATM)
 		{
 			for (int i = 0; i < myDeliveryAgent.gc.objectRealList.Count; i++)
