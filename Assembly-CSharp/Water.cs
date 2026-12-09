@@ -258,20 +258,52 @@ public class Water : PlayfieldObject
 	public void SpreadPoison(int posX, int posY, bool firstSpread, string effectType)
 	{
 		bool flag = false;
-		int tile = this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0);
-		if (effectType == "Clean")
+		try
 		{
-			if (tile >= 776 && tile <= 799 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
+			int tile = this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0);
+			if (effectType == "Clean")
+			{
+				if (tile >= 776 && tile <= 799 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
+				{
+					this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
+					if (!this.gc.watersList[0].poisonedWholeLevel)
+					{
+						this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 88);
+					}
+					else
+					{
+						this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 24);
+					}
+					flag = true;
+				}
+				else if (tile >= 800 && tile <= 823 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
+				{
+					this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
+					this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 24);
+					flag = true;
+				}
+				else if (firstSpread)
+				{
+					flag = true;
+				}
+			}
+			else if (effectType == string.Empty)
+			{
+				if (tile >= 688 && tile <= 711 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake)
+				{
+					this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake = true;
+					this.gc.tileInfo.tileArray[posX, posY].waterReal = this;
+					flag = true;
+				}
+				else if (firstSpread)
+				{
+					flag = true;
+				}
+			}
+			else if (tile >= 688 && tile <= 711 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
 			{
 				this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
-				if (!this.gc.watersList[0].poisonedWholeLevel)
-				{
-					this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 88);
-				}
-				else
-				{
-					this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 24);
-				}
+				this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 88);
 				flag = true;
 			}
 			else if (tile >= 800 && tile <= 823 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
@@ -284,51 +316,26 @@ public class Water : PlayfieldObject
 			{
 				flag = true;
 			}
-		}
-		else if (effectType == string.Empty)
-		{
-			if (tile >= 688 && tile <= 711 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake)
+			if (flag)
 			{
-				this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake = true;
-				this.gc.tileInfo.tileArray[posX, posY].waterReal = this;
-				flag = true;
+				Vector2 vector = new Vector2((float)posX, (float)posY);
+				if (!this.waterTiles.Contains(vector))
+				{
+					this.waterTiles.Add(vector);
+				}
+				this.SpreadPoison(posX, posY + 1, false, effectType);
+				this.SpreadPoison(posX + 1, posY + 1, false, effectType);
+				this.SpreadPoison(posX + 1, posY, false, effectType);
+				this.SpreadPoison(posX + 1, posY - 1, false, effectType);
+				this.SpreadPoison(posX, posY - 1, false, effectType);
+				this.SpreadPoison(posX - 1, posY - 1, false, effectType);
+				this.SpreadPoison(posX - 1, posY, false, effectType);
+				this.SpreadPoison(posX - 1, posY + 1, false, effectType);
 			}
-			else if (firstSpread)
-			{
-				flag = true;
-			}
 		}
-		else if (tile >= 688 && tile <= 711 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
+		catch
 		{
-			this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
-			this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 88);
-			flag = true;
-		}
-		else if (tile >= 800 && tile <= 823 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
-		{
-			this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
-			this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 24);
-			flag = true;
-		}
-		else if (firstSpread)
-		{
-			flag = true;
-		}
-		if (flag)
-		{
-			Vector2 vector = new Vector2((float)posX, (float)posY);
-			if (!this.waterTiles.Contains(vector))
-			{
-				this.waterTiles.Add(vector);
-			}
-			this.SpreadPoison(posX, posY + 1, false, effectType);
-			this.SpreadPoison(posX + 1, posY + 1, false, effectType);
-			this.SpreadPoison(posX + 1, posY, false, effectType);
-			this.SpreadPoison(posX + 1, posY - 1, false, effectType);
-			this.SpreadPoison(posX, posY - 1, false, effectType);
-			this.SpreadPoison(posX - 1, posY - 1, false, effectType);
-			this.SpreadPoison(posX - 1, posY, false, effectType);
-			this.SpreadPoison(posX - 1, posY + 1, false, effectType);
+			Debug.LogError(string.Concat(new object[] { "Error spreading poison to ", posX, ", ", posY }));
 		}
 	}
 

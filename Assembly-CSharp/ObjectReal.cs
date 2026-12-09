@@ -1652,7 +1652,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		this.usedQuestObject = myAgent;
 		this.NetworkusedObject = true;
-		if (this.usedQuestObject.isPlayer > 0)
+		if (this.usedQuestObject.isPlayer > 0 && this.useForQuest != null)
 		{
 			this.useForQuest.playerTally[this.usedQuestObject.isPlayer - 1]++;
 		}

@@ -2214,6 +2214,7 @@ public class AgentInteractions
 				{
 					invItem = new InvItem();
 					invItem.invItemName = "SlaveHelmetRemote";
+					invItem.invItemCount = 1;
 					invItem.SetupDetails(false);
 				}
 				else
