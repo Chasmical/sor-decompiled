@@ -198,6 +198,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool cantDrop;
 
+	public bool cantDropNPC;
+
 	public string cantDropSpecificCharacter;
 
 	public bool characterExclusive;
@@ -345,6 +347,7 @@ public class InvItem : IComparable<InvItem>
 		this.canHaveExtraAmmo = false;
 		this.identifiedContents = false;
 		this.cantDrop = false;
+		this.cantDropNPC = false;
 		this.cantDropSpecificCharacter = "";
 		this.characterExclusive = false;
 		this.characterExclusiveSpecificCharacter = "";
@@ -1390,7 +1393,7 @@ public class InvItem : IComparable<InvItem>
 							this.itemValue = 50;
 							this.stackable = true;
 							this.throwDamage = 0;
-							this.shadowOffset = -1;
+							this.shadowOffset = 1;
 							goto IL_8C0E;
 						}
 					}
@@ -2292,7 +2295,7 @@ public class InvItem : IComparable<InvItem>
 							this.weaponCode = weaponType.WeaponMelee;
 							this.Categories.Add("Weapons");
 							this.isWeapon = true;
-							this.hierarchy = 7f;
+							this.hierarchy = 4.5f;
 							this.itemValue = 30;
 							this.initCount = 100;
 							this.rewardCount = 200;
@@ -6164,7 +6167,26 @@ public class InvItem : IComparable<InvItem>
 				}
 			}
 		}
-		return num <= 1 && (this.cantDrop || (myAgent != null && (this.cantDropSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != "" && this.cantDropSpecificCharacter != null)) && !myAgent.possessing) || (myAgent.statusEffects.hasSpecialAbility("MechTransform") && this.invItemName == "OilContainer"));
+		if (num > 1)
+		{
+			return false;
+		}
+		if (this.cantDrop)
+		{
+			return true;
+		}
+		if (myAgent != null)
+		{
+			if ((this.cantDropSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != "" && this.cantDropSpecificCharacter != null)) && !myAgent.possessing)
+			{
+				return true;
+			}
+			if (myAgent.isPlayer == 0 && this.cantDropNPC)
+			{
+				return true;
+			}
+		}
+		return myAgent.statusEffects.hasSpecialAbility("MechTransform") && this.invItemName == "OilContainer";
 	}
 
 	public bool CharacterExclusiveSpecificCharacter(string agentName)

@@ -3718,7 +3718,7 @@ public class LoadLevel : MonoBehaviour
 									if (num8 >= water2.lakeWTile && num8 <= water2.lakeETile && num9 >= water2.lakeSTile && num9 <= water2.lakeNTile)
 									{
 										int tile = this.tilemapFloors4.GetTile(num8, num9, 0);
-										if (tile == 695 || tile == 698 || tile == 699 || tile == 701 || tile == 702)
+										if (tile == 695 || tile == 699 || tile == 701 || tile == 702)
 										{
 											list.Add(new Vector3((float)num8, (float)num9, 0f));
 										}
@@ -7155,7 +7155,7 @@ public class LoadLevel : MonoBehaviour
 							}
 						}
 					}
-					else if (agent7.startingChunkReal != null && agent7.isPlayer == 0 && agent7.startingChunkReal.finalQuest != null && agent7.rescueForQuest == null && agent7.startingChunkReal.finalQuest.questType != "" && ((agent7.agentName != "Slave" && agent7.startingChunkReal.finalQuest.ownerID == agent7.ownerID && agent7.startingChunkReal.finalQuest.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerIDs.Contains(agent7.ownerID) && agent7.ownerID != 0) || (agent7.startingChunkReal.finalQuest.chosenChunkID == agent7.startingChunk && agent7.ownerID == 99)))
+					else if (agent7.startingChunkReal != null && agent7.isPlayer == 0 && agent7.startingChunkReal.finalQuest != null && agent7.rescueForQuest == null && agent7.startingChunkReal.finalQuest.questType != "" && ((agent7.agentName != "Slave" && agent7.startingChunkReal.finalQuest.ownerID == agent7.ownerID && agent7.startingChunkReal.finalQuest.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerIDs.Contains(agent7.ownerID) && agent7.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerID == 255 && agent7.ownerID != 0) || (agent7.startingChunkReal.finalQuest.chosenChunkID == agent7.startingChunk && agent7.ownerID == 99)))
 					{
 						agent7.oma.mustBeGuilty = true;
 					}

@@ -652,7 +652,7 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent7 = this.agent.losCheckAtIntervalsList[num5];
 											Relationship relationship = this.agent.relationships.GetRelationship(agent7);
-											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && !agent7.statusEffects.hasTrait("HonorAmongThieves2") && !agent7.mechEmpty && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.slaveOwners.Count == 0 && this.agent.prisoner == agent7.prisoner && !agent7.invisible && !agent7.disappeared && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID) && !agent7.hasGettingArrestedByAgent && !this.agent.hectoredAgents.Contains(agent7.agentID) && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent7.curTileData))
+											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && !agent7.statusEffects.hasTrait("HonorAmongThieves2") && !agent7.mechEmpty && !agent7.objectAgent && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.slaveOwners.Count == 0 && this.agent.prisoner == agent7.prisoner && !agent7.invisible && !agent7.disappeared && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID) && !agent7.hasGettingArrestedByAgent && !this.agent.hectoredAgents.Contains(agent7.agentID) && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent7.curTileData))
 											{
 												this.agent.SetDefaultGoal("Steal");
 												this.agent.SetStealingFromAgent(agent7);
@@ -675,7 +675,7 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent8 = this.agent.losCheckAtIntervalsList[num6];
 											Relationship relationship2 = this.agent.relationships.GetRelationship(agent8);
-											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent8.agentName != "Vampire" && !agent8.hasGettingBitByAgent && !agent8.mechEmpty && !agent8.mechFilled && !agent8.dizzy && (agent8.localPlayer || agent8.isPlayer == 0) && this.agent.prisoner == agent8.prisoner && !agent8.invisible && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent8.curTileData.chunkID) && !agent8.hasGettingArrestedByAgent && !this.agent.hectoredAgents.Contains(agent8.agentID) && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent8.curTileData) && !agent8.dead && !agent8.ghost && !agent8.hologram && !agent8.disappeared && !agent8.inhuman && !agent8.beast && !agent8.zombified)
+											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent8.agentName != "Vampire" && !agent8.hasGettingBitByAgent && !agent8.mechEmpty && !agent8.mechFilled && !agent8.objectAgent && !agent8.dizzy && (agent8.localPlayer || agent8.isPlayer == 0) && this.agent.prisoner == agent8.prisoner && !agent8.invisible && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent8.curTileData.chunkID) && !agent8.hasGettingArrestedByAgent && !this.agent.hectoredAgents.Contains(agent8.agentID) && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent8.curTileData) && !agent8.dead && !agent8.ghost && !agent8.hologram && !agent8.disappeared && !agent8.inhuman && !agent8.beast && !agent8.zombified)
 											{
 												this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
 												this.agent.SetDefaultGoal("Bite");
@@ -832,6 +832,7 @@ public class BrainUpdate : MonoBehaviour
 							this.agent.justHitByAgent2 = slaveOwners[0];
 							this.agent.deathKiller = slaveOwners[0].agentName;
 						}
+						this.agent.zombieWhenDead = false;
 						if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 						{
 							this.agent.objectMult.CallRpcChangeHealthFromServer(-200);
@@ -2053,6 +2054,10 @@ public class BrainUpdate : MonoBehaviour
 						if (this.agent.justHitByAgent.agentID == agent.agentID)
 						{
 							relationship.lastSawPosition = agent.curPosition;
+						}
+						if (agent.prisoner == this.agent.prisoner && agent.startingChunk == this.agent.startingChunk && agent.brainUpdate.slowAIWait > 0)
+						{
+							agent.brainUpdate.slowAIWait = 0;
 						}
 						num7 = relationship.distance;
 						num8 = relationship.relHate;
@@ -5320,12 +5325,12 @@ public class BrainUpdate : MonoBehaviour
 		}
 		if (danger.dangerTypeCode == dangerStatus.BadMusic1)
 		{
-			if (this.agent.ownerID != 0)
+			if (this.agent.ownerID != 0 || this.agent.statusEffects.hasTrait("HearingBlocked"))
 			{
 				flag = false;
 			}
 		}
-		else if (danger.dangerTypeCode == dangerStatus.BadMusic2 && this.agent.ownerID != 0)
+		else if (danger.dangerTypeCode == dangerStatus.BadMusic2 && (this.agent.ownerID != 0 || this.agent.statusEffects.hasTrait("HearingBlocked")))
 		{
 			flag = false;
 		}

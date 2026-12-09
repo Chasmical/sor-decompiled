@@ -179,6 +179,13 @@ public class SaveGame : MonoBehaviour
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.identifiedContents = myItem.identifiedContents;
 		invItem.cantDrop = myItem.cantDrop;
+		try
+		{
+			invItem.cantDropNPC = myItem.cantDropNPC;
+		}
+		catch
+		{
+		}
 		invItem.cantDropSpecificCharacter = myItem.cantDropSpecificCharacter;
 		invItem.characterExclusive = myItem.characterExclusive;
 		invItem.characterExclusiveSpecificCharacter = myItem.characterExclusiveSpecificCharacter;
@@ -381,6 +388,13 @@ public class SaveGame : MonoBehaviour
 		invItemLight.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItemLight.identifiedContents = myItem.identifiedContents;
 		invItemLight.cantDrop = myItem.cantDrop;
+		try
+		{
+			invItemLight.cantDropNPC = myItem.cantDropNPC;
+		}
+		catch
+		{
+		}
 		invItemLight.cantDropSpecificCharacter = myItem.cantDropSpecificCharacter;
 		invItemLight.characterExclusive = myItem.characterExclusive;
 		invItemLight.characterExclusiveSpecificCharacter = myItem.characterExclusiveSpecificCharacter;

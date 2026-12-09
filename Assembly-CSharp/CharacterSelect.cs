@@ -1469,6 +1469,7 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.equippedArmorHead = null;
 			this.dummyAgent.customCharacterData = null;
 			this.dummyAgent.hasSpecialAbilityArm2 = false;
+			this.dummyAgent.zombified = false;
 			this.dummyAgent.statusEffects.TraitList.Clear();
 			if (n >= 32 && n < 48)
 			{
@@ -1834,6 +1835,7 @@ public class CharacterSelect : MonoBehaviour
 				this.dummyAgent.inventory.equippedArmorHead = null;
 				this.dummyAgent.customCharacterData = null;
 				this.dummyAgent.hasSpecialAbilityArm2 = false;
+				this.dummyAgent.zombified = false;
 				this.dummyAgent.statusEffects.TraitList.Clear();
 				if (n >= 32 && n < 48)
 				{
@@ -2160,6 +2162,7 @@ public class CharacterSelect : MonoBehaviour
 				this.skinColor32[0, n] = this.dummyAgent.agentHitboxScript.skinColor;
 				this.hairColor32[0, n] = color2;
 				this.facialHairColor32[0, n] = color3;
+				this.dummyAgent.agentHitboxScript.hasSetup = false;
 				this.dummyAgent.agentHitboxScript.SetupFeatures();
 				if (!flag4)
 				{
@@ -2189,6 +2192,7 @@ public class CharacterSelect : MonoBehaviour
 				this.skinColor32[1, n] = this.dummyAgent.agentHitboxScript.skinColor;
 				this.hairColor32[1, n] = color2;
 				this.facialHairColor32[1, n] = color3;
+				this.dummyAgent.agentHitboxScript.hasSetup = false;
 				this.dummyAgent.agentHitboxScript.SetupFeatures();
 				if (!flag4)
 				{
@@ -2210,6 +2214,7 @@ public class CharacterSelect : MonoBehaviour
 				this.skinColor32[2, n] = this.dummyAgent.agentHitboxScript.skinColor;
 				this.hairColor32[2, n] = color2;
 				this.facialHairColor32[2, n] = color3;
+				this.dummyAgent.agentHitboxScript.hasSetup = false;
 				this.dummyAgent.agentHitboxScript.SetupFeatures();
 				if (!flag4)
 				{
@@ -2247,6 +2252,7 @@ public class CharacterSelect : MonoBehaviour
 				this.dummyAgent.inventory.equippedArmorHead = null;
 				this.dummyAgent.customCharacterData = null;
 				this.dummyAgent.hasSpecialAbilityArm2 = false;
+				this.dummyAgent.zombified = false;
 				this.dummyAgent.statusEffects.TraitList.Clear();
 				bool flag6 = false;
 				int num2 = 0;

@@ -4431,7 +4431,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public bool CanHaveStartingHeadpiece()
 	{
-		return !(this.hairType == "RobotPlayerHead") && !(this.hairType == "ButlerBotHead");
+		return !(this.hairType == "RobotPlayerHead") && !(this.hairType == "ButlerBotHead") && !(this.hairType == "CopBotHead");
 	}
 
 	public bool CanHaveFacialHair()

@@ -1535,6 +1535,12 @@ public class Relationships : MonoBehaviour
 			this.agent.oma.shookDown = otherAgent.oma.shookDown;
 			this.agent.shookDownAgent = otherAgent.shookDownAgent;
 			this.agent.shakedownAmount = otherAgent.shakedownAmount;
+			this.agent.chunkFunctionType = otherAgent.chunkFunctionType;
+			this.agent.originalPosReal = otherAgent.originalPosReal;
+			this.agent.scenarioChoice = otherAgent.scenarioChoice;
+			this.agent.extraVar = otherAgent.extraVar;
+			this.agent.oma.modProtectsProperty = otherAgent.oma.modProtectsProperty;
+			this.agent.important = otherAgent.important;
 			this.agent.interests.Clear();
 			for (int i = 0; i < otherAgent.interests.Count; i++)
 			{
@@ -2500,7 +2506,7 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelHate(this.agent, 0);
 				otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
 			}
-			else if ((otherAgent.isPlayer > 0 || (this.agent.warZoneAgent && !otherAgent.objectAgent)) && !this.gc.challenges.Contains("CannibalsDontAttack") && !otherAgent.statusEffects.hasTrait("CannibalsNeutral"))
+			else if ((otherAgent.isPlayer > 0 || (this.agent.warZoneAgent && !otherAgent.objectAgent) || (otherAgent.canGoBetweenLevels && otherAgent.startingChunk == 0)) && !this.gc.challenges.Contains("CannibalsDontAttack") && !otherAgent.statusEffects.hasTrait("CannibalsNeutral"))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				this.SetRelHate(otherAgent, 5);
@@ -2718,7 +2724,7 @@ public class Relationships : MonoBehaviour
 			{
 				num5 = 14;
 			}
-			if (this.gc.percentChance(num5) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "Assassin" && !otherAgent.arenaBattler && !otherAgent.oma.hidden && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (this.gc.percentChance(num5) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "MechEmpty" && otherAgent.agentName != "Assassin" && !otherAgent.arenaBattler && !otherAgent.oma.hidden && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				if (this.agent.isPlayer == 0)
 				{
@@ -2731,6 +2737,7 @@ public class Relationships : MonoBehaviour
 		if (this.agent.statusEffects.hasTrait("MechHateTrait") && this.gc.levelType == "Normal" && (otherAgent.agentName == "Gangbanger" || otherAgent.agentName == "GangbangerB" || otherAgent.agentName == "Mafia" || otherAgent.agentName == "DrugDealer" || otherAgent.agentName == "Cannibal" || otherAgent.agentName == "Slavemaster" || otherAgent.agentName == "Thief" || otherAgent.agentName == "Vampire") && !otherAgent.cannotSecretHate && !otherAgent.warZoneAgent)
 		{
 			otherAgent.relationships.GetRelationship(this.agent).mechHate = true;
+			otherAgent.oma.mustBeGuilty = true;
 		}
 		if (this.agent.statusEffects.hasTrait("RandomPeopleSecretHate") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0))
 		{
@@ -3502,7 +3509,7 @@ public class Relationships : MonoBehaviour
 		{
 			return;
 		}
-		if ((otherAgent.prisoner == 0 && this.agent.prisoner == 0) || (otherAgent.prisoner == this.agent.prisoner && otherAgent.isPlayer > 0))
+		if ((otherAgent.prisoner == 0 && this.agent.prisoner == 0) || (otherAgent.prisoner == this.agent.prisoner && (otherAgent.isPlayer > 0 || otherAgent.startingChunk == this.agent.startingChunk)))
 		{
 			bool flag = false;
 			Relationship relationship = this.RelList2[otherAgent.agentID];
@@ -4773,7 +4780,9 @@ public class Relationships : MonoBehaviour
 				{
 					flag10 = true;
 				}
-				if (this.GetRelCode(agent) == relStatus.Aligned)
+				int relCode2 = (int)this.GetRelCode(agent);
+				relStatus relCode3 = this.GetRelCode(otherAgent);
+				if (relCode2 == 1 && relCode3 != relStatus.Aligned && relCode3 != relStatus.Loyal)
 				{
 					if (this.agent.movement.HasLOSObjectNormal(otherAgent) && Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) <= this.agent.LOSRange / otherAgent.hardToSeeFromDistance && !flag10 && this.agent.movement.InVisionBoundsAgent(otherAgent))
 					{
@@ -4822,13 +4831,13 @@ public class Relationships : MonoBehaviour
 			}
 			else if (ownCheckType != "Door")
 			{
-				relStatus relCode2 = this.GetRelCode(otherAgent);
+				relStatus relCode4 = this.GetRelCode(otherAgent);
 				bool flag11 = false;
 				if (otherAgent.hasArrestingAgent && otherAgent.arrestingAgent.enforcer)
 				{
 					flag11 = true;
 				}
-				if ((((this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && (this.agent.startingChunk == num2 || this.agent.ownerID == 255)) || (this.agent.enforcer && !otherAgent.aboveTheLaw && !otherAgent.upperCrusty) || (this.agent.enforcer && num == 888)) && relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal) || (this.agent.enforcer && flag11))
+				if ((((this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && (this.agent.startingChunk == num2 || this.agent.ownerID == 255)) || (this.agent.enforcer && !otherAgent.aboveTheLaw && !otherAgent.upperCrusty) || (this.agent.enforcer && num == 888)) && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal) || (this.agent.enforcer && flag11))
 				{
 					bool flag12 = false;
 					bool flag13 = false;
@@ -4975,7 +4984,7 @@ public class Relationships : MonoBehaviour
 					if (flag12)
 					{
 						bool flag16 = true;
-						if (this.agent.enforcer && !flag11 && ((relCode2 != relStatus.Neutral && relCode2 != relStatus.Annoyed && relCode2 != relStatus.Friendly) || otherAgent.enforcer || otherAgent.copsDontCare))
+						if (this.agent.enforcer && !flag11 && ((relCode4 != relStatus.Neutral && relCode4 != relStatus.Annoyed && relCode4 != relStatus.Friendly) || otherAgent.enforcer || otherAgent.copsDontCare))
 						{
 							flag16 = false;
 						}
@@ -5039,7 +5048,7 @@ public class Relationships : MonoBehaviour
 			else
 			{
 				TileData curTileData = otherAgent.curTileData;
-				relStatus relCode3 = this.GetRelCode(otherAgent);
+				relStatus relCode5 = this.GetRelCode(otherAgent);
 				Door door = (Door)objectReal;
 				bool flag20 = false;
 				if (otherAgent.hasEmployer && otherAgent.employer.ownersNotHostile)
@@ -5051,7 +5060,7 @@ public class Relationships : MonoBehaviour
 				{
 					flag21 = true;
 				}
-				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door.canComeIn && (relCode3 != relStatus.Friendly || flag21) && relCode3 != relStatus.Aligned && relCode3 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode3 != relStatus.Submissive && (!door.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk || flag21) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (((this.agent.oma._modProtectsProperty == 1 || objectReal.extraVar == 2) && !otherAgent.ownersNotHostile && !flag20) || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door.canComeIn && (relCode5 != relStatus.Friendly || flag21) && relCode5 != relStatus.Aligned && relCode5 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode5 != relStatus.Submissive && (!door.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk || flag21) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (((this.agent.oma._modProtectsProperty == 1 || objectReal.extraVar == 2) && !otherAgent.ownersNotHostile && !flag20) || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					if (this.agent.mostRecentGoalCode == goalType.Guard)
 					{

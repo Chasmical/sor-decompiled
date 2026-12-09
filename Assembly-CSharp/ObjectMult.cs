@@ -4902,12 +4902,21 @@ public class ObjectMult : ObjectMultPlayfield
 	public void CmdClientUseItem(int itemNetID, string itemName)
 	{
 		InvItem invItem = null;
-		for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
+		int i = 0;
+		while (i < this.agent.inventory.InvItemList.Count)
 		{
 			if (this.agent.inventory.InvItemList[i].itemNetID == itemNetID)
 			{
-				invItem = this.agent.inventory.InvItemList[i];
+				if (this.agent.inventory.InvItemList[i].invItemName == itemName)
+				{
+					invItem = this.agent.inventory.InvItemList[i];
+					break;
+				}
 				break;
+			}
+			else
+			{
+				i++;
 			}
 		}
 		if (invItem == null)

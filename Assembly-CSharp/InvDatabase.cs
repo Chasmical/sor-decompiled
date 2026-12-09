@@ -1546,7 +1546,7 @@ public class InvDatabase : MonoBehaviour
 				invItem.invItemCount = num3;
 				if (this.agent.warZoneAgent)
 				{
-					invItem.cantDrop = true;
+					invItem.cantDropNPC = true;
 				}
 			}
 			i++;
@@ -3235,7 +3235,7 @@ public class InvDatabase : MonoBehaviour
 			this.DestroyItem(myItem);
 		}
 		this.MoneyCheck();
-		if ((otherAgent.employer == this.agent || otherAgent.previousEmployer == this.agent || otherAgent.formerEmployer == this.agent) && this.gc.serverPlayer)
+		if ((otherAgent.employer == this.agent || otherAgent.previousEmployer == this.agent || otherAgent.formerEmployer == this.agent || otherAgent.mindControlAgent == this.agent) && this.gc.serverPlayer)
 		{
 			bool flag = true;
 			if (myItem.isWeapon && myItem.invItemName != otherAgent.inventory.equippedWeapon.invItemName)
@@ -3661,7 +3661,7 @@ public class InvDatabase : MonoBehaviour
 			if (myItem.invItemCount > 1)
 			{
 				yield return new WaitForSeconds(1f);
-				if (!this.agent.dead && !this.agent.FellInHole() && !this.agent.teleporting && !this.agent.KnockedOut() && this.gc.loadComplete && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
+				if ((this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem) && !this.agent.dead && !this.agent.FellInHole() && !this.agent.teleporting && !this.agent.KnockedOut() && this.gc.loadComplete && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
 				{
 					this.gc.mainGUI.invInterface.DirtySlots();
 					myItem.invItemCount--;

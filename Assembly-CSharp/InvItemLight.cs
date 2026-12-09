@@ -178,6 +178,8 @@ public class InvItemLight
 
 	public bool cantDrop;
 
+	public bool cantDropNPC;
+
 	public string cantDropSpecificCharacter;
 
 	public bool characterExclusive;

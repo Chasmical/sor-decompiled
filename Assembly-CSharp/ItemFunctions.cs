@@ -2067,6 +2067,7 @@ public class ItemFunctions
 							this.gc.agentList[num55].lastHitByAgent = agent;
 							this.gc.agentList[num55].justHitByAgent2 = agent;
 							this.gc.agentList[num55].deathKiller = agent.agentName;
+							this.gc.agentList[num55].zombieWhenDead = false;
 							Debug.Log(string.Concat(new object[]
 							{
 								"Slave Helmet Explosion 3: ",
@@ -2097,6 +2098,7 @@ public class ItemFunctions
 							this.gc.agentList[num55].justHitByAgent2 = agent;
 							this.gc.agentList[num55].deathKiller = agent.agentName;
 							this.gc.agentList[num55].inventory.DestroyItem(invItem2);
+							this.gc.agentList[num55].zombieWhenDead = false;
 							Debug.Log(string.Concat(new object[]
 							{
 								"Slave Helmet Explosion 4: ",
@@ -2325,6 +2327,7 @@ public class ItemFunctions
 			}
 			if (!agent.dead)
 			{
+				agent.zombieWhenDead = false;
 				agent.statusEffects.ChangeHealth(-200f);
 				bool flag = false;
 				if (agent2 != null && (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster")))
@@ -2363,6 +2366,7 @@ public class ItemFunctions
 				{
 					agent5 = agent.slaveOwners[0];
 				}
+				agent.zombieWhenDead = false;
 				if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster"))
 				{
 					this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true, null, agent5);

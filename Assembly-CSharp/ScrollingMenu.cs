@@ -2946,7 +2946,7 @@ public class ScrollingMenu : MonoBehaviour
 							flag3 = true;
 						}
 					}
-					if (!unlock2.unlocked || flag3 || unlock2.notActive || unlock2.unavailable)
+					if (!unlock2.unlocked || flag3 || unlock2.notActive || unlock2.unavailable || unlock2.unlockName == "SkeletonKey")
 					{
 						unlock2 = null;
 					}

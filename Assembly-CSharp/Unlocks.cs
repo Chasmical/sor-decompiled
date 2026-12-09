@@ -1611,6 +1611,7 @@ public class Unlocks : MonoBehaviour
 		unlock22.prerequisites.Add("Cannibal");
 		unlock22.cancellations.Add("BloodRestoresHealth");
 		unlock22.cancellations.Add("Electronic");
+		unlock22.cancellations.Add("BloodyMess");
 		if (this.gc.dcContent)
 		{
 			unlock22.cancellations.Add("OilRestoresHealth");
@@ -1709,6 +1710,7 @@ public class Unlocks : MonoBehaviour
 		{
 			unlock23 = new Unlock("BloodyMess", "Trait", true, 0, 0, num11);
 			unlock24 = this.AddUnlock(unlock23);
+			unlock24.cancellations.Add("Cannibalize");
 			unlock24.cancellations.Add("CannibalizeRestoresHealth");
 			unlock24.onlyInCharacterCreation = true;
 		}
@@ -1827,6 +1829,7 @@ public class Unlocks : MonoBehaviour
 		unlock24.categories.Add("Melee");
 		unlock24.isUpgrade = true;
 		unlock24.unavailable = true;
+		unlock24.removal = true;
 		unlock23 = new Unlock("ChanceToKnockWeapons", "Trait", false, num3, 0, num13);
 		unlock24 = this.AddUnlock(unlock23);
 		unlock24.cancellations.Add("KnockWeapons");
@@ -1909,6 +1912,7 @@ public class Unlocks : MonoBehaviour
 		unlock24.categories.Add("Defense");
 		unlock24.isUpgrade = true;
 		unlock24.unavailable = true;
+		unlock24.removal = true;
 		unlock23 = new Unlock("MeleeDestroysWalls", "Trait", false, num5, 0, num15);
 		unlock24 = this.AddUnlock(unlock23);
 		unlock24.categories.Add("Melee");

@@ -383,7 +383,19 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			if (timeToUpdate >= 0.1f)
 			{
 				timeToUpdate = 0f;
-				this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.tr.position);
+				if (!this.gc.serverPlayer)
+				{
+					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+					{
+						this.deadSetPosOn = false;
+						base.StopCoroutine("StartLerpingPosition");
+						Debug.LogError("DeadSetPos Error: " + this.agent);
+					}
+					else
+					{
+						this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.tr.position);
+					}
+				}
 			}
 			yield return null;
 		}
@@ -418,6 +430,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		{
 			"GiveClientControl: ",
 			this.agent,
+			" - ",
+			myClient,
 			" - ",
 			this.agent.opponent,
 			" - ",
@@ -1110,7 +1124,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 		}
 		bool flag = false;
-		if (agent != null && agent.localPlayer)
+		if (agent != null && (agent.localPlayer || agent.mindControlAgent == this.gc.playerAgent || (this.agent.mindControlAgent == this.gc.playerAgent && (textType == "NPCHealthDown" || textType == "NPCHealthDownCrit"))))
 		{
 			flag = true;
 		}
@@ -1127,17 +1141,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
-			if (component.testingNewClientLerps)
+			if (component.isPlayer == 0 || !component.localPlayer)
 			{
-				if (!component.dead)
+				if (component.testingNewClientLerps)
+				{
+					if (!component.dead)
+					{
+						component.oma.NetworkmultPos = agentPos;
+						return;
+					}
+				}
+				else
 				{
 					component.oma.NetworkmultPos = agentPos;
-					return;
 				}
-			}
-			else
-			{
-				component.oma.NetworkmultPos = agentPos;
 			}
 		}
 	}

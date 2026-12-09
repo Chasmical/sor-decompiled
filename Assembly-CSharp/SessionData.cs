@@ -1703,13 +1703,13 @@ public class SessionData : MonoBehaviour
 				}
 			}
 		}
-		myAgent.statusEffects.StatusEffectList = this.statusEffectList[playerNum];
-		myAgent.statusEffects.TraitList = this.traitList[playerNum];
 		if (this.statusEffectList[playerNum] == null)
 		{
 			Debug.LogError("Couldn't retrieve status effects for player " + playerNum);
 			return;
 		}
+		myAgent.statusEffects.StatusEffectList = this.statusEffectList[playerNum];
+		myAgent.statusEffects.TraitList = this.traitList[playerNum];
 		bool flag;
 		do
 		{

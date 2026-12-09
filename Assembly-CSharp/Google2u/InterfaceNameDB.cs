@@ -193,7 +193,7 @@ namespace Google2u
 			"ChunkPackModeButton", "ChunkPackModeButton_Instr", "NotEnoughChunkPack", "LoadChunkPacksToCampaignButton", "ExtractChunkPacks", "ExtractChunkPacksYesNo", "ExtractedChunkPacks", "ExtractedNoChunkPacks", "NoChunkPacksToExtract", "Help_UseOnlyChunkPacks",
 			"UseOnlyChunkPacks", "RefreshChunkPacksYesNo", "RefreshChunkPacks", "ItemCount", "Help_ItemCount", "StartChunkPackGame", "Help_TalkAgent", "Help_PatrolID2", "CharacterDLC", "CharacterDLCRequired",
 			"RequiresCharacterDLC", "WorkshopSubmitRequiresDLC", "ShowNPCIdentifierButton", "ShowNPCIdentifierButton_Instr", "RunForOffice2", "UserSwitched", "InternetError", "NotLoggedIntoUWP", "SoftwareCursorButton", "SoftwareCursorButton_Instr",
-			"JoinXboxLiveMultiplayerBlocked", "hgfhgfhg"
+			"JoinXboxLiveMultiplayerBlocked", "hgfhgfhg", "DiagSW_NE", "DiagSE_NW", "DiagSquareLower", "DiagSquareUpper", "Help_DiagSW_NE", "Help_DiagSE_NW", "Help_DiagSquareLower", "Help_DiagSquareUpper"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -2117,7 +2117,15 @@ namespace Google2u
 			SoftwareCursorButton,
 			SoftwareCursorButton_Instr,
 			JoinXboxLiveMultiplayerBlocked,
-			hgfhgfhg
+			hgfhgfhg,
+			DiagSW_NE,
+			DiagSE_NW,
+			DiagSquareLower,
+			DiagSquareUpper,
+			Help_DiagSW_NE,
+			Help_DiagSE_NW,
+			Help_DiagSquareLower,
+			Help_DiagSquareUpper
 		}
 	}
 }

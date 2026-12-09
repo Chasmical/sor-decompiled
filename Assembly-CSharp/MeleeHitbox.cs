@@ -814,7 +814,7 @@ public class MeleeHitbox : MonoBehaviour
 		}
 		if ((!this.ObjectListContains(hitObject) && this.myMelee.canDamage && this.canHitMore) || fromClient)
 		{
-			if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.myMelee.agent.localPlayer && !fromClient && (this.myMelee.agent.isPlayer != 0 || (this.myMelee.agent.mindControlAgent != null && this.myMelee.agent.mindControlAgent != this.gc.playerAgent)))
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.myMelee.agent.localPlayer && !fromClient && this.myMelee.agent.isPlayer != 0)
 			{
 				bool flag = true;
 				if (hitObject.CompareTag("ObjectRealSprite"))
@@ -1038,7 +1038,7 @@ public class MeleeHitbox : MonoBehaviour
 						this.FakeHit(hitObject);
 						return;
 					}
-					if (!this.gc.serverPlayer && this.myMelee.agent.localPlayer && agent3.isPlayer > 0 && !agent3.localPlayer)
+					if (!this.gc.serverPlayer && (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent) && agent3.isPlayer > 0 && !agent3.localPlayer)
 					{
 						this.FakeHit(hitObject);
 						return;

@@ -6669,7 +6669,14 @@ public class AgentInteractions
 		if (interactingAgent.gc.serverPlayer)
 		{
 			agent.SayDialogue("LetGoSlave");
-			if (agent.enslavedByPlayer)
+			if (agent.enslavedByPlayerLight)
+			{
+				if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.shookDownAgent != interactingAgent)
+				{
+					agent.relationships.SetRel(interactingAgent, "Loyal");
+				}
+			}
+			else if (agent.enslavedByPlayer)
 			{
 				if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.shookDownAgent != interactingAgent)
 				{
@@ -6694,6 +6701,20 @@ public class AgentInteractions
 				InvItem invItem = agent.inventory.InvItemList[j];
 				if (invItem.invItemName == "SlaveHelmet")
 				{
+					bool flag = true;
+					for (int k = 0; k < agent.gc.agentList.Count; k++)
+					{
+						Agent agent3 = agent.gc.agentList[k];
+						if (agent3.slaveOwners.Count > 0 && agent3.slaveOwners.Contains(interactingAgent))
+						{
+							flag = false;
+							break;
+						}
+					}
+					if (flag)
+					{
+						agent.DestroySlaveHelmetRemote(invItem.tiedToItemCode);
+					}
 					agent.inventory.DestroyItem(invItem);
 					return;
 				}
@@ -7992,6 +8013,10 @@ public class AgentInteractions
 			{
 				agent.relationships.SetRel(causerAgent, "Friendly");
 			}
+			else if (agent.relationships.GetRel(causerAgent) == "Submissive")
+			{
+				agent.relationships.SetRel(causerAgent, "Neutral");
+			}
 			foreach (Agent agent2 in agent.slaveOwners)
 			{
 				if (agent2.isPlayer == 0)
@@ -8251,6 +8276,7 @@ public class AgentInteractions
 				Agent agent3 = list[j];
 				agent3.slaveOwners.Clear();
 				agent3.enslavedByPlayer = true;
+				agent3.enslavedByPlayerLight = true;
 				agent.gettingArrestedByAgent.agentInteractions.GetSlave(agent3, agent.gettingArrestedByAgent);
 			}
 			agent.gettingArrestedByAgent.agentInteractions.GetSlave(agent, agent.gettingArrestedByAgent);
@@ -8588,6 +8614,10 @@ public class AgentInteractions
 		num = (int)((float)num / num2);
 		if (invItemCount > 0)
 		{
+			if (agent.health <= 1f)
+			{
+				agent.health = 0f;
+			}
 			if (num >= invItemCount)
 			{
 				agent.statusEffects.ChangeHealth((float)invItemCount * num2);

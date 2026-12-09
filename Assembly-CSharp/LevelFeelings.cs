@@ -876,17 +876,23 @@ public class LevelFeelings : MonoBehaviour
 
 	public void FindBombsExplode()
 	{
-		if (this.gc.playerAgent.myQuests[0].questTarget1 != null && this.gc.playerAgent.myQuests[0].questTarget1.objectInvDatabase.HasItem("BigBomb"))
+		try
 		{
-			this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget1, this.gc.playerAgent.myQuests[0].questTarget1.tr.position, "Ridiculous");
+			if (this.gc.playerAgent.myQuests[0].questTarget1 != null && this.gc.playerAgent.myQuests[0].questTarget1.objectInvDatabase.HasItem("BigBomb"))
+			{
+				this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget1, this.gc.playerAgent.myQuests[0].questTarget1.tr.position, "Ridiculous");
+			}
+			if (this.gc.playerAgent.myQuests[0].questTarget2 != null && this.gc.playerAgent.myQuests[0].questTarget2.objectInvDatabase.HasItem("BigBomb"))
+			{
+				this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget2, this.gc.playerAgent.myQuests[0].questTarget2.tr.position, "Ridiculous");
+			}
+			if (this.gc.playerAgent.myQuests[0].questTarget3 != null && this.gc.playerAgent.myQuests[0].questTarget3.objectInvDatabase.HasItem("BigBomb"))
+			{
+				this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget3, this.gc.playerAgent.myQuests[0].questTarget3.tr.position, "Ridiculous");
+			}
 		}
-		if (this.gc.playerAgent.myQuests[0].questTarget2 != null && this.gc.playerAgent.myQuests[0].questTarget2.objectInvDatabase.HasItem("BigBomb"))
+		catch
 		{
-			this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget2, this.gc.playerAgent.myQuests[0].questTarget2.tr.position, "Ridiculous");
-		}
-		if (this.gc.playerAgent.myQuests[0].questTarget3 != null && this.gc.playerAgent.myQuests[0].questTarget3.objectInvDatabase.HasItem("BigBomb"))
-		{
-			this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget3, this.gc.playerAgent.myQuests[0].questTarget3.tr.position, "Ridiculous");
 		}
 		this.PlayGiantBombAnimation();
 		this.gc.playerAgent.objectMult.SpawnScreenEffect("GiantExplosion");

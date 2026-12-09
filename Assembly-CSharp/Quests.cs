@@ -4132,15 +4132,27 @@ public class Quests : MonoBehaviour
 					{
 						agent2.relationships.SetRel(this.gc.playerAgentList[k], "Loyal");
 						this.gc.playerAgentList[k].relationships.SetRel(agent2, "Loyal");
+						if (myQuest.questType == "FreeSlave")
+						{
+							for (int l = 0; l < this.gc.agentList.Count; l++)
+							{
+								Agent agent3 = this.gc.agentList[l];
+								if (agent3.startingChunk == agent2.startingChunk && agent3.agentName == "Slave" && agent3 != agent2)
+								{
+									agent3.relationships.SetRel(this.gc.playerAgentList[k], "Loyal");
+									this.gc.playerAgentList[k].relationships.SetRel(agent3, "Loyal");
+								}
+							}
+						}
 					}
 				}
 			}
-			for (int l = 0; l < this.questSheet.numQuestSlots; l++)
+			for (int m = 0; m < this.questSheet.numQuestSlots; m++)
 			{
-				if (this.questSheet.questSlot[l].myQuest == null)
+				if (this.questSheet.questSlot[m].myQuest == null)
 				{
-					this.questSheet.questSlot[l].myQuest = myQuest;
-					return l;
+					this.questSheet.questSlot[m].myQuest = myQuest;
+					return m;
 				}
 			}
 		}
@@ -7038,7 +7050,7 @@ public class Quests : MonoBehaviour
 												}
 												return true;
 											}
-											goto IL_1F7E;
+											goto IL_1F94;
 										}
 										else
 										{
@@ -7058,7 +7070,7 @@ public class Quests : MonoBehaviour
 												myObject.bigQuestType = agent.bigQuest;
 												return true;
 											}
-											goto IL_1F7E;
+											goto IL_1F94;
 										}
 									}
 								}
@@ -7067,7 +7079,7 @@ public class Quests : MonoBehaviour
 							{
 								if (!(myObject.objectName == "GangbangerB"))
 								{
-									goto IL_1F7E;
+									goto IL_1F94;
 								}
 								Agent agent2 = (Agent)myObject;
 								if (agent2.isPlayer == 0 && !agent2.hasOptionalQuest)
@@ -7092,7 +7104,7 @@ public class Quests : MonoBehaviour
 									}
 									return true;
 								}
-								goto IL_1F7E;
+								goto IL_1F94;
 							}
 						}
 						else if (num != 210446469U)
@@ -7161,7 +7173,7 @@ public class Quests : MonoBehaviour
 									{
 										return true;
 									}
-									goto IL_1F7E;
+									goto IL_1F94;
 								}
 							}
 						}
@@ -7169,7 +7181,7 @@ public class Quests : MonoBehaviour
 						{
 							if (!(myObject.objectName == "Gorilla"))
 							{
-								goto IL_1F7E;
+								goto IL_1F94;
 							}
 							Agent agent5 = (Agent)myObject;
 							if (agent5.prisoner != 0 && agent5.isPlayer == 0 && !agent5.hasOptionalQuest)
@@ -7197,7 +7209,7 @@ public class Quests : MonoBehaviour
 								}
 								return true;
 							}
-							goto IL_1F7E;
+							goto IL_1F94;
 						}
 					}
 					else if (num <= 1166091524U)
@@ -7210,7 +7222,7 @@ public class Quests : MonoBehaviour
 								{
 									if (!myObject.isAgent)
 									{
-										goto IL_1F7E;
+										goto IL_1F94;
 									}
 									if (myObject.oma.assassinTarget)
 									{
@@ -7238,7 +7250,7 @@ public class Quests : MonoBehaviour
 											}
 											return true;
 										}
-										goto IL_1F7E;
+										goto IL_1F94;
 									}
 									else
 									{
@@ -7266,7 +7278,7 @@ public class Quests : MonoBehaviour
 											}
 											return true;
 										}
-										goto IL_1F7E;
+										goto IL_1F94;
 									}
 								}
 							}
@@ -7275,7 +7287,7 @@ public class Quests : MonoBehaviour
 						{
 							if (!(myObject.objectName == "ChestBasic") && !(myObject.objectName == "Safe"))
 							{
-								goto IL_1F7E;
+								goto IL_1F94;
 							}
 							ObjectReal objectReal = (ObjectReal)myObject;
 							if (!myObject.hasOptionalQuest)
@@ -7303,7 +7315,7 @@ public class Quests : MonoBehaviour
 								agent.oma.NetworkbigQuestTarget1 = "x";
 								return true;
 							}
-							goto IL_1F7E;
+							goto IL_1F94;
 						}
 					}
 					else if (num != 1449583599U)
@@ -7338,7 +7350,7 @@ public class Quests : MonoBehaviour
 									}
 									return true;
 								}
-								goto IL_1F7E;
+								goto IL_1F94;
 							}
 						}
 					}
@@ -7346,7 +7358,7 @@ public class Quests : MonoBehaviour
 					{
 						if (!(myObject.objectName == "Gangbanger"))
 						{
-							goto IL_1F7E;
+							goto IL_1F94;
 						}
 						Agent agent6 = (Agent)myObject;
 						if (agent6.isPlayer == 0 && !agent6.hasOptionalQuest)
@@ -7371,7 +7383,7 @@ public class Quests : MonoBehaviour
 							}
 							return true;
 						}
-						goto IL_1F7E;
+						goto IL_1F94;
 					}
 				}
 				else if (num <= 2166136261U)
@@ -7427,7 +7439,7 @@ public class Quests : MonoBehaviour
 									{
 										return true;
 									}
-									goto IL_1F7E;
+									goto IL_1F94;
 								}
 							}
 						}
@@ -7526,7 +7538,7 @@ public class Quests : MonoBehaviour
 								Debug.Log("Jock Object: " + myObject);
 								return true;
 							}
-							goto IL_1F7E;
+							goto IL_1F94;
 						}
 					}
 					else if (num != 1710937162U)
@@ -7537,7 +7549,7 @@ public class Quests : MonoBehaviour
 							{
 								if (bigQuest.Length == 0)
 								{
-									goto IL_1F7E;
+									goto IL_1F94;
 								}
 							}
 						}
@@ -7546,7 +7558,7 @@ public class Quests : MonoBehaviour
 					{
 						if (!(myObject.objectName == "Gangbanger") && !(myObject.objectName == "GangbangerB") && !(myObject.objectName == "Mafia") && !(myObject.objectName == "DrugDealer") && !(myObject.objectName == "Cannibal") && !(myObject.objectName == "Slavemaster") && !(myObject.objectName == "Thief") && !(myObject.objectName == "Vampire"))
 						{
-							goto IL_1F7E;
+							goto IL_1F94;
 						}
 						Agent agent8 = (Agent)myObject;
 						if (agent8.isPlayer == 0 && ((agent.localPlayer && !this.gc.loadCompleteReally) || (!agent.localPlayer && !agent8.warZoneAgent) || (agent.localPlayer && !this.gc.serverPlayer && myObject.isBigQuestObject) || agent8.mechPilotTarget) && agent8.rescueForQuest == null)
@@ -7618,7 +7630,7 @@ public class Quests : MonoBehaviour
 							}
 							return true;
 						}
-						goto IL_1F7E;
+						goto IL_1F94;
 					}
 				}
 				else if (num <= 3447164501U)
@@ -7655,7 +7667,7 @@ public class Quests : MonoBehaviour
 									}
 									return true;
 								}
-								goto IL_1F7E;
+								goto IL_1F94;
 							}
 						}
 					}
@@ -7685,7 +7697,7 @@ public class Quests : MonoBehaviour
 							}
 							return true;
 						}
-						goto IL_1F7E;
+						goto IL_1F94;
 					}
 				}
 				else if (num != 3515770382U)
@@ -7708,7 +7720,7 @@ public class Quests : MonoBehaviour
 								myObject.bigQuestType = agent.bigQuest;
 								return true;
 							}
-							goto IL_1F7E;
+							goto IL_1F94;
 						}
 					}
 				}
@@ -7716,7 +7728,7 @@ public class Quests : MonoBehaviour
 				{
 					if (!myObject.isAgent)
 					{
-						goto IL_1F7E;
+						goto IL_1F94;
 					}
 					if (((Agent)myObject).guardTargetKill)
 					{
@@ -7755,7 +7767,7 @@ public class Quests : MonoBehaviour
 								for (int num22 = 0; num22 < this.gc.agentList.Count; num22++)
 								{
 									Agent agent9 = this.gc.agentList[num22];
-									if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.oma.rioter && !agent9.ghost && !agent9.inhuman && !agent9.beast && !agent9.zombified && !agent9.oma.hidden && !agent9.oma.guardTarget && agent9.agentName != "Assassin" && agent9.agentName != "Custom" && agent9.agentName != "Cannibal" && agent9.agentName != "Guard" && agent9.agentName != "Guard2" && agent9.agentName != "Bouncer" && !agent9.arsonist && !agent9.oma.secretWerewolf && agent9.hasStartingChunkReal && agent9.ownerID != 0 && (agent9.oma.modProtectsProperty == 0 || (agent9.oma.modProtectsProperty == 2 && num21 > 0)))
+									if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.oma.rioter && !agent9.ghost && !agent9.inhuman && !agent9.beast && !agent9.zombified && !agent9.oma.hidden && !agent9.oma.guardTarget && agent9.agentName != "Assassin" && agent9.agentName != "Custom" && agent9.agentName != "Cannibal" && agent9.agentName != "Guard" && agent9.agentName != "Guard2" && agent9.agentName != "Bouncer" && !agent9.arsonist && !agent9.oma.secretWerewolf && agent9.hasStartingChunkReal && agent9.startingChunkRealDescription != "SlaveShop" && agent9.ownerID != 0 && (agent9.oma.modProtectsProperty == 0 || (agent9.oma.modProtectsProperty == 2 && num21 > 0)))
 									{
 										if (!agent9.QuestInvolvementFull())
 										{
@@ -7862,7 +7874,7 @@ public class Quests : MonoBehaviour
 					{
 						return true;
 					}
-					goto IL_1F7E;
+					goto IL_1F94;
 				}
 				if (agent.oma.bigQuestTarget1 == "")
 				{
@@ -7870,7 +7882,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_1F7E:;
+			IL_1F94:;
 		}
 		return false;
 	}
