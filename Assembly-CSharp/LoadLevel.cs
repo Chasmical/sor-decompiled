@@ -6807,7 +6807,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.nextLevelType = "Normal";
 			if (this.continueGame)
 			{
-				this.gc.saveGame.Load();
+				this.gc.saveGame.Load(false);
 			}
 			else
 			{

@@ -263,4 +263,6 @@ public class Consts
 	public const float cameraSpeedNormal = 0.1f;
 
 	public const float cameraSpeedSlow = 0.025f;
+
+	public const int agentIDLimit = 1000;
 }

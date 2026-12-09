@@ -279,10 +279,15 @@ public class SaveLoad : MonoBehaviour
 		}
 	}
 
-	public void LoadSettings()
+	public void LoadSettings(bool secondTry)
 	{
 		this.gc = GameController.gameController;
-		if (File.Exists(Application.persistentDataPath + "/CloudData/GameSettings.dat"))
+		string text = "/CloudData/GameSettings.dat";
+		if (secondTry)
+		{
+			text = "/CloudData/BackupGameSettings.dat";
+		}
+		if (File.Exists(Application.persistentDataPath + text))
 		{
 			try
 			{
@@ -294,7 +299,7 @@ public class SaveLoad : MonoBehaviour
 				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/GameSettings.dat", FileMode.Open);
+					FileStream fileStream = File.Open(Application.persistentDataPath + text, FileMode.Open);
 					settingsSaveData = (SettingsSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -347,8 +352,16 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Failed to Load GameSettings.dat, Creating New One");
-				this.CreateSettingsFile();
+				if (!secondTry)
+				{
+					Debug.LogError("Failed to Load GameSettings.dat, Trying Backup");
+					this.LoadSettings(true);
+				}
+				else
+				{
+					Debug.LogError("Failed to Load GameSettings.dat, Creating New One");
+					this.CreateSettingsFile();
+				}
 			}
 		}
 		else
@@ -357,10 +370,15 @@ public class SaveLoad : MonoBehaviour
 		}
 	}
 
-	public void LoadTechSettings()
+	public void LoadTechSettings(bool secondTry)
 	{
 		this.gc = GameController.gameController;
-		if (File.Exists(Application.persistentDataPath + "/TechSettings.dat"))
+		string text = "/TechSettings.dat";
+		if (secondTry)
+		{
+			text = "/BackupTechSettings.dat";
+		}
+		if (File.Exists(Application.persistentDataPath + text))
 		{
 			try
 			{
@@ -372,7 +390,7 @@ public class SaveLoad : MonoBehaviour
 				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(Application.persistentDataPath + "/TechSettings.dat", FileMode.Open);
+					FileStream fileStream = File.Open(Application.persistentDataPath + text, FileMode.Open);
 					techSettingsSaveData = (TechSettingsSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -425,8 +443,16 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Failed to Load TechSettings.dat, Creating New One");
-				this.CreateTechSettingsFile();
+				if (!secondTry)
+				{
+					Debug.LogError("Failed to Load TechSettings.dat, Trying Backup");
+					this.LoadTechSettings(true);
+				}
+				else
+				{
+					Debug.LogError("Failed to Load TechSettings.dat, Creating New One");
+					this.CreateTechSettingsFile();
+				}
 			}
 		}
 		else
@@ -586,7 +612,7 @@ public class SaveLoad : MonoBehaviour
 				fileStream.Close();
 				Debug.Log("CreateSettings 4");
 			}
-			this.LoadSettings();
+			this.LoadSettings(false);
 		}
 		catch
 		{
@@ -634,7 +660,7 @@ public class SaveLoad : MonoBehaviour
 			Debug.LogError("Couldn't create new file!");
 			this.LoadSettingsNoFile();
 		}
-		this.LoadTechSettings();
+		this.LoadTechSettings(false);
 		if (this.gc.demoMode)
 		{
 			GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = true;

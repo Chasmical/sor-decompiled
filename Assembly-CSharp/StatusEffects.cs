@@ -194,8 +194,8 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2 != this.agent)
 			{
-				Relationship relationship = this.agent.relationships.RelList2[this.agent.justHitByAgent2.agentID];
-				Relationship relationship2 = this.agent.justHitByAgent2.relationships.RelList2[this.agent.agentID];
+				Relationship relationship = this.agent.relationships.GetRelationship(this.agent.justHitByAgent2);
+				Relationship relationship2 = this.agent.justHitByAgent2.relationships.GetRelationship(this.agent);
 				if (relationship != null && relationship2 != null)
 				{
 					if (!this.agent.justHitByAgent2.objectAgent && this.agent.deathMethod != "Bite")
@@ -1109,7 +1109,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.isPlayer == 0 && playerGettingPoints != null)
 		{
-			Relationship relationship = this.agent.relationships.RelList2[playerGettingPoints.agentID];
+			Relationship relationship = this.agent.relationships.GetRelationship(playerGettingPoints);
 			if ((this.agent.objectMult.hasAttacked && this.agent.ownerID == 0) || relationship.initialRelTypeCode == relStatus.Hostile)
 			{
 				flag = false;

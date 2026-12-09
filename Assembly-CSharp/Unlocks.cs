@@ -333,62 +333,83 @@ public class Unlocks : MonoBehaviour
 		this.resetCertainAbilities.Add("Alpha 29g4");
 	}
 
-	public void LoadUnlockData()
+	public void LoadUnlockData(bool secondTry)
 	{
 		this.gc = GameController.gameController;
-		if (File.Exists(Application.persistentDataPath + "/CloudData/GameUnlocks.dat"))
+		string text = "/CloudData/GameUnlocks.dat";
+		if (secondTry)
 		{
-			UnlockSaveData unlockSaveData;
-			if (this.gc.switchVersion)
+			text = "/CloudData/BackupGameUnlocks.dat";
+		}
+		if (File.Exists(Application.persistentDataPath + text))
+		{
+			try
 			{
-				unlockSaveData = this.gc.switchSaveLoad.LoadUnlocks();
-			}
-			else
-			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/GameUnlocks.dat", FileMode.Open);
-				unlockSaveData = (UnlockSaveData)binaryFormatter.Deserialize(fileStream);
-				fileStream.Close();
-			}
-			this.tempUnlocks = unlockSaveData.unlocks;
-			string currentVersion = unlockSaveData.currentVersion;
-			if (currentVersion != this.gc.version && (this.buildsToBeCleared.Contains(currentVersion) || currentVersion == null))
-			{
-				this.tempUnlocks.Clear();
-			}
-			if (currentVersion != this.gc.version && this.resetCertainAbilities.Contains(currentVersion))
-			{
-				this.doResetCertainAbilities = true;
-			}
-			if (currentVersion != null)
-			{
-				this.gc.sessionDataBig.highScores = unlockSaveData.highScores;
-				this.gc.sessionDataBig.customCharacterSlots = unlockSaveData.customCharacterSlots;
-				if (this.gc.sessionDataBig.customCharacterSlots == null)
+				UnlockSaveData unlockSaveData;
+				if (this.gc.switchVersion)
 				{
-					this.gc.sessionDataBig.customCharacterSlots = new List<string>();
-					this.gc.sessionDataBig.customCharacterSlotsDetails = new List<SaveCharacterData>();
-					for (int i = 0; i < 8; i++)
+					unlockSaveData = this.gc.switchSaveLoad.LoadUnlocks();
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(Application.persistentDataPath + text, FileMode.Open);
+					unlockSaveData = (UnlockSaveData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
+				}
+				this.tempUnlocks = unlockSaveData.unlocks;
+				string currentVersion = unlockSaveData.currentVersion;
+				if (currentVersion != this.gc.version && (this.buildsToBeCleared.Contains(currentVersion) || currentVersion == null))
+				{
+					this.tempUnlocks.Clear();
+				}
+				if (currentVersion != this.gc.version && this.resetCertainAbilities.Contains(currentVersion))
+				{
+					this.doResetCertainAbilities = true;
+				}
+				if (currentVersion != null)
+				{
+					this.gc.sessionDataBig.highScores = unlockSaveData.highScores;
+					this.gc.sessionDataBig.customCharacterSlots = unlockSaveData.customCharacterSlots;
+					if (this.gc.sessionDataBig.customCharacterSlots == null)
 					{
-						this.gc.sessionDataBig.customCharacterSlots.Add(string.Empty);
-						this.gc.sessionDataBig.customCharacterSlotsDetails.Add(new SaveCharacterData());
+						this.gc.sessionDataBig.customCharacterSlots = new List<string>();
+						this.gc.sessionDataBig.customCharacterSlotsDetails = new List<SaveCharacterData>();
+						for (int i = 0; i < 8; i++)
+						{
+							this.gc.sessionDataBig.customCharacterSlots.Add(string.Empty);
+							this.gc.sessionDataBig.customCharacterSlotsDetails.Add(new SaveCharacterData());
+						}
+					}
+					this.gc.sessionDataBig.totalDeaths = unlockSaveData.totalDeaths;
+					this.gc.sessionDataBig.totalWins = unlockSaveData.totalWins;
+					this.gc.sessionDataBig.nuggets = unlockSaveData.nuggets;
+					this.gc.sessionDataBig.lastDailyRun = unlockSaveData.lastDailyRun;
+					this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
+					this.gc.sessionDataBig.viewedReadThis = unlockSaveData.viewedReadThis;
+					if (this.gc.sessionDataBig.nuggets > 50)
+					{
+						this.gc.sessionDataBig.nuggets = 50;
 					}
 				}
-				this.gc.sessionDataBig.totalDeaths = unlockSaveData.totalDeaths;
-				this.gc.sessionDataBig.totalWins = unlockSaveData.totalWins;
-				this.gc.sessionDataBig.nuggets = unlockSaveData.nuggets;
-				this.gc.sessionDataBig.lastDailyRun = unlockSaveData.lastDailyRun;
-				this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
-				this.gc.sessionDataBig.viewedReadThis = unlockSaveData.viewedReadThis;
-				if (this.gc.sessionDataBig.nuggets > 50)
+				this.LoadInitialUnlocks();
+				if (currentVersion != this.gc.version)
 				{
-					this.gc.sessionDataBig.nuggets = 50;
+					this.SaveUnlockData();
 				}
 			}
-			this.LoadInitialUnlocks();
-			if (currentVersion != this.gc.version)
+			catch
 			{
-				this.SaveUnlockData();
+				if (!secondTry)
+				{
+					Debug.LogError("Failed to Load GameUnlocks.dat, Trying Backup");
+					this.LoadUnlockData(true);
+				}
+				else
+				{
+					Debug.LogError("Couldn't load unlock data!");
+					this.LoadInitialUnlocks();
+				}
 			}
 		}
 		else
@@ -418,7 +439,7 @@ public class Unlocks : MonoBehaviour
 					binaryFormatter2.Serialize(fileStream2, unlockSaveData2);
 					fileStream2.Close();
 				}
-				this.LoadUnlockData();
+				this.LoadUnlockData(false);
 			}
 			catch
 			{

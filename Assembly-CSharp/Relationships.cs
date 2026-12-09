@@ -43,7 +43,7 @@ public class Relationships : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.agent = base.GetComponent<Agent>();
-		for (int i = 0; i < 500; i++)
+		for (int i = 0; i < 1000; i++)
 		{
 			this.RelList2.Add(new Relationship());
 		}
@@ -174,6 +174,19 @@ public class Relationships : MonoBehaviour
 		}
 	}
 
+	public void AddToRelList2(Agent myAgent, Relationship newRel)
+	{
+		if (myAgent.agentID > 1000 && myAgent.agentID > this.RelList2.Count)
+		{
+			int num = myAgent.agentID - this.RelList2.Count;
+			for (int i = 0; i < num; i++)
+			{
+				this.RelList2.Add(new Relationship());
+			}
+		}
+		this.RelList2[myAgent.agentID] = newRel;
+	}
+
 	public void SetupRelationshipList()
 	{
 		for (int i = 0; i < this.gc.agentListWithBackups.Count; i++)
@@ -196,7 +209,7 @@ public class Relationships : MonoBehaviour
 					relationship.thisAgent = this.agent;
 					this.RelDic.Add(relationship.agent.UID, relationship);
 					this.RelList.Add(relationship);
-					this.RelList2[relationship.agent.agentID] = relationship;
+					this.AddToRelList2(relationship.agent, relationship);
 					if (this.gc.loadComplete && !this.gc.serverPlayer && (this.agent.playerColor != 0 || relationship.agent.playerColor != 0))
 					{
 						if (this.agent.playerColor != 0 && relationship.agent.playerColor != 0)
@@ -316,7 +329,7 @@ public class Relationships : MonoBehaviour
 						relationship2.relHate = 0f;
 					}
 					relationship.agent.relationships.RelList.Add(relationship2);
-					relationship.agent.relationships.RelList2[this.agent.agentID] = relationship2;
+					relationship.agent.relationships.AddToRelList2(this.agent, relationship2);
 					relationship.agent.relationships.RelDic.Add(this.agent.UID, relationship2);
 					relationship.agent.objectMult.SetRel(this.agent, relationship2.relType);
 				}
@@ -344,7 +357,7 @@ public class Relationships : MonoBehaviour
 					relationship2.SetInitialRelType("Neutral");
 					relationship2.relHate = 0f;
 					agent.relationships.RelList.Add(relationship2);
-					agent.relationships.RelList2[this.agent.agentID] = relationship2;
+					agent.relationships.AddToRelList2(this.agent, relationship2);
 					agent.relationships.RelDic.Add(this.agent.UID, relationship2);
 					agent.objectMult.SetRel(this.agent, relationship2.relType);
 					this.SetRel(agent, "Neutral");
@@ -1031,6 +1044,14 @@ public class Relationships : MonoBehaviour
 				}
 				catch
 				{
+					Debug.LogError(string.Concat(new object[] { "GetRel Error: ", this.agent, " - ", otherAgent }));
+					for (int j = 0; j < this.RelList.Count; j++)
+					{
+						if (this.RelList[j].agent == otherAgent)
+						{
+							return this.RelList[j].relType;
+						}
+					}
 					return null;
 				}
 			}
@@ -1066,6 +1087,14 @@ public class Relationships : MonoBehaviour
 		}
 		catch
 		{
+			Debug.LogError(string.Concat(new object[] { "GetRelCode Error: ", this.agent, " - ", otherAgent }));
+			for (int j = 0; j < this.RelList.Count; j++)
+			{
+				if (this.RelList[j].agent == otherAgent)
+				{
+					return this.RelList[j].relTypeCode;
+				}
+			}
 			relStatus = relStatus.Neutral;
 		}
 		return relStatus;
@@ -1073,7 +1102,24 @@ public class Relationships : MonoBehaviour
 
 	public Relationship GetRelationship(Agent otherAgent)
 	{
-		return this.RelList2[otherAgent.agentID];
+		Relationship relationship;
+		try
+		{
+			relationship = this.RelList2[otherAgent.agentID];
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "GetRelationship Error: ", this.agent, " - ", otherAgent }));
+			for (int i = 0; i < this.RelList.Count; i++)
+			{
+				if (this.RelList[i].agent == otherAgent)
+				{
+					return this.RelList[i];
+				}
+			}
+			relationship = null;
+		}
+		return relationship;
 	}
 
 	public void SetRelHate(Agent otherAgent, int newHate)

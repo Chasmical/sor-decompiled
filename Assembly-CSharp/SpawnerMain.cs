@@ -1875,6 +1875,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		component.SetSprite(component.GetSpriteIdByName(item.spriteName));
 		component.transform.localPosition = Vector3.zero;
+		component.color = Color.white;
 		if (sourceObject != null && sourceObject.burnt && sourceObject.playfieldObjectType != "Agent")
 		{
 			component.color = this.gc.burntColor;

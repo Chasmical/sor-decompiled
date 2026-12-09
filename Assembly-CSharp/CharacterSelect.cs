@@ -271,7 +271,7 @@ public class CharacterSelect : MonoBehaviour
 				bool flag = false;
 				if (this.gc.sessionDataBig.customCharacterSlots[l - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 40] != null)
 				{
-					bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.gc.mainGUI.characterCreationScript.LoadCharacterLight(l - 40);
+					bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.gc.mainGUI.characterCreationScript.LoadCharacterLight(l - 40, false);
 					if (flag2)
 					{
 						this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);

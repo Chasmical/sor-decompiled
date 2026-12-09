@@ -1718,7 +1718,13 @@ public class PlayfieldObject : NetworkBehaviour
 						if (relationship.agent == agent2)
 						{
 							agent2.relationships.RelList.Remove(relationship);
-							agent2.relationships.RelList2[agent2.agentID] = null;
+							try
+							{
+								agent2.relationships.RelList2[agent2.agentID] = null;
+							}
+							catch
+							{
+							}
 							agent2.relationships.RelDic.Remove(this.UID);
 							break;
 						}
@@ -1773,7 +1779,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!base.CompareTag("ObjectReal"))
 			{
-				goto IL_0548;
+				goto IL_0553;
 			}
 		}
 		try
@@ -1785,7 +1791,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0548:
+		IL_0553:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2103,7 +2109,13 @@ public class PlayfieldObject : NetworkBehaviour
 							if (relationship.agent == component3)
 							{
 								agent.relationships.RelList.Remove(relationship);
-								agent.relationships.RelList2[component3.agentID] = null;
+								try
+								{
+									agent.relationships.RelList2[component3.agentID] = null;
+								}
+								catch
+								{
+								}
 								agent.relationships.RelDic.Remove(this.UID);
 								break;
 							}

@@ -849,8 +849,8 @@ public class GameController : MonoBehaviour
 		{
 			this.saveLoad.SetBuildsToBeCleared();
 			this.unlocks.SetBuildsToBeCleared();
-			this.saveLoad.LoadTechSettings();
-			this.saveLoad.LoadSettings();
+			this.saveLoad.LoadTechSettings(false);
+			this.saveLoad.LoadSettings(false);
 			this.doLoadUnlockData = true;
 		}
 		else if (!this.sessionDataBig.loaded && this.debugMode)
@@ -2160,7 +2160,7 @@ public class GameController : MonoBehaviour
 		this.SetDailyRunText();
 		if (this.doLoadUnlockData && !this.debugMode)
 		{
-			this.unlocks.LoadUnlockData();
+			this.unlocks.LoadUnlockData(false);
 			if (this.SpecialDate("HalloweenWeek"))
 			{
 				this.unlocks.DoUnlock("Zombie", "Agent");

@@ -2969,12 +2969,12 @@ public class InvItem : IComparable<InvItem>
 
 	public bool CharacterExclusiveSpecificCharacter(string agentName)
 	{
-		return this.characterExclusive || (this.characterExclusiveSpecificCharacter == agentName || (agentName == "Custom" && this.startingItem));
+		return this.characterExclusive || (this.characterExclusiveSpecificCharacter == agentName || (agentName == "Custom" && this.startingItem && this.startingItem && this.characterExclusiveSpecificCharacter != string.Empty && this.characterExclusiveSpecificCharacter != null));
 	}
 
 	public bool CharacterExclusiveSpecificCharacter(Agent myAgent)
 	{
-		return this.characterExclusive || (myAgent != null && (this.characterExclusiveSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem)) && !myAgent.possessing);
+		return this.characterExclusive || (myAgent != null && (this.characterExclusiveSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.characterExclusiveSpecificCharacter != string.Empty && this.characterExclusiveSpecificCharacter != null)) && !myAgent.possessing);
 	}
 
 	public bool StealFromInnocent(Agent agentGettingPoints)

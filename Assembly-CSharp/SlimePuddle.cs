@@ -28,6 +28,8 @@ public class SlimePuddle : ObjectReal
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		this.usingObjectColliderChild = true;
+		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 		base.SetSDangerousToWalk(true);
 	}
@@ -42,6 +44,10 @@ public class SlimePuddle : ObjectReal
 
 	private IEnumerator WaitForLoadCompleteEarly()
 	{
+		if (this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
 		while (!this.gc.loadCompleteEarly)
 		{
 			yield return null;

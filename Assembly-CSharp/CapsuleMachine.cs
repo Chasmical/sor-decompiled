@@ -187,14 +187,20 @@ public class CapsuleMachine : ObjectReal
 		{
 			InvItem invItem = new InvItem();
 			int num = 0;
-			while (num < 300 && (!(invItem.invItemName != string.Empty) || invItem.invItemName == null))
+			bool flag = false;
+			while (num < 300 && (!(invItem.invItemName != string.Empty) || invItem.invItemName == null || flag))
 			{
+				flag = false;
 				invItem.invItemName = this.gc.randomSelection.RandomSelect("DefaultChallenge", "Items");
 				if (this.gc.quests.ItemRemovedFromGame(invItem.invItemName))
 				{
 					invItem.invItemName = string.Empty;
 				}
 				invItem.invItemName = this.interactingAgent.agentInvDatabase.SwapWeaponTypes(invItem.invItemName);
+				if (this.interactingAgent.inventory.HasItem(invItem.invItemName))
+				{
+					flag = true;
+				}
 				num++;
 			}
 			invItem.ItemSetup(true);

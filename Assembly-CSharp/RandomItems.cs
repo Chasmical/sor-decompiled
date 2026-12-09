@@ -287,7 +287,16 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Paralyzed", 3);
 		component.CreateRandomElement(randomList, "Accurate", 3);
 		randomList = component.CreateRandomList("SyringeContents", "StatusEffects", "StatusEffect");
+		component.CreateRandomElement(randomList, "Poisoned", 3);
+		component.CreateRandomElement(randomList, "RegenerateHealth", 3);
+		component.CreateRandomElement(randomList, "Slow", 3);
+		component.CreateRandomElement(randomList, "Fast", 3);
+		component.CreateRandomElement(randomList, "Strength", 3);
+		component.CreateRandomElement(randomList, "Weak", 3);
+		component.CreateRandomElement(randomList, "Acid", 3);
+		component.CreateRandomElement(randomList, "Invincible", 3);
 		component.CreateRandomElement(randomList, "Invisible", 3);
+		component.CreateRandomElement(randomList, "Confused", 3);
 		randomList = component.CreateRandomList("QuestRetrieveItem", "Items", "Item");
 		component.CreateRandomElement(randomList, "Blueprints", 1);
 		component.CreateRandomElement(randomList, "Briefcase", 1);

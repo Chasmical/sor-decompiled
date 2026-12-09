@@ -84,7 +84,7 @@ public class PlayfieldObjectInteractions
 			if (objectReal2.commander != null && objectReal2.commander.target.targetType == "MakeOffering" && otherObject != null && otherObject.CompareTag("Agent"))
 			{
 				Agent agent5 = (Agent)otherObject;
-				if (agent5.dead && agent5.curChunk == objectReal2.startingChunk && agent5.gc.tileInfo.IsIndoors(agent5.tr.position))
+				if (agent5.dead && !agent5.resurrect && agent5.curChunk == objectReal2.startingChunk && agent5.gc.tileInfo.IsIndoors(agent5.tr.position))
 				{
 					if (combineType == "Combine")
 					{

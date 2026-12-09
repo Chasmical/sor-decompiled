@@ -837,6 +837,11 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetupMenuText()
 	{
+		this.gc.StartCoroutine(this.SetTextLate());
+	}
+
+	public void SetupMenuText2()
+	{
 		if (!this.gc.demoMode)
 		{
 			this.gameStartMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("GameStartMenu", "Interface") + " -";
@@ -849,7 +854,6 @@ public class MenuGUI : MonoBehaviour
 			this.firstControllerSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
 			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
 			this.soundtrackButton.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
-			this.gc.StartCoroutine(this.SetTextLate());
 		}
 		this.settings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
 		this.settingsGraphics.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Graphics", "Interface") + " -";
@@ -857,10 +861,6 @@ public class MenuGUI : MonoBehaviour
 		this.settingsGameplay.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
 		this.settingsLanguages.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Languages", "Interface") + " -";
 		this.settingsTwitch.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
-	}
-
-	public void SetupMenuText2()
-	{
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			if (this.gc.chineseVersion)
@@ -4540,7 +4540,7 @@ public class MenuGUI : MonoBehaviour
 	public void ResumeMultGameSetup()
 	{
 		this.gc.sessionDataBig.restoringGame = true;
-		this.gc.saveGame.Load();
+		this.gc.saveGame.Load(false);
 		this.gc.sessionDataBig.nextLevelType = "Normal";
 		this.gc.sessionData.gotData = true;
 		this.gc.loadLevel.IncreaseLevel();
@@ -8715,7 +8715,7 @@ public class MenuGUI : MonoBehaviour
 	public void RestoreGame()
 	{
 		this.gc.sessionDataBig.restoringGame = true;
-		this.gc.saveGame.Load();
+		this.gc.saveGame.Load(false);
 		this.gc.sessionDataBig.nextLevelType = "Normal";
 		this.gc.sessionData.gotData = true;
 		this.gc.loadLevel.IncreaseLevel();

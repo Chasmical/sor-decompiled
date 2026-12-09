@@ -1481,20 +1481,48 @@ public class Agent : PlayfieldObject
 					try
 					{
 						this.relationships.SetupRelationshipList();
+					}
+					catch
+					{
+						Debug.LogError("Agent Initialization Error 2a " + this);
+					}
+					try
+					{
 						this.relationships.SetupRelationshipList2();
+					}
+					catch
+					{
+						Debug.LogError("Agent Initialization Error 2b " + this);
+					}
+					try
+					{
 						for (int i = 0; i < this.gc.agentList.Count; i++)
 						{
 							Agent agent = this.gc.agentList[i];
 							if (this != agent)
 							{
-								this.relationships.SetupRelationshipOriginal(agent);
-								agent.relationships.SetupRelationshipOriginal(this);
+								try
+								{
+									this.relationships.SetupRelationshipOriginal(agent);
+								}
+								catch
+								{
+									Debug.LogError(string.Concat(new object[] { "Agent Initialization Error 2d ", this, " - ", agent }));
+								}
+								try
+								{
+									agent.relationships.SetupRelationshipOriginal(this);
+								}
+								catch
+								{
+									Debug.LogError(string.Concat(new object[] { "Agent Initialization Error 2e ", this, " - ", agent }));
+								}
 							}
 						}
 					}
 					catch
 					{
-						Debug.LogError("Agent Initialization Error 2");
+						Debug.LogError("Agent Initialization Error 2c " + this);
 					}
 				}
 				if (this.objectMultExtra.notReadyToEnterLevel)
@@ -1521,6 +1549,11 @@ public class Agent : PlayfieldObject
 				{
 					this.SpawnParticleEffect("Spawn", this.tr.position);
 					this.gc.audioHandler.Play(this, "Spawn");
+				}
+				if (this.dead)
+				{
+					this.gun.HideGun();
+					this.melee.HideMelee();
 				}
 			}
 			if (this.disappeared && this.dead)
@@ -1567,7 +1600,7 @@ public class Agent : PlayfieldObject
 			{
 				if (!(base.name == string.Empty))
 				{
-					goto IL_048C;
+					goto IL_054F;
 				}
 			}
 			try
@@ -1580,7 +1613,7 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 7");
 			}
 		}
-		IL_048C:
+		IL_054F:
 		if (!this.gc.sessionDataBig.loadedDialogue && this.agentID != 0)
 		{
 			try

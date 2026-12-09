@@ -1354,7 +1354,7 @@ public class CharacterCreation : MonoBehaviour
 				this.itemsMenu.gameObject.SetActive(false);
 				this.abilitiesMenu.gameObject.SetActive(false);
 				this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
-				this.LoadCharacter(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber]);
+				this.LoadCharacter(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber], false);
 			}
 			else
 			{
@@ -4517,7 +4517,7 @@ public class CharacterCreation : MonoBehaviour
 	public void DoLoad(string characterName)
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		this.LoadCharacter(characterName);
+		this.LoadCharacter(characterName, false);
 		if (!this.notification.gameObject.activeSelf)
 		{
 			this.loadMenu.gameObject.SetActive(false);
@@ -4713,29 +4713,42 @@ public class CharacterCreation : MonoBehaviour
 		}
 	}
 
-	public bool LoadCharacterLight(int slotNum)
+	public bool LoadCharacterLight(int slotNum, bool secondTry)
 	{
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
 		string text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		text2 += "/Streets of Rogue";
+		string text3 = string.Concat(new string[] { "/Characters/", text, "/", text, ".dat" });
+		if (secondTry)
+		{
+			text3 = string.Concat(new string[] { "/Characters/Backup", text, "/Backup", text, ".dat" });
+		}
 		SaveCharacterData saveCharacterData = null;
 		if (this.gc.switchVersion)
 		{
 			saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(text);
 		}
-		else if (File.Exists(string.Concat(new string[] { text2, "/Characters/", text, "/", text, ".dat" })))
+		else if (File.Exists(text2 + text3))
 		{
 			try
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/Characters/", text, "/", text, ".dat" }), FileMode.Open);
+				FileStream fileStream = File.Open(text2 + text3, FileMode.Open);
 				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
 			}
 			catch
 			{
-				Debug.LogError("Couldn't load character data!");
+				if (!secondTry)
+				{
+					Debug.LogError("Failed to Load SavedGame.dat, Trying Backup");
+					this.LoadCharacterLight(slotNum, true);
+				}
+				else
+				{
+					Debug.LogError("Failed to Load Character Data for " + text + "!");
+				}
 			}
 		}
 		if (saveCharacterData != null)
@@ -4746,29 +4759,42 @@ public class CharacterCreation : MonoBehaviour
 		return false;
 	}
 
-	public void LoadCharacter(string characterName)
+	public void LoadCharacter(string characterName, bool secondTry)
 	{
 		this.gc = GameController.gameController;
 		string text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		text += "/Streets of Rogue";
+		string text2 = string.Concat(new string[] { "/Characters/", characterName, "/", characterName, ".dat" });
+		if (secondTry)
+		{
+			text2 = string.Concat(new string[] { "/Characters/Backup", characterName, "/Backup", characterName, ".dat" });
+		}
 		SaveCharacterData saveCharacterData = null;
 		if (this.gc.switchVersion)
 		{
 			saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(characterName);
 		}
-		else if (File.Exists(string.Concat(new string[] { text, "/Characters/", characterName, "/", characterName, ".dat" })))
+		else if (File.Exists(text + text2))
 		{
 			try
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(string.Concat(new string[] { text, "/Characters/", characterName, "/", characterName, ".dat" }), FileMode.Open);
+				FileStream fileStream = File.Open(text + text2, FileMode.Open);
 				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
 			}
 			catch
 			{
-				Debug.LogError("Couldn't load character data!");
-				this.OpenNotification("CantLoadCharacterData");
+				if (!secondTry)
+				{
+					Debug.LogError("Failed to Load Character Data for " + characterName + ", Trying Backup");
+					this.LoadCharacter(characterName, true);
+				}
+				else
+				{
+					Debug.LogError("Failed to Load Character Data for " + characterName + "!");
+					this.OpenNotification("CantLoadCharacterData");
+				}
 			}
 		}
 		if (saveCharacterData != null)
@@ -4791,13 +4817,13 @@ public class CharacterCreation : MonoBehaviour
 			this.speed = saveCharacterData.speed;
 			this.traitsChosen.Clear();
 			this.itemsChosen.Clear();
-			foreach (string text2 in saveCharacterData.traits)
+			foreach (string text3 in saveCharacterData.traits)
 			{
-				this.traitsChosen.Add(this.gc.unlocks.GetUnlock(text2, "Trait"));
+				this.traitsChosen.Add(this.gc.unlocks.GetUnlock(text3, "Trait"));
 			}
-			foreach (string text3 in saveCharacterData.items)
+			foreach (string text4 in saveCharacterData.items)
 			{
-				this.itemsChosen.Add(this.gc.unlocks.GetUnlock(text3, "Item"));
+				this.itemsChosen.Add(this.gc.unlocks.GetUnlock(text4, "Item"));
 			}
 			this.abilityChosen = saveCharacterData.specialAbility;
 			if (this.eyesType == string.Empty || this.eyesType == null)
