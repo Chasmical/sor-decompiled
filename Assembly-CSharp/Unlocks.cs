@@ -1466,6 +1466,10 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
+		unlock7 = new Unlock("HamSandwich", "Item", true, 0, num6, num25);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
+		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Banana", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.freeItem = true;

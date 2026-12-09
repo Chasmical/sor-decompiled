@@ -160,7 +160,7 @@ public class BasicLight : MonoBehaviour
 					component.lightReal2Color = this.whiteColor;
 					break;
 				case "OfficeLight":
-					componentInChildren.Color = this.whiteColor;
+					component.lightReal2Color = this.whiteColor;
 					break;
 				case "HospitalLight":
 					component.lightReal2Color = this.whiteColor;

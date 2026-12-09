@@ -358,9 +358,6 @@ public class ItemFunctions
 				for (int k = 0; k < 2; k++)
 				{
 					Agent agent5 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, agent.agentName, "FriendPhone", agent);
-					agent5.inventory.DontPlayPickupSounds(true);
-					agent5.inventory.AddRandWeapon();
-					agent5.inventory.DontPlayPickupSounds(false);
 				}
 				this.UseItemAnim(item, agent);
 			}

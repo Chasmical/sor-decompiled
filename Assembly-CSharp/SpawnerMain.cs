@@ -799,6 +799,9 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
 			myAgent.SetDefaultGoal("WanderFar");
+			myAgent.inventory.DontPlayPickupSounds(true);
+			myAgent.inventory.AddRandWeapon();
+			myAgent.inventory.DontPlayPickupSounds(false);
 			break;
 		case "FriendPhone":
 		{
@@ -816,6 +819,9 @@ public class SpawnerMain : MonoBehaviour
 					myAgent.relationships.SetRelHate(agent, 5);
 				}
 			}
+			myAgent.inventory.DontPlayPickupSounds(true);
+			myAgent.inventory.AddRandWeapon();
+			myAgent.inventory.DontPlayPickupSounds(false);
 			break;
 		}
 		case "Gravestone":
@@ -1598,6 +1604,7 @@ public class SpawnerMain : MonoBehaviour
 				try
 				{
 					bullet.lightTemp.fancyLightRenderer.enabled = true;
+					bullet.lightTemp.fancyLight.bulletChanges = true;
 				}
 				catch
 				{

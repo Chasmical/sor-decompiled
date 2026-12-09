@@ -105,10 +105,6 @@ public class Updater : MonoBehaviour
 						agent.agentHitboxScript.headAnim.enabled = true;
 						agent.agentHitboxScript.armsAnim.enabled = true;
 						agent.agentHitboxScript.legsAnim.enabled = true;
-						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision") && !agent.objectMultExtra.hidden && (!agent.invisible || agent.isPlayer != 0) && !agent.disappeared)
-						{
-							agent.lightReal.fancyLightGo.SetActive(true);
-						}
 						if (!agent.onCameraOnce)
 						{
 							agent.OnCameraFirstTime();
@@ -120,10 +116,6 @@ public class Updater : MonoBehaviour
 						agent.agentHitboxScript.headAnim.enabled = false;
 						agent.agentHitboxScript.armsAnim.enabled = false;
 						agent.agentHitboxScript.legsAnim.enabled = false;
-						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision") && !agent.objectMultExtra.hidden && (!agent.invisible || agent.isPlayer != 0) && !agent.disappeared)
-						{
-							agent.lightReal.fancyLightGo.SetActive(false);
-						}
 					}
 					try
 					{
@@ -137,7 +129,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_028C;
+							goto IL_01B2;
 						}
 					}
 					try
@@ -159,7 +151,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_028C:
+					IL_01B2:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();

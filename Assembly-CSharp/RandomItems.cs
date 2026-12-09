@@ -32,7 +32,7 @@ public class RandomItems
 		randomList = component.CreateRandomList("ItemTier1", "Items", "Item");
 		component.CreateRandomElement(randomList, "Health1", 9);
 		component.CreateRandomElement(randomList, "Supplies1", 3);
-		component.CreateRandomElement(randomList, "Rock", 3);
+		component.CreateRandomElement(randomList, "Rock", 1);
 		randomList = component.CreateRandomList("ItemTier2", "Items", "Item");
 		component.CreateRandomElement(randomList, "Health2", 3);
 		component.CreateRandomElement(randomList, "Weapon2", 3);
@@ -99,7 +99,6 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Tool1", 3);
 		component.CreateRandomElement(randomList, "Science1", 3);
 		component.CreateRandomElement(randomList, "Tech1", 3);
-		component.CreateRandomElement(randomList, "Weird1", 3);
 		component.CreateRandomElement(randomList, "Junk", 3);
 		randomList = component.CreateRandomList("Supplies2", "Items", "Item");
 		component.CreateRandomElement(randomList, "Tool2", 3);
@@ -274,6 +273,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "MoodRing", 3);
 		randomList = component.CreateRandomList("Weird2", "Items", "Item");
 		component.CreateRandomElement(randomList, "VoodooDoll", 3);
+		component.CreateRandomElement(randomList, "Necronomicon", 3);
 		randomList = component.CreateRandomList("Weird3", "Items", "Item");
 		component.CreateRandomElement(randomList, "Empty", 9);
 		randomList = component.CreateRandomList("FlaskContents", "StatusEffects", "StatusEffect");
@@ -417,6 +417,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Tool1", 1);
 		component.CreateRandomElement(randomList, "Tool2", 1);
 		component.CreateRandomElement(randomList, "Tool3", 1);
+		component.CreateRandomElement(randomList, "DefaultChallenge", 20);
 		randomList = component.CreateRandomList("ShopkeeperMoneyRewardsSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "ShopkeeperSpecialInv", 5);
 		component.CreateRandomElement(randomList, "DefaultChallenge", 7);

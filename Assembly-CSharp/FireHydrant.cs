@@ -11,6 +11,9 @@ public class FireHydrant : ObjectReal
 	[SyncVar]
 	public int state;
 
+	[SyncVar]
+	public Vector3 particleStoppingPointFireHydrant;
+
 	public float timeSinceLastBullet;
 
 	public float timeSinceLastWaterSpewed;
@@ -661,12 +664,26 @@ public class FireHydrant : ObjectReal
 		}
 	}
 
+	public Vector3 NetworkparticleStoppingPointFireHydrant
+	{
+		get
+		{
+			return this.particleStoppingPointFireHydrant;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.particleStoppingPointFireHydrant, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
 			writer.WritePackedUInt32((uint)this.state);
+			writer.Write(this.particleStoppingPointFireHydrant);
 			return true;
 		}
 		bool flag2 = false;
@@ -678,6 +695,15 @@ public class FireHydrant : ObjectReal
 				flag2 = true;
 			}
 			writer.WritePackedUInt32((uint)this.state);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.particleStoppingPointFireHydrant);
 		}
 		if (!flag2)
 		{
@@ -692,12 +718,17 @@ public class FireHydrant : ObjectReal
 		if (initialState)
 		{
 			this.state = (int)reader.ReadPackedUInt32();
+			this.particleStoppingPointFireHydrant = reader.ReadVector3();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
 		{
 			this.state = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.particleStoppingPointFireHydrant = reader.ReadVector3();
 		}
 	}
 }

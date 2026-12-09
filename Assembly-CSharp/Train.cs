@@ -147,6 +147,26 @@ public class Train : ObjectReal
 		}
 	}
 
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (!(myAction == "RecalibratePosition"))
+			{
+				if (myAction == "RecalibratePositionBack")
+				{
+					this.RecalibratePositionBack(extraFloat);
+				}
+			}
+			else
+			{
+				this.RecalibratePosition();
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
 	private IEnumerator WaitToChangeSprite()
 	{
 		if (this.movementDirection == "E")

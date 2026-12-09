@@ -84,6 +84,8 @@ public class TileInfo : MonoBehaviour
 
 	public List<OozeEdge> oozeEdges = new List<OozeEdge>();
 
+	public List<Vector2> bushShakingPositions = new List<Vector2>();
+
 	public int conveyorBeltPosition;
 
 	public bool noLightColliders;

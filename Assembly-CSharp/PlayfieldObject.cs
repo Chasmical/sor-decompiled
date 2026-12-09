@@ -718,6 +718,7 @@ public class PlayfieldObject : NetworkBehaviour
 		bool flag5 = false;
 		Item item = null;
 		bool flag6 = true;
+		bool flag7 = false;
 		if (damagerObject.isAgent)
 		{
 			Agent component = damagerObject.GetComponent<Agent>();
@@ -825,6 +826,10 @@ public class PlayfieldObject : NetworkBehaviour
 			if (component2.bulletType == bulletStatus.Shotgun && (this.tickEndObject == null || this.tickEndObject.bulletType == bulletStatus.Shotgun))
 			{
 				flag5 = true;
+			}
+			if (component2.bulletType == bulletStatus.GhostBlaster)
+			{
+				flag7 = true;
 			}
 			if (flag)
 			{
@@ -1087,12 +1092,12 @@ public class PlayfieldObject : NetworkBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		bool flag7 = false;
+		bool flag8 = false;
 		if (flag2)
 		{
 			if (agent2.isPlayer != 0 && !agent2.localPlayer)
 			{
-				flag7 = true;
+				flag8 = true;
 			}
 			if (flag && agent.isPlayer != 0 && agent2.isPlayer != 0 && !this.gc.pvp)
 			{
@@ -1132,7 +1137,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 1.4f;
 			}
-			if (!flag7 && flag6)
+			if (!flag8 && flag6)
 			{
 				if (agent2.inventory.equippedArmor != null && !testOnly)
 				{
@@ -1154,7 +1159,7 @@ public class PlayfieldObject : NetworkBehaviour
 			if (flag)
 			{
 				float num3 = num / agent2.agentSpriteTransform.localScale.x;
-				if (!agent.dead && !testOnly && !flag7 && flag6)
+				if (!agent.dead && !testOnly && !flag8 && flag6)
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
 				}
@@ -1189,12 +1194,12 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited"))
 				{
-					bool flag8 = false;
+					bool flag9 = false;
 					if (flag && agent.dead)
 					{
-						flag8 = true;
+						flag9 = true;
 					}
-					if (!flag7 && !flag8)
+					if (!flag8 && !flag9)
 					{
 						agent2.statusEffects.RemoveInvisibleLimited();
 					}
@@ -1203,7 +1208,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		else if (text == "Bullet")
 		{
-			if (flag)
+			if (flag && !flag7)
 			{
 				if (agent.statusEffects.hasTrait("ResistBullets"))
 				{
@@ -1405,26 +1410,26 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if ((float)num8 < agent.health)
 			{
-				bool flag9 = false;
+				bool flag10 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				relStatus relStatus = relStatus.Neutral;
-				bool flag10 = false;
+				bool flag11 = false;
 				if (relationship != null)
 				{
 					relStatus = relationship.relTypeCode;
-					flag10 = relationship.sawBecomeHidden;
+					flag11 = relationship.sawBecomeHidden;
 				}
-				if ((!agent2.invisible || flag10) && flag4)
+				if ((!agent2.invisible || flag11) && flag4)
 				{
 					if (relStatus != relStatus.Hostile && relStatus != relStatus.Aligned)
 					{
-						flag9 = true;
+						flag10 = true;
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion)
 					{
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num8, 5, 200));
 					}
-					if (flag9)
+					if (flag10)
 					{
 						List<Agent> agentList2 = this.gc.agentList;
 						for (int j = 0; j < agentList2.Count; j++)

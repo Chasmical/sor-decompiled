@@ -273,7 +273,7 @@ public class Gun : MonoBehaviour
 				{
 					bullet.tr.rotation = Quaternion.Euler(0f, 0f, this.FindWeaponAngleGamepad() - 90f);
 				}
-				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off" && bulletType != bulletStatus.ResearchGun)
+				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off" && bulletType != bulletStatus.ResearchGun && bulletType != bulletStatus.Rocket)
 				{
 					int num6 = (num4 + 1 + num5) * 25;
 					if (this.gc.percentChance(num6) && i == 0)
@@ -1349,7 +1349,7 @@ public class Gun : MonoBehaviour
 			}
 			if (this.thrownItemTarget != null)
 			{
-				if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead && !this.gc.cinematic)
+				if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead && !this.gc.cinematic && !this.gc.menuGUI.onMenu && Time.timeScale != 0f)
 				{
 					if (!this.agent.mainGUI.showingInterface && (float)this.agent.inventory.equippedWeapon.throwDistance < Vector2.Distance(this.agent.tr.position, this.mainGUI.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition)))
 					{

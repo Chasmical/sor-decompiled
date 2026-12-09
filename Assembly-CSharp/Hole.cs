@@ -438,7 +438,7 @@ public class Hole : PlayfieldObject
 						for (int i = 0; i < this.trapDoor.switchFloor.myTraps.Count; i++)
 						{
 							TrapDoor trapDoor = (TrapDoor)this.trapDoor.switchFloor.myTraps[i];
-							if (trapDoor.opened)
+							if (trapDoor.opened && this.agentsInHole == 0)
 							{
 								trapDoor.CloseTrapDoor();
 							}
@@ -451,7 +451,7 @@ public class Hole : PlayfieldObject
 							if (this.gc.objectRealList[j].objectName == "TrapDoor")
 							{
 								TrapDoor trapDoor2 = (TrapDoor)this.gc.objectRealList[j];
-								if (trapDoor2.opened)
+								if (trapDoor2.opened && this.agentsInHole == 0)
 								{
 									trapDoor2.CloseTrapDoor();
 								}

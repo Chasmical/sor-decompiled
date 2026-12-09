@@ -39,6 +39,8 @@ public class LightReal : MonoBehaviour
 
 	public int lightSize;
 
+	public Color originalColor;
+
 	public Vector2 curPosition;
 
 	public float curPosX;

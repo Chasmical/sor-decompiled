@@ -1,9 +1,18 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class Bush : ObjectReal
 {
+	public bool canShake;
+
+	public float shakeTime;
+
+	public bool shakeOn;
+
+	public float waitTime;
+
 	public void SetVars()
 	{
 		base.Networkinteractable = true;
@@ -27,6 +36,10 @@ public class Bush : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.canShake = false;
+		this.shakeTime = 0f;
+		this.shakeOn = false;
+		this.waitTime = 0f;
 	}
 
 	protected override void Awake()
@@ -39,6 +52,51 @@ public class Bush : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.ShakeCheck());
+		}
+	}
+
+	private IEnumerator ShakeCheck()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.gc.tileInfo.bushShakingPositions.Contains(this.tr.position))
+		{
+			this.TurnOnShake();
+		}
+		yield break;
+	}
+
+	public void TurnOnShake()
+	{
+		if (!this.gc.tileInfo.bushShakingPositions.Contains(this.tr.position))
+		{
+			this.gc.tileInfo.bushShakingPositions.Add(this.tr.position);
+		}
+		this.hasUpdate = true;
+		this.canShake = true;
+		this.gc.objectRealListUpdate.Add(this);
+	}
+
+	public void TurnOffShake()
+	{
+		this.gc.tileInfo.bushShakingPositions.Remove(this.tr.position);
+		this.canShake = false;
+		this.hasUpdate = false;
+		this.gc.objectRealListUpdate.Remove(this);
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.CallRpcStopBushShaking(this.tr.position);
+		}
 	}
 
 	public override void Interact(Agent agent)
@@ -72,6 +130,42 @@ public class Bush : ObjectReal
 			}
 		}
 		base.DestroyMe(damagerObject);
+	}
+
+	public override void ObjectUpdate()
+	{
+		if (this.onCamera && this.canShake)
+		{
+			if (this.shakeOn)
+			{
+				float num = 0f;
+				float num2 = 0f;
+				if (!this.destroyed && Time.timeScale != 0f)
+				{
+					num = global::UnityEngine.Random.Range(-0.06f, 0.06f);
+					num2 = global::UnityEngine.Random.Range(-0.06f, 0.06f);
+				}
+				Vector3 vector = new Vector3(this.curPosition.x + num, this.curPosition.y + num2, this.tr.position.z);
+				this.objectSprite.tr.position = vector;
+				this.shakeTime += Time.deltaTime;
+				if (this.shakeTime > this.waitTime)
+				{
+					this.shakeOn = false;
+					this.shakeTime = 0f;
+					this.waitTime = global::UnityEngine.Random.Range(2f, 2.5f);
+				}
+			}
+			else
+			{
+				this.shakeTime += Time.deltaTime;
+				if (this.shakeTime > this.waitTime)
+				{
+					this.shakeOn = true;
+					this.shakeTime = 0f;
+					this.waitTime = global::UnityEngine.Random.Range(0.75f, 1.25f);
+				}
+			}
+		}
 	}
 
 	private void UNetVersion()

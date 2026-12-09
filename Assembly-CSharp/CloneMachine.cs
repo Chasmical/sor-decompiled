@@ -268,9 +268,6 @@ public class CloneMachine : ObjectReal
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 		}
 		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);
-		agent.inventory.DontPlayPickupSounds(true);
-		agent.inventory.AddRandWeapon();
-		agent.inventory.DontPlayPickupSounds(false);
 		base.PlayAnim("MachineOperate", causerAgent);
 	}
 

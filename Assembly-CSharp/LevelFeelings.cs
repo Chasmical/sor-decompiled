@@ -157,18 +157,6 @@ public class LevelFeelings : MonoBehaviour
 			}
 			if (text == "Zombies")
 			{
-				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
-				{
-					Agent agent3 = this.gc.playerAgentList[k];
-					if (agent3.agentName == "Zombie")
-					{
-						flag = false;
-					}
-				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Zombie"))
-				{
-					flag = false;
-				}
 			}
 			if (this.gc.audioHandler.newCraig)
 			{

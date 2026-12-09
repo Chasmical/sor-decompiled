@@ -271,7 +271,7 @@ public class HealthBar : MonoBehaviour
 
 	public void UpdateHealthText()
 	{
-		float num = Mathf.Clamp(this.agent.health, 0f, 500f);
+		float num = Mathf.Clamp(this.agent.health, 0f, this.agent.healthMax);
 		this.healthText.text = string.Concat(new object[]
 		{
 			this.healthName,

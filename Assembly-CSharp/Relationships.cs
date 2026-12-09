@@ -992,6 +992,11 @@ public class Relationships : MonoBehaviour
 
 	public void CopyImportantStats(Agent otherAgent)
 	{
+		this.CopyImportantStats(otherAgent, true);
+	}
+
+	public void CopyImportantStats(Agent otherAgent, bool changeHealth)
+	{
 		this.agent.ownerID = otherAgent.ownerID;
 		this.agent.prisonEscape = otherAgent.prisonEscape;
 		this.agent.NetworkstartingChunk = otherAgent.startingChunk;
@@ -1016,10 +1021,13 @@ public class Relationships : MonoBehaviour
 		this.agent.objectMult.Networkrioter = otherAgent.objectMult.rioter;
 		this.CopyLooks(otherAgent);
 		this.agent.agentHitboxScript.hasSetup = true;
-		this.agent.health = otherAgent.health;
-		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		if (changeHealth)
 		{
-			this.agent.healthBar.StartChange();
+			this.agent.health = otherAgent.health;
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.agent.healthBar.StartChange();
+			}
 		}
 	}
 
@@ -2939,9 +2947,19 @@ public class Relationships : MonoBehaviour
 		int teamSize2 = otherAgent.relationships.GetTeamSize(false);
 		num2 += (float)teamSize * 1.5f;
 		num += (float)teamSize2 * 1.5f;
-		float num3 = num + num2;
-		int num4 = (int)(num / num3 * 100f);
-		return otherAgent.DetermineLuck(num4, "FindThreat", doingCalculation);
+		if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.equippedWeapon.Categories.Contains("NotRealWeapon"))
+		{
+			float num3 = (float)this.agent.inventory.equippedWeapon.itemValue / 100f;
+			num2 += Mathf.Clamp(num3, 0f, 1.5f);
+		}
+		if (otherAgent.inventory.equippedWeapon != null && !otherAgent.inventory.equippedWeapon.Categories.Contains("NotRealWeapon"))
+		{
+			float num4 = (float)otherAgent.inventory.equippedWeapon.itemValue / 100f;
+			num += Mathf.Clamp(num4, 0f, 1.5f);
+		}
+		float num5 = num + num2;
+		int num6 = (int)(num / num5 * 100f);
+		return otherAgent.DetermineLuck(num6, "FindThreat", doingCalculation);
 	}
 
 	public int FindAskPercentage(Agent otherAgent, bool doingCalculation)

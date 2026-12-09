@@ -10,6 +10,9 @@ public class FireSpewer : ObjectReal
 	[SyncVar]
 	public int state;
 
+	[SyncVar]
+	public Vector3 particleStoppingPointFireSpewer;
+
 	public float timeToNextstate;
 
 	public float timeSinceLastBullet;
@@ -1068,6 +1071,19 @@ public class FireSpewer : ObjectReal
 		}
 	}
 
+	public Vector3 NetworkparticleStoppingPointFireSpewer
+	{
+		get
+		{
+			return this.particleStoppingPointFireSpewer;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.particleStoppingPointFireSpewer, 2097152U);
+		}
+	}
+
 	public Vector3 NetworkfirstTrackPosition
 	{
 		get
@@ -1077,7 +1093,7 @@ public class FireSpewer : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector3>(value, ref this.firstTrackPosition, 2097152U);
+			base.SetSyncVar<Vector3>(value, ref this.firstTrackPosition, 4194304U);
 		}
 	}
 
@@ -1090,7 +1106,7 @@ public class FireSpewer : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<float>(value, ref this.northLimit, 4194304U);
+			base.SetSyncVar<float>(value, ref this.northLimit, 8388608U);
 		}
 	}
 
@@ -1103,7 +1119,7 @@ public class FireSpewer : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<float>(value, ref this.southLimit, 8388608U);
+			base.SetSyncVar<float>(value, ref this.southLimit, 16777216U);
 		}
 	}
 
@@ -1116,7 +1132,7 @@ public class FireSpewer : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<float>(value, ref this.eastLimit, 16777216U);
+			base.SetSyncVar<float>(value, ref this.eastLimit, 33554432U);
 		}
 	}
 
@@ -1129,7 +1145,7 @@ public class FireSpewer : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<float>(value, ref this.westLimit, 33554432U);
+			base.SetSyncVar<float>(value, ref this.westLimit, 67108864U);
 		}
 	}
 
@@ -1139,6 +1155,7 @@ public class FireSpewer : ObjectReal
 		if (forceAll)
 		{
 			writer.WritePackedUInt32((uint)this.state);
+			writer.Write(this.particleStoppingPointFireSpewer);
 			writer.Write(this.firstTrackPosition);
 			writer.Write(this.northLimit);
 			writer.Write(this.southLimit);
@@ -1163,7 +1180,7 @@ public class FireSpewer : ObjectReal
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.firstTrackPosition);
+			writer.Write(this.particleStoppingPointFireSpewer);
 		}
 		if ((base.syncVarDirtyBits & 4194304U) != 0U)
 		{
@@ -1172,7 +1189,7 @@ public class FireSpewer : ObjectReal
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.northLimit);
+			writer.Write(this.firstTrackPosition);
 		}
 		if ((base.syncVarDirtyBits & 8388608U) != 0U)
 		{
@@ -1181,7 +1198,7 @@ public class FireSpewer : ObjectReal
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.southLimit);
+			writer.Write(this.northLimit);
 		}
 		if ((base.syncVarDirtyBits & 16777216U) != 0U)
 		{
@@ -1190,9 +1207,18 @@ public class FireSpewer : ObjectReal
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.eastLimit);
+			writer.Write(this.southLimit);
 		}
 		if ((base.syncVarDirtyBits & 33554432U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.eastLimit);
+		}
+		if ((base.syncVarDirtyBits & 67108864U) != 0U)
 		{
 			if (!flag2)
 			{
@@ -1214,6 +1240,7 @@ public class FireSpewer : ObjectReal
 		if (initialState)
 		{
 			this.state = (int)reader.ReadPackedUInt32();
+			this.particleStoppingPointFireSpewer = reader.ReadVector3();
 			this.firstTrackPosition = reader.ReadVector3();
 			this.northLimit = reader.ReadSingle();
 			this.southLimit = reader.ReadSingle();
@@ -1228,21 +1255,25 @@ public class FireSpewer : ObjectReal
 		}
 		if ((num & 2097152) != 0)
 		{
-			this.firstTrackPosition = reader.ReadVector3();
+			this.particleStoppingPointFireSpewer = reader.ReadVector3();
 		}
 		if ((num & 4194304) != 0)
 		{
-			this.northLimit = reader.ReadSingle();
+			this.firstTrackPosition = reader.ReadVector3();
 		}
 		if ((num & 8388608) != 0)
 		{
-			this.southLimit = reader.ReadSingle();
+			this.northLimit = reader.ReadSingle();
 		}
 		if ((num & 16777216) != 0)
 		{
-			this.eastLimit = reader.ReadSingle();
+			this.southLimit = reader.ReadSingle();
 		}
 		if ((num & 33554432) != 0)
+		{
+			this.eastLimit = reader.ReadSingle();
+		}
+		if ((num & 67108864) != 0)
 		{
 			this.westLimit = reader.ReadSingle();
 		}

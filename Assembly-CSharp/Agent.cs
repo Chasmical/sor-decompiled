@@ -666,6 +666,8 @@ public class Agent : PlayfieldObject
 
 	public ObjectReal hiddenInObject;
 
+	public ObjectReal hiddenInBush;
+
 	public InvItem interactingUsingItem;
 
 	public Agent bitingAgent;
@@ -1140,6 +1142,10 @@ public class Agent : PlayfieldObject
 
 	private int oldLightAlpha;
 
+	public bool lightFadingIn;
+
+	public bool lightFadingOut;
+
 	public bool checkUseWithItemsAgain;
 
 	public List<ObjectReal> objectRealCheckList = new List<ObjectReal>();
@@ -1409,6 +1415,7 @@ public class Agent : PlayfieldObject
 		this.challengedToFightAgentID = 0;
 		this.challengedToFightAgent = null;
 		this.hiddenInObject = null;
+		this.hiddenInBush = null;
 		this.interactingUsingItem = null;
 		this.bitingAgent = null;
 		this.bitingTarget = null;
@@ -5626,7 +5633,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.zombified && otherAgent.zombified) || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || this.copBotAccosting == otherAgent.agentID || otherAgent.copBotAccosting == this.agentID || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
+		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.zombified && otherAgent.zombified) || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || this.copBotAccosting == otherAgent.agentID || otherAgent.copBotAccosting == this.agentID || (this.isPlayer != 0 && otherAgent.isPlayer != 0) || otherAgent.questGiverQuest != null || otherAgent.questEnderQuest != null || this.questGiverQuest != null || this.questEnderQuest != null;
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)

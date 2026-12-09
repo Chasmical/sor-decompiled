@@ -4147,6 +4147,8 @@ public class LoadLevel : MonoBehaviour
 							Agent agent3 = this.gc.spawnerMain.SpawnAgent(myBush.tr.position, myBush, "Cannibal");
 							agent3.SetDefaultGoal("Idle");
 							agent3.statusEffects.BecomeHidden(null);
+							agent3.hiddenInBush = myBush;
+							myBush.TurnOnShake();
 						}
 						if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 						{
@@ -4423,7 +4425,7 @@ public class LoadLevel : MonoBehaviour
 										{
 											if (!objectReal28.powerBoxShutDown)
 											{
-												goto IL_8E47;
+												goto IL_8E5F;
 											}
 										}
 										try
@@ -4434,7 +4436,7 @@ public class LoadLevel : MonoBehaviour
 										{
 										}
 									}
-									IL_8E47:;
+									IL_8E5F:;
 								}
 							}
 						}

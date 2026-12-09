@@ -316,6 +316,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcDestroyObjectSimple;
 
+	private static int kRpcRpcStopBushShaking;
+
 	private static int kCmdCmdAgentJump;
 
 	private static int kCmdCmdAgentJumpBattle;
@@ -1826,6 +1828,25 @@ public class ObjectMult : NetworkBehaviour
 				{
 					this.gc.objectRealList[i].destroyedSimpleObject = true;
 					this.gc.objectRealList[i].DestroyMe();
+				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStopBushShaking(Vector2 objectPos)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				if (new Vector2(this.gc.objectRealList[i].tr.position.x, this.gc.objectRealList[i].tr.position.y) == objectPos && !this.gc.objectRealList[i].destroyed)
+				{
+					Bush component = this.gc.objectRealList[i].GetComponent<Bush>();
+					if (component != null)
+					{
+						component.TurnOffShake();
+					}
 				}
 			}
 		}
@@ -8152,8 +8173,9 @@ public class ObjectMult : NetworkBehaviour
 		Vector2[] array11 = new Vector2[this.gc.tileInfo.windowPositionsEW.Count];
 		string[] array12 = new string[this.gc.tileInfo.simpleObjects.Count];
 		Vector2[] array13 = new Vector2[this.gc.tileInfo.simpleObjectPositions.Count];
-		int[] array14 = new int[this.gc.tileInfo.lightsOffList.Count];
-		string[] array15 = new string[this.gc.challenges.Count];
+		Vector2[] array14 = new Vector2[this.gc.tileInfo.bushShakingPositions.Count];
+		int[] array15 = new int[this.gc.tileInfo.lightsOffList.Count];
+		string[] array16 = new string[this.gc.challenges.Count];
 		bool charactersExceed = this.gc.sessionData.charactersExceed;
 		for (int i = 0; i < this.gc.tileInfo.destroyedWalls.Count; i++)
 		{
@@ -8207,43 +8229,47 @@ public class ObjectMult : NetworkBehaviour
 		{
 			array13[num8] = this.gc.tileInfo.simpleObjectPositions[num8];
 		}
-		for (int num9 = 0; num9 < this.gc.tileInfo.lightsOffList.Count; num9++)
+		for (int num9 = 0; num9 < this.gc.tileInfo.bushShakingPositions.Count; num9++)
 		{
-			array14[num9] = this.gc.tileInfo.lightsOffList[num9];
+			array14[num9] = this.gc.tileInfo.bushShakingPositions[num9];
 		}
-		for (int num10 = 0; num10 < this.gc.challenges.Count; num10++)
+		for (int num10 = 0; num10 < this.gc.tileInfo.lightsOffList.Count; num10++)
 		{
-			array15[num10] = this.gc.challenges[num10];
+			array15[num10] = this.gc.tileInfo.lightsOffList[num10];
 		}
-		this.CallTargetRetrieveLoadLevelStuff(conn, num, array, array2, array3, array4, array5, array6, array7, array8, array9, array10, array11, array12, array13, array14, array15, charactersExceed, this.gc.sessionData.stockPrice);
-		for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
+		for (int num11 = 0; num11 < this.gc.challenges.Count; num11++)
 		{
-			if (this.gc.agentList[num11].slaveOwners.Count > 0)
+			array16[num11] = this.gc.challenges[num11];
+		}
+		this.CallTargetRetrieveLoadLevelStuff(conn, num, array, array2, array3, array4, array5, array6, array7, array8, array9, array10, array11, array12, array13, array14, array15, array16, charactersExceed, this.gc.sessionData.stockPrice);
+		for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
+		{
+			if (this.gc.agentList[num12].slaveOwners.Count > 0)
 			{
-				Agent agent = this.gc.agentList[num11];
-				NetworkInstanceId[] array16 = new NetworkInstanceId[agent.slaveOwners.Count];
-				for (int num12 = 0; num12 < agent.slaveOwners.Count; num12++)
+				Agent agent = this.gc.agentList[num12];
+				NetworkInstanceId[] array17 = new NetworkInstanceId[agent.slaveOwners.Count];
+				for (int num13 = 0; num13 < agent.slaveOwners.Count; num13++)
 				{
-					array16[num12] = agent.slaveOwners[num12].objectNetID;
+					array17[num13] = agent.slaveOwners[num13].objectNetID;
 				}
-				this.CallTargetRetrieveAllSlaveOwners(base.connectionToClient, agent.objectNetID, array16);
+				this.CallTargetRetrieveAllSlaveOwners(base.connectionToClient, agent.objectNetID, array17);
 			}
 		}
 		if (this.gc.quests.unchangingQuestList.Count == 0)
 		{
 			this.CallTargetGotAllQuests(base.connectionToClient);
 		}
-		for (int num13 = 0; num13 < this.gc.quests.unchangingQuestList.Count; num13++)
+		for (int num14 = 0; num14 < this.gc.quests.unchangingQuestList.Count; num14++)
 		{
-			Quest quest = this.gc.quests.unchangingQuestList[num13];
+			Quest quest = this.gc.quests.unchangingQuestList[num14];
 			string text = string.Empty;
 			string text2 = string.Empty;
 			string text3 = string.Empty;
 			string empty = string.Empty;
 			string empty2 = string.Empty;
 			string empty3 = string.Empty;
-			int num14 = 0;
 			int num15 = 0;
+			int num16 = 0;
 			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
 			NetworkInstanceId networkInstanceId2 = NetworkInstanceId.Invalid;
 			NetworkInstanceId networkInstanceId3 = NetworkInstanceId.Invalid;
@@ -8252,12 +8278,12 @@ public class ObjectMult : NetworkBehaviour
 			if (quest.startingItem1 != null)
 			{
 				text = quest.startingItem1.invItemName;
-				num14 = quest.startingItem1.invItemCount;
+				num15 = quest.startingItem1.invItemCount;
 			}
 			if (quest.reward1 != null)
 			{
 				text2 = quest.reward1.invItemName;
-				num15 = quest.reward1.invItemCount;
+				num16 = quest.reward1.invItemCount;
 			}
 			if (quest.targetItem != null)
 			{
@@ -8283,7 +8309,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				networkInstanceId5 = quest.questTarget3.objectNetID;
 			}
-			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num14, num15, quest.chunkTarget, quest.chosenChunkID, quest.triggerPoint, quest.extraVar);
+			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num15, num16, quest.chunkTarget, quest.chosenChunkID, quest.triggerPoint, quest.extraVar);
 		}
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -8292,17 +8318,17 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[TargetRpc]
-	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
+	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
 	{
 		Debug.Log("TargetRetrieveLoadLevelStuff " + this.gc.serverPlayer);
 		if (this.gc.serverPlayer)
 		{
 			return;
 		}
-		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray, waterArray, oilArray, oozeArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, simpleObjectArray, simpleObjectPositionArray, lightsOffArray, challengesArray, charactersExceed, stockPrice));
+		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray, waterArray, oilArray, oozeArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, charactersExceed, stockPrice));
 	}
 
-	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
+	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
 	{
 		Debug.Log(string.Concat(new object[]
 		{
@@ -8373,18 +8399,22 @@ public class ObjectMult : NetworkBehaviour
 		{
 			this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[num5]);
 		}
-		for (int num6 = 0; num6 < lightsOffArray.Length; num6++)
+		for (int num6 = 0; num6 < bushShakingArray.Length; num6++)
 		{
-			this.gc.tileInfo.TurnOffLights(lightsOffArray[num6]);
+			this.gc.tileInfo.bushShakingPositions.Add(bushShakingArray[num6]);
+		}
+		for (int num7 = 0; num7 < lightsOffArray.Length; num7++)
+		{
+			this.gc.tileInfo.TurnOffLights(lightsOffArray[num7]);
 		}
 		this.gc.sessionDataBig.challenges.Clear();
 		this.gc.sessionDataBig.originalChallenges.Clear();
-		for (int num7 = 0; num7 < challengesArray.Length; num7++)
+		for (int num8 = 0; num8 < challengesArray.Length; num8++)
 		{
-			if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[num7]))
+			if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[num8]))
 			{
-				this.gc.challenges.Add(challengesArray[num7]);
-				this.gc.originalChallenges.Add(challengesArray[num7]);
+				this.gc.challenges.Add(challengesArray[num8]);
+				this.gc.originalChallenges.Add(challengesArray[num8]);
 				this.gc.sessionDataBig.challenges = this.gc.challenges;
 				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 			}
@@ -16755,6 +16785,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcDestroyObjectSimple(reader.ReadVector2());
 	}
 
+	protected static void InvokeRpcRpcStopBushShaking(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStopBushShaking called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStopBushShaking(reader.ReadVector2());
+	}
+
 	protected static void InvokeRpcRpcAgentJump(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -18032,7 +18072,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff called on server.");
 			return;
 		}
-		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean(), reader.ReadSingle());
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean(), reader.ReadSingle());
 	}
 
 	protected static void InvokeRpcTargetGotAllQuests(NetworkBehaviour obj, NetworkReader reader)
@@ -18284,6 +18324,22 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(objectPos);
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyObjectSimple");
+	}
+
+	public void CallRpcStopBushShaking(Vector2 objectPos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStopBushShaking called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStopBushShaking);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectPos);
+		this.SendRPCInternal(networkWriter, 0, "RpcStopBushShaking");
 	}
 
 	public void CallRpcAgentJump()
@@ -20432,7 +20488,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveUsedChunks");
 	}
 
-	public void CallTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
+	public void CallTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20463,6 +20519,7 @@ public class ObjectMult : NetworkBehaviour
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, windowPositionsEWArray);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, simpleObjectArray);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, simpleObjectPositionArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, bushShakingArray);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, lightsOffArray);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, challengesArray);
 		networkWriter.Write(charactersExceed);
@@ -20921,6 +20978,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcMeleeHitAftermath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcMeleeHitAftermath));
 		ObjectMult.kRpcRpcDestroyObjectSimple = -1325038746;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyObjectSimple, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyObjectSimple));
+		ObjectMult.kRpcRpcStopBushShaking = 287806420;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopBushShaking, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopBushShaking));
 		ObjectMult.kRpcRpcAgentJump = 261918478;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAgentJump, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAgentJump));
 		ObjectMult.kRpcRpcTurnOffLights = 223161642;

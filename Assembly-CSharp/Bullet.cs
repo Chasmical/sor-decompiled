@@ -53,6 +53,8 @@ public class Bullet : PlayfieldObject
 
 	public int moreAccuracy;
 
+	public bool didSetParticleStoppingPoint;
+
 	private bool exploding;
 
 	private string substance;
@@ -242,6 +244,7 @@ public class Bullet : PlayfieldObject
 		this.silenced = false;
 		this.destroying = false;
 		this.needsOnTriggerStay = false;
+		this.didSetParticleStoppingPoint = false;
 		this.moreAccuracy = 0;
 	}
 
@@ -613,10 +616,38 @@ public class Bullet : PlayfieldObject
 				{
 					this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
 				}
-				else
+				else if (!this.didSetParticleStoppingPoint)
 				{
-					this.objectReal.particleStoppingPoint = this.FindParticleStoppingPoint();
-					this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+					if (this.gc.serverPlayer)
+					{
+						this.objectReal.particleStoppingPoint = this.FindParticleStoppingPoint();
+						try
+						{
+							if (this.gc.multiplayerMode && this.objectReal.objectName == "FireSpewer")
+							{
+								this.objectReal.GetComponent<FireSpewer>().NetworkparticleStoppingPointFireSpewer = this.objectReal.particleStoppingPoint;
+							}
+						}
+						catch
+						{
+							Debug.LogError("FireSpewer ParticleStoppingPoint Error");
+						}
+						this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+						this.didSetParticleStoppingPoint = true;
+					}
+					else if (this.objectReal.objectName == "FireSpewer")
+					{
+						try
+						{
+							this.objectReal.particleStoppingPoint = this.objectReal.GetComponent<FireSpewer>().particleStoppingPointFireSpewer;
+							this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+							this.didSetParticleStoppingPoint = true;
+						}
+						catch
+						{
+							Debug.LogError("FireSpewer ParticleStoppingPoint Error");
+						}
+					}
 				}
 			}
 			else
@@ -679,9 +710,38 @@ public class Bullet : PlayfieldObject
 				{
 					this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
 				}
-				else
+				else if (!this.didSetParticleStoppingPoint)
 				{
-					this.particleStoppingPoint = this.FindParticleStoppingPoint();
+					if (this.gc.serverPlayer)
+					{
+						this.objectReal.particleStoppingPoint = this.FindParticleStoppingPoint();
+						try
+						{
+							if (this.gc.multiplayerMode && this.objectReal.objectName == "FireHydrant")
+							{
+								this.objectReal.GetComponent<FireHydrant>().NetworkparticleStoppingPointFireHydrant = this.objectReal.particleStoppingPoint;
+							}
+						}
+						catch
+						{
+							Debug.LogError("FireHydrant ParticleStoppingPoint Error");
+						}
+						this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+						this.didSetParticleStoppingPoint = true;
+					}
+					else if (this.objectReal.objectName == "FireHydrant")
+					{
+						try
+						{
+							this.objectReal.particleStoppingPoint = this.objectReal.GetComponent<FireHydrant>().particleStoppingPointFireHydrant;
+							this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+							this.didSetParticleStoppingPoint = true;
+						}
+						catch
+						{
+							Debug.LogError("FireHydrant ParticleStoppingPoint Error");
+						}
+					}
 				}
 			}
 			else
