@@ -511,6 +511,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcDestroyInvItemByName;
 
+	private static int kCmdCmdDepleteMelee;
+
 	private static int kCmdCmdEquipItem;
 
 	private static int kRpcRpcEquipItem;
@@ -740,6 +742,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kCmdCmdSpawnNoise;
 
 	private static int kCmdCmdSpawnAgent;
+
+	private static int kCmdCmdSpawnAssassins;
 
 	private static int kCmdCmdPlayObjectAnim;
 
@@ -1529,6 +1533,8 @@ public class ObjectMult : ObjectMultPlayfield
 			if (this.agent.agentName == "Zombie" || this.agent.statusEffects.hasSpecialAbility("ZombieSpit"))
 			{
 				this.agent.gun.spawnBullet(bulletStatus.ZombieSpit, null, bulletNetID, true);
+				this.gc.audioHandler.Stop(this.agent, "ZombieSpitCharge");
+				this.gc.audioHandler.Play(this.agent, "ZombieSpitFire");
 			}
 			else if (this.agent.statusEffects.hasSpecialAbility("WaterCannon"))
 			{
@@ -1791,7 +1797,10 @@ public class ObjectMult : ObjectMultPlayfield
 				component.tr.position
 			}));
 			this.agent.melee.meleeHitbox.HitObject(component.agentSpriteTransform.gameObject, true);
-			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+			if (!component.testingNewClientLerps)
+			{
+				component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+			}
 		}
 	}
 
@@ -1931,7 +1940,10 @@ public class ObjectMult : ObjectMultPlayfield
 				component.SetJustHitByAgent(this.agent);
 				component.justHitByAgent2 = this.agent;
 				component.lastHitByAgent = this.agent;
-				component.tr.position = otherAgentPos;
+				if (knockBackStrength != 0)
+				{
+					component.tr.position = otherAgentPos;
+				}
 				Vector3 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
 				vector.Normalize();
 				float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
@@ -5311,6 +5323,17 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	[Command]
+	public void CmdDepleteMelee(NetworkInstanceId agentID, int amount)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.inventory.DepleteMelee(amount);
+		}
+	}
+
 	public void LoadEquippedWeaponContent()
 	{
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -6277,12 +6300,29 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdAddStatusEffectNPC(NetworkInstanceId agentID, string statusEffectName, NetworkInstanceId causingAgentID, bool showText, bool dontPrevent, int specificTime)
 	{
-		Agent component = NetworkServer.FindLocalObject(agentID).GetComponent<Agent>();
-		Agent agent = this.agent;
-		component.SetJustHitByAgent(agent);
-		component.justHitByAgent2 = agent;
-		component.lastHitByAgent = agent;
-		component.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID, dontPrevent, specificTime);
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdAddStatusEffectNPC - ", agentID, " - ", statusEffectName, " - ", causingAgentID, " - ", showText, " - ", dontPrevent,
+			" - ", specificTime
+		}));
+		if (causingAgentID != NetworkInstanceId.Invalid && agentID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = NetworkServer.FindLocalObject(causingAgentID);
+			GameObject gameObject2 = NetworkServer.FindLocalObject(agentID);
+			if (gameObject != null && gameObject2 != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				Agent component2 = gameObject2.GetComponent<Agent>();
+				component2.SetJustHitByAgent(component);
+				component2.justHitByAgent2 = component;
+				component2.lastHitByAgent = component;
+				component2.statusEffects.AddStatusEffect(statusEffectName, showText, component, NetworkInstanceId.Invalid, dontPrevent, specificTime);
+				if (statusEffectName == "ZombieSpirit")
+				{
+					component2.zombieWhenDead = true;
+				}
+			}
+		}
 	}
 
 	[ClientRpc]
@@ -6843,6 +6883,10 @@ public class ObjectMult : ObjectMultPlayfield
 					break;
 				}
 			}
+			if (!resurrect)
+			{
+				this.agent.statusEffects.ExplodeAfterDeathChecks();
+			}
 		}
 		this.agent.killedOnClient = false;
 		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
@@ -7294,6 +7338,10 @@ public class ObjectMult : ObjectMultPlayfield
 				this.agent.objectSprite.agentColorDirty = true;
 				if (!this.gc.serverPlayer)
 				{
+					if (!(this.agent.agentName == "Custom") || !this.agent.statusEffects.hasTrait("Zombify"))
+					{
+						this.agent.agentRealName = this.gc.nameDB.GetName("Zombie", "Agent");
+					}
 					this.agent.statusEffects.AddTrait("Zombify");
 					this.agent.statusEffects.AddTrait("FleshFeast");
 					if (!this.gc.challenges.Contains("ZombiesWelcome"))
@@ -7429,6 +7477,11 @@ public class ObjectMult : ObjectMultPlayfield
 		this.gc.audioHandler.Fade(this.agent, "WaterCannonLoop");
 		this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
 		this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
+		this.agent.agentHitboxScript.shadowGO.SetActive(false);
+		if (this.agent.lightReal != null)
+		{
+			this.agent.lightReal.gameObject.SetActive(false);
+		}
 	}
 
 	[ClientRpc]
@@ -7463,6 +7516,22 @@ public class ObjectMult : ObjectMultPlayfield
 			if (this.agent.lightReal != null)
 			{
 				this.agent.lightReal.gameObject.SetActive(false);
+			}
+			if (!this.agent.localPlayer)
+			{
+				this.agent.fellInHole = true;
+				this.agent.agentHitboxScript.wholeBodyMode = 0;
+				if (this.agent.isPlayer == 0)
+				{
+					this.agent.GetComponent<CircleCollider2D>().enabled = false;
+					if (!this.gc.consoleVersion)
+					{
+						this.agent.EnableMouseboxes(false);
+					}
+					this.agent.EnableHitboxes(false);
+					this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = false;
+				}
+				this.agent.agentHitboxScript.MustRefresh();
 			}
 		}
 	}
@@ -9369,6 +9438,9 @@ public class ObjectMult : ObjectMultPlayfield
 		case "Agent":
 			num = 6;
 			break;
+		case "Operating":
+			num = 7;
+			break;
 		}
 		int num3 = -1;
 		if (fire != null)
@@ -9459,6 +9531,9 @@ public class ObjectMult : ObjectMultPlayfield
 			break;
 		case 6:
 			text = "Agent";
+			break;
+		case 7:
+			text = "Operating";
 			break;
 		}
 		if (affectedGameObject != null)
@@ -9619,6 +9694,13 @@ public class ObjectMult : ObjectMultPlayfield
 			agent = gameObject.GetComponent<Agent>();
 		}
 		this.gc.spawnerMain.SpawnAgent(spawnLocation, null, agentType, spawnType, agent);
+	}
+
+	[Command]
+	public void CmdSpawnAssassins(int myDebt)
+	{
+		Debug.Log(string.Concat(new object[] { "CmdSpawnAssassins ", this, " - ", myDebt }));
+		this.gc.loadLevel.SpawnAssassins(this.agent, myDebt);
 	}
 
 	public void PlayObjectAnim(ObjectReal myObject, string animType)
@@ -13589,6 +13671,7 @@ public class ObjectMult : ObjectMultPlayfield
 					{
 						this.oma.shrunk = this.agent.shrunk;
 					}
+					float num = 1.5f;
 					if (this.agent.isPlayer == 0)
 					{
 						if (this.agent.opponent != null)
@@ -13596,20 +13679,20 @@ public class ObjectMult : ObjectMultPlayfield
 							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch && !this.agent.opponent.invisible)
 							{
 								this.agent.oma.combatMeleeOpponentNum = this.agent.opponent.playerColor;
-								if (!this.clientHasControl && !this.givingClientControl && (this.agent.mostRecentGoalCode == goalType.Battle || (this.agent.dead && this.agent.deadTime < 1.5f)))
+								if (!this.clientHasControl && !this.givingClientControl && (this.agent.mostRecentGoalCode == goalType.Battle || (this.agent.dead && this.agent.deadTime < num)))
 								{
 									this.giveClientControlCoroutine = base.StartCoroutine(base.GiveClientControl(this.agent.opponent));
 								}
-								else if (this.clientHasControl && this.agent.mostRecentGoalCode != goalType.Battle && (!this.agent.dead || this.agent.deadTime >= 1.5f))
+								else if (this.clientHasControl && this.agent.mostRecentGoalCode != goalType.Battle && (!this.agent.dead || this.agent.deadTime >= num))
 								{
 									base.StopGiveClientControl(false);
 								}
-								else if (this.agent.dead && this.agent.deadTime >= 1.5f && this.clientHasControl)
+								else if (this.agent.dead && this.agent.deadTime >= num && this.clientHasControl)
 								{
 									base.StopGiveClientControl(false);
 								}
 							}
-							else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= 1.5f))
+							else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= num))
 							{
 								this.agent.oma.combatMeleeOpponentNum = 0;
 								if (this.clientHasControl)
@@ -13618,7 +13701,7 @@ public class ObjectMult : ObjectMultPlayfield
 								}
 							}
 						}
-						else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= 1.5f))
+						else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= num))
 						{
 							this.agent.oma.combatMeleeOpponentNum = 0;
 							if (this.clientHasControl)
@@ -13626,7 +13709,7 @@ public class ObjectMult : ObjectMultPlayfield
 								base.StopGiveClientControl(false);
 							}
 						}
-						if (this.agent.dead && this.agent.deadTime >= 1.5f && this.clientHasControl)
+						if (this.agent.dead && this.agent.deadTime >= num && this.clientHasControl)
 						{
 							base.StopGiveClientControl(false);
 						}
@@ -13657,8 +13740,12 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 					if (this.oma.networkTransformOff != this.oma.previousNetworkTransformOff && this.gc.loadComplete && this.agent.isPlayer == 0)
 					{
-						this.oma.previousNetworkTransformOff = this.oma.networkTransformOff;
-						this.agent.networkTransform.enabled = !this.oma.networkTransformOff;
+						TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
+						if (tileData.wallMaterial == wallMaterialType.None || tileData.destroyedWall || !this.oma.networkTransformOff)
+						{
+							this.oma.previousNetworkTransformOff = this.oma.networkTransformOff;
+							this.agent.networkTransform.enabled = !this.oma.networkTransformOff;
+						}
 					}
 				}
 				if (this.gc.serverPlayer || !this.agent.localPlayer)
@@ -15399,6 +15486,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdDestroyInvItemByName(reader.ReadString());
 	}
 
+	protected static void InvokeCmdCmdDepleteMelee(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDepleteMelee called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDepleteMelee(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeCmdCmdEquipItem(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -15977,6 +16074,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdSpawnAgent(reader.ReadVector2(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdSpawnAssassins(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpawnAssassins called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpawnAssassins((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdPlayObjectAnim(NetworkBehaviour obj, NetworkReader reader)
@@ -18198,6 +18305,28 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdDestroyInvItemByName");
 	}
 
+	public void CallCmdDepleteMelee(NetworkInstanceId agentID, int amount)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDepleteMelee called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDepleteMelee(agentID, amount);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDepleteMelee);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.WritePackedUInt32((uint)amount);
+		base.SendCommandInternal(networkWriter, 0, "CmdDepleteMelee");
+	}
+
 	public void CallCmdEquipItem(string itemName, bool sfx)
 	{
 		if (!NetworkClient.active)
@@ -19458,6 +19587,27 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(agentType);
 		networkWriter.Write(spawnType);
 		base.SendCommandInternal(networkWriter, 0, "CmdSpawnAgent");
+	}
+
+	public void CallCmdSpawnAssassins(int myDebt)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpawnAssassins called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpawnAssassins(myDebt);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpawnAssassins);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myDebt);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpawnAssassins");
 	}
 
 	public void CallCmdPlayObjectAnim(NetworkInstanceId objectID, int animNum)
@@ -25320,6 +25470,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyInvItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyInvItem));
 		ObjectMult.kCmdCmdDestroyInvItemByName = -1704401029;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyInvItemByName, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyInvItemByName));
+		ObjectMult.kCmdCmdDepleteMelee = 1969038282;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDepleteMelee, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDepleteMelee));
 		ObjectMult.kCmdCmdEquipItem = 336519348;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEquipItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEquipItem));
 		ObjectMult.kCmdCmdEquipItemWithContent = 454156159;
@@ -25436,6 +25588,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnNoise, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnNoise));
 		ObjectMult.kCmdCmdSpawnAgent = -122921703;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnAgent));
+		ObjectMult.kCmdCmdSpawnAssassins = -1884010590;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnAssassins, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnAssassins));
 		ObjectMult.kCmdCmdPlayObjectAnim = 1503994259;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdPlayObjectAnim, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdPlayObjectAnim));
 		ObjectMult.kCmdCmdAgentFlash = 1661788346;

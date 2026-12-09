@@ -301,6 +301,7 @@ public class EventTriggerFloor : ObjectReal
 		else
 		{
 			myAgent.objectMult.ObjectAction(this.objectNetID, "ArenaEnter");
+			myAgent.arenaFighting = true;
 		}
 	}
 
@@ -473,6 +474,7 @@ public class EventTriggerFloor : ObjectReal
 				this.gc.wallsList[i].layer = 21;
 			}
 		}
+		this.gc.playerAgent.arenaFighting = false;
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)

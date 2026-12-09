@@ -152,8 +152,8 @@ public class AgentSecurityBeams : MonoBehaviour
 		Vector2 vector = Vector2.zero;
 		this.beamDirHelper[beamNum].localPosition = new Vector3(0f, this.blindSpotDistance, 0f);
 		vector = this.beamDirHelper[beamNum].position - this.tr.position;
-		int num = Physics2D.RaycastNonAlloc(this.curAgentPos, vector.normalized, this.hitsAlloc, 7f, this.myLayerMask);
-		float num2 = 7f;
+		int num = Physics2D.RaycastNonAlloc(this.curAgentPos, vector.normalized, this.hitsAlloc, 5.4f, this.myLayerMask);
+		float num2 = 5.4f;
 		Vector2 vector2 = Vector2.zero;
 		for (int i = 0; i < num; i++)
 		{
@@ -452,9 +452,9 @@ public class AgentSecurityBeams : MonoBehaviour
 		}
 		else
 		{
-			transform.localScale = new Vector3(transform.localScale.x, 3.5f, transform.localScale.z);
-			particleSystem.emission.rateOverTime = 350f;
-			particleSystem.shape.length = 7f - this.blindSpotDistance;
+			transform.localScale = new Vector3(transform.localScale.x, 2.7f, transform.localScale.z);
+			particleSystem.emission.rateOverTime = 270f;
+			particleSystem.shape.length = 5.4f - this.blindSpotDistance;
 		}
 		transform2.position = transform.position;
 		transform2.Translate(Vector3.forward * this.blindSpotDistance, Space.Self);
@@ -615,7 +615,7 @@ public class AgentSecurityBeams : MonoBehaviour
 		if (flag)
 		{
 			float num = Vector2.Distance(myAgent.tr.position, this.tr.position);
-			if (num < 7f && this.HasLOSObjectNormal(myAgent, num) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner)
+			if (num < 5.4f && this.HasLOSObjectNormal(myAgent, num) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner)
 			{
 				string text2 = this.agent.oma.convertIntToSecurityType(this.agent.oma.securityType);
 				if (text2 == "Normal" || text2 == "ID" || text2 == "Weapons")
@@ -667,27 +667,29 @@ public class AgentSecurityBeams : MonoBehaviour
 
 	public void DroppedItem(InvItem item, Agent otherAgent)
 	{
-		string text = this.agent.oma.convertIntToSecurityType(this.agent.oma.securityType);
-		if (text == "Normal" && (item.Categories.Contains("Drugs") || item.Categories.Contains("Alcohol")))
+		if (this.gc.serverPlayer)
 		{
-			this.agent.relationships.SetRelHate(otherAgent, 5);
-			otherAgent.copBotAccosting = -1;
-			Relationship relationship = this.agent.relationships.GetRelationship(otherAgent);
-			relationship.annoyedCountdown = 10f;
-			this.agent.objectMult.SetCopBotAccostingOff();
-			this.agent.doingMugging = -1;
-			this.agent.SayDialogue("DroppedItemAccosting", true);
+			string text = this.agent.oma.convertIntToSecurityType(this.agent.oma.securityType);
+			if (text == "Normal" && (item.Categories.Contains("Drugs") || item.Categories.Contains("Alcohol")))
+			{
+				this.DroppedItemReaction(otherAgent);
+			}
+			if (text == "Weapons" && item.Categories.Contains("NonStandardWeapons"))
+			{
+				this.DroppedItemReaction(otherAgent);
+			}
 		}
-		if (text == "Weapons" && item.Categories.Contains("NonStandardWeapons"))
-		{
-			this.agent.relationships.SetRelHate(otherAgent, 5);
-			otherAgent.copBotAccosting = -1;
-			Relationship relationship2 = this.agent.relationships.GetRelationship(otherAgent);
-			relationship2.annoyedCountdown = 10f;
-			this.agent.objectMult.SetCopBotAccostingOff();
-			this.agent.doingMugging = -1;
-			this.agent.SayDialogue("DroppedItemAccosting", true);
-		}
+	}
+
+	public void DroppedItemReaction(Agent otherAgent)
+	{
+		this.agent.relationships.SetRelHate(otherAgent, 5);
+		otherAgent.copBotAccosting = -1;
+		Relationship relationship = this.agent.relationships.GetRelationship(otherAgent);
+		relationship.annoyedCountdown = 10f;
+		this.agent.objectMult.SetCopBotAccostingOff();
+		this.agent.doingMugging = -1;
+		this.agent.SayDialogue("DroppedItemAccosting", true);
 	}
 
 	private void Update()

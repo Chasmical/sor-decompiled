@@ -717,7 +717,7 @@ public class InvDatabase : MonoBehaviour
 			}
 		}
 		int num4 = this.FindMoneyAmt(false);
-		if (num4 != 0 && num < 3 && this.agent.agentName != "Robot")
+		if ((num4 != 0 && num < 3 && this.agent.agentName != "Robot") || this.agent.agentName == "Ghost")
 		{
 			this.AddItem("Money", num4);
 		}
@@ -1179,6 +1179,10 @@ public class InvDatabase : MonoBehaviour
 				{
 					num2 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
 				}
+			}
+			else if (invItem2.itemType == "WeaponMelee" && base.CompareTag("SpecialInvDatabase") && this.agent != null)
+			{
+				num2 = 200;
 			}
 			else
 			{
@@ -3061,6 +3065,10 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem = this.equippedWeapon;
 		if (invItem.invItemName != "Fist" && invItem.invItemName != "ChloroformHankie" && invItem.invItemName != "StealingGlove" && invItem.invItemName != "Handcuffs" && !this.agent.melee.depletedDuringThisAttack && invItem.itemType == "WeaponMelee" && invItem.invItemCount != 0)
 		{
+			if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && this.agent.combat.clientBattle)
+			{
+				this.gc.playerAgent.objectMult.CallCmdDepleteMelee(this.agent.objectNetID, amount);
+			}
 			float num = (float)amount;
 			if (this.agent.statusEffects.hasTrait("MeleeLastLonger2"))
 			{
@@ -3255,8 +3263,8 @@ public class InvDatabase : MonoBehaviour
 
 	public Item ThrowWeapon(bool gamepadChanges, bool specialAbility, float clientDist, string thrownItemName)
 	{
+		InvItem invItem = null;
 		bool flag = false;
-		InvItem invItem;
 		if (specialAbility)
 		{
 			invItem = this.equippedSpecialAbility;
@@ -3287,26 +3295,88 @@ public class InvDatabase : MonoBehaviour
 				invItem2.invItemName = thrownItemName;
 				invItem2.invItemCount = 1;
 				invItem2.SetupDetails(true);
-				item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem2, this.agent.hoistingObject, base.GetComponent<Agent>());
-				num = invItem2.throwDistance;
+				try
+				{
+					item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem2, this.agent.hoistingObject, base.GetComponent<Agent>());
+					num = invItem2.throwDistance;
+				}
+				catch
+				{
+					Debug.LogError("ThrowWeapon Safeguard 3");
+					this.EquipWeapon(this.fist, false);
+					return null;
+				}
 			}
 			else
 			{
 				if (invItem.invItemName == "TossItem" && this.agent.hoistingObject == null)
 				{
 					Debug.LogError("ThrowWeapon Safeguard 1");
+					try
+					{
+						if (item != null)
+						{
+							item.DestroyMe();
+						}
+					}
+					catch
+					{
+					}
+					this.agent.isHoisting = false;
 					this.EquipWeapon(this.fist, false);
 					return null;
 				}
-				item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem, this.agent.hoistingObject, base.GetComponent<Agent>());
-				num = invItem.throwDistance;
+				try
+				{
+					item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem, this.agent.hoistingObject, base.GetComponent<Agent>());
+					num = invItem.throwDistance;
+				}
+				catch
+				{
+					Debug.LogError("ThrowWeapon Safeguard 4");
+					try
+					{
+						if (item != null)
+						{
+							item.DestroyMe();
+						}
+					}
+					catch
+					{
+					}
+					this.agent.hoistingObject = null;
+					this.agent.isHoisting = false;
+					this.EquipWeapon(this.fist, false);
+					return null;
+				}
 			}
-			item.thrower = item.owner;
-			item.beingThrown = true;
-			item.throwerReal = item.owner;
-			item.canHitOwner = false;
-			item.go.layer = 19;
-			item.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+			try
+			{
+				item.thrower = item.owner;
+				item.beingThrown = true;
+				item.throwerReal = item.owner;
+				item.canHitOwner = false;
+				item.go.layer = 19;
+				item.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+			}
+			catch
+			{
+				Debug.LogError("ThrowWeapon Safeguard 5");
+				try
+				{
+					if (item != null)
+					{
+						item.DestroyMe();
+					}
+				}
+				catch
+				{
+				}
+				this.agent.hoistingObject = null;
+				this.agent.isHoisting = false;
+				this.EquipWeapon(this.fist, false);
+				return null;
+			}
 		}
 		bool flag2 = false;
 		bool flag3 = false;
@@ -3335,24 +3405,45 @@ public class InvDatabase : MonoBehaviour
 			}
 			else
 			{
-				flag3 = true;
-				flag2 = true;
-				if (this.gc.serverPlayer)
+				try
 				{
-					item.itemObject = this.agent.hoistingObject;
-					item.hasItemObject = true;
-					item.mouseable = false;
+					flag3 = true;
+					flag2 = true;
+					if (this.gc.serverPlayer)
+					{
+						item.itemObject = this.agent.hoistingObject;
+						item.hasItemObject = true;
+						item.mouseable = false;
+					}
+					this.agent.hoistingObject = null;
+					this.agent.isHoisting = false;
+					this.agent.agentHitboxScript.heldItem2Renderer.sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+					this.agent.agentHitboxScript.heldItem2.SetSprite(this.gc.spawnerMain.itemSprites, this.agent.melee.meleeSprite.GetSpriteIdByName(invItem.spriteName));
+					if (invItem.particleSystem != null && this.gc.serverPlayer)
+					{
+						Vector3 localPosition = invItem.particleSystem.transform.localPosition;
+						invItem.particleSystem.transform.SetParent(item.transform);
+						invItem.particleSystem.transform.localPosition = localPosition;
+						invItem.particleSystem.transform.localEulerAngles = Vector3.zero;
+					}
 				}
-				this.agent.hoistingObject = null;
-				this.agent.isHoisting = false;
-				this.agent.agentHitboxScript.heldItem2Renderer.sharedMaterial = this.gc.spawnerMain.itemsMaterial;
-				this.agent.agentHitboxScript.heldItem2.SetSprite(this.gc.spawnerMain.itemSprites, this.agent.melee.meleeSprite.GetSpriteIdByName(invItem.spriteName));
-				if (invItem.particleSystem != null && this.gc.serverPlayer)
+				catch
 				{
-					Vector3 localPosition = invItem.particleSystem.transform.localPosition;
-					invItem.particleSystem.transform.SetParent(item.transform);
-					invItem.particleSystem.transform.localPosition = localPosition;
-					invItem.particleSystem.transform.localEulerAngles = Vector3.zero;
+					Debug.LogError("ThrowWeapon Safeguard 6");
+					try
+					{
+						if (item != null)
+						{
+							item.DestroyMe();
+						}
+					}
+					catch
+					{
+					}
+					this.agent.hoistingObject = null;
+					this.agent.isHoisting = false;
+					this.EquipWeapon(this.fist, false);
+					return null;
 				}
 			}
 		}

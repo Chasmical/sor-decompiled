@@ -55,7 +55,11 @@ public class StateIndicator : MonoBehaviour
 
 	public GameObject dizzyStars2;
 
+	public ParticleEffect particleEffect;
+
 	public bool useDizzyStars;
+
+	public bool useElectrocuted;
 
 	public bool fakeActive;
 
@@ -201,6 +205,8 @@ public class StateIndicator : MonoBehaviour
 			base.gameObject.SetActive(true);
 		}
 		this.useDizzyStars = false;
+		this.useElectrocuted = false;
+		this.particleEffect = null;
 		switch (myAnim)
 		{
 		case "NoAnim":
@@ -324,6 +330,13 @@ public class StateIndicator : MonoBehaviour
 			this.animator.speed = 2f;
 			this.animator.Play("HighVolume", -1, 0f);
 			break;
+		case "Electrocuted":
+		{
+			this.useElectrocuted = true;
+			Agent component = this.playfieldObject.GetComponent<Agent>();
+			this.particleEffect = component.SpawnParticleEffect("Electrocution", new Vector3(component.tr.position.x, component.tr.position.y + 0.1f, component.tr.position.z)).GetComponent<ParticleEffect>();
+			break;
+		}
 		}
 	}
 
@@ -365,6 +378,11 @@ public class StateIndicator : MonoBehaviour
 		this.playfieldObject.stateIndicator = null;
 		this.prevAnim = this.curAnim;
 		this.curAnim = "NoAnim";
+		if (this.particleEffect != null)
+		{
+			this.particleEffect.GetComponent<ParticleSystem>().Stop();
+			this.particleEffect = null;
+		}
 		if (this.dizzyStars1 != null)
 		{
 			global::UnityEngine.Object.Destroy(this.dizzyStars1);
@@ -388,13 +406,20 @@ public class StateIndicator : MonoBehaviour
 		{
 			return;
 		}
-		if (this.playfieldObject.onCamera || this.useDizzyStars)
+		if (this.playfieldObject.onCamera || this.useDizzyStars || this.useElectrocuted)
 		{
 			if (!this.previouslyOnCamera)
 			{
-				this.image.enabled = true;
-				this.animator.enabled = true;
+				if (!this.useElectrocuted)
+				{
+					this.image.enabled = true;
+					this.animator.enabled = true;
+				}
 				this.previouslyOnCamera = true;
+			}
+			if (this.useElectrocuted && this.particleEffect != null)
+			{
+				this.particleEffect.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y, 0f);
 			}
 			this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y + 0.64f * this.playfieldObject.objectSprite.tr.localScale.x, this.playfieldObject.tr.position.z);
 			if (this.gc.fourPlayerMode && this.gc.splitScreen)

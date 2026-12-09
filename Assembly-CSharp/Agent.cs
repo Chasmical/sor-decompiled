@@ -621,6 +621,14 @@ public class Agent : PlayfieldObject
 
 	public bool blockWalking;
 
+	public bool canStealProperty;
+
+	public bool gibbed;
+
+	public bool clientSpawnedAssassins;
+
+	public int justPlayedJumpIntoWater;
+
 	public int stunLocked;
 
 	public int lightBrightnessTiming;
@@ -848,6 +856,8 @@ public class Agent : PlayfieldObject
 	public int gangStalking;
 
 	public int gangMugging;
+
+	public int formerGang;
 
 	public int doingMugging = -1;
 
@@ -1217,6 +1227,10 @@ public class Agent : PlayfieldObject
 
 	private Color32 legsColorCyan = new Color32(33, 106, 100, byte.MaxValue);
 
+	public bool testingNewWallDestroy;
+
+	public bool testingNewClientLerps;
+
 	public goalType testGoal;
 
 	private Coroutine tempDontMoveCoroutine;
@@ -1278,8 +1292,6 @@ public class Agent : PlayfieldObject
 	public List<InvItem> prevItemList3 = new List<InvItem>();
 
 	public List<InvItem> prevItemList4 = new List<InvItem>();
-
-	public bool testingNewWallDestroy;
 
 	public string playerUniqueID
 	{
@@ -1782,6 +1794,10 @@ public class Agent : PlayfieldObject
 		this.usingAugmentationBooth = false;
 		this.secretShapeShifter = false;
 		this.blockWalking = false;
+		this.canStealProperty = false;
+		this.gibbed = false;
+		this.clientSpawnedAssassins = false;
+		this.justPlayedJumpIntoWater = 0;
 		this.stunLocked = 0;
 		this.lightBrightnessTiming = 0;
 		this.losCheckAtIntervalsTime = 0;
@@ -1912,6 +1928,7 @@ public class Agent : PlayfieldObject
 		this.gang = 0;
 		this.gangStalking = 0;
 		this.gangMugging = 0;
+		this.formerGang = 0;
 		this.doingMugging = -1;
 		this.copBotAccosting = -1;
 		this.inCombat = false;
@@ -2289,6 +2306,7 @@ public class Agent : PlayfieldObject
 			return;
 		}
 		this.testingNewWallDestroy = true;
+		this.testingNewClientLerps = false;
 		if (!this.objectAgent && !this.dead)
 		{
 			this.wholeBody.gameObject.SetActive(false);
@@ -3956,6 +3974,7 @@ public class Agent : PlayfieldObject
 				this.modGunSkill = 0;
 				this.modToughness = 1;
 				this.modVigilant = 0;
+				this.moneyTier = 13;
 				this.AddDesire("Weird");
 				this.SetDefaultGoal("Wander");
 				this.ghost = true;
@@ -4896,7 +4915,7 @@ public class Agent : PlayfieldObject
 					{
 						try
 						{
-							if (this.gc.networkManagerExtra.nextCharacter[j] == "Zombie" && this.gc.networkManagerExtra.nextCharacterSuperSpecial[j])
+							if (this.gc.networkManagerExtra.nextCharacter[j] == "Zombie" && this.gc.networkManagerExtra.nextCharacterSuperSpecial[j] && this.gc.challenges.Contains("SuperSpecialCharacters"))
 							{
 								flag2 = true;
 							}
@@ -7590,15 +7609,7 @@ public class Agent : PlayfieldObject
 
 	public GameObject SpawnParticleEffect(string effectType, Vector3 particlePosition, float myAngle, bool doParent)
 	{
-		GameObject gameObject;
-		if (doParent)
-		{
-			gameObject = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle, this.tr);
-		}
-		else
-		{
-			gameObject = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle);
-		}
+		GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle);
 		if (this.gc.multiplayerMode)
 		{
 			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, myAngle, doParent, this);
@@ -8264,7 +8275,15 @@ public class Agent : PlayfieldObject
 			}
 			if (flag && this.CanTeleportToObject(myObject, true) == "Yes")
 			{
-				Vector2 vector = myObject.tr.position;
+				Vector2 vector = Vector2.zero;
+				if (myObject.isObjectReal)
+				{
+					vector = myObject.startingPosition;
+				}
+				if (vector == Vector2.zero)
+				{
+					vector = myObject.tr.position;
+				}
 				TileData tileData = this.gc.tileInfo.GetTileData(vector);
 				string text = string.Empty;
 				if (myObject == this.gc.startingPoint)
@@ -10437,7 +10456,7 @@ public class Agent : PlayfieldObject
 			if (this.needArsonist < 3 && this.arsonistAppearance <= 0f && this.gc.levelTheme != 5)
 			{
 				this.needArsonistTime += Time.deltaTime;
-				if (this.needArsonistTime >= 10f)
+				if (this.needArsonistTime >= 5f)
 				{
 					this.needArsonistTime = 0f;
 					if (!this.gc.tileInfo.IsIndoors(this.curPosition))
@@ -10458,7 +10477,7 @@ public class Agent : PlayfieldObject
 							Agent agent2 = list[num];
 							agent2.arsonist = true;
 							this.needArsonist++;
-							this.arsonistAppearance = (float)global::UnityEngine.Random.Range(30, 90);
+							this.arsonistAppearance = (float)global::UnityEngine.Random.Range(30, 75);
 							agent2.mustFlee = false;
 							this.oma.NetworkbigQuestTarget1 = "x";
 							if (!this.gc.quests.bigQuestObjectList.Contains(agent2))
@@ -11000,7 +11019,7 @@ public class Agent : PlayfieldObject
 				{
 					if (!this.wallDestroyDetector.wallsStop)
 					{
-						if (!this.testingNewWallDestroy || this.dead)
+						if (!this.testingNewWallDestroy)
 						{
 							this.go.layer = 10;
 						}

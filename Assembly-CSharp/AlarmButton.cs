@@ -548,7 +548,7 @@ public class AlarmButton : ObjectReal
 
 	public void EndLockdown()
 	{
-		if (AlarmButton.lockdownTimerBig <= 0f)
+		if (AlarmButton.lockdownTimerCooldown <= 0f)
 		{
 			base.StartCoroutine(this.LockdownCooldown());
 		}

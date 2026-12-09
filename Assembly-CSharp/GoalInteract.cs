@@ -21,7 +21,7 @@ public class GoalInteract : Goal
 	{
 		base.Process();
 		this.agent.movement.RotateToObject(this.interactingAgent.go);
-		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.interactingAgent.localPlayer && Vector2.Distance(this.agent.tr.position, this.interactingAgent.tr.position) > 2.2f)
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.interactingAgent.localPlayer && this.agent.interactingAgent == this.interactingAgent && Vector2.Distance(this.agent.tr.position, this.interactingAgent.tr.position) > 4f)
 		{
 			this.interactingAgent.objectMult.CallRpcStopInteract();
 			this.agent.StopInteraction();

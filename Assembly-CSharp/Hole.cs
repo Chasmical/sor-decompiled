@@ -322,6 +322,7 @@ public class Hole : PlayfieldObject
 					component.bulletsCanPass = true;
 					component.meleeCanPass = true;
 					component.fakeDead = true;
+					component.agentHitboxScript.MustRefresh();
 					component.agentSpriteTransform.gameObject.SetActive(true);
 					if (component.fire != null)
 					{

@@ -5713,7 +5713,7 @@ public class Quests : MonoBehaviour
 						{
 							global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 							agent.needArsonist = 1;
-							agent.arsonistAppearance = (float)global::UnityEngine.Random.Range(20, 90);
+							agent.arsonistAppearance = (float)global::UnityEngine.Random.Range(20, 75);
 						}
 						this.gc.loadLevel.setArsonist = true;
 					}

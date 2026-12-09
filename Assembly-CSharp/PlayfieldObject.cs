@@ -2534,7 +2534,7 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			if (this.interactingAgent.localPlayer && this.interactingAgent.worldSpaceGUI.openedChest)
 			{
-				this.interactingAgent.worldSpaceGUI.HideChest(this.interactingAgent);
+				this.interactingAgent.mainGUI.HideInventory();
 			}
 			if (this.objectInvDatabase != null && this.chestReal && this.objectInvDatabase.isEmpty() && this.hasInteracted)
 			{
@@ -2580,7 +2580,7 @@ public class PlayfieldObject : MonoBehaviour
 	{
 		if (this.interactingAgent != null && this.interactingAgent.localPlayer && this.interactingAgent.worldSpaceGUI.openedNPCChest)
 		{
-			this.interactingAgent.worldSpaceGUI.HideNPCChest(this.interactingAgent);
+			this.interactingAgent.mainGUI.HideInventory();
 		}
 	}
 
@@ -4075,7 +4075,12 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			else if (myItem.itemType == "WeaponMelee")
 			{
-				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.initCount;
+				int num = myItem.invItemCount;
+				if (num > myItem.initCount && (transactionType == "AgentItemSale" || transactionType == "ArtOfTheDealSale"))
+				{
+					num = myItem.initCount;
+				}
+				moneyAmtFloat *= (float)num / (float)myItem.initCount;
 				if (moneyAmtFloat <= (float)moneyAmt * 0.1f)
 				{
 					moneyAmtFloat = (float)moneyAmt * 0.1f;
@@ -4848,7 +4853,7 @@ public class PlayfieldObject : MonoBehaviour
 					{
 						stoppedOperating = true;
 					}
-					if (myObjectReal != null && myObjectReal.startedFlashing)
+					if (myObjectReal != null && (myObjectReal.startedFlashing || myObjectReal.destroyed))
 					{
 						stoppedOperating = true;
 					}

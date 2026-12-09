@@ -145,6 +145,13 @@ public class Ending : MonoBehaviour
 		{
 			this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 		}
+		if (this.gc.serverPlayer && this.gc.multiplayerMode)
+		{
+			for (int j = 0; j < this.gc.networkManagerExtra.currentCharacter.Count; j++)
+			{
+				this.gc.networkManagerExtra.currentCharacter[j] = this.gc.networkManagerExtra.nextCharacter[j];
+			}
+		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
 		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic(myWinnerAgent));
 	}
@@ -1411,6 +1418,13 @@ public class Ending : MonoBehaviour
 		if (!this.gc.consoleVersion)
 		{
 			this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+		}
+		if (this.gc.serverPlayer && this.gc.multiplayerMode)
+		{
+			for (int j = 0; j < this.gc.networkManagerExtra.currentCharacter.Count; j++)
+			{
+				this.gc.networkManagerExtra.currentCharacter[j] = this.gc.networkManagerExtra.nextCharacter[j];
+			}
 		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
 		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic2(myWinnerAgent));

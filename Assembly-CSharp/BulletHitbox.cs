@@ -581,10 +581,14 @@ public class BulletHitbox : MonoBehaviour
 			{
 				if (flag)
 				{
-					if ((this.gc.serverPlayer || agent.localPlayer) && agent.isPlayer == 0 && !agent.zombified)
+					if ((this.gc.serverPlayer || agent.localPlayer) && agent.isPlayer == 0 && !agent.zombified && !fromClient)
 					{
 						agent.statusEffects.AddStatusEffect("ZombieSpirit", true, this.myBullet.agent);
 						agent.zombieWhenDead = true;
+					}
+					else if (!this.gc.serverPlayer && agent.isPlayer == 0 && this.myBullet.agent != null && this.myBullet.agent.isPlayer != 0)
+					{
+						this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent.objectNetID, "ZombieSpirit", this.myBullet.agent.objectNetID, true, false, -1);
 					}
 					if (this.gc.serverPlayer || agent.health > 0f)
 					{
@@ -1353,7 +1357,10 @@ public class BulletHitbox : MonoBehaviour
 							}
 							if (!this.gc.serverPlayer && flag && !this.myBullet.doingFakeHit && !flag11)
 							{
-								this.myBullet.agent.objectMultPlayfield.TempDisableNetworkTransform(agent3);
+								if (this.myBullet.bulletType != bulletStatus.ResearchGun)
+								{
+									this.myBullet.agent.objectMultPlayfield.TempDisableNetworkTransform(agent3);
+								}
 								this.myBullet.dirHelper.localPosition = Vector3.zero;
 								this.myBullet.dirHelper.localPosition = new Vector3(0f, 10f, 0f);
 								Vector3 position = this.myBullet.dirHelper.position;

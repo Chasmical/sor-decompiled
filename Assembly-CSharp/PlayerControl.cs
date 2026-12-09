@@ -2520,7 +2520,7 @@ public class PlayerControl : MonoBehaviour
 							this.pressedSpecialAbilityTime[i] = 0f;
 							this.player[i].statusEffects.ReleasedSpecialAbility();
 						}
-						if (!this.player[i].dead && !this.player[i].FellInHole() && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsPB[i] == 0)
+						if (!this.player[i].dead && !this.player[i].FellInHole() && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsPB[i] == 0 && !this.gc.cinematic)
 						{
 							if (i == 0 && this.rewiredPlayer[0].GetButton("ExtraInfo"))
 							{
@@ -2580,7 +2580,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.player[j].mainGUI.statsScreenScript.Continue();
 						}
-						else if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.player[0].mainGUI.questNotification.deathAnimationComplete)
+						else if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
 						{
 							if (this.gc.demoMode)
 							{
@@ -2621,7 +2621,7 @@ public class PlayerControl : MonoBehaviour
 						}
 						else if (this.gc.coopMode)
 						{
-							if (((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && this.player[0].mainGUI.questNotification.deathAnimationComplete && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost))
+							if (((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost))
 							{
 								if (this.gc.demoMode)
 								{
@@ -4504,9 +4504,9 @@ public class PlayerControl : MonoBehaviour
 			Debug.Log("Window Lose Focus");
 			this.gc.outOfFocus = true;
 			this.gc.musicPlayer.Pause();
+			this.soundEffectVol = this.gc.SFXVolume;
 			if (this.gc.SFXVolume != 0f)
 			{
-				this.soundEffectVol = this.gc.SFXVolume;
 				this.gc.SFXVolume = 0f;
 				this.gc.audioHandler.ChangeAllSoundVolumes();
 			}

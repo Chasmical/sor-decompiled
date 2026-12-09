@@ -887,7 +887,7 @@ public class Door : ObjectReal
 		}
 		if (this.open)
 		{
-			if (this.doorCooldown <= 0f && !this.DoorBlocked() && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
+			if (this.doorCooldown <= 0f && !this.DoorBlocked(false) && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 			{
 				this.CloseDoor(agent);
 			}
@@ -923,7 +923,7 @@ public class Door : ObjectReal
 					}
 					else if (this.open)
 					{
-						if (this.doorCooldown <= 0f && !this.DoorBlocked())
+						if (this.doorCooldown <= 0f && !this.DoorBlocked(false))
 						{
 							this.CloseDoor(agent);
 						}
@@ -949,7 +949,7 @@ public class Door : ObjectReal
 					}
 					else if (this.open)
 					{
-						if (this.doorCooldown <= 0f && !this.DoorBlocked())
+						if (this.doorCooldown <= 0f && !this.DoorBlocked(false))
 						{
 							this.CloseDoor(agent);
 						}
@@ -1418,14 +1418,18 @@ public class Door : ObjectReal
 		yield break;
 	}
 
-	public bool DoorBlocked()
+	public bool DoorBlocked(bool npcClosing)
 	{
 		Collider2D[] array = Physics2D.OverlapCircleAll(this.tr.position, 0.32f);
 		foreach (Collider2D collider2D in array)
 		{
-			if (collider2D.CompareTag("AgentSprite") && collider2D.GetComponent<AgentColliderBox>().objectSprite.agent != this.interactingAgent)
+			if (collider2D.CompareTag("AgentSprite"))
 			{
-				return true;
+				Agent agent = collider2D.GetComponent<AgentColliderBox>().objectSprite.agent;
+				if (agent != this.interactingAgent)
+				{
+					return !npcClosing || agent.dead;
+				}
 			}
 		}
 		return false;

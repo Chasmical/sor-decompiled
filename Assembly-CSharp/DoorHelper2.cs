@@ -105,7 +105,10 @@ public class DoorHelper2 : ObjectReal
 		if (this.tryToCloseDoorAgent != null)
 		{
 			this.door.doorCooldown = 0.25f;
-			this.door.CloseDoor(this.tryToCloseDoorAgent);
+			if (!this.door.DoorBlocked(true))
+			{
+				this.door.CloseDoor(this.tryToCloseDoorAgent);
+			}
 			this.tryToCloseDoorAgent = null;
 			this.hasTryToCloseDoorAgent = false;
 		}

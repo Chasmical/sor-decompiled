@@ -331,6 +331,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public List<string> eyesWideStrings = new List<string>();
 
+	public List<Agent> touchRecentlyHitAgents;
+
 	private int walkSpeedHash;
 
 	private int dirHash;
@@ -537,6 +539,11 @@ public class AgentHitbox : MonoBehaviour
 		this.armsAnim.enabled = true;
 		this.legsAnim.enabled = true;
 		this.bodyColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.armsAnim.speed = 1f;
+		this.legsAnim.speed = 1f;
+		this.headAnim.speed = 1f;
+		this.bodyAnim.speed = 1f;
+		this.touchRecentlyHitAgents.Clear();
 	}
 
 	private void Start()
@@ -2480,6 +2487,25 @@ public class AgentHitbox : MonoBehaviour
 			this.armsAnim.speed = 0f;
 			this.legsAnim.speed = 0f;
 		}
+		else
+		{
+			if (this.armsAnim.speed == 0f)
+			{
+				this.armsAnim.speed = 1f;
+			}
+			if (this.legsAnim.speed == 0f)
+			{
+				this.legsAnim.speed = 1f;
+			}
+			if (this.headAnim.speed == 0f)
+			{
+				this.headAnim.speed = 1f;
+			}
+			if (this.bodyAnim.speed == 0f)
+			{
+				this.bodyAnim.speed = 1f;
+			}
+		}
 		if (num3 == 0 && this.wholeBodyMode == 1 && this.agent.interactingAgent != null && !this.agent.sleeping && this.agent.oma.sittingDir == 0 && !this.agent.dancing)
 		{
 			this.agent.StopInteraction();
@@ -2935,12 +2961,25 @@ public class AgentHitbox : MonoBehaviour
 		{
 			if (this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
 			{
-				this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 0.0006f);
-				this.heldItemWB.transform.localEulerAngles = new Vector3(0f, 0f, 295f);
+				if (this.wholeBodyAnim.transform.localScale.x == 1f)
+				{
+					this.heldItemWB.transform.localPosition = new Vector3(Mathf.Abs(this.heldItem.transform.localPosition.x), this.heldItem.transform.localPosition.y, 1E-06f);
+					this.heldItemWB.transform.localEulerAngles = new Vector3(0f, 0f, 295f);
+				}
+				else
+				{
+					this.heldItemWB.transform.localPosition = new Vector3(-Mathf.Abs(this.heldItem.transform.localPosition.x), this.heldItem.transform.localPosition.y, 1E-06f);
+					this.heldItemWB.transform.localEulerAngles = new Vector3(0f, 0f, -295f);
+				}
+			}
+			else if (this.wholeBodyAnim.transform.localScale.x == 1f)
+			{
+				this.heldItemWB.transform.localPosition = new Vector3(Mathf.Abs(this.heldItem.transform.localPosition.x), this.heldItem.transform.localPosition.y, 1E-06f);
+				this.heldItemWB.transform.localEulerAngles = Vector3.zero;
 			}
 			else
 			{
-				this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 0.0006f);
+				this.heldItemWB.transform.localPosition = new Vector3(-Mathf.Abs(this.heldItem.transform.localPosition.x), this.heldItem.transform.localPosition.y, 1E-06f);
 				this.heldItemWB.transform.localEulerAngles = Vector3.zero;
 			}
 			this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -3305,21 +3344,31 @@ public class AgentHitbox : MonoBehaviour
 						{
 							agent.zombieWhenDead = true;
 						}
-						if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+						int num;
+						if (!this.touchRecentlyHitAgents.Contains(agent) && !fromClient)
 						{
-							agent.Damage(this.agent, false);
+							if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+							{
+								agent.Damage(this.agent, false);
+							}
+							else
+							{
+								agent.Damage(this.agent, fromClient);
+							}
+							base.StartCoroutine(this.TouchRecentlyHit(agent));
+							num = agent.damagedAmount;
 						}
 						else
 						{
-							agent.Damage(this.agent, fromClient);
+							num = agent.FindDamage(this.agent, false, true, false);
 						}
 						if (!fromClient)
 						{
-							agent.movement.KnockBackBullet(this.agent.go, (float)(agent.damagedAmount * 20), true, this.agent);
+							agent.movement.KnockBackBullet(this.agent.go, (float)(num * 20), true, this.agent);
 						}
 						if ((this.agent.isPlayer > 0 && this.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 						{
-							if (agent.damagedAmount >= 20)
+							if (num >= 20)
 							{
 								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 							}
@@ -3343,7 +3392,7 @@ public class AgentHitbox : MonoBehaviour
 							this.agent.agentHelperTr.localPosition = new Vector3(0f, 10f, 0f);
 							Vector3 position = this.agent.agentHelperTr.position;
 							this.agent.agentHelperTr.localPosition = Vector3.zero;
-							this.agent.objectMult.CallCmdAgentTouchAgent2(agent.objectNetID, position, agent.damagedAmount * 20, agent.tr.position);
+							this.agent.objectMult.CallCmdAgentTouchAgent2(agent.objectNetID, position, num * 20, agent.tr.position);
 						}
 					}
 				}
@@ -3358,18 +3407,22 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else if (this.agent.chargingForward && (!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost)
 				{
-					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+					if (!this.touchRecentlyHitAgents.Contains(agent) && !fromClient)
 					{
-						agent.Damage(this.agent, false);
+						if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+						{
+							agent.Damage(this.agent, false);
+						}
+						else
+						{
+							agent.Damage(this.agent, fromClient);
+						}
+						base.StartCoroutine(this.TouchRecentlyHit(agent));
 					}
-					else
-					{
-						agent.Damage(this.agent, fromClient);
-					}
-					float num = this.gc.Choose<float>(-45f, -135f, new float[0]);
+					float num2 = this.gc.Choose<float>(-45f, -135f, new float[0]);
 					if (!fromClient)
 					{
-						agent.movement.KnockBackSpecificAngleFromPoint(this.agent.go, this.agent.rb.velocity.magnitude * 20f, num, this.agent);
+						agent.movement.KnockBackSpecificAngleFromPoint(this.agent.go, this.agent.rb.velocity.magnitude * 20f, num2, this.agent);
 					}
 					if ((this.agent.isPlayer > 0 && this.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 					{
@@ -3386,7 +3439,7 @@ public class AgentHitbox : MonoBehaviour
 						this.agent.agentHelperTr.localPosition = new Vector3(0f, 10f, 0f);
 						Vector3 position2 = this.agent.agentHelperTr.position;
 						this.agent.agentHelperTr.localPosition = Vector3.zero;
-						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num);
+						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num2);
 					}
 				}
 				if (agent.underBox && !this.agent.ghost && !this.agent.hologram)
@@ -3402,12 +3455,6 @@ public class AgentHitbox : MonoBehaviour
 						}
 					}
 				}
-				if (this.agent.dead && this.agent.rb.velocity.magnitude > 4f && agent.dead && !agent.disappeared)
-				{
-					this.objectList.Add(hitObject);
-					agent.agentHitboxScript.objectList.Add(base.gameObject);
-					agent.movement.KnockBack(this.agent.go, this.agent.rb.velocity.magnitude / 4f * 50f, this.agent);
-				}
 			}
 		}
 		else if (hitObject.CompareTag("ItemImage") && !this.objectList.Contains(hitObject) && this.agent.dead && !this.agent.disappeared && this.agent.rb.velocity.magnitude > 4f && !this.dontHitItems && this.gc.serverPlayer && !this.gc.cinematic)
@@ -3420,6 +3467,14 @@ public class AgentHitbox : MonoBehaviour
 				item.movement.KnockBack(this.agent.gameObject, this.agent.rb.velocity.magnitude / 4f * 100f, this.agent);
 			}
 		}
+	}
+
+	public IEnumerator TouchRecentlyHit(Agent myAgent)
+	{
+		this.touchRecentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(0.5f);
+		this.touchRecentlyHitAgents.Remove(myAgent);
+		yield break;
 	}
 
 	private void OnTriggerStay2D(Collider2D other)
@@ -3548,7 +3603,16 @@ public class AgentHitbox : MonoBehaviour
 		this.shadowGO.SetActive(false);
 		if (playSound)
 		{
-			this.gc.audioHandler.Play(this.agent, "JumpIntoWater");
+			if (this.agent.justPlayedJumpIntoWater == 0)
+			{
+				this.gc.audioHandler.Play(this.agent, "JumpIntoWater");
+				this.agent.justPlayedJumpIntoWater = 2;
+				base.StartCoroutine(this.JustPlayedJumpIntoWater());
+			}
+			else
+			{
+				this.agent.justPlayedJumpIntoWater = 2;
+			}
 		}
 		this.agent.agentSpriteAnimator.enabled = true;
 		if (this.agent.dead)
@@ -3577,6 +3641,16 @@ public class AgentHitbox : MonoBehaviour
 		}
 	}
 
+	private IEnumerator JustPlayedJumpIntoWater()
+	{
+		while (this.agent.justPlayedJumpIntoWater > 0)
+		{
+			yield return new WaitForSeconds(0.2f);
+			this.agent.justPlayedJumpIntoWater--;
+		}
+		yield break;
+	}
+
 	public void ExitWater()
 	{
 		this.ExitWater(true);
@@ -3584,7 +3658,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void ExitWater(bool playSound)
 	{
-		if (playSound)
+		if (playSound && !this.agent.dead)
 		{
 			if (this.agent.underWater)
 			{

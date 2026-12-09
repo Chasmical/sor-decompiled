@@ -242,7 +242,7 @@ public class ObjectMultObject : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcSetObjectSprite(string newSprite)
 	{
-		if (!this.gc.serverPlayer && this.objectReal != null)
+		if (!this.gc.serverPlayer && this.objectReal != null && this.objectReal.objectName != "Counter")
 		{
 			this.objectReal.SetObjectSprite(newSprite);
 		}

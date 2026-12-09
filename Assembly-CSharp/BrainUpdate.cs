@@ -4006,7 +4006,7 @@ public class BrainUpdate : MonoBehaviour
 					for (int num53 = 0; num53 < this.agent.gangMembers.Count; num53++)
 					{
 						Agent agent21 = this.agent.gangMembers[num53];
-						if (agent21.gang == this.agent.gang && agent21.agentID != this.agent.agentID)
+						if (agent21.gang == this.agent.gang && agent21.agentID != this.agent.agentID && !agent21.hasEmployer)
 						{
 							agent21.SetFollowing(null);
 						}
@@ -4774,7 +4774,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 			}
 		}
-		if (danger.dangerTypeCode == dangerStatus.MajorMinor && ((this.agent.hasEmployer && (this.agent.employer == danger.agent || flag2 || flag3)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null || this.agent.copBot || this.agent.agentName == "WerewolfB"))
+		if (danger.dangerTypeCode == dangerStatus.MajorMinor && ((this.agent.hasEmployer && (this.agent.employer == danger.agent || flag2 || flag3)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null || this.agent.copBot || this.agent.agentName == "WerewolfB" || this.agent.warZoneAgent))
 		{
 			this.curDesirability = 0f;
 			this.mustBeZero = true;

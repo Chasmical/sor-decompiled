@@ -206,7 +206,7 @@ public class Combat : MonoBehaviour
 		this.agent.SetTraversable("AttackFlee");
 		do
 		{
-			if (this.agent.mostRecentGoalCode == goalType.Flee)
+			if (this.agent.mostRecentGoalCode == goalType.Flee && !this.agent.dead)
 			{
 				if (this.clientBattle)
 				{
@@ -339,21 +339,36 @@ public class Combat : MonoBehaviour
 			else
 			{
 				this.clientBattle = true;
+				TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
+				bool flag5 = true;
 				if (!this.agent.dead && !this.agent.localPlayer)
 				{
-					this.agent.networkTransform.enabled = false;
+					if (tileData.wallMaterial == wallMaterialType.None || tileData.destroyedWall)
+					{
+						this.agent.networkTransform.enabled = false;
+					}
+					else
+					{
+						flag5 = false;
+					}
 				}
 				if (this.agent.doSmoothSync)
 				{
 					this.agent.smoothSync.enabled = false;
 				}
-				this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.curPosLateUpdate);
-				this.clientCanSee = this.agent.movement.HasLOSObject360(this.agent.opponent);
-				this.CombatEngage();
-				if (Vector2.Distance(this.agent.curPosLateUpdate, this.clientLastSawPosition) <= 0.4f && !this.clientCanSee)
+				if (flag5)
 				{
-					this.agent.SetOpponent(null);
-					this.gc.playerAgent.objectMultPlayfield.CallCmdStopCombat(this.agent.objectNetID);
+					this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.curPosLateUpdate);
+				}
+				if (this.agent.hasOpponent)
+				{
+					this.clientCanSee = this.agent.movement.HasLOSObject360(this.agent.opponent);
+					this.CombatEngage();
+					if (Vector2.Distance(this.agent.curPosLateUpdate, this.clientLastSawPosition) <= 0.4f && !this.clientCanSee)
+					{
+						this.agent.SetOpponent(null);
+						this.gc.playerAgent.objectMultPlayfield.CallCmdStopCombat(this.agent.objectNetID);
+					}
 				}
 			}
 			yield return new WaitForSeconds(0.1f);
@@ -1777,6 +1792,10 @@ public class Combat : MonoBehaviour
 				return;
 			}
 			if (!this.gc.serverPlayer && !this.clientBattle && !this.agent.clientOutOfControl)
+			{
+				return;
+			}
+			if (!this.gc.serverPlayer && this.agent.dead)
 			{
 				return;
 			}

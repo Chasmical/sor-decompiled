@@ -1192,7 +1192,10 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (agent.gc.serverPlayer)
 		{
-			base.StartCoroutine(this.HackOwnCheck());
+			if (!agent.statusEffects.hasTrait("OperateSecretly"))
+			{
+				base.StartCoroutine(this.HackOwnCheck());
+			}
 		}
 		else
 		{

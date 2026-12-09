@@ -76,6 +76,24 @@ public class GoalFollow : Goal
 			{
 				this.agent.movement.RotateToObject(this.followingAgent.go);
 			}
+			if (this.agent.pathing == 2)
+			{
+				if (this.followingAgent.isPlayer != 0)
+				{
+					this.agent.SetTraversable("AttackFlee");
+				}
+			}
+			else if (this.agent.curTraversable == "AttackFlee")
+			{
+				if (this.agent.gang != 0 || this.agent.copBot || this.agent.guardingMayor)
+				{
+					this.agent.SetTraversable("NoDoors");
+				}
+				else
+				{
+					this.agent.SetTraversable("Normal");
+				}
+			}
 			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) || this.agent.tempDontMove || (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) < 5f && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk && this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
 			{
 				this.agent.movement.PathStop();

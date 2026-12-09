@@ -814,7 +814,6 @@ public class MeleeHitbox : MonoBehaviour
 			}
 			if (hitObject.CompareTag("ObjectRealSprite") && !this.myMelee.invItem.meleeNoHit)
 			{
-				this.objectList.Add(hitObject);
 				ObjectReal objectReal2;
 				if (hitObject.name.Contains("ExtraSprite"))
 				{
@@ -823,6 +822,17 @@ public class MeleeHitbox : MonoBehaviour
 				else
 				{
 					objectReal2 = hitObject.GetComponent<ObjectSprite>().objectReal;
+				}
+				if (objectReal2.extraSprites.Count > 0)
+				{
+					for (int i = 0; i < objectReal2.extraSprites.Count; i++)
+					{
+						this.objectList.Add(objectReal2.extraSprites[i].gameObject);
+					}
+				}
+				else
+				{
+					this.objectList.Add(hitObject);
 				}
 				if (!this.gc.serverPlayer && !this.myMelee.agent.localPlayer && objectReal2.objectSprite.meshRenderer.enabled && !objectReal2.notRealObject && !objectReal2.OnFloor && !objectReal2.meleeCanPass && !objectReal2.tempNoMeleeHits)
 				{
@@ -1022,7 +1032,17 @@ public class MeleeHitbox : MonoBehaviour
 						}
 						if (agent3.justDied && this.myMelee.agent.isPlayer > 0 && !this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionCinematic && this.gc.percentChance(25))
 						{
-							this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.1f, 0.13f));
+							if (this.gc.challenges.Contains("LowHealth"))
+							{
+								if (this.gc.percentChance(50))
+								{
+									this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.1f, 0.13f));
+								}
+							}
+							else
+							{
+								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.1f, 0.13f));
+							}
 						}
 						float num3 = 0f;
 						if (this.myMelee.successfullySleepKilled || this.myMelee.successfullyBackstabbed)
@@ -1042,6 +1062,7 @@ public class MeleeHitbox : MonoBehaviour
 							num3 *= 2f;
 						}
 						Vector3 position = agent3.tr.position;
+						Vector2 velocity = agent3.rb.velocity;
 						if (!agent3.disappeared && !fromClient)
 						{
 							agent3.movement.KnockBackBullet(this.myMelee.meleeContainerTr.gameObject, num3, true, this.myMelee.agent);
@@ -1056,7 +1077,10 @@ public class MeleeHitbox : MonoBehaviour
 							Vector3 position2 = this.myMelee.meleeHelperTr.position;
 							this.myMelee.meleeHelperTr.localPosition = Vector3.zero;
 							this.myMelee.meleeHelperTr.localRotation = localRotation;
-							this.myMelee.agent.objectMult.CallCmdMeleeHitAgent(agent3.objectNetID, position2, (int)num3, position);
+							if (!this.myMelee.agent.testingNewClientLerps)
+							{
+								this.myMelee.agent.objectMult.CallCmdMeleeHitAgent(agent3.objectNetID, position2, (int)num3, position);
+							}
 						}
 						else if (this.gc.multiplayerMode && this.gc.serverPlayer)
 						{

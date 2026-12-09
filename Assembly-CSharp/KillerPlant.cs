@@ -142,31 +142,37 @@ public class KillerPlant : ObjectReal
 
 	public void Snap(PlayfieldObject snappingAtObject, bool isLocal)
 	{
-		if (isLocal && this.gc.multiplayerMode)
+		if (!base.destroyed && !this.destroying)
 		{
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "Snap", snappingAtObject.objectNetID);
+			if (isLocal && this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "Snap", snappingAtObject.objectNetID);
+			}
+			this.snapping = true;
+			Vector3 vector = snappingAtObject.tr.position - this.tr.position;
+			vector.Normalize();
+			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+			this.plantHeadContainer.rotation = Quaternion.Euler(0f, 0f, num);
+			this.plantHeadSprite.SetSprite("KillerPlantHeadBite");
+			this.plantHeadAnimator.speed = 2f;
+			this.plantHeadAnimator.Play("PlantSnap", 0, 0f);
 		}
-		this.snapping = true;
-		Vector3 vector = snappingAtObject.tr.position - this.tr.position;
-		vector.Normalize();
-		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-		this.plantHeadContainer.rotation = Quaternion.Euler(0f, 0f, num);
-		this.plantHeadSprite.SetSprite("KillerPlantHeadBite");
-		this.plantHeadAnimator.speed = 2f;
-		this.plantHeadAnimator.Play("PlantSnap", 0, 0f);
 	}
 
 	public void StopSnap()
 	{
-		this.plantHeadContainer.transform.rotation = Quaternion.identity;
-		this.snapping = false;
 		if (!base.destroyed && !this.destroying)
 		{
-			this.plantHeadSprite.SetSprite("KillerPlantHead");
+			this.plantHeadContainer.transform.rotation = Quaternion.identity;
+			this.snapping = false;
+			if (!base.destroyed && !this.destroying)
+			{
+				this.plantHeadSprite.SetSprite("KillerPlantHead");
+			}
+			this.plantHeadAnimator.speed = 1f;
+			this.plantHeadAnimator.Play("PlantNormal");
+			this.snappingAtAgent = null;
 		}
-		this.plantHeadAnimator.speed = 1f;
-		this.plantHeadAnimator.Play("PlantNormal");
-		this.snappingAtAgent = null;
 	}
 
 	public void Bite()
@@ -276,7 +282,7 @@ public class KillerPlant : ObjectReal
 		{
 			this.DestroyMe(damagerObject);
 		}
-		else if (this.snapping)
+		else if (this.snapping && !base.destroyed && !this.destroying)
 		{
 			this.plantHeadSprite.SetSprite("KillerPlantHeadBite");
 			this.plantHeadAnimator.speed = 2f;

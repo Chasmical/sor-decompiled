@@ -847,6 +847,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector2 * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.rb.rotation = rotation;
+		this.TurnOnCollisionMult();
 		this.BouncyPhysics(strength);
 	}
 
@@ -876,6 +877,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector2 * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.rb.rotation = rotation;
+		this.TurnOnCollisionMult();
 		this.BouncyPhysics(strength);
 	}
 
@@ -897,6 +899,7 @@ public class Movement : MonoBehaviour
 		Vector2 vector = -(Quaternion.AngleAxis(this.rb.rotation, Vector3.forward) * Vector3.right).normalized;
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+		this.TurnOnCollisionMult();
 	}
 
 	public void KnockBackRocket(Vector3 rot, float strength, PlayfieldObject knockerObject)
@@ -918,6 +921,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+		this.TurnOnCollisionMult();
 		this.BouncyPhysics(strength);
 	}
 
@@ -997,7 +1001,32 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
-			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.dead && this.agent.objectMult.clientHasControl)
+			if (this.agent.testingNewClientLerps)
+			{
+				Debug.LogError(string.Concat(new object[]
+				{
+					rot,
+					" - ",
+					rot.x,
+					", ",
+					rot.y,
+					", ",
+					rot.z,
+					" - ",
+					strength,
+					" - ",
+					offset,
+					" - ",
+					knockerObject,
+					" - ",
+					this.tr.position,
+					" - ",
+					this.agent.dead,
+					" - ",
+					this.agent.objectMult.clientHasControl
+				}));
+			}
+			else if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.dead && this.agent.objectMult.clientHasControl)
 			{
 				return;
 			}
@@ -1035,8 +1064,24 @@ public class Movement : MonoBehaviour
 			}
 			this.knockBackAfterCoroutine = base.StartCoroutine(this.KnockBackAfter(strength));
 		}
+		if (this.isAgent && this.agent.testingNewClientLerps)
+		{
+			Debug.LogError(string.Concat(new object[]
+			{
+				strength,
+				" - ",
+				num,
+				" - ",
+				vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f),
+				" - ",
+				this.agent.rb.velocity,
+				" - ",
+				Time.timeSinceLevelLoad
+			}));
+		}
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+		this.TurnOnCollisionMult();
 		this.BouncyPhysics(strength);
 	}
 
@@ -1066,6 +1111,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+		this.TurnOnCollisionMult();
 		this.BouncyPhysics(strength);
 	}
 
@@ -1100,6 +1146,15 @@ public class Movement : MonoBehaviour
 		}
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, (float)num2), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+		this.TurnOnCollisionMult();
+	}
+
+	public void TurnOnCollisionMult()
+	{
+		if (this.gc.multiplayerMode && this.isAgent && this.agent.isPlayer == 0)
+		{
+			this.agent.agentCollider.enabled = true;
+		}
 	}
 
 	private IEnumerator LungeAfter()

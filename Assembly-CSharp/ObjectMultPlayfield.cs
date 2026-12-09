@@ -356,13 +356,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			if (!stopEarly)
 			{
 				this.lerpingPosition = false;
-				bool flag = true;
+				bool reEnable = true;
 				if (this.agent != null && this.agent.combat.clientBattle && !this.agent.dead)
 				{
-					flag = false;
+					reEnable = false;
 				}
-				if (flag)
+				if (reEnable)
 				{
+					if (this.isAgent && this.agent.testingNewClientLerps)
+					{
+						while (this.agent.dead && this.agent.deadTime < 2f)
+						{
+							yield return null;
+						}
+					}
 					if (!this.playfieldObject.doSmoothSync)
 					{
 						if (this.usingNetworkTransform)
@@ -774,6 +781,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		string particleEffect = this.GetParticleEffect(effectTypeByte);
 		if (particleEffect != string.Empty)
 		{
+			if (doParent)
+			{
+				particlePosition = this.agent.tr.position;
+			}
 			this.agent.SpawnParticleEffect(particleEffect, particlePosition, (float)myAngle, doParent);
 		}
 	}
@@ -804,6 +815,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 			else if (this.agent != null && particleEffect != string.Empty)
 			{
+				if (doParent)
+				{
+					vector = this.agent.tr.position;
+				}
 				this.agent.SpawnParticleEffect(particleEffect, vector, (float)myAngle, doParent);
 			}
 		}
@@ -857,6 +872,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				break;
 			case "WerewolfAwareness":
 				b = 14;
+				break;
+			case "Electrocuted":
+				b = 15;
 				break;
 			}
 			this.CallRpcSpawnStateIndicator(b);
@@ -921,6 +939,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				break;
 			case 14:
 				text = "WerewolfAwareness";
+				break;
+			case 15:
+				text = "Electrocuted";
 				break;
 			}
 			this.gc.spawnerMain.SpawnStateIndicator(this.playfieldObject, text);
@@ -993,7 +1014,17 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
-			component.oma.NetworkmultPos = agentPos;
+			if (component.testingNewClientLerps)
+			{
+				if (!component.dead)
+				{
+					component.oma.NetworkmultPos = agentPos;
+				}
+			}
+			else
+			{
+				component.oma.NetworkmultPos = agentPos;
+			}
 		}
 	}
 
@@ -1072,7 +1103,24 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					{
 						num = 0.1f;
 					}
-					this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
+					if (this.isAgent)
+					{
+						if (this.agent.testingNewClientLerps)
+						{
+							if (!this.agent.dead)
+							{
+								this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
+							}
+						}
+						else
+						{
+							this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
+						}
+					}
+					else
+					{
+						this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
+					}
 				}
 			}
 			else
@@ -1137,7 +1185,24 @@ public class ObjectMultPlayfield : NetworkBehaviour
 							vector3 += vector4;
 						}
 						vector3 /= 10f;
-						this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
+						if (this.isAgent)
+						{
+							if (this.agent.testingNewClientLerps)
+							{
+								if (!this.agent.dead)
+								{
+									this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
+								}
+							}
+							else
+							{
+								this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
+							}
+						}
+						else
+						{
+							this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
+						}
 					}
 				}
 			}

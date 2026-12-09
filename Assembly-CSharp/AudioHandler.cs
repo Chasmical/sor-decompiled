@@ -2212,6 +2212,12 @@ public class AudioHandler : MonoBehaviour
 			case "ManholeOpen":
 				flag2 = true;
 				break;
+			case "MeleeWeaponBreak":
+				flag9 = true;
+				break;
+			case "ArmorBreak":
+				flag9 = true;
+				break;
 			case "AmmoOut":
 				text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", new string[0]);
 				flag9 = true;
@@ -2356,6 +2362,18 @@ public class AudioHandler : MonoBehaviour
 			case "MeleeHitMeleeBlade":
 				text = this.gc.Choose<string>("MeleeHitMeleeBlade", "MeleeHitMeleeBlade2", new string[] { "MeleeHitMeleeBlade3", "MeleeHitMeleeBlade4" });
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+				break;
+			case "TrainHitAgent":
+				text = "MeleeHitAgentLarge";
+				flag9 = true;
+				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+				break;
+			case "TrainHitItem":
+				text = "BulletHitWall";
+				flag9 = true;
+				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "LampDestroy":

@@ -1608,21 +1608,36 @@ public class ObjectSprite : MonoBehaviour
 						bool flag6 = false;
 						List<tk2dSprite> agentSpriteList5 = this.agentHitbox.agentSpriteList;
 						List<tk2dSprite> agentSpriteListH3 = this.agentHitbox.agentSpriteListH;
+						if (this.flashRepeatedlyOn)
+						{
+							this.flashRepeatedlyOn = false;
+						}
+						else
+						{
+							this.flashRepeatedlyOn = true;
+						}
 						for (int m = 0; m < agentSpriteList5.Count; m++)
 						{
-							bool flag7 = true;
-							if (this.agent.usesNewHead && (m == 3 || m == 4 || m == 15 || m == 16))
+							if (this.flashRepeatedlyOn)
 							{
-								flag7 = false;
+								this.SetAgentOff(agentNum);
 							}
-							if (flag7)
+							else
 							{
-								this.SetAgentHighlight(m, agentNum);
-								if (this.mySpriteColor != spriteColor.RedHighlight || flag6 || this.mustRefreshColor)
+								bool flag7 = true;
+								if (this.agent.usesNewHead && (m == 3 || m == 4 || m == 15 || m == 16))
 								{
-									agentSpriteListH3[m].color = ObjectSprite.redHighlightColor;
-									this.mySpriteColor = spriteColor.RedHighlight;
-									flag6 = true;
+									flag7 = false;
+								}
+								if (flag7)
+								{
+									this.SetAgentHighlight(m, agentNum);
+									if (this.mySpriteColor != spriteColor.RedHighlight || flag6 || this.mustRefreshColor)
+									{
+										agentSpriteListH3[m].color = Color.red;
+										this.mySpriteColor = spriteColor.RedHighlight;
+										flag6 = true;
+									}
 								}
 							}
 						}
@@ -1633,7 +1648,6 @@ public class ObjectSprite : MonoBehaviour
 						{
 							this.flashRepeatedlySequence = 0;
 						}
-						this.flashingRepeatedly = false;
 					}
 					else
 					{

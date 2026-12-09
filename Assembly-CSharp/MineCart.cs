@@ -357,7 +357,7 @@ public class MineCart : ObjectReal
 					{
 						agent.Damage(this);
 						agent.movement.KnockBack(base.gameObject, 200f, this);
-						this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
+						this.gc.audioHandler.Play(agent, "TrainHitAgent");
 						base.StartCoroutine(this.RecentlyHit(agent));
 					}
 				}
@@ -371,7 +371,7 @@ public class MineCart : ObjectReal
 				}
 				item.Damage(this);
 				item.movement.KnockBack(base.gameObject, 200f, this);
-				this.gc.audioHandler.Play(item, "BulletHitWall");
+				this.gc.audioHandler.Play(item, "TrainHitItem");
 			}
 		}
 		if (flag)

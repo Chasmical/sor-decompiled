@@ -5603,7 +5603,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (myPlayfieldObject.stateIndicator.curAnim != string.Empty && myPlayfieldObject.stateIndicator.curAnim != "NoAnim" && myIndicator == "DizzyStarsHigh")
+			if (myPlayfieldObject.stateIndicator.curAnim != string.Empty && myPlayfieldObject.stateIndicator.curAnim != "NoAnim" && (myIndicator == "DizzyStarsHigh" || myIndicator == "Electrocuted"))
 			{
 				flag = false;
 			}
@@ -5623,11 +5623,21 @@ public class SpawnerMain : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (!agent.onCamera && !this.gc.multiplayerMode && (myIndicator == "StartBattle" || myIndicator == "Flee"))
+			else if (myIndicator == "Electrocuted" && !agent.electrocuted)
 			{
 				flag = false;
 			}
-			if (myIndicator != null)
+			else if (!agent.onCamera && !this.gc.multiplayerMode && (myIndicator == "StartBattle" || myIndicator == "Flee"))
+			{
+				flag = false;
+			}
+			bool flag2 = true;
+			if (agent.dead && (myIndicator == "StartBattle" || myIndicator == "Flee" || myIndicator == "Search" || myIndicator == "SearchStatic" || myIndicator == "WerewolfAwareness" || myIndicator == "Electrocuted"))
+			{
+				flag = false;
+				flag2 = false;
+			}
+			if (flag2 && myIndicator != null)
 			{
 				if (!(myIndicator == "StartBattle"))
 				{

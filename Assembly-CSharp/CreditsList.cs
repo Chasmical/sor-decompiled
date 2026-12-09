@@ -147,11 +147,33 @@ public class CreditsList : MonoBehaviour
 		text += "\nYulia Vakhrusheva";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("DirectorOfMarketing", "Interface") + "</color>";
 		text += "\nMichael Kuzmin";
-		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("Producer", "Interface") + "</color>";
-		text += "\nKarrie Wnuk";
+		text += "\n\n<color=yellow>Jon Carnage</color>";
+		text += "\nJon Carnage";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("HRAccountingDirector", "Interface") + "</color>";
+		text += "\nAntonio Assenza";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("ExecutiveProducer", "Interface") + "</color>";
+		text += "\nAndrei Podoprigora";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("SeniorProducer", "Interface") + "</color>";
+		text += "\nMike Rafiienko";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("AssociateProducer", "Interface") + "</color>";
 		text += "\nChris Lavina";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("AudioProducer", "Interface") + "</color>";
+		text += "\nRessa Schwarzwald";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("VideoProducer", "Interface") + "</color>";
+		text += "\nIgor Surov";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("PortingProducer", "Interface") + "</color>";
+		text += "\nQuinten Alflen";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("PortingDevelopers", "Interface") + "</color>";
+		text += "\nWytze de Groot";
+		text += "\nNicky van de Groep";
+		text += "\nMarcel Missle";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("CommunityManagers", "Interface") + "</color>";
+		text += "\nKeith Muelas";
+		text += "\nDaniel Lyozov";
+		text += "\nLucas Fernandes";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("QualityAssurance", "Interface") + "</color>";
+		text += "\nEsteban Johnson-Vindiola";
+		text += "\nShe'Bria Heidelberg";
 		text += "\nDiederik Vastenhout";
 		text += "\nFloris Vastenhout";
 		text += "\n\n\n<color=lime>- PlayEveryWare -</color>";
@@ -161,6 +183,7 @@ public class CreditsList : MonoBehaviour
 		text += "\nDominic Laurenti";
 		text += "\nEvan Teichgraeber";
 		text += "\nJason Jorgenson";
+		text += "\nMatthew Endsley";
 		text += "\nRyan Meyer";
 		text += "\nThomas O'Connor";
 		bool flag = false;
@@ -192,6 +215,9 @@ public class CreditsList : MonoBehaviour
 	private IEnumerator RollCredits2()
 	{
 		yield return null;
+		this.myText.text = this.GetCreditsList();
+		Text text = this.myText;
+		text.text += "\n";
 		this.creditsCanvasGroup.alpha = 0f;
 		this.rollingCredits = true;
 		RectTransform myRectTransform = this.textTr.GetComponent<RectTransform>();
@@ -199,7 +225,7 @@ public class CreditsList : MonoBehaviour
 		{
 			float newY = this.textTr.localPosition.y + this.textSpeed * Time.deltaTime;
 			this.textTr.localPosition = new Vector3(this.textTr.localPosition.x, newY, this.textTr.localPosition.z);
-			if ((myRectTransform.localPosition.y - myRectTransform.sizeDelta.y / 2f > 560f && this.gc.ending.endingState > 0) || !this.gc.loadComplete || this.gc.levelTransitioning)
+			if ((myRectTransform.localPosition.y - myRectTransform.sizeDelta.y / 2f > 540f && this.gc.ending.endingState > 0) || !this.gc.loadComplete || this.gc.levelTransitioning)
 			{
 				this.rollingCredits = false;
 			}

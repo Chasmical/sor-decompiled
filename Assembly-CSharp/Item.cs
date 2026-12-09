@@ -153,6 +153,8 @@ public class Item : PlayfieldObject
 
 	public float timeInLevelAirborne;
 
+	public int justPlayedJumpIntoWater;
+
 	private bool awoken;
 
 	private bool doTempAwake;
@@ -429,6 +431,7 @@ public class Item : PlayfieldObject
 		this.timeSinceSpawn = 0f;
 		this.noJump = false;
 		this.timeInLevelAirborne = 0f;
+		this.justPlayedJumpIntoWater = 0;
 		this.tr.parent = this.gc.spawnerMain.itemTransform;
 		base.name = string.Concat(new object[] { this.itemName, " (", this.UID, ")" });
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
@@ -455,14 +458,14 @@ public class Item : PlayfieldObject
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_020A;
+				goto IL_0211;
 			}
 		}
 		component.radius = 0.16f;
 		component.offset = new Vector2(0f, 0f);
 		component2.radius = 0.32f;
 		component2.offset = new Vector2(0f, 0f);
-		IL_020A:
+		IL_0211:
 		this.FakeStart();
 	}
 
@@ -563,7 +566,7 @@ public class Item : PlayfieldObject
 
 	private void OnEnable()
 	{
-		if (!this.gc.serverPlayer)
+		if (!this.gc.serverPlayer && base.CompareTag("Item"))
 		{
 			this.DoEnable();
 		}
@@ -693,6 +696,7 @@ public class Item : PlayfieldObject
 			this.timeSinceSpawn = 0f;
 			this.noJump = false;
 			this.timeInLevelAirborne = 0f;
+			this.justPlayedJumpIntoWater = 0;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -874,7 +878,7 @@ public class Item : PlayfieldObject
 				{
 					this.SetCantPickUp(true);
 				}
-				if (this.invItem.invItemName == "Money" || this.invItem.isWeapon)
+				if ((this.invItem.invItemName == "Money" || this.invItem.isWeapon) && this.go.activeSelf)
 				{
 					base.StartCoroutine(this.DetermineIfOnList());
 				}
@@ -2474,7 +2478,16 @@ public class Item : PlayfieldObject
 		}
 		if (!this.isWreckage)
 		{
-			this.gc.audioHandler.Play(this, "JumpIntoWater");
+			if (this.justPlayedJumpIntoWater == 0)
+			{
+				this.gc.audioHandler.Play(this, "JumpIntoWater");
+				this.justPlayedJumpIntoWater = 2;
+				base.StartCoroutine(this.JustPlayedJumpIntoWater());
+			}
+			else
+			{
+				this.justPlayedJumpIntoWater = 2;
+			}
 		}
 		string itemName = this.itemName;
 		if (itemName != null)
@@ -2494,6 +2507,16 @@ public class Item : PlayfieldObject
 				}
 			}
 		}
+	}
+
+	private IEnumerator JustPlayedJumpIntoWater()
+	{
+		while (this.justPlayedJumpIntoWater > 0)
+		{
+			yield return new WaitForSeconds(0.2f);
+			this.justPlayedJumpIntoWater--;
+		}
+		yield break;
 	}
 
 	private IEnumerator CantExitWater()

@@ -5,6 +5,8 @@ using UnityEngine.Networking;
 
 public class Counter : ObjectReal
 {
+	public bool setFirstSprite;
+
 	public NetworkInstanceId counterAgentID
 	{
 		get
@@ -32,6 +34,7 @@ public class Counter : ObjectReal
 	{
 		base.RevertAllVars();
 		this.counterAgentID = NetworkInstanceId.Invalid;
+		this.setFirstSprite = false;
 	}
 
 	protected override void Awake()
@@ -169,7 +172,44 @@ public class Counter : ObjectReal
 
 	public void SetCounterSprite()
 	{
-		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter"))
+		if (!this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
+		{
+			if (this.spr.CurrentSprite.name == "CounterEW" || this.spr.CurrentSprite.name == "CounterEWEndE" || this.spr.CurrentSprite.name == "CounterEWEndW")
+			{
+				base.SetObjectSprite("CounterEWEndEW");
+				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			}
+			if (this.spr.CurrentSprite.name == "CounterEWEndEWall" || this.spr.CurrentSprite.name == "CounterEWEndWWall")
+			{
+				base.SetObjectSprite("CounterEWEndEWWall");
+				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			}
+			else if (this.spr.CurrentSprite.name == "CounterNS" || this.spr.CurrentSprite.name == "CounterNSEndN" || this.spr.CurrentSprite.name == "CounterNSEndS")
+			{
+				base.SetObjectSprite("CounterNSEndNS");
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectCollider.size = new Vector2(0.36f, 0.12f);
+			}
+			else if (this.spr.CurrentSprite.name == "CounterNSEndNWall" || this.spr.CurrentSprite.name == "CounterNSEndSWall")
+			{
+				base.SetObjectSprite("CounterNSEndNSWall");
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectCollider.size = new Vector2(0.36f, 0.64f);
+			}
+			else
+			{
+				base.SetObjectSprite("CounterEWEndEW");
+				this.objectCollider.offset = new Vector2(0f, 0.02f);
+				this.objectCollider.size = new Vector2(0.64f, 0.12f);
+			}
+			if (this.objectShadowCustom != null)
+			{
+				this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name + "Shadow"));
+			}
+		}
+		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter"))
 		{
 			base.SetObjectSprite("CounterEW");
 			this.objectCollider.offset = new Vector2(0f, 0.02f);
@@ -256,6 +296,18 @@ public class Counter : ObjectReal
 				this.objectCollider.size = new Vector2(0.36f, 0.64f);
 			}
 		}
+		if (this.setFirstSprite || (!this.gc.serverPlayer && this.gc.loadComplete))
+		{
+			if (this.objectShadow != null)
+			{
+				this.objectShadow.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name));
+			}
+			if (this.objectShadowCustom != null)
+			{
+				this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name + "Shadow"));
+			}
+		}
+		this.setFirstSprite = true;
 		base.startingBoxColliderOffset = this.objectCollider.offset;
 		base.startingBoxColliderSize = this.objectCollider.size;
 		this.graphUpdateScene.Apply();
@@ -263,5 +315,32 @@ public class Counter : ObjectReal
 
 	public override void DestroyMe3()
 	{
+		base.StartCoroutine(this.SetCounterSpritesAfterDestroy());
+	}
+
+	private IEnumerator SetCounterSpritesAfterDestroy()
+	{
+		yield return null;
+		GameObject myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter");
+		if (myGo)
+		{
+			myGo.GetComponent<Counter>().SetCounterSprite();
+		}
+		myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter");
+		if (myGo)
+		{
+			myGo.GetComponent<Counter>().SetCounterSprite();
+		}
+		myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter");
+		if (myGo)
+		{
+			myGo.GetComponent<Counter>().SetCounterSprite();
+		}
+		myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter");
+		if (myGo)
+		{
+			myGo.GetComponent<Counter>().SetCounterSprite();
+		}
+		yield break;
 	}
 }

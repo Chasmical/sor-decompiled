@@ -142,7 +142,7 @@ public class Window : ObjectReal
 			}
 			else
 			{
-				this.tr.GetChild(0).transform.localPosition = Vector3.zero;
+				this.tr.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
 			}
 			if (this.windowMeleeCanPass)
 			{
@@ -190,6 +190,7 @@ public class Window : ObjectReal
 			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.28f, base.transform.position.z);
 			this.spr.SetSprite(this.spr.GetSpriteIdByName("WindowNS"));
 			base.startingObjectSprite = "WindowNS";
+			base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
 		}
 		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffset = 0;
 		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffsetTop = 0;

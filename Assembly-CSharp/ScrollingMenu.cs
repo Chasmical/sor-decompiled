@@ -270,7 +270,7 @@ public class ScrollingMenu : MonoBehaviour
 		this.canPressButtons = true;
 		this.minTraits = 12;
 		this.minRewards = 36;
-		this.upgradeTraitAdjust = 100;
+		this.upgradeTraitAdjust = 75;
 		this.removeTraitAdjust = 150;
 		this.changeTraitRandomAdjustPositiveTrait = 35;
 		this.changeTraitRandomAdjustNegativeTrait = 75;
@@ -1424,7 +1424,7 @@ public class ScrollingMenu : MonoBehaviour
 						for (int i = 0; i < this.gc.sessionDataBig.unlocks.Count; i++)
 						{
 							Unlock unlock2 = this.gc.sessionDataBig.unlocks[i];
-							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num5 && unlock2.specialAbilities[0] == specialAbility && !this.agent.oma.superSpecialAbility)
+							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num5 && unlock2.specialAbilities[0] == specialAbility && !this.agent.oma.superSpecialAbility && this.TraitOK(unlock2))
 							{
 								list2.Add(unlock2);
 								flag2 = true;
@@ -1434,7 +1434,7 @@ public class ScrollingMenu : MonoBehaviour
 								for (int j = 0; j < unlock2.leadingTraits.Count; j++)
 								{
 									string text3 = unlock2.leadingTraits[j];
-									if (this.agent.statusEffects.hasTrait(text3) && !this.agent.oma.superSpecialAbility)
+									if (this.agent.statusEffects.hasTrait(text3) && !this.agent.oma.superSpecialAbility && this.TraitOK(unlock2))
 									{
 										list2.Add(unlock2);
 										flag2 = true;

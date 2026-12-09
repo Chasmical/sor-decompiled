@@ -905,7 +905,7 @@ public class LevelFeelings : MonoBehaviour
 			{
 				agentType = "Soldier";
 				investigatePos = Vector3.zero;
-				if (soldierCount < 20)
+				if (soldierCount < 16)
 				{
 					Agent.gangCount++;
 					for (int m = 0; m < numSoldiers; m++)
@@ -948,7 +948,7 @@ public class LevelFeelings : MonoBehaviour
 				}
 			}
 			yield return null;
-			if (requiredQuestsExist && opponentCount < 20)
+			if (requiredQuestsExist && opponentCount < 16)
 			{
 				agentType = "Cannibal";
 				investigatePos = Vector3.zero;
@@ -1014,7 +1014,7 @@ public class LevelFeelings : MonoBehaviour
 					agent3.Jump();
 				}
 			}
-			yield return new WaitForSeconds((float)global::UnityEngine.Random.Range(4, 6));
+			yield return new WaitForSeconds((float)global::UnityEngine.Random.Range(6, 8));
 		}
 		yield break;
 	}

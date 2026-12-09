@@ -41,7 +41,7 @@ public class GoalCuriousObject : Goal
 	public override void Process()
 	{
 		base.Process();
-		if (this.gc.timeSinceLoad < 1f)
+		if (this.gc.timeSinceLoad < 2f)
 		{
 			return;
 		}

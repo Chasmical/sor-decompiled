@@ -1487,7 +1487,14 @@ public class Gun : MonoBehaviour
 			}
 			else if (invItem.itemType == "WeaponThrown")
 			{
-				Item item = this.agent.inventory.ThrowWeapon(true, specialAbility, 0f, string.Empty);
+				try
+				{
+					Item item = this.agent.inventory.ThrowWeapon(true, specialAbility, 0f, string.Empty);
+				}
+				catch
+				{
+					this.agent.inventory.EquipWeapon(this.agent.inventory.fist, false);
+				}
 				if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 				{
 					this.agent.statusEffects.RemoveInvisibleLimited();

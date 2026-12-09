@@ -40,7 +40,7 @@ public class Unlocks : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.gangbangerUnlockAmount = 10;
 		this.gravestoneUnlockAmount = 20;
-		this.fireUnlockAmount = 10;
+		this.fireUnlockAmount = 5;
 		this.bartenderUnlockAmount = 10;
 		this.slavemasterUnlockAmount = 4;
 		this.werewolfUnlockAmount = 10;

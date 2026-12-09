@@ -489,6 +489,15 @@ public class Explosion : PlayfieldObject
 						flag = false;
 						break;
 					}
+					if (collider2D.CompareTag("Wall"))
+					{
+						TileData tileData = this.gc.tileInfo.GetTileData(collider2D.transform.position);
+						if (tileData.wallMaterial != wallMaterialType.Wood)
+						{
+							flag = false;
+							break;
+						}
+					}
 				}
 				if (flag)
 				{
