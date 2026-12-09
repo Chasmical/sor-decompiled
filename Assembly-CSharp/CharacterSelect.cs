@@ -2445,7 +2445,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else if ((this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.objectMultExtraVars.superSpecialAbility) || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "UpperCruster")
 			{
-				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=magenta>- " + this.gc.nameDB.GetName("SuperSpecialAbility", "Interface") + " -</color>";
+				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=magenta>" + this.gc.nameDB.GetName("SuperSpecialAbility", "Interface") + "</color>";
 				string text22 = this.dummyAgent.agentName;
 				if (text22 == "Cop2")
 				{

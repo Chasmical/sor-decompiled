@@ -5038,7 +5038,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
@@ -5066,7 +5066,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
@@ -5097,7 +5097,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
@@ -5124,7 +5124,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "Athlete":
 					if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
@@ -5217,7 +5217,7 @@ public class Quests : MonoBehaviour
 						Debug.Log("Jock Object: " + myObject);
 						return true;
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "Soldier":
 					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && !myObject.hasOptionalQuest)
 					{
@@ -5245,7 +5245,7 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
@@ -5309,7 +5309,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				}
 				case "Assassin":
 					if (myObject.isAgent)
@@ -5371,7 +5371,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "Scientist":
 					if (myObject.objectName == "Crate")
 					{
@@ -5391,7 +5391,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				case "Firefighter":
 				{
 					List<Agent> list5 = new List<Agent>();
@@ -5433,7 +5433,7 @@ public class Quests : MonoBehaviour
 						if (this.gc.levelTheme != 5)
 						{
 							agent.needArsonist = 1;
-							agent.arsonistAppearance = (float)global::UnityEngine.Random.Range(10, 150);
+							agent.arsonistAppearance = (float)global::UnityEngine.Random.Range(10, 120);
 						}
 						this.gc.loadLevel.setArsonist = true;
 					}
@@ -5445,10 +5445,10 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10DB;
+					goto IL_10D8;
 				}
 
-					goto IL_10DB;
+					goto IL_10D8;
 				}
 				if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
 				{
@@ -5456,7 +5456,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_10DB:;
+			IL_10D8:;
 		}
 		return false;
 	}

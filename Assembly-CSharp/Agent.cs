@@ -9585,7 +9585,7 @@ public class Agent : PlayfieldObject
 						{
 							Agent agent = this.gc.activeBrainAgentList[i];
 							relStatus relCode = agent.relationships.GetRelCode(this);
-							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count > 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
+							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count == 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
 							{
 								list.Add(agent);
 							}
@@ -9596,7 +9596,7 @@ public class Agent : PlayfieldObject
 							Agent agent2 = list[num];
 							agent2.arsonist = true;
 							this.needArsonist++;
-							this.arsonistAppearance = (float)global::UnityEngine.Random.Range(10, 90);
+							this.arsonistAppearance = (float)global::UnityEngine.Random.Range(30, 90);
 							this.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
 							if (!this.gc.quests.bigQuestObjectList.Contains(agent2))
 							{

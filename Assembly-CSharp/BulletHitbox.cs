@@ -963,6 +963,10 @@ public class BulletHitbox : MonoBehaviour
 							{
 								flag8 = false;
 							}
+							if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
+							{
+								flag8 = false;
+							}
 							if (flag8)
 							{
 								this.DestroyBullet(hitObject);

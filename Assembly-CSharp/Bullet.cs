@@ -551,6 +551,10 @@ public class Bullet : PlayfieldObject
 				{
 					flag = false;
 				}
+				if (this.bulletType == bulletStatus.FireExtinguisher || this.bulletType == bulletStatus.Water || this.bulletType == bulletStatus.Water2)
+				{
+					flag = false;
+				}
 				if (objectReal.bulletsCanPass)
 				{
 					flag = false;

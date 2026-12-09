@@ -16,6 +16,7 @@ public class Podium : ObjectReal
 		this.customShadow = true;
 		this.importantToClient = true;
 		this.noMetallicSound = true;
+		this.collidersDontDisappear = true;
 	}
 
 	public override void RevertAllVars()
