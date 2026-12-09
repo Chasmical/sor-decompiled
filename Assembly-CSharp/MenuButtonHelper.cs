@@ -55,6 +55,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public string myMatchPort;
 
+	public string myCustomContent;
+
 	public bool isRed;
 
 	public ScrollingMenu scrollingMenu;
@@ -78,6 +80,12 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 	public string scrollingButtonLevelFeeling;
 
 	public bool isCharacterCreation;
+
+	public bool downloadsDir;
+
+	public CampaignData campaignData;
+
+	public ChunkPackData chunkPackData;
 
 	private Coroutine FindPingCoroutine;
 
@@ -247,17 +255,29 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			if (this.gc.usingGalaxy)
 			{
-				this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version"));
+				this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version"), this.myCustomContent);
 			}
 			else
 			{
-				this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
+				this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent);
 			}
 		}
 		else
 		{
-			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
+			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent);
 		}
+	}
+
+	public void PressedLoadCampaign()
+	{
+		CampaignData campaignData = this.gc.menuGUI.LoadFileCampaign(base.transform.Find("CampaignName").GetComponent<Text>().text, this.downloadsDir);
+		this.gc.menuGUI.PressedLoadCampaignReal(campaignData);
+	}
+
+	public void PressedLoadChunkPack()
+	{
+		ChunkPackData chunkPackData = this.gc.menuGUI.LoadFileChunkPack(base.transform.Find("ChunkPackName").GetComponent<Text>().text, this.downloadsDir);
+		this.gc.menuGUI.PressedLoadChunkPackReal(chunkPackData);
 	}
 
 	public void ChangeLanguage()
@@ -380,6 +400,22 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 				this.myText.text = string.Empty;
 			}
 		}
+		else if (base.name == "MultCustomContentMenuButton")
+		{
+			if (!this.gc.allowLevelEditor)
+			{
+				Text text = this.myText;
+				text.text = text.text + " (" + this.gc.nameDB.GetName("Soon", "Interface") + ")";
+			}
+			else if (this.gc.sessionDataBig.multCampaignData != null || this.gc.sessionDataBig.multChunkPackData != null)
+			{
+				this.myText.text = this.gc.nameDB.GetName("RemoveCustomContent", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName("MultCustomContentMenuButton", "Interface");
+			}
+		}
 		else if (base.name == "HomeBaseButton" && this.gc.freeVersion)
 		{
 			this.myText.text = this.gc.nameDB.GetName("HomeBaseButton", "Interface") + " (" + this.gc.nameDB.GetName("SteamOnly", "Interface") + ")";
@@ -490,6 +526,15 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			else
 			{
 				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "CustomContentMenuButton")
+		{
+			this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			if (!this.gc.allowLevelEditor)
+			{
+				Text text2 = this.myText;
+				text2.text = text2.text + " (" + this.gc.nameDB.GetName("Soon", "Interface") + ")";
 			}
 		}
 		else if (base.name == "EnglishButton")

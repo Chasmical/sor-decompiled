@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
 using Galaxy.Api;
 using Steamworks;
 using UnityEngine;
@@ -7,6 +9,18 @@ using UnityEngine;
 public class SteamGog : MonoBehaviour
 {
 	public GameController gc;
+
+	protected Callback<ItemInstalled_t> Callback_ItemInstalled;
+
+	private CallResult<CreateItemResult_t> Callresult_createItemResult;
+
+	private CallResult<SubmitItemUpdateResult_t> Callresult_submitItemUpdateResult;
+
+	public PublishedFileId_t myFileId;
+
+	private UGCUpdateHandle_t ugcUpdateHandle;
+
+	public bool startedWorkshopHandlers;
 
 	private void Awake()
 	{
@@ -376,5 +390,302 @@ public class SteamGog : MonoBehaviour
 				Debug.LogWarning(string.Concat(new object[] { "Could not write file ", absoluteInputPath, " to local storage for reason: ", error }));
 			}
 		}
+	}
+
+	public void OnEnable()
+	{
+		this.Callback_ItemInstalled = Callback<ItemInstalled_t>.Create(new Callback<ItemInstalled_t>.DispatchDelegate(this.OnItemInstalled));
+		this.Callresult_createItemResult = CallResult<CreateItemResult_t>.Create(new CallResult<CreateItemResult_t>.APIDispatchDelegate(this.OnCreateItemResult));
+		this.Callresult_submitItemUpdateResult = CallResult<SubmitItemUpdateResult_t>.Create(new CallResult<SubmitItemUpdateResult_t>.APIDispatchDelegate(this.OnSubmitItemUpdateResult));
+	}
+
+	public void CreateItem()
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
+		{
+			if (!this.startedWorkshopHandlers)
+			{
+				this.startedWorkshopHandlers = true;
+			}
+			AppId_t appId_t = default(AppId_t);
+			appId_t.m_AppId = 512900U;
+			Debug.LogError("CREATEITEM");
+			SteamAPICall_t steamAPICall_t = SteamUGC.CreateItem(appId_t, EWorkshopFileType.k_EWorkshopFileTypeFirst);
+			this.Callresult_createItemResult.Set(steamAPICall_t, null);
+		}
+		else
+		{
+			this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
+		}
+	}
+
+	private void OnCreateItemResult(CreateItemResult_t result, bool bIOFailure)
+	{
+		if (result.m_eResult == EResult.k_EResultOK)
+		{
+			Debug.LogError("Item created -- SUCCESS!");
+			this.myFileId = result.m_nPublishedFileId;
+			if (result.m_bUserNeedsToAcceptWorkshopLegalAgreement)
+			{
+				Debug.LogError("m_bUserNeedsToAcceptWorkshopLegalAgreement FALSE");
+				this.gc.levelEditor.WorkshopFail("NeedWorkshopAgreeTos");
+			}
+			else
+			{
+				Debug.LogError("m_bUserNeedsToAcceptWorkshopLegalAgreement TRUE");
+				this.gc.levelEditor.curPublishedFileID = this.myFileId;
+				if (this.gc.levelEditor.campaignMode)
+				{
+					this.gc.levelEditor.SaveCampaign(true);
+				}
+				else if (this.gc.levelEditor.chunkPacksMode)
+				{
+					this.gc.levelEditor.SaveChunkPack();
+				}
+				this.gc.levelEditor.SubmitWorkshopContent2();
+			}
+		}
+		else
+		{
+			Debug.LogError("Item created -- failure ...");
+			this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+		}
+	}
+
+	public void StartItemUpdate()
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
+		{
+			if (this.myFileId != PublishedFileId_t.Invalid)
+			{
+				this.ugcUpdateHandle = SteamUGC.StartItemUpdate(new AppId_t
+				{
+					m_AppId = 512900U
+				}, this.myFileId);
+				this.gc.levelEditor.SubmitWorkshopContent3();
+			}
+			else
+			{
+				this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+			}
+		}
+		else
+		{
+			this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
+		}
+	}
+
+	public void SubmitItemUpdate()
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			SteamAPICall_t steamAPICall_t = SteamUGC.SubmitItemUpdate(this.ugcUpdateHandle, string.Empty);
+			this.Callresult_submitItemUpdateResult.Set(steamAPICall_t, null);
+		}
+	}
+
+	private void OnSubmitItemUpdateResult(SubmitItemUpdateResult_t result, bool bIOFailure)
+	{
+		if (result.m_eResult == EResult.k_EResultOK)
+		{
+			Debug.LogError("Item submitted -- SUCCESS!");
+			this.gc.levelEditor.FinishedWorkshopSubmit();
+		}
+		else
+		{
+			Debug.LogError("Item submitted -- failure ...");
+			this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+		}
+	}
+
+	public void GetItemUpdateProgress()
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			ulong num = 0UL;
+			ulong num2 = 0UL;
+			SteamUGC.GetItemUpdateProgress(this.ugcUpdateHandle, out num, out num2);
+		}
+	}
+
+	public void SetItemTitle(string myTitle)
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			SteamUGC.SetItemTitle(this.ugcUpdateHandle, myTitle);
+		}
+	}
+
+	public void SetItemDescription(string myDescription)
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			SteamUGC.SetItemDescription(this.ugcUpdateHandle, myDescription);
+		}
+	}
+
+	public void SetItemUpdateLanguage(string myLanguage)
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			SteamUGC.SetItemUpdateLanguage(this.ugcUpdateHandle, myLanguage);
+		}
+	}
+
+	public void SetItemTags(string myTag)
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			List<string> list = new List<string>();
+			list.Add(myTag);
+			SteamUGC.SetItemTags(this.ugcUpdateHandle, list);
+		}
+	}
+
+	public void SetItemContent(string myFolder)
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			SteamUGC.SetItemContent(this.ugcUpdateHandle, myFolder);
+		}
+	}
+
+	public void SetItemPreview(string myPreviewFile)
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			SteamUGC.SetItemPreview(this.ugcUpdateHandle, myPreviewFile);
+		}
+	}
+
+	public void SetItemPreviewVideo(string myPreviewVideo)
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
+		{
+			SteamUGC.AddItemPreviewVideo(this.ugcUpdateHandle, myPreviewVideo);
+		}
+	}
+
+	public void OpenWorkshopItemPage()
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
+		{
+			SteamFriends.ActivateGameOverlayToWebPage("steam://url/CommunityFilePage/" + this.myFileId);
+		}
+	}
+
+	public void CopyWorkshopItems()
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
+		{
+			try
+			{
+				uint numSubscribedItems = SteamUGC.GetNumSubscribedItems();
+				PublishedFileId_t[] array = new PublishedFileId_t[numSubscribedItems];
+				SteamUGC.GetSubscribedItems(array, numSubscribedItems);
+				Debug.LogError("Got Workshop Items: " + numSubscribedItems);
+				string text = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				{
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				}
+				foreach (PublishedFileId_t publishedFileId_t in array)
+				{
+					Debug.LogError(publishedFileId_t.m_PublishedFileId + " - " + SteamUGC.GetItemState(publishedFileId_t));
+					ulong num;
+					string text2;
+					uint num2;
+					SteamUGC.GetItemInstallInfo(publishedFileId_t, out num, out text2, 1024U, out num2);
+					Debug.LogError(string.Concat(new object[] { num, " - ", text2, " - ", num2 }));
+					DirectoryInfo directoryInfo = new DirectoryInfo(text2);
+					FileInfo[] files = directoryInfo.GetFiles();
+					if (files.Length > 0)
+					{
+						string text3 = string.Empty;
+						string text4 = "/CampaignDownloads/";
+						foreach (FileInfo fileInfo in files)
+						{
+							if (fileInfo.Name.Contains(".dat"))
+							{
+								text3 = fileInfo.Name;
+								BinaryFormatter binaryFormatter = new BinaryFormatter();
+								FileStream fileStream = fileInfo.OpenRead();
+								try
+								{
+									CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
+								}
+								catch
+								{
+									try
+									{
+										fileStream = fileInfo.OpenRead();
+										text4 = "/ChunkPackDownloads/";
+										ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
+									}
+									catch
+									{
+										text4 = string.Empty;
+									}
+								}
+								fileStream.Close();
+								break;
+							}
+						}
+						if (text4 == string.Empty)
+						{
+							Debug.LogError("Couldn't figure out file type");
+						}
+						else if (text3 == string.Empty)
+						{
+							Debug.LogError("Couldn't find .dat file");
+						}
+						else
+						{
+							text3 = files[0].Name.Replace(".dat", string.Empty);
+							if (!Directory.Exists(text + text4))
+							{
+								Directory.CreateDirectory(text + text4);
+							}
+							string text5 = text + text4 + text3 + "/";
+							if (!Directory.Exists(text5))
+							{
+								Directory.CreateDirectory(text5);
+							}
+							foreach (FileInfo fileInfo2 in files)
+							{
+								bool flag = false;
+								try
+								{
+									flag = File.GetLastWriteTime(text2 + "/" + fileInfo2.Name) == File.GetLastWriteTime(text5 + fileInfo2.Name);
+								}
+								catch
+								{
+								}
+								if (!flag)
+								{
+									File.Copy(text2 + "/" + fileInfo2.Name, text5 + fileInfo2.Name, true);
+									Debug.LogError(string.Concat(new string[] { "Copied ", text2, "/", fileInfo2.Name, " to ", text5, fileInfo2.Name }));
+									Debug.LogError(File.GetLastWriteTime(text2 + "/" + fileInfo2.Name) + " - " + File.GetLastWriteTime(text5 + fileInfo2.Name));
+								}
+								else
+								{
+									Debug.LogError(string.Concat(new string[] { "Files Match: ", text2, "/", fileInfo2.Name, " and ", text5, fileInfo2.Name }));
+								}
+							}
+						}
+					}
+				}
+				this.gc.sessionDataBig.copiedWorkshopItems = true;
+			}
+			catch
+			{
+				Debug.LogError("Error: Couldn't Copy Workshop Items");
+			}
+		}
+	}
+
+	private void OnItemInstalled(ItemInstalled_t pCallback)
+	{
+		Debug.LogError(string.Concat(new object[] { "OnItemInstalled: ", pCallback.m_unAppID, " - ", pCallback.m_nPublishedFileId }));
 	}
 }

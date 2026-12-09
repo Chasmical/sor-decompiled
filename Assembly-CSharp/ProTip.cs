@@ -83,7 +83,7 @@ public class ProTip : MonoBehaviour
 		}
 		this.protipOnScreen = true;
 		this.SetupProtips();
-		if ((this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode)
+		if ((this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 		{
 			if (this.gc.sessionDataBig.gameLanguage != string.Empty && this.gc.sessionDataBig.gameLanguage != null && this.gc.sessionDataBig.generatingFloorText == string.Empty && this.gc.consoleVersion)
 			{
@@ -194,7 +194,7 @@ public class ProTip : MonoBehaviour
 		{
 			base.StopCoroutine(this.waitingForHostCoroutine);
 		}
-		if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null))
+		if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null) || this.gc.levelEditing || this.gc.wasLevelEditing)
 		{
 			this.loadAmount += 1f;
 			this.myText.text = this.gc.sessionDataBig.generatingFloorText;
@@ -202,6 +202,10 @@ public class ProTip : MonoBehaviour
 			{
 				Text text = this.myText;
 				text.text += "\n";
+			}
+			if (this.gc.levelEditing || this.gc.wasLevelEditing)
+			{
+				this.myText.text = string.Empty;
 			}
 			if (this.loadTotal == 0f)
 			{
@@ -230,13 +234,18 @@ public class ProTip : MonoBehaviour
 					Text text2 = this.myText;
 					text2.text = text2.text + "\n" + this.gc.nameDB.GetName("WaitingForHost", "Interface");
 				}
-				else
+				else if (this.gc.levelEditing || this.gc.wasLevelEditing)
 				{
 					Text text3 = this.myText;
-					string text4 = text3.text;
-					text3.text = string.Concat(new object[]
+					text3.text = text3.text + (int)(this.loadAmount / this.loadTotal * 100f) + "%";
+				}
+				else
+				{
+					Text text4 = this.myText;
+					string text5 = text4.text;
+					text4.text = string.Concat(new object[]
 					{
-						text4,
+						text5,
 						"\n",
 						(int)(this.loadAmount / this.loadTotal * 100f),
 						"%"
@@ -244,8 +253,8 @@ public class ProTip : MonoBehaviour
 				}
 				if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
 				{
-					Text text5 = this.myText;
-					text5.text = text5.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+					Text text6 = this.myText;
+					text6.text = text6.text + "\n\n" + this.gc.sessionDataBig.proTipText;
 				}
 			}
 		}
@@ -449,16 +458,24 @@ public class ProTip : MonoBehaviour
 					Text text3 = this.myText;
 					text3.text += "\n";
 				}
-				Text text4 = this.myText;
-				text4.text += "\n0%";
+				if (this.gc.levelEditing || this.gc.wasLevelEditing)
+				{
+					Text text4 = this.myText;
+					text4.text += "0%";
+				}
+				else
+				{
+					Text text5 = this.myText;
+					text5.text += "\n0%";
+				}
 			}
-			if (!this.noPercentage)
+			if (!this.noPercentage && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 			{
-				Text text5 = this.myText;
-				text5.text += "\n\n";
+				Text text6 = this.myText;
+				text6.text += "\n\n";
 			}
-			Text text6 = this.myText;
-			text6.text += text2;
+			Text text7 = this.myText;
+			text7.text += text2;
 			this.gc.sessionDataBig.generatingFloorText = text;
 			this.gc.sessionDataBig.proTipText = text2;
 			base.GetComponent<Canvas>().sortingOrder = 9;

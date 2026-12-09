@@ -618,6 +618,11 @@ public class PoolsScene : MonoBehaviour
 				this.poolLoaded = true;
 			}
 		}
+		this.SetupWalls();
+	}
+
+	public void SetupWalls()
+	{
 		this.numWallTypes = 10;
 		this.numWallOffsets = 8;
 		this.bigNumWalls = 100;
@@ -2051,6 +2056,29 @@ public class PoolsScene : MonoBehaviour
 	public void ResetPool()
 	{
 		Vector2 vector = new Vector2(0f, 0.56f);
+		if (this.gc.levelEditing)
+		{
+			IEnumerator enumerator = this.wallsPoolTr.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					global::UnityEngine.Object.Destroy(transform.gameObject);
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+			this.SetupWalls();
+			return;
+		}
 		for (int i = 0; i < this.bigNumWalls; i++)
 		{
 			for (int j = 0; j < this.wallIterator[i]; j++)

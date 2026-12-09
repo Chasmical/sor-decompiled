@@ -937,7 +937,7 @@ public class QuestNotification : MonoBehaviour
 				this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("Ghost", false);
 				this.gc.deadAgentList.Add(this.gc.playerAgentList[j]);
 			}
-			if (this.gc.challenges.Contains("ContinuesMode") && this.gc.serverPlayer)
+			if (this.gc.challenges.Contains("ContinuesMode") && this.gc.serverPlayer && !this.gc.wasLevelEditing)
 			{
 				if ((this.gc.playerAgent.suicided && !this.gc.clock.reachedZero) || this.gc.sessionDataBig.curLevelActual == 1)
 				{
@@ -1148,19 +1148,38 @@ public class QuestNotification : MonoBehaviour
 						")"
 					});
 				}
+				else if (this.gc.wasLevelEditing)
+				{
+					this.extraText.text = "E - " + this.gc.nameDB.GetName("TryAgain", "Interface") + "\nQ - " + this.gc.nameDB.GetName("Editor", "Interface");
+				}
 				else if (this.continues > 0)
 				{
 					if (this.gc.serverPlayer)
 					{
-						this.extraText.text = string.Concat(new object[]
+						if (this.gc.customCampaign)
 						{
-							"E - ",
-							this.gc.nameDB.GetName("Continue", "Interface"),
-							" x",
-							this.continues,
-							"\nQ - ",
-							this.gc.nameDB.GetName("HomeBase", "Interface")
-						});
+							this.extraText.text = string.Concat(new object[]
+							{
+								"E - ",
+								this.gc.nameDB.GetName("Continue", "Interface"),
+								" x",
+								this.continues,
+								"\nQ - ",
+								this.gc.nameDB.GetName("Menu", "Interface")
+							});
+						}
+						else
+						{
+							this.extraText.text = string.Concat(new object[]
+							{
+								"E - ",
+								this.gc.nameDB.GetName("Continue", "Interface"),
+								" x",
+								this.continues,
+								"\nQ - ",
+								this.gc.nameDB.GetName("HomeBase", "Interface")
+							});
+						}
 					}
 					else
 					{
@@ -1172,6 +1191,17 @@ public class QuestNotification : MonoBehaviour
 							"\n",
 							this.gc.nameDB.GetName("WaitingForHost", "Interface")
 						});
+					}
+				}
+				else if (this.gc.customCampaign)
+				{
+					if (this.gc.usingCustomCampaignCharacters)
+					{
+						this.extraText.text = "E - " + this.gc.nameDB.GetName("TryAgain", "Interface") + "\nQ - " + this.gc.nameDB.GetName("Menu", "Interface");
+					}
+					else
+					{
+						this.extraText.text = "E - " + this.gc.nameDB.GetName("QuickRestart", "Interface") + "\nQ - " + this.gc.nameDB.GetName("Menu", "Interface");
 					}
 				}
 				else if (this.gc.serverPlayer)
@@ -1187,7 +1217,7 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.extraText.gameObject.SetActive(false);
 				this.extraTextGamepad.gameObject.SetActive(true);
-				if (this.gc.sessionDataBig.dailyRun)
+				if (this.gc.sessionDataBig.dailyRun || this.gc.wasLevelEditing)
 				{
 					this.extraTextGamepad1.text = this.gc.nameDB.GetName("TryAgain", "Interface");
 				}
@@ -1216,6 +1246,10 @@ public class QuestNotification : MonoBehaviour
 						this.extraTextGamepadImage1.gameObject.SetActive(false);
 					}
 				}
+				else if (this.gc.customCampaign)
+				{
+					this.extraTextGamepad1.text = this.gc.nameDB.GetName("TryAgain", "Interface");
+				}
 				else
 				{
 					this.extraTextGamepad1.text = this.gc.nameDB.GetName("QuickRestart", "Interface");
@@ -1239,7 +1273,14 @@ public class QuestNotification : MonoBehaviour
 				}
 				else if (this.gc.serverPlayer)
 				{
-					this.extraTextGamepad2.text = this.gc.nameDB.GetName("HomeBase", "Interface");
+					if (this.gc.customCampaign)
+					{
+						this.extraTextGamepad2.text = this.gc.nameDB.GetName("Menu", "Interface");
+					}
+					else
+					{
+						this.extraTextGamepad2.text = this.gc.nameDB.GetName("HomeBase", "Interface");
+					}
 				}
 				else
 				{

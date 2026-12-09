@@ -39,6 +39,10 @@ public class SessionData : MonoBehaviour
 
 	public bool[] shapeShifter;
 
+	public bool[] electronic;
+
+	public bool[] bodyGuarded;
+
 	public bool[] inhuman;
 
 	public bool[] beast;
@@ -112,6 +116,8 @@ public class SessionData : MonoBehaviour
 	public int[] employerNum;
 
 	public int[] debtAmount;
+
+	public int[] revenueAmount;
 
 	public int[] investment;
 
@@ -259,6 +265,8 @@ public class SessionData : MonoBehaviour
 
 	public string nextLevelFeeling;
 
+	public bool nextLevelExtraCops;
+
 	public bool charactersExceed;
 
 	public bool didCanalHoles;
@@ -293,6 +301,8 @@ public class SessionData : MonoBehaviour
 			this.zombified = new bool[30];
 			this.loud = new bool[30];
 			this.shapeShifter = new bool[30];
+			this.electronic = new bool[30];
+			this.bodyGuarded = new bool[30];
 			this.inhuman = new bool[30];
 			this.beast = new bool[30];
 			this.enforcer = new bool[30];
@@ -330,6 +340,7 @@ public class SessionData : MonoBehaviour
 			this.critChance = new int[30];
 			this.employerNum = new int[30];
 			this.debtAmount = new int[30];
+			this.revenueAmount = new int[30];
 			this.investment = new int[30];
 			this.specialAbilityCount = new int[30];
 			this.levelsGained = new int[30];
@@ -593,6 +604,20 @@ public class SessionData : MonoBehaviour
 		this.zombified[playerNum] = agent.zombified;
 		this.loud[playerNum] = agent.loud;
 		this.shapeShifter[playerNum] = agent.shapeShifter;
+		try
+		{
+			this.electronic[playerNum] = agent.electronic;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.bodyGuarded[playerNum] = agent.oma.bodyGuarded;
+		}
+		catch
+		{
+		}
 		this.inhuman[playerNum] = agent.inhuman;
 		try
 		{
@@ -1449,6 +1474,10 @@ public class SessionData : MonoBehaviour
 			{
 				myAgent.AddMoneyAtPlayerStart();
 			}
+			if (myAgent.statusEffects.hasStatusEffect("Revenue") && ((myAgent.isPlayer != 0 && myAgent.localPlayer) || (gameController.serverPlayer && myAgent.isPlayer == 0)))
+			{
+				myAgent.AddRevenueAtPlayerStart();
+			}
 		}
 		catch
 		{
@@ -1678,6 +1707,20 @@ public class SessionData : MonoBehaviour
 				myAgent.zombified = this.zombified[playerNum];
 				myAgent.loud = this.loud[playerNum];
 				myAgent.shapeShifter = this.shapeShifter[playerNum];
+				try
+				{
+					myAgent.electronic = this.electronic[playerNum];
+				}
+				catch
+				{
+				}
+				try
+				{
+					myAgent.oma.bodyGuarded = this.bodyGuarded[playerNum];
+				}
+				catch
+				{
+				}
 				myAgent.inhuman = this.inhuman[playerNum];
 				try
 				{
@@ -1821,6 +1864,18 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
+			if (myAgent.statusEffects.hasTrait("RollerSkates") || myAgent.statusEffects.hasTrait("RollerSkates2"))
+			{
+				myAgent.movement.SetPhysics("Normal");
+				myAgent.GetComponent<CircleCollider2D>().sharedMaterial = myAgent.movement.bouncyLightPhysics;
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 6.5");
+		}
+		try
+		{
 			if (myAgent.isPlayer > 0 || myAgent.playerColor != 0)
 			{
 				if (myAgent.localPlayer)
@@ -1845,7 +1900,7 @@ public class SessionData : MonoBehaviour
 				if (myAgent.statusEffects.hasStatusEffect("InDebt"))
 				{
 					myAgent.statusEffects.RemoveStatusEffect("InDebt");
-					myAgent.statusEffects.AddStatusEffect("InDebt2");
+					myAgent.statusEffects.AddStatusEffect("InDebt2", false);
 					if (myAgent.localPlayer)
 					{
 						myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
@@ -1854,10 +1909,30 @@ public class SessionData : MonoBehaviour
 				else if (myAgent.statusEffects.hasStatusEffect("InDebt2"))
 				{
 					myAgent.statusEffects.RemoveStatusEffect("InDebt2");
-					myAgent.statusEffects.AddStatusEffect("InDebt3");
+					myAgent.statusEffects.AddStatusEffect("InDebt3", false);
 					if (myAgent.localPlayer)
 					{
 						myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
+					}
+				}
+				if (myAgent.statusEffects.hasTrait("MustPayCops"))
+				{
+					if (myAgent.statusEffects.hasStatusEffect("OweCops1"))
+					{
+						myAgent.statusEffects.RemoveStatusEffect("OweCops1");
+						myAgent.statusEffects.AddStatusEffect("OweCops2", false);
+						if (myAgent.localPlayer)
+						{
+							myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
+						}
+					}
+					else if (!myAgent.statusEffects.hasStatusEffect("OweCops2"))
+					{
+						myAgent.statusEffects.AddStatusEffect("OweCops1", false);
+						if (myAgent.localPlayer)
+						{
+							myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
+						}
 					}
 				}
 			}
@@ -1878,7 +1953,7 @@ public class SessionData : MonoBehaviour
 			myAgent.objectSprite.agentColorDirty = true;
 			myAgent.agentHitboxScript.MustRefresh();
 		}
-		if (myAgent.oma.superSpecialAbility && gc.levelTheme == 5)
+		if (myAgent.oma.superSpecialAbility && gc.loadLevel.LevelContainsMayor())
 		{
 			string text = myAgent.agentName;
 			switch (text)
@@ -2011,6 +2086,7 @@ public class SessionData : MonoBehaviour
 			{
 				this.debtAmount[i] = 0;
 				this.investment[i] = 0;
+				this.revenueAmount[i] = 0;
 			}
 			catch
 			{
@@ -2129,6 +2205,13 @@ public class SessionData : MonoBehaviour
 		this.debtAmount[i] = 0;
 		try
 		{
+			this.revenueAmount[i] = 0;
+		}
+		catch
+		{
+		}
+		try
+		{
 			this.investment[i] = 0;
 		}
 		catch
@@ -2179,6 +2262,20 @@ public class SessionData : MonoBehaviour
 		this.zombified[i] = false;
 		this.loud[i] = false;
 		this.shapeShifter[i] = false;
+		try
+		{
+			this.electronic[i] = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.bodyGuarded[i] = false;
+		}
+		catch
+		{
+		}
 		this.inhuman[i] = false;
 		try
 		{
@@ -2242,6 +2339,13 @@ public class SessionData : MonoBehaviour
 		this.debtAmount[i] = 0;
 		try
 		{
+			this.revenueAmount[i] = 0;
+		}
+		catch
+		{
+		}
+		try
+		{
 			this.specialAbilityCount[i] = 0;
 		}
 		catch
@@ -2271,6 +2375,13 @@ public class SessionData : MonoBehaviour
 			try
 			{
 				this.debtAmount[i - 1] = 0;
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.revenueAmount[i - 1] = 0;
 			}
 			catch
 			{

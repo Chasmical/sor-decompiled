@@ -435,7 +435,7 @@ public class SaveGame : MonoBehaviour
 
 	public void Invalidate(bool isMultiplayer)
 	{
-		if (!this.invalidating && !this.gc.debugMode)
+		if (!this.invalidating && !this.gc.debugMode && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 		{
 			this.invalidating = true;
 			base.StartCoroutine(this.Invalidate2(isMultiplayer));
@@ -699,30 +699,33 @@ public class SaveGame : MonoBehaviour
 
 	public void DepleteContinue()
 	{
-		string text = "SavedGame";
-		if (this.gc.multiplayerMode)
+		if (!this.gc.levelEditing && !this.gc.wasLevelEditing)
 		{
-			text = "SavedGameHost";
-		}
-		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-		if (this.gc.consoleVersion && !this.gc.fakeConsole)
-		{
-			this.gc.consoleFunctions.LoadData(saveSlotText + text, "DepleteContinue", false);
-		}
-		else
-		{
-			string text2 = Application.persistentDataPath;
-			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			string text = "SavedGame";
+			if (this.gc.multiplayerMode)
 			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				text = "SavedGameHost";
 			}
-			if (File.Exists(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" })))
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
-				this.DepleteContinue2(true, null);
+				this.gc.consoleFunctions.LoadData(saveSlotText + text, "DepleteContinue", false);
 			}
 			else
 			{
-				this.DepleteContinue2(false, null);
+				string text2 = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				{
+					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				}
+				if (File.Exists(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" })))
+				{
+					this.DepleteContinue2(true, null);
+				}
+				else
+				{
+					this.DepleteContinue2(false, null);
+				}
 			}
 		}
 	}
@@ -785,7 +788,7 @@ public class SaveGame : MonoBehaviour
 
 	public void Save()
 	{
-		if ((this.gc.serverPlayer || !this.gc.serverPlayer) && !this.gc.debugMode)
+		if ((this.gc.serverPlayer || !this.gc.serverPlayer) && !this.gc.debugMode && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 		{
 			try
 			{
@@ -854,6 +857,20 @@ public class SaveGame : MonoBehaviour
 					saveGameData.zombified = this.gc.sessionData.zombified;
 					saveGameData.loud = this.gc.sessionData.loud;
 					saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
+					try
+					{
+						saveGameData.electronic = this.gc.sessionData.electronic;
+					}
+					catch
+					{
+					}
+					try
+					{
+						saveGameData.bodyGuarded = this.gc.sessionData.bodyGuarded;
+					}
+					catch
+					{
+					}
 					saveGameData.inhuman = this.gc.sessionData.inhuman;
 					try
 					{
@@ -920,6 +937,13 @@ public class SaveGame : MonoBehaviour
 					saveGameData.critChance = this.gc.sessionData.critChance;
 					saveGameData.employerNum = this.gc.sessionData.employerNum;
 					saveGameData.debtAmount = this.gc.sessionData.debtAmount;
+					try
+					{
+						saveGameData.revenueAmount = this.gc.sessionData.revenueAmount;
+					}
+					catch
+					{
+					}
 					try
 					{
 						saveGameData.investment = this.gc.sessionData.investment;
@@ -1201,6 +1225,53 @@ public class SaveGame : MonoBehaviour
 					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 					saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
 					saveGameData.levelTheme = this.gc.levelTheme;
+					try
+					{
+						saveGameData.useCustomLevelChunks = this.gc.sessionDataBig.useCustomLevelChunks;
+					}
+					catch
+					{
+					}
+					if (this.gc.customCampaign)
+					{
+						try
+						{
+							saveGameData.campaignName = this.gc.loadLevel.customCampaign.campaignName;
+						}
+						catch
+						{
+						}
+					}
+					else
+					{
+						try
+						{
+							saveGameData.campaignName = string.Empty;
+						}
+						catch
+						{
+						}
+					}
+					if (this.gc.sessionDataBig.useCustomLevelChunks)
+					{
+						try
+						{
+							saveGameData.chunkPackName = this.gc.loadLevel.chunkPack.chunkPackName;
+						}
+						catch
+						{
+						}
+					}
+					else
+					{
+						try
+						{
+							saveGameData.chunkPackName = string.Empty;
+						}
+						catch
+						{
+						}
+					}
 					saveGameData.continues = this.gc.sessionData.continues;
 					string text3 = "SavedGame";
 					if (this.gc.multiplayerMode)
@@ -1367,6 +1438,20 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.zombified = saveGameData.zombified;
 				this.gc.sessionData.loud = saveGameData.loud;
 				this.gc.sessionData.shapeShifter = saveGameData.shapeShifter;
+				try
+				{
+					this.gc.sessionData.electronic = saveGameData.electronic;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.bodyGuarded = saveGameData.bodyGuarded;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.inhuman = saveGameData.inhuman;
 				try
 				{
@@ -1439,6 +1524,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.critChance = saveGameData.critChance;
 				this.gc.sessionData.employerNum = saveGameData.employerNum;
 				this.gc.sessionData.debtAmount = saveGameData.debtAmount;
+				try
+				{
+					this.gc.sessionData.revenueAmount = saveGameData.revenueAmount;
+				}
+				catch
+				{
+				}
 				try
 				{
 					this.gc.sessionData.investment = saveGameData.investment;
@@ -1726,6 +1818,82 @@ public class SaveGame : MonoBehaviour
 				}
 				this.gc.sessionData.didCanalHoles = saveGameData.didCanalHoles;
 				this.gc.sessionData.levelTheme = saveGameData.levelTheme;
+				try
+				{
+					this.gc.sessionDataBig.useCustomLevelChunks = saveGameData.useCustomLevelChunks;
+				}
+				catch
+				{
+				}
+				try
+				{
+					if (saveGameData.campaignName != string.Empty && saveGameData.campaignName != null)
+					{
+						this.gc.customLevel = true;
+						this.gc.customCampaign = true;
+						string text5 = Application.persistentDataPath;
+						if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+						{
+							text5 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+						}
+						if (File.Exists(string.Concat(new string[] { text5, "/Campaigns/", saveGameData.campaignName, "/", saveGameData.campaignName, ".dat" })))
+						{
+							BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+							FileStream fileStream2 = File.Open(string.Concat(new string[] { text5, "/Campaigns/", saveGameData.campaignName, "/", saveGameData.campaignName, ".dat" }), FileMode.Open);
+							CampaignData campaignData = (CampaignData)binaryFormatter2.Deserialize(fileStream2);
+							fileStream2.Close();
+							this.gc.loadLevel.customCampaign = campaignData;
+							if (isMultiplayer)
+							{
+								this.gc.sessionDataBig.multCampaignData = campaignData;
+							}
+							Debug.LogError(string.Concat(new object[]
+							{
+								"LOADED CUSTOM CAMPAIGN: ",
+								this.gc.loadLevel.customCampaign.campaignName,
+								" - ",
+								this.gc.loadLevel.customCampaign.levelList.Count
+							}));
+						}
+					}
+				}
+				catch
+				{
+				}
+				try
+				{
+					if (saveGameData.chunkPackName != string.Empty && saveGameData.chunkPackName != null)
+					{
+						this.gc.sessionDataBig.useCustomLevelChunks = true;
+						string text6 = Application.persistentDataPath;
+						if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+						{
+							text6 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+						}
+						if (File.Exists(text6 + "/ChunkPacks/" + saveGameData.chunkPackName + ".dat"))
+						{
+							BinaryFormatter binaryFormatter3 = new BinaryFormatter();
+							FileStream fileStream3 = File.Open(text6 + "/ChunkPacks/" + saveGameData.chunkPackName + ".dat", FileMode.Open);
+							ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter3.Deserialize(fileStream3);
+							fileStream3.Close();
+							this.gc.loadLevel.chunkPack = chunkPackData;
+							if (isMultiplayer)
+							{
+								this.gc.sessionDataBig.multChunkPackData = chunkPackData;
+							}
+							Debug.LogError(string.Concat(new object[]
+							{
+								"LOADED CHUNK PACK: ",
+								this.gc.loadLevel.chunkPack.chunkPackName,
+								" - ",
+								this.gc.loadLevel.chunkPack.chunkList.Count
+							}));
+						}
+					}
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.continues = saveGameData.continues;
 				this.loadedGame = true;
 				this.loadingSavedGame = true;
@@ -1830,6 +1998,7 @@ public class SaveGame : MonoBehaviour
 				" - ",
 				playerColor
 			}));
+			this.gc.sessionDataBig.restoringClientGame = true;
 			this.gc.sessionData.filled[playerColor] = saveGameData.filled[loadedPlayerColor];
 			this.gc.sessionData.agentName[playerColor] = saveGameData.agentName[loadedPlayerColor];
 			this.gc.sessionData.agentOriginalName[playerColor] = saveGameData.agentOriginalName[loadedPlayerColor];
@@ -1843,6 +2012,20 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.zombified[playerColor] = saveGameData.zombified[loadedPlayerColor];
 			this.gc.sessionData.loud[playerColor] = saveGameData.loud[loadedPlayerColor];
 			this.gc.sessionData.shapeShifter[playerColor] = saveGameData.shapeShifter[loadedPlayerColor];
+			try
+			{
+				this.gc.sessionData.electronic[playerColor] = saveGameData.electronic[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.bodyGuarded[playerColor] = saveGameData.bodyGuarded[loadedPlayerColor];
+			}
+			catch
+			{
+			}
 			this.gc.sessionData.inhuman[playerColor] = saveGameData.inhuman[loadedPlayerColor];
 			try
 			{
@@ -2073,6 +2256,13 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.bigQuestStatusTheme = saveGameData.bigQuestStatusTheme;
 			this.gc.sessionData.bigQuestCountGame = saveGameData.bigQuestCountGame;
 			this.gc.sessionData.bigQuestCountTheme = saveGameData.bigQuestCountTheme;
+			try
+			{
+				this.gc.sessionData.revenueAmount = saveGameData.revenueAmount;
+			}
+			catch
+			{
+			}
 			this.gc.sessionData.skinColor[playerColor] = default(Color32);
 			this.gc.sessionData.hairColor[playerColor] = default(Color32);
 			this.gc.sessionData.facialHairColor[playerColor] = default(Color32);

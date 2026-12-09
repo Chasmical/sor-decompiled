@@ -13,11 +13,11 @@ public class ExitPoint : ObjectReal
 		this.gc.exitPoint = this;
 		base.GetComponent<BoxCollider2D>().enabled = false;
 		this.notRealObject = true;
+		this.dontRecycleOrDestroy = true;
 	}
 
 	public override void RevertAllVars()
 	{
-		base.RevertAllVars();
 		base.StopAllCoroutines();
 		this.waitingForEveryoneFourPlayer = false;
 	}
@@ -90,14 +90,34 @@ public class ExitPoint : ObjectReal
 
 	public bool DetermineIfCanExit()
 	{
-		return this.gc.quests.floorComplete || this.gc.debugMode || this.gc.debugControls || this.gc.challenges.Contains("Sandbox") || this.gc.oneTimeVersion;
+		return this.gc.quests.floorComplete || this.gc.debugMode || this.gc.debugControls || this.gc.challenges.Contains("Sandbox") || this.gc.oneTimeVersion || (this.gc.customLevel && this.gc.quests.numQuests == 0);
+	}
+
+	public bool DetermineIfCanBodyguardExit(Agent myAgent)
+	{
+		if (myAgent.statusEffects.hasTrait("Bodyguard"))
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.employer == myAgent && agent.oma.bodyGuarded && (Vector2.Distance(agent.tr.position, myAgent.tr.position) > 5f || agent.dead))
+				{
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	public void TryToExit(Agent myAgent)
 	{
 		if (myAgent.isPlayer > 0 && !myAgent.dead)
 		{
-			if (this.DetermineIfCanExit())
+			if (!this.DetermineIfCanBodyguardExit(myAgent))
+			{
+				myAgent.SayDialogue("ElevatorWontGoUpBodyguard");
+			}
+			else if (this.DetermineIfCanExit())
 			{
 				if (((this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6) || (this.gc.arcadeMode && this.gc.sessionDataBig.curLevel == 15)) && !this.gc.menuGUI.endedGame)
 				{

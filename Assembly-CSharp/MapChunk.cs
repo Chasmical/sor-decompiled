@@ -58,4 +58,6 @@ public class MapChunk
 	public int chunkRotate;
 
 	public bool randomTile;
+
+	public string specificQuest;
 }

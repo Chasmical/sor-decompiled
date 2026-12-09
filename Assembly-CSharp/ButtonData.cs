@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-public class ButtonData
+public class ButtonData : IComparable<ButtonData>
 {
 	public string menuType;
 
@@ -62,4 +62,11 @@ public class ButtonData
 	public LevelData levelData;
 
 	public CampaignData campaignData;
+
+	public ChunkPackData chunkPackData;
+
+	public int CompareTo(ButtonData otherData)
+	{
+		return this.buttonText.CompareTo(otherData.buttonText);
+	}
 }

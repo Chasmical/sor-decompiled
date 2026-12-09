@@ -36,6 +36,10 @@ public class SaveGameData
 
 	public bool[] shapeShifter;
 
+	public bool[] electronic;
+
+	public bool[] bodyGuarded;
+
 	public bool[] inhuman;
 
 	public bool[] beast;
@@ -95,6 +99,8 @@ public class SaveGameData
 	public int[] employerNum;
 
 	public int[] debtAmount;
+
+	public int[] revenueAmount;
 
 	public int[] investment;
 
@@ -251,6 +257,12 @@ public class SaveGameData
 	public bool didCanalHoles;
 
 	public int levelTheme;
+
+	public bool useCustomLevelChunks;
+
+	public string campaignName;
+
+	public string chunkPackName;
 
 	public List<string> loadoutsForMachine1;
 

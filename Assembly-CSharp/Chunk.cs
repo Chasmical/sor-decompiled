@@ -35,6 +35,8 @@ public class Chunk : MonoBehaviour
 
 	public bool quested;
 
+	public string specificQuest;
+
 	public Quest finalQuest;
 
 	public bool chestAdded;

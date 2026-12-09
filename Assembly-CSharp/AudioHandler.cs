@@ -2393,6 +2393,11 @@ public class AudioHandler : MonoBehaviour
 			case "LungePrepare":
 				flag9 = true;
 				break;
+			case "ProtectiveShell":
+				text = "LungePrepare";
+				flag6 = true;
+				flag9 = true;
+				break;
 			case "ZombieSpitCharge":
 				flag9 = true;
 				break;

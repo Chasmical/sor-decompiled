@@ -137,6 +137,7 @@ public class SecurityCam : ObjectReal
 		}
 		this.rotatingCamera = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		this.aimAtObject = true;
 		this.attractAutoAim = true;
@@ -510,9 +511,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map83 == null)
+			if (SecurityCam.<>f__switch$map8D == null)
 			{
-				SecurityCam.<>f__switch$map83 = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map8D = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -528,7 +529,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map83.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map8D.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

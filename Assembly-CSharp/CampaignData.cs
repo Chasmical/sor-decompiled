@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Steamworks;
 
 [Serializable]
 public class CampaignData
@@ -20,5 +21,23 @@ public class CampaignData
 
 	public string character;
 
+	public string character2;
+
+	public string character3;
+
+	public string character4;
+
 	public SaveCharacterData customCharacterData;
+
+	public SaveCharacterData customCharacterData2;
+
+	public SaveCharacterData customCharacterData3;
+
+	public SaveCharacterData customCharacterData4;
+
+	public PublishedFileId_t publishedFileID;
+
+	public string publishedFileName;
+
+	public int versionNum;
 }

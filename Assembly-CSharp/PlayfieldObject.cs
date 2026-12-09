@@ -27,6 +27,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public string objectName2;
 
+	public bool didAwake;
+
 	public bool dirtyObject;
 
 	public bool fakeActive;
@@ -1325,6 +1327,7 @@ public class PlayfieldObject : MonoBehaviour
 
 	protected virtual void Awake()
 	{
+		this.didAwake = true;
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
 		this.objectMult = base.GetComponent<ObjectMult>();
@@ -1447,6 +1450,14 @@ public class PlayfieldObject : MonoBehaviour
 		if (!this.gc.serverPlayer && this.gc.clientControlling)
 		{
 			agent.interactionHelper.clientInteracting = true;
+		}
+		if (agent.localPlayer && (agent.statusEffects.hasTrait("RollerSkates") || agent.statusEffects.hasTrait("RollerSkates2")))
+		{
+			agent.rb.velocity = Vector2.zero;
+		}
+		if (this.playfieldObjectAgent != null && this.gc.serverPlayer && (this.playfieldObjectAgent.movement.curPhysicsType == "Ice" || this.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") || this.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2")))
+		{
+			this.playfieldObjectAgent.rb.velocity = Vector2.zero;
 		}
 	}
 
@@ -2191,6 +2202,10 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				num *= 2f;
 			}
+			if (agent.statusEffects.hasSpecialAbility("ProtectiveShell") && agent.objectMult.chargingSpecialLunge)
+			{
+				num /= 8f;
+			}
 			if (flag2 && flag6)
 			{
 				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2.agentID != agent.agentID)
@@ -2279,6 +2294,10 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					num14++;
 				}
+				else if (equippedArmor2.armorDepletionType == "FireAndEverything")
+				{
+					num14++;
+				}
 			}
 			if (agent.inventory.equippedArmorHead != null && !testOnly && flag6)
 			{
@@ -2292,6 +2311,10 @@ public class PlayfieldObject : MonoBehaviour
 					num14++;
 				}
 				else if (equippedArmorHead2.armorDepletionType == "Fire" && text == "Fire")
+				{
+					num14++;
+				}
+				else if (equippedArmorHead2.armorDepletionType == "FireAndEverything")
 				{
 					num14++;
 				}
@@ -2311,6 +2334,10 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
 				}
+				else if (equippedArmor3.armorDepletionType == "FireAndEverything")
+				{
+					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
+				}
 			}
 			if (agent.inventory.equippedArmorHead != null && !testOnly && flag6)
 			{
@@ -2324,6 +2351,10 @@ public class PlayfieldObject : MonoBehaviour
 					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
 				}
 				else if (equippedArmorHead3.armorDepletionType == "Fire" && text == "Fire")
+				{
+					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
+				}
+				else if (equippedArmorHead3.armorDepletionType == "FireAndEverything")
 				{
 					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
 				}
@@ -2430,10 +2461,6 @@ public class PlayfieldObject : MonoBehaviour
 				else
 				{
 					this.gc.EnforcerAlertAttack(agent2, agent, 7.4f);
-					if (agent2.agentName == "Cop" && agent.isPlayer == 1)
-					{
-						Debug.LogError(string.Concat(new object[] { this, " - ", agent2, " - ", agent2.enforcer }));
-					}
 					if (agent2.ownerID != 0 && relCode3 == relStatus.Hostile)
 					{
 						this.gc.EnforcerAlertAttack(agent, agent2, 7.4f);
@@ -3462,6 +3489,17 @@ public class PlayfieldObject : MonoBehaviour
 							}
 						}
 					}
+					if (agent.isPlayer != 0 && agent.statusEffects.hasTrait("Bodyguard") && this.gc.serverPlayer)
+					{
+						for (int j = 0; j < this.gc.agentList.Count; j++)
+						{
+							Agent agent2 = this.gc.agentList[j];
+							if (agent2.oma.bodyGuarded && agent2.employer == agent)
+							{
+								agent2.DestroyMe();
+							}
+						}
+					}
 					if (agent.isPlayer != 0)
 					{
 						this.gc.playerAgentList.Remove(agent);
@@ -3496,21 +3534,21 @@ public class PlayfieldObject : MonoBehaviour
 					this.DestroyAgentExtras();
 					try
 					{
-						for (int j = 0; j < this.gc.agentList.Count; j++)
+						for (int k = 0; k < this.gc.agentList.Count; k++)
 						{
-							Agent agent2 = this.gc.agentList[j];
-							if (agent2 != agent && agent2 != null)
+							Agent agent3 = this.gc.agentList[k];
+							if (agent3 != agent && agent3 != null)
 							{
-								for (int k = 0; k < agent2.relationships.RelList.Count; k++)
+								for (int l = 0; l < agent3.relationships.RelList.Count; l++)
 								{
-									Relationship relationship = agent2.relationships.RelList[k];
+									Relationship relationship = agent3.relationships.RelList[l];
 									if (relationship.agent == agent)
 									{
-										agent2.relationships.RelList.Remove(relationship);
-										agent2.relationships.hateList.Remove(agent);
-										agent2.relationships.alignedList.Remove(agent);
-										agent2.relationships.loyalList.Remove(agent);
-										agent2.relationships.alignedLoyalList.Remove(agent);
+										agent3.relationships.RelList.Remove(relationship);
+										agent3.relationships.hateList.Remove(agent);
+										agent3.relationships.alignedList.Remove(agent);
+										agent3.relationships.loyalList.Remove(agent);
+										agent3.relationships.alignedLoyalList.Remove(agent);
 										break;
 									}
 								}
@@ -3568,12 +3606,12 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				Debug.Log(string.Concat(new object[] { "Destroy Player: ", this, " - ", agent.isPlayer }));
 				agent.clientQuitting = true;
-				for (int l = 0; l < this.gc.networkManagerExtra.agentListSolid.Count; l++)
+				for (int m = 0; m < this.gc.networkManagerExtra.agentListSolid.Count; m++)
 				{
-					if (this.gc.networkManagerExtra.agentListSolid[l] == agent)
+					if (this.gc.networkManagerExtra.agentListSolid[m] == agent)
 					{
-						Debug.Log("Destroy Player DisconnectReal: " + l);
-						this.gc.networkManagerExtra.DisconnectReal(l);
+						Debug.Log("Destroy Player DisconnectReal: " + m);
+						this.gc.networkManagerExtra.DisconnectReal(m);
 						break;
 					}
 				}
@@ -4345,33 +4383,33 @@ public class PlayfieldObject : MonoBehaviour
 			break;
 		}
 		case "CloneMachineAgent":
-			num = (float)(40 + (num3 - 1) * 2);
+			num = (float)(30 + (num3 - 1) * 2);
 			break;
 		case "HoboAssist":
 			num = (float)(20 + (num3 - 1) * 2);
 			flag = true;
 			break;
 		case "ThiefAssist":
-			num = (float)(25 + (num3 - 1) * 2);
+			num = (float)(20 + (num3 - 1) * 2);
 			flag = true;
 			break;
 		case "HackerAssist":
-			num = (float)(30 + (num3 - 1) * 2);
+			num = (float)(20 + (num3 - 1) * 2);
 			flag = true;
 			break;
 		case "GangbangerHire":
-			num = (float)(40 + (num3 - 1) * 2);
+			num = (float)(30 + (num3 - 1) * 2);
 			flag = true;
 			break;
 		case "SoldierHire":
-			num = (float)(40 + (num3 - 1) * 2);
+			num = (float)(30 + (num3 - 1) * 2);
 			flag = true;
 			break;
 		case "SlavePurchase":
-			num = (float)(40 + (num3 - 1) * 2);
+			num = (float)(30 + (num3 - 1) * 2);
 			break;
 		case "QuestSlavePurchase":
-			num = (float)(30 + num2 * 30);
+			num = (float)(20 + num2 * 30);
 			break;
 		case "Bribe":
 			num = (float)(10 + num2 * 15);
@@ -4384,6 +4422,12 @@ public class PlayfieldObject : MonoBehaviour
 			break;
 		case "BribeCops":
 			num = (float)(40 + num3 * 5);
+			break;
+		case "PayCops1":
+			num = (float)(10 + num3 * 20);
+			break;
+		case "PayCops2":
+			num = (float)(10 + num3 * 20);
 			break;
 		case "BribeDeportation":
 			num = (float)(50 + num3 * 5);
@@ -4488,7 +4532,7 @@ public class PlayfieldObject : MonoBehaviour
 			float num7 = 1f + (float)(num3 - 1) * 0.03f;
 			num *= num7;
 		}
-		if (this.playfieldObjectType == "Agent")
+		if (this.playfieldObjectType == "Agent" && this.interactingAgent != null)
 		{
 			if (this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Shopkeeper" && transactionType != "AgentItemSale" && transactionType != "ArtOfTheDealSale")
 			{

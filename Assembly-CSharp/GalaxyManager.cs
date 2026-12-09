@@ -199,7 +199,7 @@ public class GalaxyManager : MonoBehaviour
 	{
 		Debug.Log("Initializing Galaxy SDK...");
 		bool isSignedIn = false;
-		for (int i = 1; i <= 25; i++)
+		for (int i = 1; i <= 20; i++)
 		{
 			if (GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyManager.Instance.IsSignedIn(true))
 			{

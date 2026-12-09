@@ -2361,62 +2361,65 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				yield return null;
 			}
-			Debug.Log("InitialCharacterSelect2");
-			do
+			if (!this.gc.multiplayerMode || this.doingInitialCharacterSelect)
 			{
-				yield return null;
-			}
-			while (this.gc.mainGUI.menuGUI.gameObject.activeSelf);
-			Debug.Log("InitialCharacterSelect3 " + this.gc.levelType);
-			if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase")
-			{
-				this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();
-			}
-			this.gc.mainGUI.proTip.gameObject.SetActive(false);
-			this.gc.mainGUI.proTip.ClearProTip();
-			if (this.gc.multiplayerMode)
-			{
-				this.gc.playerAgent.objectMult.ShowChatCommand("Welcome");
-			}
-			if (!this.gc.multiplayerMode || !(this.gc.levelType == "HomeBase"))
-			{
-				this.ShowCharacterSelect();
-			}
-			if (this.gc.multiplayerMode && this.gc.levelType == "HomeBase")
-			{
-				this.agent.statusEffects.Reappear();
-				if (this.agent.playerColor == 1)
+				Debug.Log("InitialCharacterSelect2");
+				do
 				{
-					this.gc.sessionDataBig.newCharacter = "Hobo";
+					yield return null;
 				}
-				else if (this.agent.playerColor == 2)
+				while (this.gc.mainGUI.menuGUI.gameObject.activeSelf);
+				Debug.Log("InitialCharacterSelect3 " + this.gc.levelType);
+				if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase")
 				{
-					this.gc.sessionDataBig.newCharacter = "Soldier";
+					this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();
 				}
-				else if (this.agent.playerColor == 3)
+				this.gc.mainGUI.proTip.gameObject.SetActive(false);
+				this.gc.mainGUI.proTip.ClearProTip();
+				if (this.gc.multiplayerMode)
 				{
-					this.gc.sessionDataBig.newCharacter = "Gangbanger";
+					this.gc.playerAgent.objectMult.ShowChatCommand("Welcome");
 				}
-				else if (this.agent.playerColor == 4)
+				if (!this.gc.multiplayerMode || !(this.gc.levelType == "HomeBase"))
 				{
-					this.gc.sessionDataBig.newCharacter = "Thief";
+					this.ShowCharacterSelect();
 				}
-				this.gc.spawnerMain.TransformAgent(this.agent, this.gc.sessionDataBig.newCharacter);
-				this.agent.agentHitboxScript.hasSetup = false;
-				this.agent.agentHitboxScript.StartSetup2();
-				this.agent.agentHitboxScript.prevDir = string.Empty;
-				this.gc.mainGUI.curtains.SetActive(true);
-				this.gc.mainGUI.fader.SetActive(true);
-				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
-				if (!this.gc.serverPlayer)
+				if (this.gc.multiplayerMode && this.gc.levelType == "HomeBase")
 				{
-					this.gc.loadLevel.SetupMore5();
-				}
-				this.agent.objectMult.CharacterSelected(this.gc.sessionDataBig.newCharacter);
-				this.doingInitialCharacterSelect = false;
-				if (!this.gc.serverPlayer)
-				{
-					this.gc.playerAgent.objectMult.CallCmdCheckIfOnHomeBaseCharacterSelect();
+					this.agent.statusEffects.Reappear();
+					if (this.agent.playerColor == 1)
+					{
+						this.gc.sessionDataBig.newCharacter = "Hobo";
+					}
+					else if (this.agent.playerColor == 2)
+					{
+						this.gc.sessionDataBig.newCharacter = "Soldier";
+					}
+					else if (this.agent.playerColor == 3)
+					{
+						this.gc.sessionDataBig.newCharacter = "Gangbanger";
+					}
+					else if (this.agent.playerColor == 4)
+					{
+						this.gc.sessionDataBig.newCharacter = "Thief";
+					}
+					this.gc.spawnerMain.TransformAgent(this.agent, this.gc.sessionDataBig.newCharacter);
+					this.agent.agentHitboxScript.hasSetup = false;
+					this.agent.agentHitboxScript.StartSetup2();
+					this.agent.agentHitboxScript.prevDir = string.Empty;
+					this.gc.mainGUI.curtains.SetActive(true);
+					this.gc.mainGUI.fader.SetActive(true);
+					this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
+					if (!this.gc.serverPlayer)
+					{
+						this.gc.loadLevel.SetupMore5();
+					}
+					this.agent.objectMult.CharacterSelected(this.gc.sessionDataBig.newCharacter);
+					this.doingInitialCharacterSelect = false;
+					if (!this.gc.serverPlayer)
+					{
+						this.gc.playerAgent.objectMult.CallCmdCheckIfOnHomeBaseCharacterSelect();
+					}
 				}
 			}
 		}

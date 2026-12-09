@@ -41,7 +41,9 @@ namespace Google2u
 			"WerewolfNoDizzy", "FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown", "ZombiesFaster", "ZombiesStronger", "EnemiesDieWhenFleeing", "BuffFromMultipleKills", "BulletKnockouts", "FireproofSkin",
 			"FireproofSkin2", "FightsFires", "StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull",
 			"TranqDartsWorkFaster", "StandingStillCausesCamouflage", "ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "EnduranceTrait",
-			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "BlockDebuffs"
+			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "NEEDSTRANSLATION", "BlockDebuffs", "Revenue", "OweCops1", "OweCops2", "MustPayCops",
+			"Shakedowner", "Shakedowner2", "Mugger", "Mugger2", "MoreHealthFromPowerSap_F", "MoreDamagePowerSap_F", "Rechargeable_F", "Rechargeable2_F", "Electronic_F", "Bodyguard_F",
+			"RollerSkates_F", "DeliverPackage_F"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -448,7 +450,24 @@ namespace Google2u
 			AccuracyTrait,
 			StrengthTrait,
 			CannibalsNeutral_Chinese,
-			BlockDebuffs
+			NEEDSTRANSLATION,
+			BlockDebuffs,
+			Revenue,
+			OweCops1,
+			OweCops2,
+			MustPayCops,
+			Shakedowner,
+			Shakedowner2,
+			Mugger,
+			Mugger2,
+			MoreHealthFromPowerSap_F,
+			MoreDamagePowerSap_F,
+			Rechargeable_F,
+			Rechargeable2_F,
+			Electronic_F,
+			Bodyguard_F,
+			RollerSkates_F,
+			DeliverPackage_F
 		}
 	}
 }

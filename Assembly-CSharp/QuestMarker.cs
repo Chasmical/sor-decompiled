@@ -148,6 +148,8 @@ public class QuestMarker : NetworkBehaviour
 
 	public int hasQuestInvolvement;
 
+	public bool isBigQuestMarker;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -525,6 +527,7 @@ public class QuestMarker : NetworkBehaviour
 						this.playerSeen = true;
 					}
 					this.nonQuestObjectSprite = this.gr.minimapImages[15];
+					this.isBigQuestMarker = true;
 					if (flag3)
 					{
 						this.mySprite.SetSprite(this.targetSpriteOrange);
@@ -555,6 +558,12 @@ public class QuestMarker : NetworkBehaviour
 					{
 						this.smallImage2.color = this.invis;
 					}
+					if (this.myObject.bigQuestType == "Courier")
+					{
+						this.smallImage.sprite = this.nonQuestObjectSprite;
+						this.smallImage.color = this.vis;
+						this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
+					}
 					this.colorVis = true;
 					this.colorInvis = false;
 					this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
@@ -576,6 +585,7 @@ public class QuestMarker : NetworkBehaviour
 							this.playerSeen = true;
 						}
 						this.nonQuestAgentSprite = this.gr.minimapImages[15];
+						this.isBigQuestMarker = true;
 						if (flag3)
 						{
 							this.mySprite.SetSprite(this.targetSpriteOrange);
@@ -605,6 +615,12 @@ public class QuestMarker : NetworkBehaviour
 						else
 						{
 							this.smallImage2.color = this.invis;
+						}
+						if (this.myObject.bigQuestType == "Courier")
+						{
+							this.smallImage.sprite = this.nonQuestAgentSprite;
+							this.smallImage.color = this.vis;
+							this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 						}
 						this.colorVis = true;
 						this.colorInvis = false;
@@ -971,6 +987,11 @@ public class QuestMarker : NetworkBehaviour
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
+	public void DestroyMe()
+	{
+		global::UnityEngine.Object.Destroy(base.gameObject);
+	}
+
 	public void LateUpdate()
 	{
 		if (this.reallyStarted)
@@ -1037,7 +1058,7 @@ public class QuestMarker : NetworkBehaviour
 			else if (this.nonQuestAgent)
 			{
 				Agent playfieldObjectAgent = this.myObject.playfieldObjectAgent;
-				if (playfieldObjectAgent.dead && !playfieldObjectAgent.teleporting && !playfieldObjectAgent.resurrect)
+				if (playfieldObjectAgent.dead && !playfieldObjectAgent.teleporting && !playfieldObjectAgent.resurrect && !playfieldObjectAgent.oma.bodyGuarded)
 				{
 					if (this.gc.multiplayerMode && this.gc.serverPlayer && playfieldObjectAgent.nonQuestObjectMarker != null && !playfieldObjectAgent.nonQuestObjectMarker.controlledByServer)
 					{
@@ -1051,7 +1072,7 @@ public class QuestMarker : NetworkBehaviour
 				if (this.myObject.playfieldObjectType == "Agent")
 				{
 					Agent playfieldObjectAgent2 = this.myObject.playfieldObjectAgent;
-					if (playfieldObjectAgent2.dead && !playfieldObjectAgent2.teleporting && (!playfieldObjectAgent2.statusEffects.hasStatusEffect("Resurrection") || playfieldObjectAgent2.zombified))
+					if (playfieldObjectAgent2.dead && !playfieldObjectAgent2.teleporting && (!playfieldObjectAgent2.statusEffects.hasStatusEffect("Resurrection") || playfieldObjectAgent2.zombified) && !playfieldObjectAgent2.oma.bodyGuarded)
 					{
 						this.gc.playerAgent.objectMult.CheckForQuestMarkerTransition(this.quest);
 						global::UnityEngine.Object.Destroy(base.gameObject);

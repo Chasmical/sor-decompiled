@@ -2896,7 +2896,7 @@ public class InvInterface : MonoBehaviour
 				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
 					Agent agent2 = this.gc.agentList[n];
-					if ((agent2.hackable || agent2.slaveOwners.Count > 0) && !agent2.dead)
+					if (((agent2.hackable && agent2.isPlayer == 0) || agent2.slaveOwners.Count > 0) && !agent2.dead)
 					{
 						agent2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
 						if (this.mainGUI.targetObject.TargetObject(agent2, string.Empty))

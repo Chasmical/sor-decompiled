@@ -95,9 +95,11 @@ public class GameController : MonoBehaviour
 
 	public bool levelEditing;
 
-	public bool usingGalaxy;
-
 	public bool usingGog;
+
+	public bool allowLevelEditor;
+
+	public bool newChars;
 
 	public int __________________;
 
@@ -118,6 +120,8 @@ public class GameController : MonoBehaviour
 	public bool noSceneChanges;
 
 	public bool noSceneChangeMainMenu;
+
+	public bool usingGalaxy;
 
 	public bool logoAnimationOn;
 
@@ -149,6 +153,8 @@ public class GameController : MonoBehaviour
 
 	public bool usingMyDocuments;
 
+	public bool wasLevelEditing;
+
 	public bool wasLevelEditingCampaign;
 
 	public bool wasLevelEditingLevel;
@@ -162,6 +168,8 @@ public class GameController : MonoBehaviour
 	public bool didSetSoundEffectVol;
 
 	public int originalLevelTheme;
+
+	public bool usingCustomCampaignCharacters;
 
 	public MainGUI mainGUIPrefab;
 
@@ -241,6 +249,8 @@ public class GameController : MonoBehaviour
 
 	public bool customCampaign;
 
+	public bool customRandomLevel;
+
 	public bool cinematic;
 
 	public bool pvp;
@@ -264,6 +274,8 @@ public class GameController : MonoBehaviour
 	public Agent ghostPlayer;
 
 	public Agent finishedLevelPlayer;
+
+	public bool finishedCustomCampaign;
 
 	public List<Agent> backupAgent0 = new List<Agent>();
 
@@ -1037,6 +1049,10 @@ public class GameController : MonoBehaviour
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
 		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
 		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
+		if (this.sessionDataBig.levelEditing)
+		{
+			this.levelEditing = true;
+		}
 		if (this.specialShowVersion)
 		{
 			this.sessionDataBig.finishedTutorial = true;
@@ -1084,6 +1100,14 @@ public class GameController : MonoBehaviour
 				}
 			}
 			Debug.Log(text);
+		}
+		if (this.sessionDataBig.multCampaignData != null && (this.sessionDataBig.multCampaignData.campaignName == string.Empty || this.sessionDataBig.multCampaignData.campaignName == null))
+		{
+			this.sessionDataBig.multCampaignData = null;
+		}
+		if (this.sessionDataBig.multChunkPackData != null && (this.sessionDataBig.multChunkPackData.chunkPackName == string.Empty || this.sessionDataBig.multChunkPackData.chunkPackName == null))
+		{
+			this.sessionDataBig.multChunkPackData = null;
 		}
 		if (!this.debugMode)
 		{
@@ -1356,7 +1380,7 @@ public class GameController : MonoBehaviour
 		}
 		this.nameDB.RealAwake();
 		this.ChangeFontProtip();
-		if (!this.sessionDataBig.loaded && !this.debugMode)
+		if (!this.sessionDataBig.loaded && !this.debugMode && !this.levelEditing && !this.wasLevelEditing)
 		{
 			if (this.usingMyDocuments && (!this.consoleVersion || this.fakeConsole))
 			{
@@ -1442,7 +1466,7 @@ public class GameController : MonoBehaviour
 	public void ReturnToMainMenu()
 	{
 		this.awakenedObjects = false;
-		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
+		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame && !this.levelEditing && !this.wasLevelEditing)
 		{
 			if (GameObject.Find("NetworkManager") == null)
 			{
@@ -1570,7 +1594,7 @@ public class GameController : MonoBehaviour
 
 	private IEnumerator Awake2()
 	{
-		if (!this.sessionDataBig.loaded && !this.debugMode && this.consoleVersion)
+		if (!this.sessionDataBig.loaded && !this.debugMode && this.consoleVersion && !this.levelEditing && !this.wasLevelEditing)
 		{
 			while (!this.saveLoad.loadedSettings || !this.saveLoad.loadedTechSettings)
 			{
@@ -1758,7 +1782,7 @@ public class GameController : MonoBehaviour
 			Debug.Log("Instantiate NetworkManager (GameController)");
 			this.InstantiateNetworkManager();
 		}
-		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
+		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame && !this.levelEditing && !this.wasLevelEditing)
 		{
 			if (GameObject.Find("NetworkManager") == null)
 			{
@@ -1885,6 +1909,10 @@ public class GameController : MonoBehaviour
 					{
 					}
 				}
+				if (commandLineArgs[j].Contains("leveleditor"))
+				{
+					this.allowLevelEditor = true;
+				}
 			}
 		}
 		else if (this.consoleVersion && !this.sessionDataBig.didInitialInvite)
@@ -1981,7 +2009,7 @@ public class GameController : MonoBehaviour
 		{
 			this.sessionDataBig.player1Controller = "Gamepad";
 		}
-		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
+		if (!this.sessionData.gotData && !this.debugMode && !this.levelEditing && !this.sessionDataBig.startedGame)
 		{
 			this.player1Joy = true;
 			this.player2Joy = true;
@@ -2025,6 +2053,10 @@ public class GameController : MonoBehaviour
 			{
 				this.player2Joy = true;
 			}
+		}
+		if (this.levelEditing)
+		{
+			this.player1Joy = false;
 		}
 		if (this.consoleVersion)
 		{
@@ -2077,7 +2109,7 @@ public class GameController : MonoBehaviour
 				}
 			}
 			Debug.Log("WaitForRealStart 3");
-			if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
+			if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode || this.levelEditing || this.wasLevelEditing))
 			{
 				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
 				gameObject.GetComponent<Agent>().dirtyObject = true;
@@ -3428,7 +3460,7 @@ public class GameController : MonoBehaviour
 				}
 				num++;
 			}
-			if (this.sessionData.charactersExceed)
+			if (this.sessionData.charactersExceed && !this.usingCustomCampaignCharacters)
 			{
 				Text text4 = this.dailyRunText;
 				text4.text += this.nameDB.GetName("CharacterExceeded", "Interface");
@@ -3489,7 +3521,7 @@ public class GameController : MonoBehaviour
 					"\n"
 				});
 			}
-			if (this.sessionData.charactersExceed)
+			if (this.sessionData.charactersExceed && !this.usingCustomCampaignCharacters)
 			{
 				Text mutatorList3 = this.menuGUI.mutatorList;
 				mutatorList3.text = mutatorList3.text + this.nameDB.GetName("CharacterExceeded", "Interface") + "\n";
@@ -3787,53 +3819,63 @@ public class GameController : MonoBehaviour
 			}
 			return 1;
 		}
-		else if (this.challenges.Contains("QuickGame"))
-		{
-			if (this.sessionDataBig.curLevelEndless <= 2)
-			{
-				return 1;
-			}
-			if (this.sessionDataBig.curLevelEndless >= 3 && this.sessionDataBig.curLevelEndless <= 4)
-			{
-				return 2;
-			}
-			if (this.sessionDataBig.curLevelEndless >= 5 && this.sessionDataBig.curLevelEndless <= 6)
-			{
-				return 3;
-			}
-			if (this.sessionDataBig.curLevelEndless >= 7 && this.sessionDataBig.curLevelEndless <= 8)
-			{
-				return 4;
-			}
-			if (this.sessionDataBig.curLevelEndless >= 9)
-			{
-				return 5;
-			}
-			return 1;
-		}
 		else
 		{
-			if (this.sessionDataBig.curLevelEndless <= 3)
+			int num = this.sessionDataBig.curLevelEndless;
+			bool flag = false;
+			if (this.customLevel && this.loadLevel.customLevel.levelDifficulty != 0)
 			{
+				num = this.loadLevel.customLevel.levelDifficulty;
+				flag = true;
+			}
+			if (this.challenges.Contains("QuickGame") || flag)
+			{
+				if (num <= 2)
+				{
+					return 1;
+				}
+				if (num >= 3 && num <= 4)
+				{
+					return 2;
+				}
+				if (num >= 5 && num <= 6)
+				{
+					return 3;
+				}
+				if (num >= 7 && num <= 8)
+				{
+					return 4;
+				}
+				if (num >= 9)
+				{
+					return 5;
+				}
 				return 1;
 			}
-			if (this.sessionDataBig.curLevelEndless >= 4 && this.sessionDataBig.curLevelEndless <= 6)
+			else
 			{
-				return 2;
+				if (num <= 3)
+				{
+					return 1;
+				}
+				if (num >= 4 && num <= 6)
+				{
+					return 2;
+				}
+				if (num >= 7 && num <= 9)
+				{
+					return 3;
+				}
+				if (num >= 10 && num <= 12)
+				{
+					return 4;
+				}
+				if (num >= 13)
+				{
+					return 5;
+				}
+				return 1;
 			}
-			if (this.sessionDataBig.curLevelEndless >= 7 && this.sessionDataBig.curLevelEndless <= 9)
-			{
-				return 3;
-			}
-			if (this.sessionDataBig.curLevelEndless >= 10 && this.sessionDataBig.curLevelEndless <= 12)
-			{
-				return 4;
-			}
-			if (this.sessionDataBig.curLevelEndless >= 13)
-			{
-				return 5;
-			}
-			return 1;
 		}
 	}
 
@@ -4016,7 +4058,11 @@ public class GameController : MonoBehaviour
 				this.floorName = this.nameDB.GetName("Floor6Name", "Interface");
 				break;
 			}
-			if (this.sessionDataBig.challenges.Contains("NoSlums") || this.sessionDataBig.challenges.Contains("NoIndustrial") || this.sessionDataBig.challenges.Contains("NoPark") || this.sessionDataBig.challenges.Contains("NoDowntown") || this.sessionDataBig.challenges.Contains("NoUptown") || this.sessionDataBig.challenges.Contains("RandomLevelThemes"))
+			if (this.customCampaign || this.customLevel)
+			{
+				this.floorNameNum = this.sessionDataBig.curLevelEndless.ToString();
+			}
+			if (this.sessionDataBig.challenges.Contains("NoSlums") || this.sessionDataBig.challenges.Contains("NoIndustrial") || this.sessionDataBig.challenges.Contains("NoPark") || this.sessionDataBig.challenges.Contains("NoDowntown") || this.sessionDataBig.challenges.Contains("NoUptown") || this.sessionDataBig.challenges.Contains("RandomLevelThemes") || this.customCampaign || this.customLevel)
 			{
 				this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
 			}

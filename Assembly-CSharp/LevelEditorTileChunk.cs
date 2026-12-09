@@ -22,4 +22,8 @@ public class LevelEditorTileChunk
 	public int chunkShape;
 
 	public bool chunkMainTile;
+
+	public string description;
+
+	public string specificQuest;
 }

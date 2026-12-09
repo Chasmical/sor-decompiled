@@ -173,6 +173,14 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _emptyInventoryPickpocket;
 
+	public bool _shookDown;
+
+	public bool _bodyGuarded;
+
+	public bool _hasCourierPackage;
+
+	public bool _previouslyHadCourierPackage;
+
 	public int _sittingDir;
 
 	public int _healthMax;
@@ -826,6 +834,8 @@ public class ObjectMultAgent : ObjectMult
 			return 30;
 		case "X":
 			return 31;
+		case "RobotPlayerSkin":
+			return 32;
 		}
 		return 0;
 	}
@@ -898,6 +908,8 @@ public class ObjectMultAgent : ObjectMult
 			return "WhiteSkin";
 		case 31:
 			return "X";
+		case 32:
+			return "RobotPlayerSkin";
 		default:
 			return string.Empty;
 		}
@@ -979,6 +991,8 @@ public class ObjectMultAgent : ObjectMult
 			return 34;
 		case "None":
 			return 35;
+		case "RobotPlayerHead":
+			return 36;
 		}
 		return 0;
 	}
@@ -1059,6 +1073,8 @@ public class ObjectMultAgent : ObjectMult
 			return "AlienHead";
 		case 35:
 			return "None";
+		case 36:
+			return "RobotPlayerHead";
 		default:
 			return "None";
 		}
@@ -1611,6 +1627,10 @@ public class ObjectMultAgent : ObjectMult
 			return 17;
 		case "ZombieSpit":
 			return 18;
+		case "PowerSap":
+			return 19;
+		case "ProtectiveShell":
+			return 20;
 		}
 		return 0;
 	}
@@ -1657,6 +1677,10 @@ public class ObjectMultAgent : ObjectMult
 			return "WerewolfLunge";
 		case 18:
 			return "ZombieSpit";
+		case 19:
+			return "PowerSap";
+		case 20:
+			return "ProtectiveShell";
 		default:
 			return string.Empty;
 		}
@@ -2597,6 +2621,62 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4227858431U) | (Convert.ToUInt32(value) << 26));
 			this._emptyInventoryPickpocket = value;
+		}
+	}
+
+	public bool shookDown
+	{
+		get
+		{
+			this.shookDown = ((this.boolsPack2 >> 27) & 1U) != 0U;
+			return ((this.boolsPack2 >> 27) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4160749567U) | (Convert.ToUInt32(value) << 27));
+			this._shookDown = value;
+		}
+	}
+
+	public bool bodyGuarded
+	{
+		get
+		{
+			this.bodyGuarded = ((this.boolsPack2 >> 28) & 1U) != 0U;
+			return ((this.boolsPack2 >> 28) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4026531839U) | (Convert.ToUInt32(value) << 28));
+			this._bodyGuarded = value;
+		}
+	}
+
+	public bool hasCourierPackage
+	{
+		get
+		{
+			this.hasCourierPackage = ((this.boolsPack2 >> 29) & 1U) != 0U;
+			return ((this.boolsPack2 >> 29) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 3758096383U) | (Convert.ToUInt32(value) << 29));
+			this._hasCourierPackage = value;
+		}
+	}
+
+	public bool previouslyHadCourierPackage
+	{
+		get
+		{
+			this.previouslyHadCourierPackage = ((this.boolsPack2 >> 30) & 1U) != 0U;
+			return ((this.boolsPack2 >> 30) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 3221225471U) | (Convert.ToUInt32(value) << 30));
+			this._previouslyHadCourierPackage = value;
 		}
 	}
 

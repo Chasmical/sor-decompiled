@@ -306,6 +306,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleExplosionWarpPrefab;
 
+	public GameObject particleExplosionPowerSapPrefab;
+
 	public GameObject particleFirePrefab;
 
 	public GameObject particleFireBarrelPrefab;
@@ -661,6 +663,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleExplosionEMPPrefab.CreatePool(10);
 		this.particleExplosionDizzyPrefab.CreatePool(10);
 		this.particleExplosionWarpPrefab.CreatePool(10);
+		this.particleExplosionPowerSapPrefab.CreatePool(10);
 		this.particleFirePrefab.CreatePool(30);
 		this.particleFireExtinguisherPrefab.CreatePool(20);
 		this.particleFlamethrowerPrefab.CreatePool(30);
@@ -4512,124 +4515,135 @@ public class SpawnerMain : MonoBehaviour
 			lightReal.lightSize = lightSize;
 			lightReal.lightSizeMedX = lightSizeMedX;
 			lightReal.lightSizeMedY = lightSizeMedY;
-			switch (lightRealName)
+			Color lightColor = this.GetLightColor(lightRealName);
+			lightReal.lightReal2Color = lightColor;
+			if (lightRealName == "FarmLight")
 			{
-			case "DefaultLight":
-				lightReal.lightReal2Color = this.defaultColor;
-				break;
-			case "RedLight":
-				lightReal.lightReal2Color = this.redColor;
-				break;
-			case "WhiteLight":
-				lightReal.lightReal2Color = this.whiteColor;
-				break;
-			case "PinkLight":
-				lightReal.lightReal2Color = this.pinkColor;
-				break;
-			case "PinkWhiteLight":
-				lightReal.lightReal2Color = this.pinkWhiteColor;
-				break;
-			case "BlueLight":
-				lightReal.lightReal2Color = this.blueColor;
-				break;
-			case "PurpleLight":
-				lightReal.lightReal2Color = this.purpleColor;
-				break;
-			case "CyanLight":
-				lightReal.lightReal2Color = this.cyanColor;
-				break;
-			case "GreenLight":
-				lightReal.lightReal2Color = this.greenColor;
-				break;
-			case "CyanGreenLight":
-				lightReal.lightReal2Color = this.cyanGreenColor;
-				break;
-			case "LabLight":
-				lightReal.lightReal2Color = this.labColor;
-				break;
-			case "HomeLight":
-				if (this.gc.levelTheme == 4)
-				{
-					lightReal.lightReal2Color = this.homeColorUptown;
-				}
-				else if (this.gc.levelTheme == 5)
-				{
-					lightReal.lightReal2Color = this.homeColorMayorVillage;
-				}
-				else
-				{
-					lightReal.lightReal2Color = this.homeColor;
-				}
-				break;
-			case "KitchenLight":
-				lightReal.lightReal2Color = this.whiteColor;
-				break;
-			case "OfficeLight":
-				lightReal.lightReal2Color = this.whiteColor;
-				break;
-			case "HospitalLight":
-				if (this.gc.levelTheme == 5)
-				{
-					lightReal.lightReal2Color = this.homeColorMayorVillage;
-				}
-				else
-				{
-					lightReal.lightReal2Color = this.whiteColor;
-				}
-				break;
-			case "BankLight":
-				lightReal.lightReal2Color = this.whiteColor;
-				break;
-			case "GraveyardLight":
-				lightReal.lightReal2Color = this.cyanColor;
-				break;
-			case "FarmLight":
-				lightReal.lightReal2Color = this.homeColor;
 				lightReal.fancyLight.Sprite = lightReal.pointLightSpecial;
-				break;
-			case "PoolLight":
-				if (this.gc.levelTheme == 5)
-				{
-					lightReal.lightReal2Color = this.poolColorLighter;
-				}
-				else
-				{
-					lightReal.lightReal2Color = this.poolColor;
-				}
-				break;
-			case "ZooLight":
-				lightReal.lightReal2Color = this.zooColor;
-				break;
-			case "PrivateClubLight":
-				lightReal.lightReal2Color = this.privateClubColor;
-				break;
-			case "LightBlueLight":
-				if (this.gc.levelTheme == 5)
-				{
-					lightReal.lightReal2Color = this.lightBlueColorMayorVillage;
-				}
-				else
-				{
-					lightReal.lightReal2Color = this.lightBlueColor;
-				}
-				break;
-			case "FireStationLight":
-				lightReal.lightReal2Color = this.fireStationColor;
-				break;
-			case "ArenaRingLight":
-				lightReal.lightReal2Color = this.arenaRingColor;
-				break;
-			case "LakeLight":
-				lightReal.lightReal2Color = this.lakeColor;
-				break;
-			case "MallLight":
-				lightReal.lightReal2Color = this.mallColor;
-				break;
-			case "TVStationLight":
-				lightReal.lightReal2Color = this.mallColor;
-				break;
 			}
 		}
+	}
+
+	public Color GetLightColor(string lightRealName)
+	{
+		LightReal lightReal = new LightReal();
+		switch (lightRealName)
+		{
+		case "DefaultLight":
+			lightReal.lightReal2Color = this.defaultColor;
+			break;
+		case "RedLight":
+			lightReal.lightReal2Color = this.redColor;
+			break;
+		case "WhiteLight":
+			lightReal.lightReal2Color = this.whiteColor;
+			break;
+		case "PinkLight":
+			lightReal.lightReal2Color = this.pinkColor;
+			break;
+		case "PinkWhiteLight":
+			lightReal.lightReal2Color = this.pinkWhiteColor;
+			break;
+		case "BlueLight":
+			lightReal.lightReal2Color = this.blueColor;
+			break;
+		case "PurpleLight":
+			lightReal.lightReal2Color = this.purpleColor;
+			break;
+		case "CyanLight":
+			lightReal.lightReal2Color = this.cyanColor;
+			break;
+		case "GreenLight":
+			lightReal.lightReal2Color = this.greenColor;
+			break;
+		case "CyanGreenLight":
+			lightReal.lightReal2Color = this.cyanGreenColor;
+			break;
+		case "LabLight":
+			lightReal.lightReal2Color = this.labColor;
+			break;
+		case "HomeLight":
+			if (this.gc.levelTheme == 4)
+			{
+				lightReal.lightReal2Color = this.homeColorUptown;
+			}
+			else if (this.gc.levelTheme == 5)
+			{
+				lightReal.lightReal2Color = this.homeColorMayorVillage;
+			}
+			else
+			{
+				lightReal.lightReal2Color = this.homeColor;
+			}
+			break;
+		case "KitchenLight":
+			lightReal.lightReal2Color = this.whiteColor;
+			break;
+		case "OfficeLight":
+			lightReal.lightReal2Color = this.whiteColor;
+			break;
+		case "HospitalLight":
+			if (this.gc.levelTheme == 5)
+			{
+				lightReal.lightReal2Color = this.homeColorMayorVillage;
+			}
+			else
+			{
+				lightReal.lightReal2Color = this.whiteColor;
+			}
+			break;
+		case "BankLight":
+			lightReal.lightReal2Color = this.whiteColor;
+			break;
+		case "GraveyardLight":
+			lightReal.lightReal2Color = this.cyanColor;
+			break;
+		case "FarmLight":
+			lightReal.lightReal2Color = this.homeColor;
+			break;
+		case "PoolLight":
+			if (this.gc.levelTheme == 5)
+			{
+				lightReal.lightReal2Color = this.poolColorLighter;
+			}
+			else
+			{
+				lightReal.lightReal2Color = this.poolColor;
+			}
+			break;
+		case "ZooLight":
+			lightReal.lightReal2Color = this.zooColor;
+			break;
+		case "PrivateClubLight":
+			lightReal.lightReal2Color = this.privateClubColor;
+			break;
+		case "LightBlueLight":
+			if (this.gc.levelTheme == 5)
+			{
+				lightReal.lightReal2Color = this.lightBlueColorMayorVillage;
+			}
+			else
+			{
+				lightReal.lightReal2Color = this.lightBlueColor;
+			}
+			break;
+		case "FireStationLight":
+			lightReal.lightReal2Color = this.fireStationColor;
+			break;
+		case "ArenaRingLight":
+			lightReal.lightReal2Color = this.arenaRingColor;
+			break;
+		case "LakeLight":
+			lightReal.lightReal2Color = this.lakeColor;
+			break;
+		case "MallLight":
+			lightReal.lightReal2Color = this.mallColor;
+			break;
+		case "TVStationLight":
+			lightReal.lightReal2Color = this.mallColor;
+			break;
+		}
+		return lightReal.lightReal2Color;
 	}
 
 	public void SetLightRange(Light myLight, int lightRange, bool fancyLight)
@@ -4874,6 +4888,12 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionWarpPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ExplosionPowerSap":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+			gameObject = this.particleExplosionPowerSapPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Fire":

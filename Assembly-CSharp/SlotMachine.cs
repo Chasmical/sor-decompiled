@@ -30,6 +30,7 @@ public class SlotMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 	}
 

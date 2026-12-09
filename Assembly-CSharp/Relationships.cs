@@ -1989,13 +1989,64 @@ public class Relationships : MonoBehaviour
 			this.SetRelHate(otherAgent, 5);
 			otherAgent.relationships.SetRelHate(this.agent, 5);
 		}
+		if (this.gc.serverPlayer && this.agent.statusEffects.hasTrait("MustPayCops") && !this.agent.localPlayer && this.agent.isPlayer != 0)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (agent.statusEffects.hasTrait("MustPayCops") && agent.isPlayer != this.agent.isPlayer)
+				{
+					if (agent.statusEffects.hasStatusEffect("OweCops1"))
+					{
+						if (this.agent.statusEffects.hasStatusEffect("OweCops2"))
+						{
+							this.agent.statusEffects.RemoveStatusEffect("OweCops2", false, false);
+						}
+						if (!this.agent.statusEffects.hasStatusEffect("OweCops1"))
+						{
+							this.agent.statusEffects.AddStatusEffect("OweCops1", false);
+						}
+					}
+					else if (agent.statusEffects.hasStatusEffect("OweCops2"))
+					{
+						if (this.agent.statusEffects.hasStatusEffect("OweCops1"))
+						{
+							this.agent.statusEffects.RemoveStatusEffect("OweCops1", false, false);
+						}
+						if (!this.agent.statusEffects.hasStatusEffect("OweCops2"))
+						{
+							this.agent.statusEffects.AddStatusEffect("OweCops2", false);
+						}
+					}
+					else
+					{
+						if (this.agent.statusEffects.hasStatusEffect("OweCops1"))
+						{
+							this.agent.statusEffects.RemoveStatusEffect("OweCops1", false, false);
+						}
+						if (this.agent.statusEffects.hasStatusEffect("OweCops2"))
+						{
+							this.agent.statusEffects.RemoveStatusEffect("OweCops2", false, false);
+						}
+					}
+					break;
+				}
+			}
+		}
+		if (this.agent.statusEffects.hasStatusEffect("OweCops2") && otherAgent.enforcer && !this.agent.transforming && (this.agent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+		{
+			this.SetRelInitial(otherAgent, "Hateful");
+			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
+			this.SetRelHate(otherAgent, 5);
+			otherAgent.relationships.SetRelHate(this.agent, 5);
+		}
 		if (this.agent.agentName == "Hologram" && otherAgent.isPlayer == 0)
 		{
 			bool flag3 = true;
 			List<Agent> playerAgentList = this.gc.playerAgentList;
-			for (int i = 0; i < playerAgentList.Count; i++)
+			for (int j = 0; j < playerAgentList.Count; j++)
 			{
-				string rel = otherAgent.relationships.GetRel(playerAgentList[i]);
+				string rel = otherAgent.relationships.GetRel(playerAgentList[j]);
 				if (rel == "Aligned" || rel == "Loyal" || rel == "Submissive")
 				{
 					flag3 = false;
@@ -2021,23 +2072,23 @@ public class Relationships : MonoBehaviour
 			if (!this.agent.wasPossessed)
 			{
 				List<Agent> playerAgentList2 = this.gc.playerAgentList;
-				for (int j = 0; j < playerAgentList2.Count; j++)
+				for (int k = 0; k < playerAgentList2.Count; k++)
 				{
-					Agent agent = playerAgentList2[j];
-					string rel2 = otherAgent.relationships.GetRel(agent);
+					Agent agent2 = playerAgentList2[k];
+					string rel2 = otherAgent.relationships.GetRel(agent2);
 					if (rel2 == string.Empty || rel2 == "Neutral")
 					{
-						Relationship relationship = this.GetRelationship(agent);
+						Relationship relationship = this.GetRelationship(agent2);
 						relStatus relTypeCode = relationship.relTypeCode;
 						if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Hostile)
 						{
 							if (relTypeCode == relStatus.Aligned && !relationship.randomPeopleAligned)
 							{
-								otherAgent.relationships.SetRelInitial(agent, "Aligned");
+								otherAgent.relationships.SetRelInitial(agent2, "Aligned");
 							}
 							if (relTypeCode == relStatus.Hostile)
 							{
-								otherAgent.relationships.SetRelInitial(agent, "Annoyed");
+								otherAgent.relationships.SetRelInitial(agent2, "Annoyed");
 							}
 						}
 					}
@@ -2131,7 +2182,7 @@ public class Relationships : MonoBehaviour
 			{
 				flag5 = false;
 			}
-			if (flag5 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (flag5 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "RobotPlayer" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				otherAgent.relationships.SetSecretHate(this.agent);
 				otherAgent.choseSecretHate = true;
@@ -2601,7 +2652,7 @@ public class Relationships : MonoBehaviour
 	public bool CanJoinParty(Agent interactingAgent)
 	{
 		relStatus relCode = this.GetRelCode(interactingAgent);
-		if ((relCode != relStatus.Hostile && relCode != relStatus.Annoyed) || this.agent.enslavedByPlayer)
+		if ((relCode != relStatus.Hostile && (relCode != relStatus.Annoyed || interactingAgent.statusEffects.hasTrait("Mugger") || interactingAgent.statusEffects.hasTrait("Mugger2"))) || this.agent.enslavedByPlayer)
 		{
 			return true;
 		}
@@ -3479,21 +3530,31 @@ public class Relationships : MonoBehaviour
 			num3 = this.agent.clientTeamSize;
 			num4 = this.agent.clientOtherTeamSize;
 		}
-		num2 += (float)num3 * 1.5f;
-		num += (float)num4 * 1.5f;
+		float num5 = 1.5f;
+		float num6 = 1.5f;
+		if (otherAgent.statusEffects.hasTrait("Mugger"))
+		{
+			num6 = 3.5f;
+		}
+		if (otherAgent.statusEffects.hasTrait("Mugger2") || (otherAgent.agentName == "Mafia" && otherAgent.oma.superSpecialAbility))
+		{
+			num6 = 5.5f;
+		}
+		num2 += (float)num3 * num5;
+		num += (float)num4 * num6;
 		if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.equippedWeapon.Categories.Contains("NotRealWeapon"))
 		{
-			float num5 = (float)this.agent.inventory.equippedWeapon.itemValue / 100f;
-			num2 += Mathf.Clamp(num5, 0f, 1.5f);
+			float num7 = (float)this.agent.inventory.equippedWeapon.itemValue / 100f;
+			num2 += Mathf.Clamp(num7, 0f, 1.5f);
 		}
 		if (otherAgent.inventory.equippedWeapon != null && !otherAgent.inventory.equippedWeapon.Categories.Contains("NotRealWeapon"))
 		{
-			float num6 = (float)otherAgent.inventory.equippedWeapon.itemValue / 100f;
-			num += Mathf.Clamp(num6, 0f, 1.5f);
+			float num8 = (float)otherAgent.inventory.equippedWeapon.itemValue / 100f;
+			num += Mathf.Clamp(num8, 0f, 1.5f);
 		}
-		float num7 = num + num2;
-		int num8 = (int)(num / num7 * 100f);
-		return otherAgent.DetermineLuck(num8, "FindThreat", doingCalculation);
+		float num9 = num + num2;
+		int num10 = (int)(num / num9 * 100f);
+		return otherAgent.DetermineLuck(num10, "FindThreat", doingCalculation);
 	}
 
 	public int FindAskPercentage(Agent otherAgent, bool doingCalculation)

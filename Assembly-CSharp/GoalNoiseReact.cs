@@ -382,7 +382,7 @@ public class GoalNoiseReact : Goal
 		}
 		if (this.noise.playfieldObject != null)
 		{
-			if ((this.noise.playfieldObject.objectName == "Boombox" || this.noise.playfieldObject.objectName == "Jukebox") && !this.agent.walking && !this.agent.killerRobot && !this.agent.copBot && !this.agent.butlerBot)
+			if ((this.noise.playfieldObject.objectName == "Boombox" || this.noise.playfieldObject.objectName == "Jukebox") && !this.agent.walking && !this.agent.killerRobot && !this.agent.copBot && !this.agent.electronic && !this.agent.butlerBot)
 			{
 				if (this.noise.playfieldObject.functional)
 				{

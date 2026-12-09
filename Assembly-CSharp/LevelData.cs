@@ -18,5 +18,11 @@ public class LevelData
 
 	public string levelMusic;
 
+	public int levelDifficulty;
+
+	public bool randomizeLevelContent;
+
+	public bool randomizeQuests;
+
 	public int levelTheme;
 }

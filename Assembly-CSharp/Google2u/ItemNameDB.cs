@@ -30,7 +30,7 @@ namespace Google2u
 			"MayorHat", "MayorBadge", "ResearchGun", "HotFud", "MayorEvidence", "WaterCannon", "ReRollLoadouts", "MonkeyBarrel", "AmmoCapacityMod", "RateOfFireMod",
 			"BodySwapper", "ExplosiveStimulator", "Fireworks", "WalkieTalkie", "MemoryEraser", "GrenadeWarp", "BloodBag", "RubberBulletsMod", "Antidote", "BooUrn",
 			"Revolver", "PoliceBaton_Chinese", "SlaveHelmet_Chinese", "SlaveHelmetRemote_Chinese", "Cigarettes_Chinese", "Syringe_Chinese", "CigaretteLighter_Chinese", "Cannibalize_Chinese", "Enslave_Chinese", "ZombieSpit_Chinese",
-			"hgf", "fdsfhgh", "ujhjg", "yuyu"
+			"NEEDSTRANSLATION", "PowerSap_F", "BodyguardTether_F", "BloodTransfusionKit_F", "ProtectiveShell_F", "DeliveryApp_F", "CourierPackage_F", "CourierPackageBroken_F"
 		};
 
 		public List<ItemNameDBRow> Rows = new List<ItemNameDBRow>();
@@ -323,10 +323,14 @@ namespace Google2u
 			Cannibalize_Chinese,
 			Enslave_Chinese,
 			ZombieSpit_Chinese,
-			hgf,
-			fdsfhgh,
-			ujhjg,
-			yuyu
+			NEEDSTRANSLATION,
+			PowerSap_F,
+			BodyguardTether_F,
+			BloodTransfusionKit_F,
+			ProtectiveShell_F,
+			DeliveryApp_F,
+			CourierPackage_F,
+			CourierPackageBroken_F
 		}
 	}
 }

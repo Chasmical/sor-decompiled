@@ -1632,21 +1632,24 @@ public class ScrollingMenu : MonoBehaviour
 		if (flag)
 		{
 			List<string> list = new List<string>();
-			if (this.agent.accuracyStatMod < 3 && !this.gc.challenges.Contains("NoGuns") && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantUseGuns"))
+			if (!this.agent.statusEffects.hasTrait("Rechargeable") && !this.agent.statusEffects.hasTrait("Rechargeable2"))
 			{
-				list.Add("AccuracyTrait");
-			}
-			if (this.agent.strengthStatMod < 3)
-			{
-				list.Add("StrengthTrait");
-			}
-			if (this.agent.enduranceStatMod < 3)
-			{
-				list.Add("EnduranceTrait");
-			}
-			if (this.agent.speedStatMod < 3)
-			{
-				list.Add("SpeedTrait");
+				if (this.agent.accuracyStatMod < 3 && !this.gc.challenges.Contains("NoGuns") && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantUseGuns"))
+				{
+					list.Add("AccuracyTrait");
+				}
+				if (this.agent.strengthStatMod < 3)
+				{
+					list.Add("StrengthTrait");
+				}
+				if (this.agent.enduranceStatMod < 3)
+				{
+					list.Add("EnduranceTrait");
+				}
+				if (this.agent.speedStatMod < 3 && !this.agent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasTrait("RollerSkates2"))
+				{
+					list.Add("SpeedTrait");
+				}
 			}
 			Debug.Log("TRAITNUM (Special): " + traitNum);
 			if (traitNum == 0)
@@ -2384,7 +2387,7 @@ public class ScrollingMenu : MonoBehaviour
 				flag = true;
 			}
 		}
-		if (this.gc.sessionDataBig.dailyRun || this.gc.challenges.Contains("SpeedRun2"))
+		if (this.gc.customCampaign || this.gc.wasLevelEditing || this.gc.sessionDataBig.dailyRun || this.gc.challenges.Contains("SpeedRun2"))
 		{
 			return !flag && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && this.CanHaveTrait(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.upgrade);
 		}
@@ -3939,7 +3942,19 @@ public class ScrollingMenu : MonoBehaviour
 						for (int k = 0; k < this.gc.sessionDataBig.unlocks.Count; k++)
 						{
 							Unlock unlock3 = this.gc.sessionDataBig.unlocks[k];
-							if (unlock3.isUpgrade && myButton.scrollingButtonUnlock.isUpgrade && !this.agent.statusEffects.hasTrait(unlock3.unlockName) && !unlock3.cantSwap)
+							bool flag4 = true;
+							if (unlock3.specialAbilities.Count > 0)
+							{
+								flag4 = false;
+								foreach (string text4 in unlock3.specialAbilities)
+								{
+									if (this.agent.statusEffects.hasSpecialAbility(text4))
+									{
+										flag4 = true;
+									}
+								}
+							}
+							if (unlock3.isUpgrade && myButton.scrollingButtonUnlock.isUpgrade && !this.agent.statusEffects.hasTrait(unlock3.unlockName) && !unlock3.cantSwap && flag4)
 							{
 								list.Add(unlock3);
 							}
@@ -3950,7 +3965,19 @@ public class ScrollingMenu : MonoBehaviour
 						for (int l = 0; l < this.gc.sessionDataBig.traitUnlocksCharacterCreation.Count; l++)
 						{
 							Unlock unlock4 = this.gc.sessionDataBig.traitUnlocksCharacterCreation[l];
-							if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock4) && this.HasNoCancellations(unlock4) && unlock4.recommendations.Count == 0 && !unlock4.cantSwap)
+							bool flag5 = true;
+							if (unlock4.specialAbilities.Count > 0)
+							{
+								flag5 = false;
+								foreach (string text5 in unlock4.specialAbilities)
+								{
+									if (this.agent.statusEffects.hasSpecialAbility(text5))
+									{
+										flag5 = true;
+									}
+								}
+							}
+							if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock4) && this.HasNoCancellations(unlock4) && unlock4.recommendations.Count == 0 && !unlock4.cantSwap && flag5)
 							{
 								list.Add(unlock4);
 							}
@@ -3961,7 +3988,19 @@ public class ScrollingMenu : MonoBehaviour
 						for (int m = 0; m < this.gc.sessionDataBig.traitUnlocks.Count; m++)
 						{
 							Unlock unlock5 = this.gc.sessionDataBig.traitUnlocks[m];
-							if (unlock5.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock5) && this.HasNoCancellations(unlock5) && !unlock5.cantSwap)
+							bool flag6 = true;
+							if (unlock5.specialAbilities.Count > 0)
+							{
+								flag6 = false;
+								foreach (string text6 in unlock5.specialAbilities)
+								{
+									if (this.agent.statusEffects.hasSpecialAbility(text6))
+									{
+										flag6 = true;
+									}
+								}
+							}
+							if (unlock5.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock5) && this.HasNoCancellations(unlock5) && !unlock5.cantSwap && flag6)
 							{
 								list.Add(unlock5);
 							}
@@ -4178,7 +4217,23 @@ public class ScrollingMenu : MonoBehaviour
 						{
 							for (int n = 0; n < configSaveData3.activeElements.Count; n++)
 							{
-								text3 = text3 + "\n" + this.gc.nameDB.GetName(configSaveData3.activeElements[n], "Unlock");
+								if (configSaveData3.activeElements[n].Contains("NoD_"))
+								{
+									string text4 = Regex.Replace(configSaveData3.activeElements[n], "NoD_", string.Empty);
+									string text5 = text3;
+									text3 = string.Concat(new string[]
+									{
+										text5,
+										"\n",
+										this.gc.nameDB.GetName("Remove", "Interface"),
+										" - ",
+										this.gc.nameDB.GetName("LevelFeeling" + text4 + "_Name", "Interface")
+									});
+								}
+								else
+								{
+									text3 = text3 + "\n" + this.gc.nameDB.GetName(configSaveData3.activeElements[n], "Unlock");
+								}
 							}
 						}
 						break;
@@ -4231,8 +4286,8 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			if (myButton.scrollingButtonUnlock.unlockName.Contains("NoD_"))
 			{
-				string text4 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
-				this.detailsTitle.text = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text4 + "_Name", "Interface");
+				string text6 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
+				this.detailsTitle.text = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text6 + "_Name", "Interface");
 			}
 			else
 			{
@@ -4242,7 +4297,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				if (myButton.scrollingButtonUnlock.unlockName.Contains("NoD_"))
 				{
-					string text5 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
+					string text7 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
 					this.detailsText.text = this.gc.nameDB.GetName("NoDisasterDescription", "Unlock");
 				}
 				else
@@ -4271,11 +4326,11 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				if (!myButton.scrollingButtonUnlock.unlocked)
 				{
-					Text text6 = this.detailsText;
-					string text7 = text6.text;
-					text6.text = string.Concat(new string[]
+					Text text8 = this.detailsText;
+					string text5 = text8.text;
+					text8.text = string.Concat(new string[]
 					{
-						text7,
+						text5,
 						"\n\n<color=cyan>",
 						this.gc.nameDB.GetName("Prerequisites", "Unlock"),
 						"\n</color>",
@@ -4308,18 +4363,18 @@ public class ScrollingMenu : MonoBehaviour
 					this.detailsTitle.text = "?????";
 					this.detailsImage.gameObject.SetActive(false);
 					this.detailsText.text = "<color=cyan>" + this.gc.nameDB.GetName("Prerequisites", "Unlock") + "\n</color>";
-					foreach (string text8 in myButton.scrollingButtonUnlock.prerequisites)
+					foreach (string text9 in myButton.scrollingButtonUnlock.prerequisites)
 					{
 						bool flag2 = false;
 						if (myButton.scrollingButtonUnlock.unlockType == "Item")
 						{
-							if (!this.gc.unlocks.IsUnlocked(text8, "Item"))
+							if (!this.gc.unlocks.IsUnlocked(text9, "Item"))
 							{
 								if (myButton.scrollingButtonUnlock.unlockType == "Item")
 								{
 									foreach (Unlock unlock in this.listUnlocks)
 									{
-										if (unlock.unlockName == text8 && !unlock.nowAvailable)
+										if (unlock.unlockName == text9 && !unlock.nowAvailable)
 										{
 											flag2 = true;
 										}
@@ -4327,25 +4382,25 @@ public class ScrollingMenu : MonoBehaviour
 								}
 								if (flag2)
 								{
-									Text text9 = this.detailsText;
-									text9.text += "?????\n";
+									Text text10 = this.detailsText;
+									text10.text += "?????\n";
 								}
 								else if (myButton.scrollingButtonUnlock.unlockType == "Item")
 								{
-									Text text10 = this.detailsText;
-									text10.text = text10.text + this.gc.nameDB.GetName(text8, "Item") + "\n";
+									Text text11 = this.detailsText;
+									text11.text = text11.text + this.gc.nameDB.GetName(text9, "Item") + "\n";
 								}
 							}
 						}
 						else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
 						{
-							if (!this.gc.unlocks.IsUnlocked(text8, "Loadout"))
+							if (!this.gc.unlocks.IsUnlocked(text9, "Loadout"))
 							{
 								if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
 								{
 									foreach (Unlock unlock2 in this.listUnlocks)
 									{
-										if (unlock2.unlockName == text8 && !unlock2.nowAvailable)
+										if (unlock2.unlockName == text9 && !unlock2.nowAvailable)
 										{
 											flag2 = true;
 										}
@@ -4353,23 +4408,23 @@ public class ScrollingMenu : MonoBehaviour
 								}
 								if (flag2)
 								{
-									Text text11 = this.detailsText;
-									text11.text += "?????\n";
+									Text text12 = this.detailsText;
+									text12.text += "?????\n";
 								}
 								else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
 								{
-									Text text12 = this.detailsText;
-									text12.text = text12.text + this.gc.nameDB.GetName(text8, "Item") + "\n";
+									Text text13 = this.detailsText;
+									text13.text = text13.text + this.gc.nameDB.GetName(text9, "Item") + "\n";
 								}
 							}
 						}
-						else if (myButton.scrollingButtonUnlock.unlockType == "Trait" && !this.gc.unlocks.IsUnlocked(text8, "Trait"))
+						else if (myButton.scrollingButtonUnlock.unlockType == "Trait" && !this.gc.unlocks.IsUnlocked(text9, "Trait"))
 						{
 							if (myButton.scrollingButtonUnlock.unlockType == "Trait")
 							{
 								foreach (Unlock unlock3 in this.gc.sessionDataBig.traitUnlocks)
 								{
-									if (unlock3.unlockName == text8 && !unlock3.nowAvailable)
+									if (unlock3.unlockName == text9 && !unlock3.nowAvailable)
 									{
 										flag2 = true;
 									}
@@ -4377,13 +4432,13 @@ public class ScrollingMenu : MonoBehaviour
 							}
 							if (flag2)
 							{
-								Text text13 = this.detailsText;
-								text13.text += "?????\n";
+								Text text14 = this.detailsText;
+								text14.text += "?????\n";
 							}
 							else if (myButton.scrollingButtonUnlock.unlockType == "Trait")
 							{
-								Text text14 = this.detailsText;
-								text14.text = text14.text + this.gc.nameDB.GetName(text8, "StatusEffect") + "\n";
+								Text text15 = this.detailsText;
+								text15.text = text15.text + this.gc.nameDB.GetName(text9, "StatusEffect") + "\n";
 							}
 						}
 					}

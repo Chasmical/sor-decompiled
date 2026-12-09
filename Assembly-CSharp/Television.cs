@@ -39,6 +39,7 @@ public class Television : ObjectReal
 		base.damageThreshold = 15;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		this.animates = true;
 		this.hasUpdate = true;

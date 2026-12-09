@@ -59,6 +59,7 @@ public class Computer : ObjectReal
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		base.hackable = true;
 		this.pickUppable = true;
@@ -864,9 +865,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map7C == null)
+			if (Computer.<>f__switch$map86 == null)
 			{
-				Computer.<>f__switch$map7C = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map86 = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -885,7 +886,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map7C.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map86.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

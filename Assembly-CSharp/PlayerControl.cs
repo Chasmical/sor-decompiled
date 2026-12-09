@@ -1563,7 +1563,7 @@ public class PlayerControl : MonoBehaviour
 		{
 			if (playerNum == 1)
 			{
-				if (this.gc.sessionDataBig.player1Controller == "Keyboard")
+				if (this.gc.sessionDataBig.player1Controller == "Keyboard" || this.gc.levelEditing || this.gc.wasLevelEditing)
 				{
 					this.player[0].controllerType = "Keyboard";
 					this.controller1 = "Keyboard";
@@ -2632,11 +2632,30 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.gc.loadLevel.RestartGame(1);
 							}
+							else if (this.gc.wasLevelEditing)
+							{
+								this.gc.loadLevel.RestartGame(1);
+							}
 							else if (this.gc.mainGUI.questNotification.continues > 0)
 							{
 								if (this.gc.serverPlayer)
 								{
 									this.gc.loadLevel.ContinueGame();
+								}
+							}
+							else if (this.gc.customCampaign)
+							{
+								if (this.gc.usingCustomCampaignCharacters)
+								{
+									this.gc.loadLevel.RestartGame(1);
+								}
+								else
+								{
+									if (this.mainGUI[k].openedCharacterSelect)
+									{
+										this.gc.mainGUI.HideCharacterSelect();
+									}
+									this.gc.mainGUI.ShowCharacterSelect();
 								}
 							}
 							else
@@ -2708,6 +2727,14 @@ public class PlayerControl : MonoBehaviour
 								{
 									this.gc.loadLevel.QuitToMainMenu("DidDailyRun");
 								}
+								else if (this.gc.wasLevelEditing)
+								{
+									this.gc.levelEditor.ReturnToLevelEditor();
+								}
+								else if (this.gc.customCampaign)
+								{
+									this.gc.loadLevel.QuitToMainMenu("CustomCampaign");
+								}
 								else if (this.gc.serverPlayer)
 								{
 									this.gc.loadLevel.RestartGame(0);
@@ -2716,7 +2743,14 @@ public class PlayerControl : MonoBehaviour
 						}
 						else if ((this.gc.coopMode || this.gc.fourPlayerMode) && ((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && !this.gc.loadLevel.restartingGame && (!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
 						{
-							this.gc.loadLevel.RestartGame(0);
+							if (this.gc.customCampaign)
+							{
+								this.gc.loadLevel.QuitToMainMenu("CustomCampaign");
+							}
+							else
+							{
+								this.gc.loadLevel.RestartGame(0);
+							}
 						}
 					}
 				}

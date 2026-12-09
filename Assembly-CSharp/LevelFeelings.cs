@@ -80,7 +80,7 @@ public class LevelFeelings : MonoBehaviour
 		{
 			return "PlanetOfApes";
 		}
-		if (this.gc.levelTheme == 5)
+		if (this.gc.loadLevel.LevelContainsMayor())
 		{
 			return string.Empty;
 		}
@@ -179,6 +179,28 @@ public class LevelFeelings : MonoBehaviour
 			}
 			if (text == "Zombies")
 			{
+			}
+			if (text == "HarmAtIntervals")
+			{
+				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+				{
+					Agent agent4 = this.gc.playerAgentList[l];
+					if (agent4.inhuman)
+					{
+						flag = false;
+					}
+				}
+			}
+			if (text == "StatusEffectChange")
+			{
+				for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+				{
+					Agent agent5 = this.gc.playerAgentList[m];
+					if (agent5.inhuman)
+					{
+						flag = false;
+					}
+				}
 			}
 			if (this.gc.audioHandler.newCraig)
 			{
@@ -435,7 +457,7 @@ public class LevelFeelings : MonoBehaviour
 						for (int n = 0; n < this.gc.agentList.Count; n++)
 						{
 							Agent agent6 = this.gc.agentList[n];
-							if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.oma.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
+							if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.oma.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "RobotPlayer" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
 							{
 								bool flag = true;
 								for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
+using UnityEngine.Networking;
 
 public class Explosion : PlayfieldObject
 {
@@ -43,6 +44,10 @@ public class Explosion : PlayfieldObject
 	public bool playedSound;
 
 	public bool destroySteel;
+
+	public bool hasRecharged;
+
+	public bool noOwnCheck;
 
 	public PlayfieldObject realSource;
 
@@ -88,6 +93,8 @@ public class Explosion : PlayfieldObject
 		this.playedSound = false;
 		this.realSource = null;
 		this.destroySteel = false;
+		this.hasRecharged = false;
+		this.noOwnCheck = false;
 	}
 
 	private void OnDisable()
@@ -291,6 +298,18 @@ public class Explosion : PlayfieldObject
 				base.StartCoroutine(this.SpawnFiresLate());
 			}
 			break;
+		case "PowerSap":
+		{
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
+			this.circleCollider2D.radius = 1.92f;
+			GameObject gameObject10 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionPowerSap", this.tr.position, 0f);
+			gameObject10.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+			this.gc.FreezeFrames(1);
+			break;
+		}
 		}
 		if (!this.immediateHit)
 		{
@@ -367,7 +386,7 @@ public class Explosion : PlayfieldObject
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, null, null, this.agent);
 			}
-			else if (this.explosionType == "EMP" || this.explosionType == "Dizzy" || this.explosionType == "Warp")
+			else if (this.explosionType == "EMP" || this.explosionType == "Dizzy" || this.explosionType == "Warp" || this.explosionType == "PowerSap")
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.agent);
 			}
@@ -393,6 +412,10 @@ public class Explosion : PlayfieldObject
 			yield return null;
 		}
 		if (this.explosionType == "EMP")
+		{
+			this.gc.audioHandler.Play(this, "ExplodeEMP");
+		}
+		else if (this.explosionType == "PowerSap")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeEMP");
 		}
@@ -640,7 +663,7 @@ public class Explosion : PlayfieldObject
 				if (component.objectName == "Door")
 				{
 					Door door = (Door)component;
-					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
+					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "PowerSap" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
 				}
 				if (component.objectName == "LockdownWall")
 				{
@@ -766,7 +789,7 @@ public class Explosion : PlayfieldObject
 					this.FakeHit(hitObject);
 					return;
 				}
-				if (this.HasLOSExplosion(objectReal.go))
+				if (this.HasLOSExplosion(objectReal.go) || this.explosionType == "PowerSap")
 				{
 					if (this.damage > 0)
 					{
@@ -781,7 +804,7 @@ public class Explosion : PlayfieldObject
 							objectReal.Damage(this, fromClient);
 							this.damage = num;
 							this.SpawnNoiseIfNotSpawned();
-							if (this.agent != null && this.gc.serverPlayer)
+							if (this.agent != null && this.gc.serverPlayer && !this.noOwnCheck)
 							{
 								this.gc.OwnCheck(this.agent, hitObject, "Explosion", 0);
 							}
@@ -805,14 +828,62 @@ public class Explosion : PlayfieldObject
 							objectReal.MakeNonFunctional(this.agent);
 						}
 					}
-					else if (this.explosionType == "FireBomb")
+					else if (this.explosionType == "PowerSap")
 					{
 						bool flag4 = false;
+						if (objectReal.objectName == "Door")
+						{
+							Door door2 = (Door)objectReal;
+							if (door2.hasDetonator)
+							{
+								this.gc.audioHandler.Play(objectReal, "Hack");
+								door2.Disarm();
+								flag4 = true;
+							}
+						}
+						if (objectReal.electronic && objectReal.functional)
+						{
+							this.gc.audioHandler.Play(objectReal, "Hack");
+							this.gc.spawnerMain.SpawnParticleEffect("Hack", objectReal.tr.position, 0f);
+							objectReal.MakeNonFunctional(this.agent);
+							if (objectReal.canChargeRobot)
+							{
+								flag4 = true;
+							}
+						}
+						if (flag4 && !this.hasRecharged)
+						{
+							this.hasRecharged = true;
+							this.gc.spawnerMain.SpawnNoise(hitObject.transform.position, 1f, null, null, this.agent);
+							if (!this.noOwnCheck)
+							{
+								this.gc.OwnCheck(this.agent, hitObject, "Explosion", 0);
+							}
+							if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
+							{
+								this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
+							}
+							if (this.agent.electronic)
+							{
+								if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+								{
+									this.agent.statusEffects.ChangeHealth(40f);
+								}
+								else
+								{
+									this.agent.statusEffects.ChangeHealth(20f);
+								}
+							}
+						}
+					}
+					else if (this.explosionType == "FireBomb")
+					{
+						bool flag5 = false;
 						if (objectReal.objectMultObject != null && objectReal.ora.onFire)
 						{
-							flag4 = true;
+							flag5 = true;
 						}
-						if (!objectReal.fireProof && !flag4)
+						if (!objectReal.fireProof && !flag5)
 						{
 							this.gc.spawnerMain.SpawnFire(this, objectReal.gameObject);
 						}
@@ -853,7 +924,7 @@ public class Explosion : PlayfieldObject
 						}
 						if (this.agent != null)
 						{
-							if (item.startingOwner != 0 && this.gc.serverPlayer)
+							if (item.startingOwner != 0 && this.gc.serverPlayer && !this.noOwnCheck)
 							{
 								this.gc.OwnCheck(this.agent, hitObject, "Explosion", 0);
 							}
@@ -956,7 +1027,14 @@ public class Explosion : PlayfieldObject
 					{
 						if (!agent3.statusEffects.hasStatusEffect("ResistGas"))
 						{
-							agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+							if (!this.agent.invisible)
+							{
+								agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+							}
+							else
+							{
+								agent3.statusEffects.AddStatusEffect("Dizzy", null, this.agent);
+							}
 						}
 					}
 					else if (this.explosionType == "Warp")
@@ -966,7 +1044,7 @@ public class Explosion : PlayfieldObject
 							if (agent3.isPlayer == 0)
 							{
 								relStatus relCode = agent3.relationships.GetRelCode(this.agent);
-								if ((relCode == relStatus.Neutral || relCode == relStatus.Friendly || relCode == relStatus.Annoyed) && agent3.movement.HasLOSAgent(this.agent) && Vector2.Distance(this.agent.tr.position, agent3.tr.position) <= agent3.LOSRange / this.agent.hardToSeeFromDistance)
+								if ((relCode == relStatus.Neutral || relCode == relStatus.Friendly || relCode == relStatus.Annoyed) && agent3.movement.HasLOSAgent(this.agent) && Vector2.Distance(this.agent.tr.position, agent3.tr.position) <= agent3.LOSRange / this.agent.hardToSeeFromDistance && !this.agent.invisible)
 								{
 									agent3.relationships.SetRel(this.agent, "Hateful");
 									agent3.relationships.AddRelHate(this.agent, 5);
@@ -1034,13 +1112,20 @@ public class Explosion : PlayfieldObject
 						}
 						else if (this.explosionType == "EMP")
 						{
-							if (agent3.killerRobot || agent3.copBot)
+							if (agent3.killerRobot || agent3.copBot || agent3.electronic)
 							{
 								if (agent3.killerRobot)
 								{
 									agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
 								}
-								this.damage = 100;
+								if (agent3.killerRobot)
+								{
+									this.damage = 100;
+								}
+								else
+								{
+									this.damage = 30;
+								}
 								agent3.Damage(this, fromClient);
 								this.damage = 0;
 							}
@@ -1073,6 +1158,88 @@ public class Explosion : PlayfieldObject
 								}
 								this.gc.audioHandler.Play(agent3, "Hack");
 								this.gc.spawnerMain.SpawnParticleEffect("Hack", agent3.tr.position, 0f);
+							}
+						}
+						else if (this.explosionType == "PowerSap")
+						{
+							if (this.agent != agent3)
+							{
+								if (agent3.underWater)
+								{
+									this.damage = 200;
+								}
+								else if (agent3.curTileData.spillWater)
+								{
+									this.damage = 15;
+								}
+								else
+								{
+									this.damage = 5;
+								}
+								if ((agent3.killerRobot || agent3.copBot || agent3.electronic) && this.damage != 200)
+								{
+									if (agent3.killerRobot)
+									{
+										agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+									}
+									if (agent3.killerRobot)
+									{
+										this.damage = 100;
+									}
+									else
+									{
+										this.damage = 30;
+									}
+								}
+								if ((this.agent.statusEffects.hasTrait("MoreDamagePowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility)) && this.damage != 200)
+								{
+									this.damage *= 3;
+								}
+								agent3.Damage(this, fromClient);
+								if (this.damage != 200)
+								{
+									if (agent3.hitByRocket == Vector3.zero)
+									{
+										if (!fromClient)
+										{
+											agent3.movement.KnockBack(base.gameObject, 150f, this);
+										}
+									}
+									else
+									{
+										if (!fromClient)
+										{
+											agent3.movement.KnockBackRocket(agent3.hitByRocket, 150f, this);
+										}
+										agent3.hitByRocket = Vector3.zero;
+									}
+									if (this.gc.serverPlayer)
+									{
+										if (this.gc.percentChance(25))
+										{
+											if (!this.agent.invisible)
+											{
+												agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+											}
+											else
+											{
+												agent3.statusEffects.AddStatusEffect("Dizzy", null, this.agent);
+											}
+										}
+									}
+									else if (this.gc.percentChance(25))
+									{
+										if (!this.agent.invisible)
+										{
+											this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", this.agent.objectNetID, true, false, -1);
+										}
+										else
+										{
+											this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", NetworkInstanceId.Invalid, true, false, -1);
+										}
+									}
+								}
+								this.damage = 0;
 							}
 						}
 						else if (this.explosionType == "FireBomb" && this.gc.serverPlayer && agent3.dead && !agent3.burnt && !agent3.disappeared && (agent3.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent3.resurrect)
@@ -1128,12 +1295,12 @@ public class Explosion : PlayfieldObject
 			}
 			else if (hitObject.CompareTag("Wall"))
 			{
-				bool flag5 = this.HasLOSExplosion(hitObject);
+				bool flag6 = this.HasLOSExplosion(hitObject);
 				if (hitObject.name.Contains("Steel") && !this.destroySteel)
 				{
 					this.initialHitSteel = true;
 				}
-				else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag5)
+				else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag6)
 				{
 					this.initialBreak = true;
 					if (hitObject.name.Contains("Glass"))
@@ -1160,7 +1327,7 @@ public class Explosion : PlayfieldObject
 					{
 						this.initialHitSteel = true;
 					}
-					else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag5)
+					else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag6)
 					{
 						if (hitObject.name.Contains("Glass"))
 						{
@@ -1191,7 +1358,10 @@ public class Explosion : PlayfieldObject
 						this.SpawnNoiseIfNotSpawned();
 						if (this.agent != null)
 						{
-							this.gc.OwnCheck(this.agent, hitObject, "Explosion", 0);
+							if (!this.noOwnCheck)
+							{
+								this.gc.OwnCheck(this.agent, hitObject, "Explosion", 0);
+							}
 							if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 							{
 								this.gc.stats.AddToStat(this.agent, "Destruction", 1);

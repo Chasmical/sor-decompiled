@@ -74,7 +74,7 @@ public class LogoMenu : MonoBehaviour
 			this.gc.proTip.ClearProTip();
 			this.finishedAnimation = true;
 			this.mainButtonsCover.raycastTarget = false;
-			if (!this.gc.menuGUI.noTitleMusic && !this.gc.debugMode)
+			if (!this.gc.menuGUI.noTitleMusic && !this.gc.debugMode && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 			{
 				this.gc.musicPlayer.clip = this.gc.audioHandler.musicTrackRealList[23];
 				this.gc.audioHandler.MusicPlay();

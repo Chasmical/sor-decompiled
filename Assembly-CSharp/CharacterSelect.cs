@@ -263,6 +263,13 @@ public class CharacterSelect : MonoBehaviour
 			this.slotAgentTypes.Add("Zombie");
 		}
 		this.slotAgentTypes.Add("Firefighter");
+		this.slotAgentTypes.Add("Mafia");
+		if (GameController.gameController.newChars)
+		{
+			this.slotAgentTypes.Add("RobotPlayer");
+			this.slotAgentTypes.Add("Bouncer");
+			this.slotAgentTypes.Add("Courier");
+		}
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");
 		this.unlockedInFreeVersion.Add("Gangbanger");
@@ -2478,38 +2485,97 @@ public class CharacterSelect : MonoBehaviour
 					text11.text = text11.text + "<color=lime>" + this.gc.nameDB.GetName("BigQuestCompleted", "Interface") + "</color>\n\n";
 				}
 			}
-			Text text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-			string text13 = text12.text;
-			text12.text = string.Concat(new object[]
+			if (this.dummyAgent.statusEffects.hasTrait("Rechargeable"))
 			{
-				text13,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				this.dummyAgent.enduranceStatMod + 1,
-				"/4\n",
-				this.gc.nameDB.GetName("Speed", "Interface"),
-				": ",
-				this.dummyAgent.speedStatMod + 1,
-				"/4\n",
-				this.gc.nameDB.GetName("Strength", "Interface"),
-				": ",
-				this.dummyAgent.strengthStatMod + 1,
-				"/4\n",
-				this.gc.nameDB.GetName("Accuracy", "Interface"),
-				": ",
-				this.dummyAgent.accuracyStatMod + 1,
-				"/4\n"
-			});
-			if (this.dummyAgent.inventory.equippedSpecialAbility != null)
+				Text text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				string text13 = text12.text;
+				text12.text = string.Concat(new object[]
+				{
+					text13,
+					"<color=yellow>- ",
+					this.gc.nameDB.GetName("Stats", "Interface"),
+					" - </color>\n",
+					this.gc.nameDB.GetName("Endurance", "Interface"),
+					": ",
+					this.dummyAgent.enduranceStatMod + 1,
+					"/4\n",
+					this.gc.nameDB.GetName("Speed", "Interface"),
+					": ",
+					this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
+					"\n",
+					this.gc.nameDB.GetName("Strength", "Interface"),
+					": ",
+					this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
+					"\n",
+					this.gc.nameDB.GetName("Accuracy", "Interface"),
+					": ",
+					this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
+					"\n"
+				});
+			}
+			else if (this.dummyAgent.statusEffects.hasTrait("RollerSkates"))
 			{
 				Text text14 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text14.text = text14.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
+				string text13 = text14.text;
+				text14.text = string.Concat(new object[]
+				{
+					text13,
+					"<color=yellow>- ",
+					this.gc.nameDB.GetName("Stats", "Interface"),
+					" - </color>\n",
+					this.gc.nameDB.GetName("Endurance", "Interface"),
+					": ",
+					this.dummyAgent.enduranceStatMod + 1,
+					"/4\n",
+					this.gc.nameDB.GetName("Speed", "Interface"),
+					": ",
+					this.gc.nameDB.GetName("RollerSkates", "StatusEffect"),
+					"\n",
+					this.gc.nameDB.GetName("Strength", "Interface"),
+					": ",
+					this.dummyAgent.strengthStatMod + 1,
+					"/4\n",
+					this.gc.nameDB.GetName("Accuracy", "Interface"),
+					": ",
+					this.dummyAgent.accuracyStatMod + 1,
+					"/4\n"
+				});
+			}
+			else
+			{
 				Text text15 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text13 = text15.text;
-				text15.text = string.Concat(new string[]
+				string text13 = text15.text;
+				text15.text = string.Concat(new object[]
+				{
+					text13,
+					"<color=yellow>- ",
+					this.gc.nameDB.GetName("Stats", "Interface"),
+					" - </color>\n",
+					this.gc.nameDB.GetName("Endurance", "Interface"),
+					": ",
+					this.dummyAgent.enduranceStatMod + 1,
+					"/4\n",
+					this.gc.nameDB.GetName("Speed", "Interface"),
+					": ",
+					this.dummyAgent.speedStatMod + 1,
+					"/4\n",
+					this.gc.nameDB.GetName("Strength", "Interface"),
+					": ",
+					this.dummyAgent.strengthStatMod + 1,
+					"/4\n",
+					this.gc.nameDB.GetName("Accuracy", "Interface"),
+					": ",
+					this.dummyAgent.accuracyStatMod + 1,
+					"/4\n"
+				});
+			}
+			if (this.dummyAgent.inventory.equippedSpecialAbility != null)
+			{
+				Text text16 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text16.text = text16.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
+				Text text17 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				string text13 = text17.text;
+				text17.text = string.Concat(new string[]
 				{
 					text13,
 					"<color=cyan>",
@@ -2521,13 +2587,13 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.dummyAgent.statusEffects.TraitList.Count > 0)
 			{
-				Text text16 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text16.text = text16.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " - </color>\n";
+				Text text18 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text18.text = text18.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " - </color>\n";
 				foreach (Trait trait in this.dummyAgent.statusEffects.TraitList)
 				{
-					Text text17 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-					text13 = text17.text;
-					text17.text = string.Concat(new string[]
+					Text text19 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+					string text13 = text19.text;
+					text19.text = string.Concat(new string[]
 					{
 						text13,
 						"<color=cyan>",
@@ -2548,24 +2614,24 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (flag9)
 			{
-				Text text18 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text18.text = text18.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " - </color>\n";
+				Text text20 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text20.text = text20.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " - </color>\n";
 				foreach (InvItem invItem2 in this.dummyAgent.inventory.InvItemList)
 				{
 					if (invItem2.invItemName != null && invItem2.invItemName != string.Empty)
 					{
-						Text text19 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-						text19.text += invItem2.invItemRealName;
+						Text text21 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+						text21.text += invItem2.invItemRealName;
 						if (invItem2.invItemCount > 1 && invItem2.itemType != "WeaponProjectile" && invItem2.itemType != "WeaponMelee" && !invItem2.isArmor && !invItem2.isArmorHead)
 						{
-							Text text20 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-							text13 = text20.text;
-							text20.text = string.Concat(new object[] { text13, " (", invItem2.invItemCount, ")\n" });
+							Text text22 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+							string text13 = text22.text;
+							text22.text = string.Concat(new object[] { text13, " (", invItem2.invItemCount, ")\n" });
 						}
 						else
 						{
-							Text text21 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-							text21.text += "\n";
+							Text text23 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+							text23.text += "\n";
 						}
 					}
 				}
@@ -2582,23 +2648,7 @@ public class CharacterSelect : MonoBehaviour
 			if ((this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.oma.superSpecialAbility) || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "UpperCruster")
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=magenta>" + this.gc.nameDB.GetName("SuperSpecialAbility", "Interface") + "</color>";
-				string text22 = this.dummyAgent.agentName;
-				if (text22 == "Cop2")
-				{
-					text22 = "Cop";
-				}
-				else if (text22 == "UpperCruster")
-				{
-					text22 = "Hobo";
-				}
-				Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-				text23.text = text23.text + "\n" + this.gc.nameDB.GetName("BQC_" + text22, "Unlock");
-			}
-			else
-			{
 				string text24 = this.dummyAgent.agentName;
-				bool flag10 = this.gc.unlocks.IsUnlocked(text24, "Agent");
-				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("BigQuest", "Interface") + " -</color>";
 				if (text24 == "Cop2")
 				{
 					text24 = "Cop";
@@ -2607,24 +2657,40 @@ public class CharacterSelect : MonoBehaviour
 				{
 					text24 = "Hobo";
 				}
-				string text25 = text24;
-				if (text24 == "Custom")
+				Text text25 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+				text25.text = text25.text + "\n" + this.gc.nameDB.GetName("BQC_" + text24, "Unlock");
+			}
+			else
+			{
+				string text26 = this.dummyAgent.agentName;
+				bool flag10 = this.gc.unlocks.IsUnlocked(text26, "Agent");
+				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("BigQuest", "Interface") + " -</color>";
+				if (text26 == "Cop2")
 				{
-					text25 = this.dummyAgent.bigQuest;
+					text26 = "Cop";
+				}
+				else if (text26 == "UpperCruster")
+				{
+					text26 = "Hobo";
+				}
+				string text27 = text26;
+				if (text26 == "Custom")
+				{
+					text27 = this.dummyAgent.bigQuest;
 					flag10 = true;
 				}
-				string name = this.gc.nameDB.GetName(text25 + "_BQ", "Unlock");
+				string name = this.gc.nameDB.GetName(text27 + "_BQ", "Unlock");
 				if (this.gc.freeVersion)
 				{
-					Text text26 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text26.text = text26.text + "\n(" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
+					Text text28 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text28.text = text28.text + "\n(" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
 				}
 				else if (name.Contains("E_"))
 				{
-					if (text24 != "Custom")
+					if (text26 != "Custom")
 					{
-						Text text27 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-						text27.text = text27.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
+						Text text29 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text29.text = text29.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
 					}
 					else
 					{
@@ -2637,15 +2703,15 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else
 				{
-					Text text28 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text28.text = text28.text + "\n<color=cyan>" + name + "</color>";
-					if (this.gc.unlocks.isBigQuestCompleted(text25))
-					{
-						Text text29 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-						text29.text = text29.text + "\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
-					}
 					Text text30 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text30.text = text30.text + "\n" + this.gc.nameDB.GetName("D_" + text25 + "_BQ", "Unlock");
+					text30.text = text30.text + "\n<color=cyan>" + name + "</color>";
+					if (this.gc.unlocks.isBigQuestCompleted(text27))
+					{
+						Text text31 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text31.text = text31.text + "\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+					}
+					Text text32 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text32.text = text32.text + "\n" + this.gc.nameDB.GetName("D_" + text27 + "_BQ", "Unlock");
 				}
 			}
 			if (this.gc.freeVersion && !this.unlockedInFreeVersion.Contains(this.dummyAgent.agentName))
@@ -2680,7 +2746,14 @@ public class CharacterSelect : MonoBehaviour
 			gameObject3.transform.Find("Legs").transform.Find("Leg1").gameObject.SetActive(false);
 			gameObject3.transform.Find("Legs").transform.Find("Leg2").gameObject.SetActive(false);
 			this.bigSlotText[curPlayer.isPlayer - 1].text = string.Empty;
-			this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Empty;
+			if (this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 32)
+			{
+				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName("CreateMe", "Interface");
+			}
+			else
+			{
+				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Empty;
+			}
 			this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = string.Empty;
 			if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 			{
@@ -2709,7 +2782,7 @@ public class CharacterSelect : MonoBehaviour
 
 	public bool CanChangeBodyParts(Agent curPlayer, string bodyPart)
 	{
-		return !(this.curSelected[curPlayer.isPlayer - 1] == "Gorilla") && (!(this.curSelected[curPlayer.isPlayer - 1] == "DrugDealer") || !(bodyPart == "HairType")) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Assassin") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType"))) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Slavemaster") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType")));
+		return !(this.curSelected[curPlayer.isPlayer - 1] == "Gorilla") && !(this.curSelected[curPlayer.isPlayer - 1] == "RobotPlayer") && (!(this.curSelected[curPlayer.isPlayer - 1] == "DrugDealer") || !(bodyPart == "HairType")) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Assassin") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType"))) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Slavemaster") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType")));
 	}
 
 	public void ChangeHairType(string dir)
@@ -3121,6 +3194,9 @@ public class CharacterSelect : MonoBehaviour
 			case "GorillaSkin":
 				color = AgentHitbox.skinGorilla;
 				break;
+			case "RobotPlayerSkin":
+				color = AgentHitbox.skinCopBot;
+				break;
 			case "WerewolfSkin":
 				color = AgentHitbox.skinWerewolf;
 				break;
@@ -3329,7 +3405,14 @@ public class CharacterSelect : MonoBehaviour
 					this.acceptBox4.SetActive(true);
 					this.acceptBox4.transform.position = this.selectedInvSlot[playerNum].tr.position;
 				}
-				this.gc.playerAgent.objectMult.SendChatAnnouncement("SelectedCharacter", this.curSelected[0], string.Empty);
+				if (this.dummyAgent.agentName == "Custom")
+				{
+					this.gc.playerAgent.objectMult.SendChatAnnouncement("SelectedCharacterCustom", this.curSelected[0], string.Empty);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.SendChatAnnouncement("SelectedCharacter", this.curSelected[0], string.Empty);
+				}
 				if (this.isChoiceAccepted())
 				{
 					base.StartCoroutine(this.PauseBeforeRestart());

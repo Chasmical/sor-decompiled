@@ -43,7 +43,9 @@ namespace Google2u
 			"D_AskNPCLeaveLevel", "ElectrocuteInWater", "D_ElectrocuteInWater", "KillWithGravestone", "D_KillWithGravestone", "GiveCyanideCocktail", "D_GiveCyanideCocktail", "CompleteLevel6", "D_CompleteLevel6", "WinElection",
 			"D_WinElection", "KillMayor", "D_KillMayor", "NonViolentWin", "D_NonViolentWin", "BadEnding", "D_BadEnding", "CompleteAnyBigQuest", "D_CompleteAnyBigQuest", "NonOverpoweredCharacters",
 			"Extinguish", "Disaster", "NoCops_Chinese", "D_NoCops_Chinese", "D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "BQC_Cannibal_Chinese", "CannibalsDontAttack_Chinese", "D_CannibalsDontAttack_Chinese", "ReRollLoadouts",
-			"D_ReRollLoadouts", "SpeedRun2", "D_SpeedRun2", "SlowDown", "D_SlowDown", "HalfHealth", "D_HalfHealth", "trgf", "uuujgh"
+			"D_ReRollLoadouts", "SpeedRun2", "D_SpeedRun2", "SlowDown", "D_SlowDown", "HalfHealth", "D_HalfHealth", "NEEDSTRANSLATION", "Mafia_BQ", "D_Mafia_BQ",
+			"D2_Mafia_BQ", "BQC_Mafia", "HireMafiaElection", "RobotPlayer_BQ_F", "D_RobotPlayer_BQ_F", "D2_RobotPlayer_BQ_F", "BQC_RobotPlayer_F", "Bouncer_BQ_F", "D_Bouncer_BQ_F", "D2_Bouncer_BQ_F",
+			"BQC_Bouncer_F", "Courier_BQ_F", "D_Courier_BQ_F", "D2_Courier_BQ_F", "BQC_Courier_F"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -473,8 +475,24 @@ namespace Google2u
 			D_SlowDown,
 			HalfHealth,
 			D_HalfHealth,
-			trgf,
-			uuujgh
+			NEEDSTRANSLATION,
+			Mafia_BQ,
+			D_Mafia_BQ,
+			D2_Mafia_BQ,
+			BQC_Mafia,
+			HireMafiaElection,
+			RobotPlayer_BQ_F,
+			D_RobotPlayer_BQ_F,
+			D2_RobotPlayer_BQ_F,
+			BQC_RobotPlayer_F,
+			Bouncer_BQ_F,
+			D_Bouncer_BQ_F,
+			D2_Bouncer_BQ_F,
+			BQC_Bouncer_F,
+			Courier_BQ_F,
+			D_Courier_BQ_F,
+			D2_Courier_BQ_F,
+			BQC_Courier_F
 		}
 	}
 }

@@ -115,6 +115,7 @@ public class LaserEmitter : ObjectReal
 		this.customShadowLate = true;
 		base.cantMakeFollowersAttack = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		base.fireProof = true;
 		this.emittingLaser = true;

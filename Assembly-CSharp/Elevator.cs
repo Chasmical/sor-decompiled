@@ -1,8 +1,13 @@
 ﻿using System;
+using System.Collections;
 
 public class Elevator : ObjectReal
 {
 	private bool showingSecondButtonSet;
+
+	private StartingPoint myStartingPoint;
+
+	private ExitPoint myExitPoint;
 
 	public int elevatorLocation
 	{
@@ -26,6 +31,8 @@ public class Elevator : ObjectReal
 		this.customShadow = true;
 		this.importantToClient = true;
 		this.collidersDontDisappear = true;
+		this.myStartingPoint = this.tr.Find("StartingPoint").GetComponent<StartingPoint>();
+		this.myExitPoint = this.tr.Find("ExitPoint").GetComponent<ExitPoint>();
 	}
 
 	public override void RevertAllVars()
@@ -33,6 +40,10 @@ public class Elevator : ObjectReal
 		base.RevertAllVars();
 		this.elevatorLocation = 0;
 		this.showingSecondButtonSet = false;
+		this.myStartingPoint.RevertAllVars();
+		this.myExitPoint.RevertAllVars();
+		this.myStartingPoint.gameObject.SetActive(false);
+		this.myExitPoint.gameObject.SetActive(false);
 	}
 
 	protected override void Awake()
@@ -52,13 +63,13 @@ public class Elevator : ObjectReal
 		base.Start();
 		if (this.gc.serverPlayer)
 		{
-			if (this.startingChunkReal.shape == 10)
-			{
-				this.elevatorLocation = 0;
-			}
-			else if (this.startingChunkReal.shape == 11)
+			if (this.startingChunkReal.shape == 11 || (this.extraVar == 1 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase"))
 			{
 				this.elevatorLocation = 1;
+			}
+			else
+			{
+				this.elevatorLocation = 0;
 			}
 		}
 		if (this.elevatorLocation == 0)
@@ -69,10 +80,91 @@ public class Elevator : ObjectReal
 		{
 			this.gc.elevatorUp = this;
 		}
+		if (this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+		{
+			if (this.elevatorLocation == 0)
+			{
+				this.CreateStartingPoint();
+			}
+			else if (this.elevatorLocation == 1)
+			{
+				this.CreateExitPoint();
+			}
+		}
 		if (this.extraVar == 1)
 		{
 			this.objectRealRealName = this.gc.nameDB.GetName("ElevatorLevelSkip", "Object");
 		}
+		if (this.myStartingPoint.gameObject.activeSelf)
+		{
+			this.myStartingPoint.DoStart();
+		}
+		if (this.myExitPoint.gameObject.activeSelf)
+		{
+			this.myExitPoint.DoStart();
+		}
+		if (this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+		{
+			base.StartCoroutine(this.CreateExitPointAtStart());
+		}
+	}
+
+	public void CreateStartingPoint()
+	{
+		bool flag = true;
+		if (!this.myStartingPoint.didAwake)
+		{
+			flag = false;
+		}
+		this.myStartingPoint.gameObject.SetActive(true);
+		if (flag)
+		{
+			this.myStartingPoint.RecycleAwake();
+		}
+		this.myStartingPoint.objectName = "StartingPoint";
+		this.myStartingPoint.startingChunk = base.startingChunk;
+		this.myStartingPoint.startingChunkReal = this.startingChunkReal;
+		this.myStartingPoint.description = this.description;
+	}
+
+	public void CreateExitPoint()
+	{
+		bool flag = true;
+		if (!this.myExitPoint.didAwake)
+		{
+			flag = false;
+		}
+		this.myExitPoint.gameObject.SetActive(true);
+		if (flag)
+		{
+			this.myExitPoint.RecycleAwake();
+		}
+		this.myExitPoint.objectName = "ExitPoint";
+		this.myExitPoint.startingChunk = base.startingChunk;
+		this.myExitPoint.startingChunkReal = this.startingChunkReal;
+		this.myExitPoint.description = this.description;
+	}
+
+	private IEnumerator CreateExitPointAtStart()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		bool doCreate = false;
+		if (this.gc.exitPoint == null)
+		{
+			doCreate = true;
+		}
+		else if (!this.gc.exitPoint.gameObject.activeSelf)
+		{
+			doCreate = true;
+		}
+		if (doCreate)
+		{
+			this.CreateExitPoint();
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -137,7 +229,12 @@ public class Elevator : ObjectReal
 		}
 		else if (this.elevatorLocation == 1)
 		{
-			if (this.gc.exitPoint.DetermineIfCanExit())
+			if (!this.gc.exitPoint.DetermineIfCanBodyguardExit(this.interactingAgent))
+			{
+				this.interactingAgent.SayDialogue("ElevatorWontGoUpBodyguard");
+				base.StopInteraction();
+			}
+			else if (this.gc.exitPoint.DetermineIfCanExit())
 			{
 				this.showingSecondButtonSet = false;
 				base.ShowObjectButtons();
@@ -237,7 +334,7 @@ public class Elevator : ObjectReal
 
 	public bool BigQuestRunning(Agent myAgent)
 	{
-		return !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestFailed") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestWaitForNextGame") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestStartFromBeginning") && myAgent.oma.bigQuestObjectCountTotal != 255 && this.gc.sessionDataBig.curLevelEndless > 1 && !(myAgent.bigQuest == "Cop") && !(myAgent.bigQuest == "Doctor") && !(myAgent.bigQuest == "Businessman") && !(myAgent.bigQuest == "Hobo") && !(myAgent.bigQuest == "Firefighter") && !(myAgent.bigQuest == string.Empty) && myAgent.bigQuest != null && this.gc.quests.CanHaveBigQuest(myAgent) && !this.gc.quests.CheckIfBigQuestFinishedElevator(myAgent);
+		return !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestFailed") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestWaitForNextGame") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestStartFromBeginning") && myAgent.oma.bigQuestObjectCountTotal != 255 && this.gc.sessionDataBig.curLevelEndless > 1 && !(myAgent.bigQuest == "Cop") && !(myAgent.bigQuest == "Doctor") && !(myAgent.bigQuest == "Businessman") && !(myAgent.bigQuest == "Hobo") && !(myAgent.bigQuest == "Firefighter") && !(myAgent.bigQuest == "Mafia") && !(myAgent.bigQuest == string.Empty) && myAgent.bigQuest != null && this.gc.quests.CanHaveBigQuest(myAgent) && !this.gc.quests.CheckIfBigQuestFinishedElevator(myAgent);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

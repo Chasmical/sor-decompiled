@@ -48,6 +48,10 @@ public class PathfindingAI : MonoBehaviour
 
 	public int currentWaypoint;
 
+	private Agent pathDistAgent;
+
+	private string curSpecialFindDist;
+
 	private bool hasThisPosition;
 
 	public float pickNextWaypointDist = 0.32f;
@@ -127,6 +131,33 @@ public class PathfindingAI : MonoBehaviour
 		{
 			this.targetPosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
 			this.seeker.StartPath(base.transform.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+		}
+	}
+
+	public void FindPathDist(Vector3 myPos, Agent otherAgent, string specialFindDist)
+	{
+		this.pathDistAgent = otherAgent;
+		this.curSpecialFindDist = specialFindDist;
+		this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist));
+	}
+
+	public void OnPathCompleteFindDist(Path p)
+	{
+		if (p.error)
+		{
+			Debug.LogError("OnPathCompleteFindDist Error");
+		}
+		else
+		{
+			Debug.LogError("LENGTH: " + p.GetTotalLength());
+			if (this.curSpecialFindDist == "AtDeliveryAgent")
+			{
+				this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, false);
+			}
+			else if (this.curSpecialFindDist == "AtATM")
+			{
+				this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true);
+			}
 		}
 	}
 

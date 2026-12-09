@@ -218,6 +218,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public string userSetSeed;
 
+	public bool copiedWorkshopItems;
+
 	public ControllerScheme player1Keyboard;
 
 	public ControllerScheme player1Gamepad;
@@ -368,6 +370,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool restoringGame;
 
+	public bool restoringClientGame;
+
 	public bool comingFromElevator;
 
 	public bool newLanguageNextLevel;
@@ -426,6 +430,14 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool spawnedGalaxyManager;
 
+	public bool levelEditing;
+
+	public bool useCustomLevelChunks;
+
+	public CampaignData multCampaignData;
+
+	public ChunkPackData multChunkPackData;
+
 	public bool demoAllMusic;
 
 	public SaveCharacterData[] homeBaseCustomCharacter;
@@ -475,6 +487,8 @@ public class SessionDataBig : MonoBehaviour
 			this.CSskinColor32 = new Color32[4, 50];
 			this.CSarmorBehindHair = new bool[50];
 			this.CScantShowHair = new bool[50];
+			this.multCampaignData = null;
+			this.multChunkPackData = null;
 			this.proTips = new List<string>();
 			this.earlyProTips = new List<string>();
 			this.loadoutList = new List<Unlock>[30];

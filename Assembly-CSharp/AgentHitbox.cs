@@ -185,6 +185,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public bool cantShowHairUnderHeadPiece;
 
+	public float headPiecePosY;
+
 	public bool notHairStyle2;
 
 	public bool hasSetup;
@@ -353,6 +355,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public bool didSpawnMaterials;
 
+	public bool gotRollerSkating;
+
+	public bool rollerSkating;
+
 	private string hitBoxType = "Normal";
 
 	private RandomSelection rnd;
@@ -494,6 +500,7 @@ public class AgentHitbox : MonoBehaviour
 		this.headPieceWBTr = this.headPieceWB.transform;
 		this.heldItemTR = this.heldItem.transform;
 		this.heldItem2TR = this.heldItem2.transform;
+		this.headPiecePosY = 0.16f;
 	}
 
 	public void RevertAllVars()
@@ -515,6 +522,7 @@ public class AgentHitbox : MonoBehaviour
 		this.headPieceType = string.Empty;
 		this.canHaveFacialHair = false;
 		this.cantShowHairUnderHeadPiece = false;
+		this.headPiecePosY = 0.16f;
 		this.notHairStyle2 = false;
 		this.hasSetup = false;
 		this.didSetup = false;
@@ -543,6 +551,8 @@ public class AgentHitbox : MonoBehaviour
 		this.legsAnim.speed = 1f;
 		this.headAnim.speed = 1f;
 		this.bodyAnim.speed = 1f;
+		this.gotRollerSkating = false;
+		this.rollerSkating = false;
 		this.touchRecentlyHitAgents.Clear();
 	}
 
@@ -1395,6 +1405,10 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.skinColorChoice = "CopBotSkin";
 			}
+			else if (agentName == "RobotPlayer")
+			{
+				this.skinColorChoice = "RobotPlayerSkin";
+			}
 			else if (agentName == "ButlerBot")
 			{
 				this.skinColorChoice = "ButlerBotSkin";
@@ -1460,6 +1474,9 @@ public class AgentHitbox : MonoBehaviour
 			break;
 		case "RobotSkin":
 			color = AgentHitbox.skinRobot;
+			break;
+		case "RobotPlayerSkin":
+			color = AgentHitbox.skinCopBot;
 			break;
 		case "CopBotSkin":
 			color = AgentHitbox.skinCopBot;
@@ -1561,8 +1578,12 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetUsesNewHead()
 	{
-		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "CopBotHead" || this.hairType == "ButlerBotHead" || this.hairType == "AlienHead")
+		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead" || this.hairType == "ButlerBotHead" || this.hairType == "AlienHead")
 		{
+			if (this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead")
+			{
+				this.headPiecePosY = 0.28f;
+			}
 			this.agent.usesNewHead = true;
 		}
 		else
@@ -1786,6 +1807,10 @@ public class AgentHitbox : MonoBehaviour
 				}
 			}
 		}
+		if (this.agent.agentName == "Custom" && (this.gc.customCampaign || this.gc.wasLevelEditing))
+		{
+			this.hasSetup = true;
+		}
 		if (!this.hasSetup)
 		{
 			this.canHaveFacialHair = false;
@@ -1916,7 +1941,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void UpdateAnim()
 	{
-		if (!this.didSetup)
+		if (!this.didSetup || this.gc.levelEditing)
 		{
 			return;
 		}
@@ -1976,6 +2001,10 @@ public class AgentHitbox : MonoBehaviour
 						{
 							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 2E-06f);
 						}
+						if (this.headPiecePosY != 0.16f)
+						{
+							this.headPieceTr.localPosition = new Vector3(this.headPieceTr.localPosition.x, this.headPiecePosY, this.headPieceTr.localPosition.z);
+						}
 						if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 						{
 							flag = true;
@@ -2019,6 +2048,10 @@ public class AgentHitbox : MonoBehaviour
 					else
 					{
 						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 2E-06f);
+					}
+					if (this.headPiecePosY != 0.16f)
+					{
+						this.headPieceTr.localPosition = new Vector3(this.headPieceTr.localPosition.x, this.headPiecePosY, this.headPieceTr.localPosition.z);
 					}
 					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
 					{
@@ -2321,6 +2354,18 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.legsAnim.SetBool("Walking", true);
 			this.headAnim.SetBool("Walking", true);
+			if (!this.gotRollerSkating)
+			{
+				this.gotRollerSkating = true;
+				if (this.agent.statusEffects.hasTrait("RollerSkates") || this.agent.statusEffects.hasTrait("RollerSkates2"))
+				{
+					this.rollerSkating = true;
+				}
+				else
+				{
+					this.rollerSkating = false;
+				}
+			}
 			float walkSpeedAnim = this.GetWalkSpeedAnim();
 			if (this.agent.isOperating)
 			{
@@ -3265,6 +3310,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public float GetWalkSpeedAnim()
 	{
+		if (this.rollerSkating)
+		{
+			return 1.5f;
+		}
 		float x = this.agent.agentSpriteTransform.localScale.x;
 		if ((this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && !this.agent.localPlayer && !this.gc.clientControlling)) && Time.deltaTime != 0f)
 		{
@@ -3558,6 +3607,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.clientRecentlyLandedOnWater = false;
 		base.StartCoroutine(this.JustLandedFrame());
 		this.agent.SetOverHole(false);
+		this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
 	}
 
 	public void LandedInWater()
@@ -3606,6 +3656,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.clientRecentlyLandedOnLand = false;
 		this.agent.clientRecentlyLandedOnWater = false;
 		base.StartCoroutine(this.JustLandedFrame());
+		this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
 	}
 
 	private IEnumerator JustLandedFrame()

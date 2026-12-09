@@ -73,6 +73,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool electronic;
 
+	public bool canChargeRobot;
+
 	public bool canExplosiveStimulate;
 
 	public bool canSpill = true;
@@ -577,6 +579,7 @@ public class ObjectReal : PlayfieldObject
 		this.movingObject = false;
 		this.objectBeingThrown = false;
 		this.electronic = false;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = false;
 		this.canSpill = true;
 		this.usable = false;

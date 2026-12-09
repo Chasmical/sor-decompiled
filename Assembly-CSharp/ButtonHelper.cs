@@ -55,6 +55,8 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 
 	public CampaignData campaignData;
 
+	public ChunkPackData chunkPackData;
+
 	public ScrollingMenu scrollingMenu;
 
 	public CharacterCreation characterCreation;
@@ -685,6 +687,7 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 		this.chunkData = myData.chunkData;
 		this.levelData = myData.levelData;
 		this.campaignData = myData.campaignData;
+		this.chunkPackData = myData.chunkPackData;
 		if (myData.highlightedSprite == null)
 		{
 			myData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButton;

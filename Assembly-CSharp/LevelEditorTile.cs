@@ -92,5 +92,9 @@ public class LevelEditorTile
 
 	public bool chunkMainTile;
 
+	public string description;
+
+	public string specificQuest;
+
 	public int groupNum;
 }

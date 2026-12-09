@@ -859,7 +859,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
-			this.armorDepletionType = "Fire";
+			this.armorDepletionType = "FireAndEverything";
 			if (!this.contents.Contains("ResistFire"))
 			{
 				this.contents.Add("ResistFire");
@@ -1103,6 +1103,18 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 0;
 			this.stackable = true;
 			break;
+		case "PowerSap":
+			this.LoadItemSprite("PowerSap");
+			this.lowCountThreshold = 100;
+			this.initCount = 0;
+			this.stackable = true;
+			break;
+		case "ProtectiveShell":
+			this.LoadItemSprite("ProtectiveShell");
+			this.initCount = 50;
+			this.lowCountThreshold = 15;
+			this.stackable = true;
+			break;
 		case "Toss":
 			this.LoadItemSprite("Toss");
 			break;
@@ -1194,6 +1206,16 @@ public class InvItem : IComparable<InvItem>
 			break;
 		case "MayorEvidence":
 			this.LoadItemSprite("MayorEvidence");
+			this.questItem = true;
+			this.shadowOffset = 0;
+			break;
+		case "CourierPackage":
+			this.LoadItemSprite("CourierPackage");
+			this.questItem = true;
+			this.shadowOffset = 0;
+			break;
+		case "CourierPackageBroken":
+			this.LoadItemSprite("CourierPackageBroken");
 			this.questItem = true;
 			this.shadowOffset = 0;
 			break;
@@ -1305,6 +1327,36 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.goesInToolbar = true;
+			break;
+		case "BloodTransfusionKit":
+			this.LoadItemSprite("BodyguardTether");
+			this.itemType = "Tool";
+			this.Categories.Add("Passive");
+			this.hierarchy = 0f;
+			this.itemValue = 80;
+			this.initCount = 1;
+			this.rewardCount = 1;
+			this.stackable = false;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
+			this.cantDrop = true;
+			this.characterExclusive = true;
+			break;
+		case "BodyguardTether":
+			this.LoadItemSprite("BodyguardTether");
+			this.itemType = "Tool";
+			this.Categories.Add("Passive");
+			this.hierarchy = 0f;
+			this.itemValue = 80;
+			this.initCount = 1;
+			this.rewardCount = 1;
+			this.stackable = false;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
+			this.cantDrop = true;
+			this.characterExclusive = true;
 			break;
 		case "BodySwapper":
 			this.LoadItemSprite("BodySwapper");
@@ -1427,6 +1479,21 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.initCount = 10;
 			this.rewardCount = 10;
+			break;
+		case "DeliveryApp":
+			this.LoadItemSprite("DeliveryApp");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.hierarchy = 0f;
+			this.itemValue = 0;
+			this.initCount = 1;
+			this.stackable = false;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
+			this.cantDrop = true;
+			this.characterExclusive = true;
 			break;
 		case "DoorDetonator":
 			this.LoadItemSprite("DoorDetonator");

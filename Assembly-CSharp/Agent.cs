@@ -475,6 +475,8 @@ public class Agent : PlayfieldObject
 
 	public bool killerRobot;
 
+	public bool electronic;
+
 	public bool copBot;
 
 	public bool butlerBot;
@@ -651,6 +653,10 @@ public class Agent : PlayfieldObject
 
 	public bool finishedBigQuestRun;
 
+	public bool startedDeliveries;
+
+	public int deliveriesMade;
+
 	public int pickpocketedTimes;
 
 	public int justPlayedJumpIntoWater;
@@ -740,6 +746,8 @@ public class Agent : PlayfieldObject
 	public int challengedToFightAgentID;
 
 	public Agent challengedToFightAgent;
+
+	public Agent shookDownAgent;
 
 	public ObjectReal hiddenInObject;
 
@@ -1759,6 +1767,7 @@ public class Agent : PlayfieldObject
 		this.hasRogueVision = false;
 		this.lightingTypeMedNon = false;
 		this.killerRobot = false;
+		this.electronic = false;
 		this.copBot = false;
 		this.butlerBot = false;
 		this.hasDangerMajorMinor = false;
@@ -1841,6 +1850,8 @@ public class Agent : PlayfieldObject
 		this.clonedAgent = false;
 		this.haunted = false;
 		this.finishedBigQuestRun = false;
+		this.startedDeliveries = false;
+		this.deliveriesMade = 0;
 		this.pickpocketedTimes = 0;
 		this.justPlayedJumpIntoWater = 0;
 		this.stunLocked = 0;
@@ -1887,6 +1898,7 @@ public class Agent : PlayfieldObject
 		this.challengedToFight = 0;
 		this.challengedToFightAgentID = 0;
 		this.challengedToFightAgent = null;
+		this.shookDownAgent = null;
 		this.hiddenInObject = null;
 		this.hiddenInBush = null;
 		this.interactingUsingItem = null;
@@ -2125,7 +2137,6 @@ public class Agent : PlayfieldObject
 		this.strike2 = string.Empty;
 		this.strike2Owner = string.Empty;
 		this.mugMayor = string.Empty;
-		this.movement.SetPhysics("Normal");
 		if (this.isPlayer == 0 || !this.gc.demoMode)
 		{
 			this.brain.RevertAllVars();
@@ -2151,6 +2162,7 @@ public class Agent : PlayfieldObject
 				this.wallDestroyDetector.RevertAllVars();
 			}
 		}
+		this.movement.SetPhysics("Normal");
 		if (!this.objectAgent)
 		{
 			base.GetComponent<Rigidbody2D>().isKinematic = false;
@@ -3398,6 +3410,15 @@ public class Agent : PlayfieldObject
 				{
 					this.inventory.AddItemPlayerStart("ResearchGun", 0);
 				}
+				else if (this.bigQuest == "Courier")
+				{
+					this.inventory.AddItemPlayerStart("DeliveryApp", 0);
+				}
+				if (this.statusEffects.hasTrait("Bodyguard"))
+				{
+					this.inventory.AddItemPlayerStart("BodyguardTether", 0);
+					this.inventory.AddItemPlayerStart("BloodTransfusionKit", 0);
+				}
 				foreach (string text2 in this.customCharacterData.items)
 				{
 					this.inventory.AddItemPlayerStart(text2, -1);
@@ -3542,13 +3563,26 @@ public class Agent : PlayfieldObject
 				}
 				this.SetAccuracy(2);
 				this.SetSpeed(1);
+				this.statusEffects.GiveSpecialAbility("ProtectiveShell");
+				if ((this.isPlayer != 0 && !this.possessing && this.gc.levelType != "HomeBase") || this.isDummy)
+				{
+					this.statusEffects.AddTrait("Bodyguard");
+				}
+				if (this.isPlayer != 0 || this.isDummy)
+				{
+					this.statusEffects.AddTrait("DontHitAligned");
+				}
 				this.statusEffects.AddTrait("KnockbackLess");
+				this.statusEffects.AddTrait("ScareEnemiesEasier");
+				this.statusEffects.AddTrait("ChanceToSlowEnemies");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
 				this.dontLeavePost = true;
 				this.AddJob("Bribe", 5);
 				this.AddDesire("Weapons");
+				this.inventory.AddItemPlayerStart("BodyguardTether", 0);
+				this.inventory.AddItemPlayerStart("BloodTransfusionKit", 0);
 				this.inventory.AddItemPlayerStart("BaseballBat", 0);
 				if (this.defaultGoal == string.Empty)
 				{
@@ -3594,13 +3628,12 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(3);
 				this.statusEffects.AddTrait("KnockbackLess");
+				this.statusEffects.AddTrait("Electronic");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;
 				this.modVigilant = 0;
 				this.moneyTier = 0;
-				this.preventsMindControl = true;
-				this.preventStatusEffects = true;
 				this.butlerBot = true;
 				base.hackable = true;
 				if (this.defaultGoal == string.Empty)
@@ -3782,13 +3815,12 @@ public class Agent : PlayfieldObject
 				this.SetSpeed(0);
 				this.enforcer = true;
 				this.statusEffects.AddTrait("TheLaw");
+				this.statusEffects.AddTrait("Electronic");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
 				this.modVigilant = 0;
 				this.moneyTier = 0;
-				this.preventsMindControl = true;
-				this.preventStatusEffects = true;
 				this.copBot = true;
 				base.hackable = true;
 				this.SetDefaultGoal("Wander");
@@ -3800,6 +3832,22 @@ public class Agent : PlayfieldObject
 				this.wontFlee = true;
 				this.cantChallengeToFight = true;
 				this.ambientAudio = "CopBotCam";
+			}
+			else if (this.agentName == "Courier")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(0);
+				this.statusEffects.AddTrait("RollerSkates");
+				this.statusEffects.AddTrait("DontTriggerFloorHazards");
+				this.inventory.AddItemPlayerStart("DeliveryApp", 0);
+				this.agentHitboxScript.legsColor = this.legsColorLightBrown;
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Trade");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Social");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Doctor")
 			{
@@ -4135,17 +4183,36 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "Mafia")
 			{
-				this.SetStrength(2);
+				this.SetStrength(1);
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
 				this.SetSpeed(1);
+				if (!this.shapeShifter || this.isDummy)
+				{
+					this.statusEffects.AddTrait("Shakedowner");
+					this.statusEffects.AddTrait("MustPayCops");
+				}
+				this.statusEffects.AddTrait("Mugger");
+				this.statusEffects.AddTrait("MafiaAligned");
+				this.statusEffects.AddTrait("MoreFollowers");
+				if (!this.isDummy && !this.shapeShifter && this.isPlayer != 0)
+				{
+					this.statusEffects.AddStatusEffect("Revenue", false);
+				}
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
 				this.modVigilant = 0;
+				this.inventory.AddItemPlayerStart("BaseballBat", 0);
+				this.inventory.AddItemPlayerStart("MiniFridge", 0);
+				this.inventory.AddItemPlayerStart("FriendPhone", 2);
 				this.inventory.startingHeadPiece = "Fedora";
 				this.canChallengeToFight = true;
 				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Melee");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Mayor")
 			{
@@ -4232,12 +4299,11 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(90);
 				this.SetSpeed(90);
 				this.statusEffects.AddTrait("KnockbackLess");
+				this.statusEffects.AddTrait("Electronic");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 3;
 				this.modVigilant = 0;
-				this.preventsMindControl = true;
-				this.preventStatusEffects = true;
 				this.killerRobot = true;
 				base.hackable = true;
 				if (this.defaultGoal == string.Empty)
@@ -4260,6 +4326,38 @@ public class Agent : PlayfieldObject
 				{
 					this.importantToClient = true;
 				}
+			}
+			else if (this.agentName == "RobotPlayer")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(2);
+				this.SetAccuracy(2);
+				this.SetSpeed(2);
+				this.statusEffects.GiveSpecialAbility("PowerSap");
+				if ((this.gc.levelType != "HomeBase" || this.isDummy) && (this.isPlayer != 0 || this.isDummy))
+				{
+					this.statusEffects.AddTrait("Rechargeable");
+				}
+				this.statusEffects.AddTrait("Electronic");
+				this.statusEffects.AddTrait("ExplosionsDontDamageCauser");
+				this.statusEffects.AddTrait("ExplosionsBreakEverything");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.moneyTier = 0;
+				base.hackable = true;
+				this.SetDefaultGoal("Wander");
+				this.AddDesire("Supplies");
+				this.AddDesire("Technology");
+				this.inventory.AddItemPlayerStart("RocketLauncher", 0);
+				this.inventory.AddItemPlayerStart("Sledgehammer", 0);
+				this.inventory.AddItemPlayerStart("Beer", 5);
+				this.agentHitboxScript.legsColor = new Color32(64, 87, 111, byte.MaxValue);
+				this.inhuman = true;
+				this.usesNewHead = true;
+				this.wontFlee = true;
+				this.cantChallengeToFight = true;
 			}
 			else if (this.agentName == "Scientist")
 			{
@@ -4847,9 +4945,16 @@ public class Agent : PlayfieldObject
 			this.inventory.AddItemPlayerStart("Banana", 5);
 			this.inventory.AddItemPlayerStart("FirstAidKit", 5);
 		}
-		if (this.gc.sessionDataBig.curLevelActual == 1 && this.isPlayer != 0 && this.localPlayer && (this.statusEffects.hasTrait("MoneyAtLevelStart") || this.statusEffects.hasTrait("MoneyAtLevelStart2")))
+		if (this.gc.sessionDataBig.curLevelActual == 1 && this.isPlayer != 0 && this.localPlayer)
 		{
-			this.AddMoneyAtPlayerStart();
+			if (this.statusEffects.hasTrait("MoneyAtLevelStart") || this.statusEffects.hasTrait("MoneyAtLevelStart2"))
+			{
+				this.AddMoneyAtPlayerStart();
+			}
+			if (this.statusEffects.hasStatusEffect("Revenue"))
+			{
+				this.AddRevenueAtPlayerStart();
+			}
 		}
 		if (this.transforming || this.possessing || this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -5201,26 +5306,50 @@ public class Agent : PlayfieldObject
 
 	public void AddMoneyAtPlayerStart()
 	{
-		InvItem invItem = new InvItem();
-		invItem.invItemName = "Money";
-		if (this.statusEffects.hasTrait("MoneyAtLevelStart2"))
+		if (!this.gc.sessionDataBig.restoringClientGame)
 		{
-			invItem.invItemCount = 80;
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "Money";
+			if (this.statusEffects.hasTrait("MoneyAtLevelStart2"))
+			{
+				invItem.invItemCount = 80;
+			}
+			else
+			{
+				invItem.invItemCount = 40;
+			}
+			invItem.ItemSetup(true);
+			if (this.gc.sessionDataBig.curLevelActual == 1 && this.isPlayer != 0)
+			{
+				this.inventory.AddItemPlayerStart("Money", invItem.invItemCount);
+			}
+			else
+			{
+				this.inventory.DontPlayPickupSounds(true);
+				this.inventory.AddItem(invItem);
+				this.inventory.DontPlayPickupSounds(false);
+			}
 		}
-		else
+	}
+
+	public void AddRevenueAtPlayerStart()
+	{
+		if (!this.gc.sessionDataBig.restoringClientGame)
 		{
-			invItem.invItemCount = 40;
-		}
-		invItem.ItemSetup(true);
-		if (this.gc.sessionDataBig.curLevelActual == 1 && this.isPlayer != 0)
-		{
-			this.inventory.AddItemPlayerStart("Money", invItem.invItemCount);
-		}
-		else
-		{
-			this.inventory.DontPlayPickupSounds(true);
-			this.inventory.AddItem(invItem);
-			this.inventory.DontPlayPickupSounds(false);
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "Money";
+			invItem.invItemCount = this.gc.sessionData.revenueAmount[this.isPlayer - 1];
+			invItem.ItemSetup(true);
+			if (this.gc.sessionDataBig.curLevelActual == 1 && this.isPlayer != 0)
+			{
+				this.inventory.AddItemPlayerStart("Money", invItem.invItemCount);
+			}
+			else
+			{
+				this.inventory.DontPlayPickupSounds(true);
+				this.inventory.AddItem(invItem);
+				this.inventory.DontPlayPickupSounds(false);
+			}
 		}
 	}
 
@@ -5626,6 +5755,12 @@ public class Agent : PlayfieldObject
 				list.Add("Social");
 				break;
 			case "WaterCannon":
+				list.Add("Defense");
+				break;
+			case "PowerSap":
+				list.Add("Defense");
+				break;
+			case "ProtectiveShell":
 				list.Add("Defense");
 				break;
 			}
@@ -6246,7 +6381,7 @@ public class Agent : PlayfieldObject
 			return;
 		}
 		base.Interact(otherAgent);
-		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && (this.relationships.GetStrikes(this.interactingAgent) > 1f || !this.gc.serverPlayer) && (this.gang != this.interactingAgent.gangMugging || this.gang == 0) && this.doingMugging != this.interactingAgent.agentID && this.isPlayer == 0)
+		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && (this.relationships.GetStrikes(this.interactingAgent) > 1f || !this.gc.serverPlayer) && (this.gang != this.interactingAgent.gangMugging || this.gang == 0) && this.doingMugging != this.interactingAgent.agentID && this.isPlayer == 0 && !this.interactingAgent.statusEffects.hasTrait("Mugger") && !this.interactingAgent.statusEffects.hasTrait("Mugger2"))
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
 			if (tileData.owner != this.ownerID || this.ownerID == 0)
@@ -6371,6 +6506,19 @@ public class Agent : PlayfieldObject
 		return num;
 	}
 
+	public bool CanShakeDown()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.startingChunk == base.startingChunk && agent.ownerID == this.ownerID && agent.oma.shookDown)
+			{
+				return false;
+			}
+		}
+		return !this.oma.shookDown && this.ownerID != 0 && this.isPlayer == 0 && !this.zombified && !this.dead && (this.agentName == "Shopkeeper" || this.agentName == "Bartender" || (this.agentName == "Clerk" && base.startingChunkRealDescription != "DeportationCenter") || this.agentName == "DrugDealer" || this.agentName == "Athlete" || this.agentName == "Slavemaster" || (base.startingChunkRealDescription == "Mall" && this.hasSpecialInvDatabase));
+	}
+
 	public int CalculateDebt()
 	{
 		int num = this.gc.sessionData.debtAmount[this.isPlayer - 1];
@@ -6428,7 +6576,7 @@ public class Agent : PlayfieldObject
 
 	public void LoadDialogue()
 	{
-		for (int i = 0; i < 61; i++)
+		for (int i = 0; i < 63; i++)
 		{
 			DialogueType dialogueType = new DialogueType();
 			this.gc.sessionDataBig.dialogueTypes.Add(dialogueType);
@@ -6616,6 +6764,12 @@ public class Agent : PlayfieldObject
 				break;
 			case 60:
 				dialogueType.className = "Generic";
+				break;
+			case 61:
+				dialogueType.className = "RobotPlayer";
+				break;
+			case 62:
+				dialogueType.className = "Courier";
 				break;
 			}
 			this.RefreshDialogue(dialogueType, "StartBattle");
@@ -6978,6 +7132,10 @@ public class Agent : PlayfieldObject
 		{
 			return true;
 		}
+		if (this.oma.bodyGuarded && otherAgent.statusEffects.hasTrait("Bodyguard") && this.employer == otherAgent && this.dead && !this.resurrect)
+		{
+			return true;
+		}
 		if (this.statusEffects.hasStatusEffect("HearingBlocked"))
 		{
 			return false;
@@ -7139,7 +7297,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map11 == null)
 			{
-				Agent.<>f__switch$map11 = new Dictionary<string, int>(85)
+				Agent.<>f__switch$map11 = new Dictionary<string, int>(93)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -7225,7 +7383,15 @@ public class Agent : PlayfieldObject
 					{ "UseBodySwapper", 81 },
 					{ "UseWalkieTalkie", 82 },
 					{ "BouncerTurnOffLaserEmitter", 83 },
-					{ "BuyRound", 84 }
+					{ "BuyRound", 84 },
+					{ "ThreatenMoney", 85 },
+					{ "ThreatenKeyAndSafeCombination", 86 },
+					{ "ThreatenKey", 87 },
+					{ "ThreatenSafeCombination", 88 },
+					{ "Shakedown", 89 },
+					{ "PayCops", 90 },
+					{ "ReviveBodyguard", 91 },
+					{ "GetCourierPackage", 92 }
 				};
 			}
 			int num;
@@ -7488,6 +7654,30 @@ public class Agent : PlayfieldObject
 				case 84:
 					this.agentInteractions.BuyRound(this, causerAgent);
 					break;
+				case 85:
+					this.agentInteractions.ThreatenMoney(this, causerAgent);
+					break;
+				case 86:
+					this.agentInteractions.ThreatenKeyAndSafeCombination(this, causerAgent);
+					break;
+				case 87:
+					this.agentInteractions.ThreatenKey(this, causerAgent);
+					break;
+				case 88:
+					this.agentInteractions.ThreatenSafeCombination(this, causerAgent);
+					break;
+				case 89:
+					this.agentInteractions.Shakedown(this, causerAgent);
+					break;
+				case 90:
+					this.agentInteractions.PayCops(this, causerAgent);
+					break;
+				case 91:
+					this.agentInteractions.ReviveBodyguard(this, causerAgent);
+					break;
+				case 92:
+					this.agentInteractions.GetCourierPackage(this, causerAgent);
+					break;
 				}
 			}
 		}
@@ -7573,6 +7763,16 @@ public class Agent : PlayfieldObject
 				{
 					base.StartCoroutine(this.Teleport2(pos));
 				}
+			}
+			if (this.localPlayer && this.inventory.HasItem("CourierPackage"))
+			{
+				this.inventory.DestroyItem(this.inventory.FindItem("CourierPackage"));
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "CourierPackageBroken";
+				invItem.SetupDetails(false);
+				this.inventory.DontPlayPickupSounds(true);
+				this.inventory.AddItemOrDrop(invItem);
+				this.inventory.DontPlayPickupSounds(false);
 			}
 			if (bringOthers && this.gc.serverPlayer)
 			{
@@ -8077,7 +8277,7 @@ public class Agent : PlayfieldObject
 					}
 					text = "CantTeleportLockdown";
 				}
-				else if (this.gc.levelTheme == 5 && !this.statusEffects.hasTrait("TeleportAnytime"))
+				else if (this.gc.loadLevel.LevelContainsMayor() && !this.statusEffects.hasTrait("TeleportAnytime"))
 				{
 					if (sayDialogue)
 					{
@@ -8269,7 +8469,7 @@ public class Agent : PlayfieldObject
 						vector2 = new Vector2(47.3f, 66.2f);
 					}
 				}
-				else if (this.gc.levelTheme == 5)
+				else if (this.gc.levelTheme == 5 && (!this.gc.customLevel || this.gc.customRandomLevel))
 				{
 					if (myObject == this.gc.startingPoint)
 					{
@@ -8622,7 +8822,7 @@ public class Agent : PlayfieldObject
 							}
 						}
 					}
-					else if (this.gc.levelTheme == 5)
+					else if (this.gc.loadLevel.LevelContainsMayor())
 					{
 						this.lastTeleportedQuest = quest;
 						Vector2 vector6 = quest.questTarget1.tr.position;
@@ -8759,6 +8959,35 @@ public class Agent : PlayfieldObject
 	public void ResetTeleportQuest()
 	{
 		this.teleportQuestNum = 0;
+	}
+
+	public void ExitLevelNPC()
+	{
+		for (int i = 0; i < this.inventory.InvItemList.Count; i++)
+		{
+			InvItem invItem = this.inventory.InvItemList[i];
+			if (invItem.questItem || invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
+			{
+				this.inventory.DropItem(invItem);
+			}
+		}
+		this.reachedExit = true;
+		if (this.slaveWantsToExit && this.slaveOwners.Count > 0)
+		{
+			this.gc.quests.AddBigQuestPoints(this.slaveOwners[0], "DeliverSlave");
+		}
+		this.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
+		this.SpawnParticleEffect("Spawn", this.tr.position);
+		this.gc.audioHandler.Play(this, "SpawnOnClients");
+		base.GetComponent<CircleCollider2D>().enabled = false;
+		this.statusEffects.FreeSlavesOnDeath();
+		this.statusEffects.Disappear();
+		this.objectMult.Disappear();
+		if (this.gc.serverPlayer && this.danger != null)
+		{
+			this.danger.DestroyLate();
+		}
+		this.fakeDead = true;
 	}
 
 	public void SetFinalDestPosition(Vector3 myPos)
@@ -9718,11 +9947,11 @@ public class Agent : PlayfieldObject
 				}
 			}
 			int num4 = 0;
-			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
-			int count2 = activeBrainAgentList.Count;
+			List<Agent> agentList = this.gc.agentList;
+			int count2 = agentList.Count;
 			for (int j = 0; j < count2; j++)
 			{
-				Agent agent = activeBrainAgentList[j];
+				Agent agent = agentList[j];
 				if (!agent.invisible && !agent.objectAgent && this.agentID != agent.agentID && agent.onCamera && this.curPosX - 3.2f < agent.curPosX && this.curPosX + 3.2f > agent.curPosX && this.curPosY - 3.2f < agent.curPosY && this.curPosY + 3.2f > agent.curPosY)
 				{
 					LightReal lightReal2 = agent.lightReal;
@@ -9808,6 +10037,7 @@ public class Agent : PlayfieldObject
 		}
 		else
 		{
+			this.initialStartingChunk = base.startingChunk;
 			base.startingChunk = this.gc.tileInfo.GetTileData(base.startingPosition).chunkID;
 			this.SetDefaultGoal("WanderInOwnedProperty");
 			this.spawnedInChunk = true;
@@ -9815,6 +10045,10 @@ public class Agent : PlayfieldObject
 			this.retreatIndoorsCheck = false;
 			if (this.ownerID != 0 && base.startingChunkRealDescription == "HedgeMaze" && !this.gc.tileInfo.IsIndoors(vector, false))
 			{
+				if (this.ownerID != 0)
+				{
+					this.initialOwnerID = this.ownerID;
+				}
 				this.ownerID = 0;
 				if (this.mostRecentGoalCode == goalType.WanderInOwnedProperty)
 				{
@@ -9823,6 +10057,7 @@ public class Agent : PlayfieldObject
 			}
 			if (this.ownerID != 0 && base.startingChunk != startingChunk)
 			{
+				this.initialOwnerID = this.ownerID;
 				this.ownerID = 0;
 			}
 			this.prisoner = 0;
@@ -9833,6 +10068,7 @@ public class Agent : PlayfieldObject
 					Agent agent = this.gc.agentList[i];
 					if (agent.gang == this.gang)
 					{
+						agent.initialStartingChunk = agent.startingChunk;
 						agent.startingChunk = base.startingChunk;
 						agent.startingPosition = base.startingPosition;
 						agent.SetDefaultGoal("WanderInOwnedProperty");
@@ -10220,6 +10456,78 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
+		else if (this.isPlayer == 0 && this.oma.bodyGuarded && !this.finishedLevel)
+		{
+			if (this.gc.multiplayerMode)
+			{
+				this.objectMult.CallRpcFellInHoleReturnNPC();
+			}
+			if (this.health > 0f)
+			{
+				this.deathMethod = "FellInHole";
+				this.deathKiller = "Self";
+			}
+			if (canTakeHealth)
+			{
+				if (this.gc.challenges.Contains("LowHealth"))
+				{
+					this.statusEffects.ChangeHealth(-15f);
+				}
+				else
+				{
+					this.statusEffects.ChangeHealth(-30f);
+				}
+			}
+			this.FellInHoleReturnNPC();
+			try
+			{
+				if (trapDoor != null && myHole != null)
+				{
+					if (this.gc.serverPlayer)
+					{
+						for (int k = 0; k < trapDoor.switchFloor.myTraps.Count; k++)
+						{
+							TrapDoor trapDoor4 = (TrapDoor)trapDoor.switchFloor.myTraps[k];
+							if (trapDoor4.opened && myHole.agentsInHole == 0)
+							{
+								trapDoor4.CloseTrapDoor();
+							}
+						}
+					}
+					else
+					{
+						for (int l = 0; l < this.gc.objectRealList.Count; l++)
+						{
+							if (this.gc.objectRealList[l].objectName == "TrapDoor")
+							{
+								TrapDoor trapDoor5 = (TrapDoor)this.gc.objectRealList[l];
+								if (trapDoor5.opened && myHole.agentsInHole == 0)
+								{
+									trapDoor5.CloseTrapDoor();
+								}
+							}
+						}
+					}
+				}
+			}
+			catch
+			{
+				Debug.LogError("Trap Door FellInHole Error");
+			}
+			if (this.gc.tileInfo.GetTileData(this.mostRecentLandPos2).hole || this.gc.tileInfo.IsOverlapping(this.mostRecentLandPos2, "Hole"))
+			{
+				this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.mostRecentLandPos2, this, 2f, 5f, true, false);
+			}
+			else
+			{
+				this.tr.position = this.mostRecentLandPos2;
+			}
+			if (canTakeHealth)
+			{
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
+				this.gc.audioHandler.Play(this, "SpawnOnClients");
+			}
+		}
 		else if (this.go != null && this.go.activeSelf)
 		{
 			if (this.health > 0f)
@@ -10244,18 +10552,18 @@ public class Agent : PlayfieldObject
 				this.gc.butlerBotList.Remove(this);
 				this.gc.spawnerMain.SpawnButlerBot();
 			}
-			for (int k = 0; k < this.inventory.InvItemList.Count; k++)
+			for (int m = 0; m < this.inventory.InvItemList.Count; m++)
 			{
-				InvItem invItem = this.inventory.InvItemList[k];
+				InvItem invItem = this.inventory.InvItemList[m];
 				if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
 				{
 					float num = 1000000f;
 					Agent agent = this.gc.playerAgent;
-					for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+					for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 					{
-						if (Vector2.Distance(this.gc.playerAgentList[l].tr.position, this.tr.position) < num && !this.gc.playerAgentList[l].dead && !this.gc.playerAgentList[l].ghost)
+						if (Vector2.Distance(this.gc.playerAgentList[n].tr.position, this.tr.position) < num && !this.gc.playerAgentList[n].dead && !this.gc.playerAgentList[n].ghost)
 						{
-							agent = this.gc.playerAgentList[l];
+							agent = this.gc.playerAgentList[n];
 							num = Vector2.Distance(agent.tr.position, this.tr.position);
 						}
 					}
@@ -10268,6 +10576,62 @@ public class Agent : PlayfieldObject
 			}
 		}
 		yield break;
+	}
+
+	public void FellInHoleReturnNPC()
+	{
+		this.fakeDead = false;
+		if (this.health > 0f)
+		{
+			this.bulletsCanPass = false;
+			this.meleeCanPass = false;
+			base.GetComponent<Rigidbody2D>().isKinematic = false;
+			this.EnableColliderIfPossible();
+			this.EnableHitboxes(true);
+			this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+			if (!this.gc.consoleVersion)
+			{
+				this.EnableMouseboxes(true);
+			}
+			this.disappeared = false;
+			this.agentSpriteTransform.gameObject.SetActive(true);
+			this.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
+			this.agentHitboxScript.shadowGO.SetActive(true);
+			if (this.lightReal != null)
+			{
+				this.lightReal.gameObject.SetActive(true);
+			}
+			this.gun.enabled = true;
+			this.melee.enabled = true;
+			this.dead = false;
+			this.bodyVanished = false;
+			this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
+			this.melee.meleeHitbox.SetDisabled();
+		}
+		else
+		{
+			base.GetComponent<Rigidbody2D>().isKinematic = false;
+			this.EnableColliderIfPossible();
+			this.EnableHitboxes(true);
+			this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+			if (!this.gc.consoleVersion)
+			{
+				this.EnableMouseboxes(true);
+			}
+			this.disappeared = false;
+			this.agentSpriteTransform.gameObject.SetActive(true);
+			this.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
+			this.agentHitboxScript.shadowGO.SetActive(true);
+			if (this.lightReal != null)
+			{
+				this.lightReal.gameObject.SetActive(true);
+			}
+			this.bodyVanished = false;
+			this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
+		}
+		this.SetOverHole(false);
+		this.fellInHole = false;
+		this.fellInHoleLocal = false;
 	}
 
 	public IEnumerator JobTransition()
@@ -10460,7 +10824,7 @@ public class Agent : PlayfieldObject
 			{
 				this.arsonistAppearance -= Time.deltaTime;
 			}
-			if (this.needArsonist < 3 && this.arsonistAppearance <= 0f && this.gc.levelTheme != 5)
+			if (this.needArsonist < 3 && this.arsonistAppearance <= 0f && !this.gc.loadLevel.LevelContainsMayor())
 			{
 				this.needArsonistTime += Time.deltaTime;
 				if (this.needArsonistTime >= 5f)
@@ -11434,50 +11798,7 @@ public class Agent : PlayfieldObject
 				this.movement.SetPhysics("Normal");
 			}
 			this.justLanded = false;
-			if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && (this.brainUpdate.collidersEnabled || this.curTileData.wallMaterial == wallMaterialType.LockdownWall))
-			{
-				if (this.curTileData.wallMaterial != wallMaterialType.None && !this.curTileData.destroyedWall)
-				{
-					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Glass || this.curTileData.wallMaterial == wallMaterialType.LockdownWall)
-					{
-						bool flag8 = false;
-						if (this.curTileData.posY != 0 && this.gc.tileInfo.tileArray[this.curTileData.posX, this.curTileData.posY - 1].destroyedWindow)
-						{
-							flag8 = true;
-						}
-						if (!flag8)
-						{
-							this.overWall = true;
-							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp))
-							{
-								this.timeInWall++;
-								if (Time.timeScale != 0f)
-								{
-									int num = 5;
-									if (this.curTileData.wallMaterial == wallMaterialType.Border)
-									{
-										num = 60;
-									}
-									if ((float)this.timeInWall >= (float)num * (1f / Time.timeScale) && this.mostRecentLandPosLight2 != Vector3.zero)
-									{
-										this.tr.position = this.mostRecentLandPosLight2;
-										this.curPosLateUpdate = this.mostRecentLandPosLight2;
-									}
-								}
-							}
-						}
-					}
-					else
-					{
-						this.timeInWall = 0;
-					}
-				}
-				else
-				{
-					this.timeInWall = 0;
-				}
-			}
-			if ((this.copBot || this.killerRobot) && (this.localPlayer || (this.gc.serverPlayer && this.isPlayer == 0)) && !this.dead)
+			if ((this.copBot || this.killerRobot || this.electronic) && (this.localPlayer || (this.gc.serverPlayer && this.isPlayer == 0)) && !this.dead)
 			{
 				if (flag2)
 				{
@@ -11548,25 +11869,25 @@ public class Agent : PlayfieldObject
 		{
 			try
 			{
+				float num = 0f;
 				float num2 = 0f;
-				float num3 = 0f;
 				if ((this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust || this.electrocuted) && !flag && !this.zombified && !this.frozen && !this.hasGettingArrestedByAgent && Time.timeScale != 0f)
 				{
+					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
-					num3 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 				}
-				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
+				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
 				this.agentSpriteContainer.position = vector;
 				if (!this.gc.consoleVersion)
 				{
 					if (this.agentSpriteTransform.localScale.x > 1f)
 					{
-						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBoxTr.position.z);
+						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBoxTr.position.z);
 						this.agentMouseBoxTr.localScale = this.agentSpriteTransform.localScale;
 					}
 					else
 					{
-						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3, this.agentMouseBoxTr.position.z);
+						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2, this.agentMouseBoxTr.position.z);
 						this.agentMouseBoxTr.localScale = Vector3.one;
 					}
 				}

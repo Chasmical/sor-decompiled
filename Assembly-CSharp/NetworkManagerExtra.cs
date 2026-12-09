@@ -722,6 +722,32 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			oma.hasTracks = this.gc.loadLevel.hasTracks;
 			oma.levelType = oma.convertLevelTypeToInt(this.gc.levelType);
 			oma.NetworkserverVersion = this.gc.version;
+			if (this.gc.customCampaign)
+			{
+				ObjectMultAgent objectMultAgent = oma;
+				string text = objectMultAgent.serverVersion;
+				objectMultAgent.NetworkserverVersion = string.Concat(new object[]
+				{
+					text,
+					"_Cmp_",
+					this.gc.loadLevel.customCampaign.campaignName,
+					"_",
+					this.gc.loadLevel.customCampaign.versionNum
+				});
+			}
+			else if (this.gc.sessionDataBig.useCustomLevelChunks)
+			{
+				ObjectMultAgent objectMultAgent2 = oma;
+				string text = objectMultAgent2.serverVersion;
+				objectMultAgent2.NetworkserverVersion = string.Concat(new object[]
+				{
+					text,
+					"_Cpk_",
+					this.gc.loadLevel.chunkPack.chunkPackName,
+					"_",
+					this.gc.loadLevel.chunkPack.versionNum
+				});
+			}
 			oma.pvp = this.gc.sessionDataBig.pvp;
 			oma.notReadyToEnterLevel = true;
 			oma.levelTheme = this.gc.levelTheme;
@@ -1822,6 +1848,26 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		else
 		{
 			this.SetLobbyData("mutator3", string.Empty);
+		}
+		if (this.gc.customCampaign)
+		{
+			this.SetLobbyData("customContent", string.Concat(new object[]
+			{
+				"Cmp_",
+				this.gc.loadLevel.customCampaign.campaignName,
+				"_",
+				this.gc.loadLevel.customCampaign.versionNum
+			}));
+		}
+		else if (this.gc.sessionDataBig.useCustomLevelChunks)
+		{
+			this.SetLobbyData("customContent", string.Concat(new object[]
+			{
+				"Cpk_",
+				this.gc.loadLevel.chunkPack.chunkPackName,
+				"_",
+				this.gc.loadLevel.chunkPack.versionNum
+			}));
 		}
 		Debug.Log("MATCHID: " + this.matchID);
 		this.SetLobbyData("matchID", this.currentCreatedMatchInfo.networkId.ToString());

@@ -4783,7 +4783,7 @@ public class InvDatabase : MonoBehaviour
 					list.Add(invItem);
 				}
 			}
-			else if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && invItem.invItemName != "BloodBag" && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
+			else if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.electronic || !invItem.Categories.Contains("Food")) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && invItem.invItemName != "BloodBag" && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
 			{
 				list.Add(invItem);
 			}

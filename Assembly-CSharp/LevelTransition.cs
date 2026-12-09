@@ -971,6 +971,8 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.setSecretWerewolf = false;
 		this.gc.loadLevel.setArsonist = false;
 		this.gc.loadLevel.shapeshifterSpawned = false;
+		this.gc.loadLevel.levelContainsMayor = false;
+		this.gc.loadLevel.setLevelContainsMayor = false;
 		this.gc.loadLevel.waitingForCompletedRebuildChangedObjectsOverTime = false;
 		this.gc.loadLevel.mustInvalidateSave = false;
 		this.gc.loadLevel.mustDepleteContinue = false;
@@ -1185,7 +1187,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_31C3;
+					goto IL_31E5;
 				}
 			}
 			try
@@ -1209,7 +1211,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_31C3:
+			IL_31E5:
 			if (this.gc.fourPlayerMode)
 			{
 				try
@@ -1255,6 +1257,10 @@ public class LevelTransition : MonoBehaviour
 				{
 				}
 			}
+			this.gc.minimap.startingChunk.gameObject.SetActive(false);
+			this.gc.minimapBig.startingChunk.gameObject.SetActive(false);
+			this.gc.minimap.endingChunk.gameObject.SetActive(false);
+			this.gc.minimapBig.endingChunk.gameObject.SetActive(false);
 			this.gc.minimap.playerMarker.gameObject.SetActive(true);
 			this.gc.minimapBig.playerMarker.gameObject.SetActive(true);
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -1410,6 +1416,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.levelEnded = false;
 		this.gc.finishedLevel = false;
 		this.gc.finishedLevelPlayer = null;
+		this.gc.finishedCustomCampaign = false;
 		this.gc.timeSinceLoad = 0f;
 		this.gc.clientLevelChange = false;
 		if (this.gc.debugMode && this.gc.originalLevelFeeling != string.Empty && this.gc.originalLevelFeeling != null)

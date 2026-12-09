@@ -208,6 +208,7 @@
     <Compile Include="ChunkData.cs" />
     <Compile Include="ChunkLoad.cs" />
     <Compile Include="ChunkLoadBasic.cs" />
+    <Compile Include="ChunkPackData.cs" />
     <Compile Include="Cinematics.cs" />
     <Compile Include="Clock.cs" />
     <Compile Include="CloneMachine.cs" />

@@ -37,9 +37,9 @@ public class Minimap : MonoBehaviour
 
 	public Agent playerMarker5Agent;
 
-	private Image startingChunk;
+	public Image startingChunk;
 
-	private Image endingChunk;
+	public Image endingChunk;
 
 	private Minimap minimapBig;
 
@@ -166,6 +166,8 @@ public class Minimap : MonoBehaviour
 		this.texture.filterMode = FilterMode.Point;
 		this.startingChunk = base.transform.Find("StartingChunk").GetComponent<Image>();
 		this.endingChunk = base.transform.Find("EndingChunk").GetComponent<Image>();
+		this.startingChunk.gameObject.SetActive(false);
+		this.endingChunk.gameObject.SetActive(false);
 		this.startingChunk.GetComponent<QuestMarkerSmall>().NetworkmarkerName = this.gc.nameDB.GetName(this.startingChunk.name, "Interface");
 		this.endingChunk.GetComponent<QuestMarkerSmall>().NetworkmarkerName = this.gc.nameDB.GetName(this.endingChunk.name, "Interface");
 		if (this.isMinimapBig)
@@ -479,6 +481,8 @@ public class Minimap : MonoBehaviour
 					}
 					else
 					{
+						this.startingChunk.gameObject.SetActive(true);
+						this.minimapBig.startingChunk.gameObject.SetActive(true);
 						this.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.transform.position.x / 0.64f * 1.5f, this.gc.startingPoint.transform.position.y / 0.64f * 1.5f);
 						this.minimapBig.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.transform.position.x / 0.64f * 5f, this.gc.startingPoint.transform.position.y / 0.64f * 5f);
 					}
@@ -487,6 +491,8 @@ public class Minimap : MonoBehaviour
 				}
 				else
 				{
+					bool flag = false;
+					bool flag2 = false;
 					if (this.loadLevel.mapChunkArray[k, l].special == "LevelStart")
 					{
 						this.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 24 + 12), (float)(240 - l * 24 - 12));
@@ -495,6 +501,7 @@ public class Minimap : MonoBehaviour
 						{
 							this.startingChunk.gameObject.SetActive(true);
 							this.minimapBig.startingChunk.gameObject.SetActive(true);
+							flag = true;
 						}
 					}
 					if (this.loadLevel.mapChunkArray[k, l].special == "LevelEnd")
@@ -505,12 +512,37 @@ public class Minimap : MonoBehaviour
 						{
 							this.endingChunk.gameObject.SetActive(true);
 							this.minimapBig.endingChunk.gameObject.SetActive(true);
+							flag2 = true;
+						}
+					}
+					if (!flag && this.gc.startingPoint != null)
+					{
+						float num = 1.5f;
+						float num2 = 5f;
+						this.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * num, this.gc.startingPoint.tr.position.y / 0.64f * num);
+						this.minimapBig.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * num2, this.gc.startingPoint.tr.position.y / 0.64f * num2);
+						if (!this.startingChunk.gameObject.activeSelf)
+						{
+							this.startingChunk.gameObject.SetActive(true);
+							this.minimapBig.startingChunk.gameObject.SetActive(true);
+						}
+					}
+					if (!flag2 && this.gc.exitPoint != null)
+					{
+						float num3 = 1.5f;
+						float num4 = 5f;
+						this.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * num3, this.gc.exitPoint.tr.position.y / 0.64f * num3);
+						this.minimapBig.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * num4, this.gc.exitPoint.tr.position.y / 0.64f * num4);
+						if (!this.endingChunk.gameObject.activeSelf)
+						{
+							this.endingChunk.gameObject.SetActive(true);
+							this.minimapBig.endingChunk.gameObject.SetActive(true);
 						}
 					}
 				}
 			}
 		}
-		if (this.gc.levelTheme == 5)
+		if (this.gc.loadLevel.LevelContainsMayor())
 		{
 			this.endingChunk.gameObject.SetActive(false);
 			this.minimapBig.endingChunk.gameObject.SetActive(false);

@@ -2411,7 +2411,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					this.curDesirability = 30f;
 				}
-				else if ((this.topDanger.dangerTypeCode == dangerStatus.Minor || this.topDanger.dangerTypeCode == dangerStatus.ReallyMinor) && this.topDanger.agent != null && this.agent.modToughness == 0 && this.agent.slaveOwners.Count == 0 && this.agent.relationships.GetRelCode(this.topDanger.agent) != relStatus.Aligned && this.agent.relationships.GetRelCode(this.topDanger.agent) != relStatus.Loyal && this.agent.relationships.GetRelCode(this.topDanger.agent) != relStatus.Hostile && this.agent.questGiverQuest == null && this.agent.questEnderQuest == null && this.agent.killForQuest == null && this.agent.rescueForQuest == null && this.brain.Goals[0].goalCode != goalType.Follow && !this.agent.hasEmployer)
+				else if ((this.topDanger.dangerTypeCode == dangerStatus.Minor || this.topDanger.dangerTypeCode == dangerStatus.ReallyMinor) && this.topDanger.agent != null && this.agent.modToughness == 0 && this.agent.slaveOwners.Count == 0 && this.agent.relationships.GetRelCode(this.topDanger.agent) != relStatus.Aligned && this.agent.relationships.GetRelCode(this.topDanger.agent) != relStatus.Loyal && this.agent.relationships.GetRelCode(this.topDanger.agent) != relStatus.Hostile && this.agent.relationships.GetRelCode(this.topDanger.agent) != relStatus.Submissive && this.agent.questGiverQuest == null && this.agent.questEnderQuest == null && this.agent.killForQuest == null && this.agent.rescueForQuest == null && this.brain.Goals[0].goalCode != goalType.Follow && !this.agent.hasEmployer)
 				{
 					TileData tileData = this.agent.curTileData;
 					if (tileData.chunkID == this.agent.startingChunk && tileData.owner > 0)
@@ -3659,7 +3659,7 @@ public class BrainUpdate : MonoBehaviour
 				this.agent.cantSleep = true;
 				this.agent.SetRunBackToPosition(true);
 				this.agent.hasFled = true;
-				if (this.agent.defaultGoalCode != goalType.WanderFar && this.agent.ownerID != 0 && !this.agent.shrunk)
+				if (this.agent.defaultGoalCode != goalType.WanderFar && this.agent.ownerID != 0 && !this.agent.shrunk && !this.agent.oma.shookDown && (!this.tempGoalFlee.fleeingAgent.statusEffects.hasTrait("Shakedowner") || !this.agent.CanShakeDown()))
 				{
 					this.agent.SetDefaultGoal("WanderFar");
 				}
@@ -4837,7 +4837,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 			}
 		}
-		if (danger.dangerTypeCode == dangerStatus.MajorMinor && ((this.agent.hasEmployer && (this.agent.employer == danger.agent || flag2 || flag3)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null || this.agent.copBot || this.agent.agentName == "WerewolfB" || this.agent.warZoneAgent))
+		if (danger.dangerTypeCode == dangerStatus.MajorMinor && ((this.agent.hasEmployer && (this.agent.employer == danger.agent || flag2 || flag3)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null || this.agent.copBot || this.agent.electronic || this.agent.agentName == "WerewolfB" || this.agent.warZoneAgent))
 		{
 			this.curDesirability = 0f;
 			this.mustBeZero = true;

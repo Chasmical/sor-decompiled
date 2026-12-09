@@ -11,11 +11,11 @@ public class StartingPoint : ObjectReal
 		this.notRealObject = true;
 		base.damageAccumulates = false;
 		base.damageThreshold = 30;
+		this.dontRecycleOrDestroy = true;
 	}
 
 	public override void RevertAllVars()
 	{
-		base.RevertAllVars();
 	}
 
 	protected override void Awake()

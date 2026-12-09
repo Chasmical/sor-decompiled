@@ -45,11 +45,11 @@ public class LevelEditorMenus : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.levelEditor = base.GetComponent<LevelEditor>();
-		this.campaignEditor = base.transform.Find("CampaignEditor").gameObject;
+		this.campaignEditor = base.transform.Find("Unused").transform.Find("CampaignEditor").gameObject;
 		this.campaignNameField = this.campaignEditor.transform.Find("CampaignName").GetComponent<InputField>();
 		this.campaignDescriptionField = this.campaignEditor.transform.Find("CampaignDescription").GetComponent<InputField>();
 		this.numLevelsField = this.campaignEditor.transform.Find("NumLevels").GetComponent<InputField>();
-		this.levelSettings = base.transform.Find("LevelSettings").gameObject;
+		this.levelSettings = base.transform.Find("Unused").transform.Find("LevelSettings").gameObject;
 		this.levelRandomizedText = this.levelSettings.transform.Find("LevelRandomized").transform.Find("Text2").GetComponent<Text>();
 		this.selectUserLevelText = this.levelSettings.transform.Find("SelectUserLevel").transform.Find("Text2").GetComponent<Text>();
 		this.levelThemeText = this.levelSettings.transform.Find("LevelTheme").transform.Find("Text2").GetComponent<Text>();

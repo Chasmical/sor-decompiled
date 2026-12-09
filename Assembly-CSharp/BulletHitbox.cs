@@ -189,7 +189,7 @@ public class BulletHitbox : MonoBehaviour
 						equippedSpecialAbility.invItemCount++;
 					}
 				}
-				if ((agent.copBot || agent.killerRobot) && (this.gc.serverPlayer || agent.health > 0f))
+				if ((agent.copBot || agent.killerRobot || agent.electronic) && (this.gc.serverPlayer || agent.health > 0f))
 				{
 					agent.Damage(this.myBullet, fromClient);
 				}
@@ -249,7 +249,7 @@ public class BulletHitbox : MonoBehaviour
 						equippedSpecialAbility2.invItemCount++;
 					}
 				}
-				if ((agent.copBot || agent.killerRobot) && (this.gc.serverPlayer || agent.health > 0f))
+				if ((agent.copBot || agent.killerRobot || agent.electronic) && (this.gc.serverPlayer || agent.health > 0f))
 				{
 					agent.Damage(this.myBullet, fromClient);
 				}

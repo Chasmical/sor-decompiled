@@ -191,7 +191,7 @@ public class EquippedItemSlot : MonoBehaviour
 				}
 				else if (this.item.lowCountThreshold >= this.item.invItemCount)
 				{
-					if (this.slotType == "SpecialAbilitySlot" && this.item.invItemCount == 0 && this.item.itemType != "WeaponProjectile")
+					if (this.slotType == "SpecialAbilitySlot" && this.item.invItemCount == 0 && this.item.itemType != "WeaponProjectile" && this.item.invItemName != "ProtectiveShell")
 					{
 						this.countText.rectTransform.localScale = new Vector3(0f, 0f, 0f);
 					}

@@ -2480,7 +2480,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.itemImage.gameObject.SetActive(false);
 				}
 			}
-			if (this.gc.unlocks.isBigQuestCompleted(this.characterSelectType))
+			if (this.gc.unlocks.isBigQuestCompleted(this.characterSelectType) || this.characterSelectType == "UpperCruster")
 			{
 				if (!this.backgroundImage2.enabled)
 				{

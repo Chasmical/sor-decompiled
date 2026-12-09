@@ -23,6 +23,7 @@ public class Generator : ObjectReal
 		this.customShadow = true;
 		base.fireProof = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.animates = true;
@@ -96,7 +97,7 @@ public class Generator : ObjectReal
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
-		if (damagerObject != null)
+		if (damagerObject != null && base.interactable)
 		{
 			base.MakeNonFunctional(damagerObject);
 			this.timer = 10f;

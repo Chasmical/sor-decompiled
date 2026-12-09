@@ -24,6 +24,7 @@ public class PowerBox : ObjectReal
 		base.damageThreshold = 30;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.animates = true;
 		this.hasUpdate = true;
 		this.pickUppable = false;

@@ -106,6 +106,10 @@ public class LightReal : MonoBehaviour
 						{
 							this.tr.localScale = new Vector3(6f, 6f, 1f);
 						}
+						else
+						{
+							this.tr.localScale = new Vector3((float)(this.lightSize * 4), (float)(this.lightSize * 4), 1f);
+						}
 					}
 					else if (this.lightSize == 2)
 					{
@@ -114,6 +118,10 @@ public class LightReal : MonoBehaviour
 					else if (this.lightSize == 1)
 					{
 						this.tr.localScale = new Vector3(4f, 4f, 1f);
+					}
+					else
+					{
+						this.tr.localScale = new Vector3((float)(this.lightSize * 3), (float)(this.lightSize * 3), 1f);
 					}
 				}
 				else if (this.lightSize != -1)

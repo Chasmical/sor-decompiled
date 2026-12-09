@@ -125,7 +125,7 @@ public class MouseCursorSet : MonoBehaviour
 		}
 		else if (this.gc.levelEditing)
 		{
-			if (this.gc.levelEditor.mode == "Draw" && !this.gc.levelEditor.overInterface && !this.gc.levelEditor.loadMenu.activeSelf)
+			if (this.gc.levelEditor.mode == "Draw" && !this.gc.levelEditor.overInterface && !this.gc.levelEditor.loadMenu.activeSelf && !this.gc.menuGUI.onMenu)
 			{
 				this.SetCursor("NormalRed");
 			}

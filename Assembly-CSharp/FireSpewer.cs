@@ -192,14 +192,7 @@ public class FireSpewer : ObjectReal
 			yield return null;
 		}
 		this.originalPosition = this.tr.position;
-		if (this.extraVar == 1)
-		{
-			this.BecomeMovingObject();
-		}
-		else
-		{
-			this.clientCanStartMoving = true;
-		}
+		this.clientCanStartMoving = true;
 		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);

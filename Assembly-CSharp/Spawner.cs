@@ -152,29 +152,34 @@ public class Spawner : MonoBehaviour
 				if (this.scenarioChunk == "ScenarioDifficulty")
 				{
 					Chunk component2 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+					int num = this.gc.sessionDataBig.curLevelEndless;
+					if (this.gc.customLevel && this.gc.loadLevel.customLevel.levelDifficulty != 0)
+					{
+						num = this.gc.loadLevel.customLevel.levelDifficulty;
+					}
 					if (component2.giveQuest > 0)
 					{
 						Spawner.questChunksCreated++;
-						int num = 0;
-						if (this.gc.debugMode && this.gc.sessionDataBig.curLevelEndless <= 3 && this.gc.levelTheme > 0)
+						int num2 = 0;
+						if (this.gc.debugMode && num <= 3 && this.gc.levelTheme > 0)
 						{
-							num = this.gc.levelTheme * 3;
+							num2 = this.gc.levelTheme * 3;
 						}
-						int num2;
+						int num3;
 						if (this.gc.serverPlayer)
 						{
-							num2 = this.gc.sessionDataBig.curLevelEndless + num + this.gc.loadLevel.FindExtraPlayers();
-							if (num2 > 10)
+							num3 = num + num2 + this.gc.loadLevel.FindExtraPlayers();
+							if (num3 > 10)
 							{
-								num2 = 10;
+								num3 = 10;
 							}
-							this.gc.loadLevel.clientDifficulty = num2;
+							this.gc.loadLevel.clientDifficulty = num3;
 						}
 						else
 						{
-							num2 = this.gc.loadLevel.clientDifficulty;
+							num3 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num2, "Quest_", component2.giveQuest }), "Scenarios");
+						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num3, "Quest_", component2.giveQuest }), "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
@@ -187,26 +192,26 @@ public class Spawner : MonoBehaviour
 					}
 					else
 					{
-						int num3 = 0;
-						if (this.gc.debugMode && this.gc.sessionDataBig.curLevelEndless <= 3 && this.gc.levelTheme > 0)
+						int num4 = 0;
+						if (this.gc.debugMode && num <= 3 && this.gc.levelTheme > 0)
 						{
-							num3 = this.gc.levelTheme * 3;
+							num4 = this.gc.levelTheme * 3;
 						}
-						int num4;
+						int num5;
 						if (this.gc.serverPlayer)
 						{
-							num4 = this.gc.sessionDataBig.curLevelEndless + num3 + this.gc.loadLevel.FindExtraPlayers();
-							if (num4 > 10)
+							num5 = num + num4 + this.gc.loadLevel.FindExtraPlayers();
+							if (num5 > 10)
 							{
-								num4 = 10;
+								num5 = 10;
 							}
-							this.gc.loadLevel.clientDifficulty = num4;
+							this.gc.loadLevel.clientDifficulty = num5;
 						}
 						else
 						{
-							num4 = this.gc.loadLevel.clientDifficulty;
+							num5 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num4, "Scenarios");
+						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num5, "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
@@ -330,12 +335,12 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
-		int num5 = global::UnityEngine.Random.Range(0, 101);
-		if (num5 <= this.spawnChance && this.allOrNothingYes != 2 && this.allOrNothingYes2 != 2 && this.scenarioYes != 2 && this.scenarioYes2 != 2)
+		int num6 = global::UnityEngine.Random.Range(0, 101);
+		if (num6 <= this.spawnChance && this.allOrNothingYes != 2 && this.allOrNothingYes2 != 2 && this.scenarioYes != 2 && this.scenarioYes2 != 2)
 		{
 			flag = true;
 		}
-		if (num5 > this.spawnChance && (this.scenarioYes == 2 || this.scenarioYes2 == 2))
+		if (num6 > this.spawnChance && (this.scenarioYes == 2 || this.scenarioYes2 == 2))
 		{
 			flag2 = false;
 		}
@@ -392,7 +397,7 @@ public class Spawner : MonoBehaviour
 		{
 			this.type = "Clerk";
 		}
-		if (this.type == "Kidnapped" && this.gc.levelTheme != 5)
+		if (this.type == "Kidnapped" && !this.gc.loadLevel.LevelContainsMayor())
 		{
 			for (int m = 0; m < 5; m++)
 			{
@@ -400,6 +405,17 @@ public class Spawner : MonoBehaviour
 				{
 					this.type = "Gorilla";
 					flag = true;
+				}
+			}
+			if (this.type != "Gorilla")
+			{
+				for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+				{
+					if (this.gc.playerAgentList[n].bigQuest == "Gorilla")
+					{
+						this.type = "Gorilla";
+						flag = true;
+					}
 				}
 			}
 		}
@@ -473,9 +489,9 @@ public class Spawner : MonoBehaviour
 			else
 			{
 				bool flag6 = false;
-				int num6 = 100;
-				int num7 = 0;
-				while (!flag6 && num7 < num6)
+				int num7 = 100;
+				int num8 = 0;
+				while (!flag6 && num8 < num7)
 				{
 					try
 					{
@@ -500,9 +516,9 @@ public class Spawner : MonoBehaviour
 							}
 						}
 					}
-					num7++;
+					num8++;
 				}
-				if (num7 == num6)
+				if (num8 == num7)
 				{
 					flag5 = true;
 				}

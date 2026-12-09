@@ -17,6 +17,8 @@ public class Movement : MonoBehaviour
 
 	public PhysicsMaterial2D bouncyPhysics;
 
+	public PhysicsMaterial2D bouncyLightPhysics;
+
 	private GameObject objectTarget;
 
 	private PlayfieldObject playfieldObject;
@@ -72,6 +74,8 @@ public class Movement : MonoBehaviour
 	private Coroutine knockBackAfterCoroutine;
 
 	private Coroutine stunLockCoroutine;
+
+	public string curPhysicsType;
 
 	private Coroutine stopChargingFailSafeCoroutine;
 
@@ -1204,7 +1208,10 @@ public class Movement : MonoBehaviour
 		if (base.CompareTag("Agent"))
 		{
 			this.agent.bouncy = true;
-			this.myCircleCollider.sharedMaterial = this.bouncyPhysics;
+			if (!this.agent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasTrait("RollerSkates2") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.agent.underWater)
+			{
+				this.myCircleCollider.sharedMaterial = this.bouncyPhysics;
+			}
 			this.myCircleCollider.enabled = false;
 			if (!this.agent.disappeared)
 			{
@@ -1247,7 +1254,10 @@ public class Movement : MonoBehaviour
 			{
 				this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 			}
-			this.myCircleCollider.sharedMaterial = this.normalPhysics;
+			if (!this.agent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasTrait("RollerSkates2") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.agent.underWater)
+			{
+				this.myCircleCollider.sharedMaterial = this.normalPhysics;
+			}
 			if (this.agent.onIce)
 			{
 				this.SetPhysics("Ice");
@@ -1286,6 +1296,7 @@ public class Movement : MonoBehaviour
 
 	public void SetPhysics(string physicsType)
 	{
+		this.curPhysicsType = physicsType;
 		if (physicsType != null)
 		{
 			if (!(physicsType == "Normal"))
@@ -1298,8 +1309,21 @@ public class Movement : MonoBehaviour
 						{
 							if (this.playfieldObject.playfieldObjectAgent != null)
 							{
-								this.rb.mass = 2.5f;
-								this.rb.drag = 0.7f;
+								if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+								{
+									this.rb.mass = 1.25f;
+									this.rb.drag = 0.75f;
+								}
+								else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+								{
+									this.rb.mass = 0.85f;
+									this.rb.drag = 0.75f;
+								}
+								else
+								{
+									this.rb.mass = 2.5f;
+									this.rb.drag = 0.7f;
+								}
 							}
 							else if (this.playfieldObject.playfieldObjectItem != null)
 							{
@@ -1308,11 +1332,31 @@ public class Movement : MonoBehaviour
 							}
 						}
 					}
+					else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+					{
+						this.rb.mass = 1.25f;
+						this.rb.drag = 0.75f;
+					}
+					else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+					{
+						this.rb.mass = 0.85f;
+						this.rb.drag = 0.75f;
+					}
 					else
 					{
 						this.rb.mass = 1.25f;
 						this.rb.drag = 3.75f;
 					}
+				}
+				else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				{
+					this.rb.mass = 1.25f;
+					this.rb.drag = 0.75f;
+				}
+				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				{
+					this.rb.mass = 0.85f;
+					this.rb.drag = 0.75f;
 				}
 				else
 				{
@@ -1322,8 +1366,21 @@ public class Movement : MonoBehaviour
 			}
 			else if (this.playfieldObject.playfieldObjectAgent != null)
 			{
-				this.rb.mass = 0.5f;
-				this.rb.drag = 10f;
+				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				{
+					this.rb.mass = 1.25f;
+					this.rb.drag = 0.75f;
+				}
+				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				{
+					this.rb.mass = 0.85f;
+					this.rb.drag = 0.75f;
+				}
+				else
+				{
+					this.rb.mass = 0.5f;
+					this.rb.drag = 10f;
+				}
 			}
 			else if (this.playfieldObject.playfieldObjectItem != null)
 			{

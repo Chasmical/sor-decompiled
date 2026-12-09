@@ -28,11 +28,15 @@ public class GoalWander : Goal
 			this.agent.relationships.StopMugging();
 		}
 		GoalPathTo goalPathTo = new GoalPathTo();
-		if ((this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "CopBot") && !this.agent.retreatedIndoors)
+		if ((this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "CopBot" || this.agent.agentName == "RobotPlayer") && !this.agent.retreatedIndoors)
 		{
 			if (this.agent.guardingSomething)
 			{
 				goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocationCop(this.agent, true);
+				if (goalPathTo.pathToPosition.x == this.agent.curPosition.x && goalPathTo.pathToPosition.y == this.agent.curPosition.y)
+				{
+					goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocationCop(this.agent, false);
+				}
 			}
 			else
 			{

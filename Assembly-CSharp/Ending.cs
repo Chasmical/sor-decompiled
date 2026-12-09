@@ -719,7 +719,7 @@ public class Ending : MonoBehaviour
 				yield return new WaitForSeconds(dialogTime2);
 				break;
 			case "Gorilla":
-				if (this.winnerAgent.inventory.HasItem("Translator"))
+				if (this.winnerAgent.inventory.HasItem("Translator") || !this.winnerAgent.statusEffects.hasTrait("CantSpeakEnglish"))
 				{
 					this.winnerAgent.SayDialogue(false, "Win1");
 					yield return new WaitForSeconds(dialogTime);
@@ -729,7 +729,14 @@ public class Ending : MonoBehaviour
 						this.randomCrowdPerson1.SayDialogue(false, "GorillaCrowdWin1");
 					}
 					yield return new WaitForSeconds(dialogTime2);
-					this.winnerAgent.SayDialogue(false, "Win5");
+					if (!this.winnerAgent.statusEffects.hasTrait("CantSpeakEnglish"))
+					{
+						this.winnerAgent.SayDialogue(false, "Win8");
+					}
+					else
+					{
+						this.winnerAgent.SayDialogue(false, "Win5");
+					}
 					yield return new WaitForSeconds(dialogTime2);
 					if (this.randomCrowdPerson1 != null)
 					{
@@ -803,7 +810,26 @@ public class Ending : MonoBehaviour
 				yield return new WaitForSeconds(dialogTime);
 				this.winnerAgent.SayDialogue(false, "Win3");
 				yield return new WaitForSeconds(dialogTime);
+				yield return new WaitForSeconds(2f);
 				this.winnerAgent.SayDialogue(false, "Win4");
+				yield return new WaitForSeconds(dialogTime2);
+				break;
+			case "Mafia":
+				this.winnerAgent.SayDialogue(false, "Win1");
+				yield return new WaitForSeconds(dialogTime);
+				this.winnerAgent.SayDialogue(false, "Win2");
+				yield return new WaitForSeconds(dialogTime);
+				this.winnerAgent.SayDialogue(false, "Win3");
+				yield return new WaitForSeconds(dialogTime);
+				this.winnerAgent.SayDialogue(false, "Win4");
+				yield return new WaitForSeconds(dialogTime2);
+				this.FindRandomCrowdPeople(3);
+				if (this.randomCrowdPerson1 != null)
+				{
+					this.randomCrowdPerson1.SayDialogue(false, "MafiaCrowdWin1");
+				}
+				yield return new WaitForSeconds(dialogTime2);
+				this.winnerAgent.SayDialogue(false, "Win5");
 				yield return new WaitForSeconds(dialogTime2);
 				break;
 			case "Scientist":

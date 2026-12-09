@@ -26,7 +26,7 @@ public class PlayfieldObjectInteractions
 						Relationship relationship = agent.relationships.GetRelationship(agent2);
 						if (agent.commander.target.targetType == "HackSomething")
 						{
-							if ((agent2.slaveOwners.Count > 0 || ((agent2.killerRobot || agent2.copBot) && agent2.hackable)) && !agent2.dead)
+							if ((agent2.slaveOwners.Count > 0 || ((agent2.killerRobot || agent2.copBot || agent2.electronic) && agent2.hackable && agent2.isPlayer == 0)) && !agent2.dead)
 							{
 								if (combineType == "Combine")
 								{

@@ -143,6 +143,13 @@ public class Unlocks : MonoBehaviour
 		this.ClearAchievementLight("Agent_Cannibal");
 		this.ClearAchievementLight("Agent_Slavemaster");
 		this.ClearAchievementLight("Agent_Firefighter");
+		this.ClearAchievementLight("Agent_Mafia");
+		if (this.gc.newChars)
+		{
+			this.ClearAchievementLight("Agent_RobotPlayer");
+			this.ClearAchievementLight("Agent_Bouncer");
+			this.ClearAchievementLight("Agent_Courier");
+		}
 		if (this.gc.releaseReady)
 		{
 			this.ClearAchievementLight("KilledKillerRobot");
@@ -183,6 +190,22 @@ public class Unlocks : MonoBehaviour
 		if (this.gc.releaseReady)
 		{
 			this.DoUnlock(unlockName, unlockType);
+		}
+	}
+
+	public void DoUnlockEarly2(string unlockName, string unlockType)
+	{
+		if (this.gc.newChars)
+		{
+			this.DoUnlock(unlockName, unlockType);
+		}
+	}
+
+	public void DoUnlockProgressEarly(string unlockName, string unlockType, int progressCountAddition)
+	{
+		if (this.gc.newChars)
+		{
+			this.DoUnlockProgress(unlockName, unlockType, progressCountAddition);
 		}
 	}
 
@@ -1386,6 +1409,20 @@ public class Unlocks : MonoBehaviour
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.recommendations.Add("WaterCannon");
 		unlock4.recommendations.Add("FireExtinguisher");
+		unlock3 = new Unlock("Mafia", "Agent", false, 0, 0, 0);
+		unlock4 = this.AddUnlock(unlock3);
+		unlock4.recommendations.Add("Shakedowner");
+		if (this.gc.newChars)
+		{
+			unlock3 = new Unlock("RobotPlayer", "Agent", false, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
+			unlock3 = new Unlock("Bouncer", "Agent", false, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
+			unlock4.recommendations.Add("Bodyguard");
+			unlock3 = new Unlock("Courier", "Agent", false, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
+			unlock4.recommendations.Add("RollerSkates");
+		}
 		this.AddUnlock("Assassin_BQ", "BigQuest", false);
 		this.AddUnlock("Athlete_BQ", "BigQuest", false);
 		this.AddUnlock("Bartender_BQ", "BigQuest", false);
@@ -1411,6 +1448,13 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Wrestler_BQ", "BigQuest", false);
 		this.AddUnlock("Zombie_BQ", "BigQuest", false);
 		this.AddUnlock("Firefighter_BQ", "BigQuest", false);
+		this.AddUnlock("Mafia_BQ", "BigQuest", false);
+		if (this.gc.newChars)
+		{
+			this.AddUnlock("RobotPlayer_BQ", "BigQuest", false);
+			this.AddUnlock("Bouncer_BQ", "BigQuest", false);
+			this.AddUnlock("Courier_BQ", "BigQuest", false);
+		}
 		int num = 2;
 		int num2 = 5;
 		int num3 = 7;
@@ -1496,6 +1540,17 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("ZombieSpit", "Ability", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Zombie");
+		if (this.gc.newChars)
+		{
+			unlock5 = new Unlock("PowerSap", "Ability", true, 0, 0, num13);
+			unlock6 = this.AddUnlock(unlock5);
+			unlock6.prerequisites.Add("RobotPlayer");
+			unlock6.recommendations.Add("Rechargeable");
+			unlock6.recommendations.Add("Electronic");
+			unlock5 = new Unlock("ProtectiveShell", "Ability", true, 0, 0, num13);
+			unlock6 = this.AddUnlock(unlock5);
+			unlock6.prerequisites.Add("Bouncer");
+		}
 		Unlock unlock7 = new Unlock("MoreKnockingThroughWalls", "Trait", true, 0, 0, num11);
 		Unlock unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Melee");
@@ -2020,6 +2075,99 @@ public class Unlocks : MonoBehaviour
 		unlock8.categories.Add("Defense");
 		unlock8.isUpgrade = true;
 		unlock8.unavailable = true;
+		unlock7 = new Unlock("Shakedowner", "Trait", false, num5, 0, num14);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Mafia");
+		unlock8.categories.Add("Social");
+		unlock8.onlyInCharacterCreation = true;
+		unlock8.upgrade = "Shakedowner2";
+		unlock7 = new Unlock("Shakedowner2", "Trait", false, 0, 0, num15);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Mafia");
+		unlock8.categories.Add("Social");
+		unlock8.isUpgrade = true;
+		unlock8.unavailable = true;
+		unlock7 = new Unlock("Mugger", "Trait", false, num5, 0, num12);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Mafia");
+		unlock8.categories.Add("Social");
+		unlock8.cancellations.Add("Suspicious");
+		unlock8.onlyInCharacterCreation = true;
+		unlock8.upgrade = "Mugger2";
+		unlock7 = new Unlock("Mugger2", "Trait", false, 0, 0, num13);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Mafia");
+		unlock8.categories.Add("Social");
+		unlock8.cancellations.Add("Suspicious");
+		unlock8.isUpgrade = true;
+		unlock8.unavailable = true;
+		unlock7 = new Unlock("MustPayCops", "Trait", false, 0, 0, num26);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Mafia");
+		unlock8.categories.Add("Social");
+		unlock8.categories.Add("Negative");
+		unlock8.cancellations.Add("TheLaw");
+		unlock8.cancellations.Add("Naked");
+		unlock8.cancellations.Add("EveryoneHatesZombie");
+		unlock8.onlyInCharacterCreation = true;
+		if (this.gc.newChars)
+		{
+			unlock7 = new Unlock("Rechargeable", "Trait", false, 0, 0, num12);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("RobotPlayer");
+			unlock8.categories.Add("Melee");
+			unlock8.categories.Add("Guns");
+			unlock8.categories.Add("Movement");
+			unlock8.recommendations.Add("PowerSap");
+			unlock8.onlyInCharacterCreation = true;
+			unlock8.upgrade = "Rechargeable2";
+			unlock7 = new Unlock("Rechargeable2", "Trait", false, 0, 0, num15);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("RobotPlayer");
+			unlock8.categories.Add("Melee");
+			unlock8.categories.Add("Guns");
+			unlock8.categories.Add("Movement");
+			unlock8.recommendations.Add("PowerSap");
+			unlock8.isUpgrade = true;
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("Electronic", "Trait", false, 0, 0, num21);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("RobotPlayer");
+			unlock8.categories.Add("Defense");
+			unlock8.recommendations.Add("PowerSap");
+			unlock8.onlyInCharacterCreation = true;
+			unlock8.cantLose = true;
+			unlock8.cantSwap = true;
+			unlock7 = new Unlock("MoreHealthFromPowerSap", "Trait", false, 0, 0, num14);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("PowerSap");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("MoreDamagePowerSap", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("PowerSap");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("Bodyguard", "Trait", false, num3, 0, num24);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("Bouncer");
+			unlock8.categories.Add("Social");
+			unlock8.cantLose = true;
+			unlock8.cantSwap = true;
+			unlock7 = new Unlock("RollerSkates", "Trait", false, num3, 0, num15);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("Courier");
+			unlock8.categories.Add("Movement");
+			unlock8.cantLose = true;
+			unlock8.cantSwap = true;
+			unlock8.upgrade = "RollerSkates2";
+			unlock7 = new Unlock("RollerSkates2", "Trait", false, 0, 0, num16);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("Courier");
+			unlock8.categories.Add("Movement");
+			unlock8.isUpgrade = true;
+			unlock8.unavailable = true;
+			unlock8.cantLose = true;
+			unlock8.cantSwap = true;
+		}
 		unlock7 = new Unlock("MapFilled", "Trait", true, 0, 0, num11);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("MoreSkillPoints", "Trait", false, num4, 0, num13);
@@ -2085,6 +2233,8 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("Unlikeable");
 		unlock8.cancellations.Add("Likeable");
 		unlock8.cancellations.Add("EveryoneHatesZombie");
+		unlock8.cancellations.Add("Mugger");
+		unlock8.cancellations.Add("Mugger2");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Social");
@@ -2204,6 +2354,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("GenericAgentsAligned");
 		unlock8.cancellations.Add("Naked");
 		unlock8.cancellations.Add("RandomPeopleAligned");
+		unlock8.cancellations.Add("MustPayCops");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Social");
 		unlock7 = new Unlock("CantSpeakEnglish", "Trait", false, 0, 0, num22);
@@ -2253,6 +2404,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("Likeable");
 		unlock8.cancellations.Add("TheLaw");
 		unlock8.cancellations.Add("EveryoneHatesZombie");
+		unlock8.cancellations.Add("MustPayCops");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Social");
@@ -2379,6 +2531,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("Suspicious");
 		unlock8.cancellations.Add("RandomPeopleSecretHate");
 		unlock8.cancellations.Add("RandomPeopleAligned");
+		unlock8.cancellations.Add("MustPayCops");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Social");
@@ -3047,7 +3200,6 @@ public class Unlocks : MonoBehaviour
 
 	public void SetInitialAchievements()
 	{
-		Debug.LogError("SetInitialAchievements");
 		if (this.gc.usingGog)
 		{
 			this.gc.steamGog.RequestUserStatsAndAchievements();
@@ -3071,7 +3223,6 @@ public class Unlocks : MonoBehaviour
 
 	public void SetInitialAchievements2()
 	{
-		Debug.LogError("SetInitialAchievements2");
 		foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
 		{
 			if (unlock.unlocked)
@@ -3115,6 +3266,12 @@ public class Unlocks : MonoBehaviour
 			}
 			break;
 		case "Scientist":
+			if (myUnlock.progressCount >= 5)
+			{
+				return true;
+			}
+			break;
+		case "Bouncer":
 			if (myUnlock.progressCount >= 5)
 			{
 				return true;
@@ -3335,6 +3492,24 @@ public class Unlocks : MonoBehaviour
 		case "Gorilla":
 			text = this.gc.nameDB.GetName("FreeFromCage", "Unlock");
 			break;
+		case "Mafia":
+			text = this.gc.nameDB.GetName("HireMafiaElection", "Unlock");
+			break;
+		case "Bouncer":
+		{
+			text = this.gc.nameDB.GetName("Bribe", "Interface") + "\n" + this.gc.nameDB.GetName("Bouncer", "Agent") + " x5";
+			string text2 = text;
+			text = string.Concat(new object[]
+			{
+				text2,
+				"\n\n<color=cyan>",
+				this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+				"</color>\n",
+				myUnlock.progressCount,
+				" / 5"
+			});
+			break;
+		}
 		case "Scientist":
 		{
 			text = this.gc.nameDB.GetName("Poison", "Unlock") + "\n" + this.gc.nameDB.GetName("AirConditioner", "Object") + " x5";

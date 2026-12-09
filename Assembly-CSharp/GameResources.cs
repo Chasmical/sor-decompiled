@@ -30,6 +30,14 @@ public class GameResources : MonoBehaviour
 
 	public List<Sprite> stateIndicators = new List<Sprite>();
 
+	public List<Sprite> wallList = new List<Sprite>();
+
+	public Dictionary<string, Sprite> wallDic = new Dictionary<string, Sprite>();
+
+	public List<Sprite> floorList = new List<Sprite>();
+
+	public Dictionary<string, Sprite> floorDic = new Dictionary<string, Sprite>();
+
 	public List<Sprite> itemList = new List<Sprite>();
 
 	public Dictionary<string, Sprite> itemDic = new Dictionary<string, Sprite>();
@@ -208,6 +216,62 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("Podium", this.objectPrefabList[109]);
 		this.objectPrefabDic.Add("AmbientObject", this.objectPrefabList[110]);
 		this.objectPrefabDic.Add("LightObject", this.objectPrefabList[111]);
+		this.wallDic.Add("Normal", this.wallList[0]);
+		this.wallDic.Add("Border", this.wallList[1]);
+		this.wallDic.Add("Wood", this.wallList[2]);
+		this.wallDic.Add("Steel", this.wallList[3]);
+		this.wallDic.Add("Cave", this.wallList[4]);
+		this.wallDic.Add("Hedge", this.wallList[5]);
+		this.wallDic.Add("Glass", this.wallList[6]);
+		this.floorDic.Add("Bathhouse", this.floorList[0]);
+		this.floorDic.Add("BathroomTile", this.floorList[1]);
+		this.floorDic.Add("BlueRug", this.floorList[2]);
+		this.floorDic.Add("BrickIndoor", this.floorList[3]);
+		this.floorDic.Add("Canal", this.floorList[4]);
+		this.floorDic.Add("CasinoFloor", this.floorList[5]);
+		this.floorDic.Add("CaveFloor", this.floorList[6]);
+		this.floorDic.Add("Checkerboard", this.floorList[7]);
+		this.floorDic.Add("Checkerboard2", this.floorList[8]);
+		this.floorDic.Add("CityParkFloor", this.floorList[9]);
+		this.floorDic.Add("CleanTiles", this.floorList[10]);
+		this.floorDic.Add("CleanTilesRaised", this.floorList[11]);
+		this.floorDic.Add("ConveyorBelt", this.floorList[12]);
+		this.floorDic.Add("DanceFloor", this.floorList[13]);
+		this.floorDic.Add("DanceFloorRaised", this.floorList[14]);
+		this.floorDic.Add("DarkBlueRug", this.floorList[15]);
+		this.floorDic.Add("DirtFloor", this.floorList[16]);
+		this.floorDic.Add("DirtyTiles", this.floorList[17]);
+		this.floorDic.Add("DrugDenFloor", this.floorList[18]);
+		this.floorDic.Add("ElectronicPlates", this.floorList[19]);
+		this.floorDic.Add("Facility", this.floorList[20]);
+		this.floorDic.Add("FactoryFloor", this.floorList[21]);
+		this.floorDic.Add("GreenRug", this.floorList[22]);
+		this.floorDic.Add("Gym", this.floorList[23]);
+		this.floorDic.Add("HideoutFloor", this.floorList[24]);
+		this.floorDic.Add("Hole", this.floorList[25]);
+		this.floorDic.Add("HospitalFloor", this.floorList[26]);
+		this.floorDic.Add("Ice", this.floorList[27]);
+		this.floorDic.Add("IceRink", this.floorList[28]);
+		this.floorDic.Add("Mall", this.floorList[29]);
+		this.floorDic.Add("MetalFloor", this.floorList[30]);
+		this.floorDic.Add("MetalPlates", this.floorList[31]);
+		this.floorDic.Add("Muted", this.floorList[32]);
+		this.floorDic.Add("Normal", this.floorList[33]);
+		this.floorDic.Add("OfficeFloor", this.floorList[34]);
+		this.floorDic.Add("Pool", this.floorList[35]);
+		this.floorDic.Add("Posh", this.floorList[36]);
+		this.floorDic.Add("PrisonFloor", this.floorList[37]);
+		this.floorDic.Add("PurpleRug", this.floorList[38]);
+		this.floorDic.Add("RedRug", this.floorList[39]);
+		this.floorDic.Add("SmallTiles", this.floorList[40]);
+		this.floorDic.Add("SolidPlates", this.floorList[41]);
+		this.floorDic.Add("Water", this.floorList[42]);
+		this.floorDic.Add("WoodClean", this.floorList[43]);
+		this.floorDic.Add("WoodSlats", this.floorList[44]);
+		this.floorDic.Add("FlamePit", this.floorList[45]);
+		this.floorDic.Add("ArmoryFloor", this.floorList[46]);
+		this.floorDic.Add("PoliceStationFloor", this.floorList[47]);
+		this.floorDic.Add("BankFloor", this.floorList[48]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);
@@ -434,6 +498,13 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("Antidote", this.itemList[223]);
 		this.itemDic.Add("BooUrn", this.itemList[224]);
 		this.itemDic.Add("Revolver", this.itemList[225]);
+		this.itemDic.Add("PowerSap", this.itemList[226]);
+		this.itemDic.Add("ProtectiveShell", this.itemList[227]);
+		this.itemDic.Add("BodyguardTether", this.itemList[228]);
+		this.itemDic.Add("BloodTransfusionKit", this.itemList[229]);
+		this.itemDic.Add("CourierPackage", this.itemList[230]);
+		this.itemDic.Add("DeliveryApp", this.itemList[231]);
+		this.itemDic.Add("CourierPackageBroken", this.itemList[232]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);
@@ -535,6 +606,8 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("Podium", this.objectList[98]);
 		this.objectDic.Add("SwitchBasic2", this.objectList[99]);
 		this.objectDic.Add("AugmentationBooth", this.objectList[100]);
+		this.objectDic.Add("MovieScreen", this.objectList[101]);
+		this.objectDic.Add("EventTriggerFloor", this.objectList[102]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);
@@ -663,6 +736,12 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("MayorSE", this.bodyList[95]);
 		this.bodyDic.Add("Guard2S", this.bodyList[96]);
 		this.bodyDic.Add("Guard2SE", this.bodyList[97]);
+		this.bodyDic.Add("GhostS", this.bodyList[98]);
+		this.bodyDic.Add("GhostSE", this.bodyList[99]);
+		this.bodyDic.Add("RobotPlayerS", this.bodyList[100]);
+		this.bodyDic.Add("RobotPlayerSE", this.bodyList[101]);
+		this.bodyDic.Add("CourierS", this.bodyList[102]);
+		this.bodyDic.Add("CourierSE", this.bodyList[103]);
 		this.bodyGDic.Add("G_AssassinS", this.bodyGList[0]);
 		this.bodyGDic.Add("G_AthleteS", this.bodyGList[1]);
 		this.bodyGDic.Add("G_BartenderS", this.bodyGList[2]);
@@ -702,6 +781,8 @@ public class GameResources : MonoBehaviour
 		this.bodyGDic.Add("G_CultistS", this.bodyGList[36]);
 		this.bodyGDic.Add("G_FirefighterS", this.bodyGList[37]);
 		this.bodyGDic.Add("G_MayorS", this.bodyGList[38]);
+		this.bodyGDic.Add("G_RobotPlayerS", this.bodyGList[39]);
+		this.bodyGDic.Add("G_CourierPlayerS", this.bodyGList[40]);
 		this.hairDic.Add("AfroS", this.hairList[0]);
 		this.hairDic.Add("AfroS_U", this.hairList[1]);
 		this.hairDic.Add("AssassinMaskS", this.hairList[2]);
@@ -800,6 +881,8 @@ public class GameResources : MonoBehaviour
 		this.hairDic.Add("AlienHeadS", this.hairList[95]);
 		this.hairDic.Add("AlienHeadSE", this.hairList[96]);
 		this.hairDic.Add("SlavemasterMaskSpecialS", this.hairList[97]);
+		this.hairDic.Add("RobotPlayerHeadS", this.hairList[98]);
+		this.hairDic.Add("RobotPlayerHeadSE", this.hairList[99]);
 		this.facialHairDic.Add("BeardS", this.facialHairList[0]);
 		this.facialHairDic.Add("MustacheS", this.facialHairList[1]);
 		this.facialHairDic.Add("MustacheCircusS", this.facialHairList[2]);

@@ -2359,7 +2359,7 @@ public class TileInfo : MonoBehaviour
 		int num = (int)((agentPos.x + 0.32f) / 0.64f);
 		int num2 = (int)((agentPos.y + 0.32f) / 0.64f);
 		TileData tileData;
-		if ((this.gc.levelTheme == 0 || this.gc.levelTheme == 1) && !this.gc.loadLevel.hasLakes)
+		if ((this.gc.levelTheme == 0 || this.gc.levelTheme == 1) && !this.gc.loadLevel.hasLakes && !this.gc.customLevel && !this.gc.wasLevelEditingChunk)
 		{
 			myAgent.nearWater = false;
 			tileData = this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)];
@@ -4764,60 +4764,125 @@ public class TileInfo : MonoBehaviour
 			list[num2] = num;
 		}
 		int num3 = 2;
-		for (int j = 0; j < num3; j++)
+		int num4 = 0;
+		bool flag = true;
+		List<int> list2 = new List<int>();
+		if (this.gc.customLevel)
 		{
-			int num4 = 0;
-			bool flag = true;
-			foreach (int num5 in list)
+			num3 = 0;
+			flag = false;
+			if (this.gc.loadLevel.customLevel.levelFeatures.Contains("Tracks"))
 			{
+				num3 = 2;
 				flag = true;
-				int num6 = 0;
-				for (int k = 0; k < 160; k++)
+			}
+			for (int j = 0; j < this.gc.loadLevel.customLevel.levelFeatures.Count; j++)
+			{
+				if (this.gc.loadLevel.customLevel.levelFeatures[j].Contains("Tracks") && this.gc.loadLevel.customLevel.levelFeatures[j] != "Tracks")
 				{
-					TileData tileData = this.tileArray[k, num5];
-					if (tileData.wallMaterial != wallMaterialType.None && tileData.wallMaterial != wallMaterialType.Border)
+					string text = this.gc.loadLevel.customLevel.levelFeatures[j];
+					switch (text)
 					{
-						flag = false;
+					case "Tracks1":
+						list2.Add(16);
+						break;
+					case "Tracks2":
+						list2.Add(32);
+						break;
+					case "Tracks3":
+						list2.Add(48);
+						break;
+					case "Tracks4":
+						list2.Add(64);
+						break;
+					case "Tracks5":
+						list2.Add(80);
+						break;
+					case "Tracks6":
+						list2.Add(96);
+						break;
+					case "Tracks7":
+						list2.Add(112);
+						break;
+					case "Tracks8":
+						list2.Add(128);
+						break;
+					case "Tracks9":
+						list2.Add(144);
 						break;
 					}
-					if (tileData.wallMaterial == wallMaterialType.Border)
+					num3++;
+					if (num3 > 9)
 					{
-						num6++;
+						num3 = 9;
+					}
+					num4++;
+				}
+			}
+		}
+		for (int k = 0; k < num3; k++)
+		{
+			int num6 = 0;
+			bool flag2 = true;
+			foreach (int num7 in list)
+			{
+				if (k > num4 - 1 && flag)
+				{
+					flag2 = true;
+					int num8 = 0;
+					for (int l = 0; l < 160; l++)
+					{
+						TileData tileData = this.tileArray[l, num7];
+						if (tileData.wallMaterial != wallMaterialType.None && tileData.wallMaterial != wallMaterialType.Border)
+						{
+							flag2 = false;
+							break;
+						}
+						if (tileData.wallMaterial == wallMaterialType.Border)
+						{
+							num8++;
+						}
+					}
+					if (num8 >= 158)
+					{
+						flag2 = false;
+					}
+					if (flag2)
+					{
+						num6 = num7;
+						break;
 					}
 				}
-				if (num6 >= 158)
+				else if (list2.Contains(num7))
 				{
-					flag = false;
-				}
-				if (flag)
-				{
-					num4 = num5;
+					flag2 = true;
+					num6 = num7;
 					break;
 				}
 			}
-			if (flag)
+			if (flag2)
 			{
-				list.Remove(num4);
-				list.Remove(num4 + 1);
-				list.Remove(num4 - 1);
+				list.Remove(num6);
+				list.Remove(num6 + 1);
+				list.Remove(num6 - 1);
 				if (this.gc.serverPlayer)
 				{
-					base.StartCoroutine(this.SpawnMineCart(num4));
+					base.StartCoroutine(this.SpawnMineCart(num6));
 				}
-				base.StartCoroutine(this.SetTracksLate(num4));
-				for (int l = 0; l < 160; l++)
+				base.StartCoroutine(this.SetTracksLate(num6));
+				for (int m = 0; m < 160; m++)
 				{
-					int num7 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
-					this.tilemapWalls.ClearTile(l, num4, 0);
-					this.tileArray[l, num4].wallMaterialOffset = 0;
-					this.tileArray[l, num4].wallMaterialOffsetTop = 0;
-					this.tileArray[l, num4].wallMaterial = wallMaterialType.None;
-					this.tileArray[l, num4].dangerousToWalk = true;
-					this.tileArray[l, num4 + 1].dangerousToWalk = true;
-					this.tileArray[l, num4 - 1].dangerousToWalk = true;
-					this.tileArray[l, num4].tracks = true;
-					this.tilemapOutsideE.SetTile(l, num4, 0, 669);
-					this.tilemapOutsideW.SetTile(l, num4, 0, 669);
+					int num9 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+					this.tilemapWalls.ClearTile(m, num6, 0);
+					this.tileArray[m, num6].wallMaterialOffset = 0;
+					this.tileArray[m, num6].wallMaterialOffsetTop = 0;
+					this.tileArray[m, num6].wallMaterial = wallMaterialType.None;
+					this.tileArray[m, num6].dangerousToWalk = true;
+					this.tileArray[m, num6 + 1].dangerousToWalk = true;
+					this.tileArray[m, num6 - 1].dangerousToWalk = true;
+					this.tileArray[m, num6].tracks = true;
+					this.tilemapOutsideE.SetTile(m, num6, 0, 669);
+					this.tilemapOutsideW.SetTile(m, num6, 0, 669);
 				}
 			}
 		}
@@ -5122,11 +5187,11 @@ public class TileInfo : MonoBehaviour
 		}
 		bool addMineCart = false;
 		bool addTrain = false;
-		if (this.gc.levelTheme == 1)
+		if (this.gc.levelTheme <= 2)
 		{
 			addMineCart = true;
 		}
-		else if (this.gc.levelTheme == 3)
+		else if (this.gc.levelTheme >= 3)
 		{
 			addTrain = true;
 		}

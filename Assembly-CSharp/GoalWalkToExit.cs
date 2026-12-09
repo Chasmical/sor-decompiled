@@ -54,31 +54,7 @@ public class GoalWalkToExit : Goal
 		if (Vector2.Distance(this.agent.tr.position, this.myFinalDestPosition) <= 0.64f)
 		{
 			base.SetGoalState("Completed");
-			for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
-			{
-				InvItem invItem = this.agent.inventory.InvItemList[i];
-				if (invItem.questItem || invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
-				{
-					this.agent.inventory.DropItem(invItem);
-				}
-			}
-			this.agent.reachedExit = true;
-			if (this.agent.slaveWantsToExit && this.agent.slaveOwners.Count > 0)
-			{
-				this.gc.quests.AddBigQuestPoints(this.agent.slaveOwners[0], "DeliverSlave");
-			}
-			this.agent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
-			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
-			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");
-			this.agent.GetComponent<CircleCollider2D>().enabled = false;
-			this.agent.statusEffects.FreeSlavesOnDeath();
-			this.agent.statusEffects.Disappear();
-			this.agent.objectMult.Disappear();
-			if (this.gc.serverPlayer && this.agent.danger != null)
-			{
-				this.agent.danger.DestroyLate();
-			}
-			this.agent.fakeDead = true;
+			this.agent.ExitLevelNPC();
 			if (this.escorting)
 			{
 				this.agent.SetFollowing(null);

@@ -370,6 +370,7 @@ public class Door : ObjectReal
 		{
 			this.Lock();
 			this.doMakeHard = true;
+			this.doorMustBeHard = true;
 		}
 		else if (myExtraVar == 8 && (this.gc.serverPlayer || this.gc.clientControlling))
 		{
@@ -1126,9 +1127,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map7F == null)
+			if (Door.<>f__switch$map89 == null)
 			{
-				Door.<>f__switch$map7F = new Dictionary<string, int>(12)
+				Door.<>f__switch$map89 = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -1145,7 +1146,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map7F.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map89.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

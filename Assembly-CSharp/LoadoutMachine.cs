@@ -22,6 +22,7 @@ public class LoadoutMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 	}
 
@@ -82,33 +83,25 @@ public class LoadoutMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (this.gc.challenges.Contains("SpeedRun") || this.gc.challenges.Contains("SpeedRun2"))
+		if (this.interactingAgent.isPlayer == 1)
 		{
-			this.interactingAgent.SayDialogue("NoReasonToUse");
-			base.StopInteraction();
+			this.specialInvDatabase = this.inventory1;
 		}
-		else
+		else if (this.interactingAgent.isPlayer == 2)
 		{
-			if (this.interactingAgent.isPlayer == 1)
-			{
-				this.specialInvDatabase = this.inventory1;
-			}
-			else if (this.interactingAgent.isPlayer == 2)
-			{
-				this.specialInvDatabase = this.inventory2;
-			}
-			else if (this.interactingAgent.isPlayer == 3)
-			{
-				this.specialInvDatabase = this.inventory3;
-			}
-			else if (this.interactingAgent.isPlayer == 4)
-			{
-				this.specialInvDatabase = this.inventory4;
-			}
-			if (!base.isBroken())
-			{
-				base.ShowNPCChest();
-			}
+			this.specialInvDatabase = this.inventory2;
+		}
+		else if (this.interactingAgent.isPlayer == 3)
+		{
+			this.specialInvDatabase = this.inventory3;
+		}
+		else if (this.interactingAgent.isPlayer == 4)
+		{
+			this.specialInvDatabase = this.inventory4;
+		}
+		if (!base.isBroken())
+		{
+			base.ShowNPCChest();
 		}
 	}
 

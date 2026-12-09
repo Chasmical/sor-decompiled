@@ -23,6 +23,7 @@ public class Generator2 : ObjectReal
 		this.customShadow = true;
 		base.fireProof = true;
 		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.animates = true;
@@ -98,7 +99,7 @@ public class Generator2 : ObjectReal
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
-		if (damagerObject != null)
+		if (damagerObject != null && base.interactable)
 		{
 			base.MakeNonFunctional(damagerObject);
 			this.timeCountdownClock = (int)this.timer;
@@ -230,7 +231,8 @@ public class Generator2 : ObjectReal
 		{
 			this.spawnedExplosion = true;
 			Debug.Log("Spawn Generator2 Explosion");
-			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Huge", false, -1, false, true);
+			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Huge", false, -1, false, true);
+			explosion.noOwnCheck = true;
 		}
 		this.gc.audioHandler.Stop(this, "GeneratorHiss");
 	}
@@ -242,7 +244,6 @@ public class Generator2 : ObjectReal
 
 	public void AboutToExplode(PlayfieldObject damagerObject)
 	{
-		base.interactable = false;
 		base.PlayObjectSpriteEffect("FlashingRepeatedly");
 		if (this.lastHitByAgent != null)
 		{
@@ -293,7 +294,7 @@ public class Generator2 : ObjectReal
 			this.timer -= Time.deltaTime;
 			if (this.timer <= 0f)
 			{
-				this.DestroyMe(null);
+				this.DestroyMe(this.savedDamagerObject);
 			}
 		}
 	}

@@ -192,7 +192,6 @@ public class WallDestroyDetector : MonoBehaviour
 								this.agent.rb.velocity = this.agent.curWallDestroyVelocity;
 								if (this.rb.simulated)
 								{
-									this.agent.go.layer = 10;
 								}
 							}
 							this.tilesDestroyed = true;

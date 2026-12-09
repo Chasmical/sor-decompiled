@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class StatusEffect
@@ -22,4 +23,6 @@ public class StatusEffect
 	public bool removeOnKnockout;
 
 	public Agent causingAgent;
+
+	public Coroutine effectCoroutine;
 }
