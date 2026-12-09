@@ -1216,7 +1216,7 @@ public class Explosion : PlayfieldObject
 										}
 									}
 								}
-								else
+								else if (this.agent.DontHitAlignedCheck(agent3))
 								{
 									if (agent3.underWater)
 									{

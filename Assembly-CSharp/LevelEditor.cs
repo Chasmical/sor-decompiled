@@ -3445,9 +3445,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						text19 = num4.ToString();
 						text13 = num5.ToString();
 						text15 = num7.ToString();
-						text16 = text2.ToString();
-						text17 = text3.ToString();
-						text18 = text4.ToString();
+						try
+						{
+							text16 = text2.ToString();
+							text17 = text3.ToString();
+							text18 = text4.ToString();
+						}
+						catch
+						{
+						}
 						text27 = text5;
 						text28 = text6;
 						break;
@@ -3459,9 +3465,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						text19 = num4.ToString();
 						text14 = num6.ToString();
 						text15 = num7.ToString();
-						text16 = text2.ToString();
-						text17 = text3.ToString();
-						text18 = text4.ToString();
+						try
+						{
+							text16 = text2.ToString();
+							text17 = text3.ToString();
+							text18 = text4.ToString();
+						}
+						catch
+						{
+						}
 						text29 = text7;
 						text23 = num11.ToString();
 						text24 = num12.ToString();
@@ -7919,8 +7931,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "LoadItem":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			this.detailsTextImageLoad.enabled = true;
-			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			try
+			{
+				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			}
+			catch
+			{
+				this.detailsTextImageLoad.enabled = false;
+			}
 			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+			{
+				this.detailsTextDescriptionLoad.text = string.Empty;
+			}
 			break;
 		case "LoadWall":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
@@ -8101,20 +8124,53 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "LoadExtraVarsStringChest":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			this.detailsTextImageLoad.enabled = true;
-			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			try
+			{
+				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			}
+			catch
+			{
+				this.detailsTextImageLoad.enabled = false;
+			}
 			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+			{
+				this.detailsTextDescriptionLoad.text = string.Empty;
+			}
 			break;
 		case "LoadExtraVarsString2Chest":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			this.detailsTextImageLoad.enabled = true;
-			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			try
+			{
+				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			}
+			catch
+			{
+				this.detailsTextImageLoad.enabled = false;
+			}
 			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+			{
+				this.detailsTextDescriptionLoad.text = string.Empty;
+			}
 			break;
 		case "LoadExtraVarsString3Chest":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			this.detailsTextImageLoad.enabled = true;
-			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			try
+			{
+				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			}
+			catch
+			{
+				this.detailsTextImageLoad.enabled = false;
+			}
 			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+			{
+				this.detailsTextDescriptionLoad.text = string.Empty;
+			}
 			break;
 		case "LoadExtraVarsStringAgentItems":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
@@ -8125,8 +8181,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			catch
 			{
+				this.detailsTextImageLoad.enabled = false;
 			}
 			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+			{
+				this.detailsTextDescriptionLoad.text = string.Empty;
+			}
 			break;
 		case "LoadExtraVarsStringAgentItems2":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
@@ -8137,8 +8198,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			catch
 			{
+				this.detailsTextImageLoad.enabled = false;
 			}
 			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+			{
+				this.detailsTextDescriptionLoad.text = string.Empty;
+			}
 			break;
 		case "LoadExtraVarsStringAgentItems3":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
@@ -8149,8 +8215,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			catch
 			{
+				this.detailsTextImageLoad.enabled = false;
 			}
 			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+			{
+				this.detailsTextDescriptionLoad.text = string.Empty;
+			}
 			break;
 		case "LoadProtectsProperty":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
@@ -12146,7 +12217,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (num == num2 && num3 == num4)
 			{
 				LevelEditorTile tile = this.GetTile();
-				this.LeftClickAction(tile);
+				if (this.mode == "Select" && Input.GetKey(KeyCode.LeftControl))
+				{
+					this.SelectAll(tile);
+				}
+				else
+				{
+					this.LeftClickAction(tile);
+				}
 			}
 			if (this.currentInterface != "Walls" && this.currentInterface != "Floors")
 			{

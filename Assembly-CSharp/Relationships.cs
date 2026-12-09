@@ -2714,7 +2714,7 @@ public class Relationships : MonoBehaviour
 			}
 			if (interactingAgent.aboveTheLaw)
 			{
-				this.agent.statusEffects.AddStatusEffect("AboveTheLaw");
+				this.agent.statusEffects.AddStatusEffect("AboveTheLaw", true, true);
 			}
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{

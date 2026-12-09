@@ -579,7 +579,7 @@ public class ObjectReal : PlayfieldObject
 		this.movingObject = false;
 		this.objectBeingThrown = false;
 		this.electronic = false;
-		this.canChargeRobot = true;
+		this.canChargeRobot = false;
 		this.canExplosiveStimulate = false;
 		this.canSpill = true;
 		this.usable = false;

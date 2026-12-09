@@ -380,17 +380,20 @@ public class LaserEmitter : ObjectReal
 			{
 				list.Add("Explosive");
 			}
-			if (this.extraVar == 1)
+			if (this.gc.levelType != "Tutorial")
 			{
-				this.securityType = "MetalDetector";
-			}
-			else if (this.extraVar == 2)
-			{
-				this.securityType = "Explosive";
-			}
-			else if (this.extraVar == 3)
-			{
-				this.securityType = "Noise";
+				if (this.extraVar == 1)
+				{
+					this.securityType = "MetalDetector";
+				}
+				else if (this.extraVar == 2)
+				{
+					this.securityType = "Explosive";
+				}
+				else if (this.extraVar == 3)
+				{
+					this.securityType = "Noise";
+				}
 			}
 			if (this.securityType == string.Empty || this.securityType == null)
 			{

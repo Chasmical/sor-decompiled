@@ -874,6 +874,20 @@ public class SaveGame : MonoBehaviour
 					saveGameData.inhuman = this.gc.sessionData.inhuman;
 					try
 					{
+						saveGameData.preventStatusEffects = this.gc.sessionData.preventStatusEffects;
+					}
+					catch
+					{
+					}
+					try
+					{
+						saveGameData.preventsMindControl = this.gc.sessionData.preventsMindControl;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.beast = this.gc.sessionData.beast;
 					}
 					catch
@@ -1464,6 +1478,20 @@ public class SaveGame : MonoBehaviour
 				{
 				}
 				this.gc.sessionData.inhuman = saveGameData.inhuman;
+				try
+				{
+					this.gc.sessionData.preventStatusEffects = saveGameData.preventStatusEffects;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.preventsMindControl = saveGameData.preventsMindControl;
+				}
+				catch
+				{
+				}
 				try
 				{
 					this.gc.sessionData.beast = saveGameData.beast;
@@ -2079,6 +2107,20 @@ public class SaveGame : MonoBehaviour
 			{
 			}
 			this.gc.sessionData.inhuman[playerColor] = saveGameData.inhuman[loadedPlayerColor];
+			try
+			{
+				this.gc.sessionData.preventStatusEffects[playerColor] = saveGameData.preventStatusEffects[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.preventsMindControl[playerColor] = saveGameData.preventsMindControl[loadedPlayerColor];
+			}
+			catch
+			{
+			}
 			try
 			{
 				this.gc.sessionData.beast[playerColor] = saveGameData.beast[loadedPlayerColor];

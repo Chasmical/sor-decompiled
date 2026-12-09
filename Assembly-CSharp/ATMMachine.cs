@@ -403,7 +403,7 @@ public class ATMMachine : ObjectReal
 				Agent agent = this.gc.agentList[i];
 				if ((agent.isPlayer > 0 || (agent.employer != null && agent.employer != this.gc.dummyAgent)) && causerAgent.relationships.GetRel(agent) != "Hateful")
 				{
-					agent.statusEffects.AddStatusEffect("AboveTheLaw");
+					agent.statusEffects.AddStatusEffect("AboveTheLaw", true, true);
 				}
 			}
 			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
@@ -412,7 +412,7 @@ public class ATMMachine : ObjectReal
 				{
 					if (!this.gc.playerAgentList[j].statusEffects.hasStatusEffect("AboveTheLaw"))
 					{
-						this.gc.playerAgentList[j].statusEffects.AddStatusEffect("AboveTheLaw");
+						this.gc.playerAgentList[j].statusEffects.AddStatusEffect("AboveTheLaw", true, true);
 					}
 					if (this.gc.playerAgentList[j].statusEffects.hasStatusEffect("OweCops1"))
 					{

@@ -715,7 +715,12 @@ public class ItemFunctions
 			break;
 		}
 		case "FirstAidKit":
-			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+			if (agent.electronic)
+			{
+				agent.SayDialogue("CantHealFirstAid");
+				this.gc.audioHandler.Play(agent, "CantDo");
+			}
+			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth2");
 				this.gc.audioHandler.Play(agent, "CantDo");

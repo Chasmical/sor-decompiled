@@ -42,6 +42,10 @@ public class SaveGameData
 
 	public bool[] inhuman;
 
+	public bool[] preventStatusEffects;
+
+	public bool[] preventsMindControl;
+
 	public bool[] beast;
 
 	public bool[] enforcer;

@@ -125,7 +125,7 @@ public class Toilet : ObjectReal
 
 	public bool isStatusEffectPurgeable(string statusEffectName)
 	{
-		return statusEffectName != "Withdrawal" && statusEffectName != "FeelingGood" && statusEffectName != "WerwolfEffect" && statusEffectName != "InDebt" && statusEffectName != "InDebt2" && statusEffectName != "InDebt3" && statusEffectName != "ExtraLife" && statusEffectName != "AboveTheLaw" && statusEffectName != "ResistDamageSmall" && statusEffectName != "StrengthSmall" && statusEffectName != "ResistBullets" && statusEffectName != "ResistFire" && statusEffectName != "ResistGas" && statusEffectName != "Revenue" && statusEffectName != "OweCops1" && statusEffectName != "OweCops2" && statusEffectName != "DeliverPackage";
+		return statusEffectName != "Withdrawal" && statusEffectName != "FeelingGood" && statusEffectName != "WerwolfEffect" && statusEffectName != "InDebt" && statusEffectName != "InDebt2" && statusEffectName != "InDebt3" && statusEffectName != "ExtraLife" && statusEffectName != "AboveTheLaw" && statusEffectName != "ResistDamageSmall" && statusEffectName != "StrengthSmall" && statusEffectName != "ResistBullets" && statusEffectName != "ResistFire" && statusEffectName != "ResistGas" && statusEffectName != "Revenue" && statusEffectName != "OweCops1" && statusEffectName != "OweCops2" && statusEffectName != "DeliverPackage" && statusEffectName != "ChargeLevel1" && statusEffectName != "ChargeLevel2" && statusEffectName != "ChargeLevel3" && statusEffectName != "ChargeLevel4";
 	}
 
 	public void FlushYourself()
