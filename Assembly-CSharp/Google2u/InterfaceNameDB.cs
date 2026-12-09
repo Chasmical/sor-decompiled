@@ -105,13 +105,15 @@ namespace Google2u
 			"GamepadGameplay", "DeathMethod_Charge", "DeathMethod_ElectroTouch", "Reward", "RegionClose", "RegionFar", "RegionWorldwide", "MultMsg_WaitForFinishTimeout", "MultMsg_WaitForFinishTimeout2", "MultMsg_WaitForFinishTimeout3",
 			"MultMsg_WaitingForTwitchVoteDisasters", "MultMsg_WaitingForTwitchVoteTraits", "OfflineOnly", "MultMsg_ChoseDisaster", "DontFollowTarget", "PollutingWater", "PoisonWater", "LevelFeelingPlanetOfApes_Name", "TossCoin", "DeathMethod_Stomping",
 			"AlienFXButton", "AlienFXButton_Instr", "Enslaving", "Enslaved", "ChargeTime", "QuitGameNoSave", "ResumeSavedGame", "PirateVersion", "Appearance", "BasicDetails",
-			"Attributes", "BodyType", "BodyColor", "Unnamed", "TotalPoints", "CharacterName", "CharacterDescription", "Required", "LegsColor", "XAxisMovement",
-			"YAxisMovement", "XAxisAiming", "YAxisAiming", "MoveUp", "MoveDown", "MoveLeft", "MoveRight", "AimUp", "AimDown", "AimLeft",
-			"AimRight", "UI", "UIHorizontal", "UIVertical", "MenuRightAnalog", "MenuLeftAnalog", "MenuUpAnalog", "MenuDownAnalog", "MenuRightJ", "MenuLeftJ",
-			"MenuUpJ", "MenuDownJ", "UISubmit", "UICancel", "UIExtra", "UIExtra2", "UIPageUp", "UIPageDown", "UILeftMenu", "UIRightMenu",
-			"SaveCharacterButton", "LoadCharacterButton", "DeleteCharacterButton", "ImportBodyButton", "ImportBodyText", "PromptCancelCharacter", "PromptSaveCharacter", "PromptSaveCharacter2", "PromptDeleteCharacter", "CharacterCreationNoName",
-			"CharacterCreationHasSlot", "ClickToCreateCharacter", "RightClickToChangeCharacter", "EditCharacter", "ExceededPoints", "Randomize", "CantSaveCharacterData", "CantLoadCharacterData", "CantCreateCharacterFile", "Endurance_D",
-			"Strength_D", "Speed_D", "Accuracy_D", "bvbc", "gfgfg"
+			"Attributes", "BodyType", "BodyColor", "Unnamed", "TotalPoints", "CharacterName", "CharacterDescription", "Required", "LegsColor", "EyesType",
+			"EyesColor", "Accessory", "XAxisMovement", "YAxisMovement", "XAxisAiming", "YAxisAiming", "MoveUp", "MoveDown", "MoveLeft", "MoveRight",
+			"AimUp", "AimDown", "AimLeft", "AimRight", "UI", "UIHorizontal", "UIVertical", "MenuRightAnalog", "MenuLeftAnalog", "MenuUpAnalog",
+			"MenuDownAnalog", "MenuRightJ", "MenuLeftJ", "MenuUpJ", "MenuDownJ", "UISubmit", "UICancel", "UIExtra", "UIExtra2", "UIPageUp",
+			"UIPageDown", "UILeftMenu", "UIRightMenu", "SaveCharacterButton", "LoadCharacterButton", "DeleteCharacterButton", "ImportBodyButton", "ImportBodyText", "PromptCancelCharacter", "PromptSaveCharacter",
+			"PromptSaveCharacter2", "PromptDeleteCharacter", "PromptClearCharacter", "CharacterCreationNoName", "CharacterCreationNameTaken", "CharacterCreationHasSlot", "ClickToCreateCharacter", "RightClickToChangeCharacter", "EditCharacter", "ExceededPoints",
+			"CharacterExceeded", "Randomize", "CantSaveCharacterData", "CantLoadCharacterData", "CantCreateCharacterFile", "Endurance_D", "Strength_D", "Speed_D", "Accuracy_D", "Cancels",
+			"Recommends", "SortByButton", "ClearCharacterButton", "SortByName", "SortByPointValue", "CharacterCreation", "LoadCharacterTitle", "OnlyPasswordProtected", "bvbc", "gfgfg",
+			"rtrgfdgfd", "vbbbv"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1163,6 +1165,9 @@ namespace Google2u
 			CharacterDescription,
 			Required,
 			LegsColor,
+			EyesType,
+			EyesColor,
+			Accessory,
 			XAxisMovement,
 			YAxisMovement,
 			XAxisAiming,
@@ -1203,12 +1208,15 @@ namespace Google2u
 			PromptSaveCharacter,
 			PromptSaveCharacter2,
 			PromptDeleteCharacter,
+			PromptClearCharacter,
 			CharacterCreationNoName,
+			CharacterCreationNameTaken,
 			CharacterCreationHasSlot,
 			ClickToCreateCharacter,
 			RightClickToChangeCharacter,
 			EditCharacter,
 			ExceededPoints,
+			CharacterExceeded,
 			Randomize,
 			CantSaveCharacterData,
 			CantLoadCharacterData,
@@ -1217,8 +1225,19 @@ namespace Google2u
 			Strength_D,
 			Speed_D,
 			Accuracy_D,
+			Cancels,
+			Recommends,
+			SortByButton,
+			ClearCharacterButton,
+			SortByName,
+			SortByPointValue,
+			CharacterCreation,
+			LoadCharacterTitle,
+			OnlyPasswordProtected,
 			bvbc,
-			gfgfg
+			gfgfg,
+			rtrgfdgfd,
+			vbbbv
 		}
 	}
 }

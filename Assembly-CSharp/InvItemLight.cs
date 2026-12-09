@@ -60,6 +60,10 @@ public class InvItemLight
 
 	public bool nonLethal;
 
+	public bool hasCharges;
+
+	public bool startingItem;
+
 	public bool rapidFire;
 
 	public bool noRefills;
@@ -123,8 +127,6 @@ public class InvItemLight
 	public bool canCatchFire;
 
 	public bool rechargingItem;
-
-	public bool hasCharges;
 
 	public int rechargeAmount;
 

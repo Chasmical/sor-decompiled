@@ -663,6 +663,16 @@ public class StatusEffects : MonoBehaviour
 			}
 			this.ExitBox(true);
 			this.RemoveInvisibleLimited();
+			bool flag12 = false;
+			if (this.agent.justHitByAgent2 && this.agent.justHitByAgent2.agentName == "Custom")
+			{
+				this.agent.deathKiller = this.agent.justHitByAgent2.agentRealName;
+				flag12 = true;
+			}
+			if (!flag12 && this.agent.killedByAgentIndirect && this.agent.killedByAgentIndirect.agentName == "Custom")
+			{
+				this.agent.deathKiller = this.agent.killedByAgentIndirect.agentRealName;
+			}
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode) || this.agent.isPlayer == 0 || this.agent.resurrect)
 			{
 				if (!this.gc.serverPlayer)
@@ -700,7 +710,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.agent.lightReal.tr.localPosition = new Vector3(0f, -0.2f, 0f);
 				}
-				bool flag12 = true;
+				bool flag13 = true;
 				if (this.agent.justHitByAgent2 || this.agent.killedByAgentIndirect)
 				{
 					if (this.agent.justHitByAgent2)
@@ -720,7 +730,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						agent7 = this.agent.killedByAgent.employer;
 					}
-					flag12 = this.IsInnocent(agent7);
+					flag13 = this.IsInnocent(agent7);
 				}
 				if (!flag7)
 				{
@@ -730,7 +740,7 @@ public class StatusEffects : MonoBehaviour
 						if (this.agent.isPlayer == 0 && this.agent.killedByAgent.isPlayer != 0)
 						{
 							this.gc.stats.AddToStat(this.agent, "IndirectlyKilled", 1);
-							if (flag12)
+							if (flag13)
 							{
 								this.gc.stats.AddToStat(this.agent.killedByAgent, "InnocentsKilled", 1);
 							}
@@ -741,7 +751,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
 						{
-							if (flag12)
+							if (flag13)
 							{
 								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKillInnocent");
 							}
@@ -765,7 +775,7 @@ public class StatusEffects : MonoBehaviour
 								else
 								{
 									this.gc.stats.AddToStat(this.agent.killedByAgent, "Killed", 1);
-									if (flag12)
+									if (flag13)
 									{
 										this.gc.stats.AddToStat(this.agent.killedByAgent, "InnocentsKilled", 1);
 									}
@@ -782,7 +792,7 @@ public class StatusEffects : MonoBehaviour
 							{
 								if (this.agent.deathMethod == "Arrested")
 								{
-									if (flag12)
+									if (flag13)
 									{
 										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPointsInnocent");
 									}
@@ -791,7 +801,7 @@ public class StatusEffects : MonoBehaviour
 										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPoints");
 									}
 								}
-								else if (flag12)
+								else if (flag13)
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KnockOutPointsInnocent");
 								}
@@ -805,7 +815,7 @@ public class StatusEffects : MonoBehaviour
 								if (this.agent.deathMethod == "Bite")
 								{
 								}
-								if (flag12)
+								if (flag13)
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KillPointsInnocent");
 								}
@@ -826,7 +836,7 @@ public class StatusEffects : MonoBehaviour
 						{
 							this.agent.justHitByAgent2.killsForEmployer++;
 							this.gc.stats.AddToStat(this.agent.justHitByAgent2.employer, "IndirectlyKilled", 1);
-							if (flag12)
+							if (flag13)
 							{
 								this.agent.justHitByAgent2.employer.skillPoints.AddPoints("IndirectlyKillInnocent");
 							}
@@ -976,12 +986,12 @@ public class StatusEffects : MonoBehaviour
 			}
 			else if ((this.agent.health <= -20f || healthNum <= -20f || (this.gc.levelType == "Tutorial" && healthNum <= -10f) || flag9 || this.agent.bloodyMessed) && this.agent.dead && !this.agent.knockedOut && !this.agent.resurrect && !this.agent.fellInHole && !this.agent.inhuman && !this.agent.disappeared && !flag5)
 			{
-				bool flag13 = true;
+				bool flag14 = true;
 				if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.melee.successfullyBackstabbed && !this.agent.justHitByAgent2.statusEffects.hasTrait("BloodyMess"))
 				{
-					flag13 = false;
+					flag14 = false;
 				}
-				if (flag13 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7))))
+				if (flag14 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7))))
 				{
 					if (this.gc.multiplayerMode && !this.dontDoBloodExplosion)
 					{
@@ -3718,6 +3728,9 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			}
+			case "TheLaw":
+				this.agent.enforcer = true;
+				break;
 			case "ScareEnemiesEasier":
 				this.agent.scary = true;
 				break;
@@ -3733,6 +3746,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Zombify":
 				this.agent.zombified = true;
+				this.agent.hasDangerMajorMinor = true;
 				break;
 			}
 		}
@@ -4076,6 +4090,9 @@ public class StatusEffects : MonoBehaviour
 			case "Slow":
 				this.agent.FindSpeed();
 				break;
+			case "TheLaw":
+				this.agent.enforcer = false;
+				break;
 			case "ScareEnemiesEasier":
 				this.agent.scary = false;
 				break;
@@ -4125,6 +4142,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Zombify":
 				this.agent.zombified = false;
+				this.agent.hasDangerMajorMinor = false;
 				break;
 			}
 		}
@@ -5605,7 +5623,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.inventory.UnequipWeapon();
 		}
-		this.agent.agentHitboxScript.eyesColor = Color.red;
+		this.agent.agentHitboxScript.GetColorFromString("Red", "Eyes");
 		this.agent.FindSpeed();
 		if (this.gc.serverPlayer && this.agent.hasDangerMajorMinor)
 		{
@@ -5660,7 +5678,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.pantsless = true;
 		this.agent.usesNewHead = false;
 		this.agent.enforcer = false;
-		this.agent.agentHitboxScript.eyesColor = Color.red;
+		this.agent.agentHitboxScript.GetColorFromString("Red", "Eyes");
 		if (this.agent.localPlayer)
 		{
 			this.agent.specialAbilityIndicator.Revert();
@@ -5990,7 +6008,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.shirtless = false;
 		this.agent.pantsless = false;
 		this.agent.possessing = true;
-		this.agent.agentHitboxScript.eyesColor = Color.white;
+		this.agent.agentHitboxScript.GetColorFromString("White", "Eyes");
 		this.gc.spawnerMain.TransformAgent(this.agent, agentType, "Possessing");
 		this.agent.agentHitboxScript.SetupBodyStrings();
 	}
@@ -6542,6 +6560,10 @@ public class StatusEffects : MonoBehaviour
 		invItem.invInterface = this.agent.mainGUI.invInterface;
 		this.agent.inventory.equippedSpecialAbility = invItem;
 		this.agent.specialAbility = abilityName;
+		if (this.agent.isPlayer != 0 && !this.gc.serverPlayer && this.agent.localPlayer && this.agent.agentName == "Custom")
+		{
+			this.agent.objectMult.CallCmdAddSpecialAbility(abilityName);
+		}
 		if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("BackupAgent"))
 		{
 			switch (abilityName)

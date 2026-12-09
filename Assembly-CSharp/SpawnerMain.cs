@@ -531,7 +531,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		myAgent.StartCoroutine(myAgent.JustSpawned());
 		myAgent.NetworkagentName = agentType;
-		if (myAgent.isPlayer != 0)
+		if (myAgent.isPlayer != 0 && myAgent.localPlayer)
 		{
 			SaveCharacterData saveCharacterData = null;
 			if (this.gc.sessionDataBig.customData1 != null && myAgent.isPlayer == 1)
@@ -559,7 +559,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			myAgent.healthBar.StartCoroutine(myAgent.healthBar.SetupFaceAfterTick());
 		}
-		if (myAgent.localPlayer)
+		if (myAgent.localPlayer && myAgent.agentName != "Custom")
 		{
 			foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
 			{

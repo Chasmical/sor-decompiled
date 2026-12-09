@@ -11,6 +11,11 @@ namespace Rewired.Utils
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public class ExternalTools : IExternalTools
 	{
+		public object GetPlatformInitializer()
+		{
+			return null;
+		}
+
 		public bool LinuxInput_IsJoystickPreconfigured(string name)
 		{
 			return false;

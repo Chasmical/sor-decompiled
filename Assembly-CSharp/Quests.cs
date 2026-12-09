@@ -87,11 +87,6 @@ public class Quests : MonoBehaviour
 		}
 		if (this.gc.challenges.Contains("Sandbox"))
 		{
-			this.totalQuests = 0;
-			this.settingUpQuests = false;
-			this.floorComplete = true;
-			this.gc.mainGUI.questNotification.showedFloorComplete = true;
-			return;
 		}
 		while (this.questTriesMain < this.questTriesTotal && this.settingUpQuests)
 		{
@@ -782,10 +777,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1A17:
+					IL_19EB:
 					num++;
 					continue;
-					goto IL_1A17;
+					goto IL_19EB;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;

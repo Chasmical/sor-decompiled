@@ -145,6 +145,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool hasCharges;
 
+	public bool startingItem;
+
 	public int rechargeAmount;
 
 	public int treasureVal;
@@ -455,7 +457,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 150;
 			this.initCount = 1;
-			this.rewardCount = 1;
+			this.rewardCount = 3;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.statusEffect = "Cyanide";
@@ -563,7 +565,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 40;
 			this.initCount = 1;
-			this.rewardCount = 1;
+			this.rewardCount = 3;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.statusEffect = "Strength";
@@ -1317,7 +1319,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
-			this.rewardCount = 1;
+			this.rewardCount = 2;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
@@ -1412,7 +1414,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
-			this.rewardCount = 1;
+			this.rewardCount = 2;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
@@ -2826,22 +2828,22 @@ public class InvItem : IComparable<InvItem>
 
 	public bool CantDrop(string agentName)
 	{
-		return this.cantDrop || this.cantDropSpecificCharacter == agentName;
+		return this.cantDrop || (this.cantDropSpecificCharacter == agentName || (agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null));
 	}
 
 	public bool CantDrop(Agent myAgent)
 	{
-		return this.cantDrop || (myAgent != null && this.cantDropSpecificCharacter == myAgent.agentName && !myAgent.possessing);
+		return this.cantDrop || (myAgent != null && (this.cantDropSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null)) && !myAgent.possessing);
 	}
 
 	public bool CharacterExclusiveSpecificCharacter(string agentName)
 	{
-		return this.characterExclusive || this.characterExclusiveSpecificCharacter == agentName;
+		return this.characterExclusive || (this.characterExclusiveSpecificCharacter == agentName || (agentName == "Custom" && this.startingItem));
 	}
 
 	public bool CharacterExclusiveSpecificCharacter(Agent myAgent)
 	{
-		return this.characterExclusive || (myAgent != null && this.characterExclusiveSpecificCharacter == myAgent.agentName && !myAgent.possessing);
+		return this.characterExclusive || (myAgent != null && (this.characterExclusiveSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem)) && !myAgent.possessing);
 	}
 
 	public bool StealFromInnocent(Agent agentGettingPoints)

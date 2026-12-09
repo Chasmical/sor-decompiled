@@ -1196,23 +1196,23 @@ public class LoadLevel : MonoBehaviour
 		else if (this.gc.sessionDataBig.newCharacter != string.Empty && !this.gc.multiplayerMode)
 		{
 			this.gc.spawnerMain.TransformAgent(this.gc.playerAgent, this.gc.sessionDataBig.newCharacter);
-			this.gc.sessionDataBig.newCharacter = string.Empty;
-			this.gc.sessionDataBig.customData1 = null;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent2, this.gc.sessionDataBig.newCharacter2);
-				this.gc.sessionDataBig.newCharacter2 = string.Empty;
-				this.gc.sessionDataBig.customData2 = null;
 			}
 			if (this.gc.fourPlayerMode)
 			{
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent3, this.gc.sessionDataBig.newCharacter3);
-				this.gc.sessionDataBig.newCharacter3 = string.Empty;
-				this.gc.sessionDataBig.customData3 = null;
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent4, this.gc.sessionDataBig.newCharacter4);
-				this.gc.sessionDataBig.newCharacter4 = string.Empty;
-				this.gc.sessionDataBig.customData4 = null;
 			}
+			this.gc.sessionDataBig.newCharacter = string.Empty;
+			this.gc.sessionDataBig.customData1 = null;
+			this.gc.sessionDataBig.newCharacter2 = string.Empty;
+			this.gc.sessionDataBig.customData2 = null;
+			this.gc.sessionDataBig.newCharacter3 = string.Empty;
+			this.gc.sessionDataBig.customData3 = null;
+			this.gc.sessionDataBig.newCharacter4 = string.Empty;
+			this.gc.sessionDataBig.customData4 = null;
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -2981,9 +2981,25 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.gc.clock.StartClock();
 		this.gc.playerControl.cantPressButtons = false;
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		if (this.gc.multiplayerMode)
 		{
-			this.gc.playerAgentList[i].stopTime = false;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].stopTime = false;
+				if (!this.gc.playerAgentList[i].agentHitboxScript.didSetup && this.gc.playerAgentList[i] != this.gc.playerAgent)
+				{
+					Agent agent = this.gc.playerAgentList[i];
+					if (agent.agentName == "Custom")
+					{
+						agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.bodyColorName, "Body");
+						agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.legsColorName, "Legs");
+						agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.eyesColorName, "Eyes");
+					}
+					agent.agentHitboxScript.StartSetup2();
+					agent.agentHitboxScript.hasSetup = false;
+					agent.agentHitboxScript.SetupFeatures();
+				}
+			}
 		}
 		this.spawnFromPreviousLevel = true;
 		if (this.gc.challenges.Contains("SpeedUp") && this.gc.levelType == "Normal")
@@ -5963,6 +5979,35 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionData.gotData = false;
 		this.gc.sessionData.usedChunks.Clear();
 		this.gc.alienFX.ReturnToNormal();
+		if (this.gc.serverPlayer)
+		{
+			if (this.gc.sessionDataBig.customData1 != null)
+			{
+				if (this.gc.sessionDataBig.customData1.exceededPoints)
+				{
+					this.gc.sessionData.charactersExceed = true;
+				}
+			}
+			else if (this.gc.sessionDataBig.customData2 != null)
+			{
+				if (this.gc.sessionDataBig.customData2.exceededPoints)
+				{
+					this.gc.sessionData.charactersExceed = true;
+				}
+			}
+			else if (this.gc.sessionDataBig.customData3 != null)
+			{
+				if (this.gc.sessionDataBig.customData3.exceededPoints)
+				{
+					this.gc.sessionData.charactersExceed = true;
+				}
+			}
+			else if (this.gc.sessionDataBig.customData4 != null && this.gc.sessionDataBig.customData4.exceededPoints)
+			{
+				this.gc.sessionData.charactersExceed = true;
+			}
+		}
+		this.gc.SetDailyRunText();
 		int curLevel = this.gc.sessionDataBig.curLevel;
 		if (curLevel != 0)
 		{
@@ -6109,6 +6154,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionData.usedChunks.Clear();
 		this.gc.sessionDataBig.challenges.Clear();
 		this.gc.sessionDataBig.startedGame = false;
+		this.gc.sessionDataBig.passwordProtection = false;
 		this.gc.sessionDataBig.dailyRun = false;
 		this.gc.sessionDataBig.nextLevelType = "Normal";
 		this.gc.sessionDataBig.coopMode = false;

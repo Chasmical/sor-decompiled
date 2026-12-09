@@ -22,6 +22,10 @@ public class SaveCharacterData
 
 	public string legsColorName;
 
+	public string eyesType;
+
+	public string eyesColorName;
+
 	public int endurance;
 
 	public int strength;
@@ -35,6 +39,8 @@ public class SaveCharacterData
 	public List<string> traits = new List<string>();
 
 	public List<string> items = new List<string>();
+
+	public string startingHeadPiece;
 
 	public bool exceededPoints;
 }

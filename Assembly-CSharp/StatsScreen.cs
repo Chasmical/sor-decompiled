@@ -475,9 +475,10 @@ public class StatsScreen : MonoBehaviour
 			{
 				this.deathKiller.text = string.Empty;
 			}
-			else
+			this.deathKiller.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathKiller", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathKiller, "Agent");
+			if (this.deathKiller.text.Contains("E_"))
 			{
-				this.deathKiller.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathKiller", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathKiller, "Agent");
+				this.deathKiller.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathKiller", "Interface") + ": </color>" + this.agent.deathKiller;
 			}
 			this.instructionText.text = string.Empty;
 			if (!this.gaveHighScore)

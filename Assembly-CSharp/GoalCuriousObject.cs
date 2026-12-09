@@ -47,7 +47,7 @@ public class GoalCuriousObject : Goal
 			float num;
 			if (this.playfieldObject.observeDistance == 0f)
 			{
-				num = 1f;
+				num = 1.2f;
 			}
 			else
 			{

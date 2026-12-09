@@ -295,6 +295,7 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("UseCigaretteLighter", Resources.Load<AudioClip>("UseCigaretteLighter"));
 			this.audioClipDic.Add("ItemFallInHole", Resources.Load<AudioClip>("ItemFallInHole"));
 			this.audioClipDic.Add("ItemFallInHole2", Resources.Load<AudioClip>("ItemFallInHole2"));
+			this.audioClipDic.Add("ItemFallInHoleSmall", Resources.Load<AudioClip>("ItemFallInHoleSmall"));
 			this.audioClipDic.Add("FireHydrantBreak", Resources.Load<AudioClip>("FireHydrantBreak"));
 			this.audioClipDic.Add("BushDestroy", Resources.Load<AudioClip>("BushDestroy"));
 			this.audioClipDic.Add("PolluteWater", Resources.Load<AudioClip>("PolluteWater"));
@@ -356,6 +357,7 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("TreeDestroy", Resources.Load<AudioClip>("TreeDestroy"));
 			this.audioClipDic.Add("RobotDeath", Resources.Load<AudioClip>("RobotDeath"));
 			this.audioClipDic.Add("ConveyorBelt", Resources.Load<AudioClip>("ConveyorBelt"));
+			this.audioClipDic.Add("SilencedBulletHitObject", Resources.Load<AudioClip>("SilencedBulletHitObject"));
 		}
 		else
 		{
@@ -468,6 +470,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("Fail"));
 			base.StartCoroutine(this.LoadFile("Win"));
 			base.StartCoroutine(this.LoadFile("BeginCombine"));
+			base.StartCoroutine(this.LoadFile("Hypnotize"));
 			base.StartCoroutine(this.LoadFile("OpenMenu"));
 			base.StartCoroutine(this.LoadFile("CloseMenu"));
 			base.StartCoroutine(this.LoadFile("MenuChangeOption"));
@@ -579,6 +582,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("UseCigaretteLighter"));
 			base.StartCoroutine(this.LoadFile("ItemFallInHole"));
 			base.StartCoroutine(this.LoadFile("ItemFallInHole2"));
+			base.StartCoroutine(this.LoadFile("ItemFallInHoleSmall"));
 			base.StartCoroutine(this.LoadFile("FireHydrantBreak"));
 			base.StartCoroutine(this.LoadFile("BushDestroy"));
 			base.StartCoroutine(this.LoadFile("PolluteWater"));
@@ -640,6 +644,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("TreeDestroy"));
 			base.StartCoroutine(this.LoadFile("RobotDeath"));
 			base.StartCoroutine(this.LoadFile("ConveyorBelt"));
+			base.StartCoroutine(this.LoadFile("SilencedBulletHitObject"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1148,10 +1153,6 @@ public class AudioHandler : MonoBehaviour
 			switch (clipName)
 			{
 			case "ArmedMine":
-				if (!this.newCraig)
-				{
-					text = "FloorTrap";
-				}
 				flag7 = true;
 				break;
 			case "SecurityCamTurn":
@@ -1177,14 +1178,9 @@ public class AudioHandler : MonoBehaviour
 				flag6 = true;
 				break;
 			case "FireHydrantBreak":
-				if (!this.newCraig)
-				{
-					text = "ObjectDestroy";
-				}
 				flag7 = true;
 				break;
 			case "FlamingBarrelCrackle":
-				num2 = 0.8f;
 				flag5 = true;
 				num4 = 12;
 				flag6 = true;
@@ -1212,19 +1208,13 @@ public class AudioHandler : MonoBehaviour
 			case "JumpIntoWater":
 				text = this.gc.Choose<string>("JumpIntoWater", "JumpIntoWater2", new string[] { "JumpIntoWater3" });
 				break;
-			case "KillerPlantBite":
-				if (!this.newCraig)
-				{
-					text = "UseFood";
-				}
-				break;
 			case "KillerPlantSnap":
 				text = this.gc.Choose<string>("KillerPlantSnap", "KillerPlantSnap2", new string[0]);
 				break;
 			case "MineCart":
-				num2 = 0.8f;
+				num2 = 0.6f;
 				flag5 = true;
-				num4 = 27;
+				num4 = 24;
 				flag6 = true;
 				break;
 			case "PolluteWater":
@@ -1412,12 +1402,6 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
 				flag = true;
 				break;
-			case "TaserFire":
-				if (!this.newCraig)
-				{
-					text = "TranquilizerFire";
-				}
-				break;
 			case "WaterFire":
 				flag5 = true;
 				flag4 = true;
@@ -1517,29 +1501,11 @@ public class AudioHandler : MonoBehaviour
 				text = "RocketLauncherHitIndestructible";
 				num4 = 100;
 				break;
-			case "ExplodeDizzy":
-				if (!this.newCraig)
-				{
-					text = "ExplosionEMP";
-				}
-				break;
 			case "ExplodeEMP":
 				text = "ExplosionEMP";
 				break;
 			case "ExplodeGiant":
 				flag3 = true;
-				break;
-			case "ExplodeWater":
-				if (!this.newCraig)
-				{
-					text = "AgentGib";
-				}
-				break;
-			case "ExplodeSlime":
-				if (!this.newCraig)
-				{
-					text = "AgentGib";
-				}
 				break;
 			case "IceBreak":
 				flag = true;
@@ -1551,6 +1517,9 @@ public class AudioHandler : MonoBehaviour
 			case "ItemFallInHole":
 				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
 				break;
+			case "ItemFallInHoleSmall":
+				num4 = 18;
+				break;
 			case "Hack":
 				flag7 = true;
 				break;
@@ -1559,18 +1528,6 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "Hypnotize":
 				flag7 = true;
-				break;
-			case "WerewolfTransform":
-				if (!this.newCraig)
-				{
-					text = "Possess";
-				}
-				break;
-			case "WerewolfTransformBack":
-				if (!this.newCraig)
-				{
-					text = "Depossess";
-				}
 				break;
 			case "ChargePrepare":
 				flag5 = true;
@@ -1587,19 +1544,21 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
+			case "Silenced":
+				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+				break;
 			case "BulletHitWall":
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "BushDestroy":
+				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
 				num3 = 0.1f;
 				break;
 			case "ElectroZap":
 				text = this.gc.Choose<string>("ElectroZap", "ElectroZap2", new string[0]);
-				if (!this.newCraig)
-				{
-					text = "MeleeHitAgentLarge";
-				}
 				break;
 			case "FireballHitAgent":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
@@ -1650,10 +1609,6 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "SawBladeHit":
 				text = this.gc.Choose<string>("SawBladeHit", "SawBladeHit2", new string[0]);
-				if (!this.newCraig)
-				{
-					text = "MeleeHitAgentCutSmall";
-				}
 				flag7 = true;
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
@@ -1696,12 +1651,6 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
-			case "TaserHitAgent":
-				if (!this.newCraig)
-				{
-					clipName = "TranquilizerHitAgent";
-				}
-				break;
 			case "WallDestroy":
 				num3 = 0.1f;
 				break;
@@ -1718,10 +1667,6 @@ public class AudioHandler : MonoBehaviour
 			case "BiteCannibal":
 			{
 				text = this.gc.Choose<string>("BiteCannibal", "BiteCannibal2", new string[] { "BiteCannibal3" });
-				if (!this.newCraig)
-				{
-					text = "UseFood";
-				}
 				flag7 = true;
 				Agent agent3 = (Agent)playfieldObject;
 				agent3.cannibalizedAmount++;
@@ -2009,10 +1954,6 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "AgentEnslave":
-				if (!this.newCraig)
-				{
-					text = "AgentArrest";
-				}
 				flag3 = true;
 				flag7 = true;
 				break;

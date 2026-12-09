@@ -20,7 +20,6 @@ public class GoalRobotFollow : Goal
 		GoalPathToAgent goalPathToAgent = new GoalPathToAgent();
 		goalPathToAgent.pathToAgent = this.followingAgent;
 		this.brain.AddSubgoal(this, goalPathToAgent);
-		this.gc.audioHandler.Play(this.agent, "RobotWalk");
 		this.followDistance = 7f;
 	}
 
@@ -101,6 +100,5 @@ public class GoalRobotFollow : Goal
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
 		this.followingAgent = null;
-		this.gc.audioHandler.Stop(this.agent, "RobotWalk");
 	}
 }

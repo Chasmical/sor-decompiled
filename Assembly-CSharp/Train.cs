@@ -1,0 +1,433 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Pathfinding;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Train : ObjectReal
+{
+	private string movementDirection;
+
+	public bool agentsCanMove;
+
+	[SyncVar]
+	private Vector3 originalPosition;
+
+	private GameObject myBlocker;
+
+	private Vector3 pathingHelperOriginalPos;
+
+	private Vector3 dangerHelperOriginalPos;
+
+	public static List<Agent> recentlyHitAgents;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.shiftTowardWalls = true;
+		this.faceAwayFromWalls = true;
+		this.fourDirection = true;
+		base.Networkinteractable = false;
+		this.hazardType = "NoFlee";
+		this.fireDoesntDestroy = true;
+		base.NetworkhazardDamage = 30;
+		this.damageOnTouch = true;
+		base.NetworkdamageThreshold = 50;
+		base.NetworkdamageAccumulates = false;
+		this.noInterest = true;
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.agentsCanMove = true;
+		if (this.gc.serverPlayer)
+		{
+			this.NetworkoriginalPosition = this.tr.position;
+		}
+		this.collidersDontDisappear = true;
+		this.movingObject = true;
+		this.usingObjectColliderChild = true;
+		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		Train.recentlyHitAgents = new List<Agent>();
+		this.ambientAudio = "MineCart";
+		this.specialCaseAmbient = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		this.movementDirection = this.direction;
+		if (this.gc.serverPlayer)
+		{
+			this.SetupDanger();
+		}
+		this.objectCollider.offset = new Vector2(this.objectCollider.offset.x, 0.05f);
+		this.objectCollider.size = new Vector2(this.objectCollider.size.x, 0.42f);
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
+	}
+
+	public void SetupDanger()
+	{
+		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
+		float num = 23f;
+		float num2 = 2f;
+		if (!(this.direction == "N"))
+		{
+			if (!(this.direction == "S"))
+			{
+				if (this.direction == "E")
+				{
+					danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
+					this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x + num / 2f - 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
+				}
+				else if (this.direction == "W")
+				{
+					danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
+					this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x - num / 2f + 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
+				}
+			}
+		}
+		this.objectCollider.offset = new Vector2(0f, -0.06f);
+		this.UpdateDanger();
+		danger.noFlee = true;
+		danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+		danger.GetComponent<GraphUpdateScene>().Apply();
+		this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
+		danger.GetComponent<GraphUpdateScene>().setTag = 0;
+		danger.GetComponent<GraphUpdateScene>().Apply();
+		this.dangerHelperOriginalPos = this.dangerHelper.transform.position;
+		danger.tr.position = this.dangerHelper.tr.position;
+	}
+
+	public void DangerOff()
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			{
+				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				{
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
+					component.SetTempDontMove(false);
+					component.tempRun = false;
+				}
+			}
+			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
+			this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
+			this.dangerHelper.danger.DestroyMe(false);
+		}
+	}
+
+	private void UpdateDanger()
+	{
+		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
+	}
+
+	public bool MustStop(Agent myAgent)
+	{
+		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		if (myAgent.mostRecentGoal == "Flee" || myAgent.mostRecentGoal == "FleeDanger")
+		{
+			return false;
+		}
+		if (this.direction == "N" || this.direction == "S")
+		{
+			if (this.tr.position.x - myAgent.tr.position.x > 0.5f || this.tr.position.x - myAgent.tr.position.x < -0.5f)
+			{
+				if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x)
+				{
+					return true;
+				}
+				if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x)
+				{
+					return true;
+				}
+			}
+		}
+		else if (this.tr.position.y - myAgent.tr.position.y > 0.5f || this.tr.position.y - myAgent.tr.position.y < -0.5f)
+		{
+			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y)
+			{
+				return true;
+			}
+			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public void ChangePathing()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (this.gc.agentList[i].pathing == 1)
+			{
+				this.gc.agentList[i].pathfindingAI.rePath = true;
+			}
+		}
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+	}
+
+	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollide(collidingObject, isTrigger);
+		this.MyCollision(collidingObject);
+	}
+
+	public override void ObjectCollideWall(GameObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollideWall(collidingObject, isTrigger);
+		this.MyCollision(null);
+	}
+
+	public void MyCollision(PlayfieldObject collidingObject)
+	{
+		bool flag = false;
+		if (!(collidingObject == null))
+		{
+			if (collidingObject.CompareTag("ObjectReal"))
+			{
+				bool flag2 = true;
+				ObjectReal objectReal = (ObjectReal)collidingObject;
+				if (!this.gc.serverPlayer)
+				{
+					return;
+				}
+				if (!objectReal.notRealObject)
+				{
+					if (objectReal.OnFloor)
+					{
+						objectReal.ObjectCollide(this, false);
+					}
+					else
+					{
+						if (objectReal.cantBeDestroyed)
+						{
+							flag2 = false;
+						}
+						else if (objectReal.damageThreshold >= 30 && !objectReal.damageAccumulates && collidingObject.objectName != "Window")
+						{
+							flag2 = false;
+						}
+						if (flag2)
+						{
+							objectReal.DestroyMeGeneric(this, null);
+						}
+						else
+						{
+							base.DestroyMeGeneric(this, null);
+						}
+					}
+				}
+			}
+			else if (collidingObject.CompareTag("Agent"))
+			{
+				Agent agent = (Agent)collidingObject;
+				if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+				{
+					return;
+				}
+				if (!this.gc.serverPlayer && !agent.localPlayer)
+				{
+					return;
+				}
+				if (Train.recentlyHitAgents.Contains(agent))
+				{
+					return;
+				}
+				if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
+				{
+					agent.Damage(this);
+					agent.movement.KnockBack(base.gameObject, 200f, this);
+					this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
+					base.StartCoroutine(this.RecentlyHit(agent));
+				}
+			}
+			else if (collidingObject.CompareTag("Item"))
+			{
+				Item item = (Item)collidingObject;
+				if (!this.gc.serverPlayer)
+				{
+					return;
+				}
+				item.Damage(this);
+				item.movement.KnockBack(base.gameObject, 200f, this);
+				this.gc.audioHandler.Play(item, "BulletHitWall");
+			}
+		}
+		if (flag)
+		{
+			if (this.movementDirection == "N")
+			{
+				this.movementDirection = "S";
+			}
+			else if (this.movementDirection == "S")
+			{
+				this.movementDirection = "N";
+			}
+			else if (this.movementDirection == "E")
+			{
+				this.movementDirection = "W";
+			}
+			else if (this.movementDirection == "W")
+			{
+				this.movementDirection = "E";
+			}
+		}
+	}
+
+	private IEnumerator RecentlyHit(Agent myAgent)
+	{
+		Train.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(1f);
+		Train.recentlyHitAgents.Remove(myAgent);
+		yield break;
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+	}
+
+	private void Update()
+	{
+		Vector2 vector = new Vector2(0f, 0f);
+		string text = this.movementDirection;
+		if (text != null)
+		{
+			if (!(text == "N"))
+			{
+				if (!(text == "S"))
+				{
+					if (!(text == "E"))
+					{
+						if (text == "W")
+						{
+							vector -= Vector2.right;
+						}
+					}
+					else
+					{
+						vector += Vector2.right;
+					}
+				}
+				else
+				{
+					vector -= Vector2.up;
+				}
+			}
+			else
+			{
+				vector += Vector2.up;
+			}
+		}
+		this.tr.Translate(vector * Time.deltaTime * 10f);
+		this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+		if (this.movementDirection == "E")
+		{
+			if (this.tr.position.x >= 115.2f)
+			{
+				this.tr.position = this.originalPosition;
+				if (this.fire != null)
+				{
+					this.fire.DestroyMe();
+				}
+			}
+		}
+		else if (this.movementDirection == "W" && this.tr.position.x <= -12.799999f)
+		{
+			this.tr.position = this.originalPosition;
+			if (this.fire != null)
+			{
+				this.fire.DestroyMe();
+			}
+		}
+		if (this.gc.serverPlayer && !this.destroyed && !this.destroying && this.dangerHelper.danger != null)
+		{
+			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			{
+				if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				{
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
+					if (this.MustStop(component))
+					{
+						component.SetTempDontMove(true);
+					}
+					else
+					{
+						component.SetTempDontMove(false);
+					}
+				}
+			}
+			this.agentsCanMove = false;
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public Vector3 NetworkoriginalPosition
+	{
+		get
+		{
+			return this.originalPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.originalPosition, 1048576U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.Write(this.originalPosition);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.originalPosition);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.originalPosition = reader.ReadVector3();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.originalPosition = reader.ReadVector3();
+		}
+	}
+}

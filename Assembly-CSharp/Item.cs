@@ -1457,7 +1457,11 @@ public class Item : PlayfieldObject
 		}
 		this.SetupDestroyStuff(false);
 		this.animator.Play("ItemFall", 0, 0f);
-		if (!this.cantPickUp)
+		if (this.cantPickUp)
+		{
+			this.gc.audioHandler.Play(this, "ItemFallInHoleSmall");
+		}
+		else
 		{
 			this.gc.audioHandler.Play(this, "ItemFallInHole");
 		}

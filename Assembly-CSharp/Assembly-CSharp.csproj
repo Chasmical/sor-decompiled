@@ -91,7 +91,9 @@
     <Compile Include="AILerp.cs" />
     <Compile Include="AIPath.cs" />
     <Compile Include="AirConditioner.cs" />
+    <Compile Include="AlarmButton.cs" />
     <Compile Include="AlienFX.cs" />
+    <Compile Include="Altar.cs" />
     <Compile Include="AmmoDispenser.cs" />
     <Compile Include="AnalyticsFunctions.cs" />
     <Compile Include="AnimatedLogo.cs" />
@@ -111,6 +113,7 @@
     <Compile Include="BetweenLevels.cs" />
     <Compile Include="BigImage.cs" />
     <Compile Include="BigMessage.cs" />
+    <Compile Include="Billboard.cs" />
     <Compile Include="BlockManager.cs" />
     <Compile Include="BombFalling.cs" />
     <Compile Include="Boulder.cs" />
@@ -547,7 +550,9 @@
     <Compile Include="PlayerSaveData.cs" />
     <Compile Include="PlayfieldObject.cs" />
     <Compile Include="PlayfieldObjectInteractions.cs" />
+    <Compile Include="PoliceBox.cs" />
     <Compile Include="PoolTable.cs" />
+    <Compile Include="PowerBox.cs" />
     <Compile Include="PrisonBroken.cs" />
     <Compile Include="ProceduralGridMover.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -629,6 +634,7 @@
     <Compile Include="Rewired\UI\ControlMapper\Window.cs" />
     <Compile Include="Rewired\Utils\ExternalTools.cs" />
     <Compile Include="Safe.cs" />
+    <Compile Include="SatelliteDish.cs" />
     <Compile Include="SaveCharacterData.cs" />
     <Compile Include="SaveGame.cs" />
     <Compile Include="SaveGameData.cs" />
@@ -807,6 +813,7 @@
     <Compile Include="tk2dUpdateManager.cs" />
     <Compile Include="tk2dUtil.cs" />
     <Compile Include="Toilet.cs" />
+    <Compile Include="Train.cs" />
     <Compile Include="Trait.cs" />
     <Compile Include="Transmogrifier.cs" />
     <Compile Include="TrapDoor.cs" />
@@ -814,6 +821,7 @@
     <Compile Include="Tree.cs" />
     <Compile Include="Tube.cs" />
     <Compile Include="TurnBasedAI.cs" />
+    <Compile Include="Turntables.cs" />
     <Compile Include="Turret.cs" />
     <Compile Include="Tutorial.cs" />
     <Compile Include="TwitchChatClient.cs" />

@@ -4,7 +4,7 @@ using Steamworks;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-internal class SteamManager : MonoBehaviour
+public class SteamManager : MonoBehaviour
 {
 	private static SteamManager s_instance;
 
@@ -18,7 +18,11 @@ internal class SteamManager : MonoBehaviour
 	{
 		get
 		{
-			return SteamManager.s_instance ?? new GameObject("SteamManager").AddComponent<SteamManager>();
+			if (SteamManager.s_instance == null)
+			{
+				return new GameObject("SteamManager").AddComponent<SteamManager>();
+			}
+			return SteamManager.s_instance;
 		}
 	}
 

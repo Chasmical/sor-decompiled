@@ -192,7 +192,7 @@ namespace Rewired.Integration.UnityUI
 		{
 			get
 			{
-				return this.m_allowMouseInput && (!this.isTouchSupported || this.m_allowMouseInputIfTouchSupported);
+				return Input.mousePresent && this.m_allowMouseInput && (!this.isTouchSupported || this.m_allowMouseInputIfTouchSupported);
 			}
 		}
 
@@ -724,7 +724,7 @@ namespace Rewired.Integration.UnityUI
 
 		protected void ProcessMouseEvent(int id)
 		{
-			PointerInputModule.MouseState mousePointerEventData = this.GetMousePointerEventData(id);
+			PointerInputModule.MouseState mousePointerEventData = this.GetMousePointerEventData();
 			PointerInputModule.MouseButtonEventData eventData = mousePointerEventData.GetButtonState(PointerEventData.InputButton.Left).eventData;
 			this.ProcessMousePress(eventData);
 			this.ProcessMove(eventData.buttonData);

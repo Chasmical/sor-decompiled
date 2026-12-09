@@ -292,6 +292,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1000);
+				this.AddItem("Beer", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -898,7 +899,7 @@ public class InvDatabase : MonoBehaviour
 				InvItem invItem = new InvItem();
 				invItem.invItemName = originalItem;
 				invItem.SetupDetails(false);
-				if (invItem.CharacterExclusiveSpecificCharacter(this.agent))
+				if (invItem.CharacterExclusiveSpecificCharacter(this.agent) || (this.agent.isDummy && this.agent.agentName == "Custom"))
 				{
 					return originalItem;
 				}
@@ -1030,6 +1031,7 @@ public class InvDatabase : MonoBehaviour
 			if (itemName != "Empty" && itemName != string.Empty)
 			{
 				InvItem invItem = this.AddItem(itemName, itemCount);
+				invItem.startingItem = true;
 				if (this.gc.challenges.Contains("NewCharacterEveryLevel") && invItem.CantDrop(this.agent) && this.agent.localPlayer)
 				{
 					invItem.justAddedForNewCharacterEveryLevel = true;
@@ -1059,6 +1061,10 @@ public class InvDatabase : MonoBehaviour
 
 	public void AddStartingHeadPiece(string itemName)
 	{
+		if (itemName == string.Empty || itemName == null)
+		{
+			return;
+		}
 		if (base.GetComponent<Agent>().name == "DummyAgent")
 		{
 			this.AddStartingHeadPiece2(itemName);
@@ -2753,6 +2759,18 @@ public class InvDatabase : MonoBehaviour
 			else if (this.agent.agentName == "Doctor" || this.agent.agentName == "WerewolfB")
 			{
 				this.agent.SayDialogue("CantUseWeapons");
+			}
+			else if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
+			{
+				this.agent.SayDialogue("CantUseWeapons");
+			}
+			else if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+			{
+				this.agent.SayDialogue("CantUseWeapons2");
+			}
+			else if (this.agent.statusEffects.hasTrait("CantUseGuns"))
+			{
+				this.agent.SayDialogue("CantUseGuns");
 			}
 			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
 			{

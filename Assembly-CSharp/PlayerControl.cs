@@ -1558,7 +1558,7 @@ public class PlayerControl : MonoBehaviour
 			{
 				this.pressedR = true;
 			}
-			if (this.gc.audioHandler.newCraig || this.gc.debugMode)
+			if (this.gc.debugMode)
 			{
 				if (Input.GetKeyDown(KeyCode.F1))
 				{
@@ -2643,8 +2643,16 @@ public class PlayerControl : MonoBehaviour
 						}
 						else if (this.pressedChat[j])
 						{
-							this.gc.chatLog.inputField.gameObject.SetActive(true);
-							this.gc.chatLog.inputField.Select();
+							bool flag3 = true;
+							if (this.gc.mainGUI.openedCharacterCreation && (EventSystem.current.currentSelectedGameObject == this.gc.mainGUI.characterCreationScript.characterNameField.gameObject || EventSystem.current.currentSelectedGameObject == this.gc.mainGUI.characterCreationScript.descriptionField.gameObject))
+							{
+								flag3 = false;
+							}
+							if (flag3)
+							{
+								this.gc.chatLog.inputField.gameObject.SetActive(true);
+								this.gc.chatLog.inputField.Select();
+							}
 						}
 					}
 					if ((this.pressedItem1[j] || this.pressedItem2[j] || this.pressedItem3[j] || this.pressedItem4[j] || this.pressedItem5[j]) && this.keyboardPlayer.worldSpaceGUI.openedObjectButtons)

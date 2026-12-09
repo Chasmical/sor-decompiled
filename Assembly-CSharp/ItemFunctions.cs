@@ -577,13 +577,13 @@ public class ItemFunctions
 			if (!this.gc.serverPlayer)
 			{
 				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-				if (!(agent.agentName == "Slavemaster") || agent.possessing)
+				if ((!(agent.agentName == "Slavemaster") && !agent.statusEffects.hasSpecialAbility("Enslave")) || agent.possessing)
 				{
 					item.database.SubtractFromItemCount(item, 1);
 				}
 				return;
 			}
-			if (agent.localPlayer && (!(agent.agentName == "Slavemaster") || agent.possessing))
+			if (agent.localPlayer && ((!(agent.agentName == "Slavemaster") && !agent.statusEffects.hasSpecialAbility("Enslave")) || agent.possessing))
 			{
 				item.database.SubtractFromItemCount(item, 1);
 			}
@@ -652,7 +652,7 @@ public class ItemFunctions
 			}
 			if (flag2)
 			{
-				if (agent.agentName == "Slavemaster" && !agent.possessing)
+				if ((agent.agentName == "Slavemaster" || agent.statusEffects.hasSpecialAbility("Enslave")) && !agent.possessing)
 				{
 					if (!agent.localPlayer)
 					{

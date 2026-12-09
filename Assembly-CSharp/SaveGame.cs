@@ -80,6 +80,7 @@ public class SaveGame : MonoBehaviour
 		invItem.canCatchFire = myItem.canCatchFire;
 		invItem.rechargingItem = myItem.rechargingItem;
 		invItem.hasCharges = myItem.hasCharges;
+		invItem.startingItem = myItem.startingItem;
 		invItem.rechargeAmount = myItem.rechargeAmount;
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.identifiedContents = myItem.identifiedContents;
@@ -177,6 +178,7 @@ public class SaveGame : MonoBehaviour
 			canCatchFire = myItem.canCatchFire,
 			rechargingItem = myItem.rechargingItem,
 			hasCharges = myItem.hasCharges,
+			startingItem = myItem.startingItem,
 			rechargeAmount = myItem.rechargeAmount,
 			addedToMoneyCount = myItem.addedToMoneyCount,
 			identifiedContents = myItem.identifiedContents,

@@ -42,6 +42,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public bool justOpened;
 
+	public SaveCharacterData saveCharacterData;
+
 	public ScrollingMenu scrollingMenu;
 
 	public CharacterCreation characterCreation;
@@ -377,7 +379,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	private void Update()
 	{
-		if (!this.gc.gameEventsStarted || !this.realStarted || !this.gc.loadComplete)
+		if ((!this.gc.gameEventsStarted || !this.realStarted || !this.gc.loadComplete) && !this.gc.mainGUI.openedCharacterCreation)
 		{
 			return;
 		}

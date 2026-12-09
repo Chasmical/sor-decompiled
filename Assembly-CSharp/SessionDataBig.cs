@@ -21,6 +21,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool startedGame;
 
+	public bool passwordProtection;
+
 	public bool passedAttract;
 
 	public bool coopMode;
@@ -507,9 +509,13 @@ public class SessionDataBig : MonoBehaviour
 		{
 			agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.hairColorName, "Hair");
 			agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.skinColorName, "Skin");
+			agent.agentHitboxScript.hairColorName = agent.customCharacterData.hairColorName;
+			agent.agentHitboxScript.skinColorName = agent.customCharacterData.skinColorName;
 			agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
 			agent.agentHitboxScript.hairType = agent.customCharacterData.hairType;
 			agent.agentHitboxScript.facialHairType = agent.customCharacterData.facialHair;
+			agent.objectMult.NetworkhairColor = agent.customCharacterData.hairColorName;
+			agent.objectMult.NetworkskinColor = agent.customCharacterData.skinColorName;
 		}
 		else
 		{

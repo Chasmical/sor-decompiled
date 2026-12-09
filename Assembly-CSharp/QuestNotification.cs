@@ -473,18 +473,26 @@ public class QuestNotification : MonoBehaviour
 
 	public IEnumerator FloorComplete()
 	{
-		if (!this.gc.challenges.Contains("Sandbox"))
+		if (this.gc.multiplayerMode)
 		{
-			if (this.gc.multiplayerMode)
+			yield return null;
+			this.gc.playerAgent.objectMult.SendChatAnnouncement("AllQuestsComplete", string.Empty, string.Empty);
+		}
+		else
+		{
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
 			{
-				yield return null;
-				this.gc.playerAgent.objectMult.SendChatAnnouncement("AllQuestsComplete", string.Empty, string.Empty);
+				this.gc.playerAgent.objectMult.PlayQuestNotification("FloorComplete", null, null, string.Empty);
 			}
-			else
+			if (this.messageOnScreen)
 			{
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
+				while (this.messageOnScreen)
 				{
-					this.gc.playerAgent.objectMult.PlayQuestNotification("FloorComplete", null, null, string.Empty);
+					yield return null;
+				}
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
+				{
+					yield return new WaitForSeconds(0.2f);
 				}
 				if (this.messageOnScreen)
 				{
@@ -506,59 +514,48 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
-						if (this.messageOnScreen)
-						{
-							while (this.messageOnScreen)
-							{
-								yield return null;
-							}
-							if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
-							{
-								yield return new WaitForSeconds(0.2f);
-							}
-						}
 					}
 				}
-				else
+			}
+			else
+			{
+				this.messageOnScreen = true;
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
-					this.messageOnScreen = true;
-					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
-					{
-						yield return new WaitForSeconds(0.2f);
-					}
+					yield return new WaitForSeconds(0.2f);
 				}
-				if (this.CanDisplayNotification())
+			}
+			if (this.CanDisplayNotification())
+			{
+				this.gc.mainGUI.HideExtraInfoAndMinimap();
+				this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+				this.messageOnScreen = true;
+				this.curAnim = "FloorComplete";
+				this.blocker.SetActive(true);
+				base.gameObject.SetActive(true);
+				this.canvasGroup.alpha = 1f;
+				this.myText.gameObject.SetActive(true);
+				this.myText.text = this.gc.nameDB.GetName("FloorClear", "Interface");
+				this.myText2.gameObject.SetActive(true);
+				this.myText2.text = this.gc.nameDB.GetName("ElevatorOpen", "Interface");
+				this.rewardText.gameObject.SetActive(false);
+				this.itemImage.gameObject.SetActive(false);
+				this.itemCountText.gameObject.SetActive(false);
+				this.rewardItemText.gameObject.SetActive(false);
+				this.rewardPlayerIdentifier.gameObject.SetActive(false);
+				this.extraText.gameObject.SetActive(false);
+				this.extraTextGamepad.gameObject.SetActive(false);
+				this.gc.audioHandler.PauseAllSounds();
+				this.animator.Play("MissionComplete2", 0, 0f);
+				if (!this.gc.multiplayerMode)
 				{
-					this.gc.mainGUI.HideExtraInfoAndMinimap();
-					this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
-					this.messageOnScreen = true;
-					this.curAnim = "FloorComplete";
-					this.blocker.SetActive(true);
-					base.gameObject.SetActive(true);
-					this.canvasGroup.alpha = 1f;
-					this.myText.gameObject.SetActive(true);
-					this.myText.text = this.gc.nameDB.GetName("FloorClear", "Interface");
-					this.myText2.gameObject.SetActive(true);
-					this.myText2.text = this.gc.nameDB.GetName("ElevatorOpen", "Interface");
-					this.rewardText.gameObject.SetActive(false);
-					this.itemImage.gameObject.SetActive(false);
-					this.itemCountText.gameObject.SetActive(false);
-					this.rewardItemText.gameObject.SetActive(false);
-					this.rewardPlayerIdentifier.gameObject.SetActive(false);
-					this.extraText.gameObject.SetActive(false);
-					this.extraTextGamepad.gameObject.SetActive(false);
-					this.gc.audioHandler.PauseAllSounds();
-					this.animator.Play("MissionComplete2", 0, 0f);
-					if (!this.gc.multiplayerMode)
-					{
-						this.gc.playerControl.cantPressButtons = true;
-						this.gc.mainTimeScale = 0f;
-					}
+					this.gc.playerControl.cantPressButtons = true;
+					this.gc.mainTimeScale = 0f;
 				}
-				else
-				{
-					this.messageOnScreen = false;
-				}
+			}
+			else
+			{
+				this.messageOnScreen = false;
 			}
 		}
 		yield break;

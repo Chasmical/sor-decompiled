@@ -250,8 +250,6 @@ namespace Rewired.UI.ControlMapper
 
 		private static ControlMapper Instance;
 
-		private bool inputEventsInitialized;
-
 		private bool initialized;
 
 		private int playerCount;
@@ -1575,11 +1573,7 @@ namespace Rewired.UI.ControlMapper
 
 		private void OnRestoreDefaultsConfirmed(int windowId)
 		{
-			if (this._restoreDefaultsDelegate != null)
-			{
-				this._restoreDefaultsDelegate();
-			}
-			else
+			if (this._restoreDefaultsDelegate == null)
 			{
 				IList<Player> players = ReInput.players.Players;
 				for (int i = 0; i < players.Count; i++)
@@ -1600,6 +1594,10 @@ namespace Rewired.UI.ControlMapper
 				}
 			}
 			this.CloseWindow(windowId);
+			if (this._restoreDefaultsDelegate != null)
+			{
+				this._restoreDefaultsDelegate();
+			}
 		}
 
 		private void OnAssignControllerWindowUpdate(int windowId)

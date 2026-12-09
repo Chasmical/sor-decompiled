@@ -43,6 +43,8 @@ public class Bullet : PlayfieldObject
 
 	public bool explosionFromNonLocalPlayer;
 
+	public bool silenced;
+
 	private bool exploding;
 
 	private string substance;
@@ -131,6 +133,7 @@ public class Bullet : PlayfieldObject
 		this.explosionFromNonLocalPlayer = false;
 		this.rogueVisionSeen = false;
 		this.rogueVisionInvisible = false;
+		this.silenced = false;
 	}
 
 	private void OnDisable()
@@ -693,7 +696,11 @@ public class Bullet : PlayfieldObject
 									gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
 									this.playedBulletHitEffect = true;
 								}
-								if (objectReal.damagedAmount < objectReal.damageThreshold && !objectReal.damageAccumulates)
+								if (this.silenced)
+								{
+									this.gc.audioHandler.Play(objectReal, "SilencedBulletHitObject");
+								}
+								else if (objectReal.damagedAmount < objectReal.damageThreshold && !objectReal.damageAccumulates)
 								{
 									this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
 								}
@@ -713,38 +720,73 @@ public class Bullet : PlayfieldObject
 							{
 								gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
 								this.playedBulletHitEffect = true;
-								this.gc.audioHandler.Play(this, "BulletHitWall");
+								if (this.silenced)
+								{
+									this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
+								}
+								else
+								{
+									this.gc.audioHandler.Play(this, "BulletHitWall");
+								}
 							}
 						}
 						else if (this.bulletType == "Tranquilizer")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "BulletHitWall");
+							this.gc.audioHandler.Play(this, "SilencedBulletHitWall");
 						}
 						else if (this.bulletType == "Taser")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTaser", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "BulletHitWall");
+							if (this.silenced)
+							{
+								this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this, "BulletHitWall");
+							}
 						}
 						else if (this.bulletType == "Dart")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "BulletHitWall");
+							if (this.silenced)
+							{
+								this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this, "BulletHitWall");
+							}
 						}
 						else if (this.bulletType == "Shrink")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitShrinkRay", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "BulletHitWall");
+							if (this.silenced)
+							{
+								this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this, "BulletHitWall");
+							}
 						}
 						else if (this.bulletType == "FreezeRay")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitFreezeRay", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "BulletHitWall");
+							if (this.silenced)
+							{
+								this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this, "BulletHitWall");
+							}
 						}
 						else if (this.bulletType == "WaterPistol")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "BulletHitWall");
+							this.gc.audioHandler.Play(this, "SilencedBulletHitWall");
 						}
 						else if (this.bulletType == "Fire")
 						{

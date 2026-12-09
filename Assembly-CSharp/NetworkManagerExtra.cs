@@ -845,17 +845,15 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					this.timeSinceLastPing[3] = -1f;
 					this.gc.playerAgent.objectMult.CallRpcClearPlayerData(4);
 				}
+				return;
 			}
-			else
-			{
-				Debug.Log(string.Concat(new object[] { agent.playerUniqueID, " - ", agent.playerColor, " - Disconnected" }));
-				this.networkConnectionList[i] = null;
-				this.timeSinceLastPing[i] = -1f;
-				this.agentList.Remove(agent);
-				this.gc.playerAgent.objectMult.CallRpcClearPlayerData(agent.playerColor);
-				this.colorsAvailable[agent.playerColor - 1] = true;
-				global::UnityEngine.Object.Destroy(agent.gameObject);
-			}
+			Debug.Log(string.Concat(new object[] { agent.playerUniqueID, " - ", agent.playerColor, " - Disconnected" }));
+			this.networkConnectionList[i] = null;
+			this.timeSinceLastPing[i] = -1f;
+			this.agentList.Remove(agent);
+			this.gc.playerAgent.objectMult.CallRpcClearPlayerData(agent.playerColor);
+			this.colorsAvailable[agent.playerColor - 1] = true;
+			global::UnityEngine.Object.Destroy(agent.gameObject);
 		}
 		catch
 		{
@@ -865,6 +863,18 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.colorsAvailable[i] = true;
 			Debug.Log(i + 1 + " - Disconnected on Catch");
 		}
+		base.StartCoroutine(this.ExceedCheckLate());
+	}
+
+	private IEnumerator ExceedCheckLate()
+	{
+		yield return null;
+		bool doesExceed = this.gc.unlocks.CharactersExceed();
+		if (doesExceed != this.gc.sessionData.charactersExceed)
+		{
+			this.gc.playerAgent.objectMult.CallRpcCharactersExceed(doesExceed);
+		}
+		yield break;
 	}
 
 	public override void OnClientDisconnect(NetworkConnection conn)

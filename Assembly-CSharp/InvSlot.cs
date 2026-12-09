@@ -310,6 +310,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public void ClickInvBox(PointerEventData data, bool rightClicked)
 	{
+		if (this.agent == null)
+		{
+			return;
+		}
 		if (this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && !this.agent.isHoisting && ((this.gc.playerControl.mouseButtonDown(0) && this.mainGUI.agent.controllerType == "Keyboard" && this.overSlot) || this.mainGUI.agent.controllerType != "Keyboard" || rightClicked) && (!this.mainGUI.showingTarget || this.mainGUI.targetItem != null))
 		{
 			InvDatabase invDatabase = null;
@@ -636,18 +640,26 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == null)
 				{
-					if (this.gc.multiplayerMode)
+					if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode)
 					{
-						this.invInterface.ShowCursorText("No multiplayer yet!");
+						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface"));
+					}
+					else if (this.gc.freeVersion)
+					{
+						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("SteamOnly", "Interface"));
 					}
 					else
 					{
 						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("ClickToCreateCharacter", "Interface"));
 					}
 				}
-				else if (this.gc.multiplayerMode)
+				else if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode)
 				{
-					this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "No multiplayer yet!");
+					this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "OnlyPasswordProtected");
+				}
+				else if (this.gc.freeVersion)
+				{
+					this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "SteamOnly");
 				}
 				else
 				{

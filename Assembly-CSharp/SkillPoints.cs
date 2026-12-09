@@ -298,13 +298,16 @@ public class SkillPoints : MonoBehaviour
 			myPoints = 1000;
 			break;
 		}
-		if (this.agent.statusEffects.hasTrait("MoreSkillPoints"))
+		if (myPoints > 0)
 		{
-			myPoints = (int)((float)myPoints * 1.3f);
-		}
-		if (this.agent.statusEffects.hasTrait("MoreSkillPoints2"))
-		{
-			myPoints = (int)((float)myPoints * 1.5f);
+			if (this.agent.statusEffects.hasTrait("MoreSkillPoints"))
+			{
+				myPoints = (int)((float)myPoints * 1.3f);
+			}
+			if (this.agent.statusEffects.hasTrait("MoreSkillPoints2"))
+			{
+				myPoints = (int)((float)myPoints * 1.5f);
+			}
 		}
 		this.gc.sessionData.skillPoints[this.agent.isPlayer] += myPoints;
 		Color32 myColor;

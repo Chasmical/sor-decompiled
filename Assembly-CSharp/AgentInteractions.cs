@@ -2670,7 +2670,7 @@ public class AgentInteractions
 		{
 			this.ArrestAgent(agent);
 		}
-		if (agent.operatingBarType == "Enslaving")
+		else if (agent.operatingBarType == "Enslaving")
 		{
 			this.EnslaveAgent(agent);
 		}

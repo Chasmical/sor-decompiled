@@ -54,6 +54,8 @@ public class Unlock : IComparable<Unlock>
 
 	public List<string> cancellations = new List<string>();
 
+	public List<string> recommendations = new List<string>();
+
 	public int cost;
 
 	public int cost2;
@@ -132,6 +134,10 @@ public class Unlock : IComparable<Unlock>
 		GameController gameController = GameController.gameController;
 		if (gameController.mainGUI.openedCharacterCreation)
 		{
+			if (gameController.mainGUI.characterCreationScript.sortByName)
+			{
+				return gameController.nameDB.GetName(this.unlockName, this.unlockNameType).CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType));
+			}
 			if (this.cost3 > otherUnlock.cost3)
 			{
 				return 1;

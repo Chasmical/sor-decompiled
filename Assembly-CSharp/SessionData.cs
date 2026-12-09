@@ -147,6 +147,12 @@ public class SessionData : MonoBehaviour
 
 	public Color32[] eyesColor;
 
+	public string[] bodyType;
+
+	public string[] bodyColorName;
+
+	public string[] legsColorName;
+
 	public string[] hairType;
 
 	public string[] facialHairType;
@@ -178,6 +184,8 @@ public class SessionData : MonoBehaviour
 	public List<string> availableAgentsNewCharacterEveryLevel;
 
 	public string nextLevelFeeling;
+
+	public bool charactersExceed;
 
 	private void Awake()
 	{
@@ -262,6 +270,9 @@ public class SessionData : MonoBehaviour
 			this.bodyColor = new Color32[30];
 			this.legsColor = new Color32[30];
 			this.eyesColor = new Color32[30];
+			this.bodyType = new string[30];
+			this.bodyColorName = new string[30];
+			this.legsColorName = new string[30];
 			this.hairType = new string[30];
 			this.facialHairType = new string[30];
 			this.headPieceType = new string[30];
@@ -516,6 +527,12 @@ public class SessionData : MonoBehaviour
 		this.bodyColor[playerNum] = agent.agentHitboxScript.bodyColor;
 		this.legsColor[playerNum] = agent.agentHitboxScript.legsColor;
 		this.eyesColor[playerNum] = agent.agentHitboxScript.eyesColor;
+		if (agent.agentName == "Custom")
+		{
+			this.bodyType[playerNum] = agent.customCharacterData.bodyType;
+			this.bodyColorName[playerNum] = agent.customCharacterData.bodyColorName;
+			this.legsColorName[playerNum] = agent.customCharacterData.legsColorName;
+		}
 		this.hairType[playerNum] = agent.agentHitboxScript.hairType;
 		this.facialHairType[playerNum] = agent.agentHitboxScript.facialHairType;
 		this.headPieceType[playerNum] = agent.agentHitboxScript.headPieceType;
@@ -674,6 +691,14 @@ public class SessionData : MonoBehaviour
 			myAgent.agentHitboxScript.headPieceType = this.headPieceType[playerNum];
 			myAgent.agentHitboxScript.canHaveFacialHair = this.canHaveFacialHair[playerNum];
 			myAgent.agentHitboxScript.cantShowHairUnderHeadPiece = this.cantShowHairUnderHeadPiece[playerNum];
+			if (gameController.serverPlayer && gameController.multiplayerMode && myAgent.agentName == "Custom")
+			{
+				myAgent.objectMultExtra.NetworkbodyColor = this.bodyColorName[playerNum];
+				myAgent.objectMultExtra.NetworkbodyType = this.bodyType[playerNum];
+				myAgent.objectMultExtra.NetworklegsColor = this.legsColorName[playerNum];
+				myAgent.objectMult.NetworkhairColor = this.hairColorName[playerNum];
+				myAgent.objectMult.NetworkskinColor = this.skinColorName[playerNum];
+			}
 		}
 		myAgent.customCharacterData = this.customCharacterData[playerNum];
 		if (myAgent.customCharacterData != null)
@@ -851,7 +876,7 @@ public class SessionData : MonoBehaviour
 			myAgent.inventory.defaultArmorHead = this.defaultArmorHead[playerNum];
 			myAgent.agentHitboxScript.prevDir = "XX";
 		}
-		if (myAgent.agentName == "Slavemaster" && myAgent.isPlayer != 0)
+		if ((myAgent.agentName == "Slavemaster" || myAgent.statusEffects.hasSpecialAbility("Enslave")) && myAgent.isPlayer != 0)
 		{
 			InvItem invItem9 = myAgent.inventory.FindItem("SlaveHelmetRemote");
 			if (invItem9 != null)
@@ -1141,6 +1166,7 @@ public class SessionData : MonoBehaviour
 		this.syringeColorsAvailable.Clear();
 		this.questItemsGiven.Clear();
 		this.availableAgentsNewCharacterEveryLevel.Clear();
+		this.charactersExceed = false;
 	}
 
 	public void ClearDataIndividual(int i)
@@ -1257,6 +1283,9 @@ public class SessionData : MonoBehaviour
 		this.bodyColor[i] = Color.white;
 		this.legsColor[i] = Color.white;
 		this.eyesColor[i] = Color.white;
+		this.bodyType[i] = string.Empty;
+		this.bodyColorName[i] = string.Empty;
+		this.legsColorName[i] = string.Empty;
 		this.cantShowHairUnderHeadPiece[i] = false;
 		this.customCharacterData[i] = null;
 	}

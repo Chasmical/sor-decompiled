@@ -595,9 +595,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 10, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
+				if (invItem.contents.Contains("Silencer"))
 				{
 					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
 				}
 				else
 				{
@@ -619,9 +620,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 20, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
+				if (invItem.contents.Contains("Silencer"))
 				{
 					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
 				}
 				else
 				{
@@ -643,9 +645,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 10, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
+				if (invItem.contents.Contains("Silencer"))
 				{
 					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
 				}
 				else
 				{
@@ -745,9 +748,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 30, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
+				if (invItem.contents.Contains("Silencer"))
 				{
 					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
 				}
 				else
 				{
@@ -822,9 +826,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 20, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
+				if (invItem.contents.Contains("Silencer"))
 				{
 					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
 				}
 				else
 				{
@@ -846,9 +851,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 20, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
+				if (invItem.contents.Contains("Silencer"))
 				{
 					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
 				}
 				else
 				{

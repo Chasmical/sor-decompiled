@@ -40,8 +40,6 @@ namespace Rewired.UI.ControlMapper
 
 		private GameObject lastUISelection;
 
-		private List<Selectable> selectables;
-
 		public bool hasFocus
 		{
 			get

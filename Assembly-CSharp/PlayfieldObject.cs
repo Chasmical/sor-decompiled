@@ -2491,7 +2491,7 @@ public class PlayfieldObject : NetworkBehaviour
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent3 = this.gc.agentList[i];
-						if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster")
+						if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
 						{
 							string rel = agent3.relationships.GetRel(myAgent);
 							if (rel == "Neutral" && agent3.relationships.RelDic[myAgent.UID].hasLOS)

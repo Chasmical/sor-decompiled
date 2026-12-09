@@ -1045,10 +1045,10 @@ public class InvInterface : MonoBehaviour
 					this.cursorTextString2.color = Color.yellow;
 					this.cursorTextString2.text = "\n(" + this.gc.nameDB.GetName(myText2, "Interface") + ")";
 				}
-				else if (myText2.Contains("No multiplayer yet!"))
+				else if (myText2.Contains("OnlyPasswordProtected"))
 				{
-					this.cursorTextString2.color = Color.yellow;
-					this.cursorTextString2.text = "\n(" + myText2 + ")";
+					this.cursorTextString2.color = Color.red;
+					this.cursorTextString2.text = "\n(" + this.gc.nameDB.GetName(myText2, "Interface") + ")";
 				}
 				else if (myText2 != string.Empty && myText2 != null)
 				{

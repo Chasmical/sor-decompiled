@@ -29,6 +29,8 @@ public class GameController : MonoBehaviour
 
 	public bool freeVersion;
 
+	public bool consoleVersion;
+
 	public bool demoMode;
 
 	public bool twitchMode;
@@ -1053,6 +1055,10 @@ public class GameController : MonoBehaviour
 		if (playerNum == 1)
 		{
 			component.name = "Playerr";
+			if (this.sessionDataBig.customData1 != null && this.multiplayerMode)
+			{
+				component.customCharacterData = this.sessionDataBig.customData1;
+			}
 		}
 		else if (playerNum == 2 && (this.coopMode || this.fourPlayerMode))
 		{
@@ -1866,7 +1872,7 @@ public class GameController : MonoBehaviour
 			}
 			this.menuGUI.mutatorList.text = string.Empty;
 		}
-		if (this.sessionDataBig.dailyRun || this.sessionDataBig.challenges.Count > 0)
+		if (this.sessionDataBig.dailyRun || this.sessionDataBig.challenges.Count > 0 || this.sessionData.charactersExceed)
 		{
 			this.dailyRunText.gameObject.SetActive(true);
 			this.dailyRunText.GetComponent<Canvas>().sortingOrder = 15;
@@ -1879,30 +1885,40 @@ public class GameController : MonoBehaviour
 					text.text += " - ";
 				}
 			}
+			if (this.sessionData.charactersExceed)
+			{
+				Text text2 = this.dailyRunText;
+				text2.text += this.nameDB.GetName("CharacterExceeded", "Interface");
+				if (this.sessionDataBig.challenges.Count > 0)
+				{
+					Text text3 = this.dailyRunText;
+					text3.text += ", ";
+				}
+			}
 			if (this.sessionDataBig.challenges.Count > 0)
 			{
 				int num = 0;
-				foreach (string text2 in this.sessionDataBig.challenges)
+				foreach (string text4 in this.sessionDataBig.challenges)
 				{
 					if (num == 0)
 					{
-						Text text3 = this.dailyRunText;
-						text3.text += this.nameDB.GetName(text2, "Unlock");
+						Text text5 = this.dailyRunText;
+						text5.text += this.nameDB.GetName(text4, "Unlock");
 					}
 					else if (num == 1)
 					{
-						Text text4 = this.dailyRunText;
-						text4.text = text4.text + ", " + this.nameDB.GetName(text2, "Unlock");
+						Text text6 = this.dailyRunText;
+						text6.text = text6.text + ", " + this.nameDB.GetName(text4, "Unlock");
 					}
 					else if (num == 2)
 					{
-						Text text5 = this.dailyRunText;
-						text5.text = text5.text + ", " + this.nameDB.GetName(text2, "Unlock");
+						Text text7 = this.dailyRunText;
+						text7.text = text7.text + ", " + this.nameDB.GetName(text4, "Unlock");
 					}
 					else if (num == 3)
 					{
-						Text text6 = this.dailyRunText;
-						text6.text += "...";
+						Text text8 = this.dailyRunText;
+						text8.text += "...";
 					}
 					num++;
 				}

@@ -413,7 +413,7 @@ public class Melee : PlayfieldObject
 				bool flag3 = true;
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
-				if (this.agent.agentName == "WerewolfB" || this.agent.agentName == "Zombie")
+				if (this.agent.agentName == "WerewolfB" || this.agent.statusEffects.hasTrait("FleshFeast"))
 				{
 					this.agent.inventory.fist.hitSoundType = "WerewolfSlash";
 					if (!flag2)
@@ -422,7 +422,7 @@ public class Melee : PlayfieldObject
 						{
 							this.meleeContainerAnim.Play("Melee-SwingClawBig", -1, 0f);
 						}
-						else if (this.agent.agentName == "Zombie")
+						else if (this.agent.statusEffects.hasTrait("FleshFeast"))
 						{
 							this.meleeContainerAnim.Play("Melee-SwingClawMed", -1, 0f);
 						}

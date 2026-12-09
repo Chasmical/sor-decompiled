@@ -394,25 +394,39 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			flag = true;
 		}
-		if (this.gc.menuGUI.curSelected != null && (this.agent.controllerType == "Gamepad" || flag))
+		if (this.agent != null)
 		{
-			if (this.gc.menuGUI.curSelected == this.selectable)
+			if (this.gc.menuGUI.curSelected != null && (this.agent.controllerType == "Gamepad" || flag))
 			{
-				if (this.isRed)
+				if (this.gc.menuGUI.curSelected == this.selectable)
 				{
-					this.image.color = new Color32(197, 0, 94, byte.MaxValue);
+					if (this.isRed)
+					{
+						this.image.color = new Color32(197, 0, 94, byte.MaxValue);
+					}
+					else
+					{
+						this.image.color = new Color32(60, 56, 204, byte.MaxValue);
+					}
+					if (this.agent.controllerType != "Keyboard")
+					{
+						this.EnteredSlot();
+					}
+					if (this.gc.playerControl.pressButtonDown("Interact", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf)
+					{
+						this.PushButton();
+					}
 				}
-				else
+				else if (!this.mouseEnteredSlot)
 				{
-					this.image.color = new Color32(60, 56, 204, byte.MaxValue);
-				}
-				if (this.agent.controllerType != "Keyboard")
-				{
-					this.EnteredSlot();
-				}
-				if (this.gc.playerControl.pressButtonDown("Interact", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf)
-				{
-					this.PushButton();
+					if (this.isRed)
+					{
+						this.image.color = new Color32(135, 0, 64, byte.MaxValue);
+					}
+					else
+					{
+						this.image.color = new Color32(1, 0, 30, 0);
+					}
 				}
 			}
 			else if (!this.mouseEnteredSlot)
@@ -425,17 +439,6 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 				{
 					this.image.color = new Color32(1, 0, 30, 0);
 				}
-			}
-		}
-		else if (!this.mouseEnteredSlot)
-		{
-			if (this.isRed)
-			{
-				this.image.color = new Color32(135, 0, 64, byte.MaxValue);
-			}
-			else
-			{
-				this.image.color = new Color32(1, 0, 30, 0);
 			}
 		}
 	}

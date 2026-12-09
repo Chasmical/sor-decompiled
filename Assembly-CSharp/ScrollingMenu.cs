@@ -183,7 +183,7 @@ public class ScrollingMenu : MonoBehaviour
 
 	public bool CanHaveTrait(Unlock myUnlock)
 	{
-		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "MedicalProfessional") || !this.agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "BigBullets") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))) && (!(myUnlock.unlockName == "MeleeLastLonger") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
+		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.agent.statusEffects.hasTrait("KnockWeapons")) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "MedicalProfessional") || !this.agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "BigBullets") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))) && (!(myUnlock.unlockName == "MeleeLastLonger") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
 	}
 
 	public void SortUnlocks(List<Unlock> myUnlockList, string unlockType)
@@ -1437,7 +1437,7 @@ public class ScrollingMenu : MonoBehaviour
 					}
 				}
 				this.gc.sessionDataBig.challenges = this.gc.challenges;
-				this.gc.audioHandler.Play(this.gc.playerAgent, "MenuChangeOption");
+				this.gc.audioHandler.Play(this.gc.playerAgent, "ClickButton");
 				this.gc.SetDailyRunText();
 				this.UpdateOtherVisibleMenus(this.menuType);
 			}
@@ -2002,7 +2002,7 @@ public class ScrollingMenu : MonoBehaviour
 		this.curSelectedButton = myButton;
 		if (this.agent.controllerType == "Gamepad")
 		{
-			this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+			this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
 		}
 	}
 

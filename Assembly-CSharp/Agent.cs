@@ -1670,7 +1670,7 @@ public class Agent : PlayfieldObject
 		{
 			this.cantShowHealthBar = 1f;
 		}
-		this.agentHitboxScript.eyesColor = Color.white;
+		this.agentHitboxScript.GetColorFromString("White", "Eyes");
 		bool flag = false;
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -1734,7 +1734,7 @@ public class Agent : PlayfieldObject
 		}
 		if (!flag)
 		{
-			if ((this.gc.challenges.Contains("Sandbox") || this.gc.audioHandler.newCraig) && this.isPlayer != 0 && !this.inventory.HasItem("ItemTeleporter") && !this.gc.sessionData.gotData)
+			if (this.gc.challenges.Contains("Sandbox") && this.isPlayer != 0 && !this.inventory.HasItem("ItemTeleporter") && !this.gc.sessionData.gotData)
 			{
 				this.inventory.AddItemPlayerStart("ItemTeleporter", 0);
 			}
@@ -1763,9 +1763,31 @@ public class Agent : PlayfieldObject
 				foreach (string text2 in this.customCharacterData.items)
 				{
 					this.inventory.AddItemPlayerStart(text2, -1);
+					if (text2 == "SlaveHelmetRemote" && this.isPlayer != 0 && !this.possessing)
+					{
+						InvItem invItem = this.inventory.FindItem("SlaveHelmetRemote");
+						if (invItem != null)
+						{
+							invItem.invItemCount = 3;
+						}
+					}
 				}
 				this.agentHitboxScript.GetColorFromString(this.customCharacterData.bodyColorName, "Body");
 				this.agentHitboxScript.GetColorFromString(this.customCharacterData.legsColorName, "Legs");
+				this.agentHitboxScript.GetColorFromString(this.customCharacterData.eyesColorName, "Eyes");
+				this.inventory.startingHeadPiece = this.customCharacterData.startingHeadPiece;
+				this.agentHitboxScript.hairType = this.customCharacterData.hairType;
+				this.agentHitboxScript.hairColorName = this.customCharacterData.hairColorName;
+				this.agentHitboxScript.GetColorFromString(this.customCharacterData.hairColorName, "Hair");
+				this.agentHitboxScript.skinColorName = this.customCharacterData.hairColorName;
+				this.agentHitboxScript.GetColorFromString(this.customCharacterData.skinColorName, "Skin");
+				this.agentHitboxScript.facialHairColorName = this.agentHitboxScript.hairColorName;
+				this.agentHitboxScript.facialHairColor = this.agentHitboxScript.hairColor;
+				if (!this.gc.serverPlayer && this.localPlayer)
+				{
+					this.objectMult.NetworkskinColor = "X";
+				}
+				this.agentHitboxScript.SetUsesNewHead();
 			}
 			else if (this.agentName == "Actor")
 			{
@@ -2122,7 +2144,7 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
 				this.SetSpeed(1);
-				this.statusEffects.AddTrait("HatesRivalGang");
+				this.statusEffects.AddTrait("HatesBlahds");
 				this.statusEffects.AddTrait("MoreFollowers");
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 1;
@@ -2145,7 +2167,7 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
 				this.SetSpeed(1);
-				this.statusEffects.AddTrait("HatesRivalGang");
+				this.statusEffects.AddTrait("HatesCrepes");
 				this.statusEffects.AddTrait("MoreFollowers");
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 1;
@@ -2569,7 +2591,7 @@ public class Agent : PlayfieldObject
 				this.shirtless = true;
 				this.pantsless = true;
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
-				this.agentHitboxScript.eyesColor = Color.red;
+				this.agentHitboxScript.GetColorFromString("Red", "Eyes");
 				if (!this.shapeShifter || this.isDummy)
 				{
 					this.inventory.AddItemPlayerStart("Depossessor", 0);
@@ -2650,10 +2672,10 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Axe", 0);
 				if (this.isPlayer != 0 && !this.possessing)
 				{
-					InvItem invItem = this.inventory.FindItem("SlaveHelmetRemote");
-					if (invItem != null)
+					InvItem invItem2 = this.inventory.FindItem("SlaveHelmetRemote");
+					if (invItem2 != null)
 					{
-						invItem.invItemCount = 3;
+						invItem2.invItemCount = 3;
 					}
 				}
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
@@ -2854,8 +2876,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Weapons");
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
-				this.agentHitboxScript.eyesColor = Color.yellow;
-				this.hasDangerMajorMinor = true;
+				this.agentHitboxScript.GetColorFromString("Yellow", "Eyes");
 			}
 			else
 			{
@@ -2917,7 +2938,9 @@ public class Agent : PlayfieldObject
 					" - ",
 					this.gc.sessionData.gotData,
 					" - ",
-					this.gc.sessionData.filled[this.playerColor]
+					this.gc.sessionData.filled[this.playerColor],
+					" - ",
+					this.gc.sessionDataBig.hairType[1]
 				}));
 			}
 			if (this.gc.multiplayerMode && this.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.playerColor])
@@ -2989,6 +3012,10 @@ public class Agent : PlayfieldObject
 					}
 				}
 			}
+		}
+		if (this.agentName == "Custom")
+		{
+			this.agentHitboxScript.SetUsesNewHead();
 		}
 		if (this.gc.multiplayerMode && this.playerColor != 0 && !this.possessing && !this.wasPossessing && !this.transforming && !this.gc.sessionData.gotData)
 		{
@@ -4092,7 +4119,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
+		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)
