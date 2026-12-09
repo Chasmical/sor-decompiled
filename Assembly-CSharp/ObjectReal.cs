@@ -271,6 +271,8 @@ public class ObjectReal : PlayfieldObject
 
 	public Agent agentHiding;
 
+	public Agent fireAgent;
+
 	public TileData curTileData;
 
 	public string objectType;
@@ -671,6 +673,7 @@ public class ObjectReal : PlayfieldObject
 		this.myParticleSystem = null;
 		this.itemObjectStatusEffect = string.Empty;
 		this.agentHiding = null;
+		this.fireAgent = null;
 		this.curTileData = null;
 		this.objectType = string.Empty;
 		this.colliderSize = string.Empty;
@@ -1518,9 +1521,29 @@ public class ObjectReal : PlayfieldObject
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
 			this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyedSmoke", this.tr.position, 0f);
 		}
-		if (!this.notRealObject && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0 && this.lastHitByAgent.localPlayer)
+		bool didAddToStat = false;
+		if (!this.notRealObject && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0 && this.gc.serverPlayer)
 		{
-			this.gc.stats.AddToStat(this.lastHitByAgent, "Destruction2", 1);
+			didAddToStat = true;
+			if (this.lastHitByAgent.localPlayer)
+			{
+				this.gc.stats.AddToStat(this.lastHitByAgent, "Destruction2", 1);
+			}
+			else
+			{
+				this.lastHitByAgent.objectMult.CallRpcAddToStatInt("Destruction2", 1);
+			}
+		}
+		if (!didAddToStat && !this.notRealObject && this.fireAgent != null && this.fireAgent.isPlayer > 0 && this.gc.serverPlayer)
+		{
+			if (this.fireAgent.localPlayer)
+			{
+				this.gc.stats.AddToStat(this.fireAgent, "Destruction2", 1);
+			}
+			else
+			{
+				this.fireAgent.objectMult.CallRpcAddToStatInt("Destruction2", 1);
+			}
 		}
 		if (this.attachedParticleEffect != null)
 		{
@@ -2033,6 +2056,28 @@ public class ObjectReal : PlayfieldObject
 		}
 		this.interactingAgent.SayDialogue("ObjectBroken");
 		base.StopInteraction();
+		return true;
+	}
+
+	public bool isBrokenShowButtons()
+	{
+		if (base.functional)
+		{
+			return false;
+		}
+		this.interactingAgent.SayDialogue("ObjectBroken");
+		if (this.CanCollectAlienPart())
+		{
+			this.buttons.Clear();
+			this.buttonPrices.Clear();
+			this.buttons.Add("CollectPart");
+			this.buttonPrices.Add(0);
+			base.ShowObjectButtons();
+		}
+		else
+		{
+			base.StopInteraction();
+		}
 		return true;
 	}
 
@@ -3018,7 +3063,7 @@ public class ObjectReal : PlayfieldObject
 				if (buttonText == "CollectPart")
 				{
 					base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
-					if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly"))
+					if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly") && base.functional)
 					{
 						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
 						this.gc.audioHandler.Play(this, "Hack");
@@ -3047,10 +3092,15 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
+	public bool CanCollectAlienPart()
+	{
+		return this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor() && !this.CollectedPart();
+	}
+
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (this.vendingMachine && this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor())
+		if (this.vendingMachine && this.CanCollectAlienPart())
 		{
 			this.buttons.Add("CollectPart");
 			this.buttonPrices.Add(0);

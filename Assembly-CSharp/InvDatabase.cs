@@ -506,10 +506,16 @@ public class InvDatabase : MonoBehaviour
 			{
 				for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
 				{
-					if (!this.InvItemList[i].CantDrop(this.agent) || reallyEverything)
+					try
 					{
-						this.InvItemList[i] = new InvItem();
-						this.UpdateWeaponList();
+						if (!this.InvItemList[i].CantDrop(this.agent) || reallyEverything)
+						{
+							this.InvItemList[i] = new InvItem();
+							this.UpdateWeaponList();
+						}
+					}
+					catch
+					{
 					}
 				}
 			}
@@ -517,7 +523,13 @@ public class InvDatabase : MonoBehaviour
 			{
 				for (int j = 0; j < this.npcInvSlots; j++)
 				{
-					this.InvItemList[j] = new InvItem();
+					try
+					{
+						this.InvItemList[j] = new InvItem();
+					}
+					catch
+					{
+					}
 				}
 			}
 		}

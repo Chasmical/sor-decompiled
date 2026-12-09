@@ -675,10 +675,6 @@ public class Item : PlayfieldObject
 			base.someoneInteracting = false;
 			this.makeObjectsHaveColliders = false;
 			this.important = false;
-			if (this.rb.isKinematic)
-			{
-				this.rb.isKinematic = false;
-			}
 			this.itemHitbox.item = this;
 			this.hazardType = string.Empty;
 			this.mouseable = true;
@@ -694,6 +690,10 @@ public class Item : PlayfieldObject
 			this.isGiblet = false;
 			this.isWreckage = false;
 			this.isFactoryItem = false;
+			if (this.rb.isKinematic)
+			{
+				this.rb.isKinematic = false;
+			}
 			this.rb.drag = 5f;
 			this.danger = null;
 			this.hasDanger = false;
@@ -1016,7 +1016,7 @@ public class Item : PlayfieldObject
 				}
 				if (!component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped && !component.dead)
 				{
-					this.TouchMe(component);
+					this.TouchMe(component, "Agent");
 				}
 			}
 			else if (other.collider.CompareTag("ObjectReal") || other.collider.CompareTag("MovingObjectItemCollider"))
@@ -1040,7 +1040,7 @@ public class Item : PlayfieldObject
 				}
 				if (!objectReal.notRealObject && (!objectReal.bulletsCanPass || !(objectReal.objectName != "Window")))
 				{
-					this.TouchMe(objectReal);
+					this.TouchMe(objectReal, "ObjectReal");
 					if (this.go.layer == 19)
 					{
 						objectReal.Damage(this);
@@ -1084,7 +1084,7 @@ public class Item : PlayfieldObject
 					}
 					if (!component2.dead && flag)
 					{
-						this.TouchMe(component2);
+						this.TouchMe(component2, "AgentItemCollider");
 					}
 					if (!component2.dead)
 					{
@@ -1824,58 +1824,58 @@ public class Item : PlayfieldObject
 		}
 	}
 
-	public void TouchMe(PlayfieldObject playfieldObject)
+	public void TouchMe(PlayfieldObject playfieldObject, string touchType)
 	{
 		if (this.dangerous && !this.gc.cinematic)
 		{
 			string invItemName = this.invItem.invItemName;
-			if (invItemName != null)
+			switch (invItemName)
 			{
-				if (!(invItemName == "BananaPeel"))
-				{
-					if (!(invItemName == "BearTrap"))
-					{
-						if (!(invItemName == "BearTrapPark"))
-						{
-							if (!(invItemName == "LandMine"))
-							{
-								if (!(invItemName == "MolotovCocktail"))
-								{
-									if (invItemName == "ParalyzerTrap")
-									{
-										if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
-										{
-											playfieldObject.Damage(this);
-											this.Damage(playfieldObject);
-										}
-									}
-								}
-								else if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
-								{
-									this.Explode();
-								}
-							}
-							else if (!this.airborne && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
-							{
-								this.Explode();
-							}
-						}
-						else if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
-						{
-							playfieldObject.Damage(this);
-							this.Damage(playfieldObject);
-						}
-					}
-					else if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
-					{
-						playfieldObject.Damage(this);
-						this.Damage(playfieldObject);
-					}
-				}
-				else if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+			case "BananaPeel":
+				if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
 				{
 					this.Damage(playfieldObject);
 				}
+				break;
+			case "BearTrap":
+				if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
+				{
+					playfieldObject.Damage(this);
+					this.Damage(playfieldObject);
+				}
+				break;
+			case "BearTrapPark":
+				if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
+				{
+					playfieldObject.Damage(this);
+					this.Damage(playfieldObject);
+				}
+				break;
+			case "LandMine":
+				if (!this.airborne && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+				{
+					this.Explode();
+				}
+				break;
+			case "MolotovCocktail":
+				if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+				{
+					this.Explode();
+				}
+				break;
+			case "ParalyzerTrap":
+				if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
+				{
+					playfieldObject.Damage(this);
+					this.Damage(playfieldObject);
+				}
+				break;
+			case "RemoteBomb":
+				if (!this.airborne && this.cantPickUp && touchType == "MeleeHitbox" && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+				{
+					this.Explode();
+				}
+				break;
 			}
 		}
 	}

@@ -615,9 +615,16 @@ public class Fire : PlayfieldObject
 					}
 					if (this.agent != null)
 					{
-						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+						if (this.agent.isPlayer > 0)
 						{
-							this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+							if (this.agent.localPlayer)
+							{
+								this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+							}
+							else if (this.gc.serverPlayer)
+							{
+								this.agent.objectMult.CallRpcAddToStatInt("Destruction", 1);
+							}
 						}
 						if (this.gc.serverPlayer && this.agent.arsonist)
 						{

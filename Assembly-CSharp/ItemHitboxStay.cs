@@ -39,7 +39,7 @@ public class ItemHitboxStay : MonoBehaviour
 			if ((!(this.item.owner == agent) || this.item.rb.velocity.magnitude <= 1f) && !agent.dead && !agent.ghost && Vector2.Distance(agent.tr.position, base.transform.position) < 0.4f && !this.objectList.Contains(other.gameObject) && !agent.statusEffects.hasTrait("DontTriggerFloorHazards") && !agent.jumped)
 			{
 				this.objectList.Add(other.gameObject);
-				this.item.TouchMe(agent);
+				this.item.TouchMe(agent, "AgentSprite");
 			}
 		}
 	}

@@ -24,6 +24,7 @@ public class Altar : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.offeringLimit = 3;
+		base.interactable = false;
 	}
 
 	public override void RevertAllVars()

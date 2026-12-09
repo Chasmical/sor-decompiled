@@ -2632,7 +2632,7 @@ public class TileInfo : MonoBehaviour
 			}
 			flag3 = streamingTilemaps.chunk.streamingLoaded2;
 		}
-		else
+		else if (y != 159)
 		{
 			tileData = array[x, y + 1];
 		}
@@ -6255,65 +6255,78 @@ public class TileInfo : MonoBehaviour
 
 	public bool SpillLiquid(Vector2 pos, string liquidType, bool sendToClients)
 	{
-		TileData tileData = this.GetTileData(pos);
-		if (tileData.hole || tileData.water || tileData.conveyorBelt || (tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall))
+		bool flag;
+		try
 		{
-			return false;
-		}
-		GameObject gameObject = this.IsOverlapping(pos, "ObjectRealSprite");
-		if (gameObject != null)
-		{
-			if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Door")
+			TileData tileData = this.GetTileData(pos);
+			if (tileData.hole || tileData.water || tileData.conveyorBelt || (tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall))
 			{
-				Door component = gameObject.transform.parent.GetComponent<Door>();
-				if (!component.open && !component.destroyed)
+				flag = false;
+			}
+			else
+			{
+				GameObject gameObject = this.IsOverlapping(pos, "ObjectRealSprite");
+				if (gameObject != null)
 				{
-					return false;
+					if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Door")
+					{
+						Door component = gameObject.transform.parent.GetComponent<Door>();
+						if (!component.open && !component.destroyed)
+						{
+							return false;
+						}
+					}
+					else if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Window" && !gameObject.transform.parent.GetComponent<Window>().hitWindowOnce)
+					{
+						return false;
+					}
 				}
-			}
-			else if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Window" && !gameObject.transform.parent.GetComponent<Window>().hitWindowOnce)
-			{
-				return false;
+				if (liquidType == "Water")
+				{
+					if (tileData.spillWater || tileData.spillOil || tileData.spillOoze)
+					{
+						return false;
+					}
+					tileData.spillWater = true;
+					this.waterTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
+					if (this.gc.multiplayerMode && sendToClients)
+					{
+						this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
+					}
+				}
+				else if (liquidType == "Oil")
+				{
+					if (tileData.spillOil || tileData.spillOoze)
+					{
+						return false;
+					}
+					if (tileData.spillWater)
+					{
+						tileData.spillWater = false;
+						this.waterTiles.Remove(new Vector2((float)tileData.posX, (float)tileData.posY));
+					}
+					tileData.spillOil = true;
+					this.oilTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
+					if (this.gc.multiplayerMode && sendToClients)
+					{
+						this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
+					}
+				}
+				this.UpdateLiquid(pos, liquidType);
+				this.UpdateLiquid(new Vector3(pos.x, pos.y + 0.64f, 0f), liquidType);
+				this.UpdateLiquid(new Vector3(pos.x, pos.y - 0.64f, 0f), liquidType);
+				this.UpdateLiquid(new Vector3(pos.x + 0.64f, pos.y, 0f), liquidType);
+				this.UpdateLiquid(new Vector3(pos.x - 0.64f, pos.y, 0f), liquidType);
+				this.tilemapLiquid.Build();
+				flag = true;
 			}
 		}
-		if (liquidType == "Water")
+		catch
 		{
-			if (tileData.spillWater || tileData.spillOil || tileData.spillOoze)
-			{
-				return false;
-			}
-			tileData.spillWater = true;
-			this.waterTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
-			if (this.gc.multiplayerMode && sendToClients)
-			{
-				this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
-			}
+			Debug.LogError(string.Concat(new object[] { "SpillLiquid Error: ", pos, " - ", liquidType, " - ", sendToClients }));
+			flag = false;
 		}
-		else if (liquidType == "Oil")
-		{
-			if (tileData.spillOil || tileData.spillOoze)
-			{
-				return false;
-			}
-			if (tileData.spillWater)
-			{
-				tileData.spillWater = false;
-				this.waterTiles.Remove(new Vector2((float)tileData.posX, (float)tileData.posY));
-			}
-			tileData.spillOil = true;
-			this.oilTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
-			if (this.gc.multiplayerMode && sendToClients)
-			{
-				this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
-			}
-		}
-		this.UpdateLiquid(pos, liquidType);
-		this.UpdateLiquid(new Vector3(pos.x, pos.y + 0.64f, 0f), liquidType);
-		this.UpdateLiquid(new Vector3(pos.x, pos.y - 0.64f, 0f), liquidType);
-		this.UpdateLiquid(new Vector3(pos.x + 0.64f, pos.y, 0f), liquidType);
-		this.UpdateLiquid(new Vector3(pos.x - 0.64f, pos.y, 0f), liquidType);
-		this.tilemapLiquid.Build();
-		return true;
+		return flag;
 	}
 
 	public void CleanUpLiquid(Vector2 pos, string liquidType)

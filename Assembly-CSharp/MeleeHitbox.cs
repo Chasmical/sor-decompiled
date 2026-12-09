@@ -1251,7 +1251,7 @@ public class MeleeHitbox : MonoBehaviour
 					component2.Damage(this.myMelee, fromClient);
 					if (component2.invItem.reactOnTouch)
 					{
-						component2.TouchMe(this.myMelee.agent);
+						component2.TouchMe(this.myMelee.agent, "MeleeHitbox");
 					}
 					component2.thrower = this.myMelee.agent;
 					if (component2.go.activeSelf)

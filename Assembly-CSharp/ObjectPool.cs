@@ -563,6 +563,10 @@ public sealed class ObjectPool : MonoBehaviour
 			transform.localPosition = position;
 			transform.localRotation = rotation;
 			ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+			if (prefab.CompareTag("Item"))
+			{
+				gameObject.SetActive(true);
+			}
 			if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
 			{
 				Debug.LogError("Spawn Object: " + gameObject);

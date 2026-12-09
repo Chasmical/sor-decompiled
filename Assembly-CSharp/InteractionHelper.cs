@@ -1200,16 +1200,12 @@ public class InteractionHelper : MonoBehaviour
 			{
 				this.doorStuckDist = Vector2.Distance(this.tr.position, this.doorStuck.tr.position);
 				bool flag = true;
-				if (this.doorStuck.isDoor)
+				if (!this.doorStuck.isDoor)
 				{
-					if (!this.doorStuck.GetComponent<Door>().open && !this.doorStuck.destroyed)
+					if (this.doorStuck.isWindow && !this.doorStuck.destroyed)
 					{
 						flag = false;
 					}
-				}
-				else if (this.doorStuck.isWindow && !this.doorStuck.destroyed)
-				{
-					flag = false;
 				}
 				if (flag)
 				{

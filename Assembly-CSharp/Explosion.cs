@@ -1587,9 +1587,16 @@ public class Explosion : PlayfieldObject
 							{
 								this.gc.OwnCheck(this.agent, hitObject, "Explosion", 0);
 							}
-							if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+							if (this.agent.isPlayer > 0)
 							{
-								this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+								if (this.agent.localPlayer)
+								{
+									this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+								}
+								else if (this.sourceObject != null && this.sourceObject.isItem)
+								{
+									this.agent.objectMult.CallRpcAddToStatInt("Destruction", 1);
+								}
 							}
 						}
 					}

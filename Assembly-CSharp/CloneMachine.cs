@@ -112,7 +112,7 @@ public class CloneMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (!base.isBroken())
+		if (!base.isBrokenShowButtons())
 		{
 			base.ShowObjectButtons();
 		}

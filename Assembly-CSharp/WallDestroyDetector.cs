@@ -462,14 +462,17 @@ public class WallDestroyDetector : MonoBehaviour
 			this.wallColliding = null;
 			this.tilesDestroyed = false;
 			this.wallCollider = null;
-			if (!this.agent.chargingForward && this.agent.agentSpriteTransform.localScale.x <= 1f && !this.agent.oma.mindControlled)
+			if (!this.agent.chargingForward && this.agent.agentSpriteTransform.localScale.x <= 1f)
 			{
 				this.circleCollider.enabled = false;
-				this.rb.simulated = false;
-				this.rb.Sleep();
-				if (!this.agent.bouncy && !this.agent.arenaFighting)
+				if (!this.agent.oma.mindControlled)
 				{
-					this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+					this.rb.simulated = false;
+					this.rb.Sleep();
+					if (!this.agent.bouncy && !this.agent.arenaFighting)
+					{
+						this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+					}
 				}
 			}
 			if (isImmediate)

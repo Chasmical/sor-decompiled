@@ -440,23 +440,34 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					}
 				}
 			}
-			if (!this.agent.possessing && !this.agent.transforming)
+			bool flag3 = false;
+			if (this.agent.possessing || this.agent.transforming)
+			{
+				foreach (Trait trait3 in this.statusEffects.TraitList)
+				{
+					if (!trait3.addedInGame)
+					{
+						flag3 = true;
+					}
+				}
+			}
+			if ((!this.agent.possessing && !this.agent.transforming) || flag3)
 			{
 				Text text23 = this.charText;
 				text23.text = text23.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingTraits", "Interface") + " - </color>\n";
-				foreach (Trait trait3 in this.statusEffects.TraitList)
+				foreach (Trait trait4 in this.statusEffects.TraitList)
 				{
-					bool flag3 = false;
-					if (trait3.addedInGame)
+					bool flag4 = false;
+					if (trait4.addedInGame)
 					{
-						flag3 = true;
+						flag4 = true;
 						flag = true;
 					}
-					if (this.statusEffects.hasStatusEffect(trait3.traitName))
+					if (this.statusEffects.hasStatusEffect(trait4.traitName))
 					{
-						flag3 = true;
+						flag4 = true;
 					}
-					if (!flag3)
+					if (!flag4)
 					{
 						Text text24 = this.charText;
 						text3 = text24.text;
@@ -464,9 +475,9 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 						{
 							text3,
 							"<color=cyan>",
-							this.gc.nameDB.GetName(trait3.traitName, "StatusEffect"),
+							this.gc.nameDB.GetName(trait4.traitName, "StatusEffect"),
 							"</color>\n<color=white>",
-							this.gc.nameDB.GetName(trait3.traitName, "Description"),
+							this.gc.nameDB.GetName(trait4.traitName, "Description"),
 							"</color>\n"
 						});
 					}

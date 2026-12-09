@@ -1167,9 +1167,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map8F == null)
+			if (Door.<>f__switch$map90 == null)
 			{
-				Door.<>f__switch$map8F = new Dictionary<string, int>(15)
+				Door.<>f__switch$map90 = new Dictionary<string, int>(15)
 				{
 					{ "OpenDoor", 0 },
 					{ "OpenDoorMindControl", 1 },
@@ -1189,7 +1189,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map8F.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map90.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -2125,7 +2125,7 @@ public class Door : ObjectReal
 		{
 			Agent agent = this.gc.agentList[i];
 			TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
-			if (tileData.chunkID == agent.curTileData.chunkID && tileData.prison > 0)
+			if (tileData.chunkID == base.startingChunk && tileData.prison == this.prisonDoor && tileData.prison > 0)
 			{
 				agent.prisoner = tileData.prison;
 			}

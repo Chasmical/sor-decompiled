@@ -76,7 +76,7 @@ public class AugmentationBooth : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (!base.isBroken())
+		if (!base.isBrokenShowButtons())
 		{
 			if (this.interactingAgent.mechFilled)
 			{

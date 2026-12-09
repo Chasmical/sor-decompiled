@@ -2851,6 +2851,7 @@ public class SpawnerMain : MonoBehaviour
 					flag2 = true;
 					ObjectReal component3 = burningObject.GetComponent<ObjectReal>();
 					fire3.objectReal = component3;
+					component3.fireAgent = fire3.agent;
 					if (fire3.objectReal.objectAgent == null)
 					{
 						fire3.objectReal.SpawnObjectAgent();
@@ -3435,7 +3436,14 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
 		Item item2 = this.itemPrefab.Spawn(vector);
-		item2.DoEnable();
+		try
+		{
+			item2.DoEnable();
+		}
+		catch
+		{
+			Debug.LogError("Error in newItem DoEnable");
+		}
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
@@ -3644,7 +3652,14 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
 		Item item2 = this.itemPrefab.Spawn(vector);
-		item2.DoEnable();
+		try
+		{
+			item2.DoEnable();
+		}
+		catch
+		{
+			Debug.LogError("Error in newItem DoEnable");
+		}
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });

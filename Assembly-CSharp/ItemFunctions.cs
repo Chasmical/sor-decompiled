@@ -900,7 +900,7 @@ public class ItemFunctions
 			}
 			break;
 		case "MechTransformItem":
-			if (!agent.statusEffects.recentlyPossessed)
+			if (!agent.statusEffects.recentlyPossessed && !agent.statusEffects.recentlyDepossessed)
 			{
 				agent.statusEffects.PressedMechTransform();
 			}
@@ -1801,7 +1801,7 @@ public class ItemFunctions
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent2 = this.gc.agentList[i];
-				if (agent2.employer == agent && Vector2.Distance(agent2.employer.tr.position, agent2.tr.position) < 10.24f)
+				if (agent2.employer == agent && !agent2.dead && Vector2.Distance(agent2.employer.tr.position, agent2.tr.position) < 10.24f)
 				{
 					if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 					{

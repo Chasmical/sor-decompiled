@@ -107,7 +107,7 @@ public class AmmoDispenser : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (!base.isBroken())
+		if (!base.isBrokenShowButtons())
 		{
 			bool flag = false;
 			for (int i = 0; i < this.interactingAgent.inventory.InvItemList.Count; i++)

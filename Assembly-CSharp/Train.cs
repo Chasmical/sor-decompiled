@@ -471,9 +471,18 @@ public class Train : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		base.DestroyMe(damagerObject);
-		global::UnityEngine.Object.Destroy(this.light1.gameObject);
-		global::UnityEngine.Object.Destroy(this.light2.gameObject);
-		global::UnityEngine.Object.Destroy(this.light3.gameObject);
+		if (this.light1 != null)
+		{
+			global::UnityEngine.Object.Destroy(this.light1.gameObject);
+		}
+		if (this.light2 != null)
+		{
+			global::UnityEngine.Object.Destroy(this.light2.gameObject);
+		}
+		if (this.light3 != null)
+		{
+			global::UnityEngine.Object.Destroy(this.light3.gameObject);
+		}
 	}
 
 	public override void DestroyMe3()

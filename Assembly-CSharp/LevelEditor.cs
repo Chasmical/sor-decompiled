@@ -13369,9 +13369,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		string tileType = myTile.tileType;
 		if (tileType != null)
 		{
-			if (LevelEditor.<>f__switch$map56 == null)
+			if (LevelEditor.<>f__switch$map57 == null)
 			{
-				LevelEditor.<>f__switch$map56 = new Dictionary<string, int>(8)
+				LevelEditor.<>f__switch$map57 = new Dictionary<string, int>(8)
 				{
 					{ "Walls", 0 },
 					{ "Floors", 1 },
@@ -13384,7 +13384,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				};
 			}
 			int num;
-			if (LevelEditor.<>f__switch$map56.TryGetValue(tileType, out num))
+			if (LevelEditor.<>f__switch$map57.TryGetValue(tileType, out num))
 			{
 				switch (num)
 				{
@@ -13958,6 +13958,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			list2.Add("Courier");
 			list2.Add("Demolitionist");
+			list2.Add("MechPilot");
 		}
 		list3.Add("------------------------");
 		for (int i = 0; i < this.customCharacterList.Count; i++)

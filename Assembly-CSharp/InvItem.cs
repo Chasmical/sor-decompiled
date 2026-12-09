@@ -1459,6 +1459,7 @@ public class InvItem : IComparable<InvItem>
 			this.cantDropSpecificCharacter = "Demolitionist";
 			this.characterExclusiveSpecificCharacter = "Demolitionist";
 			this.cantStoreInATMMachine = true;
+			this.notInLoadoutMachine = true;
 			this.cantBeCloned = true;
 			break;
 		case "Boombox":
@@ -2141,6 +2142,7 @@ public class InvItem : IComparable<InvItem>
 			this.incendiaryDamage = true;
 			this.goesInToolbar = true;
 			this.cantStoreInATMMachine = true;
+			this.reactOnTouch = true;
 			break;
 		case "RemoteControl":
 			this.LoadItemSprite("RemoteControl");
@@ -3811,7 +3813,7 @@ public class InvItem : IComparable<InvItem>
 
 	public bool IsRealWeapon(Agent myAgent)
 	{
-		return (this.Categories.Contains("Weapons") && !this.Categories.Contains("GunAccessory") && !this.Categories.Contains("NotRealWeapons") && this.itemType != "Wearable" && !this.CantDrop(myAgent)) || this.itemType == "WeaponThrown";
+		return (this.Categories.Contains("Weapons") && !this.Categories.Contains("GunAccessory") && !this.Categories.Contains("NotRealWeapons") && this.itemType != "Wearable" && !this.CantDrop(myAgent)) || this.itemType == "WeaponThrown" || (this.incendiaryDamage && !this.Categories.Contains("NonViolent"));
 	}
 
 	public bool CanSplitStack()

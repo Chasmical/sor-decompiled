@@ -90,7 +90,7 @@ public class CapsuleMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (!base.isBroken())
+		if (!base.isBrokenShowButtons())
 		{
 			if (this.numPurchases >= 3 && !this.gc.challenges.Contains("NoLimits"))
 			{

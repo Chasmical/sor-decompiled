@@ -119,7 +119,7 @@ public class ATMMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (!base.isBroken())
+		if (!base.isBrokenShowButtons())
 		{
 			base.ShowObjectButtons();
 		}
@@ -283,9 +283,9 @@ public class ATMMachine : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (ATMMachine.<>f__switch$map8A == null)
+			if (ATMMachine.<>f__switch$map8B == null)
 			{
-				ATMMachine.<>f__switch$map8A = new Dictionary<string, int>(9)
+				ATMMachine.<>f__switch$map8B = new Dictionary<string, int>(9)
 				{
 					{ "PayBackDebt2", 0 },
 					{ "FundResearch2", 1 },
@@ -299,7 +299,7 @@ public class ATMMachine : ObjectReal
 				};
 			}
 			int num;
-			if (ATMMachine.<>f__switch$map8A.TryGetValue(myAction, out num))
+			if (ATMMachine.<>f__switch$map8B.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

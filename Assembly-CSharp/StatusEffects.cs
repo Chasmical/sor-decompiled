@@ -95,6 +95,8 @@ public class StatusEffects : MonoBehaviour
 
 	public bool recentlyPossessed;
 
+	public bool recentlyDepossessed;
+
 	public float storedTransformHealth;
 
 	private int mechTiedToPlayerTemp;
@@ -136,6 +138,7 @@ public class StatusEffects : MonoBehaviour
 		this.tempTraitListPossessed1.Clear();
 		this.tempTraitListPossessed2.Clear();
 		this.recentlyPossessed = false;
+		this.recentlyDepossessed = false;
 		this.storedTransformHealth = 0f;
 		this.zombieResurrecting = false;
 		this.specialAttackAimObject = null;
@@ -764,7 +767,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 		}
-		if (this.agent.health <= 0f && !flag11 && flag9 && !this.agent.mechEmpty)
+		if (this.agent.health <= 0f && !flag11 && flag9 && !this.agent.mechEmpty && this.agent.agentName != "MechEmpty")
 		{
 			if (this.agent.mechFilled && !this.agent.suiciding && !this.agent.suicided)
 			{
@@ -1037,7 +1040,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.deathKiller = this.agent.justHitByAgent2.agentRealName;
 				flag17 = true;
 			}
-			if (!flag17 && this.agent.killedByAgentIndirect && this.agent.killedByAgentIndirect.agentName == "Custom")
+			if (!flag17 && this.agent.killedByAgentIndirect != null && this.agent.killedByAgentIndirect.agentName == "Custom")
 			{
 				this.agent.deathKiller = this.agent.killedByAgentIndirect.agentRealName;
 			}
@@ -1124,6 +1127,7 @@ public class StatusEffects : MonoBehaviour
 					bool flag19 = false;
 					if (agent8 != null)
 					{
+						this.gc.stats.AddToStat(agent8, "IndirectlyKilled", 1);
 						if (this.AgentIsRival(agent8))
 						{
 							agent8.skillPoints.AddPoints("IndirectlyKillRival");
@@ -1146,7 +1150,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.killedByAgent = this.agent.killedByAgentIndirect;
 						if (this.agent.isPlayer == 0 && this.agent.killedByAgent.isPlayer != 0 && !flag19)
 						{
-							this.gc.stats.AddToStat(this.agent, "IndirectlyKilled", 1);
+							this.gc.stats.AddToStat(this.agent.killedByAgent, "IndirectlyKilled", 1);
 							if (flag18)
 							{
 								this.gc.stats.AddToStat(this.agent.killedByAgent, "InnocentsKilled", 1);
@@ -2491,25 +2495,32 @@ public class StatusEffects : MonoBehaviour
 			List<InvItem> list4 = new List<InvItem>();
 			for (int num8 = 0; num8 < this.agent.inventory.InvItemList.Count; num8++)
 			{
-				if (this.gc.serverPlayer)
+				try
 				{
-					Vector2 vector = this.agent.tr.position;
-					if (this.agent.FellInHole())
+					if (this.gc.serverPlayer)
 					{
-						vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
+						Vector2 vector = this.agent.tr.position;
+						if (this.agent.FellInHole())
+						{
+							vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
+						}
+						InvItem invItem7 = this.agent.inventory.InvItemList[num8];
+						if (invItem7.invItemName != string.Empty && invItem7.invItemName != null && !invItem7.CantDrop(this.agent) && (!(invItem7.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow))
+						{
+							Item item5 = this.gc.spawnerMain.SpillItem(vector, invItem7, null, false);
+							item5.SetCantPickUp(false);
+							item5.source = this.agent;
+							item5.dontStealFromGround = true;
+						}
 					}
-					InvItem invItem7 = this.agent.inventory.InvItemList[num8];
-					if (invItem7.invItemName != string.Empty && invItem7.invItemName != null && !invItem7.CantDrop(this.agent) && (!(invItem7.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow))
+					else if (!this.agent.inventory.InvItemList[num8].CantDrop(this.agent))
 					{
-						Item item5 = this.gc.spawnerMain.SpillItem(vector, invItem7, null, false);
-						item5.SetCantPickUp(false);
-						item5.source = this.agent;
-						item5.dontStealFromGround = true;
+						list4.Add(this.agent.inventory.InvItemList[num8]);
 					}
 				}
-				else if (!this.agent.inventory.InvItemList[num8].CantDrop(this.agent))
+				catch
 				{
-					list4.Add(this.agent.inventory.InvItemList[num8]);
+					Debug.LogError("SpillItem Error: " + this.agent.inventory.InvItemList[num8]);
 				}
 			}
 			if (this.agent.mainGUI.invInterface.draggedInvItem != null)
@@ -5022,7 +5033,7 @@ public class StatusEffects : MonoBehaviour
 								for (int i = 0; i < this.gc.agentList.Count; i++)
 								{
 									Agent agent = this.gc.agentList[i];
-									if (agent.employer == this.agent && Vector2.Distance(agent.employer.tr.position, agent.tr.position) < 10.24f)
+									if (agent.employer == this.agent && !agent.dead && Vector2.Distance(agent.employer.tr.position, agent.tr.position) < 10.24f)
 									{
 										agent.statusEffects.ChangeHealth(1f);
 									}
@@ -5124,10 +5135,10 @@ public class StatusEffects : MonoBehaviour
 						showTextOnRemoval = true;
 						break;
 					}
-					IL_0A1B:
+					IL_0A27:
 					if (this.agent.tranqTime != 11)
 					{
-						goto IL_0C50;
+						goto IL_0C5C;
 					}
 					if (!this.agent.statusEffects.hasStatusEffect("Invincible"))
 					{
@@ -5153,14 +5164,14 @@ public class StatusEffects : MonoBehaviour
 							this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
 							this.agent.dead = true;
 						}
-						goto IL_0C50;
+						goto IL_0C5C;
 					}
 					this.agent.tranqTime = 0;
 					this.RemoveStatusEffect("Tranquilized");
-					goto IL_0C50;
-					goto IL_0A1B;
+					goto IL_0C5C;
+					goto IL_0A27;
 				}
-				IL_0C50:
+				IL_0C5C:
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
 				{
 					this.myStatusEffectDisplay.RefreshStatusEffectText();
@@ -5527,7 +5538,7 @@ public class StatusEffects : MonoBehaviour
 			List<Trait> list = new List<Trait>();
 			foreach (Trait trait in this.TraitList)
 			{
-				if (!trait.addedInGame && trait.traitName != "IncreaseStatEvery2Levels")
+				if (!trait.addedInGame && trait.traitName != "IncreaseStatEvery2Levels" && trait.traitName != "Bodyguard")
 				{
 					list.Add(trait);
 				}
@@ -5556,9 +5567,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.dontHate = false;
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$mapD1 == null)
+			if (StatusEffects.<>f__switch$mapD2 == null)
 			{
-				StatusEffects.<>f__switch$mapD1 = new Dictionary<string, int>(35)
+				StatusEffects.<>f__switch$mapD2 = new Dictionary<string, int>(35)
 				{
 					{ "Accurate", 0 },
 					{ "AlwaysCrit", 1 },
@@ -5598,7 +5609,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$mapD1.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$mapD2.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -9447,6 +9458,14 @@ public class StatusEffects : MonoBehaviour
 		yield break;
 	}
 
+	private IEnumerator RecentlyDepossessed()
+	{
+		this.recentlyDepossessed = true;
+		yield return new WaitForSeconds(0.2f);
+		this.recentlyDepossessed = false;
+		yield break;
+	}
+
 	public void DepossessStart(InvItem item, bool isDead)
 	{
 		this.haters.Clear();
@@ -10079,6 +10098,10 @@ public class StatusEffects : MonoBehaviour
 			{
 				agent.interactionHelper.tr.rotation = Quaternion.identity;
 			}
+		}
+		if (this.agent.localPlayer)
+		{
+			base.StartCoroutine(this.RecentlyDepossessed());
 		}
 	}
 
@@ -11120,6 +11143,11 @@ public class StatusEffects : MonoBehaviour
 	public void MechTransformBack(bool isDead)
 	{
 		Debug.Log("MECH TRANSFORM BACK");
+		if (!this.agent.mechFilled)
+		{
+			Debug.LogError("Agent already out of mech");
+			return;
+		}
 		bool flag = false;
 		if ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer))
 		{
@@ -11156,15 +11184,35 @@ public class StatusEffects : MonoBehaviour
 			this.agent.mainGUI.characterSheetScript.ResetScrollBar();
 		}
 		Agent agent = null;
-		if (this.gc.serverPlayer && !this.agent.finishedLevelImmediate && !this.agent.finishedLevel)
+		if (this.gc.serverPlayer)
 		{
-			Vector3 vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.64f, true, false);
-			agent = this.gc.spawnerMain.SpawnAgent(vector, this.agent, "MechEmpty", "LeftMech", this.agent);
-			agent.usesNewHead = true;
-			agent.objectSprite.agentColorDirty = true;
-			agent.agentHitboxScript.MustRefresh();
-			agent.agentHitboxScript.UpdateAnim();
-			agent.agentHitboxScript.hair.SetSprite("Clear");
+			int num2 = 1;
+			int num3 = 0;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent2 = this.gc.playerAgentList[i];
+				if (agent2.statusEffects.hasSpecialAbility("MechTransform") && agent2 != this.agent)
+				{
+					num2++;
+				}
+			}
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				if (this.gc.agentList[j].mechEmpty)
+				{
+					num3++;
+				}
+			}
+			if (num3 < num2 && !this.agent.finishedLevelImmediate && !this.agent.finishedLevel)
+			{
+				Vector3 vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.64f, true, false);
+				agent = this.gc.spawnerMain.SpawnAgent(vector, this.agent, "MechEmpty", "LeftMech", this.agent);
+				agent.usesNewHead = true;
+				agent.objectSprite.agentColorDirty = true;
+				agent.agentHitboxScript.MustRefresh();
+				agent.agentHitboxScript.UpdateAnim();
+				agent.agentHitboxScript.hair.SetSprite("Clear");
+			}
 		}
 		if (!this.agent.finishedLevel && !this.agent.finishedLevelImmediate)
 		{
@@ -11305,15 +11353,15 @@ public class StatusEffects : MonoBehaviour
 			this.RemoveTrait("CantTeleport", true);
 			this.RemoveTrait("KnockbackLess", true);
 			this.RemoveTrait("Loud", true);
-			for (int i = 0; i < this.tempTraitList.Count; i++)
+			for (int k = 0; k < this.tempTraitList.Count; k++)
 			{
-				if (this.tempTraitList[i].addedInGame)
+				if (this.tempTraitList[k].addedInGame)
 				{
-					this.AddTrait(this.tempTraitList[i].traitName);
+					this.AddTrait(this.tempTraitList[k].traitName);
 				}
 				else
 				{
-					this.AddTrait(this.tempTraitList[i].traitName, true);
+					this.AddTrait(this.tempTraitList[k].traitName, true);
 				}
 			}
 			this.tempTraitList.Clear();
@@ -11387,6 +11435,10 @@ public class StatusEffects : MonoBehaviour
 		this.agent.objectSprite.agentColorDirty = true;
 		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
+		if (this.agent.localPlayer)
+		{
+			base.StartCoroutine(this.RecentlyDepossessed());
+		}
 	}
 
 	public IEnumerator MechTransformBack2(float myAngle, Agent mechEmpty, float mechHealth)
@@ -11942,9 +11994,9 @@ public class StatusEffects : MonoBehaviour
 		string specialAbility = this.agent.specialAbility;
 		if (specialAbility != null)
 		{
-			if (StatusEffects.<>f__switch$mapD5 == null)
+			if (StatusEffects.<>f__switch$mapD6 == null)
 			{
-				StatusEffects.<>f__switch$mapD5 = new Dictionary<string, int>(7)
+				StatusEffects.<>f__switch$mapD6 = new Dictionary<string, int>(7)
 				{
 					{ "Bite", 0 },
 					{ "Cannibalize", 1 },
@@ -11956,7 +12008,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num4;
-			if (StatusEffects.<>f__switch$mapD5.TryGetValue(specialAbility, out num4))
+			if (StatusEffects.<>f__switch$mapD6.TryGetValue(specialAbility, out num4))
 			{
 				switch (num4)
 				{
@@ -12667,7 +12719,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "Possess":
-				if (this.agent.isPlayer > 0)
+				if (this.agent.isPlayer > 0 && !this.recentlyDepossessed)
 				{
 					Agent agent5 = (Agent)this.FindSpecialAbilityObject();
 					if (agent5 != null && !this.agent.wasPossessing)
@@ -12802,7 +12854,10 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "MechTransform":
-				this.PressedMechTransform();
+				if (!this.recentlyDepossessed)
+				{
+					this.PressedMechTransform();
+				}
 				break;
 			case "WerewolfLunge":
 				if (this.agent.melee.visibleMelee == null)

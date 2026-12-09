@@ -46,8 +46,8 @@ public class ItemHitbox : MonoBehaviour
 						}
 						if (!component.itemHitbox.objectList.Contains(other.gameObject) && (!(this.item.source == component.source) || !(this.item.source != null) || !(component.source != null)) && component.CompareTag("Item"))
 						{
-							this.item.TouchMe(component);
-							component.TouchMe(this.item);
+							this.item.TouchMe(component, "ItemImage");
+							component.TouchMe(this.item, "ItemImage");
 							if (this.item.go.layer == 19 || component.go.layer == 19)
 							{
 								component.Damage(this.item);
@@ -106,7 +106,7 @@ public class ItemHitbox : MonoBehaviour
 				}
 				if (objectReal.spr.GetComponent<MeshRenderer>().enabled && objectReal.gameObject.layer == 30 && !objectReal.notRealObject && (!objectReal.bulletsCanPass || !(objectReal.objectName != "Window")))
 				{
-					this.item.TouchMe(objectReal);
+					this.item.TouchMe(objectReal, "ObjectRealSprite");
 					if (this.item.go.layer == 19)
 					{
 						objectReal.Damage(this.item);
