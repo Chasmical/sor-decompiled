@@ -2958,7 +2958,7 @@ public class TileInfo : MonoBehaviour
 	{
 		if (this.gc.levelFeeling == "HarmAtIntervals")
 		{
-			return this.FindWanderLocation(searcher);
+			return this.FindWanderLocation(searcher, false);
 		}
 		searcher.SetFinalDestObject(null);
 		Relationship relationship = searcher.relationships.RelList2[fugitive.agentID];
@@ -3047,23 +3047,28 @@ public class TileInfo : MonoBehaviour
 		return searcher.tr.position;
 	}
 
-	public Vector2 FindWanderLocation(Agent searcher)
+	public Vector2 FindWanderLocation(Agent searcher, bool wanderInOwnedProperty)
 	{
-		return this.FindWanderLocation(searcher, false);
+		return this.FindWanderLocation(searcher, false, wanderInOwnedProperty);
 	}
 
-	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors)
+	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors, bool wanderInOwnedProperty)
 	{
 		searcher.SetFinalDestObject(null);
 		bool flag = false;
+		bool flag2 = false;
 		if (searcher.brain.Goals[0].SubGoals.Count > 0 && searcher.brain.Goals[0].SubGoals[0].goalName == "Search")
 		{
 			flag = true;
 		}
-		bool flag2 = false;
-		if (this.gc.levelFeeling == "HarmAtIntervals" || mustStayIndoors)
+		if (searcher.mostRecentGoalCode == goalType.IceSkate)
 		{
 			flag2 = true;
+		}
+		bool flag3 = false;
+		if (this.gc.levelFeeling == "HarmAtIntervals" || mustStayIndoors)
+		{
+			flag3 = true;
 		}
 		for (int i = 0; i < 50; i++)
 		{
@@ -3072,73 +3077,77 @@ public class TileInfo : MonoBehaviour
 			float num3 = Mathf.Clamp(searcher.startingPosition.y - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			float num4 = Mathf.Clamp(searcher.startingPosition.y + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
-			bool flag3 = false;
+			bool flag4 = false;
 			TileData tileData = this.GetTileData(vector);
 			if (tileData.hole)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (tileData.water)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (tileData.conveyorBelt)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (tileData.dangerousToWalk)
 			{
-				flag3 = true;
+				flag4 = true;
+			}
+			else if (flag2 && !tileData.ice)
+			{
+				flag4 = true;
 			}
 			else if (tileData.owner == 88 && searcher.ownerID == 0)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID && !wanderInOwnedProperty)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk && !wanderInOwnedProperty)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (this.WallExist(tileData))
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (this.IsOverlapping(vector, "Anything"))
 			{
-				flag3 = true;
+				flag4 = true;
 			}
 			else if (flag)
 			{
 				GameObject gameObject = this.IsOverlapping(vector, "Danger");
 				if (gameObject != null && gameObject.GetComponent<Danger>().dangerType == "Minor")
 				{
-					flag3 = true;
+					flag4 = true;
 				}
 			}
-			if (!flag3 && searcher.movement.HasLOSPosition360(vector))
+			if (!flag4 && !flag2 && searcher.movement.HasLOSPosition360(vector))
 			{
-				flag3 = true;
+				flag4 = true;
 			}
-			if (flag2 && !this.IsIndoors(vector))
+			if (flag3 && !this.IsIndoors(vector))
 			{
-				flag3 = true;
+				flag4 = true;
 			}
-			if (!flag3)
+			if (!flag4)
 			{
 				return vector;
 			}
@@ -3996,12 +4005,14 @@ public class TileInfo : MonoBehaviour
 			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart");
 			MineCart mineCart = (MineCart)objectReal;
 			mineCart.Networkdirection = myDir;
+			this.gc.spawnerMain.SpawnDanger(objectReal, "Tracks", "TrackSize");
 		}
 		else if (this.gc.levelTheme == 3)
 		{
 			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "Train");
 			Train train = (Train)objectReal2;
 			train.Networkdirection = myDir;
+			this.gc.spawnerMain.SpawnDanger(objectReal2, "Tracks", "TrackSize");
 		}
 		yield break;
 	}

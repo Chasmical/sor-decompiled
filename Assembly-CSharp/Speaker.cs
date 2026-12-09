@@ -80,7 +80,7 @@ public class Speaker : ObjectReal
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
 				Agent agent = this.gc.agentList[j];
-				if (agent.defaultGoalCode == goalType.Dance && agent.startingChunk == this.startingChunk)
+				if ((agent.defaultGoalCode == goalType.Dance || agent.agentName == "Musician") && agent.startingChunk == this.startingChunk)
 				{
 					agent.SetDefaultGoal("WanderFar");
 				}

@@ -78,6 +78,7 @@ public class Tube : ObjectReal
 			base.RemoveMe();
 		}
 		this.hasUpdate = true;
+		this.powerBoxShutDown = true;
 	}
 
 	protected override void Start()
@@ -754,6 +755,10 @@ public class Tube : ObjectReal
 
 	public void SpitItem()
 	{
+		if (!this.functional)
+		{
+			return;
+		}
 		int num = 0;
 		for (int i = 0; i < this.gc.itemList.Count; i++)
 		{

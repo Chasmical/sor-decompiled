@@ -507,7 +507,7 @@ public class Pipe : ObjectReal
 	public void SwitchOff()
 	{
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && this.dangerHelper.danger != null)
 		{
 			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
 			{

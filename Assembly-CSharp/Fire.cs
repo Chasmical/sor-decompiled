@@ -410,7 +410,13 @@ public class Fire : PlayfieldObject
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
 		{
 			this.lightTemp.LightFade();
-			base.StartCoroutine(this.ParticlesFaded());
+			try
+			{
+				base.StartCoroutine(this.ParticlesFaded());
+			}
+			catch
+			{
+			}
 		}
 	}
 

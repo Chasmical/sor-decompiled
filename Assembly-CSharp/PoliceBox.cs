@@ -205,6 +205,8 @@ public class PoliceBox : ObjectReal
 		{
 			agent.relationships.StartCoroutine(agent.relationships.joinPartyDelay(causerAgent, "HireAsProtection"));
 			agent.relationships.LeavePartyAfterSeconds(10f);
+			agent.protectingAgent = causerAgent;
+			causerAgent.hasProtector = true;
 			agent.SetDefaultGoal("Investigate");
 			agent.investigation = 5;
 		}

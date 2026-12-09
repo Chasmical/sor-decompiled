@@ -15,16 +15,44 @@ public class Lamp : ObjectReal
 		this.colliderSize = "Long";
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.electronic = true;
 		this.specialDestroySoundAddition = "LampDestroy";
 	}
 
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+		if (this.gc.serverPlayer || this.functional)
 		{
-			LightTemp lightTemp = this.gc.spawnerMain.SpawnLightTemp(base.transform.position, this, "Lamp");
-			lightTemp.transform.position = new Vector3(lightTemp.transform.position.x, lightTemp.transform.position.y + 0.24f, lightTemp.transform.position.z);
+			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+			{
+				LightTemp lightTemp = this.gc.spawnerMain.SpawnLightTemp(base.transform.position, this, "Lamp");
+				lightTemp.transform.position = new Vector3(lightTemp.transform.position.x, lightTemp.transform.position.y + 0.24f, lightTemp.transform.position.z);
+			}
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			try
+			{
+				this.tr.Find("LightTemp(Clone)").gameObject.Recycle();
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.tr.Find("LightTemp2(Clone)").gameObject.Recycle();
+			}
+			catch
+			{
+			}
+			base.SetObjectSprite("LampOff");
 		}
 	}
 

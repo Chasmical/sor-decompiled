@@ -38,8 +38,7 @@ public class GoalRobotFollow : Goal
 				agent = this.gc.playerAgentList[i];
 				num = Vector2.Distance(agent.tr.position, this.agent.tr.position);
 				this.followingAgent = agent;
-				this.agent.opponent = agent;
-				this.agent.hasOpponent = true;
+				this.agent.SetOpponent(agent);
 			}
 		}
 		for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -49,8 +48,7 @@ public class GoalRobotFollow : Goal
 				if (Vector2.Distance(this.gc.agentList[j].tr.position, this.agent.tr.position) < Vector2.Distance(this.followingAgent.tr.position, this.agent.tr.position))
 				{
 					this.followingAgent = this.gc.agentList[j];
-					this.agent.opponent = this.gc.agentList[j];
-					this.agent.hasOpponent = true;
+					this.agent.SetOpponent(this.gc.agentList[j]);
 				}
 				break;
 			}

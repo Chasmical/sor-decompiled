@@ -67,7 +67,7 @@ public class GoalInvestigate : Goal
 		}
 		if (this.agent.investigation == 2 && Vector2.Distance(this.agent.tr.position, this.searchPosition) <= 0.64f && this.numSearches > 0)
 		{
-			Vector3 vector = this.gc.tileInfo.FindWanderLocation(this.agent);
+			Vector3 vector = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 			GoalPathTo goalPathTo = new GoalPathTo();
 			goalPathTo.pathToPosition = vector;
 			this.brain.AddSubgoal(this, goalPathTo);
@@ -103,6 +103,10 @@ public class GoalInvestigate : Goal
 			this.agent.GetComponent<CircleCollider2D>().enabled = false;
 			this.agent.statusEffects.Disappear();
 			this.agent.objectMult.Disappear();
+			if (this.agent.protectingAgent != null)
+			{
+				this.agent.protectingAgent.hasProtector = false;
+			}
 			this.agent.fakeDead = true;
 		}
 	}

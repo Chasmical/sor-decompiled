@@ -115,13 +115,25 @@ public class EventTriggerFloor : ObjectReal
 		this.canExit = false;
 		Door door = this.FindArenaDoor();
 		door.CloseDoor(myAgent);
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (objectReal.objectName == "LaserEmitter" && objectReal.startingChunk == this.startingChunk)
+			{
+				LaserEmitter laserEmitter = (LaserEmitter)objectReal;
+				if (!laserEmitter.isOtherEmitter)
+				{
+					laserEmitter.LaserOff();
+				}
+			}
+		}
 		if (this.gc.serverPlayer)
 		{
 			List<Agent> list = new List<Agent>();
 			List<Agent> list2 = new List<Agent>();
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
-				Agent agent = this.gc.agentList[i];
+				Agent agent = this.gc.agentList[j];
 				if (agent.arenaBattler)
 				{
 					if (agent.startingChunkReal == this.startingChunkReal)
@@ -160,6 +172,7 @@ public class EventTriggerFloor : ObjectReal
 		bool allDead = false;
 		bool playerTeamDead = false;
 		int testCount = 0;
+		float timeToCheer = 0f;
 		do
 		{
 			allDead = true;
@@ -194,19 +207,49 @@ public class EventTriggerFloor : ObjectReal
 					}
 				}
 			}
+			timeToCheer -= Time.deltaTime;
+			if (timeToCheer <= 0f)
+			{
+				timeToCheer = (float)global::UnityEngine.Random.Range(3, 6);
+				List<Agent> list = new List<Agent>();
+				for (int l = 0; l < this.gc.agentList.Count; l++)
+				{
+					Agent agent2 = this.gc.agentList[l];
+					if (agent2.startingChunk == this.startingChunk && agent2.ownerID == 0 && (agent2.mostRecentGoalCode == goalType.NoiseReact || agent2.mostRecentGoalCode == goalType.Idle))
+					{
+						list.Add(agent2);
+					}
+				}
+				if (list.Count > 0)
+				{
+					Agent agent3 = list[global::UnityEngine.Random.Range(0, list.Count)];
+					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+					agent3.SayDialogue("CheerFight_" + num);
+				}
+			}
 			yield return null;
 		}
 		while (!allDead && !playerTeamDead);
+		yield return new WaitForSeconds(0.3f);
 		myDoor.OpenDoor(myAgent);
-		for (int l = 0; l < arenaAgentList.Count; l++)
+		for (int m = 0; m < this.gc.agentList.Count; m++)
 		{
-			arenaAgentList[l].arenaFighting = false;
-			arenaAgentList[l].wallDestroyDetector.DisableIfPossible();
+			Agent agent4 = this.gc.agentList[m];
+			if (agent4.startingChunk == this.startingChunk && agent4.ownerID == 0 && (agent4.mostRecentGoalCode == goalType.NoiseReact || agent4.mostRecentGoalCode == goalType.Idle))
+			{
+				int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+				agent4.SayDialogue("CheerFightOver_" + num2);
+			}
 		}
-		for (int m = 0; m < playerTeamList.Count; m++)
+		for (int n = 0; n < arenaAgentList.Count; n++)
 		{
-			playerTeamList[m].arenaFighting = false;
-			playerTeamList[m].wallDestroyDetector.DisableIfPossible();
+			arenaAgentList[n].arenaFighting = false;
+			arenaAgentList[n].wallDestroyDetector.DisableIfPossible();
+		}
+		for (int num3 = 0; num3 < playerTeamList.Count; num3++)
+		{
+			playerTeamList[num3].arenaFighting = false;
+			playerTeamList[num3].wallDestroyDetector.DisableIfPossible();
 		}
 		if (allDead)
 		{
@@ -219,19 +262,19 @@ public class EventTriggerFloor : ObjectReal
 		else
 		{
 			this.NetworktriggerState = "NoPayout";
-			for (int n = 0; n < arenaAgentList.Count; n++)
+			for (int num4 = 0; num4 < arenaAgentList.Count; num4++)
 			{
-				if (!arenaAgentList[n].dead)
+				if (!arenaAgentList[num4].dead)
 				{
-					for (int num = 0; num < this.gc.agentList.Count; num++)
+					for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 					{
-						Agent agent2 = this.gc.agentList[num];
-						if (arenaAgentList[n].relationships.GetRelCode(agent2) == relStatus.Hostile)
+						Agent agent5 = this.gc.agentList[num5];
+						if (arenaAgentList[num4].relationships.GetRelCode(agent5) == relStatus.Hostile)
 						{
-							arenaAgentList[n].relationships.SetRel(agent2, "Neutral");
-							arenaAgentList[n].relationships.SetRelHate(agent2, 0);
-							agent2.relationships.SetRel(arenaAgentList[n], "Neutral");
-							agent2.relationships.SetRelHate(arenaAgentList[n], 0);
+							arenaAgentList[num4].relationships.SetRel(agent5, "Neutral");
+							arenaAgentList[num4].relationships.SetRelHate(agent5, 0);
+							agent5.relationships.SetRel(arenaAgentList[num4], "Neutral");
+							agent5.relationships.SetRelHate(arenaAgentList[num4], 0);
 						}
 					}
 				}

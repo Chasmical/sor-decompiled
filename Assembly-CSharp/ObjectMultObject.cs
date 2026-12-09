@@ -21,6 +21,8 @@ public class ObjectMultObject : NetworkBehaviour
 
 	private static int kRpcRpcRemoveAttachmentImage;
 
+	private static int kRpcRpcSayDialogueObject;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -119,6 +121,15 @@ public class ObjectMultObject : NetworkBehaviour
 		}
 	}
 
+	[ClientRpc]
+	public void RpcSayDialogueObject(string type, bool importantText)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.spawnerMain.SpawnTalkText(this.objectReal, this.gc.nameDB.GetName(type, "Dialogue"), importantText);
+		}
+	}
+
 	private void UNetVersion()
 	{
 	}
@@ -171,6 +182,16 @@ public class ObjectMultObject : NetworkBehaviour
 			return;
 		}
 		((ObjectMultObject)obj).RpcRemoveAttachmentImage();
+	}
+
+	protected static void InvokeRpcRpcSayDialogueObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSayDialogueObject called on server.");
+			return;
+		}
+		((ObjectMultObject)obj).RpcSayDialogueObject(reader.ReadString(), reader.ReadBoolean());
 	}
 
 	public void CallRpcDestroyLightReal()
@@ -252,6 +273,23 @@ public class ObjectMultObject : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcRemoveAttachmentImage");
 	}
 
+	public void CallRpcSayDialogueObject(string type, bool importantText)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSayDialogueObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMultObject.kRpcRpcSayDialogueObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(type);
+		networkWriter.Write(importantText);
+		this.SendRPCInternal(networkWriter, 0, "RpcSayDialogueObject");
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -268,6 +306,8 @@ public class ObjectMultObject : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultObject), ObjectMultObject.kRpcRpcAddAttachmentImage, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeRpcRpcAddAttachmentImage));
 		ObjectMultObject.kRpcRpcRemoveAttachmentImage = -1074443568;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultObject), ObjectMultObject.kRpcRpcRemoveAttachmentImage, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeRpcRpcRemoveAttachmentImage));
+		ObjectMultObject.kRpcRpcSayDialogueObject = 1973902334;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultObject), ObjectMultObject.kRpcRpcSayDialogueObject, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeRpcRpcSayDialogueObject));
 		NetworkCRC.RegisterBehaviour("ObjectMultObject", 4);
 	}
 

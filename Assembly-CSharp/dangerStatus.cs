@@ -15,5 +15,8 @@ public enum dangerStatus
 	Hole,
 	Water,
 	ConveyorBelt,
-	FireSpewer
+	FireSpewer,
+	BadMusic1,
+	BadMusic2,
+	Tracks
 }

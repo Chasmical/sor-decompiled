@@ -60,6 +60,7 @@ public class Hole : PlayfieldObject
 		{
 			this.ObjectHoleAppear(this.objectHoleType);
 		}
+		this.holePos = base.transform.position;
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)

@@ -1738,7 +1738,7 @@ public class ObjectSprite : MonoBehaviour
 							this.agentColorDirty = true;
 						}
 					}
-					else if (this.agent != null && this.agent.hasGettingBitByAgent)
+					else if (this.agent != null && (this.curHighlight[0] == "Normal" || this.agent.hasGettingBitByAgent))
 					{
 						this.SetRenderer("Off");
 					}

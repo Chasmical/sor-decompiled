@@ -578,8 +578,8 @@ public class Explosion : PlayfieldObject
 						{
 							this.gc.audioHandler.Play(objectReal, "Hack");
 							this.gc.spawnerMain.SpawnParticleEffect("Hack", objectReal.tr.position, 0f);
+							objectReal.MakeNonFunctional(this.agent);
 						}
-						objectReal.MakeNonFunctional(this.agent);
 					}
 					else if (this.explosionType == "Water" && objectReal.canStartFireInObject)
 					{

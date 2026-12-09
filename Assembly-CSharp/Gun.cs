@@ -248,13 +248,6 @@ public class Gun : MonoBehaviour
 					else
 					{
 						bullet.movement.RotateToObjectOffsetTr(this.agent.melee.attackObject.go);
-						Debug.Log(string.Concat(new object[]
-						{
-							"Shooting: ",
-							this.agent.melee.attackObject,
-							" - ",
-							this.clientNPCAngle
-						}));
 						if (this.clientNPCAngle != 0)
 						{
 							bullet.movement.AutoAim(this.agent, this.agent.melee.attackObject, bullet);
@@ -530,6 +523,20 @@ public class Gun : MonoBehaviour
 						}
 					}
 					else if (this.fleeingAndCanFire <= 0f)
+					{
+						this.gunContainerTr.rotation = Quaternion.Slerp(this.gunContainerTr.rotation, this.agent.tr.rotation, Time.deltaTime * 15f);
+					}
+				}
+				else if (this.agent.hasOpponent)
+				{
+					if (this.agent.relationships.GetRelationship(this.agent.opponent).hasLOS360)
+					{
+						Vector3 vector = this.agent.opponent.curPosition - this.agent.curPosition;
+						vector.Normalize();
+						float num2 = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+						this.gunContainerTr.rotation = Quaternion.Slerp(this.gunContainerTr.rotation, Quaternion.Euler(0f, 0f, num2), Time.deltaTime * 15f);
+					}
+					else
 					{
 						this.gunContainerTr.rotation = Quaternion.Slerp(this.gunContainerTr.rotation, this.agent.tr.rotation, Time.deltaTime * 15f);
 					}

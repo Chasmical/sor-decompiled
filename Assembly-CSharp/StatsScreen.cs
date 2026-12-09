@@ -273,7 +273,7 @@ public class StatsScreen : MonoBehaviour
 				this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", this.agent.agentName);
 			}
 		}
-		if (((!this.gc.level4Ready && this.gc.sessionDataBig.curLevelEndless == 9) || (this.gc.level4Ready && this.gc.sessionDataBig.curLevelEndless == 11)) && this.gc.challenges.Contains("TimeLimit"))
+		if (((!this.gc.level4Ready && this.gc.sessionDataBig.curLevelEndless == 9) || (this.gc.level4Ready && this.gc.sessionDataBig.curLevelEndless == 12)) && this.gc.challenges.Contains("TimeLimit"))
 		{
 			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 		}

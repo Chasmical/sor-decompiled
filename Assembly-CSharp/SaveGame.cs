@@ -524,6 +524,7 @@ public class SaveGame : MonoBehaviour
 					saveGameData.multiplayerMode = this.gc.sessionDataBig.multiplayerMode;
 					saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
 					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+					saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
 					if (this.gc.switchVersion)
 					{
 						this.gc.switchSaveLoad.SaveGame(saveGameData);
@@ -732,6 +733,7 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionDataBig.multiplayerMode = saveGameData.multiplayerMode;
 			this.gc.sessionDataBig.curLevel = saveGameData.curLevel;
 			this.gc.sessionDataBig.curLevelEndless = saveGameData.curLevelEndless;
+			this.gc.sessionData.didCanalHoles = saveGameData.didCanalHoles;
 		}
 	}
 }

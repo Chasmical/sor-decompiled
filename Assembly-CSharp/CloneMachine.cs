@@ -245,6 +245,8 @@ public class CloneMachine : ObjectReal
 				list.Add("UpperCruster");
 				list.Add("Mafia");
 				list.Add("Cop2");
+				list.Add("Musician");
+				list.Add("Clerk");
 			}
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 		}

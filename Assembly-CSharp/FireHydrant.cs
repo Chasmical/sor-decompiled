@@ -515,7 +515,7 @@ public class FireHydrant : ObjectReal
 	public void SwitchOff()
 	{
 		this.gc.audioHandler.Fade(this, "WaterFire");
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && this.dangerHelper.danger != null)
 		{
 			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
 			for (int i = 0; i < colliderList.Count; i++)

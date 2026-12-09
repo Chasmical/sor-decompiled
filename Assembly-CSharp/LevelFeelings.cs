@@ -69,6 +69,10 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
+			if (this.gc.challenges.Contains("ZombieMutator") && text == "Zombies")
+			{
+				flag = false;
+			}
 			if (this.gc.challenges.Contains("Sandbox") && text == "FindBombs")
 			{
 				flag = false;

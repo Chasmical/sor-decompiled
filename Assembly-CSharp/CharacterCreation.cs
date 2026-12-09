@@ -558,7 +558,7 @@ public class CharacterCreation : MonoBehaviour
 		this.instructionTextImage4 = this.instructionText.Find("InstructionTextImage4").GetComponent<Image>();
 		this.instructionTextImageLB = this.instructionText.Find("InstructionTextImageLB").GetComponent<Image>();
 		this.instructionTextImageRB = this.instructionText.Find("InstructionTextImageRB").GetComponent<Image>();
-		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			this.detailsTextLoad.resizeTextForBestFit = false;
 			this.detailsTextTraits.resizeTextForBestFit = false;
@@ -633,6 +633,8 @@ public class CharacterCreation : MonoBehaviour
 			this.bodyTypes.Add("UpperCruster");
 			this.bodyTypes.Add("Mafia");
 			this.bodyTypes.Add("Cop2");
+			this.bodyTypes.Add("Musician");
+			this.bodyTypes.Add("Clerk");
 		}
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
@@ -668,6 +670,8 @@ public class CharacterCreation : MonoBehaviour
 			this.bodyTypes.Add("G_UpperCruster");
 			this.bodyTypes.Add("G_Mafia");
 			this.bodyTypes.Add("G_Cop2");
+			this.bodyTypes.Add("G_Musician");
+			this.bodyTypes.Add("G_Clerk");
 		}
 		this.bodyColors.Add("White");
 		this.bodyColors.Add("Black");
@@ -811,6 +815,7 @@ public class CharacterCreation : MonoBehaviour
 		this.startingHeadPieces.Add("ThiefHat");
 		this.startingHeadPieces.Add("Fedora");
 		this.startingHeadPieces.Add("Cop2Hat");
+		this.startingHeadPieces.Add("Headphones");
 	}
 
 	private IEnumerator JustOpenedYield()

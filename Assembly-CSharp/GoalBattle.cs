@@ -76,7 +76,7 @@ public class GoalBattle : Goal
 					}
 					else
 					{
-						vector = this.gc.tileInfo.FindWanderLocation(this.agent);
+						vector = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 					}
 					num++;
 				}

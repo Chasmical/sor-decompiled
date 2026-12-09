@@ -26,7 +26,9 @@ namespace Google2u
 			"WerewolfLunge", "Handcuffs", "GhostBlaster", "Charge", "Bite", "Cocktail", "DrinkMixer", "PortableSellOMatic", "Joke", "InvisibleLimitedItem",
 			"Possess", "Depossessor", "Toss", "Shuriken", "PlasmaSword", "Necronomicon", "ForceField", "HiringVoucher", "CyanidePill", "KillProfiterAmmo",
 			"KillProfiterHealth", "Blindenizer", "ParalyzerTrap", "WerewolfTransform", "TwitchMystery", "AcidSpit", "Nugget", "Nuggets", "StreetCred", "StreetCreds",
-			"TopHat", "TutorialAbility", "XRaySpecs", "ClearAllItems", "BearTrapPark", "Cannibalize", "Fud", "Taser", "Enslave", "ZombieSpit"
+			"TopHat", "TutorialAbility", "XRaySpecs", "ClearAllItems", "BearTrapPark", "Cannibalize", "Fud", "Taser", "Enslave", "ZombieSpit",
+			"PoliceBaton_Chinese", "SlaveHelmet_Chinese", "SlaveHelmetRemote_Chinese", "Cocaine_Chinese", "Cigarettes_Chinese", "Syringe_Chinese", "Steroids_Chinese", "CigaretteLighter_Chinese", "Cannibalize_Chinese", "Enslave_Chinese",
+			"ZombieSpit_Chinese", "fdfds"
 		};
 
 		public List<ItemNameDBRow> Rows = new List<ItemNameDBRow>();
@@ -288,7 +290,19 @@ namespace Google2u
 			Fud,
 			Taser,
 			Enslave,
-			ZombieSpit
+			ZombieSpit,
+			PoliceBaton_Chinese,
+			SlaveHelmet_Chinese,
+			SlaveHelmetRemote_Chinese,
+			Cocaine_Chinese,
+			Cigarettes_Chinese,
+			Syringe_Chinese,
+			Steroids_Chinese,
+			CigaretteLighter_Chinese,
+			Cannibalize_Chinese,
+			Enslave_Chinese,
+			ZombieSpit_Chinese,
+			fdfds
 		}
 	}
 }

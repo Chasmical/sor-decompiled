@@ -46,6 +46,7 @@ public class MovieScreen : ObjectReal
 		this.animates = true;
 		this.doAnimate = true;
 		this.isMovieScreen = true;
+		this.powerBoxShutDown = true;
 	}
 
 	protected override void Start()
@@ -75,6 +76,23 @@ public class MovieScreen : ObjectReal
 		if (flag)
 		{
 			this.isFirstAnimator = true;
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.startingChunk == this.startingChunk && agent.defaultGoalCode == goalType.Sit)
+				{
+					agent.SetDefaultGoal("WanderFar");
+				}
+			}
 		}
 	}
 

@@ -51,7 +51,10 @@ namespace Google2u
 			"LevelFeelingCrimeWave_Desc", "LevelFeelingEscort_Desc", "TwitchMystery", "InDebt", "InDebt2", "InDebt3", "CanBorrowMoney", "CantInteract", "Nugget", "KnockbackLess2",
 			"KnockWeapons", "DestructionXP", "Fud", "LevelFeelingPlanetOfApes1", "LevelFeelingPlanetOfApes2", "LevelFeelingPlanetOfApes_Desc", "Electrocuted", "Wet", "Cannibalize", "CannibalizeRestoresHealth",
 			"Cannibal", "StrengthSmall", "Taser", "Enslave", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpit", "DontHitOwnKind", "FleshFeast", "ClearAllTraits",
-			"ClearAllItems", "Randomize", "HatesBlahds", "HatesCrepes", "UpperCrusty", "fdf", "uyuiuiu", "ttrrtret"
+			"ClearAllItems", "Randomize", "HatesBlahds", "HatesCrepes", "UpperCrusty", "Slavemaster_Chinese", "Cop_Chinese", "Cannibal_Chinese", "Zombie_Chinese", "Gangbanger_Chinese",
+			"GangbangerB_Chinese", "Businessman_Chinese", "PoliceBaton_Chinese", "Cocaine_Chinese", "Steroids_Chinese", "IdentifyWand_Chinese", "Cannibalize_Chinese", "Enslave_Chinese", "ZombieSpit_Chinese", "Zombify_Chinese",
+			"Addict_Chinese", "Withdrawal_Chinese", "Nicotine_Chinese", "AboveTheLaw_Chinese", "SlaveHelmetRemote_Chinese", "LevelFeelingZombies1_Chinese", "LevelFeelingZombies2_Chinese", "FeelingGood_Chinese", "CanBorrowMoney_Chinese", "Handcuffs_Chinese",
+			"TheLaw_Chinese", "SlaveHelmet_Chinese"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -559,9 +562,33 @@ namespace Google2u
 			HatesBlahds,
 			HatesCrepes,
 			UpperCrusty,
-			fdf,
-			uyuiuiu,
-			ttrrtret
+			Slavemaster_Chinese,
+			Cop_Chinese,
+			Cannibal_Chinese,
+			Zombie_Chinese,
+			Gangbanger_Chinese,
+			GangbangerB_Chinese,
+			Businessman_Chinese,
+			PoliceBaton_Chinese,
+			Cocaine_Chinese,
+			Steroids_Chinese,
+			IdentifyWand_Chinese,
+			Cannibalize_Chinese,
+			Enslave_Chinese,
+			ZombieSpit_Chinese,
+			Zombify_Chinese,
+			Addict_Chinese,
+			Withdrawal_Chinese,
+			Nicotine_Chinese,
+			AboveTheLaw_Chinese,
+			SlaveHelmetRemote_Chinese,
+			LevelFeelingZombies1_Chinese,
+			LevelFeelingZombies2_Chinese,
+			FeelingGood_Chinese,
+			CanBorrowMoney_Chinese,
+			Handcuffs_Chinese,
+			TheLaw_Chinese,
+			SlaveHelmet_Chinese
 		}
 	}
 }

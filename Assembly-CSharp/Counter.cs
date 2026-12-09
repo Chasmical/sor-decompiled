@@ -52,7 +52,7 @@ public class Counter : ObjectReal
 			{
 				this.counterAgent = agent;
 				this.NetworkcounterAgentID = agent.GetComponent<NetworkIdentity>().netId;
-				if ((agent.agentName == "OfficeDrone" || agent.agentName == "Cop") && agent.ownerID > 0)
+				if ((agent.agentName == "OfficeDrone" || agent.agentName == "Clerk" || agent.agentName == "Cop") && agent.ownerID > 0)
 				{
 					agent.SetDefaultGoal("Guard");
 				}

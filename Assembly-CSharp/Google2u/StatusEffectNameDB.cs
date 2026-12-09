@@ -26,7 +26,8 @@ namespace Google2u
 			"CanBorrowMoney", "CantInteract", "Hypnotized", "Haterated", "TutorialAbility", "Zombify", "ZombieArmy", "EveryoneHatesZombie", "GoodHealth", "Flatulence",
 			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "StrengthSmall", "ClearAllTraits", "KnockedOut",
 			"KnockbackLess2", "KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpirit", "DontHitOwnKind",
-			"FleshFeast", "HatesBlahds", "HatesCrepes", "UpperCrusty"
+			"FleshFeast", "HatesBlahds", "HatesCrepes", "UpperCrusty", "FleshFeast_Chinese", "Zombify_Chinese", "Bloodlust_Chinese", "Addict_Chinese", "Withdrawal_Chinese", "Nicotine_Chinese",
+			"AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "fdfds"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -282,7 +283,16 @@ namespace Google2u
 			FleshFeast,
 			HatesBlahds,
 			HatesCrepes,
-			UpperCrusty
+			UpperCrusty,
+			FleshFeast_Chinese,
+			Zombify_Chinese,
+			Bloodlust_Chinese,
+			Addict_Chinese,
+			Withdrawal_Chinese,
+			Nicotine_Chinese,
+			AboveTheLaw_Chinese,
+			CannibalizeRestoresHealth_Chinese,
+			fdfds
 		}
 	}
 }

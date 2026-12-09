@@ -87,6 +87,7 @@ public class SawBlade : ObjectReal
 		this.specialCaseAmbient = true;
 		this.ambientAudio = "SawBladeRun";
 		this.hasUpdate = true;
+		this.powerBoxShutDown = true;
 	}
 
 	protected override void Start()
@@ -543,8 +544,11 @@ public class SawBlade : ObjectReal
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
-			this.SimulateRb(false, true);
 			this.gc.audioHandler.Stop(this, "SawBladeRun");
+			if (this.rb != null)
+			{
+				this.SimulateRb(false, true);
+			}
 		}
 	}
 

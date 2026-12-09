@@ -335,6 +335,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public int specialLevelFeeling;
 
+	public bool specialCharacterSizeFitting;
+
 	public SaveCharacterData[] homeBaseCustomCharacter;
 
 	public CSteamID inviteLobby;

@@ -1201,6 +1201,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.rb.velocity = Vector2.zero;
 		}
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = false;
+		this.agent.agentItemColliderTr.gameObject.SetActive(false);
 		this.agent.agentHitboxScript.shadow.GetComponent<MeshRenderer>().enabled = false;
 		this.agent.SetInvisible(true);
 		this.agent.objectSprite.RefreshRenderer();
@@ -1261,6 +1262,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.hiddenInObject = null;
 		}
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.agentItemColliderTr.gameObject.SetActive(true);
 		this.agent.agentHitboxScript.shadow.GetComponent<MeshRenderer>().enabled = true;
 		if (!this.hasStatusEffect("Invisible") && !this.hasStatusEffect("InvisibleLimited") && !this.hasStatusEffect("InvisiblePermanent"))
 		{
@@ -1955,7 +1957,10 @@ public class StatusEffects : MonoBehaviour
 	{
 		this.slaveHelmetGonnaBlow = true;
 		yield return new WaitForSeconds(1f);
-		this.SlaveHelmetBlow();
+		if (!this.agent.fellInHole)
+		{
+			this.SlaveHelmetBlow();
+		}
 		yield break;
 	}
 
@@ -3524,6 +3529,7 @@ public class StatusEffects : MonoBehaviour
 						if (agent.gender == this.agent.gender)
 						{
 							agent.relationships.SetRel(this.agent, "Annoyed");
+							agent.relationships.SetStrikes(this.agent, 2);
 						}
 						else
 						{

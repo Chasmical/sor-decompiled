@@ -61,7 +61,7 @@ public class DialogueBox : MonoBehaviour
 		this.instructionText = base.transform.Find("InstructionText").transform;
 		this.instructionText1 = this.instructionText.Find("InstructionText1").GetComponent<Text>();
 		this.instructionTextImage1 = this.instructionText.Find("InstructionTextImage1").GetComponent<Image>();
-		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			this.myText.resizeTextForBestFit = false;
 			this.textNormal.resizeTextForBestFit = false;

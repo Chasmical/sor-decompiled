@@ -147,6 +147,10 @@ public class ConveyorBelt : PlayfieldObject
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
+		if (!this.functional)
+		{
+			return;
+		}
 		if (other.CompareTag("Item"))
 		{
 			this.ItemMove(other.GetComponent<Item>());
@@ -259,8 +263,25 @@ public class ConveyorBelt : PlayfieldObject
 		myItem.rb.AddForce(this.myForce);
 	}
 
+	public void TurnOff()
+	{
+		base.Networkfunctional = false;
+		if (this.danger != null)
+		{
+			this.danger.DestroyMe(true);
+		}
+		if (this.noWalkZone != null)
+		{
+			this.noWalkZone.enabled = false;
+		}
+	}
+
 	private void FixedUpdate()
 	{
+		if (!this.functional)
+		{
+			return;
+		}
 		this.animTimer += Time.deltaTime;
 		if (this.animTimer > 0.05f)
 		{

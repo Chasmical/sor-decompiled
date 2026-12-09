@@ -848,7 +848,7 @@ public class MenuGUI : MonoBehaviour
 			this.multiplayerSettings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
 			this.firstControllerSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
 			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
-			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana")
+			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 			{
 				if (this.gc.chineseVersion)
 				{
@@ -1769,13 +1769,13 @@ public class MenuGUI : MonoBehaviour
 		this.dailyRunMutator3 = string.Empty;
 		Unlock unlock = null;
 		Unlock unlock2 = null;
-		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 4)];
+		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 3)];
 		this.dailyRunMutator = unlock3.unlockName;
 		if (this.dailyRunMutatorCount > 1)
 		{
 			do
 			{
-				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 4)];
+				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 3)];
 				this.dailyRunMutator2 = unlock.unlockName;
 			}
 			while (this.dailyRunMutator2 == this.dailyRunMutator || unlock.cancellations.Contains(this.dailyRunMutator));
@@ -1784,7 +1784,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			do
 			{
-				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 4)];
+				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 3)];
 				this.dailyRunMutator3 = unlock2.unlockName;
 			}
 			while (this.dailyRunMutator3 == this.dailyRunMutator || unlock2.cancellations.Contains(this.dailyRunMutator) || this.dailyRunMutator3 == this.dailyRunMutator2 || unlock2.cancellations.Contains(this.dailyRunMutator2));

@@ -185,6 +185,8 @@ public class GameController : MonoBehaviour
 
 	public bool clientLevelChange;
 
+	public bool canalHoles;
+
 	public bool pauseOnMenus;
 
 	public int mainGUICount;
@@ -2511,6 +2513,14 @@ public class GameController : MonoBehaviour
 
 	public void EnforcerAlertAttack(Agent criminal, Agent victim, float noiseDist)
 	{
+		if (victim.dead && !victim.justDied2)
+		{
+			return;
+		}
+		if (victim.zombified)
+		{
+			return;
+		}
 		if (criminal.isPlayer <= 0 || victim.isPlayer <= 0)
 		{
 			for (int i = 0; i < this.agentList.Count; i++)

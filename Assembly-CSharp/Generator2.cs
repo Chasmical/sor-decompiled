@@ -58,16 +58,19 @@ public class Generator2 : ObjectReal
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
-		base.MakeNonFunctional(damagerObject);
-		this.timeCountdownClock = (int)this.timer;
-		if (this.timeCountdownClock <= 0)
+		if (damagerObject != null)
 		{
-			this.timer = 10f;
-			this.timeCountdownClock = 10;
+			base.MakeNonFunctional(damagerObject);
+			this.timeCountdownClock = (int)this.timer;
+			if (this.timeCountdownClock <= 0)
+			{
+				this.timer = 10f;
+				this.timeCountdownClock = 10;
+			}
+			base.InvokeRepeating("Countdown", 0.01f, 1f);
+			base.Networkinteractable = false;
+			this.savedDamagerObject = damagerObject;
 		}
-		base.InvokeRepeating("Countdown", 0.01f, 1f);
-		base.Networkinteractable = false;
-		this.savedDamagerObject = damagerObject;
 	}
 
 	public override void DetermineButtons()

@@ -1,28 +1,42 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class Turntables : ObjectReal
 {
 	private List<Agent> agentsSpun = new List<Agent>();
 
+	public bool badMusicPlaying;
+
+	public Danger badMusicDanger;
+
 	protected override void Awake()
 	{
 		base.Awake();
 		base.NetworknoLight = true;
 		this.shiftTowardWalls = true;
-		base.Networkinteractable = false;
+		base.Networkinteractable = true;
+		base.Networkhackable = true;
 		this.pickUppable = true;
 		base.NetworkdamageThreshold = 15;
 		this.customShadow = true;
 		this.fourDirection = true;
 		this.electronic = true;
+		this.noStrikesIfDestroyed = true;
 	}
 
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (!base.isBroken())
+		Agent agent2 = this.MusicianWatching();
+		if (agent2 != null)
+		{
+			agent2.SayDialogue("DontTouchTurntables");
+			base.StopInteraction();
+		}
+		else if (!base.isBroken())
 		{
 			base.ShowObjectButtons();
 		}
@@ -46,12 +60,40 @@ public class Turntables : ObjectReal
 		}
 	}
 
+	public Agent FindMusician()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.agentName == "Musician" && agent.startingChunk == this.startingChunk)
+			{
+				return agent;
+			}
+		}
+		return null;
+	}
+
+	public Agent MusicianWatching()
+	{
+		Agent agent = this.FindMusician();
+		if (!(agent != null) || !(this.interactingAgent != null))
+		{
+			return null;
+		}
+		if (agent.movement.HasLOSAgent360(this.interactingAgent))
+		{
+			return agent;
+		}
+		return null;
+	}
+
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("PlayBadMusic");
+			this.buttons.Add("PlayBadMusic2");
 		}
 		else if (!this.SpeakersFunctional())
 		{
@@ -68,14 +110,30 @@ public class Turntables : ObjectReal
 		}
 	}
 
+	public override void FinishedOperating()
+	{
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			base.ShowObjectButtons();
+		}
+	}
+
 	public int FindSpinRecordsPercentage()
 	{
+		if (this.interactingAgent.agentName == "Musician")
+		{
+			return 90;
+		}
 		return 50;
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
+		Agent agent = this.MusicianWatching();
+		if (!(agent != null) || !this.interactingAgent.interactionHelper.interactingFar)
+		{
+		}
 		if (buttonText != null)
 		{
 			if (buttonText == "SpinRecords")
@@ -86,6 +144,13 @@ public class Turntables : ObjectReal
 			if (buttonText == "PlayBadMusic")
 			{
 				this.PlayBadMusic();
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "PlayBadMusic2")
+			{
+				this.PlayBadMusic2();
+				base.StopInteraction();
 				return;
 			}
 		}
@@ -97,7 +162,14 @@ public class Turntables : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "PlayBadMusic")
+			if (!(myAction == "PlayBadMusic"))
+			{
+				if (myAction == "PlayBadMusic2")
+				{
+					this.PlayBadMusic2();
+				}
+			}
+			else
 			{
 				this.PlayBadMusic();
 			}
@@ -117,10 +189,38 @@ public class Turntables : ObjectReal
 			this.agentsSpun.Add(this.interactingAgent);
 			if (this.gc.percentChance(this.FindSpinRecordsPercentage()))
 			{
+				bool flag = false;
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent.startingChunk == this.startingChunk && agent.ownerID == 0 && agent.isPlayer == 0)
+					{
+						relStatus relCode = agent.relationships.GetRelCode(this.interactingAgent);
+						if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
+						{
+							int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+							agent.SayDialogue("LikeMusic_" + num);
+							agent.relationships.SetRel(this.interactingAgent, "Loyal");
+							if (!flag)
+							{
+								this.gc.audioHandler.Play(agent, "AgentLaugh");
+								flag = true;
+							}
+						}
+					}
+				}
 				base.StopInteraction();
 			}
 			else
 			{
+				if (this.gc.percentChance(50))
+				{
+					this.PlayBadMusic();
+				}
+				else
+				{
+					this.PlayBadMusic2();
+				}
 				base.StopInteraction();
 			}
 		}
@@ -132,10 +232,138 @@ public class Turntables : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("SpeakersBusted");
 		}
-		else if (!this.gc.serverPlayer)
+		else if (this.gc.serverPlayer)
+		{
+			this.badMusicPlaying = true;
+			Agent agent;
+			if (this.interactingAgent != null)
+			{
+				if (!this.interactingAgent.interactionHelper.interactingFar)
+				{
+					agent = this.interactingAgent;
+				}
+				else
+				{
+					agent = this.FindMusician();
+				}
+			}
+			else
+			{
+				agent = this.FindMusician();
+			}
+			bool flag = false;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent2 = this.gc.agentList[i];
+				if (agent2.startingChunk == this.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
+				{
+					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+					agent2.SayDialogue("HateMusic_" + num, true);
+					relStatus relCode = agent2.relationships.GetRelCode(agent);
+					if (relCode == relStatus.Neutral || relCode == relStatus.Friendly || relCode == relStatus.Annoyed)
+					{
+						if (relCode != relStatus.Annoyed && agent != null)
+						{
+							agent2.relationships.SetRel(agent, "Annoyed");
+							agent2.relationships.SetStrikes(agent, 2);
+						}
+						if (!flag)
+						{
+							this.gc.audioHandler.Play(agent2, "AgentAnnoyed");
+							flag = true;
+						}
+					}
+				}
+			}
+			base.StartCoroutine(this.BadMusicPlayTime(false));
+			this.badMusicDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic1", "ChunkSize");
+			this.badMusicDanger.tr.position = this.startingChunkReal.transform.position;
+		}
+		else
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayBadMusic");
 		}
+	}
+
+	public void PlayBadMusic2()
+	{
+		if (!this.SpeakersFunctional())
+		{
+			this.interactingAgent.SayDialogue("SpeakersBusted");
+		}
+		else if (this.gc.serverPlayer)
+		{
+			this.badMusicPlaying = true;
+			Agent agent;
+			if (this.interactingAgent != null)
+			{
+				if (!this.interactingAgent.interactionHelper.interactingFar)
+				{
+					agent = this.interactingAgent;
+				}
+				else
+				{
+					agent = this.FindMusician();
+				}
+			}
+			else
+			{
+				agent = this.FindMusician();
+			}
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent2 = this.gc.agentList[i];
+				if (agent2.startingChunk == this.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
+				{
+					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+					agent2.SayDialogue("ReallyHateMusic_" + num, true);
+					agent2.brainUpdate.slowAIWait = 0;
+					if (agent != null)
+					{
+						agent2.relationships.AddRelHate(agent, 5);
+					}
+				}
+			}
+			if (agent != null)
+			{
+				base.StartCoroutine(this.BadMusicPlayTime(false));
+			}
+			else
+			{
+				base.StartCoroutine(this.BadMusicPlayTime(true));
+			}
+			this.gc.tileInfo.DirtyWalls();
+			this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, this, null);
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayBadMusic2");
+		}
+	}
+
+	private IEnumerator BadMusicPlayTime(bool reallyBad)
+	{
+		if (reallyBad)
+		{
+			yield return new WaitForSeconds(0.2f);
+			this.badMusicDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic2", "ChunkSize");
+			this.badMusicDanger.tr.position = this.startingChunkReal.transform.position;
+		}
+		yield return new WaitForSeconds(15f);
+		if (this.functional && !this.destroyed)
+		{
+			if (this.stateIndicator != null)
+			{
+				this.stateIndicator.StateIndicatorOff();
+			}
+			if (this.badMusicDanger != null)
+			{
+				this.badMusicDanger.DestroyMe(false);
+			}
+			this.gc.audioHandler.StopOnClients(this, "Boombox");
+			this.badMusicPlaying = false;
+		}
+		yield break;
 	}
 
 	public bool SpeakersFunctional()

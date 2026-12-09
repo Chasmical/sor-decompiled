@@ -179,4 +179,6 @@ public class SaveGameData
 	public int curLevel;
 
 	public int curLevelEndless;
+
+	public bool didCanalHoles;
 }

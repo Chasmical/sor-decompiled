@@ -835,6 +835,14 @@ public class InvItem : IComparable<InvItem>
 			this.behindHair = false;
 			this.cantShowHair = true;
 			break;
+		case "Headphones":
+			this.LoadItemSprite("Headphones");
+			this.itemType = "Wearable";
+			this.isArmorHead = true;
+			this.permanentHeadPiece = true;
+			this.behindHair = false;
+			this.cantShowHair = false;
+			break;
 		case "LaserBlazer":
 			this.LoadItemSprite("LaserBlazer");
 			this.itemType = "Wearable";
@@ -2036,6 +2044,7 @@ public class InvItem : IComparable<InvItem>
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 2;
 			this.gunKnockback = 15;
+			this.thiefCantSteal = true;
 			break;
 		case "GhostBlaster":
 			this.LoadItemSprite("GhostBlaster");

@@ -378,10 +378,9 @@ public class GoalNoiseReact : Goal
 		}
 		if (this.noise.playfieldObject != null)
 		{
-			if (this.noise.playfieldObject.objectName == "Boombox" && !this.agent.walking)
+			if ((this.noise.playfieldObject.objectName == "Boombox" || this.noise.playfieldObject.objectName == "Jukebox") && !this.agent.walking)
 			{
-				Item item = (Item)this.noise.playfieldObject;
-				if (item.functional)
+				if (this.noise.playfieldObject.functional)
 				{
 					this.agent.Networkdancing = true;
 					this.agent.movement.RotateToAngleTransform(270f);
@@ -431,7 +430,7 @@ public class GoalNoiseReact : Goal
 				}
 				else
 				{
-					Vector3 vector2 = this.gc.tileInfo.FindWanderLocation(this.agent);
+					Vector3 vector2 = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 					GoalPathToLastSawAgent goalPathToLastSawAgent2 = new GoalPathToLastSawAgent();
 					goalPathToLastSawAgent2.pathToAgent = this.noise.searchAgentSource;
 					this.brain.AddSubgoal(this, goalPathToLastSawAgent2);

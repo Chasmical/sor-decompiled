@@ -95,8 +95,11 @@ public class Danger : MonoBehaviour
 	private IEnumerator TempAwake2()
 	{
 		yield return null;
-		this.go.SetActive(false);
-		this.doTempAwake = false;
+		if (this.dangerSize != "HoleSize")
+		{
+			this.go.SetActive(false);
+			this.doTempAwake = false;
+		}
 		yield break;
 	}
 

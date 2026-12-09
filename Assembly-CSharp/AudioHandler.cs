@@ -1321,6 +1321,10 @@ public class AudioHandler : MonoBehaviour
 				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
 				flag6 = true;
 				break;
+			case "Jukebox":
+				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
+				flag6 = true;
+				break;
 			case "Spawn":
 				text = "Teleport";
 				if (playfieldObject.playfieldObjectType == "Agent")

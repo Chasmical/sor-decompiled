@@ -300,6 +300,7 @@
     <Compile Include="GoalFollow.cs" />
     <Compile Include="GoalGoGet.cs" />
     <Compile Include="GoalGuard.cs" />
+    <Compile Include="GoalIceSkate.cs" />
     <Compile Include="GoalIdle.cs" />
     <Compile Include="GoalInteract.cs" />
     <Compile Include="GoalInvestigate.cs" />

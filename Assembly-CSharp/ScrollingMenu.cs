@@ -169,7 +169,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.instructionText4 = this.instructionText.Find("InstructionText4").GetComponent<Text>();
 			this.instructionTextImage5 = this.instructionText.Find("InstructionTextImage5").GetComponent<Image>();
 		}
-		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			this.detailsText.resizeTextForBestFit = false;
 		}
@@ -287,6 +287,16 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			Unlock unlock11 = new Unlock("ClearAll", "Challenge", true);
 			this.listUnlocks.Insert(0, unlock11);
+			for (int i = 0; i < this.listUnlocks.Count; i++)
+			{
+				if (this.listUnlocks[i].unlockName == "CreateAMutator")
+				{
+					Unlock unlock12 = this.listUnlocks[i];
+					this.listUnlocks.RemoveAt(i);
+					this.listUnlocks.Insert(1, unlock12);
+					break;
+				}
+			}
 		}
 	}
 
@@ -1409,45 +1419,48 @@ public class ScrollingMenu : MonoBehaviour
 						this.agent.objectMult.SendChatAnnouncement("ClearedAllChallenges", string.Empty, string.Empty);
 					}
 				}
-				else if (!myButton.scrollingHighlighted)
+				else if (!(myButton.scrollingButtonType == "CreateAMutator"))
 				{
-					foreach (string text in myButton.scrollingButtonUnlock.cancellations)
+					if (!myButton.scrollingHighlighted)
 					{
-						if (this.gc.challenges.Contains(text))
+						foreach (string text in myButton.scrollingButtonUnlock.cancellations)
 						{
-							foreach (ButtonHelper buttonHelper2 in this.buttons)
+							if (this.gc.challenges.Contains(text))
 							{
-								if (buttonHelper2.scrollingButtonType == text)
+								foreach (ButtonHelper buttonHelper2 in this.buttons)
 								{
-									buttonHelper2.scrollingHighlighted = false;
-									SpriteState spriteState2 = default(SpriteState);
-									spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
-									buttonHelper2.button.spriteState = spriteState2;
-									this.gc.challenges.Remove(buttonHelper2.scrollingButtonType);
+									if (buttonHelper2.scrollingButtonType == text)
+									{
+										buttonHelper2.scrollingHighlighted = false;
+										SpriteState spriteState2 = default(SpriteState);
+										spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
+										buttonHelper2.button.spriteState = spriteState2;
+										this.gc.challenges.Remove(buttonHelper2.scrollingButtonType);
+									}
 								}
 							}
 						}
+						myButton.scrollingHighlighted = true;
+						SpriteState spriteState3 = default(SpriteState);
+						spriteState3.highlightedSprite = myButton.solidObjectButtonSelected;
+						myButton.button.spriteState = spriteState3;
+						this.gc.challenges.Add(myButton.scrollingButtonType);
+						if (this.gc.multiplayerMode && this.gc.serverPlayer)
+						{
+							this.agent.objectMult.SendChatAnnouncement("AddedChallenge", myButton.scrollingButtonType, string.Empty);
+						}
 					}
-					myButton.scrollingHighlighted = true;
-					SpriteState spriteState3 = default(SpriteState);
-					spriteState3.highlightedSprite = myButton.solidObjectButtonSelected;
-					myButton.button.spriteState = spriteState3;
-					this.gc.challenges.Add(myButton.scrollingButtonType);
-					if (this.gc.multiplayerMode && this.gc.serverPlayer)
+					else
 					{
-						this.agent.objectMult.SendChatAnnouncement("AddedChallenge", myButton.scrollingButtonType, string.Empty);
-					}
-				}
-				else
-				{
-					myButton.scrollingHighlighted = false;
-					SpriteState spriteState4 = default(SpriteState);
-					spriteState4.highlightedSprite = myButton.solidObjectButton;
-					myButton.button.spriteState = spriteState4;
-					this.gc.challenges.Remove(myButton.scrollingButtonType);
-					if (this.gc.multiplayerMode && this.gc.serverPlayer)
-					{
-						this.agent.objectMult.SendChatAnnouncement("RemovedChallenge", myButton.scrollingButtonType, string.Empty);
+						myButton.scrollingHighlighted = false;
+						SpriteState spriteState4 = default(SpriteState);
+						spriteState4.highlightedSprite = myButton.solidObjectButton;
+						myButton.button.spriteState = spriteState4;
+						this.gc.challenges.Remove(myButton.scrollingButtonType);
+						if (this.gc.multiplayerMode && this.gc.serverPlayer)
+						{
+							this.agent.objectMult.SendChatAnnouncement("RemovedChallenge", myButton.scrollingButtonType, string.Empty);
+						}
 					}
 				}
 				this.gc.sessionDataBig.challenges = this.gc.challenges;

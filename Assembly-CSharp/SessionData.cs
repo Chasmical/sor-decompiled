@@ -191,6 +191,8 @@ public class SessionData : MonoBehaviour
 
 	public bool charactersExceed;
 
+	public bool didCanalHoles;
+
 	private void Awake()
 	{
 		if (SessionData.sessionData != this && SessionData.sessionData != null)

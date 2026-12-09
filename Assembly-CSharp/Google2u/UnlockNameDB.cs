@@ -9,19 +9,19 @@ namespace Google2u
 		public string[] rowNames = new string[]
 		{
 			"UnlockedNewCharacter", "UnlockedNewLoadoutItem", "UnlockedNewReward", "UnlockedNewMutator", "UnlockedNewFloor", "NoGuns", "NoMelee", "LowHealth", "EveryoneHatesYou", "TimeLimit",
-			"TimeLimit2", "TimeLimitQuestsGiveMoreTime", "SpeedUp", "ZAMNMode", "NoLevelFeelings", "OnlyMoneyRewards", "NewCharacterEveryLevel", "Sandbox", "Endless", "CreateAMutator",
-			"D_NoGuns", "D_NoMelee", "D_LowHealth", "D_EveryoneHatesYou", "D_TimeLimit", "D_TimeLimit2", "D_TimeLimitQuestsGiveMoreTime", "D_SpeedUp", "D_ZAMNMode", "D_NoLevelFeelings",
-			"D_OnlyMoneyRewards", "D_NewCharacterEveryLevel", "D_Sandbox", "D_Endless", "D_CreateAMutator", "Thief_Q", "D_Thief_Q", "CompleteAFloor", "D_CompleteAFloor", "CompleteLevel1",
-			"D_CompleteLevel1", "CompleteLevel2", "D_CompleteLevel2", "CompleteLevel3", "D_CompleteLevel3", "CompleteLevel4", "D_CompleteLevel4", "CompleteLevel5", "D_CompleteLevel5", "UnlockInvestmentBanker",
-			"UnlockWerewolf", "UnlockBartender", "UnlockAssassin", "UnlockWrestler", "UnlockCop", "UnlockShopkeeper", "UnlockGangbangerB", "UnlockComedian", "UnlockZombie", "UnlockEveryoneHatesYou",
-			"UnlockTimeLimit2", "UnlockSpeedUp", "UnlockOnlyMoneyRewards", "UnlockFloor2", "UnlockFloor3", "UnlockFloor4", "UnlockFloor5", "Unlocked", "CompleteGame", "CompleteGameWith",
-			"CompleteAllAvailableFloors", "CompleteAnyFloor", "CompleteLevel", "Spend", "Find", "ReachSkillLevel", "ReachFloor", "Achieve", "Characters", "KillingEveryone",
-			"WithoutKillingAnyone", "WithoutAlertingAnyone", "WithinTimeLimit", "UsingOnlyFists", "WithoutTakingDamage", "CompleteBigQuest", "TryAllChallenges", "D_TryAllChallenges", "CompleteTutorial", "D_CompleteTutorial",
-			"KilledNoOneLevel", "D_KilledNoOneLevel", "KilledEveryoneLevel", "D_KilledEveryoneLevel", "KillGhost", "D_KillGhost", "Prerequisites", "ClickForRequirements", "RocketLaunchers", "D_RocketLaunchers",
-			"RogueVision", "D_RogueVision", "Unlock", "InSingleGame", "FreeFromCage", "Destroy", "Purchase", "Kill", "Drink", "Poison",
-			"CurrentProgress", "KillYourself", "KillWith", "KillWithYourselfIncluded", "MakeEveryoneHateYou", "AlcoholicBeverages", "WithoutKilling", "WithoutAlerting", "CompleteAnyFloorWith", "CompleteFloor1With",
-			"CompleteFloor2With", "CompleteFloor3With", "CompleteFloor4With", "CompleteFloor5With", "CompleteFloor1", "CompleteFloor2", "CompleteFloor3", "CompleteFloor4", "CompleteFloor5", "ClearAll",
-			"D_ClearAll", "LevelFeelingsEveryLevel", "D_LevelFeelingsEveryLevel", "RealisticMode", "D_RealisticMode", "UnlockInHomeBase", "NonCustomCharacters"
+			"TimeLimit2", "TimeLimitQuestsGiveMoreTime", "SpeedUp", "NoLevelFeelings", "OnlyMoneyRewards", "NewCharacterEveryLevel", "Sandbox", "Endless", "CreateAMutator", "D_NoGuns",
+			"D_NoMelee", "D_LowHealth", "D_EveryoneHatesYou", "D_TimeLimit", "D_TimeLimit2", "D_TimeLimitQuestsGiveMoreTime", "D_SpeedUp", "D_NoLevelFeelings", "D_OnlyMoneyRewards", "D_NewCharacterEveryLevel",
+			"D_Sandbox", "D_Endless", "D_CreateAMutator", "Thief_Q", "D_Thief_Q", "CompleteAFloor", "D_CompleteAFloor", "CompleteLevel1", "D_CompleteLevel1", "CompleteLevel2",
+			"D_CompleteLevel2", "CompleteLevel3", "D_CompleteLevel3", "CompleteLevel4", "D_CompleteLevel4", "CompleteLevel5", "D_CompleteLevel5", "UnlockInvestmentBanker", "UnlockWerewolf", "UnlockBartender",
+			"UnlockAssassin", "UnlockWrestler", "UnlockCop", "UnlockShopkeeper", "UnlockGangbangerB", "UnlockComedian", "UnlockZombie", "UnlockEveryoneHatesYou", "UnlockTimeLimit2", "UnlockSpeedUp",
+			"UnlockOnlyMoneyRewards", "UnlockFloor2", "UnlockFloor3", "UnlockFloor4", "UnlockFloor5", "Unlocked", "CompleteGame", "CompleteGameWith", "CompleteAllAvailableFloors", "CompleteAnyFloor",
+			"CompleteLevel", "Spend", "Find", "ReachSkillLevel", "ReachFloor", "Achieve", "Characters", "KillingEveryone", "WithoutKillingAnyone", "WithoutAlertingAnyone",
+			"WithinTimeLimit", "UsingOnlyFists", "WithoutTakingDamage", "CompleteBigQuest", "TryAllChallenges", "D_TryAllChallenges", "CompleteTutorial", "D_CompleteTutorial", "KilledNoOneLevel", "D_KilledNoOneLevel",
+			"KilledEveryoneLevel", "D_KilledEveryoneLevel", "KillGhost", "D_KillGhost", "Prerequisites", "ClickForRequirements", "RocketLaunchers", "D_RocketLaunchers", "RogueVision", "D_RogueVision",
+			"Unlock", "InSingleGame", "FreeFromCage", "Destroy", "Purchase", "Kill", "Drink", "Poison", "CurrentProgress", "KillYourself",
+			"KillWith", "KillWithYourselfIncluded", "MakeEveryoneHateYou", "AlcoholicBeverages", "WithoutKilling", "WithoutAlerting", "CompleteAnyFloorWith", "CompleteFloor1With", "CompleteFloor2With", "CompleteFloor3With",
+			"CompleteFloor4With", "CompleteFloor5With", "CompleteFloor1", "CompleteFloor2", "CompleteFloor3", "CompleteFloor4", "CompleteFloor5", "ClearAll", "D_ClearAll", "LevelFeelingsEveryLevel",
+			"D_LevelFeelingsEveryLevel", "RealisticMode", "D_RealisticMode", "UnlockInHomeBase", "NonCustomCharacters", "ZombieMutator", "D_ZombieMutator", "fdfds"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -107,7 +107,6 @@ namespace Google2u
 			TimeLimit2,
 			TimeLimitQuestsGiveMoreTime,
 			SpeedUp,
-			ZAMNMode,
 			NoLevelFeelings,
 			OnlyMoneyRewards,
 			NewCharacterEveryLevel,
@@ -122,7 +121,6 @@ namespace Google2u
 			D_TimeLimit2,
 			D_TimeLimitQuestsGiveMoreTime,
 			D_SpeedUp,
-			D_ZAMNMode,
 			D_NoLevelFeelings,
 			D_OnlyMoneyRewards,
 			D_NewCharacterEveryLevel,
@@ -230,7 +228,10 @@ namespace Google2u
 			RealisticMode,
 			D_RealisticMode,
 			UnlockInHomeBase,
-			NonCustomCharacters
+			NonCustomCharacters,
+			ZombieMutator,
+			D_ZombieMutator,
+			fdfds
 		}
 	}
 }

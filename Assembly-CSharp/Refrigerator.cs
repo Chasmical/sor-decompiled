@@ -36,7 +36,6 @@ public class Refrigerator : ObjectReal
 		base.Networkhackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
-		this.electronic = true;
 		if (this.gc.levelType == "HomeBase")
 		{
 			base.Networkinteractable = false;

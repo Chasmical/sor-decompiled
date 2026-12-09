@@ -2239,6 +2239,10 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
+		if (agent.hasProtector)
+		{
+			agent.protectingAgent.hasProtector = false;
+		}
 	}
 
 	public void DestroyObjectExtras()

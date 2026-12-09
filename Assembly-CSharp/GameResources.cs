@@ -583,6 +583,10 @@ public class GameResources : MonoBehaviour
 		}
 		this.bodyDic.Add("UpperCrusterS", this.bodyList[72]);
 		this.bodyDic.Add("UpperCrusterSE", this.bodyList[73]);
+		this.bodyDic.Add("MusicianS", this.bodyList[80]);
+		this.bodyDic.Add("MusicianSE", this.bodyList[81]);
+		this.bodyDic.Add("ClerkS", this.bodyList[82]);
+		this.bodyDic.Add("ClerkSE", this.bodyList[83]);
 		this.bodyGDic.Add("G_AssassinS", this.bodyGList[0]);
 		this.bodyGDic.Add("G_AthleteS", this.bodyGList[1]);
 		this.bodyGDic.Add("G_BartenderS", this.bodyGList[2]);
@@ -615,6 +619,8 @@ public class GameResources : MonoBehaviour
 		this.bodyGDic.Add("G_MafiaS", this.bodyGList[29]);
 		this.bodyGDic.Add("G_Cop2S", this.bodyGList[30]);
 		this.bodyGDic.Add("G_UpperCrusterS", this.bodyGList[31]);
+		this.bodyGDic.Add("G_MusicianS", this.bodyGList[32]);
+		this.bodyGDic.Add("G_ClerkS", this.bodyGList[33]);
 		this.hairDic.Add("AfroS", this.hairList[0]);
 		this.hairDic.Add("AfroS_U", this.hairList[1]);
 		this.hairDic.Add("AssassinMaskS", this.hairList[2]);
@@ -776,6 +782,8 @@ public class GameResources : MonoBehaviour
 			this.headPiecesDic.Add("Cop2HatS", this.headPiecesList[24]);
 			this.headPiecesDic.Add("Cop2HatSE", this.headPiecesList[25]);
 		}
+		this.headPiecesDic.Add("HeadphonesS", this.headPiecesList[30]);
+		this.headPiecesDic.Add("HeadphonesSE", this.headPiecesList[31]);
 		this.headDic.Add("Head", this.headList[0]);
 		this.headDic.Add("HeadCannibal", this.headList[1]);
 		this.headDic.Add("HeadSE", this.headList[2]);

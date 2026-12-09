@@ -30,5 +30,6 @@ public enum goalType
 	Joke,
 	ListenToJokeNPC,
 	Sit,
-	Steal
+	Steal,
+	IceSkate
 }

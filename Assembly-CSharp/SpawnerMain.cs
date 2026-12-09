@@ -2202,6 +2202,7 @@ public class SpawnerMain : MonoBehaviour
 				}
 			}
 		}
+		component.NetworkstartingChunk = myChunk.chunkID;
 		component.startingChunkReal = myChunk;
 		component.NetworkstartingChunkRealDescription = myChunk.description;
 		if (component.startingChunkRealDescription == "Mall")
@@ -2298,6 +2299,14 @@ public class SpawnerMain : MonoBehaviour
 				dangerStatus = dangerStatus.Gas;
 				num = 0.02f;
 				break;
+			case "BadMusic1":
+				dangerStatus = dangerStatus.BadMusic1;
+				num = 0.02f;
+				break;
+			case "BadMusic2":
+				dangerStatus = dangerStatus.BadMusic2;
+				num = 0.02f;
+				break;
 			case "Fire":
 				dangerStatus = dangerStatus.Fire;
 				num = 0.02f;
@@ -2320,6 +2329,10 @@ public class SpawnerMain : MonoBehaviour
 				break;
 			case "ConveyorBelt":
 				dangerStatus = dangerStatus.ConveyorBelt;
+				num = 0.06f;
+				break;
+			case "Tracks":
+				dangerStatus = dangerStatus.Tracks;
 				num = 0.06f;
 				break;
 			case "FireSpewer":
@@ -2368,7 +2381,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			Vector3 vector = new Vector3(playfieldObject.tr.position.x, playfieldObject.tr.position.y, num);
 			Danger danger = this.dangerPrefab;
-			if (dangerSize == "AnnoyedAgent" || dangerSize == "ChunkSize" || dangerSize == "ChunkSizePlus" || dangerSize == "HoleSize" || dangerSize == "ConveyorBeltSize" || dangerSize == "Varied")
+			if (dangerSize == "AnnoyedAgent" || dangerSize == "ChunkSize" || dangerSize == "ChunkSizePlus" || dangerSize == "HoleSize" || dangerSize == "ConveyorBeltSize" || dangerSize == "TrackSize" || dangerSize == "Varied")
 			{
 				danger = this.dangerBoxColliderPrefab;
 			}
@@ -2500,6 +2513,11 @@ public class SpawnerMain : MonoBehaviour
 				danger2.transform.position = conveyorBelt.noWalkZone.transform.position;
 				break;
 			}
+			case "TrackSize":
+				danger2.GetComponent<BoxCollider2D>().size = new Vector2(this.gc.loadLevel.levelSizePixels, 1.28f);
+				danger2.tr.position = new Vector2(this.gc.loadLevel.levelSizePixels / 2f, playfieldObject.tr.position.y);
+				danger2.transform.SetParent(this.gc.dangersNest.transform);
+				break;
 			case "Varied":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.tr.localScale.x, playfieldObject.tr.localScale.y);
 				break;
@@ -2521,6 +2539,16 @@ public class SpawnerMain : MonoBehaviour
 				}
 				break;
 			case "Gas":
+				danger2.dangerHate = 5;
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "BadMusic1":
+				danger2.dangerHate = 5;
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "BadMusic2":
 				danger2.dangerHate = 5;
 				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
@@ -2563,6 +2591,10 @@ public class SpawnerMain : MonoBehaviour
 				break;
 			case "FireSpewer":
 				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "Tracks":
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 50;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			}

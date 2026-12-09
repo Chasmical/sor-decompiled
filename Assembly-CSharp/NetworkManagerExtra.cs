@@ -503,19 +503,21 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					agent2.relationships.SetupRelationshipOriginal(agent);
 				}
 			}
-			agent.GetComponent<ObjectMultExtra>().NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
-			agent.GetComponent<ObjectMultExtra>().NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
-			agent.GetComponent<ObjectMultExtra>().NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
-			agent.GetComponent<ObjectMultExtra>().NetworkcurLevel = this.gc.sessionDataBig.curLevel;
-			agent.GetComponent<ObjectMultExtra>().NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
-			agent.GetComponent<ObjectMultExtra>().NetworklevelFeeling = this.gc.levelFeeling;
-			agent.GetComponent<ObjectMultExtra>().NetworklevelType = this.gc.levelType;
-			agent.GetComponent<ObjectMultExtra>().NetworkserverVersion = this.gc.version;
-			agent.GetComponent<ObjectMultExtra>().Networkpvp = this.gc.sessionDataBig.pvp;
-			agent.GetComponent<ObjectMultExtra>().NetworknotReadyToEnterLevel = true;
+			ObjectMultExtra component2 = agent.GetComponent<ObjectMultExtra>();
+			component2.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
+			component2.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
+			component2.NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
+			component2.NetworkcurLevel = this.gc.sessionDataBig.curLevel;
+			component2.NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+			component2.NetworklevelFeeling = this.gc.levelFeeling;
+			component2.NetworkcanalHoles = this.gc.canalHoles;
+			component2.NetworklevelType = this.gc.levelType;
+			component2.NetworkserverVersion = this.gc.version;
+			component2.Networkpvp = this.gc.sessionDataBig.pvp;
+			component2.NetworknotReadyToEnterLevel = true;
 			if (this.FindNumPlayers() > 4)
 			{
-				agent.GetComponent<ObjectMultExtra>().NetworkserverInitiallyFull = true;
+				component2.NetworkserverInitiallyFull = true;
 			}
 			agent.SetInvisible(true);
 			agent.statusEffects.Disappear(true);

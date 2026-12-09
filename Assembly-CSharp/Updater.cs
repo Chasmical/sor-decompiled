@@ -439,7 +439,7 @@ public class Updater : MonoBehaviour
 			try
 			{
 				objectReal2.ObjectRealOnCamera();
-				if (objectReal2.tickEndDamage > 0)
+				if (objectReal2.tickEndDamage > 0 || objectReal2.shotgunHitsThisTick)
 				{
 					objectReal2.TickEndDamage();
 				}

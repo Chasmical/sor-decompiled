@@ -7,18 +7,36 @@ public class PowerBox : ObjectReal
 {
 	private List<int> chunksAffected = new List<int>();
 
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private PlayfieldObject savedDamagerObject;
+
+	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
 		base.Awake();
 		base.Networkinteractable = true;
 		base.Networkhackable = true;
-		base.NetworkdamageThreshold = 30;
+		base.NetworkdamageThreshold = 50;
 		this.customShadow = true;
 		this.electronic = true;
 		this.animates = true;
+		this.hasUpdate = true;
 		this.pickUppable = false;
+		this.noStrikesIfHit = true;
+		this.noStrikesIfDestroyed = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		this.animateSpriteID = this.spr.GetSpriteIdByName("PowerBox");
+		this.animateSpriteID2 = this.spr.GetSpriteIdByName("PowerBox2");
 	}
 
 	public override void Interact(Agent agent)
@@ -30,13 +48,21 @@ public class PowerBox : ObjectReal
 		}
 	}
 
+	public override void InteractFar(Agent agent)
+	{
+		base.InteractFar(agent);
+		if (!base.isBroken())
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		}
+	}
+
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
 		if (this.functional)
 		{
-			base.Networkfunctional = false;
-			base.DestroyLightReal();
+			this.ShutDown();
 		}
 	}
 
@@ -65,6 +91,8 @@ public class PowerBox : ObjectReal
 			}
 			if (buttonText == "HackPowerBox")
 			{
+				this.ShutDown();
+				base.StopInteraction();
 				return;
 			}
 		}
@@ -106,26 +134,56 @@ public class PowerBox : ObjectReal
 
 	public void ShutDown()
 	{
-		this.gc.audioHandler.Play(this, "SecurityShutdown");
-		this.MakeNonFunctional(null);
-		float num = 10.24f;
-		this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y + num));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y - num));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y + num));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y - num));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y + num));
-		this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y - num));
-		for (int i = 0; i < this.chunksAffected.Count; i++)
+		if (this.functional)
 		{
-			this.gc.tileInfo.TurnOffLights(this.chunksAffected[i]);
-			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			base.Networkfunctional = false;
+			base.DestroyLightReal();
+			this.gc.audioHandler.Play(this, "SecurityShutdown");
+			this.MakeNonFunctional(null);
+			float num = 10.24f;
+			this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y + num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y - num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y + num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y - num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y + num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y - num));
+			for (int i = 0; i < this.chunksAffected.Count; i++)
 			{
-				if (this.gc.objectRealList[j].startingChunk == this.chunksAffected[i])
+				this.gc.tileInfo.TurnOffLights(this.chunksAffected[i]);
+				List<ObjectReal> objectRealList = this.gc.objectRealList;
+				for (int j = 0; j < objectRealList.Count; j++)
 				{
-					this.gc.objectRealList[j].MakeNonFunctional(null);
+					ObjectReal objectReal = objectRealList[j];
+					if (objectReal.startingChunk == this.chunksAffected[i] && objectReal.functional)
+					{
+						if (!objectReal.electronic)
+						{
+							if (!objectReal.powerBoxShutDown)
+							{
+								goto IL_02B0;
+							}
+						}
+						try
+						{
+							objectReal.MakeNonFunctional(null);
+						}
+						catch
+						{
+						}
+					}
+					IL_02B0:;
+				}
+				List<ConveyorBelt> conveyorBeltList = this.gc.conveyorBeltList;
+				for (int k = 0; k < conveyorBeltList.Count; k++)
+				{
+					ConveyorBelt conveyorBelt = conveyorBeltList[k];
+					if (conveyorBelt.startingChunk == this.chunksAffected[i] && conveyorBelt.functional)
+					{
+						conveyorBelt.TurnOff();
+					}
 				}
 			}
 		}
@@ -133,7 +191,7 @@ public class PowerBox : ObjectReal
 
 	public void AddAffectedChunk(Vector2 myPos)
 	{
-		int chunkID = this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).chunkID;
+		int chunkID = this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y)).chunkID;
 		if (!this.chunksAffected.Contains(chunkID) && chunkID != 0)
 		{
 			this.chunksAffected.Add(chunkID);
@@ -146,6 +204,47 @@ public class PowerBox : ObjectReal
 		if (damageAmount >= (float)this.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		this.ShutDown();
+		base.DestroyMe(damagerObject);
+	}
+
+	public void AnimationSequence()
+	{
+		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
+		{
+			this.animationCountdown -= Time.deltaTime;
+			if (this.animationCountdown <= 0f)
+			{
+				if (this.animationFrame == 0)
+				{
+					base.ChangeSpriteByID(this.animateSpriteID2);
+					this.animationFrame = 1;
+				}
+				else if (this.functional)
+				{
+					base.ChangeSpriteByID(this.animateSpriteID);
+					this.animationFrame = 0;
+				}
+				this.animationCountdown = 0.2f;
+			}
+		}
+	}
+
+	public override void ObjectUpdate()
+	{
+		this.AnimationSequence();
+		if (this.timer > 0f)
+		{
+			this.timer -= Time.deltaTime;
+			if (this.timer <= 0f)
+			{
+				this.DestroyMe(this.savedDamagerObject);
+			}
 		}
 	}
 

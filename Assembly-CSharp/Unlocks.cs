@@ -597,6 +597,8 @@ public class Unlocks : MonoBehaviour
 		unlock2 = this.AddUnlock(unlock);
 		unlock2.cancellations.Add("NoMelee");
 		unlock2.cancellations.Add("NoGuns");
+		unlock = new Unlock("ZombieMutator", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("RogueVision", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("Endless", "Challenge", false);

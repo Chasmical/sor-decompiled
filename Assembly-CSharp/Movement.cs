@@ -458,8 +458,8 @@ public class Movement : MonoBehaviour
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			string rel = agent.relationships.GetRel(this.agent);
-			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.objectMultExtra.hidden && (rel == "Hateful" || rel == "Annoyed" || rel == "Neutral"))
+			relStatus relCode = agent.relationships.GetRelCode(this.agent);
+			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.objectMultExtra.hidden && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral))
 			{
 				float num3 = Vector2.Distance(this.agent.tr.position, agent.tr.position);
 				if (num3 < num2)
@@ -498,7 +498,7 @@ public class Movement : MonoBehaviour
 							else if (this.myCollider.CompareTag(this.tagAgentSprite))
 							{
 								Agent agent2 = raycastHit2D.collider.transform.GetComponent<ObjectSprite>().agent;
-								if (agent2.relationships.GetRel(this.agent) != "Hateful" && this.agent != agent2 && agent2 != agent && !agent2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
+								if (agent2.relationships.GetRelCode(this.agent) != relStatus.Hostile && this.agent != agent2 && agent2 != agent && !agent2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
 								{
 									num7 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
 								}
@@ -507,7 +507,7 @@ public class Movement : MonoBehaviour
 						for (int k = 0; k < num6; k++)
 						{
 							RaycastHit2D raycastHit2D2 = this.hitsAlloc[k];
-							if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num7 && (!flag || !(rel != "Hateful")))
+							if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num7 && (!flag || relCode == relStatus.Hostile))
 							{
 								list.Add(agent);
 								agent.aimAtAngle = num4;
@@ -556,7 +556,7 @@ public class Movement : MonoBehaviour
 							else if (this.myCollider.CompareTag(this.tagAgentSprite))
 							{
 								Agent agent3 = raycastHit2D3.collider.transform.GetComponent<ObjectSprite>().agent;
-								if (agent3.relationships.GetRel(this.agent) != "Hateful" && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								if (agent3.relationships.GetRelCode(this.agent) != relStatus.Hostile && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
 								{
 									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
 								}
@@ -1361,6 +1361,14 @@ public class Movement : MonoBehaviour
 					{
 						num2 = num4;
 					}
+				}
+			}
+			else if (this.myCollider.CompareTag(this.tagAgentSprite))
+			{
+				Agent agent = raycastHit2D.collider.transform.GetComponent<ObjectSprite>().agent;
+				if (this.agent.relationships.GetRelCode(agent) != relStatus.Hostile && this.agent.agentID != agent.agentID && Vector2.Distance(vector, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = Vector2.Distance(vector, raycastHit2D.collider.transform.position);
 				}
 			}
 			else if (this.myCollider.CompareTag(this.tagDangerDetector))

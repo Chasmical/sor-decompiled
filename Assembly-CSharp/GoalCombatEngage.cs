@@ -14,8 +14,7 @@ public class GoalCombatEngage : Goal
 	{
 		base.Activate();
 		this.agent.inCombat = true;
-		this.agent.opponent = (Agent)this.battlingAgent;
-		this.agent.hasOpponent = true;
+		this.agent.SetOpponent((Agent)this.battlingAgent);
 		this.agent.combat.inMeleeRange = false;
 		this.agent.combat.advanceRetreat = 0;
 		this.agent.combat.avoidDanger = null;
@@ -25,8 +24,7 @@ public class GoalCombatEngage : Goal
 	{
 		base.Process();
 		this.agent.inCombat = true;
-		this.agent.opponent = (Agent)this.battlingAgent;
-		this.agent.hasOpponent = true;
+		this.agent.SetOpponent((Agent)this.battlingAgent);
 		if (!this.agent.hasDanger)
 		{
 			this.gc.spawnerMain.SpawnDanger(this.agent, "ReallyMinor", "Large");
@@ -41,8 +39,7 @@ public class GoalCombatEngage : Goal
 	{
 		base.Terminate();
 		this.agent.inCombat = false;
-		this.agent.opponent = null;
-		this.agent.hasOpponent = false;
+		this.agent.SetOpponent(null);
 		this.agent.combat.inMeleeRange = false;
 		this.agent.combat.NetworkinGunRange = false;
 		this.agent.combat.advanceRetreat = 0;

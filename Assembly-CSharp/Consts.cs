@@ -156,6 +156,8 @@ public class Consts
 
 	public const int penaltyDangerMajor = 100000;
 
+	public const int penaltyDangerMinor = 50;
+
 	public const int penaltyPrivateProperty = 0;
 
 	public const int offsetNormal = 0;

@@ -534,6 +534,29 @@ public class AgentHitbox : MonoBehaviour
 		this.SetupBodyStrings();
 		base.StartCoroutine(this.SpawnMaterialsLate());
 		this.SetWBSprites();
+		if (!this.gc.loadComplete)
+		{
+			base.StartCoroutine(this.PreGameAnimSet());
+		}
+	}
+
+	private IEnumerator PreGameAnimSet()
+	{
+		while (!this.gc.loadComplete)
+		{
+			this.headAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+			this.armsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+			this.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+			this.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+			this.wholeBodyAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+			yield return null;
+		}
+		this.headAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		this.armsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		this.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		this.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		yield break;
 	}
 
 	public IEnumerator SpawnMaterialsLate()

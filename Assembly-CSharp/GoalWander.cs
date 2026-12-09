@@ -26,11 +26,18 @@ public class GoalWander : Goal
 		GoalPathTo goalPathTo = new GoalPathTo();
 		if (this.agent.agentName == "Cop")
 		{
-			goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocationCop(this.agent, false);
+			if (this.agent.guardingSomething)
+			{
+				goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocationCop(this.agent, true);
+			}
+			else
+			{
+				goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocationCop(this.agent, false);
+			}
 		}
 		else
 		{
-			goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent);
+			goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 		}
 		this.myPos = goalPathTo.pathToPosition;
 		this.brain.AddSubgoal(this, goalPathTo);

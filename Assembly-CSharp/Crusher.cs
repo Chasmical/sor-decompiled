@@ -99,6 +99,7 @@ public class Crusher : ObjectReal
 		this.crusherCoilOriginalPosition = this.crusherCoil.transform.position;
 		this.crushSpeed = 12f;
 		this.hasUpdate = true;
+		this.powerBoxShutDown = true;
 	}
 
 	protected override void Start()

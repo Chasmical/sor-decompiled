@@ -131,16 +131,9 @@ public class AlarmButton : ObjectReal
 			if (causerAgent.isPlayer != 0)
 			{
 				bool flag = false;
-				if (causerAgent.isPlayer != 0)
+				if (causerAgent.hasProtector)
 				{
-					for (int i = 0; i < this.gc.agentList.Count; i++)
-					{
-						Agent agent = this.gc.agentList[i];
-						if (agent.hasEmployer && agent.employer == causerAgent)
-						{
-							flag = true;
-						}
-					}
+					flag = true;
 				}
 				if (flag)
 				{
@@ -238,9 +231,17 @@ public class AlarmButton : ObjectReal
 		base.DamagedObject(damagerObject, damageAmount);
 		if (damageAmount >= (float)this.damageThreshold)
 		{
-			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
 			this.DestroyMe(damagerObject);
 		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
+		}
+		base.DestroyMe(damagerObject);
 	}
 
 	private void UNetVersion()

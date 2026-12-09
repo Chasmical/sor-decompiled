@@ -26,7 +26,7 @@ public class GoalSearch : Goal
 		int num = 0;
 		do
 		{
-			goalPathTo2.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent);
+			goalPathTo2.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 			num++;
 		}
 		while (Vector2.Distance(goalPathTo2.pathToPosition, goalPathTo.pathToPosition) < 6f && num < 10);
@@ -35,7 +35,7 @@ public class GoalSearch : Goal
 		num = 0;
 		do
 		{
-			goalPathTo3.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent);
+			goalPathTo3.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 			num++;
 		}
 		while (Vector2.Distance(goalPathTo3.pathToPosition, goalPathTo.pathToPosition) < 6f && Vector2.Distance(goalPathTo3.pathToPosition, goalPathTo2.pathToPosition) < 6f && num < 10);

@@ -621,7 +621,7 @@ public class CharacterSelect : MonoBehaviour
 		this.bigSlotText[2] = this.bigSlot[2].Find("Text").GetComponent<Text>();
 		this.bigSlotText[3] = this.bigSlot[3].Find("Text").GetComponent<Text>();
 		this.blocker2 = base.transform.Find("Blocker2").gameObject;
-		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			for (int i = 0; i < 4; i++)
 			{

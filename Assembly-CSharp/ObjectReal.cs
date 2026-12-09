@@ -208,6 +208,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool isMovieScreen;
 
+	public bool powerBoxShutDown;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -225,6 +227,8 @@ public class ObjectReal : PlayfieldObject
 	public Quest useForQuest;
 
 	public bool noStrikesIfDestroyed;
+
+	public bool noStrikesIfHit;
 
 	public bool cantBeDestroyed;
 
@@ -1767,7 +1771,10 @@ public class ObjectReal : PlayfieldObject
 	{
 		do
 		{
-			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+			if (this.interactingAgent != null)
+			{
+				this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+			}
 			yield return new WaitForSeconds(0.4f);
 		}
 		while (this.interactingAgent != null);
@@ -2018,6 +2025,10 @@ public class ObjectReal : PlayfieldObject
 		if (!this.destroying && !this.destroyed)
 		{
 			this.gc.spawnerMain.SpawnTalkText(this, this.gc.nameDB.GetName(myMessage, "Dialogue"), false);
+			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			{
+				this.objectMultObject.CallRpcSayDialogueObject(myMessage, false);
+			}
 		}
 	}
 
