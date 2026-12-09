@@ -1125,7 +1125,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			agent.justHitByAgent = agent2;
+			agent.SetJustHitByAgent(agent2);
 			agent.justHitByAgent2 = agent2;
 			agent.lastHitByAgent = agent2;
 			if (!agent2.inhuman && !agent.inhuman)

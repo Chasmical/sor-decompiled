@@ -11,6 +11,7 @@ public class GoalWalkToExit : Goal
 	public GoalWalkToExit()
 	{
 		this.goalName = "WalkToExit";
+		this.goalCode = goalType.WalkToExit;
 	}
 
 	public override void Activate()
@@ -33,7 +34,7 @@ public class GoalWalkToExit : Goal
 		}
 		if (Vector2.Distance(this.agent.tr.position, this.myFinalDestPosition) <= 0.64f)
 		{
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 			this.agent.reachedExit = true;
 			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
 			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");
@@ -44,7 +45,7 @@ public class GoalWalkToExit : Goal
 		}
 		else if (this.agent.pathing == 2)
 		{
-			this.goalState = "Failed";
+			base.SetGoalState("Failed");
 		}
 	}
 

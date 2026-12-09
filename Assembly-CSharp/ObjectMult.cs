@@ -1330,7 +1330,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			Debug.Log(string.Concat(new object[] { this.agent, " - ", component, " - " }));
-			component.justHitByAgent = this.agent;
+			component.SetJustHitByAgent(this.agent);
 			component.justHitByAgent2 = this.agent;
 			component.lastHitByAgent = this.agent;
 			component.tr.position = otherAgentPos;
@@ -1360,7 +1360,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			Debug.Log(string.Concat(new object[] { this.agent, " - ", component, " - " }));
-			component.justHitByAgent = this.agent;
+			component.SetJustHitByAgent(this.agent);
 			component.justHitByAgent2 = this.agent;
 			component.lastHitByAgent = this.agent;
 			component.tr.position = otherAgentPos;
@@ -1485,7 +1485,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.Log(string.Concat(new object[] { "CmdBulletHitAgent ", bulletNetID, " - ", bullet }));
 			if (bullet != null)
 			{
-				component.justHitByAgent = this.agent;
+				component.SetJustHitByAgent(this.agent);
 				component.justHitByAgent2 = this.agent;
 				component.lastHitByAgent = this.agent;
 				component.tr.position = otherAgentPos;
@@ -1523,7 +1523,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 			}
 			Debug.Log(string.Concat(new object[] { "CmdBulletHitAgentTickEnd ", bulletNetID, " - ", bullet }));
-			component.justHitByAgent = this.agent;
+			component.SetJustHitByAgent(this.agent);
 			component.justHitByAgent2 = this.agent;
 			component.lastHitByAgent = this.agent;
 			component.tr.position = otherAgentPos;
@@ -3318,7 +3318,7 @@ public class ObjectMult : NetworkBehaviour
 			if (playfieldObject.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)playfieldObject;
-				agent.justHitByAgent = this.agent;
+				agent.SetJustHitByAgent(this.agent);
 				agent.justHitByAgent2 = this.agent;
 				agent.lastHitByAgent = this.agent;
 			}
@@ -3376,7 +3376,7 @@ public class ObjectMult : NetworkBehaviour
 			if (playfieldObject.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)playfieldObject;
-				agent.justHitByAgent = this.agent;
+				agent.SetJustHitByAgent(this.agent);
 				agent.justHitByAgent2 = this.agent;
 				agent.lastHitByAgent = this.agent;
 				agent.tr.position = otherObjectPos;
@@ -4499,7 +4499,7 @@ public class ObjectMult : NetworkBehaviour
 			if (gameObject2 != null)
 			{
 				Agent component2 = gameObject2.GetComponent<Agent>();
-				component.justHitByAgent = component2;
+				component.SetJustHitByAgent(component2);
 				component.justHitByAgent2 = component2;
 				component.lastHitByAgent = component2;
 			}
@@ -4838,7 +4838,7 @@ public class ObjectMult : NetworkBehaviour
 			if (gameObject != null)
 			{
 				agent = gameObject.GetComponent<Agent>();
-				this.agent.justHitByAgent = agent;
+				this.agent.SetJustHitByAgent(agent);
 				this.agent.justHitByAgent2 = agent;
 				this.agent.lastHitByAgent = agent;
 			}
@@ -4851,7 +4851,7 @@ public class ObjectMult : NetworkBehaviour
 	{
 		Agent component = NetworkServer.FindLocalObject(agentID).GetComponent<Agent>();
 		Agent agent = this.agent;
-		component.justHitByAgent = agent;
+		component.SetJustHitByAgent(agent);
 		component.justHitByAgent2 = agent;
 		component.lastHitByAgent = agent;
 		component.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID, dontPrevent);
@@ -5546,7 +5546,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.lightReal.gameObject.SetActive(true);
 			}
-			this.agent.justHitByAgent = this.gc.dummyAgent;
+			this.agent.SetJustHitByAgent(this.gc.dummyAgent);
 			if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "Sleep")
 			{
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
@@ -9875,18 +9875,18 @@ public class ObjectMult : NetworkBehaviour
 						this.previousEmployerID = this.employerID;
 						if (this.employerID == NetworkInstanceId.Invalid)
 						{
-							this.agent.employer = null;
+							this.agent.SetEmployer(null);
 						}
 						else
 						{
 							GameObject gameObject2 = ClientScene.FindLocalObject(this.employerID);
 							if (gameObject2 != null)
 							{
-								this.agent.employer = gameObject2.GetComponent<Agent>();
+								this.agent.SetEmployer(gameObject2.GetComponent<Agent>());
 							}
 							else
 							{
-								this.agent.employer = null;
+								this.agent.SetEmployer(null);
 							}
 						}
 					}
@@ -9895,18 +9895,18 @@ public class ObjectMult : NetworkBehaviour
 						this.previousFollowingID = this.followingID;
 						if (this.followingID == NetworkInstanceId.Invalid)
 						{
-							this.agent.following = null;
+							this.agent.SetFollowing(null);
 						}
 						else
 						{
 							GameObject gameObject3 = ClientScene.FindLocalObject(this.followingID);
 							if (gameObject3 != null)
 							{
-								this.agent.following = gameObject3.GetComponent<Agent>();
+								this.agent.SetFollowing(gameObject3.GetComponent<Agent>());
 							}
 							else
 							{
-								this.agent.following = null;
+								this.agent.SetFollowing(null);
 							}
 						}
 					}

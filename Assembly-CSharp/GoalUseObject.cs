@@ -21,7 +21,7 @@ public class GoalUseObject : Goal
 	{
 		base.Process();
 		this.objectReal.NPCUseObject(this.agent, this.extraObject);
-		this.goalState = "Completed";
+		base.SetGoalState("Completed");
 	}
 
 	public override void Terminate()

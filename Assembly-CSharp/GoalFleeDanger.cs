@@ -13,6 +13,7 @@ public class GoalFleeDanger : Goal
 	public GoalFleeDanger()
 	{
 		this.goalName = "FleeDanger";
+		this.goalCode = goalType.FleeDanger;
 	}
 
 	public override void Activate()

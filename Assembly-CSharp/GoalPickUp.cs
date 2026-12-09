@@ -19,7 +19,7 @@ public class GoalPickUp : Goal
 	{
 		base.Process();
 		this.item.Interact(this.agent);
-		this.goalState = "Completed";
+		base.SetGoalState("Completed");
 	}
 
 	public override void Terminate()

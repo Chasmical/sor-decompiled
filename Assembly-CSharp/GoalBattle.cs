@@ -16,6 +16,7 @@ public class GoalBattle : Goal
 	public GoalBattle()
 	{
 		this.goalName = "Battle";
+		this.goalCode = goalType.Battle;
 	}
 
 	public override void Activate()

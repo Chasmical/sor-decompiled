@@ -7,6 +7,7 @@ public class GoalGuard : Goal
 	public GoalGuard()
 	{
 		this.goalName = "Guard";
+		this.goalCode = goalType.Guard;
 	}
 
 	public override void Activate()

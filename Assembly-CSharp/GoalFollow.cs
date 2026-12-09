@@ -11,6 +11,7 @@ public class GoalFollow : Goal
 	public GoalFollow()
 	{
 		this.goalName = "Follow";
+		this.goalCode = goalType.Follow;
 	}
 
 	public override void Activate()

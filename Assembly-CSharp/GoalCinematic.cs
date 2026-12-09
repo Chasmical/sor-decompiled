@@ -6,6 +6,7 @@ public class GoalCinematic : Goal
 	public GoalCinematic()
 	{
 		this.goalName = "Cinematic";
+		this.goalCode = goalType.Cinematic;
 	}
 
 	public override void Activate()

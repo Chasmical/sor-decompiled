@@ -21,7 +21,7 @@ public class GoalRotateToPosition : Goal
 		base.Process();
 		this.agent.turning = true;
 		this.agent.movement.RotateToPosition(this.pos);
-		this.goalState = "Completed";
+		base.SetGoalState("Completed");
 	}
 
 	public override void Terminate()

@@ -68,6 +68,8 @@ public class Agent : PlayfieldObject
 
 	public Animator agentSpriteAnimator;
 
+	public goalType mostRecentGoalCode;
+
 	[SyncVar]
 	public string playerUniqueID;
 
@@ -834,6 +836,8 @@ public class Agent : PlayfieldObject
 
 	public TileData curTileData;
 
+	public goalType testGoal;
+
 	private int teleportQuestNum;
 
 	private int teleportFailTries;
@@ -841,6 +845,20 @@ public class Agent : PlayfieldObject
 	private bool teleportToOptionalQuest;
 
 	public bool suiciding;
+
+	public bool hasEmployer;
+
+	public bool hasPreviousEmployer;
+
+	public bool hasFormerEmployer;
+
+	public bool hasJustHitByAgent;
+
+	public bool hasGettingArrestedByAgent;
+
+	public bool hasGettingBitByAgent;
+
+	public bool hasFollowing;
 
 	public bool checkUseWithItemsAgain;
 
@@ -881,6 +899,7 @@ public class Agent : PlayfieldObject
 		this.zombified = false;
 		this.Networkdisappeared = false;
 		this.mostRecentGoal = string.Empty;
+		this.mostRecentGoalCode = goalType.None;
 		this.NetworkmostRecentGoalByte = 0;
 		this.previousMostRecentGoalByte = 0;
 		this.job = string.Empty;
@@ -1411,15 +1430,15 @@ public class Agent : PlayfieldObject
 		{
 			component.gameObject.SetActive(false);
 		}
-		if (this.isPlayer > 0)
-		{
-			base.StartCoroutine(this.GetJustHitByAgentWhenPossible());
-		}
-		this.justHitByAgent = this.gc.dummyAgent;
+		base.StartCoroutine(this.GetJustHitByAgentWhenPossible());
+		this.SetGettingArrestedByAgent(null);
+		this.SetGettingBitByAgent(null);
+		this.SetEmployer(null);
+		this.SetPreviousEmployer(null);
+		this.SetFormerEmployer(null);
 		this.interest = null;
 		this.patrolPointInterest = null;
 		this.danger = null;
-		this.employer = null;
 		this.curQuest = null;
 		this.questGiverQuest = null;
 		this.questEnderQuest = null;
@@ -1582,11 +1601,11 @@ public class Agent : PlayfieldObject
 
 	private IEnumerator GetJustHitByAgentWhenPossible()
 	{
-		while (GameObject.Find("DummyAgent") == null)
+		while (this.gc.dummyAgent == null)
 		{
 			yield return null;
 		}
-		this.justHitByAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
+		this.SetJustHitByAgent(this.gc.dummyAgent);
 		yield break;
 	}
 
@@ -5535,6 +5554,105 @@ public class Agent : PlayfieldObject
 			this.Suicide();
 		}
 		yield break;
+	}
+
+	public void SetEmployer(Agent myEmployer)
+	{
+		if (myEmployer == null)
+		{
+			this.hasEmployer = false;
+		}
+		else
+		{
+			this.hasEmployer = true;
+		}
+		this.employer = myEmployer;
+	}
+
+	public void SetPreviousEmployer(Agent myPreviousEmployer)
+	{
+		if (myPreviousEmployer == null)
+		{
+			this.hasPreviousEmployer = false;
+		}
+		else
+		{
+			this.hasPreviousEmployer = true;
+		}
+		this.previousEmployer = myPreviousEmployer;
+	}
+
+	public void SetFormerEmployer(Agent myFormerEmployer)
+	{
+		if (myFormerEmployer == null)
+		{
+			this.hasFormerEmployer = false;
+		}
+		else
+		{
+			this.hasFormerEmployer = true;
+		}
+		this.formerEmployer = myFormerEmployer;
+	}
+
+	public void SetJustHitByAgent(Agent myJustHitByAgent)
+	{
+		if (myJustHitByAgent == null)
+		{
+			this.hasJustHitByAgent = false;
+			myJustHitByAgent = this.gc.dummyAgent;
+		}
+		else
+		{
+			if (myJustHitByAgent == this.gc.dummyAgent)
+			{
+				this.hasJustHitByAgent = false;
+			}
+			else
+			{
+				this.hasJustHitByAgent = true;
+			}
+			this.justHitByAgent = myJustHitByAgent;
+		}
+	}
+
+	public void SetGettingArrestedByAgent(Agent myGettingArrestedByAgent)
+	{
+		if (myGettingArrestedByAgent == null)
+		{
+			this.hasGettingArrestedByAgent = false;
+		}
+		else
+		{
+			this.hasGettingArrestedByAgent = true;
+		}
+		this.gettingArrestedByAgent = myGettingArrestedByAgent;
+	}
+
+	public void SetGettingBitByAgent(Agent myGettingBitByAgent)
+	{
+		if (myGettingBitByAgent == null)
+		{
+			this.hasGettingBitByAgent = false;
+		}
+		else
+		{
+			this.hasGettingBitByAgent = true;
+		}
+		this.objectMult.gettingBitByAgent = myGettingBitByAgent;
+	}
+
+	public void SetFollowing(Agent myFollowing)
+	{
+		if (myFollowing == null)
+		{
+			this.hasFollowing = false;
+		}
+		else
+		{
+			this.hasFollowing = true;
+		}
+		this.following = myFollowing;
 	}
 
 	public bool AgentOnCamera()

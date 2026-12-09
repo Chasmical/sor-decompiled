@@ -30,11 +30,11 @@ public class GoalPathToAgent : Goal
 		}
 		if (Vector2.Distance(this.agent.tr.position, this.pathToAgent.tr.position) <= 0.32f)
 		{
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 		}
 		else if (this.agent.pathing == 2)
 		{
-			this.goalState = "Failed";
+			base.SetGoalState("Failed");
 		}
 	}
 

@@ -8,6 +8,7 @@ public class GoalWaitForDangerEnd : Goal
 	public GoalWaitForDangerEnd()
 	{
 		this.goalName = "WaitForDangerEnd";
+		this.goalCode = goalType.WaitForDangerEnd;
 	}
 
 	public override void Activate()

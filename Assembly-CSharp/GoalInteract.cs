@@ -8,6 +8,7 @@ public class GoalInteract : Goal
 	public GoalInteract()
 	{
 		this.goalName = "Interact";
+		this.goalCode = goalType.Interact;
 	}
 
 	public override void Activate()

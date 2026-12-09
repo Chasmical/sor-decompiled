@@ -17,7 +17,7 @@ public class GoalRotate180 : Goal
 	{
 		base.Process();
 		this.agent.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 180f);
-		this.goalState = "Completed";
+		base.SetGoalState("Completed");
 	}
 
 	public override void Terminate()

@@ -115,7 +115,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 				}
 				agent.movement.KnockBackBullet(this.myBullet.go, 7f, false, this.myBullet);
-				agent.justHitByAgent = this.myBullet.agent;
+				agent.SetJustHitByAgent(this.myBullet.agent);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
 			}
@@ -340,7 +340,7 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.tileInfo.DirtyWalls();
 				}
 				agent.movement.KnockBackBullet(this.myBullet.go, 200f, false, this.myBullet);
-				agent.justHitByAgent = this.myBullet.agent;
+				agent.SetJustHitByAgent(this.myBullet.agent);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
 				if (!this.myBullet.agent.inhuman && !agent.inhuman)

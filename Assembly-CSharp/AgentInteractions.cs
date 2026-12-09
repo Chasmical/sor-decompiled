@@ -1461,7 +1461,7 @@ public class AgentInteractions
 		{
 			agent.job = "Follow";
 			agent.jobBig = string.Empty;
-			agent.following = interactingAgent;
+			agent.SetFollowing(interactingAgent);
 			agent.SayDialogue("FollowMeResponse");
 			agent.gc.audioHandler.Play(agent, "AgentOK");
 		}
@@ -1842,7 +1842,7 @@ public class AgentInteractions
 			for (int i = 0; i < agent.gc.agentList.Count; i++)
 			{
 				Agent agent2 = agent.gc.agentList[i];
-				if ((agent2.isPlayer > 0 || agent2.employer != null) && agent.relationships.GetRel(agent2) != "Hateful")
+				if ((agent2.isPlayer > 0 || agent2.employer.agentID != agent.gc.dummyAgent.agentID) && agent.relationships.GetRel(agent2) != "Hateful")
 				{
 					agent2.statusEffects.AddStatusEffect("AboveTheLaw");
 					if (agent2 != interactingAgent)
@@ -2084,8 +2084,8 @@ public class AgentInteractions
 		agent.relationships.LeaveParty(otherAgent);
 		agent.job = string.Empty;
 		agent.jobBig = string.Empty;
-		agent.following = null;
-		agent.employer = null;
+		agent.SetFollowing(null);
+		agent.SetEmployer(null);
 		agent.SetTraversable(string.Empty);
 		agent.killsForEmployer = 0;
 	}
@@ -2410,8 +2410,8 @@ public class AgentInteractions
 	{
 		agent.job = string.Empty;
 		agent.jobBig = string.Empty;
-		agent.following = null;
-		agent.employer = null;
+		agent.SetFollowing(null);
+		agent.SetEmployer(null);
 		agent.SetTraversable(string.Empty);
 		agent.formerSlaveOwner = agent.slaveOwners[0];
 		if (!agent.formerSlaveOwners.Contains(agent.slaveOwners[0]))
@@ -2804,21 +2804,21 @@ public class AgentInteractions
 				agent.deathKiller = agent.gettingArrestedByAgent.agentName;
 				agent.statusEffects.ChangeHealth(-200f);
 				agent.gettingArrestedByAgent.arrestingAgent = null;
-				agent.gettingArrestedByAgent = null;
+				agent.SetGettingArrestedByAgent(null);
 				agent.agentHitboxScript.SetWBSprites();
 				agent.StopInteraction();
 			}
 			else
 			{
 				agent.gettingArrestedByAgent.arrestingAgent = null;
-				agent.gettingArrestedByAgent = null;
+				agent.SetGettingArrestedByAgent(null);
 				agent.StopInteraction();
 			}
 		}
 		else
 		{
 			agent.gettingArrestedByAgent.arrestingAgent = null;
-			agent.gettingArrestedByAgent = null;
+			agent.SetGettingArrestedByAgent(null);
 			agent.StopInteraction();
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "ArrestAgent");
 		}
@@ -2830,9 +2830,9 @@ public class AgentInteractions
 		{
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "CancelArrest");
 		}
-		agent.justHitByAgent = agent.gettingArrestedByAgent;
+		agent.SetJustHitByAgent(agent.gettingArrestedByAgent);
 		agent.gettingArrestedByAgent.arrestingAgent = null;
-		agent.gettingArrestedByAgent = null;
+		agent.SetGettingArrestedByAgent(null);
 	}
 
 	public void EnslaveAgent(Agent agent)
@@ -2873,7 +2873,7 @@ public class AgentInteractions
 		else
 		{
 			agent.gettingArrestedByAgent.arrestingAgent = null;
-			agent.gettingArrestedByAgent = null;
+			agent.SetGettingArrestedByAgent(null);
 			agent.StopInteraction();
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "EnslaveAgent");
 		}
@@ -2885,9 +2885,9 @@ public class AgentInteractions
 		{
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "CancelEnslave");
 		}
-		agent.justHitByAgent = agent.gettingArrestedByAgent;
+		agent.SetJustHitByAgent(agent.gettingArrestedByAgent);
 		agent.gettingArrestedByAgent.arrestingAgent = null;
-		agent.gettingArrestedByAgent = null;
+		agent.SetGettingArrestedByAgent(null);
 	}
 
 	public void MutinousTimer(Agent agent)

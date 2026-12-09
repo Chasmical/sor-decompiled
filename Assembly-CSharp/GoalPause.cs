@@ -21,7 +21,7 @@ public class GoalPause : Goal
 		base.Process();
 		if (this.agent.pause <= 0f)
 		{
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 		}
 	}
 

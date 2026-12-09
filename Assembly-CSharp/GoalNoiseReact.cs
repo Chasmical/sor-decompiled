@@ -20,6 +20,7 @@ public class GoalNoiseReact : Goal
 	public GoalNoiseReact()
 	{
 		this.goalName = "NoiseReact";
+		this.goalCode = goalType.NoiseReact;
 	}
 
 	public override void Activate()

@@ -28,7 +28,7 @@ public class GoalPathTo : Goal
 		}
 		if (Vector2.Distance(this.agent.tr.position, this.pathToPosition) <= 0.64f)
 		{
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 			if (this.agent.wanderFarDest != Vector3.zero && Vector2.Distance(this.agent.tr.position, this.agent.wanderFarDest) <= 0.64f)
 			{
 				this.agent.wanderFarDest = Vector3.zero;
@@ -36,7 +36,7 @@ public class GoalPathTo : Goal
 		}
 		else if (this.agent.pathing == 2)
 		{
-			this.goalState = "Failed";
+			base.SetGoalState("Failed");
 		}
 	}
 

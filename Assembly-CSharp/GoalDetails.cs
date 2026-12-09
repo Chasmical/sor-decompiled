@@ -40,9 +40,9 @@ public class GoalDetails : MonoBehaviour
 			}
 			if (flag)
 			{
-				this.agent.employer = null;
+				this.agent.SetEmployer(null);
 				this.agent.SetTraversable(string.Empty);
-				this.agent.following = null;
+				this.agent.SetFollowing(null);
 			}
 		}
 	}

@@ -15,6 +15,7 @@ public class GoalInvestigate : Goal
 	public GoalInvestigate()
 	{
 		this.goalName = "Investigate";
+		this.goalCode = goalType.Investigate;
 		this.baseGoal = true;
 	}
 
@@ -86,7 +87,7 @@ public class GoalInvestigate : Goal
 		if (this.agent.investigation == 3 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) <= 0.64f)
 		{
 			this.agent.investigation = 4;
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
 			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");
 			this.agent.GetComponent<CircleCollider2D>().enabled = false;

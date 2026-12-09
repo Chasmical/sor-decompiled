@@ -6,6 +6,7 @@ public class GoalDoNothing : Goal
 	public GoalDoNothing()
 	{
 		this.goalName = "DoNothing";
+		this.goalCode = goalType.DoNothing;
 	}
 
 	public override void Activate()

@@ -9,6 +9,7 @@ public class GoalWander : Goal
 	public GoalWander()
 	{
 		this.goalName = "Wander";
+		this.goalCode = goalType.Wander;
 	}
 
 	public override void Activate()

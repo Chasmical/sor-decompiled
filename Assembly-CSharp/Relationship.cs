@@ -10,6 +10,10 @@ public class Relationship
 
 	public string initialRelType;
 
+	public relStatus relTypeCode;
+
+	public relStatus initialRelTypeCode;
+
 	public string relBeforeRage;
 
 	public float relHate;
@@ -85,6 +89,66 @@ public class Relationship
 				return this.hasLOS;
 			}
 			return this.hasLOS360;
+		}
+	}
+
+	public void SetRelType(string myRelType)
+	{
+		this.relType = myRelType;
+		string text = this.relType;
+		switch (text)
+		{
+		case "Neutral":
+			this.relTypeCode = relStatus.Neutral;
+			break;
+		case "Aligned":
+			this.relTypeCode = relStatus.Aligned;
+			break;
+		case "Loyal":
+			this.relTypeCode = relStatus.Loyal;
+			break;
+		case "Friendly":
+			this.relTypeCode = relStatus.Friendly;
+			break;
+		case "Annoyed":
+			this.relTypeCode = relStatus.Annoyed;
+			break;
+		case "Hostile":
+			this.relTypeCode = relStatus.Hostile;
+			break;
+		case "Submissive":
+			this.relTypeCode = relStatus.Submissive;
+			break;
+		}
+	}
+
+	public void SetInitialRelType(string myRelType)
+	{
+		this.initialRelType = myRelType;
+		string text = this.initialRelType;
+		switch (text)
+		{
+		case "Neutral":
+			this.initialRelTypeCode = relStatus.Neutral;
+			break;
+		case "Aligned":
+			this.initialRelTypeCode = relStatus.Aligned;
+			break;
+		case "Loyal":
+			this.initialRelTypeCode = relStatus.Loyal;
+			break;
+		case "Friendly":
+			this.initialRelTypeCode = relStatus.Friendly;
+			break;
+		case "Annoyed":
+			this.initialRelTypeCode = relStatus.Annoyed;
+			break;
+		case "Hostile":
+			this.initialRelTypeCode = relStatus.Hostile;
+			break;
+		case "Submissive":
+			this.initialRelTypeCode = relStatus.Submissive;
+			break;
 		}
 	}
 }

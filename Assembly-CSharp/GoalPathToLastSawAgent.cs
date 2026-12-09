@@ -39,11 +39,11 @@ public class GoalPathToLastSawAgent : Goal
 		}
 		if (Vector2.Distance(this.agent.tr.position, this.rel.lastSawPosition) <= 0.96f)
 		{
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 		}
 		else if (this.agent.pathing == 2)
 		{
-			this.goalState = "Failed";
+			base.SetGoalState("Failed");
 		}
 		if (this.agent.pathing == 1 && this.rel.HasLOS(string.Empty))
 		{

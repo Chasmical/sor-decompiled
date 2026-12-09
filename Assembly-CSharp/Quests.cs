@@ -2322,9 +2322,9 @@ public class Quests : MonoBehaviour
 				}
 				agent.relationships.JoinParty(myQuest.player);
 				agent.job = "Follow";
-				agent.employer = myQuest.player;
+				agent.SetEmployer(myQuest.player);
 				agent.SetTraversable(string.Empty);
-				agent.following = myQuest.player;
+				agent.SetFollowing(myQuest.player);
 				agent.prisonEscape = 0;
 			}
 			if (myQuest.questType == "Rescue" || myQuest.questType == "FreeSlave")
@@ -2377,9 +2377,9 @@ public class Quests : MonoBehaviour
 			}
 			agent.relationships.JoinParty(myQuest.player);
 			agent.job = "Follow";
-			agent.employer = myQuest.player;
+			agent.SetEmployer(myQuest.player);
 			agent.SetTraversable(string.Empty);
-			agent.following = myQuest.player;
+			agent.SetFollowing(myQuest.player);
 			agent.prisonEscape = 0;
 		}
 		if (myQuest.questType == "Rescue" || myQuest.questType == "FreeSlave")
@@ -2505,8 +2505,8 @@ public class Quests : MonoBehaviour
 				agent.relationships.LeaveParty(myAgent);
 				agent.job = string.Empty;
 				agent.jobBig = string.Empty;
-				agent.following = null;
-				agent.employer = null;
+				agent.SetFollowing(null);
+				agent.SetEmployer(null);
 				agent.SetTraversable(string.Empty);
 				agent.prisonEscape = 0;
 				agent.defaultGoal = "Idle";
@@ -3462,9 +3462,9 @@ public class Quests : MonoBehaviour
 					quest.tookRetrieveTarget = true;
 					agent.relationships.JoinParty(agent3);
 					agent.job = "Follow";
-					agent.employer = agent3;
+					agent.SetEmployer(agent3);
 					agent.SetTraversable(string.Empty);
-					agent.following = agent3;
+					agent.SetFollowing(agent3);
 					if (quest.questGiver == null)
 					{
 						agent.SayDialogue("RescueStart", true);

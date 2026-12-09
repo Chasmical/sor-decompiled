@@ -19,7 +19,7 @@ public class GoalRotate : Goal
 	{
 		base.Process();
 		this.agent.movement.RotateToAngleTransform(this.rotateAngle);
-		this.goalState = "Completed";
+		base.SetGoalState("Completed");
 	}
 
 	public override void Terminate()

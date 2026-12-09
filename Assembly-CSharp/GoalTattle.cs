@@ -10,6 +10,7 @@ public class GoalTattle : Goal
 	public GoalTattle()
 	{
 		this.goalName = "Tattle";
+		this.goalCode = goalType.Tattle;
 	}
 
 	public override void Activate()
@@ -31,12 +32,12 @@ public class GoalTattle : Goal
 		this.brain.ReactivateIfFailed(this);
 		if (this.alarmButton.switchOn)
 		{
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 			this.agent.tattledOnAgents.Add(this.fleeingAgent);
 		}
 		else if (this.alarmButton.destroyed)
 		{
-			this.goalState = "Failed";
+			base.SetGoalState("Failed");
 		}
 	}
 

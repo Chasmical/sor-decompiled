@@ -661,19 +661,19 @@ public class SessionData : MonoBehaviour
 		}
 		if (this.employerNum[playerNum] == 1)
 		{
-			myAgent.employer = gameController.playerAgent;
+			myAgent.SetEmployer(gameController.playerAgent);
 		}
 		else if (this.employerNum[playerNum] == 2)
 		{
-			myAgent.employer = gameController.playerAgent2;
+			myAgent.SetEmployer(gameController.playerAgent2);
 		}
 		else if (this.employerNum[playerNum] == 3)
 		{
-			myAgent.employer = gameController.playerAgent3;
+			myAgent.SetEmployer(gameController.playerAgent3);
 		}
 		else if (this.employerNum[playerNum] == 4)
 		{
-			myAgent.employer = gameController.playerAgent4;
+			myAgent.SetEmployer(gameController.playerAgent4);
 		}
 		if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 		{

@@ -25,7 +25,7 @@ public class GoalRotateToObject : Goal
 		catch
 		{
 		}
-		this.goalState = "Completed";
+		base.SetGoalState("Completed");
 	}
 
 	public override void Terminate()

@@ -11,6 +11,7 @@ public class GoalRobotFollow : Goal
 	public GoalRobotFollow()
 	{
 		this.goalName = "RobotFollow";
+		this.goalCode = goalType.RobotFollow;
 	}
 
 	public override void Activate()

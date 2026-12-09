@@ -10,6 +10,7 @@ public class GoalPatrol : Goal
 	public GoalPatrol()
 	{
 		this.goalName = "Patrol";
+		this.goalCode = goalType.Patrol;
 	}
 
 	public override void Activate()

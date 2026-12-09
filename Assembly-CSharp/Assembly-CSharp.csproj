@@ -265,7 +265,9 @@
     <Compile Include="GoalSearch.cs" />
     <Compile Include="GoalSleep.cs" />
     <Compile Include="GoalSleepReal.cs" />
+    <Compile Include="goalStatus.cs" />
     <Compile Include="GoalTattle.cs" />
+    <Compile Include="goalType.cs" />
     <Compile Include="GoalUseObject.cs" />
     <Compile Include="GoalWaitForDangerEnd.cs" />
     <Compile Include="GoalWalkToExit.cs" />
@@ -605,6 +607,7 @@
     <Compile Include="Refrigerator.cs" />
     <Compile Include="Relationship.cs" />
     <Compile Include="Relationships.cs" />
+    <Compile Include="relStatus.cs" />
     <Compile Include="Rewired\Data\UserDataStore_PlayerPrefs.cs" />
     <Compile Include="Rewired\Demos\Bullet.cs" />
     <Compile Include="Rewired\Demos\ControlMapperDemoMessage.cs" />

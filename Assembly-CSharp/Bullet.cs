@@ -994,7 +994,7 @@ public class Bullet : PlayfieldObject
 			{
 				agent.movement.KnockBackBullet(this.go, 15f, false, this);
 				agent.relationships.AddRelHate(this.agent, 5);
-				agent.justHitByAgent = this.agent;
+				agent.SetJustHitByAgent(this.agent);
 				agent.justHitByAgent2 = this.agent;
 				agent.lastHitByAgent = this.agent;
 			}

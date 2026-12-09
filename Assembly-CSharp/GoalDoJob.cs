@@ -15,6 +15,7 @@ public class GoalDoJob : Goal
 	public GoalDoJob()
 	{
 		this.goalName = "DoJob";
+		this.goalCode = goalType.DoJob;
 	}
 
 	public override void Activate()

@@ -33,11 +33,11 @@ public class GoalGoGet : Goal
 		{
 			if (this.agent.inventory.InvItemList.Contains(this.invItem))
 			{
-				this.goalState = "Completed";
+				base.SetGoalState("Completed");
 			}
 			else
 			{
-				this.goalState = "Failed";
+				base.SetGoalState("Failed");
 			}
 		}
 	}

@@ -9,6 +9,7 @@ public class GoalWanderInOwnedProperty : Goal
 	public GoalWanderInOwnedProperty()
 	{
 		this.goalName = "WanderInOwnedProperty";
+		this.goalCode = goalType.WanderInOwnedProperty;
 	}
 
 	public override void Activate()

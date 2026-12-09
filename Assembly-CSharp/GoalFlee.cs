@@ -9,6 +9,7 @@ public class GoalFlee : Goal
 	public GoalFlee()
 	{
 		this.goalName = "Flee";
+		this.goalCode = goalType.Flee;
 	}
 
 	public override void Activate()

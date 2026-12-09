@@ -23,7 +23,7 @@ public class Brain : MonoBehaviour
 	{
 		if (goal.SubGoals.Count != 0)
 		{
-			if (goal.SubGoals[0].goalState == "Failed" || goal.SubGoals[0].goalState == "Completed")
+			if (goal.SubGoals[0].goalStateCode == goalStatus.Failed || goal.SubGoals[0].goalStateCode == goalStatus.Completed)
 			{
 				goal.SubGoals[0].Terminate();
 				this.RemoveSubgoal(goal, goal.SubGoals[0]);
@@ -39,10 +39,12 @@ public class Brain : MonoBehaviour
 			{
 			}
 			goal.goalState = "Completed";
+			goal.goalStateCode = goalStatus.Completed;
 		}
 		else
 		{
 			goal.goalState = "Active";
+			goal.goalStateCode = goalStatus.Active;
 		}
 	}
 
@@ -50,6 +52,7 @@ public class Brain : MonoBehaviour
 	{
 		goal.SubGoals.Add(subGoal);
 		subGoal.goalState = "Inactive";
+		subGoal.goalStateCode = goalStatus.Inactive;
 		subGoal.parentGoal = goal;
 		subGoal.gc = goal.gc;
 		subGoal.agent = goal.agent;
@@ -105,7 +108,7 @@ public class Brain : MonoBehaviour
 
 	public void ReactivateIfFailed(Goal goal)
 	{
-		if (goal.SubGoals.Count > 0 && goal.SubGoals[0].goalState == "Failed")
+		if (goal.SubGoals.Count > 0 && goal.SubGoals[0].goalStateCode == goalStatus.Failed)
 		{
 			goal.Activate();
 		}
@@ -113,7 +116,7 @@ public class Brain : MonoBehaviour
 
 	public void ActivateIfInactive(Goal goal)
 	{
-		if (goal.goalState == "Inactive")
+		if (goal.goalStateCode == goalStatus.Inactive)
 		{
 			goal.Activate();
 		}
@@ -147,7 +150,7 @@ public class Brain : MonoBehaviour
 
 	public string ProcessSubgoals2(List<Goal> myGoals)
 	{
-		if (myGoals.Count == 0 || myGoals[0].goalState == "Failed" || myGoals[0].goalState == "Completed")
+		if (myGoals.Count == 0 || myGoals[0].goalStateCode == goalStatus.Failed || myGoals[0].goalStateCode == goalStatus.Completed)
 		{
 		}
 		if (myGoals.Count == 0)
@@ -163,6 +166,7 @@ public class Brain : MonoBehaviour
 		myGoals.Add(goal);
 		goal.goalName = goalName;
 		goal.goalState = "Inactive";
+		goal.goalStateCode = goalStatus.Inactive;
 	}
 
 	public void RemoveSubgoal2(List<Goal> myGoals, string goalName)
@@ -190,14 +194,14 @@ public class Brain : MonoBehaviour
 
 	public void ReactivateIfFailed2(List<Goal> myGoals)
 	{
-		if (myGoals[0].goalState == "Failed")
+		if (myGoals[0].goalStateCode == goalStatus.Failed)
 		{
 		}
 	}
 
 	public void ActivateIfInactive2(List<Goal> myGoals)
 	{
-		if (myGoals[0].goalState == "Inactive")
+		if (myGoals[0].goalStateCode == goalStatus.Inactive)
 		{
 		}
 	}

@@ -7,6 +7,7 @@ public class GoalIdle : Goal
 	public GoalIdle()
 	{
 		this.goalName = "Idle";
+		this.goalCode = goalType.Idle;
 		this.baseGoal = true;
 	}
 

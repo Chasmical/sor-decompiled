@@ -21,7 +21,7 @@ public class GoalRuckusReal : Goal
 		this.agent.goalDetails.RuckusReal();
 		if (this.agent.goalDetails.goalTimer <= 0f)
 		{
-			this.goalState = "Completed";
+			base.SetGoalState("Completed");
 		}
 	}
 

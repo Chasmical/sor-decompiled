@@ -7,6 +7,7 @@ public class GoalSleep : Goal
 	public GoalSleep()
 	{
 		this.goalName = "Sleep";
+		this.goalCode = goalType.Sleep;
 	}
 
 	public override void Activate()
