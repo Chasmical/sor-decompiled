@@ -728,7 +728,7 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							agent2.zombieWhenDead = true;
 						}
-						if (this.myMelee.agent.inventory.equippedWeapon.invItemName == "Fist" && agent2.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && !agent2.zombified && !agent2.inhuman && this.myMelee.agent.localPlayer && this.myMelee.agent.statusEffects.hasTrait("FleshFeast"))
+						if (this.myMelee.agent.inventory.equippedWeapon.invItemName == "Fist" && agent2.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && agent2.agentName != "Zombie" && !agent2.inhuman && this.myMelee.agent.localPlayer && this.myMelee.agent.statusEffects.hasTrait("FleshFeast"))
 						{
 							this.myMelee.agent.statusEffects.ChangeHealth(2f);
 						}

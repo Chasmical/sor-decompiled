@@ -270,29 +270,29 @@ public class LoadLevel : MonoBehaviour
 		{
 			Debug.Log(string.Concat(new object[]
 			{
-				"LoadStuff - RandomSeedLetter",
+				"LoadStuff - RandomSeedLetter: ",
 				this.gc.playerAgent.objectMultExtra.randomSeedLetter,
-				" - randomSeedNum",
+				" - randomSeedNum: ",
 				this.gc.playerAgent.objectMultExtra.randomSeedNum,
-				" - clientDifficulty",
+				" - clientDifficulty: ",
 				this.gc.playerAgent.objectMultExtra.clientDifficulty,
-				" - curLevel",
+				" - curLevel: ",
 				this.gc.playerAgent.objectMultExtra.curLevel,
-				" - curLevelEndless",
+				" - curLevelEndless: ",
 				this.gc.playerAgent.objectMultExtra.curLevelEndless,
-				" - levelFeeling",
+				" - levelFeeling: ",
 				this.gc.playerAgent.objectMultExtra.levelFeeling,
-				" - levelType",
+				" - levelType: ",
 				this.gc.playerAgent.objectMultExtra.levelType,
-				" - serverVersion",
+				" - serverVersion: ",
 				this.gc.playerAgent.objectMultExtra.serverVersion,
-				" - pvp",
+				" - pvp: ",
 				this.gc.playerAgent.objectMultExtra.pvp,
-				" - serverInitiallyFull",
+				" - serverInitiallyFull: ",
 				this.gc.playerAgent.objectMultExtra.serverInitiallyFull,
-				" - notReadyToEnterLevel",
+				" - notReadyToEnterLevel: ",
 				this.gc.playerAgent.objectMultExtra.notReadyToEnterLevel,
-				" - finishedLevel",
+				" - finishedLevel: ",
 				this.gc.playerAgent.objectMultExtra.finishedLevel
 			}));
 			if (this.gc.playerAgent.objectMultExtra.serverVersion != this.gc.version)
@@ -1458,6 +1458,15 @@ public class LoadLevel : MonoBehaviour
 	private IEnumerator SetupMore3Wait()
 	{
 		Debug.Log("SETUPMORE3");
+		Debug.Log(string.Concat(new object[]
+		{
+			"1 ",
+			this.gc.playerAgent.retrievedAllData,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.gc.sessionData.gotData
+		}));
 		this.gc.proTip.IncreaseLoadAmount();
 		bool canGo = false;
 		do
@@ -1500,6 +1509,15 @@ public class LoadLevel : MonoBehaviour
 			yield return null;
 		}
 		while (!canGo);
+		Debug.Log(string.Concat(new object[]
+		{
+			"2 ",
+			this.gc.playerAgent.retrievedAllData,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.gc.sessionData.gotData
+		}));
 		this.gc.sessionDataBig.restoringGame = false;
 		this.gc.sessionDataBig.comingFromElevator = false;
 		this.SetupMore3_2();

@@ -1817,14 +1817,15 @@ public class CharacterSelect : MonoBehaviour
 	{
 		if (this.selectedInvSlot[playerNum] == null)
 		{
-			Debug.Log("One");
+			Debug.Log("BadAccept - One");
 		}
 		else if (!this.unlocked[this.curSelectedNum[playerNum]])
 		{
-			Debug.Log("Two");
+			Debug.Log("BadAccept - Two");
 		}
 		else
 		{
+			Debug.Log("Character Accepted: " + playerNum);
 			this.choiceAccepted[playerNum] = true;
 			this.justAcceptedChoice[playerNum] = true;
 			if (playerNum == 0 && this.gc.playerAgent.controllerType == "Keyboard")

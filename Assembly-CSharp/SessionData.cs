@@ -283,6 +283,7 @@ public class SessionData : MonoBehaviour
 
 	public void Store(int playerNum, Agent npcAgent)
 	{
+		Debug.Log(string.Concat(new object[] { "SessionData Store: ", playerNum, " - ", npcAgent }));
 		GameController gameController = GameController.gameController;
 		Agent agent = null;
 		if (gameController.multiplayerMode && playerNum > 0)
@@ -582,6 +583,7 @@ public class SessionData : MonoBehaviour
 
 	public void RetrieveStats3(Agent myAgent, int playerNum, Agent npcAgent)
 	{
+		Debug.Log(string.Concat(new object[] { "RetrieveStats3: ", myAgent, " - ", playerNum, " - ", npcAgent }));
 		GameController gameController = GameController.gameController;
 		if (gameController.challenges.Contains("NewCharacterEveryLevel") && (myAgent.isPlayer != 0 || myAgent.playerColor != 0))
 		{
@@ -727,6 +729,7 @@ public class SessionData : MonoBehaviour
 
 	public void RetrieveInventory3(Agent myAgent, int playerNum, Agent npcAgent)
 	{
+		Debug.Log(string.Concat(new object[] { "RetrieveInventory3: ", myAgent, " - ", playerNum, " - ", npcAgent }));
 		GameController gameController = GameController.gameController;
 		List<InvItem> list = new List<InvItem>();
 		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
@@ -897,6 +900,7 @@ public class SessionData : MonoBehaviour
 
 	public void RetrieveStatusEffects3(Agent myAgent, int playerNum, Agent npcAgent)
 	{
+		Debug.Log(string.Concat(new object[] { "RetrieveStatusEffects3: ", myAgent, " - ", playerNum, " - ", npcAgent }));
 		List<Trait> list = new List<Trait>();
 		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -987,6 +991,7 @@ public class SessionData : MonoBehaviour
 	{
 		yield return null;
 		GameController gc = GameController.gameController;
+		Debug.Log(string.Concat(new object[] { "RetrieveStatusEffects4: ", playerNum, " - ", npcAgent, " - ", gc.playerAgent }));
 		Agent myAgent = null;
 		while (gc.playerAgent == null)
 		{
@@ -1078,6 +1083,7 @@ public class SessionData : MonoBehaviour
 				myAgent.statusEffects.AddStatusEffect("InDebt3");
 			}
 		}
+		Debug.Log(string.Concat(new object[] { "RetrievedAllData: ", myAgent, " - ", myAgent.playerUniqueID }));
 		myAgent.retrievedAllData = true;
 		yield break;
 	}

@@ -2877,6 +2877,22 @@ public class Agent : PlayfieldObject
 		}
 		if (transformationType == string.Empty && !this.wasPossessing)
 		{
+			if (base.name.Contains("Playerr"))
+			{
+				Debug.Log(string.Concat(new object[]
+				{
+					"RetrieveStats: ",
+					this,
+					" - ",
+					this.playerColor,
+					" - ",
+					this.isPlayer,
+					" - ",
+					this.gc.sessionData.gotData,
+					" - ",
+					this.gc.sessionData.filled[this.playerColor]
+				}));
+			}
 			if (this.gc.multiplayerMode && this.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.playerColor])
 			{
 				this.gc.sessionData.RetrieveStats(this.playerColor, null);

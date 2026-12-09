@@ -215,6 +215,22 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (this.agent != null && !base.CompareTag("SpecialInvDatabase"))
 		{
+			if (this.agent.name.Contains("Playerr"))
+			{
+				Debug.Log(string.Concat(new object[]
+				{
+					"RetrieveInventory: ",
+					this.agent,
+					" - ",
+					this.agent.playerColor,
+					" - ",
+					this.agent.isPlayer,
+					" - ",
+					this.gc.sessionData.gotData,
+					" - ",
+					this.gc.sessionData.filled[this.agent.playerColor]
+				}));
+			}
 			if (this.gc.multiplayerMode && this.agent.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.agent.playerColor])
 			{
 				this.gc.sessionData.RetrieveInventory(this.agent.playerColor, this.agent);

@@ -99,6 +99,22 @@ public class StatusEffects : MonoBehaviour
 			this.myStatusEffectDisplay = this.gc.nonClickableGUI4.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
 			this.myTraitDisplay = this.gc.nonClickableGUI4.transform.Find("TraitDisplay").GetComponentInChildren<StatusEffectDisplay>();
 		}
+		if (this.agent.name.Contains("Playerr"))
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"RetrieveStatusEffects: ",
+				this.agent,
+				" - ",
+				this.agent.playerColor,
+				" - ",
+				this.agent.isPlayer,
+				" - ",
+				this.gc.sessionData.gotData,
+				" - ",
+				this.gc.sessionData.filled[this.agent.playerColor]
+			}));
+		}
 		if (this.gc.multiplayerMode && this.agent.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.agent.playerColor])
 		{
 			this.gc.sessionData.RetrieveStatusEffects(this.agent.playerColor, this.agent);
@@ -4127,6 +4143,11 @@ public class StatusEffects : MonoBehaviour
 			}
 		}
 		return false;
+	}
+
+	public bool hasSpecialAbility(string specialAbilityName)
+	{
+		return this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.invItemName == specialAbilityName;
 	}
 
 	public bool hasStatusEffect(string statusEffectName)
