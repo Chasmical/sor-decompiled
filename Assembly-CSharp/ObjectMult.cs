@@ -2782,7 +2782,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
 				{
-					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray, contentsArray);
+					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray, invContentsArray);
 					this.agent.interactionHelper.clientInteracting = true;
 					if (component.playfieldObjectType == "Agent")
 					{

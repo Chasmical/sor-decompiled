@@ -8062,7 +8062,12 @@ public class StatusEffects : MonoBehaviour
 				Agent agent = this.gc.agentList[num];
 				if (agent.isPlayer == 0)
 				{
-					if ((this.hasTrait("GenericAgentsAligned") && agent.agentName == "Hobo") || (this.hasTrait("MafiaAligned") && agent.agentName == "Mafia"))
+					if (this.hasTrait("GenericAgentsAligned") && agent.agentName == "Hobo" && !this.haters.Contains(agent) && !this.annoyeders.Contains(agent))
+					{
+						agent.relationships.SetRel(this.agent, "Loyal");
+						agent.relationships.SetStrikes(this.agent, 0);
+					}
+					if (this.hasTrait("MafiaAligned") && agent.agentName == "Mafia")
 					{
 						if (!this.haters.Contains(agent) && !this.annoyeders.Contains(agent))
 						{
