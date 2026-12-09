@@ -707,6 +707,7 @@ public class MenuGUI : MonoBehaviour
 			this.followButtons.transform.Find("Discord").transform.localPosition = new Vector2(0.1087799f, -46f);
 			this.followButtons.transform.Find("Troubleshooting").transform.localPosition = new Vector2(0.1087799f, -66f);
 			this.followButtons.transform.Find("DLCBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
+			this.followButtons.transform.Find("SequelBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
 		}
 		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
 		this.mainInstructionText = base.transform.Find("InstructionText").transform;
@@ -1149,63 +1150,142 @@ public class MenuGUI : MonoBehaviour
 			this.creditsTitle5.GetComponent<Text>().font = this.gc.russianFont;
 			this.creditsTitle6.GetComponent<Text>().font = this.gc.russianFont;
 		}
-		if (!(this.gc.sessionDataBig.gameLanguage == "schinese") && !(this.gc.sessionDataBig.gameLanguage == "koreana") && !this.gc.sessionDataBig.specialCharacterSizeFitting)
+		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
-			if (!this.gc.demoMode)
+			this.creditsTitle2.GetComponent<Text>().font = this.gc.aansaFont;
+			this.creditsTitle3.GetComponent<Text>().font = this.gc.aansaFont;
+			this.creditsTitle4.GetComponent<Text>().font = this.gc.aansaFont;
+			this.creditsTitle5.GetComponent<Text>().font = this.gc.aansaFont;
+			this.creditsTitle6.GetComponent<Text>().font = this.gc.aansaFont;
+			this.creditsTitle2.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -40f);
+			this.creditsTitle3.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -160f);
+			this.creditsTitle4.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -280f);
+			this.creditsTitle5.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -400f);
+			if (this.gc.chineseVersion)
 			{
-				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
-				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+				if (this.gc.consoleVersion)
+				{
+					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
+					this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+					this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+					this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
+					this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+				}
+				else
+				{
+					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
+					this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+					this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+					this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
+					this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+				}
 			}
-			return;
-		}
-		this.creditsTitle2.GetComponent<Text>().font = this.gc.aansaFont;
-		this.creditsTitle3.GetComponent<Text>().font = this.gc.aansaFont;
-		this.creditsTitle4.GetComponent<Text>().font = this.gc.aansaFont;
-		this.creditsTitle5.GetComponent<Text>().font = this.gc.aansaFont;
-		this.creditsTitle6.GetComponent<Text>().font = this.gc.aansaFont;
-		this.creditsTitle2.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -40f);
-		this.creditsTitle3.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -160f);
-		this.creditsTitle4.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -280f);
-		this.creditsTitle5.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -400f);
-		if (this.gc.chineseVersion)
-		{
-			if (this.gc.consoleVersion)
-			{
-				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
-				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
-				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
-				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
-				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
-				return;
-			}
-			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
-			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
-			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
-			this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
-			this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
-			return;
-		}
-		else
-		{
-			if (this.gc.consoleVersion)
+			else if (this.gc.consoleVersion)
 			{
 				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
 				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
 				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
 				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
 				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+			}
+			else
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
+				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+			}
+		}
+		else if (!this.gc.demoMode)
+		{
+			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+			this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
+			this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+		}
+		Text component = base.transform.Find("FollowButtons").transform.Find("SequelBannerButton").transform.Find("Text").GetComponent<Text>();
+		component.text = "Wishlist!";
+		string gameLanguage = this.gc.sessionDataBig.gameLanguage;
+		if (gameLanguage != null)
+		{
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
+			if (num <= 2499415067U)
+			{
+				if (num <= 505713757U)
+				{
+					if (num != 380651494U)
+					{
+						if (num == 505713757U)
+						{
+							if (gameLanguage == "brazilian")
+							{
+								component.text = "+ Lista de desejos!";
+								return;
+							}
+						}
+					}
+					else if (gameLanguage == "russian")
+					{
+						component.text = "В желаемое!";
+						return;
+					}
+				}
+				else if (num != 599131013U)
+				{
+					if (num == 2499415067U)
+					{
+						if (gameLanguage == "english")
+						{
+							component.text = "Wishlist!";
+							return;
+						}
+					}
+				}
+				else if (gameLanguage == "french")
+				{
+					component.text = "Ajouter à la liste de souhaits!";
+					return;
+				}
+			}
+			else if (num <= 3210859552U)
+			{
+				if (num != 2805355685U)
+				{
+					if (num == 3210859552U)
+					{
+						if (gameLanguage == "koreana")
+						{
+							component.text = "찜하기";
+							return;
+						}
+					}
+				}
+				else if (gameLanguage == "schinese")
+				{
+					component.text = "添加至您的愿望单";
+					return;
+				}
+			}
+			else if (num != 3405445907U)
+			{
+				if (num == 3719199419U)
+				{
+					if (gameLanguage == "spanish")
+					{
+						component.text = "¡Añadir a tu lista de deseados!";
+						return;
+					}
+				}
+			}
+			else if (gameLanguage == "german")
+			{
+				component.text = "+ Wunschliste!";
 				return;
 			}
-			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-			this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
-			this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
-			return;
 		}
+		component.text = "Wishlist!";
 	}
 
 	private IEnumerator SetTextLate()
@@ -1554,6 +1634,7 @@ public class MenuGUI : MonoBehaviour
 				this.startNewGame.transform.Find("Text").GetComponent<Text>().color = new Color(color3.r, color3.g, color3.b, 1f);
 			}
 			base.transform.Find("FollowButtons").transform.Find("DLCBannerButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("SequelBannerButton").gameObject.SetActive(false);
 		}
 		if (!this.gc.multiplayerMode)
 		{
@@ -14474,6 +14555,11 @@ public class MenuGUI : MonoBehaviour
 			return;
 		}
 		Application.OpenURL("https://store.steampowered.com/app/1285810/Streets_of_Rogue_Character_Pack/");
+	}
+
+	public void PressedSequelBannerButton()
+	{
+		Application.OpenURL("https://store.steampowered.com/app/2165810/Streets_of_Rogue_2/");
 	}
 
 	public void TextChangedHostName()

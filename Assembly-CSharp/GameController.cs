@@ -2189,6 +2189,19 @@ public class GameController : MonoBehaviour
 				component2.gameObject.SetActive(false);
 			}
 		}
+		Transform transform2 = this.menuGUI.transform.Find("FollowButtons").transform.Find("SequelBannerButton").transform;
+		if (this.usingGDK || this.consoleVersion)
+		{
+			transform2.gameObject.SetActive(false);
+		}
+		else if (this.freeVersion)
+		{
+			transform2.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 124f, transform2.transform.localPosition.z);
+		}
+		else if (!this.dcContent)
+		{
+			transform2.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 136f, transform2.transform.localPosition.z);
+		}
 		if (this.multiplayerMode)
 		{
 			base.StartCoroutine(this.WaitForRealStart());
