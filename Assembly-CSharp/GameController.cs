@@ -3557,12 +3557,12 @@ public class GameController : MonoBehaviour
 
 	public void SetMainStockPrice()
 	{
-		this.sessionData.stockPrice = this.sessionData.currentStockPrice;
+		this.sessionData.stockPrice = (float)Math.Round((double)this.sessionData.currentStockPrice, 2);
 	}
 
 	public int FindStockMoney(int myMoney)
 	{
-		float num = this.sessionData.stockPrice * (float)myMoney;
+		float num = Mathf.Floor(this.sessionData.stockPrice * (float)myMoney);
 		return (int)num;
 	}
 

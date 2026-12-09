@@ -515,21 +515,24 @@ public class Turret : ObjectReal
 		{
 			this.opponent = ClientScene.FindLocalObject(opponentID).GetComponent<Agent>();
 		}
-		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Normal, this);
-		bullet.movement.RotateToObjectOffsetTr(this.opponent.go);
-		bullet.movement.MoveForwardTransform(0.48f);
-		this.gc.audioHandler.Play(this, "MachineGunFire");
-		if (this.gc.multiplayerMode)
+		if (this.opponent != null)
 		{
-			if (this.gc.serverPlayer)
+			Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Normal, this);
+			bullet.movement.RotateToObjectOffsetTr(this.opponent.go);
+			bullet.movement.MoveForwardTransform(0.48f);
+			this.gc.audioHandler.Play(this, "MachineGunFire");
+			if (this.gc.multiplayerMode)
 			{
-				bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-				opponentID = this.opponent.objectNetID;
-				this.CallRpcFireGun(bulletNetID, opponentID);
-			}
-			else
-			{
-				bullet.bulletNetID = bulletNetID;
+				if (this.gc.serverPlayer)
+				{
+					bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
+					opponentID = this.opponent.objectNetID;
+					this.CallRpcFireGun(bulletNetID, opponentID);
+				}
+				else
+				{
+					bullet.bulletNetID = bulletNetID;
+				}
 			}
 		}
 	}

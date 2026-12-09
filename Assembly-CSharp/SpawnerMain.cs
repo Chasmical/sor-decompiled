@@ -1508,7 +1508,7 @@ public class SpawnerMain : MonoBehaviour
 			GameObject gameObject8 = null;
 			try
 			{
-				gameObject8 = bullet.tr.GetChild(3).gameObject;
+				gameObject8 = bullet.tr.Find("P_BulletTrail").gameObject;
 				gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 			}
 			catch
