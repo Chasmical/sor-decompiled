@@ -39,6 +39,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public tk2dSprite leg2;
 
+	public tk2dSprite footwear1;
+
+	public tk2dSprite footwear2;
+
 	public tk2dSprite meleeArm1;
 
 	public tk2dSprite meleeArm2;
@@ -91,6 +95,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public tk2dSprite leg2H;
 
+	public tk2dSprite footwear1H;
+
+	public tk2dSprite footwear2H;
+
 	public tk2dSprite meleeArm1H;
 
 	public tk2dSprite meleeArm2H;
@@ -123,6 +131,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public tk2dSprite leg2WB;
 
+	public tk2dSprite footwear1WB;
+
+	public tk2dSprite footwear2WB;
+
 	public tk2dSprite heldItemWB;
 
 	public tk2dSprite shadow;
@@ -147,6 +159,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public tk2dSprite leg2WBH;
 
+	public tk2dSprite footwear1WBH;
+
+	public tk2dSprite footwear2WBH;
+
 	public tk2dSprite heldItemWBH;
 
 	public tk2dSprite attachmentImage;
@@ -166,6 +182,8 @@ public class AgentHitbox : MonoBehaviour
 	public Color32 bodyColor;
 
 	public Color32 legsColor;
+
+	public Color32 footwearColor;
 
 	public Color32 eyesColor;
 
@@ -422,6 +440,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent = base.transform.parent.transform.parent.GetComponent<Agent>();
 		this.GetColorFromString("White", "Eyes");
 		this.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+		this.footwearColor = new Color32(0, byte.MaxValue, 213, byte.MaxValue);
 		this.hair = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.facialHair = base.transform.GetChild(0).transform.GetChild(1).GetComponent<tk2dSprite>();
 		this.headPiece = base.transform.GetChild(0).transform.GetChild(2).GetComponent<tk2dSprite>();
@@ -434,6 +453,8 @@ public class AgentHitbox : MonoBehaviour
 		this.heldItem2 = this.arm2.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.leg1 = base.transform.GetChild(3).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.leg2 = base.transform.GetChild(3).transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.footwear1 = this.leg1.transform.Find("Footwear1").GetComponent<tk2dSprite>();
+		this.footwear2 = this.leg2.transform.Find("Footwear2").GetComponent<tk2dSprite>();
 		Transform transform = base.transform.Find("MeleeContainer").transform.Find("MeleeContainer2").transform.Find("Melee").transform;
 		this.meleeArm1 = transform.Find("MeleeArm1").GetComponent<tk2dSprite>();
 		this.meleeArm2 = transform.Find("MeleeArm2").GetComponent<tk2dSprite>();
@@ -457,6 +478,8 @@ public class AgentHitbox : MonoBehaviour
 		this.heldItem2H = this.heldItem2.transform.Find("HeldItem2H").GetComponent<tk2dSprite>();
 		this.leg1H = this.leg1.transform.Find("Leg1H").GetComponent<tk2dSprite>();
 		this.leg2H = this.leg2.transform.Find("Leg2H").GetComponent<tk2dSprite>();
+		this.footwear1H = this.footwear1.transform.Find("Footwear1H").GetComponent<tk2dSprite>();
+		this.footwear2H = this.footwear2.transform.Find("Footwear2H").GetComponent<tk2dSprite>();
 		this.meleeArm1H = this.meleeArm1.transform.Find("MeleeArm1H").GetComponent<tk2dSprite>();
 		this.meleeArm2H = this.meleeArm2.transform.Find("MeleeArm2H").GetComponent<tk2dSprite>();
 		this.meleeWeaponH = this.meleeWeapon.transform.Find("MeleeHitboxH").GetComponent<tk2dSprite>();
@@ -489,6 +512,8 @@ public class AgentHitbox : MonoBehaviour
 		this.arm2WB = transform3.GetChild(2).transform.GetChild(1).GetComponent<tk2dSprite>();
 		this.leg1WB = transform3.GetChild(3).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.leg2WB = transform3.GetChild(3).transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.footwear1WB = this.leg1WB.transform.Find("Footwear1").GetComponent<tk2dSprite>();
+		this.footwear2WB = this.leg2WB.transform.Find("Footwear2").GetComponent<tk2dSprite>();
 		this.heldItemWB = this.arm1WB.transform.Find("HeldItem").GetComponent<tk2dSprite>();
 		this.hairWBH = this.hairWB.transform.Find("HairH").GetComponent<tk2dSprite>();
 		this.facialHairWBH = this.facialHairWB.transform.Find("FacialHairH").GetComponent<tk2dSprite>();
@@ -500,6 +525,8 @@ public class AgentHitbox : MonoBehaviour
 		this.arm2WBH = this.arm2WB.transform.Find("Arm2H").GetComponent<tk2dSprite>();
 		this.leg1WBH = this.leg1WB.transform.Find("Leg1H").GetComponent<tk2dSprite>();
 		this.leg2WBH = this.leg2WB.transform.Find("Leg2H").GetComponent<tk2dSprite>();
+		this.footwear1WBH = this.footwear1WB.transform.Find("Footwear1H").GetComponent<tk2dSprite>();
+		this.footwear2WBH = this.footwear2WB.transform.Find("Footwear2H").GetComponent<tk2dSprite>();
 		this.heldItemWBH = this.heldItemWB.transform.Find("HeldItemH").GetComponent<tk2dSprite>();
 		this.attachmentImage = base.transform.Find("AttachmentImage").GetComponent<tk2dSprite>();
 		this.eyesWBGO = this.eyesWB.gameObject;
@@ -565,6 +592,10 @@ public class AgentHitbox : MonoBehaviour
 		this.bodyAnim.speed = 1f;
 		this.gotRollerSkating = false;
 		this.rollerSkating = false;
+		this.footwear1.gameObject.SetActive(false);
+		this.footwear2.gameObject.SetActive(false);
+		this.footwear1WB.gameObject.SetActive(false);
+		this.footwear2WB.gameObject.SetActive(false);
 		this.touchRecentlyHitAgents.Clear();
 	}
 
@@ -878,6 +909,40 @@ public class AgentHitbox : MonoBehaviour
 				material2.shader = this.gc.lightUpShader;
 				this.gc.spawnerMain.lightUpMaterials.Add(material2);
 			}
+			this.agentSpriteList.Add(this.footwear1);
+			this.agentSpriteListH.Add(this.footwear1H);
+			this.agentSpriteGoList.Add(this.footwear1.gameObject);
+			this.agentSpriteGoListH.Add(this.footwear1H.gameObject);
+			this.agentSpriteTrList.Add(this.footwear1.transform);
+			this.agentSpriteTrListH.Add(this.footwear1H.transform);
+			this.agentSpriteRendererList.Add(this.footwear1.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.footwear1H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.footwear2);
+			this.agentSpriteListH.Add(this.footwear2H);
+			this.agentSpriteGoList.Add(this.footwear2.gameObject);
+			this.agentSpriteGoListH.Add(this.footwear2H.gameObject);
+			this.agentSpriteTrList.Add(this.footwear2.transform);
+			this.agentSpriteTrListH.Add(this.footwear2H.transform);
+			this.agentSpriteRendererList.Add(this.footwear2.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.footwear2H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
 			this.agentSpriteList.Add(this.hairWB);
 			this.agentSpriteListH.Add(this.hairWBH);
 			this.agentSpriteGoList.Add(this.hairWB.gameObject);
@@ -1039,6 +1104,40 @@ public class AgentHitbox : MonoBehaviour
 			this.agentSpriteTrListH.Add(this.leg2WBH.transform);
 			this.agentSpriteRendererList.Add(this.leg2WB.GetComponent<Renderer>());
 			this.agentSpriteRendererListH.Add(this.leg2WBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.footwear1WB);
+			this.agentSpriteListH.Add(this.footwear1WBH);
+			this.agentSpriteGoList.Add(this.footwear1WB.gameObject);
+			this.agentSpriteGoListH.Add(this.footwear1WBH.gameObject);
+			this.agentSpriteTrList.Add(this.footwear1WB.transform);
+			this.agentSpriteTrListH.Add(this.footwear1WBH.transform);
+			this.agentSpriteRendererList.Add(this.footwear1WB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.footwear1WBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.footwear2WB);
+			this.agentSpriteListH.Add(this.footwear2WBH);
+			this.agentSpriteGoList.Add(this.footwear2WB.gameObject);
+			this.agentSpriteGoListH.Add(this.footwear2WBH.gameObject);
+			this.agentSpriteTrList.Add(this.footwear2WB.transform);
+			this.agentSpriteTrListH.Add(this.footwear2WBH.transform);
+			this.agentSpriteRendererList.Add(this.footwear2WB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.footwear2WBH.GetComponent<Renderer>());
 			if (!this.gc.spawnerMain.setAgentMaterials)
 			{
 				Material material = this.gc.spawnerMain.agentsMaterial;
@@ -2711,6 +2810,8 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
+			this.footwear1WB.SetSprite(this.footwear1.spriteId);
+			this.footwear2WB.SetSprite(this.footwear2.spriteId);
 		}
 		else if (this.agent.oma.sittingDir != 0 && !this.agent.dead)
 		{
@@ -2835,6 +2936,8 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
+			this.footwear1WB.SetSprite(this.footwear1.spriteId);
+			this.footwear2WB.SetSprite(this.footwear2.spriteId);
 		}
 		else if (this.agent.arrested)
 		{
@@ -2932,6 +3035,8 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
+			this.footwear1WB.SetSprite(this.footwear1.spriteId);
+			this.footwear2WB.SetSprite(this.footwear2.spriteId);
 			this.wholeBodyContainer.localEulerAngles = new Vector3(0f, 0f, 270f);
 		}
 		else
@@ -3025,6 +3130,8 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
+			this.footwear1WB.SetSprite(this.footwear1.spriteId);
+			this.footwear2WB.SetSprite(this.footwear2.spriteId);
 			this.wholeBodyContainer.localEulerAngles = new Vector3(0f, 0f, 90f);
 		}
 		if (this.agent.dead)

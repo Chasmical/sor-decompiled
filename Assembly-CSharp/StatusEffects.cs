@@ -783,12 +783,12 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.zombified = false;
 				this.agent.zombieWhenDead = false;
-				if (!this.hasStatusEffect("Resurrection"))
+				if (!this.hasStatusEffect("Resurrection") && !this.agent.fellInHoleWhileDead)
 				{
 					this.gc.quests.AddBigQuestPoints(this.agent.employer, this.agent, "BodyguardKill");
 				}
 			}
-			if ((this.agent.KnockedOut() || this.agent.arrested || this.agent.FellInHole()) && this.hasStatusEffect("Resurrection") && this.agent.isPlayer == 0)
+			if ((this.agent.KnockedOut() || this.agent.arrested || (this.agent.FellInHole() && !this.agent.oma.bodyGuarded)) && this.hasStatusEffect("Resurrection") && this.agent.isPlayer == 0)
 			{
 				if (this.agent.FellInHole())
 				{
@@ -994,7 +994,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "RobotDeath");
 				}
-				else if (!this.agent.FellInHole())
+				else if (!this.agent.FellInHole() || this.agent.oma.bodyGuarded)
 				{
 					this.gc.audioHandler.Play(this.agent, "AgentDie");
 				}
@@ -3382,6 +3382,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.SetOverHole(false);
 				this.agent.fellInHole = false;
 				this.agent.fellInHoleLocal = false;
+				this.agent.fellInHoleWhileDead = false;
 				this.agent.agentHitboxScript.dontHitItems = true;
 				this.agent.burnt = false;
 				this.agent.ghost = true;
@@ -3576,7 +3577,12 @@ public class StatusEffects : MonoBehaviour
 
 	public IEnumerator ResurrectSequence()
 	{
-		if (this.agent.zombieWhenDead)
+		yield return null;
+		if (this.agent.quickResurrect)
+		{
+			yield return new WaitForSeconds(0.2f);
+		}
+		else if (this.agent.zombieWhenDead)
 		{
 			yield return new WaitForSeconds(2f);
 		}
@@ -3638,6 +3644,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.SetOverHole(false);
 			this.agent.fellInHole = false;
 			this.agent.fellInHoleLocal = false;
+			this.agent.fellInHoleWhileDead = false;
 			this.agent.tr.position = this.agent.mostRecentLandPos2;
 			this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 			this.agent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
@@ -5630,17 +5637,22 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddTrait(string traitName)
 	{
-		this.AddTrait(traitName, false);
+		this.AddTrait(traitName, false, false);
 	}
 
 	public void AddTrait(string traitName, bool isStarting)
+	{
+		this.AddTrait(traitName, isStarting, false);
+	}
+
+	public void AddTrait(string traitName, bool isStarting, bool justRefresh)
 	{
 		bool flag = true;
 		if (this.TraitList == null)
 		{
 			flag = false;
 		}
-		else
+		else if (!justRefresh)
 		{
 			foreach (Trait trait in this.TraitList)
 			{
@@ -5695,29 +5707,32 @@ public class StatusEffects : MonoBehaviour
 			}
 			Trait trait2 = new Trait();
 			trait2.traitName = traitName;
-			this.TraitList.Add(trait2);
-			if (this.gc.loadComplete && !isStarting && (!this.gc.fourPlayerMode || !this.agent.justSpawnedFourPlayer) && !this.agent.justStartedGameClient && !this.agent.currentlySettingUpStats)
+			if (!justRefresh)
 			{
-				trait2.addedInGame = true;
-			}
-			else if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
-			{
-				if (this.agent.localPlayer)
+				this.TraitList.Add(trait2);
+				if (this.gc.loadComplete && !isStarting && (!this.gc.fourPlayerMode || !this.agent.justSpawnedFourPlayer) && !this.agent.justStartedGameClient && !this.agent.currentlySettingUpStats)
 				{
-					trait2.justAddedForNewCharacterEveryLevel = true;
+					trait2.addedInGame = true;
 				}
-				else if (!this.agent.localPlayer && this.gc.serverPlayer && (this.agent.isPlayer != 0 || this.agent.playerColor != 0))
+				else if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 				{
-					trait2.justAddedForNewCharacterEveryLevel = true;
+					if (this.agent.localPlayer)
+					{
+						trait2.justAddedForNewCharacterEveryLevel = true;
+					}
+					else if (!this.agent.localPlayer && this.gc.serverPlayer && (this.agent.isPlayer != 0 || this.agent.playerColor != 0))
+					{
+						trait2.justAddedForNewCharacterEveryLevel = true;
+					}
 				}
-			}
-			if (this.agent.isPlayer > 0 && this.agent.localPlayer && !this.hasStatusEffect(traitName) && (this.gc.sessionDataBig.curLevelEndless != 1 || this.gc.loadComplete) && trait2.addedInGame)
-			{
-				this.myTraitDisplay.AddDisplayPiece(null, trait2);
-				this.myTraitDisplay.RefreshStatusEffectText();
-				if (!isStarting)
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !this.hasStatusEffect(traitName) && (this.gc.sessionDataBig.curLevelEndless != 1 || this.gc.loadComplete) && trait2.addedInGame)
 				{
-					this.agent.objectMult.AddTrait(traitName);
+					this.myTraitDisplay.AddDisplayPiece(null, trait2);
+					this.myTraitDisplay.RefreshStatusEffectText();
+					if (!isStarting)
+					{
+						this.agent.objectMult.AddTrait(traitName);
+					}
 				}
 			}
 			switch (traitName)
@@ -6156,7 +6171,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "TheLaw":
 				this.agent.enforcer = true;
-				if (this.gc.loadCompleteReally)
+				if (this.gc.loadCompleteReally || justRefresh)
 				{
 					for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
 					{
@@ -6289,7 +6304,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.fightsFires = true;
 				break;
 			case "HatesCrepes":
-				if (this.gc.loadCompleteReally)
+				if (this.gc.loadCompleteReally || justRefresh)
 				{
 					for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 					{
@@ -6303,7 +6318,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "HatesBlahds":
-				if (this.gc.loadCompleteReally)
+				if (this.gc.loadCompleteReally || justRefresh)
 				{
 					for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 					{
@@ -6317,7 +6332,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "HatesScientist":
-				if (this.gc.loadCompleteReally)
+				if (this.gc.loadCompleteReally || justRefresh)
 				{
 					for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
 					{
@@ -6331,7 +6346,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "HatesGorilla":
-				if (this.gc.loadCompleteReally)
+				if (this.gc.loadCompleteReally || justRefresh)
 				{
 					for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
 					{
@@ -6383,11 +6398,19 @@ public class StatusEffects : MonoBehaviour
 				this.agent.SetSpeed(0);
 				this.agent.movement.SetPhysics("Normal");
 				this.agent.GetComponent<CircleCollider2D>().sharedMaterial = this.agent.movement.bouncyLightPhysics;
+				this.agent.agentHitboxScript.footwear1.gameObject.SetActive(true);
+				this.agent.agentHitboxScript.footwear2.gameObject.SetActive(true);
+				this.agent.agentHitboxScript.footwear1WB.gameObject.SetActive(true);
+				this.agent.agentHitboxScript.footwear2WB.gameObject.SetActive(true);
 				break;
 			case "RollerSkates2":
 				this.agent.SetSpeed(0);
 				this.agent.movement.SetPhysics("Normal");
 				this.agent.GetComponent<CircleCollider2D>().sharedMaterial = this.agent.movement.bouncyLightPhysics;
+				this.agent.agentHitboxScript.footwear1.gameObject.SetActive(true);
+				this.agent.agentHitboxScript.footwear2.gameObject.SetActive(true);
+				this.agent.agentHitboxScript.footwear1WB.gameObject.SetActive(true);
+				this.agent.agentHitboxScript.footwear2WB.gameObject.SetActive(true);
 				break;
 			case "DeliverPackage":
 				this.agent.startedDeliveries = true;

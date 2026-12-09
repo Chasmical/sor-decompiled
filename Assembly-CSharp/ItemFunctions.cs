@@ -2008,9 +2008,16 @@ public class ItemFunctions
 			return false;
 		}
 		bool flag = false;
-		if (otherObject.playfieldObjectType == "Agent" && (otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || ((otherObject.playfieldObjectAgent.killerRobot || otherObject.playfieldObjectAgent.copBot || otherObject.playfieldObjectAgent.electronic) && otherObject.hackable && otherObject.playfieldObjectAgent.isPlayer == 0)) && !otherObject.playfieldObjectAgent.dead)
+		if (otherObject.playfieldObjectType == "Agent")
 		{
-			flag = true;
+			if (otherObject.playfieldObjectAgent.butlerBot || otherObject.playfieldObjectAgent.mechEmpty)
+			{
+				return false;
+			}
+			if ((otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || ((otherObject.playfieldObjectAgent.killerRobot || otherObject.playfieldObjectAgent.copBot || otherObject.playfieldObjectAgent.electronic) && otherObject.hackable && otherObject.playfieldObjectAgent.isPlayer == 0)) && !otherObject.playfieldObjectAgent.dead)
+			{
+				flag = true;
+			}
 		}
 		if (item.invItemName == "Laptop" && ((otherObject.hackable && otherObject.functional && otherObject.isObjectReal) || flag) && otherObject.interactingAgent == null && otherObject.fire == null && !otherObject.someoneInteracting && otherObject.interactingAgent == null)
 		{

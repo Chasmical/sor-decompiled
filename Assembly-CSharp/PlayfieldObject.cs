@@ -2063,7 +2063,7 @@ public class PlayfieldObject : MonoBehaviour
 			if (flag)
 			{
 				float num3 = num / agent2.agentSpriteTransform.localScale.x;
-				if (!agent.dead && !testOnly && !flag10 && flag6)
+				if (!agent.dead && !testOnly && !flag10 && flag6 && !agent.butlerBot && !agent.mechEmpty)
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
 				}

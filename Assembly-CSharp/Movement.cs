@@ -492,7 +492,7 @@ public class Movement : MonoBehaviour
 		{
 			Agent agent = activeBrainAgentList[i];
 			relStatus relCode = agent.relationships.GetRelCode(this.agent);
-			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.oma.hidden && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral) && !agent.ghost && !agent.hologram && !agent.invisible && !agent.disappeared)
+			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.oma.hidden && !agent.butlerBot && !agent.mechEmpty && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral) && !agent.ghost && !agent.hologram && !agent.invisible && !agent.disappeared)
 			{
 				float num3 = Vector2.Distance(this.agent.tr.position, agent.tr.position);
 				if (num3 < num2)
@@ -1331,12 +1331,12 @@ public class Movement : MonoBehaviour
 						{
 							if (this.playfieldObject.playfieldObjectAgent != null)
 							{
-								if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+								if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.dead)
 								{
 									this.rb.mass = 1.25f;
 									this.rb.drag = 0.75f;
 								}
-								else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+								else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.dead)
 								{
 									this.rb.mass = 0.85f;
 									this.rb.drag = 0.75f;
@@ -1354,12 +1354,12 @@ public class Movement : MonoBehaviour
 							}
 						}
 					}
-					else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+					else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.dead)
 					{
 						this.rb.mass = 1.25f;
 						this.rb.drag = 0.75f;
 					}
-					else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+					else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.dead)
 					{
 						this.rb.mass = 0.85f;
 						this.rb.drag = 0.75f;
@@ -1370,12 +1370,12 @@ public class Movement : MonoBehaviour
 						this.rb.drag = 3.75f;
 					}
 				}
-				else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+				else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.dead)
 				{
 					this.rb.mass = 1.25f;
 					this.rb.drag = 0.75f;
 				}
-				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.dead)
 				{
 					this.rb.mass = 0.85f;
 					this.rb.drag = 0.75f;
@@ -1388,12 +1388,12 @@ public class Movement : MonoBehaviour
 			}
 			else if (this.playfieldObject.playfieldObjectAgent != null)
 			{
-				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole)
+				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && !this.playfieldObject.playfieldObjectAgent.dead)
 				{
 					this.rb.mass = 1.25f;
 					this.rb.drag = 0.75f;
 				}
-				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole)
+				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && !this.playfieldObject.playfieldObjectAgent.dead)
 				{
 					this.rb.mass = 0.85f;
 					this.rb.drag = 0.75f;

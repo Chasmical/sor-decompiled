@@ -728,7 +728,7 @@ public class ATMMachine : ObjectReal
 								flag3 = Vector2.Distance(agent.tr.position, myPlayer.tr.position) > (float)num3;
 							}
 							bool flag4 = Vector2.Distance(agent.tr.position, this.tr.position) > (float)num3;
-							if ((agent.startingChunk != 0 || agent.ownerID != 0) && agent.oma.modProtectsProperty != 1 && agent.prisoner == 0 && !agent.isBigQuestObject && !agent.dead && relCode != relStatus.Hostile && relCode != relStatus.Annoyed && flag4 && flag3 && !agent.oma.previouslyHadCourierPackage && !agent.QuestInvolvementFull())
+							if ((agent.startingChunk != 0 || agent.ownerID != 0) && agent.oma.modProtectsProperty != 1 && agent.prisoner == 0 && !agent.isBigQuestObject && !agent.dead && relCode != relStatus.Hostile && relCode != relStatus.Annoyed && flag4 && flag3 && !agent.oma.previouslyHadCourierPackage && !agent.statusEffects.hasTrait("CantSpeakEnglish") && !agent.QuestInvolvementFull())
 							{
 								list.Add(agent);
 							}

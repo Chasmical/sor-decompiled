@@ -8,8 +8,6 @@ public class Movie : MonoBehaviour
 
 	public VideoPlayer videoPlayer;
 
-	public MovieTexture myMovie;
-
 	public AudioSource myAudio;
 
 	private void Awake()
@@ -28,20 +26,10 @@ public class Movie : MonoBehaviour
 
 	public void PlayMovie()
 	{
-		if (this.myMovie != null)
-		{
-			this.myMovie.Play();
-			this.myAudio.Play();
-		}
 	}
 
 	public void PauseMovie()
 	{
-		if (this.myMovie != null)
-		{
-			this.myMovie.Pause();
-			this.myAudio.Pause();
-		}
 	}
 
 	private void Update()

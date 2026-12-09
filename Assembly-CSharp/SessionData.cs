@@ -1957,6 +1957,10 @@ public class SessionData : MonoBehaviour
 			{
 				myAgent.movement.SetPhysics("Normal");
 				myAgent.GetComponent<CircleCollider2D>().sharedMaterial = myAgent.movement.bouncyLightPhysics;
+				myAgent.agentHitboxScript.footwear1.gameObject.SetActive(true);
+				myAgent.agentHitboxScript.footwear2.gameObject.SetActive(true);
+				myAgent.agentHitboxScript.footwear1WB.gameObject.SetActive(true);
+				myAgent.agentHitboxScript.footwear2WB.gameObject.SetActive(true);
 			}
 		}
 		catch
@@ -2041,6 +2045,53 @@ public class SessionData : MonoBehaviour
 		catch
 		{
 			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 7");
+		}
+		if (myAgent.hasEmployer && gc.serverPlayer)
+		{
+			if (myAgent.statusEffects.hasTrait("GenericAgentsAligned"))
+			{
+				myAgent.statusEffects.AddTrait("GenericAgentsAligned", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("MafiaAligned"))
+			{
+				myAgent.statusEffects.AddTrait("MafiaAligned", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("Likeable"))
+			{
+				myAgent.statusEffects.AddTrait("Likeable", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("Likeable2"))
+			{
+				myAgent.statusEffects.AddTrait("Likeable2", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("Unlikeable"))
+			{
+				myAgent.statusEffects.AddTrait("Unlikeable", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("TheLaw"))
+			{
+				myAgent.statusEffects.AddTrait("TheLaw", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("HatesCrepes"))
+			{
+				myAgent.statusEffects.AddTrait("HatesCrepes", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("HatesBlahds"))
+			{
+				myAgent.statusEffects.AddTrait("HatesBlahds", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("HatesScientist"))
+			{
+				myAgent.statusEffects.AddTrait("HatesScientist", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("HatesGorilla"))
+			{
+				myAgent.statusEffects.AddTrait("HatesGorilla", false, true);
+			}
+			if (myAgent.statusEffects.hasTrait("DontHitOwnKind"))
+			{
+				myAgent.statusEffects.AddTrait("DontHitOwnKind", false, true);
+			}
 		}
 		Debug.Log(string.Concat(new object[] { "RetrievedAllData: ", myAgent, " - ", myAgent.playerUniqueID }));
 		myAgent.retrievedAllData = true;

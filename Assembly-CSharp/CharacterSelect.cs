@@ -1390,6 +1390,7 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.equippedArmorHead = null;
 			this.dummyAgent.customCharacterData = null;
 			this.dummyAgent.hasSpecialAbilityArm2 = false;
+			this.dummyAgent.statusEffects.TraitList.Clear();
 			if (n >= 32 && n < 48)
 			{
 				this.dummyAgent.agentName = "Custom";
@@ -1625,6 +1626,18 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
 				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
 			}
+			if (this.dummyAgent.statusEffects.hasTrait("RollerSkates"))
+			{
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(false);
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(false);
+			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.red;
@@ -1734,6 +1747,7 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.equippedArmorHead = null;
 			this.dummyAgent.customCharacterData = null;
 			this.dummyAgent.hasSpecialAbilityArm2 = false;
+			this.dummyAgent.statusEffects.TraitList.Clear();
 			if (n >= 32 && n < 48)
 			{
 				this.dummyAgent.agentName = "Custom";
@@ -1939,6 +1953,18 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
 				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
 			}
+			if (this.dummyAgent.statusEffects.hasTrait("RollerSkates"))
+			{
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(false);
+				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(false);
+			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.red;
@@ -2129,6 +2155,7 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.equippedArmorHead = null;
 			this.dummyAgent.customCharacterData = null;
 			this.dummyAgent.hasSpecialAbilityArm2 = false;
+			this.dummyAgent.statusEffects.TraitList.Clear();
 			bool flag6 = false;
 			int num2 = 0;
 			for (int i = 32; i < 48; i++)
@@ -2424,6 +2451,18 @@ public class CharacterSelect : MonoBehaviour
 			{
 				gameObject2.transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = gameObject.transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color;
 				gameObject2.transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = gameObject.transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color;
+			}
+			if (this.dummyAgent.statusEffects.hasTrait("RollerSkates"))
+			{
+				gameObject2.transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(true);
+				gameObject2.transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(true);
+				gameObject2.transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+				gameObject2.transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+			}
+			else
+			{
+				gameObject2.transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(false);
+				gameObject2.transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(false);
 			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
@@ -3407,6 +3446,18 @@ public class CharacterSelect : MonoBehaviour
 				{
 					gameObject.transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
 					gameObject.transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
+				}
+				if (this.dummyAgent.statusEffects.hasTrait("RollerSkates"))
+				{
+					gameObject.transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(true);
+					gameObject.transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(true);
+					gameObject.transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+					gameObject.transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.footwearColor;
+				}
+				else
+				{
+					gameObject.transform.Find("Legs").transform.Find("Leg1").transform.Find("Footwear1").gameObject.SetActive(false);
+					gameObject.transform.Find("Legs").transform.Find("Leg2").transform.Find("Footwear2").gameObject.SetActive(false);
 				}
 				if (this.slotAgentTypes[num] == "ShapeShifter")
 				{

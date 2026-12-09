@@ -1020,7 +1020,6 @@ public class SpawnerMain : MonoBehaviour
 	{
 		agent.settingRelsLate = true;
 		yield return null;
-		yield return new WaitForEndOfFrame();
 		if (this.gc.serverPlayer && agent.playerColor != 0 && !agent.localPlayer)
 		{
 			while (!agent.readyToEnterLevel)

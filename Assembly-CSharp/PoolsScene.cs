@@ -2754,6 +2754,7 @@ public class PoolsScene : MonoBehaviour
 				myAgent.SetOverHole(false);
 				myAgent.fellInHole = false;
 				myAgent.fellInHoleLocal = false;
+				myAgent.fellInHoleWhileDead = false;
 				myAgent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 			}
 			if (myAgent.lightReal != null)

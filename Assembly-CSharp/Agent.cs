@@ -283,6 +283,8 @@ public class Agent : PlayfieldObject
 
 	public bool resurrect;
 
+	public bool quickResurrect;
+
 	public bool dontHate;
 
 	public bool haterated;
@@ -618,6 +620,8 @@ public class Agent : PlayfieldObject
 	public bool usedAlarmButton;
 
 	public bool fellInHoleLocal;
+
+	public bool fellInHoleWhileDead;
 
 	public bool trippedLocal;
 
@@ -1659,6 +1663,7 @@ public class Agent : PlayfieldObject
 		this.arrested = false;
 		this.fellInHole = false;
 		this.fellInHoleLocal = false;
+		this.fellInHoleWhileDead = false;
 		this.ghost = false;
 		this.frozen = false;
 		this.zombified = false;
@@ -1749,6 +1754,7 @@ public class Agent : PlayfieldObject
 		this.justDied2 = false;
 		this.sleepKnockedOut = false;
 		this.resurrect = false;
+		this.quickResurrect = false;
 		this.dontHate = false;
 		this.haterated = false;
 		this.fakeDead = false;
@@ -4515,6 +4521,7 @@ public class Agent : PlayfieldObject
 				this.modToughness = 2;
 				this.modVigilant = 0;
 				this.preventsMindControl = true;
+				this.preventStatusEffects = true;
 				this.agentHitboxScript.legsColor = AgentHitbox.skinMech;
 				this.usesNewHead = true;
 				this.cantChallengeToFight = true;
@@ -8279,6 +8286,7 @@ public class Agent : PlayfieldObject
 		this.SetOverHole(false);
 		this.fellInHole = false;
 		this.fellInHoleLocal = false;
+		this.fellInHoleWhileDead = false;
 		this.overWall = false;
 		if (this.gc.tileInfo.GetTileData(this.tr.position).water)
 		{
@@ -9665,7 +9673,7 @@ public class Agent : PlayfieldObject
 
 	public void Trip(Item causerObject)
 	{
-		if (!this.Tripped() && this.agentHitboxScript.wholeBodyMode == 0)
+		if (!this.Tripped() && this.agentHitboxScript.wholeBodyMode == 0 && !this.butlerBot && !this.mechEmpty)
 		{
 			this.agentHitboxScript.MustRefresh();
 			this.statusEffects.ExitBox(false);
@@ -10796,6 +10804,7 @@ public class Agent : PlayfieldObject
 				this.SetOverHole(false);
 				this.fellInHole = false;
 				this.fellInHoleLocal = false;
+				this.fellInHoleWhileDead = false;
 			}
 			if ((this.health > 0f || this.mechFilled) && !this.gc.mainGUI.questNotification.gameIsOver)
 			{
@@ -11086,10 +11095,15 @@ public class Agent : PlayfieldObject
 			}
 			this.bodyVanished = false;
 			this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
+			if (this.resurrect)
+			{
+				this.quickResurrect = true;
+			}
 		}
 		this.SetOverHole(false);
 		this.fellInHole = false;
 		this.fellInHoleLocal = false;
+		this.fellInHoleWhileDead = false;
 	}
 
 	public IEnumerator JobTransition()

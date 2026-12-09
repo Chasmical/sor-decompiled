@@ -889,6 +889,10 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.menuGUI.FindRandomMutators();
 		}
+		if (this.gc.streamingWorld)
+		{
+			this.gc.staticChunk = "Streaming";
+		}
 		if (this.gc.debugMode || this.gc.sessionDataBig.curLevel != 0)
 		{
 			this.gc.customRandomLevel = false;
@@ -1251,7 +1255,7 @@ public class LoadLevel : MonoBehaviour
 				Chunk chunkScript3 = null;
 				GameObject myPlayfieldChunk3 = null;
 				int myShape = 0;
-				if (!this.gc.levelEditing)
+				if (!this.gc.levelEditing && this.gc.staticChunk != "Streaming")
 				{
 					if (this.gc.basicSpawns)
 					{

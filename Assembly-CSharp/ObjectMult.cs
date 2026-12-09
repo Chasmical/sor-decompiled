@@ -7506,6 +7506,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.melee.enabled = true;
 			this.agent.SetOverHole(false);
 			this.agent.fellInHole = false;
+			this.agent.fellInHoleWhileDead = false;
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
@@ -7840,6 +7841,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.agent.SetOverHole(false);
 				this.agent.fellInHole = false;
+				this.agent.fellInHoleWhileDead = false;
 				this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 				this.agent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 				if (flag)

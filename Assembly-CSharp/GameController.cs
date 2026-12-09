@@ -101,6 +101,8 @@ public class GameController : MonoBehaviour
 
 	public bool dcContentReady;
 
+	public bool streamingWorld;
+
 	public int __________________;
 
 	public string levelType;
@@ -975,6 +977,10 @@ public class GameController : MonoBehaviour
 			this.gameResources = GameResources.gameResources;
 			this.gameResources.RealAwake();
 			this.gameResources.SetupDics();
+		}
+		if (this.streamingWorld)
+		{
+			this.scriptObject.AddComponent<StreamingWorld>();
 		}
 		if (this.basicSpawns || this.levelEditing)
 		{

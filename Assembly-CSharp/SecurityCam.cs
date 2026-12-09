@@ -1124,7 +1124,7 @@ public class SecurityCam : ObjectReal
 				{
 					bool flag = false;
 					Agent agent = this.gc.activeBrainAgentList[i];
-					if (agent.brain.active && !agent.invisible && !agent.ghost && !agent.objectAgent && !agent.dead && (agent.prisoner <= 0 || agent.ownerID != 0 || agent.isPlayer != 0) && !agent.underBox)
+					if (agent.brain.active && !agent.invisible && !agent.ghost && !agent.objectAgent && !agent.mechEmpty && !agent.dead && (agent.prisoner <= 0 || agent.ownerID != 0 || agent.isPlayer != 0) && !agent.underBox)
 					{
 						if (this.targets == "NonOwners")
 						{

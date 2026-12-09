@@ -1416,7 +1416,7 @@ public class Relationships : MonoBehaviour
 
 	public void SetRelHate(Agent otherAgent, int newHate)
 	{
-		if (!this.agent.dead && this.gc.levelType != "HomeBase" && !this.agent.butlerBot && (!this.agent.oma.mindControlled || this.agent.justHypnotized))
+		if (!this.agent.dead && this.gc.levelType != "HomeBase" && !this.agent.butlerBot && !this.agent.mechEmpty && (!this.agent.oma.mindControlled || this.agent.justHypnotized))
 		{
 			Relationship relationship = null;
 			try
@@ -1445,7 +1445,7 @@ public class Relationships : MonoBehaviour
 
 	public void AddRelHate(Agent otherAgent, int addedHate)
 	{
-		if (!this.agent.dead && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase" && !this.agent.butlerBot && (!this.agent.oma.mindControlled || this.agent.justHypnotized))
+		if (!this.agent.dead && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase" && !this.agent.butlerBot && !this.agent.mechEmpty && (!this.agent.oma.mindControlled || this.agent.justHypnotized))
 		{
 			Relationship relationship = null;
 			try
@@ -1526,7 +1526,7 @@ public class Relationships : MonoBehaviour
 
 	public void SetStrikes(Agent otherAgent, int newStrikes)
 	{
-		if (!this.agent.dead && (newStrikes == 0 || !(this.agent.employer == otherAgent)) && !this.agent.butlerBot && !this.agent.oma.mindControlled)
+		if (!this.agent.dead && (newStrikes == 0 || !(this.agent.employer == otherAgent)) && !this.agent.butlerBot && !this.agent.mechEmpty && !this.agent.oma.mindControlled)
 		{
 			try
 			{
@@ -1547,7 +1547,7 @@ public class Relationships : MonoBehaviour
 
 	public void AddStrikes(Agent otherAgent, int numStrikes)
 	{
-		if (!this.agent.dead && this.cantAddStrikesAgent != otherAgent && (numStrikes == 0 || !(this.agent.employer == otherAgent)) && !this.agent.butlerBot)
+		if (!this.agent.dead && this.cantAddStrikesAgent != otherAgent && (numStrikes == 0 || !(this.agent.employer == otherAgent)) && !this.agent.butlerBot && !this.agent.mechEmpty)
 		{
 			if (this.agent.oma.mindControlled)
 			{

@@ -291,6 +291,10 @@ public class Hole : PlayfieldObject
 					component.Say(string.Empty);
 					component.fellInHole = true;
 					component.fellInHoleLocal = true;
+					if (component.dead)
+					{
+						component.fellInHoleWhileDead = true;
+					}
 					component.UnTrip();
 					component.UnJump();
 					if (component.isPlayer > 0 && component.localPlayer)

@@ -460,6 +460,7 @@
     <Compile Include="HighScore.cs" />
     <Compile Include="Hole.cs" />
     <Compile Include="HSBColor.cs" />
+    <Compile Include="InitialSceneSwitch.cs" />
     <Compile Include="InteractionHelper.cs" />
     <Compile Include="Interest.cs" />
     <Compile Include="InterfaceTarget.cs" />
@@ -805,6 +806,7 @@
     <Compile Include="SteamManager.cs" />
     <Compile Include="SteamScript.cs" />
     <Compile Include="Stove.cs" />
+    <Compile Include="StreamingWorld.cs" />
     <Compile Include="SwitchBasic.cs" />
     <Compile Include="SwitchFloor.cs" />
     <Compile Include="SwitchFunctions.cs" />
