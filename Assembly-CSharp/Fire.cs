@@ -238,6 +238,7 @@ public class Fire : PlayfieldObject
 		else if (this.burningObject.CompareTag("Item"))
 		{
 			this.burningObjectItem = true;
+			this.gc.audioHandler.Play(this, "ObjectOnFire");
 		}
 		else if (this.burningObject.CompareTag("ObjectReal"))
 		{

@@ -962,6 +962,7 @@ public class ObjectMult : NetworkBehaviour
 		this.setupRetrieveLoadLevelStuff3 = false;
 		this.setupRetrieveLoadLevelStuff4 = false;
 		base.CancelInvoke();
+		base.StopAllCoroutines();
 	}
 
 	private void Awake()
@@ -6308,11 +6309,10 @@ public class ObjectMult : NetworkBehaviour
 		this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
 		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherFire");
 		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherLoop");
-		if (this.gc.audioHandler.newCraig)
-		{
-			this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
-			this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
-		}
+		this.gc.audioHandler.Fade(this.agent, "WaterCannonFire");
+		this.gc.audioHandler.Fade(this.agent, "WaterCannonLoop");
+		this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
+		this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
 	}
 
 	[ClientRpc]
@@ -6328,11 +6328,10 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
 			this.gc.audioHandler.Fade(this.agent, "FireExtinguisherFire");
 			this.gc.audioHandler.Fade(this.agent, "FireExtinguisherLoop");
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
-				this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
-			}
+			this.gc.audioHandler.Fade(this.agent, "WaterCannonFire");
+			this.gc.audioHandler.Fade(this.agent, "WaterCannonLoop");
+			this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
+			this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
 			this.agent.agentHitboxScript.shadowGO.SetActive(false);
 			if (this.agent.lightReal != null)
 			{

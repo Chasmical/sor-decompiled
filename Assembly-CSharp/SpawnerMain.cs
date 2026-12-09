@@ -383,7 +383,7 @@ public class SpawnerMain : MonoBehaviour
 		this.explosionPrefab.CreatePool(10);
 		this.firePrefab.CreatePool(50);
 		this.gasPrefab.CreatePool(20);
-		this.itemPrefab.CreatePool(50);
+		this.itemPrefab.CreatePool(100);
 		this.factoryObjectPrefab.CreatePool(30);
 		this.wreckagePrefab.CreatePool(100);
 		this.wreckage2Prefab.CreatePool(400);
@@ -2683,12 +2683,36 @@ public class SpawnerMain : MonoBehaviour
 		{
 			try
 			{
-				base.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+				try
+				{
+					newItem.objectSprite.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+				}
+				catch
+				{
+					Debug.LogError("Couldn't set highlight for item 1: " + newItem);
+				}
+				try
+				{
+					newItem.objectSprite.spr.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+				}
+				catch
+				{
+					Debug.LogError("Couldn't set highlight for item 2: " + newItem);
+				}
+				try
+				{
+					newItem.objectSprite.sprH.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+				}
+				catch
+				{
+					Debug.LogError("Couldn't set highlight for item 3: " + newItem);
+				}
 				newItem.objectSprite.transform.Find("Highlight").GetComponent<tk2dSprite>().SetSprite(itemImage.spriteId);
+				Debug.LogError("SPAWNN");
 			}
 			catch
 			{
-				Debug.LogError("Couldn't set highlight for item: " + newItem);
+				Debug.LogError("Couldn't set highlight for item 4: " + newItem);
 			}
 		}
 		if (item.invItemName == "Money")

@@ -8335,6 +8335,8 @@ public class Agent : PlayfieldObject
 			this.gc.audioHandler.Fade(this, "LeafBlowerLoop");
 			this.gc.audioHandler.Fade(this, "FireExtinguisherFire");
 			this.gc.audioHandler.Fade(this, "FireExtinguisherLoop");
+			this.gc.audioHandler.Fade(this, "WaterCannonFire");
+			this.gc.audioHandler.Fade(this, "WaterCannonLoop");
 			this.gc.audioHandler.Fade(this, "ResearchGunFire");
 			this.gc.audioHandler.Fade(this, "ResearchGunLoop");
 		}

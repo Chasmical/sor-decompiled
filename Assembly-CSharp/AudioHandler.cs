@@ -430,7 +430,19 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("Success", this.audioClipRealList[343]);
 			this.audioClipDic.Add("ClubMusic", this.audioClipRealList[344]);
 			this.audioClipDic.Add("ThrowMoneyInWell", this.audioClipRealList[345]);
-			this.audioClipDic.Add("FillWaterCannon", this.audioClipRealList[346]);
+			this.audioClipDic.Add("RefillWaterCannon", this.audioClipRealList[346]);
+			this.audioClipDic.Add("WaterCannonEnd", this.audioClipRealList[347]);
+			this.audioClipDic.Add("WaterCannonFire", this.audioClipRealList[348]);
+			this.audioClipDic.Add("WaterCannonLoop", this.audioClipRealList[349]);
+			this.audioClipDic.Add("MolotovCocktailBreak", this.audioClipRealList[350]);
+			this.audioClipDic.Add("EscalatorAmbience", this.audioClipRealList[351]);
+			this.audioClipDic.Add("CasinoAmbience", this.audioClipRealList[352]);
+			this.audioClipDic.Add("FloorClear", this.audioClipRealList[353]);
+			this.audioClipDic.Add("OverclockedGeneratorAmbience", this.audioClipRealList[354]);
+			this.audioClipDic.Add("ObjectOnFire", this.audioClipRealList[355]);
+			this.audioClipDic.Add("LevelIntro", this.audioClipRealList[356]);
+			this.audioClipDic.Add("LaserAmbience", this.audioClipRealList[357]);
+			this.audioClipDic.Add("TVAmbience", this.audioClipRealList[358]);
 		}
 		else
 		{
@@ -774,7 +786,19 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("GeneratorHiss"));
 			base.StartCoroutine(this.LoadFile("Success"));
 			base.StartCoroutine(this.LoadFile("ClubMusic"));
-			base.StartCoroutine(this.LoadFile("FillWaterCannon"));
+			base.StartCoroutine(this.LoadFile("RefillWaterCannon"));
+			base.StartCoroutine(this.LoadFile("WaterCannonEnd"));
+			base.StartCoroutine(this.LoadFile("WaterCannonFire"));
+			base.StartCoroutine(this.LoadFile("WaterCannonLoop"));
+			base.StartCoroutine(this.LoadFile("MolotovCocktailBreak"));
+			base.StartCoroutine(this.LoadFile("EscalatorAmbience"));
+			base.StartCoroutine(this.LoadFile("CasinoAmbience"));
+			base.StartCoroutine(this.LoadFile("FloorClear"));
+			base.StartCoroutine(this.LoadFile("OverclockedGeneratorAmbience"));
+			base.StartCoroutine(this.LoadFile("ObjectOnFire"));
+			base.StartCoroutine(this.LoadFile("LevelIntro"));
+			base.StartCoroutine(this.LoadFile("LaserAmbience"));
+			base.StartCoroutine(this.LoadFile("TVAmbience"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1384,7 +1408,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "ExplodeGiant" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig")
+			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "ExplodeGiant" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig" && this.gc.soundHelperList[i].clipName != "FloorClear" && this.gc.soundHelperList[i].clipName != "LevelIntro")
 			{
 				this.gc.soundHelperList[i].clipLength = -1f;
 				this.soundsPlaying.Remove(this.gc.soundHelperList[i].clipName);
@@ -1401,7 +1425,7 @@ public class AudioHandler : MonoBehaviour
 			flag = false;
 			for (int j = 0; j < this.gc.soundHelperList.Count; j++)
 			{
-				if (this.gc.soundHelperList[j].clipName != "LevelUp" && this.gc.soundHelperList[j].clipName != "QuestFail" && this.gc.soundHelperList[j].clipName != "QuestComplete" && this.gc.soundHelperList[j].clipName != "BigUnlock" && this.gc.soundHelperList[j].clipName != "ExplodeGiant" && this.gc.soundHelperList[j].clipName != "QuestCompleteBig")
+				if (this.gc.soundHelperList[j].clipName != "LevelUp" && this.gc.soundHelperList[j].clipName != "QuestFail" && this.gc.soundHelperList[j].clipName != "QuestComplete" && this.gc.soundHelperList[j].clipName != "BigUnlock" && this.gc.soundHelperList[j].clipName != "ExplodeGiant" && this.gc.soundHelperList[j].clipName != "QuestCompleteBig" && this.gc.soundHelperList[j].clipName != "FloorClear" && this.gc.soundHelperList[j].clipName != "LevelIntro")
 				{
 					if (!this.gc.soundHelperList[j].destroying)
 					{
@@ -1437,7 +1461,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig")
+			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig" && this.gc.soundHelperList[i].clipName != "FloorClear" && this.gc.soundHelperList[i].clipName != "LevelIntro")
 			{
 				if (this.gc.soundHelperList[i].fadeOut >= 0f)
 				{
@@ -1455,7 +1479,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig")
+			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig" && this.gc.soundHelperList[i].clipName != "FloorClear" && this.gc.soundHelperList[i].clipName != "LevelIntro")
 			{
 				this.gc.soundHelperList[i].audioSource.UnPause();
 			}
@@ -1545,6 +1569,11 @@ public class AudioHandler : MonoBehaviour
 				num4 = 18;
 				flag7 = true;
 				break;
+			case "EscalatorAmbience":
+				flag6 = true;
+				num4 = 18;
+				flag7 = true;
+				break;
 			case "DoorKnock":
 				num3 = 0.35f;
 				flag8 = true;
@@ -1600,6 +1629,20 @@ public class AudioHandler : MonoBehaviour
 				flag6 = true;
 				num4 = 20;
 				break;
+			case "CasinoAmbience":
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "CasinoAmbience_Long":
+				text = "CasinoAmbience";
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "CasinoAmbience_Huge":
+				text = "CasinoAmbience";
+				flag6 = true;
+				num4 = 20;
+				break;
 			case "GrillOperate":
 				flag4 = true;
 				flag8 = true;
@@ -1629,12 +1672,29 @@ public class AudioHandler : MonoBehaviour
 				num4 = 12;
 				flag7 = true;
 				break;
+			case "LaserAmbience":
+				num2 = 0.7f;
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "TVAmbience":
+				num2 = 0.7f;
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
 			case "PowerBox":
 				flag6 = true;
 				num4 = 12;
 				flag7 = true;
 				break;
 			case "GeneratorAmbience":
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "OverclockedGeneratorAmbience":
 				flag6 = true;
 				num4 = 12;
 				flag7 = true;
@@ -1873,11 +1933,28 @@ public class AudioHandler : MonoBehaviour
 				flag5 = true;
 				flag7 = true;
 				break;
+			case "WaterCannonFire":
+				flag5 = true;
+				flag7 = true;
+				text2 = "WaterCannonLoop";
+				break;
+			case "WaterCannonLoop":
+				flag7 = true;
+				text3 = "WaterCannonEnd";
+				flag6 = true;
+				break;
+			case "WaterCannonEnd":
+				flag5 = true;
+				flag7 = true;
+				break;
 			case "FirePersist":
 				flag6 = true;
 				flag5 = true;
 				flag7 = true;
 				num4 = 18;
+				break;
+			case "ObjectOnFire":
+				num2 = 0.6f;
 				break;
 			case "FireSpewerFire":
 				num2 = 1.2f;
@@ -2089,9 +2166,6 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "ExplodeGiant":
 				flag4 = true;
-				break;
-			case "ExplodeFire":
-				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
 				break;
 			case "IceBreak":
 				flag2 = true;
@@ -2454,7 +2528,7 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				flag8 = true;
 				break;
-			case "FillWaterCannon":
+			case "RefillWaterCannon":
 				flag2 = true;
 				flag4 = true;
 				flag8 = true;
@@ -2609,6 +2683,16 @@ public class AudioHandler : MonoBehaviour
 			case "BigUnlock":
 				flag2 = true;
 				flag3 = true;
+				break;
+			case "FloorClear":
+				flag2 = true;
+				flag3 = true;
+				flag8 = false;
+				break;
+			case "LevelIntro":
+				flag2 = true;
+				flag3 = true;
+				flag8 = false;
 				break;
 			case "AgentArrest":
 				flag4 = true;

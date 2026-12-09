@@ -72,6 +72,9 @@ public class ConveyorBelt : PlayfieldObject
 		else
 		{
 			tk2dSpriteCollectionData = this.conveyorBeltMallSprites;
+			this.ambientAudio = "EscalatorAmbience";
+			this.specialCaseAmbient = true;
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
 		string text = this.direction;
 		if (text != null)

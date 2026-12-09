@@ -302,7 +302,7 @@ public class FireHydrant : ObjectReal
 			}
 			else
 			{
-				this.gc.audioHandler.Play(this, "FillWaterCannon");
+				this.gc.audioHandler.Play(this, "RefillWaterCannon");
 				equippedSpecialAbility.invItemCount = equippedSpecialAbility.initCount;
 			}
 		}

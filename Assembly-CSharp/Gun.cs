@@ -939,13 +939,13 @@ public class Gun : MonoBehaviour
 				{
 					num2 *= this.gc.SFXVolume / 100f;
 				}
-				if (this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherEnd"))
+				if (this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonEnd"))
 				{
-					this.gc.audioHandler.Stop(this.agent, "FireExtinguisherEnd");
+					this.gc.audioHandler.Stop(this.agent, "WaterCannonEnd");
 				}
-				if (!this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherLoop"))
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonFire") && !this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonLoop"))
 				{
-					this.gc.audioHandler.Play(this.agent, "FireExtinguisherFire");
+					this.gc.audioHandler.Play(this.agent, "WaterCannonFire");
 				}
 				this.agent.StartCoroutine(this.agent.StartedFire(bullet4));
 				this.gc.alienFX.FireGun(this.agent);

@@ -341,6 +341,8 @@ public class MenuGUI : MonoBehaviour
 
 	private string myCurrentPassword;
 
+	private string myRealPassword;
+
 	private CSteamID myCurrentMatchSteam;
 
 	private int myCurrentMatchConsole;
@@ -5896,6 +5898,7 @@ public class MenuGUI : MonoBehaviour
 	public void PressedSubmitPasswordButtonA()
 	{
 		string text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
+		this.myRealPassword = text;
 		this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
 		if (!this.gc.consoleVersion)
 		{
@@ -6009,15 +6012,15 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.gc.consoleVersion)
 		{
-			this.gc.networkManagerExtra.JoinMatchConsole(this.myCurrentMatchConsole, myPassword);
+			this.gc.networkManagerExtra.JoinMatchConsole(this.myCurrentMatchConsole, this.myRealPassword);
 		}
 		else if (this.gc.sessionDataBig.usingSteam)
 		{
-			this.gc.networkManagerExtra.JoinMatchSteam(this.myCurrentMatchSteam, myPassword);
+			this.gc.networkManagerExtra.JoinMatchSteam(this.myCurrentMatchSteam, this.myRealPassword);
 		}
 		else
 		{
-			this.gc.networkManagerExtra.JoinMatch(this.myCurrentMatch, myPassword);
+			this.gc.networkManagerExtra.JoinMatch(this.myCurrentMatch, this.myRealPassword);
 		}
 	}
 
@@ -6142,11 +6145,11 @@ public class MenuGUI : MonoBehaviour
 			this.gc.networkManagerExtra.SetMatchHost(text, this.gc.networkManagerExtra.matchPort, true);
 			if (this.gc.consoleVersion)
 			{
-				this.gc.networkManagerExtra.JoinMatchConsole(this.myCurrentMatchConsole, this.myCurrentPassword);
+				this.gc.networkManagerExtra.JoinMatchConsole(this.myCurrentMatchConsole, this.myRealPassword);
 			}
 			else
 			{
-				this.gc.networkManagerExtra.JoinMatchSteam(this.myCurrentMatchSteam, this.myCurrentPassword);
+				this.gc.networkManagerExtra.JoinMatchSteam(this.myCurrentMatchSteam, this.myRealPassword);
 			}
 		}
 		else

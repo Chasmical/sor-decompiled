@@ -290,9 +290,8 @@ public class Explosion : PlayfieldObject
 		{
 			this.gc.tileInfo.SpillLiquidLarge(this.tr.position, "Water", true, 0);
 		}
-		else if (this.explosionType == "Slime" && this.gc.serverPlayer)
+		else if (!(this.explosionType == "Slime") || this.gc.serverPlayer)
 		{
-			this.gc.spawnerMain.spawnObjectReal(this.tr.position, this, "SlimePuddle");
 		}
 		yield break;
 	}
@@ -352,7 +351,7 @@ public class Explosion : PlayfieldObject
 		}
 		else if (this.explosionType == "FireBomb")
 		{
-			this.gc.audioHandler.Play(this, "ExplodeFire");
+			this.gc.audioHandler.Play(this, "MolotovCocktailBreak");
 		}
 		else if (this.initialBreak && (this.explosionType != "Normal" || !this.playedSound))
 		{

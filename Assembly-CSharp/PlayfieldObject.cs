@@ -515,6 +515,10 @@ public class PlayfieldObject : NetworkBehaviour
 		this.noBigQuestMarker = false;
 		this.bigQuestType = string.Empty;
 		this.serverSaysStopOperating = false;
+		if (this.objectMultPlayfield != null)
+		{
+			this.objectMultPlayfield.RevertAllVars();
+		}
 	}
 
 	protected virtual void Awake()

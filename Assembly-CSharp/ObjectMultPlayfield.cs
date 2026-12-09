@@ -128,6 +128,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.usingNetworkTransformMod = false;
 	}
 
+	public void RevertAllVars()
+	{
+		this.justGotKnockedBackTimer = 0f;
+		this.lerpingPosition = false;
+		this.lerpingA = 0;
+		this.lerpingB = 0;
+		this.stoppingLerp.Clear();
+		this.currentLerp = 0;
+		this.stoppingGiveClientControl.Clear();
+		this.clientHasControl = false;
+		this.clientWithControl = null;
+		base.StopAllCoroutines();
+	}
+
 	public void TempDisableNetworkTransform(PlayfieldObject myObject)
 	{
 		if (this.gc.multiplayerMode && !this.gc.serverPlayer && !this.agent.combat.clientBattle)

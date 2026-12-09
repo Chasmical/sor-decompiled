@@ -32,7 +32,7 @@ public class Generator2 : ObjectReal
 		}
 		this.aimAtObject = true;
 		this.hasUpdate = true;
-		this.ambientAudio = "GeneratorAmbience";
+		this.ambientAudio = "OverclockedGeneratorAmbience";
 	}
 
 	public override void RevertAllVars()

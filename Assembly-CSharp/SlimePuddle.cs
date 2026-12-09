@@ -1,19 +1,11 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class SlimePuddle : ObjectReal
 {
-	[SyncVar]
-	public int state;
-
-	public Fire myFire;
-
-	public Coroutine fireCycleCoroutine;
-
 	public void SetVars()
 	{
 		this.OnFloor = true;
@@ -30,13 +22,13 @@ public class SlimePuddle : ObjectReal
 		this.usingObjectColliderChild = true;
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 		base.SetSDangerousToWalk(true);
+		this.dontRecycleOrDestroy = true;
+		this.notRealObject = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkstate = 0;
-		this.myFire = null;
 		base.StopAllCoroutines();
 		this.pathingHelper.RevertAllVars();
 	}
@@ -103,56 +95,15 @@ public class SlimePuddle : ObjectReal
 	{
 	}
 
-	public int Networkstate
-	{
-		get
-		{
-			return this.state;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.state, 1048576U);
-		}
-	}
-
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.state);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.state);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
+		bool flag2;
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
-		}
 	}
 }

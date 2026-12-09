@@ -4485,23 +4485,30 @@ public class LoadLevel : MonoBehaviour
 						{
 							if (!(description == "Graveyard"))
 							{
-								if (!(description == "Bathhouse"))
+								if (!(description == "Casino"))
 								{
-									if (!(description == "Cave"))
+									if (!(description == "Bathhouse"))
 									{
-										if (description == "CityPark")
+										if (!(description == "Cave"))
 										{
-											text7 = "ParkAmbience";
+											if (description == "CityPark")
+											{
+												text7 = "ParkAmbience";
+											}
+										}
+										else
+										{
+											text7 = "CavernAmbience";
 										}
 									}
 									else
 									{
-										text7 = "CavernAmbience";
+										text7 = "SpaAmbience";
 									}
 								}
 								else
 								{
-									text7 = "SpaAmbience";
+									text7 = "CasinoAmbience";
 								}
 							}
 							else

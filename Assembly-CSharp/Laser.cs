@@ -42,6 +42,7 @@ public class Laser : ObjectReal
 		base.NetworkfireProof = true;
 		this.noDestroySound = true;
 		this.collidersDontDisappear = true;
+		this.ambientAudio = "LaserAmbience";
 	}
 
 	public override void RevertAllVars()
@@ -96,6 +97,7 @@ public class Laser : ObjectReal
 		base.StartCoroutine(this.SetSizeAndShape());
 		base.StartCoroutine(this.WaitForActive());
 		base.SetTileOwner();
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
 	}
 
 	public IEnumerator WaitForActive()

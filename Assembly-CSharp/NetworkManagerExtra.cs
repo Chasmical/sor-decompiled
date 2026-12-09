@@ -1477,6 +1477,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void JoinMatch(MatchInfoSnapshot match, string xID)
 	{
+		this.gc.xID = xID;
 		if (this.usingNATTraversal)
 		{
 			Debug.Log("JoinMatch");

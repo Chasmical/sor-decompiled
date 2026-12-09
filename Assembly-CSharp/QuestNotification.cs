@@ -550,6 +550,8 @@ public class QuestNotification : MonoBehaviour
 		this.extraTextGamepad.gameObject.SetActive(false);
 		this.blocker.SetActive(false);
 		this.animator.Play("LevelStart", 0, 0f);
+		yield return new WaitForSeconds(0.05f);
+		this.gc.audioHandler.Play(this.gc.playerAgent, "LevelIntro");
 		yield break;
 	}
 
@@ -631,6 +633,7 @@ public class QuestNotification : MonoBehaviour
 				this.extraText.gameObject.SetActive(false);
 				this.extraTextGamepad.gameObject.SetActive(false);
 				this.gc.audioHandler.PauseAllSounds();
+				this.gc.audioHandler.Play(this.gc.playerAgent, "FloorClear");
 				this.animator.Play("MissionComplete2", 0, 0f);
 				if (!this.gc.multiplayerMode)
 				{
@@ -715,11 +718,11 @@ public class QuestNotification : MonoBehaviour
 				});
 			}
 			this.gc.playerAgent.objectMult.ShowChatMessagePersonal(unlockMessage);
-			if (unlockType != "BigQuest" || !this.gc.audioHandler.newCraig)
+			if (unlockType != "BigQuest")
 			{
 				this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
 			}
-			if (unlockType == "BigQuest" && this.gc.level6Ready && !this.showedBigQuestCompleteMessage)
+			else if (unlockType == "BigQuest" && !this.showedBigQuestCompleteMessage)
 			{
 				this.showingBigQuestCompleteMessage = true;
 				this.showingWinMessage = true;
