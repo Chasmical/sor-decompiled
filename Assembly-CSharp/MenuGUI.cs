@@ -7103,6 +7103,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.saveLoad.SaveSettings();
 		this.startingGame = true;
 		this.gc.multiplayerMode = true;
+		this.gc.networkManagerUWP.createMatchAttempt = 0;
 		if (!this.gc.consoleVersion)
 		{
 			if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)

@@ -53,6 +53,8 @@ public class NetworkManagerUWP : NetworkManager
 
 	public MatchInfo currentCreatedMatchInfo;
 
+	public int createMatchAttempt;
+
 	private List<ulong> matchesSteam = new List<ulong>();
 
 	public override void OnServerConnect(NetworkConnection conn)
@@ -1583,6 +1585,23 @@ public class NetworkManagerUWP : NetworkManager
 			this.SetupNewNatHelper();
 			this.gc.mainTimeScale = this.gc.selectedTimeScale;
 			this.gc.multiplayerMode = true;
+			if (this.createMatchAttempt == 0)
+			{
+				base.SetMatchHost("mm.unet.unity3d.com", base.matchPort, true);
+			}
+			else if (this.createMatchAttempt == 1)
+			{
+				base.SetMatchHost("us1-mm.unet.unity3d.com", base.matchPort, true);
+			}
+			else if (this.createMatchAttempt == 2)
+			{
+				base.SetMatchHost("eu1-mm.unet.unity3d.com", base.matchPort, true);
+			}
+			else if (this.createMatchAttempt == 3)
+			{
+				base.SetMatchHost("ap1-mm.unet.unity3d.com", base.matchPort, true);
+			}
+			this.createMatchAttempt++;
 			if (this.matchMaker == null && !this.gc.debugMode)
 			{
 				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
@@ -1777,6 +1796,12 @@ public class NetworkManagerUWP : NetworkManager
 		}
 		else
 		{
+			if (this.createMatchAttempt < 4)
+			{
+				Debug.LogError("Create match failed: " + extendedInfo + " - Attempting option " + this.createMatchAttempt.ToString());
+				this.CreateMatch(this.nmB.savedMatchName, this.nmB.savedHostPlayerName, this.nmB.savedMatchSize, this.nmB.savedMatchPassword);
+				return;
+			}
 			Debug.LogError("Create match failed: " + extendedInfo);
 			this.gc.menuGUI.CreateMatchFailed(extendedInfo);
 		}

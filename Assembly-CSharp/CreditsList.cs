@@ -194,7 +194,7 @@ public class CreditsList : MonoBehaviour
 		text += "\nFinn - @plaguedoccy";
 		text += "\nCatalin - @shotshock";
 		text += "\nGonçalo - @OxyTheMoron";
-		text += "\n@Sikorz";
+		text += "\nMohammed - @Sikorz";
 		text += "\n@Bonzaibier";
 		text += "\n@Eroing";
 		text += "\n@aFranchCoder";
