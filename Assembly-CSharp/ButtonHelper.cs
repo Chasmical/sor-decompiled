@@ -290,7 +290,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 	{
 		if (this.scrollingMenu != null)
 		{
-			if (this.scrollingMenu.timeOnMenu > 0.75f && this.scrollingMenu.canPressButtons)
+			if ((this.scrollingMenu.timeOnMenu > 0.75f || Time.timeScale == 0f) && this.scrollingMenu.canPressButtons)
 			{
 				this.scrollingMenu.PushedButton(this);
 			}
@@ -303,7 +303,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public void PressedCharacterCreationButton()
 	{
-		if (this.characterCreation.timeOnMenu > 0.75f && this.characterCreation.canPressButtons)
+		if ((this.characterCreation.timeOnMenu > 0.75f || Time.timeScale == 0f) && this.characterCreation.canPressButtons)
 		{
 			this.characterCreation.PushedButton(this);
 		}

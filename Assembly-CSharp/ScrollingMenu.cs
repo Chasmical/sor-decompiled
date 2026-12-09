@@ -2620,7 +2620,10 @@ public class ScrollingMenu : MonoBehaviour
 					}
 				}
 			}
-			this.timeOnMenu += Time.deltaTime * (1f / Time.timeScale);
+			if (Time.timeScale > 0f)
+			{
+				this.timeOnMenu += Time.deltaTime * (1f / Time.timeScale);
+			}
 			if (this.twitchCountdownOn && this.agent == this.gc.playerAgent)
 			{
 				this.twitchCountdown += Time.deltaTime;

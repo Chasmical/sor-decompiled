@@ -131,6 +131,13 @@ public class SkillBar : MonoBehaviour
 		this.UpdateSkillText();
 	}
 
+	public void RealStartB()
+	{
+		this.SetSkillBar();
+		this.UpdateSkillText();
+		this.SkillBarChange();
+	}
+
 	public void StartChange(bool newLevel)
 	{
 		if (newLevel)

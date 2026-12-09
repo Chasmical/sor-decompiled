@@ -1954,6 +1954,7 @@ public class GameController : MonoBehaviour
 				this.playerAgent2.healthBar.RealStartB();
 				this.playerAgent2.skillBar.agent = this.playerAgent2;
 				this.playerAgent2.skillBar.RealAwakeB();
+				this.playerAgent2.skillBar.RealStartB();
 				if (this.fourPlayerMode)
 				{
 					this.playerAgent3.healthBar.agent = this.playerAgent3;
@@ -1961,11 +1962,13 @@ public class GameController : MonoBehaviour
 					this.playerAgent3.healthBar.RealStartB();
 					this.playerAgent3.skillBar.agent = this.playerAgent3;
 					this.playerAgent3.skillBar.RealAwakeB();
+					this.playerAgent3.skillBar.RealStartB();
 					this.playerAgent4.healthBar.agent = this.playerAgent4;
 					this.playerAgent4.healthBar.RealAwakeB();
 					this.playerAgent4.healthBar.RealStartB();
 					this.playerAgent4.skillBar.agent = this.playerAgent4;
 					this.playerAgent4.skillBar.RealAwakeB();
+					this.playerAgent4.skillBar.RealStartB();
 				}
 			}
 			this.playerAgent.healthBar.agent = this.playerAgent;
@@ -1973,6 +1976,7 @@ public class GameController : MonoBehaviour
 			this.playerAgent.healthBar.RealStartB();
 			this.playerAgent.skillBar.agent = this.playerAgent;
 			this.playerAgent.skillBar.RealAwakeB();
+			this.playerAgent.skillBar.RealStartB();
 			if (this.coopMode)
 			{
 				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().agent = this.playerAgent2;

@@ -7376,10 +7376,10 @@ public class Agent : PlayfieldObject
 				}
 			}
 			int num4 = 0;
-			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
-			for (int j = 0; j < activeBrainAgentList.Count; j++)
+			List<Agent> agentList = this.gc.agentList;
+			for (int j = 0; j < agentList.Count; j++)
 			{
-				Agent agent = activeBrainAgentList[j];
+				Agent agent = agentList[j];
 				if (!agent.invisible && !agent.objectAgent && this.agentID != agent.agentID && agent.onCamera && this.curPosX - 3.2f < agent.curPosX && this.curPosX + 3.2f > agent.curPosX && this.curPosY - 3.2f < agent.curPosY && this.curPosY + 3.2f > agent.curPosY)
 				{
 					LightReal lightReal2 = agent.lightReal;
