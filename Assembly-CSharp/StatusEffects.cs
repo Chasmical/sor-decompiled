@@ -2811,7 +2811,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
-			this.RemoveAllStatusEffects();
+			this.RemoveAllStatusEffects(false);
 			this.AddStatusEffect("Ghost", false);
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.health = 0f;

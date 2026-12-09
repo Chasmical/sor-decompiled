@@ -10355,20 +10355,6 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.playerAgent.objectMult.ContinueGame();
 		}
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-		{
-			if (this.gc.playerAgentList[i].fakeDead)
-			{
-				this.gc.playerAgentList[i].dead = false;
-			}
-			else if (this.gc.playerAgentList[i].dead)
-			{
-				this.gc.playerAgentList[i].dead = false;
-				this.gc.playerAgentList[i].ghost = true;
-				this.gc.playerAgentList[i].objectSprite.agentColorDirty = true;
-				this.gc.playerAgentList[i].health = 0f;
-			}
-		}
 		this.gc.sessionData.ClearNPCData();
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{

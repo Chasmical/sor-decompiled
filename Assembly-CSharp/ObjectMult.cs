@@ -6314,7 +6314,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
-			this.agent.statusEffects.RemoveAllStatusEffects();
+			this.agent.statusEffects.RemoveAllStatusEffects(false);
 			this.agent.statusEffects.AddStatusEffect("Ghost", false);
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.health = 0f;

@@ -2029,6 +2029,7 @@ public class Agent : PlayfieldObject
 			this.SetEmployer(null);
 			this.SetPreviousEmployer(null);
 			this.SetFormerEmployer(null);
+			this.go.layer = 20;
 		}
 	}
 
