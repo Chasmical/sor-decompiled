@@ -87,7 +87,7 @@ public class InteractionHelper : MonoBehaviour
 				else
 				{
 					Agent agent = myObject.GetComponent<ObjectSprite>().agent;
-					if (agent.inCombat || agent.inFleeCombat || agent.dead)
+					if (agent.inCombat || agent.inFleeCombat)
 					{
 						flag = false;
 					}
@@ -175,6 +175,10 @@ public class InteractionHelper : MonoBehaviour
 							else
 							{
 								agent.lowInteractionPriority = false;
+							}
+							if (agent.dead)
+							{
+								agent.lowInteractionPriority = true;
 							}
 							if (!flag && !agent.lowInteractionPriority)
 							{

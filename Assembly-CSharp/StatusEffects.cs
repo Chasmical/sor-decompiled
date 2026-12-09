@@ -1218,8 +1218,7 @@ public class StatusEffects : MonoBehaviour
 			Agent agent = this.gc.playerAgentList[i];
 			if (agent.localPlayer)
 			{
-				agent.interactionHelper.TriggerList.Remove(this.agent.objectSprite.go);
-				base.StartCoroutine(this.RemoveFromTriggerListAgain(agent));
+				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 			}
 		}
 	}
@@ -1470,6 +1469,14 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.interactionHelper.ExitRangeAll();
 		}
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+			}
+		}
 		if (this.agent.slippedOnBananaPeel && this.gc.serverPlayer && this.agent.lastHitByAgent != null && this.agent.dead)
 		{
 			if (this.agent.lastHitByAgent.localPlayer)
@@ -1541,7 +1548,7 @@ public class StatusEffects : MonoBehaviour
 		else if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && !this.gc.mainGUI.menuGUI.endedGame && !this.agent.resurrect && !this.agent.knockedOut && !this.agent.suicided)
 		{
 			List<InvItem> list = new List<InvItem>();
-			for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
+			for (int j = 0; j < this.agent.inventory.InvItemList.Count; j++)
 			{
 				if (this.gc.serverPlayer)
 				{
@@ -1550,7 +1557,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
 					}
-					InvItem invItem4 = this.agent.inventory.InvItemList[i];
+					InvItem invItem4 = this.agent.inventory.InvItemList[j];
 					if (invItem4.invItemName != string.Empty && invItem4.invItemName != null && !invItem4.CantDrop(this.agent) && (!(invItem4.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow))
 					{
 						Item item4 = this.gc.spawnerMain.SpillItem(vector, invItem4);
@@ -1558,9 +1565,9 @@ public class StatusEffects : MonoBehaviour
 						item4.source = this.agent;
 					}
 				}
-				else if (!this.agent.inventory.InvItemList[i].CantDrop(this.agent))
+				else if (!this.agent.inventory.InvItemList[j].CantDrop(this.agent))
 				{
-					list.Add(this.agent.inventory.InvItemList[i]);
+					list.Add(this.agent.inventory.InvItemList[j]);
 				}
 			}
 			if (this.agent.mainGUI.invInterface.draggedInvItem != null)
@@ -1638,12 +1645,12 @@ public class StatusEffects : MonoBehaviour
 			{
 				if ((((!this.gc.playerAgent.fakeDead && !this.gc.playerAgent2.fakeDead && !this.gc.playerAgent3.fakeDead && !this.gc.playerAgent4.fakeDead) || (this.gc.playerAgent.suicided || this.gc.playerAgent2.suicided || this.gc.playerAgent3.suicided || this.gc.playerAgent4.suicided || (!this.gc.playerAgent.finishedLevelImmediate && !this.gc.playerAgent2.finishedLevelImmediate && !this.gc.playerAgent3.finishedLevelImmediate && !this.gc.playerAgent4.finishedLevelImmediate)) || (this.gc.playerAgent.health <= 0f && this.gc.playerAgent2.health <= 0f && this.gc.playerAgent3.health <= 0f && this.gc.playerAgent4.health <= 0f)) && (!this.gc.playerAgent.finishedLevelImmediate && !this.gc.playerAgent2.finishedLevelImmediate && !this.gc.playerAgent3.finishedLevelImmediate && !this.gc.playerAgent4.finishedLevelImmediate && !this.gc.playerAgent.knockedOut && !this.gc.playerAgent2.knockedOut && !this.gc.playerAgent3.knockedOut && !this.gc.playerAgent4.knockedOut && (this.gc.playerAgent.health <= 0f || !this.gc.playerAgent.agentActive)) && (this.gc.playerAgent2.health <= 0f || !this.gc.playerAgent2.agentActive) && (this.gc.playerAgent3.health <= 0f || !this.gc.playerAgent3.agentActive) && (this.gc.playerAgent4.health <= 0f || !this.gc.playerAgent4.agentActive)) || this.gc.playerAgent.suicided || this.gc.playerAgent2.suicided || this.gc.playerAgent3.suicided || this.gc.playerAgent4.suicided)
 				{
-					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 					{
-						if (this.gc.playerAgentList[j].ghost && !this.gc.playerAgentList[j].suicided)
+						if (this.gc.playerAgentList[k].ghost && !this.gc.playerAgentList[k].suicided)
 						{
-							this.gc.playerAgentList[j].statusEffects.GhostGib();
-							this.gc.ScreenShake(0.5f, 40f, this.gc.playerAgentList[j].tr.position, null);
+							this.gc.playerAgentList[k].statusEffects.GhostGib();
+							this.gc.ScreenShake(0.5f, 40f, this.gc.playerAgentList[k].tr.position, null);
 						}
 					}
 					base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
@@ -1680,9 +1687,9 @@ public class StatusEffects : MonoBehaviour
 		this.FreeSlavesOnDeath();
 		if (this.agent.gangLeader)
 		{
-			for (int k = 0; k < this.agent.gc.playerAgentList.Count; k++)
+			for (int l = 0; l < this.agent.gc.playerAgentList.Count; l++)
 			{
-				this.agent.gc.playerAgentList[k].gangMugging = 0;
+				this.agent.gc.playerAgentList[l].gangMugging = 0;
 			}
 			this.agent.objectMult.SetGangMuggingOff();
 		}

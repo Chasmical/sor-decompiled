@@ -17,7 +17,7 @@ public class Gas : PlayfieldObject
 
 	public TileInfo tileInfo;
 
-	private float timeLeft;
+	public float timeLeft;
 
 	public List<string> contents = new List<string>();
 
