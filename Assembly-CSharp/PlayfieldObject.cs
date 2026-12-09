@@ -3591,6 +3591,10 @@ public class PlayfieldObject : MonoBehaviour
 					{
 						agent.statusEffects.StopInteractionsDead();
 					}
+					if (this.interactingAgent != null && this.interactingAgent == this.gc.playerAgent)
+					{
+						this.StopInteraction();
+					}
 					if (this.gc.serverPlayer && !agent.localPlayer)
 					{
 						int isPlayer = agent.isPlayer;
@@ -3722,7 +3726,7 @@ public class PlayfieldObject : MonoBehaviour
 					}
 					if (this.gc.serverPlayer)
 					{
-						goto IL_0A42;
+						goto IL_0A6E;
 					}
 					try
 					{
@@ -3753,19 +3757,19 @@ public class PlayfieldObject : MonoBehaviour
 							{
 							}
 						}
-						goto IL_0A42;
+						goto IL_0A6E;
 					}
 					catch
 					{
 						string text2 = "Agent OnDestroy removal error: ";
 						Agent agent6 = agent;
 						Debug.LogError(text2 + ((agent6 != null) ? agent6.ToString() : null));
-						goto IL_0A42;
+						goto IL_0A6E;
 					}
 				}
 				Debug.LogError("Error while removing agent, agent is null");
 			}
-			IL_0A42:
+			IL_0A6E:
 			if (this.gc.multiplayerMode && agent.isPlayer != 0 && this.gc.serverPlayer && !agent.localPlayer)
 			{
 				Debug.Log("Destroy Player: " + ((this != null) ? this.ToString() : null) + " - " + agent.isPlayer.ToString());

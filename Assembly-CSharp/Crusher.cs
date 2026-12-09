@@ -738,7 +738,15 @@ public class Crusher : ObjectReal
 				if ((this.state == 1 || (this.state == 2 && this.stateTime < 0.1f)) && this.myBlocker != null)
 				{
 					Item item = (Item)collidingObject;
+					if (!this.gc.serverPlayer)
+					{
+						return;
+					}
 					item.Damage(this);
+					if (item.invItem.reactOnTouch)
+					{
+						item.TouchMe(this, "Object");
+					}
 					item.movement.KnockBack(base.gameObject, 200f, this);
 					this.gc.audioHandler.Play(item, "ItemHitItem");
 					return;

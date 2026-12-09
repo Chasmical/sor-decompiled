@@ -47,6 +47,8 @@ public class Unlock : IComparable<Unlock>
 
 	public bool onlyInCharacterCreation;
 
+	public bool removeInMech;
+
 	public bool freeItem;
 
 	public bool notActive;

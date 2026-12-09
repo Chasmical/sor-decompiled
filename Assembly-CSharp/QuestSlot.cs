@@ -1328,6 +1328,14 @@ public class QuestSlot : MonoBehaviour
 					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
 				}
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
+				if (agent.agentName == "Cannibal")
+				{
+					this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
+				}
 				bool flag3 = false;
 				using (List<RandomElement>.Enumerator enumerator = agent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList.GetEnumerator())
 				{

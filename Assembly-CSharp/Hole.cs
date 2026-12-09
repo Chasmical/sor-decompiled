@@ -220,6 +220,10 @@ public class Hole : PlayfieldObject
 			if (myObject.CompareTag("Agent"))
 			{
 				Agent component = myObject.GetComponent<Agent>();
+				if (component.dead && component.disappeared)
+				{
+					return;
+				}
 				if (this.gc.multiplayerMode)
 				{
 					if (this.gc.serverPlayer && component.isPlayer != 0 && !component.localPlayer)

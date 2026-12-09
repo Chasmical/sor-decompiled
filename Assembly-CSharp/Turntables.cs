@@ -192,7 +192,7 @@ public class Turntables : ObjectReal
 		{
 			return null;
 		}
-		if (agent.movement.HasLOSAgent360(this.interactingAgent) && !agent.dead && !agent.zombified)
+		if (agent.movement.HasLOSAgent360(this.interactingAgent) && Vector2.Distance(agent.tr.position, this.tr.position) < agent.LOSRange / this.interactingAgent.hardToSeeFromDistance && !agent.dead && !agent.zombified)
 		{
 			return agent;
 		}

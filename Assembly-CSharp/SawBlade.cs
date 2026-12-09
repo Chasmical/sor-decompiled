@@ -588,6 +588,10 @@ public class SawBlade : ObjectReal
 				return;
 			}
 			item.Damage(this);
+			if (item.invItem.reactOnTouch)
+			{
+				item.TouchMe(this, "Object");
+			}
 			item.movement.KnockBack(base.gameObject, 115f, this);
 			this.gc.audioHandler.Play(item, "BulletHitWall");
 		}

@@ -4323,7 +4323,7 @@ public class Quests : MonoBehaviour
 			}
 			if (myAgent != null && myQuest.questEnder != null)
 			{
-				if (myQuest.questEnder.relationships.GetRel(myAgent) != "Aligned" && myQuest.questEnder.relationships.GetRel(myAgent) != "Loyal")
+				if (myQuest.questEnder.relationships.GetRel(myAgent) != "Aligned" && myQuest.questEnder.relationships.GetRel(myAgent) != "Loyal" && myQuest.questEnder.relationships.GetRel(myAgent) != "Submissive" && myQuest.questEnder.relationships.GetRel(myAgent) != "Friendly")
 				{
 					myQuest.questEnder.relationships.SetRel(myAgent, "Friendly");
 				}

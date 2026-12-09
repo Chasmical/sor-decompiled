@@ -2285,6 +2285,7 @@ public class Unlocks : MonoBehaviour
 		unlock24.cancellations.Add("Addict");
 		unlock24.recommendations.Add("PowerSap");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.upgrade = "Rechargeable2";
 		unlock24.cantLose = true;
 		unlock24.cantSwap = true;
@@ -2296,6 +2297,7 @@ public class Unlocks : MonoBehaviour
 		unlock24.categories.Add("Movement");
 		unlock24.cancellations.Add("Addict");
 		unlock24.recommendations.Add("PowerSap");
+		unlock24.removeInMech = true;
 		unlock24.isUpgrade = true;
 		unlock24.unavailable = true;
 		unlock24.cantLose = true;
@@ -2315,6 +2317,7 @@ public class Unlocks : MonoBehaviour
 			unlock24.cancellations.Add("OilRestoresHealth");
 		}
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.cantLose = true;
 		unlock24.cantSwap = true;
 		unlock23 = new Unlock("MoreHealthFromPowerSap", "Trait", false, 0, 0, num14);
@@ -2348,6 +2351,7 @@ public class Unlocks : MonoBehaviour
 			unlock24.cantLose = true;
 			unlock24.cantSwap = true;
 			unlock24.onlyInCharacterCreation = true;
+			unlock24.removeInMech = true;
 			unlock24.upgrade = "RollerSkates2";
 			unlock24.dcUnlock = true;
 			unlock23 = new Unlock("RollerSkates2", "Trait", true, 0, 0, num16);
@@ -2360,6 +2364,7 @@ public class Unlocks : MonoBehaviour
 			unlock24.cantLose = true;
 			unlock24.cantSwap = true;
 			unlock24.onlyInCharacterCreation = true;
+			unlock24.removeInMech = true;
 			unlock24.dcUnlock = true;
 			unlock23 = new Unlock("OwnersNotHostile", "Trait", true, 0, 0, num14);
 			unlock24 = this.AddUnlock(unlock23);
@@ -2414,6 +2419,7 @@ public class Unlocks : MonoBehaviour
 			unlock24.cantLose = true;
 			unlock24.cantSwap = true;
 			unlock24.onlyInCharacterCreation = true;
+			unlock24.removeInMech = true;
 			unlock24.dcUnlock = true;
 			unlock23 = new Unlock("MechHateTrait", "Trait", true, 0, 0, num23);
 			unlock24 = this.AddUnlock(unlock23);
@@ -2562,6 +2568,7 @@ public class Unlocks : MonoBehaviour
 		unlock24.cancellations.Add("KnockbackLess2");
 		unlock24.cancellations.Add("ResistBulletsTrait");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Negative");
 		unlock24.categories.Add("Melee");
 		unlock24.categories.Add("Movement");
@@ -2692,6 +2699,7 @@ public class Unlocks : MonoBehaviour
 		}
 		unlock24.recommendations.Add("Cannibalize");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Negative");
 		unlock24.categories.Add("Social");
 		unlock23 = new Unlock("NoFollowers", "Trait", false, 0, 0, num21);
@@ -2731,6 +2739,7 @@ public class Unlocks : MonoBehaviour
 			unlock24.cancellations.Add("AttacksOneDamage");
 		}
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Negative");
 		unlock24.categories.Add("Guns");
 		unlock23 = new Unlock("HatesScientist", "Trait", false, 0, 0, num20);
@@ -2772,6 +2781,7 @@ public class Unlocks : MonoBehaviour
 		unlock24.cancellations.Add("EveryoneHatesZombie");
 		unlock24.cancellations.Add("MustPayCops");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Negative");
 		unlock24.categories.Add("Social");
 		unlock23 = new Unlock("Diminutive", "Trait", false, 0, 0, num22);
@@ -2779,6 +2789,7 @@ public class Unlocks : MonoBehaviour
 		unlock24.prerequisites.Add("ShapeShifter");
 		unlock24.cancellations.Add("Toss");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Negative");
 		unlock24.categories.Add("Defense");
 		unlock23 = new Unlock("ArtOfTheDeal", "Trait", false, 0, 0, num13);
@@ -2806,17 +2817,20 @@ public class Unlocks : MonoBehaviour
 		}
 		unlock24.recommendations.Add("Bite");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Negative");
 		unlock24.categories.Add("Defense");
 		unlock23 = new Unlock("InvisibleToCameras", "Trait", false, 0, 0, num12);
 		unlock24 = this.AddUnlock(unlock23);
 		unlock24.prerequisites.Add("Vampire");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Stealth");
 		unlock23 = new Unlock("Bloodlust", "Trait", false, 0, 0, num17);
 		unlock24 = this.AddUnlock(unlock23);
 		unlock24.prerequisites.Add("Werewolf");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Melee");
 		unlock24.categories.Add("Guns");
 		unlock24.categories.Add("Defense");
@@ -2825,6 +2839,7 @@ public class Unlocks : MonoBehaviour
 		unlock24 = this.AddUnlock(unlock23);
 		unlock24.prerequisites.Add("Werewolf");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Melee");
 		unlock24.categories.Add("Guns");
 		unlock24.categories.Add("Defense");
@@ -2841,6 +2856,7 @@ public class Unlocks : MonoBehaviour
 			unlock24.cancellations.Add("AttacksOneDamage");
 		}
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Negative");
 		unlock24.categories.Add("Melee");
 		unlock24.categories.Add("Guns");
@@ -2879,6 +2895,7 @@ public class Unlocks : MonoBehaviour
 		unlock24 = this.AddUnlock(unlock23);
 		unlock24.prerequisites.Add("Zombie");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Melee");
 		unlock24.categories.Add("Defense");
 		unlock24.upgrade = "FleshFeast2";
@@ -2886,6 +2903,7 @@ public class Unlocks : MonoBehaviour
 		unlock24 = this.AddUnlock(unlock23);
 		unlock24.prerequisites.Add("Zombie");
 		unlock24.onlyInCharacterCreation = true;
+		unlock24.removeInMech = true;
 		unlock24.categories.Add("Melee");
 		unlock24.categories.Add("Defense");
 		unlock24.isUpgrade = true;

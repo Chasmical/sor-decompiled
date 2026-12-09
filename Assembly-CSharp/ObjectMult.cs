@@ -844,6 +844,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdSpawnAssassins;
 
+	private static int kRpcRpcSpawnAssassins;
+
 	private static int kCmdCmdPlayObjectAnim;
 
 	private static int kRpcRpcPlayObjectAnim;
@@ -13090,7 +13092,24 @@ public class ObjectMult : ObjectMultPlayfield
 	public void CmdSpawnAssassins(int myDebt)
 	{
 		Debug.Log("CmdSpawnAssassins " + ((this != null) ? this.ToString() : null) + " - " + myDebt.ToString());
-		this.gc.loadLevel.SpawnAssassins(this.agent, myDebt);
+		this.gc.loadLevel.SpawnAssassins(this.agent, myDebt, true);
+	}
+
+	[ClientRpc]
+	public void RpcSpawnAssassins()
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer && !this.agent.clientSpawnedAssassins && !this.gc.challenges.Contains("AssassinsEveryLevel"))
+		{
+			this.SpawnAssassins();
+		}
+	}
+
+	public void SpawnAssassins()
+	{
+		int num = this.agent.CalculateDebt();
+		Debug.Log("CmdSpawnAssassins " + ((this != null) ? this.ToString() : null) + " - " + num.ToString());
+		this.agent.clientSpawnedAssassins = true;
+		this.CallCmdSpawnAssassins(num);
 	}
 
 	public void PlayObjectAnim(ObjectReal myObject, string animType)
@@ -27311,6 +27330,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcSetCopBotAccostingOff();
 	}
 
+	protected static void InvokeRpcRpcSpawnAssassins(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSpawnAssassins called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSpawnAssassins();
+	}
+
 	protected static void InvokeRpcRpcPlayObjectAnim(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -30279,6 +30308,21 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcSetCopBotAccostingOff");
 	}
 
+	public void CallRpcSpawnAssassins()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSpawnAssassins called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSpawnAssassins);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcSpawnAssassins");
+	}
+
 	public void CallRpcPlayObjectAnim(NetworkInstanceId objectID, int animNum)
 	{
 		if (!NetworkServer.active)
@@ -32634,6 +32678,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetCopBotAccosting, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetCopBotAccosting));
 		ObjectMult.kRpcRpcSetCopBotAccostingOff = 55301340;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetCopBotAccostingOff, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetCopBotAccostingOff));
+		ObjectMult.kRpcRpcSpawnAssassins = 984874232;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSpawnAssassins, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSpawnAssassins));
 		ObjectMult.kRpcRpcPlayObjectAnim = 77911785;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayObjectAnim, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayObjectAnim));
 		ObjectMult.kRpcRpcAgentFlash = -474435312;

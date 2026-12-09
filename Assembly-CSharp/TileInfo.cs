@@ -4533,6 +4533,7 @@ public class TileInfo : MonoBehaviour
 				}
 			}
 		}
+		this.RefreshBlockedFromPathingAgents();
 		if (!this.buildNow)
 		{
 			this.endOfFrameBuild = false;
@@ -4604,6 +4605,7 @@ public class TileInfo : MonoBehaviour
 				this.minimapUpdates.Clear();
 			}
 		}
+		this.RefreshBlockedFromPathingAgents();
 		this.endOfFrameSetupTileArrays.Clear();
 		this.endOfFrameBuild2 = false;
 		this.buildNow2 = false;
@@ -8717,6 +8719,22 @@ public class TileInfo : MonoBehaviour
 			this.gc.spawnerMain.SpawnDanger(objectReal2, "Tracks", "TrackSize");
 		}
 		yield break;
+	}
+
+	public void RefreshBlockedFromPathingAgents()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.checkBlockedFromPathing)
+			{
+				agent.checkBlockedFromPathing = false;
+				for (int j = 0; j < agent.relationships.RelList.Count; j++)
+				{
+					agent.relationships.RelList[j].blockedFromPathing = false;
+				}
+			}
+		}
 	}
 
 	public bool DestroyIfBetweenWalls(Vector2 pos)

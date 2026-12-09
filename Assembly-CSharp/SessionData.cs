@@ -2190,6 +2190,14 @@ public class SessionData : MonoBehaviour
 					{
 						myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
 					}
+					if (gc.serverPlayer && gc.multiplayerMode && myAgent.isPlayer != 0 && !myAgent.localPlayer)
+					{
+						myAgent.objectMult.CallRpcSpawnAssassins();
+					}
+				}
+				else if (myAgent.statusEffects.hasStatusEffect("InDebt3") && gc.serverPlayer && gc.multiplayerMode && myAgent.isPlayer != 0 && !myAgent.localPlayer)
+				{
+					myAgent.objectMult.CallRpcSpawnAssassins();
 				}
 				if (myAgent.statusEffects.hasTrait("MustPayCops"))
 				{
@@ -2338,8 +2346,8 @@ public class SessionData : MonoBehaviour
 						}
 						else if (text2 == "Thief")
 						{
-							myAgent.inventory.AddItem("SkeletonKey", 1);
-							myAgent.inventory.AddItem("SafeCrackingTool", 1);
+							myAgent.inventory.AddItemOrDrop("SkeletonKey", 1);
+							myAgent.inventory.AddItemOrDrop("SafeCrackingTool", 1);
 						}
 					}
 					else if (text2 == "Businessman")
@@ -2417,14 +2425,14 @@ public class SessionData : MonoBehaviour
 						{
 							if (text2 == "Scientist")
 							{
-								myAgent.inventory.AddItem("CritterUpper", 3);
-								myAgent.inventory.AddItem("CyanidePill", 3);
-								myAgent.inventory.AddItem("ElectroPill", 3);
-								myAgent.inventory.AddItem("Giantizer", 3);
-								myAgent.inventory.AddItem("RagePoison", 3);
-								myAgent.inventory.AddItem("KillerThrower", 3);
-								myAgent.inventory.AddItem("Shrinker", 3);
-								myAgent.inventory.AddItem("Steroids", 3);
+								myAgent.inventory.AddItemOrDrop("CritterUpper", 3);
+								myAgent.inventory.AddItemOrDrop("CyanidePill", 3);
+								myAgent.inventory.AddItemOrDrop("ElectroPill", 3);
+								myAgent.inventory.AddItemOrDrop("Giantizer", 3);
+								myAgent.inventory.AddItemOrDrop("RagePoison", 3);
+								myAgent.inventory.AddItemOrDrop("KillerThrower", 3);
+								myAgent.inventory.AddItemOrDrop("Shrinker", 3);
+								myAgent.inventory.AddItemOrDrop("Steroids", 3);
 							}
 						}
 					}

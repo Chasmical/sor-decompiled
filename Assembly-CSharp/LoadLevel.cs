@@ -6694,7 +6694,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.gc.agentList[num99].isPlayer > 0 && (this.gc.agentList[num99].statusEffects.hasStatusEffect("InDebt3") || (this.gc.agentList[num99].isPlayer == 1 && this.gc.challenges.Contains("AssassinsEveryLevel"))))
 					{
-						this.SpawnAssassins(this.gc.agentList[num99], this.gc.agentList[num99].CalculateDebt());
+						this.SpawnAssassins(this.gc.agentList[num99], this.gc.agentList[num99].CalculateDebt(), false);
 					}
 				}
 			}
@@ -7439,7 +7439,7 @@ public class LoadLevel : MonoBehaviour
 		}
 	}
 
-	public void SpawnAssassins(Agent targetAgent, int currentDebt)
+	public void SpawnAssassins(Agent targetAgent, int currentDebt, bool fromClient)
 	{
 		Debug.Log("Loading Assassins");
 		List<Agent> list = new List<Agent>();
@@ -7478,6 +7478,10 @@ public class LoadLevel : MonoBehaviour
 			{
 				string text = "Assassin";
 				Agent agent = this.gc.spawnerMain.SpawnAgent(vector2, null, text);
+				if (fromClient)
+				{
+					agent.agentInvDatabase.FillAgent();
+				}
 				agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 				agent.gang = Agent.gangCount;
 				agent.modLeashes = 0;

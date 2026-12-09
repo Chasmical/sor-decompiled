@@ -245,6 +245,8 @@ public class GameController : MonoBehaviour
 
 	public Font munroFont;
 
+	public Font altFont;
+
 	public Font joystixFont;
 
 	public Font aansaFont;
@@ -1887,14 +1889,14 @@ public class GameController : MonoBehaviour
 								if (gameLanguage == "brazilian")
 								{
 									this.bwfSources[0] = "portuguese";
-									goto IL_03E2;
+									goto IL_03EE;
 								}
 							}
 						}
 						else if (gameLanguage == "russian")
 						{
 							this.bwfSources[0] = "russian";
-							goto IL_03E2;
+							goto IL_03EE;
 						}
 					}
 					else if (num != 599131013U)
@@ -1904,14 +1906,14 @@ public class GameController : MonoBehaviour
 							if (gameLanguage == "english")
 							{
 								this.bwfSources[0] = "english";
-								goto IL_03E2;
+								goto IL_03EE;
 							}
 						}
 					}
 					else if (gameLanguage == "french")
 					{
 						this.bwfSources[0] = "french";
-						goto IL_03E2;
+						goto IL_03EE;
 					}
 				}
 				else if (num <= 3210859552U)
@@ -1923,14 +1925,14 @@ public class GameController : MonoBehaviour
 							if (gameLanguage == "koreana")
 							{
 								this.bwfSources = new string[0];
-								goto IL_03E2;
+								goto IL_03EE;
 							}
 						}
 					}
 					else if (gameLanguage == "schinese")
 					{
 						this.bwfSources = new string[0];
-						goto IL_03E2;
+						goto IL_03EE;
 					}
 				}
 				else if (num != 3405445907U)
@@ -1940,19 +1942,19 @@ public class GameController : MonoBehaviour
 						if (gameLanguage == "spanish")
 						{
 							this.bwfSources[0] = "spanish";
-							goto IL_03E2;
+							goto IL_03EE;
 						}
 					}
 				}
 				else if (gameLanguage == "german")
 				{
 					this.bwfSources[0] = "german";
-					goto IL_03E2;
+					goto IL_03EE;
 				}
 			}
 			this.bwfSources[0] = "english";
 		}
-		IL_03E2:
+		IL_03EE:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
@@ -2190,17 +2192,21 @@ public class GameController : MonoBehaviour
 			}
 		}
 		Transform transform2 = this.menuGUI.transform.Find("FollowButtons").transform.Find("SequelBannerButton").transform;
+		Transform transform3 = this.menuGUI.transform.Find("FollowButtons").transform.Find("SurveyButton").transform;
 		if (this.usingGDK || this.consoleVersion)
 		{
 			transform2.gameObject.SetActive(false);
+			transform3.gameObject.SetActive(false);
 		}
 		else if (this.freeVersion)
 		{
 			transform2.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 124f, transform2.transform.localPosition.z);
+			transform3.gameObject.SetActive(false);
 		}
 		else if (!this.dcContent)
 		{
-			transform2.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 136f, transform2.transform.localPosition.z);
+			transform2.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 164f, transform2.transform.localPosition.z);
+			transform3.transform.localPosition = new Vector3(transform2.transform.localPosition.x, 111f, transform2.transform.localPosition.z);
 		}
 		if (this.multiplayerMode)
 		{
@@ -3477,38 +3483,43 @@ public class GameController : MonoBehaviour
 
 	public void SetFont(Text myText)
 	{
-		if (this.sessionDataBig.gameLanguage == "russian")
+		if (!(this.sessionDataBig.gameLanguage == "russian"))
 		{
-			myText.font = this.russianFont;
+			if (this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.gameLanguage == "schinese")
+			{
+				if (this.consoleVersion)
+				{
+					myText.font = this.munroFont;
+					return;
+				}
+			}
+			else if (this.sessionDataBig.usePolishCharacters)
+			{
+				if (this.sessionDataBig.fontSelection == "AlternateFont")
+				{
+					myText.font = this.altFont;
+					return;
+				}
+				myText.font = this.munroExpandedFont;
+				return;
+			}
+			else
+			{
+				if (this.sessionDataBig.fontSelection == "AlternateFont")
+				{
+					myText.font = this.altFont;
+					return;
+				}
+				myText.font = this.munroExpandedFont;
+			}
 			return;
 		}
-		if (this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.gameLanguage == "schinese")
+		if (this.sessionDataBig.fontSelection == "AlternateFont")
 		{
-			if (this.consoleVersion)
-			{
-				myText.font = this.munroFont;
-				return;
-			}
-		}
-		else if (this.sessionDataBig.usePolishCharacters)
-		{
-			if (this.sessionDataBig.fontSelection == "AlternateFont")
-			{
-				myText.font = this.russianFont;
-				return;
-			}
-			myText.font = this.munroExpandedFont;
+			myText.font = this.altFont;
 			return;
 		}
-		else
-		{
-			if (this.sessionDataBig.fontSelection == "AlternateFont")
-			{
-				myText.font = this.russianFont;
-				return;
-			}
-			myText.font = this.munroExpandedFont;
-		}
+		myText.font = this.russianFont;
 	}
 
 	public string linuxFixString(string originalString)

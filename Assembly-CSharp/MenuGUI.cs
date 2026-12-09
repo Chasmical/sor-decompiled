@@ -708,6 +708,7 @@ public class MenuGUI : MonoBehaviour
 			this.followButtons.transform.Find("Troubleshooting").transform.localPosition = new Vector2(0.1087799f, -66f);
 			this.followButtons.transform.Find("DLCBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
 			this.followButtons.transform.Find("SequelBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
+			this.followButtons.transform.Find("SurveyButton").transform.localPosition = new Vector2(0.1087799f, -66f);
 		}
 		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
 		this.mainInstructionText = base.transform.Find("InstructionText").transform;
@@ -1144,11 +1145,11 @@ public class MenuGUI : MonoBehaviour
 		this.settingsTwitch.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
 		if (this.gc.sessionDataBig.gameLanguage != "english" && this.gc.sessionDataBig.gameLanguage != "")
 		{
-			this.creditsTitle2.GetComponent<Text>().font = this.gc.russianFont;
-			this.creditsTitle3.GetComponent<Text>().font = this.gc.russianFont;
-			this.creditsTitle4.GetComponent<Text>().font = this.gc.russianFont;
-			this.creditsTitle5.GetComponent<Text>().font = this.gc.russianFont;
-			this.creditsTitle6.GetComponent<Text>().font = this.gc.russianFont;
+			this.creditsTitle2.GetComponent<Text>().font = this.gc.altFont;
+			this.creditsTitle3.GetComponent<Text>().font = this.gc.altFont;
+			this.creditsTitle4.GetComponent<Text>().font = this.gc.altFont;
+			this.creditsTitle5.GetComponent<Text>().font = this.gc.altFont;
+			this.creditsTitle6.GetComponent<Text>().font = this.gc.altFont;
 		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
@@ -1207,6 +1208,8 @@ public class MenuGUI : MonoBehaviour
 		}
 		Text component = base.transform.Find("FollowButtons").transform.Find("SequelBannerButton").transform.Find("Text").GetComponent<Text>();
 		component.text = "Wishlist!";
+		Text component2 = base.transform.Find("FollowButtons").transform.Find("SurveyButton").transform.Find("Text").GetComponent<Text>();
+		component2.text = "SOR2 Survey";
 		string gameLanguage = this.gc.sessionDataBig.gameLanguage;
 		if (gameLanguage != null)
 		{
@@ -1222,6 +1225,7 @@ public class MenuGUI : MonoBehaviour
 							if (gameLanguage == "brazilian")
 							{
 								component.text = "+ Lista de desejos!";
+								component2.text = "Levantamento SOR2";
 								return;
 							}
 						}
@@ -1229,6 +1233,7 @@ public class MenuGUI : MonoBehaviour
 					else if (gameLanguage == "russian")
 					{
 						component.text = "В желаемое!";
+						component2.text = "Опрос SOR2";
 						return;
 					}
 				}
@@ -1239,6 +1244,7 @@ public class MenuGUI : MonoBehaviour
 						if (gameLanguage == "english")
 						{
 							component.text = "Wishlist!";
+							component2.text = "SOR2 Survey";
 							return;
 						}
 					}
@@ -1246,6 +1252,7 @@ public class MenuGUI : MonoBehaviour
 				else if (gameLanguage == "french")
 				{
 					component.text = "Ajouter à la liste de souhaits!";
+					component2.text = "Enquête SOR2";
 					return;
 				}
 			}
@@ -1258,6 +1265,7 @@ public class MenuGUI : MonoBehaviour
 						if (gameLanguage == "koreana")
 						{
 							component.text = "찜하기";
+							component2.text = "SOR2 조사";
 							return;
 						}
 					}
@@ -1265,6 +1273,7 @@ public class MenuGUI : MonoBehaviour
 				else if (gameLanguage == "schinese")
 				{
 					component.text = "添加至您的愿望单";
+					component2.text = "SOR2调查";
 					return;
 				}
 			}
@@ -1275,6 +1284,7 @@ public class MenuGUI : MonoBehaviour
 					if (gameLanguage == "spanish")
 					{
 						component.text = "¡Añadir a tu lista de deseados!";
+						component2.text = "Encuesta SOR2";
 						return;
 					}
 				}
@@ -1282,10 +1292,12 @@ public class MenuGUI : MonoBehaviour
 			else if (gameLanguage == "german")
 			{
 				component.text = "+ Wunschliste!";
+				component2.text = "SOR2-Umfrage";
 				return;
 			}
 		}
 		component.text = "Wishlist!";
+		component2.text = "SOR2 Survey";
 	}
 
 	private IEnumerator SetTextLate()
@@ -1635,6 +1647,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			base.transform.Find("FollowButtons").transform.Find("DLCBannerButton").gameObject.SetActive(false);
 			base.transform.Find("FollowButtons").transform.Find("SequelBannerButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("SurveyButton").gameObject.SetActive(false);
 		}
 		if (!this.gc.multiplayerMode)
 		{
@@ -7072,15 +7085,17 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.gc.sessionDataBig.multPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multGameType = "Internet";
+		string text = "";
 		if (myHostPassword != "" && myHostPassword != null)
 		{
 			this.gc.sessionDataBig.passwordProtection = true;
+			text = "x";
 		}
 		else
 		{
 			this.gc.sessionDataBig.passwordProtection = false;
 		}
-		string text = myHostName;
+		string text2 = myHostName;
 		this.gc.networkManagerB.myLobby = (ulong)((long)global::UnityEngine.Random.Range(0, 9999999));
 		if ((!this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking) && !this.gc.consoleVersion)
 		{
@@ -7094,7 +7109,7 @@ public class MenuGUI : MonoBehaviour
 				"^",
 				this.gc.version,
 				"^",
-				myHostPassword,
+				text,
 				"^",
 				this.gc.steamGog.GetID().ToString(),
 				"^",
@@ -7149,35 +7164,35 @@ public class MenuGUI : MonoBehaviour
 			}
 			else if (flag2)
 			{
-				string text2 = "Cpk#";
+				string text3 = "Cpk#";
 				if (this.chunkPackModeMult)
 				{
-					text2 += "Y#";
+					text3 += "Y#";
 				}
 				else
 				{
-					text2 += "N#";
+					text3 += "N#";
 				}
 				for (int i = 0; i < this.gc.sessionDataBig.multChunkPackData.Count; i++)
 				{
 					ChunkPackData chunkPackData = this.gc.sessionDataBig.multChunkPackData[i];
 					if (i != 0)
 					{
-						text2 += "#";
+						text3 += "#";
 					}
-					text2 = text2 + chunkPackData.chunkPackName + "#" + chunkPackData.versionNum.ToString();
+					text3 = text3 + chunkPackData.chunkPackName + "#" + chunkPackData.versionNum.ToString();
 				}
-				myHostName = myHostName + text2 + "#";
+				myHostName = myHostName + text3 + "#";
 			}
 		}
 		this.gc.sessionDataBig.multInternetLevelSetting = this.levelSettingHost;
-		if (text.Contains("Game "))
+		if (text2.Contains("Game "))
 		{
 			this.gc.sessionDataBig.multGameTitle = "";
 		}
 		else
 		{
-			this.gc.sessionDataBig.multGameTitle = text;
+			this.gc.sessionDataBig.multGameTitle = text2;
 		}
 		this.gc.sessionDataBig.multPassword = myHostPassword;
 		this.gc.sessionDataBig.multPlayerLimit = this.playerLimitSetting;
@@ -14560,6 +14575,21 @@ public class MenuGUI : MonoBehaviour
 	public void PressedSequelBannerButton()
 	{
 		Application.OpenURL("https://store.steampowered.com/app/2165810/Streets_of_Rogue_2/");
+	}
+
+	public void PressedSurveyButton()
+	{
+		if (this.gc.sessionDataBig.gameLanguage == "russian")
+		{
+			Application.OpenURL("https://forms.gle/unSATh1hRyEczkidA");
+			return;
+		}
+		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		{
+			Application.OpenURL("https://wj.qq.com/s2/12080711/e19a/");
+			return;
+		}
+		Application.OpenURL("https://forms.gle/eRBC8CKx3MethMju6");
 	}
 
 	public void TextChangedHostName()

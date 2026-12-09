@@ -315,7 +315,11 @@ public class WallDestroyDetector : MonoBehaviour
 					}
 				}
 				bool flag2 = true;
-				if (objectReal.objectName == "Door")
+				if (this.gc.levelType == "Tutorial")
+				{
+					flag2 = false;
+				}
+				else if (objectReal.objectName == "Door")
 				{
 					if (((Door)objectReal).doorType == "Hard")
 					{

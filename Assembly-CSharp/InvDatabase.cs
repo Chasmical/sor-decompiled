@@ -3152,9 +3152,16 @@ public class InvDatabase : MonoBehaviour
 			this.agent.objectMult.DropItem(item, 0, false, Vector2.zero);
 		}
 		item.autoSortToolbarSlot = -1;
-		if (this.gc.serverPlayer && item2.owner != null && item2.owner.isPlayer > 0 && item2.owner.localPlayer)
+		if (this.gc.serverPlayer)
 		{
-			item2.owner.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			if (item2.owner != null && item2.owner.isPlayer > 0 && item2.owner.localPlayer)
+			{
+				item2.owner.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			}
+			if (!this.gc.loadCompleteEarly)
+			{
+				this.DropItemAtStart(item2);
+			}
 		}
 		return item2;
 	}

@@ -364,6 +364,10 @@ public class MineCart : ObjectReal
 					return;
 				}
 				item.Damage(this);
+				if (item.invItem.reactOnTouch)
+				{
+					item.TouchMe(this, "Object");
+				}
 				item.movement.KnockBack(base.gameObject, 200f, this);
 				this.gc.audioHandler.Play(item, "TrainHitItem");
 			}

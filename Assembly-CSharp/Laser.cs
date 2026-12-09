@@ -151,13 +151,6 @@ public class Laser : ObjectReal
 			yield return new WaitForSeconds(1f);
 		}
 		this.graphUpdateScene.Apply();
-		int num;
-		for (int i = 0; i < 5000; i = num + 1)
-		{
-			yield return new WaitForSeconds(1f);
-			this.graphUpdateScene.Apply();
-			num = i;
-		}
 		yield break;
 	}
 
@@ -288,6 +281,7 @@ public class Laser : ObjectReal
 					((EventTriggerFloor)objectReal).functional = false;
 				}
 			}
+			this.gc.tileInfo.RefreshBlockedFromPathingAgents();
 			base.DestroyMe();
 		}
 	}

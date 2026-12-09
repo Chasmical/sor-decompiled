@@ -3074,7 +3074,12 @@ public class PlayerControl : MonoBehaviour
 						if ((!(this.player[k].controllerType == "Keyboard") || (!this.mainGUI[k].overInterface && !this.worldSpaceGUI[k].overInterface && !this.cantRightClick)) && !this.mainGUI[k].showingInterface && !this.player[k].isOperating && !flag9 && !this.mainGUI[k].invInterface.justPressedAttackOnInterface && Time.timeScale > 0f && this.pressedSpecialAbilityTime[k] == 0f)
 						{
 							this.pressedSpecialAbilityTime[k] += Time.deltaTime;
-							this.player[k].statusEffects.PressedSpecialAbility();
+							if (this.player[k].statusEffects.PressedSpecialAbility())
+							{
+								this.pressedAttack[k] = false;
+								this.heldAttack[k] = false;
+								this.releasedAttack[k] = true;
+							}
 						}
 					}
 					if (this.heldSpecialAbility[k])

@@ -94,6 +94,8 @@ public class Relationship
 
 	public float lastHomeCheckDistance;
 
+	public bool blockedFromPathing;
+
 	public void RevertRelationship(bool revertLight)
 	{
 		if (!revertLight)
@@ -149,6 +151,7 @@ public class Relationship
 		this.lastSawTimer = 0;
 		this.brainCyclesSinceLastHomeCheck = 0;
 		this.lastHomeCheckDistance = 0f;
+		this.blockedFromPathing = false;
 	}
 
 	public Relationship CopyRelationship()
@@ -198,7 +201,8 @@ public class Relationship
 			randomPeopleAligned = this.randomPeopleAligned,
 			lastSawTimer = this.lastSawTimer,
 			brainCyclesSinceLastHomeCheck = this.brainCyclesSinceLastHomeCheck,
-			lastHomeCheckDistance = this.lastHomeCheckDistance
+			lastHomeCheckDistance = this.lastHomeCheckDistance,
+			blockedFromPathing = this.blockedFromPathing
 		};
 	}
 
@@ -532,5 +536,11 @@ public class Relationship
 				return;
 			}
 		}
+	}
+
+	public void SetBlockedFromPathing()
+	{
+		this.blockedFromPathing = true;
+		this.thisAgent.checkBlockedFromPathing = true;
 	}
 }

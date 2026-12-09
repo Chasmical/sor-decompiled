@@ -1225,6 +1225,7 @@ public class Relationships : MonoBehaviour
 					relationship23.lastSawTimer = relationship24.lastSawTimer;
 					relationship23.brainCyclesSinceLastHomeCheck = relationship24.brainCyclesSinceLastHomeCheck;
 					relationship23.lastHomeCheckDistance = relationship24.lastHomeCheckDistance;
+					relationship23.blockedFromPathing = relationship24.blockedFromPathing;
 				}
 			}
 			catch
@@ -1513,6 +1514,7 @@ public class Relationships : MonoBehaviour
 					relationship21.lastSawTimer = relationship22.lastSawTimer;
 					relationship21.brainCyclesSinceLastHomeCheck = relationship22.brainCyclesSinceLastHomeCheck;
 					relationship21.lastHomeCheckDistance = relationship22.lastHomeCheckDistance;
+					relationship21.blockedFromPathing = relationship22.blockedFromPathing;
 				}
 			}
 			catch
@@ -2750,7 +2752,7 @@ public class Relationships : MonoBehaviour
 			otherAgent.relationships.SetRelInitial(this.agent, "Friendly");
 			flag4 = true;
 		}
-		if (this.GetRel(otherAgent) == "Neutral" && (this.agent.oma.modProtectsProperty != 1 || this.agent.dontLeavePost) && (otherAgent.statusEffects.hasTrait("Likeable") || otherAgent.statusEffects.hasTrait("Likeable2")) && !this.agent.inhuman && !this.agent.zombified)
+		if (this.GetRel(otherAgent) == "Neutral" && (this.agent.oma.modProtectsProperty != 1 || this.agent.dontLeavePost) && (otherAgent.statusEffects.hasTrait("Likeable") || otherAgent.statusEffects.hasTrait("Likeable2")) && !this.agent.inhuman && !this.agent.mechEmpty && !this.agent.zombified)
 		{
 			if ((otherAgent.agentName == "Bartender" && otherAgent.oma.superSpecialAbility) || otherAgent.statusEffects.hasTrait("Likeable2"))
 			{
@@ -2761,7 +2763,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Friendly");
 			}
 		}
-		else if (this.GetRel(otherAgent) == "Neutral" && otherAgent.statusEffects.hasTrait("Unlikeable") && !this.agent.inhuman && !this.agent.zombified && (!this.QuestInvolvement(this.agent) || otherAgent.isPlayer == 0))
+		else if (this.GetRel(otherAgent) == "Neutral" && otherAgent.statusEffects.hasTrait("Unlikeable") && !this.agent.inhuman && !this.agent.mechEmpty && !this.agent.zombified && (!this.QuestInvolvement(this.agent) || otherAgent.isPlayer == 0))
 		{
 			this.SetStrikes(otherAgent, 1);
 		}
@@ -2962,7 +2964,7 @@ public class Relationships : MonoBehaviour
 
 	public void SetupZombieReaction(string zombieReaction, Agent otherAgent)
 	{
-		if (otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && !otherAgent.inhuman && !otherAgent.zombified && otherAgent.agentName != "Zombie" && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
+		if (otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && !otherAgent.inhuman && !otherAgent.mechEmpty && !otherAgent.zombified && otherAgent.agentName != "Zombie" && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
 		{
 			if (zombieReaction == "Hateful")
 			{
@@ -4983,7 +4985,7 @@ public class Relationships : MonoBehaviour
 				{
 					flag11 = true;
 				}
-				if ((((this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && (this.agent.startingChunk == num2 || this.agent.ownerID == 255)) || (this.agent.enforcer && !otherAgent.aboveTheLaw && !otherAgent.upperCrusty) || (this.agent.enforcer && num == 888)) && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal) || (this.agent.enforcer && flag11))
+				if ((((this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && (this.agent.startingChunk == num2 || this.agent.ownerID == 255)) || (this.agent.enforcer && !otherAgent.aboveTheLaw && !otherAgent.upperCrusty && (otherAgent.ownerID == 0 || otherAgent.ownerID != num || otherAgent.startingChunk == 0 || otherAgent.startingChunk != num2)) || (this.agent.enforcer && num == 888)) && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal) || (this.agent.enforcer && flag11))
 				{
 					bool flag12 = false;
 					bool flag13 = false;
@@ -5222,13 +5224,21 @@ public class Relationships : MonoBehaviour
 						if ((Vector2.Distance(this.agent.curPosition, affectedGameObject.transform.position) < 1.92f || this.agent.movement.HasLOSAgent(otherAgent)) && !flag22 && this.agent.following == null)
 						{
 							TileData tileData3 = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
-							if (tileData3 != null && this.gc.tileInfo.IsIndoors(otherAgent.tr.position) && num2 == tileData3.chunkID)
+							if (tileData3 != null)
 							{
-								this.agent.job = "Follow";
-								this.agent.jobCode = jobType.Follow;
-								this.agent.SetFollowing(otherAgent);
-								base.StartCoroutine(this.StopFollowing("DoorSetHate", otherAgent));
-								return;
+								if (this.gc.tileInfo.IsIndoors(otherAgent.tr.position) && num2 == tileData3.chunkID)
+								{
+									this.agent.job = "Follow";
+									this.agent.jobCode = jobType.Follow;
+									this.agent.SetFollowing(otherAgent);
+									base.StartCoroutine(this.StopFollowing("DoorSetHate", otherAgent));
+									return;
+								}
+								if (this.agent.movement.HasLOSObject(otherAgent, "Normal") && !flag22 && this.agent.movement.InVisionBoundsAgent(otherAgent))
+								{
+									this.SetRelHate(otherAgent, 5);
+									return;
+								}
 							}
 						}
 					}
@@ -5498,9 +5508,15 @@ public class Relationships : MonoBehaviour
 		string text = "MC ";
 		Agent agent = this.agent;
 		Debug.Log(text + ((agent != null) ? agent.ToString() : null) + " - " + ((myPlayer != null) ? myPlayer.ToString() : null));
+		bool flag = false;
 		if (this.gc.serverPlayer && this.agent.challengedToFight > 0)
 		{
 			this.agent.SayDialogue("NotFair", true);
+			flag = true;
+		}
+		if (!flag)
+		{
+			this.agent.Say("");
 		}
 		this.agent.oma.mindControlled = true;
 		if (this.recentMindControlAgentCoroutine != null)

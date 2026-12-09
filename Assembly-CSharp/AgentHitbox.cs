@@ -2002,7 +2002,22 @@ public class AgentHitbox : MonoBehaviour
 			}
 			if ((this.skinColorChoice == "BlackSkin" || this.skinColorChoice == "LightBlackSkin") && text != "Grey")
 			{
-				text = "Black";
+				bool flag = true;
+				using (List<RandomElement>.Enumerator enumerator = this.rnd.randomListTableStatic["WildColors"].elementList.GetEnumerator())
+				{
+					while (enumerator.MoveNext())
+					{
+						if (enumerator.Current.rName == text)
+						{
+							flag = false;
+							break;
+						}
+					}
+				}
+				if (flag)
+				{
+					text = "Black";
+				}
 			}
 			this.agent.oma.hairColor = this.agent.oma.convertColorToInt(text);
 		}
@@ -2537,7 +2552,7 @@ public class AgentHitbox : MonoBehaviour
 					{
 						this.agent.playerIdentifier.SetActive(false);
 					}
-					if (!this.agent.justDied || this.wholeBodyMode != 1)
+					if ((!this.agent.justDied || this.wholeBodyMode != 1) && !this.agent.disappeared)
 					{
 						this.wholeBodyGo.SetActive(true);
 						this.wholeBodyGo.transform.localPosition = Vector3.zero;

@@ -2241,7 +2241,7 @@ public class Item : PlayfieldObject
 							{
 								return;
 							}
-							if (!this.airborne && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+							if (!this.airborne && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item" || playfieldObject.playfieldObjectType == "ObjectReal"))
 							{
 								this.Explode();
 								return;

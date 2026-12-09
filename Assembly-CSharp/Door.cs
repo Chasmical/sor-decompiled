@@ -1561,7 +1561,7 @@ public class Door : ObjectReal
 					this.OpenDoor(otherAgent);
 					return true;
 				}
-				if (!this.gc.tileInfo.IsIndoors(otherAgent.tr.position))
+				if (base.prisonObject == 0 && this.gc.levelShape == 0 && this.extraVar != 7 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 				{
 					otherAgent.movement.RotateToObject(base.gameObject);
 					this.KnockOnDoor(otherAgent);
@@ -1763,6 +1763,7 @@ public class Door : ObjectReal
 					base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"));
 				}
 			}
+			this.gc.tileInfo.RefreshBlockedFromPathingAgents();
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "AllowImmediateInteractions");
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)

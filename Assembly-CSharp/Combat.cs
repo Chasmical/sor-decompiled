@@ -632,6 +632,10 @@ public class Combat : MonoBehaviour
 				{
 					this.agent.pathing = 1;
 				}
+				else
+				{
+					relationship.SetBlockedFromPathing();
+				}
 				this.advanceRetreat = 0;
 				this.strafe = 0;
 				this.avoidDanger = null;
@@ -661,6 +665,10 @@ public class Combat : MonoBehaviour
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
+				}
+				else
+				{
+					relationship.SetBlockedFromPathing();
 				}
 				this.advanceRetreat = 0;
 				this.strafe = 0;
@@ -697,6 +705,10 @@ public class Combat : MonoBehaviour
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
+				}
+				else
+				{
+					relationship.SetBlockedFromPathing();
 				}
 				this.advanceRetreat = 0;
 				this.strafe = 0;
@@ -1086,6 +1098,10 @@ public class Combat : MonoBehaviour
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
+				}
+				else
+				{
+					relationship.SetBlockedFromPathing();
 				}
 				this.advanceRetreat = 0;
 				this.strafe = 0;

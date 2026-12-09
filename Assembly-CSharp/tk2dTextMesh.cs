@@ -5,8 +5,8 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Text/tk2dTextMesh")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
+[RequireComponent(typeof(MeshFilter))]
 public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 {
 	private tk2dFontData _fontInst;

@@ -1641,7 +1641,7 @@ public class Bullet : PlayfieldObject
 			}
 			bool flag = false;
 			bool flag2 = false;
-			if (agent.ghost || agent.statusEffects.hasSpecialAbility("WerewolfTransform") || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified || agent.underWater)
+			if (agent.ghost || agent.statusEffects.hasSpecialAbility("WerewolfTransform") || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified || agent.underWater || agent.oma.secretWerewolf)
 			{
 				int num = this.damage;
 				if (!this.agent.ghost)

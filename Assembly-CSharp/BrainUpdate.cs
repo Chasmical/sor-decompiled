@@ -2081,7 +2081,7 @@ public class BrainUpdate : MonoBehaviour
 				if (agent.brain.active && agent.go.activeSelf && this.agent.agentID != agent.agentID && !agent.objectMultAgent._dead && !agent.ghost && this.agent.prisoner == agent.prisoner)
 				{
 					relationship = this.agent.relationships.GetRelationship(agent);
-					if (relationship.relTypeCode == relStatus.Hostile && (relationship.lastSawPosition != Vector3.zero || this.agent.justHitByAgent.agentID == agent.agentID))
+					if (relationship.relTypeCode == relStatus.Hostile && !relationship.blockedFromPathing && (relationship.lastSawPosition != Vector3.zero || this.agent.justHitByAgent.agentID == agent.agentID))
 					{
 						if (!flag)
 						{
@@ -2303,7 +2303,7 @@ public class BrainUpdate : MonoBehaviour
 							this.curDesirability2 = 0f;
 						}
 						string agentName = agent.agentName;
-						if (agent.killerRobot)
+						if (agent.killerRobot && !this.agent.mechEmpty && !this.agent.butlerBot && !this.agent.copBot && !this.agent.killerRobot)
 						{
 							this.curDesirability = 0f;
 							this.curDesirability2 = 100f;

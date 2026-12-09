@@ -441,11 +441,11 @@ public class AgentInteractions
 										if (!agent.justFinishedOperating && flag2)
 										{
 											agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
-											goto IL_0E5C;
+											goto IL_0E5D;
 										}
 										this.AddButton("DeactivateHelmet");
 										this.AddButton("BlowUpHelmet");
-										goto IL_0E5C;
+										goto IL_0E5D;
 									}
 								}
 								else
@@ -453,11 +453,11 @@ public class AgentInteractions
 									if (!agent.justFinishedOperating && flag2)
 									{
 										agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
-										goto IL_0E5C;
+										goto IL_0E5D;
 									}
 									agent.gc.unlocks.DoUnlock("RobotPlayer", "Agent");
 									this.AddButton("RobotEnrage");
-									goto IL_0E5C;
+									goto IL_0E5D;
 								}
 							}
 							else
@@ -465,11 +465,11 @@ public class AgentInteractions
 								if (!agent.justFinishedOperating && flag2)
 								{
 									agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
-									goto IL_0E5C;
+									goto IL_0E5D;
 								}
 								agent.gc.unlocks.DoUnlock("RobotPlayer", "Agent");
 								this.AddButton("RobotEnrage");
-								goto IL_0E5C;
+								goto IL_0E5D;
 							}
 						}
 						else
@@ -477,11 +477,11 @@ public class AgentInteractions
 							if (!agent.justFinishedOperating && flag2)
 							{
 								agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
-								goto IL_0E5C;
+								goto IL_0E5D;
 							}
 							agent.gc.unlocks.DoUnlock("RobotPlayer", "Agent");
 							this.AddButton("TamperRobotAim");
-							goto IL_0E5C;
+							goto IL_0E5D;
 						}
 					}
 					if (agent.slaveOwners.Count > 0)
@@ -496,7 +496,7 @@ public class AgentInteractions
 							this.AddButton("BlowUpHelmet");
 						}
 					}
-					IL_0E5C:
+					IL_0E5D:
 					if (!flag2)
 					{
 						agent.ShowObjectButtons();
@@ -837,7 +837,7 @@ public class AgentInteractions
 														agent.SayDialogue("Interact");
 													}
 													agent.gc.audioHandler.Play(agent, "AgentTalk");
-													goto IL_4959;
+													goto IL_495A;
 												}
 											}
 										}
@@ -847,19 +847,19 @@ public class AgentInteractions
 											agent.gc.audioHandler.Play(agent, "AgentTalk");
 											if (!(agent.employer == null) || agent.relationships.GetRelCode(interactingAgent) == relStatus.Annoyed)
 											{
-												goto IL_4959;
+												goto IL_495A;
 											}
 											if (interactingAgent.agentName == "Gangbanger" || (interactingAgent.agentName == "GangbangerB" && interactingAgent.oma.superSpecialAbility))
 											{
 												this.AddButton("JoinMe");
-												goto IL_4959;
+												goto IL_495A;
 											}
 											if (interactingAgent.inventory.HasItem("HiringVoucher"))
 											{
 												this.AddButton("HireAsProtection", 6666);
 											}
 											this.AddButton("HireAsProtection", agent.determineMoneyCost("GangbangerHire"));
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 									else if (num != 106374267U)
@@ -870,7 +870,7 @@ public class AgentInteractions
 											{
 												agent.gc.audioHandler.Play(agent, "AgentTalk");
 												agent.SayDialogue("Interact");
-												goto IL_4959;
+												goto IL_495A;
 											}
 										}
 									}
@@ -889,9 +889,9 @@ public class AgentInteractions
 										if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 										{
 											this.AddButton("BorrowMoney");
-											goto IL_4959;
+											goto IL_495A;
 										}
-										goto IL_4959;
+										goto IL_495A;
 									}
 								}
 								else if (num <= 500517340U)
@@ -904,7 +904,7 @@ public class AgentInteractions
 											{
 												agent.SayDialogue("Interact");
 												agent.gc.audioHandler.Play(agent, "AgentTalk");
-												goto IL_4959;
+												goto IL_495A;
 											}
 										}
 									}
@@ -915,7 +915,7 @@ public class AgentInteractions
 											agent.SayDialogue("Interact");
 											agent.gc.audioHandler.Play(agent, "AgentTalk");
 											agent.movement.RotateToObject(interactingAgent.go);
-											goto IL_4959;
+											goto IL_495A;
 										}
 										agent.SayDialogue("InteractB");
 										agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -932,15 +932,15 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else
 										{
 											if (!(agent.employer == null) || agent.relationships.GetRelCode(interactingAgent) == relStatus.Annoyed)
 											{
-												goto IL_4959;
+												goto IL_495A;
 											}
 											if (interactingAgent.agentName != "Gorilla")
 											{
@@ -949,10 +949,10 @@ public class AgentInteractions
 													this.AddButton("HireAsProtection", 6666);
 												}
 												this.AddButton("HireAsProtection", 6789);
-												goto IL_4959;
+												goto IL_495A;
 											}
 											this.AddButton("JoinMe");
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -993,18 +993,18 @@ public class AgentInteractions
 															this.AddButton("AssistMe", 6666);
 														}
 														this.AddButton("AssistMe", agent.determineMoneyCost("ThiefAssist"));
-														goto IL_4959;
+														goto IL_495A;
 													}
-													goto IL_4959;
+													goto IL_495A;
 												}
 												else
 												{
 													if (!agent.oma.cantDoMoreTasks && agent.employer == interactingAgent)
 													{
 														this.AddButton("LockpickDoor");
-														goto IL_4959;
+														goto IL_495A;
 													}
-													goto IL_4959;
+													goto IL_495A;
 												}
 											}
 										}
@@ -1013,14 +1013,14 @@ public class AgentInteractions
 									{
 										agent.SayDialogue("Interact");
 										agent.gc.audioHandler.Play(agent, "AgentTalk");
-										goto IL_4959;
+										goto IL_495A;
 									}
 								}
 								else if (text == "Ghost")
 								{
 									agent.SayDialogue("Interact");
 									agent.gc.audioHandler.Play(agent, "AgentTalk");
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 							else if (num <= 1224854243U)
@@ -1040,29 +1040,29 @@ public class AgentInteractions
 													if (text2 == "Normal")
 													{
 														this.AddButton("MugDrugsAlcohol");
-														goto IL_4959;
+														goto IL_495A;
 													}
 													if (text2 == "Weapons")
 													{
 														this.AddButton("MugWeapons");
-														goto IL_4959;
+														goto IL_495A;
 													}
 													if (text2 == "ID")
 													{
 														this.AddButton("MugID");
-														goto IL_4959;
+														goto IL_495A;
 													}
-													goto IL_4959;
+													goto IL_495A;
 												}
 												else
 												{
 													if (agent.inhuman)
 													{
 														agent.SayDialogue(agent.gc.Choose<string>("Interact_3", "Interact_4", new string[] { "Interact_5" }));
-														goto IL_4959;
+														goto IL_495A;
 													}
 													agent.SayDialogue("Interact");
-													goto IL_4959;
+													goto IL_495A;
 												}
 											}
 										}
@@ -1081,18 +1081,18 @@ public class AgentInteractions
 													this.AddButton("AssistMe", 6666);
 												}
 												this.AddButton("AssistMe", agent.determineMoneyCost("HackerAssist"));
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else
 										{
 											if (!agent.oma.cantDoMoreTasks && agent.employer == interactingAgent)
 											{
 												this.AddButton("HackSomething");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -1113,18 +1113,18 @@ public class AgentInteractions
 														this.AddButton("AssistMe", 6666);
 													}
 													this.AddButton("AssistMe", agent.determineMoneyCost("HoboAssist"));
-													goto IL_4959;
+													goto IL_495A;
 												}
-												goto IL_4959;
+												goto IL_495A;
 											}
 											else
 											{
 												if (agent.employer == interactingAgent)
 												{
 													this.AddButton("CauseRuckus");
-													goto IL_4959;
+													goto IL_495A;
 												}
-												goto IL_4959;
+												goto IL_495A;
 											}
 										}
 									}
@@ -1152,9 +1152,9 @@ public class AgentInteractions
 									if (!agent.gc.sessionData.electionBribedMob[interactingAgent.isPlayer])
 									{
 										this.AddButton("ElectionBribe", agent.determineMoneyCost("ElectionBribe"));
-										goto IL_4959;
+										goto IL_495A;
 									}
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 							else if (num <= 1462935646U)
@@ -1167,7 +1167,7 @@ public class AgentInteractions
 										{
 											agent.gc.audioHandler.Play(agent, "AgentTalk");
 											agent.SayDialogue("Interact");
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -1177,19 +1177,19 @@ public class AgentInteractions
 									agent.gc.audioHandler.Play(agent, "AgentTalk");
 									if (!(agent.employer == null) || agent.relationships.GetRelCode(interactingAgent) == relStatus.Annoyed)
 									{
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (interactingAgent.agentName == "GangbangerB" || (interactingAgent.agentName == "Gangbanger" && interactingAgent.oma.superSpecialAbility))
 									{
 										this.AddButton("JoinMe");
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (interactingAgent.inventory.HasItem("HiringVoucher"))
 									{
 										this.AddButton("HireAsProtection", 6666);
 									}
 									this.AddButton("HireAsProtection", agent.determineMoneyCost("GangbangerHire"));
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 							else if (num != 1516942752U)
@@ -1202,7 +1202,7 @@ public class AgentInteractions
 										{
 											agent.SayDialogue("Interact");
 											agent.gc.audioHandler.Play(agent, "AgentTalk");
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -1212,12 +1212,12 @@ public class AgentInteractions
 									if (interactingAgent.enforcer)
 									{
 										agent.SayDialogue("InteractB");
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (interactingAgent.aboveTheLaw || interactingAgent.upperCrusty)
 									{
 										agent.SayDialogue("DontNeedMoney");
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (interactingAgent.statusEffects.hasStatusEffect("OweCops1") || interactingAgent.statusEffects.hasStatusEffect("OweCops2"))
 									{
@@ -1225,14 +1225,14 @@ public class AgentInteractions
 										if (interactingAgent.statusEffects.hasStatusEffect("OweCops1"))
 										{
 											this.AddButton("PayCops", agent.determineMoneyCost("PayCops1"));
-											goto IL_4959;
+											goto IL_495A;
 										}
 										if (interactingAgent.statusEffects.hasStatusEffect("OweCops2"))
 										{
 											this.AddButton("PayCops", agent.determineMoneyCost("PayCops2"));
-											goto IL_4959;
+											goto IL_495A;
 										}
-										goto IL_4959;
+										goto IL_495A;
 									}
 									else
 									{
@@ -1240,10 +1240,10 @@ public class AgentInteractions
 										{
 											agent.SayDialogue("Interact");
 											this.AddButton("BribeCops", agent.determineMoneyCost("BribeCops"));
-											goto IL_4959;
+											goto IL_495A;
 										}
 										agent.SayDialogue("Interact");
-										goto IL_4959;
+										goto IL_495A;
 									}
 								}
 							}
@@ -1349,9 +1349,9 @@ public class AgentInteractions
 								if (!flag15)
 								{
 									agent.SayDialogue("Interact");
-									goto IL_4959;
+									goto IL_495A;
 								}
-								goto IL_4959;
+								goto IL_495A;
 							}
 						}
 						else if (num <= 2714643965U)
@@ -1371,14 +1371,14 @@ public class AgentInteractions
 													agent.SayDialogue("InteractB");
 													agent.gc.audioHandler.Play(agent, "AgentTalk");
 													this.AddButton("SlaveBuyFreedom", agent.determineMoneyCost("SlavePurchase"));
-													goto IL_4959;
+													goto IL_495A;
 												}
 												agent.SayDialogue("Interact");
 												agent.gc.audioHandler.Play(agent, "AgentTalk");
 												if (agent.relationships.GetRel(interactingAgent) == "Aligned" || agent.relationships.GetRel(interactingAgent) == "Submissive")
 												{
 													this.AddButton("GiveMeSlave");
-													goto IL_4959;
+													goto IL_495A;
 												}
 												bool flag17 = false;
 												for (int n = 0; n < agent.gc.agentList.Count; n++)
@@ -1393,10 +1393,10 @@ public class AgentInteractions
 												if (flag17)
 												{
 													this.AddButton("PurchaseSlave", agent.determineMoneyCost("QuestSlavePurchase"));
-													goto IL_4959;
+													goto IL_495A;
 												}
 												this.AddButton("PurchaseSlave", agent.determineMoneyCost("SlavePurchase"));
-												goto IL_4959;
+												goto IL_495A;
 											}
 										}
 									}
@@ -1410,7 +1410,7 @@ public class AgentInteractions
 												agent.gc.audioHandler.Play(agent, "AgentTalk");
 												if (agent.slaveOwners.Contains(interactingAgent))
 												{
-													goto IL_4959;
+													goto IL_495A;
 												}
 												bool flag18 = false;
 												using (List<InvItem>.Enumerator enumerator = interactingAgent.inventory.InvItemList.GetEnumerator())
@@ -1427,7 +1427,7 @@ public class AgentInteractions
 												}
 												if (flag18)
 												{
-													goto IL_4959;
+													goto IL_495A;
 												}
 												using (List<InvItem>.Enumerator enumerator = interactingAgent.inventory.InvItemList.GetEnumerator())
 												{
@@ -1452,21 +1452,21 @@ public class AgentInteractions
 															break;
 														}
 													}
-													goto IL_4959;
+													goto IL_495A;
 												}
 											}
 											agent.SayDialogue("InteractB");
 											agent.gc.audioHandler.Play(agent, "AgentTalk");
-											goto IL_4959;
+											goto IL_495A;
 										}
 										agent.SayDialogue("Interact");
 										agent.gc.audioHandler.Play(agent, "AgentTalk");
 										if (!this.buttons.Contains("YoureFree"))
 										{
 											this.AddButton("YoureFree");
-											goto IL_4959;
+											goto IL_495A;
 										}
-										goto IL_4959;
+										goto IL_495A;
 									}
 								}
 								else if (num != 2078084993U)
@@ -1480,21 +1480,21 @@ public class AgentInteractions
 												agent.SayDialogue("Interact");
 												agent.gc.audioHandler.Play(agent, "AgentTalk");
 												agent.movement.RotateToObject(interactingAgent.go);
-												goto IL_4959;
+												goto IL_495A;
 											}
 											agent.SayDialogue("InteractB");
 											agent.gc.audioHandler.Play(agent, "AgentTalk");
 											if (!agent.hasSpecialInvDatabase)
 											{
-												goto IL_4959;
+												goto IL_495A;
 											}
 											this.AddButton("Buy");
 											if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
 											{
 												this.AddButton("UseVoucher");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -1502,7 +1502,7 @@ public class AgentInteractions
 								{
 									agent.SayDialogue("Interact");
 									agent.gc.audioHandler.Play(agent, "AgentTalk");
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 							else if (num <= 2388646282U)
@@ -1526,9 +1526,9 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -1538,7 +1538,7 @@ public class AgentInteractions
 									if (!(agent.startingChunkRealDescription == "Mall") || agent.ownerID == 0)
 									{
 										agent.SayDialogue("Interact");
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (agent.hasSpecialInvDatabase)
 									{
@@ -1551,9 +1551,9 @@ public class AgentInteractions
 									if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 									{
 										this.AddButton("BorrowMoney");
-										goto IL_4959;
+										goto IL_495A;
 									}
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 							else if (num != 2445658930U)
@@ -1616,7 +1616,7 @@ public class AgentInteractions
 															}
 														}
 													}
-													goto IL_4959;
+													goto IL_495A;
 												}
 												if (agent.startingChunkRealDescription == "Generic")
 												{
@@ -1624,7 +1624,7 @@ public class AgentInteractions
 													{
 														agent.SayDialogue("DontNeedMoney");
 														this.BouncerTurnOffLaserEmitter(agent, interactingAgent, true);
-														goto IL_4959;
+														goto IL_495A;
 													}
 													agent.SayDialogue("CanKeepWeaponsSafe");
 													if (interactingAgent.inventory.HasWeapons())
@@ -1641,7 +1641,7 @@ public class AgentInteractions
 														}
 													}
 													this.AddButton("BribeMayorElevator", agent.determineMoneyCost("BribeMayorElevator"));
-													goto IL_4959;
+													goto IL_495A;
 												}
 												else
 												{
@@ -1659,7 +1659,7 @@ public class AgentInteractions
 													{
 														agent.SayDialogue("DontNeedMoney");
 														this.BouncerTurnOffLaserEmitter(agent, interactingAgent, false);
-														goto IL_4959;
+														goto IL_495A;
 													}
 													agent.SayDialogue("CanKeepWeaponsSafe");
 													if (interactingAgent.inventory.HasWeapons())
@@ -1675,7 +1675,7 @@ public class AgentInteractions
 															break;
 														}
 													}
-													goto IL_4959;
+													goto IL_495A;
 												}
 											}
 											else
@@ -1683,22 +1683,22 @@ public class AgentInteractions
 												if (agent.startingChunkRealDescription == "DeportationCenter")
 												{
 													agent.SayDialogue("InteractB");
-													goto IL_4959;
+													goto IL_495A;
 												}
 												if (agent.startingChunk == 0)
 												{
 													agent.SayDialogue("Interact");
-													goto IL_4959;
+													goto IL_495A;
 												}
 												if ((rel2 == "Friendly" || rel2 == "Aligned" || rel2 == "Loyal" || rel2 == "Submissive") && (!flag19 || rel2 == "Submissive"))
 												{
 													agent.SayDialogue("DontNeedMoney");
-													goto IL_4959;
+													goto IL_495A;
 												}
 												if (interactingAgent.statusEffects.hasTrait("Unlikeable") || interactingAgent.statusEffects.hasTrait("Naked") || interactingAgent.statusEffects.hasTrait("Suspicious"))
 												{
 													agent.SayDialogue("WontJoinA");
-													goto IL_4959;
+													goto IL_495A;
 												}
 												agent.SayDialogue("Interact");
 												if (interactingAgent.inventory.HasItem("Beer"))
@@ -1712,10 +1712,10 @@ public class AgentInteractions
 												if (agent.startingChunkRealDescription == "Bar" || agent.startingChunkRealDescription == "DanceClub" || agent.startingChunkRealDescription == "Arena" || agent.startingChunkRealDescription == "MusicHall")
 												{
 													this.AddButton("PayEntranceFee", agent.determineMoneyCost("Bribe"));
-													goto IL_4959;
+													goto IL_495A;
 												}
 												this.AddButton("Bribe", agent.determineMoneyCost("Bribe"));
-												goto IL_4959;
+												goto IL_495A;
 											}
 										}
 									}
@@ -1726,25 +1726,25 @@ public class AgentInteractions
 									if (interactingAgent.enforcer)
 									{
 										agent.SayDialogue("InteractB");
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (!interactingAgent.statusEffects.hasStatusEffect("OweCops1") && !interactingAgent.statusEffects.hasStatusEffect("OweCops2"))
 									{
 										agent.SayDialogue("Interact");
-										goto IL_4959;
+										goto IL_495A;
 									}
 									agent.SayDialogue("Interact");
 									if (interactingAgent.statusEffects.hasStatusEffect("OweCops1"))
 									{
 										this.AddButton("PayCops", agent.determineMoneyCost("PayCops1"));
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (interactingAgent.statusEffects.hasStatusEffect("OweCops2"))
 									{
 										this.AddButton("PayCops", agent.determineMoneyCost("PayCops2"));
-										goto IL_4959;
+										goto IL_495A;
 									}
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 							else if (text == "Doctor")
@@ -1756,9 +1756,9 @@ public class AgentInteractions
 								if (interactingAgent.inventory.HasItem("BloodBag"))
 								{
 									this.AddButton("UseBloodBag");
-									goto IL_4959;
+									goto IL_495A;
 								}
-								goto IL_4959;
+								goto IL_495A;
 							}
 						}
 						else if (num <= 3259242715U)
@@ -1804,9 +1804,9 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -1832,14 +1832,14 @@ public class AgentInteractions
 												}
 											}
 										}
-										goto IL_4959;
+										goto IL_495A;
 									}
 									if (!agent.dead)
 									{
 										flag12 = true;
-										goto IL_4959;
+										goto IL_495A;
 									}
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 							else if (num != 3046388549U)
@@ -1852,12 +1852,12 @@ public class AgentInteractions
 										if (agent.inventory.equippedArmorHead == null)
 										{
 											agent.SayDialogue("InteractC");
-											goto IL_4959;
+											goto IL_495A;
 										}
 										if (!(agent.inventory.equippedArmorHead.invItemName == "MayorHat"))
 										{
 											agent.SayDialogue("InteractC");
-											goto IL_4959;
+											goto IL_495A;
 										}
 										EventTriggerFloor eventTrigger = this.GetEventTrigger("MayorElectionResultsPosition");
 										bool flag21 = false;
@@ -1876,7 +1876,7 @@ public class AgentInteractions
 										}
 										if (flag21)
 										{
-											goto IL_4959;
+											goto IL_495A;
 										}
 										agent.SayDialogue("Interact");
 										bool flag22 = false;
@@ -1888,7 +1888,7 @@ public class AgentInteractions
 										if (!flag22 && rel4 != "Friendly" && rel4 != "Loyal" && rel4 != "Aligned" && rel4 != "Submissive")
 										{
 											agent.SayDialogue("NeedBadge");
-											goto IL_4959;
+											goto IL_495A;
 										}
 										if (interactingAgent.bigQuest == "Wrestler" && interactingAgent.gc.quests.CheckIfBigQuestCompleteRun(interactingAgent, true))
 										{
@@ -1897,10 +1897,10 @@ public class AgentInteractions
 										if ((rel4 == "Friendly" || rel4 == "Aligned" || rel4 == "Loyal" || rel4 == "Submissive") && !agent.oma.didAsk)
 										{
 											this.AddButton("AskMayorHat", " (" + agent.relationships.FindAskMayorHatPercentage(interactingAgent, false).ToString() + "%)");
-											goto IL_4959;
+											goto IL_495A;
 										}
 										this.AddButton("ThreatenMayor", " (" + agent.relationships.FindThreat(interactingAgent, false).ToString() + "%)");
-										goto IL_4959;
+										goto IL_495A;
 									}
 								}
 							}
@@ -1912,10 +1912,10 @@ public class AgentInteractions
 								{
 									agent.SayDialogue("Interact");
 									this.AddButton("OfferOfficeDrone");
-									goto IL_4959;
+									goto IL_495A;
 								}
 								agent.SayDialogue("InteractB");
-								goto IL_4959;
+								goto IL_495A;
 							}
 						}
 						else if (num <= 3515770382U)
@@ -1928,7 +1928,7 @@ public class AgentInteractions
 									{
 										agent.SayDialogue("Interact");
 										agent.gc.audioHandler.Play(agent, "AgentTalk");
-										goto IL_4959;
+										goto IL_495A;
 									}
 								}
 							}
@@ -1949,9 +1949,9 @@ public class AgentInteractions
 									if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 									{
 										this.AddButton("BorrowMoney");
-										goto IL_4959;
+										goto IL_495A;
 									}
-									goto IL_4959;
+									goto IL_495A;
 								}
 								else
 								{
@@ -1962,9 +1962,9 @@ public class AgentInteractions
 											this.AddButton("HireAsProtection", 6666);
 										}
 										this.AddButton("HireAsProtection", agent.determineMoneyCost("SoldierHire"));
-										goto IL_4959;
+										goto IL_495A;
 									}
-									goto IL_4959;
+									goto IL_495A;
 								}
 							}
 						}
@@ -1997,9 +1997,9 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else if (agent.startingChunkRealDescription == "Bank")
 										{
@@ -2012,9 +2012,9 @@ public class AgentInteractions
 											if (interactingAgent.bigQuest == "Hobo" && !agent.gc.loadLevel.LevelContainsMayor())
 											{
 												this.AddButton("PutMoneyTowardHome", agent.determineMoneyCost("PutMoneyTowardHome"));
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else if (agent.startingChunkRealDescription == "Hospital")
 										{
@@ -2030,9 +2030,9 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else if (agent.startingChunkRealDescription == "MovieTheater")
 										{
@@ -2048,9 +2048,9 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else if (agent.startingChunkRealDescription == "Hotel")
 										{
@@ -2062,9 +2062,9 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else if (agent.startingChunkRealDescription == "OfficeBuilding" || agent.startingChunkRealDescription == "FireStation")
 										{
@@ -2072,16 +2072,16 @@ public class AgentInteractions
 											if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 											{
 												this.AddButton("BorrowMoney");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 										else
 										{
 											if (!(agent.startingChunkRealDescription == "MayorOffice"))
 											{
 												agent.SayDialogue("Interact");
-												goto IL_4959;
+												goto IL_495A;
 											}
 											EventTriggerFloor eventTrigger2 = this.GetEventTrigger("MayorElectionResultsPosition");
 											bool flag23 = false;
@@ -2122,7 +2122,7 @@ public class AgentInteractions
 											}
 											if (flag23)
 											{
-												goto IL_4959;
+												goto IL_495A;
 											}
 											agent.SayDialogue("GenericTalk");
 											EventTriggerFloor eventTrigger3 = this.GetEventTrigger("MayorElectionResultsPosition");
@@ -2151,14 +2151,14 @@ public class AgentInteractions
 											if (!(eventTrigger3 != null))
 											{
 												Debug.LogError("Election Trigger Not Found 2");
-												goto IL_4959;
+												goto IL_495A;
 											}
 											if (eventTrigger3.triggerState != "ElectionDonePlayer" && eventTrigger3.triggerState != "ElectionDoneMayor")
 											{
 												this.AddButton("RunForOffice");
-												goto IL_4959;
+												goto IL_495A;
 											}
-											goto IL_4959;
+											goto IL_495A;
 										}
 									}
 								}
@@ -2167,7 +2167,7 @@ public class AgentInteractions
 							{
 								agent.SayDialogue("Interact");
 								agent.gc.audioHandler.Play(agent, "AgentTalk");
-								goto IL_4959;
+								goto IL_495A;
 							}
 						}
 						else if (text == "Scientist")
@@ -2175,7 +2175,7 @@ public class AgentInteractions
 							agent.SayDialogue("Interact");
 							agent.gc.audioHandler.Play(agent, "AgentTalk");
 							this.AddButton("Identify", agent.determineMoneyCost("IdentifySyringe"));
-							goto IL_4959;
+							goto IL_495A;
 						}
 					}
 					agent.SayDialogue("Interact");
@@ -2183,7 +2183,7 @@ public class AgentInteractions
 					agent.movement.RotateToObject(interactingAgent.go);
 				}
 			}
-			IL_4959:
+			IL_495A:
 			if (quest != null && quest.questStatus != "Failed" && quest.questStatus != "NotAccepted" && quest.questStatus != "Done" && !agent.zombified)
 			{
 				if ((agent.relationships.GetRel(interactingAgent) == "Friendly" || agent.relationships.GetRel(interactingAgent) == "Aligned" || agent.relationships.GetRel(interactingAgent) == "Loyal" || agent.relationships.GetRel(interactingAgent) == "Submissive") && !agent.oma.didAsk)
@@ -3778,7 +3778,6 @@ public class AgentInteractions
 								return;
 							}
 							this.GiveBlood(agent, interactingAgent);
-							agent.SetChangeElectionPoints(interactingAgent);
 							agent.StopInteraction();
 							return;
 						}
@@ -3903,7 +3902,6 @@ public class AgentInteractions
 										return;
 									}
 									this.AdministerBloodBag(agent, interactingAgent);
-									agent.SetChangeElectionPoints(interactingAgent);
 									agent.StopInteraction();
 									return;
 								}
@@ -7597,14 +7595,12 @@ public class AgentInteractions
 			if (agent.relationships.GetRel(interactingAgent) != "Hateful" && agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.relationships.GetRel(interactingAgent) != "Loyal" && agent.relationships.GetRel(interactingAgent) != "Submissive")
 			{
 				agent.relationships.SetRel(interactingAgent, "Friendly");
-				return;
 			}
+			agent.SetChangeElectionPoints(interactingAgent);
+			return;
 		}
-		else
-		{
-			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "OfferOfficeDrone");
-			agent.oma.offeredOfficeDrone = true;
-		}
+		interactingAgent.objectMult.ObjectAction(agent.objectNetID, "OfferOfficeDrone");
+		agent.oma.offeredOfficeDrone = true;
 	}
 
 	public void BuyRound(Agent agent, Agent interactingAgent)
@@ -8612,6 +8608,7 @@ public class AgentInteractions
 		interactingAgent.inventory.AddItem(invItem);
 		agent.SayDialogue("GaveBlood");
 		agent.gc.audioHandler.Play(agent, "UseSyringe");
+		agent.SetChangeElectionPoints(interactingAgent);
 	}
 
 	public void AdministerBloodBag(Agent agent, Agent interactingAgent)
@@ -8647,6 +8644,7 @@ public class AgentInteractions
 		interactingAgent.inventory.AddItem(invItem);
 		agent.SayDialogue("GaveBloodBag");
 		agent.gc.audioHandler.Play(agent, "UseSyringe");
+		agent.SetChangeElectionPoints(interactingAgent);
 	}
 
 	public void ReviveBodyguard(Agent agent, Agent interactingAgent)
@@ -9128,6 +9126,7 @@ public class AgentInteractions
 					}
 				}
 			}
+			agent.SetGangMuggingOff();
 			return;
 		}
 		interactingAgent.objectMult.ObjectAction(agent.objectNetID, "UseHypnotizer");
@@ -9158,6 +9157,7 @@ public class AgentInteractions
 					agent2.relationships.SetRelHate(agent, 0);
 				}
 			}
+			agent.SetGangMuggingOff();
 			return;
 		}
 		interactingAgent.objectMult.ObjectAction(agent.objectNetID, "UseHypnotizer2");
