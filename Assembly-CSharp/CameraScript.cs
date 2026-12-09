@@ -766,18 +766,18 @@ public class CameraScript : MonoBehaviour
 					}
 				}
 				float num = 100000f;
-				foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
-					PlayfieldObject value = keyValuePair.Value;
+					Agent agent = this.gc.agentList[i];
 					bool flag3 = false;
 					if (flag)
 					{
-						if (myAgent.mainGUI.targetObject.TargetObject(value, string.Empty))
+						if (myAgent.mainGUI.targetObject.TargetObject(agent, string.Empty))
 						{
 							flag3 = true;
 						}
 					}
-					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(value, string.Empty))
+					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(agent, string.Empty))
 					{
 						flag3 = true;
 					}
@@ -785,29 +785,92 @@ public class CameraScript : MonoBehaviour
 					{
 						flag3 = false;
 					}
-					if (value == null)
+					if (agent == null)
 					{
 						flag3 = false;
 					}
 					if (flag3)
 					{
-						float num2 = Vector2.Distance(myAgent.targetImage.tr.position, value.tr.position);
+						float num2 = Vector2.Distance(myAgent.targetImage.tr.position, agent.tr.position);
 						if (num2 < 0.64f && num2 < num)
 						{
-							myAgent.target.playfieldObject = value;
+							myAgent.target.playfieldObject = agent;
+							num = num2;
 							break;
 						}
-						if (value.isAgent)
+						if (!agent.objectAgent)
 						{
-							if (!value.playfieldObjectAgent.objectAgent)
-							{
-								value.objectSprite.SetHighlight("Off", myAgent);
-							}
+							agent.objectSprite.SetHighlight("Off", myAgent);
 						}
-						else
+					}
+				}
+				for (int j = 0; j < this.gc.objectRealList.Count; j++)
+				{
+					ObjectReal objectReal = this.gc.objectRealList[j];
+					bool flag4 = false;
+					if (flag)
+					{
+						if (myAgent.mainGUI.targetObject.TargetObject(objectReal, string.Empty))
 						{
-							value.objectSprite.SetHighlight("Off", myAgent);
+							flag4 = true;
 						}
+					}
+					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(objectReal, string.Empty))
+					{
+						flag4 = true;
+					}
+					if (myAgent.targetImage == null)
+					{
+						flag4 = false;
+					}
+					if (objectReal == null)
+					{
+						flag4 = false;
+					}
+					if (flag4)
+					{
+						float num3 = Vector2.Distance(myAgent.targetImage.tr.position, objectReal.tr.position);
+						if (num3 < 0.64f && num3 < num)
+						{
+							myAgent.target.playfieldObject = objectReal;
+							num = num3;
+							break;
+						}
+						objectReal.objectSprite.SetHighlight("Off", myAgent);
+					}
+				}
+				for (int k = 0; k < this.gc.itemList.Count; k++)
+				{
+					Item item = this.gc.itemList[k];
+					bool flag5 = false;
+					if (flag)
+					{
+						if (myAgent.mainGUI.targetObject.TargetObject(item, string.Empty))
+						{
+							flag5 = true;
+						}
+					}
+					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(item, string.Empty))
+					{
+						flag5 = true;
+					}
+					if (myAgent.targetImage == null)
+					{
+						flag5 = false;
+					}
+					if (item == null)
+					{
+						flag5 = false;
+					}
+					if (flag5)
+					{
+						float num4 = Vector2.Distance(myAgent.targetImage.tr.position, item.tr.position);
+						if (num4 < 0.64f && num4 < num)
+						{
+							myAgent.target.playfieldObject = item;
+							break;
+						}
+						item.objectSprite.SetHighlight("Off", myAgent);
 					}
 				}
 			}
@@ -872,17 +935,17 @@ public class CameraScript : MonoBehaviour
 			this.cameraHelper.transform.position = new Vector3(position.x + axis * 2f, position.y + axis2 * 2f, position.z);
 			Vector2 vector = new Vector2(axis, axis2);
 			this.followTarget = true;
-			float num3 = 0.19f;
+			float num5 = 0.19f;
 			float magnitude = vector.magnitude;
-			if (magnitude < num3 || this.gc.playerControl.cantPressButtons)
+			if (magnitude < num5 || this.gc.playerControl.cantPressButtons)
 			{
 				vector = Vector2.zero;
 			}
 			else
 			{
-				vector = vector.normalized * ((magnitude - num3) / (1f - num3));
+				vector = vector.normalized * ((magnitude - num5) / (1f - num5));
 			}
-			float num4 = Mathf.Atan2(vector.x, vector.y);
+			float num6 = Mathf.Atan2(vector.x, vector.y);
 			Vector3 position2 = myAgent.tr.position;
 			float z = myAgent.target.tr.position.z;
 			if (!myAgent.mainGUI.showingTarget)
@@ -890,11 +953,11 @@ public class CameraScript : MonoBehaviour
 				myAgent.target.tr.position = new Vector3(position2.x, position2.y, z);
 			}
 			this.targetHelperItemPos = new Vector3(position2.x, position2.y, z);
-			if (magnitude >= num3)
+			if (magnitude >= num5)
 			{
-				myAgent.target.tr.rotation = Quaternion.Euler(0f, 0f, -num4 * 57.29578f);
+				myAgent.target.tr.rotation = Quaternion.Euler(0f, 0f, -num6 * 57.29578f);
 			}
-			if (magnitude >= num3)
+			if (magnitude >= num5)
 			{
 				myAgent.target.magnitude = magnitude;
 			}
@@ -906,44 +969,44 @@ public class CameraScript : MonoBehaviour
 			if (myAgent.mainGUI.showingTarget)
 			{
 				Vector3 localPosition = myAgent.target.tr.localPosition;
-				float num5 = (vector2.x - position2.x) * 0.7f;
-				float num6 = (vector2.y - position2.y) * 0.58f;
+				float num7 = (vector2.x - position2.x) * 0.7f;
+				float num8 = (vector2.y - position2.y) * 0.58f;
 				if (this.gc.splitScreen)
 				{
-					num5 = (vector2.x - position2.x) * 0.45f;
-					num6 = (vector2.y - position2.y) * 0.66f;
+					num7 = (vector2.x - position2.x) * 0.45f;
+					num8 = (vector2.y - position2.y) * 0.66f;
 				}
-				this.targetHelperItemPos = new Vector3(vector2.x - num5, vector2.y - num6, vector2.z);
-				float num7 = Time.deltaTime;
-				if (num7 != 0f)
+				this.targetHelperItemPos = new Vector3(vector2.x - num7, vector2.y - num8, vector2.z);
+				float num9 = Time.deltaTime;
+				if (num9 != 0f)
 				{
-					num7 *= 1f / Time.timeScale;
+					num9 *= 1f / Time.timeScale;
 				}
-				float num8 = localPosition.x + vector.x / 4.5f * num7 * 60f;
-				float num9 = localPosition.y + vector.y / 4.5f * num7 * 60f;
-				float num10 = 12f;
-				float num11 = 9.5f;
-				if (num8 > position2.x + num10)
+				float num10 = localPosition.x + vector.x / 4.5f * num9 * 60f;
+				float num11 = localPosition.y + vector.y / 4.5f * num9 * 60f;
+				float num12 = 12f;
+				float num13 = 9.5f;
+				if (num10 > position2.x + num12)
 				{
-					num8 = position2.x + num10;
+					num10 = position2.x + num12;
 				}
-				else if (num8 < position2.x - num10)
+				else if (num10 < position2.x - num12)
 				{
-					num8 = position2.x - num10;
+					num10 = position2.x - num12;
 				}
-				if (num9 > position2.y + num11)
+				if (num11 > position2.y + num13)
 				{
-					num9 = position2.y + num11;
+					num11 = position2.y + num13;
 				}
-				else if (num9 < position2.y - num11)
+				else if (num11 < position2.y - num13)
 				{
-					num9 = position2.y - num11;
+					num11 = position2.y - num13;
 				}
-				myAgent.target.tr.position = new Vector3(num8, num9, vector2.z);
+				myAgent.target.tr.position = new Vector3(num10, num11, vector2.z);
 				this.justTargetedWithGamepad = true;
 			}
 			vector2 = myAgent.target.tr.position;
-			if (magnitude >= num3)
+			if (magnitude >= num5)
 			{
 				if (!myAgent.mainGUI.showingTarget)
 				{
@@ -981,7 +1044,7 @@ public class CameraScript : MonoBehaviour
 			vector2 = myAgent.target.tr.position;
 			myAgent.target.curTargetDistance = Vector2.Distance(position2, vector2);
 			myAgent.target.curTargetDistanceItem = Vector2.Distance(position2, this.targetHelperItemPos);
-			if (magnitude >= num3 || myAgent.mainGUI.showingTarget)
+			if (magnitude >= num5 || myAgent.mainGUI.showingTarget)
 			{
 				myAgent.targetImage.alphaVal = 255;
 				myAgent.targetImage.spr.color = Color.white;
@@ -1034,18 +1097,18 @@ public class CameraScript : MonoBehaviour
 					this.targetHome4 = true;
 				}
 			}
-			float num12 = vector2.x;
-			float num13 = vector2.y;
+			float num14 = vector2.x;
+			float num15 = vector2.y;
 			if (myAgent.inventory.equippedWeapon.itemType == "WeaponMelee" && myAgent.mainGUI.invInterface.thrownItem == null && !myAgent.mainGUI.showingTarget)
 			{
-				num12 = (vector2.x + position2.x) / 2f;
-				num13 = (vector2.y + position2.y) / 2f;
+				num14 = (vector2.x + position2.x) / 2f;
+				num15 = (vector2.y + position2.y) / 2f;
 			}
 			if (Time.timeScale > 0f)
 			{
-				if (magnitude > num3 || myAgent.mainGUI.showingTarget || myAgent.mainGUI.invInterface.thrownItem != null)
+				if (magnitude > num5 || myAgent.mainGUI.showingTarget || myAgent.mainGUI.invInterface.thrownItem != null)
 				{
-					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num12, num13, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num14, num15, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
 				}
 				else
 				{

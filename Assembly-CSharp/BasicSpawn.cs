@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class BasicSpawn : MonoBehaviour
@@ -119,12 +118,36 @@ public class BasicSpawn : MonoBehaviour
 							text = "ScenarioDifficulty3";
 						}
 					}
-					foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
-						PlayfieldObject value = keyValuePair.Value;
-						if (value.startingChunk == spawnerBasic.startingChunk)
+						Agent agent = this.gc.agentList[i];
+						if (agent.startingChunk == spawnerBasic.startingChunk)
 						{
-							value.scenarioChoice = text;
+							agent.scenarioChoice = text;
+						}
+					}
+					for (int j = 0; j < this.gc.objectRealList.Count; j++)
+					{
+						ObjectReal objectReal = this.gc.objectRealList[j];
+						if (objectReal.startingChunk == spawnerBasic.startingChunk)
+						{
+							objectReal.scenarioChoice = text;
+						}
+					}
+					for (int k = 0; k < this.gc.itemList.Count; k++)
+					{
+						Item item = this.gc.itemList[k];
+						if (item.startingChunk == spawnerBasic.startingChunk)
+						{
+							item.scenarioChoice = text;
+						}
+					}
+					for (int l = 0; l < this.gc.patrolPointList.Count; l++)
+					{
+						PatrolPoint patrolPoint = this.gc.patrolPointList[l];
+						if (patrolPoint.startingChunk == spawnerBasic.startingChunk)
+						{
+							patrolPoint.scenarioChoice = text;
 						}
 					}
 					foreach (SpawnerBasic spawnerBasic2 in this.gc.spawnerBasicList)

@@ -1415,7 +1415,7 @@ public class LoadLevel : MonoBehaviour
 									}
 									else if (this.gc.levelTheme == 5)
 									{
-										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+										num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
 									}
 									TileData tileData2 = this.tileInfo.tileArray[num49, num50 - 1];
 									this.tilemapWalls.ClearTile(num49, num50 - 1, 0);
@@ -1456,7 +1456,7 @@ public class LoadLevel : MonoBehaviour
 								}
 								else if (this.gc.levelTheme == 5)
 								{
-									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+									num52 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
 								}
 								TileData tileData3 = this.tileInfo.tileArray[num49, num50 - 1];
 								this.tilemapWalls.ClearTile(num49, num50 - 1, 0);
@@ -1872,8 +1872,8 @@ public class LoadLevel : MonoBehaviour
 									num7 = 1225;
 									break;
 								case 5:
-									num6 = 236;
-									num7 = 1225;
+									num6 = 300;
+									num7 = 1673;
 									break;
 								}
 								TileData tileData = this.tileInfo.tileArray[m, n - 1];
@@ -2404,16 +2404,15 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
-			foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+			for (int l = 0; l < this.gc.objectRealList.Count; l++)
 			{
-				PlayfieldObject value = keyValuePair.Value;
-				if (value.important && value.playfieldObjectType == "ObjectReal")
+				ObjectReal objectReal3 = this.gc.objectRealList[l];
+				if (objectReal3.important)
 				{
 					bool flag = false;
-					ObjectReal objectReal3 = (ObjectReal)value;
-					for (int l = 0; l < this.gc.agentList.Count; l++)
+					for (int m = 0; m < this.gc.agentList.Count; m++)
 					{
-						Agent agent = this.gc.agentList[l];
+						Agent agent = this.gc.agentList[m];
 						if (agent.ownerID == objectReal3.owner && agent.startingChunk == objectReal3.startingChunk)
 						{
 							flag = true;
@@ -2421,13 +2420,13 @@ public class LoadLevel : MonoBehaviour
 					}
 					if (!flag)
 					{
-						value.important = false;
+						objectReal3.important = false;
 					}
 				}
-				if (value.important)
+				if (objectReal3.important)
 				{
-					this.gc.importantObjectList.Add(value);
-					value.startingChunkReal.importantObjects.Add(value);
+					this.gc.importantObjectList.Add(objectReal3);
+					objectReal3.startingChunkReal.importantObjects.Add(objectReal3);
 				}
 			}
 		}
@@ -7287,7 +7286,7 @@ public class LoadLevel : MonoBehaviour
 								}
 								else if (this.gc.levelTheme == 5)
 								{
-									num5 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+									num5 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
 								}
 							}
 							else
@@ -7336,8 +7335,8 @@ public class LoadLevel : MonoBehaviour
 									num11 = 1225;
 									break;
 								case 5:
-									num10 = 236;
-									num11 = 1225;
+									num10 = 300;
+									num11 = 1673;
 									break;
 								}
 								this.tilemapWalls.SetTile(m, n - 1, 0, 0);
@@ -7371,7 +7370,7 @@ public class LoadLevel : MonoBehaviour
 									}
 									else if (this.gc.levelTheme == 5)
 									{
-										num12 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+										num12 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
 									}
 								}
 								else

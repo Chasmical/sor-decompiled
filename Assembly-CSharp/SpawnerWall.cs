@@ -190,8 +190,8 @@ public class SpawnerWall : Spawner
 							num12 = 469;
 							break;
 						case 5:
-							num11 = 164;
-							num12 = 469;
+							num11 = 292;
+							num12 = 1603;
 							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);
@@ -223,8 +223,8 @@ public class SpawnerWall : Spawner
 							num12 = 1225;
 							break;
 						case 5:
-							num11 = 236;
-							num12 = 1225;
+							num11 = 300;
+							num12 = 1673;
 							break;
 						}
 						if (this.gc.holeLevel && (!flag2 || (!flag3 && this.startingChunk == 0)))
@@ -272,8 +272,8 @@ public class SpawnerWall : Spawner
 							num12 = 749;
 							break;
 						case 5:
-							num11 = 188;
-							num12 = 749;
+							num11 = 276;
+							num12 = 1484;
 							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);
@@ -305,8 +305,8 @@ public class SpawnerWall : Spawner
 							num12 = 966;
 							break;
 						case 5:
-							num11 = 212;
-							num12 = 966;
+							num11 = 284;
+							num12 = 1554;
 							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);

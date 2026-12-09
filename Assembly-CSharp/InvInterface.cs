@@ -2338,14 +2338,14 @@ public class InvInterface : MonoBehaviour
 		}
 		else if (this.mainGUI.targetObject != null)
 		{
-			foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+			for (int k = 0; k < this.gc.itemList.Count; k++)
 			{
-				PlayfieldObject value = keyValuePair.Value;
-				if (this.mainGUI.targetObject.TargetObject(value, string.Empty))
+				Item item = this.gc.itemList[k];
+				if (this.mainGUI.targetObject.TargetObject(item, string.Empty))
 				{
 					try
 					{
-						value.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+						item.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 					}
 					catch
 					{

@@ -212,20 +212,44 @@ public class Spawner : MonoBehaviour
 							text = "ScenarioDifficulty3";
 						}
 					}
-					foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
-						PlayfieldObject value = keyValuePair.Value;
-						if (value.startingChunk == this.startingChunk)
+						Agent agent = this.gc.agentList[i];
+						if (agent.startingChunk == this.startingChunk)
 						{
-							value.scenarioChoice = text;
+							agent.scenarioChoice = text;
 						}
 					}
-					foreach (KeyValuePair<int, Spawner> keyValuePair2 in this.gc.spawnerDic)
+					for (int j = 0; j < this.gc.objectRealList.Count; j++)
 					{
-						Spawner value2 = keyValuePair2.Value;
-						if (value2.startingChunk == this.startingChunk && value2.scenarioChunk == string.Empty)
+						ObjectReal objectReal = this.gc.objectRealList[j];
+						if (objectReal.startingChunk == this.startingChunk)
 						{
-							value2.scenarioChoice = text;
+							objectReal.scenarioChoice = text;
+						}
+					}
+					for (int k = 0; k < this.gc.itemList.Count; k++)
+					{
+						Item item = this.gc.itemList[k];
+						if (item.startingChunk == this.startingChunk)
+						{
+							item.scenarioChoice = text;
+						}
+					}
+					for (int l = 0; l < this.gc.patrolPointList.Count; l++)
+					{
+						PatrolPoint patrolPoint = this.gc.patrolPointList[l];
+						if (patrolPoint.startingChunk == this.startingChunk)
+						{
+							patrolPoint.scenarioChoice = text;
+						}
+					}
+					foreach (KeyValuePair<int, Spawner> keyValuePair in this.gc.spawnerDic)
+					{
+						Spawner value = keyValuePair.Value;
+						if (value.startingChunk == this.startingChunk && value.scenarioChunk == string.Empty)
+						{
+							value.scenarioChoice = text;
 						}
 					}
 				}
@@ -250,18 +274,18 @@ public class Spawner : MonoBehaviour
 			{
 				text = this.gc.scenario;
 			}
-			foreach (KeyValuePair<int, Spawner> keyValuePair3 in this.gc.spawnerDic)
+			foreach (KeyValuePair<int, Spawner> keyValuePair2 in this.gc.spawnerDic)
 			{
-				Spawner value3 = keyValuePair3.Value;
-				if (!value3.spawned && value3.scenarioYes == 0 && value3.startingChunk == this.startingChunk && value3.scenarioChunk == this.scenarioChunk)
+				Spawner value2 = keyValuePair2.Value;
+				if (!value2.spawned && value2.scenarioYes == 0 && value2.startingChunk == this.startingChunk && value2.scenarioChunk == this.scenarioChunk)
 				{
-					if (value3.scenarioChoice == text)
+					if (value2.scenarioChoice == text)
 					{
-						value3.scenarioYes = 1;
+						value2.scenarioYes = 1;
 					}
 					else
 					{
-						value3.scenarioYes = 2;
+						value2.scenarioYes = 2;
 					}
 				}
 			}
@@ -290,18 +314,18 @@ public class Spawner : MonoBehaviour
 			{
 				text = this.gc.scenario;
 			}
-			foreach (KeyValuePair<int, Spawner> keyValuePair4 in this.gc.spawnerDic)
+			foreach (KeyValuePair<int, Spawner> keyValuePair3 in this.gc.spawnerDic)
 			{
-				Spawner value4 = keyValuePair4.Value;
-				if (!value4.spawned && value4.scenarioYes2 == 0 && value4.scenarioScene == this.scenarioScene)
+				Spawner value3 = keyValuePair3.Value;
+				if (!value3.spawned && value3.scenarioYes2 == 0 && value3.scenarioScene == this.scenarioScene)
 				{
-					if (value4.scenarioChoice == text)
+					if (value3.scenarioChoice == text)
 					{
-						value4.scenarioYes2 = 1;
+						value3.scenarioYes2 = 1;
 					}
 					else
 					{
-						value4.scenarioYes2 = 2;
+						value3.scenarioYes2 = 2;
 					}
 				}
 			}
@@ -370,9 +394,9 @@ public class Spawner : MonoBehaviour
 		}
 		if (this.type == "Kidnapped")
 		{
-			for (int i = 0; i < 5; i++)
+			for (int m = 0; m < 5; m++)
 			{
-				if (this.gc.sessionData.agentName[i] == "Gorilla")
+				if (this.gc.sessionData.agentName[m] == "Gorilla")
 				{
 					this.type = "Gorilla";
 				}
@@ -493,23 +517,23 @@ public class Spawner : MonoBehaviour
 			}
 			if (this.allOrNothingChunk != 0 || this.allOrNothingYes != 0)
 			{
-				foreach (KeyValuePair<int, Spawner> keyValuePair5 in this.gc.spawnerDic)
+				foreach (KeyValuePair<int, Spawner> keyValuePair4 in this.gc.spawnerDic)
 				{
-					Spawner value5 = keyValuePair5.Value;
-					if (!value5.spawned && value5.startingChunk == this.startingChunk && value5.allOrNothingChunk == this.allOrNothingChunk && value5.allOrNothingYes == 0)
+					Spawner value4 = keyValuePair4.Value;
+					if (!value4.spawned && value4.startingChunk == this.startingChunk && value4.allOrNothingChunk == this.allOrNothingChunk && value4.allOrNothingYes == 0)
 					{
-						value5.allOrNothingYes = 1;
+						value4.allOrNothingYes = 1;
 					}
 				}
 			}
 			if (!(this.allOrNothingScene == string.Empty) || this.allOrNothingYes2 != 0)
 			{
-				foreach (KeyValuePair<int, Spawner> keyValuePair6 in this.gc.spawnerDic)
+				foreach (KeyValuePair<int, Spawner> keyValuePair5 in this.gc.spawnerDic)
 				{
-					Spawner value6 = keyValuePair6.Value;
-					if (!value6.spawned && value6.allOrNothingScene == this.allOrNothingScene && value6.allOrNothingYes2 == 0)
+					Spawner value5 = keyValuePair5.Value;
+					if (!value5.spawned && value5.allOrNothingScene == this.allOrNothingScene && value5.allOrNothingYes2 == 0)
 					{
-						value6.allOrNothingYes2 = 1;
+						value5.allOrNothingYes2 = 1;
 					}
 				}
 			}
@@ -519,22 +543,22 @@ public class Spawner : MonoBehaviour
 			}
 			else if (!flag5)
 			{
-				foreach (KeyValuePair<int, Spawner> keyValuePair7 in this.gc.spawnerDic)
+				foreach (KeyValuePair<int, Spawner> keyValuePair6 in this.gc.spawnerDic)
 				{
-					Spawner value7 = keyValuePair7.Value;
-					if (!value7.spawned && value7.startingChunk == this.startingChunk && value7.spawnerID != this.spawnerID && value7.multipleInChunk == this.multipleInChunk && value7.spawnerType == this.spawnerType)
+					Spawner value6 = keyValuePair6.Value;
+					if (!value6.spawned && value6.startingChunk == this.startingChunk && value6.spawnerID != this.spawnerID && value6.multipleInChunk == this.multipleInChunk && value6.spawnerType == this.spawnerType)
 					{
-						value7.mustSpawn = text2;
+						value6.mustSpawn = text2;
 					}
 				}
 				this.spawn(text2);
 			}
-			foreach (KeyValuePair<int, Spawner> keyValuePair8 in this.gc.spawnerDic)
+			foreach (KeyValuePair<int, Spawner> keyValuePair7 in this.gc.spawnerDic)
 			{
-				Spawner value8 = keyValuePair8.Value;
-				if (!value8.spawned && value8.multipleInScene != string.Empty && value8.multipleInScene != "0" && value8.multipleInScene == this.multipleInScene && value8.spawnerType == this.spawnerType)
+				Spawner value7 = keyValuePair7.Value;
+				if (!value7.spawned && value7.multipleInScene != string.Empty && value7.multipleInScene != "0" && value7.multipleInScene == this.multipleInScene && value7.spawnerType == this.spawnerType)
 				{
-					value8.mustSpawn = text2;
+					value7.mustSpawn = text2;
 				}
 			}
 		}
@@ -542,23 +566,23 @@ public class Spawner : MonoBehaviour
 		{
 			if (this.allOrNothingChunk != 0)
 			{
-				foreach (KeyValuePair<int, Spawner> keyValuePair9 in this.gc.spawnerDic)
+				foreach (KeyValuePair<int, Spawner> keyValuePair8 in this.gc.spawnerDic)
 				{
-					Spawner value9 = keyValuePair9.Value;
-					if (!value9.spawned && value9.allOrNothingYes == 0 && value9.startingChunk == this.startingChunk && value9.allOrNothingChunk == this.allOrNothingChunk)
+					Spawner value8 = keyValuePair8.Value;
+					if (!value8.spawned && value8.allOrNothingYes == 0 && value8.startingChunk == this.startingChunk && value8.allOrNothingChunk == this.allOrNothingChunk)
 					{
-						value9.allOrNothingYes = 2;
+						value8.allOrNothingYes = 2;
 					}
 				}
 			}
 			if (this.allOrNothingScene != string.Empty)
 			{
-				foreach (KeyValuePair<int, Spawner> keyValuePair10 in this.gc.spawnerDic)
+				foreach (KeyValuePair<int, Spawner> keyValuePair9 in this.gc.spawnerDic)
 				{
-					Spawner value10 = keyValuePair10.Value;
-					if (!value10.spawned && value10.allOrNothingYes2 == 0 && value10.allOrNothingScene == this.allOrNothingScene)
+					Spawner value9 = keyValuePair9.Value;
+					if (!value9.spawned && value9.allOrNothingYes2 == 0 && value9.allOrNothingScene == this.allOrNothingScene)
 					{
-						value10.allOrNothingYes2 = 2;
+						value9.allOrNothingYes2 = 2;
 					}
 				}
 			}

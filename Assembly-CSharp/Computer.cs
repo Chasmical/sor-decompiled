@@ -337,11 +337,11 @@ public class Computer : ObjectReal
 		case "ReleaseGas":
 		{
 			bool flag = false;
-			foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+			for (int i = 0; i < this.gc.gasesList.Count; i++)
 			{
-				if (keyValuePair.Value.objectName == "Gas" && this.startingChunk == keyValuePair.Value.startingChunk)
+				Gas gas = this.gc.gasesList[i];
+				if (this.startingChunk == gas.startingChunk)
 				{
-					Gas gas = (Gas)keyValuePair.Value;
 					this.interactingAgent.SayDialogue("AlreadyGassing");
 					flag = true;
 					break;

@@ -1945,80 +1945,115 @@ public class PlayfieldObject : NetworkBehaviour
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				agent = this.gc.playerAgentList[i];
-				if (agent.isPlayer != 0 && agent.interactionHelper != null)
+				try
 				{
-					if (agent.interactionHelper.TriggerList.Contains(base.gameObject))
+					if (agent.isPlayer != 0 && agent.interactionHelper != null)
 					{
-						agent.interactionHelper.TriggerList.Remove(base.gameObject);
-					}
-					IEnumerator enumerator = this.tr.GetEnumerator();
-					try
-					{
-						while (enumerator.MoveNext())
+						if (agent.interactionHelper.TriggerList.Contains(base.gameObject))
 						{
-							object obj = enumerator.Current;
-							Transform transform = (Transform)obj;
-							if (agent.interactionHelper.TriggerList.Contains(transform.gameObject))
+							agent.interactionHelper.TriggerList.Remove(base.gameObject);
+						}
+						IEnumerator enumerator = this.tr.GetEnumerator();
+						try
+						{
+							while (enumerator.MoveNext())
 							{
-								agent.interactionHelper.TriggerList.Remove(transform.gameObject);
+								object obj = enumerator.Current;
+								Transform transform = (Transform)obj;
+								if (agent.interactionHelper.TriggerList.Contains(transform.gameObject))
+								{
+									agent.interactionHelper.TriggerList.Remove(transform.gameObject);
+								}
 							}
 						}
-					}
-					finally
-					{
-						IDisposable disposable;
-						if ((disposable = enumerator as IDisposable) != null)
+						finally
 						{
-							disposable.Dispose();
+							IDisposable disposable;
+							if ((disposable = enumerator as IDisposable) != null)
+							{
+								disposable.Dispose();
+							}
 						}
 					}
 				}
-				if (this.isObjectReal)
+				catch
 				{
-					for (int j = 0; j < agent.interests.Count; j++)
+					Debug.LogError("Error removing from TriggerList: " + this);
+				}
+				try
+				{
+					if (this.isObjectReal)
 					{
-						Interest interest = agent.interests[j];
-						if (interest.playfieldObjectID == this.playfieldObjectReal.objectRealID)
+						for (int j = 0; j < agent.interests.Count; j++)
 						{
-							agent.interests.Remove(interest);
-							if (agent.interest == interest)
+							Interest interest = agent.interests[j];
+							if (interest.playfieldObjectID == this.playfieldObjectReal.objectRealID)
 							{
-								agent.interest = null;
+								agent.interests.Remove(interest);
+								if (agent.interest == interest)
+								{
+									agent.interest = null;
+								}
+								break;
 							}
-							break;
 						}
 					}
 				}
-				if (this.isAgent)
+				catch
 				{
-					Agent agent2 = this.playfieldObjectAgent;
-					for (int k = 0; k < agent2.relationships.RelList.Count; k++)
+					Debug.LogError("Error removing interest: " + this);
+				}
+				try
+				{
+					if (this.isAgent)
 					{
-						Relationship relationship = agent2.relationships.RelList[k];
-						if (relationship.agent.agentID == agent2.agentID)
+						Agent agent2 = this.playfieldObjectAgent;
+						for (int k = 0; k < agent2.relationships.RelList.Count; k++)
 						{
-							agent2.relationships.RelList.Remove(relationship);
-							try
+							Relationship relationship = agent2.relationships.RelList[k];
+							if (relationship.agent.agentID == agent2.agentID)
 							{
-								agent2.relationships.RelList2[agent2.agentID] = null;
+								agent2.relationships.RelList.Remove(relationship);
+								try
+								{
+									agent2.relationships.RelList2[agent2.agentID] = null;
+								}
+								catch
+								{
+								}
+								agent2.relationships.RelDic.Remove(this.UID);
+								break;
 							}
-							catch
-							{
-							}
-							agent2.relationships.RelDic.Remove(this.UID);
-							break;
 						}
 					}
+				}
+				catch
+				{
+					Debug.LogError("Error removing relationship: " + this);
 				}
 			}
 		}
-		this.gc.playfieldObjectDic.Remove(this.UID);
+		try
+		{
+			this.gc.playfieldObjectDic.Remove(this.UID);
+		}
+		catch
+		{
+			Debug.LogError("Error Removing PlayfieldObjectDic UID");
+		}
 		if (this.isObjectReal)
 		{
 			base.StartCoroutine(this.RemoveObjectRealLate());
-			if (this.spr.CurrentSprite.name == "Clear" && !this.playfieldObjectReal.questChest && !this.playfieldObjectReal.destroyableForQuest && !this.playfieldObjectReal.importantToClient)
+			try
 			{
-				this.gc.objectRealListWithDestroyed.Remove((ObjectReal)this);
+				if (this.spr.CurrentSprite.name == "Clear" && !this.playfieldObjectReal.questChest && !this.playfieldObjectReal.destroyableForQuest && !this.playfieldObjectReal.importantToClient)
+				{
+					this.gc.objectRealListWithDestroyed.Remove((ObjectReal)this);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error removing from objectRealListWithDestroyed: " + this);
 			}
 		}
 		else if (this.isAgent)
@@ -2059,7 +2094,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!this.isObjectReal)
 			{
-				goto IL_04E6;
+				goto IL_0567;
 			}
 		}
 		try
@@ -2070,7 +2105,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_04E6:
+		IL_0567:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2689,7 +2724,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Error Destroying Object 1");
+			Debug.LogError("Error Destroying Object 1: " + this);
 		}
 		try
 		{
@@ -2733,9 +2768,16 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				component.tr.Find("MovingObjectItemCollider").gameObject.SetActive(false);
 			}
-			if (this.objectSprite.hasObjectMouseBox)
+			try
 			{
-				this.objectSprite.objectMouseBox.gameObject.SetActive(false);
+				if (this.objectSprite.hasObjectMouseBox)
+				{
+					this.objectSprite.objectMouseBox.gameObject.SetActive(false);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error finding MouseBox for object: " + this);
 			}
 			component.objectHitbox.enabled = false;
 			if (component.dangerHelper != null && component.dangerHelper.danger != null)
@@ -2750,7 +2792,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Error Destroying Object 2");
+			Debug.LogError("Error Destroying Object 2: " + this);
 		}
 		try
 		{

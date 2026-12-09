@@ -1219,7 +1219,14 @@ public class ObjectReal : PlayfieldObject
 		catch
 		{
 		}
-		this.DestroyMe3();
+		try
+		{
+			this.DestroyMe3();
+		}
+		catch
+		{
+			Debug.LogError("Error in DestroyMe3: " + this);
+		}
 		base.DestroyMe();
 		yield break;
 	}

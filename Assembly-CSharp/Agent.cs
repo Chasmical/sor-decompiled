@@ -4214,7 +4214,7 @@ public class Agent : PlayfieldObject
 				Bed bed = (Bed)objectReal;
 				if (bed.sleeperAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
 				{
-					if ((this.ownerID == bed.owner || this.ownerID == 0) && this.startingChunk != 0)
+					if ((this.ownerID == bed.owner || this.ownerID == 0) && this.prisoner == bed.prisonObject && this.startingChunk != 0)
 					{
 						string text = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
 						text = "Sleep";
@@ -4235,7 +4235,7 @@ public class Agent : PlayfieldObject
 				Chair chair = (Chair)objectReal;
 				if (chair.sitterAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
 				{
-					if ((this.ownerID == chair.owner || this.ownerID == 0) && this.startingChunk != 0)
+					if ((this.ownerID == chair.owner || this.ownerID == 0) && this.prisoner == chair.prisonObject && this.startingChunk != 0)
 					{
 						string text2 = this.gc.Choose<string>("NotSit", "Sit", new string[0]);
 						text2 = "Sit";

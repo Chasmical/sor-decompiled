@@ -1690,26 +1690,24 @@ public class SpawnerMain : MonoBehaviour
 		bool flag = false;
 		int num = -1;
 		int num2 = -1;
-		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+		for (int i = 0; i < this.gc.firesList.Count; i++)
 		{
-			if (keyValuePair.Value.objectName == "Fire")
+			Fire fire = this.gc.firesList[i];
+			if (burningObject != null)
 			{
-				if (burningObject != null)
-				{
-					if (keyValuePair.Value.tr.position == burningObject.transform.position)
-					{
-						flag = true;
-					}
-				}
-				else if (keyValuePair.Value.tr.position == firePos)
+				if (fire.tr.position == burningObject.transform.position)
 				{
 					flag = true;
 				}
 			}
+			else if (fire.tr.position == firePos)
+			{
+				flag = true;
+			}
 		}
-		foreach (Fire fire in this.gc.firesList)
+		foreach (Fire fire2 in this.gc.firesList)
 		{
-			if (fire.burningObject == burningObject && burningObject != null)
+			if (fire2.burningObject == burningObject && burningObject != null)
 			{
 				flag = true;
 			}
@@ -1743,7 +1741,7 @@ public class SpawnerMain : MonoBehaviour
 		if (!flag)
 		{
 			Vector3 zero = Vector3.zero;
-			Fire fire2 = null;
+			Fire fire3 = null;
 			if (burningObject == null)
 			{
 				zero = new Vector3(firePos.x, firePos.y, -0.8f);
@@ -1752,35 +1750,35 @@ public class SpawnerMain : MonoBehaviour
 			{
 				zero = new Vector3(burningObject.transform.position.x, burningObject.transform.position.y, -0.8f);
 			}
-			fire2 = this.firePrefab.Spawn(zero);
-			fire2.agent = this.FindSourceAgent(sourceObject);
-			if (fire2.agent != null)
+			fire3 = this.firePrefab.Spawn(zero);
+			fire3.agent = this.FindSourceAgent(sourceObject);
+			if (fire3.agent != null)
 			{
-				fire2.hasAgent = true;
+				fire3.hasAgent = true;
 			}
-			fire2.fireNetID = fireNetID;
-			fire2.wallOwner = num;
-			fire2.wallStartingChunk = num2;
-			fire2.burningObject = burningObject;
-			if (fire2.burningObject != null)
+			fire3.fireNetID = fireNetID;
+			fire3.wallOwner = num;
+			fire3.wallStartingChunk = num2;
+			fire3.burningObject = burningObject;
+			if (fire3.burningObject != null)
 			{
-				fire2.hasBurningObject = true;
-				fire2.DetermineBurningObjectType();
+				fire3.hasBurningObject = true;
+				fire3.DetermineBurningObjectType();
 				if (burningObject.CompareTag("Agent") || burningObject.CompareTag("Item"))
 				{
-					fire2.tr.SetParent(burningObject.transform);
+					fire3.tr.SetParent(burningObject.transform);
 				}
 			}
-			fire2.sourceObject = sourceObject;
+			fire3.sourceObject = sourceObject;
 			if (burningObject != null && (burningObject.CompareTag("ObjectReal") || burningObject.CompareTag("Item") || burningObject.CompareTag("Agent")))
 			{
 				if (burningObject.CompareTag("Item"))
 				{
-					fire2.itemFire = true;
-					fire2.go.layer = 21;
+					fire3.itemFire = true;
+					fire3.go.layer = 21;
 				}
 				PlayfieldObject component2 = burningObject.transform.GetComponent<PlayfieldObject>();
-				component2.fire = fire2;
+				component2.fire = fire3;
 				if (component2.objectMultObject != null)
 				{
 					component2.objectMultObject.NetworkonFire = true;
@@ -1794,7 +1792,7 @@ public class SpawnerMain : MonoBehaviour
 				{
 					burningObject.GetComponent<Agent>().objectSprite.agentColorDirty = true;
 				}
-				fire2.NetworkburningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
+				fire3.NetworkburningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
 			}
 			bool flag2 = false;
 			bool flag3 = false;
@@ -1804,36 +1802,36 @@ public class SpawnerMain : MonoBehaviour
 				{
 					flag2 = true;
 					ObjectReal component3 = burningObject.GetComponent<ObjectReal>();
-					fire2.objectReal = component3;
-					if (fire2.objectReal.objectAgent == null)
+					fire3.objectReal = component3;
+					if (fire3.objectReal.objectAgent == null)
 					{
-						fire2.objectReal.SpawnObjectAgent();
+						fire3.objectReal.SpawnObjectAgent();
 					}
 					else
 					{
-						for (int i = 0; i < this.gc.agentList.Count; i++)
+						for (int j = 0; j < this.gc.agentList.Count; j++)
 						{
-							this.gc.agentList[i].relationships.SetRel(fire2.objectReal.objectAgent, "Neutral");
-							this.gc.agentList[i].relationships.SetRelHate(fire2.objectReal.objectAgent, 0);
+							this.gc.agentList[j].relationships.SetRel(fire3.objectReal.objectAgent, "Neutral");
+							this.gc.agentList[j].relationships.SetRelHate(fire3.objectReal.objectAgent, 0);
 						}
 					}
-					for (int j = 0; j < this.gc.agentList.Count; j++)
+					for (int k = 0; k < this.gc.agentList.Count; k++)
 					{
-						if (this.gc.agentList[j].agentName == "Firefighter")
+						if (this.gc.agentList[k].agentName == "Firefighter")
 						{
-							InvItem invItem = this.gc.agentList[j].inventory.FindItem("FireExtinguisher");
+							InvItem invItem = this.gc.agentList[k].inventory.FindItem("FireExtinguisher");
 							if (invItem != null && invItem.invItemCount != 0)
 							{
-								this.gc.agentList[j].brainUpdate.activeNextUpdate = true;
-								this.gc.agentList[j].relationships.SetRel(fire2.objectReal.objectAgent, "Hateful");
-								this.gc.agentList[j].relationships.SetRelHate(fire2.objectReal.objectAgent, 5);
+								this.gc.agentList[k].brainUpdate.activeNextUpdate = true;
+								this.gc.agentList[k].relationships.SetRel(fire3.objectReal.objectAgent, "Hateful");
+								this.gc.agentList[k].relationships.SetRelHate(fire3.objectReal.objectAgent, 5);
 							}
 						}
 					}
 				}
 				else if (burningObject.CompareTag("Agent"))
 				{
-					fire2.tr.position = new Vector3(fire2.tr.position.x, fire2.tr.position.y - 0.1f, fire2.tr.position.z);
+					fire3.tr.position = new Vector3(fire3.tr.position.x, fire3.tr.position.y - 0.1f, fire3.tr.position.z);
 					burningObject.GetComponent<Agent>().objectSprite.burnt = true;
 					base.StartCoroutine(this.SetAgentColorDirtyLate(burningObject.GetComponent<Agent>()));
 				}
@@ -1843,7 +1841,7 @@ public class SpawnerMain : MonoBehaviour
 				}
 				else if (burningObject.CompareTag("Wall"))
 				{
-					fire2.burningObjectWallGo = burningObject;
+					fire3.burningObjectWallGo = burningObject;
 				}
 			}
 			if (!flag2 && !flag3 && !neverGoOut)
@@ -1853,34 +1851,34 @@ public class SpawnerMain : MonoBehaviour
 				{
 					flag4 = false;
 				}
-				fire2.SpawnObjectAgent(flag4);
-				for (int k = 0; k < this.gc.agentList.Count; k++)
+				fire3.SpawnObjectAgent(flag4);
+				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
-					if (this.gc.agentList[k].agentName == "Firefighter")
+					if (this.gc.agentList[l].agentName == "Firefighter")
 					{
-						InvItem invItem2 = this.gc.agentList[k].inventory.FindItem("FireExtinguisher");
+						InvItem invItem2 = this.gc.agentList[l].inventory.FindItem("FireExtinguisher");
 						if (invItem2 != null && invItem2.invItemCount != 0)
 						{
-							this.gc.agentList[k].brainUpdate.activeNextUpdate = true;
-							this.gc.agentList[k].relationships.SetRel(fire2.objectAgent, "Hateful");
-							this.gc.agentList[k].relationships.SetRelHate(fire2.objectAgent, 5);
+							this.gc.agentList[l].brainUpdate.activeNextUpdate = true;
+							this.gc.agentList[l].relationships.SetRel(fire3.objectAgent, "Hateful");
+							this.gc.agentList[l].relationships.SetRelHate(fire3.objectAgent, 5);
 						}
 					}
 				}
 			}
 			if (sourceObject != null)
 			{
-				fire2.NetworkfireParticlesPosition = sourceObject.tr.position;
+				fire3.NetworkfireParticlesPosition = sourceObject.tr.position;
 			}
 			else
 			{
-				fire2.NetworkfireParticlesPosition = firePos;
+				fire3.NetworkfireParticlesPosition = firePos;
 			}
-			fire2.SetParticlesAndLight();
-			fire2.noObject = noObject;
+			fire3.SetParticlesAndLight();
+			fire3.noObject = noObject;
 			if (sourceObject != null)
 			{
-				fire2.ownCheckWallHelper = sourceObject.tr;
+				fire3.ownCheckWallHelper = sourceObject.tr;
 			}
 			TileData tileData2;
 			if (burningObject != null)
@@ -1889,33 +1887,33 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else
 			{
-				tileData2 = this.gc.tileInfo.GetTileData(fire2.tr.position);
+				tileData2 = this.gc.tileInfo.GetTileData(fire3.tr.position);
 			}
-			fire2.NetworkstartingChunk = tileData2.chunkID;
-			if (fire2.startingChunkReal == null)
+			fire3.NetworkstartingChunk = tileData2.chunkID;
+			if (fire3.startingChunkReal == null)
 			{
 				foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
 				{
 					if (chunk.chunkID == tileData2.chunkID)
 					{
-						fire2.startingChunkReal = chunk;
-						fire2.NetworkstartingChunk = chunk.chunkID;
-						fire2.hasStartingChunkReal = true;
+						fire3.startingChunkReal = chunk;
+						fire3.NetworkstartingChunk = chunk.chunkID;
+						fire3.hasStartingChunkReal = true;
 					}
 				}
 			}
-			if (fire2.startingChunkReal == null)
+			if (fire3.startingChunkReal == null)
 			{
-				fire2.startingChunkReal = this.gc.loadLevel.staticChunk;
-				fire2.hasStartingChunkReal = true;
+				fire3.startingChunkReal = this.gc.loadLevel.staticChunk;
+				fire3.hasStartingChunkReal = true;
 			}
 			if (oilFire)
 			{
-				fire2.oilFireTime = 2;
+				fire3.oilFireTime = 2;
 			}
 			if (neverGoOut)
 			{
-				fire2.neverGoOut = true;
+				fire3.neverGoOut = true;
 			}
 			if (burningObject == null)
 			{
@@ -1923,77 +1921,77 @@ public class SpawnerMain : MonoBehaviour
 				{
 					if (oilFire)
 					{
-						fire2.pathingHelper.gameObject.SetActive(true);
-						fire2.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 1;
-						fire2.pathingHelper.go.layer = 21;
-						fire2.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-						for (int l = 0; l < this.gc.agentList.Count; l++)
+						fire3.pathingHelper.gameObject.SetActive(true);
+						fire3.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 1;
+						fire3.pathingHelper.go.layer = 21;
+						fire3.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+						for (int m = 0; m < this.gc.agentList.Count; m++)
 						{
-							if (this.gc.agentList[l].pathing == 1)
+							if (this.gc.agentList[m].pathing == 1)
 							{
-								this.gc.agentList[l].pathfindingAI.rePath = true;
+								this.gc.agentList[m].pathfindingAI.rePath = true;
 							}
 						}
 					}
 					else if (sourceObject.objectName != "FlameGrate")
 					{
-						Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+						Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
 						danger.noFlee = true;
 					}
 					else if (sourceObject.objectName == "FlameGrate")
 					{
-						fire2.canSpread = false;
+						fire3.canSpread = false;
 					}
 				}
 				else
 				{
-					Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+					Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
 					danger.noFlee = true;
 				}
 			}
 			else if (burningObject.CompareTag("Agent"))
 			{
-				Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+				Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
 			}
 			else if (!burningObject.CompareTag("Item"))
 			{
 				bool flag5 = true;
-				for (int m = 0; m < this.gc.dangerList.Count; m++)
+				for (int n = 0; n < this.gc.dangerList.Count; n++)
 				{
-					if (this.gc.dangerList[m].dangerType == "Fire" && this.gc.dangerList[m].dangerSize == "ChunkSize" && this.gc.dangerList[m].startingChunk == fire2.startingChunk)
+					if (this.gc.dangerList[n].dangerType == "Fire" && this.gc.dangerList[n].dangerSize == "ChunkSize" && this.gc.dangerList[n].startingChunk == fire3.startingChunk)
 					{
 						flag5 = false;
 						break;
 					}
 				}
-				if (fire2.startingChunkReal.description == "Factory" || fire2.startingChunkReal.description == "Hideout")
+				if (fire3.startingChunkReal.description == "Factory" || fire3.startingChunkReal.description == "Hideout")
 				{
 					flag5 = false;
-					Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+					Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
 				}
 				if (flag5)
 				{
-					Danger danger = this.SpawnDanger(fire2, "Fire", "ChunkSize");
-					danger.tr.position = fire2.startingChunkReal.transform.position;
-					fire2.danger = danger;
-					fire2.getOut = true;
+					Danger danger = this.SpawnDanger(fire3, "Fire", "ChunkSize");
+					danger.tr.position = fire3.startingChunkReal.transform.position;
+					fire3.danger = danger;
+					fire3.getOut = true;
 				}
 			}
 			if (!noObject)
 			{
-				this.SpawnNoise(zero, 1f, null, null, fire2.agent);
+				this.SpawnNoise(zero, 1f, null, null, fire3.agent);
 			}
-			if (!fire2.itemFire && fire2.burningObject != null && fire2.hasAgent)
+			if (!fire3.itemFire && fire3.burningObject != null && fire3.hasAgent)
 			{
-				fire2.StartCoroutine(fire2.DoOwnChecks());
+				fire3.StartCoroutine(fire3.DoOwnChecks());
 			}
-			fire2.InvokeRepeating("DoOwnChecks", -1f, 0.2f);
-			base.StartCoroutine(this.SetFireAngleLate(fire2));
+			fire3.InvokeRepeating("DoOwnChecks", -1f, 0.2f);
+			base.StartCoroutine(this.SetFireAngleLate(fire3));
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				NetworkServer.Spawn(fire2.gameObject);
+				NetworkServer.Spawn(fire3.gameObject);
 			}
-			return fire2;
+			return fire3;
 		}
 		return null;
 	}

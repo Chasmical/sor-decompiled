@@ -189,8 +189,8 @@ public class BasicWall : MonoBehaviour
 							num16 = 469;
 							break;
 						case 5:
-							num15 = 164;
-							num16 = 469;
+							num15 = 292;
+							num16 = 1603;
 							break;
 						}
 						this.tilemapWalls.SetTile(num13, num14, 0, num15);
@@ -222,8 +222,8 @@ public class BasicWall : MonoBehaviour
 							num16 = 1225;
 							break;
 						case 5:
-							num15 = 236;
-							num16 = 1225;
+							num15 = 300;
+							num16 = 1673;
 							break;
 						}
 						if (this.gc.holeLevel && (!flag2 || (!flag3 && spawner.startingChunk == 0)))
@@ -271,8 +271,8 @@ public class BasicWall : MonoBehaviour
 							num16 = 749;
 							break;
 						case 5:
-							num15 = 188;
-							num16 = 749;
+							num15 = 276;
+							num16 = 1484;
 							break;
 						}
 						this.tilemapWalls.SetTile(num13, num14, 0, num15);
@@ -304,8 +304,8 @@ public class BasicWall : MonoBehaviour
 							num16 = 966;
 							break;
 						case 5:
-							num15 = 212;
-							num16 = 966;
+							num15 = 284;
+							num16 = 1554;
 							break;
 						}
 						this.tilemapWalls.SetTile(num13, num14, 0, num15);

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using UnityEngine.Networking;
 
 public class AirConditioner : ObjectReal
@@ -40,11 +39,11 @@ public class AirConditioner : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+		for (int i = 0; i < this.gc.gasesList.Count; i++)
 		{
-			if (keyValuePair.Value.objectName == "Gas" && this.startingChunk == keyValuePair.Value.startingChunk)
+			Gas gas = this.gc.gasesList[i];
+			if (this.startingChunk == gas.startingChunk)
 			{
-				Gas gas = (Gas)keyValuePair.Value;
 				this.interactingAgent.SayDialogue("AlreadyGassing");
 				base.StopInteraction();
 				return;
@@ -53,9 +52,9 @@ public class AirConditioner : ObjectReal
 		if (!base.isBroken())
 		{
 			bool flag = false;
-			for (int i = 0; i < this.interactingAgent.inventory.InvItemList.Count; i++)
+			for (int j = 0; j < this.interactingAgent.inventory.InvItemList.Count; j++)
 			{
-				if (this.playerHasUsableItem(this.interactingAgent.inventory.InvItemList[i]))
+				if (this.playerHasUsableItem(this.interactingAgent.inventory.InvItemList[j]))
 				{
 					flag = true;
 					break;
