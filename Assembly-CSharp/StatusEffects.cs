@@ -31,6 +31,8 @@ public class StatusEffects : MonoBehaviour
 
 	public bool hadSuperSpecialAbilityPossess;
 
+	public bool clientMechTransforming;
+
 	public GameObject electrocutionParticles;
 
 	public Coroutine destroySoonCoroutine;
@@ -148,6 +150,7 @@ public class StatusEffects : MonoBehaviour
 		this.killProfiterAmmoCount = 0;
 		this.respawnAsGhostCoroutine = null;
 		this.destroySoonCoroutine = null;
+		this.clientMechTransforming = false;
 		this.mechTiedToPlayerTemp = 0;
 		base.StopAllCoroutines();
 		base.CancelInvoke();
@@ -764,11 +767,11 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 		}
-		if (this.agent.health <= 0f && !flag11 && flag9)
+		if (this.agent.health <= 0f && !flag11 && flag9 && !this.agent.mechEmpty)
 		{
 			if (this.agent.mechFilled && !this.agent.suiciding && !this.agent.suicided)
 			{
-				if (!this.agent.fellInHole)
+				if (!this.agent.fellInHole && !this.clientMechTransforming)
 				{
 					if (this.gc.serverPlayer)
 					{
@@ -778,6 +781,7 @@ public class StatusEffects : MonoBehaviour
 					else
 					{
 						this.agent.objectMult.SpecialAbility("MechTransformBackStartDead", null);
+						this.clientMechTransforming = true;
 					}
 				}
 				return;
@@ -942,7 +946,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.zombifiedByAgent = this.agent.employer;
 			}
-			if (this.agent.transforming && this.agent.isPlayer > 0 && !flag10)
+			if (this.agent.transforming && this.agent.isPlayer > 0 && !flag10 && !this.agent.mechFilled && !this.hasSpecialAbility("MechTransform") && !this.agent.wasTransforming)
 			{
 				Debug.Log("Remove Werewolf (Dead)");
 				if (this.gc.serverPlayer)
@@ -1040,6 +1044,11 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.deathKiller = this.agent.killedByAgentIndirect.agentRealName;
 			}
+			Agent agent8 = null;
+			if (this.agent.oma.mindControlled)
+			{
+				agent8 = this.agent.mindControlAgent;
+			}
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode) || this.agent.isPlayer == 0 || this.agent.resurrect)
 			{
 				if (!this.gc.serverPlayer)
@@ -1098,21 +1107,36 @@ public class StatusEffects : MonoBehaviour
 					{
 						this.agent.killedByAgent = this.agent.killedByAgentIndirect;
 					}
-					Agent agent8 = null;
+					Agent agent9 = null;
 					if (this.agent.killedByAgent.isPlayer > 0)
 					{
-						agent8 = this.agent.killedByAgent;
+						agent9 = this.agent.killedByAgent;
 					}
 					else if (this.agent.killedByAgent.employer != null && this.agent.killedByAgent.employer.isPlayer > 0)
 					{
-						agent8 = this.agent.killedByAgent.employer;
+						agent9 = this.agent.killedByAgent.employer;
 					}
-					flag18 = this.IsInnocent(agent8);
+					flag18 = this.IsInnocent(agent9);
 				}
 				if (!flag10)
 				{
 					bool flag19 = false;
-					if (this.agent.killedByAgentIndirect != null && this.agent.killedByAgentIndirect != this.agent)
+					if (agent8 != null)
+					{
+						if (this.AgentIsRival(agent8))
+						{
+							agent8.skillPoints.AddPoints("IndirectlyKillRival");
+						}
+						else if (flag18)
+						{
+							agent8.skillPoints.AddPoints("IndirectlyKillInnocent");
+						}
+						else
+						{
+							agent8.skillPoints.AddPoints("IndirectlyKill");
+						}
+					}
+					else if (this.agent.killedByAgentIndirect != null && this.agent.killedByAgentIndirect != this.agent)
 					{
 						if (this.agent.killedByAgentIndirect.zombified && this.agent.agentName == "Zombie")
 						{
@@ -1134,7 +1158,7 @@ public class StatusEffects : MonoBehaviour
 						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && !flag19 && !this.agent.playersReceivedPoints.Contains(this.agent.killedByAgent) && this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 						{
 							this.agent.playersReceivedPoints.Add(this.agent.killedByAgent);
-							if (this.KillerIsRival())
+							if (this.AgentIsRival(this.agent.killedByAgent))
 							{
 								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKillRival");
 							}
@@ -1200,7 +1224,7 @@ public class StatusEffects : MonoBehaviour
 										this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
 									}
 								}
-								else if (this.KillerIsRival())
+								else if (this.AgentIsRival(this.agent.killedByAgent))
 								{
 									if (this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 									{
@@ -1233,7 +1257,7 @@ public class StatusEffects : MonoBehaviour
 								if (this.agent.deathMethod == "Bite")
 								{
 								}
-								if (this.KillerIsRival())
+								if (this.AgentIsRival(this.agent.killedByAgent))
 								{
 									if (this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 									{
@@ -1296,52 +1320,52 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (!flag19)
 						{
-							Agent agent9 = null;
 							Agent agent10 = null;
+							Agent agent11 = null;
 							if (this.agent.justHitByAgent2.mindControlAgent != null)
 							{
-								agent9 = this.agent.justHitByAgent2.mindControlAgent;
+								agent10 = this.agent.justHitByAgent2.mindControlAgent;
 								if (this.agent.killedByAgent != null && this.agent.killedByAgent.mindControlAgent != null)
 								{
-									agent10 = this.agent.killedByAgent.mindControlAgent;
+									agent11 = this.agent.killedByAgent.mindControlAgent;
 								}
 							}
 							else if (this.agent.justHitByAgent2.employer != null)
 							{
 								this.agent.justHitByAgent2.killsForEmployer++;
-								agent9 = this.agent.justHitByAgent2.employer;
+								agent10 = this.agent.justHitByAgent2.employer;
 								if (this.agent.killedByAgent != null && this.agent.killedByAgent.employer != null)
 								{
-									agent10 = this.agent.killedByAgent.employer;
+									agent11 = this.agent.killedByAgent.employer;
 								}
 							}
-							if (agent9 != null)
+							if (agent10 != null)
 							{
-								this.gc.stats.AddToStat(agent9, "IndirectlyKilled", 1);
-								if (this.KillerIsRival())
+								this.gc.stats.AddToStat(agent10, "IndirectlyKilled", 1);
+								if (this.AgentIsRival(this.agent.killedByAgent))
 								{
-									if (agent10 != null && !this.agent.playersReceivedPoints.Contains(agent10))
+									if (agent11 != null && !this.agent.playersReceivedPoints.Contains(agent11))
 									{
-										agent10.skillPoints.AddPoints("IndirectlyKillRival");
-										this.agent.playersReceivedPoints.Add(agent10);
+										agent11.skillPoints.AddPoints("IndirectlyKillRival");
+										this.agent.playersReceivedPoints.Add(agent11);
 									}
 								}
 								else if (flag18)
 								{
-									if (!this.agent.playersReceivedPoints.Contains(agent9))
+									if (!this.agent.playersReceivedPoints.Contains(agent10))
 									{
-										agent9.skillPoints.AddPoints("IndirectlyKillInnocent");
-										this.agent.playersReceivedPoints.Add(agent9);
+										agent10.skillPoints.AddPoints("IndirectlyKillInnocent");
+										this.agent.playersReceivedPoints.Add(agent10);
 									}
 								}
-								else if (!this.agent.playersReceivedPoints.Contains(agent9))
+								else if (!this.agent.playersReceivedPoints.Contains(agent10))
 								{
-									agent9.skillPoints.AddPoints("IndirectlyKill");
-									this.agent.playersReceivedPoints.Add(agent9);
+									agent10.skillPoints.AddPoints("IndirectlyKill");
+									this.agent.playersReceivedPoints.Add(agent10);
 								}
 								if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
 								{
-									this.agent.startingChunkReal.finalQuest.killedOnQuest[agent9.isPlayer] = true;
+									this.agent.startingChunkReal.finalQuest.killedOnQuest[agent10.isPlayer] = true;
 								}
 							}
 						}
@@ -1605,9 +1629,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.justHitByAgent2 = null;
 	}
 
-	public bool KillerIsRival()
+	public bool AgentIsRival(Agent myAgent)
 	{
-		return (this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.originalWerewolf) || (this.agent.killedByAgent.originalWerewolf && this.agent.agentName == "Vampire") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.oma.secretWerewolf) || (this.agent.killedByAgent.oma.secretWerewolf && this.agent.agentName == "Vampire") || (this.agent.killedByAgent.agentName == "Cannibal" && this.agent.agentName == "Soldier") || (this.agent.killedByAgent.agentName == "Soldier" && this.agent.agentName == "Cannibal");
+		return (myAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (myAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (myAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (myAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist") || (myAgent.agentName == "Vampire" && this.agent.originalWerewolf) || (myAgent.originalWerewolf && this.agent.agentName == "Vampire") || (myAgent.agentName == "Vampire" && this.agent.oma.secretWerewolf) || (myAgent.oma.secretWerewolf && this.agent.agentName == "Vampire") || (myAgent.agentName == "Cannibal" && this.agent.agentName == "Soldier") || (myAgent.agentName == "Soldier" && this.agent.agentName == "Cannibal");
 	}
 
 	public void RealKillRepercussions(bool killedOnClient)
@@ -6461,6 +6485,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "CopsDontCare":
 				this.agent.aboveTheLaw = true;
+				this.agent.copsDontCare = true;
 				break;
 			case "MechHateTrait":
 				if (this.gc.levelType == "Normal")
@@ -7235,6 +7260,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "CopsDontCare":
 				this.agent.aboveTheLaw = false;
+				this.agent.copsDontCare = false;
 				break;
 			case "MechHateTrait":
 				if (this.gc.levelType == "Normal")
@@ -10977,8 +11003,8 @@ public class StatusEffects : MonoBehaviour
 		if (chosenMech != null)
 		{
 			num = chosenMech.health;
+			this.mechTiedToPlayerTemp = chosenMech.mechTiedToPlayer;
 		}
-		this.mechTiedToPlayerTemp = this.agent.isPlayer;
 		if (chosenMech != null && chosenMech.laserAmmo != -1)
 		{
 			num2 = chosenMech.laserAmmo;
@@ -11103,7 +11129,7 @@ public class StatusEffects : MonoBehaviour
 		float health = this.agent.health;
 		try
 		{
-			this.gc.sessionData.mechHealth[this.agent.isPlayer] = (int)this.agent.health;
+			this.gc.sessionData.mechHealth[this.mechTiedToPlayerTemp] = (int)this.agent.health;
 		}
 		catch
 		{
@@ -11308,7 +11334,7 @@ public class StatusEffects : MonoBehaviour
 				agent.laserAmmo = num;
 				agent.mechTiedToPlayer = this.mechTiedToPlayerTemp;
 			}
-			base.StartCoroutine(this.MechTransformBack2(z));
+			base.StartCoroutine(this.MechTransformBack2(z, agent, health));
 		}
 		else
 		{
@@ -11325,8 +11351,9 @@ public class StatusEffects : MonoBehaviour
 			if (agent != null)
 			{
 				agent.health = 1f;
+				agent.mechTiedToPlayer = this.mechTiedToPlayerTemp;
 			}
-			base.StartCoroutine(this.MechTransformBack2(z));
+			base.StartCoroutine(this.MechTransformBack2(z, agent, health));
 		}
 		this.agent.wasTransforming = true;
 		if (this.gc.serverPlayer)
@@ -11358,11 +11385,24 @@ public class StatusEffects : MonoBehaviour
 		this.agent.agentHitboxScript.UpdateAnim();
 	}
 
-	public IEnumerator MechTransformBack2(float myAngle)
+	public IEnumerator MechTransformBack2(float myAngle, Agent mechEmpty, float mechHealth)
 	{
 		yield return null;
 		this.agent.transforming = false;
 		this.agent.wasTransforming = false;
+		this.clientMechTransforming = false;
+		if (mechEmpty != null)
+		{
+			mechEmpty.health = mechHealth;
+			if (mechEmpty.agentHealthBar != null)
+			{
+				mechEmpty.agentHealthBar.ChangeHealth();
+				if (this.gc.multiplayerMode)
+				{
+					mechEmpty.objectMult.ChangePlayerHealthBar();
+				}
+			}
+		}
 		if (this.agent.isPlayer == 0 && this.agent.dead && !this.gc.serverPlayer)
 		{
 			this.agent.objectSprite.agentColorDirty = true;

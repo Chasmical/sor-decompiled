@@ -39,7 +39,7 @@ public class PlayfieldObjectInteractions
 						}
 						else if (agent.commander.target.targetType != "LockpickDoor")
 						{
-							if ((agent.relationships.GetRelCode(agent2) != relStatus.Aligned || agent.relationships.GetRelCode(agent.commander) == relStatus.Submissive) && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified) && !agent.gc.tileInfo.DifferentLockdownZones(agent2.curTileData, agent.curTileData))
+							if ((agent.relationships.GetRelCode(agent2) != relStatus.Aligned || agent.relationships.GetRelCode(agent.commander) == relStatus.Submissive) && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified) && !agent2.mechEmpty && !agent2.butlerBot && !agent.gc.tileInfo.DifferentLockdownZones(agent2.curTileData, agent.curTileData))
 							{
 								if (combineType == "Combine")
 								{

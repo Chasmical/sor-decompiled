@@ -341,6 +341,8 @@ public class Agent : PlayfieldObject
 
 	public bool aboveTheLaw;
 
+	public bool copsDontCare;
+
 	public bool upperCrusty;
 
 	public bool objectAgent;
@@ -1795,6 +1797,7 @@ public class Agent : PlayfieldObject
 		this.addedEndLevelTrait = false;
 		this.teleporting = false;
 		this.aboveTheLaw = false;
+		this.copsDontCare = false;
 		this.upperCrusty = false;
 		this.tempDontMove = false;
 		this.tempDontMoveIncludingPlayer = false;
@@ -3563,7 +3566,6 @@ public class Agent : PlayfieldObject
 					}
 					if (text2 == "BombMaker" && (this.isPlayer != 0 || this.isDummy) && !this.possessing)
 					{
-						InvItem invItem2 = this.inventory.FindItem("SlaveHelmetRemote");
 						this.inventory.AddItemPlayerStart("BombTrigger", 0);
 						this.inventory.AddItemPlayerStart("RemoteBomb", 0);
 					}
@@ -4825,10 +4827,10 @@ public class Agent : PlayfieldObject
 				this.canChallengeToFight = true;
 				if (this.isPlayer != 0 && !this.possessing)
 				{
-					InvItem invItem3 = this.inventory.FindItem("SlaveHelmetRemote");
-					if (invItem3 != null)
+					InvItem invItem2 = this.inventory.FindItem("SlaveHelmetRemote");
+					if (invItem2 != null)
 					{
-						invItem3.invItemCount = 3;
+						invItem2.invItemCount = 3;
 					}
 				}
 				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
@@ -5422,20 +5424,24 @@ public class Agent : PlayfieldObject
 					for (int k = 0; k < this.gc.sessionDataBig.loadouts1.Count; k++)
 					{
 						bool flag5 = true;
-						InvItem invItem4 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts1[k]);
-						if (invItem4 != null && invItem4.CantDrop(this))
+						InvItem invItem3 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts1[k]);
+						if (invItem3 != null && invItem3.CantDrop(this))
 						{
 							flag5 = false;
 						}
 						if (flag5)
 						{
-							if (invItem4 != null)
+							if (invItem3 != null)
 							{
-								this.inventory.AddItem(this.gc.sessionDataBig.loadouts1[k], invItem4.rewardCount);
+								this.inventory.AddItem(this.gc.sessionDataBig.loadouts1[k], invItem3.rewardCount);
 							}
 							else
 							{
 								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[k], -1);
+							}
+							if (this.gc.sessionDataBig.loadouts1[k] == "BombMaker")
+							{
+								this.inventory.AddItemPlayerStart("BombTrigger", 0);
 							}
 						}
 					}
@@ -5450,20 +5456,24 @@ public class Agent : PlayfieldObject
 					for (int m = 0; m < this.gc.sessionDataBig.loadouts2.Count; m++)
 					{
 						bool flag6 = true;
-						InvItem invItem5 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts2[m]);
-						if (invItem5 != null && invItem5.CantDrop(this))
+						InvItem invItem4 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts2[m]);
+						if (invItem4 != null && invItem4.CantDrop(this))
 						{
 							flag6 = false;
 						}
 						if (flag6)
 						{
-							if (invItem5 != null)
+							if (invItem4 != null)
 							{
-								this.inventory.AddItem(this.gc.sessionDataBig.loadouts2[m], invItem5.rewardCount);
+								this.inventory.AddItem(this.gc.sessionDataBig.loadouts2[m], invItem4.rewardCount);
 							}
 							else
 							{
 								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[m], -1);
+							}
+							if (this.gc.sessionDataBig.loadouts1[m] == "BombMaker")
+							{
+								this.inventory.AddItemPlayerStart("BombTrigger", 0);
 							}
 						}
 					}
@@ -5480,20 +5490,24 @@ public class Agent : PlayfieldObject
 						for (int num = 0; num < this.gc.sessionDataBig.loadouts3.Count; num++)
 						{
 							bool flag7 = true;
-							InvItem invItem6 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts3[num]);
-							if (invItem6 != null && invItem6.CantDrop(this))
+							InvItem invItem5 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts3[num]);
+							if (invItem5 != null && invItem5.CantDrop(this))
 							{
 								flag7 = false;
 							}
 							if (flag7)
 							{
-								if (invItem6 != null)
+								if (invItem5 != null)
 								{
-									this.inventory.AddItem(this.gc.sessionDataBig.loadouts3[num], invItem6.rewardCount);
+									this.inventory.AddItem(this.gc.sessionDataBig.loadouts3[num], invItem5.rewardCount);
 								}
 								else
 								{
 									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[num], -1);
+								}
+								if (this.gc.sessionDataBig.loadouts1[num] == "BombMaker")
+								{
+									this.inventory.AddItemPlayerStart("BombTrigger", 0);
 								}
 							}
 						}
@@ -5508,20 +5522,24 @@ public class Agent : PlayfieldObject
 						for (int num3 = 0; num3 < this.gc.sessionDataBig.loadouts4.Count; num3++)
 						{
 							bool flag8 = true;
-							InvItem invItem7 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts4[num3]);
-							if (invItem7 != null && invItem7.CantDrop(this))
+							InvItem invItem6 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts4[num3]);
+							if (invItem6 != null && invItem6.CantDrop(this))
 							{
 								flag8 = false;
 							}
 							if (flag8)
 							{
-								if (invItem7 != null)
+								if (invItem6 != null)
 								{
-									this.inventory.AddItem(this.gc.sessionDataBig.loadouts4[num3], invItem7.rewardCount);
+									this.inventory.AddItem(this.gc.sessionDataBig.loadouts4[num3], invItem6.rewardCount);
 								}
 								else
 								{
 									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[num3], -1);
+								}
+								if (this.gc.sessionDataBig.loadouts1[num3] == "BombMaker")
+								{
+									this.inventory.AddItemPlayerStart("BombTrigger", 0);
 								}
 							}
 						}
@@ -11158,7 +11176,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return this.oma.modProtectsProperty == 2 || (this.oma.modProtectsProperty == 1 && (otherAgent.ownersNotHostile || flag));
+		return this.oma.modProtectsProperty == 2 || (this.oma.modProtectsProperty == 1 && (otherAgent.ownersNotHostile || flag)) || (this.curTileData.prison > 0 && (!this.curTileData.panicRoom || otherAgent.mostRecentGoalCode == goalType.Follow) && base.startingChunk != otherAgent.startingChunk && ((!this.ownersNotHostile && !flag) || otherAgent.startingChunk == 0));
 	}
 
 	public bool DontHitAlignedCheck(Agent otherAgent)
@@ -11223,17 +11241,17 @@ public class Agent : PlayfieldObject
 				{
 					flag = false;
 				}
-				else if ((relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && !flag4 && relCode2 != relStatus.Hostile)
+				else if ((relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && !flag4 && (relCode2 != relStatus.Hostile || otherAgent.isPlayer != 0))
 				{
 					flag = false;
 				}
-				else if ((relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && !flag4 && relCode != relStatus.Hostile)
+				else if ((relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && !flag4 && (relCode != relStatus.Hostile || this.isPlayer != 0))
 				{
 					flag = false;
 				}
 			}
 		}
-		if (this.employer != null && flag && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && this.employer.statusEffects.hasTrait("DontHitAligned") && !flag4 && relCode2 != relStatus.Hostile)
+		if (this.employer != null && flag && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && this.employer.statusEffects.hasTrait("DontHitAligned") && !flag4 && (relCode2 != relStatus.Hostile || otherAgent.isPlayer != 0))
 		{
 			flag = false;
 		}
@@ -11439,8 +11457,18 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (this.oma.bodyGuarded && this.gc.serverPlayer && this.employer != null && !this.employer.dead && !this.dead)
+		if (this.oma.bodyGuarded && this.gc.serverPlayer && this.employer != null && !this.gc.loadLevel.LevelContainsMayor() && !this.employer.dead && !this.dead)
 		{
+			if (this.relationships.GetRelCode(this.employer) == relStatus.Hostile && !this.bodyguardedWantsRevenge)
+			{
+				this.bodyguardedFilledNeed = true;
+				this.bodyguardedNeed = string.Empty;
+				this.relationships.SetRel(this.employer, "Hateful");
+				this.relationships.AddRelHate(this.employer, 5);
+				this.wontFlee = true;
+				this.haterated = false;
+				this.bodyguardedWantsRevenge = true;
+			}
 			if (this.bodyguardedNeedTime == 0f)
 			{
 				if (this.bodyguardedWantsRevenge)

@@ -2360,6 +2360,7 @@ public class Item : PlayfieldObject
 						{
 							if (itemName == "RemoteBomb")
 							{
+								base.interactable = false;
 								this.SetCantPickUp(true);
 								this.objectSprite.dangerous = true;
 								this.makeObjectsHaveColliders = true;
@@ -2369,6 +2370,7 @@ public class Item : PlayfieldObject
 						else
 						{
 							this.timer = 10f;
+							base.interactable = false;
 							this.SetCantPickUp(true);
 							this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
 							this.hasDanger = true;
@@ -2383,6 +2385,7 @@ public class Item : PlayfieldObject
 					else
 					{
 						this.timer = 4f;
+						base.interactable = false;
 						this.SetCantPickUp(true);
 						this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
 						this.hasDanger = true;
@@ -2395,6 +2398,7 @@ public class Item : PlayfieldObject
 				else
 				{
 					this.timer = 4f;
+					base.interactable = false;
 					this.SetCantPickUp(true);
 					this.gc.audioHandler.Play(this, "UseFireworks");
 					this.gc.audioHandler.Play(this, "FireworksLoop");
@@ -2412,6 +2416,7 @@ public class Item : PlayfieldObject
 				this.gc.audioHandler.Play(this, "Boombox");
 				this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
 				this.animator.enabled = true;
+				base.interactable = false;
 				if (this.gc.serverPlayer)
 				{
 					this.SetCantPickUp(true);

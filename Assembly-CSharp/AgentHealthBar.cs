@@ -108,7 +108,14 @@ public class AgentHealthBar : MonoBehaviour
 		{
 			num = 1f;
 		}
-		if (num == 0f)
+		if (this.agent.mechEmpty)
+		{
+			if (num <= 0f)
+			{
+				num = 0f;
+			}
+		}
+		else if (num == 0f)
 		{
 			num = 1f;
 		}

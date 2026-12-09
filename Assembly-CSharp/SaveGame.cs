@@ -1000,6 +1000,13 @@ public class SaveGame : MonoBehaviour
 					}
 					try
 					{
+						saveGameData.copsDontCare = this.gc.sessionData.copsDontCare;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.superSpecialAbility = this.gc.sessionData.superSpecialAbility;
 					}
 					catch
@@ -1662,6 +1669,13 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.aboveTheLaw = saveGameData.aboveTheLaw;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.copsDontCare = saveGameData.copsDontCare;
 				}
 				catch
 				{
@@ -2351,6 +2365,13 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.aboveTheLaw[playerColor] = saveGameData.aboveTheLaw[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.copsDontCare[playerColor] = saveGameData.copsDontCare[loadedPlayerColor];
 			}
 			catch
 			{

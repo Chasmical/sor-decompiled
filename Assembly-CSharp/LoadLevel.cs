@@ -12176,7 +12176,14 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (this.gc.multiplayerMode)
 				{
-					this.gc.sessionData.Store(this.gc.playerAgentList[k].playerColor, null, true);
+					try
+					{
+						this.gc.sessionData.Store(this.gc.playerAgentList[k].playerColor, null, true);
+					}
+					catch
+					{
+						Debug.LogError("NextLevel Store Error: " + this.gc.playerAgentList[k]);
+					}
 				}
 				else
 				{

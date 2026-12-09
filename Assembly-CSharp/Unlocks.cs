@@ -2308,12 +2308,10 @@ public class Unlocks : MonoBehaviour
 			unlock10.dcUnlock = true;
 			unlock9 = new Unlock("CantTeleport", "Trait", true, 0, 0, num24);
 			unlock10 = this.AddUnlock(unlock9);
-			unlock10.prerequisites.Add("MechPilot");
 			unlock10.cancellations.Add("TeleportAnytime");
 			unlock10.categories.Add("Negative");
 			unlock10.categories.Add("Movement");
 			unlock10.onlyInCharacterCreation = true;
-			unlock10.dcUnlock = true;
 			unlock9 = new Unlock("AttacksOneDamage", "Trait", true, 0, 0, num25);
 			unlock10 = this.AddUnlock(unlock9);
 			unlock10.prerequisites.Add("Alien");

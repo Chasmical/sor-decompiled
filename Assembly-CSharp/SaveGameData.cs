@@ -84,6 +84,8 @@ public class SaveGameData
 
 	public bool[] aboveTheLaw;
 
+	public bool[] copsDontCare;
+
 	public bool[] superSpecialAbility;
 
 	public float[] hardToSeeFromDistance;

@@ -4533,7 +4533,7 @@ public class ScrollingMenu : MonoBehaviour
 			bool flag = false;
 			if (this.smallTraitList[buttonNum] != null)
 			{
-				if (this.smallTraitList[buttonNum].specialAbilities.Count > 0)
+				if (this.smallTraitList[buttonNum].specialAbilities.Count > 0 || this.smallTraitList[buttonNum].leadingTraits.Count > 0)
 				{
 					flag = true;
 					if (myButtonData != null)

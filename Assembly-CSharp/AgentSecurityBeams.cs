@@ -555,7 +555,7 @@ public class AgentSecurityBeams : MonoBehaviour
 	public bool CheckAccost(Agent myAgent)
 	{
 		bool flag = false;
-		if (myAgent.brain.active && !myAgent.invisible && !myAgent.ghost && !myAgent.objectAgent && !myAgent.dead && (myAgent.prisoner <= 0 || myAgent.ownerID != 0) && !myAgent.underBox)
+		if (myAgent.brain.active && !myAgent.invisible && !myAgent.ghost && !myAgent.objectAgent && !myAgent.dead && (myAgent.prisoner <= 0 || myAgent.ownerID != 0) && !myAgent.underBox && !myAgent.copsDontCare)
 		{
 			if (this.agent.oma.securityTargets == 1)
 			{

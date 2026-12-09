@@ -3084,7 +3084,7 @@ public class Relationships : MonoBehaviour
 									{
 										flag4 = true;
 									}
-									if (!otherAgent.objectMultAgent._dead && ((this.agent.oma._modProtectsProperty == 1 && ((!otherAgent.ownersNotHostile && !flag4) || this.agent.startingChunk == 0)) || (otherAgent.curTileData.prison > 0 && (!otherAgent.curTileData.panicRoom || this.agent.mostRecentGoalCode == goalType.Follow) && otherAgent.startingChunk != this.agent.startingChunk)))
+									if (!otherAgent.objectMultAgent._dead && ((this.agent.oma._modProtectsProperty == 1 && ((!otherAgent.ownersNotHostile && !flag4) || this.agent.startingChunk == 0)) || (otherAgent.curTileData.prison > 0 && (!otherAgent.curTileData.panicRoom || this.agent.mostRecentGoalCode == goalType.Follow) && otherAgent.startingChunk != this.agent.startingChunk && ((!otherAgent.ownersNotHostile && !flag4) || this.agent.startingChunk == 0))))
 									{
 										this.ProtectOwned(otherAgent, relationship);
 									}
@@ -3703,6 +3703,13 @@ public class Relationships : MonoBehaviour
 			}
 			else if (otherAgent.copBotAccosting != this.agent.agentID)
 			{
+				return;
+			}
+			if (otherAgent.copsDontCare && otherAgent.copBotAccosting == this.agent.agentID)
+			{
+				otherAgent.copBotAccosting = -1;
+				this.agent.objectMult.SetCopBotAccostingOff();
+				this.agent.doingMugging = -1;
 				return;
 			}
 		}
@@ -4466,7 +4473,7 @@ public class Relationships : MonoBehaviour
 				{
 					flag18 = true;
 				}
-				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relCode4 != relStatus.Friendly && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode4 != relStatus.Submissive && (!door2.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && ((this.agent.oma._modProtectsProperty == 1 && !otherAgent.ownersNotHostile && !flag18) || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relCode4 != relStatus.Friendly && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode4 != relStatus.Submissive && (!door2.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (((this.agent.oma._modProtectsProperty == 1 || objectReal.extraVar == 2) && !otherAgent.ownersNotHostile && !flag18) || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					if (this.agent.mostRecentGoalCode == goalType.Guard)
 					{
