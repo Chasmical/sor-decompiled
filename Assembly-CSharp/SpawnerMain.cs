@@ -1277,6 +1277,7 @@ public class SpawnerMain : MonoBehaviour
 		IL_0219:
 		bullet.DoEnable();
 		bullet.bulletType = bulletType;
+		bullet.spr = bullet.bulletSprite;
 		bullet.spr.transform.localScale = Vector3.one;
 		bullet.bulletNetID = bulletNetID;
 		Agent agent = null;

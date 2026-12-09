@@ -5,9 +5,12 @@ public class MeleeContainer : MonoBehaviour
 {
 	public Melee melee;
 
-	private void Start()
+	public MeleeColliders meleeColliders;
+
+	private void Awake()
 	{
 		this.melee = base.transform.GetChild(1).transform.GetChild(0).GetComponent<Melee>();
+		this.meleeColliders = base.transform.GetChild(1).transform.GetChild(1).GetComponent<MeleeColliders>();
 	}
 
 	public void stopMeleeAnim()
@@ -27,7 +30,7 @@ public class MeleeContainer : MonoBehaviour
 		if (!this.melee.throwing)
 		{
 			this.melee.canDamage = true;
-			this.melee.boxCollider2D.enabled = true;
+			this.meleeColliders.go.SetActive(true);
 		}
 	}
 

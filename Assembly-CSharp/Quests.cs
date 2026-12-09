@@ -7054,64 +7054,70 @@ public class Quests : MonoBehaviour
 							}
 							while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 10f) && num74 < 300);
 							string text2 = this.gc.Choose<string>("Musician", "DrugDealer", new string[] { "Athlete", "Businessman", "Comedian", "Mafia", "UpperCruster", "Wrestler" });
-							Agent agent21 = this.gc.spawnerMain.SpawnAgent(vector, null, text2);
-							agent21.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							agent21.SetDefaultGoal("WanderFar");
-							agent21.objectMultExtraVars.NetworkassassinTarget = true;
-							if (!this.bigQuestObjectList.Contains(agent21))
+							if (vector != Vector2.zero)
 							{
-								this.bigQuestObjectList.Add(agent21);
-							}
-							agent21.isBigQuestObject = true;
-							agent21.bigQuestType = "Assassin";
-							agent21.showBigQuestMarker = true;
-							agent21.bigQuestMarkerAlwaysSeen = true;
-							agent21.mustSpillMoney = true;
-							agent21.SpawnNewMapMarker();
-							agent.bigQuestObjectCountTotalTemp++;
-							vector = Vector2.zero;
-							num74 = 0;
-							do
-							{
-								vector = this.gc.tileInfo.FindLocationNearLocation(agent21.tr.position, null, 0.32f, 1.28f, true, true);
-								num74++;
-							}
-							while (vector == Vector2.zero && num74 < 300);
-							Agent.gangCount++;
-							agent21.gang = Agent.gangCount;
-							agent21.modLeashes = 0;
-							int num75 = global::UnityEngine.Random.Range(3, 5);
-							if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
-							{
-								text2 = this.gc.Choose<string>("Guard", "Guard2", new string[] { "Mafia", "Athlete", "Cop" });
-							}
-							else
-							{
-								text2 = this.gc.Choose<string>("Guard", "Mafia", new string[] { "Athlete", "Cop" });
-							}
-							for (int num76 = 0; num76 < num75; num76++)
-							{
-								Agent agent22 = this.gc.spawnerMain.SpawnAgent(vector, null, text2);
-								agent22.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent22.SetDefaultGoal("WanderFar");
-								agent22.gang = Agent.gangCount;
-								agent22.modLeashes = 0;
-								agent22.modVigilant = 0;
-								agent22.specialWalkSpeed = agent21.speedMax;
-								for (int num77 = 0; num77 < this.gc.agentList.Count; num77++)
+								Agent agent21 = this.gc.spawnerMain.SpawnAgent(vector, null, text2);
+								agent21.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent21.SetDefaultGoal("WanderFar");
+								agent21.objectMultExtraVars.NetworkassassinTarget = true;
+								if (!this.bigQuestObjectList.Contains(agent21))
 								{
-									Agent agent23 = this.gc.agentList[num77];
-									if (agent23.gang == agent21.gang)
+									this.bigQuestObjectList.Add(agent21);
+								}
+								agent21.isBigQuestObject = true;
+								agent21.bigQuestType = "Assassin";
+								agent21.showBigQuestMarker = true;
+								agent21.bigQuestMarkerAlwaysSeen = true;
+								agent21.mustSpillMoney = true;
+								agent21.SpawnNewMapMarker();
+								agent.bigQuestObjectCountTotalTemp++;
+								vector = Vector2.zero;
+								num74 = 0;
+								do
+								{
+									vector = this.gc.tileInfo.FindLocationNearLocation(agent21.tr.position, null, 0.32f, 1.28f, true, true);
+									num74++;
+								}
+								while (vector == Vector2.zero && num74 < 300);
+								if (vector != Vector2.zero)
+								{
+									Agent.gangCount++;
+									agent21.gang = Agent.gangCount;
+									agent21.modLeashes = 0;
+									int num75 = global::UnityEngine.Random.Range(3, 5);
+									if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
 									{
-										agent22.relationships.SetRelInitial(agent23, "Aligned");
-										agent23.relationships.SetRelInitial(agent22, "Aligned");
-										if (!agent23.gangMembers.Contains(agent22))
+										text2 = this.gc.Choose<string>("Guard", "Guard2", new string[] { "Mafia", "Athlete", "Cop" });
+									}
+									else
+									{
+										text2 = this.gc.Choose<string>("Guard", "Mafia", new string[] { "Athlete", "Cop" });
+									}
+									for (int num76 = 0; num76 < num75; num76++)
+									{
+										Agent agent22 = this.gc.spawnerMain.SpawnAgent(vector, null, text2);
+										agent22.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+										agent22.SetDefaultGoal("WanderFar");
+										agent22.gang = Agent.gangCount;
+										agent22.modLeashes = 0;
+										agent22.modVigilant = 0;
+										agent22.specialWalkSpeed = agent21.speedMax;
+										for (int num77 = 0; num77 < this.gc.agentList.Count; num77++)
 										{
-											agent23.gangMembers.Add(agent22);
-										}
-										if (!agent22.gangMembers.Contains(agent23))
-										{
-											agent22.gangMembers.Add(agent23);
+											Agent agent23 = this.gc.agentList[num77];
+											if (agent23.gang == agent21.gang)
+											{
+												agent22.relationships.SetRelInitial(agent23, "Aligned");
+												agent23.relationships.SetRelInitial(agent22, "Aligned");
+												if (!agent23.gangMembers.Contains(agent22))
+												{
+													agent23.gangMembers.Add(agent22);
+												}
+												if (!agent22.gangMembers.Contains(agent23))
+												{
+													agent22.gangMembers.Add(agent23);
+												}
+											}
 										}
 									}
 								}

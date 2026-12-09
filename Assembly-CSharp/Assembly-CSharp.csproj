@@ -472,6 +472,8 @@
     <Compile Include="MapChunk1.cs" />
     <Compile Include="Matchmaking.cs" />
     <Compile Include="Melee.cs" />
+    <Compile Include="MeleeColliderBox.cs" />
+    <Compile Include="MeleeColliders.cs" />
     <Compile Include="MeleeContainer.cs" />
     <Compile Include="MeleeHitbox.cs" />
     <Compile Include="MenuButtonHelper.cs" />

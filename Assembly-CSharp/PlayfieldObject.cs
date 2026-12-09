@@ -2404,7 +2404,10 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			try
 			{
-				this.tr.GetComponentInChildren<ParticleEffect>().gameObject.Recycle();
+				if (!this.isFire && !this.isGas)
+				{
+					this.tr.GetComponentInChildren<ParticleEffect>().gameObject.Recycle();
+				}
 			}
 			catch
 			{

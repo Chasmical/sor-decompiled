@@ -116,10 +116,7 @@ public class Gas : PlayfieldObject
 
 	public void SetParticles()
 	{
-		GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("Gas", this.gasParticlesPosition, 0f);
-		gameObject.transform.parent = this.tr;
-		gameObject.transform.localPosition = Vector3.zero;
-		this.particles = gameObject;
+		this.particles = this.tr.Find("P_Gas").gameObject;
 		this.particles.GetComponent<ParticleSystem>().Play();
 	}
 

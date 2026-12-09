@@ -278,7 +278,7 @@ public class Laser : ObjectReal
 		}
 		else if (other.CompareTag("MeleeHitbox"))
 		{
-			Agent agent = other.GetComponent<MeleeHitbox>().myMelee.agent;
+			Agent agent = other.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
 			if (this.gc.multiplayerMode)
 			{
 				if (this.gc.serverPlayer && agent.isPlayer != 0 && !agent.localPlayer)

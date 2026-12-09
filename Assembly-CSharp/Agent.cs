@@ -1964,6 +1964,7 @@ public class Agent : PlayfieldObject
 				this.objectSprite.SetRenderer("Off");
 			}
 			this.melee.boxCollider2D.enabled = false;
+			this.melee.meleeColliders.go.SetActive(false);
 			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 			{
 				this.hasLight = true;
@@ -2077,11 +2078,19 @@ public class Agent : PlayfieldObject
 		bool flag = true;
 		if (this != this.gc.playerAgent)
 		{
-			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && myX != this.gc.networkManagerExtra.savedMatchPassword && !this.gc.consoleVersion)
+			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && !this.gc.networkManagerExtra.savedMatchPassword.ToLower().Contains(myX.ToLower()) && !myX.ToLower().Contains(this.gc.networkManagerExtra.savedMatchPassword.ToLower()) && !this.gc.consoleVersion)
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
-				Debug.Log("Password Disconnect: " + this);
+				Debug.Log(string.Concat(new object[]
+				{
+					"Password Disconnect: ",
+					this,
+					" - ",
+					this.gc.networkManagerExtra.savedMatchPassword.ToLower(),
+					" - ",
+					myX.ToLower()
+				}));
 			}
 			else if (this.gc.sessionDataBig.banList.Contains(this.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.steamID))
 			{

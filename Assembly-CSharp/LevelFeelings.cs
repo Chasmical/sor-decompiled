@@ -338,11 +338,14 @@ public class LevelFeelings : MonoBehaviour
 								vector = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
 							}
 							while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
-							string text = "Zombie";
-							Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
-							agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							agent3.lowerItemChance = true;
-							global::UnityEngine.Object.Destroy(agent3.nonQuestObjectMarker);
+							if (vector != Vector2.zero)
+							{
+								string text = "Zombie";
+								Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
+								agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent3.lowerItemChance = true;
+								global::UnityEngine.Object.Destroy(agent3.nonQuestObjectMarker);
+							}
 						}
 					}
 					catch
@@ -366,7 +369,7 @@ public class LevelFeelings : MonoBehaviour
 								num4 = 20;
 							}
 						}
-						while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 200);
+						while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 300);
 						this.gc.spawnerMain.SpawnAgent(vector2, null, "Robot");
 					}
 					catch
@@ -606,17 +609,20 @@ public class LevelFeelings : MonoBehaviour
 				vector = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
 			}
 			while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
-			string text = string.Empty;
-			do
+			if (vector != Vector2.zero)
 			{
-				text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
+				string text = string.Empty;
+				do
+				{
+					text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
+				}
+				while (text == string.Empty || text == "OfficeDrone");
+				Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
+				agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+				agent.lowerItemChance = true;
+				agent.objectMult.Networkrioter = true;
+				global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
 			}
-			while (text == string.Empty || text == "OfficeDrone");
-			Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
-			agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-			agent.lowerItemChance = true;
-			agent.objectMult.Networkrioter = true;
-			global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
 		}
 		base.Invoke("Riot2", 0.1f);
 	}

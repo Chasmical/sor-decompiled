@@ -85,7 +85,7 @@ public class Bullet : PlayfieldObject
 
 	public CircleCollider2D bulletColliderReal;
 
-	private tk2dSprite bulletSprite;
+	public tk2dSprite bulletSprite;
 
 	private MeshRenderer meshRenderer;
 
@@ -147,10 +147,10 @@ public class Bullet : PlayfieldObject
 		this.playfieldObjectBullet = this;
 		this.isBullet = true;
 		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
-		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.bulletSprite = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.bulletSpriteTr = this.bulletSprite.transform;
 		this.meshRenderer = this.bulletSprite.GetComponent<MeshRenderer>();
-		this.bulletHitboxScript = this.bulletSprite.GetComponent<BulletHitbox>();
+		this.bulletHitboxScript = base.transform.GetChild(0).GetComponent<BulletHitbox>();
 		this.bulletCollider = this.tr.Find("BulletCollider").GetComponent<BulletCollider>();
 		this.bulletHitboxColliderReal = this.bulletHitboxScript.GetComponent<CircleCollider2D>();
 		this.bulletColliderReal = this.bulletCollider.GetComponent<CircleCollider2D>();
@@ -163,7 +163,6 @@ public class Bullet : PlayfieldObject
 			this.bulletHitboxColliderReal.enabled = false;
 			this.bulletColliderReal.enabled = false;
 		}
-		this.bulletSprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
 		if (this.gc.lightingType != "Full" && this.gc.loadComplete && base.name.Contains("Fire"))
 		{
 			this.tr.Find("LightTemp2").gameObject.SetActive(false);
@@ -814,7 +813,7 @@ public class Bullet : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
 					this.fireParticlesStopped = true;
-					base.StartCoroutine(this.StopBulletInTime(0.075f));
+					base.StartCoroutine(this.StopBulletInTime(0.125f));
 				}
 			}
 			break;
@@ -834,7 +833,7 @@ public class Bullet : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
 					this.fireParticlesStopped = true;
-					base.StartCoroutine(this.StopBulletInTime(0.075f));
+					base.StartCoroutine(this.StopBulletInTime(0.125f));
 				}
 			}
 			break;
@@ -872,7 +871,7 @@ public class Bullet : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
 					this.fireParticlesStopped = true;
-					base.StartCoroutine(this.StopBulletInTime(0.075f));
+					base.StartCoroutine(this.StopBulletInTime(0.125f));
 				}
 			}
 			break;
@@ -892,7 +891,7 @@ public class Bullet : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
 					this.fireParticlesStopped = true;
-					base.StartCoroutine(this.StopBulletInTime(0.075f));
+					base.StartCoroutine(this.StopBulletInTime(0.125f));
 				}
 			}
 			break;
@@ -915,7 +914,7 @@ public class Bullet : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
 					this.fireParticlesStopped = true;
-					base.StartCoroutine(this.StopBulletInTime(0.075f));
+					base.StartCoroutine(this.StopBulletInTime(0.125f));
 				}
 			}
 			break;
@@ -938,7 +937,7 @@ public class Bullet : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
 					this.fireParticlesStopped = true;
-					base.StartCoroutine(this.StopBulletInTime(0.075f));
+					base.StartCoroutine(this.StopBulletInTime(0.125f));
 				}
 			}
 			break;
@@ -958,7 +957,7 @@ public class Bullet : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
 					this.fireParticlesStopped = true;
-					base.StartCoroutine(this.StopBulletInTime(0.075f));
+					base.StartCoroutine(this.StopBulletInTime(0.125f));
 				}
 			}
 			break;

@@ -55,7 +55,7 @@ public class ParticleEffect : MonoBehaviour
 		{
 			this.tr.rotation = Quaternion.identity;
 		}
-		if (!this.ps.IsAlive())
+		if (!this.ps.IsAlive() && base.name != "P_Fire" && base.name != "P_Gas")
 		{
 			if (this.hasAttachedToObject)
 			{

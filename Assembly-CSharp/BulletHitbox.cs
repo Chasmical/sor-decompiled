@@ -603,6 +603,10 @@ public class BulletHitbox : MonoBehaviour
 	public bool ObjectListContains(GameObject hitObject)
 	{
 		bool flag = false;
+		if (hitObject.CompareTag("MeleeHitbox"))
+		{
+			hitObject = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.gameObject;
+		}
 		for (int i = 0; i < this.objectList.Count; i++)
 		{
 			if (this.objectList[i] == hitObject)
@@ -1338,8 +1342,8 @@ public class BulletHitbox : MonoBehaviour
 				}
 				else if (hitObject.CompareTag("MeleeHitbox"))
 				{
-					MeleeHitbox component = hitObject.GetComponent<MeleeHitbox>();
-					if (component.myMelee.agent.statusEffects.hasTrait("MeleeDestroysBullets"))
+					MeleeHitbox meleeHitbox = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox;
+					if (meleeHitbox.myMelee.agent.statusEffects.hasTrait("MeleeDestroysBullets"))
 					{
 						this.myBullet.BulletHitEffect(hitObject);
 						this.DestroyBullet(hitObject);

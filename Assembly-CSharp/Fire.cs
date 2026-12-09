@@ -251,13 +251,13 @@ public class Fire : PlayfieldObject
 
 	public void SetParticlesAndLight()
 	{
-		GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("Fire", this.fireParticlesPosition, 0f);
-		gameObject.transform.SetParent(this.tr);
-		gameObject.transform.localPosition = Vector3.zero;
-		this.particles = gameObject;
-		this.particles.GetComponent<ParticleSystem>().Play();
-		this.gc.audioHandler.Play(this, "FirePersist");
-		this.lightTemp = this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
+		if (!this.destroying)
+		{
+			this.particles = this.tr.Find("P_Fire").gameObject;
+			this.particles.GetComponent<ParticleSystem>().Play();
+			this.gc.audioHandler.Play(this, "FirePersist");
+			this.lightTemp = this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
+		}
 	}
 
 	public IEnumerator DoOwnChecks()
@@ -486,7 +486,7 @@ public class Fire : PlayfieldObject
 		this.gc.audioHandler.Stop(this, "FirePersist");
 		if (this.burningObject != null && this.gc.serverPlayer)
 		{
-			if (this.burningObjectItem)
+			if (this.burningObjectItem || this.burningObjectAgent)
 			{
 				this.tr.SetParent(this.gc.firesNest.transform);
 			}
@@ -603,7 +603,6 @@ public class Fire : PlayfieldObject
 		if (this.particles != null)
 		{
 			this.particles.GetComponent<ParticleSystem>().Stop();
-			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 		}
 		bool flag2 = false;
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
@@ -638,7 +637,6 @@ public class Fire : PlayfieldObject
 
 	private IEnumerator ParticlesFaded()
 	{
-		this.destroyNow = true;
 		if (!this.destroyNow)
 		{
 			if (!this.gc.levelTransitioning)

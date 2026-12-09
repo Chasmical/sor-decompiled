@@ -76,7 +76,7 @@ public class MeleeHitbox : MonoBehaviour
 		this.myMelee.specialLunge = false;
 		this.myMelee.meshRendererMelee.enabled = false;
 		this.myMelee.meshRendererMeleeH.enabled = false;
-		this.myMelee.boxCollider2D.enabled = false;
+		this.myMelee.meleeColliders.go.SetActive(false);
 		this.myMelee.depletedDuringThisAttack = false;
 		this.objectList.Clear();
 		this.canHitMore = true;
@@ -332,7 +332,7 @@ public class MeleeHitbox : MonoBehaviour
 		}
 		else if (hitObject.CompareTag("MeleeHitbox"))
 		{
-			Agent agent2 = hitObject.GetComponent<MeleeHitbox>().myMelee.agent;
+			Agent agent2 = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
 			if (this.myMelee.recentFakeHitObjects.Contains(agent2.go))
 			{
 				return;
@@ -393,6 +393,10 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					return;
 				}
+				if (this.myMelee.agent == agent)
+				{
+					return;
+				}
 				if (!this.myMelee.recentFakeHitObjects.Contains(agent.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
 				{
 					hitObject.GetComponent<ObjectSprite>().Flash();
@@ -406,6 +410,10 @@ public class MeleeHitbox : MonoBehaviour
 			{
 				Agent agent2 = hitObject.GetComponent<ObjectSprite>().agent;
 				if (!this.HasLOSMelee(agent2))
+				{
+					return;
+				}
+				if (this.myMelee.agent == agent2)
 				{
 					return;
 				}
@@ -620,6 +628,10 @@ public class MeleeHitbox : MonoBehaviour
 	public bool ObjectListContains(GameObject hitObject)
 	{
 		bool flag = false;
+		if (hitObject.CompareTag("MeleeHitbox"))
+		{
+			hitObject = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.gameObject;
+		}
 		for (int i = 0; i < this.objectList.Count; i++)
 		{
 			if (this.objectList[i] == hitObject)
@@ -698,19 +710,19 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					if (this.gc.percentChance(60))
 					{
-						hitObject = hitObject.GetComponent<MeleeHitbox>().myMelee.agent.agentHitboxScript.go;
+						hitObject = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent.agentHitboxScript.go;
 					}
 				}
 				else if (this.myMelee.agent.statusEffects.hasTrait("BlocksSometimesHit"))
 				{
 					if (this.gc.percentChance(30))
 					{
-						hitObject = hitObject.GetComponent<MeleeHitbox>().myMelee.agent.agentHitboxScript.go;
+						hitObject = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent.agentHitboxScript.go;
 					}
 				}
 				else
 				{
-					Agent agent2 = hitObject.GetComponent<MeleeHitbox>().myMelee.agent;
+					Agent agent2 = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
 					if (agent2.statusEffects.hasTrait("BlocksSometimesHit2"))
 					{
 						if (this.gc.percentChance(60))
@@ -1058,8 +1070,8 @@ public class MeleeHitbox : MonoBehaviour
 			}
 			else if (hitObject.CompareTag("MeleeHitbox"))
 			{
-				this.objectList.Add(hitObject);
-				Melee melee = hitObject.GetComponent<MeleeHitbox>().myMelee;
+				Melee melee = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee;
+				this.objectList.Add(melee.meleeHitbox.gameObject);
 				if (this.myMelee.invItem.invItemName == "StealingGlove" || this.myMelee.invItem.invItemName == "ChloroformHankie")
 				{
 					return;
@@ -1068,7 +1080,7 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					return;
 				}
-				Agent agent4 = hitObject.GetComponent<MeleeHitbox>().myMelee.agent;
+				Agent agent4 = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
 				if (this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent4.isPlayer > 0 && !agent4.localPlayer)
 				{
 					return;
@@ -1090,7 +1102,7 @@ public class MeleeHitbox : MonoBehaviour
 					melee.meleeHitbox.objectList.Add(base.gameObject);
 					this.objectList.Add(agent4.spr.gameObject);
 					melee.meleeHitbox.objectList.Add(this.myMelee.agent.spr.gameObject);
-					int num4 = this.myMelee.agent.FindDamageTestOnly(hitObject.GetComponent<MeleeHitbox>().myMelee);
+					int num4 = this.myMelee.agent.FindDamageTestOnly(hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee);
 					int num5 = agent4.FindDamageTestOnly(this.myMelee);
 					int num6 = 0;
 					int num7;

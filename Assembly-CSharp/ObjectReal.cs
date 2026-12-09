@@ -540,6 +540,10 @@ public class ObjectReal : PlayfieldObject
 			try
 			{
 				this.objectMeshRenderer = this.objectHitbox.GetComponent<MeshRenderer>();
+				if (this.objectHitbox.GetComponent<tk2dSprite>() == null)
+				{
+					this.objectMeshRenderer = this.objectHitbox.transform.GetChild(0).GetComponent<MeshRenderer>();
+				}
 			}
 			catch
 			{

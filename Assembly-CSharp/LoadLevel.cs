@@ -3495,7 +3495,7 @@ public class LoadLevel : MonoBehaviour
 							{
 								objectReal10.RemoveMe();
 							}
-							else
+							else if (vector4 != Vector2.zero)
 							{
 								string text5 = "Shopkeeper";
 								if (i2 == 1)
@@ -4594,48 +4594,51 @@ public class LoadLevel : MonoBehaviour
 							tries28++;
 						}
 						while (myLocation == Vector2.zero && tries28 < 300);
-						Agent.gangCount++;
-						myAgent.gang = Agent.gangCount;
-						myAgent.modLeashes = 0;
-						int numGuards = global::UnityEngine.Random.Range(4, 6);
-						for (int j4 = 0; j4 < numGuards; j4++)
+						if (myLocation != Vector2.zero)
 						{
-							agentType = "Cop2";
-							if (this.replaceCopWithGangbanger)
+							Agent.gangCount++;
+							myAgent.gang = Agent.gangCount;
+							myAgent.modLeashes = 0;
+							int numGuards = global::UnityEngine.Random.Range(4, 6);
+							for (int j4 = 0; j4 < numGuards; j4++)
 							{
-								agentType = "Gangbanger";
-							}
-							Agent myGuard = this.gc.spawnerMain.SpawnAgent(myLocation, null, agentType);
-							myGuard.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							myGuard.SetDefaultGoal("WanderFar");
-							myGuard.gang = Agent.gangCount;
-							myGuard.modVigilant = 0;
-							myGuard.guardingMayor = true;
-							myGuard.modLeashes = 1;
-							myGuard.specialWalkSpeed = myAgent.speedMax;
-							for (int num42 = 0; num42 < this.gc.agentList.Count; num42++)
-							{
-								Agent agent4 = this.gc.agentList[num42];
-								if (agent4.gang == myAgent.gang)
+								agentType = "Cop2";
+								if (this.replaceCopWithGangbanger)
 								{
-									myGuard.relationships.SetRelInitial(agent4, "Aligned");
-									agent4.relationships.SetRelInitial(myGuard, "Aligned");
-									if (!agent4.gangMembers.Contains(myGuard))
+									agentType = "Gangbanger";
+								}
+								Agent myGuard = this.gc.spawnerMain.SpawnAgent(myLocation, null, agentType);
+								myGuard.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								myGuard.SetDefaultGoal("WanderFar");
+								myGuard.gang = Agent.gangCount;
+								myGuard.modVigilant = 0;
+								myGuard.guardingMayor = true;
+								myGuard.modLeashes = 1;
+								myGuard.specialWalkSpeed = myAgent.speedMax;
+								for (int num42 = 0; num42 < this.gc.agentList.Count; num42++)
+								{
+									Agent agent4 = this.gc.agentList[num42];
+									if (agent4.gang == myAgent.gang)
 									{
-										agent4.gangMembers.Add(myGuard);
-									}
-									if (!myGuard.gangMembers.Contains(agent4))
-									{
-										myGuard.gangMembers.Add(agent4);
+										myGuard.relationships.SetRelInitial(agent4, "Aligned");
+										agent4.relationships.SetRelInitial(myGuard, "Aligned");
+										if (!agent4.gangMembers.Contains(myGuard))
+										{
+											agent4.gangMembers.Add(myGuard);
+										}
+										if (!myGuard.gangMembers.Contains(agent4))
+										{
+											myGuard.gangMembers.Add(agent4);
+										}
 									}
 								}
+								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+								{
+									yield return null;
+									chunkStartTime = Time.realtimeSinceStartup;
+								}
+								global::UnityEngine.Random.InitState(this.randomSeedNum + j4);
 							}
-							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-							{
-								yield return null;
-								chunkStartTime = Time.realtimeSinceStartup;
-							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + j4);
 						}
 					}
 					else if (mayorLocation == "Sleeping")
@@ -4831,35 +4834,38 @@ public class LoadLevel : MonoBehaviour
 								num51++;
 							}
 							while (vector12 == Vector2.zero && num51 < 300);
-							Agent agent11 = this.gc.spawnerMain.SpawnAgent(vector12, null, text14);
-							agent11.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							agent11.NetworkstartingChunk = mayorAgent.startingChunk;
-							agent11.initialStartingChunk = agent11.startingChunk;
-							agent11.startingChunkReal = mayorAgent.startingChunkReal;
-							agent11.NetworkstartingChunkRealDescription = mayorAgent.startingChunkRealDescription;
-							agent11.SetDefaultGoal("CuriousObject");
-							agent11.relationships.SetupInterests();
-							agent11.guardingMayor = true;
-							agent11.modLeashes = 1;
-							if (mayorLocation == "WalkingInOffice")
+							if (vector12 != Vector2.zero)
 							{
-								agent11.ownerID = 1;
-								agent11.SetFollowing(mayorAgent);
-							}
-							else if (mayorLocation == "Sleeping")
-							{
-								agent11.ownerID = 1;
-								agent11.objectMult.NetworkmodProtectsProperty = 2;
-							}
-							else if (mayorLocation == "Swimming")
-							{
-								agent11.SetDefaultGoal("Swim");
-								agent11.agentHitboxScript.SetupBodyStrings();
-								agent11.SetFollowing(mayorAgent);
-							}
-							if (num50 < 3)
-							{
-								agent11.modVigilant = 0;
+								Agent agent11 = this.gc.spawnerMain.SpawnAgent(vector12, null, text14);
+								agent11.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent11.NetworkstartingChunk = mayorAgent.startingChunk;
+								agent11.initialStartingChunk = agent11.startingChunk;
+								agent11.startingChunkReal = mayorAgent.startingChunkReal;
+								agent11.NetworkstartingChunkRealDescription = mayorAgent.startingChunkRealDescription;
+								agent11.SetDefaultGoal("CuriousObject");
+								agent11.relationships.SetupInterests();
+								agent11.guardingMayor = true;
+								agent11.modLeashes = 1;
+								if (mayorLocation == "WalkingInOffice")
+								{
+									agent11.ownerID = 1;
+									agent11.SetFollowing(mayorAgent);
+								}
+								else if (mayorLocation == "Sleeping")
+								{
+									agent11.ownerID = 1;
+									agent11.objectMult.NetworkmodProtectsProperty = 2;
+								}
+								else if (mayorLocation == "Swimming")
+								{
+									agent11.SetDefaultGoal("Swim");
+									agent11.agentHitboxScript.SetupBodyStrings();
+									agent11.SetFollowing(mayorAgent);
+								}
+								if (num50 < 3)
+								{
+									agent11.modVigilant = 0;
+								}
 							}
 						}
 					}
@@ -4885,36 +4891,182 @@ public class LoadLevel : MonoBehaviour
 								tries29++;
 							}
 							while ((myLocation2 == Vector2.zero || Vector2.Distance(myLocation2, this.gc.playerAgent.tr.position) < 10f) && tries29 < 300);
-							string agentType2 = "Hobo";
-							if (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33))
+							if (myLocation2 != Vector2.zero)
 							{
-								agentType2 = this.gc.Choose<string>("Hobo", "Worker", new string[]
+								string agentType2 = "Hobo";
+								if (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33))
 								{
-									this.gc.rnd.RandomSelect("ParkAgent", "Agents"),
-									"UpperCruster"
-								});
-								if (this.gc.percentChance(10))
-								{
-									agentType2 = "Thief";
+									agentType2 = this.gc.Choose<string>("Hobo", "Worker", new string[]
+									{
+										this.gc.rnd.RandomSelect("ParkAgent", "Agents"),
+										"UpperCruster"
+									});
+									if (this.gc.percentChance(10))
+									{
+										agentType2 = "Thief";
+									}
+									if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+									{
+										agentType2 = "Zombie";
+									}
+									if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
+									{
+										agentType2 = "Cannibal";
+									}
+									if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
+									{
+										agentType2 = "Doctor";
+									}
 								}
-								if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+								else
 								{
-									agentType2 = "Zombie";
-								}
-								if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
-								{
-									agentType2 = "Cannibal";
-								}
-								if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
-								{
-									agentType2 = "Doctor";
-								}
-							}
-							else
-							{
-								if (this.gc.levelTheme == 0)
-								{
-									if (hasPoliceBoxes)
+									if (this.gc.levelTheme == 0)
+									{
+										if (hasPoliceBoxes)
+										{
+											if (this.gc.percentChance(10))
+											{
+												agentType2 = "Firefighter";
+											}
+											else
+											{
+												agentType2 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[0]);
+											}
+										}
+										if (this.gc.percentChance(10))
+										{
+											agentType2 = "Thief";
+										}
+										if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+										{
+											agentType2 = "Zombie";
+										}
+										if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
+										{
+											agentType2 = "Cannibal";
+										}
+										if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
+										{
+											agentType2 = "Doctor";
+										}
+									}
+									if (this.gc.levelTheme == 1)
+									{
+										if (this.gc.percentChance(10))
+										{
+											agentType2 = "Firefighter";
+										}
+										else if (hasPoliceBoxes)
+										{
+											agentType2 = this.gc.Choose<string>("Hobo", "Worker", new string[] { "UpperCruster" });
+										}
+										else
+										{
+											agentType2 = this.gc.Choose<string>("Hobo", "Worker", new string[0]);
+										}
+										if (this.gc.percentChance(10))
+										{
+											agentType2 = "Thief";
+										}
+										if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+										{
+											agentType2 = "Zombie";
+										}
+										if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
+										{
+											agentType2 = "Cannibal";
+										}
+										if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
+										{
+											agentType2 = "Doctor";
+										}
+									}
+									else if (this.gc.levelTheme == 2)
+									{
+										if (hasPoliceBoxes)
+										{
+											this.gc.Choose<string>(this.gc.rnd.RandomSelect("ParkAgent", "Agents"), "UpperCruster", new string[0]);
+										}
+										else
+										{
+											agentType2 = this.gc.rnd.RandomSelect("ParkAgent", "Agents");
+										}
+										if (this.gc.percentChance(10))
+										{
+											agentType2 = "Thief";
+										}
+										if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+										{
+											agentType2 = "Zombie";
+										}
+										if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
+										{
+											agentType2 = "Cannibal";
+										}
+										if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
+										{
+											agentType2 = "Doctor";
+										}
+									}
+									else if (this.gc.levelTheme == 3)
+									{
+										if (this.gc.percentChance(8))
+										{
+											agentType2 = "Firefighter";
+										}
+										else
+										{
+											agentType2 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[] { "UpperCruster" });
+										}
+										if (this.gc.percentChance(10))
+										{
+											agentType2 = "Thief";
+										}
+										if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+										{
+											agentType2 = "Zombie";
+										}
+										if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
+										{
+											agentType2 = "Cannibal";
+										}
+										if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
+										{
+											agentType2 = "Doctor";
+										}
+										if (this.gc.percentChance(3))
+										{
+											agentType2 = "Vampire";
+										}
+									}
+									else if (this.gc.levelTheme == 4)
+									{
+										if (this.gc.percentChance(8))
+										{
+											agentType2 = "Firefighter";
+										}
+										else
+										{
+											agentType2 = this.gc.Choose<string>("UpperCruster", "UpperCruster", new string[0]);
+										}
+										if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+										{
+											agentType2 = "Zombie";
+										}
+										if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
+										{
+											agentType2 = "Cannibal";
+										}
+										if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
+										{
+											agentType2 = "Doctor";
+										}
+										if (this.gc.percentChance(3))
+										{
+											agentType2 = "Vampire";
+										}
+									}
+									else if (this.gc.levelTheme == 5)
 									{
 										if (this.gc.percentChance(10))
 										{
@@ -4922,205 +5074,65 @@ public class LoadLevel : MonoBehaviour
 										}
 										else
 										{
-											agentType2 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[0]);
+											agentType2 = this.gc.Choose<string>("UpperCruster", "UpperCruster", new string[0]);
+										}
+										if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
+										{
+											agentType2 = "Zombie";
+										}
+										if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
+										{
+											agentType2 = "Cannibal";
+										}
+										if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
+										{
+											agentType2 = "Doctor";
 										}
 									}
-									if (this.gc.percentChance(10))
-									{
-										agentType2 = "Thief";
-									}
-									if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
-									{
-										agentType2 = "Zombie";
-									}
-									if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
-									{
-										agentType2 = "Cannibal";
-									}
-									if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
-									{
-										agentType2 = "Doctor";
-									}
 								}
-								if (this.gc.levelTheme == 1)
+								Agent myAgent2 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
+								myAgent2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								if (agentType2 == "UpperCruster")
 								{
-									if (this.gc.percentChance(10))
+									if (this.gc.percentChance(20))
 									{
-										agentType2 = "Firefighter";
-									}
-									else if (hasPoliceBoxes)
-									{
-										agentType2 = this.gc.Choose<string>("Hobo", "Worker", new string[] { "UpperCruster" });
-									}
-									else
-									{
-										agentType2 = this.gc.Choose<string>("Hobo", "Worker", new string[0]);
-									}
-									if (this.gc.percentChance(10))
-									{
-										agentType2 = "Thief";
-									}
-									if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
-									{
-										agentType2 = "Zombie";
-									}
-									if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
-									{
-										agentType2 = "Cannibal";
-									}
-									if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
-									{
-										agentType2 = "Doctor";
+										myLocation2 = Vector2.zero;
+										tries29 = 0;
+										do
+										{
+											myLocation2 = this.gc.tileInfo.FindLocationNearLocation(myAgent2.tr.position, null, 0.32f, 1.28f, true, true);
+											tries29++;
+										}
+										while (myLocation2 == Vector2.zero && tries29 < 300);
+										if (myLocation2 != Vector2.zero)
+										{
+											agentType2 = "Slave";
+											Agent agent12 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
+											agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+											agent12.relationships.SetRelInitial(myAgent2, "Submissive");
+											myAgent2.relationships.SetRelInitial(agent12, "Aligned");
+											agent12.slaveOwners.Add(myAgent2);
+											Agent.gangCount++;
+											myAgent2.gang = Agent.gangCount;
+											agent12.gang = Agent.gangCount;
+											agent12.modLeashes = 0;
+											myAgent2.gangMembers.Add(agent12);
+											agent12.gangMembers.Add(myAgent2);
+											agent12.SetDefaultGoal("WanderFar");
+										}
 									}
 								}
-								else if (this.gc.levelTheme == 2)
+								else if (agentType2 == "Thief" && this.gc.percentChance(50))
 								{
-									if (hasPoliceBoxes)
-									{
-										this.gc.Choose<string>(this.gc.rnd.RandomSelect("ParkAgent", "Agents"), "UpperCruster", new string[0]);
-									}
-									else
-									{
-										agentType2 = this.gc.rnd.RandomSelect("ParkAgent", "Agents");
-									}
-									if (this.gc.percentChance(10))
-									{
-										agentType2 = "Thief";
-									}
-									if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
-									{
-										agentType2 = "Zombie";
-									}
-									if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
-									{
-										agentType2 = "Cannibal";
-									}
-									if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
-									{
-										agentType2 = "Doctor";
-									}
+									myAgent2.losCheckAtIntervals = true;
 								}
-								else if (this.gc.levelTheme == 3)
+								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 								{
-									if (this.gc.percentChance(8))
-									{
-										agentType2 = "Firefighter";
-									}
-									else
-									{
-										agentType2 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[] { "UpperCruster" });
-									}
-									if (this.gc.percentChance(10))
-									{
-										agentType2 = "Thief";
-									}
-									if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
-									{
-										agentType2 = "Zombie";
-									}
-									if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
-									{
-										agentType2 = "Cannibal";
-									}
-									if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
-									{
-										agentType2 = "Doctor";
-									}
-									if (this.gc.percentChance(3))
-									{
-										agentType2 = "Vampire";
-									}
+									yield return null;
+									chunkStartTime = Time.realtimeSinceStartup;
 								}
-								else if (this.gc.levelTheme == 4)
-								{
-									if (this.gc.percentChance(8))
-									{
-										agentType2 = "Firefighter";
-									}
-									else
-									{
-										agentType2 = this.gc.Choose<string>("UpperCruster", "UpperCruster", new string[0]);
-									}
-									if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
-									{
-										agentType2 = "Zombie";
-									}
-									if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
-									{
-										agentType2 = "Cannibal";
-									}
-									if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
-									{
-										agentType2 = "Doctor";
-									}
-									if (this.gc.percentChance(3))
-									{
-										agentType2 = "Vampire";
-									}
-								}
-								else if (this.gc.levelTheme == 5)
-								{
-									if (this.gc.percentChance(10))
-									{
-										agentType2 = "Firefighter";
-									}
-									else
-									{
-										agentType2 = this.gc.Choose<string>("UpperCruster", "UpperCruster", new string[0]);
-									}
-									if (this.gc.challenges.Contains("ZombiesWelcome") && this.gc.percentChance(10))
-									{
-										agentType2 = "Zombie";
-									}
-									if (this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.percentChance(10))
-									{
-										agentType2 = "Cannibal";
-									}
-									if (this.gc.challenges.Contains("DoctorsMoreImportant") && this.gc.percentChance(10))
-									{
-										agentType2 = "Doctor";
-									}
-								}
+								global::UnityEngine.Random.InitState(this.randomSeedNum + i23);
 							}
-							Agent myAgent2 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
-							myAgent2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							if (agentType2 == "UpperCruster")
-							{
-								if (this.gc.percentChance(20))
-								{
-									myLocation2 = Vector2.zero;
-									tries29 = 0;
-									do
-									{
-										myLocation2 = this.gc.tileInfo.FindLocationNearLocation(myAgent2.tr.position, null, 0.32f, 1.28f, true, true);
-										tries29++;
-									}
-									while (myLocation2 == Vector2.zero && tries29 < 300);
-									agentType2 = "Slave";
-									Agent agent12 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
-									agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-									agent12.relationships.SetRelInitial(myAgent2, "Submissive");
-									myAgent2.relationships.SetRelInitial(agent12, "Aligned");
-									agent12.slaveOwners.Add(myAgent2);
-									Agent.gangCount++;
-									myAgent2.gang = Agent.gangCount;
-									agent12.gang = Agent.gangCount;
-									agent12.modLeashes = 0;
-									myAgent2.gangMembers.Add(agent12);
-									agent12.gangMembers.Add(myAgent2);
-									agent12.SetDefaultGoal("WanderFar");
-								}
-							}
-							else if (agentType2 == "Thief" && this.gc.percentChance(50))
-							{
-								myAgent2.losCheckAtIntervals = true;
-							}
-							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-							{
-								yield return null;
-								chunkStartTime = Time.realtimeSinceStartup;
-							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i23);
 						}
 					}
 					bool hasMusician = false;
@@ -5142,62 +5154,68 @@ public class LoadLevel : MonoBehaviour
 								tries30++;
 							}
 							while ((myLocation3 == Vector2.zero || Vector2.Distance(myLocation3, this.gc.playerAgent.tr.position) < 10f) && tries30 < 300);
-							string agentType3 = "Musician";
-							Agent myAgent3 = this.gc.spawnerMain.SpawnAgent(myLocation3, null, agentType3);
-							myAgent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							myAgent3.SetDefaultGoal("WanderFar");
-							myLocation3 = Vector2.zero;
-							myAgent3.mustSpillMoney = true;
-							tries30 = 0;
-							do
+							if (myLocation3 != Vector2.zero)
 							{
-								myLocation3 = this.gc.tileInfo.FindLocationNearLocation(myAgent3.tr.position, null, 0.32f, 1.28f, true, true);
-								tries30++;
-							}
-							while (myLocation3 == Vector2.zero && tries30 < 300);
-							Agent.gangCount++;
-							myAgent3.gang = Agent.gangCount;
-							myAgent3.modLeashes = 0;
-							int numGuards2 = global::UnityEngine.Random.Range(2, 4);
-							for (int j5 = 0; j5 < numGuards2; j5++)
-							{
-								if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
+								string agentType3 = "Musician";
+								Agent myAgent3 = this.gc.spawnerMain.SpawnAgent(myLocation3, null, agentType3);
+								myAgent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								myAgent3.SetDefaultGoal("WanderFar");
+								myLocation3 = Vector2.zero;
+								myAgent3.mustSpillMoney = true;
+								tries30 = 0;
+								do
 								{
-									agentType3 = "Guard2";
+									myLocation3 = this.gc.tileInfo.FindLocationNearLocation(myAgent3.tr.position, null, 0.32f, 1.28f, true, true);
+									tries30++;
 								}
-								else
+								while (myLocation3 == Vector2.zero && tries30 < 300);
+								if (myLocation3 != Vector2.zero)
 								{
-									agentType3 = "Guard";
-								}
-								Agent myGuard2 = this.gc.spawnerMain.SpawnAgent(myLocation3, null, agentType3);
-								myGuard2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								myGuard2.SetDefaultGoal("WanderFar");
-								myGuard2.gang = Agent.gangCount;
-								myGuard2.modLeashes = 0;
-								myGuard2.modVigilant = 0;
-								for (int num52 = 0; num52 < this.gc.agentList.Count; num52++)
-								{
-									Agent agent13 = this.gc.agentList[num52];
-									if (agent13.gang == myAgent3.gang)
+									Agent.gangCount++;
+									myAgent3.gang = Agent.gangCount;
+									myAgent3.modLeashes = 0;
+									int numGuards2 = global::UnityEngine.Random.Range(2, 4);
+									for (int j5 = 0; j5 < numGuards2; j5++)
 									{
-										myGuard2.relationships.SetRelInitial(agent13, "Aligned");
-										agent13.relationships.SetRelInitial(myGuard2, "Aligned");
-										if (!agent13.gangMembers.Contains(myGuard2))
+										if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
 										{
-											agent13.gangMembers.Add(myGuard2);
+											agentType3 = "Guard2";
 										}
-										if (!myGuard2.gangMembers.Contains(agent13))
+										else
 										{
-											myGuard2.gangMembers.Add(agent13);
+											agentType3 = "Guard";
 										}
+										Agent myGuard2 = this.gc.spawnerMain.SpawnAgent(myLocation3, null, agentType3);
+										myGuard2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+										myGuard2.SetDefaultGoal("WanderFar");
+										myGuard2.gang = Agent.gangCount;
+										myGuard2.modLeashes = 0;
+										myGuard2.modVigilant = 0;
+										for (int num52 = 0; num52 < this.gc.agentList.Count; num52++)
+										{
+											Agent agent13 = this.gc.agentList[num52];
+											if (agent13.gang == myAgent3.gang)
+											{
+												myGuard2.relationships.SetRelInitial(agent13, "Aligned");
+												agent13.relationships.SetRelInitial(myGuard2, "Aligned");
+												if (!agent13.gangMembers.Contains(myGuard2))
+												{
+													agent13.gangMembers.Add(myGuard2);
+												}
+												if (!myGuard2.gangMembers.Contains(agent13))
+												{
+													myGuard2.gangMembers.Add(agent13);
+												}
+											}
+										}
+										if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+										{
+											yield return null;
+											chunkStartTime = Time.realtimeSinceStartup;
+										}
+										global::UnityEngine.Random.InitState(this.randomSeedNum + j5);
 									}
 								}
-								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-								{
-									yield return null;
-									chunkStartTime = Time.realtimeSinceStartup;
-								}
-								global::UnityEngine.Random.InitState(this.randomSeedNum + j5);
 							}
 						}
 					}
@@ -5225,23 +5243,26 @@ public class LoadLevel : MonoBehaviour
 								tries31++;
 							}
 							while ((myCopLocation == Vector2.zero || Vector2.Distance(myCopLocation, this.gc.playerAgent.tr.position) < 20f) && tries31 < 300);
-							string agentType4 = "Cop";
-							if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || this.gc.challenges.Contains("SupercopsReplaceCops"))
+							if (myCopLocation != Vector2.zero)
 							{
-								agentType4 = "Cop2";
+								string agentType4 = "Cop";
+								if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || this.gc.challenges.Contains("SupercopsReplaceCops"))
+								{
+									agentType4 = "Cop2";
+								}
+								if (this.replaceCopWithGangbanger)
+								{
+									agentType4 = "Gangbanger";
+								}
+								Agent myAgent4 = this.gc.spawnerMain.SpawnAgent(myCopLocation, null, agentType4);
+								myAgent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+								{
+									yield return null;
+									chunkStartTime = Time.realtimeSinceStartup;
+								}
+								global::UnityEngine.Random.InitState(this.randomSeedNum + i25);
 							}
-							if (this.replaceCopWithGangbanger)
-							{
-								agentType4 = "Gangbanger";
-							}
-							Agent myAgent4 = this.gc.spawnerMain.SpawnAgent(myCopLocation, null, agentType4);
-							myAgent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-							{
-								yield return null;
-								chunkStartTime = Time.realtimeSinceStartup;
-							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i25);
 						}
 					}
 					bool hasCopBots = false;
@@ -5271,28 +5292,31 @@ public class LoadLevel : MonoBehaviour
 								tries32++;
 							}
 							while ((myCopLocation2 == Vector2.zero || Vector2.Distance(myCopLocation2, this.gc.playerAgent.tr.position) < 20f) && tries32 < 500);
-							string agentType5 = "CopBot";
-							Agent myAgent5 = this.gc.spawnerMain.SpawnAgent(myCopLocation2, null, agentType5);
-							myAgent5.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							myAgent5.agentSecurityBeams.NetworksecurityType = curSecurityType;
-							if (curSecurityType == "Normal")
+							if (myCopLocation2 != Vector2.zero)
 							{
-								curSecurityType = "ID";
+								string agentType5 = "CopBot";
+								Agent myAgent5 = this.gc.spawnerMain.SpawnAgent(myCopLocation2, null, agentType5);
+								myAgent5.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								myAgent5.agentSecurityBeams.NetworksecurityType = curSecurityType;
+								if (curSecurityType == "Normal")
+								{
+									curSecurityType = "ID";
+								}
+								else if (curSecurityType == "ID")
+								{
+									curSecurityType = "Weapons";
+								}
+								else if (curSecurityType == "Weapons")
+								{
+									curSecurityType = "Normal";
+								}
+								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+								{
+									yield return null;
+									chunkStartTime = Time.realtimeSinceStartup;
+								}
+								global::UnityEngine.Random.InitState(this.randomSeedNum + i26);
 							}
-							else if (curSecurityType == "ID")
-							{
-								curSecurityType = "Weapons";
-							}
-							else if (curSecurityType == "Weapons")
-							{
-								curSecurityType = "Normal";
-							}
-							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-							{
-								yield return null;
-								chunkStartTime = Time.realtimeSinceStartup;
-							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i26);
 						}
 					}
 					bool hasZombies = false;
@@ -5314,17 +5338,20 @@ public class LoadLevel : MonoBehaviour
 								tries33++;
 							}
 							while ((myZombieLocation == Vector2.zero || Vector2.Distance(myZombieLocation, this.gc.playerAgent.tr.position) < 20f) && tries33 < 200);
-							string agentType6 = "Zombie";
-							Agent myAgent6 = this.gc.spawnerMain.SpawnAgent(myZombieLocation, null, agentType6);
-							myAgent6.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							myAgent6.lowerItemChance = true;
-							global::UnityEngine.Object.Destroy(myAgent6.nonQuestObjectMarker);
-							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+							if (myZombieLocation != Vector2.zero)
 							{
-								yield return null;
-								chunkStartTime = Time.realtimeSinceStartup;
+								string agentType6 = "Zombie";
+								Agent myAgent6 = this.gc.spawnerMain.SpawnAgent(myZombieLocation, null, agentType6);
+								myAgent6.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								myAgent6.lowerItemChance = true;
+								global::UnityEngine.Object.Destroy(myAgent6.nonQuestObjectMarker);
+								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+								{
+									yield return null;
+									chunkStartTime = Time.realtimeSinceStartup;
+								}
+								global::UnityEngine.Random.InitState(this.randomSeedNum + i27);
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i27);
 						}
 					}
 					bool hasRovingGangs = false;
@@ -5360,18 +5387,21 @@ public class LoadLevel : MonoBehaviour
 								{
 									vector13 = this.gc.tileInfo.FindLocationNearLocation(gangLocation, null, 0.32f, 1.28f, true, true);
 								}
-								Agent agent14 = this.gc.spawnerMain.SpawnAgent(vector13, null, gangType);
-								agent14.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent14.gang = Agent.gangCount;
-								agent14.modLeashes = 0;
-								for (int num56 = 0; num56 < this.gc.agentList.Count; num56++)
+								if (vector13 != Vector2.zero)
 								{
-									if (this.gc.agentList[num56].gang == agent14.gang)
+									Agent agent14 = this.gc.spawnerMain.SpawnAgent(vector13, null, gangType);
+									agent14.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent14.gang = Agent.gangCount;
+									agent14.modLeashes = 0;
+									for (int num56 = 0; num56 < this.gc.agentList.Count; num56++)
 									{
-										this.gc.agentList[num56].gangMembers.Add(agent14);
-										if (!agent14.gangMembers.Contains(this.gc.agentList[num56]))
+										if (this.gc.agentList[num56].gang == agent14.gang)
 										{
-											agent14.gangMembers.Add(this.gc.agentList[num56]);
+											this.gc.agentList[num56].gangMembers.Add(agent14);
+											if (!agent14.gangMembers.Contains(this.gc.agentList[num56]))
+											{
+												agent14.gangMembers.Add(this.gc.agentList[num56]);
+											}
 										}
 									}
 								}
@@ -5416,22 +5446,25 @@ public class LoadLevel : MonoBehaviour
 								{
 									vector14 = this.gc.tileInfo.FindLocationNearLocation(mafiaGangLocation, null, 0.32f, 1.28f, true, true);
 								}
-								Agent agent15 = this.gc.spawnerMain.SpawnAgent(vector14, null, "Mafia");
-								agent15.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent15.gang = Agent.gangCount;
-								agent15.modLeashes = 0;
-								if (num57 == 0 && k3 == 0)
+								if (vector14 != Vector2.zero)
 								{
-									agent15.gangLeader = true;
-								}
-								for (int num59 = 0; num59 < this.gc.agentList.Count; num59++)
-								{
-									if (this.gc.agentList[num59].gang == agent15.gang)
+									Agent agent15 = this.gc.spawnerMain.SpawnAgent(vector14, null, "Mafia");
+									agent15.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent15.gang = Agent.gangCount;
+									agent15.modLeashes = 0;
+									if (num57 == 0 && k3 == 0)
 									{
-										this.gc.agentList[num59].gangMembers.Add(agent15);
-										if (!agent15.gangMembers.Contains(this.gc.agentList[num59]))
+										agent15.gangLeader = true;
+									}
+									for (int num59 = 0; num59 < this.gc.agentList.Count; num59++)
+									{
+										if (this.gc.agentList[num59].gang == agent15.gang)
 										{
-											agent15.gangMembers.Add(this.gc.agentList[num59]);
+											this.gc.agentList[num59].gangMembers.Add(agent15);
+											if (!agent15.gangMembers.Contains(this.gc.agentList[num59]))
+											{
+												agent15.gangMembers.Add(this.gc.agentList[num59]);
+											}
 										}
 									}
 								}
@@ -5483,37 +5516,40 @@ public class LoadLevel : MonoBehaviour
 							{
 								myAssassinLocation = this.gc.tileInfo.FindLocationNearLocation(assassinGangLocation, null, 0.32f, 1.28f, true, true);
 							}
-							string agentType7 = "Assassin";
-							Agent myAgent7 = this.gc.spawnerMain.SpawnAgent(myAssassinLocation, null, agentType7);
-							myAgent7.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							myAgent7.gang = Agent.gangCount;
-							myAgent7.modLeashes = 0;
-							myAgent7.alwaysRun = true;
-							myAgent7.wontFlee = true;
-							myAgent7.agentActive = true;
-							myAgent7.statusEffects.AddStatusEffect("InvisiblePermanent");
-							assassinGang.Add(myAgent7);
-							if (assassinGang.Count > 1)
+							if (myAssassinLocation != Vector2.zero)
 							{
-								for (int num60 = 0; num60 < assassinGang.Count; num60++)
+								string agentType7 = "Assassin";
+								Agent myAgent7 = this.gc.spawnerMain.SpawnAgent(myAssassinLocation, null, agentType7);
+								myAgent7.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								myAgent7.gang = Agent.gangCount;
+								myAgent7.modLeashes = 0;
+								myAgent7.alwaysRun = true;
+								myAgent7.wontFlee = true;
+								myAgent7.agentActive = true;
+								myAgent7.statusEffects.AddStatusEffect("InvisiblePermanent");
+								assassinGang.Add(myAgent7);
+								if (assassinGang.Count > 1)
 								{
-									if (assassinGang[num60] != myAgent7)
+									for (int num60 = 0; num60 < assassinGang.Count; num60++)
 									{
-										myAgent7.relationships.SetRelInitial(assassinGang[num60], "Aligned");
-										assassinGang[num60].relationships.SetRelInitial(myAgent7, "Aligned");
+										if (assassinGang[num60] != myAgent7)
+										{
+											myAgent7.relationships.SetRelInitial(assassinGang[num60], "Aligned");
+											assassinGang[num60].relationships.SetRelInitial(myAgent7, "Aligned");
+										}
 									}
 								}
+								myAgent7.relationships.SetRel(this.gc.agentList[k4], "Hateful");
+								myAgent7.relationships.SetRelHate(this.gc.agentList[k4], 5);
+								this.gc.agentList[k4].relationships.SetRel(myAgent7, "Hateful");
+								this.gc.agentList[k4].relationships.SetRelHate(myAgent7, 5);
+								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+								{
+									yield return null;
+									chunkStartTime = Time.realtimeSinceStartup;
+								}
+								global::UnityEngine.Random.InitState(this.randomSeedNum + i28);
 							}
-							myAgent7.relationships.SetRel(this.gc.agentList[k4], "Hateful");
-							myAgent7.relationships.SetRelHate(this.gc.agentList[k4], 5);
-							this.gc.agentList[k4].relationships.SetRel(myAgent7, "Hateful");
-							this.gc.agentList[k4].relationships.SetRelHate(myAgent7, 5);
-							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-							{
-								yield return null;
-								chunkStartTime = Time.realtimeSinceStartup;
-							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i28);
 						}
 					}
 				}
@@ -5981,19 +6017,22 @@ public class LoadLevel : MonoBehaviour
 					num2++;
 				}
 				while ((vector == myObjectLocation || vector == Vector2.zero) && num2 < 300);
-				string text = "Cop";
-				if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || this.gc.challenges.Contains("SupercopsReplaceCops"))
+				if (vector != Vector2.zero)
 				{
-					text = "Cop2";
+					string text = "Cop";
+					if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || this.gc.challenges.Contains("SupercopsReplaceCops"))
+					{
+						text = "Cop2";
+					}
+					if (this.replaceCopWithGangbanger)
+					{
+						text = "Gangbanger";
+					}
+					Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
+					agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+					agent.guardingSomething = true;
+					agent.SetDefaultGoal("Wander");
 				}
-				if (this.replaceCopWithGangbanger)
-				{
-					text = "Gangbanger";
-				}
-				Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
-				agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-				agent.guardingSomething = true;
-				agent.SetDefaultGoal("Wander");
 			}
 		}
 	}

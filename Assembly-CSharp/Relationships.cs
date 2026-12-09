@@ -2893,30 +2893,34 @@ public class Relationships : MonoBehaviour
 						if (this.gc.activeBrainAgentListIDs[i] != this.agent.agentID && Vector2.Distance(this.agent.curPosition, activeBrainAgentList[i].curPosition) <= this.agent.LOSRange / activeBrainAgentList[i].hardToSeeFromDistance)
 						{
 							Agent agent = activeBrainAgentList[i];
+							bool flag2 = true;
 							if (agent.objectAgent)
 							{
 								if (agent.hasObjectAgentFire)
 								{
-									return;
+									flag2 = false;
 								}
-								if (agent.assignedObjectReal.objectMultObject.onFire)
+								else if (agent.assignedObjectReal.objectMultObject.onFire)
 								{
-									return;
+									flag2 = false;
 								}
 							}
 							if (otherAgent.isPlayer != 0 && agent.isPlayer != 0)
 							{
-								return;
+								flag2 = false;
 							}
-							Relationship relationship2 = this.RelList2[agent.agentID];
-							relStatus relTypeCode2 = relationship2.relTypeCode;
-							if (relTypeCode2 != relStatus.Hostile && this.agent != agent && otherAgent != agent && (this.agent.slaveOwners.Count <= 0 || this.agent.rescueForQuest == null))
+							if (flag2)
 							{
-								relStatus relTypeCode3 = agent.relationships.RelList2[otherAgent.agentID].relTypeCode;
-								relStatus relTypeCode4 = otherAgent.relationships.RelList2[agent.agentID].relTypeCode;
-								if ((relTypeCode4 == relStatus.Hostile || relTypeCode3 == relStatus.Hostile || (relTypeCode4 == relStatus.Submissive && otherAgent.enslavedByPlayer)) && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent) && !agent.invisible && !agent.ghost && (otherAgent.challengedToFightAgentID != agent.UID || otherAgent.challengedToFight != 2) && (agent.challengedToFightAgentID != otherAgent.UID || agent.challengedToFight != 2) && agent.deadTime < 8f && (relTypeCode != relStatus.Loyal || (!agent.aboveTheLaw && !agent.upperCrusty) || !this.agent.enforcer) && (!this.agent.enforcer || otherAgent.statusEffects.IsInnocent(this.agent) || otherAgent.isMayor) && this.agent.movement.HasLOSObject360(agent))
+								Relationship relationship2 = this.RelList2[agent.agentID];
+								relStatus relTypeCode2 = relationship2.relTypeCode;
+								if (relTypeCode2 != relStatus.Hostile && this.agent != agent && otherAgent != agent && (this.agent.slaveOwners.Count <= 0 || this.agent.rescueForQuest == null))
 								{
-									this.SetRelHate(agent, 5);
+									relStatus relTypeCode3 = agent.relationships.RelList2[otherAgent.agentID].relTypeCode;
+									relStatus relTypeCode4 = otherAgent.relationships.RelList2[agent.agentID].relTypeCode;
+									if ((relTypeCode4 == relStatus.Hostile || relTypeCode3 == relStatus.Hostile || (relTypeCode4 == relStatus.Submissive && otherAgent.enslavedByPlayer)) && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent) && !agent.invisible && !agent.ghost && (otherAgent.challengedToFightAgentID != agent.UID || otherAgent.challengedToFight != 2) && (agent.challengedToFightAgentID != otherAgent.UID || agent.challengedToFight != 2) && agent.deadTime < 8f && (relTypeCode != relStatus.Loyal || (!agent.aboveTheLaw && !agent.upperCrusty) || !this.agent.enforcer) && (!this.agent.enforcer || otherAgent.statusEffects.IsInnocent(this.agent) || otherAgent.isMayor) && this.agent.movement.HasLOSObject360(agent))
+									{
+										this.SetRelHate(agent, 5);
+									}
 								}
 							}
 						}
@@ -2925,10 +2929,10 @@ public class Relationships : MonoBehaviour
 			}
 			else if (relTypeCode == relStatus.Hostile)
 			{
-				bool flag2 = true;
+				bool flag3 = true;
 				if (needsLOSCheck)
 				{
-					flag2 = false;
+					flag3 = false;
 					Relationship relationship3 = otherAgent.relationships.RelList2[this.agent.agentID];
 					if (!relationship3.didLOS360Check || !relationship3.LOS360CheckResult)
 					{
@@ -2936,7 +2940,7 @@ public class Relationships : MonoBehaviour
 						{
 							if (this.agent.movement.HasLOSObject360(otherAgent))
 							{
-								flag2 = true;
+								flag3 = true;
 								myRelationship.didLOS360Check = true;
 								myRelationship.LOS360CheckResult = true;
 							}
@@ -2948,7 +2952,7 @@ public class Relationships : MonoBehaviour
 						}
 					}
 				}
-				if (flag2)
+				if (flag3)
 				{
 					List<Agent> activeBrainAgentList2 = this.gc.activeBrainAgentList;
 					List<int> activeBrainAgentListIDs2 = this.gc.activeBrainAgentListIDs;

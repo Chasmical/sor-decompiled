@@ -826,15 +826,12 @@ public class Door : ObjectReal
 					this.buttons.Add("Knock");
 					this.buttonsExtra.Add(string.Empty);
 				}
-				if (this.doorType == "DoorNoEntry")
+				if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
 				{
-					if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
-					{
-						this.buttons.Add("PlaceDetonator");
-						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
-					}
+					this.buttons.Add("PlaceDetonator");
+					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
 				}
-				else
+				if (this.doorType != "DoorNoEntry")
 				{
 					bool flag = false;
 					foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
@@ -1074,6 +1071,10 @@ public class Door : ObjectReal
 			else if (this.direction == "E" || this.direction == "W")
 			{
 				base.SetObjectSprite("DoorLockedNS");
+			}
+			if (this.doorType == "DoorNoEntry")
+			{
+				this.NetworkdoorType = "Normal";
 			}
 			base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
 		}
