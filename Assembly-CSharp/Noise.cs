@@ -95,6 +95,7 @@ public class Noise : PlayfieldObject
 		}
 		base.Awake();
 		this.awoken = true;
+		this.seeker = base.GetComponent<Seeker>();
 		this.TempAwake();
 	}
 
@@ -156,7 +157,6 @@ public class Noise : PlayfieldObject
 		{
 			base.GetComponent<MeshRenderer>().enabled = true;
 		}
-		this.seeker = base.GetComponent<Seeker>();
 		this.path = null;
 		this.numAgentsHeard = 0;
 		this.numPathsMade = 0;
@@ -229,7 +229,6 @@ public class Noise : PlayfieldObject
 
 	public void SetupNoise()
 	{
-		this.curPosition = this.tr.position;
 		this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
 		if (this.volume == 0f)
 		{
@@ -275,22 +274,22 @@ public class Noise : PlayfieldObject
 				float num = 100000f;
 				this.closestWindow = null;
 				this.windowHelpers.Clear();
-				for (int i = 0; i < this.gc.objectRealList.Count; i++)
+				List<Window> windowList = this.gc.windowList;
+				for (int i = 0; i < windowList.Count; i++)
 				{
-					ObjectReal objectReal = this.gc.objectRealList[i];
-					if (objectReal.objectName == "Window")
+					Window window = windowList[i];
+					if (window.activeObject)
 					{
-						Window window = (Window)objectReal;
-						float distance = this.movement.GetDistance(this.go, window.go);
-						if (distance <= this.noiseDistance && window.windowHelper.go != null)
+						float num2 = Vector2.Distance(this.tr.position, window.tr.position);
+						if (num2 <= this.noiseDistance && window.windowHelper.go != null)
 						{
-							float distance2 = this.movement.GetDistance(this.go, window.windowHelper.go);
-							if (distance < distance2)
+							float num3 = Vector2.Distance(this.tr.position, window.windowHelper.tr.position);
+							if (num2 < num3)
 							{
 								this.windowHelpers.Add(window.windowHelper);
-								if (distance < num)
+								if (num2 < num)
 								{
-									num = distance;
+									num = num2;
 									this.closestWindow = window;
 								}
 							}
@@ -306,8 +305,9 @@ public class Noise : PlayfieldObject
 						noise.outsideWindowNoisePos = this.tr.position;
 						noise.closestWindow = this.closestWindow;
 					}
-					foreach (WindowHelper windowHelper in this.windowHelpers)
+					for (int j = 0; j < this.windowHelpers.Count; j++)
 					{
+						WindowHelper windowHelper = this.windowHelpers[j];
 						if (windowHelper.window != this.closestWindow && windowHelper.window.prisonObject == 0 && this.gc.serverPlayer)
 						{
 							Noise noise = this.gc.spawnerMain.SpawnNoise(windowHelper.tr.position, this.volume, windowHelper, "WindowHelper");
@@ -320,46 +320,48 @@ public class Noise : PlayfieldObject
 		}
 		if (this.type == "DoorHelper")
 		{
-			float num2 = 100000f;
+			float num4 = 100000f;
 			DoorHelper doorHelper = (DoorHelper)this.playfieldObject;
 			Door door = doorHelper.door;
-			for (int j = 0; j < this.gc.agentList.Count; j++)
+			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+			for (int k = 0; k < activeBrainAgentList.Count; k++)
 			{
-				Agent agent = this.gc.agentList[j];
-				if (agent.startingChunk == door.startingChunk && this.gc.tileInfo.IsIndoors(agent.tr.position) && door.owner == agent.ownerID && !agent.dead)
+				Agent agent = activeBrainAgentList[k];
+				if (agent.startingChunk == door.startingChunk && door.owner == agent.ownerID && !agent.dead && agent.curTileData.floorMaterial != string.Empty)
 				{
-					float distance3 = this.movement.GetDistance(agent.go, door.go);
+					float num5 = Vector2.Distance(agent.tr.position, door.tr.position);
 					if (agent.questGiverQuest != null || agent.questEnderQuest != null)
 					{
 						this.doorHelperAgent = agent;
 						break;
 					}
-					if (distance3 < num2 && this.gc.levelFeeling != "Lockdown")
+					if (num5 < num4 && this.gc.levelFeeling != "Lockdown")
 					{
 						this.doorHelperAgent = agent;
-						num2 = distance3;
+						num4 = num5;
 					}
 				}
 			}
 		}
 		if (this.type == "WindowHelper")
 		{
-			float num3 = 100000f;
+			float num6 = 100000f;
 			WindowHelper windowHelper2 = (WindowHelper)this.playfieldObject;
 			Window window2 = windowHelper2.window;
 			bool flag2 = false;
-			for (int k = 0; k < this.gc.agentList.Count; k++)
+			List<Agent> activeBrainAgentList2 = this.gc.activeBrainAgentList;
+			for (int l = 0; l < activeBrainAgentList2.Count; l++)
 			{
-				Agent agent2 = this.gc.agentList[k];
-				if (agent2.startingChunk == window2.startingChunk && window2.owner == agent2.ownerID && window2.prisonObject == agent2.prisoner && this.gc.tileInfo.IsIndoors(agent2.tr.position) && (!agent2.sleeping || this.volume >= 3f || !(this.type2 == "RapOnWindow")) && !agent2.dead)
+				Agent agent2 = activeBrainAgentList2[l];
+				if (agent2.startingChunk == window2.startingChunk && window2.owner == agent2.ownerID && window2.prisonObject == agent2.prisoner && (!agent2.sleeping || this.volume >= 3f || !(this.type2 == "RapOnWindow")) && !agent2.dead && agent2.curTileData.floorMaterial != string.Empty)
 				{
-					float distance4 = this.movement.GetDistance(agent2.go, window2.go);
-					float distance5 = this.movement.GetDistance(agent2.go, windowHelper2.go);
-					if (distance4 < num3 && distance5 < distance4 && !false && !agent2.hasWindow)
+					float num7 = Vector2.Distance(agent2.tr.position, window2.tr.position);
+					float num8 = Vector2.Distance(agent2.tr.position, windowHelper2.tr.position);
+					if (num7 < num6 && num8 < num7 && !false && !agent2.hasWindow)
 					{
 						flag2 = true;
 						this.windowHelperAgent = agent2;
-						num3 = distance4;
+						num6 = num7;
 					}
 				}
 			}
@@ -386,11 +388,11 @@ public class Noise : PlayfieldObject
 			for (int i = 0; i < this.noiseCrimes.Count; i++)
 			{
 				NoiseCrime noiseCrime = this.noiseCrimes[i];
-				if (noiseCrime.criminal != null && noiseCrime.criminal != this.gc.dummyAgent)
+				if (noiseCrime.hasCriminal)
 				{
-					if (noiseCrime.criminal2 != null && noiseCrime.criminal2 != this.gc.dummyAgent)
+					if (noiseCrime.hasCriminal2)
 					{
-						if ((noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal2.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2)))
+						if ((noiseCrime.victim.relationships.RelList2[noiseCrime.criminal.agentID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelList2[noiseCrime.criminal2.agentID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2)))
 						{
 							if (noiseCrime.strikes == 0)
 							{
@@ -412,7 +414,7 @@ public class Noise : PlayfieldObject
 					}
 					else
 					{
-						if (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal))
+						if (noiseCrime.victim.relationships.RelList2[noiseCrime.criminal.agentID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal))
 						{
 							if (noiseCrime.strikes == 0)
 							{
@@ -478,7 +480,7 @@ public class Noise : PlayfieldObject
 					}
 					else if (noiseCrime.victim.brain.Goals[0].goalCode == goalType.DoJob)
 					{
-						if (noiseCrime.victim.following != null)
+						if (noiseCrime.victim.hasFollowing)
 						{
 							this.timeLeft = 1f;
 						}

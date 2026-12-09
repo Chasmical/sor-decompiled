@@ -43,6 +43,7 @@ public class Window : ObjectReal
 		this.damageImmediateOnClient = true;
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
+		this.gc.windowList.Add(this);
 	}
 
 	protected override void Start()
@@ -348,6 +349,7 @@ public class Window : ObjectReal
 	public override void DestroyMe()
 	{
 		base.DestroyMe();
+		this.gc.windowList.Remove(this);
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, true);

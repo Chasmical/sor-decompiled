@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -50,6 +51,8 @@ public class InteractionHelper : MonoBehaviour
 
 	public GameObject closestItem;
 
+	private bool doRefresh;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -87,6 +90,19 @@ public class InteractionHelper : MonoBehaviour
 	}
 
 	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (this.doRefresh)
+		{
+			this.EnterDetails(other);
+		}
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		this.EnterDetails(other);
+	}
+
+	private void EnterDetails(Collider2D other)
 	{
 		this.EnterRange(other.gameObject);
 		if (this.agent.isPlayer > 0 && !this.agent.dead && this.TriggerList.Count > 0 && !this.agent.ghost && !this.agent.chargingForward && !this.agent.frozen && !this.agent.disappeared)
@@ -448,6 +464,15 @@ public class InteractionHelper : MonoBehaviour
 	private void OnTriggerExit2D(Collider2D other)
 	{
 		this.ExitRange(other.gameObject);
+		base.StartCoroutine(this.RefreshMe());
+	}
+
+	private IEnumerator RefreshMe()
+	{
+		this.doRefresh = true;
+		yield return null;
+		this.doRefresh = false;
+		yield break;
 	}
 
 	public void ExitRange(GameObject myObject)

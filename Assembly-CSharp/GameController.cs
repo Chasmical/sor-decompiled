@@ -284,6 +284,8 @@ public class GameController : MonoBehaviour
 
 	public List<ObjectReal> chestList = new List<ObjectReal>();
 
+	public List<Window> windowList = new List<Window>();
+
 	public List<ObjectSprite> extraObjectSprites = new List<ObjectSprite>();
 
 	public Dictionary<int, Spawner> spawnerDic = new Dictionary<int, Spawner>();

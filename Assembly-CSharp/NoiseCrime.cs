@@ -12,4 +12,8 @@ public class NoiseCrime
 	public PlayfieldObject playfieldObject;
 
 	public int strikes;
+
+	public bool hasCriminal;
+
+	public bool hasCriminal2;
 }

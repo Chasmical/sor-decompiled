@@ -1592,7 +1592,7 @@ public class SpawnerMain : MonoBehaviour
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, global::UnityEngine.Random.Range(-0.78f, -1.82f));
 		Item item2 = this.wreckagePrefab.Spawn(vector);
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
-		item2.tr.parent = this.wreckageTransform;
+		item2.tr.SetParent(this.wreckageTransform);
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
 		item2.invItem = item;
 		item.equipped = false;
@@ -1764,7 +1764,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		Vector3 vector = new Vector3(noisePos.x, noisePos.y, -5f);
 		Noise noise = this.noisePrefab.Spawn(vector);
-		noise.tr.parent = this.noiseTransform;
+		noise.tr.SetParent(this.noiseTransform);
 		noise.playfieldObject = sourceObject;
 		if (sourceObject != null)
 		{
@@ -1778,6 +1778,7 @@ public class SpawnerMain : MonoBehaviour
 		noise.targetAgent = targetAgent;
 		noise.volume = noiseVolume;
 		noise.type = noiseType;
+		noise.curPosition = noisePos;
 		noise.SetupNoise();
 		return noise;
 	}

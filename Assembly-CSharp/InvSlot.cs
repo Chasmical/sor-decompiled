@@ -2200,7 +2200,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	private void LateUpdate()
 	{
-		if (this.gc.gameEventsStarted && this.realStarted && (this.gc.mainGUI.invInterface.slotsDirty || this.gc.mainGUI.openedCharacterSelect))
+		if (this.gc.gameEventsStarted && this.realStarted && (this.gc.mainGUI.invInterface.slotsDirty || this.gc.mainGUI.openedCharacterSelect || this.mainGUI.openedInventory))
 		{
 			this.UpdateInvSlot();
 		}

@@ -1424,17 +1424,6 @@ public class Item : PlayfieldObject
 		this.itemImage.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
 		this.NetworkflashingRepeatedly = false;
 		this.Networkdangerous = false;
-		if (this.gc.serverPlayer)
-		{
-			this.animator.enabled = false;
-			this.shadowRenderer.enabled = false;
-			this.itemImageReal.SetSprite(this.gc.spawnerMain.objectSprites, "Clear");
-			this.objectSprite.sprH.color = Color.clear;
-			if (this.hasLightTemp)
-			{
-				this.lightTemp.RecycleMe();
-			}
-		}
 		base.DestroyMe();
 		yield break;
 	}

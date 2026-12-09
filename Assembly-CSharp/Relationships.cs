@@ -2473,6 +2473,10 @@ public class Relationships : MonoBehaviour
 						noise.timeLeft = 5f;
 						NoiseCrime noiseCrime = new NoiseCrime();
 						noiseCrime.criminal = otherAgent;
+						if (otherAgent != null)
+						{
+							noiseCrime.hasCriminal = true;
+						}
 						noiseCrime.victim = this.agent;
 						if (this.gc.levelType == "Tutorial")
 						{
@@ -2716,6 +2720,10 @@ public class Relationships : MonoBehaviour
 								noise.timeLeft = 5f;
 								NoiseCrime noiseCrime = new NoiseCrime();
 								noiseCrime.criminal = otherAgent;
+								if (otherAgent != null)
+								{
+									noiseCrime.hasCriminal = true;
+								}
 								noiseCrime.victim = this.agent;
 								noiseCrime.playfieldObject = agent;
 								noise.noiseCrimes.Add(noiseCrime);
@@ -2787,6 +2795,10 @@ public class Relationships : MonoBehaviour
 								noise2.timeLeft = 5f;
 								NoiseCrime noiseCrime2 = new NoiseCrime();
 								noiseCrime2.criminal = otherAgent;
+								if (otherAgent != null)
+								{
+									noiseCrime2.hasCriminal = true;
+								}
 								noiseCrime2.victim = this.agent;
 								noiseCrime2.playfieldObject = objectReal;
 								if (this.gc.levelType == "Tutorial")
@@ -2817,10 +2829,12 @@ public class Relationships : MonoBehaviour
 									if (otherAgent.hasJustHitByAgent && otherAgent.justHitByAgent != this.agent && !otherAgent.justHitByAgent.invisible && !otherAgent.justHitByAgent.isDummy)
 									{
 										noiseCrime2.criminal2 = otherAgent.justHitByAgent;
+										noiseCrime2.hasCriminal2 = true;
 									}
 									if (noiseCrime2.criminal2 == null && otherAgent.opponent != null && otherAgent.opponent != this.agent && !otherAgent.opponent.invisible)
 									{
 										noiseCrime2.criminal2 = otherAgent.opponent;
+										noiseCrime2.hasCriminal2 = true;
 									}
 								}
 							}
