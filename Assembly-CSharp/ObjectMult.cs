@@ -8718,7 +8718,9 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
 		{
+			this.agent.justStartedGameClient = true;
 			this.gc.spawnerMain.TransformAgent(this.agent, characterName);
+			this.agent.justStartedGameClient = false;
 		}
 	}
 

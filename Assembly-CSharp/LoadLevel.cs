@@ -1982,20 +1982,23 @@ public class LoadLevel : MonoBehaviour
 						if (vector5 != Vector2.zero)
 						{
 							ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector5, null, "PowerBox");
-							int num19 = 2;
-							for (int num20 = 0; num20 < num19; num20++)
+							if (this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown")
 							{
-								Vector2 vector6 = Vector2.zero;
-								do
+								int num19 = this.gc.Choose<int>(1, 2, new int[0]);
+								for (int num20 = 0; num20 < num19; num20++)
 								{
-									vector6 = this.gc.tileInfo.FindLocationNearLocation(vector5, null, 1.28f, 2.56f, true, true);
-									num17++;
+									Vector2 vector6 = Vector2.zero;
+									do
+									{
+										vector6 = this.gc.tileInfo.FindLocationNearLocation(vector5, null, 1.28f, 2.56f, true, true);
+										num17++;
+									}
+									while (vector6 == Vector2.zero && num17 < 300);
+									string text2 = "Cop";
+									Agent agent = this.gc.spawnerMain.SpawnAgent(vector6, null, text2);
+									agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent.guardingSomething = true;
 								}
-								while (vector6 == Vector2.zero && num17 < 300);
-								string text2 = "Cop";
-								Agent agent = this.gc.spawnerMain.SpawnAgent(vector6, null, text2);
-								agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent.guardingSomething = true;
 							}
 						}
 					}

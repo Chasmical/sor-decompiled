@@ -3569,13 +3569,20 @@ public class StatusEffects : MonoBehaviour
 			Trait trait2 = new Trait();
 			trait2.traitName = traitName;
 			this.TraitList.Add(trait2);
-			if (this.gc.loadComplete && !isStarting && (!this.gc.fourPlayerMode || !this.agent.justSpawnedFourPlayer))
+			if (this.gc.loadComplete && !isStarting && (!this.gc.fourPlayerMode || !this.agent.justSpawnedFourPlayer) && !this.agent.justStartedGameClient && !this.agent.currentlySettingUpStats)
 			{
 				trait2.addedInGame = true;
 			}
-			else if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.localPlayer)
+			else if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
-				trait2.justAddedForNewCharacterEveryLevel = true;
+				if (this.agent.localPlayer)
+				{
+					trait2.justAddedForNewCharacterEveryLevel = true;
+				}
+				else if (!this.agent.localPlayer && this.gc.serverPlayer && (this.agent.isPlayer != 0 || this.agent.playerColor != 0))
+				{
+					trait2.justAddedForNewCharacterEveryLevel = true;
+				}
 			}
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer && !this.hasStatusEffect(traitName) && (this.gc.sessionDataBig.curLevelEndless != 1 || this.gc.loadComplete) && trait2.addedInGame)
 			{

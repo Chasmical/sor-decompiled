@@ -502,6 +502,8 @@ public class Agent : PlayfieldObject
 
 	public bool hasDangerMajorMinor;
 
+	public bool justStartedGameClient;
+
 	public Agent zombieSpiritAgent;
 
 	public bool hasProtector;
