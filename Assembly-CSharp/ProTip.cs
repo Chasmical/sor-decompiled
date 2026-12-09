@@ -202,7 +202,6 @@ public class ProTip : MonoBehaviour
 			}
 			if ((int)(this.loadAmount / this.loadTotal * 100f) > 100)
 			{
-				Debug.LogError("Loading went over 100");
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
 			else if (this.loadAmount <= 2f && (!this.gc.serverPlayer || this.startingClient) && this.gc.multiplayerMode)
@@ -436,8 +435,13 @@ public class ProTip : MonoBehaviour
 			Text text4 = this.myText;
 			text4.text += "\n0%";
 		}
-		Text text5 = this.myText;
-		text5.text = text5.text + "\n\n" + text2;
+		if (!this.noPercentage)
+		{
+			Text text5 = this.myText;
+			text5.text += "\n\n";
+		}
+		Text text6 = this.myText;
+		text6.text += text2;
 		this.gc.sessionDataBig.generatingFloorText = text;
 		this.gc.sessionDataBig.proTipText = text2;
 		base.GetComponent<Canvas>().sortingOrder = 9;
@@ -453,6 +457,10 @@ public class ProTip : MonoBehaviour
 		yield return null;
 		yield return null;
 		yield return null;
+		if (this.gc.serverPlayer)
+		{
+			this.gc.networkManagerExtra.DisconnectEveryone();
+		}
 		if (this.gc.sessionDataBig.multGameType == "LAN")
 		{
 			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultLAN");
@@ -478,9 +486,18 @@ public class ProTip : MonoBehaviour
 				base.gameObject.SetActive(false);
 			}
 		}
-		if (this.protipOnScreen && this.gc.multiplayerMode && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Joystick1Button6)))
+		if (this.protipOnScreen && this.gc.multiplayerMode)
 		{
-			base.StartCoroutine(this.QuitLate());
+			try
+			{
+				if (Input.GetKeyDown(KeyCode.Escape) || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("StatsJ"))
+				{
+					base.StartCoroutine(this.QuitLate());
+				}
+			}
+			catch
+			{
+			}
 		}
 	}
 }

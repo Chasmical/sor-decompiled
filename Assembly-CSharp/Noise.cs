@@ -378,11 +378,17 @@ public class Noise : PlayfieldObject
 			if (flag3)
 			{
 				this.windowHelperAgent.hasWindow = true;
-				base.StartCoroutine(this.HasWindowFalse(this.windowHelperAgent));
+				if (base.gameObject.activeSelf)
+				{
+					base.StartCoroutine(this.HasWindowFalse(this.windowHelperAgent));
+				}
 				this.windowHelperAgent.brainUpdate.slowAIWait = 0;
 			}
 		}
-		base.StartCoroutine(this.OwnCheck());
+		if (base.gameObject.activeSelf)
+		{
+			base.StartCoroutine(this.OwnCheck());
+		}
 	}
 
 	private IEnumerator HasWindowFalse(Agent myAgent)

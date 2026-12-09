@@ -11,6 +11,7 @@ public class Bench : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.breakForAthleteQuest = true;
+		this.chargeSpecialDestroy = true;
 	}
 
 	public override void RevertAllVars()

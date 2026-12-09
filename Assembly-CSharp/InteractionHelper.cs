@@ -799,7 +799,7 @@ public class InteractionHelper : MonoBehaviour
 			}
 		}
 		bool flag2 = false;
-		if (!this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && (!(this.agent.controllerType != "Keyboard") || this.agent.mainGUI.invInterface.transparentInventory || !this.agent.mainGUI.openedInventory) && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.invInterface.justPressedInteract && !this.agent.mainGUI.invInterface.justClosedMainMenu && this.agent.mainGUI.invInterface.thrownItem == null && !this.agent.mainGUI.showingTarget && !this.justThrewItem && !this.gc.menuGUI.onMenu && this.interactionObject == null && !this.agent.wasInteractingFar && this.agent.mainGUI.interfaceAnimsPlaying == 0 && !this.agent.melee.attackAnimPlaying && this.TriggerList.Count > 0 && !this.agent.dead && this.gc.playerControl.keyCheck(buttonType.Interact, this.agent))
+		if (!this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedQuestSheet && (!(this.agent.controllerType != "Keyboard") || this.agent.mainGUI.invInterface.transparentInventory || !this.agent.mainGUI.openedInventory) && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.invInterface.justPressedInteract && !this.agent.mainGUI.invInterface.justClosedMainMenu && this.agent.mainGUI.invInterface.thrownItem == null && !this.agent.mainGUI.showingTarget && !this.justThrewItem && !this.gc.menuGUI.onMenu && this.interactionObject == null && !this.agent.wasInteractingFar && this.agent.mainGUI.interfaceAnimsPlaying == 0 && !this.agent.melee.attackAnimPlaying && this.TriggerList.Count > 0 && !this.agent.dead && this.gc.playerControl.keyCheck(buttonType.Interact, this.agent))
 		{
 			flag2 = true;
 			if (this.closestItem != null)
@@ -878,10 +878,7 @@ public class InteractionHelper : MonoBehaviour
 							if (objectReal != null && objectReal.objectName == "Door")
 							{
 								Door door = (Door)objectReal;
-								if (!door.locked && !door.hasDetonator)
-								{
-									flag4 = true;
-								}
+								flag4 = true;
 							}
 						}
 						if (this.agent.statusEffects.hasTrait("CantInteract"))

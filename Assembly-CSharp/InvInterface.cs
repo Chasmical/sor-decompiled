@@ -1408,6 +1408,21 @@ public class InvInterface : MonoBehaviour
 		return text;
 	}
 
+	public string AddSyringeStatusText(string myContents)
+	{
+		string text = string.Empty;
+		text += " (";
+		if (this.gc.syringesIdentified.Contains(myContents) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience"))
+		{
+			text += this.gc.nameDB.GetName(myContents, "StatusEffect");
+		}
+		else
+		{
+			text += "????";
+		}
+		return text + ")";
+	}
+
 	public int AddSyringeTime(InvItem item)
 	{
 		if (item.invItemName == "Syringe" && item.contents.Count > 0 && (this.gc.syringesIdentified.Contains(item.contents[0]) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience") || item.identifiedContents))

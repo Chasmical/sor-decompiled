@@ -73,7 +73,11 @@ public class GoalListenToJokeNPC : Goal
 				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			}
 		}
-		if (this.agent.listeningToAgentsJokeNPC.dead)
+		if (this.agent.listeningToAgentsJokeNPC == null)
+		{
+			this.agent.SetDefaultGoal("WanderFar");
+		}
+		else if (this.agent.listeningToAgentsJokeNPC.dead)
 		{
 			if (this.agent.sitAndListenToJoke)
 			{

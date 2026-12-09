@@ -509,9 +509,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map6B == null)
+			if (SecurityCam.<>f__switch$map6A == null)
 			{
-				SecurityCam.<>f__switch$map6B = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map6A = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -527,7 +527,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map6B.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map6A.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1034,6 +1034,11 @@ public class SecurityCam : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
+		bool flag = false;
+		if (base.functional)
+		{
+			flag = true;
+		}
 		this.MakeNonFunctional(null);
 		for (int i = 0; i < this.turrets.Count; i++)
 		{
@@ -1041,19 +1046,22 @@ public class SecurityCam : ObjectReal
 			this.turrets[i].camerasViewing.Remove(this.UID);
 		}
 		this.RemoveParticles(true, false);
-		if (!this.gc.cinematic)
+		if (flag)
 		{
-			this.gc.audioHandler.Play(this, "SecurityCamSpot");
-		}
-		if (this.gc.serverPlayer)
-		{
-			if (this.lastHitByAgent != null)
+			if (!this.gc.cinematic)
 			{
-				this.gc.spawnerMain.SpawnNoise(this.lastHitByAgent.tr.position, 4f, this, "Alarm", this.lastHitByAgent);
+				this.gc.audioHandler.Play(this, "SecurityCamSpot");
 			}
-			else
+			if (this.gc.serverPlayer)
 			{
-				this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+				if (this.lastHitByAgent != null)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.lastHitByAgent.tr.position, 4f, this, "Alarm", this.lastHitByAgent);
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+				}
 			}
 		}
 		this.agentsInView.Clear();
@@ -1112,7 +1120,7 @@ public class SecurityCam : ObjectReal
 				{
 					bool flag = false;
 					Agent agent = this.gc.activeBrainAgentList[i];
-					if (agent.brain.active && !agent.invisible && !agent.ghost && !agent.objectAgent && !agent.dead && (agent.prisoner <= 0 || agent.ownerID != 0) && !agent.underBox)
+					if (agent.brain.active && !agent.invisible && !agent.ghost && !agent.objectAgent && !agent.dead && (agent.prisoner <= 0 || agent.ownerID != 0 || agent.isPlayer != 0) && !agent.underBox)
 					{
 						if (this.targets == "NonOwners")
 						{

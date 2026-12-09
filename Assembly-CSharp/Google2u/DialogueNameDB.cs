@@ -104,11 +104,11 @@ namespace Google2u
 			"CopBot_Interact_2", "CopBot_Interact_3", "CopBot_Interact_4", "CopBot_Interact_5", "Vampire_InteractHB_1", "Hobo_InteractHB_1", "Shopkeeper_InteractHB_1", "Cop_InteractHB_1", "Wrestler_InteractHB_1", "Athlete_InteractHB_1",
 			"Comedian_InteractHB_1", "Businessman_InteractHB_1", "GangbangerB_InteractHB_1", "Firefighter_InteractHB_1", "Bartender_InteractHB_1", "Cannibal_InteractHB_1", "ShapeShifter_InteractHB_1", "Slavemaster_InteractHB_1", "Slave_InteractHB_1", "Assassin_InteractHB_1",
 			"ResistanceLeader_InteractHB_2", "ResistanceLeader_InteractHB_3", "ResistanceLeader_InteractHB_4", "ResistanceLeader_InteractHB_5", "Clerk_GenericTalk", "Clerk_HospitalTalk", "Clerk_MovieTheaterTalk", "Clerk_OfficeBuildingTalk", "Sign_Industrial", "Sign_Industrial2",
-			"Sign_Downtown", "Sign_Downtown2", "Sign_Downtown3", "Cop_FleeBattle_1", "Cop_FleeBattle_2", "Cop_FleeBattle_3", "Cop_FleeBattle_4", "Cop_FleeBattle_5", "Generic_FleeBattle_1", "Generic_FleeBattle_2",
-			"Generic_FleeBattle_3", "Generic_FleeBattle_4", "Generic_FleeBattle_5", "Generic_FleeBattle_6", "Generic_FleeBattle_7", "Generic_FleeBattle_8", "Generic_FleeBattle_9", "Generic_FleeBattle_10", "Protip_40", "Protip_41",
-			"Protip_42", "Protip_43", "Protip_44", "Protip_45", "Protip_46", "Protip_47", "Protip_48", "Protip_49", "Protip_50", "Protip_51",
-			"Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese", "Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese", "NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2",
-			"ResistanceLeader_Interact_1", "N_CopBotAnnoyed", "N_CopBotAnnoyed2"
+			"Sign_Downtown", "Sign_Downtown2", "Sign_Downtown3", "Cop_FleeBattle_1", "Cop_FleeBattle_2", "Cop_FleeBattle_3", "Cop_FleeBattle_4", "Cop_FleeBattle_5", "Cop2_FleeBattle_1", "Cop2_FleeBattle_2",
+			"Cop2_FleeBattle_3", "Cop2_FleeBattle_4", "Cop2_FleeBattle_5", "Generic_FleeBattle_1", "Generic_FleeBattle_2", "Generic_FleeBattle_3", "Generic_FleeBattle_4", "Generic_FleeBattle_5", "Generic_FleeBattle_6", "Generic_FleeBattle_7",
+			"Generic_FleeBattle_8", "Generic_FleeBattle_9", "Generic_FleeBattle_10", "Protip_40", "Protip_41", "Protip_42", "Protip_43", "Protip_44", "Protip_45", "Protip_46",
+			"Protip_47", "Protip_48", "Protip_49", "Protip_50", "Protip_51", "Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese", "Protip_53_Chinese",
+			"Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese", "NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2", "ResistanceLeader_Interact_1", "N_CopBotAnnoyed", "N_CopBotAnnoyed2"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1149,6 +1149,11 @@ namespace Google2u
 			Cop_FleeBattle_3,
 			Cop_FleeBattle_4,
 			Cop_FleeBattle_5,
+			Cop2_FleeBattle_1,
+			Cop2_FleeBattle_2,
+			Cop2_FleeBattle_3,
+			Cop2_FleeBattle_4,
+			Cop2_FleeBattle_5,
 			Generic_FleeBattle_1,
 			Generic_FleeBattle_2,
 			Generic_FleeBattle_3,

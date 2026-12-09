@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -1304,6 +1305,14 @@ public class LevelTransition : MonoBehaviour
 		this.gc.playerAgent3 = null;
 		this.gc.playerAgent4 = null;
 		this.gc.playerAgentList.Clear();
+		NavGraph navGraph = AstarPath.active.graphs[0];
+		navGraph.GetNodes(delegate(GraphNode node)
+		{
+			node.Tag = 0U;
+			node.Penalty = 0U;
+			node.Walkable = true;
+			return true;
+		});
 		GC.Collect();
 		Resources.UnloadUnusedAssets();
 		Debug.Log("------- LEVEL TRANSITION -------");
@@ -1377,11 +1386,13 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.justCameFromHomeBase = false;
 		this.gc.levelTransitioning = false;
+		this.gc.levelJustTransitioned = true;
 	}
 
 	private IEnumerator DestroyStuffLate()
 	{
 		yield return null;
+		this.gc.levelJustTransitioned = false;
 		for (int i = 0; i < this.gc.particleEffectsList.Count; i++)
 		{
 			try

@@ -145,7 +145,7 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.creditsTr.localPosition.x > 1f)
 		{
-			float newPos = Mathf.Lerp(this.creditsTr.localPosition.x, 0f, 0.2f);
+			float newPos = Mathf.Lerp(this.creditsTr.localPosition.x, 0f, 0.2f * Time.deltaTime * 60f);
 			this.creditsTr.localPosition = new Vector3(newPos, -50f, 0f);
 			yield return null;
 		}
@@ -157,7 +157,7 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.tinyBuildLogoTr.localPosition.x > 635f)
 		{
-			float newPos = Mathf.Lerp(this.tinyBuildLogoTr.localPosition.x, 634f, 0.2f);
+			float newPos = Mathf.Lerp(this.tinyBuildLogoTr.localPosition.x, 634f, 0.2f * Time.deltaTime * 60f);
 			this.tinyBuildLogoTr.localPosition = new Vector3(newPos, -362f, 0f);
 			yield return null;
 		}
@@ -169,7 +169,7 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.followButtonsTr.localPosition.x < -657f)
 		{
-			float newPos = Mathf.Lerp(this.followButtonsTr.localPosition.x, -656f, 0.2f);
+			float newPos = Mathf.Lerp(this.followButtonsTr.localPosition.x, -656f, 0.2f * Time.deltaTime * 60f);
 			this.followButtonsTr.localPosition = new Vector3(newPos, -99f, 0f);
 			yield return null;
 		}
@@ -181,7 +181,7 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.versionNumberTr.localPosition.x < -13f)
 		{
-			float newPos = Mathf.Lerp(this.versionNumberTr.localPosition.x, -12f, 0.2f);
+			float newPos = Mathf.Lerp(this.versionNumberTr.localPosition.x, -12f, 0.2f * Time.deltaTime * 60f);
 			this.versionNumberTr.localPosition = new Vector3(newPos, -545f, 0f);
 			yield return null;
 		}
@@ -193,7 +193,7 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.instructionTextTr.localPosition.x < -631f)
 		{
-			float newPos = Mathf.Lerp(this.instructionTextTr.localPosition.x, -630f, 0.2f);
+			float newPos = Mathf.Lerp(this.instructionTextTr.localPosition.x, -630f, 0.2f * Time.deltaTime * 60f);
 			this.instructionTextTr.localPosition = new Vector3(newPos, -480f, 0f);
 			yield return null;
 		}
@@ -205,7 +205,7 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.copyrightTr.localPosition.x > 929f)
 		{
-			float newPos = Mathf.Lerp(this.copyrightTr.localPosition.x, 928f, 0.2f);
+			float newPos = Mathf.Lerp(this.copyrightTr.localPosition.x, 928f, 0.2f * Time.deltaTime * 60f);
 			this.copyrightTr.localPosition = new Vector3(newPos, -523f, 0f);
 			yield return null;
 		}
@@ -218,7 +218,7 @@ public class LogoMenu : MonoBehaviour
 		float myColor = 255f;
 		while (myColor > 1f)
 		{
-			myColor = Mathf.Lerp(myColor, 0f, 0.2f);
+			myColor = Mathf.Lerp(myColor, 0f, 0.2f * Time.deltaTime * 60f);
 			this.mainButtonsCover.color = new Color32(0, 0, 0, (byte)myColor);
 			yield return null;
 		}
@@ -268,7 +268,7 @@ public class LogoMenu : MonoBehaviour
 		base.StartCoroutine(this.RevealMainButtons());
 		while (this.tr.localPosition.y < 359f)
 		{
-			float newPos = Mathf.Lerp(this.tr.localPosition.y, 284f, 0.2f);
+			float newPos = Mathf.Lerp(this.tr.localPosition.y, 284f, 0.2f * Time.deltaTime * 60f);
 			this.tr.localPosition = new Vector3(0f, newPos, 0f);
 			yield return null;
 		}

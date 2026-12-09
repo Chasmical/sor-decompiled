@@ -54,10 +54,8 @@ public class Altar : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (!base.isBroken())
-		{
-			base.ShowObjectButtons();
-		}
+		this.interactingAgent.SayDialogue("NoReasonToUse");
+		base.StopInteraction();
 	}
 
 	public override void InteractFar(Agent agent)

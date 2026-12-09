@@ -258,6 +258,7 @@ public class Counter : ObjectReal
 		}
 		base.startingBoxColliderOffset = this.objectCollider.offset;
 		base.startingBoxColliderSize = this.objectCollider.size;
+		this.graphUpdateScene.Apply();
 	}
 
 	public override void DestroyMe3()

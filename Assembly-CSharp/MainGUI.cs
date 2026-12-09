@@ -1935,6 +1935,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public IEnumerator ShowStatsScreenDelayed()
 	{
+		this.HideEverything();
 		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		yield return new WaitForSeconds(1f);
 		if (this.agent.finishedLevel)
@@ -2201,6 +2202,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				this.justClosedCharacterSelect = true;
 				base.StartCoroutine(this.HideInterfaceAnim("CharacterSelect"));
+				this.gc.audioHandler.Play(this.agent, "HideInterface");
 			}
 		}
 		if (this.gc.levelType == "HomeBase")

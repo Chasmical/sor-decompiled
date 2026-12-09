@@ -471,7 +471,10 @@ public class SessionData : MonoBehaviour
 			{
 				this.endStats[playerNum].meleeUsed = true;
 			}
-			this.timeTakenTotal += gameController.stats.timeTakenTotal;
+			if (playerNum == 1)
+			{
+				this.timeTakenTotal += gameController.stats.timeTakenTotal;
+			}
 			this.syringesIdentified = gameController.syringesIdentified;
 			this.syringeReferences = gameController.syringeReferences;
 			this.syringeColorsAvailable = gameController.syringeColorsAvailable;

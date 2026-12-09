@@ -185,6 +185,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject lightReal2Prefab;
 
+	public GameObject lightReal2MedPrefab;
+
 	public GameObject lightRealFirePrefab;
 
 	public GameObject lightRobotPrefab;
@@ -992,6 +994,10 @@ public class SpawnerMain : MonoBehaviour
 		case "CloneMachine":
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SayDialogue("CloneMachineAgent");
+			if (this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.SayDialogueAfterSpawn(myAgent, "CloneMachineAgent"));
+			}
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.oma.effectsOnSpawn = true;
@@ -1001,10 +1007,20 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.inventory.AddRandWeapon();
 			myAgent.inventory.DontPlayPickupSounds(false);
 			break;
+		case "DepossessedAgent":
+			if (this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.StateIndicatorAfterSpawn(myAgent, "DizzyStars"));
+			}
+			break;
 		case "FriendPhone":
 		{
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SayDialogue("CloneMachineAgent");
+			if (this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.SayDialogueAfterSpawn(myAgent, "CloneMachineAgent"));
+			}
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.oma.effectsOnSpawn = true;
@@ -1129,6 +1145,26 @@ public class SpawnerMain : MonoBehaviour
 			break;
 		}
 		}
+	}
+
+	private IEnumerator SayDialogueAfterSpawn(Agent myAgent, string myDialogue)
+	{
+		yield return null;
+		myAgent.SayDialogue(myDialogue);
+		yield return new WaitForSeconds(1f);
+		myAgent.SayDialogue(myDialogue);
+		yield break;
+	}
+
+	private IEnumerator StateIndicatorAfterSpawn(Agent myAgent, string myStateIndicator)
+	{
+		yield return null;
+		yield return new WaitForSeconds(1f);
+		if (myAgent.dizzy)
+		{
+			this.SpawnStateIndicator(myAgent, "DizzyStars");
+		}
+		yield break;
 	}
 
 	public void SpawnEnforcer(Agent criminal, Agent causerAgent, ObjectReal spawnedFromObject, string spawnType, Vector3 alternatePos)
@@ -1283,6 +1319,11 @@ public class SpawnerMain : MonoBehaviour
 
 	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType)
 	{
+		return this.spawnObjectReal(objectPos, objectSource, objectType, string.Empty);
+	}
+
+	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType, string myDir)
+	{
 		Vector3 vector = new Vector3(objectPos.x, objectPos.y, 0f);
 		GameObject gameObject;
 		if (this.gc.objectPools)
@@ -1308,7 +1349,14 @@ public class SpawnerMain : MonoBehaviour
 		{
 			component.gameObject.layer = 8;
 		}
-		component.direction = "S";
+		if (myDir == string.Empty || myDir == null)
+		{
+			component.direction = "S";
+		}
+		else
+		{
+			component.direction = myDir;
+		}
 		TileData tileData = this.gc.tileInfo.GetTileData(objectPos);
 		component.startingChunk = tileData.chunkID;
 		Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
@@ -4629,23 +4677,31 @@ public class SpawnerMain : MonoBehaviour
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_039D;
-		case "ItemPickUpSyringeIdentified":
+			goto IL_0410;
+		case "ItemPickUpSyringe":
+			myText = this.gc.nameDB.GetName(textDB, "Item");
+			myText += this.gc.mainGUI.invInterface.AddSyringeStatusText(text);
+			if (extraText2 != string.Empty)
+			{
+				myText = myText + " (" + extraText2 + ")";
+			}
+			goto IL_0410;
+		case "ItemPickUpCocktailIdentified":
 			myText = this.gc.nameDB.GetName(textDB, "Item");
 			myText = myText + " (" + this.gc.nameDB.GetName(text, "StatusEffect") + ")";
 			if (extraText2 != string.Empty)
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_039D;
-		case "ItemPickUpSyringeUnidentified":
+			goto IL_0410;
+		case "ItemPickUpCocktailUnidentified":
 			myText = this.gc.nameDB.GetName(textDB, "Item");
 			myText += " (????)";
 			if (extraText2 != string.Empty)
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_039D;
+			goto IL_0410;
 		case "ItemPickUpKey":
 			myText = this.gc.nameDB.GetName(textDB, "Item");
 			myText = myText + " (" + this.gc.nameDB.GetName(text, "Object") + ")";
@@ -4653,33 +4709,33 @@ public class SpawnerMain : MonoBehaviour
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_039D;
+			goto IL_0410;
 		case "AddMoreTime":
 			myText = this.gc.nameDB.GetName("Time", "Interface") + " +" + myText;
-			goto IL_039D;
+			goto IL_0410;
 		case "Add2Nuggets":
 			myText = "+2 " + this.gc.nameDB.GetName("Nuggets", "Item");
-			goto IL_039D;
+			goto IL_0410;
 		case "Add3Nuggets":
 			myText = "+3 " + this.gc.nameDB.GetName("Nuggets", "Item");
-			goto IL_039D;
+			goto IL_0410;
 		case "BuffSpecial":
 			myText = this.gc.nameDB.GetName(myText, "Interface") + " +1";
-			goto IL_039D;
+			goto IL_0410;
 		case "SkillPointsUp":
 			myText = this.gc.nameDB.GetName(myText, "Interface");
 			myText = myText + " +" + extraText2;
-			goto IL_039D;
+			goto IL_0410;
 		case "SkillPointsDown":
 			myText = this.gc.nameDB.GetName(myText, "Interface");
 			myText = myText + " " + extraText2;
-			goto IL_039D;
+			goto IL_0410;
 		}
 		if (textDB != string.Empty)
 		{
 			myText = this.gc.nameDB.GetName(myText, textDB);
 		}
-		IL_039D:
+		IL_0410:
 		if ((myPlayfieldObject.isAgent || myPlayfieldObject.isItem || myPlayfieldObject.isObjectReal) && !myPlayfieldObject.onCamera)
 		{
 			flag = false;
@@ -5092,6 +5148,10 @@ public class SpawnerMain : MonoBehaviour
 			{
 				flag = false;
 			}
+			if (myIndicator == "DizzyStars")
+			{
+				flag = false;
+			}
 		}
 		else if (myIndicator == string.Empty || myIndicator == "NoAnim")
 		{
@@ -5101,6 +5161,10 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Agent agent = (Agent)myPlayfieldObject;
 			if ((agent.invisible && !agent.knockedOut && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep"))
+			{
+				flag = false;
+			}
+			if (myIndicator == "DizzyStars" && !agent.dizzy)
 			{
 				flag = false;
 			}

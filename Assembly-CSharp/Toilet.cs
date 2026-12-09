@@ -51,7 +51,7 @@ public class Toilet : ObjectReal
 		bool flag = false;
 		if (this.gc.levelType != "HomeBase")
 		{
-			if (this.interactingAgent.statusEffects.hasTrait("Diminutive") || this.interactingAgent.statusEffects.hasStatusEffect("Shrunk"))
+			if ((this.interactingAgent.statusEffects.hasTrait("Diminutive") || this.interactingAgent.statusEffects.hasStatusEffect("Shrunk")) && !this.interactingAgent.statusEffects.hasStatusEffect("Giant"))
 			{
 				this.buttons.Add("FlushYourself");
 				flag = true;
@@ -130,7 +130,7 @@ public class Toilet : ObjectReal
 
 	public void FlushYourself()
 	{
-		if (this.interactingAgent.statusEffects.hasTrait("Diminutive") || this.interactingAgent.statusEffects.hasStatusEffect("Shrunk"))
+		if ((this.interactingAgent.statusEffects.hasTrait("Diminutive") || this.interactingAgent.statusEffects.hasStatusEffect("Shrunk")) && !this.interactingAgent.statusEffects.hasStatusEffect("Giant"))
 		{
 			List<ObjectReal> list = new List<ObjectReal>();
 			float num = 0f;

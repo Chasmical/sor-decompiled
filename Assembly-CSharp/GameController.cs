@@ -738,6 +738,8 @@ public class GameController : MonoBehaviour
 
 	public bool levelTransitioning;
 
+	public bool levelJustTransitioned;
+
 	public bool offlineGameStarting;
 
 	public bool mustDoSceneChange;
@@ -3910,7 +3912,7 @@ public class GameController : MonoBehaviour
 
 	public void EnforcerAlertAttack(Agent criminal, Agent victim, float noiseDist, Vector2 noisePos)
 	{
-		if (victim.dead && !victim.justDied2)
+		if (victim.dead && !victim.justDied2 && !criminal.hasBitingAgent)
 		{
 			return;
 		}

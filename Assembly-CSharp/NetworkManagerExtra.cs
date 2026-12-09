@@ -902,6 +902,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.myCoroutineList.Add(coroutine);
 			this.myCoroutineNames.Add("DisconnectWait");
 		}
+		this.gc.playerAgent.objectMultAgent.RefreshAll();
 	}
 
 	private IEnumerator DisconnectWait(NetworkConnection conn)
@@ -1856,5 +1857,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public void OnConnected(NetworkMessage msg)
 	{
 		Debug.Log("Connected!");
+	}
+
+	public void DisconnectEveryone()
+	{
 	}
 }

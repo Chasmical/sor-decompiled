@@ -196,6 +196,10 @@ public class StatusEffectDisplay : MonoBehaviour
 		{
 			return;
 		}
+		if (this.textPieces.Count >= 12)
+		{
+			return;
+		}
 		if (myStatusEffect != null)
 		{
 			for (int i = 0; i < this.textPieces.Count; i++)

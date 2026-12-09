@@ -132,7 +132,13 @@ public class DialogueBox : MonoBehaviour
 		{
 			this.myText.text = myDialog;
 		}
-		this.gc.StopCoroutine(this.dialogueCrawlSoundCoroutine);
+		try
+		{
+			this.gc.StopCoroutine(this.dialogueCrawlSoundCoroutine);
+		}
+		catch
+		{
+		}
 		this.moveTextToEnd = false;
 		this.writingText = false;
 		this.previousTalkingAgent = this.talkingAgent;

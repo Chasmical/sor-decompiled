@@ -12,7 +12,6 @@ public class BoulderSmall : ObjectReal
 		this.customShadow = true;
 		base.fireProof = true;
 		this.lightAlpha = 64;
-		this.simpleObject = true;
 		base.cantMakeFollowersAttack = true;
 		this.noMetallicSound = true;
 	}

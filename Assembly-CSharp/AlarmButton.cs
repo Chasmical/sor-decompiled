@@ -273,6 +273,14 @@ public class AlarmButton : ObjectReal
 					this.gc.audioHandler.Play(this, "AlarmButton");
 					this.SpawnEnforcer(causerAgent, criminal);
 					this.numSpawns++;
+					if (causerAgent.localPlayer)
+					{
+						this.gc.unlocks.DoUnlock("SupercopsReplaceCops", "Challenge");
+					}
+					else if (this.gc.multiplayerMode && !causerAgent.localPlayer)
+					{
+						causerAgent.objectMult.CallRpcUnlock("SupercopsReplaceCops", "Challenge");
+					}
 					if (this.numSpawns >= 8)
 					{
 						this.MakeNonFunctional(causerAgent);
@@ -293,6 +301,10 @@ public class AlarmButton : ObjectReal
 				{
 					base.StartCoroutine(this.WaitToBecomeActive());
 					this.SpawnEnforcer(causerAgent, criminal);
+				}
+				if (!this.destroying)
+				{
+					causerAgent.usedAlarmButton = true;
 				}
 			}
 			if (criminal != null && criminal.isPlayer != 0)

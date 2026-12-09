@@ -114,150 +114,158 @@ public class SpawnerLight : Spawner
 			chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
 		}
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.5f);
+		GameObject gameObject;
+		if (this.gc.switchVersion)
+		{
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2MedPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		}
+		else
+		{
+			if (!(this.gc.lightingType == "Full") && !(this.gc.lightingType == "Med"))
+			{
+				return;
+			}
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		}
+		LightReal component = gameObject.GetComponent<LightReal>();
+		gameObject.name = string.Concat(new object[] { lightRealName, " (", component.lightRealID, ")" });
+		component.transform.SetParent(this.gc.lightsNest.transform);
+		component.startingChunk = this.startingChunk;
+		component.startingChunkReal = chunk;
+		this.gc.lightRealsAmbientList.Add(component);
+		component.curPosition = component.transform.position;
+		component.curPosX = component.curPosition.x;
+		component.curPosY = component.curPosition.y;
 		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
-			LightReal component = gameObject.GetComponent<LightReal>();
-			gameObject.name = string.Concat(new object[] { lightRealName, " (", component.lightRealID, ")" });
-			component.transform.SetParent(this.gc.lightsNest.transform);
-			component.startingChunk = this.startingChunk;
-			component.startingChunkReal = chunk;
-			this.gc.lightRealsAmbientList.Add(component);
-			component.curPosition = component.transform.position;
-			component.curPosX = component.curPosition.x;
-			component.curPosY = component.curPosition.y;
-			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+			LightSprite componentInChildren = component.GetComponentInChildren<LightSprite>();
+			if (this.lightSize == 0)
 			{
-				LightSprite componentInChildren = component.GetComponentInChildren<LightSprite>();
-				if (this.lightSize == 0)
+				this.lightSize = 2;
+			}
+			component.lightSize = this.lightSize;
+			switch (lightRealName)
+			{
+			case "DefaultLight":
+				component.lightReal2Color = this.defaultColor;
+				break;
+			case "RedLight":
+				component.lightReal2Color = this.redColor;
+				break;
+			case "WhiteLight":
+				component.lightReal2Color = this.whiteColor;
+				break;
+			case "PinkLight":
+				component.lightReal2Color = this.pinkColor;
+				break;
+			case "PinkWhiteLight":
+				component.lightReal2Color = this.pinkWhiteColor;
+				break;
+			case "BlueLight":
+				component.lightReal2Color = this.blueColor;
+				break;
+			case "PurpleLight":
+				component.lightReal2Color = this.purpleColor;
+				break;
+			case "CyanLight":
+				component.lightReal2Color = this.cyanColor;
+				break;
+			case "GreenLight":
+				component.lightReal2Color = this.greenColor;
+				break;
+			case "CyanGreenLight":
+				component.lightReal2Color = this.cyanGreenColor;
+				break;
+			case "LabLight":
+				component.lightReal2Color = this.labColor;
+				break;
+			case "HomeLight":
+				if (this.gc.levelTheme == 4)
 				{
-					this.lightSize = 2;
+					component.lightReal2Color = this.homeColorUptown;
 				}
-				component.lightSize = this.lightSize;
-				switch (lightRealName)
+				else if (this.gc.levelTheme == 5)
 				{
-				case "DefaultLight":
-					component.lightReal2Color = this.defaultColor;
-					break;
-				case "RedLight":
-					component.lightReal2Color = this.redColor;
-					break;
-				case "WhiteLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "PinkLight":
-					component.lightReal2Color = this.pinkColor;
-					break;
-				case "PinkWhiteLight":
-					component.lightReal2Color = this.pinkWhiteColor;
-					break;
-				case "BlueLight":
-					component.lightReal2Color = this.blueColor;
-					break;
-				case "PurpleLight":
-					component.lightReal2Color = this.purpleColor;
-					break;
-				case "CyanLight":
-					component.lightReal2Color = this.cyanColor;
-					break;
-				case "GreenLight":
-					component.lightReal2Color = this.greenColor;
-					break;
-				case "CyanGreenLight":
-					component.lightReal2Color = this.cyanGreenColor;
-					break;
-				case "LabLight":
-					component.lightReal2Color = this.labColor;
-					break;
-				case "HomeLight":
-					if (this.gc.levelTheme == 4)
-					{
-						component.lightReal2Color = this.homeColorUptown;
-					}
-					else if (this.gc.levelTheme == 5)
-					{
-						component.lightReal2Color = this.homeColorMayorVillage;
-					}
-					else
-					{
-						component.lightReal2Color = this.homeColor;
-					}
-					break;
-				case "KitchenLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "OfficeLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "HospitalLight":
-					if (this.gc.levelTheme == 5)
-					{
-						component.lightReal2Color = this.homeColorMayorVillage;
-					}
-					else
-					{
-						component.lightReal2Color = this.whiteColor;
-					}
-					break;
-				case "BankLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "GraveyardLight":
-					component.lightReal2Color = this.cyanColor;
-					break;
-				case "FarmLight":
+					component.lightReal2Color = this.homeColorMayorVillage;
+				}
+				else
+				{
 					component.lightReal2Color = this.homeColor;
-					component.fancyLight.Sprite = component.pointLightSpecial;
-					break;
-				case "PoolLight":
-					if (this.gc.levelTheme == 5)
-					{
-						component.lightReal2Color = this.poolColorLighter;
-					}
-					else
-					{
-						component.lightReal2Color = this.poolColor;
-					}
-					break;
-				case "ZooLight":
-					component.lightReal2Color = this.zooColor;
-					break;
-				case "PrivateClubLight":
-					component.lightReal2Color = this.privateClubColor;
-					break;
-				case "LightBlueLight":
-					if (this.gc.levelTheme == 5)
-					{
-						component.lightReal2Color = this.lightBlueColorMayorVillage;
-					}
-					else
-					{
-						component.lightReal2Color = this.lightBlueColor;
-					}
-					break;
-				case "FireStationLight":
-					component.lightReal2Color = this.fireStationColor;
-					break;
-				case "ArenaRingLight":
-					component.lightReal2Color = this.arenaRingColor;
-					break;
-				case "LakeLight":
-					component.lightReal2Color = this.lakeColor;
-					break;
-				case "MallLight":
-					component.lightReal2Color = this.mallColor;
-					break;
-				case "TVStationLight":
-					component.lightReal2Color = this.mallColor;
-					break;
 				}
+				break;
+			case "KitchenLight":
+				component.lightReal2Color = this.whiteColor;
+				break;
+			case "OfficeLight":
+				component.lightReal2Color = this.whiteColor;
+				break;
+			case "HospitalLight":
+				if (this.gc.levelTheme == 5)
+				{
+					component.lightReal2Color = this.homeColorMayorVillage;
+				}
+				else
+				{
+					component.lightReal2Color = this.whiteColor;
+				}
+				break;
+			case "BankLight":
+				component.lightReal2Color = this.whiteColor;
+				break;
+			case "GraveyardLight":
+				component.lightReal2Color = this.cyanColor;
+				break;
+			case "FarmLight":
+				component.lightReal2Color = this.homeColor;
+				component.fancyLight.Sprite = component.pointLightSpecial;
+				break;
+			case "PoolLight":
+				if (this.gc.levelTheme == 5)
+				{
+					component.lightReal2Color = this.poolColorLighter;
+				}
+				else
+				{
+					component.lightReal2Color = this.poolColor;
+				}
+				break;
+			case "ZooLight":
+				component.lightReal2Color = this.zooColor;
+				break;
+			case "PrivateClubLight":
+				component.lightReal2Color = this.privateClubColor;
+				break;
+			case "LightBlueLight":
+				if (this.gc.levelTheme == 5)
+				{
+					component.lightReal2Color = this.lightBlueColorMayorVillage;
+				}
+				else
+				{
+					component.lightReal2Color = this.lightBlueColor;
+				}
+				break;
+			case "FireStationLight":
+				component.lightReal2Color = this.fireStationColor;
+				break;
+			case "ArenaRingLight":
+				component.lightReal2Color = this.arenaRingColor;
+				break;
+			case "LakeLight":
+				component.lightReal2Color = this.lakeColor;
+				break;
+			case "MallLight":
+				component.lightReal2Color = this.mallColor;
+				break;
+			case "TVStationLight":
+				component.lightReal2Color = this.mallColor;
+				break;
 			}
-			if (this.gc.multiplayerMode)
-			{
-			}
-			this.spawned = true;
-			global::UnityEngine.Object.Destroy(base.gameObject);
-			return;
 		}
+		if (this.gc.multiplayerMode)
+		{
+		}
+		this.spawned = true;
+		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 }

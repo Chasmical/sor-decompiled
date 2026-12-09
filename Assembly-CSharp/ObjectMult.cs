@@ -1040,6 +1040,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.oma.previousShirtless = false;
 		this.oma.pantsless = false;
 		this.oma.previousPantsless = false;
+		this.oma.offeredDrink = false;
 	}
 
 	public NetworkInstanceId IsFromClient()
@@ -6409,6 +6410,10 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.dead = false;
 			this.agent.bodyVanished = false;
 			this.agent.resurrect = false;
+			if (!this.gc.serverPlayer)
+			{
+				this.agent.networkTransform.enabled = true;
+			}
 			this.agent.knockedOutTime = 0f;
 			this.agent.deadTime = 0f;
 			this.agent.gun.enabled = true;
@@ -9617,56 +9622,65 @@ public class ObjectMult : ObjectMultPlayfield
 		quest.questTargetName3 = questTargetName3;
 		quest.chunkTarget = chunkTarget;
 		quest.chosenChunkID = chosenChunkID;
+		base.StartCoroutine(this.GotAllQuestsWait(targetConnection, totalNumQuests, questType, questGiverID, questEnderID, questTarget1ID, questTarget2ID, questTarget3ID, questTargetName1, questTargetName2, questTargetName3, startingItemName, rewardItemName, targetItemName, questSlotNum, startingItemCount, rewardItemCount, chunkTarget, chosenChunkID, triggerPoint, extraVar, quest));
+	}
+
+	private IEnumerator GotAllQuestsWait(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID, int triggerPoint, int extraVar, Quest newQuest)
+	{
+		while (!this.gc.loadLevel.allChunksFilled)
+		{
+			yield return null;
+		}
 		for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)
 		{
 			if (this.gc.loadLevel.levelChunks[i].chunkID == chosenChunkID)
 			{
-				quest.chosenChunk = this.gc.loadLevel.levelChunks[i];
+				newQuest.chosenChunk = this.gc.loadLevel.levelChunks[i];
 			}
 		}
 		if (questGiverID == NetworkInstanceId.Invalid)
 		{
-			this.retrievedQuestGiver[quest.questNum] = true;
+			this.retrievedQuestGiver[newQuest.questNum] = true;
 		}
 		if (questEnderID == NetworkInstanceId.Invalid)
 		{
-			this.retrievedQuestEnder[quest.questNum] = true;
+			this.retrievedQuestEnder[newQuest.questNum] = true;
 		}
 		if (questTarget1ID == NetworkInstanceId.Invalid)
 		{
-			this.retrievedQuestTarget1[quest.questNum] = true;
+			this.retrievedQuestTarget1[newQuest.questNum] = true;
 		}
 		if (questTarget2ID == NetworkInstanceId.Invalid)
 		{
-			this.retrievedQuestTarget2[quest.questNum] = true;
+			this.retrievedQuestTarget2[newQuest.questNum] = true;
 		}
 		if (questTarget3ID == NetworkInstanceId.Invalid)
 		{
-			this.retrievedQuestTarget3[quest.questNum] = true;
+			this.retrievedQuestTarget3[newQuest.questNum] = true;
 		}
 		if (questGiverID != NetworkInstanceId.Invalid)
 		{
-			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questGiverID, "QuestGiver", quest));
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questGiverID, "QuestGiver", newQuest));
 		}
 		if (questEnderID != NetworkInstanceId.Invalid)
 		{
-			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questEnderID, "QuestEnder", quest));
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questEnderID, "QuestEnder", newQuest));
 		}
 		if (questTarget1ID != NetworkInstanceId.Invalid)
 		{
-			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget1ID, "QuestTarget1", quest));
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget1ID, "QuestTarget1", newQuest));
 		}
 		if (questTarget2ID != NetworkInstanceId.Invalid)
 		{
-			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget2ID, "QuestTarget2", quest));
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget2ID, "QuestTarget2", newQuest));
 		}
 		if (questTarget3ID != NetworkInstanceId.Invalid)
 		{
-			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget3ID, "QuestTarget3", quest));
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget3ID, "QuestTarget3", newQuest));
 		}
 		if (questType == "FindBombs")
 		{
-			quest.discovered = true;
+			newQuest.discovered = true;
 		}
 		if (startingItemName != string.Empty && startingItemName != null)
 		{
@@ -9674,8 +9688,8 @@ public class ObjectMult : ObjectMultPlayfield
 			invItem.invItemName = startingItemName;
 			invItem.SetupDetails(false);
 			invItem.invItemCount = startingItemCount;
-			quest.startingItem1 = invItem;
-			quest.startingItem1Sprite = this.gr.itemDic[startingItemName];
+			newQuest.startingItem1 = invItem;
+			newQuest.startingItem1Sprite = this.gr.itemDic[startingItemName];
 		}
 		if (rewardItemName != string.Empty && rewardItemName != null)
 		{
@@ -9683,28 +9697,29 @@ public class ObjectMult : ObjectMultPlayfield
 			invItem2.invItemName = rewardItemName;
 			invItem2.SetupDetails(false);
 			invItem2.invItemCount = rewardItemCount;
-			quest.reward1 = invItem2;
-			quest.reward1Sprite = this.gr.itemDic[rewardItemName];
+			newQuest.reward1 = invItem2;
+			newQuest.reward1Sprite = this.gr.itemDic[rewardItemName];
 		}
 		if (targetItemName != string.Empty && targetItemName != null)
 		{
 			InvItem invItem3 = new InvItem();
 			invItem3.invItemName = targetItemName;
 			invItem3.SetupDetails(false);
-			quest.targetItem = invItem3;
-			quest.targetItemSprite = this.gr.itemDic[targetItemName];
+			newQuest.targetItem = invItem3;
+			newQuest.targetItemSprite = this.gr.itemDic[targetItemName];
 		}
-		if (questSlotNum != 3 || quest.questStatus != "NotAccepted")
+		if (questSlotNum != 3 || newQuest.questStatus != "NotAccepted")
 		{
-			this.agent.mainGUI.questSheetScript.questSlot[questSlotNum].myQuest = quest;
+			this.agent.mainGUI.questSheetScript.questSlot[questSlotNum].myQuest = newQuest;
 		}
-		if (questSlotNum != 3 && quest.questStatus == "NotAccepted")
+		if (questSlotNum != 3 && newQuest.questStatus == "NotAccepted")
 		{
-			quest.questStatus = "Accepted";
+			newQuest.questStatus = "Accepted";
 		}
-		quest.questSlot = this.agent.mainGUI.questSheetScript.questSlot[questSlotNum];
-		quest.triggerPoint = triggerPoint;
-		quest.extraVar = extraVar;
+		newQuest.questSlot = this.agent.mainGUI.questSheetScript.questSlot[questSlotNum];
+		newQuest.triggerPoint = triggerPoint;
+		newQuest.extraVar = extraVar;
+		yield break;
 	}
 
 	private IEnumerator RetrieveQuestsWaitForObject(NetworkInstanceId objectID, string purpose, Quest newQuest)
@@ -10109,12 +10124,19 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcUnlockProgressAll(string unlockName, string unlockType)
 	{
-		if (!this.gc.serverPlayer && unlockName == "GangbangerB" && unlockType == "Agent")
+		if (!this.gc.serverPlayer)
 		{
-			this.gc.sessionData.gangbangersKilled++;
-			if (this.gc.sessionData.gangbangersKilled >= this.gc.unlocks.gangbangerUnlockAmount)
+			if (unlockName == "GangbangerB" && unlockType == "Agent")
 			{
-				this.gc.unlocks.DoUnlock("GangbangerB", "Agent");
+				this.gc.sessionData.gangbangersKilled++;
+				if (this.gc.sessionData.gangbangersKilled >= this.gc.unlocks.gangbangerUnlockAmount)
+				{
+					this.gc.unlocks.DoUnlock("GangbangerB", "Agent");
+				}
+			}
+			else if (unlockName == "ManyWerewolf" && unlockType == "Challenge")
+			{
+				this.gc.unlocks.DoUnlockProgress("ManyWerewolf", "Challenge", 1);
 			}
 		}
 	}
@@ -10385,7 +10407,7 @@ public class ObjectMult : ObjectMultPlayfield
 					everyoneFinished = false;
 				}
 			}
-			if (this.gc.playerAgent.finishedLevel && !this.startedWaitForEveryoneToFinishLevelTimeout)
+			if (this.gc.playerAgent.finishedLevel && !this.startedWaitForEveryoneToFinishLevelTimeout && this.gc.ending.endingState == 0)
 			{
 				this.WaitForEveryoneToFinishLevelTimeout(true);
 			}
@@ -10517,20 +10539,14 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				yield return null;
 			}
-			if (this.gc.ending.endingState == 0)
-			{
-				this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout2", "Interface"));
-			}
+			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout2", "Interface"));
 			yield return new WaitForSeconds(15f);
 		}
 		while (this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Count > 0)
 		{
 			yield return null;
 		}
-		if (this.gc.ending.endingState == 0)
-		{
-			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout3", "Interface"));
-		}
+		this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout3", "Interface"));
 		yield return new WaitForSeconds(15f);
 		while (this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Count > 0)
 		{

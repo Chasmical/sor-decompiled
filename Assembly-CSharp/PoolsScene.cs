@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -714,6 +715,7 @@ public class PoolsScene : MonoBehaviour
 			break;
 		}
 		gameObject2.SetActive(true);
+		gameObject2.GetComponent<GraphUpdateScene>().Apply();
 		this.wallIterator[num]++;
 		return gameObject2;
 	}
@@ -725,6 +727,7 @@ public class PoolsScene : MonoBehaviour
 		{
 			for (int j = 0; j < this.wallIterator[i]; j++)
 			{
+				this.wallList[i][j].GetComponent<GraphUpdateScene>().Apply();
 				this.wallList[i][j].SetActive(false);
 				if (!this.gc.consoleVersion && !this.NLWalls)
 				{
@@ -920,6 +923,16 @@ public class PoolsScene : MonoBehaviour
 	{
 		try
 		{
+			try
+			{
+				if (myObjectReal.graphUpdateScene.enabled)
+				{
+					myObjectReal.graphUpdateScene.Apply();
+				}
+			}
+			catch
+			{
+			}
 			myObjectReal.go.SetActive(false);
 		}
 		catch

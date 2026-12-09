@@ -6,15 +6,15 @@ using UnityEngine;
 
 public class Train : ObjectReal
 {
-	private string movementDirection;
+	public string movementDirection;
 
 	public bool agentsCanMove;
 
-	private GameObject myBlocker;
+	public GameObject myBlocker;
 
-	private Vector3 pathingHelperOriginalPos;
+	public Vector3 pathingHelperOriginalPos;
 
-	private Vector3 dangerHelperOriginalPos;
+	public Vector3 dangerHelperOriginalPos;
 
 	public static List<Agent> recentlyHitAgents;
 
@@ -502,6 +502,10 @@ public class Train : ObjectReal
 			if (this.tr.position.x >= 115.2f)
 			{
 				this.tr.position = this.originalPosition;
+				if (this.gc.serverPlayer && this.gc.multiplayerMode)
+				{
+					this.RecalibratePosition();
+				}
 				if (this.fire != null)
 				{
 					this.fire.DestroyMe();
@@ -511,6 +515,10 @@ public class Train : ObjectReal
 		else if (this.movementDirection == "W" && this.tr.position.x <= -12.799999f)
 		{
 			this.tr.position = this.originalPosition;
+			if (this.gc.serverPlayer && this.gc.multiplayerMode)
+			{
+				this.RecalibratePosition();
+			}
 			if (this.fire != null)
 			{
 				this.fire.DestroyMe();

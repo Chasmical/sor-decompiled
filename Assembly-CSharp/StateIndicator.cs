@@ -196,6 +196,10 @@ public class StateIndicator : MonoBehaviour
 				return;
 			}
 		}
+		if (myAnim != "NoAnim" && myAnim != string.Empty && !base.gameObject.activeSelf)
+		{
+			base.gameObject.SetActive(true);
+		}
 		this.useDizzyStars = false;
 		switch (myAnim)
 		{

@@ -188,6 +188,10 @@ public class Television : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
+			if (!this.objectSprite.go.activeSelf)
+			{
+				this.objectSprite.go.SetActive(true);
+			}
 			bool flag = false;
 			if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)
 			{

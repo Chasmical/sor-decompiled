@@ -610,7 +610,7 @@ public class MeleeHitbox : MonoBehaviour
 								otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
 							}
 						}
-						if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
+						if (otherAgent.isPlayer != 0 && otherAgent.localPlayer && !this.gc.serverPlayer)
 						{
 							otherAgent.objectMult.CallCmdTakeItemFromPlayerFail(this.myMelee.agent.objectNetID);
 						}
@@ -642,11 +642,25 @@ public class MeleeHitbox : MonoBehaviour
 		}
 		else if (meleeType == "ChloroformHankieFail")
 		{
+			this.gc.tileInfo.DirtyWalls();
+			if (otherAgent.pathing != 0)
+			{
+				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
+				otherAgent.finalDestObject = this.myMelee.agent;
+			}
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
 			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
+			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
 		}
 		else if (meleeType == "StealingGloveFail")
 		{
+			this.gc.tileInfo.DirtyWalls();
+			if (otherAgent.pathing != 0)
+			{
+				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
+				otherAgent.finalDestObject = this.myMelee.agent;
+			}
+			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
 			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
 		}
@@ -1072,7 +1086,10 @@ public class MeleeHitbox : MonoBehaviour
 						component2.TouchMe(this.myMelee.agent);
 					}
 					component2.thrower = this.myMelee.agent;
-					component2.StartCoroutine(component2.HitCauserCoroutine(this.myMelee.agent));
+					if (component2.go.activeSelf)
+					{
+						component2.StartCoroutine(component2.HitCauserCoroutine(this.myMelee.agent));
+					}
 					if (this.gc.serverPlayer && !this.myMelee.successfullySleepKilled && !this.myMelee.agent.statusEffects.hasTrait("HitObjectsNoNoise"))
 					{
 						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);

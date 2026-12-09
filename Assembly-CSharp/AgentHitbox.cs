@@ -1358,7 +1358,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 		{
-			if (agentName == "Gorilla" || (agentName != "Zombie" && ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))))
+			if (agentName == "Gorilla" || (agentName != "Zombie" && ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))))
 			{
 				this.skinColorChoice = "GorillaSkin";
 			}
@@ -1556,7 +1556,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 			{
-				if ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))
+				if ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))
 				{
 					this.hairType = "GorillaHead";
 				}
@@ -2551,7 +2551,10 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 			{
 				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
-				this.arm2WB.color = Color.white;
+				if (!this.agent.rogueVisionInvisible)
+				{
+					this.arm2WB.color = Color.white;
+				}
 				flag = true;
 			}
 			if (!flag)
@@ -2662,7 +2665,10 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 			{
 				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
-				this.arm2WB.color = Color.white;
+				if (!this.agent.rogueVisionInvisible)
+				{
+					this.arm2WB.color = Color.white;
+				}
 				flag2 = true;
 			}
 			if (!flag2)
@@ -2746,7 +2752,10 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 			{
 				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
-				this.arm2WB.color = Color.white;
+				if (!this.agent.rogueVisionInvisible)
+				{
+					this.arm2WB.color = Color.white;
+				}
 				flag3 = true;
 			}
 			if (!flag3)
@@ -2826,7 +2835,10 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 			{
 				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
-				this.arm2WB.color = Color.white;
+				if (!this.agent.rogueVisionInvisible)
+				{
+					this.arm2WB.color = Color.white;
+				}
 				flag4 = true;
 			}
 			if (!flag4)

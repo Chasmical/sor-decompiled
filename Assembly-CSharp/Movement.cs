@@ -1659,7 +1659,23 @@ public class Movement : MonoBehaviour
 			this.agent.go.layer = 20;
 			this.agent.wallDestroyDetector.DisableIfPossible();
 			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector());
+			base.StartCoroutine(this.StopChargingFailSafe());
 		}
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.agent.isPlayer - 1);
+		}
+	}
+
+	private IEnumerator StopChargingFailSafe()
+	{
+		yield return new WaitForSeconds(1f);
+		if (!this.agent.chargingForward)
+		{
+			this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.agent.isPlayer - 1);
+		}
+		this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.agent.isPlayer - 1);
+		yield break;
 	}
 
 	public void DizzyMovement()

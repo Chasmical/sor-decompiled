@@ -37,6 +37,9 @@
     <Reference Include="Assembly-CSharp-firstpass">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath>
     </Reference>
+    <Reference Include="AstarPathfindingProject">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\AstarPathfindingProject.dll</HintPath>
+    </Reference>
     <Reference Include="cInput">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\cInput.dll</HintPath>
     </Reference>
@@ -45,9 +48,6 @@
     </Reference>
     <Reference Include="Open.Nat">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Open.Nat.dll</HintPath>
-    </Reference>
-    <Reference Include="Pathfinding.Ionic.Zip.Reduced">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Pathfinding.Ionic.Zip.Reduced.dll</HintPath>
     </Reference>
     <Reference Include="Rewired_Core">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Rewired_Core.dll</HintPath>
@@ -135,8 +135,6 @@
     <Compile Include="AgentInteractions.cs" />
     <Compile Include="AgentMouseBox.cs" />
     <Compile Include="AgentSecurityBeams.cs" />
-    <Compile Include="AILerp.cs" />
-    <Compile Include="AIPath.cs" />
     <Compile Include="AirConditioner.cs" />
     <Compile Include="AlarmButton.cs" />
     <Compile Include="AlienFX.cs" />
@@ -148,7 +146,6 @@
     <Compile Include="ArcadeGame.cs" />
     <Compile Include="ArcadeGUI.cs" />
     <Compile Include="Ash.cs" />
-    <Compile Include="AstarPath.cs" />
     <Compile Include="Asteroid.cs" />
     <Compile Include="AsteroidBullet.cs" />
     <Compile Include="AsteroidPlayer.cs" />
@@ -174,7 +171,6 @@
     <Compile Include="BigImage.cs" />
     <Compile Include="BigMessage.cs" />
     <Compile Include="Billboard.cs" />
-    <Compile Include="BlockManager.cs" />
     <Compile Include="BombFalling.cs" />
     <Compile Include="borderType.cs" />
     <Compile Include="Boulder.cs" />
@@ -529,143 +525,6 @@
     <Compile Include="OverHoleProtector.cs" />
     <Compile Include="ParticleEffect.cs" />
     <Compile Include="PathfindingAI.cs" />
-    <Compile Include="Pathfinding\ABPath.cs" />
-    <Compile Include="Pathfinding\AIBase.cs" />
-    <Compile Include="Pathfinding\AlternativePath.cs" />
-    <Compile Include="Pathfinding\AnimationLink.cs" />
-    <Compile Include="Pathfinding\AstarColor.cs" />
-    <Compile Include="Pathfinding\AstarData.cs" />
-    <Compile Include="Pathfinding\AstarDebugger.cs" />
-    <Compile Include="Pathfinding\AstarEnumFlagAttribute.cs" />
-    <Compile Include="Pathfinding\AstarMath.cs" />
-    <Compile Include="Pathfinding\AstarProfiler.cs" />
-    <Compile Include="Pathfinding\AstarSplines.cs" />
-    <Compile Include="Pathfinding\AstarWorkItem.cs" />
-    <Compile Include="Pathfinding\BBTree.cs" />
-    <Compile Include="Pathfinding\BinaryHeap.cs" />
-    <Compile Include="Pathfinding\ColliderType.cs" />
-    <Compile Include="Pathfinding\Connection.cs" />
-    <Compile Include="Pathfinding\DynamicGridObstacle.cs" />
-    <Compile Include="Pathfinding\EuclideanEmbedding.cs" />
-    <Compile Include="Pathfinding\Examples\AstarSmoothFollow2.cs" />
-    <Compile Include="Pathfinding\Examples\DoorController.cs" />
-    <Compile Include="Pathfinding\Examples\MineBotAI.cs" />
-    <Compile Include="Pathfinding\Examples\ObjectPlacer.cs" />
-    <Compile Include="Pathfinding\Examples\ProceduralWorld.cs" />
-    <Compile Include="Pathfinding\Funnel.cs" />
-    <Compile Include="Pathfinding\FunnelModifier.cs" />
-    <Compile Include="Pathfinding\GraphCollision.cs" />
-    <Compile Include="Pathfinding\GraphDebugMode.cs" />
-    <Compile Include="Pathfinding\GraphEditorBase.cs" />
-    <Compile Include="Pathfinding\GraphHitInfo.cs" />
-    <Compile Include="Pathfinding\GraphModifier.cs" />
-    <Compile Include="Pathfinding\GraphNode.cs" />
-    <Compile Include="Pathfinding\GraphUpdateObject.cs" />
-    <Compile Include="Pathfinding\GraphUpdateProcessor.cs" />
-    <Compile Include="Pathfinding\GraphUpdateScene.cs" />
-    <Compile Include="Pathfinding\GraphUpdateShape.cs" />
-    <Compile Include="Pathfinding\GraphUpdateThreading.cs" />
-    <Compile Include="Pathfinding\GraphUpdateUtilities.cs" />
-    <Compile Include="Pathfinding\GridGraph.cs" />
-    <Compile Include="Pathfinding\GridNode.cs" />
-    <Compile Include="Pathfinding\GridNodeBase.cs" />
-    <Compile Include="Pathfinding\Heuristic.cs" />
-    <Compile Include="Pathfinding\HeuristicOptimizationMode.cs" />
-    <Compile Include="Pathfinding\INavmesh.cs" />
-    <Compile Include="Pathfinding\INavmeshHolder.cs" />
-    <Compile Include="Pathfinding\Int2.cs" />
-    <Compile Include="Pathfinding\Int3.cs" />
-    <Compile Include="Pathfinding\IntRect.cs" />
-    <Compile Include="Pathfinding\IPathInternals.cs" />
-    <Compile Include="Pathfinding\IPathModifier.cs" />
-    <Compile Include="Pathfinding\IRaycastableGraph.cs" />
-    <Compile Include="Pathfinding\ITransformedGraph.cs" />
-    <Compile Include="Pathfinding\ITraversalProvider.cs" />
-    <Compile Include="Pathfinding\IUpdatableGraph.cs" />
-    <Compile Include="Pathfinding\IWorkItemContext.cs" />
-    <Compile Include="Pathfinding\Legacy\LegacyAIPath.cs" />
-    <Compile Include="Pathfinding\MeshNode.cs" />
-    <Compile Include="Pathfinding\MonoModifier.cs" />
-    <Compile Include="Pathfinding\NavGraph.cs" />
-    <Compile Include="Pathfinding\NavmeshBase.cs" />
-    <Compile Include="Pathfinding\NavMeshGraph.cs" />
-    <Compile Include="Pathfinding\NavmeshTile.cs" />
-    <Compile Include="Pathfinding\NNConstraint.cs" />
-    <Compile Include="Pathfinding\NNInfo.cs" />
-    <Compile Include="Pathfinding\NNInfoInternal.cs" />
-    <Compile Include="Pathfinding\NodeLink.cs" />
-    <Compile Include="Pathfinding\NodeLink2.cs" />
-    <Compile Include="Pathfinding\NodeLink3.cs" />
-    <Compile Include="Pathfinding\NodeLink3Node.cs" />
-    <Compile Include="Pathfinding\NumNeighbours.cs" />
-    <Compile Include="Pathfinding\ObjImporter.cs" />
-    <Compile Include="Pathfinding\OnGraphDelegate.cs" />
-    <Compile Include="Pathfinding\OnPathDelegate.cs" />
-    <Compile Include="Pathfinding\OnScanDelegate.cs" />
-    <Compile Include="Pathfinding\OnScanStatus.cs" />
-    <Compile Include="Pathfinding\Path.cs" />
-    <Compile Include="Pathfinding\PathCompleteState.cs" />
-    <Compile Include="Pathfinding\PathHandler.cs" />
-    <Compile Include="Pathfinding\PathLog.cs" />
-    <Compile Include="Pathfinding\PathModifier.cs" />
-    <Compile Include="Pathfinding\PathNNConstraint.cs" />
-    <Compile Include="Pathfinding\PathNode.cs" />
-    <Compile Include="Pathfinding\PathPool.2.cs" />
-    <Compile Include="Pathfinding\PathPool.cs" />
-    <Compile Include="Pathfinding\PathProcessor.cs" />
-    <Compile Include="Pathfinding\PathReturnQueue.cs" />
-    <Compile Include="Pathfinding\PathState.cs" />
-    <Compile Include="Pathfinding\PathThreadInfo.cs" />
-    <Compile Include="Pathfinding\PathUtilities.cs" />
-    <Compile Include="Pathfinding\PointGraph.cs" />
-    <Compile Include="Pathfinding\PointKDTree.cs" />
-    <Compile Include="Pathfinding\PointNode.cs" />
-    <Compile Include="Pathfinding\Polygon.cs" />
-    <Compile Include="Pathfinding\Profile.cs" />
-    <Compile Include="Pathfinding\Progress.cs" />
-    <Compile Include="Pathfinding\RaycastModifier.cs" />
-    <Compile Include="Pathfinding\RayDirection.cs" />
-    <Compile Include="Pathfinding\RelevantGraphSurface.cs" />
-    <Compile Include="Pathfinding\Serialization\AstarSerializer.cs" />
-    <Compile Include="Pathfinding\Serialization\GraphMeta.cs" />
-    <Compile Include="Pathfinding\Serialization\GraphSerializationContext.cs" />
-    <Compile Include="Pathfinding\Serialization\JsonMemberAttribute.cs" />
-    <Compile Include="Pathfinding\Serialization\JsonOptInAttribute.cs" />
-    <Compile Include="Pathfinding\Serialization\SerializeSettings.cs" />
-    <Compile Include="Pathfinding\Serialization\TinyJsonDeserializer.cs" />
-    <Compile Include="Pathfinding\Serialization\TinyJsonSerializer.cs" />
-    <Compile Include="Pathfinding\SimpleSmoothModifier.cs" />
-    <Compile Include="Pathfinding\StartEndModifier.cs" />
-    <Compile Include="Pathfinding\TagMask.cs" />
-    <Compile Include="Pathfinding\TargetMover.cs" />
-    <Compile Include="Pathfinding\ThreadControlQueue.cs" />
-    <Compile Include="Pathfinding\ThreadCount.cs" />
-    <Compile Include="Pathfinding\TriangleMeshNode.cs" />
-    <Compile Include="Pathfinding\UnityReferenceHelper.cs" />
-    <Compile Include="Pathfinding\Util\ArrayPool.cs" />
-    <Compile Include="Pathfinding\Util\ArrayPoolExtensions.cs" />
-    <Compile Include="Pathfinding\Util\Checksum.cs" />
-    <Compile Include="Pathfinding\Util\Draw.cs" />
-    <Compile Include="Pathfinding\Util\GraphGizmoHelper.cs" />
-    <Compile Include="Pathfinding\Util\GraphTransform.cs" />
-    <Compile Include="Pathfinding\Util\GridLookup.cs" />
-    <Compile Include="Pathfinding\Util\Guid.cs" />
-    <Compile Include="Pathfinding\Util\IAstarPooledObject.cs" />
-    <Compile Include="Pathfinding\Util\IMovementPlane.cs" />
-    <Compile Include="Pathfinding\Util\ITransform.cs" />
-    <Compile Include="Pathfinding\Util\ListPool.cs" />
-    <Compile Include="Pathfinding\Util\LockFreeStack.cs" />
-    <Compile Include="Pathfinding\Util\Memory.cs" />
-    <Compile Include="Pathfinding\Util\MovementUtilities.cs" />
-    <Compile Include="Pathfinding\Util\ObjectPool.cs" />
-    <Compile Include="Pathfinding\Util\ObjectPoolSimple.cs" />
-    <Compile Include="Pathfinding\Util\PathInterpolator.cs" />
-    <Compile Include="Pathfinding\Util\RetainedGizmos.cs" />
-    <Compile Include="Pathfinding\Util\StackPool.cs" />
-    <Compile Include="Pathfinding\VectorMath.cs" />
-    <Compile Include="Pathfinding\VersionedMonoBehaviour.cs" />
-    <Compile Include="Pathfinding\WindowsStore\WindowsStoreCompatibility.cs" />
-    <Compile Include="Pathfinding\WorkItemProcessor.cs" />
     <Compile Include="PatrolPoint.cs" />
     <Compile Include="PatrolPointInterest.cs" />
     <Compile Include="PauseFreeCamera.cs" />
@@ -684,7 +543,6 @@
     <Compile Include="PoolTable.cs" />
     <Compile Include="PowerBox.cs" />
     <Compile Include="PrisonBroken.cs" />
-    <Compile Include="ProceduralGridMover.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ProTip.cs" />
     <Compile Include="PS4Functions.cs" />
@@ -800,7 +658,6 @@
     <Compile Include="ScrollingMenu.cs" />
     <Compile Include="SecurityBot.cs" />
     <Compile Include="SecurityCam.cs" />
-    <Compile Include="Seeker.cs" />
     <Compile Include="SelectableHelper.cs" />
     <Compile Include="SendResult.cs" />
     <Compile Include="SessionData.cs" />
@@ -816,7 +673,6 @@
     <Compile Include="Shelf.cs" />
     <Compile Include="Sign.cs" />
     <Compile Include="SimpleAnimation.cs" />
-    <Compile Include="SingleNodeBlocker.cs" />
     <Compile Include="SkillBar.cs" />
     <Compile Include="SkillBarDynamicText.cs" />
     <Compile Include="SkillPoints.cs" />
@@ -1005,7 +861,6 @@
     <Compile Include="TrashCan.cs" />
     <Compile Include="Tree.cs" />
     <Compile Include="Tube.cs" />
-    <Compile Include="TurnBasedAI.cs" />
     <Compile Include="Turntables.cs" />
     <Compile Include="Turret.cs" />
     <Compile Include="Tutorial.cs" />

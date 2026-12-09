@@ -1307,6 +1307,8 @@ public class TileInfo : MonoBehaviour
 						SpriteRenderer component = collider2D4.transform.Find("LightObstacle").GetComponent<SpriteRenderer>();
 						component.sprite = this.LightObstacleNearDoor;
 						component.transform.localPosition = new Vector3(component.transform.localPosition.x, 0.4f, component.transform.localPosition.z);
+						component.gameObject.SetActive(false);
+						component.gameObject.SetActive(true);
 					}
 					catch
 					{
@@ -2832,7 +2834,7 @@ public class TileInfo : MonoBehaviour
 		{
 			flag = false;
 		}
-		else if (tileData.hole)
+		else if (tileData.hole || tileData.tracks)
 		{
 			flag = false;
 		}
@@ -4983,16 +4985,14 @@ public class TileInfo : MonoBehaviour
 		}
 		if (addMineCart)
 		{
-			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart");
+			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart", myDir);
 			MineCart mineCart = (MineCart)objectReal;
-			mineCart.direction = myDir;
 			this.gc.spawnerMain.SpawnDanger(objectReal, "Tracks", "TrackSize");
 		}
 		else if (addTrain)
 		{
-			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "Train");
+			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "Train", myDir);
 			Train train = (Train)objectReal2;
-			train.direction = myDir;
 			this.gc.spawnerMain.SpawnDanger(objectReal2, "Tracks", "TrackSize");
 		}
 		yield break;

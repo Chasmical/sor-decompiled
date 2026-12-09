@@ -917,6 +917,47 @@ public class WorldSpaceGUI : MonoBehaviour
 							this.mainGUI.invInterface.tooltipButtonImage[j].sprite = this.gc.playerControl.buttonA;
 						}
 					}
+					else
+					{
+						component14.sprite = this.gc.playerControl.buttonAnalogL;
+						component15.sprite = this.gc.playerControl.buttonAnalogR;
+						component16.sprite = this.gc.playerControl.buttonRT;
+						component17.sprite = this.gc.playerControl.buttonLT;
+						component18.sprite = this.gc.playerControl.buttonA;
+						if (this.gc.switchVersion)
+						{
+							component19.sprite = this.gc.playerControl.buttonY;
+						}
+						else
+						{
+							component19.sprite = this.gc.playerControl.buttonX;
+						}
+						if (this.gc.switchVersion)
+						{
+							component20.sprite = this.gc.playerControl.buttonX;
+						}
+						else
+						{
+							component20.sprite = this.gc.playerControl.buttonY;
+						}
+						component21.sprite = this.gc.playerControl.buttonB;
+						component22.sprite = this.gc.playerControl.buttonBack;
+						component23.sprite = this.gc.playerControl.buttonDPad;
+						component24.sprite = this.gc.playerControl.buttonLB;
+						component25.sprite = this.gc.playerControl.buttonRB;
+						component26.sprite = this.gc.playerControl.buttonA;
+						component27.sprite = this.gc.playerControl.buttonY;
+						this.mainGUI.invInterface.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
+						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.playerControl.buttonB;
+						this.mainGUI.invInterface.instructionTextImage3.sprite = this.gc.playerControl.buttonDPad;
+						this.mainGUI.invInterface.instructionTextImage4.sprite = this.gc.playerControl.buttonRT;
+						for (int k = 0; k < 2; k++)
+						{
+							this.mainGUI.invInterface.tooltipButtonImage2[k].sprite = this.gc.playerControl.buttonDPad;
+							this.mainGUI.invInterface.tooltipButtonImage3[k].sprite = this.gc.playerControl.buttonRT;
+							this.mainGUI.invInterface.tooltipButtonImage[k].sprite = this.gc.playerControl.buttonA;
+						}
+					}
 				}
 				catch
 				{

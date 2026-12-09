@@ -4356,6 +4356,11 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.connecting.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Connecting", "Interface");
 		this.curSelected = this.connecting.transform.Find("CancelConnectingButton").GetComponent<Selectable>();
+		if (this.gc.switchVersion)
+		{
+			this.connecting.transform.Find("CancelConnectingButton").gameObject.SetActive(false);
+			this.connecting.transform.Find("Text").GetComponent<Text>().transform.localPosition = new Vector3(0f, -48f, 0f);
+		}
 	}
 
 	public void CloseConnecting()
@@ -6250,6 +6255,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedRefreshMatches()
 	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		this.RefreshMatches();
 	}
 
@@ -6560,6 +6566,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedFilterHeading(string filterType)
 	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.prevMultFilter != this.multFilter)
 		{
 			this.justFilteredReverse = false;
@@ -10549,6 +10556,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedCloseFeedbackButton()
 	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.CloseFeedbackForm();
 	}
 

@@ -204,7 +204,10 @@ public class TwitchFunctions : MonoBehaviour
 
 	public void CreateVoteText(string myText)
 	{
-		TwitchChatClient.singleton.SendMessage(this.gc.sessionDataBig.twitchChannel, myText);
+		if (this.gc.twitchMode || this.gc.sessionDataBig.twitchOn)
+		{
+			TwitchChatClient.singleton.SendMessage(this.gc.sessionDataBig.twitchChannel, myText);
+		}
 	}
 
 	private IEnumerator WaitToPostVoteText()
@@ -425,7 +428,10 @@ public class TwitchFunctions : MonoBehaviour
 	{
 		if (!this.justPostedMessage)
 		{
-			TwitchChatClient.singleton.SendMessage(this.gc.sessionDataBig.twitchChannel, myMessage);
+			if (this.gc.twitchMode || this.gc.sessionDataBig.twitchOn)
+			{
+				TwitchChatClient.singleton.SendMessage(this.gc.sessionDataBig.twitchChannel, myMessage);
+			}
 			this.justPostedMessage = true;
 			base.StartCoroutine(this.JustPostedMessage());
 		}

@@ -775,6 +775,10 @@ public class QuestSlot : MonoBehaviour
 					this.questImage1.rectTransform.sizeDelta = new Vector2(64f, 64f);
 				}
 			}
+			else
+			{
+				this.questImage1.sprite = this.gr.gui[0];
+			}
 			if (this.questImage2.sprite != null)
 			{
 				this.questImage2.SetNativeSize();
@@ -782,6 +786,14 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questImage2.rectTransform.sizeDelta = new Vector2(64f, 64f);
 				}
+			}
+			else
+			{
+				this.questImage2.sprite = this.gr.gui[0];
+			}
+			if (this.questImage3 == null)
+			{
+				this.questImage3.sprite = this.gr.gui[0];
 			}
 			if (this.quest.questType == "MayorQuest")
 			{

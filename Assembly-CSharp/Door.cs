@@ -1007,7 +1007,7 @@ public class Door : ObjectReal
 		}
 		else if (this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 		{
-			if (this.placedDetonatorInitial == 1)
+			if (this.placedDetonatorInitial == 1 && !this.interactingAgent.isHoisting)
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
 				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
@@ -1024,7 +1024,7 @@ public class Door : ObjectReal
 					this.buttons.Add("Knock");
 					this.buttonsExtra.Add(string.Empty);
 				}
-				if (this.doorType == "DoorNoEntry" && this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
+				if (this.doorType == "DoorNoEntry" && this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator && !this.interactingAgent.isHoisting)
 				{
 					this.buttons.Add("PlaceDetonator");
 					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
@@ -1047,17 +1047,17 @@ public class Door : ObjectReal
 						this.buttonsExtra.Add(string.Empty);
 						flag = true;
 					}
-					if (!flag && this.interactingAgent.inventory.HasItem("Lockpick"))
+					if (!flag && this.interactingAgent.inventory.HasItem("Lockpick") && !this.interactingAgent.isHoisting)
 					{
 						this.buttons.Add("UseLockpick");
 						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Lockpick").invItemCount + ")");
 					}
-					if (!flag && this.interactingAgent.inventory.HasItem("Crowbar"))
+					if (!flag && this.interactingAgent.inventory.HasItem("Crowbar") && !this.interactingAgent.isHoisting)
 					{
 						this.buttons.Add("UseCrowbar");
 						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
 					}
-					if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
+					if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator && !this.interactingAgent.isHoisting)
 					{
 						this.buttons.Add("PlaceDetonator");
 						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
@@ -1121,9 +1121,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map67 == null)
+			if (Door.<>f__switch$map66 == null)
 			{
-				Door.<>f__switch$map67 = new Dictionary<string, int>(12)
+				Door.<>f__switch$map66 = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -1140,7 +1140,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map67.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map66.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -2117,7 +2117,7 @@ public class Door : ObjectReal
 				}
 				if (agent != null)
 				{
-					if (Door.playerFreed && !myAgent.dead)
+					if (Door.playerFreed && !myAgent.dead && myAgent.isPlayer == 0)
 					{
 						myAgent.SayDialogue("Rescue");
 					}

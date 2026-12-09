@@ -672,12 +672,13 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent7 = this.agent.losCheckAtIntervalsList[num5];
 											Relationship relationship = this.agent.relationships.GetRelationship(agent7);
-											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && !agent7.statusEffects.hasTrait("HonorAmongThieves2") && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.slaveOwners.Count == 0 && this.agent.prisoner == agent7.prisoner && !agent7.invisible && !agent7.disappeared && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID))
+											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && !agent7.statusEffects.hasTrait("HonorAmongThieves2") && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.slaveOwners.Count == 0 && this.agent.prisoner == agent7.prisoner && !agent7.invisible && !agent7.disappeared && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID) && !agent7.hasGettingArrestedByAgent)
 											{
 												this.agent.SetDefaultGoal("Steal");
 												this.agent.SetStealingFromAgent(agent7);
 												this.agent.losCheckAtIntervals = false;
 												this.agent.noEnforcerAlert = true;
+												this.agent.oma.mustBeGuilty = true;
 												break;
 											}
 										}
@@ -693,13 +694,14 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent8 = this.agent.losCheckAtIntervalsList[num6];
 											Relationship relationship2 = this.agent.relationships.GetRelationship(agent8);
-											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent8.agentName != "Vampire" && !agent8.hasGettingBitByAgent && !agent8.dizzy && (agent8.localPlayer || agent8.isPlayer == 0) && this.agent.prisoner == agent8.prisoner && !agent8.invisible && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent8.curTileData.chunkID) && !agent8.dead && !agent8.ghost && !agent8.hologram && !agent8.disappeared && !agent8.inhuman && !agent8.zombified)
+											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent8.agentName != "Vampire" && !agent8.hasGettingBitByAgent && !agent8.dizzy && (agent8.localPlayer || agent8.isPlayer == 0) && this.agent.prisoner == agent8.prisoner && !agent8.invisible && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent8.curTileData.chunkID) && !agent8.hasGettingArrestedByAgent && !agent8.dead && !agent8.ghost && !agent8.hologram && !agent8.disappeared && !agent8.inhuman && !agent8.zombified)
 											{
 												this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
 												this.agent.SetDefaultGoal("Bite");
 												this.agent.SetBitingTarget(agent8);
 												this.agent.losCheckAtIntervals = false;
 												this.agent.noEnforcerAlert = true;
+												this.agent.oma.mustBeGuilty = true;
 												this.agent.oma.hasAttacked = true;
 												break;
 											}
@@ -788,6 +790,7 @@ public class BrainUpdate : MonoBehaviour
 									this.agent.SetFinalDestPosition(agent11.curPosition);
 									this.agent.SetFinalDestObject(agent11);
 									this.agent.noEnforcerAlert = true;
+									this.agent.oma.mustBeGuilty = true;
 									this.agent.Jump();
 									manhole.HoleAppear();
 								}
@@ -2457,7 +2460,7 @@ public class BrainUpdate : MonoBehaviour
 		{
 			this.curDesirability = 10f;
 			relStatus relCode = this.agent.relationships.GetRelCode(this.agent.stealingFromAgent);
-			if (this.agent.stealingFromAgent.invisible || this.agent.stealingFromAgent.disappeared || this.agent.slaveOwners.Count > 0 || relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Friendly)
+			if (this.agent.stealingFromAgent.invisible || this.agent.stealingFromAgent.disappeared || this.agent.slaveOwners.Count > 0 || this.agent.hasEmployer || relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Friendly || this.agent.hasGettingArrestedByAgent || this.agent.hasGettingBitByAgent)
 			{
 				this.curDesirability = 0f;
 				this.agent.SetDefaultGoal("WanderFar");
@@ -2473,7 +2476,7 @@ public class BrainUpdate : MonoBehaviour
 		{
 			this.curDesirability = 10f;
 			relStatus relCode2 = this.agent.relationships.GetRelCode(this.agent.stealingFromAgent);
-			if (this.agent.bitingTarget.invisible || this.agent.bitingTarget.disappeared || this.agent.slaveOwners.Count > 0 || relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Friendly)
+			if (this.agent.bitingTarget.invisible || this.agent.bitingTarget.disappeared || this.agent.slaveOwners.Count > 0 || relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Friendly || this.agent.hasGettingArrestedByAgent)
 			{
 				this.curDesirability = 0f;
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
@@ -3542,7 +3545,7 @@ public class BrainUpdate : MonoBehaviour
 		case goalType.Flee:
 			if (goalType != this.brain.Goals[0].goalCode)
 			{
-				if (this.agent.mostRecentGoalCode == goalType.Flee && this.agent.isPlayer == 0 && !this.tempGoalFlee.fleeingAgent.objectAgent && this.agent.SayDialogue("FleeBattle") == string.Empty)
+				if (this.agent.mostRecentGoalCode != goalType.Flee && this.agent.isPlayer == 0 && !this.tempGoalFlee.fleeingAgent.objectAgent && this.agent.SayDialogue("FleeBattle") == string.Empty)
 				{
 					this.agent.Say(string.Empty);
 				}

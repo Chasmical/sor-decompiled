@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Light2D;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
@@ -627,7 +628,7 @@ public class LoadLevel : MonoBehaviour
 				this.mapChunkArray[3, 4].chunkID = 1;
 				this.mapChunkArray[3, 3].chunkID = 1;
 				this.SetupBasicLevel();
-				this.FillMapChunks();
+				base.StartCoroutine(this.FillMapChunks());
 				while (!this.allChunksFilled)
 				{
 					yield return null;
@@ -712,7 +713,7 @@ public class LoadLevel : MonoBehaviour
 				{
 				}
 				this.SetupBasicLevel();
-				this.FillMapChunks();
+				base.StartCoroutine(this.FillMapChunks());
 				while (!this.allChunksFilled)
 				{
 					yield return null;
@@ -785,7 +786,7 @@ public class LoadLevel : MonoBehaviour
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 				this.CreateInitialMap();
 				Debug.Log("Random Number After CreateInitialMap: " + global::UnityEngine.Random.Range(0, 1000));
-				this.FillMapChunks();
+				base.StartCoroutine(this.FillMapChunks());
 				while (!this.allChunksFilled)
 				{
 					yield return null;
@@ -2581,7 +2582,7 @@ public class LoadLevel : MonoBehaviour
 				this.gc.worldSpaceGUI.startingInfo.transform.position = vector3;
 				this.gc.worldSpaceGUI.startingInfo2.transform.position = vector4;
 			}
-			else
+			else if (this.gc.levelType != "HomeBase")
 			{
 				this.gc.worldSpaceGUI.DestroyStartingInfo();
 			}
@@ -4630,8 +4631,8 @@ public class LoadLevel : MonoBehaviour
 						{
 							potentialMayorLocations.Add("Swimming");
 						}
-						potentialMayorLocations.Add("Wandering");
 					}
+					potentialMayorLocations.Add("Wandering");
 					for (int num41 = 0; num41 < potentialMayorLocations.Count; num41++)
 					{
 						Debug.Log("Potential Location: " + potentialMayorLocations[num41]);
@@ -5911,7 +5912,14 @@ public class LoadLevel : MonoBehaviour
 			Debug.Log("SETUPMORE4_6");
 			try
 			{
-				GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
+				for (int num9 = 0; num9 < this.gc.objectRealList.Count; num9++)
+				{
+					ObjectReal objectReal2 = this.gc.objectRealList[num9];
+					if (objectReal2.graphUpdateScene != null && objectReal2.graphUpdateScene.enabled)
+					{
+						objectReal2.graphUpdateScene.Apply();
+					}
+				}
 			}
 			catch
 			{
@@ -5985,16 +5993,16 @@ public class LoadLevel : MonoBehaviour
 						agent10.oma.mustBeGuilty = true;
 						if (agent10.agentName == "Slave")
 						{
-							for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+							for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 							{
-								if (this.gc.agentList[num9].startingChunk == agent10.startingChunk && agent10.startingChunk != 0)
+								if (this.gc.agentList[num10].startingChunk == agent10.startingChunk && agent10.startingChunk != 0)
 								{
-									this.gc.agentList[num9].oma.mustBeGuilty = true;
+									this.gc.agentList[num10].oma.mustBeGuilty = true;
 								}
 							}
 						}
 					}
-					else if (agent10.startingChunkReal != null && agent10.isPlayer == 0 && agent10.startingChunkReal.finalQuest != null && agent10.rescueForQuest == null && agent10.startingChunkReal.finalQuest.questType != string.Empty && ((agent10.agentName != "Slave" && agent10.startingChunkReal.finalQuest.ownerID == agent10.ownerID && agent10.startingChunkReal.finalQuest.ownerID != 0) || (agent10.startingChunkReal.finalQuest.ownerID == 255 && agent10.ownerID > 0)))
+					else if (agent10.startingChunkReal != null && agent10.isPlayer == 0 && agent10.startingChunkReal.finalQuest != null && agent10.rescueForQuest == null && agent10.startingChunkReal.finalQuest.questType != string.Empty && ((agent10.agentName != "Slave" && agent10.startingChunkReal.finalQuest.ownerID == agent10.ownerID && agent10.startingChunkReal.finalQuest.ownerID != 0) || (agent10.startingChunkReal.finalQuest.ownerID == 255 && agent10.ownerID > 0) || (agent10.startingChunkReal.finalQuest.chosenChunkID == agent10.startingChunk && agent10.ownerID == 99)))
 					{
 						agent10.oma.mustBeGuilty = true;
 					}
@@ -6016,20 +6024,20 @@ public class LoadLevel : MonoBehaviour
 			if (this.gc.challenges.Contains("ManyWerewolf"))
 			{
 				List<Agent> list = new List<Agent>();
-				for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
+				for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
 				{
-					Agent agent11 = this.gc.agentList[num10];
+					Agent agent11 = this.gc.agentList[num11];
 					if (agent11.isPlayer == 0 && !agent11.dead && !agent11.objectAgent && !agent11.ghost && !agent11.inhuman && !agent11.usesNewHead && !agent11.zombified && !agent11.oma.hidden && !agent11.oma.secretWerewolf && !agent11.arsonist && agent11.agentName != "Vampire" && !agent11.QuestInvolvementFull())
 					{
 						list.Add(agent11);
 					}
 				}
-				for (int num11 = 0; num11 < 3; num11++)
+				for (int num12 = 0; num12 < 3; num12++)
 				{
 					if (list.Count > 0)
 					{
-						int num12 = global::UnityEngine.Random.Range(0, list.Count);
-						Agent agent12 = list[num12];
+						int num13 = global::UnityEngine.Random.Range(0, list.Count);
+						Agent agent12 = list[num13];
 						list.Remove(agent12);
 						agent12.oma.secretWerewolf = true;
 					}
@@ -6041,13 +6049,35 @@ public class LoadLevel : MonoBehaviour
 		{
 			try
 			{
-				GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
+				for (int num14 = 0; num14 < this.gc.objectRealList.Count; num14++)
+				{
+					ObjectReal objectReal3 = this.gc.objectRealList[num14];
+					if (objectReal3.graphUpdateScene != null && objectReal3.graphUpdateScene.enabled)
+					{
+						objectReal3.graphUpdateScene.Apply();
+					}
+				}
 			}
 			catch
 			{
 				Debug.LogError("Couldn't Scan A* Path");
 			}
 			Debug.Log("SETUPMORE4_12");
+		}
+		for (int num15 = 0; num15 < this.gc.lightRealsList.Count; num15++)
+		{
+			try
+			{
+				LightReal lightReal = this.gc.lightRealsList[num15];
+				if (lightReal.gameObject.activeSelf)
+				{
+					lightReal.gameObject.SetActive(false);
+					lightReal.gameObject.SetActive(true);
+				}
+			}
+			catch
+			{
+			}
 		}
 		if (this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode)
 		{
@@ -6101,6 +6131,16 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.SetupMore5();
 		}
+		yield break;
+	}
+
+	private IEnumerator DoScanAsync()
+	{
+		foreach (Progress progress in GameObject.Find("A*").GetComponent<AstarPath>().ScanAsync(null))
+		{
+			yield return null;
+		}
+		Debug.LogError("DONE SCANNING");
 		yield break;
 	}
 
@@ -8090,24 +8130,28 @@ public class LoadLevel : MonoBehaviour
 		}
 	}
 
-	private void FillMapChunks()
+	private IEnumerator FillMapChunks()
 	{
-		for (int i = 0; i < this.levelSizeAxis; i++)
+		float maxChunkTime = 0.02f;
+		float chunkStartTime = Time.realtimeSinceStartup;
+		int triesCount = 0;
+		for (int i2 = 0; i2 < this.levelSizeAxis; i2++)
 		{
-			for (int j = 0; j < this.levelSizeAxis; j++)
+			for (int j2 = 0; j2 < this.levelSizeAxis; j2++)
 			{
-				if (this.mapChunkArray[i, j].chunkID != 0)
+				triesCount++;
+				if (this.mapChunkArray[i2, j2].chunkID != 0)
 				{
-					int num = i * 16;
-					int num2 = i * 16 + 16;
-					int num3 = 160 - j * 16;
-					int num4 = 160 - j * 16 - 16;
+					int num = i2 * 16;
+					int num2 = i2 * 16 + 16;
+					int num3 = 160 - j2 * 16;
+					int num4 = 160 - j2 * 16 - 16;
 					for (int k = num; k < num2; k++)
 					{
 						for (int l = num3; l > num4; l--)
 						{
 							this.tilemapWalls.ClearTile(k, l - 1, 0);
-							this.tileInfo.tileArray[k, l - 1].chunkID = this.mapChunkArray[i, j].chunkID;
+							this.tileInfo.tileArray[k, l - 1].chunkID = this.mapChunkArray[i2, j2].chunkID;
 							int num5 = 0;
 							if (this.gc.levelShape == 0 && this.gc.levelType != "HomeBase")
 							{
@@ -8146,11 +8190,11 @@ public class LoadLevel : MonoBehaviour
 				}
 				else if (!this.gc.holeLevel)
 				{
-					this.mapChunkArray[i, j].filled = true;
-					int num6 = i * 16;
-					int num7 = i * 16 + 16;
-					int num8 = 160 - j * 16;
-					int num9 = 160 - j * 16 - 16;
+					this.mapChunkArray[i2, j2].filled = true;
+					int num6 = i2 * 16;
+					int num7 = i2 * 16 + 16;
+					int num8 = 160 - j2 * 16;
+					int num9 = 160 - j2 * 16 - 16;
 					for (int m = num6; m < num7; m++)
 					{
 						for (int n = num8; n > num9; n--)
@@ -8225,19 +8269,28 @@ public class LoadLevel : MonoBehaviour
 									num12 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesBuilding", "RandomFloorsWalls"));
 								}
 								this.tilemapFloors2.SetTile(m, n - 1, 0, num12);
-								tileData.chunkID = this.mapChunkArray[i, j].chunkID;
+								tileData.chunkID = this.mapChunkArray[i2, j2].chunkID;
 							}
 						}
 					}
 				}
+				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+				{
+					yield return null;
+					chunkStartTime = Time.realtimeSinceStartup;
+				}
+				global::UnityEngine.Random.InitState(this.randomSeedNum + triesCount);
 			}
 		}
 		if (this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
 		{
 			this.allChunksFilled = true;
-			return;
 		}
-		base.StartCoroutine(this.FillMapChunks2());
+		else
+		{
+			base.StartCoroutine(this.FillMapChunks2());
+		}
+		yield break;
 	}
 
 	private IEnumerator FillMapChunks2()
@@ -8251,6 +8304,7 @@ public class LoadLevel : MonoBehaviour
 		int triesCount = 0;
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
+		global::UnityEngine.Random.InitState(this.randomSeedNum);
 		while (!this.allChunksFilled)
 		{
 			triesCount++;
@@ -10320,6 +10374,10 @@ public class LoadLevel : MonoBehaviour
 		{
 			Debug.Log("NextLevel");
 			this.switchingLevel = true;
+			if (this.gc.menuGUI.onMenu)
+			{
+				this.gc.menuGUI.CloseMainMenu();
+			}
 			this.gc.sessionDataBig.progressedToLevel2 = true;
 			if (this.gc.multiplayerMode)
 			{
@@ -10556,6 +10614,10 @@ public class LoadLevel : MonoBehaviour
 	public void RestartGame(int myLevel)
 	{
 		this.restartingGame = true;
+		if (this.gc.menuGUI.onMenu)
+		{
+			this.gc.menuGUI.CloseMainMenu();
+		}
 		if (myLevel == 101 || this.gc.levelType == "Tutorial" || this.reallyMustDoSceneChange)
 		{
 			this.gc.mustDoSceneChange = true;
@@ -10829,6 +10891,17 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.userSetSeed = string.Empty;
 		this.gc.sessionDataBig.multiplayerMode = false;
 		this.gc.sessionDataBig.banList.Clear();
+		for (int i = 0; i < 10; i++)
+		{
+			this.gc.sessionDataBig.hairType[i] = string.Empty;
+			this.gc.sessionDataBig.hairColor[i] = string.Empty;
+			this.gc.sessionDataBig.facialHairColor[i] = string.Empty;
+			this.gc.sessionDataBig.facialHairType[i] = string.Empty;
+			this.gc.sessionDataBig.skinColor[i] = string.Empty;
+			this.gc.sessionDataBig.hairColor32[i] = Color.clear;
+			this.gc.sessionDataBig.facialHairColor32[i] = Color.clear;
+			this.gc.sessionDataBig.skinColor32[i] = Color.clear;
+		}
 	}
 
 	public void ResetStatics()

@@ -29,6 +29,7 @@ public class Campfire : ObjectReal
 		base.damageAccumulates = false;
 		this.noShadow = true;
 		base.SetSDangerousToWalk(true);
+		this.chargeSpecialDestroy = true;
 	}
 
 	public override void RevertAllVars()

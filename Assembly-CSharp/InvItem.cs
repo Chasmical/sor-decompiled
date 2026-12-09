@@ -3310,15 +3310,19 @@ public class InvItem : IComparable<InvItem>
 			text3 = this.invItemCount.ToString();
 			text = text + " (" + text3 + ")";
 		}
-		if (this.invItemName == "Syringe" || this.invItemName == "Cocktail")
+		if (this.invItemName == "Syringe")
+		{
+			myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpSyringe", text3);
+		}
+		else if (this.invItemName == "Cocktail")
 		{
 			if (text2.Contains("?"))
 			{
-				myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpSyringeUnidentified", text3);
+				myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpCocktailUnidentified", text3);
 			}
 			else
 			{
-				myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpSyringeIdentified", text3);
+				myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpCocktailIdentified", text3);
 			}
 		}
 		else if ((this.invItemName == "Key" || this.invItemName == "KeyCard" || this.invItemName == "SafeCombination") && this.invItemCount == 1 && this.contents.Count > 0)

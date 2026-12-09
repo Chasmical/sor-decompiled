@@ -1301,7 +1301,7 @@ public class ItemFunctions
 					if (combineType == "Combine")
 					{
 						item.invInterface.HideTarget();
-						item.database.SubtractFromItemCount(item, 1);
+						item.database.SubtractFromItemCount(agent.agentInvDatabase.FindItem("Hypnotizer"), 1);
 						agent2.agentInteractions.UseHypnotizer(agent2, agent);
 					}
 					return true;
@@ -1319,7 +1319,7 @@ public class ItemFunctions
 					if (combineType == "Combine")
 					{
 						item.invInterface.HideTarget();
-						item.database.SubtractFromItemCount(item, 1);
+						item.database.SubtractFromItemCount(agent.agentInvDatabase.FindItem("Hypnotizer2"), 1);
 						agent3.agentInteractions.UseHypnotizer2(agent3, agent);
 					}
 					return true;
@@ -1334,7 +1334,7 @@ public class ItemFunctions
 				if (combineType == "Combine")
 				{
 					item.invInterface.HideTarget();
-					item.database.SubtractFromItemCount(item, 1);
+					item.database.SubtractFromItemCount(agent.agentInvDatabase.FindItem("Haterator"), 1);
 					agent4.agentInteractions.UseHaterator(agent4, agent);
 				}
 				return true;
@@ -1367,7 +1367,7 @@ public class ItemFunctions
 					this.gc.audioHandler.Play(otherObject, "Hack");
 					agent5.SpawnParticleEffect("Spawn", otherObject.tr.position);
 					item.invInterface.HideTarget();
-					item.database.SubtractFromItemCount(item, 1);
+					item.database.SubtractFromItemCount(agent.agentInvDatabase.FindItem("AmmoStealer"), 1);
 				}
 				return true;
 			}
@@ -1401,14 +1401,7 @@ public class ItemFunctions
 				if (combineType == "Combine")
 				{
 					otherItem.contents.Add("Silencer");
-					if (agent.controllerType != "Keyboard")
-					{
-						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("Silencer"), 1);
-					}
-					else
-					{
-						agent.agentInvDatabase.SubtractFromItemCount(item, 1);
-					}
+					agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("Silencer"), 1);
 					agent.mainGUI.invInterface.HideDraggedItem();
 					agent.mainGUI.invInterface.HideTarget();
 					this.gc.audioHandler.Play(agent, "CombineItem");
@@ -1456,18 +1449,15 @@ public class ItemFunctions
 			{
 				bool flag = true;
 				InvItem invItem2;
-				InvItem invItem3;
 				if (item.invItemName == "IdentifyWand")
 				{
-					invItem2 = item;
-					invItem3 = otherItem;
+					invItem2 = otherItem;
 				}
 				else
 				{
-					invItem2 = otherItem;
-					invItem3 = item;
+					invItem2 = item;
 				}
-				if (this.gc.syringesIdentified.Contains(invItem3.contents[0]))
+				if (this.gc.syringesIdentified.Contains(invItem2.contents[0]))
 				{
 					flag = false;
 				}
@@ -1475,15 +1465,8 @@ public class ItemFunctions
 				{
 					if (combineType == "Combine")
 					{
-						agent.statusEffects.IdentifySyringe(invItem3.contents[0]);
-						if (agent.controllerType != "Keyboard")
-						{
-							agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("IdentifyWand"), 1);
-						}
-						else
-						{
-							agent.inventory.SubtractFromItemCount(invItem2, 1);
-						}
+						agent.statusEffects.IdentifySyringe(invItem2.contents[0]);
+						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("IdentifyWand"), 1);
 						agent.mainGUI.invInterface.HideDraggedItem();
 						agent.mainGUI.invInterface.HideTarget();
 						this.gc.audioHandler.Play(agent, "CombineItem");
@@ -1493,31 +1476,21 @@ public class ItemFunctions
 			}
 			if (item.invItemName == "IdentifyWand" && otherItem.invItemName == "Cocktail")
 			{
-				InvItem invItem4;
-				InvItem invItem5;
+				InvItem invItem3;
 				if (item.invItemName == "IdentifyWand")
 				{
-					invItem4 = item;
-					invItem5 = otherItem;
+					invItem3 = otherItem;
 				}
 				else
 				{
-					invItem4 = otherItem;
-					invItem5 = item;
+					invItem3 = item;
 				}
-				if (!invItem5.identifiedContents)
+				if (!invItem3.identifiedContents)
 				{
 					if (combineType == "Combine")
 					{
-						invItem5.identifiedContents = true;
-						if (agent.controllerType != "Keyboard")
-						{
-							agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("IdentifyWand"), 1);
-						}
-						else
-						{
-							agent.inventory.SubtractFromItemCount(invItem4, 1);
-						}
+						invItem3.identifiedContents = true;
+						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("IdentifyWand"), 1);
 						agent.mainGUI.invInterface.HideDraggedItem();
 						agent.mainGUI.invInterface.HideTarget();
 						this.gc.audioHandler.Play(agent, "CombineItem");
@@ -1538,14 +1511,7 @@ public class ItemFunctions
 					else if (otherItem.isWeapon)
 					{
 						otherItem.contents.Add("AccuracyMod");
-						if (agent.controllerType != "Keyboard")
-						{
-							agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("AccuracyMod"), 1);
-						}
-						else
-						{
-							agent.inventory.SubtractFromItemCount(item, 1);
-						}
+						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("AccuracyMod"), 1);
 						agent.mainGUI.invInterface.HideDraggedItem();
 						agent.mainGUI.invInterface.HideTarget();
 						this.gc.audioHandler.Play(agent, "CombineItem");
@@ -1587,27 +1553,27 @@ public class ItemFunctions
 						{
 							agent.agentInvDatabase.SubtractFromItemCount(otherItem, 1);
 						}
-						InvItem invItem6 = new InvItem();
-						invItem6.invItemName = "Cocktail";
-						invItem6.invItemCount = 1;
-						invItem6.contents.Clear();
-						invItem6.SetupDetails(false);
+						InvItem invItem4 = new InvItem();
+						invItem4.invItemName = "Cocktail";
+						invItem4.invItemCount = 1;
+						invItem4.contents.Clear();
+						invItem4.SetupDetails(false);
 						if (otherItem.invItemName == "Syringe")
 						{
-							invItem6.contents.Clear();
-							invItem6.contents.Add(otherItem.contents[0]);
+							invItem4.contents.Clear();
+							invItem4.contents.Add(otherItem.contents[0]);
 							if (this.gc.syringesIdentified.Contains(otherItem.contents[0]) || agent.statusEffects.hasTrait("IdentifyScience") || otherItem.identifiedContents)
 							{
-								invItem6.identifiedContents = true;
+								invItem4.identifiedContents = true;
 							}
 						}
 						else if (otherItem.itemType == "Consumable" && otherItem.Categories.Contains("Drugs"))
 						{
-							invItem6.contents.Clear();
-							invItem6.contents.Add(otherItem.statusEffect);
-							invItem6.identifiedContents = true;
+							invItem4.contents.Clear();
+							invItem4.contents.Add(otherItem.statusEffect);
+							invItem4.identifiedContents = true;
 						}
-						agent.inventory.AddItemOrDrop(invItem6);
+						agent.inventory.AddItemOrDrop(invItem4);
 						this.gc.audioHandler.Play(agent, "CombineItem");
 					}
 				}
@@ -1617,54 +1583,54 @@ public class ItemFunctions
 			{
 				if (combineType == "Combine")
 				{
-					InvItem invItem7;
+					InvItem invItem5;
 					if (item.invItemName == "FoodProcessor")
 					{
-						invItem7 = otherItem;
+						invItem5 = otherItem;
 					}
 					else
 					{
-						invItem7 = item;
+						invItem5 = item;
 					}
-					if (agent.agentInvDatabase.equippedWeapon == invItem7)
+					if (agent.agentInvDatabase.equippedWeapon == invItem5)
 					{
 						agent.agentInvDatabase.UnequipWeapon();
 					}
-					else if (agent.agentInvDatabase.equippedArmor == invItem7)
+					else if (agent.agentInvDatabase.equippedArmor == invItem5)
 					{
 						agent.agentInvDatabase.UnequipArmor();
 					}
-					else if (agent.agentInvDatabase.equippedArmorHead == invItem7)
+					else if (agent.agentInvDatabase.equippedArmorHead == invItem5)
 					{
 						agent.agentInvDatabase.UnequipArmorHead();
 					}
-					if (invItem7.isArmor || invItem7.isArmorHead || invItem7.hasCharges || (invItem7.isWeapon && invItem7.itemType != "WeaponThrown"))
+					if (invItem5.isArmor || invItem5.isArmorHead || invItem5.hasCharges || (invItem5.isWeapon && invItem5.itemType != "WeaponThrown"))
 					{
-						agent.agentInvDatabase.DestroyItem(invItem7);
+						agent.agentInvDatabase.DestroyItem(invItem5);
 					}
 					else
 					{
-						agent.agentInvDatabase.SubtractFromItemCount(invItem7, 1);
+						agent.agentInvDatabase.SubtractFromItemCount(invItem5, 1);
 					}
-					agent.agentInvDatabase.SubtractFromItemCount(item, 1);
+					agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("FoodProcessor"), 1);
 					if (item.invItemCount <= 0)
 					{
 						agent.mainGUI.invInterface.HideDraggedItem();
 						agent.mainGUI.invInterface.HideTarget();
 					}
-					InvItem invItem8 = new InvItem();
-					invItem8.invItemName = "Fud";
-					invItem8.invItemCount = 1;
-					invItem8.contents.Clear();
-					invItem8.SetupDetails(false);
+					InvItem invItem6 = new InvItem();
+					invItem6.invItemName = "Fud";
+					invItem6.invItemCount = 1;
+					invItem6.contents.Clear();
+					invItem6.SetupDetails(false);
 					if (otherItem.invItemName == "FoodProcessor")
 					{
-						agent.inventory.AddItemOrDrop(invItem8);
+						agent.inventory.AddItemOrDrop(invItem6);
 						agent.mainGUI.invInterface.HideDraggedItem();
 					}
 					else
 					{
-						agent.inventory.AddItemOrDrop(invItem8);
+						agent.inventory.AddItemOrDrop(invItem6);
 					}
 					this.gc.audioHandler.Play(agent, "CombineItem");
 				}
@@ -1675,9 +1641,9 @@ public class ItemFunctions
 				if (combineType == "Combine")
 				{
 					bool flag2 = false;
-					foreach (InvItem invItem9 in agent.agentInvDatabase.InvItemList)
+					foreach (InvItem invItem7 in agent.agentInvDatabase.InvItemList)
 					{
-						if (invItem9.itemType == "WeaponProjectile" && !invItem9.noRefills && !invItem9.Categories.Contains("NotRealWeapons"))
+						if (invItem7.itemType == "WeaponProjectile" && !invItem7.noRefills && !invItem7.Categories.Contains("NotRealWeapons"))
 						{
 							flag2 = true;
 							break;
@@ -1685,53 +1651,53 @@ public class ItemFunctions
 					}
 					if (flag2)
 					{
-						InvItem invItem10;
+						InvItem invItem8;
 						if (item.invItemName == "AmmoProcessor")
 						{
-							invItem10 = otherItem;
+							invItem8 = otherItem;
 						}
 						else
 						{
-							invItem10 = item;
+							invItem8 = item;
 						}
-						if (agent.agentInvDatabase.equippedWeapon == invItem10)
+						if (agent.agentInvDatabase.equippedWeapon == invItem8)
 						{
 							agent.agentInvDatabase.UnequipWeapon();
 						}
-						else if (agent.agentInvDatabase.equippedArmor == invItem10)
+						else if (agent.agentInvDatabase.equippedArmor == invItem8)
 						{
 							agent.agentInvDatabase.UnequipArmor();
 						}
-						else if (agent.agentInvDatabase.equippedArmorHead == invItem10)
+						else if (agent.agentInvDatabase.equippedArmorHead == invItem8)
 						{
 							agent.agentInvDatabase.UnequipArmorHead();
 						}
-						if (invItem10.isArmor || invItem10.isArmorHead || invItem10.hasCharges || (invItem10.isWeapon && invItem10.itemType != "WeaponThrown"))
+						if (invItem8.isArmor || invItem8.isArmorHead || invItem8.hasCharges || (invItem8.isWeapon && invItem8.itemType != "WeaponThrown"))
 						{
-							agent.agentInvDatabase.DestroyItem(invItem10);
+							agent.agentInvDatabase.DestroyItem(invItem8);
 						}
 						else
 						{
-							agent.agentInvDatabase.SubtractFromItemCount(invItem10, 1);
+							agent.agentInvDatabase.SubtractFromItemCount(invItem8, 1);
 						}
-						agent.agentInvDatabase.SubtractFromItemCount(item, 1);
+						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("AmmoProcessor"), 1);
 						if (item.invItemCount <= 0)
 						{
 							agent.mainGUI.invInterface.HideDraggedItem();
 							agent.mainGUI.invInterface.HideTarget();
 						}
-						float num = Mathf.Clamp01((float)invItem10.itemValue / 150f);
+						float num = Mathf.Clamp01((float)invItem8.itemValue / 150f);
 						int num2 = 0;
-						foreach (InvItem invItem11 in agent.agentInvDatabase.InvItemList)
+						foreach (InvItem invItem9 in agent.agentInvDatabase.InvItemList)
 						{
-							if (invItem11.itemType == "WeaponProjectile" && !invItem11.noRefills && !invItem11.Categories.Contains("NotRealWeapons"))
+							if (invItem9.itemType == "WeaponProjectile" && !invItem9.noRefills && !invItem9.Categories.Contains("NotRealWeapons"))
 							{
-								int num3 = Mathf.Clamp((int)((float)invItem11.maxAmmo * num), 1, 1000);
+								int num3 = Mathf.Clamp((int)((float)invItem9.maxAmmo * num), 1, 1000);
 								this.gc.mainGUI.invInterface.DirtySlots();
-								invItem11.invItemCount += num3;
-								if (invItem11.invItemCount > invItem11.maxAmmo)
+								invItem9.invItemCount += num3;
+								if (invItem9.invItemCount > invItem9.maxAmmo)
 								{
-									invItem11.invItemCount = invItem11.maxAmmo;
+									invItem9.invItemCount = invItem9.maxAmmo;
 								}
 								agent.agentInvDatabase.StartCoroutine(agent.agentInvDatabase.EquipItemAnim(agent.agentInvDatabase.InvItemList[num2]));
 							}
@@ -1788,11 +1754,11 @@ public class ItemFunctions
 					{
 						agent.agentInvDatabase.SubtractFromItemCount(otherItem, 1);
 					}
-					InvItem invItem12 = new InvItem();
-					invItem12.invItemName = "Money";
-					invItem12.invItemCount = agent.determineMoneyCostSelling(otherItem, otherItem.itemValue, "PortableSellOMatic");
-					invItem12.ItemSetup(true);
-					agent.inventory.AddItemOrDrop(invItem12);
+					InvItem invItem10 = new InvItem();
+					invItem10.invItemName = "Money";
+					invItem10.invItemCount = agent.determineMoneyCostSelling(otherItem, otherItem.itemValue, "PortableSellOMatic");
+					invItem10.ItemSetup(true);
+					agent.inventory.AddItemOrDrop(invItem10);
 					this.gc.audioHandler.Play(agent, "SellItem");
 				}
 				return true;
@@ -1802,14 +1768,7 @@ public class ItemFunctions
 				if (combineType == "Combine")
 				{
 					otherItem.invItemCount = 200;
-					if (agent.controllerType != "Keyboard")
-					{
-						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("ArmorDurabilityDoubler"), 1);
-					}
-					else
-					{
-						agent.agentInvDatabase.SubtractFromItemCount(item, 1);
-					}
+					agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("ArmorDurabilityDoubler"), 1);
 					if (item.invItemName == "ArmorDurabilityDoubler")
 					{
 						agent.mainGUI.invInterface.HideDraggedItem();
@@ -1828,14 +1787,7 @@ public class ItemFunctions
 				if (combineType == "Combine")
 				{
 					otherItem.invItemCount = 200;
-					if (agent.controllerType != "Keyboard")
-					{
-						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("MeleeDurabilityDoubler"), 1);
-					}
-					else
-					{
-						agent.agentInvDatabase.SubtractFromItemCount(item, 1);
-					}
+					agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("MeleeDurabilityDoubler"), 1);
 					agent.mainGUI.invInterface.HideDraggedItem();
 					agent.mainGUI.invInterface.HideTarget();
 					this.gc.audioHandler.Play(agent, "CombineItem");

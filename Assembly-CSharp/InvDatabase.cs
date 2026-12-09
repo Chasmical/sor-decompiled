@@ -419,13 +419,16 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("ItemTeleporter", 1);
+				if (!this.HasItem("ItemTeleporter"))
+				{
+					this.AddItem("ItemTeleporter", 1);
+				}
 			}
 			if (this.agent.isPlayer == 0)
 			{
 			}
 		}
-		else if (base.CompareTag("Agent") && this.gc.debugControls && this.agent.isPlayer > 0 && this.agent.localPlayer)
+		else if (base.CompareTag("Agent") && this.gc.debugControls && this.agent.isPlayer > 0 && this.agent.localPlayer && !this.HasItem("ItemTeleporter"))
 		{
 			this.AddItem("ItemTeleporter", 1);
 		}
@@ -1905,7 +1908,23 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (invItem != null && invItem.invItemName != string.Empty && invItem.invItemName != null)
 			{
-				if (!this.agent.inventory.hasEmptySlotForItem(invItem))
+				if (!this.agent.inventory.hasEmptySlotForItem(invItem) && invItem.invItemName == "SlaveHelmet")
+				{
+					for (int i = 0; i < this.InvItemList.Count; i++)
+					{
+						InvItem invItem2 = this.InvItemList[i];
+						if (!invItem2.CantDrop(this.agent))
+						{
+							this.agent.inventory.DropItem(invItem2);
+							break;
+						}
+					}
+					this.DontPlayPickupSounds(true);
+					invItem.equipped = false;
+					this.AddItem(invItem);
+					this.DontPlayPickupSounds(false);
+				}
+				else if (!this.agent.inventory.hasEmptySlotForItem(invItem))
 				{
 					otherAgent.inventory.DropItem(invItem);
 				}
@@ -4560,35 +4579,82 @@ public class InvDatabase : MonoBehaviour
 			int num2 = 9999;
 			if (this.agent.health != this.agent.healthMax)
 			{
-				if (this.gc.challenges.Contains("LowHealth"))
+				bool flag = false;
+				if (this.agent.bigQuest == "Bartender")
 				{
-					foreach (InvItem invItem4 in list)
+					if (this.gc.challenges.Contains("LowHealth"))
 					{
-						int num3 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
-						if (this.agent.health <= this.agent.healthMax - (float)num3)
+						foreach (InvItem invItem4 in list)
 						{
-							if (num3 > num)
+							if (!invItem4.Categories.Contains("Alcohol"))
 							{
-								invItem2 = invItem4;
-								num = num3;
+								int num3 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
+								flag = true;
+								if (this.agent.health <= this.agent.healthMax - (float)num3)
+								{
+									if (num3 > num)
+									{
+										invItem2 = invItem4;
+										num = num3;
+									}
+								}
+								else if (num3 < num2)
+								{
+									invItem3 = invItem4;
+									num2 = num3;
+								}
 							}
 						}
-						else if (num3 < num2)
+					}
+					else
+					{
+						foreach (InvItem invItem5 in list)
 						{
-							invItem3 = invItem4;
-							num2 = num3;
+							if (!invItem5.Categories.Contains("Alcohol"))
+							{
+								int num4 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
+								flag = true;
+								if (this.agent.health <= this.agent.healthMax - (float)num4 && num4 > num)
+								{
+									invItem2 = invItem5;
+									num = num4;
+								}
+							}
 						}
 					}
 				}
-				else
+				if (!flag)
 				{
-					foreach (InvItem invItem5 in list)
+					if (this.gc.challenges.Contains("LowHealth"))
 					{
-						int num4 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
-						if (this.agent.health <= this.agent.healthMax - (float)num4 && num4 > num)
+						foreach (InvItem invItem6 in list)
 						{
-							invItem2 = invItem5;
-							num = num4;
+							int num5 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
+							if (this.agent.health <= this.agent.healthMax - (float)num5)
+							{
+								if (num5 > num)
+								{
+									invItem2 = invItem6;
+									num = num5;
+								}
+							}
+							else if (num5 < num2)
+							{
+								invItem3 = invItem6;
+								num2 = num5;
+							}
+						}
+					}
+					else
+					{
+						foreach (InvItem invItem7 in list)
+						{
+							int num6 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
+							if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num)
+							{
+								invItem2 = invItem7;
+								num = num6;
+							}
 						}
 					}
 				}

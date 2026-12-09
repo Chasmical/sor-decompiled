@@ -912,6 +912,10 @@ public class ObjectReal : PlayfieldObject
 				base.StartCoroutine(this.TurnOffLightReal());
 				base.StartCoroutine(this.TurnOffLightTemp());
 			}
+			if ((this.gc.loadCompleteEarly || this.gc.levelType == "HomeBase") && this.graphUpdateScene != null && this.graphUpdateScene.enabled)
+			{
+				this.graphUpdateScene.Apply();
+			}
 		}
 		this.curPosition = this.tr.position;
 		base.SpawnNewMapMarker();
@@ -2692,6 +2696,10 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
+			if (!this.objectSprite.go.activeSelf)
+			{
+				this.objectSprite.go.SetActive(true);
+			}
 			this.hackExploding = true;
 			bool flag = false;
 			if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)

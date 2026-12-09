@@ -55,17 +55,25 @@ public class ExitPoint : ObjectReal
 		{
 			this.gc.unlocks.DoUnlock("RocketLaunchers", "Challenge");
 		}
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (this.gc.playerAgentList[i].agentName == "Gorilla")
+			{
+				this.gc.unlocks.DoUnlock("GorillaTown", "Challenge");
+				break;
+			}
+		}
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[j];
 			if (objectReal.objectName == "EventTriggerFloor")
 			{
 				EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
 				if (eventTriggerFloor.triggerType == "MayorElectionResultsPosition" && !eventTriggerFloor.triggerBool)
 				{
-					for (int j = 0; j < this.gc.agentList.Count; j++)
+					for (int k = 0; k < this.gc.agentList.Count; k++)
 					{
-						Agent agent = this.gc.agentList[j];
+						Agent agent = this.gc.agentList[k];
 						if (agent.isMayor && !agent.dead && !agent.zombified && !this.gc.ending.badEnding)
 						{
 							this.gc.unlocks.DoUnlock("NonViolentWin", "Extra");

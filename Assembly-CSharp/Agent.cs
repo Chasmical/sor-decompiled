@@ -599,6 +599,8 @@ public class Agent : PlayfieldObject
 
 	public bool noRandomPeopleAligned;
 
+	public bool usedAlarmButton;
+
 	public int stunLocked;
 
 	public int losCheckAtIntervalsTime;
@@ -1124,6 +1126,28 @@ public class Agent : PlayfieldObject
 	public TileData curTileData;
 
 	public GameObject extraLight;
+
+	private Color32 legsColorSoldier = new Color32(66, 101, 61, byte.MaxValue);
+
+	private Color32 legsColorGrey = new Color32(96, 96, 96, byte.MaxValue);
+
+	private Color32 legsColorDarkGrey = new Color32(81, 81, 81, byte.MaxValue);
+
+	private Color32 legsColorBlue = new Color32(47, 95, 173, byte.MaxValue);
+
+	private Color32 legsColorDarkBlue = new Color32(0, 73, 190, byte.MaxValue);
+
+	private Color32 legsColorBrown = new Color32(82, 74, 35, byte.MaxValue);
+
+	private Color32 legsColorLightBrown = new Color32(99, 87, 38, byte.MaxValue);
+
+	private Color32 legsColorRed = new Color32(142, 31, 31, byte.MaxValue);
+
+	private Color32 legsColorZombie = new Color32(71, 82, 35, byte.MaxValue);
+
+	private Color32 legsColorPurple = new Color32(94, 0, 94, byte.MaxValue);
+
+	private Color32 legsColorCyan = new Color32(33, 106, 100, byte.MaxValue);
 
 	public goalType testGoal;
 
@@ -1679,6 +1703,7 @@ public class Agent : PlayfieldObject
 		this.diminutive = false;
 		this.updateNetworkVisibilityPlayer = true;
 		this.noRandomPeopleAligned = false;
+		this.usedAlarmButton = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -2856,7 +2881,7 @@ public class Agent : PlayfieldObject
 		}
 		Debug.Log(string.Concat(new object[]
 		{
-			"SetBigQuestStatus",
+			"SetBigQuestStatus ",
 			this,
 			" - ",
 			this.gc.serverPlayer,
@@ -3126,6 +3151,7 @@ public class Agent : PlayfieldObject
 					this.oma.skinColor = this.oma.convertColorToInt("X");
 				}
 				this.agentHitboxScript.SetUsesNewHead();
+				this.agentHitboxScript.SetCantShowHairUnderHeadPiece();
 			}
 			else if (this.agentName == "Actor")
 			{
@@ -3160,7 +3186,7 @@ public class Agent : PlayfieldObject
 				this.preventsMindControl = true;
 				this.cantChallengeToFight = true;
 				this.cantCannibalize = true;
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 			}
 			else if (this.agentName == "Artist")
 			{
@@ -3198,7 +3224,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("HearingBlocker", 0);
 				this.inventory.AddItemPlayerStart("QuickEscapeTeleporter", 0);
 				this.cantChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Stealth");
 				this.agentCategories.Add("Melee");
@@ -3256,7 +3282,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Haterator", 3);
 				this.inventory.AddItemPlayerStart("Cigarettes", 3);
 				base.SetupSpecialInvDatabase();
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Social");
 				this.agentCategories.Add("Guns");
@@ -3289,7 +3315,7 @@ public class Agent : PlayfieldObject
 					this.SetDefaultGoal("Guard");
 				}
 				this.canChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(68, 0, 68, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorPurple;
 			}
 			else if (this.agentName == "Businessman")
 			{
@@ -3353,7 +3379,7 @@ public class Agent : PlayfieldObject
 			{
 				this.SetStrength(2);
 				this.SetEndurance(1);
-				this.SetAccuracy(0);
+				this.SetAccuracy(1);
 				this.SetSpeed(1);
 				this.statusEffects.GiveSpecialAbility("Cannibalize");
 				this.statusEffects.AddTrait("CannibalizeRestoresHealth");
@@ -3375,6 +3401,7 @@ public class Agent : PlayfieldObject
 				this.agentCategories.Add("Defense");
 				this.agentCategories.Add("Movement");
 				this.setInitialCategories = true;
+				this.agentHitboxScript.legsColor = this.legsColorBlue;
 			}
 			else if (this.agentName == "Caveman")
 			{
@@ -3421,7 +3448,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Pistol", 0);
 				this.inventory.AddItemPlayerStart("Beer", 0);
 				this.inventory.AddItemPlayerStart("HamSandwich", 0);
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				if (base.startingChunkRealDescription == "MovieTheater")
 				{
 					base.SetupSpecialInvDatabase();
@@ -3444,7 +3471,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("BaconCheeseburger", 0);
 				this.inventory.AddItemPlayerStart("Whiskey", 0);
 				this.inventory.AddItemPlayerStart("Cigarettes", 0);
-				this.agentHitboxScript.legsColor = new Color32(27, 76, 133, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorBlue;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Social");
 				this.agentCategories.Add("Defense");
@@ -3486,7 +3513,7 @@ public class Agent : PlayfieldObject
 				}
 				else
 				{
-					this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
+					this.agentHitboxScript.legsColor = this.legsColorDarkBlue;
 				}
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Guns");
@@ -3530,7 +3557,7 @@ public class Agent : PlayfieldObject
 				}
 				else
 				{
-					this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
+					this.agentHitboxScript.legsColor = this.legsColorDarkBlue;
 				}
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Guns");
@@ -3603,7 +3630,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("FirstAidKit", 0);
 				this.inventory.AddItemPlayerStart("HearingBlocker", 3);
 				this.inventory.startingHeadPiece = "DoctorHeadLamp";
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Defense");
 				this.agentCategories.Add("Stealth");
@@ -3629,8 +3656,9 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Syringe", 0);
 				this.inventory.AddItemPlayerStart("Syringe", 0);
 				base.SetupSpecialInvDatabase();
-				this.agentHitboxScript.legsColor = new Color32(37, 77, 142, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorBlue;
 				this.combat.canTakeDrugs = true;
+				this.oma.mustBeGuilty = true;
 			}
 			else if (this.agentName == "Farmer")
 			{
@@ -3671,7 +3699,7 @@ public class Agent : PlayfieldObject
 				this.agentCategories.Add("Social");
 				this.firefighter = true;
 				this.canChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(111, 0, 0, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorRed;
 			}
 			else if (this.agentName == "Gangbanger")
 			{
@@ -3695,7 +3723,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Boombox", 0);
 				this.inventory.startingHeadPiece = "HatBlue";
 				this.canChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(23, 57, 103, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorBlue;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Social");
 				this.agentCategories.Add("Guns");
@@ -3724,7 +3752,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Boombox", 0);
 				this.inventory.startingHeadPiece = "HatRed";
 				this.canChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(103, 23, 23, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorRed;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Social");
 				this.agentCategories.Add("Guns");
@@ -3779,7 +3807,7 @@ public class Agent : PlayfieldObject
 					base.SetupSpecialInvDatabase();
 				}
 				this.cantChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(56, 56, 56, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 				this.usesNewHead = true;
 				this.cantCannibalize = true;
 				this.agentCategories.Clear();
@@ -3807,7 +3835,7 @@ public class Agent : PlayfieldObject
 					this.SetDefaultGoal("Guard");
 				}
 				this.canChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 			}
 			else if (this.agentName == "Guard2")
 			{
@@ -3828,7 +3856,7 @@ public class Agent : PlayfieldObject
 					this.SetDefaultGoal("Guard");
 				}
 				this.canChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 			}
 			else if (this.agentName == "Hacker")
 			{
@@ -3853,7 +3881,7 @@ public class Agent : PlayfieldObject
 					this.inventory.AddItemPlayerStart("Pistol", 0);
 				}
 				this.inventory.startingHeadPiece = "HackerGlasses";
-				this.agentHitboxScript.legsColor = new Color32(37, 77, 142, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorBlue;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Stealth");
 				this.agentCategories.Add("Defense");
@@ -3872,7 +3900,7 @@ public class Agent : PlayfieldObject
 					this.modGunSkill = 0;
 					this.modToughness = 0;
 					this.modVigilant = 0;
-					this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+					this.agentHitboxScript.legsColor = this.legsColorBrown;
 				}
 				else
 				{
@@ -3892,7 +3920,7 @@ public class Agent : PlayfieldObject
 					this.AddDesire("Drugs");
 					this.AddDesire("Alcohol");
 					this.inventory.AddItemPlayerStart("Whiskey", 0);
-					this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+					this.agentHitboxScript.legsColor = this.legsColorBrown;
 					if (this.gc.levelType != "HomeBase")
 					{
 						this.losCheckAtIntervals = true;
@@ -3967,7 +3995,7 @@ public class Agent : PlayfieldObject
 				this.modVigilant = 0;
 				this.inventory.startingHeadPiece = "Fedora";
 				this.canChallengeToFight = true;
-				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 			}
 			else if (this.agentName == "Magician")
 			{
@@ -3997,7 +4025,7 @@ public class Agent : PlayfieldObject
 				this.moneyTier = 11;
 				this.inventory.AddItemPlayerStart("Whiskey", 0);
 				base.SetupSpecialInvDatabase();
-				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.inventory.startingHeadPiece = "MayorHat";
 				this.isMayor = true;
 			}
@@ -4061,7 +4089,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Pistol", 0);
 				this.inventory.AddItemPlayerStart("Beer", 0);
 				this.inventory.AddItemPlayerStart("HamSandwich", 0);
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 			}
 			else if (this.agentName == "Pastor")
 			{
@@ -4221,7 +4249,7 @@ public class Agent : PlayfieldObject
 					this.inventory.AddItemPlayerStart("Shrinker", 3);
 					this.inventory.AddItemPlayerStart("Steroids", 3);
 				}
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Defense");
 				this.agentCategories.Add("Guns");
@@ -4247,7 +4275,7 @@ public class Agent : PlayfieldObject
 				this.modVigilant = 0;
 				this.agentHitboxScript.SetShirtless(true);
 				this.agentHitboxScript.SetPantsless(true);
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.agentHitboxScript.GetColorFromString("Red", "Eyes");
 				this.cantChallengeToFight = true;
 				if (!this.shapeShifter || this.isDummy)
@@ -4284,7 +4312,7 @@ public class Agent : PlayfieldObject
 				{
 					this.SetDefaultGoal(this.gc.Choose<string>("Guard", "CuriousObject", new string[0]));
 				}
-				this.agentHitboxScript.legsColor = new Color32(66, 58, 24, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorLightBrown;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Trade");
 				this.agentCategories.Add("Guns");
@@ -4308,7 +4336,7 @@ public class Agent : PlayfieldObject
 				{
 					this.SetDefaultGoal("Guard");
 				}
-				this.agentHitboxScript.legsColor = new Color32(20, 68, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorCyan;
 			}
 			else if (this.agentName == "Slavemaster")
 			{
@@ -4341,7 +4369,7 @@ public class Agent : PlayfieldObject
 						invItem2.invItemCount = 3;
 					}
 				}
-				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Social");
 				this.agentCategories.Add("Defense");
@@ -4400,7 +4428,7 @@ public class Agent : PlayfieldObject
 				{
 					base.SetupSpecialInvDatabase();
 				}
-				this.agentHitboxScript.legsColor = new Color32(42, 66, 38, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorSoldier;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Guns");
 				this.agentCategories.Add("Melee");
@@ -4438,7 +4466,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("WallBypasser", 5);
 				this.inventory.AddItemPlayerStart("WindowCutter", 3);
 				this.inventory.startingHeadPiece = "ThiefHat";
-				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 				base.SetupSpecialInvDatabase();
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Stealth");
@@ -4467,7 +4495,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Money", 300);
-				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 			}
 			else if (this.agentName == "Vampire")
 			{
@@ -4487,7 +4515,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Sex");
 				this.canChallengeToFight = true;
 				this.inventory.AddItemPlayerStart("Cologne", 1);
-				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 				if (this.gc.levelType != "HomeBase")
 				{
 					this.losCheckAtIntervals = true;
@@ -4519,7 +4547,7 @@ public class Agent : PlayfieldObject
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Money");
 				this.inventory.AddItemPlayerStart("HamSandwich", 1);
-				this.agentHitboxScript.legsColor = new Color32(56, 56, 56, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 				this.usesNewHead = false;
 				this.originalWerewolf = true;
 				this.agentCategories.Clear();
@@ -4617,7 +4645,7 @@ public class Agent : PlayfieldObject
 						}
 					}
 				}
-				this.agentHitboxScript.legsColor = new Color32(26, 62, 120, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorBlue;
 			}
 			else if (this.agentName == "Wrestler")
 			{
@@ -4638,7 +4666,7 @@ public class Agent : PlayfieldObject
 					this.inventory.AddStartingArmor("CodPiece");
 				}
 				this.inventory.AddItemPlayerStart("Steroids", 0);
-				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.agentHitboxScript.SetShirtless(true);
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Melee");
@@ -4741,7 +4769,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
 				this.agentHitboxScript.GetColorFromString("Yellow", "Eyes");
-				this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+				this.agentHitboxScript.legsColor = this.legsColorZombie;
 				this.cantChallengeToFight = true;
 				this.zombified = true;
 				this.agentCategories.Clear();
@@ -4819,7 +4847,7 @@ public class Agent : PlayfieldObject
 			}
 			Debug.Log("Set BigQuest: " + this.bigQuest);
 		}
-		if ((this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.isPlayer == 0 && !this.isDummy && !this.inhuman))
+		if ((this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.isPlayer == 0 && !this.isDummy && !this.inhuman))
 		{
 			this.usesNewHead = true;
 		}
@@ -5292,9 +5320,12 @@ public class Agent : PlayfieldObject
 
 	public void SetDefaultGoal(string myGoal)
 	{
-		this.defaultGoal = myGoal;
-		this.defaultGoalCode = this.GetGoalCode(myGoal);
-		this.oma.defaultGoalCode = (int)this.defaultGoalCode;
+		if (this.gc.serverPlayer)
+		{
+			this.defaultGoal = myGoal;
+			this.defaultGoalCode = this.GetGoalCode(myGoal);
+			this.oma.defaultGoalCode = (int)this.defaultGoalCode;
+		}
 	}
 
 	public void SetPreviousDefaultGoal(string myGoal)
@@ -6158,7 +6189,7 @@ public class Agent : PlayfieldObject
 	public bool CanCommandStandGuard(Agent curAgent, Agent otherAgent)
 	{
 		string rel = curAgent.relationships.GetRel(otherAgent);
-		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "Loyal" || rel == "Submissive");
+		return (curAgent.following == otherAgent || curAgent.employer == otherAgent) && (rel == "Aligned" || rel == "Loyal" || rel == "Submissive");
 	}
 
 	public int FindNumFollowingCanStandGuard(Agent myAgent)
@@ -6247,7 +6278,7 @@ public class Agent : PlayfieldObject
 
 	public void LoadDialogue()
 	{
-		for (int i = 0; i < 60; i++)
+		for (int i = 0; i < 61; i++)
 		{
 			DialogueType dialogueType = new DialogueType();
 			this.gc.sessionDataBig.dialogueTypes.Add(dialogueType);
@@ -6433,6 +6464,9 @@ public class Agent : PlayfieldObject
 			case 59:
 				dialogueType.className = "Guard2";
 				break;
+			case 60:
+				dialogueType.className = "Generic";
+				break;
 			}
 			this.RefreshDialogue(dialogueType, "StartBattle");
 			this.RefreshDialogue(dialogueType, "FleeBattle");
@@ -6524,9 +6558,10 @@ public class Agent : PlayfieldObject
 	public string SayDialogue(bool playerSayToAll, string type, bool importantText, NetworkInstanceId myNetID)
 	{
 		DialogueType dialogueType = null;
+		DialogueType dialogueType2;
 		for (int i = 0; i < this.gc.sessionDataBig.dialogueTypes.Count; i++)
 		{
-			DialogueType dialogueType2 = this.gc.sessionDataBig.dialogueTypes[i];
+			dialogueType2 = this.gc.sessionDataBig.dialogueTypes[i];
 			if (dialogueType2.className == this.agentName)
 			{
 				dialogueType = dialogueType2;
@@ -6547,6 +6582,8 @@ public class Agent : PlayfieldObject
 		bool flag2 = true;
 		bool flag3 = true;
 		string text2 = string.Empty;
+		int num2;
+		int j;
 		if ((this.agentName == "Custom" || this.agentName == "Playerr") && this.isPlayer == 0)
 		{
 			flag2 = false;
@@ -6567,7 +6604,21 @@ public class Agent : PlayfieldObject
 				flag = true;
 				break;
 			case "FleeBattle":
-				if (this.gc.percentChance(20) && this.gc.levelType != "Tutorial")
+				num2 = 20;
+				if (list.Count == 0)
+				{
+					for (j = 0; j < this.gc.sessionDataBig.dialogueTypes.Count; j++)
+					{
+						dialogueType2 = this.gc.sessionDataBig.dialogueTypes[j];
+						if (dialogueType2.className == "Generic")
+						{
+							dialogueType = dialogueType2;
+							num2 = 10;
+							break;
+						}
+					}
+				}
+				if (this.gc.percentChance(num2) && this.gc.levelType != "Tutorial")
 				{
 					list = dialogueType.dialogueFleeBattle;
 				}
@@ -6655,8 +6706,8 @@ public class Agent : PlayfieldObject
 		}
 		else if (list.Count > 0 && flag2 && flag3)
 		{
-			int num2 = global::UnityEngine.Random.Range(0, list.Count - 1);
-			text = list[num2];
+			int num3 = global::UnityEngine.Random.Range(0, list.Count - 1);
+			text = list[num3];
 			list.Remove(text);
 			if (list.Count == 0)
 			{
@@ -6932,9 +6983,9 @@ public class Agent : PlayfieldObject
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Agent.<>f__switch$map12 == null)
+			if (Agent.<>f__switch$map11 == null)
 			{
-				Agent.<>f__switch$map12 = new Dictionary<string, int>(81)
+				Agent.<>f__switch$map11 = new Dictionary<string, int>(81)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -7020,7 +7071,7 @@ public class Agent : PlayfieldObject
 				};
 			}
 			int num;
-			if (Agent.<>f__switch$map12.TryGetValue(myAction, out num))
+			if (Agent.<>f__switch$map11.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -9578,9 +9629,7 @@ public class Agent : PlayfieldObject
 			}
 			break;
 		}
-		TagMask tagMask = new TagMask();
-		tagMask.tagsChange = num13;
-		this.pathSeeker.traversableTags = tagMask.tagsChange;
+		this.pathSeeker.traversableTags = num13;
 	}
 
 	public void EnableColliderIfPossible()
@@ -10825,13 +10874,21 @@ public class Agent : PlayfieldObject
 						if (!flag7)
 						{
 							this.overWall = true;
-							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp) && this.curTileData.wallMaterial != wallMaterialType.Border)
+							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp))
 							{
 								this.timeInWall++;
-								if (Time.timeScale != 0f && (float)this.timeInWall >= 5f * (1f / Time.timeScale) && this.mostRecentLandPosLight2 != Vector3.zero)
+								if (Time.timeScale != 0f)
 								{
-									this.tr.position = this.mostRecentLandPosLight2;
-									this.curPosLateUpdate = this.mostRecentLandPosLight2;
+									int num = 5;
+									if (this.curTileData.wallMaterial == wallMaterialType.Border)
+									{
+										num = 60;
+									}
+									if ((float)this.timeInWall >= (float)num * (1f / Time.timeScale) && this.mostRecentLandPosLight2 != Vector3.zero)
+									{
+										this.tr.position = this.mostRecentLandPosLight2;
+										this.curPosLateUpdate = this.mostRecentLandPosLight2;
+									}
 								}
 							}
 						}
@@ -10866,25 +10923,25 @@ public class Agent : PlayfieldObject
 		{
 			try
 			{
-				float num = 0f;
 				float num2 = 0f;
+				float num3 = 0f;
 				if ((this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust || this.electrocuted) && !flag && !this.zombified && !this.frozen && !this.hasGettingArrestedByAgent && Time.timeScale != 0f)
 				{
-					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
+					num3 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 				}
-				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
+				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
 				this.agentSpriteContainer.position = vector;
 				if (!this.gc.consoleVersion)
 				{
 					if (this.agentSpriteTransform.localScale.x > 1f)
 					{
-						this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
+						this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
 						this.agentMouseBox.tr.localScale = this.agentSpriteTransform.localScale;
 					}
 					else
 					{
-						this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2, this.agentMouseBox.tr.position.z);
+						this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3, this.agentMouseBox.tr.position.z);
 						this.agentMouseBox.tr.localScale = Vector3.one;
 					}
 				}

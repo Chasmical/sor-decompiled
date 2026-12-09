@@ -23,6 +23,7 @@ public class Bed : ObjectReal
 		this.hasUpdate = true;
 		this.breakForAthleteQuest = true;
 		this.noInterest = false;
+		this.chargeSpecialDestroy = true;
 	}
 
 	public override void RevertAllVars()

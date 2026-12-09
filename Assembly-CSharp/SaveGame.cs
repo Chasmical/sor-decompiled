@@ -1138,7 +1138,14 @@ public class SaveGame : MonoBehaviour
 					saveGameData.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
 					saveGameData.threePlayer = this.gc.sessionDataBig.threePlayer;
 					saveGameData.multiplayerMode = this.gc.sessionDataBig.multiplayerMode;
-					saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
+					if (!this.gc.serverPlayer && this.gc.finishedLevel)
+					{
+						saveGameData.curLevel = this.gc.sessionDataBig.curLevel + 1;
+					}
+					else
+					{
+						saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
+					}
 					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 					saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
 					saveGameData.levelTheme = this.gc.levelTheme;

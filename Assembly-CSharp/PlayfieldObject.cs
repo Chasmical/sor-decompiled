@@ -2336,10 +2336,10 @@ public class PlayfieldObject : MonoBehaviour
 					}
 					else
 					{
-						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f);
+						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f, explosion2.tr.position);
 						if (agent2.ownerID != 0)
 						{
-							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f);
+							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f, explosion2.tr.position);
 						}
 					}
 				}
@@ -3372,7 +3372,7 @@ public class PlayfieldObject : MonoBehaviour
 						{
 							try
 							{
-								if (this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1] || agent.verifiedAgent)
+								if ((this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1] || agent.verifiedAgent) && !this.gc.levelTransitioning && !this.gc.levelJustTransitioned)
 								{
 									this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
 								}
@@ -3395,8 +3395,11 @@ public class PlayfieldObject : MonoBehaviour
 					}
 					try
 					{
-						this.gc.minimap.SetPlayerMarkerInactive(agent.playerColor);
-						this.gc.minimapBig.SetPlayerMarkerInactive(agent.playerColor);
+						if (agent.isPlayer != 1 && !agent.localPlayer)
+						{
+							this.gc.minimap.SetPlayerMarkerInactive(agent.playerColor);
+							this.gc.minimapBig.SetPlayerMarkerInactive(agent.playerColor);
+						}
 					}
 					catch
 					{
@@ -4974,7 +4977,7 @@ public class PlayfieldObject : MonoBehaviour
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (Vector2.Distance(agent.tr.position, myAgent.tr.position) < agent.LOSRange / myAgent.hardToSeeFromDistance && agent != myAgent && agent != enslavingAgent && agent.agentName != "Slavemaster" && !agent.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent.enforcer))
+				if (Vector2.Distance(agent.tr.position, myAgent.tr.position) < agent.LOSRange / myAgent.hardToSeeFromDistance && agent != myAgent && agent != enslavingAgent && agent.agentName != "Slavemaster" && !agent.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent.enforcer) && !agent.enforcer)
 				{
 					string rel = agent.relationships.GetRel(myAgent);
 					if (rel == "Neutral" && agent.relationships.GetRelationship(myAgent).hasLOS)

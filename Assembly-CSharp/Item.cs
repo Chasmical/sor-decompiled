@@ -375,6 +375,7 @@ public class Item : PlayfieldObject
 		this.fellInHole = false;
 		this.overHole = false;
 		this.onIce = false;
+		this.burnt = false;
 		this.timeSinceSpawn = 0f;
 		this.tr.parent = this.gc.spawnerMain.itemTransform;
 		base.name = string.Concat(new object[] { this.itemName, " (", this.UID, ")" });
@@ -402,14 +403,14 @@ public class Item : PlayfieldObject
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_01EA;
+				goto IL_01F1;
 			}
 		}
 		component.radius = 0.16f;
 		component.offset = new Vector2(0f, 0f);
 		component2.radius = 0.32f;
 		component2.offset = new Vector2(0f, 0f);
-		IL_01EA:
+		IL_01F1:
 		this.FakeStart();
 	}
 
@@ -487,7 +488,7 @@ public class Item : PlayfieldObject
 					this.gc.stats.AddToStat(agent, "StoleItems", 1);
 				}
 				this.pickingUp = true;
-				if (this.startingOwner != 0 && (this.startingOwner != 888 || !agent.statusEffects.hasStatusEffect("AboveTheLaw")))
+				if (this.startingOwner != 0 && (this.startingOwner != 888 || !agent.statusEffects.hasStatusEffect("AboveTheLaw")) && !agent.statusEffects.hasTrait("NoStealPenalty"))
 				{
 					this.gc.OwnCheck(agent, this.go, "Normal", 0);
 				}
@@ -518,6 +519,7 @@ public class Item : PlayfieldObject
 				this.itemHitboxCollider.enabled = true;
 				this.isRealItem = true;
 				this.fakeActive = true;
+				this.rb.isKinematic = false;
 			}
 			else
 			{
@@ -527,6 +529,7 @@ public class Item : PlayfieldObject
 		this.curPosition = this.tr.position;
 		this.destroySafeguard = false;
 		this.turnedIntoWreckage2 = false;
+		this.burnt = false;
 		if (this.gc.serverPlayer)
 		{
 			try
@@ -554,7 +557,6 @@ public class Item : PlayfieldObject
 				}
 			}
 			this.fire = null;
-			this.burnt = false;
 			this.animator.enabled = false;
 			this.belongsToUID = 0;
 			this.owner = null;
@@ -2145,12 +2147,13 @@ public class Item : PlayfieldObject
 		else if (magnitude <= 0f && this.isWreckage && !this.go.isStatic && !this.turnedIntoWreckage2 && !this.underwater)
 		{
 			GameObject gameObject = this.gc.spawnerMain.wreckage2Prefab.Spawn(this.itemImageReal.transform.position, this.tr.rotation);
-			gameObject.GetComponent<tk2dSprite>().SetSprite(this.itemImageReal.spriteId);
+			tk2dSprite component = gameObject.GetComponent<tk2dSprite>();
+			component.SetSprite(this.itemImageReal.spriteId);
 			gameObject.transform.parent = this.gc.wreckageNest.transform;
 			this.gc.wreckageList2.Add(gameObject);
 			if (this.burnt)
 			{
-				gameObject.GetComponent<tk2dSprite>().color = this.gc.burntColor;
+				component.color = this.gc.burntColor;
 			}
 			this.gc.playfieldObjectDic.Remove(this.UID);
 			this.gc.wreckageList.Remove(this);
@@ -2508,12 +2511,18 @@ public class Item : PlayfieldObject
 		else if (this.underwater && this.curTileData.water && !this.curTileDataLower.water)
 		{
 			this.ExitWater();
-			base.StartCoroutine(this.ModifyYInWater(-0.2f));
+			if (this.go.activeSelf)
+			{
+				base.StartCoroutine(this.ModifyYInWater(-0.2f));
+			}
 		}
 		else if (!this.underwater && this.curTileData.water && !this.curTileDataLower.water)
 		{
 			this.EnterWater(true);
-			base.StartCoroutine(this.ModifyYInWater(0.2f));
+			if (this.go.activeSelf)
+			{
+				base.StartCoroutine(this.ModifyYInWater(0.2f));
+			}
 		}
 		else if (this.curTileData.water && !this.underwater)
 		{

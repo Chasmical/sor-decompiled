@@ -831,9 +831,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map64 == null)
+			if (Computer.<>f__switch$map63 == null)
 			{
-				Computer.<>f__switch$map64 = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map63 = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -852,7 +852,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map64.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map63.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -927,7 +927,7 @@ public class Computer : ObjectReal
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
 			}
 		}
-		if (!this.gc.cinematic && this.gc.levelType != "Tutorial")
+		if (!this.gc.cinematic && this.gc.levelType != "Tutorial" && base.functional)
 		{
 			this.gc.audioHandler.Play(this, "SecurityCamSpot");
 		}

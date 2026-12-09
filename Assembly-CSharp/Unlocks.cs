@@ -27,6 +27,8 @@ public class Unlocks : MonoBehaviour
 
 	public int slavemasterUnlockAmount;
 
+	public int werewolfUnlockAmount;
+
 	public bool savingUnlockData;
 
 	public List<Unlock> tempUnlocks = new List<Unlock>();
@@ -43,6 +45,7 @@ public class Unlocks : MonoBehaviour
 		this.fireUnlockAmount = 10;
 		this.bartenderUnlockAmount = 10;
 		this.slavemasterUnlockAmount = 4;
+		this.werewolfUnlockAmount = 10;
 	}
 
 	public void ResetStaticVars()
@@ -141,6 +144,24 @@ public class Unlocks : MonoBehaviour
 		this.ClearAchievementLight("Agent_Cannibal");
 		this.ClearAchievementLight("Agent_Slavemaster");
 		this.ClearAchievementLight("Agent_Firefighter");
+		if (this.gc.releaseReady)
+		{
+			this.ClearAchievementLight("KilledKillerRobot");
+			this.ClearAchievementLight("FoundAlien");
+			this.ClearAchievementLight("RefrigeratorRun");
+			this.ClearAchievementLight("KillVampireAsWerewolf");
+			this.ClearAchievementLight("FallOffLevelEdge");
+			this.ClearAchievementLight("CreateCustomCharacter");
+			this.ClearAchievementLight("PutResurrectionInWater");
+			this.ClearAchievementLight("HaveFourStatusEffects");
+			this.ClearAchievementLight("EnslaveSlavemaster");
+			this.ClearAchievementLight("WinArenaFight");
+			this.ClearAchievementLight("KillEveryoneInLevel");
+			this.ClearAchievementLight("AskNPCLeaveLevel");
+			this.ClearAchievementLight("KillWithGravestone");
+			this.ClearAchievementLight("GiveCyanideCocktail");
+			this.ClearAchievementLight("ElectrocuteInWater");
+		}
 		if (!this.gc.consoleVersion)
 		{
 			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
@@ -1061,17 +1082,18 @@ public class Unlocks : MonoBehaviour
 		{
 			unlock = new Unlock("ZombiesWelcome", "Challenge", true);
 			unlock2 = this.AddUnlock(unlock);
-			unlock = new Unlock("SupercopsReplaceCops", "Challenge", true);
+			unlock = new Unlock("SupercopsReplaceCops", "Challenge", false);
 			unlock2 = this.AddUnlock(unlock);
 			unlock = new Unlock("MoneyRewards", "Challenge", true);
 			unlock2 = this.AddUnlock(unlock);
-			unlock = new Unlock("GorillaTown", "Challenge", true);
+			unlock = new Unlock("GorillaTown", "Challenge", false);
 			unlock2 = this.AddUnlock(unlock);
-			unlock = new Unlock("ManyWerewolf", "Challenge", true);
+			unlock2.unavailable = true;
+			unlock = new Unlock("ManyWerewolf", "Challenge", false);
 			unlock2 = this.AddUnlock(unlock);
 			unlock = new Unlock("HighCost", "Challenge", true);
 			unlock2 = this.AddUnlock(unlock);
-			unlock = new Unlock("AssassinsEveryLevel", "Challenge", true);
+			unlock = new Unlock("AssassinsEveryLevel", "Challenge", false);
 			unlock2 = this.AddUnlock(unlock);
 			unlock = new Unlock("DoctorsMoreImportant", "Challenge", true);
 			unlock2 = this.AddUnlock(unlock);
@@ -1729,7 +1751,6 @@ public class Unlocks : MonoBehaviour
 		unlock6.unavailable = true;
 		unlock5 = new Unlock("MapFilled", "Trait", true, 0, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
-		unlock6.notOnClient = true;
 		unlock5 = new Unlock("MoreSkillPoints", "Trait", false, num4, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("MoreSkillPoints2");
@@ -2712,6 +2733,12 @@ public class Unlocks : MonoBehaviour
 				return true;
 			}
 			break;
+		case "ManyWerewolf":
+			if (myUnlock.progressCount >= this.werewolfUnlockAmount)
+			{
+				return true;
+			}
+			break;
 		case "Cop":
 			if (myUnlock.progressCount >= 3)
 			{
@@ -2813,6 +2840,38 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "QuickGame":
 			text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 5-1";
+			break;
+		case "GorillaTown":
+			text = this.gc.nameDB.GetName("CompleteGameWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("Gorilla", "Agent");
+			break;
+		case "ManyWerewolf":
+		{
+			text = string.Concat(new object[]
+			{
+				this.gc.nameDB.GetName("Kill", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Werewolf", "Agent"),
+				" x",
+				this.werewolfUnlockAmount
+			});
+			string text2 = text;
+			text = string.Concat(new object[]
+			{
+				text2,
+				"\n\n<color=cyan>",
+				this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+				"</color>\n",
+				myUnlock.progressCount,
+				" / ",
+				this.werewolfUnlockAmount
+			});
+			break;
+		}
+		case "AssassinsEveryLevel":
+			text = this.gc.nameDB.GetName("Kill", "Interface") + " " + this.gc.nameDB.GetName("Assassin", "Agent");
+			break;
+		case "SupercopsReplaceCops":
+			text = this.gc.nameDB.GetName("UseObject", "Interface") + " " + this.gc.nameDB.GetName("AlarmButton", "Object");
 			break;
 		case "NoSlums":
 			text = this.gc.nameDB.GetName("CompleteFloor1", "Unlock");
