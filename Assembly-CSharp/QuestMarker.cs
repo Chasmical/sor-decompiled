@@ -910,6 +910,13 @@ public class QuestMarker : NetworkBehaviour
 	{
 	}
 
+	public IEnumerator DestroyLate()
+	{
+		yield return null;
+		global::UnityEngine.Object.Destroy(this.go);
+		yield break;
+	}
+
 	private void OnDestroy()
 	{
 		if (this.mySprite != null)
@@ -1022,6 +1029,7 @@ public class QuestMarker : NetworkBehaviour
 					global::UnityEngine.Object.Destroy(base.gameObject);
 				}
 			}
+			Debug.Log(string.Concat(new object[] { this, " - ", flag, " - ", this.controlledByServer }));
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer && flag && !this.controlledByServer)
 			{
 				if (this.myObject.playfieldObjectType == "Agent")

@@ -51,6 +51,14 @@ public class Gas : PlayfieldObject
 
 	private void OnEnable()
 	{
+		if (!this.gc.serverPlayer)
+		{
+			this.DoEnable();
+		}
+	}
+
+	public void DoEnable()
+	{
 		this.timeLeft = 10f;
 		this.gc.gasesList.Add(this);
 		this.agent = null;

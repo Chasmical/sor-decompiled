@@ -726,6 +726,10 @@ public class PoolsScene : MonoBehaviour
 			myObjectReal.networkVisibility.playersObserving.Clear();
 			myObjectReal.networkVisibility.networkIdentity.RebuildObservers(true);
 		}
+		if (!this.gc.levelTransitioning)
+		{
+			myObjectReal.tr.position = new Vector3(-100f, -100f, myObjectReal.tr.position.z);
+		}
 		myObjectReal.StopAllCoroutines();
 		if (!this.gc.levelTransitioning)
 		{
@@ -1061,6 +1065,10 @@ public class PoolsScene : MonoBehaviour
 			myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 			myAgent.agentSprite.gameObject.SetActive(true);
 			myAgent.agentHitboxScript.shadowGO.SetActive(true);
+			if (!this.gc.levelTransitioning)
+			{
+				myAgent.tr.position = new Vector3(-100f, -100f, myAgent.tr.position.z);
+			}
 			this.gc.tileInfo.DirtyWalls();
 			myAgent.agentHitboxScript.wholeBodyMode = 1;
 			myAgent.StopAllCoroutines();

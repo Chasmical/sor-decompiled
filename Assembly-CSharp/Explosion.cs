@@ -58,7 +58,7 @@ public class Explosion : PlayfieldObject
 		this.isExplosion = true;
 	}
 
-	private void OnEnable()
+	public void DoEnable()
 	{
 		this.timeLeft = 2f;
 		this.canHit = 0.2f;

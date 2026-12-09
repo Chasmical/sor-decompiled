@@ -18,7 +18,7 @@ public class BombFalling : PlayfieldObject
 
 	public float timePassed;
 
-	private void OnEnable()
+	public void DoEnable()
 	{
 		this.bombID = 0;
 		this.bombImageTr = base.transform.Find("BombFallingImage").transform;

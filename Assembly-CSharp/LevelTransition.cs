@@ -768,6 +768,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.recentlyStartedLevel = false;
 		this.gc.loadLevel.readyForSetupMore2 = false;
 		this.gc.loadLevel.startedSetupMore = false;
+		this.gc.loadLevel.startedSetupMore4 = false;
 		this.gc.loadLevel.setupInitialWalls = false;
 		this.gc.loadLevel.placedDeportationCenter = false;
 		this.gc.loadLevel.placedConfiscationCenter = false;
@@ -991,7 +992,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2A60;
+					goto IL_2A71;
 				}
 			}
 			try
@@ -1015,7 +1016,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2A60:
+			IL_2A71:
 			if (this.gc.fourPlayerMode)
 			{
 				try

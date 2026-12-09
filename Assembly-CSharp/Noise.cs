@@ -123,7 +123,7 @@ public class Noise : PlayfieldObject
 		yield break;
 	}
 
-	private void OnEnable()
+	public void DoEnable()
 	{
 		if (this.doTempAwake)
 		{
@@ -180,7 +180,7 @@ public class Noise : PlayfieldObject
 		this.noiseID = this.gc.noiseCount++;
 		this.gc.noiseDic.Add(this.noiseID, this);
 		this.gc.noiseList.Add(this);
-		this.OnEnable();
+		this.DoEnable();
 	}
 
 	public override void FakeSetInactive()

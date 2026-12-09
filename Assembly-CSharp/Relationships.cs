@@ -54,7 +54,6 @@ public class Relationships : MonoBehaviour
 						agent.relationships.RelList.Remove(relationship);
 					}
 				}
-				agent.relationships.RelList2[this.agent.agentID] = null;
 			}
 			catch
 			{

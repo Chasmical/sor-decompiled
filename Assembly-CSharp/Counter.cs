@@ -138,7 +138,7 @@ public class Counter : ObjectReal
 
 	private IEnumerator SetCounterDelay()
 	{
-		while (!this.gc.loadCompleteEarly)
+		while (!this.gc.loadLevel.startedSetupMore4)
 		{
 			yield return null;
 		}

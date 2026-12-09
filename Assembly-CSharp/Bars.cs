@@ -55,7 +55,7 @@ public class Bars : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadCompleteEarly)
+		while (!this.gc.loadLevel.startedSetupMore4)
 		{
 			yield return null;
 		}

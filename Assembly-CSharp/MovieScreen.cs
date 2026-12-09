@@ -128,7 +128,7 @@ public class MovieScreen : ObjectReal
 
 	private IEnumerator SetMovieScreenDelay()
 	{
-		while (!this.gc.loadCompleteEarly)
+		while (!this.gc.loadLevel.startedSetupMore4)
 		{
 			yield return null;
 		}

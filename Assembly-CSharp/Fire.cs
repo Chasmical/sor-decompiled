@@ -121,6 +121,14 @@ public class Fire : PlayfieldObject
 
 	private void OnEnable()
 	{
+		if (!this.gc.serverPlayer)
+		{
+			this.DoEnable();
+		}
+	}
+
+	public void DoEnable()
+	{
 		this.timeLeft = 10f;
 		this.timeToOilSpreadBase = 0.25f;
 		this.timeToOilSpread = this.timeToOilSpreadBase;

@@ -523,7 +523,6 @@ public class BasicObject : MonoBehaviour
 				{
 					DoorHelper component4 = component.transform.Find("DoorHelper").GetComponent<DoorHelper>();
 					component4.transform.position = zero;
-					component4.name = "DoorHelper (" + component.UID + ")";
 					component4.NetworkobjectName = "DoorHelper";
 					component4.Networkowner = spawner.ownedByID;
 					component4.NetworkstartingChunk = spawner.startingChunk;
@@ -531,7 +530,6 @@ public class BasicObject : MonoBehaviour
 					component4.transform.SetParent(component.transform);
 					DoorHelper2 component5 = component.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
 					component5.transform.position = zero2;
-					component5.name = "DoorHelper2 (" + component.UID + ")";
 					component5.NetworkobjectName = "DoorHelper2";
 					component5.Networkowner = spawner.ownedByID;
 					component5.NetworkstartingChunk = spawner.startingChunk;

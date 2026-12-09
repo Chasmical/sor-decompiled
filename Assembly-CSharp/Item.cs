@@ -366,6 +366,14 @@ public class Item : PlayfieldObject
 
 	private void OnEnable()
 	{
+		if (!this.gc.serverPlayer)
+		{
+			this.DoEnable();
+		}
+	}
+
+	public void DoEnable()
+	{
 		if (!this.gc.activePooling)
 		{
 			this.itemID = this.gc.itemCount++;

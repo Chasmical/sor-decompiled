@@ -12,8 +12,6 @@ public class PlayfieldObject : NetworkBehaviour
 {
 	public int UID;
 
-	public int mostRecentUID;
-
 	public int curChunk;
 
 	public int curOwnerTile;
@@ -449,7 +447,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.simpleObject = false;
 		this.tempNoInteractions = false;
 		this.tempNoMeleeHits = false;
-		this.notRealObject = false;
 		this.bulletsCanPass = false;
 		this.meleeCanPass = false;
 		this.blocksView = false;
@@ -554,7 +551,6 @@ public class PlayfieldObject : NetworkBehaviour
 			this.worldSpaceGUI = this.gc.worldSpaceGUI;
 		}
 		this.UID = this.gc.UIDCount++;
-		this.mostRecentUID = this.UID;
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
 			this.gc.playfieldObjectDic.Add(this.UID, this);
@@ -605,11 +601,6 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void RecycleAwake()
 	{
-		this.mostRecentUID = this.UID;
-		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
-		{
-			this.gc.playfieldObjectDic.Add(this.UID, this);
-		}
 		this.Networkfunctional = true;
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
 		{
@@ -2066,13 +2057,6 @@ public class PlayfieldObject : NetworkBehaviour
 							if (relationship.agent.agentID == agent2.agentID)
 							{
 								agent2.relationships.RelList.Remove(relationship);
-								try
-								{
-									agent2.relationships.RelList2[agent2.agentID] = null;
-								}
-								catch
-								{
-								}
 								break;
 							}
 						}
@@ -2147,7 +2131,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!this.isObjectReal)
 			{
-				goto IL_057D;
+				goto IL_0559;
 			}
 		}
 		try
@@ -2158,7 +2142,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_057D:
+		IL_0559:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2511,13 +2495,6 @@ public class PlayfieldObject : NetworkBehaviour
 							if (relationship.agent == agent)
 							{
 								agent2.relationships.RelList.Remove(relationship);
-								try
-								{
-									agent2.relationships.RelList2[agent.agentID] = null;
-								}
-								catch
-								{
-								}
 								agent2.relationships.hateList.Remove(agent);
 								agent2.relationships.alignedList.Remove(agent);
 								agent2.relationships.loyalList.Remove(agent);
@@ -2627,7 +2604,13 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (agent.questObjectMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(agent.questObjectMarker);
+				try
+				{
+					agent.questObjectMarker.StartCoroutine(agent.questObjectMarker.DestroyLate());
+				}
+				catch
+				{
+				}
 			}
 			if (agent.nonQuestObjectMarker != null)
 			{
@@ -2891,7 +2874,13 @@ public class PlayfieldObject : NetworkBehaviour
 			component.RemoveObjectAgent();
 			if (this.questObjectMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(this.questObjectMarker);
+				try
+				{
+					this.questObjectMarker.StartCoroutine(this.questObjectMarker.DestroyLate());
+				}
+				catch
+				{
+				}
 			}
 			if (this.nonQuestObjectMarker != null)
 			{

@@ -3054,6 +3054,11 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside)
 	{
+		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, false);
+	}
+
+	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside, bool dontCareAboutDanger)
+	{
 		for (int i = 0; i < 50; i++)
 		{
 			float num = global::UnityEngine.Random.Range(rangeNear, rangeFar);
@@ -3081,7 +3086,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.dangerousToWalk)
+			else if (tileData.dangerousToWalk && !dontCareAboutDanger)
 			{
 				flag = true;
 			}

@@ -488,7 +488,7 @@ public class Combat : NetworkBehaviour
 						this.agent.inventory.EquipWeapon(invItem2);
 					}
 				}
-				else
+				else if (opponent.assignedObjectReal != null)
 				{
 					if (opponent.assignedObjectReal.objectMultObject.onFire)
 					{

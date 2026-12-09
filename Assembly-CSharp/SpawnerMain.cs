@@ -1238,6 +1238,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		bullet = this.bulletPrefab.Spawn(bulletPos);
 		IL_0185:
+		bullet.DoEnable();
 		bullet.bulletType = bulletType;
 		bullet.spr.transform.localScale = Vector3.one;
 		bullet.bulletNetID = bulletNetID;
@@ -1790,6 +1791,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(explosionPos.x, explosionPos.y, -0.8f);
 		Explosion explosion = this.explosionPrefab.Spawn(vector);
+		explosion.DoEnable();
 		explosion.explosionType = explosionType;
 		explosion.immediateHit = immediateHit;
 		explosion.tr.parent = this.explosionTransform;
@@ -1911,6 +1913,7 @@ public class SpawnerMain : MonoBehaviour
 				zero = new Vector3(burningObject.transform.position.x, burningObject.transform.position.y, -0.8f);
 			}
 			fire3 = this.firePrefab.Spawn(zero);
+			fire3.DoEnable();
 			fire3.agent = this.FindSourceAgent(sourceObject);
 			if (fire3.agent != null)
 			{
@@ -2189,6 +2192,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		Vector3 vector = new Vector3(gasPos.x, gasPos.y, -0.8f);
 		Gas gas = this.gasPrefab.Spawn(vector);
+		gas.DoEnable();
 		gas.tr.parent = this.gasTransform;
 		gas.agent = myAgent;
 		foreach (string text in contents)
@@ -2266,6 +2270,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(bombPos.x, bombPos.y, -0.8f);
 		BombFalling bombFalling = this.bombFallingPrefab.Spawn(vector);
+		bombFalling.DoEnable();
 		bombFalling.tr.parent = this.bombsFallingTransform;
 		Danger danger = this.SpawnDanger(bombFalling, "Major", "Huge");
 		bombFalling.danger = null;
@@ -2306,6 +2311,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2 = this.itemPrefab.Spawn(vector);
 		}
+		item2.DoEnable();
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
@@ -2358,14 +2364,14 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_02D4;
+				goto IL_02DA;
 			}
 		}
 		component2.radius = 0.16f;
 		component2.offset = new Vector2(0f, 0f);
 		component3.radius = 0.32f;
 		component3.offset = new Vector2(0f, 0f);
-		IL_02D4:
+		IL_02DA:
 		if (actionsAfterDrop)
 		{
 			item2.ActionsAfterDrop();
@@ -2401,6 +2407,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
 		Item item2 = this.itemPrefab.Spawn(vector);
+		item2.DoEnable();
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
@@ -2553,6 +2560,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
 		Item item2 = this.itemPrefab.Spawn(vector);
+		item2.DoEnable();
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
@@ -2678,6 +2686,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		Vector3 vector = new Vector3(noisePos.x, noisePos.y, -5f);
 		Noise noise = this.noisePrefab.Spawn(vector);
+		noise.DoEnable();
 		noise.playfieldObject = sourceObject;
 		if (sourceObject != null)
 		{
@@ -3068,6 +3077,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				danger2.tr.parent = playfieldObject.tr;
 			}
+			danger2.DoEnable();
 			danger2.playfieldObject = playfieldObject;
 			danger2.dangerType = dangerType;
 			danger2.dangerTypeCode = dangerStatus;
@@ -4359,6 +4369,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(myPlayfieldObject.tr.position.x, myPlayfieldObject.tr.position.y + 0.36f * (float)(myPlayfieldObject.hasStatusText + 1), -7f);
 			StateIndicator stateIndicator = this.stateIndicatorPrefab.Spawn(vector);
+			stateIndicator.DoEnable();
 			if (!stateIndicator.hasSetParent)
 			{
 				stateIndicator.transform.SetParent(this.gc.worldSpaceGUI.stateIndicatorNest.transform);

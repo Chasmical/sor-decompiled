@@ -2591,6 +2591,7 @@ public class AudioHandler : MonoBehaviour
 			}
 		}
 		SoundHelper soundHelper = this.soundHelperPrefab.Spawn(pos);
+		soundHelper.DoEnable();
 		soundHelper.audioSource.clip = clip;
 		soundHelper.originalPitch = pitch;
 		soundHelper.twoDSound = twoDSound;

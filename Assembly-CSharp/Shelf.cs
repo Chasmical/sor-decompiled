@@ -74,7 +74,7 @@ public class Shelf : ObjectReal
 
 	private IEnumerator SetShelfDelayClient()
 	{
-		while (!this.gc.loadCompleteEarly)
+		while (!this.gc.loadLevel.startedSetupMore4)
 		{
 			yield return null;
 		}

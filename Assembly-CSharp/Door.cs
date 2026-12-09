@@ -507,7 +507,10 @@ public class Door : ObjectReal
 
 	public IEnumerator HardIfBars()
 	{
-		yield return null;
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
 		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Bars"))
 		{
 			this.doorMustBeHard = true;

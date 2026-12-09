@@ -199,7 +199,7 @@ public class Bullet : PlayfieldObject
 		yield break;
 	}
 
-	private void OnEnable()
+	public void DoEnable()
 	{
 		if (this.doTempAwake)
 		{
@@ -268,7 +268,7 @@ public class Bullet : PlayfieldObject
 		this.bulletID = this.gc.bulletCount++;
 		this.gc.bulletDic.Add(this.bulletID, this);
 		this.gc.bulletList.Add(this);
-		this.OnEnable();
+		this.DoEnable();
 	}
 
 	public override void FakeSetInactive()

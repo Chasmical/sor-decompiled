@@ -98,7 +98,7 @@ public class SoundHelper : MonoBehaviour
 		yield break;
 	}
 
-	private void OnEnable()
+	public void DoEnable()
 	{
 		if (this.doTempAwake)
 		{
@@ -140,7 +140,7 @@ public class SoundHelper : MonoBehaviour
 		this.fakeActive = true;
 		this.gc.soundHelperList.Add(this);
 		this.audioSource.enabled = true;
-		this.OnEnable();
+		this.DoEnable();
 	}
 
 	public void FakeSetInactive()

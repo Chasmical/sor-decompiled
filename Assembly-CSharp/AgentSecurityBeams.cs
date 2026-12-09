@@ -70,8 +70,9 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public void RevertAllVars()
 	{
-		string empty = string.Empty;
-		string empty2 = string.Empty;
+		this.Networktargets = string.Empty;
+		this.NetworksecurityType = string.Empty;
+		this.NetworkbeamsEnabled = false;
 		this.particlesOn = false;
 		this.particlesChanging = false;
 		this.agentsInView = new List<Agent>();
@@ -91,6 +92,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		this.agentsPreviouslyInView = false;
 		this.rogueVisionOn = false;
 		this.curAgentPos = Vector3.zero;
+		this.stoppingPointDistance = 0f;
 		base.StopAllCoroutines();
 	}
 

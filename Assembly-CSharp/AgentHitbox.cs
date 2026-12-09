@@ -349,6 +349,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public bool facialHairClear;
 
+	public bool didSpawnMaterials;
+
 	private string hitBoxType = "Normal";
 
 	private RandomSelection rnd;
@@ -623,498 +625,502 @@ public class AgentHitbox : MonoBehaviour
 		{
 			yield return null;
 		}
-		this.agentSpriteList.Add(this.hair);
-		this.agentSpriteListH.Add(this.hairH);
-		this.agentSpriteGoList.Add(this.hair.gameObject);
-		this.agentSpriteGoListH.Add(this.hairH.gameObject);
-		this.agentSpriteTrList.Add(this.hair.transform);
-		this.agentSpriteTrListH.Add(this.hairH.transform);
-		this.agentSpriteRendererList.Add(this.hair.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.hairH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
+		if (!this.didSpawnMaterials)
 		{
-			Material newMaterial = this.gc.spawnerMain.hairsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.facialHair);
-		this.agentSpriteListH.Add(this.facialHairH);
-		this.agentSpriteGoList.Add(this.facialHair.gameObject);
-		this.agentSpriteGoListH.Add(this.facialHairH.gameObject);
-		this.agentSpriteTrList.Add(this.facialHair.transform);
-		this.agentSpriteTrListH.Add(this.facialHairH.transform);
-		this.agentSpriteRendererList.Add(this.facialHair.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.facialHairH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.facialHairsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.headPiece);
-		this.agentSpriteListH.Add(this.headPieceH);
-		this.agentSpriteGoList.Add(this.headPiece.gameObject);
-		this.agentSpriteGoListH.Add(this.headPieceH.gameObject);
-		this.agentSpriteTrList.Add(this.headPiece.transform);
-		this.agentSpriteTrListH.Add(this.headPieceH.transform);
-		this.agentSpriteRendererList.Add(this.headPiece.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.headPieceH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.headPiecesMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.eyes);
-		this.agentSpriteListH.Add(this.eyesH);
-		this.agentSpriteGoList.Add(this.eyes.gameObject);
-		this.agentSpriteGoListH.Add(this.eyesH.gameObject);
-		this.agentSpriteTrList.Add(this.eyes.transform);
-		this.agentSpriteTrListH.Add(this.eyesH.transform);
-		this.agentSpriteRendererList.Add(this.eyes.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.eyesH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.head);
-		this.agentSpriteListH.Add(this.headH);
-		this.agentSpriteGoList.Add(this.head.gameObject);
-		this.agentSpriteGoListH.Add(this.headH.gameObject);
-		this.agentSpriteTrList.Add(this.head.transform);
-		this.agentSpriteTrListH.Add(this.headH.transform);
-		this.agentSpriteRendererList.Add(this.head.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.headH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.body);
-		this.agentSpriteListH.Add(this.bodyH);
-		this.agentSpriteGoList.Add(this.body.gameObject);
-		this.agentSpriteGoListH.Add(this.bodyH.gameObject);
-		this.agentSpriteTrList.Add(this.body.transform);
-		this.agentSpriteTrListH.Add(this.bodyH.transform);
-		this.agentSpriteRendererList.Add(this.body.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.bodyH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.bodiesMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.arm1);
-		this.agentSpriteListH.Add(this.arm1H);
-		this.agentSpriteGoList.Add(this.arm1.gameObject);
-		this.agentSpriteGoListH.Add(this.arm1H.gameObject);
-		this.agentSpriteTrList.Add(this.arm1.transform);
-		this.agentSpriteTrListH.Add(this.arm1H.transform);
-		this.agentSpriteRendererList.Add(this.arm1.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.arm1H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.arm2);
-		this.agentSpriteListH.Add(this.arm2H);
-		this.agentSpriteGoList.Add(this.arm2.gameObject);
-		this.agentSpriteGoListH.Add(this.arm2H.gameObject);
-		this.agentSpriteTrList.Add(this.arm2.transform);
-		this.agentSpriteTrListH.Add(this.arm2H.transform);
-		this.agentSpriteRendererList.Add(this.arm2.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.arm2H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.heldItem);
-		this.agentSpriteListH.Add(this.heldItemH);
-		this.agentSpriteGoList.Add(this.heldItem.gameObject);
-		this.agentSpriteGoListH.Add(this.heldItemH.gameObject);
-		this.agentSpriteTrList.Add(this.heldItem.transform);
-		this.agentSpriteTrListH.Add(this.heldItemH.transform);
-		this.agentSpriteRendererList.Add(this.heldItem.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.heldItemH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.heldItem2);
-		this.agentSpriteListH.Add(this.heldItem2H);
-		this.agentSpriteGoList.Add(this.heldItem2.gameObject);
-		this.agentSpriteGoListH.Add(this.heldItem2H.gameObject);
-		this.agentSpriteTrList.Add(this.heldItem2.transform);
-		this.agentSpriteTrListH.Add(this.heldItem2H.transform);
-		this.agentSpriteRendererList.Add(this.heldItem2.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.heldItem2H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.leg1);
-		this.agentSpriteListH.Add(this.leg1H);
-		this.agentSpriteGoList.Add(this.leg1.gameObject);
-		this.agentSpriteGoListH.Add(this.leg1H.gameObject);
-		this.agentSpriteTrList.Add(this.leg1.transform);
-		this.agentSpriteTrListH.Add(this.leg1H.transform);
-		this.agentSpriteRendererList.Add(this.leg1.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.leg1H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.leg2);
-		this.agentSpriteListH.Add(this.leg2H);
-		this.agentSpriteGoList.Add(this.leg2.gameObject);
-		this.agentSpriteGoListH.Add(this.leg2H.gameObject);
-		this.agentSpriteTrList.Add(this.leg2.transform);
-		this.agentSpriteTrListH.Add(this.leg2H.transform);
-		this.agentSpriteRendererList.Add(this.leg2.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.leg2H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.hairWB);
-		this.agentSpriteListH.Add(this.hairWBH);
-		this.agentSpriteGoList.Add(this.hairWB.gameObject);
-		this.agentSpriteGoListH.Add(this.hairWBH.gameObject);
-		this.agentSpriteTrList.Add(this.hairWB.transform);
-		this.agentSpriteTrListH.Add(this.hairWBH.transform);
-		this.agentSpriteRendererList.Add(this.hairWB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.hairWBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.hairsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.facialHairWB);
-		this.agentSpriteListH.Add(this.facialHairWBH);
-		this.agentSpriteGoList.Add(this.facialHairWB.gameObject);
-		this.agentSpriteGoListH.Add(this.facialHairWBH.gameObject);
-		this.agentSpriteTrList.Add(this.facialHairWB.transform);
-		this.agentSpriteTrListH.Add(this.facialHairWBH.transform);
-		this.agentSpriteRendererList.Add(this.facialHairWB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.facialHairWBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.facialHairsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.headPieceWB);
-		this.agentSpriteListH.Add(this.headPieceWBH);
-		this.agentSpriteGoList.Add(this.headPieceWB.gameObject);
-		this.agentSpriteGoListH.Add(this.headPieceWBH.gameObject);
-		this.agentSpriteTrList.Add(this.headPieceWB.transform);
-		this.agentSpriteTrListH.Add(this.headPieceWBH.transform);
-		this.agentSpriteRendererList.Add(this.headPieceWB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.headPieceWBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.headPiecesMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.eyesWB);
-		this.agentSpriteListH.Add(this.eyesWBH);
-		this.agentSpriteGoList.Add(this.eyesWB.gameObject);
-		this.agentSpriteGoListH.Add(this.eyesWBH.gameObject);
-		this.agentSpriteTrList.Add(this.eyesWB.transform);
-		this.agentSpriteTrListH.Add(this.eyesWBH.transform);
-		this.agentSpriteRendererList.Add(this.eyesWB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.eyesWBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.headWB);
-		this.agentSpriteListH.Add(this.headWBH);
-		this.agentSpriteGoList.Add(this.headWB.gameObject);
-		this.agentSpriteGoListH.Add(this.headWBH.gameObject);
-		this.agentSpriteTrList.Add(this.headWB.transform);
-		this.agentSpriteTrListH.Add(this.headWBH.transform);
-		this.agentSpriteRendererList.Add(this.headWB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.headWBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.bodyWB);
-		this.agentSpriteListH.Add(this.bodyWBH);
-		this.agentSpriteGoList.Add(this.bodyWB.gameObject);
-		this.agentSpriteGoListH.Add(this.bodyWBH.gameObject);
-		this.agentSpriteTrList.Add(this.bodyWB.transform);
-		this.agentSpriteTrListH.Add(this.bodyWBH.transform);
-		this.agentSpriteRendererList.Add(this.bodyWB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.bodyWBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.bodiesMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.arm1WB);
-		this.agentSpriteListH.Add(this.arm1WBH);
-		this.agentSpriteGoList.Add(this.arm1WB.gameObject);
-		this.agentSpriteGoListH.Add(this.arm1WBH.gameObject);
-		this.agentSpriteTrList.Add(this.arm1WB.transform);
-		this.agentSpriteTrListH.Add(this.arm1WBH.transform);
-		this.agentSpriteRendererList.Add(this.arm1WB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.arm1WBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.arm2WB);
-		this.agentSpriteListH.Add(this.arm2WBH);
-		this.agentSpriteGoList.Add(this.arm2WB.gameObject);
-		this.agentSpriteGoListH.Add(this.arm2WBH.gameObject);
-		this.agentSpriteTrList.Add(this.arm2WB.transform);
-		this.agentSpriteTrListH.Add(this.arm2WBH.transform);
-		this.agentSpriteRendererList.Add(this.arm2WB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.arm2WBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.leg1WB);
-		this.agentSpriteListH.Add(this.leg1WBH);
-		this.agentSpriteGoList.Add(this.leg1WB.gameObject);
-		this.agentSpriteGoListH.Add(this.leg1WBH.gameObject);
-		this.agentSpriteTrList.Add(this.leg1WB.transform);
-		this.agentSpriteTrListH.Add(this.leg1WBH.transform);
-		this.agentSpriteRendererList.Add(this.leg1WB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.leg1WBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.leg2WB);
-		this.agentSpriteListH.Add(this.leg2WBH);
-		this.agentSpriteGoList.Add(this.leg2WB.gameObject);
-		this.agentSpriteGoListH.Add(this.leg2WBH.gameObject);
-		this.agentSpriteTrList.Add(this.leg2WB.transform);
-		this.agentSpriteTrListH.Add(this.leg2WBH.transform);
-		this.agentSpriteRendererList.Add(this.leg2WB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.leg2WBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.meleeArm1);
-		this.agentSpriteListH.Add(this.meleeArm1H);
-		this.agentSpriteGoList.Add(this.meleeArm1.gameObject);
-		this.agentSpriteGoListH.Add(this.meleeArm1H.gameObject);
-		this.agentSpriteTrList.Add(this.meleeArm1.transform);
-		this.agentSpriteTrListH.Add(this.meleeArm1H.transform);
-		this.agentSpriteRendererList.Add(this.meleeArm1.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.meleeArm1H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.meleeArm2);
-		this.agentSpriteListH.Add(this.meleeArm2H);
-		this.agentSpriteGoList.Add(this.meleeArm2.gameObject);
-		this.agentSpriteGoListH.Add(this.meleeArm2H.gameObject);
-		this.agentSpriteTrList.Add(this.meleeArm2.transform);
-		this.agentSpriteTrListH.Add(this.meleeArm2H.transform);
-		this.agentSpriteRendererList.Add(this.meleeArm2.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.meleeArm2H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.gunArm1);
-		this.agentSpriteListH.Add(this.gunArm1H);
-		this.agentSpriteGoList.Add(this.gunArm1.gameObject);
-		this.agentSpriteGoListH.Add(this.gunArm1H.gameObject);
-		this.agentSpriteTrList.Add(this.gunArm1.transform);
-		this.agentSpriteTrListH.Add(this.gunArm1H.transform);
-		this.agentSpriteRendererList.Add(this.gunArm1.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.gunArm1H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.gunArm2);
-		this.agentSpriteListH.Add(this.gunArm2H);
-		this.agentSpriteGoList.Add(this.gunArm2.gameObject);
-		this.agentSpriteGoListH.Add(this.gunArm2H.gameObject);
-		this.agentSpriteTrList.Add(this.gunArm2.transform);
-		this.agentSpriteTrListH.Add(this.gunArm2H.transform);
-		this.agentSpriteRendererList.Add(this.gunArm2.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.gunArm2H.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.meleeWeapon);
-		this.agentSpriteListH.Add(this.meleeWeaponH);
-		this.agentSpriteGoList.Add(this.meleeWeapon.gameObject);
-		this.agentSpriteGoListH.Add(this.meleeWeaponH.gameObject);
-		this.agentSpriteTrList.Add(this.meleeWeapon.transform);
-		this.agentSpriteTrListH.Add(this.meleeWeaponH.transform);
-		this.agentSpriteRendererList.Add(this.meleeWeapon.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.meleeWeaponH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.gunWeapon);
-		this.agentSpriteListH.Add(this.gunWeaponH);
-		this.agentSpriteGoList.Add(this.gunWeapon.gameObject);
-		this.agentSpriteGoListH.Add(this.gunWeaponH.gameObject);
-		this.agentSpriteTrList.Add(this.gunWeapon.transform);
-		this.agentSpriteTrListH.Add(this.gunWeaponH.transform);
-		this.agentSpriteRendererList.Add(this.gunWeapon.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.gunWeaponH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
-		}
-		this.agentSpriteList.Add(this.heldItemWB);
-		this.agentSpriteListH.Add(this.heldItemWBH);
-		this.agentSpriteGoList.Add(this.heldItemWB.gameObject);
-		this.agentSpriteGoListH.Add(this.heldItemWBH.gameObject);
-		this.agentSpriteTrList.Add(this.heldItemWB.transform);
-		this.agentSpriteTrListH.Add(this.heldItemWBH.transform);
-		this.agentSpriteRendererList.Add(this.heldItemWB.GetComponent<Renderer>());
-		this.agentSpriteRendererListH.Add(this.heldItemWBH.GetComponent<Renderer>());
-		if (!this.gc.spawnerMain.setAgentMaterials)
-		{
-			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
-			newMaterial.shader = this.gc.normalShader;
-			this.gc.spawnerMain.offMaterials.Add(newMaterial);
-			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
-			newMaterial2.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+			this.agentSpriteList.Add(this.hair);
+			this.agentSpriteListH.Add(this.hairH);
+			this.agentSpriteGoList.Add(this.hair.gameObject);
+			this.agentSpriteGoListH.Add(this.hairH.gameObject);
+			this.agentSpriteTrList.Add(this.hair.transform);
+			this.agentSpriteTrListH.Add(this.hairH.transform);
+			this.agentSpriteRendererList.Add(this.hair.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.hairH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.hairsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.facialHair);
+			this.agentSpriteListH.Add(this.facialHairH);
+			this.agentSpriteGoList.Add(this.facialHair.gameObject);
+			this.agentSpriteGoListH.Add(this.facialHairH.gameObject);
+			this.agentSpriteTrList.Add(this.facialHair.transform);
+			this.agentSpriteTrListH.Add(this.facialHairH.transform);
+			this.agentSpriteRendererList.Add(this.facialHair.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.facialHairH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.facialHairsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.headPiece);
+			this.agentSpriteListH.Add(this.headPieceH);
+			this.agentSpriteGoList.Add(this.headPiece.gameObject);
+			this.agentSpriteGoListH.Add(this.headPieceH.gameObject);
+			this.agentSpriteTrList.Add(this.headPiece.transform);
+			this.agentSpriteTrListH.Add(this.headPieceH.transform);
+			this.agentSpriteRendererList.Add(this.headPiece.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.headPieceH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.headPiecesMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.eyes);
+			this.agentSpriteListH.Add(this.eyesH);
+			this.agentSpriteGoList.Add(this.eyes.gameObject);
+			this.agentSpriteGoListH.Add(this.eyesH.gameObject);
+			this.agentSpriteTrList.Add(this.eyes.transform);
+			this.agentSpriteTrListH.Add(this.eyesH.transform);
+			this.agentSpriteRendererList.Add(this.eyes.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.eyesH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.head);
+			this.agentSpriteListH.Add(this.headH);
+			this.agentSpriteGoList.Add(this.head.gameObject);
+			this.agentSpriteGoListH.Add(this.headH.gameObject);
+			this.agentSpriteTrList.Add(this.head.transform);
+			this.agentSpriteTrListH.Add(this.headH.transform);
+			this.agentSpriteRendererList.Add(this.head.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.headH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.body);
+			this.agentSpriteListH.Add(this.bodyH);
+			this.agentSpriteGoList.Add(this.body.gameObject);
+			this.agentSpriteGoListH.Add(this.bodyH.gameObject);
+			this.agentSpriteTrList.Add(this.body.transform);
+			this.agentSpriteTrListH.Add(this.bodyH.transform);
+			this.agentSpriteRendererList.Add(this.body.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.bodyH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.bodiesMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.arm1);
+			this.agentSpriteListH.Add(this.arm1H);
+			this.agentSpriteGoList.Add(this.arm1.gameObject);
+			this.agentSpriteGoListH.Add(this.arm1H.gameObject);
+			this.agentSpriteTrList.Add(this.arm1.transform);
+			this.agentSpriteTrListH.Add(this.arm1H.transform);
+			this.agentSpriteRendererList.Add(this.arm1.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.arm1H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.arm2);
+			this.agentSpriteListH.Add(this.arm2H);
+			this.agentSpriteGoList.Add(this.arm2.gameObject);
+			this.agentSpriteGoListH.Add(this.arm2H.gameObject);
+			this.agentSpriteTrList.Add(this.arm2.transform);
+			this.agentSpriteTrListH.Add(this.arm2H.transform);
+			this.agentSpriteRendererList.Add(this.arm2.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.arm2H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.heldItem);
+			this.agentSpriteListH.Add(this.heldItemH);
+			this.agentSpriteGoList.Add(this.heldItem.gameObject);
+			this.agentSpriteGoListH.Add(this.heldItemH.gameObject);
+			this.agentSpriteTrList.Add(this.heldItem.transform);
+			this.agentSpriteTrListH.Add(this.heldItemH.transform);
+			this.agentSpriteRendererList.Add(this.heldItem.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.heldItemH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.itemsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.heldItem2);
+			this.agentSpriteListH.Add(this.heldItem2H);
+			this.agentSpriteGoList.Add(this.heldItem2.gameObject);
+			this.agentSpriteGoListH.Add(this.heldItem2H.gameObject);
+			this.agentSpriteTrList.Add(this.heldItem2.transform);
+			this.agentSpriteTrListH.Add(this.heldItem2H.transform);
+			this.agentSpriteRendererList.Add(this.heldItem2.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.heldItem2H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.itemsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.leg1);
+			this.agentSpriteListH.Add(this.leg1H);
+			this.agentSpriteGoList.Add(this.leg1.gameObject);
+			this.agentSpriteGoListH.Add(this.leg1H.gameObject);
+			this.agentSpriteTrList.Add(this.leg1.transform);
+			this.agentSpriteTrListH.Add(this.leg1H.transform);
+			this.agentSpriteRendererList.Add(this.leg1.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.leg1H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.leg2);
+			this.agentSpriteListH.Add(this.leg2H);
+			this.agentSpriteGoList.Add(this.leg2.gameObject);
+			this.agentSpriteGoListH.Add(this.leg2H.gameObject);
+			this.agentSpriteTrList.Add(this.leg2.transform);
+			this.agentSpriteTrListH.Add(this.leg2H.transform);
+			this.agentSpriteRendererList.Add(this.leg2.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.leg2H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.hairWB);
+			this.agentSpriteListH.Add(this.hairWBH);
+			this.agentSpriteGoList.Add(this.hairWB.gameObject);
+			this.agentSpriteGoListH.Add(this.hairWBH.gameObject);
+			this.agentSpriteTrList.Add(this.hairWB.transform);
+			this.agentSpriteTrListH.Add(this.hairWBH.transform);
+			this.agentSpriteRendererList.Add(this.hairWB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.hairWBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.hairsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.facialHairWB);
+			this.agentSpriteListH.Add(this.facialHairWBH);
+			this.agentSpriteGoList.Add(this.facialHairWB.gameObject);
+			this.agentSpriteGoListH.Add(this.facialHairWBH.gameObject);
+			this.agentSpriteTrList.Add(this.facialHairWB.transform);
+			this.agentSpriteTrListH.Add(this.facialHairWBH.transform);
+			this.agentSpriteRendererList.Add(this.facialHairWB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.facialHairWBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.facialHairsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.headPieceWB);
+			this.agentSpriteListH.Add(this.headPieceWBH);
+			this.agentSpriteGoList.Add(this.headPieceWB.gameObject);
+			this.agentSpriteGoListH.Add(this.headPieceWBH.gameObject);
+			this.agentSpriteTrList.Add(this.headPieceWB.transform);
+			this.agentSpriteTrListH.Add(this.headPieceWBH.transform);
+			this.agentSpriteRendererList.Add(this.headPieceWB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.headPieceWBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.headPiecesMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.eyesWB);
+			this.agentSpriteListH.Add(this.eyesWBH);
+			this.agentSpriteGoList.Add(this.eyesWB.gameObject);
+			this.agentSpriteGoListH.Add(this.eyesWBH.gameObject);
+			this.agentSpriteTrList.Add(this.eyesWB.transform);
+			this.agentSpriteTrListH.Add(this.eyesWBH.transform);
+			this.agentSpriteRendererList.Add(this.eyesWB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.eyesWBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.headWB);
+			this.agentSpriteListH.Add(this.headWBH);
+			this.agentSpriteGoList.Add(this.headWB.gameObject);
+			this.agentSpriteGoListH.Add(this.headWBH.gameObject);
+			this.agentSpriteTrList.Add(this.headWB.transform);
+			this.agentSpriteTrListH.Add(this.headWBH.transform);
+			this.agentSpriteRendererList.Add(this.headWB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.headWBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.bodyWB);
+			this.agentSpriteListH.Add(this.bodyWBH);
+			this.agentSpriteGoList.Add(this.bodyWB.gameObject);
+			this.agentSpriteGoListH.Add(this.bodyWBH.gameObject);
+			this.agentSpriteTrList.Add(this.bodyWB.transform);
+			this.agentSpriteTrListH.Add(this.bodyWBH.transform);
+			this.agentSpriteRendererList.Add(this.bodyWB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.bodyWBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.bodiesMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.arm1WB);
+			this.agentSpriteListH.Add(this.arm1WBH);
+			this.agentSpriteGoList.Add(this.arm1WB.gameObject);
+			this.agentSpriteGoListH.Add(this.arm1WBH.gameObject);
+			this.agentSpriteTrList.Add(this.arm1WB.transform);
+			this.agentSpriteTrListH.Add(this.arm1WBH.transform);
+			this.agentSpriteRendererList.Add(this.arm1WB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.arm1WBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.arm2WB);
+			this.agentSpriteListH.Add(this.arm2WBH);
+			this.agentSpriteGoList.Add(this.arm2WB.gameObject);
+			this.agentSpriteGoListH.Add(this.arm2WBH.gameObject);
+			this.agentSpriteTrList.Add(this.arm2WB.transform);
+			this.agentSpriteTrListH.Add(this.arm2WBH.transform);
+			this.agentSpriteRendererList.Add(this.arm2WB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.arm2WBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.leg1WB);
+			this.agentSpriteListH.Add(this.leg1WBH);
+			this.agentSpriteGoList.Add(this.leg1WB.gameObject);
+			this.agentSpriteGoListH.Add(this.leg1WBH.gameObject);
+			this.agentSpriteTrList.Add(this.leg1WB.transform);
+			this.agentSpriteTrListH.Add(this.leg1WBH.transform);
+			this.agentSpriteRendererList.Add(this.leg1WB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.leg1WBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.leg2WB);
+			this.agentSpriteListH.Add(this.leg2WBH);
+			this.agentSpriteGoList.Add(this.leg2WB.gameObject);
+			this.agentSpriteGoListH.Add(this.leg2WBH.gameObject);
+			this.agentSpriteTrList.Add(this.leg2WB.transform);
+			this.agentSpriteTrListH.Add(this.leg2WBH.transform);
+			this.agentSpriteRendererList.Add(this.leg2WB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.leg2WBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.meleeArm1);
+			this.agentSpriteListH.Add(this.meleeArm1H);
+			this.agentSpriteGoList.Add(this.meleeArm1.gameObject);
+			this.agentSpriteGoListH.Add(this.meleeArm1H.gameObject);
+			this.agentSpriteTrList.Add(this.meleeArm1.transform);
+			this.agentSpriteTrListH.Add(this.meleeArm1H.transform);
+			this.agentSpriteRendererList.Add(this.meleeArm1.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.meleeArm1H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.meleeArm2);
+			this.agentSpriteListH.Add(this.meleeArm2H);
+			this.agentSpriteGoList.Add(this.meleeArm2.gameObject);
+			this.agentSpriteGoListH.Add(this.meleeArm2H.gameObject);
+			this.agentSpriteTrList.Add(this.meleeArm2.transform);
+			this.agentSpriteTrListH.Add(this.meleeArm2H.transform);
+			this.agentSpriteRendererList.Add(this.meleeArm2.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.meleeArm2H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.gunArm1);
+			this.agentSpriteListH.Add(this.gunArm1H);
+			this.agentSpriteGoList.Add(this.gunArm1.gameObject);
+			this.agentSpriteGoListH.Add(this.gunArm1H.gameObject);
+			this.agentSpriteTrList.Add(this.gunArm1.transform);
+			this.agentSpriteTrListH.Add(this.gunArm1H.transform);
+			this.agentSpriteRendererList.Add(this.gunArm1.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.gunArm1H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.gunArm2);
+			this.agentSpriteListH.Add(this.gunArm2H);
+			this.agentSpriteGoList.Add(this.gunArm2.gameObject);
+			this.agentSpriteGoListH.Add(this.gunArm2H.gameObject);
+			this.agentSpriteTrList.Add(this.gunArm2.transform);
+			this.agentSpriteTrListH.Add(this.gunArm2H.transform);
+			this.agentSpriteRendererList.Add(this.gunArm2.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.gunArm2H.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.agentsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.meleeWeapon);
+			this.agentSpriteListH.Add(this.meleeWeaponH);
+			this.agentSpriteGoList.Add(this.meleeWeapon.gameObject);
+			this.agentSpriteGoListH.Add(this.meleeWeaponH.gameObject);
+			this.agentSpriteTrList.Add(this.meleeWeapon.transform);
+			this.agentSpriteTrListH.Add(this.meleeWeaponH.transform);
+			this.agentSpriteRendererList.Add(this.meleeWeapon.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.meleeWeaponH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.itemsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.gunWeapon);
+			this.agentSpriteListH.Add(this.gunWeaponH);
+			this.agentSpriteGoList.Add(this.gunWeapon.gameObject);
+			this.agentSpriteGoListH.Add(this.gunWeaponH.gameObject);
+			this.agentSpriteTrList.Add(this.gunWeapon.transform);
+			this.agentSpriteTrListH.Add(this.gunWeaponH.transform);
+			this.agentSpriteRendererList.Add(this.gunWeapon.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.gunWeaponH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.itemsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.agentSpriteList.Add(this.heldItemWB);
+			this.agentSpriteListH.Add(this.heldItemWBH);
+			this.agentSpriteGoList.Add(this.heldItemWB.gameObject);
+			this.agentSpriteGoListH.Add(this.heldItemWBH.gameObject);
+			this.agentSpriteTrList.Add(this.heldItemWB.transform);
+			this.agentSpriteTrListH.Add(this.heldItemWBH.transform);
+			this.agentSpriteRendererList.Add(this.heldItemWB.GetComponent<Renderer>());
+			this.agentSpriteRendererListH.Add(this.heldItemWBH.GetComponent<Renderer>());
+			if (!this.gc.spawnerMain.setAgentMaterials)
+			{
+				Material material = this.gc.spawnerMain.itemsMaterial;
+				material.shader = this.gc.normalShader;
+				this.gc.spawnerMain.offMaterials.Add(material);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(material);
+				material2.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.lightUpMaterials.Add(material2);
+			}
+			this.didSpawnMaterials = true;
 		}
 		this.gc.spawnerMain.setAgentMaterials = true;
 		for (int i = 0; i < this.gc.spawnerMain.offMaterials.Count; i++)

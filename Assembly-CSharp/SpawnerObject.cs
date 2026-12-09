@@ -528,7 +528,6 @@ public class SpawnerObject : Spawner
 				{
 					DoorHelper component4 = component.transform.Find("DoorHelper").GetComponent<DoorHelper>();
 					component4.transform.position = zero;
-					component4.name = "DoorHelper (" + component.UID + ")";
 					component4.NetworkobjectName = "DoorHelper";
 					component4.Networkowner = this.ownedByID;
 					component4.NetworkstartingChunk = this.startingChunk;
@@ -536,7 +535,6 @@ public class SpawnerObject : Spawner
 					component4.transform.SetParent(component.transform);
 					DoorHelper2 component5 = component.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
 					component5.transform.position = zero2;
-					component5.name = "DoorHelper2 (" + component.UID + ")";
 					component5.NetworkobjectName = "DoorHelper2";
 					component5.Networkowner = this.ownedByID;
 					component5.NetworkstartingChunk = this.startingChunk;
@@ -623,7 +621,6 @@ public class SpawnerObject : Spawner
 				{
 					WindowHelper component6 = component.transform.Find("WindowHelper").GetComponent<WindowHelper>();
 					component6.transform.position = zero;
-					component6.name = "WindowHelper (" + component.UID + ")";
 					component6.NetworkobjectName = "WindowHelper";
 					component6.Networkowner = this.ownedByID;
 					component6.NetworkstartingChunk = this.startingChunk;

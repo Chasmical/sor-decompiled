@@ -115,7 +115,7 @@ public class Danger : MonoBehaviour
 		yield break;
 	}
 
-	private void OnEnable()
+	public void DoEnable()
 	{
 		if (this.doTempAwake)
 		{
@@ -157,7 +157,7 @@ public class Danger : MonoBehaviour
 		this.fakeActive = true;
 		this.gc.dangerList.Add(this);
 		this.dangerCollider.enabled = true;
-		this.OnEnable();
+		this.DoEnable();
 	}
 
 	public void FakeSetInactive()

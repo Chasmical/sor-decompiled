@@ -571,8 +571,18 @@ public class SessionData : MonoBehaviour
 				this.employerNum[playerNum] = agent.employer.isPlayer;
 			}
 		}
-		this.statusEffectList[playerNum] = agent.statusEffects.StatusEffectList;
-		this.traitList[playerNum] = agent.statusEffects.TraitList;
+		this.statusEffectList[playerNum] = new List<StatusEffect>();
+		this.traitList[playerNum] = new List<Trait>();
+		this.statusEffectList[playerNum].Clear();
+		this.traitList[playerNum].Clear();
+		for (int l = 0; l < agent.statusEffects.StatusEffectList.Count; l++)
+		{
+			this.statusEffectList[playerNum].Add(agent.statusEffects.StatusEffectList[l]);
+		}
+		for (int m = 0; m < agent.statusEffects.TraitList.Count; m++)
+		{
+			this.traitList[playerNum].Add(agent.statusEffects.TraitList[m]);
+		}
 		if (isLevelEnd)
 		{
 			foreach (InvItem invItem in agent.inventory.InvItemList)
@@ -590,7 +600,11 @@ public class SessionData : MonoBehaviour
 				this.defaultArmorHead[playerNum].objectReal = null;
 			}
 		}
-		this.invItemList[playerNum] = agent.inventory.InvItemList;
+		this.invItemList[playerNum] = new List<InvItem>();
+		for (int n = 0; n < agent.inventory.InvItemList.Count; n++)
+		{
+			this.invItemList[playerNum].Add(agent.inventory.InvItemList[n]);
+		}
 		this.equippedWeapon[playerNum] = agent.inventory.equippedWeapon;
 		this.equippedSpecialAbility[playerNum] = agent.inventory.equippedSpecialAbility;
 		this.equippedArmor[playerNum] = agent.inventory.equippedArmor;

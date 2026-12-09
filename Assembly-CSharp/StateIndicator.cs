@@ -103,7 +103,7 @@ public class StateIndicator : MonoBehaviour
 		yield break;
 	}
 
-	private void OnEnable()
+	public void DoEnable()
 	{
 		this.previouslyOnCamera = false;
 		if (this.doTempAwake)
@@ -119,7 +119,7 @@ public class StateIndicator : MonoBehaviour
 	public void FakeSetActive()
 	{
 		this.fakeActive = true;
-		this.OnEnable();
+		this.DoEnable();
 	}
 
 	public void FakeSetInactive()

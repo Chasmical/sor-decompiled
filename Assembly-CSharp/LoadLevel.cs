@@ -183,6 +183,8 @@ public class LoadLevel : MonoBehaviour
 
 	public bool startedSetupMore;
 
+	public bool startedSetupMore4;
+
 	public bool setupInitialWalls;
 
 	public bool hasLakes;
@@ -2010,16 +2012,7 @@ public class LoadLevel : MonoBehaviour
 		for (int i = 0; i < objectRealList.Count; i++)
 		{
 			ObjectReal objectReal = objectRealList[i];
-			bool flag = false;
-			if (objectReal.objectName == "Door")
-			{
-				flag = true;
-			}
-			if (objectReal.objectName == "Window")
-			{
-				flag = true;
-			}
-			if (flag)
+			if (objectReal.objectName == "Door" || objectReal.objectName == "Window")
 			{
 				if (objectReal.objectName == "Door")
 				{
@@ -5603,11 +5596,14 @@ public class LoadLevel : MonoBehaviour
 	{
 		Debug.Log("100% - SETUPMORE4");
 		this.gc.proTip.IncreaseLoadAmount();
+		this.startedSetupMore4 = true;
 		base.StartCoroutine(this.SetupMore4_2());
 	}
 
 	private IEnumerator SetupMore4_2()
 	{
+		yield return null;
+		yield return null;
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		List<ObjectReal> objectRealList = this.gc.objectRealList;
@@ -5811,6 +5807,14 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 			Debug.Log("SETUPMORE4_6");
+			try
+			{
+				GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
+			}
+			catch
+			{
+				Debug.LogError("Couldn't Scan A* Path");
+			}
 			this.totalAISpeedOffset = 0f;
 			for (int n = 0; n < this.gc.agentList.Count; n++)
 			{
@@ -5931,6 +5935,17 @@ public class LoadLevel : MonoBehaviour
 			}
 			Debug.Log("SETUPMORE4_11");
 		}
+		else
+		{
+			try
+			{
+				GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
+			}
+			catch
+			{
+				Debug.LogError("Couldn't Scan A* Path");
+			}
+		}
 		if (this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode)
 		{
 			this.gc.SetCursorVisible(false);
@@ -5996,7 +6011,14 @@ public class LoadLevel : MonoBehaviour
 				int num2 = 0;
 				do
 				{
-					vector = this.gc.tileInfo.FindLocationNearLocation(myObjectLocation, null, nearPosition, farPosition, true, true);
+					if (num2 < 100)
+					{
+						vector = this.gc.tileInfo.FindLocationNearLocation(myObjectLocation, null, nearPosition, farPosition, true, true);
+					}
+					else
+					{
+						vector = this.gc.tileInfo.FindLocationNearLocation(myObjectLocation, null, nearPosition, farPosition, true, true, true);
+					}
 					num2++;
 				}
 				while ((vector == myObjectLocation || vector == Vector2.zero) && num2 < 300);
@@ -6026,21 +6048,6 @@ public class LoadLevel : MonoBehaviour
 
 	private IEnumerator SetupMore5_2()
 	{
-		if (!this.gc.multiplayerMode)
-		{
-			yield return null;
-			yield return null;
-			yield return null;
-			yield return null;
-			try
-			{
-				GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
-			}
-			catch
-			{
-				Debug.LogError("Couldn't Scan A* Path");
-			}
-		}
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		this.gc.loadComplete = true;
@@ -6125,21 +6132,6 @@ public class LoadLevel : MonoBehaviour
 			this.gc.selectedTimeScale = 1f;
 		}
 		this.gc.mainTimeScale = this.gc.selectedTimeScale;
-		if (this.gc.multiplayerMode)
-		{
-			yield return null;
-			yield return null;
-			yield return null;
-			yield return null;
-			try
-			{
-				GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
-			}
-			catch
-			{
-				Debug.LogError("Couldn't Scan A* Path");
-			}
-		}
 		base.StartCoroutine("Fade");
 		yield break;
 	}

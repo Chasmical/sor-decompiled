@@ -2378,12 +2378,14 @@ public class Agent : PlayfieldObject
 		}
 		if (this.agentName == "CopBot")
 		{
+			this.agentSecurityBeams.enabled = true;
 			this.tr.Find("AgentSecurityBeams").gameObject.SetActive(true);
 			this.agentSecurityBeams.SetupParticleStuff();
 		}
 		else if (!this.objectAgent)
 		{
 			this.agentSecurityBeams.enabled = false;
+			this.tr.Find("AgentSecurityBeams").gameObject.SetActive(false);
 		}
 		if (!this.objectAgent)
 		{
