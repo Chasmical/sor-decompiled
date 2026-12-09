@@ -727,6 +727,7 @@ public class Relationships : MonoBehaviour
 					relationship12.secretHate = relationship13.secretHate;
 					relationship12.hitNumberOfTimes = relationship13.hitNumberOfTimes;
 					relationship12.hitNumberOfTimesInCombat = relationship13.hitNumberOfTimesInCombat;
+					relationship12.waterHitNumberOfTimes = relationship13.waterHitNumberOfTimes;
 					relationship12.damageDone = relationship13.damageDone;
 					relationship12.canBeSetBack = relationship13.canBeSetBack;
 					relationship12.toldJoke = relationship13.toldJoke;
@@ -949,6 +950,7 @@ public class Relationships : MonoBehaviour
 					relationship11.secretHate = relationship12.secretHate;
 					relationship11.hitNumberOfTimes = relationship12.hitNumberOfTimes;
 					relationship11.hitNumberOfTimesInCombat = relationship12.hitNumberOfTimesInCombat;
+					relationship11.waterHitNumberOfTimes = relationship12.waterHitNumberOfTimes;
 					relationship11.damageDone = relationship12.damageDone;
 					relationship11.canBeSetBack = relationship12.canBeSetBack;
 					relationship11.toldJoke = relationship12.toldJoke;
@@ -3187,7 +3189,7 @@ public class Relationships : MonoBehaviour
 	{
 		relStatus relTypeCode = myRelationship.relTypeCode;
 		TileData curTileData = otherAgent.curTileData;
-		if (relTypeCode != relStatus.Aligned && relTypeCode != relStatus.Loyal && relTypeCode != relStatus.Friendly && relTypeCode != relStatus.Submissive && relTypeCode != relStatus.Hostile && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && !otherAgent.inventory.HasItem("PropertyDeed") && curTileData.wallSide == wallSideType.None)
+		if (relTypeCode != relStatus.Aligned && relTypeCode != relStatus.Loyal && relTypeCode != relStatus.Friendly && relTypeCode != relStatus.Submissive && relTypeCode != relStatus.Hostile && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && !otherAgent.inventory.HasItem("PropertyDeed") && curTileData.wallSide == wallSideType.None)
 		{
 			this.SetRelHate(otherAgent, 5);
 		}
@@ -3216,7 +3218,7 @@ public class Relationships : MonoBehaviour
 				return;
 			}
 		}
-		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged) || (relTypeCode == relStatus.Friendly && this.agent.copBot)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot || (this.agent.guardingMayor && this.agent.objectMult.modProtectsProperty == 0)) && !this.agent.hasEmployer && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
+		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged) || (relTypeCode == relStatus.Friendly && this.agent.copBot)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot || (this.agent.guardingMayor && this.agent.objectMult.modProtectsProperty == 0)) && !this.agent.hasEmployer && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
 		{
 			bool flag2 = true;
 			bool flag3 = false;
@@ -3927,7 +3929,7 @@ public class Relationships : MonoBehaviour
 				TileData curTileData = otherAgent.curTileData;
 				relStatus relCode4 = this.GetRelCode(otherAgent);
 				Door door2 = (Door)objectReal;
-				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relCode4 != relStatus.Friendly && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode4 != relStatus.Submissive && (!door2.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (this.agent.objectMult.modProtectsProperty == 1 || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relCode4 != relStatus.Friendly && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode4 != relStatus.Submissive && (!door2.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (this.agent.objectMult.modProtectsProperty == 1 || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					if (this.agent.mostRecentGoalCode == goalType.Guard)
 					{

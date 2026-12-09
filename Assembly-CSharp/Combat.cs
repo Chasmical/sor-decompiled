@@ -66,6 +66,8 @@ public class Combat : NetworkBehaviour
 
 	public float rapidFireTime;
 
+	public float rapidFireTimeAfter;
+
 	public InvItem rapidFireWeapon;
 
 	public float specialAttackTime;
@@ -102,6 +104,10 @@ public class Combat : NetworkBehaviour
 	[SyncVar]
 	public bool tookDrugs;
 
+	public bool usingSpecialAbilityWeapon;
+
+	public bool wasUsingSpecialAbilityWeapon;
+
 	public void RevertAllVars()
 	{
 		this.inMeleeRange = false;
@@ -128,6 +134,7 @@ public class Combat : NetworkBehaviour
 		this.meleeJustBlockedCooldown = 0f;
 		this.meleeJustBlockedTimeStart = 0f;
 		this.rapidFireTime = 0f;
+		this.rapidFireTimeAfter = 0f;
 		this.rapidFireWeapon = null;
 		this.specialAttackTime = 0f;
 		this.specialAttackTime2 = 0f;
@@ -145,6 +152,8 @@ public class Combat : NetworkBehaviour
 		this.chargingAngle = 0f;
 		this.canTakeDrugs = false;
 		this.NetworktookDrugs = false;
+		this.usingSpecialAbilityWeapon = false;
+		this.wasUsingSpecialAbilityWeapon = false;
 	}
 
 	private void Awake()
@@ -425,6 +434,8 @@ public class Combat : NetworkBehaviour
 		}
 		bool flag = false;
 		this.SetSawProjectileWeapon(opponent, relationship);
+		InvItem invItem = this.agent.inventory.equippedWeapon;
+		this.usingSpecialAbilityWeapon = false;
 		if (!this.canSee)
 		{
 			if (this.gc.serverPlayer || this.agent.clientOutOfControl)
@@ -477,34 +488,58 @@ public class Combat : NetworkBehaviour
 				bool flag2 = false;
 				if (opponent.hasObjectAgentFire)
 				{
-					InvItem invItem = this.agent.inventory.FindItem("FireExtinguisher");
-					if (invItem != null)
-					{
-						this.agent.inventory.EquipWeapon(invItem);
-					}
-				}
-				else if (opponent.hasObjectAgentFire)
-				{
 					InvItem invItem2 = this.agent.inventory.FindItem("FireExtinguisher");
 					if (invItem2 != null)
 					{
 						this.agent.inventory.EquipWeapon(invItem2);
+						invItem = this.agent.inventory.equippedWeapon;
+						this.usingSpecialAbilityWeapon = false;
+					}
+					else if (this.agent.firefighter)
+					{
+						invItem = this.agent.inventory.equippedSpecialAbility;
+						this.usingSpecialAbilityWeapon = true;
+					}
+				}
+				else if (opponent.hasObjectAgentFire)
+				{
+					InvItem invItem3 = this.agent.inventory.FindItem("FireExtinguisher");
+					if (invItem3 != null)
+					{
+						this.agent.inventory.EquipWeapon(invItem3);
+						invItem = this.agent.inventory.equippedWeapon;
+						this.usingSpecialAbilityWeapon = false;
+					}
+					else if (this.agent.firefighter)
+					{
+						invItem = this.agent.inventory.equippedSpecialAbility;
+						this.usingSpecialAbilityWeapon = true;
 					}
 				}
 				else if (opponent.assignedObjectReal != null)
 				{
 					if (opponent.assignedObjectReal.objectMultObject.onFire)
 					{
-						InvItem invItem3 = this.agent.inventory.FindItem("FireExtinguisher");
-						if (invItem3 != null)
+						InvItem invItem4 = this.agent.inventory.FindItem("FireExtinguisher");
+						if (invItem4 != null)
 						{
-							this.agent.inventory.EquipWeapon(invItem3);
+							this.agent.inventory.EquipWeapon(invItem4);
+							invItem = this.agent.inventory.equippedWeapon;
+							this.usingSpecialAbilityWeapon = false;
+							flag2 = true;
+						}
+						else if (this.agent.firefighter)
+						{
+							invItem = this.agent.inventory.equippedSpecialAbility;
+							this.usingSpecialAbilityWeapon = true;
 							flag2 = true;
 						}
 					}
 					if (!flag2 && opponent.assignedObjectReal.bulletsCanPass && this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile)
 					{
 						this.agent.inventory.ChooseWeapon(true);
+						invItem = this.agent.inventory.equippedWeapon;
+						this.usingSpecialAbilityWeapon = false;
 						this.choseMeleeForLowObject = true;
 					}
 				}
@@ -512,6 +547,8 @@ public class Combat : NetworkBehaviour
 			else if (this.agent.inventory.equippedWeapon.dontSelectNPC)
 			{
 				this.agent.inventory.ChooseWeapon();
+				invItem = this.agent.inventory.equippedWeapon;
+				this.usingSpecialAbilityWeapon = false;
 			}
 			if (!this.gc.serverPlayer && !this.agent.clientOutOfControl)
 			{
@@ -534,9 +571,9 @@ public class Combat : NetworkBehaviour
 			}
 		}
 		bool flag3 = false;
-		if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && this.canSee)
+		if (invItem.weaponCode == weaponType.WeaponMelee && this.canSee)
 		{
-			if (this.gc.weaponList.Count > 0 && this.agent.inventory.equippedWeapon.invItemName == "Fist" && !this.agent.ghost && !this.agent.zombified && this.gc.levelType != "Tutorial")
+			if (this.gc.weaponList.Count > 0 && invItem.invItemName == "Fist" && !this.agent.ghost && !this.agent.zombified && this.gc.levelType != "Tutorial")
 			{
 				List<Item> weaponList = this.gc.weaponList;
 				for (int j = 0; j < weaponList.Count; j++)
@@ -998,7 +1035,7 @@ public class Combat : NetworkBehaviour
 				}
 			}
 		}
-		if ((this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile || this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown) && this.canSee)
+		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.canSee)
 		{
 			bool flag11 = true;
 			if (this.agent.movement.HasShotLineGlassWall(opponent))
@@ -1009,7 +1046,7 @@ public class Combat : NetworkBehaviour
 			int num13 = 6;
 			int num14 = 8;
 			int num15 = 10;
-			if (this.agent.inventory.equippedWeapon.shortRangeProjectile)
+			if (invItem.shortRangeProjectile)
 			{
 				num12 = 3;
 				num13 = 4;
@@ -1032,7 +1069,7 @@ public class Combat : NetworkBehaviour
 				this.hasAvoidDanger = false;
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
-				if (!this.agent.inventory.equippedWeapon.shortRangeProjectile)
+				if (!invItem.shortRangeProjectile)
 				{
 					this.ShootFar(relationship, num);
 				}
@@ -1054,7 +1091,7 @@ public class Combat : NetworkBehaviour
 				this.hasAvoidDanger = false;
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
-				if (!this.agent.inventory.equippedWeapon.shortRangeProjectile)
+				if (!invItem.shortRangeProjectile)
 				{
 					this.ShootFar(relationship, num);
 				}
@@ -1146,7 +1183,7 @@ public class Combat : NetworkBehaviour
 				bool flag13 = false;
 				if (this.agent.weaponCooldown <= 0f && this.personalCooldown <= 0f && this.rapidFireTime <= 0f)
 				{
-					if (this.agent.inventory.equippedWeapon.rapidFire)
+					if (invItem.rapidFire)
 					{
 						if (this.agent.modGunSkill == 0)
 						{
@@ -1186,7 +1223,7 @@ public class Combat : NetworkBehaviour
 						}
 						if (this.agent.movement.HasShotLine(playfieldObject) || playfieldObject.hasObjectAgentFire)
 						{
-							if (this.agent.inventory.equippedWeapon.rapidFire)
+							if (invItem.rapidFire)
 							{
 								this.DoRapidFire();
 							}
@@ -1262,7 +1299,12 @@ public class Combat : NetworkBehaviour
 		this.NetworkcanSee = relationship.HasLOS("360");
 		bool flag = false;
 		this.SetSawProjectileWeapon(opponent, relationship);
-		if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && this.canSee)
+		InvItem invItem = this.agent.inventory.equippedWeapon;
+		if (this.usingSpecialAbilityWeapon)
+		{
+			invItem = this.agent.inventory.equippedSpecialAbility;
+		}
+		if (invItem.weaponCode == weaponType.WeaponMelee && this.canSee)
 		{
 			if (num < this.distOffset * 1.5f)
 			{
@@ -1296,14 +1338,14 @@ public class Combat : NetworkBehaviour
 				this.AIHold = 0.1f;
 			}
 		}
-		if ((this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile || this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown) && this.canSee)
+		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.canSee)
 		{
 			if (num <= this.distOffset * 8f)
 			{
 				this.NetworkinGunRange = true;
 				if (this.agent.weaponCooldown <= 0f && this.personalCooldown <= 0f && this.rapidFireTime <= 0f)
 				{
-					if (this.agent.inventory.equippedWeapon.rapidFire)
+					if (invItem.rapidFire)
 					{
 						if (this.agent.modGunSkill == 0)
 						{
@@ -1343,7 +1385,7 @@ public class Combat : NetworkBehaviour
 						}
 						if (this.agent.movement.HasShotLine(playfieldObject) || playfieldObject.hasObjectAgentFire)
 						{
-							if (this.agent.inventory.equippedWeapon.rapidFire)
+							if (invItem.rapidFire)
 							{
 								this.DoRapidFire();
 							}
@@ -1368,12 +1410,17 @@ public class Combat : NetworkBehaviour
 		Agent opponent = this.agent.opponent;
 		this.NetworkcanSee = rel.HasLOS("360");
 		bool flag = false;
-		if ((this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile || this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown) && this.canSee && ((this.agent.accuracyStatMod == 1 && dist <= this.distOffset * 12f) || (this.agent.accuracyStatMod == 2 && dist <= this.distOffset * 14f) || (this.agent.accuracyStatMod == 3 && dist <= this.distOffset * 16f)))
+		InvItem invItem = this.agent.inventory.equippedWeapon;
+		if (this.usingSpecialAbilityWeapon)
+		{
+			invItem = this.agent.inventory.equippedSpecialAbility;
+		}
+		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.canSee && ((this.agent.accuracyStatMod == 1 && dist <= this.distOffset * 12f) || (this.agent.accuracyStatMod == 2 && dist <= this.distOffset * 14f) || (this.agent.accuracyStatMod == 3 && dist <= this.distOffset * 16f)))
 		{
 			this.NetworkinGunRange = true;
 			if (this.agent.weaponCooldown <= 0f && this.personalCooldown <= 0f && this.rapidFireTime <= 0f)
 			{
-				if (this.agent.inventory.equippedWeapon.rapidFire)
+				if (invItem.rapidFire)
 				{
 					if (this.agent.modGunSkill == 0)
 					{
@@ -1413,7 +1460,7 @@ public class Combat : NetworkBehaviour
 					}
 					if (this.agent.movement.HasShotLine(playfieldObject) || playfieldObject.hasObjectAgentFire)
 					{
-						if (this.agent.inventory.equippedWeapon.rapidFire)
+						if (invItem.rapidFire)
 						{
 							this.DoRapidFire();
 						}
@@ -1446,7 +1493,12 @@ public class Combat : NetworkBehaviour
 
 	public void DoRapidFire()
 	{
-		this.rapidFireWeapon = this.agent.inventory.equippedWeapon;
+		InvItem invItem = this.agent.inventory.equippedWeapon;
+		if (this.usingSpecialAbilityWeapon)
+		{
+			invItem = this.agent.inventory.equippedSpecialAbility;
+		}
+		this.rapidFireWeapon = invItem;
 		if (this.rapidFireWeapon.longerRapidFire)
 		{
 			if (this.agent.modGunSkill == 0)
@@ -1478,11 +1530,16 @@ public class Combat : NetworkBehaviour
 
 	public void SetPersonalCooldown()
 	{
-		if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown)
+		InvItem invItem = this.agent.inventory.equippedWeapon;
+		if (this.usingSpecialAbilityWeapon)
+		{
+			invItem = this.agent.inventory.equippedSpecialAbility;
+		}
+		if (invItem.weaponCode == weaponType.WeaponThrown)
 		{
 			this.personalCooldown = 1f;
 		}
-		else if (this.agent.inventory.equippedWeapon.invItemName == "RocketLauncher")
+		else if (invItem.invItemName == "RocketLauncher")
 		{
 			if (this.agent.modGunSkill == 0)
 			{
@@ -1577,9 +1634,16 @@ public class Combat : NetworkBehaviour
 				if (!this.agent.opponent.dead)
 				{
 					this.rapidFireTime -= Time.deltaTime;
-					if (this.agent.inventory.equippedWeapon == this.rapidFireWeapon)
+					InvItem invItem = this.agent.inventory.equippedWeapon;
+					if (this.usingSpecialAbilityWeapon)
 					{
-						this.agent.gun.CheckAttack(false);
+						invItem = this.agent.inventory.equippedSpecialAbility;
+						this.wasUsingSpecialAbilityWeapon = true;
+						this.rapidFireTimeAfter = 0f;
+					}
+					if (invItem == this.rapidFireWeapon)
+					{
+						this.agent.gun.CheckAttack(this.usingSpecialAbilityWeapon);
 					}
 					else
 					{
@@ -1594,6 +1658,15 @@ public class Combat : NetworkBehaviour
 			else
 			{
 				this.rapidFireTime = 0f;
+			}
+		}
+		if (this.rapidFireTime <= 0f && this.wasUsingSpecialAbilityWeapon && this.rapidFireTimeAfter < 0.6f)
+		{
+			this.rapidFireTimeAfter += Time.deltaTime;
+			if (this.rapidFireTimeAfter >= 0.6f)
+			{
+				this.agent.gun.HideGun();
+				this.wasUsingSpecialAbilityWeapon = false;
 			}
 		}
 		if (this.specialAttackTime > 0f)

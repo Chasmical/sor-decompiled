@@ -72,6 +72,8 @@ public class Relationship
 
 	public int hitNumberOfTimesInCombat;
 
+	public int waterHitNumberOfTimes;
+
 	public int damageDone;
 
 	public bool canBeSetBack = true;

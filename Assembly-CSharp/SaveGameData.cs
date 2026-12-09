@@ -146,6 +146,8 @@ public class SaveGameData
 
 	public int[] drankAlcoholicBeverages;
 
+	public int[] firesExtinguished;
+
 	public int[] usedOnlyFists;
 
 	public string[] bigQuest;

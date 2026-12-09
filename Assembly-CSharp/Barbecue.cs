@@ -22,7 +22,7 @@ public class Barbecue : ObjectReal
 		this.canStartFireInObject = true;
 		this.customShadow = true;
 		this.ambientAudio = "FlamingBarrelCrackle";
-		this.NetworkfudGrilled = 3;
+		this.NetworkfudGrilled = 5;
 	}
 
 	public override void RevertAllVars()
@@ -30,7 +30,7 @@ public class Barbecue : ObjectReal
 		base.RevertAllVars();
 		this.savedDamagerObject = null;
 		this.NetworkburntOut = false;
-		this.NetworkfudGrilled = 3;
+		this.NetworkfudGrilled = 5;
 	}
 
 	protected override void Awake()

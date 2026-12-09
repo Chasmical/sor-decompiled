@@ -2182,10 +2182,6 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.heldAttack[i] = true;
 						}
-						else
-						{
-							this.mainGUI[i].invInterface.justPressedAttackOnInterface = false;
-						}
 						if (this.rewiredPlayer[i].GetButtonDown(this.cancelStr[i]))
 						{
 							this.pressedCancel[i] = true;
@@ -2209,6 +2205,10 @@ public class PlayerControl : MonoBehaviour
 						if (this.rewiredPlayer[i].GetButton(this.specialAbilityStr[i]))
 						{
 							this.heldSpecialAbility[i] = true;
+						}
+						if (!this.rewiredPlayer[i].GetButton(this.specialAbilityStr[i]) && !this.rewiredPlayer[i].GetButton(this.attackStr[i]))
+						{
+							this.mainGUI[i].invInterface.justPressedAttackOnInterface = false;
 						}
 						if (this.rewiredPlayer[i].GetButtonDown(this.interactStr[i]))
 						{
@@ -2406,6 +2406,7 @@ public class PlayerControl : MonoBehaviour
 									{
 										if (this.mainGUI[i].openedQuestSheet)
 										{
+											this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
 											this.mainGUI[i].HideQuestSheet();
 										}
 										if (this.player[i].interactionHelper.interactionObject != null)
@@ -2425,14 +2426,17 @@ public class PlayerControl : MonoBehaviour
 								{
 									if (this.mainGUI[i].openedInventory)
 									{
+										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
 										this.mainGUI[i].HideInventory();
 									}
 									if (this.mainGUI[i].openedCharacterSheet)
 									{
+										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
 										this.mainGUI[i].HideCharacterSheet();
 									}
 									if (this.mainGUI[i].openedBigImage)
 									{
+										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
 										this.mainGUI[i].HideBigImage();
 									}
 									if (this.player[i].interactionHelper.interactionObject != null)
@@ -3381,9 +3385,6 @@ public class PlayerControl : MonoBehaviour
 			this.pressedCancel[j] = false;
 			this.releasedCancel[j] = false;
 			this.heldCancel[j] = false;
-			this.pressedSpecialAbility[j] = false;
-			this.releasedSpecialAbility[j] = false;
-			this.heldSpecialAbility[j] = false;
 			this.pressedInteract[j] = false;
 			this.releasedInteract[j] = false;
 			this.heldInteract[j] = false;
@@ -4242,6 +4243,10 @@ public class PlayerControl : MonoBehaviour
 			{
 				return true;
 			}
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.heldSpecialAbility[isPlayer - 1])
+			{
+				return true;
+			}
 		}
 		else
 		{
@@ -4254,6 +4259,10 @@ public class PlayerControl : MonoBehaviour
 				return true;
 			}
 			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
+			{
+				return true;
+			}
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.heldSpecialAbility[isPlayer - 1])
 			{
 				return true;
 			}
@@ -4543,7 +4552,7 @@ public class PlayerControl : MonoBehaviour
 				if (this.heldAttack[i])
 				{
 				}
-				if (this.releasedAttack[i])
+				if (this.releasedAttack[i] || this.releasedSpecialAbility[i])
 				{
 					this.mainGUI[i].invInterface.justPressedAttackOnInterface = false;
 				}
@@ -4552,11 +4561,17 @@ public class PlayerControl : MonoBehaviour
 		this.pressedAttack[0] = false;
 		this.releasedAttack[0] = false;
 		this.heldAttack[0] = false;
+		this.pressedSpecialAbility[0] = false;
+		this.releasedSpecialAbility[0] = false;
+		this.heldSpecialAbility[0] = false;
 		if (this.gc.coopMode)
 		{
 			this.pressedAttack[1] = false;
 			this.releasedAttack[1] = false;
 			this.heldAttack[1] = false;
+			this.pressedSpecialAbility[1] = false;
+			this.releasedSpecialAbility[1] = false;
+			this.heldSpecialAbility[1] = false;
 		}
 		if (this.gc.fourPlayerMode)
 		{
@@ -4569,6 +4584,15 @@ public class PlayerControl : MonoBehaviour
 			this.pressedAttack[3] = false;
 			this.releasedAttack[3] = false;
 			this.heldAttack[3] = false;
+			this.pressedSpecialAbility[1] = false;
+			this.releasedSpecialAbility[1] = false;
+			this.heldSpecialAbility[1] = false;
+			this.pressedSpecialAbility[2] = false;
+			this.releasedSpecialAbility[2] = false;
+			this.heldSpecialAbility[2] = false;
+			this.pressedSpecialAbility[3] = false;
+			this.releasedSpecialAbility[3] = false;
+			this.heldSpecialAbility[3] = false;
 		}
 		if (this.cantPressGameplayButtons == 1)
 		{

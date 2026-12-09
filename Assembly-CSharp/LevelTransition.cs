@@ -890,6 +890,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.spawnFromPreviousLevel = false;
 		this.gc.loadLevel.recentlyStartedLevel = false;
 		this.gc.loadLevel.readyForSetupMore2 = false;
+		this.gc.loadLevel.startedLoadStuff2 = false;
 		this.gc.loadLevel.startedSetupMore = false;
 		this.gc.loadLevel.startedSetupMore3 = false;
 		this.gc.loadLevel.startedSetupMore4 = false;
@@ -915,6 +916,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.replaceCopWithGangbanger = false;
 		this.gc.loadLevel.allChunksFilled = false;
 		this.gc.loadLevel.setSecretWerewolf = false;
+		this.gc.loadLevel.setArsonist = false;
 		this.gc.loadLevel.shapeshifterSpawned = false;
 		try
 		{
@@ -951,6 +953,7 @@ public class LevelTransition : MonoBehaviour
 				this.gc.tileInfo.tilemapOverlays.SetTile(num23, num24, 0, -1);
 			}
 		}
+		this.gc.multFailSafes.StopAllCoroutines();
 		this.gc.tileInfo.wallsDirtied = false;
 		this.gc.tileInfo.numWallsDirtied = 0;
 		this.gc.tileInfo.prisonsBroken.Clear();
@@ -1117,7 +1120,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2EBA;
+					goto IL_2EEC;
 				}
 			}
 			try
@@ -1141,7 +1144,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2EBA:
+			IL_2EEC:
 			if (this.gc.fourPlayerMode)
 			{
 				try

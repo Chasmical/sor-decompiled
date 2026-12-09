@@ -499,6 +499,41 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			yield return null;
 		}
+		Vector3 startingPosition = new Vector3(7f, 1f, 0f);
+		if (this.gc.staticChunk == string.Empty)
+		{
+			if (this.gc.levelType == "HomeBase")
+			{
+				if (myPlayerNum == 3)
+				{
+					startingPosition = new Vector3(52.52f, 51.52f, 0f);
+				}
+				else if (myPlayerNum == 4)
+				{
+					startingPosition = new Vector3(51.52f, 52.52f, 0f);
+				}
+				else if (myPlayerNum >= 5)
+				{
+					startingPosition = new Vector3(52.52f, 52.52f, 0f);
+				}
+			}
+			else
+			{
+				bool startingPointFound = false;
+				while (!startingPointFound)
+				{
+					if (this.gc.startingPoint == null)
+					{
+						yield return null;
+					}
+					else
+					{
+						startingPosition = new Vector3(this.gc.startingPoint.tr.position.x + 0.8f * (float)(myPlayerNum - 2), this.gc.startingPoint.tr.position.y + 1.28f, 0f);
+						startingPointFound = true;
+					}
+				}
+			}
+		}
 		for (int i = 0; i < this.replacedDisconnects.Count; i++)
 		{
 			if (this.replacedDisconnects[i] == conn)
@@ -519,166 +554,131 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		Debug.Log(string.Concat(new object[] { "Network WaitUntilLoadComplete2: ", conn, " - ", playerControllerId, " - ", foundPreviousConnection, " - ", myPlayerNum }));
 		if (conn != null)
 		{
-			Vector3 startingPosition = new Vector3(7f, 1f, 0f);
-			if (this.gc.staticChunk == string.Empty)
-			{
-				if (this.gc.levelType == "HomeBase")
-				{
-					if (myPlayerNum == 3)
-					{
-						startingPosition = new Vector3(52.52f, 51.52f, 0f);
-					}
-					else if (myPlayerNum == 4)
-					{
-						startingPosition = new Vector3(51.52f, 52.52f, 0f);
-					}
-					else if (myPlayerNum >= 5)
-					{
-						startingPosition = new Vector3(52.52f, 52.52f, 0f);
-					}
-				}
-				else
-				{
-					bool startingPointFound = false;
-					while (!startingPointFound)
-					{
-						if (this.gc.startingPoint == null)
-						{
-							yield return null;
-						}
-						else
-						{
-							startingPosition = new Vector3(this.gc.startingPoint.tr.position.x + 0.8f * (float)(myPlayerNum - 2), this.gc.startingPoint.tr.position.y + 1.28f, 0f);
-							startingPointFound = true;
-						}
-					}
-				}
-			}
-			string agentType = string.Empty;
-			bool superSpecial = false;
+			string text = string.Empty;
+			bool flag = false;
 			if (foundPreviousConnection && this.nextCharacter[myPlayerNum - 2] != string.Empty && this.nextCharacter[myPlayerNum - 2] != null)
 			{
-				agentType = this.nextCharacter[myPlayerNum - 2];
-				superSpecial = this.nextCharacterSuperSpecial[myPlayerNum - 2];
+				text = this.nextCharacter[myPlayerNum - 2];
+				flag = this.nextCharacterSuperSpecial[myPlayerNum - 2];
 			}
 			else
 			{
-				agentType = string.Empty;
+				text = string.Empty;
 				if (this.currentNum == 2)
 				{
-					agentType = string.Empty;
+					text = string.Empty;
 				}
 				else if (this.currentNum == 3)
 				{
-					agentType = string.Empty;
+					text = string.Empty;
 				}
 			}
 			if (this.currentNum < 4)
 			{
 				this.currentNum++;
 			}
-			int myPlayerColor = 0;
+			int num = 0;
 			if (foundPreviousConnection)
 			{
-				myPlayerColor = myPlayerNum - 1;
+				num = myPlayerNum - 1;
 			}
 			else
 			{
-				bool flag = false;
+				bool flag2 = false;
 				for (int j = 0; j < this.colorsAvailable.Count; j++)
 				{
 					if (this.colorsAvailable[j])
 					{
-						myPlayerColor = j + 1;
+						num = j + 1;
 						this.colorsAvailable[j] = false;
 						this.networkConnectionList[j] = conn;
 						Debug.Log(string.Concat(new object[] { "Player ", j, " = ", conn }));
 						this.playerControllerIDList[j] = playerControllerId;
 						this.timeSinceLastPing[j] = -1f;
-						flag = true;
+						flag2 = true;
 						break;
 					}
 				}
-				if (!flag)
+				if (!flag2)
 				{
 					List<int> list = new List<int>();
 					for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 					{
 						list.Add(this.gc.playerAgentList[k].playerColor);
 					}
-					int num = 0;
+					int num2 = 0;
 					if (!list.Contains(2))
 					{
-						num = 2;
+						num2 = 2;
 					}
 					else if (!list.Contains(3))
 					{
-						num = 3;
+						num2 = 3;
 					}
 					else if (!list.Contains(4))
 					{
-						num = 4;
+						num2 = 4;
 					}
-					if (num != 0)
+					if (num2 != 0)
 					{
-						myPlayerColor = num;
-						this.colorsAvailable[num - 1] = false;
-						this.networkConnectionList[num - 1] = conn;
+						num = num2;
+						this.colorsAvailable[num2 - 1] = false;
+						this.networkConnectionList[num2 - 1] = conn;
 						Debug.Log(string.Concat(new object[]
 						{
 							"Player ",
-							num - 1,
+							num2 - 1,
 							" = ",
 							conn
 						}));
-						this.playerControllerIDList[num - 1] = playerControllerId;
-						this.timeSinceLastPing[num - 1] = -1f;
+						this.playerControllerIDList[num2 - 1] = playerControllerId;
+						this.timeSinceLastPing[num2 - 1] = -1f;
 					}
 				}
 			}
-			Agent myAgent = this.gc.spawnerMain.SpawnAgent(startingPosition, agentType, myPlayerColor, superSpecial);
-			this.gc.AddMultPlayerDetails(myAgent.gameObject, myAgent.playerColor + 1);
-			Debug.Log(string.Concat(new object[] { "IsPlayer (Client): ", myAgent, " - ", myAgent.isPlayer, " - ", myPlayerColor, " - ", myAgent.UID }));
-			this.agentList.Add(myAgent);
-			this.agentListSolid[myPlayerColor - 1] = myAgent;
-			Relationships rel = myAgent.GetComponent<Relationships>();
+			Agent agent = this.gc.spawnerMain.SpawnAgent(startingPosition, text, num, flag);
+			this.gc.AddMultPlayerDetails(agent.gameObject, agent.playerColor + 1);
+			Debug.Log(string.Concat(new object[] { "IsPlayer (Client): ", agent, " - ", agent.isPlayer, " - ", num, " - ", agent.UID }));
+			this.agentList.Add(agent);
+			this.agentListSolid[num - 1] = agent;
+			Relationships component = agent.GetComponent<Relationships>();
 			for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 			{
-				Agent agent = this.gc.playerAgentList[l];
-				if (myAgent != agent)
+				Agent agent2 = this.gc.playerAgentList[l];
+				if (agent != agent2)
 				{
-					rel.SetupRelationshipOriginal(agent);
-					agent.relationships.SetupRelationshipOriginal(myAgent);
+					component.SetupRelationshipOriginal(agent2);
+					agent2.relationships.SetupRelationshipOriginal(agent);
 				}
 			}
-			ObjectMultExtra myObjectMultExtra = myAgent.GetComponent<ObjectMultExtra>();
-			ObjectMultExtraVars myObjectMultExtraVars = myAgent.GetComponent<ObjectMultExtraVars>();
-			myObjectMultExtra.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
-			myObjectMultExtra.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
-			myObjectMultExtra.NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
-			myObjectMultExtra.NetworkcurLevel = this.gc.sessionDataBig.curLevel;
+			ObjectMultExtra component2 = agent.GetComponent<ObjectMultExtra>();
+			ObjectMultExtraVars component3 = agent.GetComponent<ObjectMultExtraVars>();
+			component2.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
+			component2.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
+			component2.NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
+			component2.NetworkcurLevel = this.gc.sessionDataBig.curLevel;
 			Debug.Log("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
-			myObjectMultExtra.NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
-			myObjectMultExtra.NetworklevelFeeling = this.gc.levelFeeling;
-			myObjectMultExtra.NetworkhasTracks = this.gc.loadLevel.hasTracks;
-			myObjectMultExtra.NetworklevelType = this.gc.levelType;
-			myObjectMultExtra.NetworkserverVersion = this.gc.version;
-			myObjectMultExtra.Networkpvp = this.gc.sessionDataBig.pvp;
-			myObjectMultExtra.NetworknotReadyToEnterLevel = true;
-			myObjectMultExtraVars.NetworklevelTheme = this.gc.levelTheme;
-			myObjectMultExtraVars.NetworkgameCode = this.gc.sessionData.gameCode;
-			myObjectMultExtraVars.Networkcontinues = this.gc.sessionData.continues;
+			component2.NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+			component2.NetworklevelFeeling = this.gc.levelFeeling;
+			component2.NetworkhasTracks = this.gc.loadLevel.hasTracks;
+			component2.NetworklevelType = this.gc.levelType;
+			component2.NetworkserverVersion = this.gc.version;
+			component2.Networkpvp = this.gc.sessionDataBig.pvp;
+			component2.NetworknotReadyToEnterLevel = true;
+			component3.NetworklevelTheme = this.gc.levelTheme;
+			component3.NetworkgameCode = this.gc.sessionData.gameCode;
+			component3.Networkcontinues = this.gc.sessionData.continues;
 			if (this.gc.challenges.Contains("QuickGame"))
 			{
-				myObjectMultExtra.NetworkquickGame = true;
+				component2.NetworkquickGame = true;
 			}
 			if (this.FindNumPlayers() > 4)
 			{
-				myObjectMultExtra.NetworkserverInitiallyFull = true;
+				component2.NetworkserverInitiallyFull = true;
 			}
-			myAgent.SetInvisible(true);
-			myAgent.statusEffects.Disappear(true);
-			NetworkServer.AddPlayerForConnection(conn, myAgent.gameObject, playerControllerId);
+			agent.SetInvisible(true);
+			agent.statusEffects.Disappear(true);
+			NetworkServer.AddPlayerForConnection(conn, agent.gameObject, playerControllerId);
 			Debug.Log(string.Concat(new object[]
 			{
 				"HOSTID: ",
@@ -688,14 +688,14 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				" - ",
 				this.networkConnectionList.Count
 			}));
-			List<NetworkConnection> clearConnections = new List<NetworkConnection>();
+			List<NetworkConnection> list2 = new List<NetworkConnection>();
 			try
 			{
 				for (int m = 0; m < NetworkServer.connections.Count; m++)
 				{
 					if (!this.networkConnectionList.Contains(NetworkServer.connections[m]))
 					{
-						clearConnections.Add(NetworkServer.connections[m]);
+						list2.Add(NetworkServer.connections[m]);
 					}
 				}
 			}
@@ -703,45 +703,26 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				Debug.LogError("ClearConnection List Error:");
 			}
-			for (int n = 0; n < clearConnections.Count; n++)
+			for (int n = 0; n < list2.Count; n++)
 			{
 				try
 				{
-					Debug.LogError("ClearConnection Disconnect: " + clearConnections[n].hostId);
+					Debug.LogError("ClearConnection Disconnect: " + list2[n].hostId);
 				}
 				catch
 				{
 					Debug.LogError("ClearConnection Disconnect Error: " + n);
 				}
 			}
-			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", myAgent, " - ", myAgent.playerUniqueID, " - ", myAgent.playerUniqueNum, " - ", myAgent.UID }));
-			if (verifyPlayer && !this.gc.consoleVersion)
+			if (verifyPlayer)
 			{
-				Debug.Log(string.Concat(new object[]
-				{
-					"Verifying... ",
-					myPlayerColor - 1,
-					" - ",
-					myAgent
-				}));
-				while (!this.verifiedList[myPlayerColor - 1] && !myAgent.verifiedAgent)
-				{
-					yield return null;
-				}
-				Debug.Log(string.Concat(new object[]
-				{
-					"Verified ",
-					myPlayerColor - 1,
-					" - ",
-					myAgent
-				}));
+				agent.dontRetrieveSessionData = true;
 			}
-			myAgent.objectMult.RetrieveLoadLevelStuff(conn);
 			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
 				this.SetLobbyData("curPlayers", string.Empty + this.FindNumPlayers());
 			}
-			myAgent.objectMult.CheckTimeSinceLastPing();
+			agent.objectMult.CheckTimeSinceLastPing();
 		}
 		yield break;
 	}
@@ -773,6 +754,23 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		while (!everyoneExited && myTimer < 10f);
 		Debug.Log("Clients All Exited Level");
 		this.waitingForClientsToExitLevel = false;
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			if (this.gc.playerAgentList[j].objectMultExtra.notReadyToEnterLevel)
+			{
+				Debug.Log(string.Concat(new object[]
+				{
+					"Last minute kick: ",
+					this.gc.playerAgentList[j],
+					" - ",
+					this.gc.playerAgentList[j].playerColor
+				}));
+				if (this.gc.playerAgentList[j].playerColor != 0)
+				{
+					this.networkConnectionList[this.gc.playerAgentList[j].playerColor - 1].Disconnect();
+				}
+			}
+		}
 		this.SceneChange();
 		yield break;
 	}
@@ -880,6 +878,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 				if (!flag2)
 				{
+					Debug.Log(string.Concat(new object[] { "ReplacementConnections: ", conn, " -> ", networkConnection }));
 					this.replacedDisconnects.Add(conn);
 					this.replacementConnections.Add(networkConnection);
 				}

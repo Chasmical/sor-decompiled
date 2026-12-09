@@ -303,6 +303,7 @@
     <Compile Include="GoalCannibalizeReal.cs" />
     <Compile Include="GoalCinematic.cs" />
     <Compile Include="GoalCombatEngage.cs" />
+    <Compile Include="GoalCommitArson.cs" />
     <Compile Include="GoalCurious.cs" />
     <Compile Include="GoalCuriousObject.cs" />
     <Compile Include="GoalDance.cs" />
@@ -488,6 +489,7 @@
     <Compile Include="Movie.cs" />
     <Compile Include="MovieScreen.cs" />
     <Compile Include="MsgType.cs" />
+    <Compile Include="MultFailSafes.cs" />
     <Compile Include="Multiplayer.cs" />
     <Compile Include="MyInputModule.cs" />
     <Compile Include="NameDB.cs" />
@@ -873,6 +875,7 @@
     <Compile Include="TechSettingsSaveData.cs" />
     <Compile Include="Television.cs" />
     <Compile Include="Test.cs" />
+    <Compile Include="Test1.cs" />
     <Compile Include="TestAI.cs" />
     <Compile Include="TestGamepads.cs" />
     <Compile Include="TestScript.cs" />

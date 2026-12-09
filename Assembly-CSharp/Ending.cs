@@ -34,6 +34,8 @@ public class Ending : MonoBehaviour
 
 	public bool endingMusic;
 
+	public bool startedEndingMusic;
+
 	public List<Agent> crowdAgents = new List<Agent>();
 
 	public List<Agent> crowdAgentsListening = new List<Agent>();
@@ -117,9 +119,11 @@ public class Ending : MonoBehaviour
 			this.gc.audioHandler.MusicPlay();
 		}
 		this.winnerAgent = myWinnerAgent;
+		base.StartCoroutine(this.CheckForWinnerAgentNull());
 		this.endingState = 1;
 		this.readyForDancing = false;
 		this.endingMusic = false;
+		this.startedEndingMusic = false;
 		this.crowdAgents.Clear();
 		this.crowdAgentsListening.Clear();
 		this.setDancingCoroutine = null;
@@ -329,12 +333,15 @@ public class Ending : MonoBehaviour
 		}
 		this.setDancingCoroutine = base.StartCoroutine(this.SetDancingWhenPossible());
 		this.winnerAgent.SayDialogue(false, "Ahem");
+		float timeWaiting = 0f;
+		float timeLimitWaiting = 25f;
 		if (this.gc.serverPlayer)
 		{
 			if (this.crowdAgents.Count != 0)
 			{
-				while (this.crowdAgentsListening.Count < 3)
+				while (this.crowdAgentsListening.Count < 3 && timeWaiting < timeLimitWaiting)
 				{
+					timeWaiting += Time.deltaTime;
 					yield return null;
 				}
 			}
@@ -355,7 +362,7 @@ public class Ending : MonoBehaviour
 			}
 			if (this.crowdAgents.Count != 0)
 			{
-				while (this.crowdAgentsListening.Count < 3)
+				while (this.crowdAgentsListening.Count < 3 && timeWaiting < timeLimitWaiting)
 				{
 					this.crowdAgentsListening.Clear();
 					for (int m = 0; m < this.gc.agentList.Count; m++)
@@ -365,6 +372,7 @@ public class Ending : MonoBehaviour
 							this.crowdAgentsListening.Add(this.gc.agentList[m]);
 						}
 					}
+					timeWaiting += Time.deltaTime;
 					yield return null;
 				}
 			}
@@ -372,7 +380,7 @@ public class Ending : MonoBehaviour
 		float dialogTime = 4.5f;
 		float dialogTime2 = 5.5f;
 		yield return new WaitForSeconds(2f);
-		if (this.crowdAgents.Count > 0)
+		if (this.crowdAgents.Count > 0 && timeWaiting < timeLimitWaiting)
 		{
 			bool changedName = false;
 			if (this.winnerAgent.agentName == "Cop2")
@@ -579,6 +587,14 @@ public class Ending : MonoBehaviour
 				}
 				yield return new WaitForSeconds(dialogTime2);
 				this.winnerAgent.SayDialogue(false, "Win5");
+				yield return new WaitForSeconds(dialogTime2);
+				break;
+			case "Firefighter":
+				this.winnerAgent.SayDialogue(false, "Win1");
+				yield return new WaitForSeconds(dialogTime);
+				this.winnerAgent.SayDialogue(false, "Win2");
+				yield return new WaitForSeconds(dialogTime);
+				this.winnerAgent.SayDialogue(false, "Win3");
 				yield return new WaitForSeconds(dialogTime2);
 				break;
 			case "Gangbanger":
@@ -887,6 +903,14 @@ public class Ending : MonoBehaviour
 				yield return null;
 			}
 		}
+		else if (timeWaiting >= timeLimitWaiting)
+		{
+			this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingNoOneNearby3", "Dialogue")));
+			while (!this.gc.dialogueBox.finished)
+			{
+				yield return null;
+			}
+		}
 		else if (this.winnerAgent.agentName == "Custom")
 		{
 			this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialogCustom", "Dialogue")));
@@ -937,7 +961,7 @@ public class Ending : MonoBehaviour
 		{
 			yield return null;
 		}
-		if (this.crowdAgents.Count == 0)
+		if (this.crowdAgents.Count == 0 || timeWaiting >= timeLimitWaiting)
 		{
 			this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingNoOneNearby2", "Dialogue")));
 			while (!this.gc.dialogueBox.finished)
@@ -976,8 +1000,68 @@ public class Ending : MonoBehaviour
 		yield break;
 	}
 
+	private IEnumerator CheckForWinnerAgentNull()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			while (this.endingState < 2)
+			{
+				if (this.winnerAgent == null)
+				{
+					if (this.endingCoroutine != null)
+					{
+						base.StopCoroutine(this.endingCoroutine);
+					}
+					if (this.endingCoroutine2 != null)
+					{
+						base.StopCoroutine(this.endingCoroutine2);
+					}
+					this.gc.mainGUI.HideDialogueBox();
+					Vector3 myPodiumPos = Vector3.zero;
+					for (int i = 0; i < this.gc.objectRealList.Count; i++)
+					{
+						if (this.gc.objectRealList[i].objectName == "Podium")
+						{
+							Podium myPodium = (Podium)this.gc.objectRealList[i];
+							break;
+						}
+					}
+					this.gc.cameraScript.playerAgent = this.gc.playerAgent;
+					if (!this.startedEndingMusic && this.gc.musicOn)
+					{
+						base.StartCoroutine(this.MusicEnd());
+					}
+					if (this.gc.musicOn)
+					{
+						if (this.endingMusic)
+						{
+							while (this.endingMusic)
+							{
+								yield return null;
+							}
+						}
+						else
+						{
+							yield return new WaitForSeconds(0.5f);
+						}
+					}
+					else
+					{
+						yield return new WaitForSeconds(0.5f);
+					}
+					this.readyForDancing = true;
+					this.gc.mainGUI.ShowCreditsList();
+					break;
+				}
+				yield return null;
+			}
+		}
+		yield break;
+	}
+
 	private IEnumerator MusicEnd()
 	{
+		this.startedEndingMusic = true;
 		this.endingMusic = true;
 		this.gc.musicPlayer.loop = false;
 		while (this.gc.musicPlayer.isPlaying)

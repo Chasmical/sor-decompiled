@@ -52,9 +52,9 @@ public class PathfindingAI : MonoBehaviour
 
 	public float pickNextWaypointDist = 0.32f;
 
-	protected Vector2 lastFoundWaypointPosition;
+	public Vector2 lastFoundWaypointPosition;
 
-	protected float lastFoundWaypointTime = -9999f;
+	public float lastFoundWaypointTime = -9999f;
 
 	private Vector2 dir;
 

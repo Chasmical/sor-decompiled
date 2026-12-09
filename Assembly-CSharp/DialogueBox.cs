@@ -67,11 +67,16 @@ public class DialogueBox : MonoBehaviour
 			this.textNormal.resizeTextForBestFit = false;
 			this.textFull.resizeTextForBestFit = false;
 		}
+		this.SetMultiplayerPosition();
+		base.StartCoroutine(this.WaitForPlayerAgent());
+	}
+
+	public void SetMultiplayerPosition()
+	{
 		if (this.gc.multiplayerMode)
 		{
 			base.transform.localPosition = new Vector3(-306f, base.transform.localPosition.y, base.transform.localPosition.z);
 		}
-		base.StartCoroutine(this.WaitForPlayerAgent());
 	}
 
 	private IEnumerator WaitForPlayerAgent()

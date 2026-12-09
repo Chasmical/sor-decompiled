@@ -35,7 +35,10 @@ public class FireHydrant : ObjectReal
 	public void SetVars()
 	{
 		base.NetworkdamageThreshold = 30;
-		base.Networkinteractable = false;
+		if (this.gc.releaseReady)
+		{
+			base.Networkinteractable = true;
+		}
 		this.hazardType = "NoFlee";
 		base.NetworkfireProof = true;
 		this.fireDoesntDamage = true;
@@ -260,6 +263,52 @@ public class FireHydrant : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
+		base.ShowObjectButtons();
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.interactingAgent.statusEffects.hasSpecialAbility("WaterCannon"))
+		{
+			this.buttons.Add("RefillWaterCannon");
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("CantUseFireHydrant");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "RefillWaterCannon")
+			{
+				this.RefillWaterCannon();
+				base.StopInteraction();
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public void RefillWaterCannon()
+	{
+		if (this.interactingAgent.inventory.equippedSpecialAbility != null && this.interactingAgent.inventory.equippedSpecialAbility.invItemName == "WaterCannon")
+		{
+			InvItem equippedSpecialAbility = this.interactingAgent.inventory.equippedSpecialAbility;
+			if (equippedSpecialAbility.invItemCount == equippedSpecialAbility.initCount)
+			{
+				this.interactingAgent.SayDialogue("AmmoDispenserFull");
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this, "FillWaterCannon");
+				equippedSpecialAbility.invItemCount = equippedSpecialAbility.initCount;
+			}
+		}
 	}
 
 	public new void ChangePathing()

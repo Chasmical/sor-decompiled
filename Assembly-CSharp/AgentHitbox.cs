@@ -606,18 +606,30 @@ public class AgentHitbox : MonoBehaviour
 	{
 		while (!this.gc.loadComplete)
 		{
-			this.headAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-			this.armsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-			this.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-			this.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-			this.wholeBodyAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+			try
+			{
+				this.headAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				this.armsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				this.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				this.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				this.wholeBodyAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+			}
+			catch
+			{
+			}
 			yield return null;
 		}
-		this.headAnim.cullingMode = AnimatorCullingMode.CullCompletely;
-		this.armsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
-		this.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
-		this.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
-		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		try
+		{
+			this.headAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+			this.armsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+			this.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+			this.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+			this.wholeBodyAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		}
+		catch
+		{
+		}
 		yield break;
 	}
 

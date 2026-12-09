@@ -253,6 +253,12 @@ public class Explosion : PlayfieldObject
 			GameObject gameObject8 = this.gc.spawnerMain.SpawnParticleEffect("OozeExplosion", this.tr.position, 0f);
 			break;
 		}
+		case "FireBomb":
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.radius = 1.28f;
+			base.StartCoroutine(this.SpawnFiresLate());
+			break;
 		}
 		if (this.immediateHit)
 		{
@@ -300,7 +306,7 @@ public class Explosion : PlayfieldObject
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.agent);
 			}
-			else if (this.explosionType == "Water" || this.explosionType == "Slime" || this.explosionType == "Ooze")
+			else if (this.explosionType == "Water" || this.explosionType == "Slime" || this.explosionType == "Ooze" || this.explosionType == "FireBomb")
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, null, null, this.agent);
 			}
@@ -315,7 +321,7 @@ public class Explosion : PlayfieldObject
 	public IEnumerator PlaySoundAfterTick()
 	{
 		yield return null;
-		if (this.explosionType != "Water" && this.explosionType != "Slime" && this.explosionType != "Ooze")
+		if (this.explosionType != "Water" && this.explosionType != "Slime" && this.explosionType != "Ooze" && this.explosionType != "FireBomb")
 		{
 			yield return null;
 			yield return null;
@@ -340,6 +346,10 @@ public class Explosion : PlayfieldObject
 		else if (this.explosionType == "Ooze")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeSlime");
+		}
+		else if (this.explosionType == "FireBomb")
+		{
+			this.gc.audioHandler.Play(this, "ExplodeFire");
 		}
 		else if (this.initialBreak && (this.explosionType != "Normal" || !this.playedSound))
 		{
@@ -428,6 +438,71 @@ public class Explosion : PlayfieldObject
 		yield break;
 	}
 
+	public IEnumerator SpawnFiresLate()
+	{
+		yield return null;
+		List<Vector2> firePositions = new List<Vector2>();
+		List<Vector2> firePositions2 = new List<Vector2>();
+		firePositions.Add(new Vector2(this.tr.position.x, this.tr.position.y));
+		firePositions.Add(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y));
+		firePositions.Add(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f));
+		firePositions.Add(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f));
+		firePositions.Add(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f));
+		firePositions.Add(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y));
+		firePositions.Add(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f));
+		firePositions.Add(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f));
+		firePositions.Add(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f));
+		Collider2D[] hitsAlloc = new Collider2D[10];
+		for (int i = 0; i < firePositions.Count; i++)
+		{
+			if (this.HasLOSExplosion(firePositions[i]))
+			{
+				int num = Physics2D.OverlapPointNonAlloc(firePositions[i], hitsAlloc);
+				bool flag = true;
+				for (int j = 0; j < num; j++)
+				{
+					Collider2D collider2D = hitsAlloc[j];
+					if (collider2D.CompareTag("Fire"))
+					{
+						flag = false;
+						break;
+					}
+				}
+				if (flag)
+				{
+					firePositions2.Add(firePositions[i]);
+				}
+			}
+		}
+		for (int k = 0; k < firePositions2.Count; k++)
+		{
+			Vector2 vector = firePositions2[k];
+			int num2 = global::UnityEngine.Random.Range(k, firePositions2.Count);
+			firePositions2[k] = firePositions2[num2];
+			firePositions2[num2] = vector;
+		}
+		int numFires = 0;
+		if (firePositions2.Count < 5)
+		{
+			numFires = firePositions2.Count;
+		}
+		else
+		{
+			numFires = global::UnityEngine.Random.Range(4, firePositions2.Count);
+		}
+		for (int l = 0; l < numFires; l++)
+		{
+			try
+			{
+				this.gc.spawnerMain.SpawnFire(this, firePositions2[l], true);
+			}
+			catch
+			{
+			}
+		}
+		yield break;
+	}
+
 	private void OnTriggerEnter2D(Collider2D other)
 	{
 		this.ExplosionHit(other.gameObject, false);
@@ -440,11 +515,16 @@ public class Explosion : PlayfieldObject
 
 	public bool HasLOSExplosion(GameObject otherGameObject)
 	{
+		return this.HasLOSExplosion(otherGameObject.transform.position);
+	}
+
+	public bool HasLOSExplosion(Vector3 myPosition)
+	{
 		if (this.explosionType == "EMP")
 		{
 			return true;
 		}
-		Vector2 vector = otherGameObject.transform.position - this.explosionHelperTr.position;
+		Vector2 vector = myPosition - this.explosionHelperTr.position;
 		float num = Vector2.Angle(vector, this.explosionHelperTr.right);
 		RaycastHit2D[] array;
 		if (this.damage > 0)
@@ -494,7 +574,7 @@ public class Explosion : PlayfieldObject
 				}
 			}
 		}
-		return Vector2.Distance(otherGameObject.transform.position, this.explosionHelperTr.position) < num2;
+		return Vector2.Distance(myPosition, this.explosionHelperTr.position) < num2;
 	}
 
 	public void FakeHit(GameObject hitObject)
@@ -628,6 +708,18 @@ public class Explosion : PlayfieldObject
 							this.gc.audioHandler.Play(objectReal, "Hack");
 							this.gc.spawnerMain.SpawnParticleEffect("Hack", objectReal.tr.position, 0f);
 							objectReal.MakeNonFunctional(this.agent);
+						}
+					}
+					else if (this.explosionType == "FireBomb")
+					{
+						bool flag4 = false;
+						if (objectReal.objectMultObject != null && objectReal.objectMultObject.onFire)
+						{
+							flag4 = true;
+						}
+						if (!objectReal.fireProof && !flag4)
+						{
+							this.gc.spawnerMain.SpawnFire(this, objectReal.gameObject);
 						}
 					}
 					else if (this.explosionType == "Water" && objectReal.canStartFireInObject)
@@ -818,6 +910,11 @@ public class Explosion : PlayfieldObject
 								this.gc.spawnerMain.SpawnParticleEffect("Hack", agent3.tr.position, 0f);
 							}
 						}
+						else if (this.explosionType == "FireBomb" && this.gc.serverPlayer && agent3.dead && !agent3.burnt && !agent3.disappeared && (agent3.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent3.resurrect)
+						{
+							this.gc.spawnerMain.SpawnFire(agent3, agent3.go);
+							agent3.statusEffects.ChangeHealth(0f);
+						}
 					}
 					if (this.agent != null && !this.gc.serverPlayer && this.agent.localPlayer && agent3.isPlayer == 0)
 					{
@@ -866,12 +963,12 @@ public class Explosion : PlayfieldObject
 			}
 			else if (hitObject.CompareTag("Wall"))
 			{
-				bool flag4 = this.HasLOSExplosion(hitObject);
+				bool flag5 = this.HasLOSExplosion(hitObject);
 				if (hitObject.name.Contains("Steel") && !this.destroySteel)
 				{
 					this.initialHitSteel = true;
 				}
-				else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag4)
+				else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag5)
 				{
 					this.initialBreak = true;
 					if (hitObject.name.Contains("Glass"))
@@ -884,13 +981,21 @@ public class Explosion : PlayfieldObject
 					this.FakeHit(hitObject);
 					return;
 				}
+				if (this.explosionType == "FireBomb")
+				{
+					TileData tileData = this.gc.tileInfo.GetTileData(hitObject.transform.position);
+					if (hitObject.name.Contains("Wood"))
+					{
+						this.gc.spawnerMain.SpawnFire(this, hitObject);
+					}
+				}
 				if (this.damage > 0)
 				{
 					if (hitObject.name.Contains("Steel") && !this.destroySteel)
 					{
 						this.initialHitSteel = true;
 					}
-					else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag4)
+					else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag5)
 					{
 						if (hitObject.name.Contains("Glass"))
 						{

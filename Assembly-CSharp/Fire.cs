@@ -273,6 +273,19 @@ public class Fire : PlayfieldObject
 		yield break;
 	}
 
+	public IEnumerator DoOwnCheckPositions()
+	{
+		while (!this.destroying)
+		{
+			if (this.hasAgent)
+			{
+				this.gc.OwnCheckPosition(this.agent, this.curPosition, 0);
+			}
+			yield return new WaitForSeconds(0.2f);
+		}
+		yield break;
+	}
+
 	public IEnumerator FireSpread()
 	{
 		Vector2 myPosition = this.tr.position;
@@ -435,6 +448,28 @@ public class Fire : PlayfieldObject
 				}
 			}
 		}
+		if (this.getOut)
+		{
+			bool flag = false;
+			for (int j = 0; j < this.gc.firesList.Count; j++)
+			{
+				if (this.gc.firesList[j] != this && !this.gc.firesList[j].destroying && this.gc.firesList[j].startingChunk == this.startingChunk)
+				{
+					flag = true;
+					break;
+				}
+			}
+			if (!flag)
+			{
+				for (int k = 0; k < this.gc.agentList.Count; k++)
+				{
+					if (this.gc.agentList[k].startingChunk == this.startingChunk)
+					{
+						this.gc.agentList[k].fireChunkTime = 15f;
+					}
+				}
+			}
+		}
 		this.Networkdestroying = true;
 		if (!this.gc.serverPlayer)
 		{
@@ -462,12 +497,12 @@ public class Fire : PlayfieldObject
 						if (component.objectAgent != null)
 						{
 							component.objectAgent.onFireServer = false;
-							for (int j = 0; j < this.gc.agentList.Count; j++)
+							for (int l = 0; l < this.gc.agentList.Count; l++)
 							{
-								if (this.gc.agentList[j].agentName == "Firefighter")
+								if (this.gc.agentList[l].agentName == "Firefighter")
 								{
-									this.gc.agentList[j].relationships.SetRel(component.objectAgent, "Neutral");
-									this.gc.agentList[j].relationships.SetRelHate(component.objectAgent, 0);
+									this.gc.agentList[l].relationships.SetRel(component.objectAgent, "Neutral");
+									this.gc.agentList[l].relationships.SetRelHate(component.objectAgent, 0);
 								}
 							}
 						}
@@ -483,6 +518,13 @@ public class Fire : PlayfieldObject
 					else
 					{
 						component.DestroyMe();
+						if (this.agent != null && this.gc.serverPlayer && this.agent.arsonist)
+						{
+							for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+							{
+								this.gc.quests.AddBigQuestPoints(this.gc.playerAgentList[m], "FireDestroy");
+							}
+						}
 					}
 				}
 				else if (this.burningObjectAgent)
@@ -516,9 +558,19 @@ public class Fire : PlayfieldObject
 					this.burningObject.gameObject.layer = 1;
 					this.burningObject.GetComponent<GraphUpdateScene>().Apply();
 					this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
-					if (this.agent != null && this.agent.isPlayer > 0 && this.agent.localPlayer)
+					if (this.agent != null)
 					{
-						this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+						{
+							this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+						}
+						if (this.gc.serverPlayer && this.agent.arsonist)
+						{
+							for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+							{
+								this.gc.quests.AddBigQuestPoints(this.gc.playerAgentList[n], "FireDestroy");
+							}
+						}
 					}
 				}
 			}
@@ -528,6 +580,13 @@ public class Fire : PlayfieldObject
 			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			this.pathingHelper.go.layer = 22;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			for (int num = 0; num < this.gc.activeBrainAgentList.Count; num++)
+			{
+				if (this.gc.activeBrainAgentList[num].pathing == 1)
+				{
+					this.gc.activeBrainAgentList[num].pathfindingAI.rePath = true;
+				}
+			}
 		}
 		if (this.gc.tileInfo.GetTileData(this.tr.position).spillOil)
 		{
@@ -538,14 +597,14 @@ public class Fire : PlayfieldObject
 			this.particles.GetComponent<ParticleSystem>().Stop();
 			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 		}
-		bool flag = false;
+		bool flag2 = false;
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
 		{
 			this.lightTemp.LightFade();
 			try
 			{
 				base.StartCoroutine(this.ParticlesFaded());
-				flag = true;
+				flag2 = true;
 			}
 			catch
 			{
@@ -561,7 +620,7 @@ public class Fire : PlayfieldObject
 		}
 		this.burningObject = null;
 		this.hasBurningObject = false;
-		if (this.destroyNow || !flag)
+		if (this.destroyNow || !flag2)
 		{
 			base.DestroyMe();
 			this.gc.firesList.Remove(this);

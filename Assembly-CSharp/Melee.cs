@@ -1046,10 +1046,15 @@ public class Melee : PlayfieldObject
 	public void ShowMelee(bool specialAbility)
 	{
 		this.meleeHitbox.objectList.Clear();
+		bool flag = false;
 		InvItem invItem;
 		if (specialAbility)
 		{
 			invItem = this.agent.inventory.equippedSpecialAbility;
+			if (this.agent.inventory.equippedSpecialAbility.weaponCode == weaponType.WeaponProjectile)
+			{
+				flag = true;
+			}
 		}
 		else
 		{
@@ -1065,7 +1070,7 @@ public class Melee : PlayfieldObject
 		{
 			this.agent.agentHitboxScript.heldItem.GetComponent<Renderer>().enabled = false;
 		}
-		if (invItem.weaponCode != weaponType.WeaponMelee && !this.throwing)
+		if (invItem.weaponCode != weaponType.WeaponMelee && !flag && !this.throwing)
 		{
 			this.meleeSprite.SetSprite(this.meleeSprite.GetSpriteIdByName("Clear"));
 			this.meleeSprite.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -1220,7 +1225,7 @@ public class Melee : PlayfieldObject
 				{
 					this.agent.agentHitboxScript.heldItem2Renderer.enabled = false;
 				}
-				if ((this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && (!this.attackAnimPlaying || this.throwing)) || (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile && this.agent.gun.visibleGun == null))
+				if ((this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && (!this.attackAnimPlaying || this.throwing)) || (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile && (this.agent.gun.visibleGun == null || this.agent.gun.usingSpecialGun)))
 				{
 					if (this.agent.inventory.equippedWeapon.invItemName != "Fist")
 					{
@@ -1259,18 +1264,18 @@ public class Melee : PlayfieldObject
 								{
 									num = 0.12f;
 									num2 = 0.02f;
-									goto IL_06C6;
+									goto IL_06DB;
 								}
 								if (invItemName == "MachineGun")
 								{
 									num = 0.08f;
 									num2 = 0.02f;
-									goto IL_06C6;
+									goto IL_06DB;
 								}
 							}
 							num = 0.16f;
 							num2 = 0.08f;
-							IL_06C6:
+							IL_06DB:
 							if (this.agent.playerDir == "SW" || this.agent.playerDir == "W")
 							{
 								heldItemTR.localPosition = new Vector3(-num, -num2, this.arm1Tr.localPosition.z + 5E-05f);
@@ -1368,7 +1373,7 @@ public class Melee : PlayfieldObject
 				}
 				else if (this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 				{
-					if (this.agent.inventory.equippedSpecialAbility.weaponCode == weaponType.WeaponMelee && (!this.attackAnimPlaying || (this.invItem != this.agent.inventory.equippedSpecialAbility && !this.twoHandSwing) || this.throwing) && (this.agent.inventory.equippedWeapon.weaponCode != weaponType.WeaponProjectile || this.agent.gun.visibleGun == null))
+					if ((this.agent.inventory.equippedSpecialAbility.weaponCode == weaponType.WeaponMelee || this.agent.inventory.equippedSpecialAbility.weaponCode == weaponType.WeaponProjectile) && (!this.attackAnimPlaying || (this.invItem != this.agent.inventory.equippedSpecialAbility && !this.twoHandSwing) || this.throwing) && (this.agent.inventory.equippedWeapon.weaponCode != weaponType.WeaponProjectile || this.agent.gun.visibleGun == null) && !this.agent.gun.usingSpecialGun)
 					{
 						this.agent.agentHitboxScript.heldItem2Renderer.enabled = true;
 						if (this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
@@ -1404,6 +1409,14 @@ public class Melee : PlayfieldObject
 						this.agent.agentHitboxScript.heldItem2Renderer.enabled = false;
 						this.realArm2.enabled = false;
 					}
+				}
+				if (this.agent.gun.gunAnim.enabled)
+				{
+					this.agent.agentHitboxScript.heldItem2Renderer.enabled = false;
+				}
+				else
+				{
+					this.agent.agentHitboxScript.heldItem2Renderer.enabled = true;
 				}
 			}
 			this.refreshWeapon = false;

@@ -279,7 +279,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		}
 		else if (this.gc.fourPlayerMode)
 		{
-			if (Input.GetMouseButtonUp(0) || !this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || !this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || !this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit"))
+			if (Input.GetMouseButtonUp(0) || (!this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") && !this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") && !this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit")))
 			{
 				this.PressedScrollingMenuButton();
 			}

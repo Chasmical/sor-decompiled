@@ -416,7 +416,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("GhostBlaster", 1000);
 				this.AddItem("Flamethrower", 1000);
 				this.AddItem("BananaPeel", 10);
-				this.AddItem("BearTrap", 10);
+				this.AddItem("MolotovCocktail", 10);
 				this.AddItem("FirstAidKit", 10);
 				this.AddItem("Rock", 10);
 				this.AddItem("MachineGun", 100);
@@ -1165,7 +1165,7 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			else if (this.agent.agentName == "Firefighter")
+			else if (this.agent.agentName == "Firefighter" && !this.gc.releaseReady)
 			{
 				text = "FireExtinguisher";
 			}
@@ -1423,7 +1423,7 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem3 = new InvItem();
 		invItem3.invItemName = originalItem;
 		invItem3.SetupDetails(false);
-		if ((invItem3.itemType == "WeaponProjectile" || invItem3.itemType == "WeaponMelee" || invItem3.Categories.Contains("GunAccessory") || invItem3.Categories.Contains("MeleeAccessory")) && invItem3.invItemName != "StealingGlove" && !invItem3.Categories.Contains("NotRealWeapons") && invItem3.invItemName != "WaterPistol")
+		if ((invItem3.itemType == "WeaponProjectile" || invItem3.itemType == "WeaponMelee" || invItem3.Categories.Contains("GunAccessory") || invItem3.Categories.Contains("MeleeAccessory")) && invItem3.invItemName != "StealingGlove" && !invItem3.Categories.Contains("NotRealWeapons") && invItem3.invItemName != "WaterPistol" && invItem3.invItemName != "WaterCannon")
 		{
 			return string.Empty;
 		}
@@ -2704,26 +2704,53 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (!(invItemName == "WaterPistol"))
 			{
-				if (invItemName == "FireExtinguisher")
+				if (!(invItemName == "FireExtinguisher"))
 				{
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					if (invItemName == "WaterCannon")
 					{
-						Agent agent = this.gc.agentList[i];
-						if (agent.objectAgent)
+						for (int i = 0; i < this.gc.agentList.Count; i++)
 						{
-							bool flag = false;
-							if (agent.hasObjectAgentFire)
+							Agent agent = this.gc.agentList[i];
+							if (agent.objectAgent)
 							{
-								flag = true;
+								bool flag = false;
+								if (agent.hasObjectAgentFire)
+								{
+									flag = true;
+								}
+								else if (agent.assignedObjectReal.objectMultObject.onFire)
+								{
+									flag = true;
+								}
+								if (flag)
+								{
+									this.agent.relationships.SetRel(agent, "Neutral");
+									this.agent.relationships.SetRelHate(agent, 0);
+								}
 							}
-							else if (agent.assignedObjectReal.objectMultObject.onFire)
+						}
+					}
+				}
+				else
+				{
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						Agent agent2 = this.gc.agentList[j];
+						if (agent2.objectAgent)
+						{
+							bool flag2 = false;
+							if (agent2.hasObjectAgentFire)
 							{
-								flag = true;
+								flag2 = true;
 							}
-							if (flag)
+							else if (agent2.assignedObjectReal.objectMultObject.onFire)
 							{
-								this.agent.relationships.SetRel(agent, "Neutral");
-								this.agent.relationships.SetRelHate(agent, 0);
+								flag2 = true;
+							}
+							if (flag2)
+							{
+								this.agent.relationships.SetRel(agent2, "Neutral");
+								this.agent.relationships.SetRelHate(agent2, 0);
 							}
 						}
 					}

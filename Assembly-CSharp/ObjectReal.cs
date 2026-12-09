@@ -1198,6 +1198,7 @@ public class ObjectReal : PlayfieldObject
 					item.source = this;
 				}
 			}
+			this.objectInvDatabase.DestroyAllItems();
 		}
 		if (!this.noWreckage && !this.notRealObject)
 		{

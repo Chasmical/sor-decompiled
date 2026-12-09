@@ -541,6 +541,8 @@ public class Agent : PlayfieldObject
 
 	public bool firefighter;
 
+	public bool fightsFires;
+
 	public bool onFireServer;
 
 	public bool initializingForPool;
@@ -637,6 +639,14 @@ public class Agent : PlayfieldObject
 
 	public bool verifiedAgent;
 
+	public bool dontRetrieveSessionData;
+
+	public bool arsonist;
+
+	public bool activeArsonist;
+
+	public bool didArson;
+
 	public int stunLocked;
 
 	public int losCheckAtIntervalsTime;
@@ -652,6 +662,8 @@ public class Agent : PlayfieldObject
 	public int clientOtherTeamSize;
 
 	public bool hasLosMayor;
+
+	public float fireChunkTime;
 
 	public bool setInitialCategories;
 
@@ -1006,6 +1018,10 @@ public class Agent : PlayfieldObject
 	public float oozeTime;
 
 	public string personalObjectButtonsType;
+
+	public ObjectReal curArsonTarget;
+
+	public List<ObjectReal> arsonTargets = new List<ObjectReal>();
 
 	public int pathing;
 
@@ -1415,6 +1431,7 @@ public class Agent : PlayfieldObject
 		this.gotAdministerTreatment = false;
 		this.startedLocalPlayer = false;
 		this.firefighter = false;
+		this.fightsFires = false;
 		this.onFireServer = false;
 		this.initializingForPool = false;
 		this.retreatedIndoors = false;
@@ -1461,6 +1478,10 @@ public class Agent : PlayfieldObject
 		this.toiletTeleporting = false;
 		this.stoleStuff = false;
 		this.verifiedAgent = false;
+		this.dontRetrieveSessionData = false;
+		this.arsonist = false;
+		this.activeArsonist = false;
+		this.didArson = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -1470,6 +1491,7 @@ public class Agent : PlayfieldObject
 		this.clientTeamSize = 0;
 		this.clientOtherTeamSize = 0;
 		this.hasLosMayor = false;
+		this.fireChunkTime = 0f;
 		this.setInitialCategories = false;
 		this.category1 = string.Empty;
 		this.category2 = string.Empty;
@@ -1680,6 +1702,8 @@ public class Agent : PlayfieldObject
 		this.swimWater = null;
 		this.swimWaterID = 0;
 		this.oozeTime = 0f;
+		this.curArsonTarget = null;
+		this.arsonTargets.Clear();
 		this.pathing = 0;
 		this.turning = false;
 		this.curQuest = null;
@@ -1942,7 +1966,15 @@ public class Agent : PlayfieldObject
 
 	public override void OnStartLocalPlayer()
 	{
-		Debug.Log("OnStartLocalPlayer");
+		if (!this.startedLocalPlayer)
+		{
+			this.OnStartLocalPlayer2();
+		}
+	}
+
+	public void OnStartLocalPlayer2()
+	{
+		Debug.Log("OnStartLocalPlayer " + this.playerColor);
 		this.GetNetIdentity();
 		this.SetIdentity();
 		if (!base.isServer)
@@ -1951,10 +1983,13 @@ public class Agent : PlayfieldObject
 			this.objectMult.PingServerRegularly();
 		}
 		this.startedLocalPlayer = true;
-		Debug.Log(string.Concat(new object[] { "Did OnStartLocalPlayer: ", this, " - ", this.playerUniqueID, " - ", base.isServer, " - ", this.localPlayer }));
+		Debug.Log(string.Concat(new object[] { "Did OnStartLocalPlayer: ", this, " - ", this.playerUniqueID, " - ", base.isServer, " - ", this.localPlayer, " - ", this.playerColor }));
 		if (this.gc.clientRestoringCharacter)
 		{
-			this.gc.saveGame.LoadClient(false);
+			if (!this.gc.loadedClientData)
+			{
+				this.gc.saveGame.LoadClient3();
+			}
 			this.skillBar.RealStartB();
 		}
 		else
@@ -1977,11 +2012,22 @@ public class Agent : PlayfieldObject
 		Debug.Log("Client: CmdTellServerMyIdentity");
 		if (this.gc.sessionDataBig.usingSteam)
 		{
-			this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
+			try
+			{
+				this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
+			}
+			catch
+			{
+				this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, 0UL);
+			}
 		}
 		else
 		{
 			this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, 0UL);
+		}
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryVerifyCheck(this));
 		}
 	}
 
@@ -2007,7 +2053,7 @@ public class Agent : PlayfieldObject
 	}
 
 	[Command]
-	private void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
+	public void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
 	{
 		Debug.Log("CmdTellServerMyIdentity " + this);
 		this.NetworkplayerUniqueID = myName;
@@ -2075,6 +2121,11 @@ public class Agent : PlayfieldObject
 	{
 		Debug.Log("Verified by host");
 		this.gc.networkManagerExtra.clientVerified = true;
+		this.objectMult.CallCmdRetrieveLoadLevelStuff();
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryRetrieveLoadLevelStuffCheck(this));
+		}
 	}
 
 	[TargetRpc]
@@ -2105,7 +2156,69 @@ public class Agent : PlayfieldObject
 			this.initializingForPool = false;
 			return;
 		}
+		NetworkIdentity component = base.GetComponent<NetworkIdentity>();
+		bool flag = false;
+		if (component != null && component.isLocalPlayer)
+		{
+			flag = true;
+		}
+		if (this.agentName == string.Empty || this.agentName == null)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Start PlayerAgent: ",
+				this,
+				" - ",
+				this.gc.serverPlayer,
+				" - ",
+				this.startedLocalPlayer,
+				" - ",
+				this.UID,
+				" - ",
+				this.playerColor,
+				" - ",
+				this.isPlayer,
+				" - ",
+				flag
+			}));
+		}
 		this.StartReal();
+	}
+
+	private IEnumerator Testt()
+	{
+		NetworkIdentity tempNetIdentity = base.GetComponent<NetworkIdentity>();
+		bool localAuthority = false;
+		for (;;)
+		{
+			if (this.isPlayer != 0 && this.playerColor != 1)
+			{
+				if (tempNetIdentity != null && tempNetIdentity.isLocalPlayer)
+				{
+					localAuthority = true;
+				}
+				Debug.Log(string.Concat(new object[]
+				{
+					"ARR: ", this, " - ", this.isPlayer, " - ", this.playerColor, " - ", this.UID, " - ", base.localPlayerAuthority,
+					" - ", localAuthority
+				}));
+			}
+			yield return null;
+		}
+		yield break;
+	}
+
+	private IEnumerator StartRealWait()
+	{
+		Debug.LogError(string.Concat(new object[] { "STARTREALWAIT ", this, " - ", this.UID, " - ", this.playerColor }));
+		this.gc.saveGame.LoadClient3();
+		while (this.gc.clientRestoringCharacter && !this.gc.loadedClientData)
+		{
+			yield return null;
+		}
+		Debug.LogError(string.Concat(new object[] { "STARTREALFINISHED ", this, " - ", this.UID, " - ", this.playerColor }));
+		this.StartReal();
+		yield break;
 	}
 
 	public void StartReal()
@@ -2564,7 +2677,7 @@ public class Agent : PlayfieldObject
 		this.didStartReal = true;
 		if (this.gc.multiplayerMode && this.playerColor != 0)
 		{
-			Debug.Log(string.Concat(new object[] { "DIDSTARTREAL: ", this, " - ", this.playerUniqueID, " - ", this.playerColor, " - ", this.isPlayer }));
+			Debug.Log(string.Concat(new object[] { "DIDSTARTREAL: ", this, " - ", this.playerUniqueID, " - ", this.playerColor, " - ", this.isPlayer, " - ", this.UID }));
 		}
 	}
 
@@ -3490,19 +3603,31 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "Firefighter")
 			{
-				this.SetStrength(2);
+				this.SetStrength(1);
 				this.SetEndurance(2);
 				this.SetAccuracy(1);
 				this.SetSpeed(2);
+				this.statusEffects.AddTrait("FightsFires");
 				this.statusEffects.AddTrait("MoreFollowers");
+				if (this.gc.releaseReady)
+				{
+					this.statusEffects.GiveSpecialAbility("WaterCannon");
+				}
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
 				this.modVigilant = 0;
 				this.AddDesire("Supplies");
 				this.inventory.startingHeadPiece = "FireHelmet";
-				this.inventory.AddItemPlayerStart("FireExtinguisher", 0);
+				if (!this.gc.releaseReady)
+				{
+					this.inventory.AddItemPlayerStart("FireExtinguisher", 0);
+				}
 				this.inventory.AddItemPlayerStart("FireproofSuit", 0);
+				if (this.gc.releaseReady)
+				{
+					this.inventory.AddItemPlayerStart("MolotovCocktail", 0);
+				}
 				this.firefighter = true;
 				this.canChallengeToFight = true;
 				this.agentHitboxScript.legsColor = new Color32(111, 0, 0, byte.MaxValue);
@@ -4296,7 +4421,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Food");
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
-				this.inventory.AddItemPlayerStart("Whiskey", 0);
+				this.inventory.AddItemPlayerStart("Money", 300);
 				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
 			}
 			else if (this.agentName == "Vampire")
@@ -4673,7 +4798,15 @@ public class Agent : PlayfieldObject
 		{
 			this.inventory.AddStartingHeadPiece(this.inventory.startingHeadPiece);
 		}
-		if (transformationType == string.Empty && !this.wasPossessing)
+		if (this.isPlayer != 0 || this.playerColor != 0)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Player Info: ", this, " - ", this.agentName, " - ", this.playerColor, " - ", this.localPlayer, " - ", this.playerUniqueID,
+				" - ", this.UID
+			}));
+		}
+		if (transformationType == string.Empty && !this.wasPossessing && !this.dontRetrieveSessionData)
 		{
 			if (this.gc.multiplayerMode && this.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this == this.gc.playerAgent)) && this.gc.sessionData.filled[this.playerColor])
 			{
@@ -5196,6 +5329,8 @@ public class Agent : PlayfieldObject
 			return goalType.GoGet;
 		case "GetElectionResults":
 			return goalType.GetElectionResults;
+		case "CommitArson":
+			return goalType.CommitArson;
 		}
 		return goalType.None;
 	}
@@ -5304,6 +5439,9 @@ public class Agent : PlayfieldObject
 				break;
 			case "ZombieSpit":
 				list.Add("Social");
+				break;
+			case "WaterCannon":
+				list.Add("Defense");
 				break;
 			}
 			List<string> list2 = new List<string>();
@@ -9401,6 +9539,10 @@ public class Agent : PlayfieldObject
 		{
 			this.justKnocked -= Time.deltaTime;
 		}
+		if (this.fireChunkTime > 0f)
+		{
+			this.fireChunkTime -= Time.deltaTime;
+		}
 		if (this.butlerBot && this.gc.serverPlayer)
 		{
 			this.timeSinceCleaned += Time.deltaTime;
@@ -10074,64 +10216,74 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (this.underWater && !this.dead && !this.ghost && !this.objectAgent && !this.hologram && this.brain.active && this.curTileData.waterReal != null)
+		if (this.underWater && !this.dead && !this.ghost && !this.objectAgent && !this.hologram && this.brain.active)
 		{
-			foreach (string text in this.curTileData.waterReal.syringeContents)
+			bool flag2 = false;
+			if (this.curTileData.waterReal != null)
 			{
-				bool flag2 = false;
-				foreach (StatusEffect statusEffect in this.statusEffects.StatusEffectList)
-				{
-					if (statusEffect.statusEffectName == text)
-					{
-						flag2 = true;
-					}
-				}
-				if (this.preventStatusEffects)
+				foreach (string text in this.curTileData.waterReal.syringeContents)
 				{
 					flag2 = true;
-				}
-				if (!flag2)
-				{
-					this.statusEffects.AddStatusEffectSpecial(text, null, this);
-					if (this.curTileData.waterReal != null)
+					bool flag3 = false;
+					foreach (StatusEffect statusEffect in this.statusEffects.StatusEffectList)
 					{
-						for (int i = 0; i < this.curTileData.waterReal.syringeContents.Count; i++)
+						if (statusEffect.statusEffectName == text)
 						{
-							this.statusEffects.IdentifySyringe(this.curTileData.waterReal.syringeContents[i]);
+							flag3 = true;
+						}
+					}
+					if (this.preventStatusEffects)
+					{
+						flag3 = true;
+					}
+					if (!flag3)
+					{
+						this.statusEffects.AddStatusEffectSpecial(text, null, this);
+						if (this.curTileData.waterReal != null)
+						{
+							for (int i = 0; i < this.curTileData.waterReal.syringeContents.Count; i++)
+							{
+								this.statusEffects.IdentifySyringe(this.curTileData.waterReal.syringeContents[i]);
+							}
+						}
+					}
+				}
+				foreach (string text2 in this.curTileData.waterReal.effectContents)
+				{
+					flag2 = true;
+					bool flag4 = false;
+					foreach (StatusEffect statusEffect2 in this.statusEffects.StatusEffectList)
+					{
+						if (statusEffect2.statusEffectName == text2)
+						{
+							flag4 = true;
+						}
+					}
+					if (this.preventStatusEffects)
+					{
+						flag4 = true;
+					}
+					if (this.recentlyAddedStatusEffect)
+					{
+						flag4 = true;
+					}
+					if (!flag4)
+					{
+						if (this.gc.multiplayer && this.gc.serverPlayer && this.playerColor != 0 && !this.localPlayer)
+						{
+							this.objectMult.CallRpcAddStatusEffectSpecial(text2, this.objectNetID, true, NetworkInstanceId.Invalid, false);
+							base.StartCoroutine(this.RecentlyAddedStatusEffect());
+						}
+						else
+						{
+							this.statusEffects.AddStatusEffectSpecial(text2, null, this);
 						}
 					}
 				}
 			}
-			foreach (string text2 in this.curTileData.waterReal.effectContents)
+			if (this.statusEffects.hasSpecialAbility("WaterCannon") && !flag2 && this.inventory.equippedSpecialAbility != null)
 			{
-				bool flag3 = false;
-				foreach (StatusEffect statusEffect2 in this.statusEffects.StatusEffectList)
-				{
-					if (statusEffect2.statusEffectName == text2)
-					{
-						flag3 = true;
-					}
-				}
-				if (this.preventStatusEffects)
-				{
-					flag3 = true;
-				}
-				if (this.recentlyAddedStatusEffect)
-				{
-					flag3 = true;
-				}
-				if (!flag3)
-				{
-					if (this.gc.multiplayer && this.gc.serverPlayer && this.playerColor != 0 && !this.localPlayer)
-					{
-						this.objectMult.CallRpcAddStatusEffectSpecial(text2, this.objectNetID, true, NetworkInstanceId.Invalid, false);
-						base.StartCoroutine(this.RecentlyAddedStatusEffect());
-					}
-					else
-					{
-						this.statusEffects.AddStatusEffectSpecial(text2, null, this);
-					}
-				}
+				this.inventory.equippedSpecialAbility.invItemCount = this.inventory.equippedSpecialAbility.initCount;
 			}
 		}
 		if (this.curTileData != null)
@@ -10165,12 +10317,12 @@ public class Agent : PlayfieldObject
 				{
 					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Glass || this.curTileData.wallMaterial == wallMaterialType.LockdownWall)
 					{
-						bool flag4 = false;
+						bool flag5 = false;
 						if (this.curTileData.posY != 0 && this.gc.tileInfo.tileArray[this.curTileData.posX, this.curTileData.posY - 1].destroyedWindow)
 						{
-							flag4 = true;
+							flag5 = true;
 						}
-						if (!flag4)
+						if (!flag5)
 						{
 							this.overWall = true;
 							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp))

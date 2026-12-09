@@ -34,13 +34,16 @@ public class GoalFollow : Goal
 		{
 			this.followDistance = 2.2f;
 		}
-		if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) && !this.agent.tempDontMove && (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) >= 5f || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk || !this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
+		if (this.agent.hasFollowing)
 		{
-			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360") || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk)
+			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) && !this.agent.tempDontMove && (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) >= 5f || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk || !this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
 			{
-				GoalPathToObject goalPathToObject = new GoalPathToObject();
-				goalPathToObject.pathToObject = this.followingAgent;
-				this.brain.AddSubgoal(this, goalPathToObject);
+				if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360") || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk)
+				{
+					GoalPathToObject goalPathToObject = new GoalPathToObject();
+					goalPathToObject.pathToObject = this.followingAgent;
+					this.brain.AddSubgoal(this, goalPathToObject);
+				}
 			}
 		}
 		if (this.agent.gang != 0 || this.agent.copBot || this.agent.guardingMayor)
@@ -54,33 +57,36 @@ public class GoalFollow : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		string rel = this.agent.relationships.GetRel(this.followingAgent);
-		if (rel == "Hateful")
+		if (this.agent.hasFollowing)
 		{
-			this.followDistance = 0f;
-		}
-		else if (rel == "Annoyed")
-		{
-			this.followDistance = 1.6f;
-		}
-		else
-		{
-			this.followDistance = 2.2f;
-		}
-		if (this.agent.pathing == 0)
-		{
-			this.agent.movement.RotateToObject(this.followingAgent.go);
-		}
-		if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) || this.agent.tempDontMove || (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) < 5f && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk && this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
-		{
-			this.agent.movement.PathStop();
-			this.brain.RemoveAllSubgoals(this);
-			this.agent.agentInteractions.QuitEmploymentCheck(this.agent);
-		}
-		else if (this.agent.pathing == 0 && this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk && !this.agent.tempDontMove && !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360"))
-		{
-			this.brain.RemoveAllSubgoals(this);
-			this.agent.agentInteractions.QuitEmploymentCheck(this.agent);
+			string rel = this.agent.relationships.GetRel(this.followingAgent);
+			if (rel == "Hateful")
+			{
+				this.followDistance = 0f;
+			}
+			else if (rel == "Annoyed")
+			{
+				this.followDistance = 1.6f;
+			}
+			else
+			{
+				this.followDistance = 2.2f;
+			}
+			if (this.agent.pathing == 0)
+			{
+				this.agent.movement.RotateToObject(this.followingAgent.go);
+			}
+			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) || this.agent.tempDontMove || (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) < 5f && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk && this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
+			{
+				this.agent.movement.PathStop();
+				this.brain.RemoveAllSubgoals(this);
+				this.agent.agentInteractions.QuitEmploymentCheck(this.agent);
+			}
+			else if (this.agent.pathing == 0 && this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk && !this.agent.tempDontMove && !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360"))
+			{
+				this.brain.RemoveAllSubgoals(this);
+				this.agent.agentInteractions.QuitEmploymentCheck(this.agent);
+			}
 		}
 	}
 

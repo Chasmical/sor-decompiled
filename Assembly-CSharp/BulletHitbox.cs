@@ -109,12 +109,12 @@ public class BulletHitbox : MonoBehaviour
 				{
 					objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
 				}
-				if (objectReal.damageAccumulates && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
+				if (objectReal.damageAccumulates && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.Water2 && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
 				{
 					hitObject.GetComponent<ObjectSprite>().Flash();
 				}
 			}
-			else if (hitObject.CompareTag("AgentSprite") && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
+			else if (hitObject.CompareTag("AgentSprite") && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.Water2 && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
 			{
 				hitObject.GetComponent<ObjectSprite>().Flash();
 			}
@@ -165,6 +165,32 @@ public class BulletHitbox : MonoBehaviour
 				agent.lastHitByAgent = this.myBullet.agent;
 			}
 		}
+		else if (this.myBullet.bulletType == bulletStatus.Water2)
+		{
+			if (!this.myBullet.doingFakeHit && !agent.dead)
+			{
+				if (this.gc.serverPlayer)
+				{
+					if (this.myBullet.agent != null && this.myBullet.agent.isPlayer != 0)
+					{
+						Relationship relationship = agent.relationships.GetRelationship(this.myBullet.agent);
+						relationship.waterHitNumberOfTimes++;
+						if (relationship.waterHitNumberOfTimes > 20)
+						{
+							agent.relationships.AddRelHate(this.myBullet.agent, 5);
+							this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+						}
+					}
+					Noise noise = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+					noise.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+					noise.transform.Translate(Vector3.up * -0.32f, Space.Self);
+					this.gc.tileInfo.DirtyWalls();
+				}
+				agent.movement.KnockBackBullet(this.myBullet.go, 14f, false, this.myBullet);
+				agent.justHitByAgent2 = this.myBullet.agent;
+				agent.lastHitByAgent = this.myBullet.agent;
+			}
+		}
 		else if (this.myBullet.bulletType == bulletStatus.FireExtinguisher)
 		{
 			if (!this.myBullet.doingFakeHit && !agent.dead)
@@ -173,20 +199,22 @@ public class BulletHitbox : MonoBehaviour
 				{
 					if (this.myBullet.agent != null && this.myBullet.agent.isPlayer != 0)
 					{
-						agent.relationships.AddRelHate(this.myBullet.agent, 5);
+						Relationship relationship2 = agent.relationships.GetRelationship(this.myBullet.agent);
+						relationship2.waterHitNumberOfTimes++;
+						if (relationship2.waterHitNumberOfTimes > 20)
+						{
+							agent.relationships.AddRelHate(this.myBullet.agent, 5);
+							this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+						}
 					}
-					Noise noise = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-					noise.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-					noise.transform.Translate(Vector3.up * -0.32f, Space.Self);
+					Noise noise2 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+					noise2.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+					noise2.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
 				agent.movement.KnockBackBullet(this.myBullet.go, 7f, false, this.myBullet);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
-				if (this.myBullet.agent != null && this.myBullet.agent.isPlayer != 0)
-				{
-					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
-				}
 			}
 		}
 		else if (this.myBullet.bulletType == bulletStatus.Tranquilizer)
@@ -208,9 +236,9 @@ public class BulletHitbox : MonoBehaviour
 						}
 						if (this.myBullet.agent != null && this.myBullet.agent.relationships.HurtFriendCheck(agent))
 						{
-							Noise noise2 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-							noise2.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-							noise2.transform.Translate(Vector3.up * -0.32f, Space.Self);
+							Noise noise3 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+							noise3.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+							noise3.transform.Translate(Vector3.up * -0.32f, Space.Self);
 						}
 						this.gc.tileInfo.DirtyWalls();
 					}
@@ -241,9 +269,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise3 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise3.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise3.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise4 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise4.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise4.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
 				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
@@ -279,9 +307,9 @@ public class BulletHitbox : MonoBehaviour
 							}
 							if (this.myBullet.agent != null && this.myBullet.agent.relationships.HurtFriendCheck(agent))
 							{
-								Noise noise4 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-								noise4.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-								noise4.transform.Translate(Vector3.up * -0.32f, Space.Self);
+								Noise noise5 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+								noise5.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+								noise5.transform.Translate(Vector3.up * -0.32f, Space.Self);
 							}
 						}
 						this.gc.tileInfo.DirtyWalls();
@@ -317,9 +345,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise5 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise5.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise5.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise6 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise6.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise6.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
 				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
@@ -348,9 +376,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise6 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 1f, agent, null, this.myBullet.agent);
-						noise6.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise6.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise7 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 1f, agent, null, this.myBullet.agent);
+						noise7.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise7.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
 				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
@@ -378,9 +406,9 @@ public class BulletHitbox : MonoBehaviour
 					}
 					if (this.gc.serverPlayer)
 					{
-						Noise noise7 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise7.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise7.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise8 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise8.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise8.transform.Translate(Vector3.up * -0.32f, Space.Self);
 						this.gc.tileInfo.DirtyWalls();
 					}
 				}
@@ -403,9 +431,9 @@ public class BulletHitbox : MonoBehaviour
 				if (this.gc.serverPlayer)
 				{
 					agent.relationships.AddRelHate(this.myBullet.agent, 5);
-					Noise noise8 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-					noise8.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-					noise8.transform.Translate(Vector3.up * -0.32f, Space.Self);
+					Noise noise9 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+					noise9.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+					noise9.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
 				if (agent.objectMultExtra.hidden)
@@ -431,9 +459,9 @@ public class BulletHitbox : MonoBehaviour
 					agent.researchedFully = true;
 					agent.relationships.AddRelHate(this.myBullet.agent, 5);
 					agent.statusEffects.AddStatusEffectSpecial(agent.statusEffects.ChooseRandomBadStatusEffect(), this.myBullet.agent, this.myBullet.agent);
-					Noise noise9 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-					noise9.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-					noise9.transform.Translate(Vector3.up * -0.32f, Space.Self);
+					Noise noise10 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+					noise10.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+					noise10.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
 			}
@@ -471,9 +499,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise10 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise10.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise10.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise11 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise11.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise11.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
 				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
@@ -506,9 +534,9 @@ public class BulletHitbox : MonoBehaviour
 			}
 			if (this.gc.serverPlayer)
 			{
-				Noise noise11 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-				noise11.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-				noise11.transform.Translate(Vector3.up * -0.32f, Space.Self);
+				Noise noise12 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+				noise12.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+				noise12.transform.Translate(Vector3.up * -0.32f, Space.Self);
 			}
 			if (agent.justDied && agent.tickEndDamage == 0)
 			{
@@ -540,7 +568,7 @@ public class BulletHitbox : MonoBehaviour
 			else if (agent.isPlayer > 0 && agent.localPlayer && agent.tickEndDamage == 0)
 			{
 				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
-				if (this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
+				if (this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.Water2 && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
 				{
 					this.gc.FreezeFrames(1);
 				}
@@ -548,7 +576,7 @@ public class BulletHitbox : MonoBehaviour
 			else if (this.myBullet.agent != null && bulletPlayerNum > 0 && agent.localPlayer && agent.tickEndDamage == 0)
 			{
 				this.gc.ScreenShake(0.1f, 80f, this.myBullet.tr.position, agent);
-				if (this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
+				if (this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.Water2 && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
 				{
 					this.gc.FreezeFrames(0);
 				}
@@ -701,6 +729,14 @@ public class BulletHitbox : MonoBehaviour
 										this.DestroyBullet(hitObject);
 									}
 								}
+								else if (this.myBullet.bulletType == bulletStatus.Water2)
+								{
+									this.myBullet.BulletHitEffect(hitObject);
+									if (flag4)
+									{
+										this.DestroyBullet(hitObject);
+									}
+								}
 								else if (this.myBullet.bulletType == bulletStatus.FireExtinguisher)
 								{
 									this.myBullet.BulletHitEffect(hitObject);
@@ -801,6 +837,14 @@ public class BulletHitbox : MonoBehaviour
 								}
 							}
 							else if (this.myBullet.bulletType == bulletStatus.Water)
+							{
+								this.myBullet.BulletHitEffect(hitObject);
+								if (this.gc.serverPlayer)
+								{
+									objectReal.DamagedObject(null, 0f);
+								}
+							}
+							else if (this.myBullet.bulletType == bulletStatus.Water2)
 							{
 								this.myBullet.BulletHitEffect(hitObject);
 								if (this.gc.serverPlayer)
@@ -924,7 +968,7 @@ public class BulletHitbox : MonoBehaviour
 								this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
 							}
 						}
-						if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
+						if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
 						{
 							if (objectReal.canStartFireInObject)
 							{
@@ -944,7 +988,7 @@ public class BulletHitbox : MonoBehaviour
 				else if (hitObject.CompareTag("AgentSprite"))
 				{
 					Agent agent3 = hitObject.GetComponent<ObjectSprite>().agent;
-					if (this.HasLOSBullet(agent3) && (!agent3.bulletsCanPass || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.LeafBlower || this.myBullet.bulletType == bulletStatus.ResearchGun) && !agent3.ghost)
+					if (this.HasLOSBullet(agent3) && (!agent3.bulletsCanPass || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.LeafBlower || this.myBullet.bulletType == bulletStatus.ResearchGun) && !agent3.ghost)
 					{
 						bool flag10 = true;
 						if (this.myBullet.agent != null && this.myBullet.bulletType != bulletStatus.ResearchGun)
@@ -998,7 +1042,7 @@ public class BulletHitbox : MonoBehaviour
 								}
 							}
 							bool flag11 = false;
-							if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.Fireball) && agent3.dead)
+							if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.Fireball) && agent3.dead)
 							{
 								if (!this.myBullet.doingFakeHit && !fromClient)
 								{
@@ -1092,6 +1136,13 @@ public class BulletHitbox : MonoBehaviour
 									this.HitAftermath(agent3, num, flag, fromClient);
 								}
 							}
+							else if (this.myBullet.bulletType == bulletStatus.Water2)
+							{
+								if (!this.myBullet.doingFakeHit && !fromClient)
+								{
+									this.HitAftermath(agent3, num, flag, fromClient);
+								}
+							}
 							else if (this.myBullet.bulletType == bulletStatus.FireExtinguisher)
 							{
 								if (!this.myBullet.doingFakeHit && !fromClient)
@@ -1110,7 +1161,7 @@ public class BulletHitbox : MonoBehaviour
 									this.gc.audioHandler.Play(agent3, "BulletHitAgent");
 								}
 							}
-							else if (this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.Fireball)
+							else if (this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.Fireball)
 							{
 								if (!this.myBullet.doingFakeHit && !fromClient)
 								{
@@ -1142,7 +1193,7 @@ public class BulletHitbox : MonoBehaviour
 									{
 										this.gc.audioHandler.Play(agent3, "FireHitShort");
 									}
-									else if (this.myBullet.bulletType == bulletStatus.Water)
+									else if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2)
 									{
 										this.gc.audioHandler.Play(agent3, "WaterHit");
 									}
@@ -1171,7 +1222,7 @@ public class BulletHitbox : MonoBehaviour
 									this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
 								}
 							}
-							if (this.myBullet.bulletType != bulletStatus.Fire && (!agent3.dead || this.myBullet.bulletType != bulletStatus.FireExtinguisher) && this.myBullet.bulletType != bulletStatus.ResearchGun)
+							if (this.myBullet.bulletType != bulletStatus.Fire && (!agent3.dead || (this.myBullet.bulletType != bulletStatus.FireExtinguisher && this.myBullet.bulletType != bulletStatus.Water2)) && this.myBullet.bulletType != bulletStatus.ResearchGun)
 							{
 								bool flag12 = true;
 								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket)
@@ -1264,7 +1315,7 @@ public class BulletHitbox : MonoBehaviour
 				}
 				else if (hitObject.CompareTag("Fire"))
 				{
-					if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
+					if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
 					{
 						this.PutOutFire(hitObject.GetComponent<Fire>(), flag);
 					}
@@ -1281,7 +1332,7 @@ public class BulletHitbox : MonoBehaviour
 				else if (hitObject.CompareTag("BulletHitbox") && !this.myBullet.streamBullet && this.myBullet.agent != null)
 				{
 					Bullet bullet = hitObject.GetComponent<BulletHitbox>().myBullet;
-					if (this.myBullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets") && this.myBullet.agent != bullet.agent)
+					if (this.myBullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets") && this.myBullet.agent != bullet.agent && !bullet.streamBullet)
 					{
 						this.myBullet.BulletHitEffect(hitObject);
 						this.DestroyBullet(hitObject);
@@ -1301,6 +1352,14 @@ public class BulletHitbox : MonoBehaviour
 			if (!this.gc.serverPlayer && !bulletLocalPlayer)
 			{
 				this.myBullet.doingFakeHit = true;
+			}
+			if (this.gc.releaseReady && !myFire.puttingOutFire && !myFire.destroying && this.myBullet.agent != null && this.myBullet.agent.localPlayer)
+			{
+				this.gc.sessionData.firesExtinguished[this.myBullet.agent.isPlayer]++;
+				if (this.gc.sessionData.firesExtinguished[this.myBullet.agent.isPlayer] == this.gc.unlocks.fireUnlockAmount)
+				{
+					this.gc.unlocks.DoUnlock("Firefighter", "Agent");
+				}
 			}
 			myFire.puttingOutFire = true;
 			myFire.DestroyMe();
@@ -1351,7 +1410,7 @@ public class BulletHitbox : MonoBehaviour
 						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
 					}
 				}
-				if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
+				if (this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher)
 				{
 					TileData tileData2 = this.gc.tileInfo.GetTileData(other.transform.position);
 					if (tileData2.wallMaterial == wallMaterialType.Wood)

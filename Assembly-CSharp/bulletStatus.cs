@@ -15,6 +15,7 @@ public enum bulletStatus
 	Shrink,
 	FreezeRay,
 	Water,
+	Water2,
 	WaterPistol,
 	LeafBlower,
 	ZombieSpit,

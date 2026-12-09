@@ -2174,6 +2174,31 @@ public class InvItem : IComparable<InvItem>
 			this.gunKnockback = 5;
 			this.doesNoDamage = true;
 			break;
+		case "WaterCannon":
+			this.LoadItemSprite("WaterCannon");
+			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
+			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
+			this.Categories.Add("NonStandardWeapons2");
+			this.Categories.Add("NPCsCantPickUp");
+			this.isWeapon = true;
+			this.rapidFire = true;
+			this.shortRangeProjectile = true;
+			this.longerRapidFire = true;
+			this.hierarchy = 26f;
+			this.itemValue = 50;
+			this.initCount = 250;
+			this.initCountAI = 250;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.dontAutomaticallySelect = true;
+			this.dontSelectNPC = true;
+			this.shadowOffset = 2;
+			this.gunKnockback = 5;
+			this.doesNoDamage = true;
+			this.specialMeleeTexture = true;
+			break;
 		case "Flamethrower":
 			this.LoadItemSprite("Flamethrower");
 			this.itemType = "WeaponProjectile";
@@ -2913,16 +2938,17 @@ public class InvItem : IComparable<InvItem>
 			this.specialDamage = true;
 			break;
 		case "MolotovCocktail":
-			this.LoadItemSprite("NoImage");
+			this.LoadItemSprite("MolotovCocktail");
 			this.itemType = "WeaponThrown";
 			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
-			this.hierarchy = 19f;
-			this.itemValue = 30;
-			this.initCount = 1;
+			this.hierarchy = 34f;
+			this.itemValue = 20;
+			this.initCount = 3;
 			this.rewardCount = 5;
 			this.stackable = true;
+			this.incendiaryDamage = true;
 			this.dontAutomaticallySelect = true;
 			this.thiefCantSteal = true;
 			this.throwDamage = 0;

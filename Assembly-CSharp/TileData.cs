@@ -9,6 +9,8 @@ public class TileData
 
 	public int privateProperty;
 
+	public int privateProperty2;
+
 	public int prison;
 
 	public bool prisonOpened;

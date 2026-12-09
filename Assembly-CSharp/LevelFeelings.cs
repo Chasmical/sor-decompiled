@@ -92,11 +92,6 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (this.gc.SpecialDate("HalloweenWeek") && (this.gc.sessionDataBig.specialLevelFeeling < 2 || this.gc.sessionDataBig.dailyRun) && (this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3))
-			{
-				text = "Zombies";
-				this.gc.sessionDataBig.specialLevelFeeling++;
-			}
 			if (this.gc.levelTheme == 0 && !this.gc.challenges.Contains("LevelFeelingsEveryLevel") && text == "FindBombs")
 			{
 				flag = false;
@@ -105,7 +100,7 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (this.gc.loadLevel.hasLockdownWalls && text == "FindBombs")
+			if (this.gc.loadLevel.hasLockdownWalls && (text == "FindBombs" || text == "Lockdown"))
 			{
 				flag = false;
 			}

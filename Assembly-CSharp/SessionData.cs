@@ -153,6 +153,8 @@ public class SessionData : MonoBehaviour
 
 	public int[] drankAlcoholicBeverages;
 
+	public int[] firesExtinguished;
+
 	public int[] usedOnlyFists;
 
 	public string[] bigQuest;
@@ -334,6 +336,7 @@ public class SessionData : MonoBehaviour
 			this.category2 = new string[30];
 			this.category3 = new string[30];
 			this.drankAlcoholicBeverages = new int[30];
+			this.firesExtinguished = new int[30];
 			this.usedOnlyFists = new int[30];
 			this.bigQuest = new string[30];
 			this.bigQuestStatusGame = new string[30];
@@ -920,6 +923,10 @@ public class SessionData : MonoBehaviour
 		yield return null;
 		GameController gc = GameController.gameController;
 		Agent myAgent = null;
+		while (gc.clientRestoringCharacter && !gc.loadedClientData)
+		{
+			yield return null;
+		}
 		while (GameController.gameController.playerAgent == null)
 		{
 			yield return null;
@@ -1347,6 +1354,10 @@ public class SessionData : MonoBehaviour
 	{
 		GameController gc = GameController.gameController;
 		Agent myAgent = null;
+		while (gc.clientRestoringCharacter && !gc.loadedClientData)
+		{
+			yield return null;
+		}
 		do
 		{
 			if (gc.multiplayerMode && playerNum > 0)
@@ -1884,6 +1895,7 @@ public class SessionData : MonoBehaviour
 		{
 		}
 		this.drankAlcoholicBeverages[i] = 0;
+		this.firesExtinguished[i] = 0;
 		this.usedOnlyFists[i] = 0;
 		this.gangbangersKilled = 0;
 		this.gravestonesDestroyed = 0;

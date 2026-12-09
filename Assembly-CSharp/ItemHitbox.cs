@@ -106,6 +106,7 @@ public class ItemHitbox : MonoBehaviour
 						if (this.item.rb.velocity.magnitude > 4f)
 						{
 							this.item.gc.audioHandler.Play(this.item, "ItemHitItem");
+							this.item.TouchAnything(objectReal);
 						}
 						if (!objectReal.noDamageNoise)
 						{

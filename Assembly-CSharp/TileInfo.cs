@@ -2566,6 +2566,7 @@ public class TileInfo : MonoBehaviour
 						if (tileData.owner == agent.ownerID && tileData.chunkID == agent.startingChunk)
 						{
 							tileData.privateProperty = agent.ownerID;
+							tileData.privateProperty2 = agent.ownerID;
 							this.tilemapOverlays.SetTile(j, k, 0, 0);
 							Vector2 vector = new Vector2((float)j * 0.64f, (float)k * 0.64f);
 							if (this.IsOverlapping(vector, "FloorPenalty"))

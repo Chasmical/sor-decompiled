@@ -21,6 +21,8 @@ public class Unlocks : MonoBehaviour
 
 	public int gravestoneUnlockAmount;
 
+	public int fireUnlockAmount;
+
 	public int bartenderUnlockAmount;
 
 	public int slavemasterUnlockAmount;
@@ -38,6 +40,7 @@ public class Unlocks : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.gangbangerUnlockAmount = 10;
 		this.gravestoneUnlockAmount = 20;
+		this.fireUnlockAmount = 10;
 		this.bartenderUnlockAmount = 10;
 		this.slavemasterUnlockAmount = 4;
 	}
@@ -137,6 +140,7 @@ public class Unlocks : MonoBehaviour
 		this.ClearAchievementLight("Agent_Wrestler");
 		this.ClearAchievementLight("Agent_Cannibal");
 		this.ClearAchievementLight("Agent_Slavemaster");
+		this.ClearAchievementLight("Agent_Firefighter");
 		if (!this.gc.consoleVersion)
 		{
 			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
@@ -762,9 +766,9 @@ public class Unlocks : MonoBehaviour
 	public void AddNuggets(int numNuggets)
 	{
 		this.gc.sessionDataBig.nuggets += numNuggets;
-		if (this.gc.sessionDataBig.nuggets > 50)
+		if (this.gc.sessionDataBig.nuggets > 99)
 		{
-			this.gc.sessionDataBig.nuggets = 50;
+			this.gc.sessionDataBig.nuggets = 99;
 		}
 		this.SaveUnlockData();
 	}
@@ -960,6 +964,10 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Werewolf", "Agent", false);
 		this.AddUnlock("Wrestler", "Agent", false);
 		this.AddUnlock("Zombie", "Agent", false);
+		if (this.gc.releaseReady)
+		{
+			this.AddUnlock("Firefighter", "Agent", false);
+		}
 		this.AddUnlock("Assassin_BQ", "BigQuest", false);
 		this.AddUnlock("Athlete_BQ", "BigQuest", false);
 		this.AddUnlock("Bartender_BQ", "BigQuest", false);
@@ -984,6 +992,10 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Werewolf_BQ", "BigQuest", false);
 		this.AddUnlock("Wrestler_BQ", "BigQuest", false);
 		this.AddUnlock("Zombie_BQ", "BigQuest", false);
+		if (this.gc.releaseReady)
+		{
+			this.AddUnlock("Firefighter_BQ", "BigQuest", false);
+		}
 		int num = 2;
 		int num2 = 5;
 		int num3 = 7;
@@ -1027,6 +1039,12 @@ public class Unlocks : MonoBehaviour
 		unlock3 = new Unlock("Charge", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Athlete");
+		if (this.gc.releaseReady)
+		{
+			unlock3 = new Unlock("WaterCannon", "Ability", false, 0, 0, num13);
+			unlock4 = this.AddUnlock(unlock3);
+			unlock4.prerequisites.Add("Firefighter");
+		}
 		unlock3 = new Unlock("ChloroformHankie", "Ability", true, 0, 0, num16);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock3 = new Unlock("Enslave", "Ability", false, 0, 0, num15);
@@ -1350,7 +1368,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Stealth");
-		unlock5 = new Unlock("TeleportAnytime", "Trait", false, num4, 0, num14);
+		unlock5 = new Unlock("TeleportAnytime", "Trait", false, num3, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.unavailable = false;
 		unlock6.categories.Add("Movement");
@@ -2134,6 +2152,13 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("GrenadeEMP");
 		unlock8.prerequisites.Add("GrenadeDizzy");
+		if (this.gc.releaseReady)
+		{
+			unlock7 = new Unlock("MolotovCocktail", "Item", false, num3, num6, num26);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("GrenadeEMP");
+			unlock8.prerequisites.Add("GrenadeDizzy");
+		}
 		unlock7 = new Unlock("ParalyzerTrap", "Item", false, num, num6, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("BearTrap", "Item", false, num3, num7, num27);
@@ -2671,6 +2696,18 @@ public class Unlocks : MonoBehaviour
 			});
 			break;
 		}
+		case "Firefighter":
+			text = string.Concat(new object[]
+			{
+				this.gc.nameDB.GetName("Extinguish", "Unlock"),
+				"\n",
+				this.gc.nameDB.GetName("Fire", "Object"),
+				" x",
+				this.fireUnlockAmount,
+				"\n",
+				this.gc.nameDB.GetName("InSingleGame", "Unlock")
+			});
+			break;
 		case "GangbangerB":
 			text = string.Concat(new object[]
 			{

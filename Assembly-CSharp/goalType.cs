@@ -39,5 +39,6 @@ public enum goalType
 	Bite,
 	Cannibalize,
 	GoGet,
-	GetElectionResults
+	GetElectionResults,
+	CommitArson
 }

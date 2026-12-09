@@ -2532,6 +2532,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.dialogueBoxScript.textNormal.text = string.Empty;
 		this.dialogueBoxScript.textFull.text = string.Empty;
+		this.dialogueBoxScript.SetMultiplayerPosition();
 		if (this.gc.levelType != "Tutorial")
 		{
 			this.dialogueBoxScript.SetupInstructionText();

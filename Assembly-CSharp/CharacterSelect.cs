@@ -258,6 +258,10 @@ public class CharacterSelect : MonoBehaviour
 		{
 			this.slotAgentTypes.Add("Zombie");
 		}
+		if (GameController.gameController.releaseReady)
+		{
+			this.slotAgentTypes.Add("Firefighter");
+		}
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");
 		this.unlockedInFreeVersion.Add("Gangbanger");

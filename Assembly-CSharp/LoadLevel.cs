@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Light2D;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 public class LoadLevel : MonoBehaviour
@@ -181,6 +182,8 @@ public class LoadLevel : MonoBehaviour
 
 	public bool readyForSetupMore2;
 
+	public bool startedLoadStuff2;
+
 	public bool startedSetupMore;
 
 	public bool startedSetupMore3;
@@ -216,6 +219,8 @@ public class LoadLevel : MonoBehaviour
 	public bool placedMayorHouse;
 
 	public bool setSecretWerewolf;
+
+	public bool setArsonist;
 
 	public bool shapeshifterSpawned;
 
@@ -409,6 +414,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				Debug.Log("Client - CmdRetrieveUsedChunks");
 				this.gc.playerAgent.objectMult.CallCmdRetrieveUsedChunks();
+				this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryRetrieveUsedChunks(this.gc.playerAgent));
 			}
 			else
 			{
@@ -425,6 +431,7 @@ public class LoadLevel : MonoBehaviour
 	public IEnumerator loadStuff2()
 	{
 		Debug.Log("LoadStuff2");
+		this.startedLoadStuff2 = true;
 		if (this.gc.loadPoolsScene)
 		{
 			while (this.gc.poolsScene == null)
@@ -2166,6 +2173,39 @@ public class LoadLevel : MonoBehaviour
 	public void SetupMore2()
 	{
 		Debug.Log("62% - SETUPMORE2");
+		if (!this.gc.serverPlayer)
+		{
+			bool flag = false;
+			try
+			{
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].localPlayerAuthority)
+					{
+						flag = true;
+						Debug.Log(string.Concat(new object[]
+						{
+							"LocalAuthority: ",
+							this.gc.playerAgentList[i],
+							" - ",
+							this.gc.playerAgentList[i].localPlayerAuthority,
+							" - ",
+							this.gc.playerAgentList[i].GetComponent<NetworkIdentity>().isLocalPlayer
+						}));
+					}
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error finding localAuthority 0");
+			}
+			if (!flag)
+			{
+				Debug.LogError("Error finding localAuthority");
+				Debug.Log("Error finding localAuthority");
+				this.QuitToMainMenu("Disconnected");
+			}
+		}
 		this.gc.proTip.IncreaseLoadAmount();
 		base.StartCoroutine(this.SetupMore2_2());
 	}
@@ -2177,6 +2217,7 @@ public class LoadLevel : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.playerAgent.objectMult.CallCmdReadyForObjects();
+			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryReadyForObjects(this.gc.playerAgent));
 		}
 		else
 		{
@@ -3792,7 +3833,7 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 				bool hasFireHydrants = false;
-				if (this.gc.levelTheme == 1 || this.gc.levelTheme == 3 || this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
+				if (this.gc.levelTheme == 0 || this.gc.levelTheme == 1 || this.gc.levelTheme == 3 || this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
 				{
 					hasFireHydrants = true;
 				}
@@ -5543,7 +5584,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			global::UnityEngine.Random.InitState(this.randomSeedNum + i);
 		}
-		Debug.Log("SETUPMORE4_1");
+		Debug.Log("SETUPMORE4_1 " + this.gc.serverPlayer);
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
 		if (this.gc.serverPlayer)
 		{
@@ -5856,6 +5897,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				Debug.LogError("Couldn't Scan A* Path");
 			}
+			Debug.Log("SETUPMORE4_12");
 		}
 		if (this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode)
 		{
@@ -5904,6 +5946,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.gc.edgeColliders.SetActive(true);
 		this.gc.loadCompleteEarly = true;
+		Debug.Log("SETUPMORE4_13 " + this.gc.mainGUI.doingInitialCharacterSelect);
 		if (!this.gc.mainGUI.doingInitialCharacterSelect)
 		{
 			this.SetupMore5();
@@ -6162,6 +6205,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				this.gc.playerAgent.objectMultExtra.NetworknotReadyToEnterLevel = false;
 				this.gc.playerAgent.objectMult.CallCmdPlayerReady();
+				this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryPlayerReady(this.gc.playerAgent));
 			}
 		}
 		if (!this.gc.mainGUI.menuGUI.titleScreen && this.gc.levelType != "Tutorial")
@@ -6499,6 +6543,11 @@ public class LoadLevel : MonoBehaviour
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.465f, 61.24f, 0f), null, unlock.unlockName);
 					agent2.SetDefaultGoal("Guard");
 					agent2.startingAngle = 270;
+					break;
+				case "Firefighter":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 60.23f, 0f), null, unlock.unlockName);
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 180;
 					break;
 				case "Cannibal":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(41.8f, 47.1f, 0f), null, unlock.unlockName);
@@ -10004,6 +10053,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			this.gc.saveGame.loadedGame = false;
 		}
+		this.gc.loadedClientData = false;
 		this.gc.sessionData.gotData = true;
 		this.gc.sessionDataBig.nextLevelType = "Normal";
 		if (this.gc.serverPlayer)
@@ -10054,6 +10104,7 @@ public class LoadLevel : MonoBehaviour
 					this.gc.playerAgentList[i].health = 0f;
 				}
 			}
+			this.gc.loadedClientData = false;
 			this.gc.sessionData.ClearNPCData();
 			if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
@@ -10242,6 +10293,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.gc.sessionData.ClearDebtAndInvestments();
 		this.gc.sessionData.ClearNPCData();
+		this.gc.loadedClientData = false;
 		this.gc.sessionData.gotData = false;
 		this.gc.sessionData.usedChunks.Clear();
 		if (this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
@@ -10655,7 +10707,10 @@ public class LoadLevel : MonoBehaviour
 					this.gc.playerAgent.statusEffects.Depossess(this.gc.playerAgent.inventory.FindItem("Depossessor"), false);
 				}
 				this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
-				this.gc.saveGame.Save();
+				if (!this.gc.playerAgent.finishedLevel)
+				{
+					this.gc.saveGame.Save();
+				}
 			}
 			catch
 			{

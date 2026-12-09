@@ -178,7 +178,7 @@ public class GoalDetails : MonoBehaviour
 						{
 							if (this.agent.assignedObject != null)
 							{
-								if (!this.agent.assignedObject.destroyed && !this.agent.assignedObject.functional)
+								if (!this.agent.assignedObject.destroyed && this.agent.assignedObject.functional)
 								{
 									this.agent.assignedObject.hiredHackerHacking = true;
 									this.agent.assignedObject.TempNoOperating();

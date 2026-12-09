@@ -430,6 +430,7 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("Success", this.audioClipRealList[343]);
 			this.audioClipDic.Add("ClubMusic", this.audioClipRealList[344]);
 			this.audioClipDic.Add("ThrowMoneyInWell", this.audioClipRealList[345]);
+			this.audioClipDic.Add("FillWaterCannon", this.audioClipRealList[346]);
 		}
 		else
 		{
@@ -773,6 +774,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("GeneratorHiss"));
 			base.StartCoroutine(this.LoadFile("Success"));
 			base.StartCoroutine(this.LoadFile("ClubMusic"));
+			base.StartCoroutine(this.LoadFile("FillWaterCannon"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -2087,6 +2089,9 @@ public class AudioHandler : MonoBehaviour
 			case "ExplodeGiant":
 				flag4 = true;
 				break;
+			case "ExplodeFire":
+				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
+				break;
 			case "IceBreak":
 				flag2 = true;
 				break;
@@ -2444,6 +2449,11 @@ public class AudioHandler : MonoBehaviour
 				flag8 = true;
 				break;
 			case "ThrowMoneyInWell":
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
+				break;
+			case "FillWaterCannon":
 				flag2 = true;
 				flag4 = true;
 				flag8 = true;

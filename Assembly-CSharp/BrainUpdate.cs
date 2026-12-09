@@ -111,6 +111,8 @@ public class BrainUpdate : MonoBehaviour
 
 	private GoalFindFire tempGoalFindFire = new GoalFindFire();
 
+	private GoalCommitArson tempGoalCommitArson = new GoalCommitArson();
+
 	private GoalGetElectionResults tempGoalGetElectionResults = new GoalGetElectionResults();
 
 	public bool collidersEnabled;
@@ -1822,6 +1824,7 @@ public class BrainUpdate : MonoBehaviour
 		this.tempGoalCuriousObject.playfieldObject = null;
 		this.tempGoalInvestigate.investigatePosition = Vector3.zero;
 		this.tempGoalFindFire.fire = null;
+		this.tempGoalCommitArson.arsonObject = null;
 		this.tempGoalSteal.stealingFromAgent = null;
 		this.tempGoalBite.bitingTarget = null;
 		this.tempGoalCannibalize.cannibalizingTarget = null;
@@ -2549,8 +2552,8 @@ public class BrainUpdate : MonoBehaviour
 			float num20 = 10000f;
 			if (this.gc.firesList.Count > 0)
 			{
-				InvItem invItem = this.agent.inventory.FindItem("FireExtinguisher");
-				if (invItem != null && invItem.invItemCount != 0)
+				InvItem equippedSpecialAbility = this.agent.inventory.equippedSpecialAbility;
+				if (equippedSpecialAbility != null && equippedSpecialAbility.invItemCount != 0)
 				{
 					for (int num21 = 0; num21 < this.gc.firesList.Count; num21++)
 					{
@@ -2575,46 +2578,163 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.FindFire;
 			}
 		}
+		if (this.agent.arsonist && !this.agent.retreatedIndoors)
+		{
+			this.curDesirability = 0f;
+			bool flag8 = false;
+			for (int num23 = 0; num23 < this.gc.playerAgentList.Count; num23++)
+			{
+				if (this.gc.playerAgentList[num23].bigQuest == "Firefighter")
+				{
+					Agent agent10 = this.gc.playerAgentList[num23];
+					if (Vector2.Distance(this.agent.curPosition, agent10.curPosition) < 3f)
+					{
+						flag8 = true;
+						break;
+					}
+				}
+			}
+			if (flag8 || this.agent.activeArsonist)
+			{
+				if (!this.agent.activeArsonist)
+				{
+					this.agent.activeArsonist = true;
+					this.agent.objectMult.NetworkmustBeGuilty = true;
+					InvItem invItem = new InvItem();
+					invItem.invItemName = "MolotovCocktail";
+					invItem.SetupDetails(false);
+					invItem.invItemCount = 5;
+					this.agent.inventory.DontPlayPickupSounds(true);
+					this.agent.inventory.AddItem(invItem);
+					this.agent.inventory.DontPlayPickupSounds(false);
+				}
+				bool flag9 = false;
+				if (this.agent.inventory.HasItem("MolotovCocktail"))
+				{
+					if (this.agent.curArsonTarget != null)
+					{
+						if (this.agent.curArsonTarget.destroyed)
+						{
+							this.agent.curArsonTarget = null;
+						}
+						else
+						{
+							flag9 = true;
+						}
+					}
+					if (!flag9)
+					{
+						List<ObjectReal> list2 = new List<ObjectReal>();
+						for (int num24 = 0; num24 < this.gc.objectRealListActive.Count; num24++)
+						{
+							ObjectReal objectReal = this.gc.objectRealListActive[num24];
+							if (!objectReal.fireProof && !objectReal.cantBeDestroyed && objectReal.damageAccumulates && !objectReal.notRealObject && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, objectReal.curTileData) && objectReal.objectName != "Door" && objectReal.objectName != "Window" && !objectReal.blocksView && objectReal.prisonObject == 0 && objectReal.curTileData.privateProperty2 == 0 && !this.agent.arsonTargets.Contains(objectReal))
+							{
+								bool flag10 = false;
+								if (this.agent.arsonTargets.Count > 0 && this.agent.arsonTargets[this.agent.arsonTargets.Count - 1].objectName == objectReal.objectName)
+								{
+									flag10 = true;
+								}
+								if (!flag10 && Vector2.Distance(this.agent.curPosition, objectReal.curPosition) > 1.28f && objectReal.fire == null)
+								{
+									bool flag11 = false;
+									if (!this.agent.didArson)
+									{
+										for (int num25 = 0; num25 < this.gc.playerAgentList.Count; num25++)
+										{
+											if (this.gc.playerAgentList[num25].bigQuest == "Firefighter")
+											{
+												Agent agent11 = this.gc.playerAgentList[num25];
+												if (Vector2.Distance(objectReal.curPosition, agent11.curPosition) < 8f)
+												{
+													flag11 = true;
+													break;
+												}
+											}
+										}
+									}
+									else
+									{
+										flag11 = true;
+									}
+									if (flag11)
+									{
+										list2.Add(objectReal);
+									}
+								}
+							}
+						}
+						if (list2.Count > 0)
+						{
+							flag9 = true;
+							this.agent.curArsonTarget = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+							this.agent.arsonTargets.Add(this.agent.curArsonTarget);
+							if (this.agent.curArsonTarget.objectAgent == null)
+							{
+								this.agent.curArsonTarget.SpawnObjectAgent();
+							}
+							Debug.LogError(string.Concat(new object[]
+							{
+								"TARGET: ",
+								this.agent,
+								" - ",
+								this.agent.curArsonTarget
+							}));
+						}
+					}
+				}
+				if (flag9)
+				{
+					this.curDesirability = 10000f;
+				}
+				if (this.curDesirability >= this.highestDesirability)
+				{
+					this.highestDesirability = this.curDesirability;
+					this.tempGoalCommitArson.arsonObject = this.agent.curArsonTarget;
+					goalType = goalType.CommitArson;
+				}
+			}
+		}
 		if (this.highestDesirability < 9.5f)
 		{
-			float num23 = 0f;
-			float num24 = 9999f;
+			float num26 = 0f;
+			float num27 = 9999f;
 			Noise noise = null;
-			float num25 = 0f;
-			bool flag8 = false;
+			float num28 = 0f;
+			bool flag12 = false;
 			Noise noise2 = null;
-			bool flag9 = false;
+			bool flag13 = false;
 			if (this.brain.Goals[0].goalCode == goalType.NoiseReact)
 			{
 				noise2 = this.agent.mostRecentNoise;
-				flag9 = true;
+				flag13 = true;
 			}
 			else if (this.agent.mostRecentGoalCode == goalType.NoiseReact && this.agent.mostRecentNoise.distraction)
 			{
 				noise2 = this.agent.mostRecentNoise;
 			}
-			if (noise2 != null && (noise2.isActiveAndEnabled || flag9))
+			if (noise2 != null && (noise2.isActiveAndEnabled || flag13))
 			{
-				float num26 = Vector2.Distance(this.agent.curPosition, noise2.curPosition);
-				float num27 = num26 * 100f * Mathf.Pow(this.agent.curNoiseVol + 1f, 1.5f);
-				bool flag10 = false;
+				float num29 = Vector2.Distance(this.agent.curPosition, noise2.curPosition);
+				float num30 = num29 * 100f * Mathf.Pow(this.agent.curNoiseVol + 1f, 1.5f);
+				bool flag14 = false;
 				List<NoiseCrime> noiseCrimes = noise2.noiseCrimes;
-				for (int num28 = 0; num28 < noiseCrimes.Count; num28++)
+				for (int num31 = 0; num31 < noiseCrimes.Count; num31++)
 				{
-					NoiseCrime noiseCrime = noiseCrimes[num28];
+					NoiseCrime noiseCrime = noiseCrimes[num31];
 					if (noiseCrime.victim == this.agent)
 					{
-						num27 = num26 * 100f * Mathf.Pow(this.agent.curNoiseVol + 1f, 1.5f);
-						num27 *= 200f;
-						num24 = num26;
-						flag10 = true;
+						num30 = num29 * 100f * Mathf.Pow(this.agent.curNoiseVol + 1f, 1.5f);
+						num30 *= 200f;
+						num27 = num29;
+						flag14 = true;
 					}
 				}
 				if (noise2.type == "DoorHelper" || noise2.type == "Alarm")
 				{
-					num27 *= 10f;
+					num30 *= 10f;
 				}
-				if (flag10)
+				if (flag14)
 				{
 					this.curDesirability = 9.5f;
 				}
@@ -2623,159 +2743,159 @@ public class BrainUpdate : MonoBehaviour
 					this.curDesirability = 9f;
 				}
 				noise = noise2;
-				num23 = num27;
-				num25 = this.agent.curNoiseVol;
+				num26 = num30;
+				num28 = this.agent.curNoiseVol;
 			}
 			List<Noise> noiseList = this.gc.noiseList;
-			for (int num29 = 0; num29 < noiseList.Count; num29++)
+			for (int num32 = 0; num32 < noiseList.Count; num32++)
 			{
-				Noise noise3 = noiseList[num29];
-				float num26 = Vector2.Distance(this.agent.curPosition, noise3.curPosition);
+				Noise noise3 = noiseList[num32];
+				float num29 = Vector2.Distance(this.agent.curPosition, noise3.curPosition);
 				if (noise3.agent != this.agent && this.brain.Goals[0].goalCode != goalType.Battle && noise3.state == 0 && !this.agent.hasFollowing)
 				{
-					bool flag11 = true;
+					bool flag15 = true;
 					if (this.agent.pathing == 1)
 					{
 						if ((noise3.volume == 0f || noise3.volume == 0.2f || noise3.volume == 0.5f) && noise3.type != "BulletHitAgent")
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 						if (this.agent.jobCode == jobType.Follow)
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 						if (this.agent.canWarn != null)
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 					}
 					if (noise3.agentsHeard.Contains(this.agent))
 					{
-						flag11 = false;
+						flag15 = false;
 					}
 					if ((noise3.volume == 0f || noise3.type != "BulletHitAgent") && this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 					{
-						flag11 = false;
+						flag15 = false;
 					}
 					if (noise3.volume == 0.2f && this.agent.mostRecentGoalCode != goalType.Guard)
 					{
-						flag11 = false;
+						flag15 = false;
 					}
 					if (noise3.type == "Trespassing" && this.agent.jobCode == jobType.Follow)
 					{
-						flag11 = false;
+						flag15 = false;
 					}
 					if (noise3.targetAgent != null && noise3.targetAgent != this.agent)
 					{
-						flag11 = false;
+						flag15 = false;
 					}
 					if (noise3.type == "LoudGuy" && noise3.playfieldObject != null && this.agent.jobCode == jobType.Follow && noise3.playfieldObject.playfieldObjectType == "Agent")
 					{
-						Agent agent10 = (Agent)noise3.playfieldObject;
-						if (agent10.isPlayer > 0)
+						Agent agent12 = (Agent)noise3.playfieldObject;
+						if (agent12.isPlayer > 0)
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 					}
 					if (this.agent.dancing && noise3.volume <= 1f && noise3.type != "BulletHitAgent")
 					{
-						flag11 = false;
+						flag15 = false;
 					}
 					if (noise3.type == "Flee" && this.agent.zombified)
 					{
-						flag11 = false;
+						flag15 = false;
 					}
 					if (noise3.type == "Joke" && ((this.agent.curTileData.chunkID != noise3.curTileData.chunkID && noise3.curTileData.owner != 0) || this.agent.curTileData.owner != noise3.curTileData.owner) && !this.agent.answeringDoor)
 					{
-						flag11 = false;
+						flag15 = false;
 					}
-					bool flag12 = false;
+					bool flag16 = false;
 					if (noise3.type == "DoorHelper")
 					{
 						if (this.agent.curTileData.chunkID != noise3.curTileData.chunkID || this.agent.curTileData.owner != noise3.curTileData.owner || noise3.doorHelperAgent != this.agent)
 						{
-							flag11 = false;
-							flag12 = true;
+							flag15 = false;
+							flag16 = true;
 						}
 					}
 					else if (noise3.type == "WindowHelper")
 					{
 						if (!this.gc.tileInfo.IsIndoors(this.agent.curPosition) && noise3.windowHelperAgent != this.agent)
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 						else if ((this.agent.curTileData.chunkID != noise3.curTileData.chunkID || this.agent.curTileData.owner != noise3.curTileData.owner) && noise3.windowHelperAgent != this.agent)
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 						else if (noise3.windowHelperAgent != this.agent)
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 						else if (noise3.windowHelperAgent == this.agent && noise3.outsideWindowNoise != null)
 						{
 							Noise outsideWindowNoise = noise3.outsideWindowNoise;
-							float num30 = Vector2.Distance(this.agent.curPosition, outsideWindowNoise.curPosition);
+							float num33 = Vector2.Distance(this.agent.curPosition, outsideWindowNoise.curPosition);
 							float noiseDistance = noise3.noiseDistance;
-							if (num30 >= noiseDistance)
+							if (num33 >= noiseDistance)
 							{
-								flag11 = false;
+								flag15 = false;
 							}
 						}
 					}
 					else if (noise3.type == "Alarm" && (this.agent.startingChunk != noise3.playfieldObject.startingChunk || (this.agent.ownerID != noise3.curTileData.owner && this.agent.ownerID != 99) || (this.agent.startingSector != 0 && this.agent.startingSector != noise3.playfieldObject.startingSector)))
 					{
-						flag11 = false;
+						flag15 = false;
 					}
-					if (this.agent.sleeping && noise3.type != "WindowHelper" && (!(noise3.type == "DoorHelper") || !flag12) && noise3.volume < 3f)
+					if (this.agent.sleeping && noise3.type != "WindowHelper" && (!(noise3.type == "DoorHelper") || !flag16) && noise3.volume < 3f)
 					{
-						flag11 = noise3.curPosition.x < 4999f && noise3.curTileData.owner > 0;
+						flag15 = noise3.curPosition.x < 4999f && noise3.curTileData.owner > 0;
 					}
 					else if (this.agent.sleeping && noise3.type == "WindowHelper" && noise3.type2 != "RapOnWindow" && noise3.volume < 3f)
 					{
-						flag11 = false;
+						flag15 = false;
 					}
-					if (flag11 && (num26 < Mathf.Clamp(noise3.noiseDistance, 0f, this.agent.hearingRange) || (noise3.bulletMadeNoise && num26 < 10.8f)))
+					if (flag15 && (num29 < Mathf.Clamp(noise3.noiseDistance, 0f, this.agent.hearingRange) || (noise3.bulletMadeNoise && num29 < 10.8f)))
 					{
-						float num27 = num26 * 100f * Mathf.Pow(noise3.volume + 1f, 1.5f);
-						bool flag13 = false;
+						float num30 = num29 * 100f * Mathf.Pow(noise3.volume + 1f, 1.5f);
+						bool flag17 = false;
 						List<NoiseCrime> noiseCrimes2 = noise3.noiseCrimes;
-						for (int num31 = 0; num31 < noiseCrimes2.Count; num31++)
+						for (int num34 = 0; num34 < noiseCrimes2.Count; num34++)
 						{
-							NoiseCrime noiseCrime2 = noiseCrimes2[num31];
-							if (noiseCrime2.victim == this.agent && (!this.agent.investigatingCrime || num26 != num24))
+							NoiseCrime noiseCrime2 = noiseCrimes2[num34];
+							if (noiseCrime2.victim == this.agent && (!this.agent.investigatingCrime || num29 != num27))
 							{
-								num27 *= 10f;
-								flag13 = true;
+								num30 *= 10f;
+								flag17 = true;
 							}
 						}
 						if (noise3.type == "DoorHelper")
 						{
-							num27 *= 10f;
+							num30 *= 10f;
 							if (noise != null && noise.type == "Joke")
 							{
-								num27 = 0f;
+								num30 = 0f;
 							}
 						}
 						if (noise3.type == "Alarm")
 						{
-							num27 *= 10f;
+							num30 *= 10f;
 							if (noise != null && noise.type == "Joke")
 							{
-								num27 = 0f;
+								num30 = 0f;
 							}
 						}
 						if (noise3.type == "Joke")
 						{
-							num27 *= 10f;
+							num30 *= 10f;
 							if (noise != null && noise.type == "DoorHelper")
 							{
-								num27 = num23 + 1f;
+								num30 = num26 + 1f;
 							}
 						}
-						if (num27 >= num23)
+						if (num30 >= num26)
 						{
-							if (flag13)
+							if (flag17)
 							{
 								this.curDesirability = 9.5f;
 							}
@@ -2784,23 +2904,23 @@ public class BrainUpdate : MonoBehaviour
 								this.curDesirability = 9f;
 							}
 							noise = noise3;
-							num23 = num27;
-							num25 = noise3.volume;
+							num26 = num30;
+							num28 = noise3.volume;
 						}
-						if (noise3.type == "WindowHelper" && noise3.windowHelperAgent == this.agent && !flag8 && this.brain.Goals[0].goalCode != goalType.NoiseReact)
+						if (noise3.type == "WindowHelper" && noise3.windowHelperAgent == this.agent && !flag12 && this.brain.Goals[0].goalCode != goalType.NoiseReact)
 						{
 							this.curDesirability = 9f;
 							noise = noise3;
-							num23 = 9999999f;
-							num25 = noise3.volume;
+							num26 = 9999999f;
+							num28 = noise3.volume;
 						}
-						if (noise3.type == "WindowHelper" && noise3.windowHelperAgent == this.agent && noise3.closestWindow != null && !flag8 && this.brain.Goals[0].goalCode != goalType.NoiseReact)
+						if (noise3.type == "WindowHelper" && noise3.windowHelperAgent == this.agent && noise3.closestWindow != null && !flag12 && this.brain.Goals[0].goalCode != goalType.NoiseReact)
 						{
 							this.curDesirability = 9f;
 							noise = noise3;
-							num23 = 99999990f;
-							flag8 = true;
-							num25 = noise3.volume;
+							num26 = 99999990f;
+							flag12 = true;
+							num28 = noise3.volume;
 						}
 					}
 				}
@@ -2811,7 +2931,7 @@ public class BrainUpdate : MonoBehaviour
 				this.tempGoalNoiseReact.noise = noise;
 				this.tempGoalNoiseReact.noisePosition = noise.curPosition;
 				goalType = goalType.NoiseReact;
-				this.agent.curNoiseVol = num25;
+				this.agent.curNoiseVol = num28;
 				this.agent.mostRecentNoise = noise;
 			}
 		}
@@ -2820,36 +2940,36 @@ public class BrainUpdate : MonoBehaviour
 			this.curDesirability = 0f;
 			Danger danger3 = null;
 			List<Danger> dangerList = this.gc.dangerList;
-			for (int num32 = 0; num32 < dangerList.Count; num32++)
+			for (int num35 = 0; num35 < dangerList.Count; num35++)
 			{
-				Danger danger4 = dangerList[num32];
+				Danger danger4 = dangerList[num35];
 				if ((danger4.dangerTypeCode == dangerStatus.Gas || danger4.dangerTypeCode == dangerStatus.Fire || danger4.dangerTypeCode == dangerStatus.BadMusic1 || danger4.dangerTypeCode == dangerStatus.BadMusic2 || danger4.dangerTypeCode == dangerStatus.Water) && danger4.startingChunk == this.agent.startingChunk)
 				{
-					bool flag14 = true;
+					bool flag18 = true;
 					if (danger4.dangerTypeCode == dangerStatus.Fire && danger4.playfieldObject != null && !this.tileInfo.IsIndoors(danger4.playfieldObject.tr.position))
 					{
-						flag14 = false;
+						flag18 = false;
 					}
 					if (danger4.dangerTypeCode == dangerStatus.Gas && (this.agent.statusEffects.hasStatusEffect("ResistGas") || this.agent.hasEmployer || (this.agent.firefighter && (this.agent.mostRecentGoalCode == goalType.FindFire || this.agent.mostRecentGoalCode == goalType.Battle))))
 					{
-						flag14 = false;
+						flag18 = false;
 					}
 					if (danger4.dangerTypeCode == dangerStatus.Water && this.agent.hasEmployer)
 					{
-						flag14 = false;
+						flag18 = false;
 					}
 					if (danger4.dangerTypeCode == dangerStatus.BadMusic1)
 					{
 						if (this.agent.ownerID != 0)
 						{
-							flag14 = false;
+							flag18 = false;
 						}
 					}
 					else if (danger4.dangerTypeCode == dangerStatus.BadMusic2 && this.agent.ownerID != 0)
 					{
-						flag14 = false;
+						flag18 = false;
 					}
-					if (flag14)
+					if (flag18)
 					{
 						this.curDesirability = 6f;
 						danger3 = danger4;
@@ -2877,9 +2997,9 @@ public class BrainUpdate : MonoBehaviour
 			this.curDesirability = 5f;
 			PatrolPointInterest patrolPointInterest = null;
 			List<PatrolPointInterest> patrolPointInterests = this.agent.patrolPointInterests;
-			for (int num33 = 0; num33 < patrolPointInterests.Count; num33++)
+			for (int num36 = 0; num36 < patrolPointInterests.Count; num36++)
 			{
-				PatrolPointInterest patrolPointInterest2 = patrolPointInterests[num33];
+				PatrolPointInterest patrolPointInterest2 = patrolPointInterests[num36];
 				if (patrolPointInterest2.patrolPoint.pointNum == this.agent.curPatrolPoint)
 				{
 					patrolPointInterest = patrolPointInterest2;
@@ -2896,38 +3016,38 @@ public class BrainUpdate : MonoBehaviour
 		if ((this.agent.defaultGoalCode == goalType.None || this.agent.defaultGoalCode == goalType.CuriousObject) && this.agent.interests.Count > 0)
 		{
 			this.curDesirability = 0f;
-			float num34 = 0f;
+			float num37 = 0f;
 			Interest interest = null;
 			if (this.agent.interest == null)
 			{
 				if (this.highestDesirability < 3f)
 				{
 					List<Interest> interests = this.agent.interests;
-					for (int num35 = 0; num35 < interests.Count; num35++)
+					for (int num38 = 0; num38 < interests.Count; num38++)
 					{
-						Interest interest2 = interests[num35];
-						bool flag15 = true;
+						Interest interest2 = interests[num38];
+						bool flag19 = true;
 						if (interest2.playfieldObject.CompareTag("Agent"))
 						{
-							Agent agent11 = (Agent)interest2.playfieldObject;
-							if (!agent11.dead)
+							Agent agent13 = (Agent)interest2.playfieldObject;
+							if (!agent13.dead)
 							{
-								flag15 = false;
+								flag19 = false;
 							}
 						}
-						if (flag15)
+						if (flag19)
 						{
-							float num36 = Vector2.Distance(this.agent.curPosition, interest2.playfieldObject.curPosition);
+							float num39 = Vector2.Distance(this.agent.curPosition, interest2.playfieldObject.curPosition);
 							if (interests.Count == 1)
 							{
 								interest2.interestValue = interest2.interestValueMax;
 							}
-							float num37 = 30f * interest2.interestValue / (num36 * 100f);
-							if (num37 > num34)
+							float num40 = 30f * interest2.interestValue / (num39 * 100f);
+							if (num40 > num37)
 							{
-								this.curDesirability = Mathf.Clamp(num37, 0f, 3f);
+								this.curDesirability = Mathf.Clamp(num40, 0f, 3f);
 								interest = interest2;
-								num34 = num37;
+								num37 = num40;
 							}
 						}
 					}
@@ -3089,28 +3209,28 @@ public class BrainUpdate : MonoBehaviour
 				this.tempGoalRobotFollow.followingAgent = this.gc.playerAgent;
 				if (playerAgentList.Count > 1)
 				{
-					float num38 = 1000000f;
-					Agent agent12 = this.gc.playerAgent;
-					for (int num39 = 0; num39 < playerAgentList.Count; num39++)
+					float num41 = 1000000f;
+					Agent agent14 = this.gc.playerAgent;
+					for (int num42 = 0; num42 < playerAgentList.Count; num42++)
 					{
-						Agent agent13 = playerAgentList[num39];
-						if (Vector2.Distance(agent13.curPosition, this.agent.curPosition) < num38 && !agent13.dead && !agent13.ghost)
+						Agent agent15 = playerAgentList[num42];
+						if (Vector2.Distance(agent15.curPosition, this.agent.curPosition) < num41 && !agent15.dead && !agent15.ghost)
 						{
-							agent12 = agent13;
-							num38 = Vector2.Distance(agent12.curPosition, this.agent.curPosition);
-							this.tempGoalRobotFollow.followingAgent = agent12;
+							agent14 = agent15;
+							num41 = Vector2.Distance(agent14.curPosition, this.agent.curPosition);
+							this.tempGoalRobotFollow.followingAgent = agent14;
 						}
 					}
 				}
 				List<Agent> agentList = this.gc.agentList;
-				for (int num40 = 0; num40 < agentList.Count; num40++)
+				for (int num43 = 0; num43 < agentList.Count; num43++)
 				{
-					Agent agent14 = agentList[num40];
-					if (agent14.hologram && !agent14.disappeared)
+					Agent agent16 = agentList[num43];
+					if (agent16.hologram && !agent16.disappeared)
 					{
-						if (Vector2.Distance(agent14.curPosition, this.agent.curPosition) < Vector2.Distance(this.tempGoalRobotFollow.followingAgent.curPosition, this.agent.curPosition))
+						if (Vector2.Distance(agent16.curPosition, this.agent.curPosition) < Vector2.Distance(this.tempGoalRobotFollow.followingAgent.curPosition, this.agent.curPosition))
 						{
-							this.tempGoalRobotFollow.followingAgent = agent14;
+							this.tempGoalRobotFollow.followingAgent = agent16;
 						}
 						break;
 					}
@@ -3129,88 +3249,88 @@ public class BrainUpdate : MonoBehaviour
 			{
 				this.highestDesirability = this.curDesirability;
 				this.tempGoalRobotClean.cleaningObject = null;
-				bool flag16 = true;
+				bool flag20 = true;
 				if (this.agent.mostRecentCleaningFocus != null)
 				{
 					if (this.agent.mostRecentCleaningFocus.isAgent)
 					{
 						Agent playfieldObjectAgent = this.agent.mostRecentCleaningFocus.playfieldObjectAgent;
-						flag16 = !playfieldObjectAgent.dead || playfieldObjectAgent.resurrect || playfieldObjectAgent.fellInHole || playfieldObjectAgent.disappeared || playfieldObjectAgent.deadTime < 3f || this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, playfieldObjectAgent.curTileData) || this.gc.tileInfo.IsIndoors(playfieldObjectAgent.curPosition, false);
+						flag20 = !playfieldObjectAgent.dead || playfieldObjectAgent.resurrect || playfieldObjectAgent.fellInHole || playfieldObjectAgent.disappeared || playfieldObjectAgent.deadTime < 3f || this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, playfieldObjectAgent.curTileData) || this.gc.tileInfo.IsIndoors(playfieldObjectAgent.curPosition, false);
 					}
 					else if (this.agent.mostRecentCleaningFocus.isItem)
 					{
 						Item playfieldObjectItem = this.agent.mostRecentCleaningFocus.playfieldObjectItem;
-						flag16 = playfieldObjectItem.timeSinceSpawn <= 3f || playfieldObjectItem.fellInHole || playfieldObjectItem.pickingUp || playfieldObjectItem.destroyedForReal || playfieldObjectItem.invItem.questItem || !(playfieldObjectItem.invItem.invItemName != "Key") || !(playfieldObjectItem.invItem.invItemName != "SafeCombination") || this.gc.tileInfo.IsIndoors(playfieldObjectItem.curPosition, false) || !playfieldObjectItem.canCleanUp;
+						flag20 = playfieldObjectItem.timeSinceSpawn <= 3f || playfieldObjectItem.fellInHole || playfieldObjectItem.pickingUp || playfieldObjectItem.destroyedForReal || playfieldObjectItem.invItem.questItem || !(playfieldObjectItem.invItem.invItemName != "Key") || !(playfieldObjectItem.invItem.invItemName != "SafeCombination") || this.gc.tileInfo.IsIndoors(playfieldObjectItem.curPosition, false) || !playfieldObjectItem.canCleanUp;
 					}
 				}
-				if (flag16)
+				if (flag20)
 				{
-					float num41 = 1000000f;
-					Agent agent15 = null;
+					float num44 = 1000000f;
+					Agent agent17 = null;
 					Item item = null;
-					for (int num42 = 0; num42 < this.gc.agentList.Count; num42++)
+					for (int num45 = 0; num45 < this.gc.agentList.Count; num45++)
 					{
-						Agent agent16 = this.gc.agentList[num42];
-						if (agent16.isPlayer == 0 && !agent16.resurrect && agent16.dead && !agent16.fellInHole && !agent16.disappeared && agent16.deadTime >= 3f && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent16.curTileData) && !this.gc.tileInfo.IsIndoors(agent16.curPosition, false))
+						Agent agent18 = this.gc.agentList[num45];
+						if (agent18.isPlayer == 0 && !agent18.resurrect && agent18.dead && !agent18.fellInHole && !agent18.disappeared && agent18.deadTime >= 3f && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent18.curTileData) && !this.gc.tileInfo.IsIndoors(agent18.curPosition, false))
 						{
-							float num43 = Vector2.Distance(agent16.curPosition, this.agent.curPosition);
-							if (num43 < num41)
+							float num46 = Vector2.Distance(agent18.curPosition, this.agent.curPosition);
+							if (num46 < num44)
 							{
-								bool flag17 = true;
-								if (this.gc.butlerBotList.Count > 1)
-								{
-									for (int num44 = 0; num44 < this.gc.butlerBotList.Count; num44++)
-									{
-										if (this.gc.butlerBotList[num44].mostRecentCleaningFocus == agent16)
-										{
-											flag17 = false;
-										}
-									}
-								}
-								if (agent16.QuestInvolvementFull())
-								{
-									flag17 = false;
-								}
-								if (flag17)
-								{
-									num41 = num43;
-									agent15 = agent16;
-								}
-							}
-						}
-					}
-					for (int num45 = 0; num45 < this.gc.itemList.Count; num45++)
-					{
-						Item item2 = this.gc.itemList[num45];
-						if (item2.timeSinceSpawn > 3f && !item2.fellInHole && !item2.pickingUp && !item2.destroyedForReal && !item2.invItem.questItem && item2.invItem.invItemName != "Key" && item2.invItem.invItemName != "SafeCombination" && !this.gc.tileInfo.IsIndoors(item2.curPosition, false) && item2.canCleanUp)
-						{
-							float num46 = Vector2.Distance(item2.curPosition, this.agent.curPosition);
-							if (num46 < num41)
-							{
-								bool flag18 = true;
+								bool flag21 = true;
 								if (this.gc.butlerBotList.Count > 1)
 								{
 									for (int num47 = 0; num47 < this.gc.butlerBotList.Count; num47++)
 									{
-										if (this.gc.butlerBotList[num47].mostRecentCleaningFocus == item2)
+										if (this.gc.butlerBotList[num47].mostRecentCleaningFocus == agent18)
 										{
-											flag18 = false;
+											flag21 = false;
 										}
 									}
 								}
-								if (flag18)
+								if (agent18.QuestInvolvementFull())
 								{
-									num41 = num46;
-									item = item2;
-									agent15 = null;
+									flag21 = false;
+								}
+								if (flag21)
+								{
+									num44 = num46;
+									agent17 = agent18;
 								}
 							}
 						}
 					}
-					if (agent15 != null)
+					for (int num48 = 0; num48 < this.gc.itemList.Count; num48++)
 					{
-						this.agent.mostRecentCleaningFocus = agent15;
-						this.tempGoalRobotClean.cleaningObject = agent15;
+						Item item2 = this.gc.itemList[num48];
+						if (item2.timeSinceSpawn > 3f && !item2.fellInHole && !item2.pickingUp && !item2.destroyedForReal && !item2.invItem.questItem && item2.invItem.invItemName != "Key" && item2.invItem.invItemName != "SafeCombination" && !this.gc.tileInfo.IsIndoors(item2.curPosition, false) && item2.canCleanUp)
+						{
+							float num49 = Vector2.Distance(item2.curPosition, this.agent.curPosition);
+							if (num49 < num44)
+							{
+								bool flag22 = true;
+								if (this.gc.butlerBotList.Count > 1)
+								{
+									for (int num50 = 0; num50 < this.gc.butlerBotList.Count; num50++)
+									{
+										if (this.gc.butlerBotList[num50].mostRecentCleaningFocus == item2)
+										{
+											flag22 = false;
+										}
+									}
+								}
+								if (flag22)
+								{
+									num44 = num49;
+									item = item2;
+									agent17 = null;
+								}
+							}
+						}
+					}
+					if (agent17 != null)
+					{
+						this.agent.mostRecentCleaningFocus = agent17;
+						this.tempGoalRobotClean.cleaningObject = agent17;
 					}
 					else if (item != null)
 					{
@@ -3271,16 +3391,16 @@ public class BrainUpdate : MonoBehaviour
 				{
 					if (!this.tempGoalBattle.battlingAgent.objectAgent && (!this.agent.justGotUp || !this.agent.battlingBeforeTrip) && ((!this.agent.objectMult.rioter && !this.agent.warZoneAgent) || this.tempGoalBattle.battlingAgent.isPlayer != 0) && ((!this.tempGoalBattle.battlingAgent.objectMult.rioter && !this.tempGoalBattle.battlingAgent.warZoneAgent) || this.agent.isPlayer != 0))
 					{
-						bool flag19 = true;
+						bool flag23 = true;
 						if (this.agent.zombified)
 						{
-							flag19 = false;
+							flag23 = false;
 							if (this.agent.agentName == "Zombie" && this.gc.challenges.Contains("ZombiesWelcome"))
 							{
-								flag19 = true;
+								flag23 = true;
 							}
 						}
-						if (flag19)
+						if (flag23)
 						{
 							this.gc.spawnerMain.SpawnStateIndicator(this.agent, "StartBattle");
 						}
@@ -3574,10 +3694,10 @@ public class BrainUpdate : MonoBehaviour
 			if (this.agent.gang != 0)
 			{
 				List<Agent> gangMembers2 = this.agent.gangMembers;
-				for (int num48 = 0; num48 < gangMembers2.Count; num48++)
+				for (int num51 = 0; num51 < gangMembers2.Count; num51++)
 				{
-					Agent agent17 = gangMembers2[num48];
-					if (agent17.gang == this.agent.gang && !agent17.dead && agent17 != this.agent && (agent17.mostRecentGoalCode == goalType.WanderFar || agent17.mostRecentGoalCode == goalType.GetElectionResults) && !this.agent.investigatingCrime)
+					Agent agent19 = gangMembers2[num51];
+					if (agent19.gang == this.agent.gang && !agent19.dead && agent19 != this.agent && (agent19.mostRecentGoalCode == goalType.WanderFar || agent19.mostRecentGoalCode == goalType.GetElectionResults) && !this.agent.investigatingCrime)
 					{
 						this.agent.dontWalkGang = true;
 					}
@@ -3764,12 +3884,12 @@ public class BrainUpdate : MonoBehaviour
 				this.CancelSearchStaticStateIndicator();
 				if (this.agent.gangLeader)
 				{
-					for (int num49 = 0; num49 < this.agent.gangMembers.Count; num49++)
+					for (int num52 = 0; num52 < this.agent.gangMembers.Count; num52++)
 					{
-						Agent agent18 = this.agent.gangMembers[num49];
-						if (agent18.gang == this.agent.gang && agent18.agentID != this.agent.agentID)
+						Agent agent20 = this.agent.gangMembers[num52];
+						if (agent20.gang == this.agent.gang && agent20.agentID != this.agent.agentID)
 						{
-							agent18.SetFollowing(null);
+							agent20.SetFollowing(null);
 						}
 					}
 				}
@@ -3787,10 +3907,10 @@ public class BrainUpdate : MonoBehaviour
 			if (this.agent.gang != 0)
 			{
 				List<Agent> gangMembers3 = this.agent.gangMembers;
-				for (int num50 = 0; num50 < gangMembers3.Count; num50++)
+				for (int num53 = 0; num53 < gangMembers3.Count; num53++)
 				{
-					Agent agent19 = gangMembers3[num50];
-					if (agent19.gang == this.agent.gang && !agent19.dead && agent19 != this.agent && agent19.mostRecentGoalCode == goalType.NoiseReact && !agent19.investigatingCrime)
+					Agent agent21 = gangMembers3[num53];
+					if (agent21.gang == this.agent.gang && !agent21.dead && agent21 != this.agent && agent21.mostRecentGoalCode == goalType.NoiseReact && !agent21.investigatingCrime)
 					{
 						this.agent.dontWalkGang = true;
 					}
@@ -3967,13 +4087,35 @@ public class BrainUpdate : MonoBehaviour
 			if (this.agent.gang != 0)
 			{
 				List<Agent> gangMembers4 = this.agent.gangMembers;
-				for (int num51 = 0; num51 < gangMembers4.Count; num51++)
+				for (int num54 = 0; num54 < gangMembers4.Count; num54++)
 				{
-					Agent agent20 = gangMembers4[num51];
-					if (agent20.gang == this.agent.gang && !agent20.dead && agent20 != this.agent && agent20.mostRecentGoalCode == goalType.NoiseReact && !agent20.investigatingCrime)
+					Agent agent22 = gangMembers4[num54];
+					if (agent22.gang == this.agent.gang && !agent22.dead && agent22 != this.agent && agent22.mostRecentGoalCode == goalType.NoiseReact && !agent22.investigatingCrime)
 					{
 						this.agent.dontWalkGang = true;
 					}
+				}
+			}
+			break;
+		case goalType.CommitArson:
+			if (goalType != this.brain.Goals[0].goalCode)
+			{
+				this.CancelSearchStaticStateIndicator();
+				this.SwitchGoal(new GoalCommitArson
+				{
+					arsonObject = this.tempGoalCommitArson.arsonObject
+				});
+				this.agent.agentActive = true;
+			}
+			else
+			{
+				GoalCommitArson goalCommitArson = (GoalCommitArson)this.brain.Goals[0];
+				if (goalCommitArson.arsonObject != this.tempGoalCommitArson.arsonObject)
+				{
+					this.SwitchGoal(new GoalCommitArson
+					{
+						arsonObject = this.tempGoalCommitArson.arsonObject
+					});
 				}
 			}
 			break;
@@ -3996,112 +4138,115 @@ public class BrainUpdate : MonoBehaviour
 		{
 		case "Battle":
 			this.agent.mostRecentGoalCode = goalType.Battle;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Flee":
 			this.agent.mostRecentGoalCode = goalType.Flee;
-			goto IL_0583;
+			goto IL_05A6;
 		case "FleeDanger":
 			this.agent.mostRecentGoalCode = goalType.FleeDanger;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Tattle":
 			this.agent.mostRecentGoalCode = goalType.Tattle;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Follow":
 			this.agent.mostRecentGoalCode = goalType.Follow;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Interact":
 			this.agent.mostRecentGoalCode = goalType.Interact;
-			goto IL_0583;
+			goto IL_05A6;
 		case "WalkToExit":
 			this.agent.mostRecentGoalCode = goalType.WalkToExit;
-			goto IL_0583;
+			goto IL_05A6;
 		case "DoJob":
 			this.agent.mostRecentGoalCode = goalType.DoJob;
-			goto IL_0583;
+			goto IL_05A6;
 		case "NoiseReact":
 			this.agent.mostRecentGoalCode = goalType.NoiseReact;
-			goto IL_0583;
+			goto IL_05A6;
 		case "WaitForDangerEnd":
 			this.agent.mostRecentGoalCode = goalType.WaitForDangerEnd;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Patrol":
 			this.agent.mostRecentGoalCode = goalType.Patrol;
-			goto IL_0583;
+			goto IL_05A6;
 		case "CuriousObject":
 			this.agent.mostRecentGoalCode = goalType.CuriousObject;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Investigate":
 			this.agent.mostRecentGoalCode = goalType.Investigate;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Wander":
 			this.agent.mostRecentGoalCode = goalType.Wander;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Sleep":
 			this.agent.mostRecentGoalCode = goalType.Sleep;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Sit":
 			this.agent.mostRecentGoalCode = goalType.Sit;
-			goto IL_0583;
+			goto IL_05A6;
 		case "DoNothing":
 			this.agent.mostRecentGoalCode = goalType.DoNothing;
-			goto IL_0583;
+			goto IL_05A6;
 		case "RobotFollow":
 			this.agent.mostRecentGoalCode = goalType.RobotFollow;
-			goto IL_0583;
+			goto IL_05A6;
 		case "RobotClean":
 			this.agent.mostRecentGoalCode = goalType.RobotClean;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Idle":
 			this.agent.mostRecentGoalCode = goalType.Idle;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Cinematic":
 			this.agent.mostRecentGoalCode = goalType.Cinematic;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Guard":
 			this.agent.mostRecentGoalCode = goalType.Guard;
-			goto IL_0583;
+			goto IL_05A6;
 		case "WanderFar":
 			this.agent.mostRecentGoalCode = goalType.WanderFar;
-			goto IL_0583;
+			goto IL_05A6;
 		case "WanderInOwnedProperty":
 			this.agent.mostRecentGoalCode = goalType.WanderInOwnedProperty;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Dance":
 			this.agent.mostRecentGoalCode = goalType.Dance;
-			goto IL_0583;
+			goto IL_05A6;
 		case "IceSkate":
 			this.agent.mostRecentGoalCode = goalType.IceSkate;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Swim":
 			this.agent.mostRecentGoalCode = goalType.Swim;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Joke":
 			this.agent.mostRecentGoalCode = goalType.Joke;
-			goto IL_0583;
+			goto IL_05A6;
 		case "ListenToJokeNPC":
 			this.agent.mostRecentGoalCode = goalType.ListenToJokeNPC;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Steal":
 			this.agent.mostRecentGoalCode = goalType.Steal;
-			goto IL_0583;
+			goto IL_05A6;
 		case "FindFire":
 			this.agent.mostRecentGoalCode = goalType.FindFire;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Bite":
 			this.agent.mostRecentGoalCode = goalType.Bite;
-			goto IL_0583;
+			goto IL_05A6;
 		case "Cannibalize":
 			this.agent.mostRecentGoalCode = goalType.Cannibalize;
-			goto IL_0583;
+			goto IL_05A6;
 		case "GoGet":
 			this.agent.mostRecentGoalCode = goalType.GoGet;
-			goto IL_0583;
+			goto IL_05A6;
 		case "GetElectionResults":
 			this.agent.mostRecentGoalCode = goalType.GetElectionResults;
-			goto IL_0583;
+			goto IL_05A6;
+		case "CommitArson":
+			this.agent.mostRecentGoalCode = goalType.CommitArson;
+			goto IL_05A6;
 		}
 		this.agent.mostRecentGoalCode = goalType.None;
-		IL_0583:
+		IL_05A6:
 		if (this.agent.mostRecentGoalCode == goalType.Battle || this.agent.mostRecentGoalCode == goalType.Flee || this.agent.mostRecentGoalCode == goalType.RobotFollow)
 		{
 			this.agent.relationships.lastSawGoalSpecial = true;
@@ -4243,6 +4388,9 @@ public class BrainUpdate : MonoBehaviour
 			return;
 		case "GetElectionResults":
 			this.agent.NetworkmostRecentGoalByte = 35;
+			return;
+		case "CommitArson":
+			this.agent.NetworkmostRecentGoalByte = 36;
 			return;
 		}
 		this.agent.NetworkmostRecentGoalByte = 0;
@@ -4395,6 +4543,10 @@ public class BrainUpdate : MonoBehaviour
 		case 35:
 			this.agent.mostRecentGoal = "GetElectionResults";
 			this.agent.mostRecentGoalCode = goalType.GetElectionResults;
+			break;
+		case 36:
+			this.agent.mostRecentGoal = "CommitArson";
+			this.agent.mostRecentGoalCode = goalType.CommitArson;
 			break;
 		default:
 			this.agent.mostRecentGoal = string.Empty;

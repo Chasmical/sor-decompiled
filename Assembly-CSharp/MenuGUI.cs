@@ -4808,7 +4808,7 @@ public class MenuGUI : MonoBehaviour
 						}
 						else if (this.connecting.activeSelf)
 						{
-							this.CloseConnecting();
+							this.PressedCancelConnectingButton();
 						}
 						else if (this.readThis.activeSelf)
 						{

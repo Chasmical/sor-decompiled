@@ -161,7 +161,7 @@ public class StatusEffects : MonoBehaviour
 
 	public void RetrieveStatusEffects()
 	{
-		if (this.agent.name.Contains("Playerr"))
+		if (this.agent.name.Contains("Playerr") || this.agent.name.Contains("Madguy"))
 		{
 			Debug.Log(string.Concat(new object[]
 			{
@@ -1923,7 +1923,7 @@ public class StatusEffects : MonoBehaviour
 							flag3 = false;
 						}
 					}
-					if (invItem3.invItemName != null && invItem3.doSpill && (!(invItem3.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow) && flag3)
+					if (invItem3.invItemName != null && invItem3.doSpill && (!(invItem3.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow) && (!this.agent.arsonist || !(invItem3.invItemName == "MolotovCocktail")) && flag3)
 					{
 						if (invItem3.itemType == "WeaponProjectile" && !invItem3.noRefills)
 						{
@@ -4298,9 +4298,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map98 == null)
+			if (StatusEffects.<>f__switch$map9A == null)
 			{
-				StatusEffects.<>f__switch$map98 = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map9A = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -4330,7 +4330,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map98.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map9A.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -4892,6 +4892,9 @@ public class StatusEffects : MonoBehaviour
 				this.AddStatusEffect("KillerThrower", false);
 				this.AddStatusEffect("ResistDamageMed", false);
 				this.AddStatusEffect("Accurate", false);
+				break;
+			case "FightsFires":
+				this.agent.fightsFires = true;
 				break;
 			case "HatesCrepes":
 				if (this.gc.loadCompleteReally)
@@ -5480,6 +5483,9 @@ public class StatusEffects : MonoBehaviour
 				this.RemoveStatusEffect("KillerThrower", false);
 				this.RemoveStatusEffect("ResistDamageMed", false);
 				this.RemoveStatusEffect("Accurate", false);
+				break;
+			case "FightsFires":
+				this.agent.fightsFires = false;
 				break;
 			case "HatesCrepes":
 			{

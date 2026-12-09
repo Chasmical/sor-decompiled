@@ -79,6 +79,8 @@ public class Gun : MonoBehaviour
 
 	public bool holdingAttack;
 
+	public bool holdingAttackSpecial;
+
 	public float timeSinceLastExtendedFire;
 
 	public float fleeingAndCanFire;
@@ -99,6 +101,10 @@ public class Gun : MonoBehaviour
 
 	public bool heldFire;
 
+	public bool usingSpecialGun;
+
+	public bool didSetArm2SpriteSpecial;
+
 	public bool shootAnimPlaying;
 
 	public void RevertAllVars()
@@ -107,6 +113,7 @@ public class Gun : MonoBehaviour
 		this.visibleGun = null;
 		this.justSwitchedWeapon = false;
 		this.holdingAttack = false;
+		this.holdingAttackSpecial = false;
 		this.timeSinceLastExtendedFire = 0f;
 		this.fleeingAndCanFire = 0f;
 		this.bulletNetIDList = new List<int>();
@@ -118,6 +125,8 @@ public class Gun : MonoBehaviour
 		this.pressedFire = false;
 		this.heldFire = false;
 		this.shootAnimPlaying = false;
+		this.usingSpecialGun = false;
+		this.didSetArm2SpriteSpecial = false;
 		this.HideGun();
 	}
 
@@ -154,6 +163,7 @@ public class Gun : MonoBehaviour
 		this.worldSpaceGUI = this.agent.worldSpaceGUI;
 		this.arm1Sprite.color = this.agent.agentHitboxScript.skinColor;
 		this.arm2Sprite.color = this.agent.agentHitboxScript.skinColor;
+		this.arm2Sprite.SetSprite("Arm");
 		this.HideGun();
 		if (!this.gc.spawnerMain.setGunMaterials)
 		{
@@ -287,7 +297,7 @@ public class Gun : MonoBehaviour
 					bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
 				}
 				bool flag4 = true;
-				if (this.agent.inventory.equippedWeapon.rapidFire && this.heldFire)
+				if (myWeapon.rapidFire && this.heldFire)
 				{
 					flag4 = false;
 				}
@@ -502,7 +512,14 @@ public class Gun : MonoBehaviour
 					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myWeapon.invItemRealName, this.agent.objectNetID);
 				}
 				this.gc.audioHandler.Play(this.agent, "AmmoOut");
-				this.agent.inventory.ChooseWeapon();
+				if (myWeapon == this.agent.inventory.equippedSpecialAbility)
+				{
+					this.HideGun();
+				}
+				else
+				{
+					this.agent.inventory.ChooseWeapon();
+				}
 				this.agent.inventory.SpecificWeaponsOut(myWeapon);
 				if (this.gc.levelType == "Tutorial")
 				{
@@ -512,9 +529,9 @@ public class Gun : MonoBehaviour
 		}
 	}
 
-	public void SetWeaponCooldown(float cooldownTime)
+	public void SetWeaponCooldown(float cooldownTime, InvItem myWeapon)
 	{
-		if (!this.agent.inventory.equippedWeapon.rapidFire)
+		if (!myWeapon.rapidFire)
 		{
 			if (this.agent.accuracyStatMod <= 0)
 			{
@@ -716,7 +733,7 @@ public class Gun : MonoBehaviour
 			invItem = this.agent.inventory.equippedWeapon;
 		}
 		bool flag = false;
-		if (invItem.invItemCount > 0)
+		if (invItem.invItemCount > 0 || (!this.agent.localPlayer && this.agent.isPlayer != 0))
 		{
 			flag = true;
 		}
@@ -728,7 +745,7 @@ public class Gun : MonoBehaviour
 		}
 		if (flag)
 		{
-			this.ShowGun();
+			this.ShowGun(invItem);
 			Bullet bullet = null;
 			string invItemName = invItem.invItemName;
 			switch (invItemName)
@@ -739,7 +756,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.09f);
+				this.SetWeaponCooldown(0.09f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -767,7 +784,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.39f);
+				this.SetWeaponCooldown(0.39f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -795,7 +812,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.09f);
+				this.SetWeaponCooldown(0.09f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -825,7 +842,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.05f);
+				this.SetWeaponCooldown(0.05f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -865,7 +882,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.05f);
+				this.SetWeaponCooldown(0.05f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -897,27 +914,67 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
+			case "WaterCannon":
+			{
+				Bullet bullet4 = this.spawnBullet(bulletStatus.Water2, invItem, bulletNetID, true);
+				bullet = bullet4;
+				if (this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				}
+				this.SetWeaponCooldown(0.05f, invItem);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				float num2 = 1f;
+				if (this.gc.debugMode)
+				{
+					num2 *= 0.8f;
+				}
+				else
+				{
+					num2 *= this.gc.SFXVolume / 100f;
+				}
+				if (this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherEnd"))
+				{
+					this.gc.audioHandler.Stop(this.agent, "FireExtinguisherEnd");
+				}
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherLoop"))
+				{
+					this.gc.audioHandler.Play(this.agent, "FireExtinguisherFire");
+				}
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet4));
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			}
 			case "GhostBlaster":
 			{
-				Bullet bullet4 = null;
+				Bullet bullet5 = null;
 				for (int i = 0; i < this.gc.bulletList.Count; i++)
 				{
 					if (this.gc.bulletList[i].bulletType == bulletStatus.GhostBlaster && this.gc.bulletList[i].agent == this.agent)
 					{
 						this.gc.bulletList[i].timeSinceLaunch = 0f;
-						bullet4 = this.gc.bulletList[i];
+						bullet5 = this.gc.bulletList[i];
 						break;
 					}
 				}
-				if (bullet4 == null)
+				if (bullet5 == null)
 				{
-					bullet4 = this.spawnBullet(bulletStatus.GhostBlaster, invItem, bulletNetID, false);
+					bullet5 = this.spawnBullet(bulletStatus.GhostBlaster, invItem, bulletNetID, false);
 				}
 				if (this.gc.serverPlayer)
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.05f);
+				this.SetWeaponCooldown(0.05f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -935,7 +992,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "GhostGibberFire");
 				}
-				this.agent.StartCoroutine(this.agent.StartedFire(bullet4));
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet5));
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
@@ -947,7 +1004,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.39f);
+				this.SetWeaponCooldown(0.39f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -972,7 +1029,7 @@ public class Gun : MonoBehaviour
 			case "RocketLauncherInf":
 				bullet = this.spawnBullet(bulletStatus.Rocket, invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
-				this.SetWeaponCooldown(2.2f);
+				this.SetWeaponCooldown(2.2f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -999,7 +1056,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.39f);
+				this.SetWeaponCooldown(0.39f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -1015,7 +1072,7 @@ public class Gun : MonoBehaviour
 				break;
 			case "TranquilizerGun":
 				bullet = this.spawnBullet(bulletStatus.Tranquilizer, invItem, bulletNetID, false);
-				this.SetWeaponCooldown(0.39f);
+				this.SetWeaponCooldown(0.39f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
@@ -1031,7 +1088,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.39f);
+				this.SetWeaponCooldown(0.39f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -1059,7 +1116,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.39f);
+				this.SetWeaponCooldown(0.39f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -1083,14 +1140,14 @@ public class Gun : MonoBehaviour
 				break;
 			case "WaterPistol":
 			{
-				Bullet bullet5 = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false);
-				bullet = bullet5;
-				bullet5.statusEffect = invItem.contents[0];
+				Bullet bullet6 = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false);
+				bullet = bullet6;
+				bullet6.statusEffect = invItem.contents[0];
 				if (this.gc.serverPlayer)
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.09f);
+				this.SetWeaponCooldown(0.09f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
@@ -1103,14 +1160,14 @@ public class Gun : MonoBehaviour
 			}
 			case "LeafBlower":
 			{
-				Bullet bullet6 = this.spawnBullet(bulletStatus.LeafBlower, invItem, bulletNetID, false);
-				bullet = bullet6;
+				Bullet bullet7 = this.spawnBullet(bulletStatus.LeafBlower, invItem, bulletNetID, false);
+				bullet = bullet7;
 				bullet.needsOnTriggerStay = true;
 				if (this.gc.serverPlayer)
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.05f);
+				this.SetWeaponCooldown(0.05f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
 				{
@@ -1137,17 +1194,17 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
 				}
-				this.agent.StartCoroutine(this.agent.StartedFire(bullet6));
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet7));
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
 			case "ResearchGun":
 			{
-				Bullet bullet7 = this.spawnBullet(bulletStatus.ResearchGun, invItem, bulletNetID, false);
-				bullet = bullet7;
+				Bullet bullet8 = this.spawnBullet(bulletStatus.ResearchGun, invItem, bulletNetID, false);
+				bullet = bullet8;
 				bullet.needsOnTriggerStay = true;
-				this.SetWeaponCooldown(0.05f);
+				this.SetWeaponCooldown(0.05f, invItem);
 				float num2 = 1f;
 				if (this.gc.debugMode)
 				{
@@ -1165,14 +1222,14 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "ResearchGunFire");
 				}
-				this.agent.StartCoroutine(this.agent.StartedFire(bullet7));
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet8));
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
 			case "OilContainer":
 				invItem.UseItem();
-				this.SetWeaponCooldown(0.05f);
+				this.SetWeaponCooldown(0.05f, invItem);
 				break;
 			}
 			if (invItem.gunKnockback != 0 && bullet != null && (this.agent.statusEffects.hasTrait("KnockbackMore") || invItem.gunKnockback >= 30) && !this.agent.statusEffects.hasTrait("KnockbackLess") && !this.agent.statusEffects.hasTrait("KnockbackLess2"))
@@ -1191,6 +1248,17 @@ public class Gun : MonoBehaviour
 				else
 				{
 					this.gunContainerAnim.Play("Item-Push-2");
+				}
+			}
+			else if (invItem.invItemName == "WaterCannon")
+			{
+				if (!this.firstShotCompleted)
+				{
+					this.gunContainerAnim.Play("GunForward-1");
+				}
+				else
+				{
+					this.gunContainerAnim.Play("GunForward-2");
 				}
 			}
 			else
@@ -1218,18 +1286,52 @@ public class Gun : MonoBehaviour
 		this.shootAnimPlaying = false;
 	}
 
-	public void ShowGun()
+	public void ShowGun(InvItem myGun)
 	{
-		this.meshRenderer.enabled = true;
-		this.meshRendererArm1.enabled = true;
-		this.meshRendererArm2.enabled = true;
+		bool flag = false;
+		if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+		{
+			if (!this.didSetArm2SpriteSpecial)
+			{
+				this.arm2Sprite.SetSprite(this.arm2Sprite.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee2"));
+				this.didSetArm2SpriteSpecial = true;
+			}
+			if (this.arm2Sprite.color != Color.white)
+			{
+				this.arm2Sprite.color = Color.white;
+			}
+		}
+		if (myGun.invItemName == "WaterCannon")
+		{
+			this.meshRenderer.enabled = true;
+			this.meshRendererArm1.enabled = false;
+			this.meshRendererArm2.enabled = true;
+			flag = true;
+			this.usingSpecialGun = true;
+		}
+		else
+		{
+			this.meshRenderer.enabled = true;
+			this.meshRendererArm1.enabled = true;
+			this.meshRendererArm2.enabled = true;
+		}
 		this.gunAnim.enabled = true;
 		this.gunContainerAnim.enabled = true;
 		Color32 color = this.agent.agentHitboxScript.arm1.color;
-		this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, 0);
+		if (!flag)
+		{
+			this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, 0);
+		}
 		color = this.agent.agentHitboxScript.arm2.color;
 		this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, 0);
-		this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+		if (flag)
+		{
+			this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName("Clear"));
+		}
+		else
+		{
+			this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+		}
 		this.visibleTime = 4f;
 		this.visibleGun = this.agent.inventory.equippedWeapon;
 	}
@@ -1241,6 +1343,7 @@ public class Gun : MonoBehaviour
 		this.meshRendererArm2.enabled = false;
 		this.gunAnim.enabled = false;
 		this.gunContainerAnim.enabled = false;
+		this.usingSpecialGun = false;
 		if (this.agent.invisible)
 		{
 			Color32 color = this.agent.agentHitboxScript.arm1.color;
@@ -1415,11 +1518,39 @@ public class Gun : MonoBehaviour
 				this.heldFire = true;
 				flag = true;
 			}
-			if (this.agent.agentInvDatabase.equippedSpecialAbility != null && this.agent.agentInvDatabase.equippedSpecialAbility.isWeapon && this.gc.playerControl.keyCheck(buttonType.SpecialAbility, this.agent) && !this.agent.ghost)
+			if (this.agent.agentInvDatabase.equippedSpecialAbility != null && this.agent.agentInvDatabase.equippedSpecialAbility.isWeapon)
 			{
-				flag = true;
-				this.holdingAttack = false;
-				flag2 = true;
+				if (this.gc.playerControl.keyCheck(buttonType.SpecialAbility, this.agent) && !this.agent.ghost)
+				{
+					if (this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount == 0)
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+					else
+					{
+						flag = true;
+						this.holdingAttackSpecial = false;
+						flag2 = true;
+						if (this.agent.agentInvDatabase.equippedSpecialAbility.rapidFire)
+						{
+							this.holdingAttackSpecial = true;
+						}
+					}
+				}
+				else if (this.gc.playerControl.releasedSpecialAbility[this.agent.isPlayer - 1])
+				{
+					if (this.holdingAttackSpecial)
+					{
+						this.holdingAttackSpecial = false;
+						this.HideGun();
+					}
+				}
+				else if (this.agent.agentInvDatabase.equippedSpecialAbility.rapidFire && this.holdingAttackSpecial && !this.mainGUI.showingTarget && this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount > 0 && this.gc.playerControl.keyCheckHeld(buttonType.SpecialAbility, this.agent))
+				{
+					this.heldFire = true;
+					flag2 = true;
+					flag = true;
+				}
 			}
 			if (this.thrownItemTarget != null)
 			{
@@ -1443,6 +1574,10 @@ public class Gun : MonoBehaviour
 					this.thrownItemTarget.SetActive(false);
 				}
 			}
+		}
+		if (this.gc.multiplayerMode && !this.agent.localPlayer && this.visibleTime < 3.94f && this.gunAnim.enabled && this.usingSpecialGun)
+		{
+			this.HideGun();
 		}
 		if (this.dontAttackOneFrame)
 		{
@@ -1480,9 +1615,8 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.weaponCooldown -= Time.deltaTime;
 		}
-		if ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.visibleGun == null && !this.agent.dead && this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && this.agent.mostRecentGoalCode == goalType.Battle)
+		if ((this.agent.isPlayer != 0 && !this.agent.outOfControl) || this.visibleGun != null || this.agent.dead || this.agent.inventory.equippedWeapon != null)
 		{
-			this.ShowGun();
 		}
 		if (this.visibleTime > 0f)
 		{

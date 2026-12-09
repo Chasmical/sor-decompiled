@@ -539,6 +539,8 @@ public class GameController : MonoBehaviour
 
 	public Updater updater;
 
+	public MultFailSafes multFailSafes;
+
 	public AnalyticsFunctions analyticsFunctions;
 
 	public Movie movie;
@@ -1030,6 +1032,7 @@ public class GameController : MonoBehaviour
 		this.tutorial = this.scriptObject.GetComponent<Tutorial>();
 		this.ending = this.scriptObject.GetComponent<Ending>();
 		this.alienFX = this.scriptObject.GetComponent<AlienFX>();
+		this.multFailSafes = this.scriptObject.GetComponent<MultFailSafes>();
 		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
 		this.analyticsFunctions = this.scriptObject.GetComponent<AnalyticsFunctions>();
 		if (this.demoMode)
@@ -1303,7 +1306,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_145C;
+								goto IL_146D;
 							}
 						}
 						try
@@ -1318,7 +1321,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_145C:;
+						IL_146D:;
 					}
 					catch
 					{
@@ -1488,10 +1491,6 @@ public class GameController : MonoBehaviour
 		if (this.doLoadUnlockData && !this.debugMode)
 		{
 			this.unlocks.LoadUnlockData(false);
-			if (this.SpecialDate("HalloweenWeek"))
-			{
-				this.unlocks.DoUnlock("Zombie", "Agent");
-			}
 			if (this.freeVersion || this.demoMode || this.unlockAtStart)
 			{
 				this.unlocks.UnlockEverything();
