@@ -45,9 +45,9 @@ namespace Google2u
 			"Extinguish", "Disaster", "NoCops_Chinese", "D_NoCops_Chinese", "D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "BQC_Cannibal_Chinese", "CannibalsDontAttack_Chinese", "D_CannibalsDontAttack_Chinese", "ReRollLoadouts",
 			"D_ReRollLoadouts", "SpeedRun2", "D_SpeedRun2", "SlowDown", "D_SlowDown", "HalfHealth", "D_HalfHealth", "NEEDSTRANSLATION", "Mafia_BQ", "D_Mafia_BQ",
 			"D2_Mafia_BQ", "BQC_Mafia", "HireMafiaElection", "RobotPlayer_BQ", "D_RobotPlayer_BQ", "D2_RobotPlayer_BQ", "BQC_RobotPlayer", "Bouncer_BQ", "D_Bouncer_BQ", "D2_Bouncer_BQ",
-			"BQC_Bouncer_F", "Courier_BQ", "D_Courier_BQ", "D2_Courier_BQ", "BQC_Courier_F", "Guard_BQ", "D_Guard_BQ", "D2_Guard_BQ", "BQC_Guard_F", "Alien_BQ",
-			"D_Alien_BQ", "D2_Alien_BQ", "BQC_Alien_F", "Demolitionist_BQ", "D_Demolitionist_BQ", "D2_Demolitionist_BQ", "BQC_Demolitionist_F", "MechPilot_BQ_F", "D_MechPilot_BQ_F", "D2_MechPilot_BQ_F",
-			"BQC_MechPilot_F"
+			"BQC_Bouncer", "Courier_BQ", "D_Courier_BQ", "D2_Courier_BQ", "BQC_Courier", "Guard_BQ", "D_Guard_BQ", "D2_Guard_BQ", "BQC_Guard", "Alien_BQ",
+			"D_Alien_BQ", "D2_Alien_BQ", "BQC_Alien", "Demolitionist_BQ", "D_Demolitionist_BQ", "D2_Demolitionist_BQ", "BQC_Demolitionist", "MechPilot_BQ", "D_MechPilot_BQ", "D2_MechPilot_BQ",
+			"BQC_MechPilot", "testunlock"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -490,27 +490,28 @@ namespace Google2u
 			Bouncer_BQ,
 			D_Bouncer_BQ,
 			D2_Bouncer_BQ,
-			BQC_Bouncer_F,
+			BQC_Bouncer,
 			Courier_BQ,
 			D_Courier_BQ,
 			D2_Courier_BQ,
-			BQC_Courier_F,
+			BQC_Courier,
 			Guard_BQ,
 			D_Guard_BQ,
 			D2_Guard_BQ,
-			BQC_Guard_F,
+			BQC_Guard,
 			Alien_BQ,
 			D_Alien_BQ,
 			D2_Alien_BQ,
-			BQC_Alien_F,
+			BQC_Alien,
 			Demolitionist_BQ,
 			D_Demolitionist_BQ,
 			D2_Demolitionist_BQ,
-			BQC_Demolitionist_F,
-			MechPilot_BQ_F,
-			D_MechPilot_BQ_F,
-			D2_MechPilot_BQ_F,
-			BQC_MechPilot_F
+			BQC_Demolitionist,
+			MechPilot_BQ,
+			D_MechPilot_BQ,
+			D2_MechPilot_BQ,
+			BQC_MechPilot,
+			testunlock
 		}
 	}
 }

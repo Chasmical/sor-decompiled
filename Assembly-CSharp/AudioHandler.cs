@@ -478,6 +478,8 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("MindControlSuccess3", this.audioClipRealList[391]);
 			this.audioClipDic.Add("DeliverPackage", this.audioClipRealList[392]);
 			this.audioClipDic.Add("MindControlEnd", this.audioClipRealList[393]);
+			this.audioClipDic.Add("AmmoOutLaserGun", this.audioClipRealList[394]);
+			this.audioClipDic.Add("LaserGunFireEmpty", this.audioClipRealList[395]);
 		}
 		else
 		{
@@ -868,6 +870,8 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("MindControlSuccess3"));
 			base.StartCoroutine(this.LoadFile("DeliverPackage"));
 			base.StartCoroutine(this.LoadFile("MindControlEnd"));
+			base.StartCoroutine(this.LoadFile("AmmoOutLaserGun"));
+			base.StartCoroutine(this.LoadFile("LaserGunFireEmpty"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -2363,6 +2367,13 @@ public class AudioHandler : MonoBehaviour
 				text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", new string[0]);
 				flag9 = true;
 				break;
+			case "AmmoOutLaserGun":
+				flag9 = true;
+				break;
+			case "LaserGunFireEmpty":
+				flag2 = true;
+				flag3 = true;
+				break;
 			case "BearTrapSnap":
 				flag9 = true;
 				break;
@@ -2717,7 +2728,7 @@ public class AudioHandler : MonoBehaviour
 				flag9 = true;
 				break;
 			case "UseExplosiveStimulator":
-				num2 = 0.8f;
+				num2 = 0.7f;
 				flag2 = true;
 				flag4 = true;
 				flag9 = true;

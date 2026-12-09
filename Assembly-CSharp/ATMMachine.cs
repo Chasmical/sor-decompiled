@@ -667,7 +667,12 @@ public class ATMMachine : ObjectReal
 	public Agent FindDeliveryAgent(Agent myPlayer, bool doTalk)
 	{
 		Debug.LogError("DELIVERY: " + myPlayer);
-		if (myPlayer.deliveriesMade >= 6)
+		int num = 6;
+		if (myPlayer.statusEffects.hasTrait("MoreDeliveries") || (myPlayer.oma.superSpecialAbility && myPlayer.agentName == "Courier"))
+		{
+			num = 10;
+		}
+		if (myPlayer.deliveriesMade >= num)
 		{
 			myPlayer.SayDialogue("DeliveriesDone");
 			if (doTalk)
@@ -802,6 +807,11 @@ public class ATMMachine : ObjectReal
 		}
 		else if (causerAgent.inventory.HasItem("CourierPackage") || (knowResult && resultSuccess))
 		{
+			int num = 6;
+			if (causerAgent.statusEffects.hasTrait("MoreDeliveries") || (causerAgent.oma.superSpecialAbility && causerAgent.agentName == "Courier"))
+			{
+				num = 10;
+			}
 			if (causerAgent.localPlayer)
 			{
 				if (this.nonQuestObjectMarker != null)
@@ -811,6 +821,10 @@ public class ATMMachine : ObjectReal
 				InvItem invItem = new InvItem();
 				invItem.invItemName = "Money";
 				invItem.invItemCount = 5 + causerAgent.deliveriesMade * 2;
+				if (causerAgent.statusEffects.hasTrait("MoreMoneyFromDeliveries") || (causerAgent.oma.superSpecialAbility && causerAgent.agentName == "Courier"))
+				{
+					invItem.invItemCount *= 2;
+				}
 				invItem.SetupDetails(false);
 				causerAgent.inventory.AddItem(invItem);
 			}
@@ -839,7 +853,7 @@ public class ATMMachine : ObjectReal
 				}
 				this.gc.quests.AddBigQuestPoints(causerAgent, "DeliverPackage");
 				Agent agent2 = this.FindDeliveryAgent(causerAgent, false);
-				if (agent2 != null && causerAgent.deliveriesMade < 6)
+				if (agent2 != null && causerAgent.deliveriesMade < num)
 				{
 					agent2.pathfindingAI.FindPathDist(this.tr.position, agent, "AtATM", effectTime);
 					this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
@@ -864,7 +878,7 @@ public class ATMMachine : ObjectReal
 				}
 				causerAgent.objectMult.ObjectAction(this.objectNetID, "DeliverPackageSuccess", (float)effectTime);
 				Agent agent3 = this.FindDeliveryAgent(causerAgent, false);
-				if (agent3 != null && causerAgent.deliveriesMade < 6)
+				if (agent3 != null && causerAgent.deliveriesMade < num)
 				{
 					this.gc.audioHandler.Play(this.interactingAgent, "DeliverPackage");
 				}

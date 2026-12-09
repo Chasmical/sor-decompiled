@@ -1318,7 +1318,7 @@ public class ObjectReal : PlayfieldObject
 						this.damageTotal += (float)num;
 						this.DamagedObject(damagerObject, this.damageTotal);
 					}
-					if (!this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.localPlayer)
+					if (!this.gc.serverPlayer && this.lastHitByAgent != null && (this.lastHitByAgent.localPlayer || this.lastHitByAgent.oma.mindControlled))
 					{
 						this.damageThisTick += num;
 						this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);

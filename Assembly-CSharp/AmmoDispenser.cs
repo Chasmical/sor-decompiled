@@ -182,6 +182,10 @@ public class AmmoDispenser : ObjectReal
 				invItem.invItemName = "OilContainer";
 				invItem.invItemCount = 1;
 				invItem.ItemSetup(false);
+				if (this.interactingAgent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.interactingAgent.oma.superSpecialAbility)
+				{
+					invItem.itemValue /= 2;
+				}
 				float num = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
 				int num2 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999);
 				if (num2 > 0)
@@ -330,6 +334,10 @@ public class AmmoDispenser : ObjectReal
 		invItem.invItemName = "OilContainer";
 		invItem.invItemCount = 1;
 		invItem.ItemSetup(false);
+		if (this.interactingAgent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.interactingAgent.oma.superSpecialAbility)
+		{
+			invItem.itemValue /= 2;
+		}
 		float num = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
 		int num2 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999);
 		int num3 = Mathf.Clamp(base.determineMoneyCost(invItem.itemValue, "AmmoDispenser"), 0, 9999);

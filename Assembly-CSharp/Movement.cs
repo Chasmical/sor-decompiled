@@ -1043,6 +1043,10 @@ public class Movement : MonoBehaviour
 				return;
 			}
 			this.agent.knockBackFrom = this.agent.tr.position;
+			if (this.gc.serverPlayer && this.agent.oma.mindControlled && !this.agent.localPlayer && knockerObject != null)
+			{
+				this.agent.objectMult.CallRpcKnockBack(rot, strength, offset, knockerObject.objectNetID);
+			}
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
 		this.playfieldObject.knockedByObject = knockerObject;
@@ -1370,7 +1374,7 @@ public class Movement : MonoBehaviour
 			}
 			else if (this.playfieldObject.playfieldObjectAgent != null)
 			{
-				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
+				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 				{
 					this.rb.mass = 1.25f;
 					this.rb.drag = 0.75f;

@@ -370,6 +370,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdKnockBack;
 
+	private static int kRpcRpcKnockBack;
+
 	private static int kRpcRpcTurnOffLights;
 
 	private static int kCmdCmdInteract;
@@ -682,6 +684,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcDisappearWarZoneSpecial;
 
+	private static int kCmdCmdMechDisappear;
+
 	private static int kCmdCmdSetupDeath;
 
 	private static int kRpcRpcSetupDeath;
@@ -765,6 +769,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kCmdCmdMindControl;
 
 	private static int kCmdCmdStopMindControl;
+
+	private static int kRpcRpcStopMindControl;
 
 	private static int kCmdCmdStopAgentsUnderMindControl;
 
@@ -2435,6 +2441,22 @@ public class ObjectMult : ObjectMultPlayfield
 			Agent component = gameObject.GetComponent<Agent>();
 			Debug.Log(string.Concat(new object[] { this.agent, " - ", component, " - ", damageAmount, " - ", myAngle }));
 			component.movement.KnockBackBullet(myAngle, (float)damageAmount, true, this.agent);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcKnockBack(Quaternion myAngle, float strength, bool offset, NetworkInstanceId otherAgentNetID)
+	{
+		if (!this.gc.serverPlayer && !this.agent.networkTransform.enabled)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(otherAgentNetID);
+			Agent agent = null;
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+			}
+			Debug.Log(string.Concat(new object[] { "RpcKnockBack: ", this.agent, " - ", agent, " - ", strength, " - ", myAngle }));
+			this.agent.movement.KnockBackBullet(myAngle, strength, offset, agent);
 		}
 	}
 
@@ -4528,7 +4550,12 @@ public class ObjectMult : ObjectMultPlayfield
 					" - ",
 					agent
 				}));
-				if (this.agent.DontHitAlignedCheck(agent))
+				bool flag = true;
+				if (explosion != null && explosion.explosionType == "MindControl")
+				{
+					flag = false;
+				}
+				if (this.agent.DontHitAlignedCheck(agent) && flag)
 				{
 					agent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
 				}
@@ -7162,6 +7189,47 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.agent.statusEffects.Disappear(false, true);
 		}
+	}
+
+	public void MechDisappear()
+	{
+		if (this.gc.serverPlayer)
+		{
+			Agent agent = null;
+			float num = 9999f;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent2 = this.gc.agentList[i];
+				if (agent2.mechEmpty)
+				{
+					float num2 = Vector2.Distance(agent2.tr.position, this.agent.tr.position);
+					if (num2 < num)
+					{
+						agent = agent2;
+						num = num2;
+					}
+				}
+			}
+			if (agent != null)
+			{
+				agent.SpawnParticleEffect("Spawn", agent.tr.position);
+				this.gc.audioHandler.Play(agent, "SpawnOnClients");
+				agent.GetComponent<CircleCollider2D>().enabled = false;
+				agent.statusEffects.Disappear();
+				agent.objectMult.Disappear();
+				agent.fakeDead = true;
+			}
+		}
+		else
+		{
+			this.CallCmdMechDisappear();
+		}
+	}
+
+	[Command]
+	public void CmdMechDisappear()
+	{
+		this.MechDisappear();
 	}
 
 	public void SetupDeath(bool knockedOut, bool arrested, bool resurrect)
@@ -10275,6 +10343,20 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	[ClientRpc]
+	public void RpcStopMindControl(NetworkInstanceId otherAgentID)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(otherAgentID);
+			if (gameObject != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				component.relationships.StopMindControlLight();
+			}
+		}
+	}
+
 	[Command]
 	public void CmdStopAgentsUnderMindControl()
 	{
@@ -12011,6 +12093,22 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 				}
 			}
+			else if (questMarkerType == "MechPilot")
+			{
+				if (this.gc.playerAgent.bigQuest == "MechPilot" && myPlayerID != NetworkInstanceId.Invalid)
+				{
+					GameObject gameObject2 = ClientScene.FindLocalObject(myPlayerID);
+					if (gameObject2 != null)
+					{
+						Agent component2 = gameObject2.GetComponent<Agent>();
+						component2.isBigQuestObject = true;
+						component2.bigQuestType = "MechPilot";
+						component2.showBigQuestMarker = true;
+						component2.bigQuestMarkerAlwaysSeen = true;
+						component2.SpawnNewMapMarker();
+					}
+				}
+			}
 			else if (questMarkerType == "Guard")
 			{
 				base.StartCoroutine(this.RpcCreateBigQuestMarker2(myPlayerID, questMarkerType));
@@ -12019,15 +12117,15 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				if (this.gc.playerAgent.bigQuest == "Firefighter" && myPlayerID != NetworkInstanceId.Invalid)
 				{
-					GameObject gameObject2 = ClientScene.FindLocalObject(myPlayerID);
-					if (gameObject2 != null)
+					GameObject gameObject3 = ClientScene.FindLocalObject(myPlayerID);
+					if (gameObject3 != null)
 					{
-						Agent component2 = gameObject2.GetComponent<Agent>();
-						component2.isBigQuestObject = true;
-						component2.bigQuestType = "Firefighter";
-						component2.showBigQuestMarker = true;
-						component2.bigQuestMarkerAlwaysSeen = true;
-						component2.MinimapDisplay();
+						Agent component3 = gameObject3.GetComponent<Agent>();
+						component3.isBigQuestObject = true;
+						component3.bigQuestType = "Firefighter";
+						component3.showBigQuestMarker = true;
+						component3.bigQuestMarkerAlwaysSeen = true;
+						component3.MinimapDisplay();
 						if (this.gc.playerAgent.needArsonist <= 1)
 						{
 							this.gc.playerAgent.needArsonist = 2;
@@ -12037,25 +12135,12 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			else if (questMarkerType == "Courier" && this.gc.playerAgent.bigQuest == "Courier" && myPlayerID != NetworkInstanceId.Invalid)
 			{
-				GameObject gameObject3 = ClientScene.FindLocalObject(myPlayerID);
-				if (gameObject3 != null)
+				GameObject gameObject4 = ClientScene.FindLocalObject(myPlayerID);
+				if (gameObject4 != null)
 				{
-					Agent component3 = gameObject3.GetComponent<Agent>();
-					ObjectReal component4 = gameObject3.GetComponent<ObjectReal>();
-					if (component3 != null)
-					{
-						if (!this.gc.quests.bigQuestObjectList.Contains(component3))
-						{
-							this.gc.quests.bigQuestObjectList.Add(component3);
-						}
-						component3.isBigQuestObject = true;
-						component3.bigQuestType = "Courier";
-						component3.showBigQuestMarker = true;
-						component3.bigQuestMarkerAlwaysSeen = true;
-						component3.oma.hasCourierPackage = true;
-						component3.SpawnNewMapMarker();
-					}
-					else if (component4 != null)
+					Agent component4 = gameObject4.GetComponent<Agent>();
+					ObjectReal component5 = gameObject4.GetComponent<ObjectReal>();
+					if (component4 != null)
 					{
 						if (!this.gc.quests.bigQuestObjectList.Contains(component4))
 						{
@@ -12065,8 +12150,21 @@ public class ObjectMult : ObjectMultPlayfield
 						component4.bigQuestType = "Courier";
 						component4.showBigQuestMarker = true;
 						component4.bigQuestMarkerAlwaysSeen = true;
-						component4.GetComponent<ATMMachine>().readyForDelivery = true;
+						component4.oma.hasCourierPackage = true;
 						component4.SpawnNewMapMarker();
+					}
+					else if (component5 != null)
+					{
+						if (!this.gc.quests.bigQuestObjectList.Contains(component5))
+						{
+							this.gc.quests.bigQuestObjectList.Add(component5);
+						}
+						component5.isBigQuestObject = true;
+						component5.bigQuestType = "Courier";
+						component5.showBigQuestMarker = true;
+						component5.bigQuestMarkerAlwaysSeen = true;
+						component5.GetComponent<ATMMachine>().readyForDelivery = true;
+						component5.SpawnNewMapMarker();
 					}
 				}
 			}
@@ -12599,6 +12697,10 @@ public class ObjectMult : ObjectMultPlayfield
 						{
 							agent2.objectMult.SpecialAbility("MechTransformBackStartExit", null);
 						}
+					}
+					else if (agent2.agentName == "MechPilot")
+					{
+						agent2.objectMult.MechDisappear();
 					}
 					try
 					{
@@ -17066,6 +17168,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdDisappearNoDead();
 	}
 
+	protected static void InvokeCmdCmdMechDisappear(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMechDisappear called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMechDisappear();
+	}
+
 	protected static void InvokeCmdCmdSetupDeath(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -20517,6 +20629,26 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdDisappearNoDead");
 	}
 
+	public void CallCmdMechDisappear()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMechDisappear called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMechDisappear();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMechDisappear);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdMechDisappear");
+	}
+
 	public void CallCmdSetupDeath(bool knockedOut, bool arrested, bool resurrect)
 	{
 		if (!NetworkClient.active)
@@ -22140,6 +22272,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcAgentJump(reader.ReadBoolean());
 	}
 
+	protected static void InvokeRpcRpcKnockBack(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcKnockBack called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcKnockBack(reader.ReadQuaternion(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadNetworkId());
+	}
+
 	protected static void InvokeRpcRpcTurnOffLights(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -23038,6 +23180,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).RpcSetRel(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcStopMindControl(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStopMindControl called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStopMindControl(reader.ReadNetworkId());
 	}
 
 	protected static void InvokeRpcRpcSetGangMugging(NetworkBehaviour obj, NetworkReader reader)
@@ -24116,6 +24268,25 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(stomping);
 		this.SendRPCInternal(networkWriter, 0, "RpcAgentJump");
+	}
+
+	public void CallRpcKnockBack(Quaternion myAngle, float strength, bool offset, NetworkInstanceId otherAgentNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcKnockBack called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcKnockBack);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAngle);
+		networkWriter.Write(strength);
+		networkWriter.Write(offset);
+		networkWriter.Write(otherAgentNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcKnockBack");
 	}
 
 	public void CallRpcTurnOffLights(int chunkID, bool onlyIndoors)
@@ -25678,6 +25849,22 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)relType);
 		networkWriter.Write(justHitByAgent3);
 		this.SendRPCInternal(networkWriter, 0, "RpcSetRel");
+	}
+
+	public void CallRpcStopMindControl(NetworkInstanceId otherAgentID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStopMindControl called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStopMindControl);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		this.SendRPCInternal(networkWriter, 0, "RpcStopMindControl");
 	}
 
 	public void CallRpcSetGangMugging(int myGang)
@@ -27377,6 +27564,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDisappear, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDisappear));
 		ObjectMult.kCmdCmdDisappearNoDead = -278238247;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDisappearNoDead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDisappearNoDead));
+		ObjectMult.kCmdCmdMechDisappear = -1409976073;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMechDisappear, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMechDisappear));
 		ObjectMult.kCmdCmdSetupDeath = -382175546;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetupDeath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetupDeath));
 		ObjectMult.kCmdCmdDieAfterKnockout = 2109753573;
@@ -27543,6 +27732,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopBushShaking, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopBushShaking));
 		ObjectMult.kRpcRpcAgentJump = 261918478;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAgentJump, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAgentJump));
+		ObjectMult.kRpcRpcKnockBack = -1356374506;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcKnockBack, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcKnockBack));
 		ObjectMult.kRpcRpcTurnOffLights = 223161642;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTurnOffLights, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTurnOffLights));
 		ObjectMult.kRpcRpcInteractSuccess = 486739688;
@@ -27723,6 +27914,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcLoadedMutators, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcLoadedMutators));
 		ObjectMult.kRpcRpcSetRel = 1347929212;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetRel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetRel));
+		ObjectMult.kRpcRpcStopMindControl = 1022933316;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopMindControl, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopMindControl));
 		ObjectMult.kRpcRpcSetGangMugging = -1285246038;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetGangMugging, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetGangMugging));
 		ObjectMult.kRpcRpcSetGangMuggingOff = 868804965;

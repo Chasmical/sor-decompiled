@@ -53,6 +53,8 @@ public class Explosion : PlayfieldObject
 
 	public PlayfieldObject realSource;
 
+	public PlayfieldObject sourceObject;
+
 	public AudioClip newClip;
 
 	public LayerMask myLayerMask;
@@ -94,6 +96,7 @@ public class Explosion : PlayfieldObject
 		this.mustSpawnOnClients = false;
 		this.playedSound = false;
 		this.realSource = null;
+		this.sourceObject = null;
 		this.destroySteel = false;
 		this.hasRecharged = false;
 		this.noOwnCheck = false;
@@ -136,7 +139,7 @@ public class Explosion : PlayfieldObject
 			this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f);
 			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
 			this.gc.FreezeFrames(1);
-			if (this.agent != null && this.agent.statusEffects.hasTrait("ExplosionsBreakEverything"))
+			if (this.agent != null && (this.agent.statusEffects.hasTrait("ExplosionsBreakEverything") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Demolitionist")))
 			{
 				this.destroySteel = true;
 			}
@@ -168,13 +171,17 @@ public class Explosion : PlayfieldObject
 						flag = true;
 					}
 				}
+				if (this.sourceObject != null && this.sourceObject.objectName == "RemoteBomb")
+				{
+					flag = false;
+				}
 			}
 			if (flag && this.gc.sessionDataBig.slowMotionCinematic)
 			{
 				this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.5f, 0.8f));
 			}
 			this.gc.FreezeFrames(2);
-			if (this.agent != null && this.agent.statusEffects.hasTrait("ExplosionsBreakEverything"))
+			if (this.agent != null && (this.agent.statusEffects.hasTrait("ExplosionsBreakEverything") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Demolitionist")))
 			{
 				this.destroySteel = true;
 			}
@@ -318,7 +325,19 @@ public class Explosion : PlayfieldObject
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
 			this.circleCollider2D.enabled = true;
-			this.circleCollider2D.radius = 1.92f;
+			bool flag2 = false;
+			if (this.agent != null && (this.agent.statusEffects.hasTrait("BiggerStompRadius") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Bouncer")))
+			{
+				flag2 = true;
+			}
+			if (flag2)
+			{
+				this.circleCollider2D.radius = 2.4f;
+			}
+			else
+			{
+				this.circleCollider2D.radius = 1.92f;
+			}
 			GameObject gameObject11 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionStomp", this.tr.position, 0f);
 			gameObject11.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
 			this.gc.FreezeFrames(1);
@@ -329,7 +348,19 @@ public class Explosion : PlayfieldObject
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
 			this.circleCollider2D.enabled = true;
-			this.circleCollider2D.radius = 1.92f;
+			bool flag2 = false;
+			if (this.agent != null && (this.agent.statusEffects.hasTrait("BiggerMindControlRadius") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Alien")))
+			{
+				flag2 = true;
+			}
+			if (flag2)
+			{
+				this.circleCollider2D.radius = 2.4f;
+			}
+			else
+			{
+				this.circleCollider2D.radius = 1.92f;
+			}
 			GameObject gameObject12 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionMindControl", this.tr.position, 0f);
 			gameObject12.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
 			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
@@ -368,10 +399,10 @@ public class Explosion : PlayfieldObject
 		}
 		else
 		{
-			bool flag2 = false;
+			bool flag3 = false;
 			if (this.gc.challenges.Contains("RogueVision"))
 			{
-				flag2 = true;
+				flag3 = true;
 			}
 			for (int n = 0; n < this.gc.agentList.Count; n++)
 			{
@@ -382,7 +413,7 @@ public class Explosion : PlayfieldObject
 			}
 			for (int num2 = 0; num2 < this.gc.objectRealList.Count; num2++)
 			{
-				if (!this.gc.objectRealList[num2].notRealObject && this.gc.objectRealList[num2].tr != null && (!this.gc.objectRealList[num2].activeObject || (flag2 && !this.rogueVisionSeen)) && Vector2.Distance(this.tr.position, this.gc.objectRealList[num2].tr.position) <= this.circleCollider2D.radius && this.gc.objectRealList[num2].objectHitbox != null)
+				if (!this.gc.objectRealList[num2].notRealObject && this.gc.objectRealList[num2].tr != null && (!this.gc.objectRealList[num2].activeObject || (flag3 && !this.rogueVisionSeen)) && Vector2.Distance(this.tr.position, this.gc.objectRealList[num2].tr.position) <= this.circleCollider2D.radius && this.gc.objectRealList[num2].objectHitbox != null)
 				{
 					this.ExplosionHit(this.gc.objectRealList[num2].objectHitbox.gameObject, false);
 				}
@@ -1381,6 +1412,14 @@ public class Explosion : PlayfieldObject
 										agent3.movement.KnockBackRocket(agent3.hitByRocket, 150f, this);
 									}
 									agent3.hitByRocket = Vector3.zero;
+								}
+								if (this.agent.statusEffects.hasTrait("StompDamagesAgents") || (this.agent.agentName == "Bouncer" && this.agent.oma.superSpecialAbility))
+								{
+									this.damage = 10;
+									if (this.agent.isPlayer == 0 || agent3.isPlayer == 0 || this.gc.pvp)
+									{
+										agent3.Damage(this, fromClient);
+									}
 								}
 								if (this.gc.serverPlayer)
 								{

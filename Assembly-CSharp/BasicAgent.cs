@@ -134,7 +134,7 @@ public class BasicAgent : MonoBehaviour
 		}
 		Agent component = gameObject.GetComponent<Agent>();
 		gameObject.name = string.Concat(new object[] { agentName, " (", component.UID, ")" });
-		if (component.agentName == "Custom")
+		if (agentName == "Custom")
 		{
 			component.customCharacterData = saveCharacterData;
 		}
@@ -238,16 +238,16 @@ public class BasicAgent : MonoBehaviour
 		{
 		case "N":
 			text = "N";
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "S":
 			text = "S";
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "E":
 			text = "E";
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "W":
 			text = "W";
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -264,7 +264,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -281,7 +281,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -298,7 +298,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -315,7 +315,7 @@ public class BasicAgent : MonoBehaviour
 				text = "S";
 				break;
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		case "NE":
 		{
 			int num6 = global::UnityEngine.Random.Range(0, 2);
@@ -334,7 +334,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		}
 		case "NW":
 		{
@@ -354,7 +354,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		}
 		case "SE":
 		{
@@ -374,7 +374,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		}
 		case "SW":
 		{
@@ -394,7 +394,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		}
 		case "NS":
 		{
@@ -414,7 +414,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		}
 		case "EW":
 		{
@@ -434,7 +434,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "E";
 			}
-			goto IL_0EAD;
+			goto IL_0EA7;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -455,7 +455,7 @@ public class BasicAgent : MonoBehaviour
 			text = "N";
 			break;
 		}
-		IL_0EAD:
+		IL_0EA7:
 		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 		{
 			if (!(text == "N"))

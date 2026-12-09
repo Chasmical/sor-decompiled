@@ -1679,7 +1679,12 @@ public class Item : PlayfieldObject
 			}
 			case "RemoteBomb":
 			{
-				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
+				string text = "Normal";
+				if (this.owner != null && (this.owner.statusEffects.hasTrait("BigRemoteBombExplosions") || (this.owner.oma.superSpecialAbility && this.owner.agentName == "Demolitionist")))
+				{
+					text = "Big";
+				}
+				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, text, false, -1, false, true);
 				explosion.agent = this.owner;
 				explosion.realSource = this;
 				this.DestroyMeFromClient();

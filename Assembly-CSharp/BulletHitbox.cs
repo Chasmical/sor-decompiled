@@ -838,14 +838,6 @@ public class BulletHitbox : MonoBehaviour
 										this.DestroyBullet(hitObject);
 									}
 								}
-								else if (this.myBullet.bulletType == bulletStatus.Laser)
-								{
-									this.myBullet.BulletHitEffect(hitObject);
-									if (flag4)
-									{
-										this.DestroyBullet(hitObject);
-									}
-								}
 								else if (this.myBullet.bulletType == bulletStatus.WaterPistol)
 								{
 									this.myBullet.BulletHitEffect(hitObject);

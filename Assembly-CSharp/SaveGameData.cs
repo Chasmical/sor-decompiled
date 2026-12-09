@@ -78,6 +78,8 @@ public class SaveGameData
 
 	public bool[] upperCrusty;
 
+	public bool[] aboveTheLaw;
+
 	public bool[] superSpecialAbility;
 
 	public float[] hardToSeeFromDistance;

@@ -275,6 +275,7 @@ public class GoalDetails : MonoBehaviour
 									if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f)
 									{
 										this.agent.SayDialogue("BodyguardedCompleteGetDrink");
+										this.gc.audioHandler.Play(this.agent, "UseDrink");
 										this.goalTimer = 2f;
 										this.goalTimer2 = 9999f;
 									}
@@ -283,6 +284,7 @@ public class GoalDetails : MonoBehaviour
 							else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f)
 							{
 								this.agent.SayDialogue("BodyguardedCompleteGetDrugs");
+								this.gc.audioHandler.Play(this.agent, "UseSyringe");
 								this.goalTimer = 2f;
 								this.goalTimer2 = 9999f;
 							}
@@ -290,6 +292,7 @@ public class GoalDetails : MonoBehaviour
 						else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f)
 						{
 							this.agent.SayDialogue("BodyguardedCompleteGetSupplies");
+							this.gc.audioHandler.Play(this.agent, "SelectItem");
 							this.goalTimer = 2f;
 							this.goalTimer2 = 9999f;
 						}
@@ -305,6 +308,7 @@ public class GoalDetails : MonoBehaviour
 				else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
 				{
 					this.agent.SayDialogue("BodyguardedCompleteUseToilet");
+					this.gc.audioHandler.Play(this.agent, "PourOil");
 					this.goalTimer = 2f;
 					this.goalTimer2 = 9999f;
 				}
@@ -316,7 +320,8 @@ public class GoalDetails : MonoBehaviour
 			this.gc.audioHandler.StopOnClients(this.agent, "Operating");
 			if (this.agent.job == "UseATM")
 			{
-				this.agent.SayDialogue("BodyguardedComplete" + this.agent.job);
+				this.agent.SayDialogue("BodyguardedCompleteUseATM");
+				this.gc.audioHandler.Play(this.agent, "TakeMoney");
 			}
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;

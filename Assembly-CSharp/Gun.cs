@@ -75,6 +75,8 @@ public class Gun : MonoBehaviour
 
 	public InvItem visibleGun;
 
+	public string mostRecentGunUsed;
+
 	public bool justSwitchedWeapon;
 
 	public bool holdingAttack;
@@ -115,6 +117,7 @@ public class Gun : MonoBehaviour
 	{
 		this.visibleTime = 0f;
 		this.visibleGun = null;
+		this.mostRecentGunUsed = string.Empty;
 		this.justSwitchedWeapon = false;
 		this.holdingAttack = false;
 		this.holdingAttackSpecial = false;
@@ -580,6 +583,10 @@ public class Gun : MonoBehaviour
 					{
 						this.gc.audioHandler.Play(this.agent, "AmmoOut");
 					}
+					else if (myWeapon.invItemName == "LaserGun")
+					{
+						this.gc.audioHandler.Play(this.agent, "AmmoOutLaserGun");
+					}
 					this.HideGun();
 				}
 				else if (myWeapon.invItemName == "WaterPistol")
@@ -834,6 +841,18 @@ public class Gun : MonoBehaviour
 			invItem = this.agent.inventory.equippedWeapon;
 		}
 		bool flag = false;
+		if (invItem.invItemName == "WaterCannon" || invItem.invItemName == "LaserGun")
+		{
+			if (this.mostRecentGunUsed != "WaterCannon" && this.mostRecentGunUsed != "LaserGun")
+			{
+				this.HideGun();
+			}
+		}
+		else if ((this.mostRecentGunUsed == "WaterCannon" || this.mostRecentGunUsed == "LaserGun") && invItem.invItemName != "WaterCannon" && invItem.invItemName != "LaserGun")
+		{
+			this.HideGun();
+		}
+		this.mostRecentGunUsed = invItem.invItemName;
 		if (invItem.invItemCount > 0 || (!this.agent.localPlayer && this.agent.isPlayer != 0))
 		{
 			flag = true;
@@ -1429,7 +1448,7 @@ public class Gun : MonoBehaviour
 					this.gunContainerAnim.Play("Item-Push-2");
 				}
 			}
-			else if (invItem.invItemName == "WaterCannon" || invItem.invItemName == "LaserGun")
+			else if (invItem.invItemName == "WaterCannon")
 			{
 				if (!this.firstShotCompleted)
 				{
@@ -1439,6 +1458,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gunContainerAnim.Play("GunForward-2");
 				}
+			}
+			else if (invItem.invItemName == "LaserGun")
+			{
+				this.gunContainerAnim.Play("Gun-Shoot-Forward");
 			}
 			else
 			{
@@ -1470,6 +1493,7 @@ public class Gun : MonoBehaviour
 		if (!this.meshRenderer.enabled)
 		{
 			bool flag = false;
+			bool flag2 = false;
 			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 			{
 				if (!this.didSetArm2SpriteSpecial)
@@ -1482,12 +1506,20 @@ public class Gun : MonoBehaviour
 					this.arm2Sprite.color = Color.white;
 				}
 			}
-			if (myGun.invItemName == "WaterCannon" || myGun.invItemName == "LaserGun")
+			if (myGun.invItemName == "WaterCannon")
 			{
 				this.meshRenderer.enabled = true;
 				this.meshRendererArm1.enabled = false;
 				this.meshRendererArm2.enabled = true;
 				flag = true;
+				this.usingSpecialGun = true;
+			}
+			else if (myGun.invItemName == "LaserGun")
+			{
+				this.meshRenderer.enabled = true;
+				this.meshRendererArm1.enabled = false;
+				this.meshRendererArm2.enabled = true;
+				flag2 = true;
 				this.usingSpecialGun = true;
 			}
 			else
@@ -1499,13 +1531,13 @@ public class Gun : MonoBehaviour
 			this.gunAnim.enabled = true;
 			this.gunContainerAnim.enabled = true;
 			Color32 color = this.agent.agentHitboxScript.arm1.color;
-			if (!flag)
+			if (!flag && !flag2)
 			{
 				this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, 0);
 			}
 			color = this.agent.agentHitboxScript.arm2.color;
 			this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, 0);
-			if (flag)
+			if (flag || flag2)
 			{
 				this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName("Clear"));
 			}
@@ -1575,7 +1607,6 @@ public class Gun : MonoBehaviour
 			vector = new Vector2(-vector.x, -vector.y);
 		}
 		float num4 = Mathf.Atan2(vector.x, vector.y);
-		Debug.LogError(string.Concat(new object[] { "EG: ", vector.magnitude, " - ", num }));
 		if (vector.magnitude >= num)
 		{
 			return -num4 * 57.29578f + 90f;
@@ -1778,7 +1809,7 @@ public class Gun : MonoBehaviour
 				{
 					if (this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount == 0 && this.agent.agentInvDatabase.equippedSpecialAbility.weaponCode == weaponType.WeaponProjectile)
 					{
-						this.gc.audioHandler.Play(this.agent, "CantDo");
+						this.gc.audioHandler.Play(this.agent, "LaserGunFireEmpty");
 					}
 					else
 					{
@@ -1796,7 +1827,10 @@ public class Gun : MonoBehaviour
 					if (this.holdingAttackSpecial)
 					{
 						this.holdingAttackSpecial = false;
-						this.HideGun();
+						if (this.mostRecentGunUsed != "LaserGun")
+						{
+							this.HideGun();
+						}
 					}
 				}
 				else if (this.agent.agentInvDatabase.equippedSpecialAbility.rapidFire && this.holdingAttackSpecial && !this.mainGUI.showingTarget && this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount > 0 && this.gc.playerControl.keyCheckHeld(buttonType.SpecialAbility, this.agent))
@@ -1833,7 +1867,7 @@ public class Gun : MonoBehaviour
 				flag = false;
 			}
 		}
-		if (this.gc.multiplayerMode && !this.agent.localPlayer && this.visibleTime < 3.94f && this.gunAnim.enabled && this.usingSpecialGun)
+		if (this.gc.multiplayerMode && !this.agent.localPlayer && this.visibleTime < 3.94f && this.gunAnim.enabled && this.usingSpecialGun && this.mostRecentGunUsed != "LaserGun")
 		{
 			this.HideGun();
 		}

@@ -44,7 +44,9 @@ namespace Google2u
 			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "NEEDSTRANSLATION", "BlockDebuffs", "Revenue", "OweCops1", "OweCops2", "MustPayCops",
 			"Shakedowner", "Shakedowner2", "Mugger", "Mugger2", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
 			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bodyguard", "RollerSkates", "DeliverPackage", "OwnersNotHostile", "CantAttack", "BigCollider", "OilRestoresHealth",
-			"CantTeleport", "MindControlled"
+			"CantTeleport", "MindControlled", "CopsDontCare", "StompLessDamage", "StompDamagesAgents", "BiggerStompRadius", "MusicianTakesLessHealth", "MoreMoneyFromDeliveries", "MoreTimeForDeliveries", "LowerCostRemoteBombs",
+			"BigRemoteBombExplosions", "NPCsDontNoticeRemoteBombs", "LaserMorePowerful", "LaserGunChargesFaster", "OilRestoresMoreHealth", "BiggerMindControlRadius", "MindControlledDamageMore", "MindControlledResistDamage", "MindControlledWalkThroughWalls", "MechHateTrait",
+			"CopsDontCare_Chinese", "teststatuseffect"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -478,7 +480,27 @@ namespace Google2u
 			BigCollider,
 			OilRestoresHealth,
 			CantTeleport,
-			MindControlled
+			MindControlled,
+			CopsDontCare,
+			StompLessDamage,
+			StompDamagesAgents,
+			BiggerStompRadius,
+			MusicianTakesLessHealth,
+			MoreMoneyFromDeliveries,
+			MoreTimeForDeliveries,
+			LowerCostRemoteBombs,
+			BigRemoteBombExplosions,
+			NPCsDontNoticeRemoteBombs,
+			LaserMorePowerful,
+			LaserGunChargesFaster,
+			OilRestoresMoreHealth,
+			BiggerMindControlRadius,
+			MindControlledDamageMore,
+			MindControlledResistDamage,
+			MindControlledWalkThroughWalls,
+			MechHateTrait,
+			CopsDontCare_Chinese,
+			teststatuseffect
 		}
 	}
 }

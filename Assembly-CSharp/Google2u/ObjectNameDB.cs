@@ -42,7 +42,7 @@ namespace Google2u
 			"BarMoodLight", "DanceFloorLight", "CasinoLight", "ShadyInteriorLight", "ShadyInteriorLightLevel3", "HomeLightVaried", "PrisonLight", "ArenaLight", "PoliceStationLight", "CaveLight",
 			"MilitaryOutpostLight", "DefaultLight", "RedLight", "WhiteLight", "PinkLight", "PinkWhiteLight", "BlueLight", "PurpleLight", "CyanLight", "GreenLight",
 			"CyanGreenLight", "LabLight", "HomeLight", "KitchenLight", "OfficeLight", "HospitalLight", "BankLight", "GraveyardLight", "FarmLight", "PoolLight",
-			"ZooLight", "PrivateClubLight", "LightBlueLight", "FireStationLight", "ArenaRingLight", "LakeLight", "MallLight", "TVStationLight"
+			"ZooLight", "PrivateClubLight", "LightBlueLight", "FireStationLight", "ArenaRingLight", "LakeLight", "MallLight", "TVStationLight", "testobject"
 		};
 
 		public List<ObjectNameDBRow> Rows = new List<ObjectNameDBRow>();
@@ -462,7 +462,8 @@ namespace Google2u
 			ArenaRingLight,
 			LakeLight,
 			MallLight,
-			TVStationLight
+			TVStationLight,
+			testobject
 		}
 	}
 }

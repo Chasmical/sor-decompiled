@@ -900,11 +900,25 @@ public class Bullet : PlayfieldObject
 			this.speed = 17;
 			break;
 		case bulletStatus.Laser:
+		{
 			this.bulletSprite.SetSprite(this.laserID);
 			this.meshRenderer.enabled = true;
-			this.damage = 4;
+			bool flag = false;
+			if (this.agent != null && (this.agent.statusEffects.hasTrait("LaserMorePowerful") || this.agent.oma.superSpecialAbility))
+			{
+				flag = true;
+			}
+			if (flag)
+			{
+				this.damage = 6;
+			}
+			else
+			{
+				this.damage = 4;
+			}
 			this.speed = 20;
 			break;
+		}
 		}
 	}
 

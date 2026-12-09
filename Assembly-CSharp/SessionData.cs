@@ -73,6 +73,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] upperCrusty;
 
+	public bool[] aboveTheLaw;
+
 	public bool[] enslavedByPlayer;
 
 	public bool[] mutinous;
@@ -328,6 +330,7 @@ public class SessionData : MonoBehaviour
 			this.confused = new bool[30];
 			this.diminutive = new bool[30];
 			this.upperCrusty = new bool[30];
+			this.aboveTheLaw = new bool[30];
 			this.enslavedByPlayer = new bool[30];
 			this.mutinous = new bool[30];
 			this.preventsMindControl = new bool[30];
@@ -546,7 +549,7 @@ public class SessionData : MonoBehaviour
 					{
 						flag = true;
 					}
-					if ((agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel"))) || agent2.oma.bodyGuarded)
+					if ((agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel"))) || (agent2.oma.bodyGuarded && agent2.employer == agent))
 					{
 						if (agent2.oma.bodyGuarded && agent2.health <= 0f)
 						{
@@ -566,6 +569,22 @@ public class SessionData : MonoBehaviour
 			catch
 			{
 				Debug.LogError("Error storing agent employees: " + agent);
+			}
+		}
+		bool flag2 = false;
+		int num3 = 0;
+		while (!flag2 && num3 < 50)
+		{
+			flag2 = true;
+			num3++;
+			for (int l = 0; l < agent.statusEffects.StatusEffectList.Count; l++)
+			{
+				if (!agent.statusEffects.StatusEffectList[l].keepBetweenLevels)
+				{
+					agent.statusEffects.RemoveStatusEffect(agent.statusEffects.StatusEffectList[l].statusEffectName, false);
+					flag2 = false;
+					break;
+				}
 			}
 		}
 		this.filled[playerNum] = true;
@@ -709,6 +728,13 @@ public class SessionData : MonoBehaviour
 		{
 		}
 		this.upperCrusty[playerNum] = agent.upperCrusty;
+		try
+		{
+			this.aboveTheLaw[playerNum] = agent.aboveTheLaw;
+		}
+		catch
+		{
+		}
 		this.enslavedByPlayer[playerNum] = agent.enslavedByPlayer;
 		this.mutinous[playerNum] = agent.mutinous;
 		try
@@ -805,16 +831,16 @@ public class SessionData : MonoBehaviour
 		this.traitList[playerNum].Clear();
 		if (agent.statusEffects.StatusEffectList != null)
 		{
-			for (int l = 0; l < agent.statusEffects.StatusEffectList.Count; l++)
+			for (int m = 0; m < agent.statusEffects.StatusEffectList.Count; m++)
 			{
-				this.statusEffectList[playerNum].Add(agent.statusEffects.StatusEffectList[l]);
+				this.statusEffectList[playerNum].Add(agent.statusEffects.StatusEffectList[m]);
 			}
 		}
 		if (agent.statusEffects.TraitList != null)
 		{
-			for (int m = 0; m < agent.statusEffects.TraitList.Count; m++)
+			for (int n = 0; n < agent.statusEffects.TraitList.Count; n++)
 			{
-				this.traitList[playerNum].Add(agent.statusEffects.TraitList[m]);
+				this.traitList[playerNum].Add(agent.statusEffects.TraitList[n]);
 			}
 		}
 		if (isLevelEnd)
@@ -837,9 +863,9 @@ public class SessionData : MonoBehaviour
 		this.invItemList[playerNum] = new List<InvItem>();
 		if (agent.inventory.InvItemList != null)
 		{
-			for (int n = 0; n < agent.inventory.InvItemList.Count; n++)
+			for (int num4 = 0; num4 < agent.inventory.InvItemList.Count; num4++)
 			{
-				this.invItemList[playerNum].Add(agent.inventory.InvItemList[n]);
+				this.invItemList[playerNum].Add(agent.inventory.InvItemList[num4]);
 			}
 		}
 		this.equippedWeapon[playerNum] = agent.inventory.equippedWeapon;
@@ -871,13 +897,13 @@ public class SessionData : MonoBehaviour
 		if (isLevelEnd)
 		{
 			List<InvItem> list = new List<InvItem>();
-			for (int num3 = 0; num3 < this.invItemList[playerNum].Count; num3++)
+			for (int num5 = 0; num5 < this.invItemList[playerNum].Count; num5++)
 			{
-				InvItem invItem2 = this.invItemList[playerNum][num3];
+				InvItem invItem2 = this.invItemList[playerNum][num5];
 				if (invItem2.destroyAtLevelEnd || invItem2.questItem)
 				{
 					agent.inventory.DestroyItem(invItem2);
-					this.invItemList[playerNum][num3] = new InvItem();
+					this.invItemList[playerNum][num5] = new InvItem();
 				}
 			}
 			gameController = null;
@@ -1765,6 +1791,10 @@ public class SessionData : MonoBehaviour
 				try
 				{
 					myAgent.oma.bodyGuarded = this.bodyGuarded[playerNum];
+					if (myAgent.oma.bodyGuarded)
+					{
+						myAgent.SpawnNewMapMarker();
+					}
 				}
 				catch
 				{
@@ -1796,6 +1826,13 @@ public class SessionData : MonoBehaviour
 				try
 				{
 					myAgent.upperCrusty = this.upperCrusty[playerNum];
+				}
+				catch
+				{
+				}
+				try
+				{
+					myAgent.aboveTheLaw = this.aboveTheLaw[playerNum];
 				}
 				catch
 				{
@@ -2411,6 +2448,13 @@ public class SessionData : MonoBehaviour
 		this.confused[i] = false;
 		this.diminutive[i] = false;
 		this.upperCrusty[i] = false;
+		try
+		{
+			this.aboveTheLaw[i] = false;
+		}
+		catch
+		{
+		}
 		this.enslavedByPlayer[i] = false;
 		this.mutinous[i] = false;
 		try

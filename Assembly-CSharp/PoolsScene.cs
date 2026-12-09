@@ -2322,6 +2322,11 @@ public class PoolsScene : MonoBehaviour
 			myObjectReal.objectMultObject.networkIdentity.RebuildObservers(true);
 			myObjectReal.objectMultObject.clearObservers = false;
 		}
+		if (myObjectReal.pathingHelper != null)
+		{
+			myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
 		if (!this.gc.levelTransitioning)
 		{
 			myObjectReal.tr.position = new Vector3(-100f, -100f, myObjectReal.tr.position.z);

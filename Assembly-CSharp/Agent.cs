@@ -3494,7 +3494,7 @@ public class Agent : PlayfieldObject
 					this.inventory.AddItemPlayerStart("BodyguardTether", 0);
 					this.inventory.AddItemPlayerStart("BloodTransfusionKit", 0);
 				}
-				if ((this.statusEffects.hasTrait("Shakedowner") || this.statusEffects.hasTrait("Shakedowner2")) && !this.isDummy && !this.shapeShifter && this.isPlayer != 0)
+				if ((this.statusEffects.hasTrait("Shakedowner") || this.statusEffects.hasTrait("Shakedowner2")) && !this.isDummy && !this.possessing && !this.wasPossessing && this.isPlayer != 0)
 				{
 					this.statusEffects.AddStatusEffect("Revenue", false, true);
 				}
@@ -3947,6 +3947,10 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(1);
 				this.SetSpeed(0);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
 				this.statusEffects.AddTrait("RollerSkates");
 				this.statusEffects.AddTrait("DontTriggerFloorHazards");
 				this.inventory.AddItemPlayerStart("DeliveryApp", 0);
@@ -3974,6 +3978,10 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("ExplosiveStimulator", 0);
 				this.inventory.AddItemPlayerStart("OilContainer", 0);
 				this.inventory.AddItemPlayerStart("HardHat", 0);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 1;
+				this.modVigilant = 0;
 				this.agentHitboxScript.legsColor = this.legsColorLightBrown;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Trade");
@@ -4190,6 +4198,10 @@ public class Agent : PlayfieldObject
 				{
 					this.statusEffects.AddTrait("OwnersNotHostile");
 					this.statusEffects.AddTrait("HardToSeeFromDistance");
+					if (this.oma.superSpecialAbility)
+					{
+						this.hardToSeeFromDistance = 2.5f;
+					}
 				}
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
@@ -4219,6 +4231,10 @@ public class Agent : PlayfieldObject
 				{
 					this.statusEffects.AddTrait("OwnersNotHostile");
 					this.statusEffects.AddTrait("HardToSeeFromDistance");
+					if (this.oma.superSpecialAbility)
+					{
+						this.hardToSeeFromDistance = 2.5f;
+					}
 				}
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
@@ -4426,8 +4442,9 @@ public class Agent : PlayfieldObject
 				}
 				this.statusEffects.AddTrait("OilRestoresHealth");
 				this.statusEffects.AddTrait("BigCollider");
-				this.statusEffects.AddTrait("CantTeleport");
+				this.statusEffects.AddTrait("MechHateTrait");
 				this.statusEffects.AddTrait("CopsDontCare");
+				this.statusEffects.AddTrait("CantTeleport");
 				this.statusEffects.AddTrait("KnockbackLess");
 				this.statusEffects.AddTrait("Loud");
 				this.modMeleeSkill = 2;
@@ -4567,7 +4584,7 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "RobotPlayer")
 			{
-				this.SetStrength(1);
+				this.SetStrength(2);
 				this.SetEndurance(2);
 				this.SetAccuracy(2);
 				this.SetSpeed(2);
@@ -6285,7 +6302,7 @@ public class Agent : PlayfieldObject
 		{
 			num *= 0.666f;
 		}
-		if (this.statusEffects.hasStatusEffect("Fast"))
+		if (this.statusEffects.hasStatusEffect("Fast") && !this.statusEffects.hasTrait("BigCollider"))
 		{
 			if (this.statusEffects.hasTrait("RollerSkates") || this.statusEffects.hasTrait("RollerSkates2"))
 			{
@@ -6304,7 +6321,7 @@ public class Agent : PlayfieldObject
 		{
 			num /= 1.25f;
 		}
-		if (this.statusEffects.hasTrait("FastWhenHealthLow") && (!this.ghost || this.health > 0f))
+		if (this.statusEffects.hasTrait("FastWhenHealthLow") && (!this.ghost || this.health > 0f) && !this.statusEffects.hasTrait("BigCollider"))
 		{
 			int num2 = (int)(this.healthMax / 4f);
 			if (this.health <= (float)num2)
@@ -6314,7 +6331,7 @@ public class Agent : PlayfieldObject
 				num += num3;
 			}
 		}
-		else if (this.statusEffects.hasTrait("FastWhenHealthLow2") && (!this.ghost || this.health > 0f))
+		else if (this.statusEffects.hasTrait("FastWhenHealthLow2") && (!this.ghost || this.health > 0f) && !this.statusEffects.hasTrait("BigCollider"))
 		{
 			int num4 = (int)(this.healthMax / 2f);
 			if (this.health <= (float)num4)
@@ -8217,6 +8234,10 @@ public class Agent : PlayfieldObject
 		this.fellInHole = false;
 		this.fellInHoleLocal = false;
 		this.overWall = false;
+		if (this.gc.tileInfo.GetTileData(this.tr.position).water)
+		{
+			this.agentHitboxScript.EnterWater(false);
+		}
 	}
 
 	private IEnumerator Teleport2(Vector3 pos)
@@ -8436,7 +8457,7 @@ public class Agent : PlayfieldObject
 	public string CanTeleport(bool sayDialogue)
 	{
 		string text = "Yes";
-		if (this.statusEffects.hasTrait("CantTeleport"))
+		if (this.statusEffects.hasTrait("CantTeleport") && !this.oma.superSpecialAbility)
 		{
 			text = "CantTeleportTrait";
 		}
@@ -11295,13 +11316,13 @@ public class Agent : PlayfieldObject
 				if (this.bodyguardedWantsRevenge)
 				{
 					this.bodyguardedNeedTime = -1f;
-					this.bodyguardedAnnoyThresholdTime = -10f;
+					this.bodyguardedAnnoyThresholdTime = (float)global::UnityEngine.Random.Range(-10, -15);
 				}
 				else
 				{
 					this.bodyguardedFilledNeed = true;
 					this.bodyguardedNeed = string.Empty;
-					this.bodyguardedNeedTime = 10f;
+					this.bodyguardedNeedTime = (float)global::UnityEngine.Random.Range(30, 75);
 				}
 			}
 			else if (this.bodyguardedNeedTime > 0f)
@@ -11364,7 +11385,7 @@ public class Agent : PlayfieldObject
 							for (int l = 0; l < this.gc.agentList.Count; l++)
 							{
 								Agent agent3 = this.gc.agentList[l];
-								if (agent3.agentName == text2 && !agent3.dead)
+								if (agent3.agentName == text2 && !agent3.dead && agent3.prisoner == 0 && agent3.startingChunkRealDescription != "DeportationCenter")
 								{
 									relStatus relCode2 = this.relationships.GetRelCode(agent3);
 									relStatus relCode3 = this.employer.relationships.GetRelCode(agent3);
@@ -11387,7 +11408,7 @@ public class Agent : PlayfieldObject
 						this.SayDialogue("BodyguardedNeed" + this.bodyguardedNeed);
 						this.gc.audioHandler.Play(this, "AgentAnnoyed");
 						this.bodyguardedFilledNeed = false;
-						this.bodyguardedAnnoyThresholdTime = -10f;
+						this.bodyguardedAnnoyThresholdTime = (float)global::UnityEngine.Random.Range(-45, -60);
 					}
 				}
 			}
@@ -11457,13 +11478,18 @@ public class Agent : PlayfieldObject
 					for (int n = 0; n < this.gc.agentList.Count; n++)
 					{
 						Agent agent5 = this.gc.agentList[n];
-						if (agent5.agentName == text4 && !agent5.dead)
+						if (agent5.agentName == text4 && !agent5.dead && agent5.prisoner == 0 && agent5.startingChunkRealDescription != "DeportationCenter")
 						{
-							float num7 = Vector2.Distance(this.tr.position, agent5.tr.position);
-							if (num7 < num6)
+							relStatus relCode4 = this.relationships.GetRelCode(agent5);
+							relStatus relCode5 = this.employer.relationships.GetRelCode(agent5);
+							if (relCode4 != relStatus.Annoyed && relCode4 != relStatus.Hostile && relCode5 != relStatus.Annoyed && relCode5 != relStatus.Hostile)
 							{
-								num6 = num7;
-								agent4 = agent5;
+								float num7 = Vector2.Distance(this.tr.position, agent5.tr.position);
+								if (num7 < num6)
+								{
+									num6 = num7;
+									agent4 = agent5;
+								}
 							}
 						}
 					}
@@ -11487,6 +11513,10 @@ public class Agent : PlayfieldObject
 						this.assignedAgent = agent4.playfieldObjectAgent;
 						this.bodyguardedFilledNeed = true;
 						this.bodyguardedNeed = string.Empty;
+						if (agent4.oma.modProtectsProperty > 0)
+						{
+							this.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(agent4, this);
+						}
 					}
 				}
 				if (!this.bodyguardedFilledNeed)
@@ -12161,7 +12191,14 @@ public class Agent : PlayfieldObject
 			{
 				if (!this.ghost || this.isPlayer == 0)
 				{
-					this.agentHitboxScript.EnterWater();
+					if (this.teleporting)
+					{
+						this.agentHitboxScript.EnterWater(false);
+					}
+					else
+					{
+						this.agentHitboxScript.EnterWater();
+					}
 				}
 				this.SetOverHole(true);
 			}

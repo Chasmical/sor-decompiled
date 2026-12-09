@@ -4315,7 +4315,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (this.gc.customLevel)
 				{
-					this.hasLakes = this.customLevel.levelFeatures.Contains("AlarmButton");
+					hasAlarmButtons = this.customLevel.levelFeatures.Contains("AlarmButton");
 				}
 				if (hasAlarmButtons)
 				{
@@ -7794,6 +7794,11 @@ public class LoadLevel : MonoBehaviour
 				string unlockName = unlock.unlockName;
 				switch (unlockName)
 				{
+				case "Alien":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46.08f, 52.83f, 0f), null, unlock.unlockName);
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 270;
+					break;
 				case "Assassin":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(45.904f, 61.597f, 0f), null, unlock.unlockName);
 					agent2.SetDefaultGoal("Guard");
@@ -7813,16 +7818,14 @@ public class LoadLevel : MonoBehaviour
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 52.72f, 0f), null, unlock.unlockName);
 					agent2.SetDefaultGoal("Guard");
 					agent2.startingAngle = 0;
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 53.72f, 0f), null, "Musician");
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 270;
 					break;
 				case "Businessman":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.465f, 61.24f, 0f), null, unlock.unlockName);
 					agent2.SetDefaultGoal("Guard");
 					agent2.startingAngle = 270;
-					break;
-				case "Firefighter":
-					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 60.23f, 0f), null, unlock.unlockName);
-					agent2.SetDefaultGoal("Guard");
-					agent2.startingAngle = 180;
 					break;
 				case "Cannibal":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(41.8f, 47.1f, 0f), null, unlock.unlockName);
@@ -7839,6 +7842,21 @@ public class LoadLevel : MonoBehaviour
 					agent2.SetDefaultGoal("Guard");
 					agent2.startingAngle = 315;
 					break;
+				case "Courier":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 52.24f, 0f), null, unlock.unlockName);
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 270;
+					break;
+				case "Demolitionist":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 54.76f, 0f), null, unlock.unlockName);
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 270;
+					break;
+				case "Firefighter":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 60.23f, 0f), null, unlock.unlockName);
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 180;
+					break;
 				case "GangbangerB":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(57.6796f, 49.72499f, 0f), null, unlock.unlockName);
 					agent2.SetDefaultGoal("Guard");
@@ -7849,10 +7867,23 @@ public class LoadLevel : MonoBehaviour
 					agent2.SetDefaultGoal("Guard");
 					agent2.startingAngle = 270;
 					break;
+				case "Guard":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(64.96f, 60.23f, 0f), null, unlock.unlockName);
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 0;
+					break;
 				case "Mafia":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44.019f, 46f, 0f), null, unlock.unlockName);
 					agent2.SetDefaultGoal("Guard");
 					agent2.startingAngle = 270;
+					break;
+				case "MechPilot":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 48.66f, 0f), null, unlock.unlockName);
+					agent2.SetDefaultGoal("Guard");
+					agent2.startingAngle = 0;
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 49.7f, 0f), null, "MechEmpty");
+					agent2.startingAngle = 0;
+					agent2.interactable = false;
 					break;
 				case "RobotPlayer":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(42.32f, 50.61f, 0f), null, unlock.unlockName);
@@ -12694,43 +12725,46 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
-		for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+		if (this.gc.sessionDataBig.nextLevelType == "HomeBase")
 		{
-			if (this.gc.playerAgentList[k].mechFilled && this.gc.playerAgentList[k].localPlayer)
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
-				if (this.gc.playerAgentList[k].statusEffects.customShapeShifter)
+				if (this.gc.playerAgentList[k].mechFilled && this.gc.playerAgentList[k].localPlayer)
 				{
-					this.gc.playerAgentList[k].agentName = "Custom";
-				}
-				else
-				{
-					this.gc.playerAgentList[k].agentName = "MechPilot";
-				}
-				if (this.gc.playerAgentList[k].localPlayer)
-				{
-					Agent agent = this.gc.backupAgent1;
-					if (this.gc.playerAgentList[k].isPlayer == 2)
+					if (this.gc.playerAgentList[k].statusEffects.customShapeShifter)
 					{
-						agent = this.gc.backupAgent2;
+						this.gc.playerAgentList[k].agentName = "Custom";
 					}
-					else if (this.gc.playerAgentList[k].isPlayer == 3)
+					else
 					{
-						agent = this.gc.backupAgent3;
+						this.gc.playerAgentList[k].agentName = "MechPilot";
 					}
-					else if (this.gc.playerAgentList[k].isPlayer == 4)
+					if (this.gc.playerAgentList[k].localPlayer)
 					{
-						agent = this.gc.backupAgent4;
+						Agent agent = this.gc.backupAgent1;
+						if (this.gc.playerAgentList[k].isPlayer == 2)
+						{
+							agent = this.gc.backupAgent2;
+						}
+						else if (this.gc.playerAgentList[k].isPlayer == 3)
+						{
+							agent = this.gc.backupAgent3;
+						}
+						else if (this.gc.playerAgentList[k].isPlayer == 4)
+						{
+							agent = this.gc.backupAgent4;
+						}
+						this.gc.playerAgentList[k].agentHitboxScript.skinColorName = agent.agentHitboxScript.skinColorName;
+						this.gc.playerAgentList[k].agentHitboxScript.skinColor = agent.agentHitboxScript.skinColor;
 					}
-					this.gc.playerAgentList[k].agentHitboxScript.skinColorName = agent.agentHitboxScript.skinColorName;
-					this.gc.playerAgentList[k].agentHitboxScript.skinColor = agent.agentHitboxScript.skinColor;
+					else
+					{
+						this.gc.playerAgentList[k].agentHitboxScript.chooseSkinColor(this.gc.playerAgentList[k].agentName);
+					}
+					this.gc.sessionDataBig.skinColor[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColorName;
+					this.gc.sessionDataBig.skinColor32[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColor;
+					this.gc.sessionDataBig.newCharacter = this.gc.playerAgentList[k].agentName;
 				}
-				else
-				{
-					this.gc.playerAgentList[k].agentHitboxScript.chooseSkinColor(this.gc.playerAgentList[k].agentName);
-				}
-				this.gc.sessionDataBig.skinColor[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColorName;
-				this.gc.sessionDataBig.skinColor32[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColor;
-				this.gc.sessionDataBig.newCharacter = this.gc.playerAgentList[k].agentName;
 			}
 		}
 		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
@@ -13016,7 +13050,11 @@ public class LoadLevel : MonoBehaviour
 		{
 			try
 			{
-				if (this.gc.playerAgent.transforming)
+				if (this.gc.playerAgent.mechFilled)
+				{
+					this.gc.playerAgent.statusEffects.MechTransformBack(false);
+				}
+				else if (this.gc.playerAgent.transforming)
 				{
 					this.gc.playerAgent.statusEffects.WerewolfTransformBack(false);
 				}

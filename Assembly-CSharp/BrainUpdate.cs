@@ -555,20 +555,23 @@ public class BrainUpdate : MonoBehaviour
 							Goal goal = new Goal();
 							this.brain.Goals.Add(goal);
 						}
-						try
+						if (!this.gc.cinematic)
 						{
-							List<Agent> lastSawAgentList = this.gc.lastSawAgentList;
-							for (int m = 0; m < lastSawAgentList.Count; m++)
+							try
 							{
-								Agent agent5 = lastSawAgentList[m];
-								if (agent5.agentID != this.agent.agentID)
+								List<Agent> lastSawAgentList = this.gc.lastSawAgentList;
+								for (int m = 0; m < lastSawAgentList.Count; m++)
 								{
-									this.agent.relationships.LastSaw(agent5);
+									Agent agent5 = lastSawAgentList[m];
+									if (agent5.agentID != this.agent.agentID)
+									{
+										this.agent.relationships.LastSaw(agent5);
+									}
 								}
 							}
-						}
-						catch
-						{
+							catch
+							{
+							}
 						}
 						if (this.agent.losCheckAtIntervals && this.agent.isPlayer == 0)
 						{

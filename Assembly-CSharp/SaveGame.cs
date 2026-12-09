@@ -972,6 +972,13 @@ public class SaveGame : MonoBehaviour
 					saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
 					try
 					{
+						saveGameData.aboveTheLaw = this.gc.sessionData.aboveTheLaw;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.superSpecialAbility = this.gc.sessionData.superSpecialAbility;
 					}
 					catch
@@ -1606,6 +1613,13 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.upperCrusty = saveGameData.upperCrusty;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.aboveTheLaw = saveGameData.aboveTheLaw;
 				}
 				catch
 				{
@@ -2267,6 +2281,13 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.upperCrusty[playerColor] = saveGameData.upperCrusty[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.aboveTheLaw[playerColor] = saveGameData.aboveTheLaw[loadedPlayerColor];
 			}
 			catch
 			{

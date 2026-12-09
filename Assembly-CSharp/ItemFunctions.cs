@@ -894,6 +894,10 @@ public class ItemFunctions
 				int num26 = (int)(agent.healthMax - agent.health);
 				int num27 = (int)agent.health;
 				int invItemCount = item.invItemCount;
+				if (agent.statusEffects.hasTrait("OilRestoresMoreHealth") || agent.oma.superSpecialAbility)
+				{
+					num26 /= 2;
+				}
 				if (num26 <= 0)
 				{
 					agent.SayDialogue("HealthFullCantUseItem");
@@ -903,7 +907,14 @@ public class ItemFunctions
 				{
 					if (num26 >= invItemCount)
 					{
-						agent.statusEffects.ChangeHealth((float)invItemCount);
+						if (agent.statusEffects.hasTrait("OilRestoresMoreHealth") || agent.oma.superSpecialAbility)
+						{
+							agent.statusEffects.ChangeHealth((float)(invItemCount * 2));
+						}
+						else
+						{
+							agent.statusEffects.ChangeHealth((float)invItemCount);
+						}
 						item.invItemCount = 0;
 					}
 					else if (num26 < invItemCount)
@@ -1543,8 +1554,11 @@ public class ItemFunctions
 					Item item6 = agent.inventory.DropItemAmount(item, 1, true);
 					if (this.gc.serverPlayer)
 					{
-						this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
-						this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+						if (!agent.statusEffects.hasTrait("NPCsDontNoticeRemoteBombs") && (!agent.oma.superSpecialAbility || !(agent.agentName == "Demolitionist")))
+						{
+							this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
+							this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+						}
 					}
 					else
 					{

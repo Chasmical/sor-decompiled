@@ -1389,6 +1389,7 @@ public class InvItem : IComparable<InvItem>
 			this.notInLoadoutMachine = true;
 			this.cantDrop = true;
 			this.characterExclusive = true;
+			this.equipped = true;
 			break;
 		case "BodySwapper":
 			this.LoadItemSprite("BodySwapper");

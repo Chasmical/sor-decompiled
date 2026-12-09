@@ -235,11 +235,51 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 				"/4\n"
 			});
 		}
-		else
+		else if (this.agent.statusEffects.hasTrait("BigCollider"))
 		{
 			Text text4 = this.charText;
 			string text3 = text4.text;
 			text4.text = string.Concat(new object[]
+			{
+				text3,
+				"<color=yellow>- ",
+				this.gc.nameDB.GetName("Stats", "Interface"),
+				" - </color>\n",
+				text,
+				"\n",
+				this.gc.nameDB.GetName("Level", "Interface"),
+				" ",
+				num,
+				"\n",
+				this.gc.nameDB.GetName("SkillPoints", "Interface"),
+				": ",
+				num2,
+				"/",
+				num3,
+				"\n\n",
+				this.gc.nameDB.GetName("Endurance", "Interface"),
+				": ",
+				this.agent.enduranceStatMod + 1,
+				"/4\n",
+				this.gc.nameDB.GetName("Speed", "Interface"),
+				": ",
+				this.gc.nameDB.GetName("BigCollider", "StatusEffect"),
+				"\n",
+				this.gc.nameDB.GetName("Strength", "Interface"),
+				": ",
+				this.agent.strengthStatMod + 1,
+				"/4\n",
+				this.gc.nameDB.GetName("Accuracy", "Interface"),
+				": ",
+				this.agent.accuracyStatMod + 1,
+				"/4\n"
+			});
+		}
+		else
+		{
+			Text text5 = this.charText;
+			string text3 = text5.text;
+			text5.text = string.Concat(new object[]
 			{
 				text3,
 				"<color=yellow>- ",
@@ -279,13 +319,13 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		{
 			if (this.statusEffects.StatusEffectList.Count != 0)
 			{
-				Text text5 = this.charText;
-				text5.text = text5.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StatusEffects", "Interface") + " - </color>\n";
+				Text text6 = this.charText;
+				text6.text = text6.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StatusEffects", "Interface") + " - </color>\n";
 				foreach (StatusEffect statusEffect in this.statusEffects.StatusEffectList)
 				{
-					Text text6 = this.charText;
-					string text3 = text6.text;
-					text6.text = string.Concat(new string[]
+					Text text7 = this.charText;
+					string text3 = text7.text;
+					text7.text = string.Concat(new string[]
 					{
 						text3,
 						"<color=cyan>",
@@ -298,31 +338,31 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (this.agent.oma.superSpecialAbility && this.agent.agentName != "Custom")
 			{
-				string text7 = this.agent.agentName;
+				string text8 = this.agent.agentName;
 				if (this.agent.agentName == "Cop2")
 				{
-					text7 = "Cop";
+					text8 = "Cop";
 				}
 				else if (this.agent.agentName == "Guard2")
 				{
-					text7 = "Guard";
+					text8 = "Guard";
 				}
 				else if (this.agent.agentName == "UpperCruster")
 				{
-					text7 = "Hobo";
+					text8 = "Hobo";
 				}
-				Text text8 = this.charText;
-				text8.text = text8.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SuperSpecialAbilityAllcaps", "Interface") + " - </color>\n";
 				Text text9 = this.charText;
-				text9.text = text9.text + "<color=white>" + this.gc.nameDB.GetName("BQC_" + text7, "Unlock") + "</color>\n";
+				text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SuperSpecialAbilityAllcaps", "Interface") + " - </color>\n";
+				Text text10 = this.charText;
+				text10.text = text10.text + "<color=white>" + this.gc.nameDB.GetName("BQC_" + text8, "Unlock") + "</color>\n";
 			}
 			if (this.agent.inventory.equippedSpecialAbility != null)
 			{
-				Text text10 = this.charText;
-				text10.text = text10.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
 				Text text11 = this.charText;
-				string text3 = text11.text;
-				text11.text = string.Concat(new string[]
+				text11.text = text11.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
+				Text text12 = this.charText;
+				string text3 = text12.text;
+				text12.text = string.Concat(new string[]
 				{
 					text3,
 					"<color=cyan>",
@@ -343,8 +383,8 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (flag)
 			{
-				Text text12 = this.charText;
-				text12.text = text12.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("ExtraTraits", "Interface") + " - </color>\n";
+				Text text13 = this.charText;
+				text13.text = text13.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("ExtraTraits", "Interface") + " - </color>\n";
 				foreach (Trait trait2 in this.statusEffects.TraitList)
 				{
 					bool flag2 = false;
@@ -358,9 +398,9 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					}
 					if (!flag2)
 					{
-						Text text13 = this.charText;
-						string text3 = text13.text;
-						text13.text = string.Concat(new string[]
+						Text text14 = this.charText;
+						string text3 = text14.text;
+						text14.text = string.Concat(new string[]
 						{
 							text3,
 							"<color=cyan>",
@@ -374,8 +414,8 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (!this.agent.possessing && !this.agent.transforming)
 			{
-				Text text14 = this.charText;
-				text14.text = text14.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingTraits", "Interface") + " - </color>\n";
+				Text text15 = this.charText;
+				text15.text = text15.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingTraits", "Interface") + " - </color>\n";
 				foreach (Trait trait3 in this.statusEffects.TraitList)
 				{
 					bool flag3 = false;
@@ -390,9 +430,9 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					}
 					if (!flag3)
 					{
-						Text text15 = this.charText;
-						string text3 = text15.text;
-						text15.text = string.Concat(new string[]
+						Text text16 = this.charText;
+						string text3 = text16.text;
+						text16.text = string.Concat(new string[]
 						{
 							text3,
 							"<color=cyan>",

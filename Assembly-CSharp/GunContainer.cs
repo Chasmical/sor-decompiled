@@ -13,7 +13,14 @@ public class GunContainer : MonoBehaviour
 	public void stopShootAnim()
 	{
 		this.gun.shootAnimPlaying = false;
-		this.gun.gunContainerAnim.Play("GunContainerNoAnim");
+		if (this.gun.mostRecentGunUsed == "LaserGun")
+		{
+			this.gun.gunContainerAnim.Play("GunContainerNoAnimForward");
+		}
+		else
+		{
+			this.gun.gunContainerAnim.Play("GunContainerNoAnim");
+		}
 		this.gun.firstShotCompleted = false;
 	}
 }

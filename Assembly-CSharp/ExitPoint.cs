@@ -167,6 +167,10 @@ public class ExitPoint : ObjectReal
 							myAgent.objectMult.SpecialAbility("MechTransformBackStartExit", null);
 						}
 					}
+					else if (myAgent.agentName == "MechPilot")
+					{
+						myAgent.objectMult.MechDisappear();
+					}
 					myAgent.relationships.StopAgentsUnderMindControl();
 					myAgent.mainGUI.HideEverything();
 					myAgent.statusEffects.RechargeSpecialAbilityImmediate();

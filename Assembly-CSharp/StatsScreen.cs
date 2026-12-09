@@ -384,34 +384,37 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			{
 				this.agent.finishedBigQuestRun = true;
 				this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
-				if (!this.gc.challenges.Contains("Sandbox") && !this.gc.unlocks.CharactersExceed())
+				if (!this.gc.customCampaign)
 				{
-					this.gc.unlocks.DoUnlock(this.agent.bigQuest + "_BQ", "BigQuest");
-					this.gc.unlocks.DoUnlock("CompleteAnyBigQuest", "Extra");
-					base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.bigQuest + "_BQ", this.agent));
-				}
-				this.agent.oma.superSpecialAbility = true;
-				if (!this.gc.serverPlayer)
-				{
-					this.agent.objectMult.CallCmdBecomeSuperSpecial();
-				}
-				if (this.agent.agentName == "Cop")
-				{
-					this.agent.agentName = "Cop2";
-					this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
-				}
-				else if (this.agent.agentName == "Guard")
-				{
-					this.agent.agentName = "Guard2";
-				}
-				else if (this.agent.agentName == "Hobo")
-				{
-					this.agent.agentName = "UpperCruster";
-				}
-				this.gc.sessionData.agentsCompletedBigQuest.Add(this.agent.isPlayer);
-				if (this.agent.health > 0f)
-				{
-					this.agent.skillPoints.AddPoints("BigQuestBonusGame");
+					if (!this.gc.challenges.Contains("Sandbox") && !this.gc.unlocks.CharactersExceed())
+					{
+						this.gc.unlocks.DoUnlock(this.agent.bigQuest + "_BQ", "BigQuest");
+						this.gc.unlocks.DoUnlock("CompleteAnyBigQuest", "Extra");
+						base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.bigQuest + "_BQ", this.agent));
+					}
+					this.agent.oma.superSpecialAbility = true;
+					if (!this.gc.serverPlayer)
+					{
+						this.agent.objectMult.CallCmdBecomeSuperSpecial();
+					}
+					if (this.agent.agentName == "Cop")
+					{
+						this.agent.agentName = "Cop2";
+						this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
+					}
+					else if (this.agent.agentName == "Guard")
+					{
+						this.agent.agentName = "Guard2";
+					}
+					else if (this.agent.agentName == "Hobo")
+					{
+						this.agent.agentName = "UpperCruster";
+					}
+					this.gc.sessionData.agentsCompletedBigQuest.Add(this.agent.isPlayer);
+					if (this.agent.health > 0f)
+					{
+						this.agent.skillPoints.AddPoints("BigQuestBonusGame");
+					}
 				}
 			}
 		}

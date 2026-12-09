@@ -75,6 +75,10 @@ public class Unlock : IComparable<Unlock>
 
 	public List<string> leadingTraits = new List<string>();
 
+	public List<string> leadingItems = new List<string>();
+
+	public List<string> leadingBigQuests = new List<string>();
+
 	public List<string> prerequisites = new List<string>();
 
 	public List<string> cancellations = new List<string>();

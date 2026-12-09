@@ -31,7 +31,7 @@ namespace Google2u
 			"BodySwapper", "ExplosiveStimulator", "Fireworks", "WalkieTalkie", "MemoryEraser", "GrenadeWarp", "BloodBag", "RubberBulletsMod", "Antidote", "BooUrn",
 			"Revolver", "PoliceBaton_Chinese", "SlaveHelmet_Chinese", "SlaveHelmetRemote_Chinese", "Cigarettes_Chinese", "Syringe_Chinese", "CigaretteLighter_Chinese", "Cannibalize_Chinese", "Enslave_Chinese", "ZombieSpit_Chinese",
 			"NEEDSTRANSLATION", "PowerSap", "BodyguardTether", "BloodTransfusionKit", "Stomp", "DeliveryApp", "CourierPackage", "CourierPackageBroken", "MindControl", "BombMaker",
-			"BombTrigger", "RemoteBomb", "LaserGun", "MechTransform"
+			"BombTrigger", "RemoteBomb", "LaserGun", "MechTransform", "MechTransformItem", "testitem"
 		};
 
 		public List<ItemNameDBRow> Rows = new List<ItemNameDBRow>();
@@ -337,7 +337,9 @@ namespace Google2u
 			BombTrigger,
 			RemoteBomb,
 			LaserGun,
-			MechTransform
+			MechTransform,
+			MechTransformItem,
+			testitem
 		}
 	}
 }

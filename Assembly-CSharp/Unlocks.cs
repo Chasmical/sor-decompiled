@@ -1037,12 +1037,16 @@ public class Unlocks : MonoBehaviour
 					unlock2.categories.Clear();
 					unlock2.specialAbilities.Clear();
 					unlock2.leadingTraits.Clear();
+					unlock2.leadingItems.Clear();
+					unlock2.leadingBigQuests.Clear();
 				}
 				catch
 				{
 					unlock2.categories = new List<string>();
 					unlock2.specialAbilities = new List<string>();
 					unlock2.leadingTraits = new List<string>();
+					unlock2.leadingItems = new List<string>();
+					unlock2.leadingBigQuests = new List<string>();
 				}
 				unlock2.prerequisites.Clear();
 				unlock2.cancellations.Clear();
@@ -1643,6 +1647,7 @@ public class Unlocks : MonoBehaviour
 		if (this.gc.dcContent)
 		{
 			unlock8.cancellations.Add("RollerSkates");
+			unlock8.cancellations.Add("BigCollider");
 		}
 		unlock8.categories.Add("Defense");
 		unlock8.categories.Add("Movement");
@@ -2259,6 +2264,79 @@ public class Unlocks : MonoBehaviour
 			unlock8.categories.Add("Negative");
 			unlock8.categories.Add("Melee");
 			unlock8.categories.Add("Guns");
+			unlock7 = new Unlock("MechHateTrait", "Trait", true, 0, 0, num21);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("MechPilot");
+			unlock8.cancellations.Add("HatesCrepes");
+			unlock8.cancellations.Add("HatesBlahds");
+			unlock8.cancellations.Add("EveryoneHatesZombie");
+			unlock8.onlyInCharacterCreation = true;
+			unlock8.categories.Add("Negative");
+			unlock8.categories.Add("Social");
+			unlock7 = new Unlock("StompLessDamage", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("Stomp");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("StompDamagesAgents", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("Stomp");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("BiggerStompRadius", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("Stomp");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("MusicianTakesLessHealth", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.leadingTraits.Add("Bodyguard");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("MoreMoneyFromDeliveries", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.leadingBigQuests.Add("Courier");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("MoreTimeForDeliveries", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.leadingBigQuests.Add("Courier");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("LowerCostRemoteBombs", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.leadingItems.Add("RemoteBomb");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("BigRemoteBombExplosions", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.leadingItems.Add("RemoteBomb");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("NPCsDontNoticeRemoteBombs", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.leadingItems.Add("RemoteBomb");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("LaserMorePowerful", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("MechTransform");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("LaserGunChargesFaster", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("MechTransform");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("OilRestoresMoreHealth", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("MechTransform");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("BiggerMindControlRadius", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("MindControl");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("MindControlledDamageMore", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("MindControl");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("MindControlledResistDamage", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("MindControl");
+			unlock8.unavailable = true;
+			unlock7 = new Unlock("MindControlledWalkThroughWalls", "Trait", false, 0, 0, num13);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.specialAbilities.Add("MindControl");
+			unlock8.unavailable = true;
 		}
 		unlock7 = new Unlock("MapFilled", "Trait", true, 0, 0, num11);
 		unlock8 = this.AddUnlock(unlock7);
@@ -2288,12 +2366,20 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("GangbangerB");
 		unlock8.cancellations.Add("EveryoneHatesZombie");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("MechHateTrait");
+		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Social");
 		unlock7 = new Unlock("HatesBlahds", "Trait", true, 0, 0, num21);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.cancellations.Add("EveryoneHatesZombie");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("MechHateTrait");
+		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Social");
@@ -2649,6 +2735,7 @@ public class Unlocks : MonoBehaviour
 		if (this.gc.dcContent)
 		{
 			unlock8.cancellations.Add("OwnersNotHostile");
+			unlock8.cancellations.Add("MechHateTrait");
 		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");

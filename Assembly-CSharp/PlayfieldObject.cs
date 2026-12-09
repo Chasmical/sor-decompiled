@@ -2240,6 +2240,10 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				num /= 8f;
 			}
+			if (agent.oma.mindControlled && agent.mindControlAgent != null && (agent.mindControlAgent.statusEffects.hasTrait("MindControlledResistDamage") || (agent.mindControlAgent.oma.superSpecialAbility && agent.mindControlAgent.agentName == "Alien")))
+			{
+				num /= 1.5f;
+			}
 			if (flag2 && flag6)
 			{
 				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2.agentID != agent.agentID)
@@ -2310,6 +2314,10 @@ public class PlayfieldObject : MonoBehaviour
 							}
 						}
 					}
+				}
+				if (agent2.oma.mindControlled && agent2.mindControlAgent != null && (agent2.mindControlAgent.statusEffects.hasTrait("MindControlledDamageMore") || (agent2.mindControlAgent.oma.superSpecialAbility && agent2.mindControlAgent.agentName == "Alien")))
+				{
+					num *= 1.5f;
 				}
 			}
 			int num14 = 0;
@@ -2469,7 +2477,7 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			agent.justHitByAgent2 = agent2;
 			agent.lastHitByAgent = agent2;
-			if (!agent2.killerRobot && !agent.killerRobot && !agent2.statusEffects.hasTrait("CopsDontCare") && !agent.statusEffects.hasTrait("CopsDontCare"))
+			if (!agent2.killerRobot && !agent.killerRobot)
 			{
 				relStatus relCode3 = agent2.relationships.GetRelCode(agent);
 				if (damagerObject.isExplosion)
@@ -4355,7 +4363,21 @@ public class PlayfieldObject : MonoBehaviour
 			flag2 = true;
 			break;
 		case "BombMaker":
-			num *= 4f;
+			if (this.playfieldObjectAgent != null)
+			{
+				if (this.playfieldObjectAgent.statusEffects.hasTrait("LowerCostRemoteBombs") || (this.playfieldObjectAgent.oma.superSpecialAbility && this.playfieldObjectAgent.agentName == "Demolitionist"))
+				{
+					num *= 6f;
+				}
+				else
+				{
+					num *= 4f;
+				}
+			}
+			else
+			{
+				num *= 4f;
+			}
 			break;
 		case "BuyRound":
 			num *= 10f;

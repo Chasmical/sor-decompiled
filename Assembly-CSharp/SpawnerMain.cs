@@ -871,6 +871,10 @@ public class SpawnerMain : MonoBehaviour
 		component2.hasStartingChunkReal = false;
 		component2.npcFromPreviousLevel = fromPreviousLevel;
 		component2.SetTraversable("Normal");
+		if (spawnType == "WarZoneHero" || spawnType == "WarZoneOpponent")
+		{
+			component2.warZoneAgent = true;
+		}
 		component2.curQuest = null;
 		component2.questGiverQuest = null;
 		component2.questEnderQuest = null;
@@ -2652,6 +2656,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			explosion.agent = this.FindSourceAgent(sourceObject);
 		}
+		explosion.sourceObject = sourceObject;
 		explosion.explosionNetID = explosionNetID;
 		explosion.mustSpawnOnClients = mustSpawnOnClients;
 		if (hitMultPlayer)

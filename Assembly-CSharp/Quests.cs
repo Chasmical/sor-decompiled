@@ -5480,7 +5480,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
@@ -5508,37 +5508,57 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "MechPilot":
 					if (myObject.objectName == "Gangbanger" || myObject.objectName == "GangbangerB" || myObject.objectName == "Mafia" || myObject.objectName == "DrugDealer" || myObject.objectName == "Cannibal" || myObject.objectName == "Slavemaster" || myObject.objectName == "Thief" || myObject.objectName == "Vampire")
 					{
 						Agent agent4 = (Agent)myObject;
-						if (agent4.isPlayer == 0 && !agent4.hasOptionalQuest && !this.gc.loadCompleteReally)
+						if (agent4.isPlayer == 0 && !agent4.hasOptionalQuest && ((agent.localPlayer && !this.gc.loadCompleteReally) || (!agent.localPlayer && !agent4.warZoneAgent) || (agent.localPlayer && !this.gc.serverPlayer && myObject.isBigQuestObject)))
 						{
-							if (!this.bigQuestObjectList.Contains(myObject))
+							if (this.gc.serverPlayer)
 							{
-								this.bigQuestObjectList.Add(myObject);
-							}
-							if (!agent.localPlayer)
-							{
-								myObject.noBigQuestMarker = true;
-							}
-							myObject.isBigQuestObject = true;
-							myObject.bigQuestType = agent.bigQuest;
-							myObject.showBigQuestMarker = true;
-							myObject.bigQuestMarkerAlwaysSeen = true;
-							agent.oma.NetworkbigQuestTarget1 = "x";
-							for (int l = 0; l < this.gc.playerAgentList.Count; l++)
-							{
-								if (this.gc.playerAgentList[l].bigQuest == agent.bigQuest)
+								if (!this.bigQuestObjectList.Contains(myObject))
 								{
-									this.gc.playerAgentList[l].oma.NetworkbigQuestTarget1 = "x";
+									this.bigQuestObjectList.Add(myObject);
+								}
+								if (!agent.localPlayer)
+								{
+									myObject.noBigQuestMarker = true;
+								}
+								myObject.isBigQuestObject = true;
+								myObject.bigQuestType = agent.bigQuest;
+								bool flag = false;
+								for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+								{
+									if (this.gc.playerAgentList[l].bigQuest == "MechPilot" && this.gc.playerAgentList[l].localPlayer)
+									{
+										flag = true;
+										break;
+									}
+								}
+								if (flag)
+								{
+									myObject.showBigQuestMarker = true;
+									myObject.bigQuestMarkerAlwaysSeen = true;
+								}
+								if (this.gc.multiplayerMode)
+								{
+									Debug.Log("MULT " + myObject);
+									this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(myObject.objectNetID, "MechPilot");
+								}
+								agent.oma.NetworkbigQuestTarget1 = "x";
+								for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+								{
+									if (this.gc.playerAgentList[m].bigQuest == agent.bigQuest)
+									{
+										this.gc.playerAgentList[m].oma.NetworkbigQuestTarget1 = "x";
+									}
 								}
 							}
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
@@ -5558,18 +5578,18 @@ public class Quests : MonoBehaviour
 							agent.oma.NetworkbigQuestTarget1 = "x";
 							if (this.gc.serverPlayer && this.gc.multiplayerMode)
 							{
-								for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+								for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 								{
-									if (this.gc.playerAgentList[m].bigQuest == agent.bigQuest)
+									if (this.gc.playerAgentList[n].bigQuest == agent.bigQuest)
 									{
-										this.gc.playerAgentList[m].oma.NetworkbigQuestTarget1 = "x";
+										this.gc.playerAgentList[n].oma.NetworkbigQuestTarget1 = "x";
 									}
 								}
 							}
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
@@ -5588,11 +5608,11 @@ public class Quests : MonoBehaviour
 							myObject.bigQuestType = agent.bigQuest;
 							if (this.gc.serverPlayer && this.gc.multiplayerMode)
 							{
-								for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+								for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
 								{
-									if (this.gc.playerAgentList[n].bigQuest == agent.bigQuest)
+									if (this.gc.playerAgentList[num2].bigQuest == agent.bigQuest)
 									{
-										this.gc.playerAgentList[n].oma.NetworkbigQuestTarget1 = "x";
+										this.gc.playerAgentList[num2].oma.NetworkbigQuestTarget1 = "x";
 									}
 								}
 							}
@@ -5600,15 +5620,15 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Athlete":
 					if (agent.oma.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
 						List<string> list = new List<string>();
 						List<int> list2 = new List<int>();
-						for (int num2 = 0; num2 < this.gc.objectRealList.Count; num2++)
+						for (int num3 = 0; num3 < this.gc.objectRealList.Count; num3++)
 						{
-							ObjectReal objectReal2 = this.gc.objectRealList[num2];
+							ObjectReal objectReal2 = this.gc.objectRealList[num3];
 							if (objectReal2.breakForAthleteQuest && !objectReal2.hasOptionalQuest)
 							{
 								if (!list.Contains(objectReal2.objectName))
@@ -5618,13 +5638,13 @@ public class Quests : MonoBehaviour
 								}
 								else
 								{
-									for (int num3 = 0; num3 < list.Count; num3++)
+									for (int num4 = 0; num4 < list.Count; num4++)
 									{
-										if (list[num3] == objectReal2.objectName)
+										if (list[num4] == objectReal2.objectName)
 										{
 											int num;
 											List<int> list3;
-											(list3 = list2)[num = num3] = list3[num] + 1;
+											(list3 = list2)[num = num4] = list3[num] + 1;
 										}
 									}
 								}
@@ -5633,47 +5653,47 @@ public class Quests : MonoBehaviour
 						if (list.Count > 0)
 						{
 							global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
-							bool flag = false;
-							int num4 = 0;
+							bool flag2 = false;
+							int num5 = 0;
 							do
 							{
-								int num5 = global::UnityEngine.Random.Range(0, list.Count);
-								agent.oma.NetworkbigQuestTarget1 = list[num5];
-								if (list2[num5] >= 3 && list2[num5] <= 12)
+								int num6 = global::UnityEngine.Random.Range(0, list.Count);
+								agent.oma.NetworkbigQuestTarget1 = list[num6];
+								if (list2[num6] >= 3 && list2[num6] <= 12)
 								{
-									flag = true;
+									flag2 = true;
 								}
-								num4++;
+								num5++;
 							}
-							while (!flag && num4 < 100);
-							if (!flag)
+							while (!flag2 && num5 < 100);
+							if (!flag2)
 							{
-								num4 = 0;
+								num5 = 0;
 								do
 								{
-									int num6 = global::UnityEngine.Random.Range(0, list.Count);
-									agent.oma.NetworkbigQuestTarget1 = list[num6];
-									if (list2[num6] >= 2 && list2[num6] <= 16)
+									int num7 = global::UnityEngine.Random.Range(0, list.Count);
+									agent.oma.NetworkbigQuestTarget1 = list[num7];
+									if (list2[num7] >= 2 && list2[num7] <= 16)
 									{
-										flag = true;
+										flag2 = true;
 									}
-									num4++;
+									num5++;
 								}
-								while (!flag && num4 < 100);
-								if (!flag)
+								while (!flag2 && num5 < 100);
+								if (!flag2)
 								{
-									num4 = 0;
+									num5 = 0;
 									do
 									{
-										int num7 = global::UnityEngine.Random.Range(0, list.Count);
-										agent.oma.NetworkbigQuestTarget1 = list[num7];
-										if (list2[num7] >= 1)
+										int num8 = global::UnityEngine.Random.Range(0, list.Count);
+										agent.oma.NetworkbigQuestTarget1 = list[num8];
+										if (list2[num8] >= 1)
 										{
-											flag = true;
+											flag2 = true;
 										}
-										num4++;
+										num5++;
 									}
-									while (!flag && num4 < 100);
+									while (!flag2 && num5 < 100);
 								}
 							}
 						}
@@ -5694,39 +5714,11 @@ public class Quests : MonoBehaviour
 						Debug.Log("Jock Object: " + myObject);
 						return true;
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Soldier":
 					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && !myObject.hasOptionalQuest)
 					{
 						ObjectReal objectReal4 = (ObjectReal)myObject;
-						if (!this.bigQuestObjectList.Contains(myObject))
-						{
-							this.bigQuestObjectList.Add(myObject);
-						}
-						if (!agent.localPlayer)
-						{
-							myObject.noBigQuestMarker = true;
-						}
-						myObject.isBigQuestObject = true;
-						myObject.bigQuestType = agent.bigQuest;
-						agent.oma.NetworkbigQuestTarget1 = "x";
-						if (this.gc.serverPlayer && this.gc.multiplayerMode)
-						{
-							for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
-							{
-								if (this.gc.playerAgentList[num8].bigQuest == agent.bigQuest)
-								{
-									this.gc.playerAgentList[num8].oma.NetworkbigQuestTarget1 = "x";
-								}
-							}
-						}
-						return true;
-					}
-					goto IL_1D2B;
-				case "RobotPlayer":
-					if (myObject.objectName == "PowerBox" && !myObject.hasOptionalQuest)
-					{
-						ObjectReal objectReal5 = (ObjectReal)myObject;
 						if (!this.bigQuestObjectList.Contains(myObject))
 						{
 							this.bigQuestObjectList.Add(myObject);
@@ -5750,18 +5742,46 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
+				case "RobotPlayer":
+					if (myObject.objectName == "PowerBox" && !myObject.hasOptionalQuest)
+					{
+						ObjectReal objectReal5 = (ObjectReal)myObject;
+						if (!this.bigQuestObjectList.Contains(myObject))
+						{
+							this.bigQuestObjectList.Add(myObject);
+						}
+						if (!agent.localPlayer)
+						{
+							myObject.noBigQuestMarker = true;
+						}
+						myObject.isBigQuestObject = true;
+						myObject.bigQuestType = agent.bigQuest;
+						agent.oma.NetworkbigQuestTarget1 = "x";
+						if (this.gc.serverPlayer && this.gc.multiplayerMode)
+						{
+							for (int num10 = 0; num10 < this.gc.playerAgentList.Count; num10++)
+							{
+								if (this.gc.playerAgentList[num10].bigQuest == agent.bigQuest)
+								{
+									this.gc.playerAgentList[num10].oma.NetworkbigQuestTarget1 = "x";
+								}
+							}
+						}
+						return true;
+					}
+					goto IL_1E3C;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
-					bool flag2 = false;
+					bool flag3 = false;
 					if (agent.oma.bigQuestTarget1 == string.Empty && this.gc.serverPlayer && !this.gc.loadLevel.setSecretWerewolf)
 					{
 						if (!this.gc.loadLevel.LevelContainsMayor())
 						{
-							for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
+							for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
 							{
-								Agent agent6 = this.gc.agentList[num10];
+								Agent agent6 = this.gc.agentList[num11];
 								if (agent6.isPlayer == 0 && !agent6.dead && !agent6.objectAgent && !agent6.oma.rioter && !agent6.ghost && !agent6.inhuman && !agent6.beast && !agent6.zombified && !agent6.oma.hidden && !agent6.oma.secretWerewolf && agent6.agentName != "Assassin" && agent6.agentName != "Custom" && !agent6.arsonist && agent6.hasStartingChunkReal && agent6.agentName != "Vampire")
 								{
 									if (!agent6.QuestInvolvementFull())
@@ -5782,14 +5802,14 @@ public class Quests : MonoBehaviour
 									agent6.isBigQuestObject = true;
 									agent6.bigQuestType = agent.bigQuest;
 									agent6.noBigQuestMarker = true;
-									flag2 = true;
+									flag3 = true;
 								}
 							}
-							if (!flag2)
+							if (!flag3)
 							{
 								global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
-								int num11 = global::UnityEngine.Random.Range(0, list4.Count);
-								Agent agent7 = list4[num11];
+								int num12 = global::UnityEngine.Random.Range(0, list4.Count);
+								Agent agent7 = list4[num12];
 								agent7.oma.secretWerewolf = true;
 								agent.oma.NetworkbigQuestTarget1 = "x";
 								if (!this.bigQuestObjectList.Contains(agent7))
@@ -5817,7 +5837,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				}
 				case "Guard":
 					if (myObject.isAgent)
@@ -5838,24 +5858,24 @@ public class Quests : MonoBehaviour
 							myObject.showBigQuestMarker = true;
 							myObject.bigQuestMarkerAlwaysSeen = true;
 							agent.oma.NetworkbigQuestTarget1 = "x";
-							for (int num12 = 0; num12 < this.gc.playerAgentList.Count; num12++)
+							for (int num13 = 0; num13 < this.gc.playerAgentList.Count; num13++)
 							{
-								if (this.gc.playerAgentList[num12].bigQuest == agent.bigQuest)
+								if (this.gc.playerAgentList[num13].bigQuest == agent.bigQuest)
 								{
-									this.gc.playerAgentList[num12].oma.NetworkbigQuestTarget1 = "x";
+									this.gc.playerAgentList[num13].oma.NetworkbigQuestTarget1 = "x";
 								}
 							}
 							return true;
 						}
 						List<Agent> list5 = new List<Agent>();
-						bool flag3 = false;
+						bool flag4 = false;
 						if (agent.oma.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 						{
 							if (!this.gc.loadLevel.LevelContainsMayor())
 							{
-								for (int num13 = 0; num13 < this.gc.agentList.Count; num13++)
+								for (int num14 = 0; num14 < this.gc.agentList.Count; num14++)
 								{
-									Agent agent10 = this.gc.agentList[num13];
+									Agent agent10 = this.gc.agentList[num14];
 									if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.oma.rioter && !agent10.ghost && !agent10.inhuman && !agent10.beast && !agent10.zombified && !agent10.oma.hidden && !agent10.oma.guardTarget && agent10.agentName != "Assassin" && agent10.agentName != "Custom" && agent10.agentName != "Guard" && agent10.agentName != "Guard2" && agent10.agentName != "Bouncer" && !agent10.arsonist && !agent10.oma.secretWerewolf && agent10.hasStartingChunkReal && agent10.ownerID != 0 && agent10.oma.modProtectsProperty == 0)
 									{
 										if (!agent10.QuestInvolvementFull())
@@ -5870,16 +5890,16 @@ public class Quests : MonoBehaviour
 											agent.oma.NetworkbigQuestTarget1 = "x";
 											agent10.isBigQuestObject = true;
 											agent10.bigQuestType = agent.bigQuest;
-											bool flag4 = false;
-											for (int num14 = 0; num14 < this.gc.playerAgentList.Count; num14++)
+											bool flag5 = false;
+											for (int num15 = 0; num15 < this.gc.playerAgentList.Count; num15++)
 											{
-												if (this.gc.playerAgentList[num14].bigQuest == "Guard" && this.gc.playerAgentList[num14].localPlayer)
+												if (this.gc.playerAgentList[num15].bigQuest == "Guard" && this.gc.playerAgentList[num15].localPlayer)
 												{
-													flag4 = true;
+													flag5 = true;
 													break;
 												}
 											}
-											if (flag4)
+											if (flag5)
 											{
 												agent10.showBigQuestMarker = true;
 												agent10.bigQuestMarkerAlwaysSeen = true;
@@ -5891,7 +5911,7 @@ public class Quests : MonoBehaviour
 												this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent10.objectNetID, "Guard");
 											}
 										}
-										flag3 = true;
+										flag4 = true;
 									}
 									else if (agent10.guardTargetKill && this.gc.multiplayerMode)
 									{
@@ -5899,25 +5919,25 @@ public class Quests : MonoBehaviour
 										this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent10.objectNetID, "Guard");
 									}
 								}
-								if (!flag3)
+								if (!flag4)
 								{
 									global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
-									int num15 = global::UnityEngine.Random.Range(0, list5.Count);
-									Agent agent11 = list5[num15];
+									int num16 = global::UnityEngine.Random.Range(0, list5.Count);
+									Agent agent11 = list5[num16];
 									agent11.oma.guardTarget = true;
 									agent.oma.NetworkbigQuestTarget1 = "x";
 									agent11.isBigQuestObject = true;
 									agent11.bigQuestType = agent.bigQuest;
-									bool flag5 = false;
-									for (int num16 = 0; num16 < this.gc.playerAgentList.Count; num16++)
+									bool flag6 = false;
+									for (int num17 = 0; num17 < this.gc.playerAgentList.Count; num17++)
 									{
-										if (this.gc.playerAgentList[num16].bigQuest == "Guard" && this.gc.playerAgentList[num16].localPlayer)
+										if (this.gc.playerAgentList[num17].bigQuest == "Guard" && this.gc.playerAgentList[num17].localPlayer)
 										{
-											flag5 = true;
+											flag6 = true;
 											break;
 										}
 									}
-									if (flag5)
+									if (flag6)
 									{
 										agent11.showBigQuestMarker = true;
 										agent11.bigQuestMarkerAlwaysSeen = true;
@@ -5942,7 +5962,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Assassin":
 					if (myObject.isAgent)
 					{
@@ -5950,34 +5970,6 @@ public class Quests : MonoBehaviour
 						{
 							Agent agent13 = (Agent)myObject;
 							if (agent13.isPlayer == 0)
-							{
-								if (!this.bigQuestObjectList.Contains(myObject))
-								{
-									this.bigQuestObjectList.Add(myObject);
-								}
-								if (!agent.localPlayer)
-								{
-									myObject.noBigQuestMarker = true;
-								}
-								myObject.isBigQuestObject = true;
-								myObject.bigQuestType = agent.bigQuest;
-								myObject.showBigQuestMarker = true;
-								myObject.bigQuestMarkerAlwaysSeen = true;
-								agent.oma.NetworkbigQuestTarget1 = "x";
-								for (int num17 = 0; num17 < this.gc.playerAgentList.Count; num17++)
-								{
-									if (this.gc.playerAgentList[num17].bigQuest == agent.bigQuest)
-									{
-										this.gc.playerAgentList[num17].oma.NetworkbigQuestTarget1 = "x";
-									}
-								}
-								return true;
-							}
-						}
-						else if (myObject.oma.assassinTargetExtra)
-						{
-							Agent agent14 = (Agent)myObject;
-							if (agent14.isPlayer == 0)
 							{
 								if (!this.bigQuestObjectList.Contains(myObject))
 								{
@@ -6002,8 +5994,36 @@ public class Quests : MonoBehaviour
 								return true;
 							}
 						}
+						else if (myObject.oma.assassinTargetExtra)
+						{
+							Agent agent14 = (Agent)myObject;
+							if (agent14.isPlayer == 0)
+							{
+								if (!this.bigQuestObjectList.Contains(myObject))
+								{
+									this.bigQuestObjectList.Add(myObject);
+								}
+								if (!agent.localPlayer)
+								{
+									myObject.noBigQuestMarker = true;
+								}
+								myObject.isBigQuestObject = true;
+								myObject.bigQuestType = agent.bigQuest;
+								myObject.showBigQuestMarker = true;
+								myObject.bigQuestMarkerAlwaysSeen = true;
+								agent.oma.NetworkbigQuestTarget1 = "x";
+								for (int num19 = 0; num19 < this.gc.playerAgentList.Count; num19++)
+								{
+									if (this.gc.playerAgentList[num19].bigQuest == agent.bigQuest)
+									{
+										this.gc.playerAgentList[num19].oma.NetworkbigQuestTarget1 = "x";
+									}
+								}
+								return true;
+							}
+						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Bouncer":
 					if (myObject.isAgent && myObject.oma.bodyGuarded)
 					{
@@ -6023,17 +6043,17 @@ public class Quests : MonoBehaviour
 							myObject.showBigQuestMarker = false;
 							myObject.bigQuestMarkerAlwaysSeen = true;
 							agent.oma.NetworkbigQuestTarget1 = "x";
-							for (int num19 = 0; num19 < this.gc.playerAgentList.Count; num19++)
+							for (int num20 = 0; num20 < this.gc.playerAgentList.Count; num20++)
 							{
-								if (this.gc.playerAgentList[num19].bigQuest == agent.bigQuest)
+								if (this.gc.playerAgentList[num20].bigQuest == agent.bigQuest)
 								{
-									this.gc.playerAgentList[num19].oma.NetworkbigQuestTarget1 = "x";
+									this.gc.playerAgentList[num20].oma.NetworkbigQuestTarget1 = "x";
 								}
 							}
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Courier":
 					if (myObject.isAgent)
 					{
@@ -6055,11 +6075,11 @@ public class Quests : MonoBehaviour
 								myObject.showBigQuestMarker = true;
 								myObject.bigQuestMarkerAlwaysSeen = true;
 								agent.oma.NetworkbigQuestTarget1 = "x";
-								for (int num20 = 0; num20 < this.gc.playerAgentList.Count; num20++)
+								for (int num21 = 0; num21 < this.gc.playerAgentList.Count; num21++)
 								{
-									if (this.gc.playerAgentList[num20].bigQuest == agent.bigQuest)
+									if (this.gc.playerAgentList[num21].bigQuest == agent.bigQuest)
 									{
-										this.gc.playerAgentList[num20].oma.NetworkbigQuestTarget1 = "x";
+										this.gc.playerAgentList[num21].oma.NetworkbigQuestTarget1 = "x";
 									}
 								}
 								return true;
@@ -6086,7 +6106,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Scientist":
 					if (myObject.objectName == "Crate")
 					{
@@ -6106,18 +6126,18 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				case "Firefighter":
 				{
 					List<Agent> list6 = new List<Agent>();
-					bool flag6 = false;
+					bool flag7 = false;
 					if (agent.oma.bigQuestTarget1 == string.Empty && this.gc.serverPlayer && !this.gc.loadLevel.setArsonist)
 					{
 						if (!this.gc.loadLevel.LevelContainsMayor())
 						{
-							for (int num21 = 0; num21 < this.gc.agentList.Count; num21++)
+							for (int num22 = 0; num22 < this.gc.agentList.Count; num22++)
 							{
-								Agent agent17 = this.gc.agentList[num21];
+								Agent agent17 = this.gc.agentList[num22];
 								if (agent17.isPlayer == 0 && !agent17.dead && !agent17.objectAgent && !agent17.oma.rioter && !agent17.ghost && !agent17.inhuman && !agent17.beast && !agent17.zombified && !agent17.oma.hidden && !agent17.arsonist && !agent17.oma.secretWerewolf && agent17.ownerID == 0 && agent17.startingChunk == 0 && !agent17.enforcer && !agent17.upperCrusty && agent17.agentName != "Assassin" && agent17.agentName != "Custom")
 								{
 									if (!agent17.QuestInvolvementFull())
@@ -6138,10 +6158,10 @@ public class Quests : MonoBehaviour
 									agent17.isBigQuestObject = true;
 									agent17.bigQuestType = agent.bigQuest;
 									agent17.noBigQuestMarker = true;
-									flag6 = true;
+									flag7 = true;
 								}
 							}
-							if (!flag6)
+							if (!flag7)
 							{
 							}
 						}
@@ -6161,10 +6181,10 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1D2B;
+					goto IL_1E3C;
 				}
 
-					goto IL_1D2B;
+					goto IL_1E3C;
 				}
 				if (agent.oma.bigQuestTarget1 == string.Empty)
 				{
@@ -6172,7 +6192,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_1D2B:;
+			IL_1E3C:;
 		}
 		return false;
 	}

@@ -2883,7 +2883,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void SubtractFromItemCount(InvItem invItem, int amount, bool toolbarMove)
 	{
-		if (invItem != null)
+		if (invItem != null && invItem != this.fist)
 		{
 			this.gc.mainGUI.invInterface.DirtySlots();
 			invItem.invItemCount -= amount;
@@ -4907,13 +4907,24 @@ public class InvDatabase : MonoBehaviour
 					int num = (int)(this.agent.healthMax - this.agent.health);
 					int num2 = (int)this.agent.health;
 					int invItemCount = invItem.invItemCount;
+					if (this.agent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.agent.oma.superSpecialAbility)
+					{
+						num /= 2;
+					}
 					if (num > 0)
 					{
 						if (invItemCount > 0)
 						{
 							if (num >= invItemCount)
 							{
-								this.agent.statusEffects.ChangeHealth((float)invItemCount);
+								if (this.agent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.agent.oma.superSpecialAbility)
+								{
+									this.agent.statusEffects.ChangeHealth((float)(invItemCount * 2));
+								}
+								else
+								{
+									this.agent.statusEffects.ChangeHealth((float)invItemCount);
+								}
 								invItem.invItemCount = 0;
 							}
 							else if (num < invItemCount)
