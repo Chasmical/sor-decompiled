@@ -171,7 +171,7 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _explosiveStimulatorRunning;
 
-	public bool _emptyInventory;
+	public bool _emptyInventoryPickpocket;
 
 	public int _sittingDir;
 
@@ -2586,17 +2586,17 @@ public class ObjectMultAgent : ObjectMult
 		}
 	}
 
-	public bool emptyInventory
+	public bool emptyInventoryPickpocket
 	{
 		get
 		{
-			this.emptyInventory = ((this.boolsPack2 >> 26) & 1U) != 0U;
+			this.emptyInventoryPickpocket = ((this.boolsPack2 >> 26) & 1U) != 0U;
 			return ((this.boolsPack2 >> 26) & 1U) != 0U;
 		}
 		set
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4227858431U) | (Convert.ToUInt32(value) << 26));
-			this._emptyInventory = value;
+			this._emptyInventoryPickpocket = value;
 		}
 	}
 

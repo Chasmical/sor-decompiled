@@ -1761,6 +1761,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void OnLobbyCreatedGog(ulong id)
 	{
+		Debug.LogError("OnLobbyCreatedGog " + id);
 		this.myLobby = id;
 		this.CreatedLobby();
 	}

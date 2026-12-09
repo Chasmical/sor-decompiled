@@ -12043,6 +12043,7 @@ public class ObjectMult : ObjectMultPlayfield
 						}
 						catch
 						{
+							fiveMoreSeconds = true;
 							try
 							{
 								Debug.LogError("Error disconnecting someone at end of level 1: " + this.gc.playerAgentList[i]);

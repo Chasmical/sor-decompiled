@@ -1366,7 +1366,7 @@ public class InvInterface : MonoBehaviour
 						}
 					}
 				}
-				if (this.mainGUI.agent.statusEffects.hasSpecialAbility("StealingGlove") && agent2.pickpocketedTimes > 0 && agent2.isPlayer == 0 && agent2.objectMultAgent.emptyInventory)
+				if (this.mainGUI.agent.statusEffects.hasSpecialAbility("StealingGlove") && agent2.pickpocketedTimes > 0 && agent2.isPlayer == 0 && agent2.objectMultAgent.emptyInventoryPickpocket)
 				{
 					if (flag5)
 					{

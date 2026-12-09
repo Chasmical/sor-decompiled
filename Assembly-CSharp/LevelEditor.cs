@@ -103,6 +103,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public List<LevelEditorTile> chunkTiles = new List<LevelEditorTile>();
 
+	public List<ChunkData> chunkDataLevelList = new List<ChunkData>();
+
 	public string chunkName;
 
 	public int chunkShape;
@@ -564,7 +566,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		int num4 = 0;
 		int num5 = 80;
 		GameObject gameObject = this.levelEditorTile;
-		if (tileLayerName != "Walls" && tileLayerName != "Floors" && tileLayerName != "Floors2" && tileLayerName != "Floors3")
+		if (tileLayerName != "Walls" && tileLayerName != "Floors" && tileLayerName != "Floors2" && tileLayerName != "Floors3" && tileLayerName != "Chunks")
 		{
 			num = 32;
 			num2 = 32;
@@ -770,6 +772,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.tilemapSelectionBox.ClearTile(i, j, 0);
 			}
 		}
+		this.chunkDataLevelList.Clear();
 		this.tilemapBackground.Build();
 		this.tilemapFloor.Build();
 		this.tilemapFloor2.Build();
@@ -2189,43 +2192,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void SaveLevel()
 	{
-		LevelData levelData = new LevelData();
-		levelData.levelName = string.Empty;
-		if (levelData.levelName == string.Empty)
+		Debug.LogError("CHUNKS:");
+		for (int i = 0; i < this.chunkDataLevelList.Count; i++)
 		{
-			levelData.levelName = "TestData";
+			Debug.LogError(this.chunkDataLevelList[i].chunkName);
 		}
-		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		Debug.LogError("TILES:");
+		for (int j = 0; j < this.chunkTiles.Count; j++)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
-		}
-		if (!Directory.Exists(text + "/Levels/"))
-		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Levels/");
-		}
-		if (!Directory.Exists(text + "/Levels/"))
-		{
-			Debug.LogError("Could not create directory");
-			return;
-		}
-		bool flag = false;
-		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		FileStream fileStream;
-		if (!File.Exists(text + "/Levels/" + levelData.levelName + ".dat"))
-		{
-			flag = true;
-			fileStream = File.Create(text + "/Levels/" + levelData.levelName + ".dat");
-		}
-		else
-		{
-			fileStream = File.Create(text + "/Levels/Temp.dat");
-		}
-		binaryFormatter.Serialize(fileStream, levelData);
-		fileStream.Close();
-		if (!flag)
-		{
-			File.Replace(text + "/Levels/Temp.dat", text + "/Levels/" + levelData.levelName + ".dat", text + "/Levels/Backup" + levelData.levelName + ".dat");
+			Debug.LogError(this.chunkTiles[j].tileName);
 		}
 	}
 
@@ -3338,6 +3313,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			FileStream fileStream = File.Open(text + "/Levels/" + myFileName + ".dat", FileMode.Open);
 			LevelData levelData = (LevelData)binaryFormatter.Deserialize(fileStream);
 			fileStream.Close();
+			this.chunkTiles = levelData.chunkTiles;
+			this.chunkDataLevelList = levelData.chunkList;
 		}
 	}
 
@@ -3414,6 +3391,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (levelEditorTile.posX >= (float)num && levelEditorTile.posX <= (float)num2 && levelEditorTile.posY >= (float)num3 && levelEditorTile.posY <= (float)num4 && levelEditorTile.tileType != "Chunk")
 			{
 				levelEditorTile.tileFilled = false;
+				levelEditorTile.tileName = string.Empty;
 				try
 				{
 					levelEditorTile.tileMap.ClearTile((int)levelEditorTile.posX, (int)levelEditorTile.posY, 0);
@@ -3734,6 +3712,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					}
 				}
 			}
+		}
+		if (this.chunkMode)
+		{
 		}
 		this.tilemapFloor.Build();
 		this.tilemapFloor2.Build();
@@ -4389,6 +4370,24 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 											" - Rotation: ",
 											this.chunkTiles[l].rotation
 										}));
+										int num2 = 0;
+										for (int m = 0; m < this.chunkDataLevelList.Count; m++)
+										{
+											if (this.chunkDataLevelList[m].chunkName == this.chunkTiles[l].tileName)
+											{
+												num2++;
+											}
+										}
+										if (num2 <= 1)
+										{
+											for (int n = 0; n < this.chunkDataLevelList.Count; n++)
+											{
+												if (this.chunkDataLevelList[n].chunkName == this.chunkTiles[l].tileName)
+												{
+													this.chunkDataLevelList.RemoveAt(n);
+												}
+											}
+										}
 									}
 									else
 									{
@@ -4402,16 +4401,32 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 									}
 									this.chunkTiles[l].chunkID = 0;
 									this.chunkTiles[l].chunkShape = 0;
+									this.chunkTiles[l].tileName = string.Empty;
+									this.chunkTiles[l].tileFilled = false;
 								}
 							}
 							myTile.chunkMainTile = true;
 							myTile.chunkShape = this.loadedChunkData.shape;
 							this.chunkIDCount++;
-							for (int m = 0; m < list.Count; m++)
+							for (int num3 = 0; num3 < list.Count; num3++)
 							{
-								list[m].tileFilled = true;
-								list[m].chunkID = this.chunkIDCount;
-								list[m].rotation = num;
+								list[num3].tileFilled = true;
+								list[num3].tileName = this.loadedChunkData.chunkName;
+								list[num3].chunkID = this.chunkIDCount;
+								list[num3].rotation = num;
+							}
+							bool flag2 = true;
+							for (int num4 = 0; num4 < this.chunkDataLevelList.Count; num4++)
+							{
+								if (this.chunkDataLevelList[num4].chunkName == this.loadedChunkData.chunkName)
+								{
+									flag2 = false;
+									break;
+								}
+							}
+							if (flag2)
+							{
+								this.chunkDataLevelList.Add(this.loadedChunkData);
 							}
 							Debug.LogError(string.Concat(new object[] { "Placing at: ", myTile.posX, ", ", myTile.posY }));
 							this.LoadChunkData(this.loadedChunkData, (int)myTile.posX, (int)myTile.posY);
@@ -4480,12 +4495,88 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (myTile.tileFilled)
 			{
 				myTile.tileFilled = false;
-				if (!this.chunkMode)
+				if (this.chunkMode)
+				{
+					Debug.LogError("RIGHT-CLICK  TILE: " + myTile.chunkID);
+					int chunkID = myTile.chunkID;
+					string tileName = myTile.tileName;
+					bool flag = false;
+					for (int i = 0; i < this.chunkTiles.Count; i++)
+					{
+						if (this.chunkTiles[i].chunkID == chunkID)
+						{
+							if (this.chunkTiles[i].chunkMainTile)
+							{
+								this.chunkTiles[i].chunkMainTile = false;
+								this.ClearTileRanges((int)this.chunkTiles[i].posX, (int)this.chunkTiles[i].posY, this.chunkTiles[i].chunkShape, this.chunkTiles[i].rotation);
+								Debug.LogError(string.Concat(new object[]
+								{
+									"CLEAR MAIN: ",
+									this.chunkTiles[i].posX,
+									", ",
+									this.chunkTiles[i].posY,
+									" - Rotation: ",
+									this.chunkTiles[i].rotation
+								}));
+							}
+							else
+							{
+								Debug.LogError(string.Concat(new object[]
+								{
+									"CLEAR EXTRA: ",
+									this.chunkTiles[i].posX,
+									", ",
+									this.chunkTiles[i].posY
+								}));
+							}
+							this.chunkTiles[i].chunkID = 0;
+							this.chunkTiles[i].chunkShape = 0;
+							this.chunkTiles[i].tileName = string.Empty;
+							this.chunkTiles[i].tileFilled = false;
+							flag = true;
+						}
+					}
+					if (flag)
+					{
+						int num = 0;
+						for (int j = 0; j < this.chunkDataLevelList.Count; j++)
+						{
+							if (this.chunkDataLevelList[j].chunkName == tileName)
+							{
+								num++;
+							}
+						}
+						if (num <= 1)
+						{
+							for (int k = 0; k < this.chunkDataLevelList.Count; k++)
+							{
+								if (this.chunkDataLevelList[k].chunkName == tileName)
+								{
+									this.chunkDataLevelList.RemoveAt(k);
+								}
+							}
+						}
+						this.tilemapFloor.Build();
+						this.tilemapFloor2.Build();
+						this.tilemapFloor3.Build();
+						this.tilemapWall.Build();
+						this.tilemapPatrolPoint.Build();
+						this.tilemapLight.Build();
+						this.tilemapObject.Build();
+						this.tilemapAgent.Build();
+						this.tilemapSelectionBox.Build();
+						this.UpdateInterface(false);
+					}
+				}
+				else
 				{
 					myTile.tileMap.ClearTile((int)myTile.posX, (int)myTile.posY, 0);
 				}
 			}
-			myTile.tileMap.Build();
+			if (!this.chunkMode)
+			{
+				myTile.tileMap.Build();
+			}
 		}
 	}
 

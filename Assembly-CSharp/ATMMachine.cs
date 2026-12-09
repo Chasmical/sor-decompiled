@@ -142,7 +142,7 @@ public class ATMMachine : ObjectReal
 				this.buttons.Add("RetrieveStoredItem");
 				this.buttonPrices.Add(0);
 				this.buttonsExtra.Add(string.Empty);
-				this.buttons.Add("DestroyStoredItem");
+				this.buttons.Add("DestroyItem");
 				this.buttonPrices.Add(0);
 				this.buttonsExtra.Add(string.Empty);
 				flag = true;
@@ -181,7 +181,7 @@ public class ATMMachine : ObjectReal
 			this.destroyingItem = false;
 			base.ShowNPCChest();
 			return;
-		case "DestroyStoredItem":
+		case "DestroyItem":
 			this.destroyingItem = true;
 			base.ShowNPCChest();
 			return;

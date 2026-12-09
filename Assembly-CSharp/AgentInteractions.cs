@@ -234,7 +234,7 @@ public class AgentInteractions
 		if (interactingAgent.interactionHelper.interactingFar && !interactingAgent.interactionHelper.interactingCounter)
 		{
 			bool flag2 = true;
-			if (interactingAgent.agentName == "Hacker" && (interactingAgent.oma.superSpecialAbility || interactingAgent.statusEffects.hasTrait("HackImmediate")))
+			if ((interactingAgent.agentName == "Hacker" && interactingAgent.oma.superSpecialAbility) || interactingAgent.statusEffects.hasTrait("HackImmediate"))
 			{
 				flag2 = false;
 			}

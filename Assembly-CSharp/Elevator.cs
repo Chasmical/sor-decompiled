@@ -166,7 +166,7 @@ public class Elevator : ObjectReal
 	{
 		if (this.interactingAgent != null)
 		{
-			if (!this.gc.quests.CanHaveBigQuest(this.interactingAgent))
+			if (!this.gc.quests.CanHaveBigQuest(this.interactingAgent) || this.interactingAgent.bigQuest == string.Empty || this.interactingAgent.bigQuest == string.Empty)
 			{
 				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=lime>" + this.gc.nameDB.GetName("LevelClear", "Interface") + "</color>";
 			}

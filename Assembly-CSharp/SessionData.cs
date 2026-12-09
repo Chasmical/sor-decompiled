@@ -456,7 +456,7 @@ public class SessionData : MonoBehaviour
 		{
 			agent = npcAgent;
 		}
-		if (this.endStats[playerNum] == null && playerNum <= 5)
+		if ((this.endStats[playerNum] == null && playerNum <= 5) || agent == null)
 		{
 			Debug.LogError("Couldn't store data for player " + playerNum);
 			this.gotData = true;

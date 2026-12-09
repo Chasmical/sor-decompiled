@@ -3354,13 +3354,14 @@ public class Agent : PlayfieldObject
 		{
 			this.normalEndurance = true;
 		}
-		else if (this.gc.challenges.Contains("HalfHealth"))
+		else if (this.gc.challenges.Contains("HalfHealth") && (this.isPlayer == 0 || this.possessing))
 		{
 			this.halfEndurance = true;
 			this.normalEndurance = false;
 		}
 		else
 		{
+			this.halfEndurance = false;
 			this.normalEndurance = false;
 		}
 		this.firefighter = false;

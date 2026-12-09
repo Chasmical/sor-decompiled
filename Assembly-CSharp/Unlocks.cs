@@ -1611,6 +1611,7 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Melee");
 		unlock8.unavailable = true;
+		unlock8.removal = true;
 		unlock7 = new Unlock("FastMelee2", "Trait", false, 0, 0, num14);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Melee");
@@ -1665,6 +1666,7 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Melee");
 		unlock8.unavailable = true;
+		unlock8.removal = true;
 		unlock7 = new Unlock("CauseBiggerKnockback", "Trait", false, num2, 0, num12);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Melee");
@@ -1684,6 +1686,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.categories.Add("Defense");
 		unlock8.upgrade = "MeleeHoldDeflectsBullets2";
 		unlock8.unavailable = true;
+		unlock8.removal = true;
 		unlock7 = new Unlock("MeleeHoldDeflectsBullets2", "Trait", false, 0, 0, num15);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Melee");
@@ -1791,6 +1794,8 @@ public class Unlocks : MonoBehaviour
 		unlock8.prerequisites.Add("DontTriggerFloorHazards");
 		unlock8.categories.Add("Stealth");
 		unlock8.unavailable = true;
+		unlock8.replacing = "DontTriggerFloorHazards";
+		unlock8.removal = true;
 		unlock7 = new Unlock("HardToSeeFromDistance", "Trait", false, num3, 0, num13);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Stealth");
@@ -1813,6 +1818,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.categories.Add("Melee");
 		unlock8.categories.Add("Stealth");
 		unlock8.unavailable = true;
+		unlock8.removal = true;
 		unlock7 = new Unlock("TeleportAnytime", "Trait", false, num3, 0, num13);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.unavailable = false;
@@ -1887,6 +1893,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.categories.Add("Defense");
 		unlock8.upgrade = "RegenerateHealthFaster2";
 		unlock8.unavailable = true;
+		unlock8.removal = true;
 		unlock7 = new Unlock("ScareEnemiesEasier", "Trait", true, 0, 0, num12);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.categories.Add("Defense");

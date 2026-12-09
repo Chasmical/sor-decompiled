@@ -53,6 +53,10 @@ public class Unlock : IComparable<Unlock>
 
 	public bool unavailable;
 
+	public bool removal;
+
+	public string replacing;
+
 	public bool isUpgrade;
 
 	public bool cantSwap;

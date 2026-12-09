@@ -285,7 +285,7 @@ public class QuestSheet : MonoBehaviour
 				{
 					text2,
 					" (",
-					this.gc.nameDB.GetName("Disaster", "Interface"),
+					this.gc.nameDB.GetName("Disaster", "Unlock"),
 					": ",
 					this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "_Name", "Interface"),
 					")"
@@ -319,7 +319,7 @@ public class QuestSheet : MonoBehaviour
 				{
 					text2,
 					" (",
-					this.gc.nameDB.GetName("Disaster", "Interface"),
+					this.gc.nameDB.GetName("Disaster", "Unlock"),
 					": ",
 					this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "_Name", "Interface"),
 					")"

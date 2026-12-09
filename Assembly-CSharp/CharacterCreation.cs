@@ -1295,7 +1295,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			foreach (Unlock unlock in this.gc.sessionDataBig.traitUnlocksCharacterCreation)
 			{
-				if (unlock.unlockName == unlockName)
+				if (unlock.unlockName == unlockName && !unlock.removal)
 				{
 					this.traitsChosen.Add(unlock);
 					break;
@@ -6019,7 +6019,43 @@ public class CharacterCreation : MonoBehaviour
 			this.itemsChosen.Clear();
 			foreach (string text3 in saveCharacterData.traits)
 			{
-				this.traitsChosen.Add(this.gc.unlocks.GetUnlock(text3, "Trait"));
+				Unlock unlock = this.gc.unlocks.GetUnlock(text3, "Trait");
+				if (unlock.replacing != string.Empty && unlock.replacing != null)
+				{
+					Unlock unlock2 = this.gc.unlocks.GetUnlock(unlock.replacing, "Trait");
+					if (!unlock2.removal)
+					{
+						bool flag = true;
+						for (int i = 0; i < this.traitsChosen.Count; i++)
+						{
+							if (this.traitsChosen[i].unlockName == unlock2.unlockName)
+							{
+								flag = false;
+								break;
+							}
+						}
+						if (flag)
+						{
+							this.traitsChosen.Add(unlock2);
+						}
+					}
+				}
+				else if (!unlock.removal)
+				{
+					bool flag2 = true;
+					for (int j = 0; j < this.traitsChosen.Count; j++)
+					{
+						if (this.traitsChosen[j].unlockName == unlock.unlockName)
+						{
+							flag2 = false;
+							break;
+						}
+					}
+					if (flag2)
+					{
+						this.traitsChosen.Add(unlock);
+					}
+				}
 			}
 			foreach (string text4 in saveCharacterData.items)
 			{
@@ -6090,9 +6126,9 @@ public class CharacterCreation : MonoBehaviour
 			}
 			foreach (ButtonData buttonData5 in this.buttonsDataTraits)
 			{
-				foreach (Unlock unlock in this.traitsChosen)
+				foreach (Unlock unlock3 in this.traitsChosen)
 				{
-					if (unlock.unlockName == buttonData5.scrollingButtonType)
+					if (unlock3.unlockName == buttonData5.scrollingButtonType)
 					{
 						buttonData5.scrollingHighlighted = true;
 						buttonData5.highlightedSprite = this.solidObjectButtonSelected;
@@ -6101,9 +6137,9 @@ public class CharacterCreation : MonoBehaviour
 			}
 			foreach (ButtonData buttonData6 in this.buttonsDataItems)
 			{
-				foreach (Unlock unlock2 in this.itemsChosen)
+				foreach (Unlock unlock4 in this.itemsChosen)
 				{
-					if (unlock2.unlockName == buttonData6.scrollingButtonType)
+					if (unlock4.unlockName == buttonData6.scrollingButtonType)
 					{
 						buttonData6.scrollingHighlighted = true;
 						buttonData6.highlightedSprite = this.solidObjectButtonSelected;

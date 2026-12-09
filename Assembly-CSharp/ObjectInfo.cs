@@ -441,7 +441,7 @@ public class ObjectInfo : MonoBehaviour
 						flag3 = false;
 					}
 				}
-				if (this.myAgent.statusEffects.hasSpecialAbility("StealingGlove") && this.otherAgent.pickpocketedTimes > 0 && this.otherAgent.isPlayer == 0 && this.otherAgent.objectMultAgent.emptyInventory)
+				if (this.myAgent.statusEffects.hasSpecialAbility("StealingGlove") && this.otherAgent.pickpocketedTimes > 0 && this.otherAgent.isPlayer == 0 && this.otherAgent.objectMultAgent.emptyInventoryPickpocket)
 				{
 					if (flag3)
 					{

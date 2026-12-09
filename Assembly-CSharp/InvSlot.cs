@@ -1618,7 +1618,21 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				invItem = this.agent.inventory.FindItem("FreeItemVoucher");
 			}
-			if (!this.agent.inventory.hasEmptySlotForItem(this.item, invItem))
+			bool flag = true;
+			bool flag2 = false;
+			if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
+			{
+				ATMMachine component = this.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>();
+				if (component.destroyingItem)
+				{
+					flag2 = true;
+				}
+				if (this.item.invItemName != this.agent.interactionHelper.interactionObjectReal.objectInvDatabase.SwapWeaponTypes(this.item.invItemName))
+				{
+					flag = false;
+				}
+			}
+			if (!this.agent.inventory.hasEmptySlotForItem(this.item, invItem) && !flag2)
 			{
 				this.agent.inventory.PlayerFullResponse(this.agent);
 			}
@@ -1632,12 +1646,12 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text);
 				if (this.agent.interactionHelper.interactionAgent.moneySuccess(num))
 				{
-					bool flag = false;
+					bool flag3 = false;
 					if (this.agent.NPCChestIsSpecial)
 					{
-						flag = true;
+						flag3 = true;
 					}
-					bool flag2 = false;
+					bool flag4 = false;
 					if (this.agent.usingVoucher)
 					{
 						InvItem invItem2 = this.agent.inventory.FindItem("FreeItemVoucher");
@@ -1657,7 +1671,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							invItem3.invItemCount = num;
 							invItem3.ItemSetup(true);
 							this.agent.inventory.AddItem(invItem3);
-							flag2 = true;
+							flag4 = true;
 						}
 					}
 					else if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem"))
@@ -1670,10 +1684,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							invItem4.invItemCount = num;
 							invItem4.ItemSetup(true);
 							this.agent.inventory.AddItem(invItem4);
-							flag2 = true;
+							flag4 = true;
 						}
 					}
-					if (flag2)
+					if (flag4)
 					{
 						this.agent.interactionHelper.interactionAgent.SayDialogue("GotFreeItem");
 					}
@@ -1682,35 +1696,21 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.agent.interactionHelper.interactionAgent.SayDialogue("Bought");
 					}
 					this.agent.interactionHelper.interactionAgent.SetChangeElectionPoints(this.agent);
-					bool flag3 = this.MoveFromChestToInventory();
+					bool flag5 = this.MoveFromChestToInventory();
 					if (this.item.invItemName == "MayorHat")
 					{
 						this.gc.ending.SetMayorTurnover("BoughtHat");
 					}
-					if (flag3)
+					if (flag5)
 					{
-						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.GetComponent<ObjectSprite>().agent, this.item.invItemName, flag);
+						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.GetComponent<ObjectSprite>().agent, this.item.invItemName, flag3);
 					}
-					return flag3;
+					return flag5;
 				}
 			}
 			else if (this.agent.interactionHelper.interactionObjectReal != null)
 			{
-				bool flag4 = true;
-				bool flag5 = false;
-				if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
-				{
-					ATMMachine component = this.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>();
-					if (component.destroyingItem)
-					{
-						flag5 = true;
-					}
-					if (this.item.invItemName != this.agent.interactionHelper.interactionObjectReal.objectInvDatabase.SwapWeaponTypes(this.item.invItemName))
-					{
-						flag4 = false;
-					}
-				}
-				if (flag5)
+				if (flag2)
 				{
 					this.invInterface.chestDatabase.DestroyItem(this.slotNumber, false);
 					this.invInterface.HideTooltip();
@@ -1719,7 +1719,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.gc.unlocks.SaveUnlockData(true);
 					return true;
 				}
-				if (flag4)
+				if (flag)
 				{
 					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, this.agent.interactionHelper.interactionObjectReal.objectName)))
 					{

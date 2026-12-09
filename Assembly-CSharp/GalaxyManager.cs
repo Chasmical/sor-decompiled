@@ -6,9 +6,11 @@ using UnityEngine;
 
 public class GalaxyManager : MonoBehaviour
 {
-	private readonly string clientID = "50225266424144145";
+	public bool testVersion;
 
-	private readonly string clientSecret = "45955f1104f99b625a5733fa1848479b43d63bdb98f0929e37c9affaf900e99f";
+	private readonly string clientID = "52455613884169645";
+
+	private readonly string clientSecret = "4a453042f28b9e414fd51fa57603efd2320b687b702e78b90062a246f475b2ec";
 
 	public static GalaxyManager Instance;
 
@@ -108,8 +110,7 @@ public class GalaxyManager : MonoBehaviour
 			this.lobbyDataListener = new GalaxyManager.LobbyDataListener();
 		}
 		Debug.LogError("CALLBACK");
-		this.Callback_encryptedAppTicketResponse = Callback<EncryptedAppTicketResponse_t>.Create(new Callback<EncryptedAppTicketResponse_t>.DispatchDelegate(this.OnEncryptedAppTicketResponse));
-		this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse2));
+		this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse));
 	}
 
 	private void ListenersDispose()
@@ -157,10 +158,11 @@ public class GalaxyManager : MonoBehaviour
 		Debug.Log("Signing user in...");
 		try
 		{
-			if (SteamManager.Initialized)
+			if (SteamManager.Initialized && !this.testVersion)
 			{
-				base.StartCoroutine(this.Testt2());
 				Debug.LogError("USINGSTEAM");
+				SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
+				this.OnEncryptedAppTicketResponseCallResult.Set(steamAPICall_t, null);
 			}
 			else
 			{
@@ -214,9 +216,9 @@ public class GalaxyManager : MonoBehaviour
 	{
 		yield return new WaitForSeconds(1f);
 		byte[] k_unSecretData = BitConverter.GetBytes(21572);
-		SteamAPICall_t handle = SteamUser.RequestEncryptedAppTicket(k_unSecretData, 4);
+		SteamAPICall_t handle = SteamUser.RequestEncryptedAppTicket(k_unSecretData, k_unSecretData.Length);
 		this.OnEncryptedAppTicketResponseCallResult.Set(handle, null);
-		Debug.LogError(string.Concat(new object[] { "SteamUser.RequestEncryptedAppTicket(", k_unSecretData, ", ", 4, ") : ", handle }));
+		Debug.LogError(string.Concat(new object[] { "SteamUser.RequestEncryptedAppTicket(", k_unSecretData, ", ", k_unSecretData.Length, ") : ", handle }));
 		yield break;
 	}
 
@@ -224,8 +226,8 @@ public class GalaxyManager : MonoBehaviour
 	{
 		byte[] array = new byte[1024];
 		uint num;
-		bool encryptedAppTicket = SteamUser.GetEncryptedAppTicket(array, 1024, out num);
-		GalaxyInstance.User().SignInSteam(array, 1024U, SteamFriends.GetPersonaName());
+		bool encryptedAppTicket = SteamUser.GetEncryptedAppTicket(array, array.Length, out num);
+		GalaxyInstance.User().SignInSteam(array, num, SteamFriends.GetPersonaName());
 		Debug.LogError(string.Concat(new object[]
 		{
 			"RESPONSE: ",
@@ -244,13 +246,31 @@ public class GalaxyManager : MonoBehaviour
 		Debug.LogError(SteamUtils.GetAppID());
 	}
 
-	private void OnEncryptedAppTicketResponse(EncryptedAppTicketResponse_t result)
+	private void OnEncryptedAppTicketResponse(EncryptedAppTicketResponse_t pCallback, bool bIOFailure)
 	{
+		string personaName = SteamFriends.GetPersonaName();
 		byte[] array = new byte[1024];
+		if (pCallback.m_eResult != EResult.k_EResultOK)
+		{
+			return;
+		}
 		uint num;
-		bool encryptedAppTicket = SteamUser.GetEncryptedAppTicket(array, 1024, out num);
-		GalaxyInstance.User().SignInSteam(array, 1024U, SteamFriends.GetPersonaName());
-		Debug.LogError("RESPONSE: " + GalaxyInstance.User().IsLoggedOn());
+		if (!SteamUser.GetEncryptedAppTicket(array, array.Length, out num))
+		{
+			return;
+		}
+		GalaxyInstance.User().SignInSteam(array, num, personaName);
+		Debug.LogError(string.Concat(new object[]
+		{
+			"RESPONSE: ",
+			GalaxyInstance.User().IsLoggedOn(),
+			" -  - ",
+			pCallback.m_eResult,
+			" - ",
+			154
+		}));
+		base.StartCoroutine(this.TestGalaxySignedIn());
+		base.StartCoroutine(this.Testt());
 	}
 
 	public bool IsSignedIn(bool silent = false)
@@ -358,6 +378,7 @@ public class GalaxyManager : MonoBehaviour
 	{
 		public override void OnLobbyCreated(GalaxyID lobbyID, LobbyCreateResult _result)
 		{
+			Debug.LogError(string.Concat(new object[] { "OnLobbyCreated ", lobbyID, " - ", _result }));
 			if (_result != LobbyCreateResult.LOBBY_CREATE_RESULT_SUCCESS)
 			{
 				if (_result == LobbyCreateResult.LOBBY_CREATE_RESULT_ERROR)
@@ -379,13 +400,12 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (result == LobbyListResult.LOBBY_LIST_RESULT_SUCCESS)
 			{
-				Debug.Log("Retrieved Lobby List");
+				Debug.Log("Retrieved Lobby List " + count);
 			}
 			else
 			{
 				Debug.LogWarning("OnLobbyList failure reason: " + result);
 			}
-			GameController.gameController.networkManagerExtra.OnGetLobbiesListGog(count);
 		}
 	}
 

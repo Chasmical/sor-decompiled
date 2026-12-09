@@ -559,7 +559,7 @@ public class MeleeHitbox : MonoBehaviour
 		else if (meleeType == "StealingGlove")
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
-			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent);
+			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent.isPlayer != 0);
 			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible && this.gc.serverPlayer && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves")) && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves2")))
 			{
 				if (invItem != null)

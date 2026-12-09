@@ -2923,7 +2923,7 @@ public class InvDatabase : MonoBehaviour
 		}
 	}
 
-	public InvItem StealItem(Agent stealingAgent)
+	public InvItem StealItem(bool playerStealing)
 	{
 		InvItem invItem = null;
 		List<InvItem> list = new List<InvItem>();
@@ -2942,39 +2942,39 @@ public class InvDatabase : MonoBehaviour
 					{
 						if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
 						{
-							if (this.agent.isPlayer == 0 || stealingAgent.isPlayer != 0 || !invItem2.thiefCantSteal)
+							if (this.agent.isPlayer == 0 || playerStealing || !invItem2.thiefCantSteal)
 							{
 								if (invItem2.invItemName == "MayorBadge")
 								{
-									if (stealingAgent.isPlayer != 0)
+									if (playerStealing)
 									{
 										flag4 = true;
 									}
 								}
 								else if (invItem2.questItem)
 								{
-									if (stealingAgent.isPlayer != 0)
+									if (playerStealing)
 									{
 										text = invItem2.invItemName;
 									}
 								}
 								else if (invItem2.invItemName == "SafeCombination")
 								{
-									if (stealingAgent.isPlayer != 0)
+									if (playerStealing)
 									{
 										flag = true;
 									}
 								}
 								else if (invItem2.invItemName == "Key")
 								{
-									if (stealingAgent.isPlayer != 0)
+									if (playerStealing)
 									{
 										flag2 = true;
 									}
 								}
 								else if (invItem2.isArmorHead && invItem2.equipped && invItem2.invItemName != "SlaveHelmet")
 								{
-									if (stealingAgent.isPlayer != 0)
+									if (playerStealing)
 									{
 										flag3 = true;
 									}
@@ -4947,13 +4947,13 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (this.agent != null && this.gc.serverPlayer)
 		{
-			if (this.isEmpty())
+			if (this.StealItem(true) == null)
 			{
-				this.agent.objectMultAgent.emptyInventory = true;
+				this.agent.objectMultAgent.emptyInventoryPickpocket = true;
 			}
 			else
 			{
-				this.agent.objectMultAgent.emptyInventory = false;
+				this.agent.objectMultAgent.emptyInventoryPickpocket = false;
 			}
 		}
 	}

@@ -1380,7 +1380,6 @@ public class QuestNotification : MonoBehaviour
 			if (this.showingBigQuestCompleteMessage && !this.showedBigQuestCompleteMessage)
 			{
 				bool flag = true;
-				Debug.LogError("1");
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
 					bool flag2 = false;
