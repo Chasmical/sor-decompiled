@@ -113,7 +113,7 @@ namespace Google2u
 			"PromptSaveCharacter", "PromptSaveCharacter2", "PromptDeleteCharacter", "PromptClearCharacter", "CharacterCreationNoName", "CharacterCreationNameTaken", "CharacterCreationHasSlot", "ClickToCreateCharacter", "RightClickToChangeCharacter", "EditCharacter",
 			"ExceededPoints", "CharacterExceeded", "Randomize", "CantSaveCharacterData", "CantLoadCharacterData", "CantCreateCharacterFile", "Endurance_D", "Strength_D", "Speed_D", "Accuracy_D",
 			"Cancels", "Recommends", "SortByButton", "ClearCharacterButton", "SortByName", "SortByPointValue", "CharacterCreation", "LoadCharacterTitle", "OnlyPasswordProtected", "LeaveWeaponsBehind",
-			"UseWrenchToDeactivate", "AllAccessAlarmButton", "HackTeleporterParameters", "MugMoney", "MugItem", "MugSlave", "MakeOffering", "PayEntranceFee", "bvbc", "gfgfg",
+			"UseWrenchToDeactivate", "AllAccessAlarmButton", "HackTeleporterParameters", "MugMoney", "MugItem", "MugSlave", "MakeOffering", "PayEntranceFee", "SignUpToFight", "PayOutFight",
 			"rtrgfdgfd", "vbbbv"
 		};
 
@@ -1245,8 +1245,8 @@ namespace Google2u
 			MugSlave,
 			MakeOffering,
 			PayEntranceFee,
-			bvbc,
-			gfgfg,
+			SignUpToFight,
+			PayOutFight,
 			rtrgfdgfd,
 			vbbbv
 		}

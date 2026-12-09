@@ -278,9 +278,13 @@ public class SpawnerFloor : Spawner
 					this.floorLayer = 2;
 					floorMaterialType = floorMaterialType.Ice;
 					break;
+				case "ArenaFloor":
+					num5 = 712;
+					this.tileInfo.tileArray[num, num2].arenaFloor = true;
+					break;
 				}
-				IL_0A59:
-				if (floorName == "ClearFloor")
+				IL_0A91:
+				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					this.ownedByID = 88;
 					this.SetExtraFloorParams(num, num2, floorMaterialType);
@@ -306,7 +310,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0A59;
+				goto IL_0A91;
 			}
 		}
 		this.spawned = true;
@@ -341,26 +345,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_0E19;
+							goto IL_0E61;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_0E19;
+							goto IL_0E61;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_0E19;
+							goto IL_0E61;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_0E19;
+							goto IL_0E61;
 						}
 					}
 					text2 = "S";
-					IL_0E19:
+					IL_0E61:
 					if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))

@@ -158,6 +158,10 @@ public class Bullet : PlayfieldObject
 		{
 			this.tr.Find("LightTemp2").gameObject.SetActive(false);
 		}
+		if (this.tr.Find("LightTemp2"))
+		{
+			this.lightTemp = this.tr.Find("LightTemp2").GetComponent<LightTemp>();
+		}
 		this.TempAwake();
 		this.normalBulletSpriteID = this.bulletSprite.GetSpriteIdByName("Bullet");
 		this.clearBulletSpriteID = this.bulletSprite.GetSpriteIdByName("Clear");
@@ -1059,13 +1063,17 @@ public class Bullet : PlayfieldObject
 
 	public void FakeDestroyMe()
 	{
-		if (this.particles != null && (this.bulletType == bulletStatus.Fire || this.bulletType == bulletStatus.Water || this.bulletType == bulletStatus.LeafBlower) && !this.bulletFireStopped)
+		if (this.particles != null && this.particleEffectGetsDeattached && !this.bulletFireStopped)
 		{
 			this.bulletFireStopped = true;
 			this.particles.GetComponent<ParticleSystem>().Stop();
 			float num = this.myParticleScale;
 			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 			this.particles.transform.localScale = new Vector3(num, num, num);
+			if (this.lightTemp != null)
+			{
+				this.lightTemp.fancyLightRenderer.enabled = false;
+			}
 		}
 		this.meshRenderer.enabled = false;
 		try

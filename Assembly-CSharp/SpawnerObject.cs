@@ -558,6 +558,13 @@ public class SpawnerObject : Spawner
 					{
 						door.LockOrDetonator();
 					}
+					if (this.extraVar == 9)
+					{
+						door.Lock();
+						door.NetworkdoMakeHard = true;
+						door.NetworkdoorType = "DoorAutomatic";
+						door.openAfterLoad = true;
+					}
 					int num11;
 					int num12;
 					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num11, out num12);

@@ -166,7 +166,6 @@ public class LaserEmitter : ObjectReal
 			if (this.extraVar == 1)
 			{
 				this.NetworksecurityType = "MetalDetector";
-				this.spr.SetSprite("MetalDetector");
 			}
 			if (this.securityType == string.Empty || this.securityType == null)
 			{
@@ -416,6 +415,7 @@ public class LaserEmitter : ObjectReal
 			{
 				this.laser.NetworklaserColor = Color.blue;
 				this.laser.SetColor();
+				this.laser.GetComponent<GraphUpdateScene>().setTag = 0;
 			}
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
@@ -439,27 +439,39 @@ public class LaserEmitter : ObjectReal
 
 	public void TripLaser(Agent myAgent, bool thrownItem)
 	{
+		this.TripLaser(myAgent, thrownItem, false);
+	}
+
+	public void TripLaser(Agent myAgent, bool thrownItem, bool destroyingLaser)
+	{
 		if (this.emittingLaser)
 		{
 			if (this.gc.serverPlayer)
 			{
 				if (this.securityType == "MetalDetector")
 				{
-					if (myAgent.inventory.HasWeapons() || !myAgent.localPlayer || thrownItem)
+					if (destroyingLaser)
 					{
-						if (!this.isOtherEmitter)
+						this.gc.audioHandler.Play(this.laser, "TripLaser");
+						this.gc.spawnerMain.SpawnNoise(this.laser.tr.position, 4f, this, "Alarm", myAgent);
+						if (myAgent != null)
 						{
-							this.gc.audioHandler.Play(this.laser, "TripLaser");
+							this.gc.OwnCheck(myAgent, this.laser.gameObject, "Security", 0);
 						}
-						else if (!this.isOtherEmitter)
+						this.NetworkemittingLaser = false;
+						this.otherLaserEmitter.NetworkemittingLaser = false;
+						this.laser.DestroyMe();
+						this.graphUpdateScene.Apply();
+					}
+					if (myAgent != null && (myAgent.inventory.HasWeapons() || (!myAgent.localPlayer && myAgent.isPlayer != 0) || thrownItem) && !this.isOtherEmitter)
+					{
+						this.gc.audioHandler.Play(this.laser, "TripLaser");
+						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+						this.gc.spawnerMain.SpawnStateIndicator(this.otherLaserEmitter, "HighVolume");
+						this.gc.spawnerMain.SpawnNoise(this.laser.tr.position, 4f, this, "Alarm", myAgent);
+						if (myAgent != null)
 						{
-							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-							this.gc.spawnerMain.SpawnStateIndicator(this.otherLaserEmitter, "HighVolume");
-							this.gc.spawnerMain.SpawnNoise(this.laser.tr.position, 4f, this, "Alarm", myAgent);
-							if (myAgent != null)
-							{
-								this.gc.OwnCheck(myAgent, this.laser.gameObject, "Security", 0);
-							}
+							this.gc.OwnCheck(myAgent, this.laser.gameObject, "Security", 0);
 						}
 					}
 				}
@@ -529,11 +541,11 @@ public class LaserEmitter : ObjectReal
 	{
 		if (this.originalLaserEmitter != null)
 		{
-			this.originalLaserEmitter.TripLaser(null, false);
+			this.originalLaserEmitter.TripLaser(this.lastHitByAgent, false, true);
 		}
 		else
 		{
-			this.TripLaser(null, false);
+			this.TripLaser(this.lastHitByAgent, false, true);
 		}
 		base.DestroyMe();
 	}

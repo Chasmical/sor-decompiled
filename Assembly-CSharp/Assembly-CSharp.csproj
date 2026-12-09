@@ -201,6 +201,7 @@
     <Compile Include="Elevator.cs" />
     <Compile Include="EndStats.cs" />
     <Compile Include="EquippedItemSlot.cs" />
+    <Compile Include="EventTriggerFloor.cs" />
     <Compile Include="ExampleMigrationManager.cs" />
     <Compile Include="ExampleNetworkManager.cs" />
     <Compile Include="ExamplePlayer.cs" />
@@ -257,6 +258,8 @@
     <Compile Include="GoalIdle.cs" />
     <Compile Include="GoalInteract.cs" />
     <Compile Include="GoalInvestigate.cs" />
+    <Compile Include="GoalJoke.cs" />
+    <Compile Include="GoalListenToJokeNPC.cs" />
     <Compile Include="GoalNoiseReact.cs" />
     <Compile Include="GoalPathTo.cs" />
     <Compile Include="GoalPathToAgent.cs" />

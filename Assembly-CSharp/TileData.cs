@@ -28,6 +28,8 @@ public class TileData
 
 	public bool lake;
 
+	public bool arenaFloor;
+
 	public bool incinerator;
 
 	public bool poisonWaterFake;

@@ -476,6 +476,12 @@ public class Agent : PlayfieldObject
 
 	public bool hasMugged;
 
+	public bool arenaBattler;
+
+	public bool arenaBattleStarted;
+
+	public bool arenaFighting;
+
 	public bool killerRobot;
 
 	public bool hasDangerMajorMinor;
@@ -507,6 +513,8 @@ public class Agent : PlayfieldObject
 	public Agent formerPossessor;
 
 	public Agent listeningToAgentsJoke;
+
+	public Agent listeningToAgentsJokeNPC;
 
 	public ObjectReal hoistingObject;
 
@@ -1091,6 +1099,7 @@ public class Agent : PlayfieldObject
 		this.gettingArrestedByAgent = null;
 		this.formerPossessor = null;
 		this.listeningToAgentsJoke = null;
+		this.listeningToAgentsJokeNPC = null;
 		this.hoistingObject = null;
 		this.isHoisting = false;
 		this.rogueVisionSeenDead = false;
@@ -1194,6 +1203,9 @@ public class Agent : PlayfieldObject
 		this.needsCurAngle = false;
 		this.gangLeader = false;
 		this.hasMugged = false;
+		this.arenaBattler = false;
+		this.arenaBattleStarted = false;
+		this.arenaFighting = false;
 		this.curPosition = Vector2.zero;
 		this.curPosX = 0f;
 		this.curPosY = 0f;
@@ -3291,6 +3303,11 @@ public class Agent : PlayfieldObject
 			{
 				this.SetDefaultGoal("Idle");
 			}
+			this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			if (this.curTileData.arenaFloor)
+			{
+				this.arenaBattler = true;
+			}
 			this.annoyedGetOut = this.gc.nameDB.GetName(this.agentName + "_AnnoyedGetOut", "Dialogue");
 			this.strike1 = this.gc.nameDB.GetName(this.agentName + "_Strike1", "Dialogue");
 			this.strike2 = this.gc.nameDB.GetName(this.agentName + "_Strike2", "Dialogue");
@@ -3377,6 +3394,10 @@ public class Agent : PlayfieldObject
 			return goalType.WanderFar;
 		case "Dance":
 			return goalType.Dance;
+		case "Joke":
+			return goalType.Joke;
+		case "ListenToJokeNPC":
+			return goalType.ListenToJokeNPC;
 		}
 		return goalType.None;
 	}
@@ -4503,7 +4524,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(37)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(40)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -4523,25 +4544,28 @@ public class Agent : PlayfieldObject
 					{ "BribeCops", 15 },
 					{ "Threaten", 16 },
 					{ "AssistMe", 17 },
-					{ "HireAsProtection", 18 },
-					{ "HireUnofficially", 19 },
-					{ "GetSlave", 20 },
-					{ "YoureFree", 21 },
-					{ "YouCanGo", 22 },
-					{ "OfferDrink", 23 },
-					{ "BribeQuestItem", 24 },
-					{ "MugItem", 25 },
-					{ "UseHypnotizer", 26 },
-					{ "UseHypnotizer2", 27 },
-					{ "UseHaterator", 28 },
-					{ "UseAmmoStealer", 29 },
-					{ "UseAmmoStealer2", 30 },
-					{ "ArrestAgent", 31 },
-					{ "CancelArrest", 32 },
-					{ "EnslaveAgent", 33 },
-					{ "CancelEnslave", 34 },
-					{ "FinishedOperatingSlave", 35 },
-					{ "TieSlaveHelmetToRemote", 36 }
+					{ "SignUpToFight", 18 },
+					{ "PayOutFight", 19 },
+					{ "PayOutFightClient", 20 },
+					{ "HireAsProtection", 21 },
+					{ "HireUnofficially", 22 },
+					{ "GetSlave", 23 },
+					{ "YoureFree", 24 },
+					{ "YouCanGo", 25 },
+					{ "OfferDrink", 26 },
+					{ "BribeQuestItem", 27 },
+					{ "MugItem", 28 },
+					{ "UseHypnotizer", 29 },
+					{ "UseHypnotizer2", 30 },
+					{ "UseHaterator", 31 },
+					{ "UseAmmoStealer", 32 },
+					{ "UseAmmoStealer2", 33 },
+					{ "ArrestAgent", 34 },
+					{ "CancelArrest", 35 },
+					{ "EnslaveAgent", 36 },
+					{ "CancelEnslave", 37 },
+					{ "FinishedOperatingSlave", 38 },
+					{ "TieSlaveHelmetToRemote", 39 }
 				};
 			}
 			int num;
@@ -4604,60 +4628,69 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.AssistMe(this, causerAgent);
 					break;
 				case 18:
-					this.agentInteractions.HireAsProtection(this, causerAgent);
+					this.agentInteractions.SignUpToFight(this, causerAgent);
 					break;
 				case 19:
-					this.agentInteractions.HireUnofficially(this, causerAgent);
+					this.agentInteractions.PayOutFight(this, causerAgent);
 					break;
 				case 20:
-					this.agentInteractions.GetSlave(this, causerAgent);
+					this.agentInteractions.PayOutFightClient(this, causerAgent);
 					break;
 				case 21:
-					this.agentInteractions.YoureFree(this, causerAgent);
+					this.agentInteractions.HireAsProtection(this, causerAgent);
 					break;
 				case 22:
-					this.agentInteractions.YouCanGo(this, causerAgent);
+					this.agentInteractions.HireUnofficially(this, causerAgent);
 					break;
 				case 23:
-					this.agentInteractions.OfferDrink(this, extraString, causerAgent);
+					this.agentInteractions.GetSlave(this, causerAgent);
 					break;
 				case 24:
-					this.agentInteractions.BribeQuestItem(this, causerAgent);
+					this.agentInteractions.YoureFree(this, causerAgent);
 					break;
 				case 25:
-					this.agentInteractions.MugItem(this, causerAgent);
+					this.agentInteractions.YouCanGo(this, causerAgent);
 					break;
 				case 26:
-					this.agentInteractions.UseHypnotizer(this, causerAgent);
+					this.agentInteractions.OfferDrink(this, extraString, causerAgent);
 					break;
 				case 27:
-					this.agentInteractions.UseHypnotizer2(this, causerAgent);
+					this.agentInteractions.BribeQuestItem(this, causerAgent);
 					break;
 				case 28:
-					this.agentInteractions.UseHaterator(this, causerAgent);
+					this.agentInteractions.MugItem(this, causerAgent);
 					break;
 				case 29:
-					this.agentInteractions.UseAmmoStealer(this, causerAgent);
+					this.agentInteractions.UseHypnotizer(this, causerAgent);
 					break;
 				case 30:
-					this.agentInteractions.UseAmmoStealer2(this, causerAgent, extraFloat);
+					this.agentInteractions.UseHypnotizer2(this, causerAgent);
 					break;
 				case 31:
-					this.agentInteractions.ArrestAgent(this);
+					this.agentInteractions.UseHaterator(this, causerAgent);
 					break;
 				case 32:
-					this.agentInteractions.CancelArrest(this);
+					this.agentInteractions.UseAmmoStealer(this, causerAgent);
 					break;
 				case 33:
-					this.agentInteractions.EnslaveAgent(this);
+					this.agentInteractions.UseAmmoStealer2(this, causerAgent, extraFloat);
 					break;
 				case 34:
-					this.agentInteractions.CancelEnslave(this);
+					this.agentInteractions.ArrestAgent(this);
 					break;
 				case 35:
-					this.agentInteractions.FinishedOperatingSlave(this, causerAgent);
+					this.agentInteractions.CancelArrest(this);
 					break;
 				case 36:
+					this.agentInteractions.EnslaveAgent(this);
+					break;
+				case 37:
+					this.agentInteractions.CancelEnslave(this);
+					break;
+				case 38:
+					this.agentInteractions.FinishedOperatingSlave(this, causerAgent);
+					break;
+				case 39:
 					this.agentInteractions.TieSlaveHelmetToRemote(this, causerAgent, extraFloat);
 					break;
 				}

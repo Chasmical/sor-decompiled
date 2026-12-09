@@ -3724,7 +3724,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if ((this.InvItemList[i].Categories.Contains("Weapon") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons")) || this.InvItemList[i].itemType == "WeaponThrown")
+			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable") || this.InvItemList[i].itemType == "WeaponThrown")
 			{
 				return true;
 			}
@@ -3736,7 +3736,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if ((this.InvItemList[i].Categories.Contains("Weapon") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons")) || this.InvItemList[i].itemType == "WeaponThrown")
+			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable") || this.InvItemList[i].itemType == "WeaponThrown")
 			{
 				this.DropItem(i);
 			}

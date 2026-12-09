@@ -2385,6 +2385,24 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.Dance;
 			}
 		}
+		if (this.agent.defaultGoalCode == goalType.Joke && num3 < 1.1f)
+		{
+			num = 1.1f;
+			if (num >= num3)
+			{
+				num3 = num;
+				goalType = goalType.Joke;
+			}
+		}
+		if (this.agent.defaultGoalCode == goalType.ListenToJokeNPC && num3 < 1.1f)
+		{
+			num = 1.1f;
+			if (num >= num3)
+			{
+				num3 = num;
+				goalType = goalType.ListenToJokeNPC;
+			}
+		}
 		if (this.agent.tripped || this.agent.dizzy || this.agent.electrocuted || this.agent.hasGettingArrestedByAgent || this.agent.relationships.joiningParty)
 		{
 			num = 1000000f;
@@ -2957,6 +2975,32 @@ public class BrainUpdate : MonoBehaviour
 				}
 			}
 			break;
+		case goalType.Joke:
+			if (goalType != this.brain.Goals[0].goalCode)
+			{
+				this.CancelSearchStaticStateIndicator();
+				GoalJoke goalJoke = new GoalJoke();
+				this.SwitchGoal(goalJoke);
+				this.agent.agentActive = false;
+				if (Vector2.Distance(this.agent.curPosition, this.agent.startingPosition) > 0.4f)
+				{
+					this.agent.agentActive = true;
+				}
+			}
+			break;
+		case goalType.ListenToJokeNPC:
+			if (goalType != this.brain.Goals[0].goalCode)
+			{
+				this.CancelSearchStaticStateIndicator();
+				GoalListenToJokeNPC goalListenToJokeNPC = new GoalListenToJokeNPC();
+				this.SwitchGoal(goalListenToJokeNPC);
+				this.agent.agentActive = false;
+				if (Vector2.Distance(this.agent.curPosition, this.agent.startingPosition) > 0.4f)
+				{
+					this.agent.agentActive = true;
+				}
+			}
+			break;
 		}
 		this.agent.justHitByAgent = this.gc.dummyAgent;
 		this.agent.hasJustHitByAgent = false;
@@ -2976,76 +3020,82 @@ public class BrainUpdate : MonoBehaviour
 		{
 		case "Battle":
 			this.agent.mostRecentGoalCode = goalType.Battle;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Flee":
 			this.agent.mostRecentGoalCode = goalType.Flee;
-			goto IL_03DF;
+			goto IL_0425;
 		case "FleeDanger":
 			this.agent.mostRecentGoalCode = goalType.FleeDanger;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Tattle":
 			this.agent.mostRecentGoalCode = goalType.Tattle;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Follow":
 			this.agent.mostRecentGoalCode = goalType.Follow;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Interact":
 			this.agent.mostRecentGoalCode = goalType.Interact;
-			goto IL_03DF;
+			goto IL_0425;
 		case "WalkToExit":
 			this.agent.mostRecentGoalCode = goalType.WalkToExit;
-			goto IL_03DF;
+			goto IL_0425;
 		case "DoJob":
 			this.agent.mostRecentGoalCode = goalType.DoJob;
-			goto IL_03DF;
+			goto IL_0425;
 		case "NoiseReact":
 			this.agent.mostRecentGoalCode = goalType.NoiseReact;
-			goto IL_03DF;
+			goto IL_0425;
 		case "WaitForDangerEnd":
 			this.agent.mostRecentGoalCode = goalType.WaitForDangerEnd;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Patrol":
 			this.agent.mostRecentGoalCode = goalType.Patrol;
-			goto IL_03DF;
+			goto IL_0425;
 		case "CuriousObject":
 			this.agent.mostRecentGoalCode = goalType.CuriousObject;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Investigage":
 			this.agent.mostRecentGoalCode = goalType.Investigate;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Wander":
 			this.agent.mostRecentGoalCode = goalType.Wander;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Sleep":
 			this.agent.mostRecentGoalCode = goalType.Sleep;
-			goto IL_03DF;
+			goto IL_0425;
 		case "DoNothing":
 			this.agent.mostRecentGoalCode = goalType.DoNothing;
-			goto IL_03DF;
+			goto IL_0425;
 		case "RobotFollow":
 			this.agent.mostRecentGoalCode = goalType.RobotFollow;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Idle":
 			this.agent.mostRecentGoalCode = goalType.Idle;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Cinematic":
 			this.agent.mostRecentGoalCode = goalType.Cinematic;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Guard":
 			this.agent.mostRecentGoalCode = goalType.Guard;
-			goto IL_03DF;
+			goto IL_0425;
 		case "WanderFar":
 			this.agent.mostRecentGoalCode = goalType.WanderFar;
-			goto IL_03DF;
+			goto IL_0425;
 		case "WanderInOwnedProperty":
 			this.agent.mostRecentGoalCode = goalType.WanderInOwnedProperty;
-			goto IL_03DF;
+			goto IL_0425;
 		case "Dance":
 			this.agent.mostRecentGoalCode = goalType.Dance;
-			goto IL_03DF;
+			goto IL_0425;
+		case "Joke":
+			this.agent.mostRecentGoalCode = goalType.Joke;
+			goto IL_0425;
+		case "ListenToJokeNPC":
+			this.agent.mostRecentGoalCode = goalType.ListenToJokeNPC;
+			goto IL_0425;
 		}
 		this.agent.mostRecentGoalCode = goalType.None;
-		IL_03DF:
+		IL_0425:
 		if (this.agent.mostRecentGoalCode == goalType.Battle || this.agent.mostRecentGoalCode == goalType.Flee || this.agent.mostRecentGoalCode == goalType.RobotFollow)
 		{
 			this.agent.relationships.lastSawGoalSpecial = true;
@@ -3144,6 +3194,12 @@ public class BrainUpdate : MonoBehaviour
 			return;
 		case "Dance":
 			this.agent.NetworkmostRecentGoalByte = 23;
+			return;
+		case "Joke":
+			this.agent.NetworkmostRecentGoalByte = 24;
+			return;
+		case "ListeToJokeNPC":
+			this.agent.NetworkmostRecentGoalByte = 25;
 			return;
 		}
 		this.agent.NetworkmostRecentGoalByte = 0;
@@ -3248,6 +3304,14 @@ public class BrainUpdate : MonoBehaviour
 		case 23:
 			this.agent.mostRecentGoal = "Dance";
 			this.agent.mostRecentGoalCode = goalType.Dance;
+			break;
+		case 24:
+			this.agent.mostRecentGoal = "Joke";
+			this.agent.mostRecentGoalCode = goalType.Joke;
+			break;
+		case 25:
+			this.agent.mostRecentGoal = "ListenToJokeNPC";
+			this.agent.mostRecentGoalCode = goalType.Joke;
 			break;
 		default:
 			this.agent.mostRecentGoal = string.Empty;

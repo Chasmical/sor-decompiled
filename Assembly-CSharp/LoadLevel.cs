@@ -3956,11 +3956,11 @@ public class LoadLevel : MonoBehaviour
 					{
 						mapChunk.special = "Canal";
 					}
-					if (num4 < 5)
+					if (num4 > 5)
 					{
 						this.levelSouth = num4;
 					}
-					else if (num4 > 5)
+					else if (num4 < 5)
 					{
 						this.levelNorth = num4;
 					}
@@ -6394,7 +6394,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					return false;
 				}
-				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
+				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
 				{
 					return false;
 				}
@@ -6416,7 +6416,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (component.description != "Generic")
 			{
-				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
+				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
 				{
 					return false;
 				}
@@ -6436,7 +6436,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.levelTheme == 2)
 		{
-			if (component.description == "Arena" || component.description == "DanceClub" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
+			if (component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
 			{
 				return false;
 			}
@@ -6507,7 +6507,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.levelTheme == 3 && component.description != "Generic")
 		{
-			if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Shack" || component.description == "Lab" || component.description == "Prison" || component.description == "Armory" || component.description == "Apartments" || component.description == "OfficeBuilding" || component.description == "DrugDen" || component.description == "House" || component.description == "IceRink" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "Arena" || component.description == "Mall")
+			if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Shack" || component.description == "Lab" || component.description == "Prison" || component.description == "Armory" || component.description == "Apartments" || component.description == "OfficeBuilding" || component.description == "DrugDen" || component.description == "House" || component.description == "IceRink" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "Arena" || component.description == "Mall" || component.description == "MusicHall")
 			{
 				return false;
 			}
@@ -6519,7 +6519,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				return false;
 			}
-			if (num >= 1 && (component.description == "Bank" || component.description == "Bathroom" || component.description == "Graveyard" || component.description == "Hideout" || component.description == "Hospital" || component.description == "PoliceStation" || component.description == "Shop" || component.description == "SlaveShop" || component.description == "Arena" || component.description == "DanceClub" || component.description == "IceRink" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "Church" || component.description == "CityPark" || component.description == "Mall"))
+			if (num >= 1 && (component.description == "Bank" || component.description == "Bathroom" || component.description == "Graveyard" || component.description == "Hideout" || component.description == "Hospital" || component.description == "PoliceStation" || component.description == "Shop" || component.description == "SlaveShop" || component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "IceRink" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "Church" || component.description == "CityPark" || component.description == "Mall"))
 			{
 				return false;
 			}

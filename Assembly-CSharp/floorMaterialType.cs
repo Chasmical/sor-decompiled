@@ -46,5 +46,6 @@ public enum floorMaterialType
 	CleanTiles,
 	DirtyTiles,
 	DanceFloorRaised,
-	CleanTilesRaised
+	CleanTilesRaised,
+	ArenaFloor
 }

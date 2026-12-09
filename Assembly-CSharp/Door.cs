@@ -38,6 +38,8 @@ public class Door : ObjectReal
 
 	public bool noEntryCleared;
 
+	public bool openAfterLoad;
+
 	public GameObject lightObstacle;
 
 	[SyncVar]
@@ -173,6 +175,10 @@ public class Door : ObjectReal
 			{
 				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorNoEntry", "Object"));
 			}
+			else if (this.doorType == "DoorAutomatic")
+			{
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
+			}
 			else
 			{
 				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"));
@@ -193,6 +199,10 @@ public class Door : ObjectReal
 			else if (this.doorType == "DoorNoEntry")
 			{
 				text = "DoorNoEntry";
+			}
+			else if (this.doorType == "DoorAutomatic")
+			{
+				text = "DoorHardLocked";
 			}
 			else if (this.damageAccumulates && !this.locked)
 			{
@@ -258,7 +268,7 @@ public class Door : ObjectReal
 			{
 				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorArmed", "Object"));
 			}
-			else if (this.doorType != "Hard" && this.locked)
+			else if (this.doorType != "Hard" && this.doorType != "DoorAutomatic" && this.locked)
 			{
 				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
 			}
@@ -333,6 +343,10 @@ public class Door : ObjectReal
 			yield return null;
 		}
 		this.graphUpdateScene.Apply();
+		if (this.openAfterLoad)
+		{
+			this.OpenDoor(null);
+		}
 		yield break;
 	}
 
@@ -435,7 +449,10 @@ public class Door : ObjectReal
 			}
 			if (doorIsHard == "Yes" || this.doorMustBeHard)
 			{
-				this.NetworkdoorType = "Hard";
+				if (this.doorType != "DoorAutomatic")
+				{
+					this.NetworkdoorType = "Hard";
+				}
 				base.NetworkcantMakeFollowersAttack = true;
 				string text = string.Empty;
 				if (this.direction == "E" || this.direction == "W")
@@ -480,7 +497,7 @@ public class Door : ObjectReal
 		}
 		if (this.open)
 		{
-			if (this.doorCooldown <= 0f && !this.DoorBlocked())
+			if (this.doorCooldown <= 0f && !this.DoorBlocked() && this.doorType != "DoorAutomatic")
 			{
 				this.CloseDoor(agent);
 			}
@@ -489,7 +506,7 @@ public class Door : ObjectReal
 		else
 		{
 			Agent interactingAgent = this.interactingAgent;
-			if (this.locked && !this.placedDetonatorInitial)
+			if (this.locked && !this.placedDetonatorInitial && this.doorType != "DoorAutomatic")
 			{
 				if (agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
@@ -515,6 +532,10 @@ public class Door : ObjectReal
 					base.ShowObjectButtons();
 				}
 			}
+			else if (this.doorType == "DoorAutomatic")
+			{
+				base.StopInteraction();
+			}
 			else if (this.placedDetonatorInitial)
 			{
 				base.ShowObjectButtons();
@@ -527,7 +548,7 @@ public class Door : ObjectReal
 				}
 				base.StopInteraction();
 			}
-			if (this.buttons.Count == 0 && this.locked)
+			if ((this.buttons.Count == 0 && this.locked) || this.doorType == "DoorAutomatic")
 			{
 				interactingAgent.SayDialogue("CantOpenDoor");
 			}
@@ -557,48 +578,51 @@ public class Door : ObjectReal
 				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
 			}
 		}
-		else if (this.placedDetonatorInitial)
+		else if (this.doorType != "DoorAutomatic")
 		{
-			this.buttons.Add("AttemptDisarmDoorDetonator");
-			this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
-		}
-		else
-		{
-			if (this.prisonObject == 0 && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+			if (this.placedDetonatorInitial)
 			{
-				this.buttons.Add("Knock");
-				this.buttonsExtra.Add(string.Empty);
+				this.buttons.Add("AttemptDisarmDoorDetonator");
+				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
 			}
-			bool flag = false;
-			foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
+			else
 			{
-				if ((invItem.invItemName == "Key" || invItem.invItemName == "KeyCard") && (invItem.chunks.Contains(this.startingChunk) || (invItem.sectors.Contains(this.startingSector) && this.startingSector != 0)))
+				if (this.prisonObject == 0 && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
-					this.buttons.Add("UseKey");
+					this.buttons.Add("Knock");
+					this.buttonsExtra.Add(string.Empty);
+				}
+				bool flag = false;
+				foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
+				{
+					if ((invItem.invItemName == "Key" || invItem.invItemName == "KeyCard") && (invItem.chunks.Contains(this.startingChunk) || (invItem.sectors.Contains(this.startingSector) && this.startingSector != 0)))
+					{
+						this.buttons.Add("UseKey");
+						this.buttonsExtra.Add(string.Empty);
+						flag = true;
+					}
+				}
+				if (!flag && this.interactingAgent.inventory.HasItem("SkeletonKey"))
+				{
+					this.buttons.Add("UseSkeletonKey");
 					this.buttonsExtra.Add(string.Empty);
 					flag = true;
 				}
-			}
-			if (!flag && this.interactingAgent.inventory.HasItem("SkeletonKey"))
-			{
-				this.buttons.Add("UseSkeletonKey");
-				this.buttonsExtra.Add(string.Empty);
-				flag = true;
-			}
-			if (!flag && this.interactingAgent.inventory.HasItem("Lockpick"))
-			{
-				this.buttons.Add("UseLockpick");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Lockpick").invItemCount + ")");
-			}
-			if (!flag && this.interactingAgent.inventory.HasItem("Crowbar"))
-			{
-				this.buttons.Add("UseCrowbar");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
-			}
-			if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
-			{
-				this.buttons.Add("PlaceDetonator");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
+				if (!flag && this.interactingAgent.inventory.HasItem("Lockpick"))
+				{
+					this.buttons.Add("UseLockpick");
+					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Lockpick").invItemCount + ")");
+				}
+				if (!flag && this.interactingAgent.inventory.HasItem("Crowbar"))
+				{
+					this.buttons.Add("UseCrowbar");
+					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
+				}
+				if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
+				{
+					this.buttons.Add("PlaceDetonator");
+					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
+				}
 			}
 		}
 	}
@@ -962,9 +986,14 @@ public class Door : ObjectReal
 						this.gc.audioHandler.Play(this, "DoorOpenAI");
 					}
 				}
-				else
+				else if (this.gc.loadCompleteReally)
 				{
 					this.gc.audioHandler.Play(this, "DoorOpen");
+				}
+				if (this.graphUpdateScene.setTag != 2)
+				{
+					this.graphUpdateScene.setTag = 2;
+					this.graphUpdateScene.Apply();
 				}
 				this.gc.tileInfo.DirtyWalls();
 				this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, true);
@@ -1891,6 +1920,10 @@ public class Door : ObjectReal
 					{
 						flag2 = false;
 					}
+					if (this.doorType == "DoorAutomatic")
+					{
+						flag2 = false;
+					}
 					if (flag2)
 					{
 						this.OpenDoor(agent);
@@ -1904,7 +1937,7 @@ public class Door : ObjectReal
 							}
 						}
 					}
-					else if (agent.prisoner == 0 && this.prisonDoor == 0)
+					else if (agent.prisoner == 0 && this.prisonDoor == 0 && this.doorType != "DoorAutomatic")
 					{
 						agent.justKnocked = 0.2f;
 						this.KnockOnDoor(agent);

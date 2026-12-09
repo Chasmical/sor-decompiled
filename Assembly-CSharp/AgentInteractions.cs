@@ -362,6 +362,100 @@ public class AgentInteractions
 					string agentName3 = agent.agentName;
 					switch (agentName3)
 					{
+					case "Athlete":
+					{
+						bool flag10 = false;
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (agent.specialInvDatabase != null)
+						{
+							this.AddButton("Buy");
+							if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
+							{
+								this.AddButton("UseVoucher");
+							}
+						}
+						if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
+						{
+							this.AddButton("BorrowMoney");
+						}
+						if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
+						{
+							this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
+						}
+						if (agent.startingChunkRealDescription == "Arena")
+						{
+							for (int i = 0; i < agent.gc.objectRealList.Count; i++)
+							{
+								ObjectReal objectReal = agent.gc.objectRealList[i];
+								if (objectReal.startingChunk == agent.startingChunk && objectReal.objectName == "EventTriggerFloor")
+								{
+									EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+									if (eventTriggerFloor.triggerState == "Initial")
+									{
+										bool flag11 = false;
+										for (int j = 0; j < agent.gc.agentList.Count; j++)
+										{
+											Agent agent2 = agent.gc.agentList[j];
+											if ((agent2.isPlayer > 0 || agent2.employer != null) && agent.relationships.GetRel(agent2) != "Hateful" && agent.relationships.GetRel(agent2) != "Aligned" && agent.relationships.GetRel(agent2) != "Loyal")
+											{
+												agent.relationships.SetRel(agent2, "Friendly");
+												if (agent2 != interactingAgent)
+												{
+													flag11 = true;
+												}
+											}
+										}
+										if (flag11)
+										{
+											agent.SayDialogue("AskToStartFightMultiple");
+										}
+										else
+										{
+											agent.SayDialogue("AskToStartFight");
+										}
+										flag10 = true;
+										this.AddButton("SignUpToFight");
+									}
+									else if (eventTriggerFloor.triggerState == "FightSignedUp")
+									{
+										agent.SayDialogue("SignedUpToFight");
+										flag10 = true;
+									}
+									else if (eventTriggerFloor.triggerState == "FightStarted")
+									{
+										agent.SayDialogue("FightCheer");
+										flag10 = true;
+									}
+									else if (eventTriggerFloor.triggerState == "NeedToPayOut")
+									{
+										agent.SayDialogue("NoMoreFights");
+										flag10 = true;
+										this.AddButton("PayOutFight");
+									}
+									else if (eventTriggerFloor.triggerState == "NoPayout")
+									{
+										agent.SayDialogue("LostFightNoPayout");
+										flag10 = true;
+									}
+									else if (eventTriggerFloor.triggerState == "Cheated")
+									{
+										agent.SayDialogue("CheatedNoPayout");
+										flag10 = true;
+									}
+									else if (eventTriggerFloor.triggerState == "FightsOver")
+									{
+										agent.SayDialogue("NoMoreFights");
+										flag10 = true;
+									}
+								}
+							}
+						}
+						if (!flag10)
+						{
+							agent.SayDialogue("Interact");
+						}
+						goto IL_236B;
+					}
 					case "Bartender":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -381,28 +475,47 @@ public class AgentInteractions
 						{
 							this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Bouncer":
 					{
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						string rel2 = agent.relationships.GetRel(interactingAgent);
-						bool flag10 = false;
-						for (int i = 0; i < agent.gc.objectRealList.Count; i++)
+						bool flag12 = false;
+						for (int k = 0; k < agent.gc.objectRealList.Count; k++)
 						{
-							if (agent.gc.objectRealList[i].objectName == "LaserEmitter" && agent.gc.objectRealList[i].startingChunk == agent.startingChunk && agent.gc.objectRealList[i].owner == agent.ownerID && agent.gc.objectRealList[i].extraVar == 1)
+							if (agent.gc.objectRealList[k].objectName == "LaserEmitter" && agent.gc.objectRealList[k].startingChunk == agent.startingChunk && agent.gc.objectRealList[k].owner == agent.ownerID && agent.gc.objectRealList[k].extraVar == 1)
 							{
-								LaserEmitter laserEmitter = (LaserEmitter)agent.gc.objectRealList[i];
+								LaserEmitter laserEmitter = (LaserEmitter)agent.gc.objectRealList[k];
 								if (laserEmitter.securityType == "MetalDetector")
 								{
-									flag10 = true;
+									flag12 = true;
 									break;
 								}
 							}
 						}
-						if (flag10)
+						if (flag12)
 						{
-							agent.SayDialogue("CanKeepWeaponsSafe");
-							this.AddButton("LeaveWeaponsBehind");
+							for (int l = 0; l < agent.gc.objectRealList.Count; l++)
+							{
+								ObjectReal objectReal2 = agent.gc.objectRealList[l];
+								if (objectReal2.startingChunk == agent.startingChunk && objectReal2.objectName == "EventTriggerFloor")
+								{
+									EventTriggerFloor eventTriggerFloor2 = (EventTriggerFloor)objectReal2;
+									if (eventTriggerFloor2.triggerState == "Initial")
+									{
+										agent.SayDialogue("TalkToAthlete");
+									}
+									else if (eventTriggerFloor2.triggerState == "FightSignedUp")
+									{
+										agent.SayDialogue("CanKeepWeaponsSafe");
+										this.AddButton("LeaveWeaponsBehind");
+									}
+									else
+									{
+										agent.SayDialogue("Interact");
+									}
+								}
+							}
 						}
 						else if (rel2 == "Friendly" || rel2 == "Aligned" || rel2 == "Loyal" || rel2 == "Submissive")
 						{
@@ -419,7 +532,7 @@ public class AgentInteractions
 							{
 								this.AddButton("BribeWhiskey");
 							}
-							if (agent.startingChunkRealDescription == "Bar" || agent.startingChunkRealDescription == "DanceClub" || agent.startingChunkRealDescription == "Arena")
+							if (agent.startingChunkRealDescription == "Bar" || agent.startingChunkRealDescription == "DanceClub" || agent.startingChunkRealDescription == "Arena" || agent.startingChunkRealDescription == "MusicHall")
 							{
 								this.AddButton("PayEntranceFee", agent.determineMoneyCost(this.DetermineBribeCost(agent)));
 							}
@@ -428,7 +541,7 @@ public class AgentInteractions
 								this.AddButton("Bribe", agent.determineMoneyCost(this.DetermineBribeCost(agent)));
 							}
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					}
 					case "Celebrity":
 						agent.SayDialogue("Interact");
@@ -442,7 +555,7 @@ public class AgentInteractions
 							this.AddButton("SweetTalk");
 							this.AddButton("StandGuard");
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Cop":
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						if (!interactingAgent.enforcer)
@@ -461,12 +574,12 @@ public class AgentInteractions
 						{
 							agent.SayDialogue("InteractB");
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Doctor":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						this.AddButton("Heal", agent.determineMoneyCost(60));
-						goto IL_1F0E;
+						goto IL_236B;
 					case "DrugDealer":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -486,7 +599,7 @@ public class AgentInteractions
 						{
 							this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Gangbanger":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -505,7 +618,7 @@ public class AgentInteractions
 								this.AddButton("JoinMe");
 							}
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "GangbangerB":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -524,11 +637,11 @@ public class AgentInteractions
 								this.AddButton("JoinMe");
 							}
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Ghost":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Gorilla":
 						if (interactingAgent.agentName == "Gorilla" || interactingAgent.inventory.HasItem("Translator") || agent.inventory.HasItem("Translator"))
 						{
@@ -556,16 +669,16 @@ public class AgentInteractions
 							agent.gc.audioHandler.Play(agent, "AgentTalk");
 							agent.movement.RotateToObject(interactingAgent.go);
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Guard":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Hacker":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						agent.movement.RotateToObject(interactingAgent.go);
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Hobo":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -581,12 +694,12 @@ public class AgentInteractions
 						{
 							this.AddButton("CauseRuckus");
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Judge":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						this.AddButton("IgnoreCrimesForLife", agent.determineMoneyCost(50));
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Mafia":
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						if (agent.gang == interactingAgent.gangMugging)
@@ -598,16 +711,16 @@ public class AgentInteractions
 						{
 							agent.SayDialogue("Interact");
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "ResistanceLeader":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Scientist":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						this.AddButton("Identify", agent.determineMoneyCost(20));
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Shopkeeper":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -627,7 +740,7 @@ public class AgentInteractions
 						{
 							this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Slave":
 						if (agent.slaveOwners.Contains(interactingAgent))
 						{
@@ -650,28 +763,28 @@ public class AgentInteractions
 							agent.gc.audioHandler.Play(agent, "AgentTalk");
 							if (!agent.slaveOwners.Contains(interactingAgent))
 							{
-								bool flag11 = false;
+								bool flag13 = false;
 								foreach (InvItem invItem2 in interactingAgent.inventory.InvItemList)
 								{
 									if (invItem2.invItemName == "SlaveHelmetRemover")
 									{
-										flag11 = true;
+										flag13 = true;
 										this.AddButton("RemoveHelmetSlaveHelmetRemover");
 									}
 								}
-								if (!flag11)
+								if (!flag13)
 								{
 									foreach (InvItem invItem3 in interactingAgent.inventory.InvItemList)
 									{
 										if (invItem3.invItemName == "Wrench")
 										{
 											this.AddButton("RemoveHelmetWrench", " (" + interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
-											flag11 = true;
+											flag13 = true;
 										}
 										if (invItem3.invItemName == "Saw")
 										{
 											this.AddButton("RemoveHelmetSaw", " (" + interactingAgent.inventory.FindItem("Saw").invItemCount + ") -30");
-											flag11 = true;
+											flag13 = true;
 										}
 									}
 								}
@@ -682,7 +795,7 @@ public class AgentInteractions
 							agent.SayDialogue("InteractB");
 							agent.gc.audioHandler.Play(agent, "AgentTalk");
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Slavemaster":
 						if (interactingAgent.slaveOwners.Contains(agent))
 						{
@@ -703,7 +816,7 @@ public class AgentInteractions
 								this.AddButton("PurchaseSlave", agent.determineMoneyCost(this.DetermineSlavePurchaseCost(agent)));
 							}
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Soldier":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -715,7 +828,7 @@ public class AgentInteractions
 							}
 							this.AddButton("HireAsProtection", agent.determineMoneyCost(50, "Job"));
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Thief":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -723,15 +836,15 @@ public class AgentInteractions
 						if (agent.employer == null)
 						{
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					case "UpperCruster":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Worker":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						goto IL_1F0E;
+						goto IL_236B;
 					case "Zombie":
 						if (interactingAgent.agentName == "Zombie" || interactingAgent.inventory.HasItem("Translator") || agent.inventory.HasItem("Translator"))
 						{
@@ -744,7 +857,7 @@ public class AgentInteractions
 							agent.gc.audioHandler.Play(agent, "AgentTalk");
 							agent.movement.RotateToObject(interactingAgent.go);
 						}
-						goto IL_1F0E;
+						goto IL_236B;
 					}
 					agent.SayDialogue("Interact");
 					agent.gc.audioHandler.Play(agent, "AgentTalk");
@@ -752,7 +865,7 @@ public class AgentInteractions
 				}
 			}
 		}
-		IL_1F0E:
+		IL_236B:
 		if (flag6 && !this.buttons.Contains("Attack"))
 		{
 			int num2 = agent.FindNumFollowingCanAttack(interactingAgent);
@@ -781,9 +894,9 @@ public class AgentInteractions
 		{
 			if (interactingAgent.statusEffects.hasTrait("ArtOfTheDeal"))
 			{
-				for (int j = 0; j < agent.inventory.InvItemList.Count; j++)
+				for (int m = 0; m < agent.inventory.InvItemList.Count; m++)
 				{
-					InvItem invItem4 = agent.inventory.InvItemList[j];
+					InvItem invItem4 = agent.inventory.InvItemList[m];
 					if (invItem4.questItem || !(invItem4.invItemName != "Money") || invItem4.itemValue != 0)
 					{
 					}
@@ -1227,7 +1340,7 @@ public class AgentInteractions
 			}
 			return;
 		case "LeaveWeaponsBehind":
-			agent.inventory.DropWeapons();
+			interactingAgent.inventory.DropWeapons();
 			agent.StopInteraction();
 			return;
 		case "Heal":
@@ -1477,6 +1590,14 @@ public class AgentInteractions
 				agent.StopInteraction();
 			}
 			return;
+		case "SignUpToFight":
+			this.SignUpToFight(agent, interactingAgent);
+			agent.StopInteraction();
+			return;
+		case "PayOutFight":
+			this.PayOutFight(agent, interactingAgent);
+			agent.StopInteraction();
+			return;
 		}
 		agent.StopInteraction();
 	}
@@ -1576,6 +1697,21 @@ public class AgentInteractions
 			agent.assignedPos = agent2.tr.position;
 			agent.assignedAgent = agent2;
 			agent.gc.audioHandler.Play(agent, "AgentOK");
+			if (agent2.curTileData.arenaFloor)
+			{
+				for (int i = 0; i < agent.gc.objectRealList.Count; i++)
+				{
+					ObjectReal objectReal2 = agent.gc.objectRealList[i];
+					if (objectReal2.startingChunk == agent2.startingChunk && objectReal2.objectName == "EventTriggerFloor")
+					{
+						EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal2;
+						if (eventTriggerFloor.triggerState == "FightSignedUp")
+						{
+							agent.inventory.DropWeapons();
+						}
+					}
+				}
+			}
 		}
 		else
 		{
@@ -2004,6 +2140,84 @@ public class AgentInteractions
 		else
 		{
 			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "Threaten");
+		}
+	}
+
+	public void SignUpToFight(Agent agent, Agent interactingAgent)
+	{
+		if (interactingAgent.gc.serverPlayer)
+		{
+			for (int i = 0; i < agent.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal = agent.gc.objectRealList[i];
+				if (objectReal.startingChunk == agent.startingChunk && objectReal.objectName == "EventTriggerFloor")
+				{
+					EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+					if (eventTriggerFloor.triggerState == "Initial")
+					{
+						eventTriggerFloor.NetworktriggerState = "FightSignedUp";
+						eventTriggerFloor.triggerAgent = interactingAgent;
+						agent.SayDialogue("CanStartArenaFight");
+					}
+				}
+			}
+		}
+		else
+		{
+			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "SignUpToFight");
+		}
+	}
+
+	public void PayOutFight(Agent agent, Agent interactingAgent)
+	{
+		if (interactingAgent.gc.serverPlayer)
+		{
+			for (int i = 0; i < agent.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal = agent.gc.objectRealList[i];
+				if (objectReal.startingChunk == agent.startingChunk && objectReal.objectName == "EventTriggerFloor")
+				{
+					EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+					if (interactingAgent == eventTriggerFloor.triggerAgent)
+					{
+						if (interactingAgent.localPlayer)
+						{
+							InvItem invItem = new InvItem();
+							invItem.invItemName = "Money";
+							invItem.ItemSetup(true);
+							invItem.invItemCount = 100;
+							interactingAgent.inventory.AddItem(invItem);
+						}
+						else
+						{
+							interactingAgent.objectMult.ObjectAction(agent.objectNetID, "PayOutFightClient");
+						}
+						agent.SayDialogue("GivePayout");
+						agent.gc.audioHandler.Play(interactingAgent, "BuyItem");
+						eventTriggerFloor.NetworktriggerState = "FightsOver";
+					}
+					else
+					{
+						agent.SayDialogue("CantHavePayout");
+					}
+				}
+			}
+		}
+		else
+		{
+			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "PayOutFight");
+		}
+	}
+
+	public void PayOutFightClient(Agent agent, Agent interactingAgent)
+	{
+		if (interactingAgent.localPlayer)
+		{
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "Money";
+			invItem.ItemSetup(true);
+			invItem.invItemCount = 100;
+			interactingAgent.inventory.AddItem(invItem);
 		}
 	}
 
@@ -2792,7 +3006,7 @@ public class AgentInteractions
 				}
 			}
 			bool flag3 = false;
-			if (agent.startingChunkRealDescription == "Bar" || agent.startingChunkRealDescription == "DanceClub" || agent.startingChunkRealDescription == "Arena")
+			if (agent.startingChunkRealDescription == "Bar" || agent.startingChunkRealDescription == "DanceClub" || agent.startingChunkRealDescription == "Arena" || agent.startingChunkRealDescription == "MusicHall")
 			{
 				flag3 = true;
 			}

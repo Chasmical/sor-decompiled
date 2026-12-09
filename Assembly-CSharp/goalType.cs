@@ -26,5 +26,7 @@ public enum goalType
 	Guard,
 	WanderInOwnedProperty,
 	WanderFar,
-	Dance
+	Dance,
+	Joke,
+	ListenToJokeNPC
 }

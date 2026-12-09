@@ -277,7 +277,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public static Color32 yellow;
 
-	public static Color32 initialColor;
+	public static Color initialColor;
 
 	public static Color32 skinWhite;
 

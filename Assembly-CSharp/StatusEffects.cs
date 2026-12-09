@@ -370,6 +370,22 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.timeSinceLastDamaged = 0f;
 			}
+			if (this.agent.arenaBattler && !this.agent.arenaBattleStarted && this.gc.serverPlayer)
+			{
+				this.agent.arenaBattleStarted = true;
+				for (int j = 0; j < this.agent.gc.objectRealList.Count; j++)
+				{
+					ObjectReal objectReal = this.agent.gc.objectRealList[j];
+					if (objectReal.startingChunk == this.agent.startingChunk && objectReal.objectName == "EventTriggerFloor")
+					{
+						EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+						if (eventTriggerFloor.triggerState == "Initial")
+						{
+							eventTriggerFloor.NetworktriggerState = "FightsOver";
+						}
+					}
+				}
+			}
 		}
 		else if (healthNum > 0f)
 		{
@@ -512,9 +528,9 @@ public class StatusEffects : MonoBehaviour
 					{
 						Agent agent2 = null;
 						float num5 = 0f;
-						for (int j = 0; j < this.gc.agentList.Count; j++)
+						for (int k = 0; k < this.gc.agentList.Count; k++)
 						{
-							Agent agent3 = this.gc.agentList[j];
+							Agent agent3 = this.gc.agentList[k];
 							if (agent3.agentName == "Zombie" && agent3.employer == this.agent && !agent3.dead && agent3.health >= num5 && agent3.zombieSpiritAgent != null)
 							{
 								agent2 = agent3;
@@ -536,9 +552,9 @@ public class StatusEffects : MonoBehaviour
 						}
 						agent2 = null;
 						num5 = 0f;
-						for (int k = 0; k < this.gc.agentList.Count; k++)
+						for (int l = 0; l < this.gc.agentList.Count; l++)
 						{
-							Agent agent4 = this.gc.agentList[k];
+							Agent agent4 = this.gc.agentList[l];
 							if (agent4.agentName == "Zombie" && agent4.employer != null && !agent4.dead && agent4.health >= num5 && agent4.zombieSpiritAgent != null)
 							{
 								agent2 = agent4;
@@ -560,9 +576,9 @@ public class StatusEffects : MonoBehaviour
 						}
 						agent2 = null;
 						num5 = 0f;
-						for (int l = 0; l < this.gc.agentList.Count; l++)
+						for (int m = 0; m < this.gc.agentList.Count; m++)
 						{
-							Agent agent5 = this.gc.agentList[l];
+							Agent agent5 = this.gc.agentList[m];
 							if (agent5.agentName == "Zombie" && agent5.employer == null && !agent5.dead && agent5.health >= num5 && agent5.zombieSpiritAgent != null)
 							{
 								agent2 = agent5;
@@ -632,9 +648,9 @@ public class StatusEffects : MonoBehaviour
 				if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.agent.isPlayer > 0)
 				{
 					bool flag12 = false;
-					for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+					for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 					{
-						Agent agent6 = this.gc.playerAgentList[m];
+						Agent agent6 = this.gc.playerAgentList[n];
 						if (!(agent6 != this.agent) || (agent6.dead && !agent6.resurrect) || agent6.ghost || agent6.fakeDead || !flag12)
 						{
 						}

@@ -685,6 +685,8 @@ public class QuestMarker : NetworkBehaviour
 						this.mySprite.color = this.transparentMore;
 						this.smallImage.color = this.transparentMore;
 						this.smallImage2.color = this.transparentMore;
+						this.colorVis = false;
+						this.colorInvis = false;
 					}
 					if (this.questMarkerText != null)
 					{

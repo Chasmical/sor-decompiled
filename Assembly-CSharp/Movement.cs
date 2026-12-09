@@ -942,7 +942,10 @@ public class Movement : MonoBehaviour
 		{
 			yield return new WaitForSeconds(Mathf.Clamp(strength / 300f, 0.2f, 0.5f));
 			this.agent.bouncy = false;
-			this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+			if (!this.agent.arenaFighting)
+			{
+				this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+			}
 			this.myCircleCollider.sharedMaterial = this.normalPhysics;
 			if (this.agent.onIce)
 			{

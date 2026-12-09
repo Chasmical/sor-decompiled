@@ -183,6 +183,7 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("Window", this.objectPrefabList[96]);
 		this.objectPrefabDic.Add("WindowBulletproof", this.objectPrefabList[97]);
 		this.objectPrefabDic.Add("BridgeObject", this.objectPrefabList[98]);
+		this.objectPrefabDic.Add("EventTriggerFloor", this.objectPrefabList[99]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);

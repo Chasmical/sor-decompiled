@@ -1103,9 +1103,28 @@ public class ObjectSprite : MonoBehaviour
 				this.agent.gun.arm2Sprite.color = new Color(this.agent.gun.arm2Sprite.color.r, this.agent.gun.arm2Sprite.color.g, this.agent.gun.arm2Sprite.color.b, num3);
 				this.agent.gun.gunSprite.color = new Color(this.agent.gun.gunSprite.color.r, this.agent.gun.gunSprite.color.g, this.agent.gun.gunSprite.color.b, num3);
 			}
-			if (!this.didSetRendererOffInitial && this.agentHitbox.head.color != AgentHitbox.initialColor)
+			if (!this.didSetRendererOffInitial)
 			{
-				this.didSetRendererOffInitial = true;
+				if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.gc.loadCompleteReally)
+				{
+					Debug.Log(string.Concat(new object[]
+					{
+						"Purple Color: ",
+						this.agent.agentID,
+						" - ",
+						this.agentHitbox.head.color,
+						" - ",
+						AgentHitbox.initialColor,
+						" - ",
+						this.agentHitbox.skinColor,
+						" - ",
+						this.agent.objectMult.skinColor
+					}));
+				}
+				if (this.agentHitbox.head.color != AgentHitbox.initialColor)
+				{
+					this.didSetRendererOffInitial = true;
+				}
 			}
 		}
 	}

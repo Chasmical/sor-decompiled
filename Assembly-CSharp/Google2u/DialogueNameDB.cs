@@ -64,7 +64,8 @@ namespace Google2u
 			"Sign_Park2", "Sign_Park3", "NA_CantTossAnotherCoin", "NA_HealthFullCantUseItem", "Werewolf_CantTransformWerewolf", "Soldier_WontJoinB", "NA_SlaveInteraction", "NA_Mutiny", "NA_NeedsRecharge", "NA_GivingQuestItemSlave",
 			"NA_CantPath", "NA_CantUseGuns", "NA_CantUseWeapons", "NA_CantUseWeapons2", "Bouncer_CanKeepWeaponsSafe", "AlarmAlreadyActive", "CantUseAlarmButton", "Mafia_Mug", "Mafia_CopsNearby", "NA_OfferingMustBeInBuilding",
 			"UpperCruster_Interact_1", "UpperCruster_Interact_2", "UpperCruster_Interact_3", "UpperCruster_Interact_4", "UpperCruster_FleeBattle_1", "UpperCruster_FleeBattle_2", "UpperCruster_FleeBattle_3", "UpperCruster_FleeBattle_4", "UpperCruster_FleeBattle_5", "UpperCruster_FleeDanger_1",
-			"UpperCruster_FleeDanger_2", "UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4"
+			"UpperCruster_FleeDanger_2", "UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4", "Athlete_AskToStartFight", "Athlete_AskToStartFightMultiple",
+			"Athlete_CanStartArenaFight", "Athlete_SignedUpToFight", "Athlete_FightCheer", "Athlete_NoMoreFights", "Athlete_GivePayout", "Athlete_CantHavePayout", "Athlete_LostFightNoPayout", "Athlete_CheatedNoPayout", "Bouncer_TalkToAthlete"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -704,7 +705,18 @@ namespace Google2u
 			Mafia_Interact_1,
 			Mafia_Interact_2,
 			Mafia_Interact_3,
-			Mafia_Interact_4
+			Mafia_Interact_4,
+			Athlete_AskToStartFight,
+			Athlete_AskToStartFightMultiple,
+			Athlete_CanStartArenaFight,
+			Athlete_SignedUpToFight,
+			Athlete_FightCheer,
+			Athlete_NoMoreFights,
+			Athlete_GivePayout,
+			Athlete_CantHavePayout,
+			Athlete_LostFightNoPayout,
+			Athlete_CheatedNoPayout,
+			Bouncer_TalkToAthlete
 		}
 	}
 }

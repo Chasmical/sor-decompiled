@@ -1369,7 +1369,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (otherAgent.prisoner == 0)
+			else if (otherAgent.prisoner == 0 && !this.gc.tileInfo.IsIndoors(this.agent.tr.position))
 			{
 				this.SetRelInitial(otherAgent, "Friendly");
 				otherAgent.relationships.SetRelInitial(this.agent, "Friendly");
@@ -1454,6 +1454,11 @@ public class Relationships : MonoBehaviour
 					}
 				}
 			}
+		}
+		if (this.agent.arenaBattler && otherAgent.arenaBattler)
+		{
+			this.SetRelInitial(otherAgent, "Aligned");
+			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
 		if (this.agent.statusEffects.hasTrait("GenericAgentsAligned") && otherAgent.agentName == "Hobo")
 		{
