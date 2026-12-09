@@ -310,8 +310,11 @@ public class StatsScreen : MonoBehaviour
 					break;
 				}
 			}
-			this.gc.sessionData.bigQuestCountGame[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
-			this.gc.sessionData.bigQuestCountTheme[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
+			if (this.gc.sessionData.bigQuestCountGame != null)
+			{
+				this.gc.sessionData.bigQuestCountGame[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
+				this.gc.sessionData.bigQuestCountTheme[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
+			}
 		}
 		this.gc.unlocks.DoUnlock("CompleteAnyLevel", "Extra");
 		if (!this.gc.challenges.Contains("NoSlums") && !this.gc.challenges.Contains("NoIndustrial") && !this.gc.challenges.Contains("NoPark") && !this.gc.challenges.Contains("NoDowntown") && !this.gc.challenges.Contains("NoUptown") && !this.gc.challenges.Contains("RandomLevelThemes") && !this.gc.challenges.Contains("QuickGame"))

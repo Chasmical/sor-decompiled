@@ -518,7 +518,13 @@ public class SessionData : MonoBehaviour
 		this.deathMethodObject[playerNum] = agent.deathMethodObject;
 		this.deathKiller[playerNum] = agent.deathKiller;
 		this.previousAgentName[playerNum] = agent.agentName;
-		this.bigQuest[playerNum] = agent.bigQuest;
+		try
+		{
+			this.bigQuest[playerNum] = agent.bigQuest;
+		}
+		catch
+		{
+		}
 		this.modMeleeSkill[playerNum] = agent.modMeleeSkill;
 		this.modGunSkill[playerNum] = agent.modGunSkill;
 		this.modToughness[playerNum] = agent.modToughness;
@@ -584,6 +590,7 @@ public class SessionData : MonoBehaviour
 				agent.inventory.DestroyItem(invItem2);
 			}
 		}
+		gameController = null;
 	}
 
 	public void RetrieveSeeds()
@@ -688,7 +695,13 @@ public class SessionData : MonoBehaviour
 			myAgent.deathMethodItem = this.deathMethodItem[playerNum];
 			myAgent.deathMethodObject = this.deathMethodObject[playerNum];
 			myAgent.deathKiller = this.deathKiller[playerNum];
-			myAgent.bigQuest = this.bigQuest[playerNum];
+			try
+			{
+				myAgent.bigQuest = this.bigQuest[playerNum];
+			}
+			catch
+			{
+			}
 			myAgent.modMeleeSkill = this.modMeleeSkill[playerNum];
 			myAgent.modGunSkill = this.modGunSkill[playerNum];
 			myAgent.modToughness = this.modToughness[playerNum];
@@ -749,6 +762,7 @@ public class SessionData : MonoBehaviour
 		gameController.syringeReferences = this.syringeReferences;
 		gameController.syringeColorsAvailable = this.syringeColorsAvailable;
 		gameController.quests.questItemsGiven = this.questItemsGiven;
+		gameController = null;
 	}
 
 	public void RetrieveInventory(int playerNum, Agent npcAgent)
@@ -1465,11 +1479,17 @@ public class SessionData : MonoBehaviour
 		this.deathKiller[i] = string.Empty;
 		this.agentOriginalName[i] = string.Empty;
 		this.previousAgentName[i] = string.Empty;
-		this.bigQuest[i] = string.Empty;
-		this.bigQuestStatusGame[i] = string.Empty;
-		this.bigQuestStatusTheme[i] = string.Empty;
-		this.bigQuestCountGame[i] = 0;
-		this.bigQuestCountTheme[i] = 0;
+		try
+		{
+			this.bigQuest[i] = string.Empty;
+			this.bigQuestStatusGame[i] = string.Empty;
+			this.bigQuestStatusTheme[i] = string.Empty;
+			this.bigQuestCountGame[i] = 0;
+			this.bigQuestCountTheme[i] = 0;
+		}
+		catch
+		{
+		}
 		this.modMeleeSkill[i] = 0;
 		this.modGunSkill[i] = 0;
 		this.modToughness[i] = 0;

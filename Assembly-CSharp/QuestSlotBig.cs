@@ -177,7 +177,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Neutralized", "Interface")
 					});
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			case "Zombie":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -211,7 +211,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Zombified", "Interface")
 					});
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			case "Cop":
 				if (this.gc.sessionDataBig.curLevel >= 13)
 				{
@@ -286,7 +286,7 @@ public class QuestSlotBig : MonoBehaviour
 						});
 					}
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			case "Doctor":
 				this.DisplayCounterRunMessage(bigQuestObjectCount, 30, "StatsKilled", true, true);
 				this.DisplayCounterThemeMessage(bigQuestObjectCount, 6, "StatsKilled", true, true);
@@ -322,7 +322,7 @@ public class QuestSlotBig : MonoBehaviour
 						"</color>"
 					});
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			case "Businessman":
 				if (this.gc.sessionDataBig.curLevel >= 13)
 				{
@@ -400,7 +400,7 @@ public class QuestSlotBig : MonoBehaviour
 						text25.text = text25.text + this.gc.nameDB.GetName("Floor", "Interface") + ": " + this.gc.nameDB.GetName("NotFunded", "Interface");
 					}
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			case "ShapeShifter":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -451,7 +451,7 @@ public class QuestSlotBig : MonoBehaviour
 				{
 					Text text29 = this.questDescription;
 					string text9 = text29.text;
-					text29.text = string.Concat(new object[]
+					text29.text = string.Concat(new string[]
 					{
 						text9,
 						this.gc.nameDB.GetName("Floor", "Interface"),
@@ -463,14 +463,10 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("With", "Interface"),
 						" <color=yellow>",
 						this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
-						"</color> (",
-						bigQuestObjectCount,
-						"/",
-						bigQuestObjectCountTotal,
-						")"
+						"</color>"
 					});
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			case "Hacker":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -512,7 +508,7 @@ public class QuestSlotBig : MonoBehaviour
 					Text text33 = this.questDescription;
 					text33.text = text33.text + this.gc.nameDB.GetName("Floor", "Interface") + ": " + this.gc.nameDB.GetName("InstallMalware", "Interface");
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			case "Werewolf":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -551,12 +547,12 @@ public class QuestSlotBig : MonoBehaviour
 						string.Empty
 					});
 				}
-				goto IL_14CB;
+				goto IL_14A5;
 			}
 			this.questTitle.gameObject.SetActive(true);
 			this.questTitle.text = "(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
 			this.questDescription.text = string.Empty;
-			IL_14CB:;
+			IL_14A5:;
 		}
 		catch
 		{

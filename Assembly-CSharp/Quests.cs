@@ -4867,7 +4867,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					if (!flag)
+					if (!flag && !this.CheckIfBigQuestCompleteFloor(agent))
 					{
 						agent.bigQuestObjectCountTotalTemp = 999;
 					}
@@ -5055,7 +5055,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					if (!flag5)
+					if (!flag5 && !this.CheckIfBigQuestCompleteFloor(agent))
 					{
 						agent.bigQuestObjectCountTotalTemp = 999;
 					}
