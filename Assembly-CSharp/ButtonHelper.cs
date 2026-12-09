@@ -49,6 +49,8 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 
 	public SaveCharacterData saveCharacterData;
 
+	public ChunkData chunkData;
+
 	public ScrollingMenu scrollingMenu;
 
 	public CharacterCreation characterCreation;
@@ -301,6 +303,10 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 			{
 				this.scrollingMenu.PushedButton(this);
 			}
+		}
+		else if (this.gc.levelEditing)
+		{
+			this.gc.levelEditor.PressedChunkButton(this);
 		}
 		else
 		{
@@ -615,7 +621,14 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 					{
 						if (!(text == "Items"))
 						{
-							if (text == "Abilities")
+							if (!(text == "Abilities"))
+							{
+								if (text == "LevelEditorLoad")
+								{
+									this.RefreshContent(this.gc.levelEditor.buttonsDataLoad[this.dataIndex]);
+								}
+							}
+							else
 							{
 								this.RefreshContent(this.characterCreation.buttonsDataAbilities[this.dataIndex]);
 							}
@@ -670,6 +683,7 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 		base.GetComponent<CanvasGroup>().alpha = (float)myData.canvasGroupAlpha;
 		this.myText.text = myData.buttonText;
 		this.saveCharacterData = myData.saveCharacterData;
+		this.chunkData = myData.chunkData;
 		if (myData.highlightedSprite == null)
 		{
 			myData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButton;

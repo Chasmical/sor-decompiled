@@ -319,7 +319,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				}
 				else
 				{
-					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos));
+					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos, string.Empty));
 				}
 			}
 			else
@@ -353,7 +353,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				}
 				else
 				{
-					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos));
+					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos, string.Empty));
 				}
 			}
 		}

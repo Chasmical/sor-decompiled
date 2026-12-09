@@ -48,7 +48,11 @@ public class SoundHelper : MonoBehaviour
 
 	public float originalVol;
 
+	public float preSettingsVol;
+
 	public bool fakeActive;
+
+	public bool musicEffect;
 
 	public bool destroying;
 

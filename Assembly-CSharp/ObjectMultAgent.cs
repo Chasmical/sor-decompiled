@@ -1789,12 +1789,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._frozen;
+			}
 			this._frozen = (this.boolsPack & 1U) != 0U;
 			return (this.boolsPack & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967294U) | Convert.ToUInt32(value));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967294U) | Convert.ToUInt32(value));
+			}
 			this._frozen = value;
 		}
 	}
@@ -1817,12 +1824,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._shrunk;
+			}
 			this._shrunk = ((this.boolsPack >> 3) & 1U) != 0U;
 			return ((this.boolsPack >> 3) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967287U) | (Convert.ToUInt32(value) << 3));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967287U) | (Convert.ToUInt32(value) << 3));
+			}
 			this._shrunk = value;
 		}
 	}
@@ -1873,12 +1887,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._disappeared;
+			}
 			this._disappeared = ((this.boolsPack >> 7) & 1U) != 0U;
 			return ((this.boolsPack >> 7) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967167U) | (Convert.ToUInt32(value) << 7));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967167U) | (Convert.ToUInt32(value) << 7));
+			}
 			this._disappeared = value;
 		}
 	}
@@ -1887,12 +1908,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._underWater;
+			}
 			this._underWater = ((this.boolsPack >> 8) & 1U) != 0U;
 			return ((this.boolsPack >> 8) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967039U) | (Convert.ToUInt32(value) << 8));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967039U) | (Convert.ToUInt32(value) << 8));
+			}
 			this._underWater = value;
 		}
 	}
@@ -1915,12 +1943,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._knockedOut;
+			}
 			this._knockedOut = ((this.boolsPack >> 10) & 1U) != 0U;
 			return ((this.boolsPack >> 10) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294966271U) | (Convert.ToUInt32(value) << 10));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294966271U) | (Convert.ToUInt32(value) << 10));
+			}
 			this._knockedOut = value;
 		}
 	}
@@ -1943,12 +1978,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._dead;
+			}
 			this._dead = ((this.boolsPack >> 12) & 1U) != 0U;
 			return ((this.boolsPack >> 12) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294963199U) | (Convert.ToUInt32(value) << 12));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294963199U) | (Convert.ToUInt32(value) << 12));
+			}
 			this._dead = value;
 		}
 	}
@@ -1957,12 +1999,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._isOperating;
+			}
 			this._isOperating = ((this.boolsPack >> 13) & 1U) != 0U;
 			return ((this.boolsPack >> 13) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294959103U) | (Convert.ToUInt32(value) << 13));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294959103U) | (Convert.ToUInt32(value) << 13));
+			}
 			this._isOperating = value;
 		}
 	}
@@ -1971,12 +2020,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._tripped;
+			}
 			this._tripped = ((this.boolsPack >> 14) & 1U) != 0U;
 			return ((this.boolsPack >> 14) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294950911U) | (Convert.ToUInt32(value) << 14));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294950911U) | (Convert.ToUInt32(value) << 14));
+			}
 			this._tripped = value;
 		}
 	}
@@ -1985,12 +2041,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._fellInHole;
+			}
 			this._fellInHole = ((this.boolsPack >> 15) & 1U) != 0U;
 			return ((this.boolsPack >> 15) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294934527U) | (Convert.ToUInt32(value) << 15));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294934527U) | (Convert.ToUInt32(value) << 15));
+			}
 			this._fellInHole = value;
 		}
 	}
@@ -2125,12 +2188,19 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
+			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			{
+				return this._hidden;
+			}
 			this._hidden = ((this.boolsPack >> 25) & 1U) != 0U;
 			return ((this.boolsPack >> 25) & 1U) != 0U;
 		}
 		set
 		{
-			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4261412863U) | (Convert.ToUInt32(value) << 25));
+			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			{
+				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4261412863U) | (Convert.ToUInt32(value) << 25));
+			}
 			this._hidden = value;
 		}
 	}

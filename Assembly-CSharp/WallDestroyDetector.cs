@@ -135,36 +135,36 @@ public class WallDestroyDetector : MonoBehaviour
 		{
 			if (other.CompareTag("Wall"))
 			{
-				float magnitude = this.agent.rb.velocity.magnitude;
+				float num = this.agent.rb.velocity.magnitude;
 				if (isRaycast && this.previousPreviousMagnitude != -1f)
 				{
-					magnitude = this.previousPreviousMagnitude;
+					num = this.previousPreviousMagnitude;
 				}
-				if (isRaycast && this.previousMagnitude != -1f && this.previousMagnitude > magnitude)
+				if (isRaycast && this.previousMagnitude != -1f && this.previousMagnitude > num)
 				{
-					magnitude = this.previousMagnitude;
+					num = this.previousMagnitude;
 				}
 				else if (!isRaycast)
 				{
 					if (Time.frameCount == this.curFrameCount)
 					{
-						if (magnitude > this.previousMagnitude)
+						if (num > this.previousMagnitude)
 						{
-							this.previousMagnitude = magnitude;
+							this.previousMagnitude = num;
 						}
 					}
 					else
 					{
 						this.curFrameCount = Time.frameCount;
 						this.previousPreviousMagnitude = this.previousMagnitude;
-						this.previousMagnitude = magnitude;
+						this.previousMagnitude = num;
 					}
 				}
-				if (this.revertingMagnitude > magnitude)
+				if (this.revertingMagnitude > num)
 				{
-					magnitude = this.revertingMagnitude;
+					num = this.revertingMagnitude;
 				}
-				this.SetBreakModifier(magnitude);
+				this.SetBreakModifier(num);
 				if (this.gc.serverPlayer || this.agent.isPlayer == 0)
 				{
 				}
@@ -172,17 +172,29 @@ public class WallDestroyDetector : MonoBehaviour
 				{
 					return;
 				}
-				if (magnitude > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+				if (this.agent.go.layer != 10 && this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward)
+				{
+					num = this.agent.curWallDestroyVelocity.magnitude;
+				}
+				if (num > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 				{
 					Vector3 position = other.transform.position;
 					TileData tileData = this.gc.tileInfo.GetTileData(position);
-					if ((((tileData.wallMaterial == wallMaterialType.Normal && magnitude > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && magnitude > (float)(17 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Glass && magnitude > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel) || (this.agent.chargingForward && (tileData.wallMaterial != wallMaterialType.Steel || this.agent.oma.superSpecialAbility || this.agent.statusEffects.hasTrait("ChargeMorePowerful")) && tileData.wallMaterial != wallMaterialType.Border))
+					if ((((tileData.wallMaterial == wallMaterialType.Normal && num > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && num > (float)(17 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Glass && num > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel) || (this.agent.chargingForward && (tileData.wallMaterial != wallMaterialType.Steel || this.agent.oma.superSpecialAbility || this.agent.statusEffects.hasTrait("ChargeMorePowerful")) && tileData.wallMaterial != wallMaterialType.Border))
 					{
 						if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || isSmallerDetector)
 						{
 							GameObject gameObject = other.gameObject;
 							Door.freerAgent = this.agent.lastHitByAgent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, Vector3.zero, true, this.agent.lastHitByAgent, false, true, false, this.agent);
+							if (this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward && !isRaycast)
+							{
+								this.agent.rb.velocity = this.agent.curWallDestroyVelocity;
+								if (this.rb.simulated)
+								{
+									this.agent.go.layer = 10;
+								}
+							}
 							this.tilesDestroyed = true;
 							this.gc.audioHandler.Play(this.agent, "WallDestroy");
 							if (tileData.wallMaterial == wallMaterialType.Glass)
@@ -212,7 +224,7 @@ public class WallDestroyDetector : MonoBehaviour
 									this.gc.stats.AddToStat(this.agent.lastHitByAgent, "Destruction", 1);
 								}
 							}
-							if (magnitude > (float)(17 - this.breakSpeedModifier))
+							if (num > (float)(17 - this.breakSpeedModifier))
 							{
 								this.numWallsBroken++;
 							}
@@ -233,17 +245,20 @@ public class WallDestroyDetector : MonoBehaviour
 						TileData tileData3 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
 						if (((tileData2.wallMaterial != wallMaterialType.Steel || this.agent.oma.superSpecialAbility || this.agent.statusEffects.hasTrait("ChargeMorePowerful")) && tileData2.wallMaterial != wallMaterialType.Border) || (tileData3.wallMaterial == wallMaterialType.Steel && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("ChargeMorePowerful")) || tileData3.wallMaterial == wallMaterialType.Border)
 						{
-							this.wallsStop = true;
-							this.agent.go.layer = 20;
-							this.DisableIfPossible();
-							base.StartCoroutine(this.RevertWallDestroyDetector(false));
+							if (!this.agent.testingNewWallDestroy || !isSmallerDetector || this.agent.go.layer != 20)
+							{
+								this.wallsStop = true;
+								this.agent.go.layer = 20;
+								this.DisableIfPossible();
+								base.StartCoroutine(this.RevertWallDestroyDetector(false));
+							}
 							if (this.agent.chargingForward)
 							{
 								this.agent.movement.StopChargingForward();
 								this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
 								if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("ChargeNoTrip"))
 								{
-									this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude * 30f, null);
+									this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, num * 30f, null);
 									this.agent.Trip(null);
 								}
 								this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
@@ -256,8 +271,8 @@ public class WallDestroyDetector : MonoBehaviour
 			}
 			else if (other.CompareTag("ObjectReal") || other.CompareTag("ObjectRealSprite"))
 			{
-				float magnitude2 = this.agent.rb.velocity.magnitude;
-				this.SetBreakModifier(magnitude2);
+				float num2 = this.agent.rb.velocity.magnitude;
+				this.SetBreakModifier(num2);
 				ObjectReal objectReal = other.GetComponent<ObjectReal>();
 				if (other.CompareTag("ObjectRealSprite"))
 				{
@@ -305,9 +320,13 @@ public class WallDestroyDetector : MonoBehaviour
 				{
 					return;
 				}
-				if ((magnitude2 > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward) && flag)
+				if (this.agent.go.layer != 10 && this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward)
 				{
-					if ((isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward) && !this.destroyedObjects.Contains(objectReal))
+					num2 = this.agent.curWallDestroyVelocity.magnitude;
+				}
+				if ((num2 > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward) && flag)
+				{
+					if ((isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || isSmallerDetector) && !this.destroyedObjects.Contains(objectReal))
 					{
 						this.destroyedObjects.Add(objectReal);
 						if (objectReal.damageOnTouch)
@@ -336,6 +355,10 @@ public class WallDestroyDetector : MonoBehaviour
 							{
 								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 							}
+							if (this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward && !isRaycast)
+							{
+								this.agent.rb.velocity = this.agent.curWallDestroyVelocity;
+							}
 						}
 						if (this.gc.serverPlayer && !objectReal.noDamageNoise && !this.agent.statusEffects.hasTrait("HitObjectsNoNoise"))
 						{
@@ -357,17 +380,20 @@ public class WallDestroyDetector : MonoBehaviour
 					TileData tileData4 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
 					this.agent.agentHelperTr.localPosition = new Vector3(0.48f, 0f, 0f);
 					TileData tileData5 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
-					this.wallsStop = true;
-					this.agent.go.layer = 20;
-					this.DisableIfPossible();
-					base.StartCoroutine(this.RevertWallDestroyDetector(false));
+					if (!this.agent.testingNewWallDestroy || !isSmallerDetector || this.agent.go.layer != 20)
+					{
+						this.wallsStop = true;
+						this.agent.go.layer = 20;
+						this.DisableIfPossible();
+						base.StartCoroutine(this.RevertWallDestroyDetector(false));
+					}
 					if (this.agent.chargingForward)
 					{
 						this.agent.movement.StopChargingForward();
 						this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
 						if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("ChargeNoTrip"))
 						{
-							this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude2 * 30f, null);
+							this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, num2 * 30f, null);
 							this.agent.Trip(null);
 						}
 						this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");

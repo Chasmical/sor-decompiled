@@ -1444,6 +1444,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.notInLoadoutMachine = true;
+			this.cantDropSpecificCharacter = "Shopkeeper";
 			break;
 		case "SixLeafClover":
 			this.LoadItemSprite("SixLeafClover");

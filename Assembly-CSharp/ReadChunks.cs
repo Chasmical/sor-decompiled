@@ -42,7 +42,7 @@ public class ReadChunks : MonoBehaviour
 							{
 								object obj2 = enumerator2.Current;
 								Transform transform2 = (Transform)obj2;
-								if (transform2.GetComponent<Spawner>())
+								if (transform2.GetComponent<Spawner>() && transform2.gameObject.activeSelf)
 								{
 									SpawnerBasic spawnerBasic = this.ReadChild(myChunk, chunkData, transform2);
 									spawnerBasic.scenarioChunk = transform.GetComponent<Scenario>().scenarioChunk;
@@ -264,11 +264,19 @@ public class ReadChunks : MonoBehaviour
 		newSpawner.allOrNothingYes2 = originalSpawner.allOrNothingYes2;
 		newSpawner.mustSpawn = originalSpawner.mustSpawn;
 		newSpawner.skipRotations = originalSpawner.skipRotations;
+		newSpawner.simplePosX = originalSpawner.simplePosX;
+		newSpawner.simplePosY = originalSpawner.simplePosY;
 		newSpawner.myPosX = originalSpawner.myPosX;
 		newSpawner.myPosY = originalSpawner.myPosY;
 		newSpawner.myScaleX = originalSpawner.myScaleX;
 		newSpawner.myScaleY = originalSpawner.myScaleY;
+		newSpawner.leftPos = originalSpawner.leftPos;
+		newSpawner.rightPos = originalSpawner.rightPos;
+		newSpawner.topPos = originalSpawner.topPos;
+		newSpawner.bottomPos = originalSpawner.bottomPos;
 		newSpawner.spawnChance = originalSpawner.spawnChance;
+		newSpawner.spawnChance2 = originalSpawner.spawnChance2;
+		newSpawner.spawnChance3 = originalSpawner.spawnChance3;
 		newSpawner.important = originalSpawner.important;
 		newSpawner.ownerID = originalSpawner.ownerID;
 		newSpawner.ownedByID = originalSpawner.ownedByID;

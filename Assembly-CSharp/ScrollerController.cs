@@ -46,7 +46,14 @@ public class ScrollerController : MonoBehaviour, IEnhancedScrollerDelegate
 						{
 							if (!(text == "Items"))
 							{
-								if (text == "Abilities")
+								if (!(text == "Abilities"))
+								{
+									if (text == "LevelEditorLoad")
+									{
+										this.myScroller.ReloadData(1f - this.gc.levelEditor.scrollBarLoad.value);
+									}
+								}
+								else
 								{
 									this.myScroller.ReloadData(1f - this.characterCreation.scrollBarAbilities.value);
 								}
@@ -99,6 +106,10 @@ public class ScrollerController : MonoBehaviour, IEnhancedScrollerDelegate
 			{
 				return this.characterCreation.buttonsDataAbilities.Count;
 			}
+			if (text == "LevelEditorLoad")
+			{
+				return this.gc.levelEditor.buttonsDataLoad.Count;
+			}
 		}
 		return 0;
 	}
@@ -122,7 +133,14 @@ public class ScrollerController : MonoBehaviour, IEnhancedScrollerDelegate
 					{
 						if (!(text == "Items"))
 						{
-							if (text == "Abilities")
+							if (!(text == "Abilities"))
+							{
+								if (text == "LevelEditorLoad")
+								{
+									buttonHelper.RefreshContent(this.gc.levelEditor.buttonsDataLoad[dataIndex]);
+								}
+							}
+							else
 							{
 								buttonHelper.RefreshContent(this.characterCreation.buttonsDataAbilities[dataIndex]);
 							}

@@ -2189,6 +2189,7 @@ public class TileInfo : MonoBehaviour
 		int num = (int)((x + 0.32f) / 0.64f);
 		int num2 = (int)((y + 0.32f) / 0.64f);
 		this.SetupWindow(num, num2, destroyed);
+		this.SetupWallTile(num, num2 - 1, true);
 	}
 
 	public void SetupWindow(int x, int y, bool destroyed)

@@ -151,6 +151,8 @@ public class Item : PlayfieldObject
 
 	public bool noJump;
 
+	public float timeInLevelAirborne;
+
 	private bool awoken;
 
 	private bool doTempAwake;
@@ -426,6 +428,7 @@ public class Item : PlayfieldObject
 		this.lightBrightnessTiming = 0;
 		this.timeSinceSpawn = 0f;
 		this.noJump = false;
+		this.timeInLevelAirborne = 0f;
 		this.tr.parent = this.gc.spawnerMain.itemTransform;
 		base.name = string.Concat(new object[] { this.itemName, " (", this.UID, ")" });
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
@@ -452,14 +455,14 @@ public class Item : PlayfieldObject
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_01FF;
+				goto IL_020A;
 			}
 		}
 		component.radius = 0.16f;
 		component.offset = new Vector2(0f, 0f);
 		component2.radius = 0.32f;
 		component2.offset = new Vector2(0f, 0f);
-		IL_01FF:
+		IL_020A:
 		this.FakeStart();
 	}
 
@@ -689,6 +692,7 @@ public class Item : PlayfieldObject
 			this.lightBrightnessTiming = 0;
 			this.timeSinceSpawn = 0f;
 			this.noJump = false;
+			this.timeInLevelAirborne = 0f;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -1813,11 +1817,16 @@ public class Item : PlayfieldObject
 
 	public IEnumerator DestroyMe2()
 	{
+		bool dontDestroyKeyItem = false;
+		if (this.gc.serverPlayer && !this.pickingUp && !this.destroyedForReal && this.gc.loadComplete && !this.gc.levelTransitioning && (this.invItem.invItemName == "Key" || this.invItem.invItemName == "KeyCard" || this.invItem.invItemName == "SafeCombination"))
+		{
+			dontDestroyKeyItem = true;
+		}
 		if (this.gc.levelTransitioning)
 		{
 			this.SetupDestroyStuff(false);
 		}
-		else
+		else if (!dontDestroyKeyItem)
 		{
 			this.SetupDestroyStuff(true);
 		}
@@ -1924,7 +1933,7 @@ public class Item : PlayfieldObject
 				}
 			}
 		}
-		if (this.gc.serverPlayer && !this.pickingUp && !this.destroyedForReal && this.gc.loadComplete && !this.gc.levelTransitioning && (this.invItem.invItemName == "Key" || this.invItem.invItemName == "KeyCard" || this.invItem.invItemName == "SafeCombination"))
+		if (dontDestroyKeyItem)
 		{
 			float num = 1000000f;
 			Agent agent = this.gc.playerAgent;
@@ -1940,6 +1949,7 @@ public class Item : PlayfieldObject
 			item.SetCantPickUp(false);
 			this.gc.spawnerMain.SpawnParticleEffect("Spawn", item.tr.position, 0f);
 			this.gc.audioHandler.Play(item, "Spawn");
+			base.StartCoroutine(this.EnableCollidersAgain());
 		}
 		if (this.makeObjectsHaveColliders)
 		{
@@ -1961,6 +1971,15 @@ public class Item : PlayfieldObject
 			this.movement.SetPhysics("Normal");
 		}
 		base.DestroyMe();
+		yield break;
+	}
+
+	public IEnumerator EnableCollidersAgain()
+	{
+		yield return null;
+		this.itemCollider.enabled = true;
+		this.objectSprite.itemHitbox.enabled = true;
+		this.rb.isKinematic = false;
 		yield break;
 	}
 
@@ -2326,6 +2345,11 @@ public class Item : PlayfieldObject
 			if (!this.gc.serverPlayer)
 			{
 				this.itemCollider.enabled = true;
+				this.timeInLevelAirborne += Time.deltaTime;
+				if (this.timeInLevelAirborne > 1f)
+				{
+					this.airborne = false;
+				}
 			}
 		}
 		if (magnitude < 0.5f && !this.dangerPenalty && this.hasDanger)

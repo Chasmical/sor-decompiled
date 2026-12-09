@@ -67,6 +67,15 @@ public class MeleeHitbox : MonoBehaviour
 		this.boxColliderDefaultOffsetX = 0f;
 		this.boxColliderDefaultOffsetY = 0f;
 		this.canHitMore = true;
+		try
+		{
+			this.meleeColliderBox = this.myMelee.meleeContainer2Tr.Find("MeleeColliders").Find("Fist").Find("Size1")
+				.GetComponent<MeleeColliderBox>();
+			this.meleeColliderBox.meleeHitbox = this;
+		}
+		catch
+		{
+		}
 	}
 
 	public void SetDisabled()
@@ -521,7 +530,7 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
 			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent);
-			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible && this.gc.serverPlayer)
+			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible && this.gc.serverPlayer && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves")) && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves2")))
 			{
 				if (invItem != null)
 				{
@@ -642,7 +651,7 @@ public class MeleeHitbox : MonoBehaviour
 				if (!this.myMelee.agent.oma.superSpecialAbility && !this.myMelee.agent.statusEffects.hasTrait("AgentsDontSeePickpocket"))
 				{
 					this.gc.EnforcerAlert(this.myMelee.agent, 0f, Vector2.zero, 0);
-					if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent))
+					if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent, false))
 					{
 						this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0f, null, null, this.myMelee.agent);
 					}
@@ -990,7 +999,10 @@ public class MeleeHitbox : MonoBehaviour
 								this.myMelee.agent.statusEffects.ChangeHealth(3f);
 							}
 						}
-						agent3.Damage(this.myMelee, fromClient);
+						if (this.gc.serverPlayer || agent3.health > 0f || agent3.dead)
+						{
+							agent3.Damage(this.myMelee, fromClient);
+						}
 						this.myMelee.agent.relationships.FollowerAlert(agent3);
 						if (agent3.statusEffects.hasTrait("AttacksDamageAttacker2"))
 						{

@@ -459,6 +459,8 @@ public class PlayerControl : MonoBehaviour
 
 	private bool alternativeTriggerMode;
 
+	private float soundEffectVol;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -2285,17 +2287,20 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.pressedSelectPrev[i] = true;
 						}
-						if (this.rewiredPlayer[0].GetButton("ModifierK"))
+						if (i == 0)
 						{
-							this.pressedShift = true;
-						}
-						if (this.rewiredPlayer[0].GetButton("ExtraInfo"))
-						{
-							this.pressedExtraInfo = true;
-						}
-						if (this.rewiredPlayer[0].GetButtonDown("TeleportToObjective"))
-						{
-							this.pressedTeleportToObjective = true;
+							if (this.rewiredPlayer[0].GetButton("ModifierK"))
+							{
+								this.pressedShift = true;
+							}
+							if (this.rewiredPlayer[0].GetButton("ExtraInfo"))
+							{
+								this.pressedExtraInfo = true;
+							}
+							if (this.rewiredPlayer[0].GetButtonDown("TeleportToObjective"))
+							{
+								this.pressedTeleportToObjective = true;
+							}
 						}
 						if (this.gc.debugControls && !this.gc.levelEditing)
 						{
@@ -2508,10 +2513,32 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 					}
-					else if (this.pressedSpecialAbilityTime[i] > 0f)
+					else
 					{
-						this.pressedSpecialAbilityTime[i] = 0f;
-						this.player[i].statusEffects.ReleasedSpecialAbility();
+						if (this.pressedSpecialAbilityTime[i] > 0f)
+						{
+							this.pressedSpecialAbilityTime[i] = 0f;
+							this.player[i].statusEffects.ReleasedSpecialAbility();
+						}
+						if (!this.player[i].dead && !this.player[i].FellInHole() && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsPB[i] == 0)
+						{
+							if (i == 0 && this.rewiredPlayer[0].GetButton("ExtraInfo"))
+							{
+								this.pressedExtraInfo = true;
+							}
+							if (this.rewiredPlayer[i].GetButtonDown(this.interactStr[i]))
+							{
+								this.pressedInteract[i] = true;
+							}
+							if (this.rewiredPlayer[i].GetButtonUp(this.interactStr[i]))
+							{
+								this.releasedInteract[i] = true;
+							}
+							if (this.rewiredPlayer[i].GetButton(this.interactStr[i]))
+							{
+								this.heldInteract[i] = true;
+							}
+						}
 					}
 					this.invInterface[i].preventRightClicks = false;
 				}
@@ -3068,6 +3095,10 @@ public class PlayerControl : MonoBehaviour
 							if (this.gc.mainGUI.menuGUI.gameObject.activeSelf)
 							{
 								this.gc.mainGUI.HideMainMenu();
+							}
+							else if (this.gc.wasLevelEditing)
+							{
+								this.gc.levelEditor.ReturnToLevelEditor();
 							}
 							else if ((this.player[j].mainGUI.showingInterface || this.player[j].mainGUI.showingTarget) && !this.rewiredPlayer[j].GetButton(this.menuJStr[j]))
 							{
@@ -4470,6 +4501,18 @@ public class PlayerControl : MonoBehaviour
 		if (!focusStatus)
 		{
 			this.StopVibration();
+			Debug.Log("Window Lose Focus");
+			this.gc.musicPlayer.Pause();
+			this.soundEffectVol = this.gc.SFXVolume;
+			this.gc.SFXVolume = 0f;
+			this.gc.audioHandler.ChangeAllSoundVolumes();
+		}
+		else
+		{
+			Debug.Log("Window Gain Focus");
+			this.gc.musicPlayer.UnPause();
+			this.gc.SFXVolume = this.soundEffectVol;
+			this.gc.audioHandler.ChangeAllSoundVolumes();
 		}
 		if (this.gc != null && this.gc.playerAgent != null)
 		{

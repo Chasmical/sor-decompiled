@@ -110,6 +110,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool dontHideTarget;
 
+	public bool uiAnims;
+
 	public InvItem targetItem;
 
 	public PlayfieldObject targetObject;
@@ -283,6 +285,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.agent = this.gc.playerAgent4;
 			}
 		}
+		this.uiAnims = true;
 		this.inventory = base.transform.Find("Inventory").gameObject;
 		this.invContent = this.inventory.transform.Find("Mask").transform.Find("InvContent").gameObject;
 		if (this.gc.fourPlayerMode)
@@ -660,6 +663,75 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.openedMinimap = false;
 			base.StartCoroutine(this.HideInterfaceAnim("Minimap"));
+		}
+		if (!this.uiAnims)
+		{
+			RectTransform rectTransform = this.GetInterfaceGO("QuestSheet").GetComponent<RectTransform>();
+			rectTransform.anchoredPosition = new Vector3(rectTransform.anchoredPosition.x, 0f);
+			rectTransform = this.GetInterfaceGO("Inventory").GetComponent<RectTransform>();
+			if (!this.gc.fourPlayerMode)
+			{
+				if (this.agent.controllerType == "Keyboard")
+				{
+					rectTransform.anchoredPosition = new Vector3(rectTransform.anchoredPosition.x, -107.3f);
+				}
+				else
+				{
+					rectTransform.anchoredPosition = new Vector3(rectTransform.anchoredPosition.x, -7.3f);
+				}
+			}
+			else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+			{
+				rectTransform.anchoredPosition = new Vector3(rectTransform.anchoredPosition.x, 725f);
+			}
+			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+			{
+				rectTransform.anchoredPosition = new Vector3(rectTransform.anchoredPosition.x, -7.3f);
+			}
+			rectTransform = this.GetInterfaceGO("CharacterSheet").GetComponent<RectTransform>();
+			float num = 340f;
+			if (this.gc.fourPlayerMode && this.gc.arcadeMode)
+			{
+				num = 702f;
+			}
+			if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
+			{
+				rectTransform.anchoredPosition = new Vector3(-750f, rectTransform.anchoredPosition.y);
+			}
+			else if (this.agent == this.gc.playerAgent3 || this.agent == this.gc.playerAgent4)
+			{
+				rectTransform.anchoredPosition = new Vector3(num, rectTransform.anchoredPosition.y);
+			}
+			rectTransform = this.GetInterfaceGO("ScrollingMenuPersonal").GetComponent<RectTransform>();
+			rectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+			rectTransform = this.GetInterfaceGO("CharacterSelect").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("StatsScreen").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("ItemButtons").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("BigImage").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("SetSeed").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("BigMessage").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("ScrollingMenu").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("CharacterCreation").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("Minimap").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("Chest").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("NPCChest").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("UseOn").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("ObjectButtons").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
+			rectTransform = this.GetInterfaceGO("ObjectNameDisplay").GetComponent<RectTransform>();
+			rectTransform.localScale = Vector3.one;
 		}
 	}
 
@@ -1114,32 +1186,46 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowToolbar()
 	{
-		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(true);
-		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(true);
-		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(true);
-		this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(true);
-		this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(true);
-		if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
+		if (this.uiAnims)
 		{
-			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(true);
-			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(true);
+			this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(true);
+			this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(true);
+			this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(true);
+			this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(true);
+			this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(true);
+			if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
+			{
+				this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(true);
+				this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(true);
+			}
+			this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
 		}
-		this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
+		else
+		{
+			this.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+		}
 	}
 
 	public void HideToolbar()
 	{
-		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(false);
-		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(false);
-		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(false);
-		this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(false);
-		this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(false);
-		if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
+		if (this.uiAnims)
 		{
-			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(false);
-			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(false);
+			this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(false);
+			this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(false);
+			this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(false);
+			this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(false);
+			this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(false);
+			if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
+			{
+				this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(false);
+				this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(false);
+			}
+			this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
 		}
-		this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
+		else
+		{
+			this.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
+		}
 	}
 
 	public void ShowToolbarAndOtherInfo()
@@ -3080,233 +3166,365 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (interfaceType == "QuestSheet")
 		{
-			if (!this.gc.loadComplete)
+			if (this.uiAnims)
 			{
-				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
-			}
-			float totalTime = 0.25f;
-			float elapsedTime = 0f;
-			Vector3 originalPosition = myRectTransform.anchoredPosition;
-			Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
-			totalTime = (1150f - (1150f - originalPosition.y)) / 1150f * totalTime;
-			while (elapsedTime < totalTime && this.IsInterfaceOpened(interfaceType))
-			{
-				try
+				if (!this.gc.loadComplete)
 				{
-					if (Time.timeScale != 0f)
-					{
-						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
-					}
-					if (elapsedTime > totalTime)
-					{
-						elapsedTime = totalTime;
-					}
-					float num = elapsedTime / totalTime;
-					num = Mathf.Sin(num * 3.1415927f * 0.5f);
-					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, num);
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 				}
-				catch
+				float totalTime = 0.25f;
+				float elapsedTime = 0f;
+				Vector3 originalPosition = myRectTransform.anchoredPosition;
+				Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
+				totalTime = (1150f - (1150f - originalPosition.y)) / 1150f * totalTime;
+				while (elapsedTime < totalTime && this.IsInterfaceOpened(interfaceType))
 				{
-					Debug.LogError("QUEST SHEET ISSUE");
-					elapsedTime = totalTime;
+					try
+					{
+						if (Time.timeScale != 0f)
+						{
+							elapsedTime += Time.deltaTime * (1f / Time.timeScale);
+						}
+						if (elapsedTime > totalTime)
+						{
+							elapsedTime = totalTime;
+						}
+						float num = elapsedTime / totalTime;
+						num = Mathf.Sin(num * 3.1415927f * 0.5f);
+						myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, num);
+					}
+					catch
+					{
+						Debug.LogError("QUEST SHEET ISSUE");
+						elapsedTime = totalTime;
+						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
+					}
+					yield return null;
+				}
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
 					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
 				}
-				yield return null;
 			}
-			if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+			else
 			{
-				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
+				float totalTime2 = 0.1f;
+				float elapsedTime2 = 0f;
+				myCanvasGroup.alpha = 0f;
+				while (elapsedTime2 < totalTime2 && this.IsInterfaceOpened(interfaceType))
+				{
+					try
+					{
+						if (Time.timeScale != 0f)
+						{
+							elapsedTime2 += Time.deltaTime * (1f / Time.timeScale);
+						}
+						if (elapsedTime2 > totalTime2)
+						{
+							elapsedTime2 = totalTime2;
+						}
+						float num2 = elapsedTime2 / totalTime2;
+						num2 = Mathf.Sin(num2 * 3.1415927f * 0.5f);
+						myCanvasGroup.alpha = elapsedTime2 / totalTime2;
+					}
+					catch
+					{
+						Debug.LogError("QUEST SHEET ISSUE");
+						elapsedTime2 = totalTime2;
+						myCanvasGroup.alpha = 1f;
+					}
+					yield return null;
+				}
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					myCanvasGroup.alpha = 1f;
+				}
 			}
 		}
 		else if (interfaceType == "Inventory")
 		{
-			float totalTime2 = 0.17f;
-			float elapsedTime2 = 0f;
-			Vector3 previousPosition = Vector3.zero;
-			Vector3 originalPosition2 = myRectTransform.anchoredPosition;
-			Vector3 finalPosition2 = Vector3.zero;
-			if (!this.gc.fourPlayerMode)
+			if (this.uiAnims)
 			{
-				if (this.agent.controllerType == "Keyboard")
-				{
-					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
-					totalTime2 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime2;
-				}
-				else
-				{
-					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
-					totalTime2 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime2;
-				}
-			}
-			else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
-			{
-				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 725f);
-				totalTime2 = -(320.7f - (320.7f + (originalPosition2.y - 725f))) / 320.7f * totalTime2;
-			}
-			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
-			{
-				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
-				totalTime2 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime2;
-			}
-			while (elapsedTime2 < totalTime2 && this.IsInterfaceOpened(interfaceType))
-			{
-				if (Time.timeScale != 0f)
-				{
-					elapsedTime2 += Time.deltaTime * (1f / Time.timeScale);
-				}
-				if (elapsedTime2 > totalTime2)
-				{
-					elapsedTime2 = totalTime2;
-				}
-				float t = elapsedTime2 / totalTime2;
-				t = Mathf.Sin(t * 3.1415927f * 0.5f);
-				previousPosition = myRectTransform.anchoredPosition;
-				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t);
-				this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
-				myCanvasGroup.alpha = 1f;
-				yield return null;
-			}
-			if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
-			{
+				float totalTime3 = 0.17f;
+				float elapsedTime3 = 0f;
+				Vector3 previousPosition = Vector3.zero;
+				Vector3 originalPosition2 = myRectTransform.anchoredPosition;
+				Vector3 finalPosition2 = Vector3.zero;
 				if (!this.gc.fourPlayerMode)
 				{
 					if (this.agent.controllerType == "Keyboard")
 					{
-						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
+						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
+						totalTime3 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime3;
 					}
 					else
 					{
-						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+						totalTime3 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime3;
 					}
 				}
 				else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 				{
-					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 725f);
+					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 725f);
+					totalTime3 = -(320.7f - (320.7f + (originalPosition2.y - 725f))) / 320.7f * totalTime3;
 				}
 				else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 				{
-					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+					totalTime3 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime3;
+				}
+				while (elapsedTime3 < totalTime3 && this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime3 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime3 > totalTime3)
+					{
+						elapsedTime3 = totalTime3;
+					}
+					float t = elapsedTime3 / totalTime3;
+					t = Mathf.Sin(t * 3.1415927f * 0.5f);
+					previousPosition = myRectTransform.anchoredPosition;
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t);
+					this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
+					myCanvasGroup.alpha = 1f;
+					yield return null;
+				}
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					if (!this.gc.fourPlayerMode)
+					{
+						if (this.agent.controllerType == "Keyboard")
+						{
+							myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
+						}
+						else
+						{
+							myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+						}
+					}
+					else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+					{
+						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 725f);
+					}
+					else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+					{
+						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+					}
+				}
+			}
+			else
+			{
+				float totalTime4 = 0.1f;
+				float elapsedTime4 = 0f;
+				while (elapsedTime4 < totalTime4 && this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime4 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime4 > totalTime4)
+					{
+						elapsedTime4 = totalTime4;
+					}
+					float t2 = elapsedTime4 / totalTime4;
+					t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = elapsedTime4 / totalTime4;
+					yield return null;
+				}
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					myCanvasGroup.alpha = 1f;
 				}
 			}
 		}
 		else if (interfaceType == "CharacterSheet")
 		{
-			float totalTime3 = 0.17f;
-			float elapsedTime3 = 0f;
-			Vector3 originalPosition3 = myRectTransform.anchoredPosition;
-			Vector3 finalPosition3 = Vector3.zero;
-			float rightSideXPos = 340f;
-			if (this.gc.fourPlayerMode && this.gc.arcadeMode)
+			if (this.uiAnims)
 			{
-				rightSideXPos = 702f;
-			}
-			if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
-			{
-				finalPosition3 = new Vector3(-750f, myRectTransform.anchoredPosition.y);
-				totalTime3 = -(840f - (840f - (originalPosition3.x + 750f))) / 840f * totalTime3;
-			}
-			else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
-			{
-				finalPosition3 = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
-				totalTime3 = (840f - (840f - (originalPosition3.x - rightSideXPos))) / 840f * totalTime3;
-			}
-			while (elapsedTime3 < totalTime3 && this.IsInterfaceOpened(interfaceType))
-			{
-				if (Time.timeScale != 0f)
+				float totalTime5 = 0.17f;
+				float elapsedTime5 = 0f;
+				Vector3 originalPosition3 = myRectTransform.anchoredPosition;
+				Vector3 finalPosition3 = Vector3.zero;
+				float rightSideXPos = 340f;
+				if (this.gc.fourPlayerMode && this.gc.arcadeMode)
 				{
-					elapsedTime3 += Time.deltaTime * (1f / Time.timeScale);
+					rightSideXPos = 702f;
 				}
-				if (elapsedTime3 > totalTime3)
-				{
-					elapsedTime3 = totalTime3;
-				}
-				float t2 = elapsedTime3 / totalTime3;
-				t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
-				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t2);
-				myCanvasGroup.alpha = 1f;
-				yield return null;
-			}
-			if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
-			{
 				if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 				{
-					myRectTransform.anchoredPosition = new Vector3(-750f, myRectTransform.anchoredPosition.y);
+					finalPosition3 = new Vector3(-750f, myRectTransform.anchoredPosition.y);
+					totalTime5 = -(840f - (840f - (originalPosition3.x + 750f))) / 840f * totalTime5;
 				}
-				else if (this.agent == this.gc.playerAgent3 || this.agent == this.gc.playerAgent4)
+				else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
 				{
-					myRectTransform.anchoredPosition = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
+					finalPosition3 = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
+					totalTime5 = (840f - (840f - (originalPosition3.x - rightSideXPos))) / 840f * totalTime5;
+				}
+				while (elapsedTime5 < totalTime5 && this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime5 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime5 > totalTime5)
+					{
+						elapsedTime5 = totalTime5;
+					}
+					float t3 = elapsedTime5 / totalTime5;
+					t3 = Mathf.Sin(t3 * 3.1415927f * 0.5f);
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t3);
+					myCanvasGroup.alpha = 1f;
+					yield return null;
+				}
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
+					{
+						myRectTransform.anchoredPosition = new Vector3(-750f, myRectTransform.anchoredPosition.y);
+					}
+					else if (this.agent == this.gc.playerAgent3 || this.agent == this.gc.playerAgent4)
+					{
+						myRectTransform.anchoredPosition = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
+					}
+				}
+			}
+			else
+			{
+				float totalTime6 = 0.1f;
+				float elapsedTime6 = 0f;
+				while (elapsedTime6 < totalTime6 && this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime6 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime6 > totalTime6)
+					{
+						elapsedTime6 = totalTime6;
+					}
+					float t4 = elapsedTime6 / totalTime6;
+					t4 = Mathf.Sin(t4 * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = elapsedTime6 / totalTime6;
+					yield return null;
+				}
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					myCanvasGroup.alpha = 1f;
 				}
 			}
 		}
 		else if (interfaceType != "CreditsList")
 		{
-			if (!this.gc.loadCompleteEarly)
+			if (this.uiAnims)
 			{
-				if (interfaceType == "ScrollingMenuPersonal")
+				if (!this.gc.loadCompleteEarly)
 				{
-					myRectTransform.localScale = new Vector3(0.5f, 0.5f, 1f);
+					if (interfaceType == "ScrollingMenuPersonal")
+					{
+						myRectTransform.localScale = new Vector3(0.5f, 0.5f, 1f);
+					}
+					else if (interfaceType == "CharacterSelect" && !this.uiAnims)
+					{
+						myRectTransform.localScale = new Vector3(1f, 1f, 1f);
+					}
+					else
+					{
+						myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+					}
 				}
-				else
+				float totalTime7 = 0.1f;
+				float elapsedTime7 = 0f;
+				Vector3 originalScale = myRectTransform.localScale;
+				for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 				{
-					myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+					if (!(this.gc.soundHelperList[i].clipName == "AgentTalk") || this.gc.soundHelperList[i].clipTicks == 0)
+					{
+					}
+				}
+				Vector3 finalSize = Vector3.one;
+				if (this.gc.fourPlayerMode && this.gc.splitScreen && (interfaceType == "OperatingBar" || interfaceType == "ObjectNameDisplay" || interfaceType == "ObjectButtons"))
+				{
+					finalSize = new Vector3(0.8f, 0.8f, 1f);
+				}
+				else if (this.gc.fourPlayerMode && this.gc.splitScreen && this.gc.sessionDataBig.threePlayer && interfaceType == "Minimap")
+				{
+					finalSize = new Vector3(2f, 2f, 1f);
+				}
+				if (interfaceType == "Minimap")
+				{
+					myGameObject.GetComponent<Canvas>().enabled = true;
+				}
+				while (elapsedTime7 < totalTime7 && this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime7 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime7 > totalTime7)
+					{
+						elapsedTime7 = totalTime7;
+					}
+					float t5 = elapsedTime7 / totalTime7;
+					t5 = Mathf.Sin(t5 * 3.1415927f * 0.5f);
+					if (interfaceType == "ScrollingMenuPersonal")
+					{
+						myRectTransform.localScale = Vector3.Lerp(originalScale, new Vector3(0.75f, 0.75f, 1f), t5);
+					}
+					else
+					{
+						myRectTransform.localScale = Vector3.Lerp(originalScale, finalSize, t5);
+					}
+					myCanvasGroup.alpha = elapsedTime7 / totalTime7;
+					yield return null;
+				}
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadCompleteEarly)
+				{
+					if (interfaceType == "ScrollingMenuPersonal")
+					{
+						myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+					}
+					else
+					{
+						myRectTransform.localScale = finalSize;
+					}
+					myCanvasGroup.alpha = 1f;
 				}
 			}
-			float totalTime4 = 0.1f;
-			float elapsedTime4 = 0f;
-			Vector3 originalScale = myRectTransform.localScale;
-			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+			else
 			{
-				if (!(this.gc.soundHelperList[i].clipName == "AgentTalk") || this.gc.soundHelperList[i].clipTicks == 0)
+				float totalTime8 = 0.1f;
+				float elapsedTime8 = 0f;
+				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
 				{
+					if (!(this.gc.soundHelperList[j].clipName == "AgentTalk") || this.gc.soundHelperList[j].clipTicks == 0)
+					{
+					}
 				}
-			}
-			Vector3 finalSize = Vector3.one;
-			if (this.gc.fourPlayerMode && this.gc.splitScreen && (interfaceType == "OperatingBar" || interfaceType == "ObjectNameDisplay" || interfaceType == "ObjectButtons"))
-			{
-				finalSize = new Vector3(0.8f, 0.8f, 1f);
-			}
-			else if (this.gc.fourPlayerMode && this.gc.splitScreen && this.gc.sessionDataBig.threePlayer && interfaceType == "Minimap")
-			{
-				finalSize = new Vector3(2f, 2f, 1f);
-			}
-			if (interfaceType == "Minimap")
-			{
-				myGameObject.GetComponent<Canvas>().enabled = true;
-			}
-			while (elapsedTime4 < totalTime4 && this.IsInterfaceOpened(interfaceType))
-			{
-				if (Time.timeScale != 0f)
+				if (interfaceType == "Minimap")
 				{
-					elapsedTime4 += Time.deltaTime * (1f / Time.timeScale);
+					myGameObject.GetComponent<Canvas>().enabled = true;
 				}
-				if (elapsedTime4 > totalTime4)
+				while (elapsedTime8 < totalTime8 && this.IsInterfaceOpened(interfaceType))
 				{
-					elapsedTime4 = totalTime4;
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime8 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime8 > totalTime8)
+					{
+						elapsedTime8 = totalTime8;
+					}
+					float t6 = elapsedTime8 / totalTime8;
+					t6 = Mathf.Sin(t6 * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = elapsedTime8 / totalTime8;
+					yield return null;
 				}
-				float t3 = elapsedTime4 / totalTime4;
-				t3 = Mathf.Sin(t3 * 3.1415927f * 0.5f);
-				if (interfaceType == "ScrollingMenuPersonal")
+				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadCompleteEarly)
 				{
-					myRectTransform.localScale = Vector3.Lerp(originalScale, new Vector3(0.75f, 0.75f, 1f), t3);
+					myCanvasGroup.alpha = 1f;
 				}
-				else
-				{
-					myRectTransform.localScale = Vector3.Lerp(originalScale, finalSize, t3);
-				}
-				myCanvasGroup.alpha = elapsedTime4 / totalTime4;
-				yield return null;
-			}
-			if (this.IsInterfaceOpened(interfaceType) && this.gc.loadCompleteEarly)
-			{
-				if (interfaceType == "ScrollingMenuPersonal")
-				{
-					myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
-				}
-				else
-				{
-					myRectTransform.localScale = finalSize;
-				}
-				myCanvasGroup.alpha = 1f;
 			}
 		}
 		if (this.IsInterfaceOpened(interfaceType))
@@ -3430,57 +3648,111 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (interfaceType == "QuestSheet")
 		{
-			if (!this.gc.loadComplete)
+			if (this.uiAnims)
 			{
-				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
-			}
-			float totalTime = 0.25f;
-			float elapsedTime = 0f;
-			Vector3 originalPosition = myRectTransform.anchoredPosition;
-			Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
-			totalTime = (1150f - originalPosition.y) / 1150f * totalTime;
-			while (elapsedTime < totalTime && !this.IsInterfaceOpened(interfaceType))
-			{
-				if (Time.timeScale != 0f)
+				if (!this.gc.loadComplete)
 				{
-					elapsedTime += Time.deltaTime * (1f / Time.timeScale);
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 				}
-				if (elapsedTime > totalTime)
+				float totalTime = 0.25f;
+				float elapsedTime = 0f;
+				Vector3 originalPosition = myRectTransform.anchoredPosition;
+				Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
+				totalTime = (1150f - originalPosition.y) / 1150f * totalTime;
+				while (elapsedTime < totalTime && !this.IsInterfaceOpened(interfaceType))
 				{
-					elapsedTime = totalTime;
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime > totalTime)
+					{
+						elapsedTime = totalTime;
+					}
+					float t = elapsedTime / totalTime;
+					t = Mathf.Sin(t * 3.1415927f * 0.5f);
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, t);
+					yield return null;
 				}
-				float t = elapsedTime / totalTime;
-				t = Mathf.Sin(t * 3.1415927f * 0.5f);
-				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, t);
-				yield return null;
+				if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
+				}
 			}
-			if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+			else
 			{
-				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
+				float totalTime2 = 0.1f;
+				float elapsedTime2 = 0f;
+				while (elapsedTime2 < totalTime2 && !this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime2 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime2 > totalTime2)
+					{
+						elapsedTime2 = totalTime2;
+					}
+					float t2 = elapsedTime2 / totalTime2;
+					t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = 1f - elapsedTime2 / totalTime2;
+					yield return null;
+				}
+				if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					myCanvasGroup.alpha = 0f;
+				}
 			}
 		}
 		else if (interfaceType == "Inventory")
 		{
-			float totalTime2 = 0.17f;
-			float elapsedTime2 = 0f;
-			Vector3 previousPosition = Vector3.zero;
-			Vector3 originalPosition2 = myRectTransform.anchoredPosition;
-			Vector3 finalPosition2 = Vector3.zero;
-			if (!this.gc.fourPlayerMode)
+			if (this.uiAnims)
 			{
-				if (this.agent.controllerType == "Keyboard")
+				float totalTime3 = 0.17f;
+				float elapsedTime3 = 0f;
+				Vector3 previousPosition = Vector3.zero;
+				Vector3 originalPosition2 = myRectTransform.anchoredPosition;
+				Vector3 finalPosition2 = Vector3.zero;
+				if (!this.gc.fourPlayerMode)
 				{
-					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -428f);
+					if (this.agent.controllerType == "Keyboard")
+					{
+						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -428f);
+						if (!this.gc.loadComplete)
+						{
+							myRectTransform.anchoredPosition = finalPosition2;
+						}
+						else
+						{
+							totalTime3 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime3;
+						}
+					}
+					else
+					{
+						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -448f);
+						if (!this.gc.loadComplete)
+						{
+							myRectTransform.anchoredPosition = finalPosition2;
+						}
+						else
+						{
+							totalTime3 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime3;
+						}
+					}
+				}
+				else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+				{
+					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
 					if (!this.gc.loadComplete)
 					{
 						myRectTransform.anchoredPosition = finalPosition2;
 					}
 					else
 					{
-						totalTime2 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime2;
+						totalTime3 = (320.7f + (725f - originalPosition2.y)) / 320.7f * totalTime3;
 					}
 				}
-				else
+				else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 				{
 					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 					if (!this.gc.loadComplete)
@@ -3489,150 +3761,177 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 					else
 					{
-						totalTime2 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime2;
+						totalTime3 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime3;
 					}
 				}
-			}
-			else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
-			{
-				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
-				if (!this.gc.loadComplete)
+				while (elapsedTime3 < totalTime3 && !this.IsInterfaceOpened(interfaceType))
 				{
-					myRectTransform.anchoredPosition = finalPosition2;
-				}
-				else
-				{
-					totalTime2 = (320.7f + (725f - originalPosition2.y)) / 320.7f * totalTime2;
-				}
-			}
-			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
-			{
-				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -448f);
-				if (!this.gc.loadComplete)
-				{
-					myRectTransform.anchoredPosition = finalPosition2;
-				}
-				else
-				{
-					totalTime2 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime2;
-				}
-			}
-			while (elapsedTime2 < totalTime2 && !this.IsInterfaceOpened(interfaceType))
-			{
-				if (Time.timeScale != 0f)
-				{
-					elapsedTime2 += Time.deltaTime * (1f / Time.timeScale);
-				}
-				if (elapsedTime2 > totalTime2)
-				{
-					elapsedTime2 = totalTime2;
-				}
-				float t2 = elapsedTime2 / totalTime2;
-				t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
-				previousPosition = myRectTransform.anchoredPosition;
-				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t2);
-				this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
-				myCanvasGroup.alpha = 1f;
-				yield return null;
-			}
-			if (!this.gc.fourPlayerMode)
-			{
-				if (!this.IsInterfaceOpened(interfaceType))
-				{
-					if (this.agent.controllerType == "Keyboard")
+					if (Time.timeScale != 0f)
 					{
-						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -428f);
+						elapsedTime3 += Time.deltaTime * (1f / Time.timeScale);
 					}
-					else
+					if (elapsedTime3 > totalTime3)
 					{
-						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
+						elapsedTime3 = totalTime3;
+					}
+					float t3 = elapsedTime3 / totalTime3;
+					t3 = Mathf.Sin(t3 * 3.1415927f * 0.5f);
+					previousPosition = myRectTransform.anchoredPosition;
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t3);
+					this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
+					myCanvasGroup.alpha = 1f;
+					yield return null;
+				}
+				if (!this.gc.fourPlayerMode)
+				{
+					if (!this.IsInterfaceOpened(interfaceType))
+					{
+						if (this.agent.controllerType == "Keyboard")
+						{
+							myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -428f);
+						}
+						else
+						{
+							myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
+						}
 					}
 				}
+				else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+				{
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
+				}
+				else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+				{
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
+				}
 			}
-			else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+			else
 			{
-				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
-			}
-			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
-			{
-				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
+				float totalTime4 = 0.1f;
+				float elapsedTime4 = 0f;
+				while (elapsedTime4 < totalTime4 && !this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime4 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime4 > totalTime4)
+					{
+						elapsedTime4 = totalTime4;
+					}
+					float t4 = elapsedTime4 / totalTime4;
+					t4 = Mathf.Sin(t4 * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = 1f - elapsedTime4 / totalTime4;
+					yield return null;
+				}
+				myCanvasGroup.alpha = 0f;
 			}
 		}
 		else if (interfaceType == "CharacterSheet")
 		{
-			float totalTime3 = 0.17f;
-			float elapsedTime3 = 0f;
-			Vector3 originalPosition3 = myRectTransform.anchoredPosition;
-			Vector3 finalPosition3 = Vector3.zero;
-			float leftSideXPos = -1590f;
-			if (this.gc.fourPlayerMode && this.gc.arcadeMode)
+			if (this.uiAnims)
 			{
-				leftSideXPos = -1180f;
-			}
-			if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
-			{
-				finalPosition3 = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
-				if (!this.gc.loadComplete)
+				float totalTime5 = 0.17f;
+				float elapsedTime5 = 0f;
+				Vector3 originalPosition3 = myRectTransform.anchoredPosition;
+				Vector3 finalPosition3 = Vector3.zero;
+				float leftSideXPos = -1590f;
+				if (this.gc.fourPlayerMode && this.gc.arcadeMode)
 				{
-					myRectTransform.anchoredPosition = finalPosition3;
+					leftSideXPos = -1180f;
 				}
-				else
-				{
-					totalTime3 = (840f + (750f + originalPosition3.x)) / 840f * totalTime3;
-				}
-			}
-			else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
-			{
-				finalPosition3 = new Vector3(1180f, myRectTransform.anchoredPosition.y);
-				if (!this.gc.loadComplete)
-				{
-					myRectTransform.anchoredPosition = finalPosition3;
-				}
-				else
-				{
-					totalTime3 = (840f + (340f - originalPosition3.x)) / 840f * totalTime3;
-				}
-			}
-			while (elapsedTime3 < totalTime3 && !this.IsInterfaceOpened(interfaceType))
-			{
-				if (Time.timeScale != 0f)
-				{
-					elapsedTime3 += Time.deltaTime * (1f / Time.timeScale);
-				}
-				if (elapsedTime3 > totalTime3)
-				{
-					elapsedTime3 = totalTime3;
-				}
-				float t3 = elapsedTime3 / totalTime3;
-				t3 = Mathf.Sin(t3 * 3.1415927f * 0.5f);
-				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t3);
-				myCanvasGroup.alpha = 1f;
-				yield return null;
-			}
-			if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
-			{
 				if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 				{
-					myRectTransform.anchoredPosition = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
+					finalPosition3 = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
+					if (!this.gc.loadComplete)
+					{
+						myRectTransform.anchoredPosition = finalPosition3;
+					}
+					else
+					{
+						totalTime5 = (840f + (750f + originalPosition3.x)) / 840f * totalTime5;
+					}
 				}
 				else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
 				{
-					myRectTransform.anchoredPosition = new Vector3(1180f, myRectTransform.anchoredPosition.y);
+					finalPosition3 = new Vector3(1180f, myRectTransform.anchoredPosition.y);
+					if (!this.gc.loadComplete)
+					{
+						myRectTransform.anchoredPosition = finalPosition3;
+					}
+					else
+					{
+						totalTime5 = (840f + (340f - originalPosition3.x)) / 840f * totalTime5;
+					}
+				}
+				while (elapsedTime5 < totalTime5 && !this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime5 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime5 > totalTime5)
+					{
+						elapsedTime5 = totalTime5;
+					}
+					float t5 = elapsedTime5 / totalTime5;
+					t5 = Mathf.Sin(t5 * 3.1415927f * 0.5f);
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t5);
+					myCanvasGroup.alpha = 1f;
+					yield return null;
+				}
+				if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
+					{
+						myRectTransform.anchoredPosition = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
+					}
+					else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
+					{
+						myRectTransform.anchoredPosition = new Vector3(1180f, myRectTransform.anchoredPosition.y);
+					}
+				}
+			}
+			else
+			{
+				float totalTime6 = 0.1f;
+				float elapsedTime6 = 0f;
+				if (!this.gc.fourPlayerMode || this.gc.arcadeMode)
+				{
+				}
+				while (elapsedTime6 < totalTime6 && !this.IsInterfaceOpened(interfaceType))
+				{
+					if (Time.timeScale != 0f)
+					{
+						elapsedTime6 += Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (elapsedTime6 > totalTime6)
+					{
+						elapsedTime6 = totalTime6;
+					}
+					float t6 = elapsedTime6 / totalTime6;
+					t6 = Mathf.Sin(t6 * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = 1f - elapsedTime6 / totalTime6;
+					yield return null;
+				}
+				if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
+				{
+					myCanvasGroup.alpha = 0f;
 				}
 			}
 		}
-		else
+		else if (this.uiAnims)
 		{
-			float totalTime4 = 0.1f;
+			float totalTime7 = 0.1f;
 			if (this.justClosedCharacterSelectMultiplayer && interfaceType == "CharacterSelect")
 			{
-				totalTime4 = 0f;
+				totalTime7 = 0f;
 				this.justClosedCharacterSelectMultiplayer = false;
 			}
-			float elapsedTime4 = 0f;
+			float elapsedTime7 = 0f;
 			if (this.menuGUI.onMenu && this.menuGUI.endedGame)
 			{
-				totalTime4 = 0f;
+				totalTime7 = 0f;
 			}
 			Vector3 originalScale = myRectTransform.localScale;
 			Vector3 finalScale = new Vector3(0.75f, 0.75f, 1f);
@@ -3640,31 +3939,39 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				finalScale = new Vector3(0.5f, 0.5f, 1f);
 			}
+			else if (interfaceType == "CharacterSelect" && !this.uiAnims)
+			{
+				finalScale = new Vector3(1f, 1f, 1f);
+			}
 			if (!this.gc.loadComplete)
 			{
 				if (interfaceType == "ScrollingMenuPersonal")
 				{
 					myRectTransform.localScale = new Vector3(0.5f, 0.5f, 1f);
 				}
+				else if (interfaceType == "CharacterSelect" && !this.uiAnims)
+				{
+					myRectTransform.localScale = new Vector3(1f, 1f, 1f);
+				}
 				else
 				{
 					myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
 				}
 			}
-			while (elapsedTime4 < totalTime4 && !this.IsInterfaceOpened(interfaceType))
+			while (elapsedTime7 < totalTime7 && !this.IsInterfaceOpened(interfaceType))
 			{
 				if (Time.timeScale != 0f)
 				{
-					elapsedTime4 += Time.deltaTime * (1f / Time.timeScale);
+					elapsedTime7 += Time.deltaTime * (1f / Time.timeScale);
 				}
-				if (elapsedTime4 > totalTime4)
+				if (elapsedTime7 > totalTime7)
 				{
-					elapsedTime4 = totalTime4;
+					elapsedTime7 = totalTime7;
 				}
-				float t4 = elapsedTime4 / totalTime4;
-				t4 = Mathf.Sin(t4 * 3.1415927f * 0.5f);
-				myRectTransform.localScale = Vector3.Lerp(originalScale, finalScale, t4);
-				myCanvasGroup.alpha = 1f - elapsedTime4 / totalTime4;
+				float t7 = elapsedTime7 / totalTime7;
+				t7 = Mathf.Sin(t7 * 3.1415927f * 0.5f);
+				myRectTransform.localScale = Vector3.Lerp(originalScale, finalScale, t7);
+				myCanvasGroup.alpha = 1f - elapsedTime7 / totalTime7;
 				yield return null;
 			}
 			if (!this.IsInterfaceOpened(interfaceType))
@@ -3673,10 +3980,75 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					myRectTransform.localScale = new Vector3(0.5f, 0.5f, 1f);
 				}
+				else if (interfaceType == "CharacterSelect" && !this.uiAnims)
+				{
+					myRectTransform.localScale = new Vector3(1f, 1f, 1f);
+				}
 				else
 				{
 					myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
 				}
+				if (interfaceType == "ScrollingMenu")
+				{
+					this.scrollingMenuScript.scrollViewNew.gameObject.SetActive(false);
+				}
+				else if (interfaceType == "ScrollingMenuPersonal")
+				{
+					this.scrollingMenuPersonalScript.scrollViewNew.gameObject.SetActive(false);
+				}
+				myCanvasGroup.alpha = 0f;
+				if (interfaceType == "ObjectNameDisplay")
+				{
+					this.agent.worldSpaceGUI.objectNameDisplayText.text = string.Empty;
+					this.agent.worldSpaceGUI.objectNameDisplayTextRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayTextRect.sizeDelta.y);
+					this.agent.worldSpaceGUI.objectNameDisplayBackgroundRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayBackgroundRect.sizeDelta.y);
+					this.agent.worldSpaceGUI.objectNameDisplayPanelEdgesRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayPanelEdgesRect.sizeDelta.y);
+					this.agent.wasInteractingCounter = false;
+					this.agent.wasInteractingFar = false;
+				}
+			}
+		}
+		else
+		{
+			float totalTime8 = 0.1f;
+			if (this.justClosedCharacterSelectMultiplayer && interfaceType == "CharacterSelect")
+			{
+				totalTime8 = 0f;
+				this.justClosedCharacterSelectMultiplayer = false;
+			}
+			float elapsedTime8 = 0f;
+			if (this.menuGUI.onMenu && this.menuGUI.endedGame)
+			{
+				totalTime8 = 0f;
+			}
+			if (!this.gc.loadComplete)
+			{
+				if (interfaceType == "ScrollingMenuPersonal")
+				{
+					myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+				}
+				else
+				{
+					myRectTransform.localScale = new Vector3(1f, 1f, 1f);
+				}
+			}
+			while (elapsedTime8 < totalTime8 && !this.IsInterfaceOpened(interfaceType))
+			{
+				if (Time.timeScale != 0f)
+				{
+					elapsedTime8 += Time.deltaTime * (1f / Time.timeScale);
+				}
+				if (elapsedTime8 > totalTime8)
+				{
+					elapsedTime8 = totalTime8;
+				}
+				float t8 = elapsedTime8 / totalTime8;
+				t8 = Mathf.Sin(t8 * 3.1415927f * 0.5f);
+				myCanvasGroup.alpha = 1f - elapsedTime8 / totalTime8;
+				yield return null;
+			}
+			if (!this.IsInterfaceOpened(interfaceType))
+			{
 				if (interfaceType == "ScrollingMenu")
 				{
 					this.scrollingMenuScript.scrollViewNew.gameObject.SetActive(false);

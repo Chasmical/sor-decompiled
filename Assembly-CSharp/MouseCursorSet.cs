@@ -20,6 +20,8 @@ public class MouseCursorSet : MonoBehaviour
 
 	private Texture2D cursorNormal;
 
+	private Texture2D cursorNormalRed;
+
 	private Texture2D cursorTarget;
 
 	private Texture2D cursorTarget2;
@@ -53,6 +55,7 @@ public class MouseCursorSet : MonoBehaviour
 		this.mainGUI = this.gc.playerAgent.mainGUI;
 		this.worldSpaceGUI = this.gc.playerAgent.worldSpaceGUI;
 		this.cursorNormal = this.gr.mouseCursors[0];
+		this.cursorNormalRed = this.gr.mouseCursors[5];
 		this.cursorTarget = this.gr.mouseCursors[1];
 		this.cursorTarget2 = this.gr.mouseCursors[2];
 		this.cursorTargetHighlight = this.gr.mouseCursors[3];
@@ -67,26 +70,34 @@ public class MouseCursorSet : MonoBehaviour
 			{
 				if (!(cursorType == "Normal"))
 				{
-					if (!(cursorType == "Target"))
+					if (!(cursorType == "NormalRed"))
 					{
-						if (!(cursorType == "Target2"))
+						if (!(cursorType == "Target"))
 						{
-							if (cursorType == "TargetHighlight")
+							if (!(cursorType == "Target2"))
 							{
-								Cursor.SetCursor(this.cursorTargetHighlight, new Vector2(32f, 32f), CursorMode.Auto);
+								if (cursorType == "TargetHighlight")
+								{
+									Cursor.SetCursor(this.cursorTargetHighlight, new Vector2(32f, 32f), CursorMode.Auto);
+									this.gc.SetCursorLocked(true);
+								}
+							}
+							else
+							{
+								Cursor.SetCursor(this.cursorTarget2, new Vector2(32f, 32f), CursorMode.Auto);
 								this.gc.SetCursorLocked(true);
 							}
 						}
 						else
 						{
-							Cursor.SetCursor(this.cursorTarget2, new Vector2(32f, 32f), CursorMode.Auto);
+							Cursor.SetCursor(this.cursorTarget, new Vector2(32f, 32f), CursorMode.Auto);
 							this.gc.SetCursorLocked(true);
 						}
 					}
 					else
 					{
-						Cursor.SetCursor(this.cursorTarget, new Vector2(32f, 32f), CursorMode.Auto);
-						this.gc.SetCursorLocked(true);
+						Cursor.SetCursor(this.cursorNormalRed, Vector2.zero, CursorMode.Auto);
+						this.gc.SetCursorLocked(false);
 					}
 				}
 				else
@@ -112,23 +123,20 @@ public class MouseCursorSet : MonoBehaviour
 		{
 			this.SetCursor("Normal");
 		}
-		else if (this.gc.menuGUI.onMenu)
+		else if (this.gc.levelEditing)
 		{
-			if (this.gc.levelEditing)
+			if (this.gc.levelEditor.mode == "Draw" && !this.gc.levelEditor.overInterface && !this.gc.levelEditor.loadMenu.activeSelf)
 			{
-				if (this.gc.levelEditor.mode == "Draw")
-				{
-					this.SetCursor("Target");
-				}
-				else
-				{
-					this.SetCursor("Normal");
-				}
+				this.SetCursor("NormalRed");
 			}
 			else
 			{
 				this.SetCursor("Normal");
 			}
+		}
+		else if (this.gc.menuGUI.onMenu)
+		{
+			this.SetCursor("Normal");
 		}
 		else if (this.mainGUI.showingTarget)
 		{

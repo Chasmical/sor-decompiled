@@ -8,6 +8,8 @@ public class ChunkLoadBasic : MonoBehaviour
 
 	public List<ChunkData> chunkListBasic = new List<ChunkData>();
 
+	public List<ChunkData> chunkListBasic2 = new List<ChunkData>();
+
 	public GameObject homeBase;
 
 	public GameObject tutorialLevel;

@@ -617,6 +617,10 @@ public class Agent : PlayfieldObject
 
 	public bool secretShapeShifter;
 
+	public bool sentJoinedGame;
+
+	public bool blockWalking;
+
 	public int stunLocked;
 
 	public int lightBrightnessTiming;
@@ -700,6 +704,8 @@ public class Agent : PlayfieldObject
 	public ObjectReal hiddenInBush;
 
 	public InvItem interactingUsingItem;
+
+	public PlayfieldObject wantsToExitLocation;
 
 	public Agent bitingAgent;
 
@@ -877,6 +883,8 @@ public class Agent : PlayfieldObject
 
 	public Agent justHitByAgent2;
 
+	public bool justHitByAgent3;
+
 	public Agent lastHitByAgent;
 
 	public Agent killedByAgent;
@@ -936,6 +944,8 @@ public class Agent : PlayfieldObject
 	public Vector3 mostRecentLandPosLight2;
 
 	public Vector2 previousPosTileDataCheck;
+
+	public Vector2 curWallDestroyVelocity;
 
 	public bool isDummy;
 
@@ -1260,6 +1270,8 @@ public class Agent : PlayfieldObject
 	public List<InvItem> prevItemList3 = new List<InvItem>();
 
 	public List<InvItem> prevItemList4 = new List<InvItem>();
+
+	public bool testingNewWallDestroy;
 
 	public string playerUniqueID
 	{
@@ -1761,6 +1773,7 @@ public class Agent : PlayfieldObject
 		this.useQuickEscapeTeleporter = false;
 		this.usingAugmentationBooth = false;
 		this.secretShapeShifter = false;
+		this.blockWalking = false;
 		this.stunLocked = 0;
 		this.lightBrightnessTiming = 0;
 		this.losCheckAtIntervalsTime = 0;
@@ -1804,6 +1817,7 @@ public class Agent : PlayfieldObject
 		this.hiddenInObject = null;
 		this.hiddenInBush = null;
 		this.interactingUsingItem = null;
+		this.wantsToExitLocation = null;
 		this.bitingAgent = null;
 		this.hasBitingAgent = false;
 		this.bitingTarget = null;
@@ -1909,6 +1923,7 @@ public class Agent : PlayfieldObject
 		this.setInitialJustHitByAgent = false;
 		this.justHitByAgent = this.gc.dummyAgent;
 		this.justHitByAgent2 = null;
+		this.justHitByAgent3 = false;
 		this.hasJustHitByAgent = false;
 		this.lastHitByAgent = null;
 		this.killedByAgent = null;
@@ -1940,6 +1955,7 @@ public class Agent : PlayfieldObject
 		this.mostRecentLandPosLight = Vector3.zero;
 		this.mostRecentLandPosLight2 = Vector3.zero;
 		this.previousPosTileDataCheck = Vector3.zero;
+		this.curWallDestroyVelocity = Vector2.zero;
 		this.isDummy = false;
 		this.previousActiveState = false;
 		this.curRightAngle = Vector2.zero;
@@ -2260,6 +2276,7 @@ public class Agent : PlayfieldObject
 			this.initializingForPool = false;
 			return;
 		}
+		this.testingNewWallDestroy = true;
 		if (!this.objectAgent && !this.dead)
 		{
 			this.wholeBody.gameObject.SetActive(false);
@@ -2471,10 +2488,6 @@ public class Agent : PlayfieldObject
 				if (this.dead && !this.teleporting && !this.FellInHole())
 				{
 					this.bulletsCanPass = true;
-					if (!this.gc.serverPlayer)
-					{
-						Debug.Log("BulletsCanPass True 1: " + this);
-					}
 				}
 				if (this.oma.hidden)
 				{
@@ -2485,6 +2498,7 @@ public class Agent : PlayfieldObject
 					this.SpawnParticleEffect("Spawn", this.tr.position);
 					this.gc.audioHandler.Play(this, "Spawn");
 				}
+				base.StartCoroutine(this.SpawnSyncvarsFailSafe(this.oma.hostPlayer, this.oma.notReadyToEnterLevel, this.oma.hidden, this.oma.effectsOnSpawn));
 				if (this.dead)
 				{
 					this.gun.HideGun();
@@ -2539,7 +2553,7 @@ public class Agent : PlayfieldObject
 			{
 				if (!(base.name == string.Empty))
 				{
-					goto IL_05AF;
+					goto IL_05C8;
 				}
 			}
 			try
@@ -2552,7 +2566,7 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 7");
 			}
 		}
-		IL_05AF:
+		IL_05C8:
 		if (!this.gc.sessionDataBig.loadedDialogue && this.agentID != 0)
 		{
 			try
@@ -2659,10 +2673,6 @@ public class Agent : PlayfieldObject
 				}
 			}
 			this.bulletsCanPass = true;
-			if (!this.gc.serverPlayer)
-			{
-				Debug.Log("BulletsCanPass False 1: " + this);
-			}
 			this.meleeCanPass = true;
 		}
 		if (!this.setupStats && !this.objectAgent)
@@ -2779,7 +2789,15 @@ public class Agent : PlayfieldObject
 					this.objectMult.InvokeRepeating("ProvideWalkingToServer", 0.01f, 0.1f);
 				}
 				Debug.Log(string.Concat(new object[] { "UNIQUEID: ", this.playerUniqueID, " - ", this.playerUniqueIDLocal, " - ", this.playerColor }));
-				this.objectMult.SendChatAnnouncement("JoinedGame", this.playerUniqueIDLocal, string.Empty);
+				if (!this.sentJoinedGame)
+				{
+					this.objectMult.SendChatAnnouncement("JoinedGame", this.playerUniqueIDLocal, string.Empty);
+					this.sentJoinedGame = true;
+				}
+				else
+				{
+					this.objectMult.SendChatAnnouncement("JoinedLevel", this.playerUniqueIDLocal, string.Empty);
+				}
 			}
 			else if (this.gc.serverPlayer)
 			{
@@ -2846,6 +2864,38 @@ public class Agent : PlayfieldObject
 				" - ", this.UID
 			}));
 		}
+	}
+
+	private IEnumerator SpawnSyncvarsFailSafe(bool myHostPlayer, bool myNotReadyToEnterLevel, bool myHidden, bool myEffectsOnSpawn)
+	{
+		yield return null;
+		yield return null;
+		if (!myHostPlayer && this.oma.hostPlayer)
+		{
+			this.gc.hostPlayer = this;
+		}
+		if (!myNotReadyToEnterLevel && this.oma.notReadyToEnterLevel)
+		{
+			try
+			{
+				this.SetInvisible(true);
+				this.statusEffects.Disappear(true);
+			}
+			catch
+			{
+				Debug.LogError("Agent Initialization Error 3");
+			}
+		}
+		if (!myHidden && this.oma.hidden)
+		{
+			this.agentHitboxScript.shadow.GetComponent<MeshRenderer>().enabled = false;
+		}
+		if (!myEffectsOnSpawn && this.oma.effectsOnSpawn && this.playerColor == 0)
+		{
+			this.SpawnParticleEffect("Spawn", this.tr.position);
+			this.gc.audioHandler.Play(this, "Spawn");
+		}
+		yield break;
 	}
 
 	public void RecycleStart()
@@ -6283,7 +6333,7 @@ public class Agent : PlayfieldObject
 			return;
 		}
 		base.Interact(otherAgent);
-		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && (this.relationships.GetStrikes(this.interactingAgent) > 1f || !this.gc.serverPlayer) && (this.gang != this.interactingAgent.gangMugging || this.gang == 0) && this.doingMugging != this.interactingAgent.agentID)
+		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && (this.relationships.GetStrikes(this.interactingAgent) > 1f || !this.gc.serverPlayer) && (this.gang != this.interactingAgent.gangMugging || this.gang == 0) && this.doingMugging != this.interactingAgent.agentID && this.isPlayer == 0)
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
 			if (tileData.owner != this.ownerID || this.ownerID == 0)
@@ -7701,10 +7751,6 @@ public class Agent : PlayfieldObject
 		this.statusEffects.RemoveInvisibleLimited();
 		this.melee.meleeHitbox.SetDisabled();
 		this.bulletsCanPass = true;
-		if (!this.gc.serverPlayer)
-		{
-			Debug.Log("BulletsCanPass True 2: " + this);
-		}
 		this.meleeCanPass = true;
 		this.fakeDead = true;
 		this.agentSpriteTransform.gameObject.SetActive(true);
@@ -7733,10 +7779,6 @@ public class Agent : PlayfieldObject
 		}
 		this.gc.tileInfo.DirtyWalls();
 		this.bulletsCanPass = false;
-		if (!this.gc.serverPlayer)
-		{
-			Debug.Log("BulletsCanPass False 2: " + this);
-		}
 		this.meleeCanPass = false;
 		this.statusEffects.Reappear();
 		this.gun.enabled = true;
@@ -7762,7 +7804,14 @@ public class Agent : PlayfieldObject
 		{
 			yield return null;
 			yield return null;
-			yield return new WaitForSeconds(0.5f * Time.timeScale);
+			if (Time.timeScale != 0f)
+			{
+				yield return new WaitForSeconds(0.5f * Time.timeScale);
+			}
+			else
+			{
+				yield return new WaitForSeconds(0.5f);
+			}
 		}
 		else
 		{
@@ -7778,7 +7827,14 @@ public class Agent : PlayfieldObject
 		{
 			yield return null;
 			yield return null;
-			yield return new WaitForSeconds(0.7f * Time.timeScale);
+			if (Time.timeScale != 0f)
+			{
+				yield return new WaitForSeconds(0.7f * Time.timeScale);
+			}
+			else
+			{
+				yield return new WaitForSeconds(0.7f);
+			}
 		}
 		else
 		{
@@ -7990,6 +8046,10 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
+		else if (this.gc.levelFeeling == "Zombies" && this.statusEffects.hasTrait("Zombify"))
+		{
+			flag = true;
+		}
 		if (!(text != "Yes"))
 		{
 			if (!this.ghost)
@@ -8129,21 +8189,47 @@ public class Agent : PlayfieldObject
 		return text;
 	}
 
-	public Vector2 FindTeleportLocation(Vector3 myLocation)
+	public Vector2 FindTeleportLocation(Vector3 myLocation, string myDir)
 	{
-		Vector2 vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 3f, true, true);
-		if (vector.x == myLocation.x && vector.y == myLocation.y)
+		bool flag = false;
+		int num = 0;
+		Vector2 vector = Vector2.zero;
+		do
 		{
-			vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 3f, 7f, true, true);
+			vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 3f, true, true);
 			if (vector.x == myLocation.x && vector.y == myLocation.y)
 			{
-				vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 7f, 11f, true, true);
+				vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 3f, 7f, true, true);
 				if (vector.x == myLocation.x && vector.y == myLocation.y)
 				{
-					vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 11f, 15f, true, true);
+					vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 7f, 11f, true, true);
+					if (vector.x == myLocation.x && vector.y == myLocation.y)
+					{
+						vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 11f, 15f, true, true);
+					}
 				}
 			}
+			if (myDir != string.Empty)
+			{
+				if (myDir == "S")
+				{
+					if (vector.y < myLocation.y - 1f && vector.x > myLocation.x - 2f && vector.x < myLocation.x + 2f)
+					{
+						flag = true;
+					}
+				}
+				else if (myDir == "N" && vector.y > myLocation.y + 1f && vector.x > myLocation.x - 2f && vector.x < myLocation.x + 2f)
+				{
+					flag = true;
+				}
+			}
+			else
+			{
+				flag = true;
+			}
+			num++;
 		}
+		while (!flag && num < 50);
 		return vector;
 	}
 
@@ -8168,41 +8254,20 @@ public class Agent : PlayfieldObject
 			{
 				Vector2 vector = myObject.tr.position;
 				TileData tileData = this.gc.tileInfo.GetTileData(vector);
+				string text = string.Empty;
+				if (myObject == this.gc.startingPoint)
+				{
+					text = "N";
+				}
+				else if (myObject == this.gc.exitPoint)
+				{
+					text = "S";
+				}
 				if (this.gc.tileInfo.IsIndoors(vector))
 				{
-					List<ObjectReal> list = new List<ObjectReal>();
-					for (int i = 0; i < this.gc.objectRealListWithDestroyed.Count; i++)
-					{
-						ObjectReal objectReal = this.gc.objectRealListWithDestroyed[i];
-						if (objectReal.objectName == "Door" && objectReal.startingChunk == tileData.chunkID)
-						{
-							list.Add(objectReal);
-						}
-					}
-					if (list.Count > 0)
-					{
-						float num = 9999f;
-						ObjectReal objectReal2 = null;
-						for (int j = 0; j < list.Count; j++)
-						{
-							Door door = (Door)list[j];
-							if (door.outsideDoor)
-							{
-								float num2 = Vector2.Distance(vector, door.tr.position);
-								if (num2 < num)
-								{
-									num = num2;
-									objectReal2 = door;
-								}
-							}
-						}
-						if (objectReal2 != null)
-						{
-							vector = objectReal2.tr.position;
-						}
-					}
+					vector = this.FindClosestDoor(tileData.chunkID, vector);
 				}
-				Vector2 vector2 = this.FindTeleportLocation(vector);
+				Vector2 vector2 = this.FindTeleportLocation(vector, text);
 				if (this.gc.levelType == "Tutorial" && myObject.objectName == "Generator")
 				{
 					vector2 = new Vector2(47.3f, 66.2f);
@@ -8214,6 +8279,46 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
+	}
+
+	public Vector2 FindClosestDoor(int chunkID, Vector2 originalPos)
+	{
+		if (this.gc.levelType == "Tutorial")
+		{
+			return originalPos;
+		}
+		List<ObjectReal> list = new List<ObjectReal>();
+		for (int i = 0; i < this.gc.objectRealListWithDestroyed.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealListWithDestroyed[i];
+			if (objectReal.objectName == "Door" && objectReal.startingChunk == chunkID)
+			{
+				list.Add(objectReal);
+			}
+		}
+		if (list.Count > 0)
+		{
+			float num = 9999f;
+			ObjectReal objectReal2 = null;
+			for (int j = 0; j < list.Count; j++)
+			{
+				Door door = (Door)list[j];
+				if (door.outsideDoor)
+				{
+					float num2 = Vector2.Distance(originalPos, door.tr.position);
+					if (num2 < num)
+					{
+						num = num2;
+						objectReal2 = door;
+					}
+				}
+			}
+			if (objectReal2 != null)
+			{
+				return objectReal2.tr.position;
+			}
+		}
+		return originalPos;
 	}
 
 	public void TeleportToObjective()
@@ -8433,7 +8538,13 @@ public class Agent : PlayfieldObject
 									else
 									{
 										this.lastTeleportedQuest = quest;
-										this.lastTeleportedLocation = this.FindTeleportLocation(quest.questGiver.tr.position);
+										Vector2 vector3 = quest.questGiver.tr.position;
+										if (this.gc.tileInfo.IsIndoors(vector3))
+										{
+											TileData tileData = this.gc.tileInfo.GetTileData(quest.questGiver.tr.position);
+											vector3 = this.FindClosestDoor(tileData.chunkID, quest.questGiver.tr.position);
+										}
+										this.lastTeleportedLocation = this.FindTeleportLocation(vector3, string.Empty);
 										vector = this.lastTeleportedLocation;
 									}
 									this.Teleport(vector, true, false);
@@ -8462,7 +8573,8 @@ public class Agent : PlayfieldObject
 								else
 								{
 									this.lastTeleportedQuest = quest;
-									this.lastTeleportedLocation = this.FindTeleportLocation(quest.chosenChunk.transform.position);
+									Vector2 vector4 = this.FindClosestDoor(quest.chosenChunkID, quest.chosenChunk.transform.position);
+									this.lastTeleportedLocation = this.FindTeleportLocation(vector4, string.Empty);
 									vector = this.lastTeleportedLocation;
 								}
 								this.Teleport(vector, true, false);
@@ -8491,7 +8603,8 @@ public class Agent : PlayfieldObject
 							else
 							{
 								this.lastTeleportedQuest = quest;
-								this.lastTeleportedLocation = this.FindTeleportLocation(quest.chosenChunk.transform.position);
+								Vector2 vector5 = this.FindClosestDoor(quest.chosenChunkID, quest.chosenChunk.transform.position);
+								this.lastTeleportedLocation = this.FindTeleportLocation(vector5, string.Empty);
 								vector = this.lastTeleportedLocation;
 							}
 							this.Teleport(vector, true, false);
@@ -8524,7 +8637,7 @@ public class Agent : PlayfieldObject
 						else
 						{
 							this.lastTeleportedQuest = quest;
-							this.lastTeleportedLocation = this.FindTeleportLocation(this.gc.exitPoint.tr.position);
+							this.lastTeleportedLocation = this.FindTeleportLocation(this.gc.exitPoint.tr.position, "S");
 							vector = this.lastTeleportedLocation;
 						}
 						this.Teleport(vector, true, false);
@@ -9535,6 +9648,11 @@ public class Agent : PlayfieldObject
 		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 		this.objectSprite.MouseOrTargetExit(this);
 		yield return null;
+		yield return null;
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
 		this.agentHitboxScript.headAnim.cullingMode = AnimatorCullingMode.CullCompletely;
 		this.agentHitboxScript.armsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
 		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
@@ -9626,6 +9744,7 @@ public class Agent : PlayfieldObject
 	{
 		Vector3 vector = base.startingPosition;
 		bool flag = false;
+		int startingChunk = base.startingChunk;
 		if (this.ownerID != 0)
 		{
 			base.startingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 0);
@@ -9671,6 +9790,11 @@ public class Agent : PlayfieldObject
 					this.pathing = 2;
 				}
 			}
+			if (this.ownerID != 0 && base.startingChunk != startingChunk)
+			{
+				this.ownerID = 0;
+			}
+			this.prisoner = 0;
 			if (this.gang != 0)
 			{
 				for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -9942,6 +10066,10 @@ public class Agent : PlayfieldObject
 
 	public IEnumerator AgentFell(Hole myHole, TrapDoor trapDoor)
 	{
+		if (this.isPlayer > 0)
+		{
+			Debug.Log(string.Concat(new object[] { "AgentFell: ", this, " - ", this.health }));
+		}
 		bool canTakeHealth = true;
 		if (this.health <= 0f && this.resurrect)
 		{
@@ -9954,6 +10082,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.isPlayer > 0 && !this.finishedLevel)
 		{
+			Debug.Log(string.Concat(new object[] { "AgentFell2: ", this, " - ", this.health }));
 			if (this.health > 0f)
 			{
 				this.deathMethod = "FellInHole";
@@ -9980,10 +10109,6 @@ public class Agent : PlayfieldObject
 			if (this.health > 0f && !this.gc.mainGUI.questNotification.gameIsOver)
 			{
 				this.bulletsCanPass = false;
-				if (!this.gc.serverPlayer)
-				{
-					Debug.Log("BulletsCanPass False 3: " + this);
-				}
 				this.meleeCanPass = false;
 				this.GetComponent<Rigidbody2D>().isKinematic = false;
 				this.EnableColliderIfPossible();
@@ -10100,6 +10225,7 @@ public class Agent : PlayfieldObject
 					item.SetCantPickUp(false);
 					this.gc.spawnerMain.SpawnParticleEffect("Spawn", item.tr.position, 0f);
 					this.gc.audioHandler.Play(item, "Spawn");
+					item.StartCoroutine(item.EnableCollidersAgain());
 				}
 			}
 		}
@@ -10417,6 +10543,7 @@ public class Agent : PlayfieldObject
 				if (this.isPlayer == 0 && this.gc.serverPlayer)
 				{
 					this.tempRun = true;
+					this.agentActive = true;
 					if (base.startingChunk == 0 || !this.gc.tileInfo.IsIndoors(base.startingPosition, false))
 					{
 						this.RetreatIndoors();
@@ -10483,7 +10610,7 @@ public class Agent : PlayfieldObject
 					this.objectMult.Disappear();
 				}
 				this.SpawnParticleEffect("Spawn", this.tr.position);
-				this.gc.audioHandler.Play(this, "Spawn");
+				this.gc.audioHandler.Play(this, "SpawnOnClients");
 			}
 		}
 		bool flag4 = this.oma._ghost;
@@ -10849,7 +10976,8 @@ public class Agent : PlayfieldObject
 		{
 			if (!this.ghost && (this.bouncy || this.chargingForward))
 			{
-				float magnitude = this.rb.velocity.magnitude;
+				this.curWallDestroyVelocity = this.rb.velocity;
+				float magnitude = this.curWallDestroyVelocity.magnitude;
 				if (magnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousPreviousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.revertingMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier))
 				{
 					this.wallDestroyDetector.RaycastCollisions();
@@ -10860,7 +10988,10 @@ public class Agent : PlayfieldObject
 				{
 					if (!this.wallDestroyDetector.wallsStop)
 					{
-						this.go.layer = 10;
+						if (!this.testingNewWallDestroy || this.dead)
+						{
+							this.go.layer = 10;
+						}
 						this.wallDestroyDetectorCollider.enabled = true;
 						this.wallDestroyDetector.rb.simulated = true;
 						this.wallDestroyDetector.mySmallerDetectorCollider.enabled = true;
@@ -10899,6 +11030,21 @@ public class Agent : PlayfieldObject
 				Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
 				this.rb.AddForce(this.chargeDirection * 54f);
 				this.chargeDirection = vector;
+			}
+		}
+	}
+
+	private void OnCollisionEnter2D(Collision2D other)
+	{
+		if (this.wallDestroyDetector.rb.simulated && this.go.layer != 10)
+		{
+			if (other.collider.CompareTag("Wall"))
+			{
+				this.wallDestroyDetector.collided(other.collider, false, true);
+			}
+			else if (other.collider.CompareTag("ObjectReal") || other.collider.CompareTag("ObjectRealSprite"))
+			{
+				this.wallDestroyDetector.collided(other.collider, false, true);
 			}
 		}
 	}
@@ -11246,11 +11392,11 @@ public class Agent : PlayfieldObject
 						}
 						if (this.gc.challenges.Contains("LowHealth"))
 						{
-							this.statusEffects.ChangeHealth(-4f);
+							this.statusEffects.ChangeHealth(-1f);
 						}
 						else
 						{
-							this.statusEffects.ChangeHealth(-10f);
+							this.statusEffects.ChangeHealth(-2f);
 						}
 						this.gc.audioHandler.Play(this, "WithdrawalDamage");
 						this.timeInWater = 0f;
@@ -11274,7 +11420,7 @@ public class Agent : PlayfieldObject
 						}
 						else
 						{
-							this.statusEffects.ChangeHealth(-3f);
+							this.statusEffects.ChangeHealth(-1f);
 						}
 						this.gc.audioHandler.Play(this, "WithdrawalDamage");
 						this.timeInWater = 0f;

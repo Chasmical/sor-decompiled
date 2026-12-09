@@ -197,7 +197,7 @@ public class PathfindingAI : MonoBehaviour
 				this.agent.isBlockedByDoor = false;
 			}
 		}
-		if (this.agent.confused && this.gc.serverPlayer)
+		if (this.agent.confused && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.combat.clientBattle || this.gc.clientControlling || this.agent.clientOutOfControl))))
 		{
 			this.confusedDirTime -= Time.deltaTime;
 			if (this.confusedDirTime <= 0f)

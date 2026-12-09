@@ -457,104 +457,144 @@ public class Bullet : PlayfieldObject
 	public Vector2 FindParticleStoppingPoint()
 	{
 		Vector2 vector = Vector2.zero;
-		if (!(this.agent == null))
+		if (this.agent == null)
 		{
-			if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
+			if (this.objectReal != null)
 			{
-				if (this.agent.outOfControl && this.agent.isPlayer != 0)
+				string direction = this.objectReal.direction;
+				switch (direction)
 				{
-					vector = this.agent.opponent.tr.position - this.agent.tr.position;
+				case "N":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+					break;
+				case "NW":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+					break;
+				case "W":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+					break;
+				case "SW":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
+					break;
+				case "S":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
+					break;
+				case "SE":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
+					break;
+				case "E":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
+					break;
+				case "NE":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+					break;
 				}
-				else if (this.agent.isPlayer != 0)
-				{
-					vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
-				}
-				else if (this.gc.serverPlayer)
-				{
-					vector = this.agent.opponent.tr.position - this.agent.tr.position;
-				}
-				else
-				{
-					vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
-				}
+				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+				vector = this.dirHelper.position - this.tr.position;
+				this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
 			}
-			else if (this.agent.controllerType == "Keyboard")
+		}
+		else if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
+		{
+			if (this.agent.outOfControl && this.agent.isPlayer != 0)
 			{
-				vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+				vector = this.agent.opponent.tr.position - this.agent.tr.position;
+			}
+			else if (this.agent.isPlayer != 0)
+			{
+				vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
+			}
+			else if (this.gc.serverPlayer)
+			{
+				vector = this.agent.opponent.tr.position - this.agent.tr.position;
 			}
 			else
 			{
-				if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
-				{
-					if (this.agent.target.AttackTowardTarget())
-					{
-						vector = this.agent.target.tr.position - this.agent.tr.position;
-					}
-					else
-					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
-						this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
-						vector = this.dirHelper.position - this.agent.tr.position;
-					}
-				}
-				else if ((this.agent.isPlayer > 0 && !this.agent.outOfControl && !this.agent.localPlayer) || this.gc.serverPlayer || !this.agent.localPlayer)
-				{
-				}
-				if (this.agent.objectAgent)
-				{
-					string direction = this.agent.assignedObjectReal.direction;
-					if (direction != null)
-					{
-						if (!(direction == "N"))
-						{
-							if (!(direction == "S"))
-							{
-								if (!(direction == "E"))
-								{
-									if (direction == "W")
-									{
-										this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-									}
-								}
-								else
-								{
-									this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-								}
-							}
-							else
-							{
-								this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
-							}
-						}
-						else
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-						}
-					}
-					this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
-					vector = this.dirHelper.position - this.tr.position;
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-				}
+				vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
 			}
 		}
-		int num = 0;
+		else if (this.agent.controllerType == "Keyboard")
+		{
+			vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+		}
+		else
+		{
+			if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
+			{
+				if (this.agent.target.AttackTowardTarget())
+				{
+					vector = this.agent.target.tr.position - this.agent.tr.position;
+				}
+				else
+				{
+					this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+					this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+					vector = this.dirHelper.position - this.agent.tr.position;
+				}
+			}
+			else if ((this.agent.isPlayer > 0 && !this.agent.outOfControl && !this.agent.localPlayer) || this.gc.serverPlayer || !this.agent.localPlayer)
+			{
+			}
+			if (this.agent.objectAgent)
+			{
+				string direction2 = this.agent.assignedObjectReal.direction;
+				switch (direction2)
+				{
+				case "N":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+					break;
+				case "NW":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+					break;
+				case "W":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+					break;
+				case "SW":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
+					break;
+				case "S":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
+					break;
+				case "SE":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
+					break;
+				case "E":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
+					break;
+				case "NE":
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+					break;
+				}
+				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+				vector = this.dirHelper.position - this.tr.position;
+				this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+			}
+		}
+		int num2 = 0;
+		Vector2 vector2 = Vector2.zero;
 		if (this.agent != null)
 		{
-			num = Physics2D.RaycastNonAlloc(this.agent.tr.position, vector.normalized, this.hitsAlloc, 13.44f, this.myLayerMask);
+			vector2 = this.agent.tr.position;
+			num2 = Physics2D.RaycastNonAlloc(vector2, vector.normalized, this.hitsAlloc, 13.44f, this.myLayerMask);
 		}
-		float num2 = 13.44f;
-		Vector2 vector2 = Vector2.zero;
+		else if (this.objectReal != null)
+		{
+			vector2 = this.objectReal.tr.position;
+			num2 = Physics2D.RaycastNonAlloc(vector2, vector.normalized, this.hitsAlloc, 13.44f, this.myLayerMask);
+		}
+		float num3 = 13.44f;
+		Vector2 vector3 = Vector2.zero;
 		this.stoppingPointObject = null;
 		Window window = null;
-		for (int i = 0; i < num; i++)
+		for (int i = 0; i < num2; i++)
 		{
 			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 			if (raycastHit2D.collider.CompareTag("Wall"))
 			{
-				if (Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if (Vector2.Distance(vector2, raycastHit2D.collider.transform.position) < num3)
 				{
-					num2 = raycastHit2D.distance;
-					vector2 = raycastHit2D.collider.transform.position;
+					num3 = raycastHit2D.distance;
+					vector3 = raycastHit2D.collider.transform.position;
 					this.stoppingPointObject = null;
 				}
 			}
@@ -598,10 +638,10 @@ public class Bullet : PlayfieldObject
 						}
 					}
 				}
-				if (flag && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if (flag && Vector2.Distance(vector2, raycastHit2D.collider.transform.position) < num3)
 				{
-					num2 = raycastHit2D.distance;
-					vector2 = raycastHit2D.collider.transform.position;
+					num3 = raycastHit2D.distance;
+					vector3 = raycastHit2D.collider.transform.position;
 					this.stoppingPointObject = objectReal;
 				}
 			}
@@ -611,8 +651,8 @@ public class Bullet : PlayfieldObject
 			window.hitWindowOnce = true;
 			this.RayHit(window);
 		}
-		this.stoppingPointDistance = num2;
-		return vector2;
+		this.stoppingPointDistance = num3;
+		return vector3;
 	}
 
 	public void SetupBullet()
@@ -668,8 +708,15 @@ public class Bullet : PlayfieldObject
 					{
 						try
 						{
-							this.objectReal.particleStoppingPoint = this.objectReal.GetComponent<FireSpewer>().particleStoppingPointFireSpewer;
-							this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+							if (this.objectReal.GetComponent<FireSpewer>().particleStoppingPointFireSpewer != Vector3.zero)
+							{
+								this.objectReal.particleStoppingPoint = this.objectReal.GetComponent<FireSpewer>().particleStoppingPointFireSpewer;
+								this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+							}
+							else
+							{
+								this.particleStoppingPoint = this.FindParticleStoppingPoint();
+							}
 							this.didSetParticleStoppingPoint = true;
 						}
 						catch
@@ -762,8 +809,15 @@ public class Bullet : PlayfieldObject
 					{
 						try
 						{
-							this.objectReal.particleStoppingPoint = this.objectReal.GetComponent<FireHydrant>().particleStoppingPointFireHydrant;
-							this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+							if (this.objectReal.GetComponent<FireHydrant>().particleStoppingPointFireHydrant != Vector3.zero)
+							{
+								this.objectReal.particleStoppingPoint = this.objectReal.GetComponent<FireHydrant>().particleStoppingPointFireHydrant;
+								this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+							}
+							else
+							{
+								this.particleStoppingPoint = this.FindParticleStoppingPoint();
+							}
 							this.didSetParticleStoppingPoint = true;
 						}
 						catch

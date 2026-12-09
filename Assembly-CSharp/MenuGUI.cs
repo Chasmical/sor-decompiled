@@ -3544,6 +3544,7 @@ public class MenuGUI : MonoBehaviour
 		this.SFXVol = 70;
 		this.gc.sessionDataBig.SFXVolume = this.SFXVol;
 		this.gc.SFXVolume = (float)this.SFXVol;
+		this.gc.audioHandler.ChangeAllSoundVolumes();
 		this.SetSFXVolText();
 	}
 
@@ -4675,6 +4676,10 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenFirstControllerSelect()
 	{
+		if (this.gc.linuxVersion)
+		{
+			this.SetResolution(1024, 768, false);
+		}
 		this.firstControllerSelect.gameObject.SetActive(true);
 		this.firstControllerSelect.transform.Find("KeyboardButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Keyboard", "Interface");
 		this.firstControllerSelect.transform.Find("GamepadButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Gamepad", "Interface");
@@ -5300,6 +5305,11 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.OpenFeedbackInfo();
+	}
+
+	public void PressedFeedbackInfo2()
+	{
+		Application.OpenURL("https://steamcommunity.com/app/512900/discussions/1/350544200754984690/");
 	}
 
 	public void PressedGameStartMenu()
@@ -7282,6 +7292,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.gc.sessionDataBig.SFXVolume = this.SFXVol;
 		this.gc.SFXVolume = (float)this.SFXVol;
+		this.gc.audioHandler.ChangeAllSoundVolumes();
 		this.SetSFXVolText();
 	}
 
@@ -7294,6 +7305,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.gc.sessionDataBig.SFXVolume = this.SFXVol;
 		this.gc.SFXVolume = (float)this.SFXVol;
+		this.gc.audioHandler.ChangeAllSoundVolumes();
 		this.SetSFXVolText();
 	}
 

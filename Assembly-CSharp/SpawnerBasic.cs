@@ -71,6 +71,10 @@ public class SpawnerBasic
 
 	public int spawnChance = 100;
 
+	public int spawnChance2;
+
+	public int spawnChance3;
+
 	public bool important;
 
 	public int ownerID;

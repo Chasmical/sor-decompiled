@@ -1498,6 +1498,29 @@ public class AudioHandler : MonoBehaviour
 		}
 	}
 
+	public void ChangeAllSoundVolumes()
+	{
+		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+		{
+			float num = this.gc.soundHelperList[i].preSettingsVol;
+			if (this.gc.debugMode)
+			{
+				num *= 0.8f;
+			}
+			else if (this.gc.soundHelperList[i].musicEffect)
+			{
+				num *= this.gc.musicVolume / 100f;
+			}
+			else
+			{
+				num *= this.gc.SFXVolume / 100f;
+			}
+			num = Mathf.Pow(num, 2f);
+			this.gc.soundHelperList[i].audioSource.volume = num;
+			this.gc.soundHelperList[i].originalVol = num;
+		}
+	}
+
 	public void Play(PlayfieldObject playfieldObject, string clipName)
 	{
 		NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
@@ -2830,6 +2853,7 @@ public class AudioHandler : MonoBehaviour
 				flag8 = true;
 				break;
 			}
+			float num6 = num2;
 			if (this.gc.debugMode)
 			{
 				num2 *= 0.8f;
@@ -2936,7 +2960,7 @@ public class AudioHandler : MonoBehaviour
 					{
 						try
 						{
-							this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject);
+							this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, num6, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject, flag8);
 						}
 						catch
 						{
@@ -2944,7 +2968,7 @@ public class AudioHandler : MonoBehaviour
 					}
 					else
 					{
-						this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject);
+						this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, num6, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject, flag8);
 					}
 				}
 			}
@@ -3011,7 +3035,7 @@ public class AudioHandler : MonoBehaviour
 		yield break;
 	}
 
-	private IEnumerator PlayFile(string clipName, Vector3 pos, float pitch, float vol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject)
+	private IEnumerator PlayFile(string clipName, Vector3 pos, float pitch, float vol, float preSettingsVol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject, bool musicEffect)
 	{
 		WWW www = new WWW(string.Concat(new string[]
 		{
@@ -3038,7 +3062,7 @@ public class AudioHandler : MonoBehaviour
 		yield break;
 	}
 
-	public void PlayClipAt(AudioClip clip, string clipName, string realClipName, Vector3 pos, float pitch, float vol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject)
+	public void PlayClipAt(AudioClip clip, string clipName, string realClipName, Vector3 pos, float pitch, float vol, float preSettingsVol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject, bool musicEffect)
 	{
 		if (this.gc.splitScreen)
 		{
@@ -3118,6 +3142,8 @@ public class AudioHandler : MonoBehaviour
 		soundHelper.audioSource.pitch = pitch;
 		soundHelper.audioSource.volume = vol;
 		soundHelper.originalVol = vol;
+		soundHelper.preSettingsVol = preSettingsVol;
+		soundHelper.musicEffect = musicEffect;
 		if (twoDSound)
 		{
 			soundHelper.audioSource.spatialBlend = 0f;

@@ -426,7 +426,7 @@ public class BasicFloor : MonoBehaviour
 		spawner.spawned = true;
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
 		{
-			this.gc.spawnerMain.StartCoroutine(this.gc.spawnerMain.SpawnHoleLate(null, base.transform.position, base.transform.localScale, base.transform.rotation, true, false));
+			this.gc.spawnerMain.StartCoroutine(this.gc.spawnerMain.SpawnHoleLate(null, myPos, myScale, Quaternion.Euler(0f, 0f, 0f), true, false));
 		}
 		else if (floorName == "Water" || floorName == "Canal" || floorName == "Pool")
 		{

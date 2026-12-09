@@ -41,6 +41,10 @@ public class GoalCuriousObject : Goal
 	public override void Process()
 	{
 		base.Process();
+		if (this.gc.timeSinceLoad < 1f)
+		{
+			return;
+		}
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
 		if (this.agent.pathing == 1)

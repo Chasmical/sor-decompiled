@@ -52,7 +52,10 @@ public class DoorHelper2 : ObjectReal
 		if (other.CompareTag("Agent"))
 		{
 			Agent component = other.GetComponent<Agent>();
-			this.agentsOnDoorHelper.Add(component);
+			if (!this.agentsOnDoorHelper.Contains(component))
+			{
+				this.agentsOnDoorHelper.Add(component);
+			}
 			if (this.door != null && this.door.open && !component.invisible && !component.ghost)
 			{
 				float num = 0f;

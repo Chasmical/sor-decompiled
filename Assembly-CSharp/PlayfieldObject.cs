@@ -2387,7 +2387,9 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit))
 					{
+						agent.justHitByAgent3 = true;
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num17, 5, 200));
+						agent.justHitByAgent3 = false;
 					}
 					agent.relationships.PotentialAlignmentCheck(relStatus);
 				}

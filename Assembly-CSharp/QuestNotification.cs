@@ -152,6 +152,10 @@ public class QuestNotification : MonoBehaviour
 
 	public bool CanDisplayNotification()
 	{
+		if (this.gameIsOver || !this.gc.loadComplete || this.gc.levelTransitioning)
+		{
+			return false;
+		}
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
 		{
 			return !this.gc.playerAgent.dead || this.gc.playerAgent.fakeDead || this.gc.playerAgent.resurrect;
@@ -895,10 +899,17 @@ public class QuestNotification : MonoBehaviour
 			this.gc.audioHandler.MusicStop();
 			this.gc.alienFX.Death();
 			this.continues = 0;
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
-				this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("Ghost", false);
-				this.gc.deadAgentList.Add(this.gc.playerAgentList[i]);
+				for (int i = 0; i < this.gc.networkManagerExtra.currentCharacter.Count; i++)
+				{
+					this.gc.networkManagerExtra.currentCharacter[i] = this.gc.networkManagerExtra.nextCharacter[i];
+				}
+			}
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("Ghost", false);
+				this.gc.deadAgentList.Add(this.gc.playerAgentList[j]);
 			}
 			if (this.gc.challenges.Contains("ContinuesMode") && this.gc.serverPlayer)
 			{

@@ -627,7 +627,14 @@ public class Explosion : PlayfieldObject
 	{
 		if (hitObject.CompareTag("AgentSprite"))
 		{
-			hitObject = hitObject.GetComponent<AgentColliderBox>().objectSprite.go;
+			try
+			{
+				hitObject = hitObject.GetComponent<AgentColliderBox>().objectSprite.go;
+			}
+			catch
+			{
+				hitObject = hitObject.transform.Find("AgentHitboxColliders").transform.GetChild(0).GetComponent<AgentColliderBox>().objectSprite.go;
+			}
 		}
 		if (!this.objectList.Contains(hitObject) && this.canHit > 0f)
 		{

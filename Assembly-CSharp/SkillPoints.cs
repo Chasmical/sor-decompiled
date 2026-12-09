@@ -544,7 +544,7 @@ public class SkillPoints : MonoBehaviour
 							}
 						}
 					}
-					if ((this.gc.sessionData.skillLevel[this.agent.isPlayer] == 2 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 4 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 6 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 8 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 10 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 12 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 14 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 16 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 18 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 20) && (agent.strengthStatMod != 3 || agent.enduranceStatMod != 3 || agent.accuracyStatMod != 3 || agent.speedStatMod != 3))
+					if (this.gc.sessionData.skillLevel[this.agent.isPlayer] % 2 == 0 && (agent.strengthStatMod != 3 || agent.enduranceStatMod != 3 || agent.accuracyStatMod != 3 || agent.speedStatMod != 3))
 					{
 						string text;
 						bool flag;

@@ -2522,7 +2522,7 @@ public class Quests : MonoBehaviour
 				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
 					Agent agent4 = this.gc.agentList[n];
-					if (newQuest.chunkTarget == agent4.startingChunk && agent4.prisoner > 0 && !dealtWithObjects.Contains(agent4))
+					if (newQuest.chunkTarget == agent4.startingChunk && agent4.prisoner > 0 && agent4.ownerID == 0 && !dealtWithObjects.Contains(agent4))
 					{
 						if (agent4.questObjectMarker == null)
 						{
@@ -2598,7 +2598,7 @@ public class Quests : MonoBehaviour
 		QuestMarkerText questMarkerText = null;
 		if (newQuest != null)
 		{
-			Debug.Log("CREATE: " + newQuest.questType + " - " + markerType);
+			Debug.Log(string.Concat(new object[] { "CREATE: ", newQuest.questType, " - ", markerType, " - ", myObject }));
 		}
 		if (markerType == "QuestTarget")
 		{
@@ -2989,6 +2989,7 @@ public class Quests : MonoBehaviour
 
 	public void CompleteQuest(Agent myAgent, Quest myQuest)
 	{
+		Debug.Log(string.Concat(new object[] { "Complete Quest: ", myQuest.questType, " - ", myQuest.questGiver, " - ", myAgent }));
 		int num = 0;
 		if (myAgent == null)
 		{
@@ -3585,6 +3586,7 @@ public class Quests : MonoBehaviour
 							if (agent2.questTrigger == 0 && agent2.questObjectMarker != null)
 							{
 								agent2.questTrigger = 1;
+								Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", agent2, " - ", quest.questType }));
 								global::UnityEngine.Object.Destroy(agent2.questObjectMarker.gameObject);
 							}
 						}
@@ -3748,6 +3750,7 @@ public class Quests : MonoBehaviour
 					}
 					if (agent.questObjectMarker != null)
 					{
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", agent, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(agent.questObjectMarker.gameObject);
 					}
 				}
@@ -3855,6 +3858,7 @@ public class Quests : MonoBehaviour
 					}
 					if (agent.questObjectMarker != null)
 					{
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", agent, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(agent.questObjectMarker.gameObject);
 					}
 				}
@@ -3942,6 +3946,7 @@ public class Quests : MonoBehaviour
 					}
 					if (objectReal4 != null && objectReal4.questObjectMarker != null)
 					{
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", objectReal4, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(objectReal4.questObjectMarker.gameObject);
 					}
 					if (this.gc.serverPlayer && this.gc.multiplayerMode)
@@ -4246,6 +4251,7 @@ public class Quests : MonoBehaviour
 					else if (objectReal7.questTrigger == 0 && objectReal7.questObjectMarker != null)
 					{
 						objectReal7.questTrigger = 1;
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", objectReal7, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(objectReal7.questObjectMarker.gameObject);
 					}
 				}
@@ -4752,7 +4758,7 @@ public class Quests : MonoBehaviour
 					for (int num47 = 0; num47 < this.gc.agentList.Count; num47++)
 					{
 						Agent agent7 = this.gc.agentList[num47];
-						if (quest.chunkTarget == agent7.startingChunk)
+						if (quest.chunkTarget == agent7.startingChunk && agent7.ownerID == 0)
 						{
 							quest.questAgentList.Add(this.gc.agentList[num47]);
 						}
@@ -4767,6 +4773,7 @@ public class Quests : MonoBehaviour
 					if (agent8.dead && !agent8.resurrect && !agent8.teleporting && agent8.questTrigger == 0 && (agent8.prisoner > 0 || agent8.prisonEscape > 0) && agent8.questObjectMarker != null)
 					{
 						agent8.questTrigger = 1;
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", agent8, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(agent8.questObjectMarker.gameObject);
 						if (!agent8.dead)
 						{
@@ -4775,12 +4782,12 @@ public class Quests : MonoBehaviour
 					}
 					if (!agent8.dead || agent8.resurrect || agent8.teleporting || agent8.prisoner <= 0)
 					{
-						if (agent8.prisoner > 0 || agent8.prisonEscape > 0)
+						if ((agent8.prisoner > 0 || agent8.prisonEscape > 0) && agent8.ownerID == 0)
 						{
 							flag17 = true;
 						}
 					}
-					if (agent8.prisoner > 0 && (!agent8.dead || agent8.teleporting || agent8.resurrect))
+					if (agent8.prisoner > 0 && (!agent8.dead || agent8.teleporting || agent8.resurrect) && agent8.ownerID == 0)
 					{
 						flag = true;
 					}
@@ -4789,6 +4796,7 @@ public class Quests : MonoBehaviour
 						agent8.questTrigger = 1;
 						if (agent8.questObjectMarker != null)
 						{
+							Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", agent8, " - ", quest.questType }));
 							global::UnityEngine.Object.Destroy(agent8.questObjectMarker.gameObject);
 						}
 						if (!agent8.dead)
@@ -4859,6 +4867,7 @@ public class Quests : MonoBehaviour
 					quest.targetItem.invItemCount--;
 					if (flag18)
 					{
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", objectReal, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(objectReal.questObjectMarker.gameObject);
 						objectReal.usedObject = true;
 					}
@@ -4878,6 +4887,7 @@ public class Quests : MonoBehaviour
 					quest.targetItem.invItemCount--;
 					if (flag19)
 					{
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", objectReal, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(objectReal8.questObjectMarker.gameObject);
 						objectReal8.usedObject = true;
 					}
@@ -4897,6 +4907,7 @@ public class Quests : MonoBehaviour
 					quest.targetItem.invItemCount--;
 					if (flag20)
 					{
+						Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", objectReal9, " - ", quest.questType }));
 						global::UnityEngine.Object.Destroy(objectReal9.questObjectMarker.gameObject);
 						objectReal9.usedObject = true;
 					}
@@ -4965,7 +4976,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_3758:
+			IL_3948:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -5004,7 +5015,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_3758;
+			goto IL_3948;
 		}
 	}
 
@@ -5025,7 +5036,7 @@ public class Quests : MonoBehaviour
 	public IEnumerator QuestUpdateBig(Quest quest, string status)
 	{
 		yield return null;
-		if (this.mainQuestList.Contains(quest) && !this.gc.loadLevel.restartingGame && this.gc.levelType != "HomeBase")
+		if (!this.gc.mainGUI.questNotification.gameIsOver && this.mainQuestList.Contains(quest) && !this.gc.loadLevel.restartingGame && this.gc.levelType != "HomeBase")
 		{
 			if (status == "Completed")
 			{
@@ -7745,7 +7756,7 @@ public class Quests : MonoBehaviour
 			{
 				Agent agent27 = (Agent)playfieldObject;
 				bool flag15 = false;
-				if (agent27.prisoner == 0 || agent27.prisonEscape != 0 || agent27.dead || agent27.zombified)
+				if ((agent27.prisoner == 0 || agent27.prisonEscape != 0 || agent27.dead || agent27.zombified) && agent27.ownerID == 0)
 				{
 					flag15 = true;
 				}
@@ -7760,6 +7771,7 @@ public class Quests : MonoBehaviour
 							agent30.bigQuestObjectCountTemp++;
 							if (agent27.nonQuestObjectMarker != null)
 							{
+								Debug.Log(string.Concat(new object[] { "Destroy QuestMarker for: ", agent27, " - ", playfieldObject.bigQuestType }));
 								global::UnityEngine.Object.Destroy(agent27.nonQuestObjectMarker.gameObject);
 							}
 							if (!agent27.removedBigQuestMarkerSpecial && this.gc.multiplayerMode)
@@ -7790,10 +7802,10 @@ public class Quests : MonoBehaviour
 						{
 							agent31.bigQuestObjectCountTemp++;
 						}
-					}
-					if (agent31.bigQuestObjectCountTotalTemp >= 3)
-					{
-						agent31.bigQuestObjectCountTotalTemp = 3;
+						if (agent31.bigQuestObjectCountTotalTemp >= 3)
+						{
+							agent31.bigQuestObjectCountTotalTemp = 3;
+						}
 					}
 				}
 				break;

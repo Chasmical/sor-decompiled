@@ -82,6 +82,10 @@ public class Lamp : ObjectReal
 			{
 			}
 			base.SetObjectSprite("LampOff");
+			if (this.gc.serverPlayer && this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "MakeNonFunctional");
+			}
 		}
 	}
 

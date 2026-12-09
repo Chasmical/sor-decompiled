@@ -226,81 +226,15 @@ public class Computer : ObjectReal
 		{
 			this.buttons.Add("HackElection");
 		}
-		if (flag)
-		{
-			this.buttons.Add("OpenDoors");
-		}
-		else if (flag || flag2)
-		{
-		}
+		bool flag3 = false;
 		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
 			ObjectReal objectReal2 = this.gc.objectRealList[j];
-			if (objectReal2 != null && objectReal2.objectName == "GasVent" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
+			if ((base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
-				GasVent gasVent = (GasVent)objectReal2;
-				if ((this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking) && !gasVent.releasedGas)
+				if (objectReal2.objectName == "LaserEmitter")
 				{
-					this.buttons.Add("ReleaseGas");
-					break;
-				}
-				if (gasVent.constantSpew && !gasVent.stoppedGas)
-				{
-					this.buttons.Add("TurnOffGas");
-					break;
-				}
-			}
-		}
-		if (this.canPoison)
-		{
-			this.buttons.Add("PoisonWater");
-		}
-		for (int k = 0; k < this.gc.objectRealList.Count; k++)
-		{
-			ObjectReal objectReal3 = this.gc.objectRealList[k];
-			if (objectReal3.objectName == "TrapDoor" && (base.startingChunk == objectReal3.startingChunk || (base.startingSector == objectReal3.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
-			{
-				TrapDoor trapDoor = (TrapDoor)objectReal3;
-				this.buttons.Add("OpenTrapDoors");
-				break;
-			}
-		}
-		for (int l = 0; l < this.gc.objectRealList.Count; l++)
-		{
-			ObjectReal objectReal4 = this.gc.objectRealList[l];
-			if (objectReal4.objectName == "Crusher" && (base.startingChunk == objectReal4.startingChunk || (base.startingSector == objectReal4.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
-			{
-				Crusher crusher = (Crusher)objectReal4;
-				this.buttons.Add("OperateCrushers");
-				break;
-			}
-		}
-		for (int m = 0; m < this.gc.objectRealList.Count; m++)
-		{
-			ObjectReal objectReal5 = this.gc.objectRealList[m];
-			if (objectReal5.objectName == "SatelliteDish" && (base.startingChunk == objectReal5.startingChunk || (base.startingSector == objectReal5.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
-			{
-				SatelliteDish satelliteDish = (SatelliteDish)objectReal5;
-				if (!satelliteDish.broadcasted)
-				{
-					this.buttons.Add("SatelliteBroadcast");
-				}
-				if (!satelliteDish.broadcastedHappy)
-				{
-					this.buttons.Add("SatelliteBroadcastHappy");
-				}
-				break;
-			}
-		}
-		bool flag3 = false;
-		for (int n = 0; n < this.gc.objectRealList.Count; n++)
-		{
-			ObjectReal objectReal6 = this.gc.objectRealList[n];
-			if ((base.startingChunk == objectReal6.startingChunk || (base.startingSector == objectReal6.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
-			{
-				if (objectReal6.objectName == "LaserEmitter")
-				{
-					LaserEmitter laserEmitter = (LaserEmitter)objectReal6;
+					LaserEmitter laserEmitter = (LaserEmitter)objectReal2;
 					if ((laserEmitter.emittingLaser || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
@@ -312,9 +246,9 @@ public class Computer : ObjectReal
 						flag3 = true;
 					}
 				}
-				else if (objectReal6.objectName == "SwitchFloor")
+				else if (objectReal2.objectName == "SwitchFloor")
 				{
-					SwitchFloor switchFloor = (SwitchFloor)objectReal6;
+					SwitchFloor switchFloor = (SwitchFloor)objectReal2;
 					if ((!switchFloor.switchOn || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
@@ -322,9 +256,9 @@ public class Computer : ObjectReal
 						break;
 					}
 				}
-				else if (objectReal6.objectName == "SecurityCam" || objectReal6.objectName == "FireSpewer" || objectReal6.objectName == "Crusher" || objectReal6.objectName == "SawBlade" || objectReal6.objectName == "FlameGrate")
+				else if (objectReal2.objectName == "SecurityCam" || objectReal2.objectName == "FireSpewer" || objectReal2.objectName == "Crusher" || objectReal2.objectName == "SawBlade" || objectReal2.objectName == "FlameGrate")
 				{
-					if ((objectReal6.functional || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
+					if ((objectReal2.functional || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
 						flag3 = false;
@@ -341,17 +275,83 @@ public class Computer : ObjectReal
 		{
 			this.buttons.Add("TurnOnSecuritySystem");
 		}
-		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		if (flag)
 		{
-			ObjectReal objectReal7 = this.gc.objectRealList[num];
-			if (objectReal7.objectName == "Safe" && !this.justUnlockedSafe && (base.startingChunk == objectReal7.startingChunk || (base.startingSector == objectReal7.startingSector && base.startingSector != 0)))
+			this.buttons.Add("OpenDoors");
+		}
+		else if (flag || flag2)
+		{
+		}
+		for (int k = 0; k < this.gc.objectRealList.Count; k++)
+		{
+			ObjectReal objectReal3 = this.gc.objectRealList[k];
+			if (objectReal3.objectName == "Safe" && !this.justUnlockedSafe && (base.startingChunk == objectReal3.startingChunk || (base.startingSector == objectReal3.startingSector && base.startingSector != 0)))
 			{
-				Safe safe = (Safe)objectReal7;
+				Safe safe = (Safe)objectReal3;
 				if (safe.locked)
 				{
 					this.buttons.Add("UnlockSafe");
 					break;
 				}
+			}
+		}
+		for (int l = 0; l < this.gc.objectRealList.Count; l++)
+		{
+			ObjectReal objectReal4 = this.gc.objectRealList[l];
+			if (objectReal4 != null && objectReal4.objectName == "GasVent" && (base.startingChunk == objectReal4.startingChunk || (base.startingSector == objectReal4.startingSector && base.startingSector != 0)))
+			{
+				GasVent gasVent = (GasVent)objectReal4;
+				if ((this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking) && !gasVent.releasedGas)
+				{
+					this.buttons.Add("ReleaseGas");
+					break;
+				}
+				if (gasVent.constantSpew && !gasVent.stoppedGas)
+				{
+					this.buttons.Add("TurnOffGas");
+					break;
+				}
+			}
+		}
+		if (this.canPoison)
+		{
+			this.buttons.Add("PoisonWater");
+		}
+		for (int m = 0; m < this.gc.objectRealList.Count; m++)
+		{
+			ObjectReal objectReal5 = this.gc.objectRealList[m];
+			if (objectReal5.objectName == "TrapDoor" && (base.startingChunk == objectReal5.startingChunk || (base.startingSector == objectReal5.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+			{
+				TrapDoor trapDoor = (TrapDoor)objectReal5;
+				this.buttons.Add("OpenTrapDoors");
+				break;
+			}
+		}
+		for (int n = 0; n < this.gc.objectRealList.Count; n++)
+		{
+			ObjectReal objectReal6 = this.gc.objectRealList[n];
+			if (objectReal6.objectName == "Crusher" && (base.startingChunk == objectReal6.startingChunk || (base.startingSector == objectReal6.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+			{
+				Crusher crusher = (Crusher)objectReal6;
+				this.buttons.Add("OperateCrushers");
+				break;
+			}
+		}
+		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		{
+			ObjectReal objectReal7 = this.gc.objectRealList[num];
+			if (objectReal7.objectName == "SatelliteDish" && (base.startingChunk == objectReal7.startingChunk || (base.startingSector == objectReal7.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+			{
+				SatelliteDish satelliteDish = (SatelliteDish)objectReal7;
+				if (!satelliteDish.broadcasted)
+				{
+					this.buttons.Add("SatelliteBroadcast");
+				}
+				if (!satelliteDish.broadcastedHappy)
+				{
+					this.buttons.Add("SatelliteBroadcastHappy");
+				}
+				break;
 			}
 		}
 		if (this.interactingAgent.bigQuest == "Hacker" && this.interactingAgent.oma.bigQuestObjectCount == 0 && !this.justInstalledMalware)

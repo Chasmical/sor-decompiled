@@ -58,6 +58,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public List<string> nextCharacter = new List<string>();
 
+	public List<string> currentCharacter = new List<string>();
+
 	public List<bool> nextCharacterSuperSpecial = new List<bool>();
 
 	public List<float> timeSinceLastPing = new List<float>();
@@ -171,9 +173,11 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				this.playerControllerIDList.Add(-1);
 				this.timeSinceLastPing.Add(-1f);
 				this.nextCharacter.Add(string.Empty);
+				this.currentCharacter.Add(string.Empty);
 				this.nextCharacterSuperSpecial.Add(false);
 			}
 			this.nextCharacter[0] = string.Empty;
+			this.currentCharacter[0] = string.Empty;
 			this.nextCharacterSuperSpecial[0] = false;
 		}
 		else if (NetworkManagerExtra.networkManagerExtra != this)

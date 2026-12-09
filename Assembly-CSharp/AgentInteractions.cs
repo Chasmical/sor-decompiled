@@ -3831,6 +3831,16 @@ public class AgentInteractions
 			{
 				agent.SayDialogue("ThreatenedScaredLeaveTown", true);
 				agent.wantsToExit = true;
+				float num2 = Vector2.Distance(agent.transform.position, agent.gc.startingPoint.tr.position);
+				float num3 = Vector2.Distance(agent.transform.position, agent.gc.exitPoint.tr.position);
+				if (num2 < num3)
+				{
+					agent.wantsToExitLocation = agent.gc.startingPoint;
+				}
+				else
+				{
+					agent.wantsToExitLocation = agent.gc.exitPoint;
+				}
 				agent.oma.didAsk = true;
 				if (agent.killForQuest != null)
 				{
@@ -3875,6 +3885,16 @@ public class AgentInteractions
 				}
 				agent.SayDialogue("AskLeaveTownSucceeded");
 				agent.wantsToExit = true;
+				float num2 = Vector2.Distance(agent.transform.position, agent.gc.startingPoint.tr.position);
+				float num3 = Vector2.Distance(agent.transform.position, agent.gc.exitPoint.tr.position);
+				if (num2 < num3)
+				{
+					agent.wantsToExitLocation = agent.gc.startingPoint;
+				}
+				else
+				{
+					agent.wantsToExitLocation = agent.gc.exitPoint;
+				}
 				agent.oma.didAsk = true;
 				if (agent.killForQuest != null)
 				{

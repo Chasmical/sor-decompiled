@@ -411,6 +411,7 @@ public class Window : ObjectReal
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Window;
+		this.gc.tileInfo.settingDoorFirstTime = true;
 		if (!base.destroyed)
 		{
 			this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, false);
@@ -419,6 +420,7 @@ public class Window : ObjectReal
 		{
 			this.gc.tileInfo.DestroyWallTileAtPosition(this.tr.position.x, this.tr.position.y, false, null);
 		}
+		this.gc.tileInfo.settingDoorFirstTime = false;
 		yield break;
 	}
 

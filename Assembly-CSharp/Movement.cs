@@ -1953,19 +1953,30 @@ public class Movement : MonoBehaviour
 			this.agent.jumpEuler = this.agent.tr.eulerAngles;
 		}
 		Vector2 normalized2 = vector.normalized;
-		if (this.agent.melee.canMove && normalized2 != Vector2.zero)
+		if (this.agent.melee.canMove && normalized2 != Vector2.zero && !this.agent.blockWalking)
 		{
 			this.rb.AddForce(normalized2 * this.agent.GetCurSpeed());
 		}
 		if (this.agent.walking)
 		{
-			this.StopChargingForward();
-			float num7 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
-			Quaternion quaternion = Quaternion.Euler(0f, 0f, num7);
-			if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
+			if (!this.agent.blockWalking)
 			{
-				this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num7, Time.deltaTime * 15f);
+				this.StopChargingForward();
+				float num7 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, num7);
+				if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
+				{
+					this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num7, Time.deltaTime * 15f);
+				}
 			}
+			else
+			{
+				this.agent.walking = false;
+			}
+		}
+		else
+		{
+			this.agent.blockWalking = false;
 		}
 	}
 

@@ -34,6 +34,10 @@ public class LevelEditorTile
 
 	public int spawnChance;
 
+	public int spawnChance2;
+
+	public int spawnChance3;
+
 	public int important;
 
 	public int ownedByID;
@@ -73,6 +77,8 @@ public class LevelEditorTile
 	public string scenarioChunk;
 
 	public string scenarioChoice;
+
+	public bool spawnDifficulty1;
 
 	public int groupNum;
 }

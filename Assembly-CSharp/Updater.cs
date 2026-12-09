@@ -592,7 +592,6 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Wreckages: " + item2);
 				flag = true;
 			}
 			try
@@ -601,7 +600,6 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Wreckages 2: " + item2);
 				flag = true;
 			}
 			try
@@ -613,7 +611,6 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Wreckages 3: " + item2);
 				flag = true;
 			}
 		}

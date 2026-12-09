@@ -148,6 +148,8 @@ public class GameController : MonoBehaviour
 
 	public bool usingMyDocuments;
 
+	public bool wasLevelEditing;
+
 	public int originalLevelTheme;
 
 	public MainGUI mainGUIPrefab;
@@ -929,7 +931,7 @@ public class GameController : MonoBehaviour
 			this.gameResources.RealAwake();
 			this.gameResources.SetupDics();
 		}
-		if (this.basicSpawns)
+		if (this.basicSpawns || this.levelEditing)
 		{
 			if (GameObject.Find("ChunkLoadBasic") == null)
 			{
@@ -942,6 +944,11 @@ public class GameController : MonoBehaviour
 			{
 				this.chunkLoadBasic = GameObject.Find("ChunkLoadBasic").GetComponent<ChunkLoadBasic>();
 				this.chunkLoadBasic.RealAwake();
+			}
+			if (this.levelEditing)
+			{
+				this.debugMode = true;
+				this.debugControls = true;
 			}
 		}
 		if (GameObject.Find("ChunkLoad") == null)
@@ -1853,7 +1860,7 @@ public class GameController : MonoBehaviour
 		}
 		if (this.levelEditing)
 		{
-			this.lightingType = "None";
+			this.lightingType = "Full";
 		}
 	}
 

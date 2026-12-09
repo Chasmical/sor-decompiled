@@ -88,7 +88,10 @@ public class BasicLight : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			spawner.spawned = true;
-			return;
+			if (this.gc.loadLevel.startedSetupMore)
+			{
+				return;
+			}
 		}
 		Chunk startingChunkReal = spawner.startingChunkReal;
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.5f);

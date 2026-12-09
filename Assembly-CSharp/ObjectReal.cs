@@ -1397,6 +1397,7 @@ public class ObjectReal : PlayfieldObject
 				if (invItem.invItemName != null && invItem.doSpill)
 				{
 					Item item = this.gc.spawnerMain.SpillItem(base.transform.position, invItem);
+					Debug.Log(string.Concat(new object[] { "Spill: ", this, " - ", item }));
 					item.SetCantPickUp(false);
 					item.containerExplosion = this.damagerExplosion;
 					item.startingChunk = base.startingChunk;
@@ -2186,10 +2187,40 @@ public class ObjectReal : PlayfieldObject
 	{
 		foreach (Quest quest in this.gc.quests.mainQuestList)
 		{
-			if ((quest.chunkTarget == base.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == base.startingChunk || quest.chunkQuestEnder == base.startingChunk)
+			if ((quest.chunkTarget != base.startingChunk || !(quest.questType != "Retrieve") || !(quest.questType != "RetrieveDontKill") || !(quest.questType != "FindBombs")) && quest.chunkQuestGiver != base.startingChunk)
 			{
-				this.objectInvDatabase.ClearInventory(false);
-				this.objectInvDatabase.FillChest(true);
+				if (quest.chunkQuestEnder != base.startingChunk)
+				{
+					continue;
+				}
+			}
+			try
+			{
+				Debug.Log(string.Concat(new object[]
+				{
+					"FillChestAfterQuestAssigned: ",
+					this,
+					" - ",
+					this.objectInvDatabase.InvItemList[0].invItemName
+				}));
+			}
+			catch
+			{
+			}
+			this.objectInvDatabase.ClearInventory(false);
+			this.objectInvDatabase.FillChest(true);
+			try
+			{
+				Debug.Log(string.Concat(new object[]
+				{
+					"FillChestAfterQuestAssigned2: ",
+					this,
+					" - ",
+					this.objectInvDatabase.InvItemList[0].invItemName
+				}));
+			}
+			catch
+			{
 			}
 		}
 	}

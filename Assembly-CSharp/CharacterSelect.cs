@@ -3444,7 +3444,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						if (this.gc.playerAgentList[j].playerColor == 1)
 						{
-							this.agent.tr.position = this.agent.FindTeleportLocation(this.gc.playerAgentList[j].tr.position);
+							this.agent.tr.position = this.agent.FindTeleportLocation(this.gc.playerAgentList[j].tr.position, string.Empty);
 						}
 					}
 				}

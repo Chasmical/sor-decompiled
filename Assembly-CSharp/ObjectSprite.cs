@@ -2208,10 +2208,12 @@ public class ObjectSprite : MonoBehaviour
 			{
 				if (this.burnt && this.curShader[0] != "Burnt")
 				{
+					this.agentColorDirty = true;
 					this.SetRenderer("Burnt");
 				}
 				else if (this.frozen && this.curShader[0] != "Frozen")
 				{
+					this.agentColorDirty = true;
 					this.SetRenderer("Frozen");
 				}
 				else if (!this.didSetRendererOffInitial)

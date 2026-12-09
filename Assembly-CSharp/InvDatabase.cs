@@ -2137,9 +2137,14 @@ public class InvDatabase : MonoBehaviour
 				{
 					bool flag3 = false;
 					int num = 0;
+					int num2 = 0;
 					if (this.InvItemList[i].invItemCount > this.InvItemList[i].maxAmmo)
 					{
 						num = this.InvItemList[i].invItemCount;
+					}
+					if (item.invItemCount > item.maxAmmo)
+					{
+						num2 = item.invItemCount;
 					}
 					if (item.stackable)
 					{
@@ -2195,9 +2200,13 @@ public class InvDatabase : MonoBehaviour
 					}
 					if (this.InvItemList[i].itemType == "WeaponProjectile" || this.InvItemList[i].itemType == "WeaponMelee")
 					{
-						if (num > 0)
+						if (num > 0 && num2 < num)
 						{
 							this.InvItemList[i].invItemCount = num;
+						}
+						else if (num2 > 0)
+						{
+							this.InvItemList[i].invItemCount = num2;
 						}
 						else if (this.InvItemList[i].invItemCount > this.InvItemList[i].maxAmmo)
 						{
@@ -2243,13 +2252,13 @@ public class InvDatabase : MonoBehaviour
 					this.InvItemList[n].database = this;
 					if (InvSlot.autoSort && this.invInterface != null)
 					{
-						for (int num2 = 0; num2 < this.InvItemList.Count; num2++)
+						for (int num3 = 0; num3 < this.InvItemList.Count; num3++)
 						{
-							if (this.sortedItemList[num2].invItemName == null || this.sortedItemList[num2].invItemName == string.Empty)
+							if (this.sortedItemList[num3].invItemName == null || this.sortedItemList[num3].invItemName == string.Empty)
 							{
-								this.sortedItemList[num2] = item;
-								this.sortedItemList[num2].agent = this.agent;
-								this.sortedItemList[num2].database = this;
+								this.sortedItemList[num3] = item;
+								this.sortedItemList[num3].agent = this.agent;
+								this.sortedItemList[num3].database = this;
 								break;
 							}
 						}
@@ -5220,9 +5229,14 @@ public class InvDatabase : MonoBehaviour
 				{
 					bool flag2 = false;
 					int num = 0;
+					int num2 = 0;
 					if (this.InvItemList[i].invItemCount > this.InvItemList[i].maxAmmo)
 					{
 						num = this.InvItemList[i].invItemCount;
+					}
+					if (invItem.invItemCount > invItem.maxAmmo)
+					{
+						num2 = invItem.invItemCount;
 					}
 					if (invItem.stackable)
 					{
@@ -5276,9 +5290,13 @@ public class InvDatabase : MonoBehaviour
 					}
 					if (this.InvItemList[i].itemType == "WeaponProjectile" || this.InvItemList[i].itemType == "WeaponMelee")
 					{
-						if (num > 0)
+						if (num > 0 && num2 < num)
 						{
 							this.InvItemList[i].invItemCount = num;
+						}
+						else if (num2 > 0)
+						{
+							this.InvItemList[i].invItemCount = num2;
 						}
 						else
 						{
@@ -5331,9 +5349,9 @@ public class InvDatabase : MonoBehaviour
 			}
 			if (sectors != null)
 			{
-				for (int num2 = 0; num2 < sectors.Count; num2++)
+				for (int num3 = 0; num3 < sectors.Count; num3++)
 				{
-					invItem.sectors.Add(sectors[num2]);
+					invItem.sectors.Add(sectors[num3]);
 				}
 			}
 			if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")

@@ -54,4 +54,6 @@ public class ButtonData
 	public string buttonText;
 
 	public SaveCharacterData saveCharacterData;
+
+	public ChunkData chunkData;
 }

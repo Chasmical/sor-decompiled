@@ -2067,7 +2067,7 @@ public class BrainUpdate : MonoBehaviour
 								{
 									num9 = Vector2.Distance(this.agent.curPosition, this.agent.employer.curPosition);
 								}
-								if (agent.brain.Goals[0].goalCode != goalType.Battle && agent.brain.Goals[0].goalCode != goalType.Flee && agent.brain.Goals[0].goalCode != goalType.Bite && agent.brain.Goals[0].goalCode != goalType.CommitArson && agent.brain.Goals[0].goalCode != goalType.Tattle && agent != this.agent.assignedAgent && this.agent.justHitByAgent.agentID != agent.agentID)
+								if (((agent.brain.Goals[0].goalCode != goalType.Battle && agent.brain.Goals[0].goalCode != goalType.Flee && agent.brain.Goals[0].goalCode != goalType.Bite && agent.brain.Goals[0].goalCode != goalType.CommitArson && agent.brain.Goals[0].goalCode != goalType.Tattle) || agent.frozen || agent.electrocuted || agent.dizzy) && agent != this.agent.assignedAgent && this.agent.justHitByAgent.agentID != agent.agentID)
 								{
 									num3 = 0f;
 									num4 = 0f;
@@ -2075,6 +2075,17 @@ public class BrainUpdate : MonoBehaviour
 							}
 							catch
 							{
+								try
+								{
+									if ((agent.frozen || agent.electrocuted || agent.dizzy) && agent != this.agent.assignedAgent && this.agent.justHitByAgent.agentID != agent.agentID)
+									{
+										num3 = 0f;
+										num4 = 0f;
+									}
+								}
+								catch
+								{
+								}
 							}
 						}
 						if (this.agent.zombified && !agent.objectAgent && !this.agent.hasEmployer && num7 > 6.72f)
@@ -2601,7 +2612,14 @@ public class BrainUpdate : MonoBehaviour
 				}
 				else if (this.agent.killForQuest != null)
 				{
-					this.tempGoalWalkToExit.myObject = this.gc.startingPoint;
+					if (this.agent.wantsToExitLocation == null)
+					{
+						this.tempGoalWalkToExit.myObject = this.gc.startingPoint;
+					}
+					else
+					{
+						this.tempGoalWalkToExit.myObject = this.agent.wantsToExitLocation;
+					}
 					this.tempGoalWalkToExit.escorting = true;
 				}
 				else
@@ -2623,7 +2641,7 @@ public class BrainUpdate : MonoBehaviour
 					flag9 = true;
 					this.agent.SetFollowing(agent9);
 				}
-				else if (this.agent.hasFollowing)
+				else if (this.agent.hasFollowing && agent9 != this.agent.following)
 				{
 					this.agent.SetFollowing(null);
 				}

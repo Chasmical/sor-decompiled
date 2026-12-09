@@ -45,6 +45,10 @@ public class BasicSpawn : MonoBehaviour
 	{
 		bool flag = false;
 		bool flag2 = true;
+		if (spawnerBasic.spawnChance2 != 0 || spawnerBasic.spawnChance3 != 0)
+		{
+			spawnerBasic.scenarioChunk = "ScenarioDifficulty";
+		}
 		if (spawnerBasic.scenarioYes == 0 && spawnerBasic.scenarioChunk != string.Empty)
 		{
 			string text;
@@ -178,11 +182,23 @@ public class BasicSpawn : MonoBehaviour
 			}
 			foreach (SpawnerBasic spawnerBasic3 in this.gc.spawnerBasicList)
 			{
+				if (spawnerBasic3.spawnChance2 != 0 || spawnerBasic3.spawnChance3 != 0)
+				{
+					spawnerBasic3.scenarioChunk = "ScenarioDifficulty";
+				}
 				if (!spawnerBasic3.spawned && spawnerBasic3.scenarioYes == 0 && spawnerBasic3.startingChunk == spawnerBasic.startingChunk && spawnerBasic3.scenarioChunk == spawnerBasic.scenarioChunk)
 				{
-					if (spawnerBasic3.scenarioChoice == text)
+					if (spawnerBasic3.scenarioChoice == text || (spawnerBasic3.spawnChance2 != 0 && text == "ScenarioDifficulty2") || (spawnerBasic3.spawnChance3 != 0 && text == "ScenarioDifficulty3"))
 					{
 						spawnerBasic3.scenarioYes = 1;
+						if (spawnerBasic3.spawnChance2 != 0 && text == "ScenarioDifficulty2")
+						{
+							spawnerBasic3.spawnChance = spawnerBasic3.spawnChance2;
+						}
+						if (spawnerBasic3.spawnChance3 != 0 && text == "ScenarioDifficulty3")
+						{
+							spawnerBasic3.spawnChance = spawnerBasic3.spawnChance3;
+						}
 					}
 					else
 					{
@@ -219,9 +235,17 @@ public class BasicSpawn : MonoBehaviour
 			{
 				if (!spawnerBasic4.spawned && spawnerBasic4.scenarioYes2 == 0 && spawnerBasic4.scenarioScene == spawnerBasic.scenarioScene)
 				{
-					if (spawnerBasic4.scenarioChoice == text)
+					if (spawnerBasic4.scenarioChoice == text || (spawnerBasic4.spawnChance2 != 0 && text == "ScenarioDifficulty2") || (spawnerBasic4.spawnChance3 != 0 && text == "ScenarioDifficulty3"))
 					{
 						spawnerBasic4.scenarioYes2 = 1;
+						if (spawnerBasic4.spawnChance2 != 0 && text == "ScenarioDifficulty2")
+						{
+							spawnerBasic4.spawnChance = spawnerBasic4.spawnChance2;
+						}
+						if (spawnerBasic4.spawnChance3 != 0 && text == "ScenarioDifficulty3")
+						{
+							spawnerBasic4.spawnChance = spawnerBasic4.spawnChance3;
+						}
 					}
 					else
 					{
