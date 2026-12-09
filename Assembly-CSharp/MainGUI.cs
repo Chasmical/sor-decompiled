@@ -168,6 +168,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool openedExtraInfo;
 
+	public bool openedOperatingBar;
+
 	public bool justClosedInventory;
 
 	public bool justClosedQuestSheet;
@@ -2266,6 +2268,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();
 			}
 			this.gc.mainGUI.proTip.gameObject.SetActive(false);
+			this.gc.mainGUI.proTip.ClearProTip();
 			if (this.gc.multiplayerMode)
 			{
 				this.gc.playerAgent.objectMult.ShowChatCommand("Welcome");
@@ -2675,7 +2678,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.dialogueBoxScript.textNormal.text = string.Empty;
 		this.dialogueBoxScript.textFull.text = string.Empty;
-		this.dialogueBoxScript.SetMultiplayerPosition();
 		if (this.gc.levelType != "Tutorial")
 		{
 			this.dialogueBoxScript.SetupInstructionText();
@@ -2825,7 +2827,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		case "ObjectNameDisplay":
 			return this.agent.worldSpaceGUI.openedObjectNameDisplay;
 		case "OperatingBar":
-			return this.agent.isOperating;
+			return this.openedOperatingBar;
 		}
 		return false;
 	}
@@ -3660,6 +3662,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (!this.IsInterfaceOpened(interfaceType))
 		{
 			this.SetInterfaceActive(interfaceType, false);
+		}
+		if (interfaceType == "OperatingBar")
+		{
+			myCanvasGroup.alpha = 0f;
 		}
 		this.invInterface.HideTooltip();
 		yield return null;

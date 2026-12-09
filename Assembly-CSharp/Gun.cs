@@ -525,10 +525,10 @@ public class Gun : MonoBehaviour
 			{
 				this.holdingAttack = false;
 				this.holdingAttackSpecial = false;
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemRealName);
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemName, "Item");
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myWeapon.invItemRealName, this.agent.objectNetID);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myWeapon.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
 				}
 				this.gc.audioHandler.Play(this.agent, "AmmoOut");
 				if (myWeapon == this.agent.inventory.equippedSpecialAbility)

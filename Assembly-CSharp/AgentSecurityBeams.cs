@@ -455,17 +455,14 @@ public class AgentSecurityBeams : MonoBehaviour
 			flag = true;
 			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 			{
-				if (j == 0 || this.gc.splitScreen)
+				Agent agent = this.gc.playerAgentList[j];
+				if ((agent.isPlayer == 1 || this.gc.splitScreen) && agent.localPlayer)
 				{
-					Agent agent = this.gc.playerAgentList[j];
-					if (agent.localPlayer)
+					Vector3 position = agent.agentCamera.tr.position;
+					if (position.x > this.agent.curPosX - 20f && position.x < this.agent.curPosX + 20f && position.y > this.agent.curPosY - 16f && position.y < this.agent.curPosY + 16f)
 					{
-						Vector3 position = agent.agentCamera.tr.position;
-						if (position.x > this.agent.curPosX - 20f && position.x < this.agent.curPosX + 20f && position.y > this.agent.curPosY - 16f && position.y < this.agent.curPosY + 16f)
-						{
-							flag = false;
-							break;
-						}
+						flag = false;
+						break;
 					}
 				}
 			}

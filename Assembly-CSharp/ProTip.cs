@@ -35,6 +35,12 @@ public class ProTip : MonoBehaviour
 
 	public float loadAmount;
 
+	public bool startingClient;
+
+	public bool noPercentage;
+
+	private Coroutine waitingForHostCoroutine;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -177,6 +183,10 @@ public class ProTip : MonoBehaviour
 
 	public void IncreaseLoadAmount()
 	{
+		if (this.waitingForHostCoroutine != null)
+		{
+			base.StopCoroutine(this.waitingForHostCoroutine);
+		}
 		if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null))
 		{
 			this.loadAmount += 1f;
@@ -195,32 +205,82 @@ public class ProTip : MonoBehaviour
 				Debug.LogError("Loading went over 100");
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			else
+			else if (this.loadAmount <= 2f && (!this.gc.serverPlayer || this.startingClient) && this.gc.multiplayerMode)
 			{
-				if (this.loadAmount <= 2f && !this.gc.serverPlayer && this.gc.multiplayerMode)
+				if (this.startingClient)
 				{
-					Text text2 = this.myText;
-					text2.text = text2.text + "\n" + this.gc.nameDB.GetName("WaitingForHostGenerateFloor", "Interface");
+					this.waitingForHostCoroutine = base.StartCoroutine(this.WaitingForHost(true));
+					this.startingClient = false;
 				}
 				else
 				{
-					Text text3 = this.myText;
-					string text4 = text3.text;
-					text3.text = string.Concat(new object[]
-					{
-						text4,
-						"\n",
-						(int)(this.loadAmount / this.loadTotal * 100f),
-						"%"
-					});
+					this.waitingForHostCoroutine = base.StartCoroutine(this.WaitingForHost(false));
 				}
+			}
+			else if (!this.noPercentage)
+			{
+				Text text2 = this.myText;
+				string text3 = text2.text;
+				text2.text = string.Concat(new object[]
+				{
+					text3,
+					"\n",
+					(int)(this.loadAmount / this.loadTotal * 100f),
+					"%"
+				});
 				if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
 				{
-					Text text5 = this.myText;
-					text5.text = text5.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+					Text text4 = this.myText;
+					text4.text = text4.text + "\n\n" + this.gc.sessionDataBig.proTipText;
 				}
 			}
 		}
+	}
+
+	private IEnumerator WaitingForHost(bool isInitial)
+	{
+		int numDots = 1;
+		for (;;)
+		{
+			if (isInitial)
+			{
+				this.myText.text = string.Empty;
+				Text text = this.myText;
+				text.text = text.text + "\n" + this.gc.nameDB.GetName("WaitingForHost", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.sessionDataBig.generatingFloorText;
+				if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
+				{
+					Text text2 = this.myText;
+					text2.text += "\n";
+				}
+				Text text3 = this.myText;
+				text3.text = text3.text + "\n" + this.gc.nameDB.GetName("WaitingForHostGenerateFloor", "Interface");
+			}
+			for (int i = 0; i < numDots; i++)
+			{
+				Text text4 = this.myText;
+				text4.text += ".";
+			}
+			if (isInitial)
+			{
+				this.gc.sessionDataBig.generatingFloorText = this.gc.nameDB.GetName("Loading", "Interface");
+			}
+			else if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
+			{
+				Text text5 = this.myText;
+				text5.text = text5.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+			}
+			numDots++;
+			if (numDots == 4)
+			{
+				numDots = 1;
+			}
+			yield return new WaitForSeconds(0.5f);
+		}
+		yield break;
 	}
 
 	public IEnumerator SetProTipLevelEnd()
@@ -267,6 +327,7 @@ public class ProTip : MonoBehaviour
 	{
 		base.gameObject.SetActive(true);
 		this.protipOnScreen = true;
+		this.noPercentage = false;
 		string text;
 		string text2;
 		if (this.gc.sessionDataBig.nextLevelType == "HomeBase")
@@ -298,6 +359,7 @@ public class ProTip : MonoBehaviour
 			else
 			{
 				text = this.gc.nameDB.GetName("GeneratingHome", "Interface");
+				this.noPercentage = true;
 			}
 			text2 = string.Empty;
 		}

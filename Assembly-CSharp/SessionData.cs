@@ -471,7 +471,7 @@ public class SessionData : MonoBehaviour
 			{
 				this.endStats[playerNum].meleeUsed = true;
 			}
-			this.timeTakenTotal = gameController.stats.timeTakenTotal;
+			this.timeTakenTotal += gameController.stats.timeTakenTotal;
 			this.syringesIdentified = gameController.syringesIdentified;
 			this.syringeReferences = gameController.syringeReferences;
 			this.syringeColorsAvailable = gameController.syringeColorsAvailable;
@@ -1053,18 +1053,24 @@ public class SessionData : MonoBehaviour
 		{
 			Debug.LogError(string.Concat(new object[] { "FAILED RETRIEVEINVENTORY 2 - ", myAgent.inventory, " - ", this.invItemList }));
 		}
+		for (int i = 0; i < myAgent.inventory.InvItemList.Count; i++)
+		{
+			InvItem invItem2 = myAgent.inventory.InvItemList[i];
+			invItem2.invItemRealName = gameController.nameDB.GetName(invItem2.invItemName, "Item");
+			invItem2.invItemDescription = gameController.nameDB.GetName(invItem2.invItemName, "Description");
+		}
 		try
 		{
 			if (gameController.challenges.Contains("RandomItemsEveryLevel") && myAgent.isPlayer != 0)
 			{
 				int num = 0;
 				int num2 = 0;
-				for (int i = 0; i < myAgent.inventory.InvItemList.Count; i++)
+				for (int j = 0; j < myAgent.inventory.InvItemList.Count; j++)
 				{
-					InvItem invItem2 = myAgent.inventory.InvItemList[i];
-					if (!invItem2.CantDrop(myAgent) && invItem2.invItemName != "Money")
+					InvItem invItem3 = myAgent.inventory.InvItemList[j];
+					if (!invItem3.CantDrop(myAgent) && invItem3.invItemName != "Money")
 					{
-						myAgent.inventory.DestroyItem(invItem2);
+						myAgent.inventory.DestroyItem(invItem3);
 					}
 				}
 				string text = string.Empty;
@@ -1076,11 +1082,11 @@ public class SessionData : MonoBehaviour
 				while (myAgent.inventory.HasItem(text) && num < 100);
 				if (num < 100)
 				{
-					InvItem invItem3 = new InvItem();
-					invItem3.invItemName = text;
-					invItem3.ItemSetup(false);
-					invItem3.invItemCount = invItem3.initCount;
-					myAgent.inventory.AddItemPlayerStart(text, invItem3.invItemCount);
+					InvItem invItem4 = new InvItem();
+					invItem4.invItemName = text;
+					invItem4.ItemSetup(false);
+					invItem4.invItemCount = invItem4.initCount;
+					myAgent.inventory.AddItemPlayerStart(text, invItem4.invItemCount);
 				}
 				num = 0;
 				do
@@ -1091,13 +1097,13 @@ public class SessionData : MonoBehaviour
 				while (myAgent.inventory.HasItem(text) && num < 100);
 				if (num < 100)
 				{
-					InvItem invItem4 = new InvItem();
-					invItem4.invItemName = text;
-					invItem4.ItemSetup(false);
-					invItem4.invItemCount = invItem4.initCount;
-					myAgent.inventory.AddItemPlayerStart(text, invItem4.invItemCount);
+					InvItem invItem5 = new InvItem();
+					invItem5.invItemName = text;
+					invItem5.ItemSetup(false);
+					invItem5.invItemCount = invItem5.initCount;
+					myAgent.inventory.AddItemPlayerStart(text, invItem5.invItemCount);
 				}
-				for (int j = 0; j < 2; j++)
+				for (int k = 0; k < 2; k++)
 				{
 					num = 0;
 					do
@@ -1108,16 +1114,16 @@ public class SessionData : MonoBehaviour
 					while (myAgent.inventory.HasItem(text) && num < 100);
 					if (num < 100)
 					{
-						InvItem invItem5 = new InvItem();
-						invItem5.invItemName = text;
-						invItem5.ItemSetup(false);
-						invItem5.invItemCount = 1;
-						myAgent.inventory.AddItemPlayerStart(text, invItem5.invItemCount);
+						InvItem invItem6 = new InvItem();
+						invItem6.invItemName = text;
+						invItem6.ItemSetup(false);
+						invItem6.invItemCount = 1;
+						myAgent.inventory.AddItemPlayerStart(text, invItem6.invItemCount);
 					}
 				}
-				for (int k = 0; k < 3; k++)
+				for (int l = 0; l < 3; l++)
 				{
-					InvItem invItem6 = new InvItem();
+					InvItem invItem7 = new InvItem();
 					do
 					{
 						num = 0;
@@ -1129,17 +1135,17 @@ public class SessionData : MonoBehaviour
 						while (myAgent.inventory.HasItem(text) && num < 100);
 						if (num < 100)
 						{
-							invItem6 = new InvItem();
-							invItem6.invItemName = text;
-							invItem6.ItemSetup(false);
-							invItem6.invItemCount = invItem6.initCount;
+							invItem7 = new InvItem();
+							invItem7.invItemName = text;
+							invItem7.ItemSetup(false);
+							invItem7.invItemCount = invItem7.initCount;
 						}
 						num2++;
 					}
-					while (invItem6.isWeapon && num2 < 100);
+					while (invItem7.isWeapon && num2 < 100);
 					if (num2 < 100)
 					{
-						myAgent.inventory.AddItemPlayerStart(text, invItem6.invItemCount);
+						myAgent.inventory.AddItemPlayerStart(text, invItem7.invItemCount);
 					}
 				}
 			}
@@ -1158,33 +1164,33 @@ public class SessionData : MonoBehaviour
 				{
 					num3++;
 					flag = false;
-					foreach (InvItem invItem7 in myAgent.inventory.InvItemList)
+					foreach (InvItem invItem8 in myAgent.inventory.InvItemList)
 					{
-						if (invItem7.CharacterExclusiveSpecificCharacter(this.previousAgentName[playerNum]))
+						if (invItem8.CharacterExclusiveSpecificCharacter(this.previousAgentName[playerNum]))
 						{
-							myAgent.inventory.DestroyItem(invItem7);
+							myAgent.inventory.DestroyItem(invItem8);
 							flag = true;
 							break;
 						}
 					}
 				}
 				while (flag && num3 < 20);
-				foreach (InvItem invItem8 in list)
+				foreach (InvItem invItem9 in list)
 				{
 					if (!myAgent.inventory.hasEmptySlot())
 					{
-						foreach (InvItem invItem9 in myAgent.inventory.InvItemList)
+						foreach (InvItem invItem10 in myAgent.inventory.InvItemList)
 						{
-							if (!invItem9.CantDrop(this.previousAgentName[playerNum]))
+							if (!invItem10.CantDrop(this.previousAgentName[playerNum]))
 							{
-								Item item = myAgent.inventory.DropItem(invItem9);
+								Item item = myAgent.inventory.DropItem(invItem10);
 								myAgent.inventory.DropItemAtStart(item);
 								break;
 							}
 						}
 					}
-					myAgent.inventory.AddItem(invItem8);
-					invItem8.justAddedForNewCharacterEveryLevel = false;
+					myAgent.inventory.AddItem(invItem9);
+					invItem9.justAddedForNewCharacterEveryLevel = false;
 				}
 			}
 		}
@@ -1206,15 +1212,15 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			foreach (InvItem invItem10 in this.invItemList[playerNum])
+			foreach (InvItem invItem11 in this.invItemList[playerNum])
 			{
-				invItem10.agent = myAgent;
-				invItem10.database = myAgent.inventory;
-				invItem10.invInterface = myAgent.mainGUI.invInterface;
-				if (invItem10.invItemName == "Money")
+				invItem11.agent = myAgent;
+				invItem11.database = myAgent.inventory;
+				invItem11.invInterface = myAgent.mainGUI.invInterface;
+				if (invItem11.invItemName == "Money")
 				{
-					Debug.Log(string.Concat(new object[] { "Money Test: ", myAgent, " - ", invItem10.invItemCount }));
-					base.StartCoroutine(this.SetInventoryMoney(myAgent, invItem10));
+					Debug.Log(string.Concat(new object[] { "Money Test: ", myAgent, " - ", invItem11.invItemCount }));
+					base.StartCoroutine(this.SetInventoryMoney(myAgent, invItem11));
 				}
 			}
 			this.invItemList[playerNum] = null;
@@ -1234,11 +1240,11 @@ public class SessionData : MonoBehaviour
 		{
 			if (this.equippedWeapon[playerNum] != null && this.equippedWeapon[playerNum].invItemName != null)
 			{
-				InvItem invItem11 = myAgent.inventory.FindItemWithCount(this.equippedWeapon[playerNum].invItemName, this.equippedWeapon[playerNum].invItemCount);
-				if (invItem11 != null)
+				InvItem invItem12 = myAgent.inventory.FindItemWithCount(this.equippedWeapon[playerNum].invItemName, this.equippedWeapon[playerNum].invItemCount);
+				if (invItem12 != null)
 				{
-					invItem11.equipped = false;
-					myAgent.inventory.EquipWeapon(invItem11, false);
+					invItem12.equipped = false;
+					myAgent.inventory.EquipWeapon(invItem12, false);
 				}
 			}
 		}
@@ -1283,11 +1289,11 @@ public class SessionData : MonoBehaviour
 		{
 			if (this.equippedArmor[playerNum] != null && this.equippedArmor[playerNum].invItemName != null)
 			{
-				InvItem invItem12 = myAgent.inventory.FindItemWithCount(this.equippedArmor[playerNum].invItemName, this.equippedArmor[playerNum].invItemCount);
-				if (invItem12 != null)
+				InvItem invItem13 = myAgent.inventory.FindItemWithCount(this.equippedArmor[playerNum].invItemName, this.equippedArmor[playerNum].invItemCount);
+				if (invItem13 != null)
 				{
-					invItem12.equipped = false;
-					myAgent.inventory.EquipArmor(invItem12, false);
+					invItem13.equipped = false;
+					myAgent.inventory.EquipArmor(invItem13, false);
 				}
 			}
 		}
@@ -1299,13 +1305,13 @@ public class SessionData : MonoBehaviour
 		{
 			if (this.equippedArmorHead[playerNum] != null && this.equippedArmorHead[playerNum].invItemName != null)
 			{
-				InvItem invItem13 = myAgent.inventory.FindItemWithCount(this.equippedArmorHead[playerNum].invItemName, this.equippedArmorHead[playerNum].invItemCount);
-				if (invItem13 != null)
+				InvItem invItem14 = myAgent.inventory.FindItemWithCount(this.equippedArmorHead[playerNum].invItemName, this.equippedArmorHead[playerNum].invItemCount);
+				if (invItem14 != null)
 				{
-					invItem13.equipped = false;
+					invItem14.equipped = false;
 					if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0) || !this.equippedArmorHead[playerNum].permanentHeadPiece)
 					{
-						myAgent.inventory.EquipArmorHead(invItem13, false);
+						myAgent.inventory.EquipArmorHead(invItem14, false);
 					}
 				}
 			}
@@ -1334,10 +1340,10 @@ public class SessionData : MonoBehaviour
 		{
 			if ((myAgent.agentName == "Slavemaster" || myAgent.statusEffects.hasSpecialAbility("Enslave")) && myAgent.isPlayer != 0)
 			{
-				InvItem invItem14 = myAgent.inventory.FindItem("SlaveHelmetRemote");
-				if (invItem14 != null)
+				InvItem invItem15 = myAgent.inventory.FindItem("SlaveHelmetRemote");
+				if (invItem15 != null)
 				{
-					invItem14.invItemCount = 3;
+					invItem15.invItemCount = 3;
 				}
 			}
 		}
@@ -1355,16 +1361,23 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel") && (myAgent.localPlayer || myAgent.isPlayer == 0))
+			if ((myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel") || myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel2")) && (myAgent.localPlayer || myAgent.isPlayer == 0))
 			{
-				foreach (InvItem invItem15 in myAgent.inventory.InvItemList)
+				foreach (InvItem invItem16 in myAgent.inventory.InvItemList)
 				{
-					if (invItem15.itemType == "WeaponProjectile" && !invItem15.noRefills && !invItem15.Categories.Contains("NotRealWeapons"))
+					if (invItem16.itemType == "WeaponProjectile" && !invItem16.noRefills && !invItem16.Categories.Contains("NotRealWeapons"))
 					{
-						invItem15.invItemCount += (int)((float)invItem15.maxAmmo * 0.36f);
-						if (invItem15.invItemCount > invItem15.maxAmmo)
+						if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel"))
 						{
-							invItem15.invItemCount = invItem15.maxAmmo;
+							invItem16.invItemCount += (int)((float)invItem16.maxAmmo * 0.33f);
+						}
+						else if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel2"))
+						{
+							invItem16.invItemCount += (int)((float)invItem16.maxAmmo * 0.54f);
+						}
+						if (invItem16.invItemCount > invItem16.maxAmmo)
+						{
+							invItem16.invItemCount = invItem16.maxAmmo;
 						}
 					}
 				}
@@ -1382,19 +1395,19 @@ public class SessionData : MonoBehaviour
 		{
 			if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart2") && (myAgent.localPlayer || myAgent.isPlayer == 0))
 			{
-				InvItem invItem16 = new InvItem();
-				invItem16.invItemName = "Money";
-				invItem16.invItemCount = 80;
-				invItem16.ItemSetup(true);
-				myAgent.inventory.AddItem(invItem16);
+				InvItem invItem17 = new InvItem();
+				invItem17.invItemName = "Money";
+				invItem17.invItemCount = 80;
+				invItem17.ItemSetup(true);
+				myAgent.inventory.AddItem(invItem17);
 			}
 			else if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart") && (myAgent.localPlayer || myAgent.isPlayer == 0))
 			{
-				InvItem invItem17 = new InvItem();
-				invItem17.invItemName = "Money";
-				invItem17.invItemCount = 40;
-				invItem17.ItemSetup(true);
-				myAgent.inventory.AddItem(invItem17);
+				InvItem invItem18 = new InvItem();
+				invItem18.invItemName = "Money";
+				invItem18.invItemCount = 40;
+				invItem18.ItemSetup(true);
+				myAgent.inventory.AddItem(invItem18);
 			}
 		}
 		catch

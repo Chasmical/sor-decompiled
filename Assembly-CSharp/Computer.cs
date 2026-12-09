@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Computer : ObjectReal
 {
@@ -572,6 +571,15 @@ public class Computer : ObjectReal
 		else
 		{
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "ReleaseGas");
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			{
+				ObjectReal objectReal2 = this.gc.objectRealList[j];
+				if (objectReal2.objectName == "GasVent" && base.startingChunk == objectReal2.startingChunk)
+				{
+					GasVent gasVent2 = (GasVent)objectReal2;
+					gasVent2.releasedGas = true;
+				}
+			}
 		}
 	}
 
@@ -596,6 +604,18 @@ public class Computer : ObjectReal
 		else
 		{
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOffGas");
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			{
+				ObjectReal objectReal2 = this.gc.objectRealList[j];
+				if (objectReal2.objectName == "GasVent" && base.startingChunk == objectReal2.startingChunk)
+				{
+					GasVent gasVent2 = (GasVent)objectReal2;
+					if (!gasVent2.stoppedGas)
+					{
+						gasVent2.TurnOffGas();
+					}
+				}
+			}
 		}
 	}
 
@@ -989,21 +1009,5 @@ public class Computer : ObjectReal
 	public override void ObjectUpdate()
 	{
 		this.AnimationSequence();
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

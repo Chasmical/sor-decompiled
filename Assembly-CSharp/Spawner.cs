@@ -399,6 +399,7 @@ public class Spawner : MonoBehaviour
 				if (this.gc.sessionData.agentName[m] == "Gorilla")
 				{
 					this.type = "Gorilla";
+					flag = true;
 				}
 			}
 		}

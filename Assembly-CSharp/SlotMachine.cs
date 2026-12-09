@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SlotMachine : ObjectReal
 {
@@ -39,6 +38,7 @@ public class SlotMachine : ObjectReal
 		SlotMachine.numPlays = 0;
 		SlotMachine.numPlaysPossible = 0;
 		this.advantage = 0;
+		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
@@ -289,21 +289,5 @@ public class SlotMachine : ObjectReal
 		else if (damageAmount >= 5f)
 		{
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

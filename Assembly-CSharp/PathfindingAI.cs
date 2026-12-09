@@ -56,7 +56,13 @@ public class PathfindingAI : MonoBehaviour
 
 	public float lastFoundWaypointTime = -9999f;
 
-	private Vector2 dir;
+	public Vector2 dir;
+
+	public Vector3 myVectorPath;
+
+	public Vector2 dirTest;
+
+	public Vector2 lastAddForce;
 
 	private int offscreenTimer;
 
@@ -278,12 +284,14 @@ public class PathfindingAI : MonoBehaviour
 				IL_0295:
 				if (this.agent.jumped)
 				{
-					this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
+					this.lastAddForce = this.agent.jumpDirection * this.agent.jumpSpeed;
+					this.rb.AddForce(this.lastAddForce);
 					return;
 				}
-				Vector2 vector = this.path.vectorPath[this.currentWaypoint] - this.myPosition;
-				vector = new Vector2(vector.x, vector.y);
-				this.dir = vector.normalized;
+				this.dirTest = this.path.vectorPath[this.currentWaypoint] - this.myPosition;
+				this.dirTest = new Vector2(this.dirTest.x, this.dirTest.y);
+				this.dir = this.dirTest.normalized;
+				this.myVectorPath = this.path.vectorPath[this.currentWaypoint];
 				if (!this.agent.bouncy && !this.agent.objectMultAgent._dead && this.agent.melee.canMove)
 				{
 					goalType mostRecentGoalCode = this.agent.mostRecentGoalCode;
@@ -300,20 +308,24 @@ public class PathfindingAI : MonoBehaviour
 					{
 						if (Vector2.Distance(this.agent.curPosition, this.agent.following.curPosition) < 2.56f && this.agent.speedMax > this.agent.following.speedMax)
 						{
-							this.rb.AddForce(this.dir * this.agent.following.GetCurSpeed());
+							this.lastAddForce = this.dir * this.agent.following.GetCurSpeed();
+							this.rb.AddForce(this.lastAddForce);
 						}
 						else
 						{
-							this.rb.AddForce(this.dir * this.agent.GetCurSpeed());
+							this.lastAddForce = this.dir * this.agent.GetCurSpeed();
+							this.rb.AddForce(this.lastAddForce);
 						}
 					}
 					else if (!this.agent.alwaysRun && !this.agent.enraged && !flag && ((mostRecentGoalCode == goalType.Patrol && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.CuriousObject && (!this.agent.runBackToPosition || (this.agent.ownerID <= 0 && !this.agent.guardingMayor))) || (mostRecentGoalCode == goalType.Wander && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.WanderFar && !this.agent.warZoneAgent) || mostRecentGoalCode == goalType.WanderInOwnedProperty || mostRecentGoalCode == goalType.GetElectionResults))
 					{
-						this.rb.AddForce(this.dir * (this.agent.GetCurSpeed() / 2f));
+						this.lastAddForce = this.dir * (this.agent.GetCurSpeed() / 2f);
+						this.rb.AddForce(this.lastAddForce);
 					}
 					else
 					{
-						this.rb.AddForce(this.dir * this.agent.GetCurSpeed());
+						this.lastAddForce = this.dir * this.agent.GetCurSpeed();
+						this.rb.AddForce(this.lastAddForce);
 					}
 				}
 				if (!this.agent.walking)

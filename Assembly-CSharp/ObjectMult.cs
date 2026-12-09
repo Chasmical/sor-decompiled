@@ -98,10 +98,10 @@ public class ObjectMult : ObjectMultPlayfield
 	public string realName;
 
 	[SyncVar]
-	public Vector2 finalDest;
+	public int playerUniqueNum;
 
 	[SyncVar]
-	public int playerUniqueNum;
+	public int bigQuestObjectCount;
 
 	public NetworkInstanceId previousEmployerID;
 
@@ -172,6 +172,8 @@ public class ObjectMult : ObjectMultPlayfield
 	public bool gotLoadLevelStuff4;
 
 	public bool gotLoadLevelStuff5;
+
+	public int provideRotationCount;
 
 	private InvItem endOfFrameWeapon;
 
@@ -410,6 +412,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kRpcRpcStopSpecialAbility;
 
 	private static int kRpcRpcSpecialAbility;
+
+	private static int kCmdCmdEnslaveAnnoy;
 
 	private static int kCmdCmdClientUseItem;
 
@@ -996,7 +1000,6 @@ public class ObjectMult : ObjectMultPlayfield
 		this.oma.notReadyToEnterLevel = false;
 		this.oma.finishedLevel = false;
 		this.oma.NetworkmultPos = Vector2.zero;
-		this.oma.NetworkfinalDest = Vector2.zero;
 		this.oma.hidden = false;
 		this.oma.sittingDir = 0;
 		this.oma.didAsk = false;
@@ -1014,7 +1017,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.oma.effectsOnSpawn = false;
 		this.oma.NetworkgameCode = string.Empty;
 		this.oma.levelTheme = -1;
-		this.oma.bigQuestObjectCount = 0;
+		this.oma.NetworkbigQuestObjectCount = 0;
 		this.oma.bigQuestObjectCountTotal = 0;
 		this.oma.NetworkbigQuestTarget1 = string.Empty;
 		this.oma.NetworkbigQuestTarget2 = string.Empty;
@@ -1081,6 +1084,19 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private void ProvideRotationToServer()
 	{
+		if (!this.gc.loadComplete && !this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			this.provideRotationCount++;
+			if (this.provideRotationCount == 10)
+			{
+				this.provideRotationCount = 0;
+				this.agent.rb.rotation = 270f;
+				this.agent.previousPlayerDir = "S";
+				this.agent.playerDir = "S";
+				this.CallCmdProvideRotationToServer((int)this.agent.movement.FindByteFromPlayerDir(this.agent.playerDir));
+			}
+			return;
+		}
 		if (this.agent.previousPlayerDir != this.agent.playerDir)
 		{
 			if (!this.gc.serverPlayer && this.agent.localPlayer)
@@ -1124,6 +1140,15 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			if (aimObject != null)
 			{
+				Agent component = aimObject.GetComponent<Agent>();
+				if (component != null)
+				{
+					ObjectReal assignedObjectReal = component.assignedObjectReal;
+					if (assignedObjectReal != null)
+					{
+						aimObject = assignedObjectReal;
+					}
+				}
 				if (this.gc.serverPlayer)
 				{
 					this.CallRpcAttackMeleeObject(aimObject.objectNetID, specialAbility, specialLunge);
@@ -1265,6 +1290,15 @@ public class ObjectMult : ObjectMultPlayfield
 			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
 			if (aimObject != null && bullet.bulletType != bulletStatus.Rocket)
 			{
+				Agent component = aimObject.GetComponent<Agent>();
+				if (component != null)
+				{
+					ObjectReal assignedObjectReal = component.assignedObjectReal;
+					if (assignedObjectReal != null)
+					{
+						aimObject = assignedObjectReal;
+					}
+				}
 				if (this.gc.serverPlayer)
 				{
 					this.CallRpcAttackProjectileObject(aimObject.objectNetID, specialAbility, silenced, bullet.bulletNetID, NPCAngle);
@@ -1511,6 +1545,15 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			if (aimObject != null)
 			{
+				Agent component = aimObject.GetComponent<Agent>();
+				if (component != null)
+				{
+					ObjectReal assignedObjectReal = component.assignedObjectReal;
+					if (assignedObjectReal != null)
+					{
+						aimObject = assignedObjectReal;
+					}
+				}
 				if (this.gc.serverPlayer)
 				{
 					this.CallRpcThrowItemAtObject(aimObject.objectNetID);
@@ -2176,12 +2219,14 @@ public class ObjectMult : ObjectMultPlayfield
 			bool flag = false;
 			bool flag2 = false;
 			string[] array = null;
-			bool[] array2 = null;
+			string[] array2 = null;
 			bool[] array3 = null;
-			string[] array4 = null;
-			bool[] array5 = null;
-			bool[] array6 = null;
-			int[] array7 = null;
+			bool[] array4 = null;
+			string[] array5 = null;
+			string[] array6 = null;
+			bool[] array7 = null;
+			bool[] array8 = null;
+			int[] array9 = null;
 			bool flag3 = false;
 			int num = 1;
 			int num2 = 1;
@@ -2196,15 +2241,20 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					flag = true;
 					array = new string[objectReal.objectInvDatabase.chestInvSlots];
-					array2 = new bool[objectReal.objectInvDatabase.chestInvSlots];
+					array2 = new string[objectReal.objectInvDatabase.chestInvSlots];
 					array3 = new bool[objectReal.objectInvDatabase.chestInvSlots];
-					array7 = new int[objectReal.objectInvDatabase.chestInvSlots];
+					array4 = new bool[objectReal.objectInvDatabase.chestInvSlots];
+					array9 = new int[objectReal.objectInvDatabase.chestInvSlots];
 					for (int i = 0; i < objectReal.objectInvDatabase.InvItemList.Count; i++)
 					{
 						array[i] = objectReal.objectInvDatabase.InvItemList[i].invItemName;
-						array2[i] = objectReal.objectInvDatabase.InvItemList[i].stealable;
-						array3[i] = objectReal.objectInvDatabase.InvItemList[i].questItem;
-						array7[i] = objectReal.objectInvDatabase.InvItemList[i].invItemCount;
+						if (objectReal.objectInvDatabase.InvItemList[i].contents.Count > 0)
+						{
+							array2[i] = objectReal.objectInvDatabase.InvItemList[i].contents[0];
+						}
+						array3[i] = objectReal.objectInvDatabase.InvItemList[i].stealable;
+						array4[i] = objectReal.objectInvDatabase.InvItemList[i].questItem;
+						array9[i] = objectReal.objectInvDatabase.InvItemList[i].invItemCount;
 					}
 				}
 				if (objectReal.counterAgent != null)
@@ -2212,29 +2262,39 @@ public class ObjectMult : ObjectMultPlayfield
 					if (myObject.counterAgent.statusEffects.hasTrait("ArtOfTheDeal"))
 					{
 						flag2 = true;
-						array4 = new string[myObject.counterAgent.agentInvDatabase.npcInvSlots];
-						array5 = new bool[myObject.counterAgent.agentInvDatabase.npcInvSlots];
-						array6 = new bool[myObject.counterAgent.agentInvDatabase.npcInvSlots];
-						array7 = new int[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array5 = new string[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array6 = new string[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array7 = new bool[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array8 = new bool[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array9 = new int[myObject.counterAgent.agentInvDatabase.npcInvSlots];
 						for (int j = 0; j < myObject.counterAgent.agentInvDatabase.InvItemList.Count; j++)
 						{
-							array4[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].invItemName;
-							array5[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].stealable;
-							array6[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].questItem;
-							array7[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].invItemCount;
+							array5[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].invItemName;
+							if (myObject.counterAgent.agentInvDatabase.InvItemList[j].contents.Count > 0)
+							{
+								array6[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].contents[0];
+							}
+							array7[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].stealable;
+							array8[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].questItem;
+							array9[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].invItemCount;
 						}
 					}
 					if (myObject.counterAgent.specialInvDatabase != null && myObject.counterAgent.hasSpecialInvDatabase)
 					{
 						flag = true;
 						array = new string[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
-						array2 = new bool[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
+						array2 = new string[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
 						array3 = new bool[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
+						array4 = new bool[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
 						for (int k = 0; k < objectReal.counterAgent.specialInvDatabase.InvItemList.Count; k++)
 						{
 							array[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].invItemName;
-							array2[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].stealable;
-							array3[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].questItem;
+							if (objectReal.counterAgent.specialInvDatabase.InvItemList[k].contents.Count > 0)
+							{
+								array2[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].contents[0];
+							}
+							array3[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].stealable;
+							array4[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].questItem;
 						}
 					}
 					num = objectReal.counterAgent.relationships.GetTeamSize(false);
@@ -2247,29 +2307,39 @@ public class ObjectMult : ObjectMultPlayfield
 				if (this.agent.statusEffects.hasTrait("ArtOfTheDeal") && agent.isPlayer == 0)
 				{
 					flag2 = true;
-					array4 = new string[agent.agentInvDatabase.npcInvSlots];
-					array5 = new bool[agent.agentInvDatabase.npcInvSlots];
-					array6 = new bool[agent.agentInvDatabase.npcInvSlots];
-					array7 = new int[agent.agentInvDatabase.npcInvSlots];
+					array5 = new string[agent.agentInvDatabase.npcInvSlots];
+					array6 = new string[agent.agentInvDatabase.npcInvSlots];
+					array7 = new bool[agent.agentInvDatabase.npcInvSlots];
+					array8 = new bool[agent.agentInvDatabase.npcInvSlots];
+					array9 = new int[agent.agentInvDatabase.npcInvSlots];
 					for (int l = 0; l < agent.agentInvDatabase.InvItemList.Count; l++)
 					{
-						array4[l] = agent.agentInvDatabase.InvItemList[l].invItemName;
-						array5[l] = agent.agentInvDatabase.InvItemList[l].stealable;
-						array6[l] = agent.agentInvDatabase.InvItemList[l].questItem;
-						array7[l] = agent.agentInvDatabase.InvItemList[l].invItemCount;
+						array5[l] = agent.agentInvDatabase.InvItemList[l].invItemName;
+						if (agent.agentInvDatabase.InvItemList[l].contents.Count > 0)
+						{
+							array6[l] = agent.agentInvDatabase.InvItemList[l].contents[0];
+						}
+						array7[l] = agent.agentInvDatabase.InvItemList[l].stealable;
+						array8[l] = agent.agentInvDatabase.InvItemList[l].questItem;
+						array9[l] = agent.agentInvDatabase.InvItemList[l].invItemCount;
 					}
 				}
 				if (agent.specialInvDatabase != null && agent.hasSpecialInvDatabase)
 				{
 					flag = true;
 					array = new string[agent.specialInvDatabase.npcInvSlots];
-					array2 = new bool[agent.specialInvDatabase.npcInvSlots];
+					array2 = new string[agent.specialInvDatabase.npcInvSlots];
 					array3 = new bool[agent.specialInvDatabase.npcInvSlots];
+					array4 = new bool[agent.specialInvDatabase.npcInvSlots];
 					for (int m = 0; m < agent.specialInvDatabase.InvItemList.Count; m++)
 					{
 						array[m] = agent.specialInvDatabase.InvItemList[m].invItemName;
-						array2[m] = agent.specialInvDatabase.InvItemList[m].stealable;
-						array3[m] = agent.specialInvDatabase.InvItemList[m].questItem;
+						if (agent.specialInvDatabase.InvItemList[m].contents.Count > 0)
+						{
+							array2[m] = agent.specialInvDatabase.InvItemList[m].contents[0];
+						}
+						array3[m] = agent.specialInvDatabase.InvItemList[m].stealable;
+						array4[m] = agent.specialInvDatabase.InvItemList[m].questItem;
 					}
 				}
 				num = agent.relationships.GetTeamSize(false);
@@ -2281,15 +2351,15 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			else if (flag && flag2)
 			{
-				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChestAndInventory(myObject.objectNetID, num, num2, array, array2, array3, array4, array5, array6, array7);
+				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChestAndInventory(myObject.objectNetID, num, num2, array, array3, array4, array5, array7, array8, array9, array2, array6);
 			}
 			else if (flag)
 			{
-				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChest(myObject.objectNetID, num, num2, array, array2, array3, array7);
+				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChest(myObject.objectNetID, num, num2, array, array3, array4, array9, array2, array6);
 			}
 			else if (flag2)
 			{
-				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromInventory(myObject.objectNetID, num, num2, array4, array5, array6, array7);
+				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromInventory(myObject.objectNetID, num, num2, array5, array7, array8, array9, array2, array6);
 			}
 			else
 			{
@@ -2467,7 +2537,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.agent.statusEffects.BecomeNotHidden();
 	}
 
-	public void LoadItems(InvDatabase myInvDatabase, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	public void LoadItems(InvDatabase myInvDatabase, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray, string[] contentsArray)
 	{
 		for (int i = 0; i < myInvDatabase.InvItemList.Count; i++)
 		{
@@ -2481,6 +2551,10 @@ public class ObjectMult : ObjectMultPlayfield
 				invItem.invItemName = itemArray[j];
 				invItem.stealable = stealableArray[j];
 				invItem.questItem = questItemArray[j];
+				if (contentsArray[j] != string.Empty && contentsArray[j] != null)
+				{
+					invItem.contents.Add(contentsArray[j]);
+				}
 				if (myInvDatabase.objectReal != null)
 				{
 					invItem.startingChunk = myInvDatabase.objectReal.startingChunk;
@@ -2491,7 +2565,7 @@ public class ObjectMult : ObjectMultPlayfield
 					invItem.startingChunk = myInvDatabase.agent.startingChunk;
 					invItem.ownerID = myInvDatabase.agent.ownerID;
 				}
-				invItem.SetupDetails(false);
+				invItem.SetupDetails(true);
 				if (invItemCountArray != null)
 				{
 					if (invItemCountArray.Length > j)
@@ -2513,7 +2587,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	public void RpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray, string[] contentsArray, string[] invContentsArray)
 	{
 		if (this.agent.localPlayer)
 		{
@@ -2540,7 +2614,7 @@ public class ObjectMult : ObjectMultPlayfield
 				Debug.Log(component + " - " + component.specialInvDatabase);
 				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
 				{
-					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
+					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray, contentsArray);
 					this.agent.interactionHelper.clientInteracting = true;
 					if (component.playfieldObjectType == "Agent")
 					{
@@ -2564,7 +2638,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcInteractSuccessLoadItemsFromInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	public void RpcInteractSuccessLoadItemsFromInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray, string[] contentsArray, string[] invContentsArray)
 	{
 		if (this.agent.localPlayer)
 		{
@@ -2590,7 +2664,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
 				{
-					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
+					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray, contentsArray);
 					this.agent.interactionHelper.clientInteracting = true;
 					if (component.playfieldObjectType == "Agent")
 					{
@@ -2614,7 +2688,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcInteractSuccessLoadItemsFromChestAndInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, string[] invItemArray, bool[] invStealableArray, bool[] invQuestItemArray, int[] invItemCountArray)
+	public void RpcInteractSuccessLoadItemsFromChestAndInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, string[] invItemArray, bool[] invStealableArray, bool[] invQuestItemArray, int[] invItemCountArray, string[] contentsArray, string[] invContentsArray)
 	{
 		if (this.agent.localPlayer)
 		{
@@ -2638,7 +2712,7 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					invDatabase = component.agentInvDatabase;
 				}
-				this.LoadItems(invDatabase, invItemArray, invStealableArray, invQuestItemArray, invItemCountArray);
+				this.LoadItems(invDatabase, invItemArray, invStealableArray, invQuestItemArray, invItemCountArray, invContentsArray);
 				invDatabase = null;
 				if (component.playfieldObjectType == "ObjectReal")
 				{
@@ -2657,7 +2731,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
 				{
-					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, null);
+					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, null, contentsArray);
 					this.agent.interactionHelper.clientInteracting = true;
 					if (component.playfieldObjectType == "Agent")
 					{
@@ -3319,6 +3393,20 @@ public class ObjectMult : ObjectMultPlayfield
 					this.agent.statusEffects.SupercopTransform();
 				}
 				break;
+			}
+		}
+	}
+
+	[Command]
+	public void CmdEnslaveAnnoy(NetworkInstanceId agentNetID, bool legallyEnslaving)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (component != null)
+			{
+				this.agent.EnslaveAnnoy(this.agent, component, legallyEnslaving);
 			}
 		}
 	}
@@ -9610,6 +9698,10 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.agent.mainGUI.questSheetScript.questSlot[questSlotNum].myQuest = quest;
 		}
+		if (questSlotNum != 3 && quest.questStatus == "NotAccepted")
+		{
+			quest.questStatus = "Accepted";
+		}
 		quest.questSlot = this.agent.mainGUI.questSheetScript.questSlot[questSlotNum];
 		quest.triggerPoint = triggerPoint;
 		quest.extraVar = extraVar;
@@ -10098,7 +10190,7 @@ public class ObjectMult : ObjectMultPlayfield
 		if (!this.gc.serverPlayer && this.agent.localPlayer)
 		{
 			this.agent.missionElectionBonus = true;
-			Debug.LogError("BONUS " + this.agent);
+			Debug.Log("BONUS " + this.agent);
 		}
 	}
 
@@ -10419,6 +10511,12 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (fullTime)
 		{
+			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout", "Interface"));
+			yield return new WaitForSeconds(15f);
+			while (this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Count > 0)
+			{
+				yield return null;
+			}
 			if (this.gc.ending.endingState == 0)
 			{
 				this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout2", "Interface"));
@@ -12170,16 +12268,20 @@ public class ObjectMult : ObjectMultPlayfield
 							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch && !this.agent.opponent.invisible)
 							{
 								this.agent.oma.combatMeleeOpponentNum = this.agent.opponent.playerColor;
-								if (!this.clientHasControl && this.agent.mostRecentGoalCode == goalType.Battle)
+								if (!this.clientHasControl && (this.agent.mostRecentGoalCode == goalType.Battle || (this.agent.dead && this.agent.deadTime < 1.5f)))
 								{
 									base.StartCoroutine(base.GiveClientControl(this.agent.opponent));
 								}
-								else if (this.clientHasControl && this.agent.mostRecentGoalCode != goalType.Battle)
+								else if (this.clientHasControl && this.agent.mostRecentGoalCode != goalType.Battle && (!this.agent.dead || this.agent.deadTime >= 1.5f))
+								{
+									base.StopGiveClientControl();
+								}
+								else if (this.agent.dead && this.agent.deadTime >= 1.5f && this.clientHasControl)
 								{
 									base.StopGiveClientControl();
 								}
 							}
-							else if (this.agent.oma.combatMeleeOpponentNum != 0)
+							else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= 1.5f))
 							{
 								this.agent.oma.combatMeleeOpponentNum = 0;
 								if (this.clientHasControl)
@@ -12188,7 +12290,7 @@ public class ObjectMult : ObjectMultPlayfield
 								}
 							}
 						}
-						else if (this.agent.oma.combatMeleeOpponentNum != 0)
+						else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= 1.5f))
 						{
 							this.agent.oma.combatMeleeOpponentNum = 0;
 							if (this.clientHasControl)
@@ -12196,7 +12298,7 @@ public class ObjectMult : ObjectMultPlayfield
 								base.StopGiveClientControl();
 							}
 						}
-						if (this.agent.dead && this.clientHasControl)
+						if (this.agent.dead && this.agent.deadTime >= 1.5f && this.clientHasControl)
 						{
 							base.StopGiveClientControl();
 						}
@@ -12205,24 +12307,18 @@ public class ObjectMult : ObjectMultPlayfield
 						}
 					}
 				}
-				else
+				else if (this.gc.playerAgent != null && this.gc.loadComplete)
 				{
-					if (this.gc.playerAgent != null && this.gc.loadComplete)
+					if (this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor)
 					{
-						if (this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor)
-						{
-							this.agent.SetOpponent(this.gc.playerAgent);
-							this.agent.combat.ClientMelee();
-							this.agent.agentCollider.enabled = true;
-						}
-						else if (this.agent.opponent == this.gc.playerAgent)
-						{
-							this.agent.SetOpponent(null);
-							this.agent.agentCollider.enabled = false;
-						}
+						this.agent.SetOpponent(this.gc.playerAgent);
+						this.agent.combat.ClientMelee();
+						this.agent.agentCollider.enabled = true;
 					}
-					if (new Vector2(this.agent.finalDestPosition.x, this.agent.finalDestPosition.y) != this.agent.oma.finalDest)
+					else if (this.agent.opponent == this.gc.playerAgent)
 					{
+						this.agent.SetOpponent(null);
+						this.agent.agentCollider.enabled = false;
 					}
 				}
 				if (this.oma.ghost != this.oma.previousGhost)
@@ -12345,6 +12441,10 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 					if (this.agent.mostRecentGoalByte != this.agent.previousMostRecentGoalByte)
 					{
+						if (this.agent.previousMostRecentGoalByte == 4 || this.agent.previousMostRecentGoalByte == 8)
+						{
+							this.agent.brainUpdate.CancelSearchStaticStateIndicator();
+						}
 						this.agent.previousMostRecentGoalByte = this.agent.mostRecentGoalByte;
 						this.agent.brainUpdate.RetrieveMostRecentGoalByte();
 					}
@@ -12352,7 +12452,7 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			if (!this.gc.serverPlayer && this.agent != null && this.gc.loadCompleteEarly)
 			{
-				if (!this.agent.localPlayer)
+				if (!this.agent.localPlayer && (!this.gc.clientControlling || this.agent.playerColor != 0))
 				{
 					if (this.agent.inventory.equippedWeapon.invItemName != this.oma.equippedWeapon && this.oma.equippedWeapon != string.Empty && this.oma.equippedWeapon != null)
 					{
@@ -12648,39 +12748,73 @@ public class ObjectMult : ObjectMultPlayfield
 						}
 					}
 				}
-				else if (this.agent.localPlayer && this.gotAllQuests && this.gc.hostPlayer != null)
+				else if (this.agent.localPlayer && this.gc.hostPlayer != null)
 				{
 					string text8 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus1);
 					string text9 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus2);
 					string text10 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus3);
 					string text11 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus4);
-					if (text8 != this.oma.previousQuestStatus1 && text8 != string.Empty && text8 != null)
+					try
 					{
-						text8 = text8;
-						this.gc.quests.unchangingQuestList[0].questStatus = text8;
-						this.gc.quests.unchangingQuestList[0].questStatusCode = this.gc.quests.GetQuestStatusCode(text8);
+						if (text8 != this.oma.previousQuestStatus1 && text8 != string.Empty && text8 != null)
+						{
+							this.oma.previousQuestStatus1 = text8;
+							this.gc.quests.unchangingQuestList[0].questStatus = text8;
+							this.gc.quests.unchangingQuestList[0].questStatusCode = this.gc.quests.GetQuestStatusCode(text8);
+						}
 					}
-					if (text9 != this.oma.previousQuestStatus2 && text9 != string.Empty && text9 != null)
+					catch
 					{
-						this.oma.previousQuestStatus2 = text9;
-						this.gc.quests.unchangingQuestList[1].questStatus = text9;
-						this.gc.quests.unchangingQuestList[1].questStatusCode = this.gc.quests.GetQuestStatusCode(text9);
 					}
-					if (text10 != this.oma.previousQuestStatus3 && text10 != string.Empty && text10 != null)
+					try
 					{
-						this.oma.previousQuestStatus3 = text10;
-						this.gc.quests.unchangingQuestList[2].questStatus = text10;
-						this.gc.quests.unchangingQuestList[2].questStatusCode = this.gc.quests.GetQuestStatusCode(text10);
+						if (text9 != this.oma.previousQuestStatus2 && text9 != string.Empty && text9 != null)
+						{
+							this.oma.previousQuestStatus2 = text9;
+							this.gc.quests.unchangingQuestList[1].questStatus = text9;
+							this.gc.quests.unchangingQuestList[1].questStatusCode = this.gc.quests.GetQuestStatusCode(text9);
+						}
 					}
-					if (text11 != this.oma.previousQuestStatus4 && text11 != string.Empty && text11 != null)
+					catch
 					{
-						this.oma.previousQuestStatus4 = text11;
-						this.gc.quests.unchangingQuestList[3].questStatus = text11;
-						this.gc.quests.unchangingQuestList[3].questStatusCode = this.gc.quests.GetQuestStatusCode(text11);
+					}
+					try
+					{
+						if (text10 != this.oma.previousQuestStatus3 && text10 != string.Empty && text10 != null)
+						{
+							this.oma.previousQuestStatus3 = text10;
+							this.gc.quests.unchangingQuestList[2].questStatus = text10;
+							this.gc.quests.unchangingQuestList[2].questStatusCode = this.gc.quests.GetQuestStatusCode(text10);
+						}
+					}
+					catch
+					{
+					}
+					try
+					{
+						if (text11 != this.oma.previousQuestStatus4 && text11 != string.Empty && text11 != null)
+						{
+							this.oma.previousQuestStatus4 = text11;
+							this.gc.quests.unchangingQuestList[3].questStatus = text11;
+							this.gc.quests.unchangingQuestList[3].questStatusCode = this.gc.quests.GetQuestStatusCode(text11);
+						}
+					}
+					catch
+					{
 					}
 				}
 			}
 		}
+	}
+
+	public override bool OnRebuildObservers(HashSet<NetworkConnection> observers, bool initial)
+	{
+		return base.DoRebuildObservers(observers, initial);
+	}
+
+	public override bool OnCheckObserver(NetworkConnection newObserver)
+	{
+		return base.DoCheckObserver(newObserver);
 	}
 
 	private void UNetVersion()
@@ -13064,19 +13198,6 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
-	public Vector2 NetworkfinalDest
-	{
-		get
-		{
-			return this.finalDest;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.finalDest, 536870912U);
-		}
-	}
-
 	public int NetworkplayerUniqueNum
 	{
 		get
@@ -13086,7 +13207,20 @@ public class ObjectMult : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.playerUniqueNum, 1073741824U);
+			base.SetSyncVar<int>(value, ref this.playerUniqueNum, 536870912U);
+		}
+	}
+
+	public int NetworkbigQuestObjectCount
+	{
+		get
+		{
+			return this.bigQuestObjectCount;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.bigQuestObjectCount, 1073741824U);
 		}
 	}
 
@@ -13588,6 +13722,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdSpecialAbility(reader.ReadString(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdEnslaveAnnoy(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdEnslaveAnnoy called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdEnslaveAnnoy(reader.ReadNetworkId(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdClientUseItem(NetworkBehaviour obj, NetworkReader reader)
@@ -15842,6 +15986,28 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(myAction);
 		networkWriter.Write(affectedObjectID);
 		base.SendCommandInternal(networkWriter, 0, "CmdSpecialAbility");
+	}
+
+	public void CallCmdEnslaveAnnoy(NetworkInstanceId agentNetID, bool legallyEnslaving)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdEnslaveAnnoy called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdEnslaveAnnoy(agentNetID, legallyEnslaving);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdEnslaveAnnoy);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentNetID);
+		networkWriter.Write(legallyEnslaving);
+		base.SendCommandInternal(networkWriter, 0, "CmdEnslaveAnnoy");
 	}
 
 	public void CallCmdClientUseItem(int itemNetID, string itemName)
@@ -18650,7 +18816,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcInteractSuccessLoadItemsFromChest called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChest(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChest(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeRpcRpcInteractSuccessLoadItemsFromInventory(NetworkBehaviour obj, NetworkReader reader)
@@ -18660,7 +18826,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcInteractSuccessLoadItemsFromInventory called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromInventory(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromInventory(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeRpcRpcInteractSuccessLoadItemsFromChestAndInventory(NetworkBehaviour obj, NetworkReader reader)
@@ -18670,7 +18836,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcInteractSuccessLoadItemsFromChestAndInventory called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChestAndInventory(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChestAndInventory(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeRpcRpcInteractFail(NetworkBehaviour obj, NetworkReader reader)
@@ -20420,7 +20586,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcBecomeHidden");
 	}
 
-	public void CallRpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	public void CallRpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray, string[] contentsArray, string[] invContentsArray)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20439,10 +20605,12 @@ public class ObjectMult : ObjectMultPlayfield
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, stealableArray);
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, questItemArray);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, invItemCountArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, invContentsArray);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccessLoadItemsFromChest");
 	}
 
-	public void CallRpcInteractSuccessLoadItemsFromInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	public void CallRpcInteractSuccessLoadItemsFromInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray, string[] contentsArray, string[] invContentsArray)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20461,10 +20629,12 @@ public class ObjectMult : ObjectMultPlayfield
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, stealableArray);
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, questItemArray);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, invItemCountArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, invContentsArray);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccessLoadItemsFromInventory");
 	}
 
-	public void CallRpcInteractSuccessLoadItemsFromChestAndInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, string[] invItemArray, bool[] invStealableArray, bool[] invQuestItemArray, int[] invItemCountArray)
+	public void CallRpcInteractSuccessLoadItemsFromChestAndInventory(NetworkInstanceId myNetID, int teamSize, int otherTeamSize, string[] itemArray, bool[] stealableArray, bool[] questItemArray, string[] invItemArray, bool[] invStealableArray, bool[] invQuestItemArray, int[] invItemCountArray, string[] contentsArray, string[] invContentsArray)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20486,6 +20656,8 @@ public class ObjectMult : ObjectMultPlayfield
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, invStealableArray);
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, invQuestItemArray);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, invItemCountArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, invContentsArray);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccessLoadItemsFromChestAndInventory");
 	}
 
@@ -23100,6 +23272,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdObjectActionExtraObjectID, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdObjectActionExtraObjectID));
 		ObjectMult.kCmdCmdSpecialAbility = -1530887296;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpecialAbility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpecialAbility));
+		ObjectMult.kCmdCmdEnslaveAnnoy = 1603808876;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEnslaveAnnoy, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEnslaveAnnoy));
 		ObjectMult.kCmdCmdClientUseItem = -433486912;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdClientUseItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdClientUseItem));
 		ObjectMult.kCmdCmdGiveFollowersHealth = 819316625;
@@ -23697,8 +23871,8 @@ public class ObjectMult : ObjectMultPlayfield
 			writer.WritePackedUInt32((uint)this.currentHealth);
 			writer.Write(this.bodyType);
 			writer.Write(this.realName);
-			writer.Write(this.finalDest);
 			writer.WritePackedUInt32((uint)this.playerUniqueNum);
+			writer.WritePackedUInt32((uint)this.bigQuestObjectCount);
 			return true;
 		}
 		bool flag2 = false;
@@ -23970,7 +24144,7 @@ public class ObjectMult : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.finalDest);
+			writer.WritePackedUInt32((uint)this.playerUniqueNum);
 		}
 		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
 		{
@@ -23979,7 +24153,7 @@ public class ObjectMult : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.WritePackedUInt32((uint)this.playerUniqueNum);
+			writer.WritePackedUInt32((uint)this.bigQuestObjectCount);
 		}
 		if (!flag2)
 		{
@@ -24022,8 +24196,8 @@ public class ObjectMult : ObjectMultPlayfield
 			this.currentHealth = (int)reader.ReadPackedUInt32();
 			this.bodyType = reader.ReadString();
 			this.realName = reader.ReadString();
-			this.finalDest = reader.ReadVector2();
 			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
+			this.bigQuestObjectCount = (int)reader.ReadPackedUInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -24145,11 +24319,11 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if ((num & 536870912) != 0)
 		{
-			this.finalDest = reader.ReadVector2();
+			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 1073741824) != 0)
 		{
-			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
+			this.bigQuestObjectCount = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

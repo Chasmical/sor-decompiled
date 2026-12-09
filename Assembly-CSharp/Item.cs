@@ -145,6 +145,8 @@ public class Item : PlayfieldObject
 
 	public bool dontStealFromGround;
 
+	public bool didFakeStart;
+
 	private int oldLightAlpha;
 
 	private bool cantExitWater;
@@ -611,6 +613,7 @@ public class Item : PlayfieldObject
 			this.destroyingFromClient = false;
 			this.didExplode = false;
 			this.dontStealFromGround = false;
+			this.didFakeStart = false;
 			this.timeSinceSpawn = 0f;
 		}
 		else if (!this.gc.activePooling)
@@ -678,6 +681,7 @@ public class Item : PlayfieldObject
 
 	public void FakeStart()
 	{
+		this.didFakeStart = true;
 		if (this.gc.multiplayerMode && base.CompareTag("Item"))
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
@@ -705,7 +709,7 @@ public class Item : PlayfieldObject
 				this.invItem = new InvItem();
 				this.invItem.invItemName = this.itemName;
 				this.invItem.invItemCount = this.itemCount;
-				if (this.firstContents != string.Empty && this.firstContents != null)
+				if (this.firstContents != string.Empty && this.firstContents != null && !this.invItem.contents.Contains(this.firstContents))
 				{
 					this.invItem.contents.Add(this.firstContents);
 				}
@@ -834,9 +838,12 @@ public class Item : PlayfieldObject
 			{
 				if (this.invItem.isWeapon && !this.invItem.Categories.Contains("NotRealWeapons") && !this.invItem.Categories.Contains("NPCsCantPickUp") && this.invItem.invItemCount > 0 && !this.cantPickUp)
 				{
-					this.gc.weaponList.Add(this);
+					if (!this.gc.weaponList.Contains(this))
+					{
+						this.gc.weaponList.Add(this);
+					}
 				}
-				else if (this.invItem.invItemName == "Money")
+				else if (this.invItem.invItemName == "Money" && !this.gc.moneyList.Contains(this))
 				{
 					this.gc.moneyList.Add(this);
 				}
@@ -2539,21 +2546,5 @@ public class Item : PlayfieldObject
 			this.itemImageTransform.position = zero;
 		}
 		this.wasAirborne = false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

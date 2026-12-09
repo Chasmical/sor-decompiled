@@ -1002,9 +1002,26 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (this.gc.chineseVersion)
 			{
-				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
-				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
-				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+				if (this.gc.consoleVersion)
+				{
+					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski";
+					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes";
+					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes";
+					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+				}
+				else
+				{
+					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
+					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+				}
+			}
+			else if (this.gc.consoleVersion)
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
 				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
 			}
 			else
@@ -2696,7 +2713,7 @@ public class MenuGUI : MonoBehaviour
 				gameObject.name = "GameListing" + j;
 				this.matchesGo.Add(gameObject);
 				this.matchHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
-				component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60));
+				component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60 + 10));
 			}
 			base.StartCoroutine(this.SetGameListingScrolling(true));
 		}
@@ -2882,7 +2899,7 @@ public class MenuGUI : MonoBehaviour
 		gameListingInstance.name = "GameListing" + i;
 		this.matchesGo.Add(gameListingInstance);
 		this.matchHelpers.Add(gameListingInstance.GetComponent<MenuButtonHelper>());
-		component.sizeDelta = new Vector2(component.rect.width, (float)((i + 1) * 60));
+		component.sizeDelta = new Vector2(component.rect.width, (float)((i + 1) * 60 + 10));
 		Text component3 = gameListingInstance.transform.Find("PasswordProtected").GetComponent<Text>();
 		Text component4 = gameListingInstance.transform.Find("NumPlayers").GetComponent<Text>();
 		Text component5 = gameListingInstance.transform.Find("GameName").GetComponent<Text>();
@@ -5703,6 +5720,10 @@ public class MenuGUI : MonoBehaviour
 		this.gc.multiplayerMode = true;
 		this.gc.sessionDataBig.multiplayerMode = true;
 		this.gc.proTip.gameObject.SetActive(true);
+		if ((this.levelSettingHost == "HomeBase" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "HomeBase" && this.gc.sessionDataBig.multGameType == "LAN"))
+		{
+			this.gc.proTip.noPercentage = true;
+		}
 		this.gc.proTip.myText.text = this.gc.nameDB.GetName("StartingGame", "Interface");
 		this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
 		this.gc.proTip.loadTotal = 8f;
@@ -6073,6 +6094,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.proTip.loadTotal = 8f;
 		this.gc.proTip.loadAmount = 1f;
 		Debug.Log("25%");
+		this.gc.proTip.startingClient = true;
 		this.gc.proTip.IncreaseLoadAmount();
 		this.gc.proTip.SetupEscText();
 		this.resumeGame.GetComponent<Button>().interactable = true;

@@ -54,7 +54,7 @@ public class GoalBattle : Goal
 		{
 			bool flag = false;
 			bool flag2 = false;
-			if (this.gc.multiplayerMode && this.agent.opponent != null && this.agent.opponent.isPlayer != 0 && !this.agent.opponent.localPlayer && !this.agent.opponent.invisible)
+			if (this.gc.multiplayerMode && this.agent.opponent != null && this.agent.opponent.isPlayer != 0 && !this.agent.opponent.localPlayer && !this.agent.opponent.invisible && this.agent.objectMultPlayfield.clientHasControl)
 			{
 				flag2 = true;
 				flag = false;
@@ -71,7 +71,7 @@ public class GoalBattle : Goal
 					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 					string text = this.agent.statusEffects.ChooseRandomDrugDealerStatusEffect();
 					this.agent.statusEffects.AddStatusEffect(text);
-					this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", "Syringe");
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", "Syringe", "Item");
 					this.gc.audioHandler.Play(this.agent, "UseSyringe");
 					this.agent.oma.combatTookDrugs = true;
 				}

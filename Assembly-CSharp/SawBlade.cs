@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SawBlade : ObjectReal
 {
@@ -158,6 +157,7 @@ public class SawBlade : ObjectReal
 		this.stepCount = 0;
 		this.dangerHelper.RevertAllVars();
 		this.pathingHelper.RevertAllVars();
+		this.objectSprite.rb.simulated = true;
 	}
 
 	protected override void Awake()
@@ -804,21 +804,5 @@ public class SawBlade : ObjectReal
 	{
 		base.DestroyMe(damagerObject);
 		this.SimulateRb(false, true);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

@@ -50,6 +50,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	private int lerpingB;
 
+	private bool deadSetPosOn;
+
 	private List<int> stoppingLerp = new List<int>();
 
 	private int currentLerp;
@@ -63,6 +65,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	public List<NetworkConnection> playersObserving = new List<NetworkConnection>();
 
 	public bool isPlayer;
+
+	public bool clearObservers;
 
 	private static int kRpcRpcDestroy;
 
@@ -158,6 +162,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.stoppingGiveClientControl.Clear();
 		this.clientHasControl = false;
 		this.clientWithControl = null;
+		this.deadSetPosOn = false;
 		base.StopAllCoroutines();
 		if (this.gc.multiplayerMode)
 		{
@@ -263,7 +268,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public IEnumerator StartLerpingPosition(bool shortTime)
 	{
-		this.lerpingPosition = true;
+		if (this.playfieldObject.isAgent && !this.agent.dead)
+		{
+			this.lerpingPosition = true;
+		}
 		this.lerpingA = 10;
 		this.lerpingB = 0;
 		int myLerp = 0;
@@ -277,6 +285,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (shortTime)
 		{
 			myTime = 0.02f;
+		}
+		if (this.playfieldObject.isAgent && this.agent.dead)
+		{
+			base.StartCoroutine(this.DeadSetPos());
 		}
 		do
 		{
@@ -297,11 +309,12 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 		}
 		while (this.lerpingA > 0 && !stopEarly);
+		this.deadSetPosOn = false;
 		if (!stopEarly)
 		{
 			this.lerpingPosition = false;
 			bool flag = true;
-			if (this.agent != null && this.agent.combat.clientBattle)
+			if (this.agent != null && this.agent.combat.clientBattle && !this.agent.dead)
 			{
 				flag = false;
 			}
@@ -323,6 +336,25 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					base.GetComponent<SmoothSync>().enabled = true;
 				}
 			}
+		}
+		yield break;
+	}
+
+	private IEnumerator DeadSetPos()
+	{
+		this.deadSetPosOn = true;
+		float timeToUpdate = 0f;
+		float timeTotal = 0f;
+		while (this.deadSetPosOn)
+		{
+			timeToUpdate += Time.deltaTime;
+			timeTotal += Time.deltaTime;
+			if (timeToUpdate >= 0.1f)
+			{
+				timeToUpdate = 0f;
+				this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.tr.position);
+			}
+			yield return null;
 		}
 		yield break;
 	}
@@ -862,22 +894,22 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 	}
 
-	public void SpawnStatusText(string textType, string myText, NetworkInstanceId cameFromClient)
+	public void SpawnStatusText(string textType, string myText, string textDB, NetworkInstanceId cameFromClient, string extraText1, string extraText2)
 	{
 		if (!this.gc.serverPlayer)
 		{
-			this.CallCmdSpawnStatusText(textType, myText, cameFromClient);
+			this.CallCmdSpawnStatusText(textType, myText, textDB, cameFromClient, extraText1, extraText2);
 		}
 	}
 
 	[Command]
-	public void CmdSpawnStatusText(string textType, string myText, NetworkInstanceId cameFromClient)
+	public void CmdSpawnStatusText(string textType, string myText, string textDB, NetworkInstanceId cameFromClient, string extraText1, string extraText2)
 	{
-		this.gc.spawnerMain.SpawnStatusText(this.playfieldObject, textType, myText, cameFromClient);
+		this.gc.spawnerMain.SpawnStatusText(this.playfieldObject, textType, myText, textDB, cameFromClient, extraText1, extraText2);
 	}
 
 	[ClientRpc]
-	public void RpcSpawnStatusText(string textType, string myText, NetworkInstanceId cameFromClient)
+	public void RpcSpawnStatusText(string textType, string myText, string textDB, NetworkInstanceId cameFromClient, string extraText1, string extraText2)
 	{
 		Agent agent = null;
 		if (cameFromClient != NetworkInstanceId.Invalid)
@@ -895,7 +927,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 		if (!this.gc.serverPlayer && !flag)
 		{
-			this.gc.spawnerMain.SpawnStatusText(this.playfieldObject, textType, myText);
+			this.gc.spawnerMain.SpawnStatusText(this.playfieldObject, textType, myText, textDB, extraText1, extraText2);
 		}
 	}
 
@@ -981,6 +1013,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					{
 						num = 0.1f;
 					}
+					if (this.playfieldObject.isAgent && this.agent.dead)
+					{
+						num = 0.1f;
+					}
 					this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
 				}
 			}
@@ -1055,27 +1091,13 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public bool DoRebuildObservers(HashSet<NetworkConnection> observers, bool initial)
 	{
-		if (initial && (this.isPlayer || base.name.Contains("Playerr")))
+		observers.Clear();
+		if (!this.clearObservers)
 		{
-			this.isPlayer = true;
-			Debug.Log("Initial RebuildObservers: " + base.name);
-			return base.OnRebuildObservers(observers, initial);
-		}
-		foreach (NetworkConnection networkConnection in this.playersObserving)
-		{
-			if (this.playfieldObject.name.Contains("Playerr"))
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				Debug.LogError(string.Concat(new object[] { "RB Playerr: ", this, " - ", networkConnection }));
+				observers.Add(this.gc.playerAgentList[i].GetComponent<ObjectMultPlayfield>().connectionToClient);
 			}
-			if (this.playfieldObject.objectName == "Elevator")
-			{
-				Debug.LogError("RB Elevator: " + networkConnection);
-			}
-			if (this.playfieldObject.isAgent && this.playfieldObject.GetComponent<Agent>().agentName == "DrugDealer")
-			{
-				Debug.LogError(string.Concat(new object[] { "RB DrugDealer ", this.playfieldObject, ": ", networkConnection }));
-			}
-			observers.Add(networkConnection);
 		}
 		return true;
 	}
@@ -1161,7 +1183,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			Debug.LogError("Command CmdSpawnStatusText called on client.");
 			return;
 		}
-		((ObjectMultPlayfield)obj).CmdSpawnStatusText(reader.ReadString(), reader.ReadString(), reader.ReadNetworkId());
+		((ObjectMultPlayfield)obj).CmdSpawnStatusText(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString());
 	}
 
 	protected static void InvokeCmdCmdSetMultPos(NetworkBehaviour obj, NetworkReader reader)
@@ -1318,7 +1340,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdSpawnParticleEffect");
 	}
 
-	public void CallCmdSpawnStatusText(string textType, string myText, NetworkInstanceId cameFromClient)
+	public void CallCmdSpawnStatusText(string textType, string myText, string textDB, NetworkInstanceId cameFromClient, string extraText1, string extraText2)
 	{
 		if (!NetworkClient.active)
 		{
@@ -1327,7 +1349,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdSpawnStatusText(textType, myText, cameFromClient);
+			this.CmdSpawnStatusText(textType, myText, textDB, cameFromClient, extraText1, extraText2);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -1337,7 +1359,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(textType);
 		networkWriter.Write(myText);
+		networkWriter.Write(textDB);
 		networkWriter.Write(cameFromClient);
+		networkWriter.Write(extraText1);
+		networkWriter.Write(extraText2);
 		base.SendCommandInternal(networkWriter, 0, "CmdSpawnStatusText");
 	}
 
@@ -1511,7 +1536,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			Debug.LogError("RPC RpcSpawnStatusText called on server.");
 			return;
 		}
-		((ObjectMultPlayfield)obj).RpcSpawnStatusText(reader.ReadString(), reader.ReadString(), reader.ReadNetworkId());
+		((ObjectMultPlayfield)obj).RpcSpawnStatusText(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString());
 	}
 
 	public void CallRpcDestroy()
@@ -1714,7 +1739,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcStateIndicatorOff");
 	}
 
-	public void CallRpcSpawnStatusText(string textType, string myText, NetworkInstanceId cameFromClient)
+	public void CallRpcSpawnStatusText(string textType, string myText, string textDB, NetworkInstanceId cameFromClient, string extraText1, string extraText2)
 	{
 		if (!NetworkServer.active)
 		{
@@ -1728,7 +1753,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(textType);
 		networkWriter.Write(myText);
+		networkWriter.Write(textDB);
 		networkWriter.Write(cameFromClient);
+		networkWriter.Write(extraText1);
+		networkWriter.Write(extraText2);
 		this.SendRPCInternal(networkWriter, 0, "RpcSpawnStatusText");
 	}
 

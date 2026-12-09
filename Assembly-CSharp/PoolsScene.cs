@@ -938,7 +938,9 @@ public class PoolsScene : MonoBehaviour
 		if (myObjectReal.objectMultObject != null)
 		{
 			myObjectReal.objectMultObject.playersObserving.Clear();
+			myObjectReal.objectMultObject.clearObservers = true;
 			myObjectReal.objectMultObject.networkIdentity.RebuildObservers(true);
+			myObjectReal.objectMultObject.clearObservers = false;
 		}
 		if (!this.gc.levelTransitioning)
 		{
@@ -1369,7 +1371,9 @@ public class PoolsScene : MonoBehaviour
 			myAgent.agentHitboxScript.hasSetup = false;
 			myAgent.agentHitboxScript.SetupBodyStrings();
 			myAgent.objectMultAgent.playersObserving.Clear();
+			myAgent.objectMultAgent.clearObservers = true;
 			myAgent.objectMultAgent.networkIdentity.RebuildObservers(true);
+			myAgent.objectMultAgent.clearObservers = false;
 			if (!this.gc.levelTransitioning)
 			{
 				for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)
@@ -1423,6 +1427,9 @@ public class PoolsScene : MonoBehaviour
 	{
 		if (obj.CompareTag("Item"))
 		{
+			Item component = obj.GetComponent<Item>();
+			component.spriteName = "Clear";
+			component.itemImageReal.SetSprite("Clear");
 			obj.SetActive(false);
 			if (this.gc.serverPlayer)
 			{

@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Light2D;
 using Pathfinding;
-using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
@@ -1128,6 +1127,8 @@ public class Agent : PlayfieldObject
 
 	public goalType testGoal;
 
+	private Coroutine tempDontMoveCoroutine;
+
 	private int teleportQuestNum;
 
 	private int teleportFailTries;
@@ -1185,12 +1186,6 @@ public class Agent : PlayfieldObject
 	public List<InvItem> prevItemList3 = new List<InvItem>();
 
 	public List<InvItem> prevItemList4 = new List<InvItem>();
-
-	private static int kCmdCmdTellServerMyIdentity = -904340797;
-
-	private static int kTargetRpcTargetVerify;
-
-	private static int kTargetRpcTargetGetOut;
 
 	public string playerUniqueID
 	{
@@ -2163,199 +2158,6 @@ public class Agent : PlayfieldObject
 		}
 	}
 
-	public override void OnStartLocalPlayer()
-	{
-		if (!this.startedLocalPlayer)
-		{
-			this.OnStartLocalPlayer2();
-		}
-	}
-
-	public void OnStartLocalPlayer2()
-	{
-		Debug.Log("OnStartLocalPlayer " + this.playerColor);
-		this.GetNetIdentity();
-		this.SetIdentity();
-		if (!base.isServer)
-		{
-			this.gc.CreateMultPlayerAgent(base.gameObject, 1);
-			this.objectMult.PingServerRegularly();
-		}
-		this.startedLocalPlayer = true;
-		Debug.Log(string.Concat(new object[] { "Did OnStartLocalPlayer: ", this, " - ", this.playerUniqueID, " - ", base.isServer, " - ", this.localPlayer, " - ", this.playerColor }));
-		if (this.gc.clientRestoringCharacter)
-		{
-			if (!this.gc.loadedClientData)
-			{
-				this.gc.saveGame.LoadClient3();
-			}
-			this.skillBar.RealStartB();
-		}
-		else
-		{
-			this.gc.loadedClientData = true;
-		}
-	}
-
-	[Client]
-	private void GetNetIdentity()
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogWarning("[Client] function 'System.Void Agent::GetNetIdentity()' called on server");
-			return;
-		}
-		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
-		this.playerUniqueID = this.MakeUniqueIdentity();
-		this.playerUniqueNum = int.Parse(this.objectNetID.ToString());
-		Debug.Log("Client: CmdTellServerMyIdentity");
-		if (this.gc.sessionDataBig.usingSteam)
-		{
-			try
-			{
-				this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
-			}
-			catch
-			{
-				this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, 0UL);
-			}
-		}
-		else
-		{
-			this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, 0UL);
-		}
-		if (!this.gc.serverPlayer)
-		{
-			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryVerifyCheck(this));
-		}
-	}
-
-	private void SetIdentity()
-	{
-		if (!base.isLocalPlayer)
-		{
-			base.name = this.playerUniqueID;
-		}
-		else
-		{
-			base.name = "Playerr";
-		}
-	}
-
-	private string MakeUniqueIdentity()
-	{
-		if (this.gc.sessionDataBig.multPlayerName != string.Empty && this.gc.sessionDataBig.multPlayerName != null)
-		{
-			return this.gc.sessionDataBig.multPlayerName;
-		}
-		return "Playerr" + this.objectNetID.ToString();
-	}
-
-	[Command]
-	public void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
-	{
-		Debug.Log("CmdTellServerMyIdentity " + this);
-		this.playerUniqueID = myName;
-		this.playerUniqueNum = myNum;
-		this.steamID = other;
-		bool flag = true;
-		if (this != this.gc.playerAgent)
-		{
-			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && this.gc.networkManagerExtra.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
-			{
-				base.connectionToClient.Disconnect();
-				flag = false;
-				Debug.Log(string.Concat(new object[]
-				{
-					"Password Disconnect: ",
-					this,
-					" - ",
-					this.gc.networkManagerExtra.savedMatchPassword.ToLower().Trim(),
-					" - ",
-					myX.ToLower().Trim()
-				}));
-			}
-			else if (this.gc.sessionDataBig.banList.Contains(this.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.steamID))
-			{
-				base.connectionToClient.Disconnect();
-				flag = false;
-				Debug.Log("Ban Disconnect: " + this);
-			}
-		}
-		if (flag)
-		{
-			try
-			{
-				this.verifiedAgent = true;
-				this.gc.networkManagerExtra.verifiedList[this.playerColor - 1] = true;
-				if (this != this.gc.playerAgent)
-				{
-					this.CallTargetVerify(base.connectionToClient);
-				}
-				Debug.Log(string.Concat(new object[]
-				{
-					"Player verified: ",
-					this,
-					" - ",
-					this.playerColor - 1
-				}));
-			}
-			catch
-			{
-				Debug.LogError("Error verifying player: " + this.playerColor);
-			}
-			for (int i = 0; i < this.gc.networkManagerExtra.networkConnectionList.Count; i++)
-			{
-				if (this.gc.networkManagerExtra.networkConnectionList[i] == base.connectionToClient)
-				{
-					this.gc.networkManagerExtra.verifiedList[i] = true;
-					Debug.Log("Player verified (list): " + i);
-					break;
-				}
-			}
-		}
-	}
-
-	private IEnumerator KickLate(bool doBan)
-	{
-		yield return new WaitForSeconds(1f);
-		this.gc.playerAgent.objectMult.KickPlayer(this.playerUniqueID, doBan);
-		yield break;
-	}
-
-	[TargetRpc]
-	public void TargetVerify(NetworkConnection targetConnection)
-	{
-		Debug.Log("Verified by host");
-		this.gc.networkManagerExtra.clientVerified = true;
-		this.objectMult.CallCmdRetrieveLoadLevelStuff();
-		if (!this.gc.serverPlayer)
-		{
-			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryRetrieveLoadLevelStuffCheck(this));
-		}
-	}
-
-	[TargetRpc]
-	public void TargetGetOut(NetworkConnection targetConnection, bool doBan)
-	{
-		Debug.LogError("GET OUT");
-		base.StartCoroutine(this.GetOut2(doBan));
-	}
-
-	private IEnumerator GetOut2(bool doBan)
-	{
-		yield return new WaitForSeconds(5f);
-		if (doBan)
-		{
-			this.gc.loadLevel.QuitToMainMenu("Kicked");
-		}
-		else
-		{
-			this.gc.loadLevel.QuitToMainMenu("WrongPassword");
-		}
-		yield break;
-	}
-
 	private void Start()
 	{
 		if (this.initializingForPool)
@@ -2600,19 +2402,12 @@ public class Agent : PlayfieldObject
 			{
 				if (!(base.name == string.Empty))
 				{
-					goto IL_0531;
+					goto IL_0516;
 				}
 			}
 			try
 			{
-				if (this.gc.multTesting)
-				{
-					this.SetIdentity();
-				}
-				else
-				{
-					this.objectMultAgent.SetIdentity();
-				}
+				this.objectMultAgent.SetIdentity();
 				this.gc.AddMultPlayerDetails(base.gameObject, this.gc.playerAgentList.Count + 2);
 			}
 			catch
@@ -2620,7 +2415,7 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 7");
 			}
 		}
-		IL_0531:
+		IL_0516:
 		if (!this.gc.sessionDataBig.loadedDialogue && this.agentID != 0)
 		{
 			try
@@ -2843,14 +2638,7 @@ public class Agent : PlayfieldObject
 					this.objectMult.InvokeRepeating("ProvideWalkingToServer", 0.01f, 0.1f);
 				}
 				Debug.Log(string.Concat(new object[] { "UNIQUEID: ", this.playerUniqueID, " - ", this.playerUniqueIDLocal, " - ", this.playerColor }));
-				if (this.gc.multTesting)
-				{
-					this.objectMult.SendChatAnnouncement("JoinedGame", this.playerUniqueID, string.Empty);
-				}
-				else
-				{
-					this.objectMult.SendChatAnnouncement("JoinedGame", this.playerUniqueIDLocal, string.Empty);
-				}
+				this.objectMult.SendChatAnnouncement("JoinedGame", this.playerUniqueIDLocal, string.Empty);
 			}
 			else if (this.gc.serverPlayer)
 			{
@@ -3066,6 +2854,19 @@ public class Agent : PlayfieldObject
 			this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] = "QuestInProgress";
 			this.gc.sessionData.bigQuestCountTheme[this.isPlayer - 1] = 0;
 		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"SetBigQuestStatus",
+			this,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1],
+			" - ",
+			this.gc.sessionDataBig.curLevel,
+			" - ",
+			this.quitOnLevel
+		}));
 		if ((!this.gc.serverPlayer || this.gc.loadLevel.didComeFromElevator) && (this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == string.Empty || this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == null || (this.gc.sessionDataBig.curLevel != this.quitOnLevel && this.quitOnLevel != 0)) && this.gc.sessionDataBig.curLevel != 1)
 		{
 			if (this.gc.loadLevel.didComeFromElevator)
@@ -6025,6 +5826,29 @@ public class Agent : PlayfieldObject
 		{
 			this.tempDontMove = myType;
 		}
+		if (this.tempDontMove)
+		{
+			if (this.tempDontMoveCoroutine == null)
+			{
+				this.tempDontMoveCoroutine = base.StartCoroutine(this.TempDontMoveTimer());
+			}
+		}
+		else if (this.tempDontMoveCoroutine != null)
+		{
+			base.StopCoroutine(this.tempDontMoveCoroutine);
+			this.tempDontMoveCoroutine = null;
+		}
+	}
+
+	private IEnumerator TempDontMoveTimer()
+	{
+		yield return new WaitForSeconds(8f);
+		if (this.gc.loadComplete)
+		{
+			this.SetTempDontMove(false);
+		}
+		this.tempDontMoveCoroutine = null;
+		yield break;
 	}
 
 	public float FindOperatingTime(PlayfieldObject operatingOnObject, float timeToUnlock)
@@ -10693,11 +10517,11 @@ public class Agent : PlayfieldObject
 					base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
 				}
 			}
-			if (this.dizzy && !flag && !this.frozen && !this.hasGettingArrestedByAgent && !this.hasGettingBitByAgent && (this.gc.serverPlayer || this.clientOutOfControl))
+			if (this.dizzy && !flag && !this.fakeDead && !this.frozen && !this.hasGettingArrestedByAgent && !this.hasGettingBitByAgent && (this.gc.serverPlayer || this.clientOutOfControl))
 			{
 				this.movement.DizzyMovement();
 			}
-			else if (this.isPlayer > 0 && !flag && this.localPlayer)
+			else if (this.isPlayer > 0 && !flag && !this.fakeDead && this.localPlayer)
 			{
 				this.movement.PlayerMovement();
 			}
@@ -11112,126 +10936,5 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-	}
-
-	static Agent()
-	{
-		NetworkBehaviour.RegisterCommandDelegate(typeof(Agent), Agent.kCmdCmdTellServerMyIdentity, new NetworkBehaviour.CmdDelegate(Agent.InvokeCmdCmdTellServerMyIdentity));
-		Agent.kTargetRpcTargetVerify = -2027497211;
-		NetworkBehaviour.RegisterRpcDelegate(typeof(Agent), Agent.kTargetRpcTargetVerify, new NetworkBehaviour.CmdDelegate(Agent.InvokeRpcTargetVerify));
-		Agent.kTargetRpcTargetGetOut = 1838067876;
-		NetworkBehaviour.RegisterRpcDelegate(typeof(Agent), Agent.kTargetRpcTargetGetOut, new NetworkBehaviour.CmdDelegate(Agent.InvokeRpcTargetGetOut));
-		NetworkCRC.RegisterBehaviour("Agent", 0);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	protected static void InvokeCmdCmdTellServerMyIdentity(NetworkBehaviour obj, NetworkReader reader)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("Command CmdTellServerMyIdentity called on client.");
-			return;
-		}
-		((Agent)obj).CmdTellServerMyIdentity(reader.ReadString(), (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadPackedUInt64());
-	}
-
-	public void CallCmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogError("Command function CmdTellServerMyIdentity called on server.");
-			return;
-		}
-		if (base.isServer)
-		{
-			this.CmdTellServerMyIdentity(myName, myNum, myX, other);
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)5));
-		networkWriter.WritePackedUInt32((uint)Agent.kCmdCmdTellServerMyIdentity);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.Write(myName);
-		networkWriter.WritePackedUInt32((uint)myNum);
-		networkWriter.Write(myX);
-		networkWriter.WritePackedUInt64(other);
-		base.SendCommandInternal(networkWriter, 0, "CmdTellServerMyIdentity");
-	}
-
-	protected static void InvokeRpcTargetVerify(NetworkBehaviour obj, NetworkReader reader)
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogError("TargetRPC TargetVerify called on server.");
-			return;
-		}
-		((Agent)obj).TargetVerify(ClientScene.readyConnection);
-	}
-
-	protected static void InvokeRpcTargetGetOut(NetworkBehaviour obj, NetworkReader reader)
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogError("TargetRPC TargetGetOut called on server.");
-			return;
-		}
-		((Agent)obj).TargetGetOut(ClientScene.readyConnection, reader.ReadBoolean());
-	}
-
-	public void CallTargetVerify(NetworkConnection targetConnection)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("TargetRPC Function TargetVerify called on client.");
-			return;
-		}
-		if (targetConnection is ULocalConnectionToServer)
-		{
-			Debug.LogError("TargetRPC Function TargetVerify called on connection to server");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)Agent.kTargetRpcTargetVerify);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetVerify");
-	}
-
-	public void CallTargetGetOut(NetworkConnection targetConnection, bool doBan)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("TargetRPC Function TargetGetOut called on client.");
-			return;
-		}
-		if (targetConnection is ULocalConnectionToServer)
-		{
-			Debug.LogError("TargetRPC Function TargetGetOut called on connection to server");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)Agent.kTargetRpcTargetGetOut);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.Write(doBan);
-		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetGetOut");
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

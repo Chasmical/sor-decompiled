@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class FireSpewer : ObjectReal
 {
@@ -161,9 +160,14 @@ public class FireSpewer : ObjectReal
 		this.timeSinceLastPathChange = 0f;
 		this.movementDirection = string.Empty;
 		this.movingDanger = null;
+		this.particleStoppingPointFireSpewer = Vector3.zero;
 		this.movingDangerPos = Vector3.zero;
 		this.originalPosition = Vector3.zero;
 		this.firstTrackPosition = Vector3.zero;
+		this.eastLimit = 99999f;
+		this.northLimit = 99999f;
+		this.westLimit = 0f;
+		this.southLimit = 0f;
 		this.myBlocker = null;
 		this.myBlockerMoving1 = null;
 		this.myBlockerMoving2 = null;
@@ -173,6 +177,7 @@ public class FireSpewer : ObjectReal
 		base.StopAllCoroutines();
 		this.dangerHelper.RevertAllVars();
 		this.pathingHelper.RevertAllVars();
+		this.objectSprite.rb.simulated = true;
 	}
 
 	protected override void Awake()
@@ -1136,21 +1141,5 @@ public class FireSpewer : ObjectReal
 				}
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

@@ -98,8 +98,6 @@ public class GameController : MonoBehaviour
 
 	public bool testMe2;
 
-	public bool multTesting;
-
 	public int __________________;
 
 	public string levelType;
@@ -203,6 +201,8 @@ public class GameController : MonoBehaviour
 	public Font russianFont;
 
 	public Font polishFont;
+
+	public Font editundoFont;
 
 	public bool macVersion;
 
@@ -1990,15 +1990,7 @@ public class GameController : MonoBehaviour
 			component.isPlayer = playerNum;
 			if (!component.GetComponent<NetworkVisibilityPlayer>())
 			{
-				if (this.multTesting)
-				{
-					NetworkVisibilityPlayer networkVisibilityPlayer = component.gameObject.AddComponent<NetworkVisibilityPlayer>();
-					component.networkVisibilityPlayer = networkVisibilityPlayer;
-				}
-				else
-				{
-					component.updateNetworkVisibilityPlayer = true;
-				}
+				component.updateNetworkVisibilityPlayer = true;
 			}
 		}
 		else
@@ -3068,7 +3060,7 @@ public class GameController : MonoBehaviour
 	public void ChangeFont()
 	{
 		this.ChangeFontProtip();
-		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.fanTranslationsOn)
+		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.gameLanguage == "schinese" || this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.fanTranslationsOn)
 		{
 			this.changeFont = true;
 			Text[] array = this.mainGUI.transform.GetComponentsInChildren<Text>(true);
@@ -3169,6 +3161,13 @@ public class GameController : MonoBehaviour
 		if (this.sessionDataBig.gameLanguage == "russian")
 		{
 			myText.font = this.russianFont;
+		}
+		else if (this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.gameLanguage == "schinese")
+		{
+			if (this.consoleVersion)
+			{
+				myText.font = this.munroFont;
+			}
 		}
 		else if (this.sessionDataBig.usePolishCharacters)
 		{
@@ -4209,7 +4208,7 @@ public class GameController : MonoBehaviour
 	{
 		if (!this.consoleVersion)
 		{
-			if (isLocked)
+			if (isLocked && !this.debugControls)
 			{
 				Cursor.lockState = CursorLockMode.Confined;
 			}

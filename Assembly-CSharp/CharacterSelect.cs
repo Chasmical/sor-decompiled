@@ -3378,7 +3378,7 @@ public class CharacterSelect : MonoBehaviour
 				this.agent.agentHitboxScript.hasSetup = false;
 				this.agent.agentHitboxScript.StartSetup2();
 				this.agent.agentHitboxScript.prevDir = string.Empty;
-				if (!this.gc.serverPlayer && this.gc.levelFeeling == "Ooze")
+				if (!this.gc.serverPlayer && (this.gc.levelFeeling == "Ooze" || this.gc.levelFeeling == "HarmAtIntervals"))
 				{
 					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 					{
@@ -3648,7 +3648,7 @@ public class CharacterSelect : MonoBehaviour
 				this.instructionText3[playerNum].text = string.Empty;
 				this.instructionText4[playerNum].text = string.Empty;
 				Vector3 localPosition = this.instructionText1[playerNum].rectTransform.localPosition;
-				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(118f, 27.25f, localPosition.z);
+				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(90f, 27.25f, localPosition.z);
 				this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonA;
 				if (this.gc.switchVersion)
 				{
@@ -3678,7 +3678,7 @@ public class CharacterSelect : MonoBehaviour
 				this.instructionText3[playerNum].text = string.Empty;
 				this.instructionText4[playerNum].text = string.Empty;
 				Vector3 localPosition6 = this.instructionText1[playerNum].rectTransform.localPosition;
-				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(118f, 27.25f, localPosition6.z);
+				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(90f, 27.25f, localPosition6.z);
 				this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonA;
 				this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonB;
 				if (this.gc.switchVersion)

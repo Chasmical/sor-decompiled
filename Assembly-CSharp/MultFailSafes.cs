@@ -41,32 +41,14 @@ public class MultFailSafes : MonoBehaviour
 					Debug.Log("Doing Client RetryVerifyCheck Again: " + checkNum);
 					if (this.gc.sessionDataBig.usingSteam)
 					{
-						if (this.gc.multTesting)
+						try
 						{
-							try
-							{
-								myAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
-							}
-							catch
-							{
-								myAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
-							}
+							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
 						}
-						else
+						catch
 						{
-							try
-							{
-								myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
-							}
-							catch
-							{
-								myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
-							}
+							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
 						}
-					}
-					else if (this.gc.multTesting)
-					{
-						myAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
 					}
 					else
 					{

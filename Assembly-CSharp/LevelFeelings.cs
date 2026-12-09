@@ -560,13 +560,18 @@ public class LevelFeelings : MonoBehaviour
 			if (agent.isPlayer == 0)
 			{
 				bool flag = true;
-				if (this.gc.tileInfo.IsIndoors(agent.tr.position))
+				if (this.gc.tileInfo.IsIndoors(agent.tr.position, false))
 				{
 					flag = false;
 				}
 				if (removalType == "Lockdown" && agent.enforcer)
 				{
 					flag = false;
+				}
+				TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
+				if (tileData.floorMaterial == floorMaterialType.Pool || tileData.floorMaterial == floorMaterialType.CityParkFloor || tileData.floorMaterial3 == floorMaterialType.Pool || tileData.floorMaterial3 == floorMaterialType.CityParkFloor)
+				{
+					flag = true;
 				}
 				if (flag)
 				{
@@ -689,7 +694,7 @@ public class LevelFeelings : MonoBehaviour
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent = this.gc.agentList[i];
-						if (!this.gc.tileInfo.IsIndoors(agent.tr.position, false) && !agent.finishedLevel && !agent.reachedExit && !agent.objectAgent && !agent.ghost && (!agent.oma.hidden || agent.isPlayer != 0) && (!this.gc.mainGUI.questNotification.gameIsOver || !agent.disappeared) && (agent.isPlayer == 0 || agent.localPlayer))
+						if (!this.gc.tileInfo.IsIndoors(agent.tr.position, false) && !agent.finishedLevel && !agent.reachedExit && !agent.objectAgent && !agent.ghost && (!agent.oma.hidden || agent.isPlayer != 0) && (!this.gc.mainGUI.questNotification.gameIsOver || !agent.disappeared) && (agent.isPlayer == 0 || agent.localPlayer) && (this.gc.serverPlayer || agent.localPlayer))
 						{
 							agent.deathMethod = "RadiationBlast";
 							agent.deathKiller = "Nature";
@@ -1018,7 +1023,7 @@ public class LevelFeelings : MonoBehaviour
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (!agent.dead && !agent.ghost && !agent.disappeared && !agent.teleporting && !agent.finishedLevel && !agent.reachedExit && !agent.fellInHole && !agent.objectAgent && (!agent.oma.hidden || agent.isPlayer != 0))
+				if (!agent.dead && !agent.ghost && !agent.disappeared && !agent.teleporting && !agent.finishedLevel && !agent.reachedExit && !agent.fellInHole && !agent.fakeDead && !agent.objectAgent && (!agent.oma.hidden || agent.isPlayer != 0))
 				{
 					string text = string.Empty;
 					if (agent.isPlayer == 0)

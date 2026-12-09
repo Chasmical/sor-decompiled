@@ -596,7 +596,7 @@ public class MeleeHitbox : MonoBehaviour
 				}
 				else
 				{
-					this.myMelee.agent.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "ItemPickup", this.gc.nameDB.GetName("Empty", "Item"));
+					this.myMelee.agent.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "ItemPickup", "Empty", "Item");
 					if (this.myMelee.agent.isPlayer == 0)
 					{
 						this.myMelee.agent.SetStealingFromAgent(otherAgent);
@@ -1287,10 +1287,10 @@ public class MeleeHitbox : MonoBehaviour
 							InvItem invItem = agent4.inventory.FindItem(agent4.inventory.equippedWeapon.invItemName);
 							agent4.inventory.DestroyItem(invItem);
 							this.gc.spawnerMain.SpillItem(this.tr.position, invItem);
-							this.gc.spawnerMain.SpawnStatusText(agent4, "OutOfAmmo", invItem.invItemRealName);
+							this.gc.spawnerMain.SpawnStatusText(agent4, "OutOfAmmo", invItem.invItemName, "Item");
 							if (!this.gc.serverPlayer)
 							{
-								agent4.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.myMelee.agent.objectNetID);
+								agent4.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
 							}
 							agent4.statusEffects.CreateBuffText("DroppedWeapon");
 							agent4.dontPickUpWeapons = true;
@@ -1308,10 +1308,10 @@ public class MeleeHitbox : MonoBehaviour
 							InvItem invItem2 = this.myMelee.agent.inventory.FindItem(this.myMelee.agent.inventory.equippedWeapon.invItemName);
 							this.myMelee.agent.inventory.DestroyItem(invItem2);
 							this.gc.spawnerMain.SpillItem(this.tr.position, invItem2);
-							this.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "OutOfAmmo", invItem2.invItemRealName);
+							this.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "OutOfAmmo", invItem2.invItemName, "Item");
 							if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer != 0)
 							{
-								this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem2.invItemRealName, this.myMelee.agent.objectNetID);
+								this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem2.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
 							}
 							this.myMelee.agent.statusEffects.CreateBuffText("DroppedWeapon", this.myMelee.agent.objectNetID);
 							this.myMelee.agent.dontPickUpWeapons = true;

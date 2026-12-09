@@ -325,6 +325,20 @@ public class Danger : MonoBehaviour
 				}
 			}
 		}
+		for (int j = 0; j < this.colliderList.Count; j++)
+		{
+			try
+			{
+				Agent component = this.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
+				if (component != null)
+				{
+					component.SetTempDontMove(false);
+				}
+			}
+			catch
+			{
+			}
+		}
 		if (this.playfieldObject != null && this.playfieldObject.danger == this)
 		{
 			this.playfieldObject.danger = null;

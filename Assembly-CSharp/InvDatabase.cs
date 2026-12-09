@@ -689,9 +689,14 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.AddRandItem("1");
 			num++;
-			if (num2 == 0 && num < 3)
+			if ((num2 == 0 && num < 3) || this.agent.agentName == "Robot")
 			{
 				this.AddRandItem("2");
+				num++;
+			}
+			if (this.agent.agentName == "Robot")
+			{
+				this.AddRandItem("3");
 				num++;
 			}
 		}
@@ -1050,6 +1055,17 @@ public class InvDatabase : MonoBehaviour
 		else if (base.CompareTag("ObjectReal"))
 		{
 			text = this.objectReal.objectName + itemNum;
+			if (this.objectReal.objectName == "Refrigerator")
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent.agentName == "Cannibal" && agent.ownerID != 0 && agent.startingChunk == this.objectReal.startingChunk)
+					{
+						text = "RefrigeratorCannibal" + itemNum;
+					}
+				}
+			}
 		}
 		else if (base.CompareTag("SpecialInvDatabase"))
 		{
@@ -2951,10 +2967,10 @@ public class InvDatabase : MonoBehaviour
 				}
 			}
 			this.gc.audioHandler.Play(this.agent, "ArmorBreak");
-			this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfArmor", invItem.invItemRealName);
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfArmor", invItem.invItemName, "Item");
 			if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 			{
-				this.agent.objectMultPlayfield.SpawnStatusText("OutOfArmor", invItem.invItemRealName, this.agent.objectNetID);
+				this.agent.objectMultPlayfield.SpawnStatusText("OutOfArmor", invItem.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
 			}
 			if (armorType == "Normal")
 			{
@@ -2994,10 +3010,10 @@ public class InvDatabase : MonoBehaviour
 			{
 				invItem.invItemCount = 0;
 				this.gc.audioHandler.Play(this.agent, "MeleeWeaponBreak");
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemRealName);
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemName, "Item");
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
 				}
 				this.DestroyItem(invItem);
 				if (invItem.canFix)
@@ -3229,7 +3245,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (invItem.invItemName != "TossItem")
 			{
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemRealName);
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemName, "Item");
 				if (this.gc.serverPlayer && this.agent.arsonist && invItem.invItemName == "MolotovCocktail" && this.agent.isPlayer == 0)
 				{
 					if (this.agent.nonQuestObjectMarker != null)
@@ -3243,7 +3259,7 @@ public class InvDatabase : MonoBehaviour
 				}
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
 				}
 				this.SubtractFromItemCount(invItem, 1);
 				flag = true;
@@ -4579,12 +4595,12 @@ public class InvDatabase : MonoBehaviour
 			}
 			if (invItem2 != null)
 			{
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem2.invItemRealName);
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem2.invItemName, "Item");
 				invItem2.UseItem();
 			}
 			else if (invItem3 != null)
 			{
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem3.invItemRealName);
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem3.invItemName, "Item");
 				invItem3.UseItem();
 			}
 		}

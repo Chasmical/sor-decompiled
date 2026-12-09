@@ -4683,6 +4683,7 @@ public class LoadLevel : MonoBehaviour
 								myGuard.guardingMayor = true;
 								myGuard.modLeashes = 1;
 								myGuard.specialWalkSpeed = myAgent.speedMax;
+								myGuard.oma.mustBeGuilty = true;
 								for (int num42 = 0; num42 < this.gc.agentList.Count; num42++)
 								{
 									Agent agent4 = this.gc.agentList[num42];
@@ -4914,6 +4915,7 @@ public class LoadLevel : MonoBehaviour
 								agent11.relationships.SetupInterests();
 								agent11.guardingMayor = true;
 								agent11.modLeashes = 1;
+								agent11.oma.mustBeGuilty = true;
 								if (mayorLocation == "WalkingInOffice")
 								{
 									agent11.ownerID = 1;
@@ -4935,6 +4937,14 @@ public class LoadLevel : MonoBehaviour
 									agent11.modVigilant = 0;
 								}
 							}
+						}
+					}
+					for (int num52 = 0; num52 < this.gc.agentList.Count; num52++)
+					{
+						Agent agent12 = this.gc.agentList[num52];
+						if (agent12.startingChunkRealDescription == "MayorHouse" || agent12.startingChunkRealDescription == "MayorOffice")
+						{
+							agent12.oma.mustBeGuilty = true;
 						}
 					}
 				}
@@ -5159,8 +5169,8 @@ public class LoadLevel : MonoBehaviour
 										}
 									}
 								}
-								Agent agent12 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, text15);
-								agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								Agent agent13 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, text15);
+								agent13.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 								if (text15 == "UpperCruster")
 								{
 									if (this.gc.percentChance(20))
@@ -5170,31 +5180,31 @@ public class LoadLevel : MonoBehaviour
 										global::UnityEngine.Random.InitState(this.randomSeedNum + i23 + ++randomCount);
 										do
 										{
-											myLocation2 = this.gc.tileInfo.FindLocationNearLocation(agent12.tr.position, null, 0.32f, 1.28f, true, true);
+											myLocation2 = this.gc.tileInfo.FindLocationNearLocation(agent13.tr.position, null, 0.32f, 1.28f, true, true);
 											tries29++;
 										}
 										while (myLocation2 == Vector2.zero && tries29 < 300);
 										if (myLocation2 != Vector2.zero)
 										{
 											text15 = "Slave";
-											Agent agent13 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, text15);
-											agent13.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-											agent13.relationships.SetRelInitial(agent12, "Submissive");
-											agent12.relationships.SetRelInitial(agent13, "Aligned");
-											agent13.slaveOwners.Add(agent12);
+											Agent agent14 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, text15);
+											agent14.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+											agent14.relationships.SetRelInitial(agent13, "Submissive");
+											agent13.relationships.SetRelInitial(agent14, "Aligned");
+											agent14.slaveOwners.Add(agent13);
 											Agent.gangCount++;
-											agent12.gang = Agent.gangCount;
 											agent13.gang = Agent.gangCount;
-											agent13.modLeashes = 0;
-											agent12.gangMembers.Add(agent13);
-											agent13.gangMembers.Add(agent12);
-											agent13.SetDefaultGoal("WanderFar");
+											agent14.gang = Agent.gangCount;
+											agent14.modLeashes = 0;
+											agent13.gangMembers.Add(agent14);
+											agent14.gangMembers.Add(agent13);
+											agent14.SetDefaultGoal("WanderFar");
 										}
 									}
 								}
 								else if (text15 == "Thief" && this.gc.percentChance(50))
 								{
-									agent12.losCheckAtIntervals = true;
+									agent13.losCheckAtIntervals = true;
 								}
 							}
 							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
@@ -5263,20 +5273,20 @@ public class LoadLevel : MonoBehaviour
 										myGuard2.gang = Agent.gangCount;
 										myGuard2.modLeashes = 0;
 										myGuard2.modVigilant = 0;
-										for (int num52 = 0; num52 < this.gc.agentList.Count; num52++)
+										for (int num53 = 0; num53 < this.gc.agentList.Count; num53++)
 										{
-											Agent agent14 = this.gc.agentList[num52];
-											if (agent14.gang == myAgent2.gang)
+											Agent agent15 = this.gc.agentList[num53];
+											if (agent15.gang == myAgent2.gang)
 											{
-												myGuard2.relationships.SetRelInitial(agent14, "Aligned");
-												agent14.relationships.SetRelInitial(myGuard2, "Aligned");
-												if (!agent14.gangMembers.Contains(myGuard2))
+												myGuard2.relationships.SetRelInitial(agent15, "Aligned");
+												agent15.relationships.SetRelInitial(myGuard2, "Aligned");
+												if (!agent15.gangMembers.Contains(myGuard2))
 												{
-													agent14.gangMembers.Add(myGuard2);
+													agent15.gangMembers.Add(myGuard2);
 												}
-												if (!myGuard2.gangMembers.Contains(agent14))
+												if (!myGuard2.gangMembers.Contains(agent15))
 												{
-													myGuard2.gangMembers.Add(agent14);
+													myGuard2.gangMembers.Add(agent15);
 												}
 											}
 										}
@@ -5358,9 +5368,9 @@ public class LoadLevel : MonoBehaviour
 							do
 							{
 								myCopLocation2 = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
-								for (int num53 = 0; num53 < this.gc.agentList.Count; num53++)
+								for (int num54 = 0; num54 < this.gc.agentList.Count; num54++)
 								{
-									if (this.gc.agentList[num53].agentName == "CopBot" && Vector2.Distance(this.gc.agentList[num53].tr.position, myCopLocation2) < 14f)
+									if (this.gc.agentList[num54].agentName == "CopBot" && Vector2.Distance(this.gc.agentList[num54].tr.position, myCopLocation2) < 14f)
 									{
 										myCopLocation2 = Vector2.zero;
 									}
@@ -5449,18 +5459,18 @@ public class LoadLevel : MonoBehaviour
 							Agent.gangCount++;
 							int numAgents5 = global::UnityEngine.Random.Range(3, 5);
 							Vector2 gangLocation = Vector2.zero;
-							for (int num54 = 0; num54 < numAgents5; num54++)
+							for (int num55 = 0; num55 < numAgents5; num55++)
 							{
 								Vector2 vector13 = Vector2.zero;
-								int num55 = 0;
-								if (num54 == 0)
+								int num56 = 0;
+								if (num55 == 0)
 								{
 									do
 									{
 										vector13 = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
-										num55++;
+										num56++;
 									}
-									while ((vector13 == Vector2.zero || Vector2.Distance(vector13, this.gc.playerAgent.tr.position) < 20f) && num55 < 300);
+									while ((vector13 == Vector2.zero || Vector2.Distance(vector13, this.gc.playerAgent.tr.position) < 20f) && num56 < 300);
 									gangLocation = vector13;
 								}
 								else
@@ -5469,18 +5479,18 @@ public class LoadLevel : MonoBehaviour
 								}
 								if (vector13 != Vector2.zero)
 								{
-									Agent agent15 = this.gc.spawnerMain.SpawnAgent(vector13, null, gangType);
-									agent15.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-									agent15.gang = Agent.gangCount;
-									agent15.modLeashes = 0;
-									for (int num56 = 0; num56 < this.gc.agentList.Count; num56++)
+									Agent agent16 = this.gc.spawnerMain.SpawnAgent(vector13, null, gangType);
+									agent16.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent16.gang = Agent.gangCount;
+									agent16.modLeashes = 0;
+									for (int num57 = 0; num57 < this.gc.agentList.Count; num57++)
 									{
-										if (this.gc.agentList[num56].gang == agent15.gang)
+										if (this.gc.agentList[num57].gang == agent16.gang)
 										{
-											this.gc.agentList[num56].gangMembers.Add(agent15);
-											if (!agent15.gangMembers.Contains(this.gc.agentList[num56]))
+											this.gc.agentList[num57].gangMembers.Add(agent16);
+											if (!agent16.gangMembers.Contains(this.gc.agentList[num57]))
 											{
-												agent15.gangMembers.Add(this.gc.agentList[num56]);
+												agent16.gangMembers.Add(this.gc.agentList[num57]);
 											}
 										}
 									}
@@ -5508,18 +5518,18 @@ public class LoadLevel : MonoBehaviour
 							Agent.gangCount++;
 							int numAgents6 = global::UnityEngine.Random.Range(3, 5);
 							Vector2 mafiaGangLocation = Vector2.zero;
-							for (int num57 = 0; num57 < numAgents6; num57++)
+							for (int num58 = 0; num58 < numAgents6; num58++)
 							{
 								Vector2 vector14 = Vector2.zero;
-								int num58 = 0;
-								if (num57 == 0)
+								int num59 = 0;
+								if (num58 == 0)
 								{
 									do
 									{
 										vector14 = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
-										num58++;
+										num59++;
 									}
-									while ((vector14 == Vector2.zero || Vector2.Distance(vector14, this.gc.playerAgent.tr.position) < 20f) && num58 < 300);
+									while ((vector14 == Vector2.zero || Vector2.Distance(vector14, this.gc.playerAgent.tr.position) < 20f) && num59 < 300);
 									mafiaGangLocation = vector14;
 								}
 								else
@@ -5528,22 +5538,22 @@ public class LoadLevel : MonoBehaviour
 								}
 								if (vector14 != Vector2.zero)
 								{
-									Agent agent16 = this.gc.spawnerMain.SpawnAgent(vector14, null, "Mafia");
-									agent16.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-									agent16.gang = Agent.gangCount;
-									agent16.modLeashes = 0;
-									if (num57 == 0 && k3 == 0)
+									Agent agent17 = this.gc.spawnerMain.SpawnAgent(vector14, null, "Mafia");
+									agent17.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent17.gang = Agent.gangCount;
+									agent17.modLeashes = 0;
+									if (num58 == 0 && k3 == 0)
 									{
-										agent16.gangLeader = true;
+										agent17.gangLeader = true;
 									}
-									for (int num59 = 0; num59 < this.gc.agentList.Count; num59++)
+									for (int num60 = 0; num60 < this.gc.agentList.Count; num60++)
 									{
-										if (this.gc.agentList[num59].gang == agent16.gang)
+										if (this.gc.agentList[num60].gang == agent17.gang)
 										{
-											this.gc.agentList[num59].gangMembers.Add(agent16);
-											if (!agent16.gangMembers.Contains(this.gc.agentList[num59]))
+											this.gc.agentList[num60].gangMembers.Add(agent17);
+											if (!agent17.gangMembers.Contains(this.gc.agentList[num60]))
 											{
-												agent16.gangMembers.Add(this.gc.agentList[num59]);
+												agent17.gangMembers.Add(this.gc.agentList[num60]);
 											}
 										}
 									}
@@ -5610,12 +5620,12 @@ public class LoadLevel : MonoBehaviour
 								assassinGang.Add(myAgent6);
 								if (assassinGang.Count > 1)
 								{
-									for (int num60 = 0; num60 < assassinGang.Count; num60++)
+									for (int num61 = 0; num61 < assassinGang.Count; num61++)
 									{
-										if (assassinGang[num60] != myAgent6)
+										if (assassinGang[num61] != myAgent6)
 										{
-											myAgent6.relationships.SetRelInitial(assassinGang[num60], "Aligned");
-											assassinGang[num60].relationships.SetRelInitial(myAgent6, "Aligned");
+											myAgent6.relationships.SetRelInitial(assassinGang[num61], "Aligned");
+											assassinGang[num61].relationships.SetRelInitial(myAgent6, "Aligned");
 										}
 									}
 								}
@@ -5649,9 +5659,9 @@ public class LoadLevel : MonoBehaviour
 				global::UnityEngine.Random.InitState(this.randomSeedNum + i29);
 			}
 		}
-		for (int num61 = 0; num61 < this.levelChunks.Count; num61++)
+		for (int num62 = 0; num62 < this.levelChunks.Count; num62++)
 		{
-			this.levelChunks[num61].chunkPos = this.levelChunks[num61].transform.position;
+			this.levelChunks[num62].chunkPos = this.levelChunks[num62].transform.position;
 		}
 		if (!this.gc.serverPlayer)
 		{
@@ -5769,6 +5779,24 @@ public class LoadLevel : MonoBehaviour
 								if (this.gc.sessionData.agentName[num3] == "Gorilla" && agent.agentName == "Gorilla")
 								{
 									flag = false;
+									for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
+									{
+										Agent agent3 = this.gc.agentList[num4];
+										if (agent3.startingChunk == agent.startingChunk && agent3.prisoner == agent.prisoner && agent3.ownerID > 0 && agent != agent3)
+										{
+											if (agent.QuestInvolvementFull())
+											{
+												if (!agent3.QuestInvolvementFull())
+												{
+													removeList.Add(agent3);
+												}
+											}
+											else
+											{
+												removeList.Add(agent);
+											}
+										}
+									}
 								}
 							}
 							if (flag)
@@ -5794,12 +5822,12 @@ public class LoadLevel : MonoBehaviour
 			{
 				do
 				{
-					int num4 = 0;
-					if (num4 < removeList.Count)
+					int num5 = 0;
+					if (num5 < removeList.Count)
 					{
-						Agent agent3 = removeList[num4];
-						removeList.Remove(agent3);
-						agent3.DestroyMe();
+						Agent agent4 = removeList[num5];
+						removeList.Remove(agent4);
+						agent4.DestroyMe();
 					}
 				}
 				while (removeList.Count > 0);
@@ -5812,12 +5840,12 @@ public class LoadLevel : MonoBehaviour
 			for (int k = 0; k < this.gc.agentList.Count; k++)
 			{
 				Agent myAgent = this.gc.agentList[k];
-				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 				{
-					if (this.gc.agentList[num5] != this.gc.agentList[k])
+					if (this.gc.agentList[num6] != this.gc.agentList[k])
 					{
-						Agent agent4 = this.gc.agentList[num5];
-						myAgent.relationships.SetupRelationshipOriginal(agent4);
+						Agent agent5 = this.gc.agentList[num6];
+						myAgent.relationships.SetupRelationshipOriginal(agent5);
 					}
 				}
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
@@ -5832,13 +5860,13 @@ public class LoadLevel : MonoBehaviour
 				Agent myAgent2 = this.gc.agentList[l];
 				if (myAgent2.prisoner > 0)
 				{
-					for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+					for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 					{
-						Agent agent5 = this.gc.agentList[num6];
-						if (agent5 != myAgent2 && agent5.ownerID > 0 && agent5.startingChunk == myAgent2.startingChunk && agent5.relationships.GetRel(myAgent2) != "Aligned")
+						Agent agent6 = this.gc.agentList[num7];
+						if (agent6 != myAgent2 && agent6.ownerID > 0 && agent6.startingChunk == myAgent2.startingChunk && agent6.relationships.GetRel(myAgent2) != "Aligned")
 						{
-							agent5.relationships.SetRel(myAgent2, "Hateful");
-							agent5.relationships.SetRelHate(myAgent2, 5);
+							agent6.relationships.SetRel(myAgent2, "Hateful");
+							agent6.relationships.SetRelHate(myAgent2, 5);
 						}
 					}
 				}
@@ -5855,15 +5883,15 @@ public class LoadLevel : MonoBehaviour
 				{
 					try
 					{
-						Agent agent6 = this.gc.agentList[m];
-						if (agent6.isPlayer == 0 && agent6.questGiverQuest == null && agent6.questEnderQuest == null && agent6.rescueForQuest == null)
+						Agent agent7 = this.gc.agentList[m];
+						if (agent7.isPlayer == 0 && agent7.questGiverQuest == null && agent7.questEnderQuest == null && agent7.rescueForQuest == null)
 						{
-							for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+							for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
 							{
-								if (agent6.relationships.GetRel(this.gc.playerAgentList[num7]) != "Aligned" && agent6.relationships.GetRel(this.gc.playerAgentList[num7]) != "Loyal" && !agent6.zombified && !agent6.ghost)
+								if (agent7.relationships.GetRel(this.gc.playerAgentList[num8]) != "Aligned" && agent7.relationships.GetRel(this.gc.playerAgentList[num8]) != "Loyal" && !agent7.zombified && !agent7.ghost)
 								{
-									agent6.relationships.SetRel(this.gc.playerAgentList[num7], "Hateful");
-									agent6.relationships.SetRelHate(this.gc.playerAgentList[num7], 5);
+									agent7.relationships.SetRel(this.gc.playerAgentList[num8], "Hateful");
+									agent7.relationships.SetRelHate(this.gc.playerAgentList[num8], 5);
 								}
 							}
 						}
@@ -5894,10 +5922,10 @@ public class LoadLevel : MonoBehaviour
 			{
 				try
 				{
-					Agent agent7 = this.gc.agentList[n];
-					if (!agent7.brainUpdate.startedBrain)
+					Agent agent8 = this.gc.agentList[n];
+					if (!agent8.brainUpdate.startedBrain)
 					{
-						base.StartCoroutine(agent7.brainUpdate.StartBrain(this.totalAISpeedOffset));
+						base.StartCoroutine(agent8.brainUpdate.StartBrain(this.totalAISpeedOffset));
 					}
 				}
 				catch
@@ -5916,19 +5944,19 @@ public class LoadLevel : MonoBehaviour
 			{
 				try
 				{
-					Agent agent8 = this.gc.agentList[i2];
-					if (agent8.isPlayer == 0)
+					Agent agent9 = this.gc.agentList[i2];
+					if (agent9.isPlayer == 0)
 					{
-						if (agent8.prisoner == 0)
+						if (agent9.prisoner == 0)
 						{
-							agent8.inventory.FillAgent();
+							agent9.inventory.FillAgent();
 						}
-						if (!agent8.bountyHunter)
+						if (!agent9.bountyHunter)
 						{
-							agent8.inventory.ChooseWeapon();
+							agent9.inventory.ChooseWeapon();
 						}
-						agent8.inventory.ChooseArmor();
-						agent8.inventory.ChooseArmorHead();
+						agent9.inventory.ChooseArmor();
+						agent9.inventory.ChooseArmorHead();
 					}
 				}
 				catch
@@ -5947,28 +5975,28 @@ public class LoadLevel : MonoBehaviour
 			{
 				try
 				{
-					Agent agent9 = this.gc.agentList[i3];
-					if (agent9.rescueForQuest != null)
+					Agent agent10 = this.gc.agentList[i3];
+					if (agent10.rescueForQuest != null)
 					{
-						agent9.oma.mustBeInnocent = true;
+						agent10.oma.mustBeInnocent = true;
 					}
-					else if (agent9.killForQuest != null)
+					else if (agent10.killForQuest != null)
 					{
-						agent9.oma.mustBeGuilty = true;
-						if (agent9.agentName == "Slave")
+						agent10.oma.mustBeGuilty = true;
+						if (agent10.agentName == "Slave")
 						{
-							for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
+							for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 							{
-								if (this.gc.agentList[num8].startingChunk == agent9.startingChunk && agent9.startingChunk != 0)
+								if (this.gc.agentList[num9].startingChunk == agent10.startingChunk && agent10.startingChunk != 0)
 								{
-									this.gc.agentList[num8].oma.mustBeGuilty = true;
+									this.gc.agentList[num9].oma.mustBeGuilty = true;
 								}
 							}
 						}
 					}
-					else if (agent9.startingChunkReal != null && agent9.isPlayer == 0 && agent9.startingChunkReal.finalQuest != null && agent9.rescueForQuest == null && agent9.startingChunkReal.finalQuest.questType != string.Empty && ((agent9.agentName != "Slave" && agent9.startingChunkReal.finalQuest.ownerID == agent9.ownerID && agent9.startingChunkReal.finalQuest.ownerID != 0) || (agent9.startingChunkReal.finalQuest.ownerID == 255 && agent9.ownerID > 0)))
+					else if (agent10.startingChunkReal != null && agent10.isPlayer == 0 && agent10.startingChunkReal.finalQuest != null && agent10.rescueForQuest == null && agent10.startingChunkReal.finalQuest.questType != string.Empty && ((agent10.agentName != "Slave" && agent10.startingChunkReal.finalQuest.ownerID == agent10.ownerID && agent10.startingChunkReal.finalQuest.ownerID != 0) || (agent10.startingChunkReal.finalQuest.ownerID == 255 && agent10.ownerID > 0)))
 					{
-						agent9.oma.mustBeGuilty = true;
+						agent10.oma.mustBeGuilty = true;
 					}
 				}
 				catch
@@ -5988,22 +6016,22 @@ public class LoadLevel : MonoBehaviour
 			if (this.gc.challenges.Contains("ManyWerewolf"))
 			{
 				List<Agent> list = new List<Agent>();
-				for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+				for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 				{
-					Agent agent10 = this.gc.agentList[num9];
-					if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.usesNewHead && !agent10.zombified && !agent10.oma.hidden && !agent10.oma.secretWerewolf && !agent10.arsonist && agent10.agentName != "Vampire" && !agent10.QuestInvolvementFull())
+					Agent agent11 = this.gc.agentList[num10];
+					if (agent11.isPlayer == 0 && !agent11.dead && !agent11.objectAgent && !agent11.ghost && !agent11.inhuman && !agent11.usesNewHead && !agent11.zombified && !agent11.oma.hidden && !agent11.oma.secretWerewolf && !agent11.arsonist && agent11.agentName != "Vampire" && !agent11.QuestInvolvementFull())
 					{
-						list.Add(agent10);
+						list.Add(agent11);
 					}
 				}
-				for (int num10 = 0; num10 < 3; num10++)
+				for (int num11 = 0; num11 < 3; num11++)
 				{
 					if (list.Count > 0)
 					{
-						int num11 = global::UnityEngine.Random.Range(0, list.Count);
-						Agent agent11 = list[num11];
-						list.Remove(agent11);
-						agent11.oma.secretWerewolf = true;
+						int num12 = global::UnityEngine.Random.Range(0, list.Count);
+						Agent agent12 = list[num12];
+						list.Remove(agent12);
+						agent12.oma.secretWerewolf = true;
 					}
 				}
 			}
@@ -6805,9 +6833,9 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (this.gc.sessionData.filled[i])
 				{
-					Agent agent = null;
 					if (!this.gc.multiplayerMode)
 					{
+						Agent agent = null;
 						if (this.gc.sessionData.employerNum[i] == 1)
 						{
 							agent = this.gc.playerAgent;
@@ -6824,18 +6852,12 @@ public class LoadLevel : MonoBehaviour
 						{
 							agent = this.gc.playerAgent4;
 						}
+						base.StartCoroutine(this.SpawnEmployedAgent(agent, i));
 					}
 					else
 					{
-						for (int j = 0; j < this.gc.playerAgentList.Count; j++)
-						{
-							if (this.gc.sessionData.employerNum[i] == this.gc.playerAgentList[j].playerColor)
-							{
-								agent = this.gc.playerAgentList[j];
-							}
-						}
+						base.StartCoroutine(this.SpawnEmployedAgentMult(i));
 					}
-					base.StartCoroutine(this.SpawnEmployedAgent(agent, i));
 				}
 			}
 		}
@@ -6843,9 +6865,9 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (!this.gc.multiplayerMode)
 			{
-				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
-					Agent agent2 = this.gc.playerAgentList[k];
+					Agent agent2 = this.gc.playerAgentList[j];
 					int num = 0;
 					if (agent2.statusEffects.hasTrait("StartWithFollowers"))
 					{
@@ -6869,52 +6891,71 @@ public class LoadLevel : MonoBehaviour
 		}
 	}
 
-	public IEnumerator SpawnEmployedAgent(Agent employer, int i)
+	public IEnumerator SpawnEmployedAgentMult(int i)
 	{
-		if (this.gc.multiplayerMode && !employer.localPlayer && employer != null)
+		Agent employer = null;
+		do
 		{
-			while (!employer.readyToEnterLevel)
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 			{
-				yield return null;
-			}
-		}
-		if (employer != null)
-		{
-			Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(employer.tr.position, employer, 0.32f, 0.96f, true, false), employer, this.gc.sessionData.agentName[i], i);
-			agent.npcFromPreviousLevel = i;
-			agent.agentHitboxScript.StartCoroutine(agent.agentHitboxScript.SetupFeaturesLate());
-			agent.canGoBetweenLevels = true;
-			bool flag = false;
-			if (this.gc.sessionData.equippedArmorHead[i] != null && this.gc.sessionData.equippedArmorHead[i].invItemName == "SlaveHelmet")
-			{
-				agent.agentInteractions.GetSlave(agent, employer);
-				flag = true;
-				agent.mutinous = this.gc.sessionData.mutinous[i];
-				if (agent.mutinous)
+				if (this.gc.sessionData.employerNum[i] == this.gc.playerAgentList[j].playerColor)
 				{
-					agent.agentInteractions.MutinousTimer(agent);
+					employer = this.gc.playerAgentList[j];
 				}
 			}
-			if (!flag)
+			yield return null;
+		}
+		while (!this.gc.loadComplete && employer == null);
+		base.StartCoroutine(this.SpawnEmployedAgent(employer, i));
+		yield break;
+	}
+
+	public IEnumerator SpawnEmployedAgent(Agent employer, int i)
+	{
+		if (employer != null)
+		{
+			if (this.gc.multiplayerMode && !employer.localPlayer)
 			{
-				string agentName = agent.agentName;
+				while (!employer.readyToEnterLevel)
+				{
+					yield return null;
+				}
+			}
+			Agent employedAgent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(employer.tr.position, employer, 0.32f, 0.96f, true, false), employer, this.gc.sessionData.agentName[i], i);
+			employedAgent.npcFromPreviousLevel = i;
+			employedAgent.agentHitboxScript.StartCoroutine(employedAgent.agentHitboxScript.SetupFeaturesLate());
+			employedAgent.canGoBetweenLevels = true;
+			bool gotSlave = false;
+			if (this.gc.sessionData.equippedArmorHead[i] != null && this.gc.sessionData.equippedArmorHead[i].invItemName == "SlaveHelmet")
+			{
+				employedAgent.agentInteractions.GetSlave(employedAgent, employer);
+				gotSlave = true;
+				employedAgent.mutinous = this.gc.sessionData.mutinous[i];
+				if (employedAgent.mutinous)
+				{
+					employedAgent.agentInteractions.MutinousTimer(employedAgent);
+				}
+			}
+			if (!gotSlave)
+			{
+				string agentName = employedAgent.agentName;
 				if (agentName != null)
 				{
 					if (agentName == "Gorilla")
 					{
-						agent.agentInteractions.HireAsProtection(agent, employer);
-						goto IL_025E;
+						employedAgent.agentInteractions.HireAsProtection(employedAgent, employer);
+						goto IL_02B6;
 					}
 					if (agentName == "Slave")
 					{
-						agent.agentInteractions.GetSlave(agent, employer);
-						goto IL_025E;
+						employedAgent.agentInteractions.GetSlave(employedAgent, employer);
+						goto IL_02B6;
 					}
 				}
-				agent.agentInteractions.HireUnofficially(agent, employer);
+				employedAgent.agentInteractions.HireUnofficially(employedAgent, employer);
 			}
 		}
-		IL_025E:
+		IL_02B6:
 		yield break;
 	}
 
@@ -11018,12 +11059,12 @@ public class LoadLevel : MonoBehaviour
 		}
 		try
 		{
+			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
+			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
 			if (!this.gc.menuGUI.onMenu)
 			{
 				this.gc.menuGUI.OpenMainMenu();
 			}
-			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
-			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
 			this.gc.audioHandler.StopAllSounds();
 			this.gc.audioHandler.MusicStop();
 			this.gc.alienFX.ReturnToNormal();

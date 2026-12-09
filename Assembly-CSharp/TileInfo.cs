@@ -94,6 +94,8 @@ public class TileInfo : MonoBehaviour
 
 	public int oozeMinimapCount;
 
+	public bool settingDoorFirstTime;
+
 	public List<Vector2> wallSizes = new List<Vector2>();
 
 	public int origX;
@@ -101,6 +103,8 @@ public class TileInfo : MonoBehaviour
 	public int origY;
 
 	public bool endOfFrameBuild;
+
+	public bool endOfFrameBuild2;
 
 	public List<TileData> endOfFrameSetupTiles = new List<TileData>();
 
@@ -1243,11 +1247,14 @@ public class TileInfo : MonoBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
-		if (this.doorLightObstacles.Contains(x.ToString() + y.ToString()))
+		if (this.doorLightObstacles.Contains(x.ToString() + y.ToString()) && !this.settingDoorFirstTime)
 		{
 			return;
 		}
-		this.doorLightObstacles.Add(x.ToString() + y.ToString());
+		if (!this.settingDoorFirstTime)
+		{
+			this.doorLightObstacles.Add(x.ToString() + y.ToString());
+		}
 		int num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)(y + 1) * 0.64f), this.hitsAlloc);
 		for (int i = 0; i < num; i++)
 		{
@@ -1256,6 +1263,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
+		}
+		if (this.GetTileData(new Vector3((float)x * 0.64f, (float)(y + 1) * 0.64f, 0f)).wallMaterial != wallMaterialType.None)
+		{
+			flag = true;
 		}
 		num = Physics2D.OverlapPointNonAlloc(new Vector2((float)(x + 1) * 0.64f, (float)y * 0.64f), this.hitsAlloc);
 		for (int j = 0; j < num; j++)
@@ -1266,6 +1277,10 @@ public class TileInfo : MonoBehaviour
 				flag2 = true;
 			}
 		}
+		if (this.GetTileData(new Vector2((float)(x + 1) * 0.64f, (float)y * 0.64f)).wallMaterial != wallMaterialType.None)
+		{
+			flag2 = true;
+		}
 		num = Physics2D.OverlapPointNonAlloc(new Vector2((float)(x - 1) * 0.64f, (float)y * 0.64f), this.hitsAlloc);
 		for (int k = 0; k < num; k++)
 		{
@@ -1274,6 +1289,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag3 = true;
 			}
+		}
+		if (this.GetTileData(new Vector2((float)(x - 1) * 0.64f, (float)y * 0.64f)).wallMaterial != wallMaterialType.None)
+		{
+			flag3 = true;
 		}
 		if (flag && !flag2 && !flag3)
 		{
@@ -1287,7 +1306,7 @@ public class TileInfo : MonoBehaviour
 					{
 						SpriteRenderer component = collider2D4.transform.Find("LightObstacle").GetComponent<SpriteRenderer>();
 						component.sprite = this.LightObstacleNearDoor;
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - 0.16f, component.transform.position.z);
+						component.transform.localPosition = new Vector3(component.transform.localPosition.x, 0.4f, component.transform.localPosition.z);
 					}
 					catch
 					{
@@ -1477,7 +1496,7 @@ public class TileInfo : MonoBehaviour
 							tileData5.wallSize = wallSize3;
 							tileData5.wallOffset = wallOffset3;
 							this.SetWallNearFrontY2(x, y);
-							if (!this.gc.loadComplete)
+							if (!this.gc.loadComplete || this.settingDoorFirstTime)
 							{
 								this.DetermineDoorLightObstacle(x, y);
 							}
@@ -1998,6 +2017,11 @@ public class TileInfo : MonoBehaviour
 				this.endOfFrameBuild = true;
 				base.StartCoroutine(this.BuildAtEndOfFrame(x, y));
 			}
+			if (!this.endOfFrameBuild2)
+			{
+				this.endOfFrameBuild2 = true;
+				base.StartCoroutine(this.BuildAtEndOfFrame2(x, y));
+			}
 		}
 		this.SetupWallTile(x + 1, y, true);
 		this.SetupWallTile(x - 1, y, true);
@@ -2051,19 +2075,28 @@ public class TileInfo : MonoBehaviour
 			this.BuildWallObject(this.endOfFrameSetupTiles[i]);
 		}
 		this.endOfFrameSetupTiles.Clear();
+		this.endOfFrameBuild = false;
+		yield break;
+	}
+
+	private IEnumerator BuildAtEndOfFrame2(int x, int y)
+	{
+		yield return null;
+		yield return null;
+		yield return new WaitForEndOfFrame();
 		this.tilemapWalls.Build();
 		this.tilemapWallTops.Build();
 		this.tilemapShadows.Build();
 		if (this.minimapUpdates.Count > 0)
 		{
-			for (int j = 0; j < this.minimapUpdates.Count; j++)
+			for (int i = 0; i < this.minimapUpdates.Count; i++)
 			{
-				this.gc.minimap.UpdateMiniMapTileLight((int)this.minimapUpdates[j].x, (int)this.minimapUpdates[j].y);
+				this.gc.minimap.UpdateMiniMapTileLight((int)this.minimapUpdates[i].x, (int)this.minimapUpdates[i].y);
 			}
 			this.gc.minimap.ApplyMinimapTexture();
 			this.minimapUpdates.Clear();
 		}
-		this.endOfFrameBuild = false;
+		this.endOfFrameBuild2 = false;
 		yield break;
 	}
 

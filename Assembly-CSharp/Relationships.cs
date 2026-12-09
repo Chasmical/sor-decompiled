@@ -3106,6 +3106,29 @@ public class Relationships : MonoBehaviour
 		return flag;
 	}
 
+	public void HurtFriendCheck2(Agent battlingAgent)
+	{
+		List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+		if (!battlingAgent.ghost && !battlingAgent.invisible && (battlingAgent.challengedToFightAgentID != this.agent.UID || battlingAgent.challengedToFight != 2) && (this.agent.challengedToFightAgentID != battlingAgent.UID || this.agent.challengedToFight != 2))
+		{
+			for (int i = 0; i < activeBrainAgentList.Count; i++)
+			{
+				Agent agent = activeBrainAgentList[i];
+				if (!agent.agentActive || agent.mostRecentGoalCode == goalType.NoiseReact)
+				{
+					relStatus relCode = agent.relationships.GetRelCode(this.agent);
+					relStatus relCode2 = agent.relationships.GetRelCode(battlingAgent);
+					if (((relCode == relStatus.Aligned && relCode2 != relStatus.Aligned) || (relCode == relStatus.Loyal && relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal)) && Vector2.Distance(agent.curPosition, battlingAgent.curPosition) <= agent.LOSRange / battlingAgent.hardToSeeFromDistance && agent.movement.HasLOSObject360(battlingAgent))
+					{
+						agent.relationships.SetRel(battlingAgent, "Hateful");
+						agent.relationships.SetRelHate(battlingAgent, 5);
+						agent.movement.RotateToPosition(battlingAgent.curPosLateUpdate);
+					}
+				}
+			}
+		}
+	}
+
 	public float AssessBattle(Agent otherAgent, int teamSize, int otherTeamSize, float dist, float relHate, Relationship rel)
 	{
 		float num = this.agent.health * 2f;

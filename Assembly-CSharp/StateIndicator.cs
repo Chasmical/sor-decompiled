@@ -55,6 +55,8 @@ public class StateIndicator : MonoBehaviour
 
 	public GameObject dizzyStars2;
 
+	public bool useDizzyStars;
+
 	public bool fakeActive;
 
 	public bool previouslyOnCamera;
@@ -194,6 +196,7 @@ public class StateIndicator : MonoBehaviour
 				return;
 			}
 		}
+		this.useDizzyStars = false;
 		switch (myAnim)
 		{
 		case "NoAnim":
@@ -248,6 +251,7 @@ public class StateIndicator : MonoBehaviour
 			this.animator.Play("SleepZAnim", -1, 0f);
 			break;
 		case "DizzyStars":
+			this.useDizzyStars = true;
 			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
@@ -260,8 +264,10 @@ public class StateIndicator : MonoBehaviour
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
 			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
+			this.image.enabled = true;
 			break;
 		case "DizzyStarsHigh":
+			this.useDizzyStars = true;
 			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
@@ -274,8 +280,10 @@ public class StateIndicator : MonoBehaviour
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
 			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
+			this.image.enabled = true;
 			break;
 		case "DizzyBStars":
+			this.useDizzyStars = true;
 			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
@@ -288,8 +296,10 @@ public class StateIndicator : MonoBehaviour
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
 			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
+			this.image.enabled = true;
 			break;
 		case "DizzyBStarsHigh":
+			this.useDizzyStars = true;
 			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
@@ -302,6 +312,7 @@ public class StateIndicator : MonoBehaviour
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
 			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
+			this.image.enabled = true;
 			break;
 		case "WerewolfAwareness":
 			this.image.sprite = this.werewolfAwarenessSpr;
@@ -373,7 +384,7 @@ public class StateIndicator : MonoBehaviour
 		{
 			return;
 		}
-		if (this.playfieldObject.onCamera)
+		if (this.playfieldObject.onCamera || this.useDizzyStars)
 		{
 			if (!this.previouslyOnCamera)
 			{

@@ -1043,7 +1043,7 @@ public class QuestMarker : NetworkBehaviour
 				if (this.myObject.playfieldObjectType == "Agent")
 				{
 					Agent playfieldObjectAgent2 = this.myObject.playfieldObjectAgent;
-					if (playfieldObjectAgent2.dead && !playfieldObjectAgent2.teleporting && !playfieldObjectAgent2.resurrect)
+					if (playfieldObjectAgent2.dead && !playfieldObjectAgent2.teleporting && (!playfieldObjectAgent2.statusEffects.hasStatusEffect("Resurrection") || playfieldObjectAgent2.zombified))
 					{
 						this.gc.playerAgent.objectMult.CheckForQuestMarkerTransition(this.quest);
 						global::UnityEngine.Object.Destroy(base.gameObject);

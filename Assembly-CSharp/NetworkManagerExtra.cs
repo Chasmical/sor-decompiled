@@ -445,6 +445,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					yield return new WaitForSeconds(1f);
 				}
 			}
+			this.gc.findFloorName();
 			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
 				this.SetLobbyData("levelName", this.gc.floorNameNum);

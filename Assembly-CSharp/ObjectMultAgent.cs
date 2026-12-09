@@ -5,6 +5,7 @@ using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
 
+[NetworkSettings(channel = 0, sendInterval = 0.1f)]
 public class ObjectMultAgent : ObjectMult
 {
 	public Agent netAgent;
@@ -44,6 +45,8 @@ public class ObjectMultAgent : ObjectMult
 	public static List<NetworkConnection> primaryObserversList = new List<NetworkConnection>();
 
 	public bool primaryObserversListDirty;
+
+	public NetworkConnection prevConnectionToClient;
 
 	private bool checkingBadConnectionAgain;
 
@@ -161,8 +164,6 @@ public class ObjectMultAgent : ObjectMult
 
 	public int _sittingDir;
 
-	public int _bigQuestObjectCount;
-
 	public int _continues;
 
 	public int _syncAngle;
@@ -258,6 +259,14 @@ public class ObjectMultAgent : ObjectMult
 		base.Awake();
 		this.netAgent = base.GetComponent<Agent>();
 		this.doRefresh = true;
+	}
+
+	public override void OnStartLocalPlayer()
+	{
+		if (!this.agent.startedLocalPlayer)
+		{
+			this.OnStartLocalPlayer2();
+		}
 	}
 
 	public void OnStartLocalPlayer2()
@@ -459,16 +468,6 @@ public class ObjectMultAgent : ObjectMult
 		yield break;
 	}
 
-	public override bool OnRebuildObservers(HashSet<NetworkConnection> observers, bool initial)
-	{
-		return base.DoRebuildObservers(observers, initial);
-	}
-
-	public override bool OnCheckObserver(NetworkConnection newObserver)
-	{
-		return base.DoCheckObserver(newObserver);
-	}
-
 	public void RefreshAll()
 	{
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -485,6 +484,11 @@ public class ObjectMultAgent : ObjectMult
 		}
 		if (Time.time * 1000f - this.visUpdateTime > this.visUpdateInterval)
 		{
+			if (base.connectionToClient != this.prevConnectionToClient)
+			{
+				this.RefreshAll();
+				this.prevConnectionToClient = base.connectionToClient;
+			}
 			if ((!(this.netAgent == this.gc.playerAgent) || !(this.netAgent == base.GetComponent<Agent>())) && this.netAgent.readyForObjects && this.doRefresh)
 			{
 				this.doRefresh = false;
@@ -596,89 +600,10 @@ public class ObjectMultAgent : ObjectMult
 				this.currentItems = list5;
 				this.currentItemIDs.Clear();
 				this.currentItemIDs = list6;
-				this.RebuildChangedObjects();
+				base.StartCoroutine("RebuildChangedObjectsOverTime");
 			}
 			try
 			{
-				if (this.netAgent.networkIdentity.observers.Count > 0)
-				{
-					ObjectMultPlayfield objectMultPlayfield7 = this.netAgent.objectMultPlayfield;
-					foreach (NetworkConnection networkConnection in this.netAgent.networkIdentity.observers)
-					{
-						if (!ObjectMultAgent.primaryObserversList.Contains(networkConnection))
-						{
-							ObjectMultAgent.primaryObserversList.Add(networkConnection);
-							this.doRebuildPlayerAgents = true;
-						}
-						if (networkConnection.playerControllers == null)
-						{
-							Debug.Log("NetConnection Null");
-							base.StartCoroutine(this.CheckBadConnectionAgain(objectMultPlayfield7, networkConnection));
-							ObjectMultAgent.primaryObserversList.Remove(networkConnection);
-							this.doRebuildPlayerAgents = true;
-						}
-						else
-						{
-							bool flag = false;
-							if (networkConnection.playerControllers != null && networkConnection.playerControllers.Count == 0)
-							{
-								flag = true;
-							}
-							if (!flag && networkConnection.clientOwnedObjects != null && networkConnection.clientOwnedObjects.Count == 0)
-							{
-								flag = true;
-							}
-							if (flag)
-							{
-								Debug.Log("PlayerController 0 on Connection");
-								base.StartCoroutine(this.CheckBadConnectionAgain(objectMultPlayfield7, networkConnection));
-							}
-						}
-					}
-					if (this.doRebuildPlayerAgents)
-					{
-						Debug.Log(string.Concat(new object[]
-						{
-							"RebuildPlayerAgent ",
-							base.name,
-							" - ",
-							ObjectMultAgent.primaryObserversList.Count
-						}));
-						for (int num4 = 0; num4 < ObjectMultAgent.primaryObserversList.Count; num4++)
-						{
-							objectMultPlayfield7.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
-							for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
-							{
-								if (this.gc.agentList[num5] != null && !this.gc.agentList[num5].objectAgent && !this.gc.agentList[num5].objectMultPlayfield.playersObserving.Contains(ObjectMultAgent.primaryObserversList[num4]))
-								{
-									this.gc.agentList[num5].objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
-								}
-							}
-							for (int num6 = 0; num6 < this.gc.objectRealListWithDestroyed.Count; num6++)
-							{
-								if (this.gc.objectRealListWithDestroyed[num6] != null && !this.gc.objectRealListWithDestroyed[num6].objectMultPlayfield.playersObserving.Contains(ObjectMultAgent.primaryObserversList[num4]))
-								{
-									this.gc.objectRealListWithDestroyed[num6].objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
-								}
-							}
-							for (int num7 = 0; num7 < this.gc.itemList.Count; num7++)
-							{
-								if (this.gc.itemList[num7] != null && !this.gc.itemList[num7].objectMultPlayfield.playersObserving.Contains(ObjectMultAgent.primaryObserversList[num4]))
-								{
-									this.gc.itemList[num7].objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
-								}
-							}
-						}
-						for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
-						{
-							this.gc.playerAgentList[num8].objectMultAgent.primaryObserversListDirty = true;
-						}
-						objectMultPlayfield7.networkIdentity.RebuildObservers(false);
-					}
-					this.doRebuildPlayerAgents = false;
-					objectMultPlayfield7.playersObserving.Clear();
-					this.primaryObserversListDirty = false;
-				}
 			}
 			catch
 			{
@@ -731,6 +656,39 @@ public class ObjectMultAgent : ObjectMult
 			objectMultPlayfield.networkIdentity.RebuildObservers(false);
 		}
 		this.changedObjects.Clear();
+	}
+
+	private IEnumerator RebuildChangedObjectsOverTime()
+	{
+		int batchSize = 10;
+		bool isEndOfList = false;
+		if (!this.gc.consoleVersion)
+		{
+			batchSize = 50;
+		}
+		while (this.changedObjects.Count > 0)
+		{
+			Debug.Log("RebuildChangedObjectsOverTime count = " + this.changedObjects.Count);
+			for (int i = 0; i < batchSize; i++)
+			{
+				if (i >= this.changedObjects.Count)
+				{
+					isEndOfList = true;
+					break;
+				}
+				this.changedObjects[i].networkIdentity.RebuildObservers(false);
+			}
+			if (isEndOfList)
+			{
+				this.changedObjects.Clear();
+			}
+			else
+			{
+				this.changedObjects.RemoveRange(0, batchSize);
+			}
+			yield return new WaitForSeconds(0.1f);
+		}
+		yield break;
 	}
 
 	public void HasEntered(Collider2D col)
@@ -2470,20 +2428,6 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkintsPack = (this.intsPack & 18446744073709551360UL) | (ulong)((long)value);
 			this._sittingDir = value;
-		}
-	}
-
-	public int bigQuestObjectCount
-	{
-		get
-		{
-			this._bigQuestObjectCount = (int)((this.intsPack >> 8) & 255UL);
-			return (int)((this.intsPack >> 8) & 255UL);
-		}
-		set
-		{
-			base.NetworkintsPack = (this.intsPack & 18446744073709486335UL) | (ulong)((ulong)((long)value) << 8);
-			this._bigQuestObjectCount = value;
 		}
 	}
 

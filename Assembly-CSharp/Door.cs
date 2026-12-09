@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Light2D;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Door : ObjectReal
 {
@@ -810,6 +809,7 @@ public class Door : ObjectReal
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Door;
 		this.gc.tileInfo.DestroyDoorAloneShadows(tileData.posX, tileData.posY);
+		this.gc.tileInfo.settingDoorFirstTime = true;
 		if (!base.destroyed)
 		{
 			this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, this.open);
@@ -818,6 +818,7 @@ public class Door : ObjectReal
 		{
 			this.gc.tileInfo.DestroyWallTileAtPosition(this.tr.position.x, this.tr.position.y, false, null);
 		}
+		this.gc.tileInfo.settingDoorFirstTime = false;
 		yield break;
 	}
 
@@ -1915,6 +1916,10 @@ public class Door : ObjectReal
 					flag = true;
 				}
 			}
+			if (base.startingChunkRealDescription == "MusicHall" || base.startingChunkRealDescription == "DanceClub" || base.startingChunkRealDescription == "Bar")
+			{
+				flag = true;
+			}
 			if (!flag)
 			{
 				this.gc.spawnerMain.SpawnNoise(this.doorHelper.tr.position, 2f, this.doorHelper, "DoorHelper", this.interactingAgent);
@@ -2366,7 +2371,7 @@ public class Door : ObjectReal
 			if (this.placedDetonatorInitial == 1)
 			{
 				this.timer = 1f;
-				this.gc.spawnerMain.SpawnStatusText(this, "Canceled", this.gc.nameDB.GetName("Failed", "Interface"));
+				this.gc.spawnerMain.SpawnStatusText(this, "Canceled", "Failed", "Interface");
 			}
 			else
 			{
@@ -2692,21 +2697,5 @@ public class Door : ObjectReal
 				Door.freerAgent.freedAgents.Clear();
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

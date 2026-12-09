@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
+[NetworkSettings(channel = 3, sendInterval = 0.1f)]
 public class ObjectMultObject : ObjectMultPlayfield
 {
 	[SyncVar]
@@ -167,6 +168,9 @@ public class ObjectMultObject : ObjectMultPlayfield
 
 	private void OnEnable()
 	{
+		this.ora.stringList.Clear();
+		this.ora.intList.Clear();
+		this.ora.floatList.Clear();
 		for (int i = 0; i < 5; i++)
 		{
 			this.ora.stringList.Add(string.Empty);
@@ -1253,6 +1257,11 @@ public class ObjectMultObject : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcSayDialogueObject");
 	}
 
+	public override int GetNetworkChannel()
+	{
+		return 3;
+	}
+
 	static ObjectMultObject()
 	{
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultObject), ObjectMultObject.kRpcRpcDestroyLightReal, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeRpcRpcDestroyLightReal));
@@ -1272,7 +1281,7 @@ public class ObjectMultObject : ObjectMultPlayfield
 		NetworkBehaviour.RegisterSyncListDelegate(typeof(ObjectMultObject), ObjectMultObject.kListintList, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeSyncListintList));
 		ObjectMultObject.kListfloatList = -1231095542;
 		NetworkBehaviour.RegisterSyncListDelegate(typeof(ObjectMultObject), ObjectMultObject.kListfloatList, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeSyncListfloatList));
-		NetworkCRC.RegisterBehaviour("ObjectMultObject", 0);
+		NetworkCRC.RegisterBehaviour("ObjectMultObject", 3);
 	}
 
 	private new void Awake()

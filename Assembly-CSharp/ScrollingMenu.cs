@@ -1262,6 +1262,7 @@ public class ScrollingMenu : MonoBehaviour
 				if (this.agent.specialAbility != string.Empty && this.agent.specialAbility != null && !this.gc.challenges.Contains("NewCharacterEveryLevel"))
 				{
 					string specialAbility = this.agent.specialAbility;
+					bool flag2 = false;
 					List<Unlock> list2 = new List<Unlock>();
 					do
 					{
@@ -1273,6 +1274,7 @@ public class ScrollingMenu : MonoBehaviour
 							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num5 && unlock2.specialAbilities[0] == specialAbility)
 							{
 								list2.Add(unlock2);
+								flag2 = true;
 							}
 							if (unlock2.leadingTraits.Count > 0 && unlock2.cost3 == num5)
 							{
@@ -1282,6 +1284,7 @@ public class ScrollingMenu : MonoBehaviour
 									if (this.agent.statusEffects.hasTrait(text3))
 									{
 										list2.Add(unlock2);
+										flag2 = true;
 									}
 								}
 							}
@@ -1289,6 +1292,7 @@ public class ScrollingMenu : MonoBehaviour
 						num2++;
 					}
 					while (num2 < 2 && list2.Count == 0);
+					bool flag3 = false;
 					if (list2.Count == 0 && this.gc.percentChance(33))
 					{
 						num2 = 0;
@@ -1312,6 +1316,7 @@ public class ScrollingMenu : MonoBehaviour
 									if (unlock4 != null && this.TraitOK(unlock4))
 									{
 										list2.Add(unlock4);
+										flag3 = true;
 									}
 								}
 							}
@@ -1320,6 +1325,7 @@ public class ScrollingMenu : MonoBehaviour
 						while (num2 < 500 && list2.Count == 0);
 					}
 					string text4 = string.Empty;
+					bool flag4 = false;
 					if (list.Count > 0)
 					{
 						text4 = list[global::UnityEngine.Random.Range(0, list.Count)];
@@ -1331,6 +1337,7 @@ public class ScrollingMenu : MonoBehaviour
 								if (unlock5.unlockName == text4)
 								{
 									list2.Add(unlock5);
+									flag4 = true;
 									break;
 								}
 							}
@@ -1362,7 +1369,7 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list2.Count == 0);
 					}
-					if (list2.Count < 3)
+					if (list2.Count < 3 && !flag4 && !flag2 && !flag3)
 					{
 						do
 						{
@@ -1452,6 +1459,7 @@ public class ScrollingMenu : MonoBehaviour
 				else
 				{
 					List<Unlock> list3 = new List<Unlock>();
+					bool flag5 = false;
 					if (this.gc.percentChance(33))
 					{
 						num2 = 0;
@@ -1475,6 +1483,7 @@ public class ScrollingMenu : MonoBehaviour
 									if (unlock11 != null && this.TraitOK(unlock11))
 									{
 										list3.Add(unlock11);
+										flag5 = true;
 									}
 								}
 							}
@@ -1483,6 +1492,7 @@ public class ScrollingMenu : MonoBehaviour
 						while (num2 < 500 && list3.Count == 0);
 					}
 					string text5 = string.Empty;
+					bool flag6 = false;
 					if (list.Count > 0)
 					{
 						text5 = list[global::UnityEngine.Random.Range(0, list.Count)];
@@ -1494,6 +1504,7 @@ public class ScrollingMenu : MonoBehaviour
 								if (unlock12.unlockName == text5)
 								{
 									list3.Add(unlock12);
+									flag6 = true;
 									break;
 								}
 							}
@@ -1524,7 +1535,7 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list3.Count == 0);
 					}
-					if (list3.Count < 3)
+					if (list3.Count < 3 && !flag6 && !flag5)
 					{
 						do
 						{
@@ -1859,7 +1870,7 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			else
 			{
-				bool flag2 = false;
+				bool flag7 = false;
 				if (this.gc.sessionDataBig.newTraitQueue.Count > 0)
 				{
 					int num23 = 0;
@@ -1875,7 +1886,7 @@ public class ScrollingMenu : MonoBehaviour
 							}
 							unlock = unlock26;
 							this.gc.sessionDataBig.newTraitQueue.RemoveAt(num23);
-							flag2 = true;
+							flag7 = true;
 							break;
 						}
 						else
@@ -1886,7 +1897,7 @@ public class ScrollingMenu : MonoBehaviour
 					if (unlock != null && !this.TraitOK(unlock))
 					{
 						unlock = null;
-						flag2 = false;
+						flag7 = false;
 					}
 					if (unlock != null)
 					{
@@ -1897,7 +1908,7 @@ public class ScrollingMenu : MonoBehaviour
 						Debug.Log("7: Trait null " + num5);
 					}
 				}
-				if (!flag2)
+				if (!flag7)
 				{
 					do
 					{
@@ -2951,25 +2962,27 @@ public class ScrollingMenu : MonoBehaviour
 					if (myButton.scrollingButtonType == "EnduranceTrait")
 					{
 						this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Endurance", "Interface") + " +1");
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
 					}
 					else if (myButton.scrollingButtonType == "SpeedTrait")
 					{
 						this.agent.SetSpeed(this.agent.speedStatMod + 1);
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Speed", "Interface") + " +1");
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
 					}
 					else if (myButton.scrollingButtonType == "StrengthTrait")
 					{
 						this.agent.SetStrength(this.agent.strengthStatMod + 1);
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Strength", "Interface") + " +1");
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
 					}
 					else if (myButton.scrollingButtonType == "AccuracyTrait")
 					{
 						this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Accuracy", "Interface") + " +1");
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
 					}
 					else
 					{
+						string text2 = myButton.scrollingButtonType.Replace("2", string.Empty);
+						this.gc.playerAgent.statusEffects.RemoveTrait(text2);
 						this.gc.playerAgent.statusEffects.AddTrait(myButton.scrollingButtonType);
 					}
 					this.agent.addedEndLevelTrait = true;
@@ -3019,25 +3032,27 @@ public class ScrollingMenu : MonoBehaviour
 							if (myButton.scrollingButtonType == "EnduranceTrait")
 							{
 								this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
-								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Endurance", "Interface") + " +1");
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
 							}
 							else if (myButton.scrollingButtonType == "SpeedTrait")
 							{
 								this.agent.SetSpeed(this.agent.speedStatMod + 1);
-								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Speed", "Interface") + " +1");
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
 							}
 							else if (myButton.scrollingButtonType == "StrengthTrait")
 							{
 								this.agent.SetStrength(this.agent.strengthStatMod + 1);
-								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Strength", "Interface") + " +1");
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
 							}
 							else if (myButton.scrollingButtonType == "AccuracyTrait")
 							{
 								this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
-								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Accuracy", "Interface") + " +1");
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
 							}
 							else
 							{
+								string text3 = myButton.scrollingButtonType.Replace("2", string.Empty);
+								this.gc.playerAgent.statusEffects.RemoveTrait(text3);
 								agent.statusEffects.AddTrait(myButton.scrollingButtonType);
 							}
 							agent.addedEndLevelTrait = true;

@@ -37,10 +37,6 @@ public class Clock : MonoBehaviour
 		this.clockText = base.transform.GetChild(0).GetComponent<Text>();
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.tr = base.transform;
-		if (!this.startFindServerAgent)
-		{
-			base.StartCoroutine(this.FindServerAgent());
-		}
 	}
 
 	private IEnumerator FindServerAgent()
@@ -50,24 +46,29 @@ public class Clock : MonoBehaviour
 		{
 			yield return null;
 		}
-		if (!this.gc.serverPlayer)
+		do
 		{
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			if (!this.gc.serverPlayer)
 			{
-				if (this.gc.playerAgentList[i].playerColor == 1)
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					this.serverAgent = this.gc.playerAgentList[i];
-					break;
+					if (this.gc.playerAgentList[i].playerColor == 1)
+					{
+						this.serverAgent = this.gc.playerAgentList[i];
+						break;
+					}
 				}
 			}
+			yield return null;
 		}
+		while (this.serverAgent == null);
 		this.startFindServerAgent = false;
 		yield break;
 	}
 
 	public void StartClock()
 	{
-		if (this.serverAgent == null && !this.gc.serverPlayer && !this.startFindServerAgent)
+		if (this.serverAgent == null && !this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.FindServerAgent());
 		}
@@ -194,7 +195,7 @@ public class Clock : MonoBehaviour
 		yield return new WaitForSeconds(0.3f);
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			this.gc.spawnerMain.SpawnStatusText(this.gc.playerAgentList[i], "SkillPointsUp", this.gc.nameDB.GetName("Time", "Interface") + " +" + numSeconds);
+			this.gc.spawnerMain.SpawnStatusText(this.gc.playerAgentList[i], "SkillPointsUp", numSeconds.ToString(), "AddMoreTime", string.Empty);
 		}
 		yield break;
 	}

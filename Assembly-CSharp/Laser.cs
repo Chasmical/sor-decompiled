@@ -253,7 +253,6 @@ public class Laser : ObjectReal
 	{
 		if (!this.tripLaserWaiting)
 		{
-			base.StartCoroutine(this.TripLaserWait());
 			this.TripLaser(other);
 		}
 	}
@@ -284,6 +283,7 @@ public class Laser : ObjectReal
 	{
 		if (other.CompareTag("Agent"))
 		{
+			base.StartCoroutine(this.TripLaserWait());
 			Agent component = other.GetComponent<Agent>();
 			if (this.gc.multiplayerMode)
 			{
@@ -303,6 +303,7 @@ public class Laser : ObjectReal
 		}
 		else if (other.CompareTag("Item"))
 		{
+			base.StartCoroutine(this.TripLaserWait());
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 			{
 				return;
@@ -315,6 +316,7 @@ public class Laser : ObjectReal
 		}
 		else if (other.CompareTag("MeleeHitbox"))
 		{
+			base.StartCoroutine(this.TripLaserWait());
 			Agent agent = other.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
 			if (this.gc.multiplayerMode)
 			{
@@ -332,21 +334,5 @@ public class Laser : ObjectReal
 				this.laserEmitter.TripLaser(agent, false);
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

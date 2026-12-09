@@ -7,7 +7,7 @@ public class ObjectMultExtraVars : ObjectMultExtra
 	{
 		this.oma.NetworkgameCode = string.Empty;
 		this.oma.levelTheme = -1;
-		this.oma.bigQuestObjectCount = 0;
+		this.oma.NetworkbigQuestObjectCount = 0;
 		this.oma.bigQuestObjectCountTotal = 0;
 		this.oma.NetworkbigQuestTarget1 = string.Empty;
 		this.oma.NetworkbigQuestTarget2 = string.Empty;

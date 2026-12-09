@@ -31,6 +31,8 @@ public class StatusEffects : MonoBehaviour
 
 	public bool hadSuperSpecialAbilityPossess;
 
+	public GameObject electrocutionParticles;
+
 	public bool dontDoBloodExplosion;
 
 	public bool slaveHelmetGonnaBlow;
@@ -48,8 +50,6 @@ public class StatusEffects : MonoBehaviour
 	public bool removingAllStatusEffects;
 
 	public bool removingAllTraits;
-
-	private GameObject electrocutionParticles;
 
 	public bool justExitedBox;
 
@@ -520,12 +520,12 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (this.agent.skillPoints.justGainedLevel)
 					{
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUpSlower", this.gc.nameDB.GetName("FullHealth", "StatusEffect"), cameFromClient);
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUpSlower", "FullHealth", "StatusEffect", cameFromClient);
 					}
 					else
 					{
 						this.gc.alienFX.GainHealth(this.agent);
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUp", this.gc.nameDB.GetName("FullHealth", "StatusEffect"), cameFromClient);
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUp", "FullHealth", "StatusEffect", cameFromClient);
 					}
 				}
 				else if (!this.agent.finishedLevel)
@@ -1307,7 +1307,7 @@ public class StatusEffects : MonoBehaviour
 					flag18 = false;
 					this.agent.health = 0f;
 				}
-				if (flag18 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag8))))
+				if (flag18 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag8) && !this.hasTrait("Resurrection"))))
 				{
 					if (this.gc.multiplayerMode && !this.dontDoBloodExplosion)
 					{
@@ -1746,6 +1746,11 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.gun.thrownItemTarget.SetActive(false);
 		}
+		if (this.agent.inventory.equippedArmorHead != null && this.agent.zombified && this.agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+		{
+			this.agent.resurrect = false;
+			this.agent.zombified = false;
+		}
 		if (!this.agent.resurrect)
 		{
 			this.agent.inventory.UnequipArmor();
@@ -1855,9 +1860,16 @@ public class StatusEffects : MonoBehaviour
 				global::UnityEngine.Object.Destroy(this.agent.extraLight);
 			}
 		}
-		if (this.agent.justHitByAgent2 != null && this.agent.agentName == "Vampire" && (this.agent.justHitByAgent2.agentName == "Werewolf" || this.agent.justHitByAgent2.agentName == "WerewolfB") && this.agent.justHitByAgent2.isPlayer != 0 && this.agent.justHitByAgent2.localPlayer)
+		if (this.agent.justHitByAgent2 != null)
 		{
-			this.gc.unlocks.DoUnlockEarly("KillVampireAsWerewolf", "Extra");
+			if (this.agent.agentName == "Vampire" && (this.agent.justHitByAgent2.agentName == "Werewolf" || this.agent.justHitByAgent2.agentName == "WerewolfB") && this.agent.justHitByAgent2.isPlayer != 0 && this.agent.justHitByAgent2.localPlayer)
+			{
+				this.gc.unlocks.DoUnlockEarly("KillVampireAsWerewolf", "Extra");
+			}
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.justHitByAgent2.isPlayer != 0 && !this.agent.justHitByAgent2.localPlayer && !this.agent.objectMult.clientHasControl)
+			{
+				this.agent.objectMult.StartCoroutine(this.agent.objectMult.GiveClientControl(this.agent.justHitByAgent2));
+			}
 		}
 		bool flag2 = false;
 		for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -2222,7 +2234,7 @@ public class StatusEffects : MonoBehaviour
 					if (agent4 != justHitByAgent && !agent4.dead)
 					{
 						Relationship relationship = agent4.relationships.GetRelationship(justHitByAgent);
-						if ((((agent4.movement.HasLOSObject360(justHitByAgent) || (agent4.gang == this.agent.gang && this.agent.gang != 0)) && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !justHitByAgent.invisible && agent4.isPlayer == 0 && !agent4.isBigQuestObject && !agent4.ghost && !agent4.objectAgent && !agent4.zombified && !agent4.inhuman && !agent4.oma.hidden && !agent4.dead && this.agent.deathMethod != "Tranquilized") || (agent4.gang == this.agent.gang && this.agent.gang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent4.dead && this.agent.deathMethod != "Tranquilized")) && !agent4.QuestInvolvementFull())
+						if ((((agent4.movement.HasLOSObject360(justHitByAgent) || (agent4.gang == this.agent.gang && this.agent.gang != 0)) && Vector2.Distance(agent4.curPosition, justHitByAgent.curPosition) <= agent4.LOSRange / justHitByAgent.hardToSeeFromDistance && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !justHitByAgent.invisible && agent4.isPlayer == 0 && !agent4.isBigQuestObject && !agent4.ghost && !agent4.objectAgent && !agent4.zombified && !agent4.inhuman && !agent4.oma.hidden && !agent4.dead && this.agent.deathMethod != "Tranquilized") || (agent4.gang == this.agent.gang && this.agent.gang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent4.dead && this.agent.deathMethod != "Tranquilized")) && !agent4.QuestInvolvementFull())
 						{
 							agent4.oma.assassinTargetExtra = true;
 							if (!this.gc.quests.bigQuestObjectList.Contains(agent4))
@@ -3186,7 +3198,7 @@ public class StatusEffects : MonoBehaviour
 				invItem.invItemName = "Money";
 				invItem.invItemCount = 5;
 				invItem.SetupDetails(false);
-				this.gc.spawnerMain.SpawnStatusText(this.agent.lastHitByAgent, "ItemPickup", string.Concat(new object[] { invItem.invItemRealName, " (", invItem.invItemCount, ")" }));
+				this.gc.spawnerMain.SpawnStatusText(this.agent.lastHitByAgent, "ItemPickup", invItem.invItemName, string.Empty, "ItemPickUp", invItem.invItemCount.ToString());
 				this.agent.lastHitByAgent.inventory.AddItem(invItem);
 				this.agent.lastHitByAgent.statusEffects.killProfiterCharges++;
 			}
@@ -3250,7 +3262,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						invItem2.invItemCount = invItem2.maxAmmo;
 					}
-					this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickup", string.Concat(new object[] { invItem2.invItemRealName, " (", num, ")" }));
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickup", invItem2.invItemName, string.Empty, "ItemPickUp", num.ToString());
 				}
 			}
 		}
@@ -3275,7 +3287,7 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (!this.agent.finishedLevelImmediate)
 		{
-			this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", this.gc.nameDB.GetName(buffText, "StatusEffect"), cameFromClient);
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", buffText, "StatusEffect", cameFromClient);
 		}
 	}
 
@@ -3288,7 +3300,7 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (!this.agent.finishedLevelImmediate)
 		{
-			this.gc.spawnerMain.SpawnStatusText(this.agent, "Debuff", this.gc.nameDB.GetName(debuffText, "StatusEffect"), cameFromClient);
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "Debuff", debuffText, "StatusEffect", cameFromClient);
 		}
 	}
 
@@ -4357,9 +4369,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$mapA5 == null)
+			if (StatusEffects.<>f__switch$mapA6 == null)
 			{
-				StatusEffects.<>f__switch$mapA5 = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$mapA6 = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -4389,7 +4401,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$mapA5.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$mapA6.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -6217,7 +6229,7 @@ public class StatusEffects : MonoBehaviour
 			if (agent != this.agent && !agent.dead)
 			{
 				Relationship relationship = agent.relationships.GetRelationship(this.agent);
-				if (relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent.employer != this.agent && agent.movement.HasLOSAgent(this.agent))
+				if (Vector2.Distance(agent.curPosition, this.agent.curPosition) <= agent.LOSRange / this.agent.hardToSeeFromDistance && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent.employer != this.agent && !agent.oma.hidden && agent.movement.HasLOSAgent(this.agent))
 				{
 					flag = false;
 					Debug.Log(string.Concat(new object[]
@@ -9355,7 +9367,7 @@ public class StatusEffects : MonoBehaviour
 								if (agent6 != this.agent && !agent6.dead)
 								{
 									Relationship relationship = agent6.relationships.GetRelationship(this.agent);
-									if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent6.employer != this.agent)
+									if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent6.employer != this.agent && !agent6.oma.hidden)
 									{
 										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
 										flag6 = false;

@@ -804,14 +804,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			if (this.gc.multTesting)
-			{
-				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
-			}
-			else
-			{
-				this.gc.playerAgent.objectMultAgent.RefreshAll();
-			}
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		if (component.recyclingAgent)
 		{
@@ -1185,7 +1178,15 @@ public class SpawnerMain : MonoBehaviour
 		for (int i = 0; i < num; i++)
 		{
 			list.Add(this.gc.spawnerMain.SpawnAgent(vector, spawnedFromObject, text, spawnType, causerAgent));
-			base.StartCoroutine(this.SetSecurityType(list[i], spawnType));
+			string text2 = list[i].oma.convertIntToSecurityType(list[i].oma.securityType);
+			if (spawnType == "InstallMalware")
+			{
+				list[i].oma.securityType = list[i].oma.convertSecurityTypeToInt("Laptop");
+			}
+			else if (spawnType == "MayorTrigger")
+			{
+				list[i].oma.securityType = list[i].oma.convertSecurityTypeToInt("MayorTrigger");
+			}
 		}
 		bool flag = false;
 		if (spawnedFromObject.objectName == "PoliceBox")
@@ -1352,14 +1353,7 @@ public class SpawnerMain : MonoBehaviour
 				{
 					if (!this.gc.playerAgentList[i].localPlayer)
 					{
-						if (this.gc.multTesting)
-						{
-							this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
-						}
-						else
-						{
-							this.gc.playerAgentList[i].objectMultAgent.RefreshAll();
-						}
+						this.gc.playerAgentList[i].objectMultAgent.RefreshAll();
 					}
 				}
 			}
@@ -2247,6 +2241,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			explosion.mustHitOnServer = true;
 		}
+		Debug.Log("SpawnExplosion " + explosionNetID);
 		this.gc.alienFX.ExplosionHit(null);
 		this.gc.ScreenShake(0.5f, 40f, explosion.tr.position, null);
 		explosion.SetupExplosion();
@@ -2921,14 +2916,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			if (this.gc.multTesting)
-			{
-				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
-			}
-			else
-			{
-				this.gc.playerAgent.objectMultAgent.RefreshAll();
-			}
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -3009,14 +2997,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			if (this.gc.multTesting)
-			{
-				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
-			}
-			else
-			{
-				this.gc.playerAgent.objectMultAgent.RefreshAll();
-			}
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -3040,6 +3021,10 @@ public class SpawnerMain : MonoBehaviour
 				this.itemLightUp.shader = this.gc.lightUpShader;
 			}
 			newItem.objectSprite.sprH.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+			if (!this.gc.serverPlayer)
+			{
+				newItem.objectSprite.sprH.SetSprite(newItem.objectSprite.sprH.GetSpriteIdByName("Clear"));
+			}
 			newItem.objectSprite.sprH.SetSprite(itemImage.spriteId);
 		}
 		catch
@@ -3209,14 +3194,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			if (this.gc.multTesting)
-			{
-				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
-			}
-			else
-			{
-				this.gc.playerAgent.objectMultAgent.RefreshAll();
-			}
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -3296,6 +3274,7 @@ public class SpawnerMain : MonoBehaviour
 		Vector3 vector = new Vector3(noisePos.x, noisePos.y, -5f);
 		Noise noise = this.noisePrefab.Spawn(vector);
 		noise.DoEnable();
+		noise.tr = noise.transform;
 		noise.playfieldObject = sourceObject;
 		if (sourceObject != null)
 		{
@@ -4599,10 +4578,40 @@ public class SpawnerMain : MonoBehaviour
 
 	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText)
 	{
-		return this.SpawnStatusText(myPlayfieldObject, textType, myText, NetworkInstanceId.Invalid);
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, string.Empty, NetworkInstanceId.Invalid, string.Empty, string.Empty);
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, string extraText1, string extraText2)
+	{
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, string.Empty, NetworkInstanceId.Invalid, extraText1, extraText2);
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, string textDB)
+	{
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, textDB, NetworkInstanceId.Invalid, string.Empty, string.Empty);
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, string textDB, string extraText1, string extraText2)
+	{
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, textDB, NetworkInstanceId.Invalid, extraText1, extraText2);
 	}
 
 	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, NetworkInstanceId cameFromClient)
+	{
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, string.Empty, cameFromClient, string.Empty, string.Empty);
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, NetworkInstanceId cameFromClient, string extraText1, string extraText2)
+	{
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, string.Empty, cameFromClient, extraText1, extraText2);
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, string textDB, NetworkInstanceId cameFromClient)
+	{
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, textDB, cameFromClient, string.Empty, string.Empty);
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, string textDB, NetworkInstanceId cameFromClient, string extraText1, string extraText2)
 	{
 		if (!this.gc.loadComplete)
 		{
@@ -4611,6 +4620,66 @@ public class SpawnerMain : MonoBehaviour
 		StatusText statusText = null;
 		bool flag = true;
 		bool flag2 = false;
+		string text = myText;
+		switch (extraText1)
+		{
+		case "ItemPickUp":
+			myText = this.gc.nameDB.GetName(myText, "Item");
+			if (extraText2 != string.Empty)
+			{
+				myText = myText + " (" + extraText2 + ")";
+			}
+			goto IL_039D;
+		case "ItemPickUpSyringeIdentified":
+			myText = this.gc.nameDB.GetName(textDB, "Item");
+			myText = myText + " (" + this.gc.nameDB.GetName(text, "StatusEffect") + ")";
+			if (extraText2 != string.Empty)
+			{
+				myText = myText + " (" + extraText2 + ")";
+			}
+			goto IL_039D;
+		case "ItemPickUpSyringeUnidentified":
+			myText = this.gc.nameDB.GetName(textDB, "Item");
+			myText += " (????)";
+			if (extraText2 != string.Empty)
+			{
+				myText = myText + " (" + extraText2 + ")";
+			}
+			goto IL_039D;
+		case "ItemPickUpKey":
+			myText = this.gc.nameDB.GetName(textDB, "Item");
+			myText = myText + " (" + this.gc.nameDB.GetName(text, "Object") + ")";
+			if (extraText2 != string.Empty)
+			{
+				myText = myText + " (" + extraText2 + ")";
+			}
+			goto IL_039D;
+		case "AddMoreTime":
+			myText = this.gc.nameDB.GetName("Time", "Interface") + " +" + myText;
+			goto IL_039D;
+		case "Add2Nuggets":
+			myText = "+2 " + this.gc.nameDB.GetName("Nuggets", "Item");
+			goto IL_039D;
+		case "Add3Nuggets":
+			myText = "+3 " + this.gc.nameDB.GetName("Nuggets", "Item");
+			goto IL_039D;
+		case "BuffSpecial":
+			myText = this.gc.nameDB.GetName(myText, "Interface") + " +1";
+			goto IL_039D;
+		case "SkillPointsUp":
+			myText = this.gc.nameDB.GetName(myText, "Interface");
+			myText = myText + " +" + extraText2;
+			goto IL_039D;
+		case "SkillPointsDown":
+			myText = this.gc.nameDB.GetName(myText, "Interface");
+			myText = myText + " " + extraText2;
+			goto IL_039D;
+		}
+		if (textDB != string.Empty)
+		{
+			myText = this.gc.nameDB.GetName(myText, textDB);
+		}
+		IL_039D:
 		if ((myPlayfieldObject.isAgent || myPlayfieldObject.isItem || myPlayfieldObject.isObjectReal) && !myPlayfieldObject.onCamera)
 		{
 			flag = false;
@@ -4764,18 +4833,26 @@ public class SpawnerMain : MonoBehaviour
 					{
 						textType = "NPCHealthDownCrit";
 					}
-					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", agent }));
-					agent.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
+					Debug.Log(string.Concat(new object[]
+					{
+						"Server SpawnStatusText ", textType, " - ", text, " - ", textDB, " - ", cameFromClient, " - ", agent,
+						" - ", extraText1, " - ", extraText2
+					}));
+					agent.objectMultPlayfield.CallRpcSpawnStatusText(textType, text, textDB, cameFromClient, extraText1, extraText2);
 				}
 				else
 				{
-					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", myPlayfieldObject }));
-					myPlayfieldObject.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
+					Debug.Log(string.Concat(new object[]
+					{
+						"Server SpawnStatusText ", textType, " - ", text, " - ", textDB, " - ", cameFromClient, " - ", myPlayfieldObject,
+						" - ", extraText1, " - ", extraText2
+					}));
+					myPlayfieldObject.objectMultPlayfield.CallRpcSpawnStatusText(textType, text, textDB, cameFromClient, extraText1, extraText2);
 				}
 			}
 			else if (textType == "BuffSend" || textType == "BuffSpecial" || textType == "LevelUp")
 			{
-				myPlayfieldObject.objectMultPlayfield.SpawnStatusText(textType, myText, myPlayfieldObject.objectNetID);
+				myPlayfieldObject.objectMultPlayfield.SpawnStatusText(textType, text, textDB, myPlayfieldObject.objectNetID, extraText1, extraText2);
 			}
 		}
 		return statusText;

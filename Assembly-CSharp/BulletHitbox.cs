@@ -503,7 +503,7 @@ public class BulletHitbox : MonoBehaviour
 					{
 						this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("Research");
 					}
-					this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickup", this.gc.nameDB.GetName("Researched", "Interface"));
+					this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickup", "Researched", "Interface");
 				}
 			}
 		}

@@ -147,8 +147,8 @@ namespace Google2u
 			"PS4_D_Pad_Right", "PS4_Cross", "PS4_Circle", "PS4_Square", "PS4_Triangle", "NS_Left_Stick", "NS_Right_Stick", "NS_Left_Stick_X", "NS_Left_Stick_Y", "NS_Right_Stick_X",
 			"NS_Right_Stick_Y", "NS_L", "NS_R", "NS_ZL", "NS_ZR", "NS_Minus", "NS_Plus", "NS_Left_Stick_Button", "NS_Right_Stick_Button", "NS_D_Pad_Up",
 			"NS_D_Pad_Down", "NS_D_Pad_Left", "NS_D_Pad_Right", "NS_A", "NS_B", "NS_X", "NS_Y", "Xbox_Player_1", "Xbox_Player_2", "Xbox_Player_3",
-			"Xbox_Player_4", "PS4_Player_1", "PS4_Player_2", "PS4_Player_3", "PS4_Player_4", "NS_Player_1", "NS_Player_2", "NS_Player_3", "NS_Player_4", "fdsfsd",
-			"uhgjhg"
+			"Xbox_Player_4", "PS4_Player_1", "PS4_Player_2", "PS4_Player_3", "PS4_Player_4", "NS_Player_1", "NS_Player_2", "NS_Player_3", "NS_Player_4", "VoiceChatButton",
+			"SocialButton", "KickButton", "BanButton", "MuteButton", "ViewGamerCardButton", "OnlinePlayer1Button", "OnlinePlayer2Button", "OnlinePlayer3Button"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1620,8 +1620,15 @@ namespace Google2u
 			NS_Player_2,
 			NS_Player_3,
 			NS_Player_4,
-			fdsfsd,
-			uhgjhg
+			VoiceChatButton,
+			SocialButton,
+			KickButton,
+			BanButton,
+			MuteButton,
+			ViewGamerCardButton,
+			OnlinePlayer1Button,
+			OnlinePlayer2Button,
+			OnlinePlayer3Button
 		}
 	}
 }

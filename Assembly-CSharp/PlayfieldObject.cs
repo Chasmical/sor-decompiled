@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 [NetworkSettings(channel = 3, sendInterval = 0.1f)]
-public class PlayfieldObject : NetworkBehaviour
+public class PlayfieldObject : MonoBehaviour
 {
 	public int UID;
 
@@ -3510,6 +3510,14 @@ public class PlayfieldObject : NetworkBehaviour
 				Debug.LogError("Error while removing item, item is null");
 			}
 		}
+		else if (this.isWreckage)
+		{
+			Item item2 = this.playfieldObjectItem;
+			if (item2 != null)
+			{
+				this.gc.wreckageList.Remove(this.playfieldObjectItem);
+			}
+		}
 	}
 
 	private IEnumerator Destroying()
@@ -4256,6 +4264,7 @@ public class PlayfieldObject : NetworkBehaviour
 			break;
 		case "IdentifySyringe":
 			num = 20f;
+			flag3 = true;
 			break;
 		case "PlayBadMusic":
 			num = 70f;
@@ -4696,6 +4705,7 @@ public class PlayfieldObject : NetworkBehaviour
 				myAgent.interactionHelper.clientInteracting = true;
 			}
 			myAgent.operatingBar.go.GetComponent<Canvas>().enabled = true;
+			myAgent.mainGUI.openedOperatingBar = true;
 			myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.ShowInterfaceAnim("OperatingBar"));
 			myAgent.operatingBar.myText.text = this.gc.nameDB.GetName(barType, "Interface");
 			myAgent.mainGUI.HideInventory();
@@ -4780,22 +4790,7 @@ public class PlayfieldObject : NetworkBehaviour
 								if (!myAgent.oma.superSpecialAbility)
 								{
 									Agent agent2 = (Agent)this;
-									if (!legallyEnslaving)
-									{
-										this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
-									}
-									for (int i = 0; i < this.gc.agentList.Count; i++)
-									{
-										Agent agent3 = this.gc.agentList[i];
-										if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent3.enforcer))
-										{
-											string rel = agent3.relationships.GetRel(myAgent);
-											if (rel == "Neutral" && agent3.relationships.GetRelationship(myAgent).hasLOS)
-											{
-												agent3.relationships.SetStrikes(myAgent, 2);
-											}
-										}
-									}
+									this.EnslaveAnnoy(myAgent, agent2, legallyEnslaving);
 								}
 							}
 							else if (!myAgent.underBox)
@@ -4845,16 +4840,16 @@ public class PlayfieldObject : NetworkBehaviour
 					this.firstTicks = 50;
 					this.StopInteraction();
 					myAgent.StopInteraction();
-					this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", this.gc.nameDB.GetName("Canceled", "Interface"));
+					this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", "Canceled", "Interface");
 					if (this.operatingBarType == "Arresting")
 					{
-						Agent agent4 = (Agent)this;
-						agent4.agentInteractions.CancelArrest(agent4);
+						Agent agent3 = (Agent)this;
+						agent3.agentInteractions.CancelArrest(agent3);
 					}
 					else if (this.operatingBarType == "Enslaving")
 					{
-						Agent agent5 = (Agent)this;
-						agent5.agentInteractions.CancelEnslave(agent5);
+						Agent agent4 = (Agent)this;
+						agent4.agentInteractions.CancelEnslave(agent4);
 					}
 				}
 				this.gc.audioHandler.StopOnClients(myAgent, "Operating");
@@ -4865,6 +4860,7 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					myAgent.objectMult.CallCmdStopOperating();
 				}
+				myAgent.mainGUI.openedOperatingBar = false;
 				myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
 				this.firstTicks = 0;
 			}
@@ -4877,16 +4873,16 @@ public class PlayfieldObject : NetworkBehaviour
 					this.firstTicks = 50;
 					this.StopInteraction();
 					myAgent.StopInteraction();
-					this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", this.gc.nameDB.GetName("Canceled", "Interface"));
+					this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", "Canceled", "Interface");
 					if (this.operatingBarType == "Arresting")
 					{
-						Agent agent6 = (Agent)this;
-						agent6.agentInteractions.CancelArrest(agent6);
+						Agent agent5 = (Agent)this;
+						agent5.agentInteractions.CancelArrest(agent5);
 					}
 					else if (this.operatingBarType == "Enslaving")
 					{
-						Agent agent7 = (Agent)this;
-						agent7.agentInteractions.CancelEnslave(agent7);
+						Agent agent6 = (Agent)this;
+						agent6.agentInteractions.CancelEnslave(agent6);
 					}
 					this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 					this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
@@ -4896,6 +4892,7 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						myAgent.objectMult.CallCmdStopOperating();
 					}
+					myAgent.mainGUI.openedOperatingBar = false;
 					myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
 					this.firstTicks = 0;
 				}
@@ -4911,6 +4908,7 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						myAgent.objectMult.CallCmdStopOperating();
 					}
+					myAgent.mainGUI.openedOperatingBar = false;
 					myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
 					this.firstTicks = 0;
 					this.StopInteraction();
@@ -4959,6 +4957,33 @@ public class PlayfieldObject : NetworkBehaviour
 		yield return new WaitForSeconds(0.5f);
 		this.serverSaysStopOperating = false;
 		yield break;
+	}
+
+	public void EnslaveAnnoy(Agent myAgent, Agent enslavingAgent, bool legallyEnslaving)
+	{
+		if (!this.gc.serverPlayer && myAgent.localPlayer)
+		{
+			myAgent.objectMult.CallCmdEnslaveAnnoy(enslavingAgent.objectNetID, legallyEnslaving);
+		}
+		else
+		{
+			if (!legallyEnslaving)
+			{
+				this.gc.EnforcerAlertAttack(myAgent, enslavingAgent, 7.4f);
+			}
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (Vector2.Distance(agent.tr.position, myAgent.tr.position) < agent.LOSRange / myAgent.hardToSeeFromDistance && agent != myAgent && agent != enslavingAgent && agent.agentName != "Slavemaster" && !agent.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent.enforcer))
+				{
+					string rel = agent.relationships.GetRel(myAgent);
+					if (rel == "Neutral" && agent.relationships.GetRelationship(myAgent).hasLOS)
+					{
+						agent.relationships.SetStrikes(myAgent, 2);
+					}
+				}
+			}
+		}
 	}
 
 	public void TimeCountdown()
@@ -5521,24 +5546,5 @@ public class PlayfieldObject : NetworkBehaviour
 	public virtual void FakeSetInactive()
 	{
 		this.fakeActive = false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override int GetNetworkChannel()
-	{
-		return 3;
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag;
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
 	}
 }

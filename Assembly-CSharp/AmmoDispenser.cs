@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class AmmoDispenser : ObjectReal
 {
@@ -50,6 +49,7 @@ public class AmmoDispenser : ObjectReal
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
+		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
@@ -242,10 +242,23 @@ public class AmmoDispenser : ObjectReal
 			if (combineType == "Combine")
 			{
 				float num = (float)item.invItemCount / (float)item.maxAmmo * (float)item.itemValue;
+				int num2 = Mathf.Clamp(base.determineMoneyCost((int)((float)item.itemValue - num), "AmmoDispenser"), 0, 9999);
+				int num3 = Mathf.Clamp(base.determineMoneyCost(item.itemValue, "AmmoDispenser"), 0, 9999);
+				int num4 = (int)Mathf.Ceil((float)num3 / (float)item.maxAmmo);
 				if (item.invItemCount == item.maxAmmo)
 				{
 					this.interactingAgent.SayDialogue("AmmoDispenserFull");
 					this.gc.audioHandler.Play(this, "CantDo");
+				}
+				else if (this.interactingAgent.inventory.money.invItemCount < num2 && this.interactingAgent.inventory.money.invItemCount >= num4)
+				{
+					float num5 = (float)this.interactingAgent.inventory.money.invItemCount / (float)num3;
+					item.invItemCount += (int)(num5 * (float)item.maxAmmo);
+					if (item.invItemCount > item.maxAmmo)
+					{
+						item.invItemCount = item.maxAmmo;
+					}
+					base.moneySuccess(this.interactingAgent.inventory.money.invItemCount);
 				}
 				else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)((float)item.itemValue - num), "AmmoDispenser"), 0, 9999)))
 				{
@@ -299,21 +312,5 @@ public class AmmoDispenser : ObjectReal
 		{
 			this.AnimationSequence();
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

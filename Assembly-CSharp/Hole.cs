@@ -67,7 +67,6 @@ public class Hole : PlayfieldObject
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
-		base.objectName = "Hole";
 		if (this.gc.multiplayerMode)
 		{
 			try
@@ -78,9 +77,15 @@ public class Hole : PlayfieldObject
 			{
 			}
 		}
-		if (this.objectHoleType != string.Empty && this.objectHoleType != null)
+		try
 		{
-			this.ObjectHoleAppear(this.objectHoleType);
+			if (this.objectHoleType != string.Empty && this.objectHoleType != null)
+			{
+				this.ObjectHoleAppear(this.objectHoleType);
+			}
+		}
+		catch
+		{
 		}
 		this.holePos = base.transform.position;
 	}
@@ -228,7 +233,7 @@ public class Hole : PlayfieldObject
 						return;
 					}
 				}
-				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !component.frozen && !component.dizzy && !component.electrocuted && !this.holeJustOpened)
+				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !component.frozen && !component.dizzy && !component.statusEffects.hasStatusEffect("Paralyzed") && !component.electrocuted && !this.holeJustOpened)
 				{
 					Vector3 position = component.tr.position;
 					if (position.y > this.holePos.y && position.x > this.holePos.x - this.boxCollider.size.x / 2f + 0.08f && position.x < this.holePos.x + this.boxCollider.size.x / 2f - 0.08f)
@@ -276,6 +281,7 @@ public class Hole : PlayfieldObject
 					component.statusEffects.RemoveStatusEffect("Frozen");
 					component.statusEffects.RemoveStatusEffect("Dizzy");
 					component.statusEffects.RemoveStatusEffect("DizzyB");
+					component.statusEffects.RemoveStatusEffect("Electrocuted");
 					this.agentsInHole++;
 					this.gc.audioHandler.Play(component, "FallInHole");
 					component.Say(string.Empty);
@@ -420,21 +426,5 @@ public class Hole : PlayfieldObject
 		yield return new WaitForSeconds(0.1f);
 		this.holeJustOpened = false;
 		yield break;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

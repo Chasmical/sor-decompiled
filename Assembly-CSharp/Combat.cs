@@ -202,6 +202,7 @@ public class Combat : MonoBehaviour
 
 	public IEnumerator ClientMelee2()
 	{
+		this.agent.SetTraversable("AttackFlee");
 		do
 		{
 			if (this.agent.mostRecentGoalCode == goalType.Flee)
@@ -337,7 +338,10 @@ public class Combat : MonoBehaviour
 			else
 			{
 				this.clientBattle = true;
-				this.agent.networkTransform.enabled = false;
+				if (!this.agent.dead)
+				{
+					this.agent.networkTransform.enabled = false;
+				}
 				if (this.agent.doSmoothSync)
 				{
 					this.agent.smoothSync.enabled = false;

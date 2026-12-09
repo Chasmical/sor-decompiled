@@ -331,7 +331,6 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update Wreckage: " + item2);
 			}
 		}
 	}
@@ -564,6 +563,7 @@ public class Updater : MonoBehaviour
 				Debug.LogError("Error in LateUpdate Items: " + item);
 			}
 		}
+		bool flag = false;
 		List<Item> wreckageList = this.gc.wreckageList;
 		for (int j = 0; j < wreckageList.Count; j++)
 		{
@@ -582,7 +582,6 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Wreckages 2: " + item2);
 			}
 			try
 			{
@@ -594,6 +593,17 @@ public class Updater : MonoBehaviour
 			catch
 			{
 				Debug.LogError("Error in LateUpdate Wreckages 3: " + item2);
+			}
+		}
+		if (flag)
+		{
+			for (int k = 0; k < wreckageList.Count; k++)
+			{
+				if (wreckageList[k] == null)
+				{
+					wreckageList.Remove(wreckageList[k]);
+					break;
+				}
 			}
 		}
 	}

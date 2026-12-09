@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
+[NetworkSettings(channel = 4, sendInterval = 0.1f)]
 public class ObjectMultItem : ObjectMultPlayfield
 {
 	[SyncVar]
@@ -504,10 +505,15 @@ public class ObjectMultItem : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcFallInHole");
 	}
 
+	public override int GetNetworkChannel()
+	{
+		return 4;
+	}
+
 	static ObjectMultItem()
 	{
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultItem), ObjectMultItem.kRpcRpcFallInHole, new NetworkBehaviour.CmdDelegate(ObjectMultItem.InvokeRpcRpcFallInHole));
-		NetworkCRC.RegisterBehaviour("ObjectMultItem", 0);
+		NetworkCRC.RegisterBehaviour("ObjectMultItem", 4);
 	}
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)

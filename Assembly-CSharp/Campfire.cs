@@ -1,5 +1,4 @@
 ﻿using System;
-using UnityEngine.Networking;
 
 public class Campfire : ObjectReal
 {
@@ -56,21 +55,5 @@ public class Campfire : ObjectReal
 		base.Start();
 		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position, false, true);
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

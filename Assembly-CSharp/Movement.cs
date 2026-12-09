@@ -484,9 +484,13 @@ public class Movement : MonoBehaviour
 				if (num3 < num2)
 				{
 					GameObject gameObject = agent.go;
-					if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && this.playfieldObject.playfieldObjectAgent.isPlayer != 0 && !this.playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !this.playfieldObject.playfieldObjectAgent.localPlayer)))
+					if (this.gc.multiplayerMode && gameObject.CompareTag("Agent"))
 					{
-						gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
+						PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+						if ((this.gc.serverPlayer && component.playfieldObjectAgent.isPlayer != 0 && !component.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !component.playfieldObjectAgent.localPlayer))
+						{
+							gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
+						}
 					}
 					Vector2 vector2 = agent.tr.position - this.tr.position;
 					float num4 = Vector2.Angle(vector2, vector);
@@ -508,8 +512,8 @@ public class Movement : MonoBehaviour
 							}
 							else if (this.myCollider.CompareTag(this.tagObjectReal))
 							{
-								ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
-								if ((component.objectName == "Door" || component.blocksView || (component.damageThreshold >= 15 && !component.bulletsCanPass)) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
+								ObjectReal component2 = raycastHit2D.collider.GetComponent<ObjectReal>();
+								if ((component2.objectName == "Door" || component2.blocksView || (component2.damageThreshold >= 15 && !component2.bulletsCanPass)) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
 								{
 									num7 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
 								}
@@ -569,8 +573,8 @@ public class Movement : MonoBehaviour
 								}
 								else if (this.myCollider.CompareTag(this.tagObjectReal))
 								{
-									ObjectReal component2 = raycastHit2D3.collider.GetComponent<ObjectReal>();
-									if ((component2.objectName == "Door" || component2.blocksView || (component2.damageThreshold >= 15 && !component2.bulletsCanPass)) && component2 != objectReal && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+									ObjectReal component3 = raycastHit2D3.collider.GetComponent<ObjectReal>();
+									if ((component3.objectName == "Door" || component3.blocksView || (component3.damageThreshold >= 15 && !component3.bulletsCanPass)) && component3 != objectReal && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
 									{
 										num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
 									}
@@ -949,6 +953,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.dead && this.agent.objectMult.clientHasControl)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -1237,20 +1245,20 @@ public class Movement : MonoBehaviour
 		return false;
 	}
 
-	public bool HasLOSObject(PlayfieldObject playfieldObject, string LOSType)
+	public bool HasLOSObject(PlayfieldObject myPlayfieldObject, string LOSType)
 	{
-		return this.HasLOSObject(playfieldObject, LOSType, false, false);
+		return this.HasLOSObject(myPlayfieldObject, LOSType, false, false);
 	}
 
-	public bool HasLOSObject(PlayfieldObject playfieldObject, string LOSType, bool includeItemsCanPass)
+	public bool HasLOSObject(PlayfieldObject myPlayfieldObject, string LOSType, bool includeItemsCanPass)
 	{
-		return this.HasLOSObject(playfieldObject, LOSType, includeItemsCanPass, false);
+		return this.HasLOSObject(myPlayfieldObject, LOSType, includeItemsCanPass, false);
 	}
 
-	public bool HasLOSObject(PlayfieldObject playfieldObject, string LOSType, bool includeItemsCanPass, bool includeSolidWindows)
+	public bool HasLOSObject(PlayfieldObject myPlayfieldObject, string LOSType, bool includeItemsCanPass, bool includeSolidWindows)
 	{
-		GameObject gameObject = playfieldObject.gameObject;
-		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
+		GameObject gameObject = myPlayfieldObject.gameObject;
+		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && myPlayfieldObject.playfieldObjectAgent.isPlayer != 0 && !myPlayfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !myPlayfieldObject.playfieldObjectAgent.localPlayer)))
 		{
 			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
@@ -1267,7 +1275,7 @@ public class Movement : MonoBehaviour
 		{
 			num = 225f;
 		}
-		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		Vector2 vector = myPlayfieldObject.tr.position - this.tr.position;
 		float num2 = Vector2.Angle(vector, this.tr.right);
 		if (num2 < num * 0.5f || num == 360f)
 		{
@@ -1323,8 +1331,9 @@ public class Movement : MonoBehaviour
 
 	public bool HasLOSObjectInteract(GameObject otherGameObject)
 	{
+		PlayfieldObject component = otherGameObject.GetComponent<PlayfieldObject>();
 		Vector2 vector = otherGameObject.transform.position - this.tr.position;
-		if (this.gc.multiplayerMode && otherGameObject.CompareTag("Agent") && ((this.gc.serverPlayer && this.playfieldObject.playfieldObjectAgent.isPlayer != 0 && !this.playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !this.playfieldObject.playfieldObjectAgent.localPlayer)))
+		if (this.gc.multiplayerMode && otherGameObject.CompareTag("Agent") && ((this.gc.serverPlayer && component.playfieldObjectAgent.isPlayer != 0 && !component.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !component.playfieldObjectAgent.localPlayer)))
 		{
 			otherGameObject = otherGameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
@@ -1337,8 +1346,8 @@ public class Movement : MonoBehaviour
 			this.myCollider = raycastHit2D.collider;
 			if (this.myCollider.CompareTag(this.tagWall))
 			{
-				ObjectReal component = this.myCollider.GetComponent<ObjectReal>();
-				if (component == null && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num3)
+				ObjectReal component2 = this.myCollider.GetComponent<ObjectReal>();
+				if (component2 == null && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num3)
 				{
 					num3 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
 				}
@@ -1355,9 +1364,9 @@ public class Movement : MonoBehaviour
 		return false;
 	}
 
-	public bool HasLOSObject360(PlayfieldObject playfieldObject)
+	public bool HasLOSObject360(PlayfieldObject myPlayfieldObject)
 	{
-		return !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+		return !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSAgent360(Agent otherAgent)
@@ -1380,23 +1389,23 @@ public class Movement : MonoBehaviour
 		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.agent.curPosition, otherAgent.curPosition, this.myLayerMaskEfficient);
 	}
 
-	public bool HasLOSObject360IncludingObjects(PlayfieldObject playfieldObject)
+	public bool HasLOSObject360IncludingObjects(PlayfieldObject myPlayfieldObject)
 	{
-		return !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskAllObjectsAndDoors);
+		return !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskAllObjectsAndDoors);
 	}
 
-	public bool HasLOSObjectBehind(PlayfieldObject playfieldObject)
+	public bool HasLOSObjectBehind(PlayfieldObject myPlayfieldObject)
 	{
-		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		Vector2 vector = myPlayfieldObject.tr.position - this.tr.position;
 		float num = Vector2.Angle(vector, this.tr.right);
-		return num < 112.5f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+		return num < 112.5f && !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskEfficient);
 	}
 
-	public bool HasLOSCombat(PlayfieldObject playfieldObject)
+	public bool HasLOSCombat(PlayfieldObject myPlayfieldObject)
 	{
-		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		Vector2 vector = myPlayfieldObject.tr.position - this.tr.position;
 		float num = Vector2.Angle(vector, this.tr.right);
-		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskItemsCanPass);
+		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskItemsCanPass);
 	}
 
 	public bool HasLOSPosition360(Vector3 otherPos)
@@ -1421,15 +1430,15 @@ public class Movement : MonoBehaviour
 		return !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x + 0.32f, otherPos.y, 0f), this.myLayerMaskEfficient) || !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x - 0.32f, otherPos.y, 0f), this.myLayerMaskEfficient) || !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x, otherPos.y + 0.4f, 0f), this.myLayerMaskEfficient) || !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x, otherPos.y - 0.32f, 0f), this.myLayerMaskEfficient);
 	}
 
-	public bool HasShotLine(PlayfieldObject playfieldObject)
+	public bool HasShotLine(PlayfieldObject myPlayfieldObject)
 	{
-		GameObject gameObject = playfieldObject.gameObject;
-		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
+		GameObject gameObject = myPlayfieldObject.gameObject;
+		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && myPlayfieldObject.playfieldObjectAgent.isPlayer != 0 && !myPlayfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !myPlayfieldObject.playfieldObjectAgent.localPlayer)))
 		{
 			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
 		Vector2 vector = this.tr.position;
-		int num = Physics2D.RaycastNonAlloc(vector, (playfieldObject.curPosition - vector).normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+		int num = Physics2D.RaycastNonAlloc(vector, (myPlayfieldObject.curPosition - vector).normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
 		float num2 = 1000000f;
 		for (int i = 0; i < num; i++)
 		{
@@ -1487,20 +1496,20 @@ public class Movement : MonoBehaviour
 		return false;
 	}
 
-	public bool HasShotLineGlassWall(PlayfieldObject playfieldObject)
+	public bool HasShotLineGlassWall(PlayfieldObject myPlayfieldObject)
 	{
-		return this.HasShotLineGlassWall(playfieldObject, 0f);
+		return this.HasShotLineGlassWall(myPlayfieldObject, 0f);
 	}
 
-	public bool HasShotLineGlassWall(PlayfieldObject playfieldObject, float yOffset)
+	public bool HasShotLineGlassWall(PlayfieldObject myPlayfieldObject, float yOffset)
 	{
-		GameObject gameObject = playfieldObject.gameObject;
-		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
+		GameObject gameObject = myPlayfieldObject.gameObject;
+		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && myPlayfieldObject.playfieldObjectAgent.isPlayer != 0 && !myPlayfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !myPlayfieldObject.playfieldObjectAgent.localPlayer)))
 		{
 			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
 		Vector2 vector = this.tr.position;
-		Vector2 vector2 = playfieldObject.curPosition - vector;
+		Vector2 vector2 = myPlayfieldObject.curPosition - vector;
 		float num = 10f;
 		if (this.isAgent)
 		{
@@ -1514,7 +1523,7 @@ public class Movement : MonoBehaviour
 		}
 		else
 		{
-			num3 = Vector2.Distance(vector, playfieldObject.curPosition);
+			num3 = Vector2.Distance(vector, myPlayfieldObject.curPosition);
 		}
 		for (int i = 0; i < num2; i++)
 		{
@@ -1529,10 +1538,10 @@ public class Movement : MonoBehaviour
 		return true;
 	}
 
-	public bool InVisionBounds(PlayfieldObject playfieldObject)
+	public bool InVisionBounds(PlayfieldObject myPlayfieldObject)
 	{
 		Vector2 vector = this.tr.position;
-		Vector2 vector2 = playfieldObject.tr.position;
+		Vector2 vector2 = myPlayfieldObject.tr.position;
 		return vector.x - 12f < vector2.x && vector.x + 12f > vector2.x && vector.y - 7.5f < vector2.y && vector.y + 7.5f > vector2.y;
 	}
 

@@ -468,12 +468,12 @@ public class SkillPoints : MonoBehaviour
 					if (this.agent.statusEffects.hasTrait("MoreSkillPoints2"))
 					{
 						this.gc.unlocks.AddNuggets(2);
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickupSlower", "+2 " + this.gc.nameDB.GetName("Nuggets", "Item"));
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickupSlower", "Nuggets", "Item", "Add2Nuggets", string.Empty);
 					}
 					else
 					{
 						this.gc.unlocks.AddNuggets(3);
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickupSlower", "+3 " + this.gc.nameDB.GetName("Nuggets", "Item"));
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickupSlower", "Nuggets", "Item", "Add3Nuggets", string.Empty);
 					}
 				}
 				this.agent.objectMult.SendChatAnnouncement("LevelUp", this.gc.sessionData.skillLevel[this.agent.isPlayer].ToString(), string.Empty);
@@ -483,7 +483,7 @@ public class SkillPoints : MonoBehaviour
 				}
 				if (!this.agent.finishedLevel)
 				{
-					this.gc.spawnerMain.SpawnStatusText(this.agent, "LevelUp", this.gc.nameDB.GetName("LevelUp", "Interface"));
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "LevelUp", "LevelUp", "Interface");
 				}
 				if (this.agent.statusEffects.hasTrait("IncreaseStatEvery2Levels") && (this.gc.sessionData.skillLevel[this.agent.isPlayer] == 2 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 4 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 6 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 8 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 10 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 12 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 14 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 16 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 18 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 20) && (this.agent.strengthStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.speedStatMod != 3))
 				{
@@ -522,25 +522,25 @@ public class SkillPoints : MonoBehaviour
 									if (text == "Speed")
 									{
 										this.agent.SetSpeed(this.agent.speedStatMod + 1);
-										this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Speed", "Interface") + " +1");
+										this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
 									}
 								}
 								else
 								{
 									this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
-									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Accuracy", "Interface") + " +1");
+									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
 								}
 							}
 							else
 							{
 								this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
-								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Endurance", "Interface") + " +1");
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
 							}
 						}
 						else
 						{
 							this.agent.SetStrength(this.agent.strengthStatMod + 1);
-							this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Strength", "Interface") + " +1");
+							this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
 						}
 					}
 				}
@@ -586,7 +586,7 @@ public class SkillPoints : MonoBehaviour
 								this.gc.backupAgent4.health = this.gc.backupAgent4.healthMax;
 							}
 						}
-						this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUpSlower", this.gc.nameDB.GetName("FullHealth", "StatusEffect"));
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUpSlower", "FullHealth", "StatusEffect");
 					}
 					else
 					{
@@ -639,13 +639,13 @@ public class SkillPoints : MonoBehaviour
 		if (myPoints >= 0)
 		{
 			text = text + " +" + myPoints;
-			this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsUp", text);
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsUp", pointsType, "SkillPointsUp", myPoints.ToString());
 			Debug.Log(text);
 		}
 		else
 		{
 			text = text + " " + myPoints;
-			this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsDown", text);
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsDown", pointsType, "SkillPointsDown", myPoints.ToString());
 		}
 	}
 

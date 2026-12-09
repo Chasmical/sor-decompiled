@@ -193,6 +193,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool hackExploding;
 
+	public bool didStart;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -627,6 +629,7 @@ public class ObjectReal : PlayfieldObject
 		this.failedUseObject = false;
 		this.wasSwitch = false;
 		this.hackExploding = false;
+		this.didStart = false;
 		this.fireDamage = 0;
 		this.destroying = false;
 		this.justDamaged = false;
@@ -773,10 +776,13 @@ public class ObjectReal : PlayfieldObject
 	private IEnumerator RecycleStart2()
 	{
 		yield return null;
-		this.Start();
-		if (this.objectSprite != null)
+		if (!this.didStart)
 		{
-			this.objectSprite.RecycleStart();
+			this.Start();
+			if (this.objectSprite != null)
+			{
+				this.objectSprite.RecycleStart();
+			}
 		}
 		yield break;
 	}
@@ -788,6 +794,7 @@ public class ObjectReal : PlayfieldObject
 
 	protected virtual void Start()
 	{
+		this.didStart = true;
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		if (this.gc.multiplayerMode && base.GetComponent<NetworkIdentity>() != null)
@@ -1354,7 +1361,13 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.destroyForQuest != null && this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0)
 		{
-			this.destroyForQuest.playerTally[this.lastHitByAgent.isPlayer - 1]++;
+			try
+			{
+				this.destroyForQuest.playerTally[this.lastHitByAgent.isPlayer - 1]++;
+			}
+			catch
+			{
+			}
 		}
 		if (this.specialDestroySound != string.Empty && this.specialDestroySound != null)
 		{
@@ -2053,7 +2066,6 @@ public class ObjectReal : PlayfieldObject
 					this.objectShadow.transform.SetParent(this.spr.transform);
 				}
 				this.objectShadow.transform.localPosition = new Vector3(0.04f, 0.04f, 0f);
-				this.objectShadow.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name));
 				if (this.tr.localScale.x < 0f)
 				{
 					this.objectShadow.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -2061,6 +2073,11 @@ public class ObjectReal : PlayfieldObject
 				Material material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
 				material.shader = this.gc.litShader;
 				this.objectShadow.GetComponent<Renderer>().sharedMaterial = material;
+				if (!this.gc.serverPlayer)
+				{
+					this.objectShadow.SetSprite(this.spr.GetSpriteIdByName("Clear"));
+				}
+				this.objectShadow.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name));
 			}
 			if (this.customShadow)
 			{
@@ -2074,6 +2091,13 @@ public class ObjectReal : PlayfieldObject
 				}
 				this.objectShadowCustom.transform.localPosition = new Vector3(0f, -0.08f, 0f);
 				this.objectShadowCustom.color = new Color32(0, 0, 0, 96);
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+				material2.shader = this.gc.litShader;
+				this.objectShadowCustom.GetComponent<Renderer>().sharedMaterial = material2;
+				if (!this.gc.serverPlayer)
+				{
+					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName("Clear"));
+				}
 				if (base.objectName == "Door")
 				{
 					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName("DoorShadow"));
@@ -2095,9 +2119,6 @@ public class ObjectReal : PlayfieldObject
 				{
 					this.objectShadowCustom.transform.localScale = new Vector3(1f, 1f, 1f);
 				}
-				Material material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
-				material2.shader = this.gc.litShader;
-				this.objectShadowCustom.GetComponent<Renderer>().sharedMaterial = material2;
 			}
 			else if (this.objectShadowCustom != null)
 			{
@@ -2725,21 +2746,5 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void ObjectLateUpdate()
 	{
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

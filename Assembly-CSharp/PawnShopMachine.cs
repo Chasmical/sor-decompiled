@@ -1,6 +1,5 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class PawnShopMachine : ObjectReal
 {
@@ -52,6 +51,7 @@ public class PawnShopMachine : ObjectReal
 		base.RevertAllVars();
 		this.hacked = 0;
 		this.moneyEarned = 0;
+		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
@@ -244,21 +244,5 @@ public class PawnShopMachine : ObjectReal
 			return true;
 		}
 		return false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

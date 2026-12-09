@@ -37,6 +37,8 @@ public class DialogueBox : MonoBehaviour
 
 	public bool agentZoom;
 
+	public bool chatLogShifted;
+
 	public Canvas canvas;
 
 	public Transform instructionText;
@@ -67,16 +69,7 @@ public class DialogueBox : MonoBehaviour
 			this.textNormal.resizeTextForBestFit = false;
 			this.textFull.resizeTextForBestFit = false;
 		}
-		this.SetMultiplayerPosition();
 		base.StartCoroutine(this.WaitForPlayerAgent());
-	}
-
-	public void SetMultiplayerPosition()
-	{
-		if (this.gc.multiplayerMode)
-		{
-			base.transform.localPosition = new Vector3(-306f, base.transform.localPosition.y, base.transform.localPosition.z);
-		}
 	}
 
 	private IEnumerator WaitForPlayerAgent()
@@ -441,6 +434,19 @@ public class DialogueBox : MonoBehaviour
 				else
 				{
 					this.finished = true;
+				}
+			}
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.chatLog.scrollView.activeSelf && !this.chatLogShifted)
+				{
+					base.transform.localPosition = new Vector3(-306f, base.transform.localPosition.y, base.transform.localPosition.z);
+					this.chatLogShifted = true;
+				}
+				else if (!this.gc.chatLog.scrollView.activeSelf && this.chatLogShifted)
+				{
+					base.transform.localPosition = new Vector3(0f, base.transform.localPosition.y, base.transform.localPosition.z);
+					this.chatLogShifted = false;
 				}
 			}
 		}

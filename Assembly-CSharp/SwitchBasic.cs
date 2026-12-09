@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SwitchBasic : ObjectReal
 {
@@ -214,7 +213,7 @@ public class SwitchBasic : ObjectReal
 				{
 					if (!this.countdownSwitchToggled)
 					{
-						this.gc.spawnerMain.SpawnStatusText(this, "Countdown", this.gc.nameDB.GetName("SwitchCountdownStart", "Interface"));
+						this.gc.spawnerMain.SpawnStatusText(this, "Countdown", "SwitchCountdownStart", "Interface");
 						for (int i = 0; i < this.gc.objectRealList.Count; i++)
 						{
 							ObjectReal objectReal = this.gc.objectRealList[i];
@@ -289,21 +288,5 @@ public class SwitchBasic : ObjectReal
 		{
 			this.DestroyMe(damagerObject);
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

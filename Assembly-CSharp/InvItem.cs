@@ -3302,12 +3302,33 @@ public class InvItem : IComparable<InvItem>
 	public void ShowPickingUpText(Agent myAgent)
 	{
 		string text = this.invItemRealName;
-		text += myAgent.mainGUI.invInterface.AddSyringeText(this, true);
+		string text2 = myAgent.mainGUI.invInterface.AddSyringeText(this, true);
+		text += text2;
+		string text3 = string.Empty;
 		if ((this.invItemCount > 1 || this.itemType == "WeaponProjectile" || this.itemType == "WeaponMelee" || this.invItemName == "Money") && this.rechargeAmount == 0)
 		{
-			text = string.Concat(new object[] { text, " (", this.invItemCount, ")" });
+			text3 = this.invItemCount.ToString();
+			text = text + " (" + text3 + ")";
 		}
-		myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", text);
+		if (this.invItemName == "Syringe" || this.invItemName == "Cocktail")
+		{
+			if (text2.Contains("?"))
+			{
+				myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpSyringeUnidentified", text3);
+			}
+			else
+			{
+				myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpSyringeIdentified", text3);
+			}
+		}
+		else if ((this.invItemName == "Key" || this.invItemName == "KeyCard" || this.invItemName == "SafeCombination") && this.invItemCount == 1 && this.contents.Count > 0)
+		{
+			myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.contents[0], this.invItemName, "ItemPickUpKey", text3);
+		}
+		else
+		{
+			myAgent.gc.spawnerMain.SpawnStatusText(myAgent, "ItemPickup", this.invItemName, string.Empty, "ItemPickUp", text3);
+		}
 	}
 
 	public bool TargetObject(PlayfieldObject otherObject, string combineType)

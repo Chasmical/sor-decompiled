@@ -556,7 +556,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 								this.invInterface.HideTooltip();
 							}
 						}
-						else if (!this.mainGUI.agent.dead && ((!invItem.stackable && !invItem.stackableContents) || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee"))
+						else if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet && ((!invItem.stackable && !invItem.stackableContents) || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee"))
 						{
 							this.invInterface.ShowDraggedItem(invItem);
 							this.invInterface.HideTooltip();
@@ -570,7 +570,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 								invDatabase.DestroyItem(this.slotNumber, false);
 							}
 						}
-						else if (!this.mainGUI.agent.dead)
+						else if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet)
 						{
 							InvItem invItem2 = new InvItem();
 							invItem2.invItemName = invItem.invItemName;
@@ -2439,6 +2439,9 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						if (num7 == 0 && this.item.invItemCount != this.item.maxAmmo)
 						{
 							num7 = 1;
+						}
+						if (num7 <= this.agent.inventory.money.invItemCount || num7 != 1)
+						{
 						}
 						if (this.agent.oma.superSpecialAbility && (this.agent.agentName == "Soldier" || this.agent.agentName == "Doctor"))
 						{

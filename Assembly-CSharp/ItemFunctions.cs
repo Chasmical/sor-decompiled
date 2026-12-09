@@ -462,7 +462,7 @@ public class ItemFunctions
 					{
 						if (!this.gc.serverPlayer && agent.isPlayer > 0)
 						{
-							agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", item.invItemRealName, agent.objectNetID);
+							agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", item.invItemName, "Item", agent.objectNetID, string.Empty, string.Empty);
 						}
 						agent.inventory.EquipWeapon(agent.inventory.fist);
 					}
@@ -653,7 +653,7 @@ public class ItemFunctions
 			agent.agentCamera.fastLerpTime = 1f;
 			item.database.SubtractFromItemCount(item, 1);
 			this.gc.audioHandler.Play(agent, "Spawn");
-			this.gc.spawnerMain.SpawnStatusText(agent, "UseItem", item.invItemRealName);
+			this.gc.spawnerMain.SpawnStatusText(agent, "UseItem", item.invItemName, "Item");
 			this.UseItemAnim(item, agent);
 			break;
 		}
@@ -1647,6 +1647,11 @@ public class ItemFunctions
 						agent.agentInvDatabase.SubtractFromItemCount(invItem7, 1);
 					}
 					agent.agentInvDatabase.SubtractFromItemCount(item, 1);
+					if (item.invItemCount <= 0)
+					{
+						agent.mainGUI.invInterface.HideDraggedItem();
+						agent.mainGUI.invInterface.HideTarget();
+					}
 					InvItem invItem8 = new InvItem();
 					invItem8.invItemName = "Fud";
 					invItem8.invItemCount = 1;
@@ -1710,6 +1715,11 @@ public class ItemFunctions
 							agent.agentInvDatabase.SubtractFromItemCount(invItem10, 1);
 						}
 						agent.agentInvDatabase.SubtractFromItemCount(item, 1);
+						if (item.invItemCount <= 0)
+						{
+							agent.mainGUI.invInterface.HideDraggedItem();
+							agent.mainGUI.invInterface.HideTarget();
+						}
 						float num = Mathf.Clamp01((float)invItem10.itemValue / 150f);
 						int num2 = 0;
 						foreach (InvItem invItem11 in agent.agentInvDatabase.InvItemList)

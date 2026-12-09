@@ -160,6 +160,7 @@ public class CreditsList : MonoBehaviour
 		text += "\nConor Maloney";
 		text += "\nDominic Laurenti";
 		text += "\nEvan Teichgraeber";
+		text += "\nJason Jorgenson";
 		text += "\nRyan Meyer";
 		text += "\nThomas O'Connor";
 		if (this.gc.sessionDataBig.gameLanguage == "english")

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Generator2 : ObjectReal
 {
@@ -42,6 +41,7 @@ public class Generator2 : ObjectReal
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
 		this.savedDamagerObject = null;
+		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 		base.CancelInvoke();
@@ -288,21 +288,5 @@ public class Generator2 : ObjectReal
 				this.DestroyMe(null);
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

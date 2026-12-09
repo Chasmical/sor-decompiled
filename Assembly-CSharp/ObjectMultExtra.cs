@@ -21,7 +21,6 @@ public class ObjectMultExtra : ObjectMult
 		this.oma.notReadyToEnterLevel = false;
 		this.oma.finishedLevel = false;
 		this.oma.NetworkmultPos = Vector2.zero;
-		this.oma.NetworkfinalDest = Vector2.zero;
 		this.oma.hidden = false;
 		this.oma.sittingDir = 0;
 		this.oma.didAsk = false;

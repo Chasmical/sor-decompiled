@@ -189,8 +189,7 @@ public class RandomAgentItems
 		component.CreateRandomElement(randomList, "Alcohol", (10 - component.emptyStandard3) / 2);
 		component.CreateRandomElement(randomList, "Drugs", (10 - component.emptyStandard3) / 2);
 		randomList = component.CreateRandomList("Ghost1", "Agents", string.Empty);
-		component.CreateRandomElement(randomList, "MoodRing", 3);
-		component.CreateRandomElement(randomList, "VoodooDoll", 3);
+		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2);
 		randomList = component.CreateRandomList("Ghost2", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2);
 		randomList = component.CreateRandomList("Ghost3", "Agents", string.Empty);
@@ -327,9 +326,9 @@ public class RandomAgentItems
 		randomList = component.CreateRandomList("Robot1", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "RocketLauncher", 3);
 		randomList = component.CreateRandomList("Robot2", "Agents", string.Empty);
-		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2);
+		component.CreateRandomElement(randomList, "TimeBomb", component.emptyStandard2);
 		randomList = component.CreateRandomList("Robot3", "Agents", string.Empty);
-		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
+		component.CreateRandomElement(randomList, "Giantizer", component.emptyStandard3);
 		randomList = component.CreateRandomList("Scientist1", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Science", 3);
 		randomList = component.CreateRandomList("Scientist2", "Agents", string.Empty);

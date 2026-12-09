@@ -862,7 +862,7 @@ public class PlayerControl : MonoBehaviour
 			this.buttonB = this.gr.gamepadButtons[25];
 			this.buttonX = this.gr.gamepadButtons[26];
 			this.buttonY = this.gr.gamepadButtons[27];
-			this.buttonDPad = this.gr.gamepadButtons[4];
+			this.buttonDPad = this.gr.gamepadButtons[41];
 			this.buttonAnalogL = this.gr.gamepadButtons[6];
 			this.buttonAnalogR = this.gr.gamepadButtons[7];
 			this.buttonStart = this.gr.gamepadButtons[29];
@@ -883,10 +883,10 @@ public class PlayerControl : MonoBehaviour
 			this.buttonAnalogR = this.gr.gamepadButtons[7];
 			this.buttonStart = this.gr.gamepadButtons[40];
 			this.buttonBack = this.gr.gamepadButtons[39];
-			this.buttonLB = this.gr.gamepadButtons[20];
-			this.buttonRB = this.gr.gamepadButtons[21];
-			this.buttonLT = this.gr.gamepadButtons[22];
-			this.buttonRT = this.gr.gamepadButtons[23];
+			this.buttonLB = this.gr.gamepadButtons[10];
+			this.buttonRB = this.gr.gamepadButtons[11];
+			this.buttonLT = this.gr.gamepadButtons[12];
+			this.buttonRT = this.gr.gamepadButtons[13];
 		}
 		else
 		{
@@ -2911,8 +2911,10 @@ public class PlayerControl : MonoBehaviour
 						this.pressedSpecialAbilityTime[j] = 0f;
 						this.player[j].statusEffects.ReleasedSpecialAbility();
 					}
-					if (this.pressedChatA[j] && this.gc.multiplayerMode)
+					if (this.pressedChatA[j] && this.gc.multiplayerMode && !this.gc.mainGUI.openedCharacterSelect && this.gc.loadCompleteReally)
 					{
+						this.gc.mainGUI.HideEverything();
+						this.gc.playerAgent.mainGUI.invInterface.SetTooltipPosition("LowImmediate", "Under");
 						this.player[j].interactionHelper.interactionObject = this.player[j].go;
 						this.player[j].worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("Emote", "Interface");
 						this.player[j].personalObjectButtonsType = "Emote";
@@ -3089,7 +3091,7 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 					}
-					if (this.gc.multiplayerMode && !this.gc.mainGUI.openedSetSeed && !this.gc.mainGUI.justClosedSetSeed)
+					if (this.gc.multiplayerMode && !this.gc.mainGUI.openedSetSeed && !this.gc.mainGUI.justClosedSetSeed && this.gc.playerAgent.playerColor != 0)
 					{
 						if (EventSystem.current.currentSelectedGameObject == this.gc.chatLog.inputField.gameObject && Input.GetKeyDown(KeyCode.Return))
 						{
@@ -4471,6 +4473,10 @@ public class PlayerControl : MonoBehaviour
 		}
 		if (this.gc != null && this.gc.playerAgent != null)
 		{
+			if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard")
+			{
+				this.gc.mainGUI.invInterface.HideTooltip();
+			}
 			if (!this.gc.playerAgent.mainGUI.openedCharacterSelect && !this.gc.playerAgent.mainGUI.openedCharacterCreation)
 			{
 				this.gc.playerAgent.mainGUI.overInterface = false;
