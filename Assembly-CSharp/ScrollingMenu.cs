@@ -673,7 +673,7 @@ public class ScrollingMenu : MonoBehaviour
 							unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 							num5++;
 						}
-						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !unlock2.agents.Contains(this.agent.agentName) || this.CanHaveTrait(unlock2)) && num5 < 500);
+						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !unlock2.agents.Contains(this.agent.agentName) || !this.CanHaveTrait(unlock2)) && num5 < 500);
 					}
 				}
 				else
@@ -683,7 +683,7 @@ public class ScrollingMenu : MonoBehaviour
 						unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 						num5++;
 					}
-					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.agents.Contains(this.agent.agentName) || this.CanHaveTrait(unlock2)) && num5 < 500);
+					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.agents.Contains(this.agent.agentName) || !this.CanHaveTrait(unlock2)) && num5 < 500);
 				}
 				if (num5 == 500)
 				{

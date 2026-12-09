@@ -1126,7 +1126,7 @@ public class BrainUpdate : MonoBehaviour
 					{
 						flag5 = true;
 					}
-					if (goalFleeDanger.dangerType == "MajorMinor" && this.agent.employer != null && (this.agent.employer == goalFleeDanger.danger.agent || flag5))
+					if (goalFleeDanger.dangerType == "MajorMinor" && ((this.agent.employer != null && (this.agent.employer == goalFleeDanger.danger.agent || flag5)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null))
 					{
 						num = 0f;
 						flag4 = true;
@@ -1213,7 +1213,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					flag7 = true;
 				}
-				if (danger2.dangerType == "MajorMinor" && this.agent.employer != null && (this.agent.employer == danger2.agent || flag7))
+				if (danger2.dangerType == "MajorMinor" && ((this.agent.employer != null && (this.agent.employer == danger2.agent || flag7)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null))
 				{
 					num = 0f;
 					flag4 = true;
