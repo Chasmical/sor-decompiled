@@ -1100,30 +1100,27 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public void DestroyNetworkManager(bool managerIsHost)
 	{
 		Debug.Log("DestroyNetworkManager");
-		if (!this.gc.consoleVersion)
+		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 		{
-			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
+			if (this.gc.consoleVersion)
 			{
-				if (this.gc.consoleVersion)
-				{
-					this.gc.consoleFunctions.LeaveLobby();
-				}
-				else if (managerIsHost)
-				{
-					SteamMatchmaking.LeaveLobby(this.myLobby);
-					this.myLobby = CSteamID.Nil;
-				}
-				if (this.gc.consoleVersion)
-				{
-					this.gc.consoleFunctions.UnregisterLobby();
-				}
-				else
-				{
-					this.Callback_lobbyCreated.Unregister();
-					this.Callback_lobbyList.Unregister();
-					this.Callback_lobbyEnter.Unregister();
-					this.Callback_lobbyInfo.Unregister();
-				}
+				this.gc.consoleFunctions.LeaveLobby();
+			}
+			else if (managerIsHost)
+			{
+				SteamMatchmaking.LeaveLobby(this.myLobby);
+				this.myLobby = CSteamID.Nil;
+			}
+			if (this.gc.consoleVersion)
+			{
+				this.gc.consoleFunctions.UnregisterLobby();
+			}
+			else
+			{
+				this.Callback_lobbyCreated.Unregister();
+				this.Callback_lobbyList.Unregister();
+				this.Callback_lobbyEnter.Unregister();
+				this.Callback_lobbyInfo.Unregister();
 			}
 		}
 		base.dontDestroyOnLoad = false;
@@ -1448,8 +1445,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			this.SetLobbyData("mutator3", string.Empty);
 		}
-		this.SetLobbyData("matchID", "1");
-		this.SetLobbyData("guid", this.currentCreatedMatchInfo.networkId.ToString());
+		this.SetLobbyData("matchID", this.currentCreatedMatchInfo.networkId.ToString());
+		this.SetLobbyData("guid", this.natHelper.guid.ToString());
 		this.SetLobbyData("publicIP", this.externalIP);
 		this.SetLobbyData("internalIP", this.hostInternalIP);
 	}
