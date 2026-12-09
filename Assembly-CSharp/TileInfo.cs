@@ -2736,11 +2736,24 @@ public class TileInfo : MonoBehaviour
 				if (objectReal.objectName == "Door")
 				{
 					Door door = (Door)objectReal;
-					if (door.locked && tileData.prison > 0)
+					if (door.locked)
 					{
-						door.prisonDoor = tileData.prison;
-						door.graphUpdateScene.setTag = 5;
-						door.graphUpdateScene.Apply();
+						if (tileData.prison == 0)
+						{
+							num = (int)(vector.x / 0.64f);
+							num2 = (int)(vector.y / 0.64f);
+							tileData = this.tileArray[num, num2];
+							if (tileData.prison > 0)
+							{
+								Debug.LogError("Error Set Prison on Second Try: " + door);
+							}
+						}
+						if (tileData.prison > 0)
+						{
+							door.prisonDoor = tileData.prison;
+							door.graphUpdateScene.setTag = 5;
+							door.graphUpdateScene.Apply();
+						}
 					}
 				}
 				if (tileData.prison > 0)

@@ -107,8 +107,9 @@ public class Fountain : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && !this.spawnedExplosion)
 		{
+			this.spawnedExplosion = true;
 			Vector3 position = this.tr.position;
 			this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 		}

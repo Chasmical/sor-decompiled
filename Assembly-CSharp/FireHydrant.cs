@@ -553,8 +553,9 @@ public class FireHydrant : ObjectReal
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		this.ChangePathing();
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && !this.spawnedExplosion)
 		{
+			this.spawnedExplosion = true;
 			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 		}
 		base.DestroyMe(damagerObject);

@@ -1998,24 +1998,27 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetRelInitial(otherAgent, "Aligned");
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
-			List<Agent> playerAgentList2 = this.gc.playerAgentList;
-			for (int j = 0; j < playerAgentList2.Count; j++)
+			if (!this.agent.wasPossessed)
 			{
-				Agent agent = playerAgentList2[j];
-				string rel2 = otherAgent.relationships.GetRel(agent);
-				if (rel2 == string.Empty || rel2 == "Neutral")
+				List<Agent> playerAgentList2 = this.gc.playerAgentList;
+				for (int j = 0; j < playerAgentList2.Count; j++)
 				{
-					Relationship relationship = this.GetRelationship(agent);
-					relStatus relTypeCode = relationship.relTypeCode;
-					if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Hostile)
+					Agent agent = playerAgentList2[j];
+					string rel2 = otherAgent.relationships.GetRel(agent);
+					if (rel2 == string.Empty || rel2 == "Neutral")
 					{
-						if (relTypeCode == relStatus.Aligned && !relationship.randomPeopleAligned)
+						Relationship relationship = this.GetRelationship(agent);
+						relStatus relTypeCode = relationship.relTypeCode;
+						if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Hostile)
 						{
-							otherAgent.relationships.SetRelInitial(agent, "Aligned");
-						}
-						if (relTypeCode == relStatus.Hostile)
-						{
-							otherAgent.relationships.SetRelInitial(agent, "Annoyed");
+							if (relTypeCode == relStatus.Aligned && !relationship.randomPeopleAligned)
+							{
+								otherAgent.relationships.SetRelInitial(agent, "Aligned");
+							}
+							if (relTypeCode == relStatus.Hostile)
+							{
+								otherAgent.relationships.SetRelInitial(agent, "Annoyed");
+							}
 						}
 					}
 				}
@@ -3924,7 +3927,7 @@ public class Relationships : MonoBehaviour
 					flag = false;
 				}
 			}
-			if (otherAgent.statusEffects.hasTrait("NoOwnCheckOnBreak") && ownCheckType != "Operating")
+			if (otherAgent.statusEffects.hasTrait("NoOwnCheckOnBreak") && ownCheckType != "Operating" && ownCheckType != "Security")
 			{
 				flag = false;
 			}

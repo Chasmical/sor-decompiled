@@ -205,6 +205,7 @@ public class Door : ObjectReal
 		this.hasUpdate = true;
 		this.hasLateUpdate = true;
 		base.damageAccumulates = true;
+		this.isDoor = true;
 	}
 
 	public override void RevertAllVars()
@@ -2006,7 +2007,9 @@ public class Door : ObjectReal
 							agent.prisonEscape = base.prisonObject;
 							agent.cantSleep = true;
 							agent.agentActive = true;
+							Debug.Log("Free Prisoner: " + agent);
 							agent.SetDefaultGoal("WanderFar");
+							agent.SetPreviousDefaultGoal(agent.defaultGoal);
 							agent.canGoBetweenLevels = true;
 							Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Prison", "ChunkSizePlus");
 							if (danger != null)
@@ -2416,24 +2419,28 @@ public class Door : ObjectReal
 
 	public void DoorDetonatorExplode()
 	{
-		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y + 0.02f, this.tr.position.z);
-		if (this.doorDetonatorAgent == null)
+		if (!this.spawnedExplosion)
 		{
-			this.doorDetonatorAgent = this.lastHitByAgent;
-		}
-		if (this.gc.serverPlayer)
-		{
-			bool flag = false;
-			if (this.doorDetonatorAgent != null && this.doorDetonatorAgent.isPlayer > 0 && !this.doorDetonatorAgent.localPlayer)
+			this.spawnedExplosion = true;
+			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y + 0.02f, this.tr.position.z);
+			if (this.doorDetonatorAgent == null)
 			{
-				flag = true;
+				this.doorDetonatorAgent = this.lastHitByAgent;
 			}
-			this.gc.spawnerMain.SpawnExplosion(this.doorDetonatorAgent, this.tr.position, "Big", false, -1, false, flag);
+			if (this.gc.serverPlayer)
+			{
+				bool flag = false;
+				if (this.doorDetonatorAgent != null && this.doorDetonatorAgent.isPlayer > 0 && !this.doorDetonatorAgent.localPlayer)
+				{
+					flag = true;
+				}
+				this.gc.spawnerMain.SpawnExplosion(this.doorDetonatorAgent, this.tr.position, "Big", false, -1, false, flag);
+			}
+			this.doorDetonatorAgent = null;
+			this.hasDetonator = false;
+			base.RemoveAttachmentImage();
+			this.FreeFromPrison("Door");
 		}
-		this.doorDetonatorAgent = null;
-		this.hasDetonator = false;
-		base.RemoveAttachmentImage();
-		this.FreeFromPrison("Door");
 	}
 
 	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)

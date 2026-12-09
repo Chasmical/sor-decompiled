@@ -79,6 +79,7 @@ public class Window : ObjectReal
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
 		this.gc.windowList.Add(this);
+		this.isWindow = true;
 	}
 
 	public override void RevertAllVars()

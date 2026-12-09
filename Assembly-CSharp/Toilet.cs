@@ -219,8 +219,9 @@ public class Toilet : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && !this.spawnedExplosion)
 		{
+			this.spawnedExplosion = true;
 			Vector3 position = this.tr.position;
 			if (base.direction == "S")
 			{

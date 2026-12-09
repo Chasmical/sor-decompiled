@@ -492,8 +492,18 @@ public class MeleeHitbox : MonoBehaviour
 								{
 									if (agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)
 									{
-										agent.sawBiteList.Add(otherAgent);
-										agent.relationships.SetStrikes(this.myMelee.agent, 2);
+										relStatus relCode = agent.relationships.GetRelCode(otherAgent);
+										relStatus relCode2 = agent.relationships.GetRelCode(this.myMelee.agent);
+										if ((relCode == relStatus.Aligned && relCode2 != relStatus.Aligned) || (relCode == relStatus.Loyal && relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal))
+										{
+											agent.sawBiteList.Add(otherAgent);
+											agent.relationships.SetRelHate(this.myMelee.agent, 5);
+										}
+										else
+										{
+											agent.sawBiteList.Add(otherAgent);
+											agent.relationships.SetStrikes(this.myMelee.agent, 2);
+										}
 									}
 								}
 								else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)

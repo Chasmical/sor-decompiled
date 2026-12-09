@@ -401,167 +401,170 @@ public class LevelEditorTile : MonoBehaviour, IPointerDownHandler, IPointerUpHan
 					{
 					case "Normal":
 						this.icon.sprite = this.floorWood;
-						goto IL_0A70;
+						goto IL_0B5A;
+					case "SpawnerFloor":
+						this.icon.sprite = this.floorWood;
+						goto IL_0B5A;
 					case "MetalFloor":
 						this.icon.sprite = this.floorMetal;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "GreyTile":
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "PurpleRug":
 						this.icon.sprite = this.floorPurpleRug;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "BlueRug":
 						this.icon.sprite = this.floorBlueRug;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "DarkBlueRug":
 						this.icon.sprite = this.floorDarkBlueRug;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "GreenRug":
 						this.icon.sprite = this.floorGreenRug;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "RedRug":
 						this.icon.sprite = this.floorRedRug;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "BathroomTile":
 						this.icon.sprite = this.floorBathroomTile;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Checkerboard":
 						this.icon.sprite = this.floorCheckerboard;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Checkerboard2":
 						this.icon.sprite = this.floorCheckerboard2;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "OfficeFloor":
 						this.icon.sprite = this.floorOffice2;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "CasinoFloor":
 						this.icon.sprite = this.floorOffice;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "HideoutFloor":
 						this.icon.sprite = this.floorHideout;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "BankFloor":
 						this.icon.sprite = this.floorHideout;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "HospitalFloor":
 						this.icon.sprite = this.floorHospital;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "ArmoryFloor":
 						this.icon.sprite = this.floorHideout;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "PoliceStationFloor":
 						this.icon.sprite = this.floorHideout;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "FactoryFloor":
 						this.icon.sprite = this.floorFactory;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "DrugDenFloor":
 						this.icon.sprite = this.floorDrugDen;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "PrisonFloor":
 						this.icon.sprite = this.floorPrison;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "CaveFloor":
 						this.icon.sprite = this.floorCave;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "DirtFloor":
 						this.icon.sprite = this.floorDirt;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Bathhouse":
 						this.icon.sprite = this.floorBathhouse;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "DanceFloor":
 						this.icon.sprite = this.floorDanceFloor;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Gym":
 						this.icon.sprite = this.floorGym;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Mall":
 						this.icon.sprite = this.floorMall;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Posh":
 						this.icon.sprite = this.floorPosh;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "WoodClean":
 						this.icon.sprite = this.floorWoodClean;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "WoodSlats":
 						this.icon.sprite = this.floorWoodSlats;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Bridge":
 						this.icon.sprite = this.floorBridge;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "IceRink":
 						this.icon.sprite = this.floorIceRink;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Pool":
 						this.icon.sprite = this.floorPool;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Canal":
 						this.icon.sprite = this.floorCanal;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "CityParkFloor":
 						this.icon.sprite = this.floorCityPark;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "CleanTiles":
 						this.icon.sprite = this.floorCleanTiles;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "DirtyTiles":
 						this.icon.sprite = this.floorDirtyTiles;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "DanceFloorRaised":
 						this.icon.sprite = this.floorDanceFloor;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "CleanTilesRaised":
 						this.icon.sprite = this.floorCleanTiles;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "SmallTiles":
 						this.icon.sprite = this.floorSmallTiles;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "ElectronicPlates":
 						this.icon.sprite = this.floorElectronicPlates;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "SolidPlates":
 						this.icon.sprite = this.floorSolidPlates;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Facility":
 						this.icon.sprite = this.floorFacility;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "MetalPlates":
 						this.icon.sprite = this.floorMetalPlates;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Muted":
 						this.icon.sprite = this.floorMuted;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Hole":
 						this.icon.sprite = this.floorHole;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "FlamePit":
 						this.icon.sprite = this.floorFlamePit;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "ConveyorBelt":
 						this.icon.sprite = this.floorConveyorBelt;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Water":
 						this.icon.sprite = this.floorWater;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "Ice":
 						this.icon.sprite = this.floorIce;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "ArenaFloor":
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "BrickIndoor":
 						this.icon.sprite = this.floorBrickIndoor;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "ClearFloor":
 						this.icon.sprite = this.floorClear;
-						goto IL_0A70;
+						goto IL_0B5A;
 					case "ClearFloor2":
 						this.icon.sprite = this.floorClear2;
-						goto IL_0A70;
+						goto IL_0B5A;
 					}
 					this.icon.sprite = this.genericObject;
-					IL_0A70:;
+					IL_0B5A:;
 				}
 			}
 			else
@@ -571,31 +574,46 @@ public class LevelEditorTile : MonoBehaviour, IPointerDownHandler, IPointerUpHan
 				{
 				case "WallNormal":
 					this.icon.sprite = this.wallNormal;
-					goto IL_01FD;
+					goto IL_02C0;
+				case "WallsNormal":
+					this.icon.sprite = this.wallNormal;
+					goto IL_02C0;
 				case "WallWood":
 					this.icon.sprite = this.wallWood;
-					goto IL_01FD;
+					goto IL_02C0;
+				case "WallsWood":
+					this.icon.sprite = this.wallWood;
+					goto IL_02C0;
 				case "WallSteel":
 					this.icon.sprite = this.wallSteel;
-					goto IL_01FD;
+					goto IL_02C0;
+				case "WallsSteel":
+					this.icon.sprite = this.wallSteel;
+					goto IL_02C0;
 				case "WallBorder":
 					this.icon.sprite = this.wallBorder;
-					goto IL_01FD;
+					goto IL_02C0;
+				case "WallsBorder":
+					this.icon.sprite = this.wallBorder;
+					goto IL_02C0;
 				case "WallGlass":
 					this.icon.sprite = this.wallGlass;
-					goto IL_01FD;
+					goto IL_02C0;
+				case "WallsGlass":
+					this.icon.sprite = this.wallGlass;
+					goto IL_02C0;
 				case "Hedge":
 					this.icon.sprite = this.wallHedge;
-					goto IL_01FD;
+					goto IL_02C0;
 				case "Bars":
 					this.icon.sprite = this.wallBars;
-					goto IL_01FD;
+					goto IL_02C0;
 				case "BarbedWire":
 					this.icon.sprite = this.wallBarbedWire;
-					goto IL_01FD;
+					goto IL_02C0;
 				}
 				this.icon.sprite = this.genericObject;
-				IL_01FD:;
+				IL_02C0:;
 			}
 		}
 	}

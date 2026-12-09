@@ -802,7 +802,7 @@ public class BulletHitbox : MonoBehaviour
 					{
 						this.myBullet.doingFakeHit = true;
 					}
-					if (this.HasLOSBullet(objectReal) && objectReal.spr.GetComponent<MeshRenderer>().enabled && objectReal != this.myBullet.objectReal)
+					if ((this.HasLOSBullet(objectReal) || objectReal.isDoor || objectReal.isWindow) && objectReal.spr.GetComponent<MeshRenderer>().enabled && objectReal != this.myBullet.objectReal)
 					{
 						bool flag3 = false;
 						if (objectReal.objectName == "Window")

@@ -214,9 +214,10 @@ public class Generator : ObjectReal
 
 	public override void DestroyMe3()
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && !this.spawnedExplosion)
 		{
 			Debug.Log("Spawn Generator Explosion");
+			this.spawnedExplosion = true;
 			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
 		}
 		this.gc.audioHandler.Stop(this, "GeneratorHiss");

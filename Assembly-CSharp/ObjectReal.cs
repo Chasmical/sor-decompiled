@@ -195,6 +195,10 @@ public class ObjectReal : PlayfieldObject
 
 	public bool didStart;
 
+	public bool isDoor;
+
+	public bool isWindow;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -2726,18 +2730,22 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
-			if (!this.objectSprite.go.activeSelf)
+			if (!this.spawnedExplosion)
 			{
-				this.objectSprite.go.SetActive(true);
+				this.spawnedExplosion = true;
+				if (!this.objectSprite.go.activeSelf)
+				{
+					this.objectSprite.go.SetActive(true);
+				}
+				this.hackExploding = true;
+				bool flag = false;
+				if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)
+				{
+					flag = true;
+				}
+				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(causerAgent, this.tr.position, "Hack", false, -1, false, flag);
+				explosion.realSource = this;
 			}
-			this.hackExploding = true;
-			bool flag = false;
-			if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)
-			{
-				flag = true;
-			}
-			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(causerAgent, this.tr.position, "Hack", false, -1, false, flag);
-			explosion.realSource = this;
 		}
 		else
 		{

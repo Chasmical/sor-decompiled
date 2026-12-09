@@ -219,8 +219,9 @@ public class Generator2 : ObjectReal
 
 	public override void DestroyMe3()
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && !this.spawnedExplosion)
 		{
+			this.spawnedExplosion = true;
 			Debug.Log("Spawn Generator2 Explosion");
 			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Huge", false, -1, false, true);
 		}

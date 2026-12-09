@@ -61,6 +61,14 @@ public class SpawnerBasic
 
 	public float myScaleY;
 
+	public int leftPos;
+
+	public int rightPos;
+
+	public int topPos;
+
+	public int bottomPos;
+
 	public int spawnChance = 100;
 
 	public bool important;

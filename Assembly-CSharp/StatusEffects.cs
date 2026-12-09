@@ -2761,13 +2761,17 @@ public class StatusEffects : MonoBehaviour
 	private IEnumerator ExplodeBody()
 	{
 		yield return new WaitForSeconds(1f);
-		if (!this.agent.FellInHole() && !this.agent.disappeared)
+		if (!this.agent.spawnedExplosion)
 		{
-			this.agent.brainUpdate.TurnOnCollision();
-			this.gc.spawnerMain.SpawnExplosion(null, this.agent.tr.position, "Normal", false, -1, false, true);
-			if (this.agent.copBot || this.agent.killerRobot)
+			this.agent.spawnedExplosion = true;
+			if (!this.agent.FellInHole() && !this.agent.disappeared)
 			{
-				this.Disappear();
+				this.agent.brainUpdate.TurnOnCollision();
+				this.gc.spawnerMain.SpawnExplosion(null, this.agent.tr.position, "Normal", false, -1, false, true);
+				if (this.agent.copBot || this.agent.killerRobot)
+				{
+					this.Disappear();
+				}
 			}
 		}
 		yield break;
@@ -7115,8 +7119,18 @@ public class StatusEffects : MonoBehaviour
 									{
 										if ((agent.movement.HasLOSAgent360(this.agent) && Vector2.Distance(agent.tr.position, this.agent.tr.position) < 4.7f) || agent.movement.HasLOSAgent(this.agent))
 										{
-											agent.sawBiteList.Add(myBitingAgent);
-											agent.relationships.SetStrikes(this.agent, 2);
+											relStatus relCode = agent.relationships.GetRelCode(myBitingAgent);
+											relStatus relCode2 = agent.relationships.GetRelCode(this.agent);
+											if ((relCode == relStatus.Aligned && relCode2 != relStatus.Aligned) || (relCode == relStatus.Loyal && relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal))
+											{
+												agent.sawBiteList.Add(myBitingAgent);
+												agent.relationships.SetRelHate(this.agent, 5);
+											}
+											else
+											{
+												agent.sawBiteList.Add(myBitingAgent);
+												agent.relationships.SetStrikes(this.agent, 2);
+											}
 										}
 									}
 									else if (rel == "Annoyed" && ((agent.movement.HasLOSAgent360(this.agent) && Vector2.Distance(agent.tr.position, this.agent.tr.position) < 4.7f) || agent.movement.HasLOSAgent(this.agent)))
@@ -7140,7 +7154,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 					}
 				}
-				goto IL_1000;
+				goto IL_1084;
 			}
 			if (!(myBitingAgent != null))
 			{
@@ -7159,7 +7173,7 @@ public class StatusEffects : MonoBehaviour
 			myTime--;
 			if (myBitingAgent.health <= 0f || !(this.agent.bitingAgent == myBitingAgent) || (this.agent.health >= this.agent.healthMax && this.agent.isPlayer != 0 && !this.agent.oma.superSpecialAbility && !this.hasTrait("BiteFullHealth")) || (this.agent.dead || (this.agent.isPlayer == 0 && numBites > npcBiteLimit)) || myBitingAgent.oma.finishedLevel || myBitingAgent.disappeared || Vector2.Distance(this.agent.tr.position, agentPosition) >= maxDist || Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) >= maxDist || this.agent.statusEffects.hasStatusEffect("Electrocuted") || this.agent.statusEffects.hasStatusEffect("Frozen") || this.agent.statusEffects.hasStatusEffect("Dizzy") || this.agent.statusEffects.hasStatusEffect("DizzyB"))
 			{
-				goto IL_1000;
+				goto IL_1084;
 			}
 		}
 		yield return new WaitForSeconds(0.1f);
@@ -7171,7 +7185,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 			}
 		}
-		IL_1000:
+		IL_1084:
 		if (myBitingAgent.isPlayer > 0)
 		{
 			if (myBitingAgent.localPlayer)
@@ -8062,7 +8076,7 @@ public class StatusEffects : MonoBehaviour
 				Agent agent = this.gc.agentList[num];
 				if (agent.isPlayer == 0)
 				{
-					if (this.hasTrait("GenericAgentsAligned") && agent.agentName == "Hobo" && !this.haters.Contains(agent) && !this.annoyeders.Contains(agent))
+					if (this.hasTrait("GenericAgentsAligned") && agent.agentName == "Hobo" && agent.relationships.GetRel(this.agent) != "Aligned" && !this.haters.Contains(agent) && !this.annoyeders.Contains(agent))
 					{
 						agent.relationships.SetRel(this.agent, "Loyal");
 						agent.relationships.SetStrikes(this.agent, 0);
@@ -8505,6 +8519,10 @@ public class StatusEffects : MonoBehaviour
 						{
 							Relationship relationship2 = agent.relationships.GetRelationship(agent3);
 							string initialRelType2 = relationship2.initialRelType;
+							if (agent3.employer == this.agent)
+							{
+								base.StartCoroutine(this.EmployerDepossess(agent3, agent));
+							}
 							if (initialRelType == "Aligned" || initialRelType == "Loyal")
 							{
 								agent3.relationships.SetRelHate(agent, 0);
@@ -8753,6 +8771,27 @@ public class StatusEffects : MonoBehaviour
 				depossessedAgent.relationships.SetRel(this.agent, "Hateful");
 				depossessedAgent.relationships.AddRelHate(this.agent, 5);
 			}
+		}
+		yield break;
+	}
+
+	private IEnumerator EmployerDepossess(Agent curAgent, Agent depossessedAgent)
+	{
+		yield return null;
+		try
+		{
+			Relationship relationship = curAgent.relationships.GetRelationship(depossessedAgent);
+			string initialRelType = relationship.initialRelType;
+			if (initialRelType == "Aligned" || initialRelType == "Loyal")
+			{
+				curAgent.relationships.SetRel(this.agent, "Hateful");
+				curAgent.relationships.AddRelHate(this.agent, 5);
+				this.agent.relationships.SetRel(curAgent, "Hateful");
+				this.agent.relationships.AddRelHate(curAgent, 5);
+			}
+		}
+		catch
+		{
 		}
 		yield break;
 	}
@@ -10422,6 +10461,7 @@ public class StatusEffects : MonoBehaviour
 				if (!this.agent.objectMult.chargingSpecialCharge && !this.hasStatusEffect("Paralyzed"))
 				{
 					this.agent.objectMult.chargingSpecialCharge = true;
+					this.agent.gun.HideGun();
 					this.gc.audioHandler.Play(this.agent, "ChargePrepare");
 				}
 				break;
@@ -10551,6 +10591,7 @@ public class StatusEffects : MonoBehaviour
 				if (!this.agent.objectMult.chargingSpecialLunge)
 				{
 					this.agent.objectMult.chargingSpecialLunge = true;
+					this.agent.gun.HideGun();
 					this.gc.audioHandler.Play(this.agent, "LungePrepare");
 				}
 				break;
@@ -10669,6 +10710,7 @@ public class StatusEffects : MonoBehaviour
 				if (!this.agent.objectMult.chargingSpecialLunge)
 				{
 					this.agent.objectMult.chargingSpecialLunge = true;
+					this.agent.gun.HideGun();
 					this.gc.audioHandler.Play(this.agent, "ZombieSpitCharge");
 				}
 				break;
@@ -10790,6 +10832,7 @@ public class StatusEffects : MonoBehaviour
 					if (flag2)
 					{
 						this.gc.audioHandler.Play(this.agent, "ChargeLaunch");
+						this.agent.gun.HideGun();
 						this.agent.wallDestroyDetector.EnableIfPossible();
 						this.agent.movement.StartChargingForward();
 						this.agent.objectMult.chargingSpecialCharge = false;

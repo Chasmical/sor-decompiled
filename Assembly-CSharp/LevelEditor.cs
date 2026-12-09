@@ -284,11 +284,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		int num5 = 80;
 		GameObject gameObject = this.levelEditorTile;
 		Transform transform = null;
-		if (tileLayerName == "Objects" || tileLayerName == "Agents")
+		if (tileLayerName != "Walls" && tileLayerName != "Floors" && tileLayerName != "Floors2" && tileLayerName != "Floors3")
 		{
 			num = 32;
 			num2 = 32;
 			num5 = 40;
+		}
+		if (tileLayerName == "Objects" || tileLayerName == "Agents")
+		{
 			gameObject = this.levelEditorTileAgentObject;
 		}
 		else if (tileLayerName == "Floors")
@@ -391,8 +394,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		foreach (LevelEditorTile levelEditorTile in this.levelEditorTiles)
 		{
 			levelEditorTile.tileName = string.Empty;
-			levelEditorTile.posX = 0f;
-			levelEditorTile.posY = 0f;
 			levelEditorTile.spawnChance = 0;
 			levelEditorTile.important = 0;
 			levelEditorTile.ownerID = 0;
@@ -1720,8 +1721,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					spawnerBasic = this.FillSpawner(spawnerBasic, levelEditorTile2);
 					spawnerBasic.simplePosX = (levelEditorTile2.posX + num7) / 2f;
 					spawnerBasic.simplePosY = (levelEditorTile2.posY + num13) / 2f;
+					spawnerBasic.myPosX = spawnerBasic.simplePosX * 64f - 480f;
+					spawnerBasic.myPosY = -(spawnerBasic.simplePosY * 64f - 480f);
 					spawnerBasic.myScaleX = (float)num8;
 					spawnerBasic.myScaleY = (float)num9;
+					spawnerBasic.leftPos = (int)levelEditorTile2.posX;
+					spawnerBasic.rightPos = (int)num7;
+					spawnerBasic.topPos = (int)levelEditorTile2.posY;
+					spawnerBasic.bottomPos = (int)num13;
 					chunkData.spawnerList.Add(spawnerBasic);
 				}
 				else
@@ -1730,14 +1737,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				}
 				num6++;
 			}
-			Debug.LogError(string.Concat(new object[] { "GROUPNUMS: ", i, " - ", num5 }));
 		}
 		foreach (LevelEditorTile levelEditorTile7 in this.levelEditorTiles)
 		{
-			if (levelEditorTile7.tileType != "Walls" && levelEditorTile7.tileType != "Floors" && levelEditorTile7.tileName != string.Empty)
+			if (levelEditorTile7.tileType != "Walls" && levelEditorTile7.tileType != "Floors" && levelEditorTile7.tileName != string.Empty && levelEditorTile7.tileFilled)
 			{
 				SpawnerBasic spawnerBasic2 = new SpawnerBasic();
 				spawnerBasic2 = this.FillSpawner(spawnerBasic2, levelEditorTile7);
+				spawnerBasic2.myPosX = spawnerBasic2.simplePosX * 64f / 2f - 480f;
+				spawnerBasic2.myPosY = -(spawnerBasic2.simplePosY * 64f / 2f - 480f);
 				chunkData.spawnerList.Add(spawnerBasic2);
 			}
 		}
@@ -1764,15 +1772,24 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			Debug.LogError("Could not create directory");
 			return;
 		}
+		bool flag4 = false;
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		FileStream fileStream = File.Create(text + "/Chunks/Temp.dat");
+		FileStream fileStream;
 		if (!File.Exists(text + "/Chunks/" + chunkData.chunkName + ".dat"))
 		{
-			File.Create(text + "/Chunks/" + chunkData.chunkName + ".dat");
+			flag4 = true;
+			fileStream = File.Create(text + "/Chunks/" + chunkData.chunkName + ".dat");
+		}
+		else
+		{
+			fileStream = File.Create(text + "/Chunks/Temp.dat");
 		}
 		binaryFormatter.Serialize(fileStream, chunkData);
 		fileStream.Close();
-		File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + chunkData.chunkName + ".dat", text + "/Chunks/Backup" + chunkData.chunkName + ".dat");
+		if (!flag4)
+		{
+			File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + chunkData.chunkName + ".dat", text + "/Chunks/Backup" + chunkData.chunkName + ".dat");
+		}
 	}
 
 	public SpawnerBasic FillSpawner(SpawnerBasic mySpawner, LevelEditorTile myTile)
@@ -1870,6 +1887,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		return mySpawner;
 	}
 
+	public void LoadFromPrefab()
+	{
+		ChunkLoadBasic component = GameObject.Find("ChunkLoadBasic").GetComponent<ChunkLoadBasic>();
+		this.LoadChunkData(component.chunkListBasic[0]);
+	}
+
 	public void PressedLoad()
 	{
 		this.ClearAllTiles();
@@ -1889,158 +1912,210 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			FileStream fileStream = File.Open(text + "/Chunks/" + myFileName + ".dat", FileMode.Open);
 			ChunkData chunkData = (ChunkData)binaryFormatter.Deserialize(fileStream);
 			fileStream.Close();
-			this.chunkName = chunkData.chunkName;
-			this.chunkShape = chunkData.shape;
-			this.chunkDescription = chunkData.description;
-			foreach (SpawnerBasic spawnerBasic in chunkData.spawnerList)
+			this.LoadChunkData(chunkData);
+		}
+	}
+
+	public void LoadChunkData(ChunkData data)
+	{
+		this.chunkName = data.chunkName;
+		this.chunkShape = data.shape;
+		this.chunkDescription = data.description;
+		foreach (SpawnerBasic spawnerBasic in data.spawnerList)
+		{
+			List<LevelEditorTile> list = new List<LevelEditorTile>();
+			string spawnerType = spawnerBasic.spawnerType;
+			if (spawnerType != null)
 			{
-				List<LevelEditorTile> list = new List<LevelEditorTile>();
-				string spawnerType = spawnerBasic.spawnerType;
-				if (spawnerType != null)
+				if (!(spawnerType == "Wall"))
 				{
-					if (!(spawnerType == "Wall"))
+					if (!(spawnerType == "Floor"))
 					{
-						if (!(spawnerType == "Floor"))
+						if (!(spawnerType == "Object"))
 						{
-							if (!(spawnerType == "Object"))
+							if (!(spawnerType == "Agent"))
 							{
-								if (!(spawnerType == "Agent"))
+								if (!(spawnerType == "Light"))
 								{
-									if (!(spawnerType == "Light"))
+									if (spawnerType == "PatrolPoint")
 									{
-										if (spawnerType == "PatrolPoint")
-										{
-											list = this.patrolPointTiles;
-										}
-									}
-									else
-									{
-										list = this.lightTiles;
+										list = this.patrolPointTiles;
 									}
 								}
 								else
 								{
-									list = this.agentTiles;
+									list = this.lightTiles;
 								}
 							}
 							else
 							{
-								list = this.objectTiles;
-							}
-						}
-						else if (spawnerBasic.floorLayer == 0)
-						{
-							list = this.floorTiles;
-						}
-						else if (spawnerBasic.floorLayer == 1)
-						{
-							list = this.floorTiles2;
-						}
-						else if (spawnerBasic.floorLayer == 2)
-						{
-							list = this.floorTiles3;
-						}
-					}
-					else
-					{
-						list = this.wallTiles;
-					}
-				}
-				LevelEditorTile levelEditorTile = list[spawnerBasic.totalNum];
-				if (spawnerBasic.spawnerName != string.Empty)
-				{
-					levelEditorTile.tileName = spawnerBasic.spawnerName;
-					levelEditorTile.posX = spawnerBasic.simplePosX;
-					levelEditorTile.posY = spawnerBasic.simplePosY;
-					levelEditorTile.spawnChance = spawnerBasic.spawnChance;
-					if (spawnerBasic.important)
-					{
-						levelEditorTile.important = 1;
-					}
-					else
-					{
-						levelEditorTile.important = 0;
-					}
-					levelEditorTile.ownerID = spawnerBasic.ownerID;
-					levelEditorTile.ownedByID = spawnerBasic.ownedByID;
-					levelEditorTile.extraVar = spawnerBasic.extraVar;
-					levelEditorTile.multipleInChunk = spawnerBasic.multipleInChunk;
-					levelEditorTile.prison = spawnerBasic.prison;
-					levelEditorTile.floorLayer = spawnerBasic.floorLayer;
-					levelEditorTile.protectsProperty = spawnerBasic.protectsProperty;
-					levelEditorTile.patrolNum = spawnerBasic.patrolNum;
-					levelEditorTile.pointNum = spawnerBasic.pointNum;
-					levelEditorTile.oneOfEachScene = spawnerBasic.oneOfEachScene;
-					levelEditorTile.direction = spawnerBasic.direction;
-					levelEditorTile.defaultGoal = spawnerBasic.defaultGoal;
-					levelEditorTile.lightSize = spawnerBasic.lightSize;
-					levelEditorTile.lightSizeMedX = spawnerBasic.lightSizeMedX;
-					levelEditorTile.lightSizeMedY = spawnerBasic.lightSizeMedY;
-					if (spawnerBasic.onlyFull)
-					{
-						levelEditorTile.onlyFull = 1;
-					}
-					else
-					{
-						levelEditorTile.onlyFull = 0;
-					}
-					if (spawnerBasic.onlyMed)
-					{
-						levelEditorTile.onlyMed = 1;
-					}
-					else
-					{
-						levelEditorTile.onlyMed = 0;
-					}
-					string spawnerType2 = spawnerBasic.spawnerType;
-					if (spawnerType2 != null)
-					{
-						if (!(spawnerType2 == "Walls"))
-						{
-							if (!(spawnerType2 == "Floors"))
-							{
-								if (!(spawnerType2 == "Objects"))
-								{
-									if (!(spawnerType2 == "Agents"))
-									{
-										if (!(spawnerType2 == "Lights"))
-										{
-											if (spawnerType2 == "PatrolPoints")
-											{
-												levelEditorTile.tileType = "PatrolPoint";
-											}
-										}
-										else
-										{
-											levelEditorTile.tileType = "Light";
-										}
-									}
-									else
-									{
-										levelEditorTile.tileType = "Agent";
-									}
-								}
-								else
-								{
-									levelEditorTile.tileType = "Object";
-								}
-							}
-							else
-							{
-								levelEditorTile.tileType = "Floor";
+								list = this.agentTiles;
 							}
 						}
 						else
 						{
-							levelEditorTile.tileType = "Wall";
+							list = this.objectTiles;
 						}
 					}
-					levelEditorTile.tileFilled = true;
-					levelEditorTile.SetTileImage();
+					else if (spawnerBasic.floorLayer == 0)
+					{
+						list = this.floorTiles;
+					}
+					else if (spawnerBasic.floorLayer == 1)
+					{
+						list = this.floorTiles2;
+					}
+					else if (spawnerBasic.floorLayer == 2)
+					{
+						list = this.floorTiles3;
+					}
+				}
+				else
+				{
+					list = this.wallTiles;
 				}
 			}
-			this.UpdateInterface(false);
+			if (spawnerBasic.spawnerType == "Wall" || spawnerBasic.spawnerType == "Floor")
+			{
+				bool flag = true;
+				bool flag2 = true;
+				if (flag2)
+				{
+					spawnerBasic.simplePosX = (spawnerBasic.myPosX + 480f) / 960f * 15f;
+					spawnerBasic.simplePosY = Mathf.Abs((spawnerBasic.myPosY + 480f) / 960f * 15f - 15f);
+				}
+				if (flag)
+				{
+					spawnerBasic.leftPos = (int)(spawnerBasic.simplePosX - spawnerBasic.myScaleX / 2f + 0.5f);
+					spawnerBasic.rightPos = (int)(spawnerBasic.simplePosX + spawnerBasic.myScaleX / 2f - 0.5f);
+					spawnerBasic.topPos = (int)(spawnerBasic.simplePosY - spawnerBasic.myScaleY / 2f + 0.5f);
+					spawnerBasic.bottomPos = (int)(spawnerBasic.simplePosY + spawnerBasic.myScaleY / 2f - 0.5f);
+				}
+				for (int i = spawnerBasic.leftPos; i <= spawnerBasic.rightPos; i++)
+				{
+					for (int j = spawnerBasic.topPos; j <= spawnerBasic.bottomPos; j++)
+					{
+						for (int k = 0; k < list.Count; k++)
+						{
+							if (list[k].posX == (float)i && list[k].posY == (float)j)
+							{
+								list[k] = this.FillTile(list[k], spawnerBasic);
+								break;
+							}
+						}
+					}
+				}
+			}
+			else if (spawnerBasic.spawnerName != string.Empty)
+			{
+				bool flag3 = true;
+				if (flag3)
+				{
+					spawnerBasic.simplePosX = (spawnerBasic.myPosX + 480f) / 960f * 15f * 2f;
+					spawnerBasic.simplePosY = Mathf.Abs((spawnerBasic.myPosY + 480f) / 960f * 15f * 2f - 30f);
+				}
+				for (int l = 0; l < list.Count; l++)
+				{
+					if (list[l].posX == spawnerBasic.simplePosX && list[l].posY == spawnerBasic.simplePosY)
+					{
+						list[l] = this.FillTile(list[l], spawnerBasic);
+						break;
+					}
+				}
+			}
 		}
+		this.UpdateInterface(false);
+	}
+
+	public LevelEditorTile FillTile(LevelEditorTile myTile, SpawnerBasic mySpawner)
+	{
+		myTile.tileName = mySpawner.spawnerName;
+		myTile.spawnChance = mySpawner.spawnChance;
+		if (mySpawner.important)
+		{
+			myTile.important = 1;
+		}
+		else
+		{
+			myTile.important = 0;
+		}
+		myTile.ownerID = mySpawner.ownerID;
+		myTile.ownedByID = mySpawner.ownedByID;
+		myTile.extraVar = mySpawner.extraVar;
+		myTile.multipleInChunk = mySpawner.multipleInChunk;
+		myTile.prison = mySpawner.prison;
+		myTile.floorLayer = mySpawner.floorLayer;
+		myTile.protectsProperty = mySpawner.protectsProperty;
+		myTile.patrolNum = mySpawner.patrolNum;
+		myTile.pointNum = mySpawner.pointNum;
+		myTile.oneOfEachScene = mySpawner.oneOfEachScene;
+		myTile.direction = mySpawner.direction;
+		myTile.defaultGoal = mySpawner.defaultGoal;
+		myTile.lightSize = mySpawner.lightSize;
+		myTile.lightSizeMedX = mySpawner.lightSizeMedX;
+		myTile.lightSizeMedY = mySpawner.lightSizeMedY;
+		if (mySpawner.onlyFull)
+		{
+			myTile.onlyFull = 1;
+		}
+		else
+		{
+			myTile.onlyFull = 0;
+		}
+		if (mySpawner.onlyMed)
+		{
+			myTile.onlyMed = 1;
+		}
+		else
+		{
+			myTile.onlyMed = 0;
+		}
+		string spawnerType = mySpawner.spawnerType;
+		if (spawnerType != null)
+		{
+			if (!(spawnerType == "Walls"))
+			{
+				if (!(spawnerType == "Floors"))
+				{
+					if (!(spawnerType == "Objects"))
+					{
+						if (!(spawnerType == "Agents"))
+						{
+							if (!(spawnerType == "Lights"))
+							{
+								if (spawnerType == "PatrolPoints")
+								{
+									myTile.tileType = "PatrolPoint";
+								}
+							}
+							else
+							{
+								myTile.tileType = "Light";
+							}
+						}
+						else
+						{
+							myTile.tileType = "Agent";
+						}
+					}
+					else
+					{
+						myTile.tileType = "Object";
+					}
+				}
+				else
+				{
+					myTile.tileType = "Floor";
+				}
+			}
+			else
+			{
+				myTile.tileType = "Wall";
+			}
+		}
+		myTile.tileFilled = true;
+		myTile.SetTileImage();
+		return myTile;
 	}
 
 	public void SelectAll(LevelEditorTile selectedTile)

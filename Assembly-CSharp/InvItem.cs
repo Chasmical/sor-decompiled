@@ -3345,12 +3345,21 @@ public class InvItem : IComparable<InvItem>
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		if (!myAgent.possessing)
 		{
-			Agent agent = this.gc.agentList[i];
-			if (agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && myAgent.relationships.GetRelCode(agent) == relStatus.Aligned)
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				return false;
+				Agent agent = this.gc.agentList[i];
+				try
+				{
+					if (agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && myAgent.relationships.GetRelationship(agent).initialRelTypeCode == relStatus.Aligned)
+					{
+						return false;
+					}
+				}
+				catch
+				{
+				}
 			}
 		}
 		return true;

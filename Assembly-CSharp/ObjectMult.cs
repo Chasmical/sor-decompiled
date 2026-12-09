@@ -12131,9 +12131,9 @@ public class ObjectMult : ObjectMultPlayfield
 			this.gc.mainGUI.doingInitialCharacterSelect = false;
 			if (this.gc.mainGUI.openedCharacterSelect)
 			{
-				this.gc.mainGUI.HideCharacterSelect();
+				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			if (this.agent.teleporting)
+			else if (this.agent.teleporting)
 			{
 				base.StartCoroutine(this.ClientSuicide2());
 			}

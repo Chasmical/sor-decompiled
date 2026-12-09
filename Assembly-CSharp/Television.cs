@@ -188,17 +188,22 @@ public class Television : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			if (!this.objectSprite.go.activeSelf)
+			if (!this.spawnedExplosion)
 			{
-				this.objectSprite.go.SetActive(true);
+				this.spawnedExplosion = true;
+				if (!this.objectSprite.go.activeSelf)
+				{
+					this.objectSprite.go.SetActive(true);
+				}
+				bool flag = false;
+				if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)
+				{
+					flag = true;
+				}
+				this.spawnedExplosion = true;
+				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(causerAgent, this.tr.position, "Hack", false, -1, false, flag);
+				explosion.realSource = this;
 			}
-			bool flag = false;
-			if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)
-			{
-				flag = true;
-			}
-			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(causerAgent, this.tr.position, "Hack", false, -1, false, flag);
-			explosion.realSource = this;
 		}
 		else
 		{

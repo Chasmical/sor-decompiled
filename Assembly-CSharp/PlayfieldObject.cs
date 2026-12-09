@@ -247,6 +247,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public bool justStoppedOperating;
 
+	public bool spawnedExplosion;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -1269,6 +1271,7 @@ public class PlayfieldObject : MonoBehaviour
 		this.hackingToolUsed = false;
 		this.hiredHackerHacking = false;
 		this.justStoppedOperating = false;
+		this.spawnedExplosion = false;
 		this.hasStatusText = 0;
 		this.nonLethal = false;
 		this.buttonsHaveTooltips = false;
@@ -1979,7 +1982,7 @@ public class PlayfieldObject : MonoBehaviour
 				if (agent2.inventory.equippedArmor != null && !testOnly)
 				{
 					InvItem equippedArmor = agent2.inventory.equippedArmor;
-					if (equippedArmor.armorDepletionType == "MeleeAttack" && flag)
+					if (equippedArmor.armorDepletionType == "MeleeAttack" && flag && !agent.dead)
 					{
 						agent2.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num / 2f), 0, 12));
 					}
@@ -1987,7 +1990,7 @@ public class PlayfieldObject : MonoBehaviour
 				if (agent2.inventory.equippedArmorHead != null && !testOnly)
 				{
 					InvItem equippedArmorHead = agent2.inventory.equippedArmorHead;
-					if (equippedArmorHead.armorDepletionType == "MeleeAttack" && flag)
+					if (equippedArmorHead.armorDepletionType == "MeleeAttack" && flag && !agent.dead)
 					{
 						agent2.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num / 2f), 0, 12));
 					}
@@ -2010,7 +2013,7 @@ public class PlayfieldObject : MonoBehaviour
 						agent.statusEffects.CreateBuffText("Backstab", agent.objectNetID);
 					}
 				}
-				else if ((agent2.melee.mustDoBackstab && num != 200f) || (agent2.statusEffects.hasTrait("Backstabber") && ((agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee) || agent.frozen) && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead))
+				else if ((agent2.melee.mustDoBackstab && num != 200f && !agent.dead) || (agent2.statusEffects.hasTrait("Backstabber") && ((agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee) || agent.frozen) && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead))
 				{
 					agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 					if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall"))
