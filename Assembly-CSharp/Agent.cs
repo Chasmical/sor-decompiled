@@ -10110,8 +10110,11 @@ public class Agent : PlayfieldObject
 				{
 					this.lastHitByAgent = null;
 					this.justHitByAgent2 = null;
-					this.deathMethod = "Ooze";
-					this.deathKiller = "Nature";
+					if (!this.dead)
+					{
+						this.deathMethod = "Ooze";
+						this.deathKiller = "Nature";
+					}
 					if (this.gc.challenges.Contains("LowHealth"))
 					{
 						this.statusEffects.ChangeHealth(-1f);

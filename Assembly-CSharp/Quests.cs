@@ -1908,6 +1908,10 @@ public class Quests : MonoBehaviour
 			{
 				return true;
 			}
+			if (agent.oma.hidden)
+			{
+				return true;
+			}
 		}
 		foreach (Quest quest in this.mainQuestList)
 		{
@@ -2454,19 +2458,19 @@ public class Quests : MonoBehaviour
 						dealtWithObjects.Add(objectReal5);
 					}
 				}
-				if (newQuest.questType == "PrisonBreak")
+			}
+			if (newQuest.questType == "PrisonBreak")
+			{
+				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
-					for (int n = 0; n < this.gc.agentList.Count; n++)
+					Agent agent4 = this.gc.agentList[n];
+					if (newQuest.chunkTarget == agent4.startingChunk && agent4.prisoner > 0 && !dealtWithObjects.Contains(agent4))
 					{
-						Agent agent4 = this.gc.agentList[n];
-						if (newQuest.chunkTarget == agent4.startingChunk && agent4.prisoner > 0 && !dealtWithObjects.Contains(agent4))
+						if (agent4.questObjectMarker == null)
 						{
-							if (agent4.questObjectMarker == null)
-							{
-								this.CreateQuestMarker(agent4, newQuest, "QuestTarget");
-							}
-							dealtWithObjects.Add(agent4);
+							this.CreateQuestMarker(agent4, newQuest, "QuestTarget");
 						}
+						dealtWithObjects.Add(agent4);
 					}
 				}
 			}

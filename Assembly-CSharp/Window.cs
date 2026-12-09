@@ -496,7 +496,11 @@ public class Window : ObjectReal
 			{
 				this.gc.spawnerMain.SpawnNoise(zero, 1f, null, null);
 			}
-			this.gc.audioHandler.Play(this, "WindowDamage");
+			if (!this.dontPlayMultAudio)
+			{
+				this.gc.audioHandler.Play(this, "WindowDamage");
+			}
+			this.dontPlayMultAudio = true;
 			this.SpawnShards(damagerObject);
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "SpawnShards");
 			this.destroying = true;
@@ -515,7 +519,11 @@ public class Window : ObjectReal
 	public void SpecialWindowDestroy(PlayfieldObject damagerObject)
 	{
 		Door.freerAgent = this.lastHitByAgent;
-		this.gc.audioHandler.Play(this, "WindowDamage");
+		if (!this.dontPlayMultAudio)
+		{
+			this.gc.audioHandler.Play(this, "WindowDamage");
+		}
+		this.dontPlayMultAudio = true;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			this.gc.playerAgent.objectMult.DestroyWall(this.tr.position, this.tr.position, false, false, null);

@@ -648,9 +648,9 @@ public class MeleeHitbox : MonoBehaviour
 				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
 				otherAgent.finalDestObject = this.myMelee.agent;
 			}
+			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
 			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
-			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
 		}
 		else if (meleeType == "StealingGloveFail")
 		{

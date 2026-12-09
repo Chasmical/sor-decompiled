@@ -114,6 +114,10 @@ public class SpawnerLight : Spawner
 			chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
 		}
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.5f);
+		if (this.gc.switchVersion)
+		{
+			vector = new Vector3(base.transform.position.x, base.transform.position.y, -1.95f);
+		}
 		GameObject gameObject;
 		if (this.gc.switchVersion)
 		{

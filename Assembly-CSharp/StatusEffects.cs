@@ -403,7 +403,7 @@ public class StatusEffects : MonoBehaviour
 					this.RemoveStatusEffect("Electrocuted");
 				}
 			}
-			if (healthNum != -200f && !flag)
+			if (healthNum != -200f && healthNum != -2000f && !flag)
 			{
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
@@ -413,11 +413,11 @@ public class StatusEffects : MonoBehaviour
 						num5 = num2;
 					}
 					this.gc.alienFX.PlayerHurt(this.agent);
-					if (this.agent.critted && !this.agent.dead)
+					if (this.agent.critted && (!this.agent.dead || this.agent.fakeDead))
 					{
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "PlayerHealthDownCrit", Mathf.Abs(num5).ToString(), cameFromClient);
 					}
-					else if (!this.agent.dead)
+					else if (!this.agent.dead || this.agent.fakeDead)
 					{
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "PlayerHealthDown", Mathf.Abs(num5).ToString(), cameFromClient);
 					}
@@ -429,11 +429,11 @@ public class StatusEffects : MonoBehaviour
 					{
 						num6 = clientFinalHealthNum;
 					}
-					if (this.agent.critted && !this.agent.dead)
+					if (this.agent.critted && (!this.agent.dead || this.agent.fakeDead))
 					{
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "NPCHealthDownCrit", Mathf.Abs(num6).ToString(), cameFromClient);
 					}
-					else if (!this.agent.dead)
+					else if (!this.agent.dead || this.agent.fakeDead)
 					{
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "NPCHealthDown", Mathf.Abs(num6).ToString(), cameFromClient);
 					}
@@ -581,7 +581,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.agentHealthBar.ChangeHealth();
 		}
-		if (this.agent.isPlayer > 0 && this.agent.localPlayer && !this.agent.dead && healthNum != -200f && healthNum < 0f)
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer && (!this.agent.dead || this.agent.fakeDead) && healthNum != -200f && healthNum < 0f)
 		{
 			this.gc.stats.AddToStat(this.agent, "DamageTaken", -(int)healthNum);
 		}

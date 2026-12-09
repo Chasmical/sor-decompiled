@@ -3780,6 +3780,11 @@ public class AgentInteractions
 				agent.SayDialogue("ThreatenedScaredLeaveTown");
 				agent.wantsToExit = true;
 				agent.oma.didAsk = true;
+				if (agent.killForQuest != null)
+				{
+					agent.killForQuest.playerTally[interactingAgent.isPlayer - 1]++;
+					agent.killForQuest.player = interactingAgent;
+				}
 			}
 			else
 			{
@@ -3819,6 +3824,11 @@ public class AgentInteractions
 				agent.SayDialogue("AskLeaveTownSucceeded");
 				agent.wantsToExit = true;
 				agent.oma.didAsk = true;
+				if (agent.killForQuest != null)
+				{
+					agent.killForQuest.playerTally[interactingAgent.isPlayer - 1]++;
+					agent.killForQuest.player = interactingAgent;
+				}
 				this.LetGo(agent, interactingAgent);
 			}
 			else

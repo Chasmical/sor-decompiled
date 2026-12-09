@@ -2426,6 +2426,10 @@ public class InvInterface : MonoBehaviour
 					}
 				}
 			}
+			if (this.mainGUI.agent.hasRogueVision)
+			{
+				this.mainGUI.agent.brainUpdate.RogueVisionChecks();
+			}
 		}
 		else if (this.mainGUI.targetObject != null)
 		{

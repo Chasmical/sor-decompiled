@@ -1543,6 +1543,7 @@ public class BrainUpdate : MonoBehaviour
 								if (objectReal.rogueVisionInvisible && !objectReal.objectSpriteNotActive)
 								{
 									objectReal.rogueVisionInvisible = false;
+									objectReal.rogueVisionUseFar = false;
 									objectReal.objectSprite.go.SetActive(true);
 									if (!this.gc.serverPlayer)
 									{
@@ -1568,30 +1569,67 @@ public class BrainUpdate : MonoBehaviour
 									}
 								}
 							}
-							else if (!flag5 && !objectReal.rogueVisionInvisible && !objectReal.rogueVisionSeen)
+							else if (!flag5)
 							{
-								objectReal.rogueVisionInvisible = true;
-								if (!objectReal.objectSprite.didSetMaterials)
+								bool flag6 = false;
+								for (int num3 = 0; num3 < 4; num3++)
 								{
-									objectReal.objectSprite.StartLater();
+									if (objectReal.objectSprite.useWithItem2[num3])
+									{
+										flag6 = true;
+										objectReal.rogueVisionUseFar = true;
+										objectReal.objectSprite.go.SetActive(true);
+										if (!this.gc.serverPlayer)
+										{
+											this.gc.spawnerMain.SetLighting(objectReal);
+										}
+										if (objectReal.lightSprite != null)
+										{
+											objectReal.lightSprite.gameObject.SetActive(true);
+										}
+										bool destroyed2 = objectReal.destroyed;
+										if (objectReal.lightTemp != null && !destroyed2)
+										{
+											objectReal.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+											objectReal.lightTemp.SetupLight();
+										}
+										if (objectReal.lightReal != null && !destroyed2)
+										{
+											objectReal.lightReal.gameObject.SetActive(true);
+										}
+										if (objectReal.attachedParticleEffect != null)
+										{
+											objectReal.attachedParticleEffect.gameObject.SetActive(true);
+										}
+										break;
+									}
 								}
-								objectReal.objectSprite.go.SetActive(false);
-								if (objectReal.lightSprite != null)
+								if ((!objectReal.rogueVisionInvisible && !objectReal.rogueVisionSeen && !flag6) || (objectReal.rogueVisionUseFar && !flag6 && !objectReal.rogueVisionSeen))
 								{
-									objectReal.lightSprite.gameObject.SetActive(false);
-								}
-								bool destroyed2 = objectReal.destroyed;
-								if (objectReal.lightTemp != null && !destroyed2)
-								{
-									objectReal.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
-								}
-								if (objectReal.lightReal != null && !destroyed2)
-								{
-									objectReal.lightReal.gameObject.SetActive(false);
-								}
-								if (objectReal.attachedParticleEffect != null)
-								{
-									objectReal.attachedParticleEffect.gameObject.SetActive(false);
+									objectReal.rogueVisionInvisible = true;
+									objectReal.rogueVisionUseFar = false;
+									if (!objectReal.objectSprite.didSetMaterials)
+									{
+										objectReal.objectSprite.StartLater();
+									}
+									objectReal.objectSprite.go.SetActive(false);
+									if (objectReal.lightSprite != null)
+									{
+										objectReal.lightSprite.gameObject.SetActive(false);
+									}
+									bool destroyed3 = objectReal.destroyed;
+									if (objectReal.lightTemp != null && !destroyed3)
+									{
+										objectReal.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+									}
+									if (objectReal.lightReal != null && !destroyed3)
+									{
+										objectReal.lightReal.gameObject.SetActive(false);
+									}
+									if (objectReal.attachedParticleEffect != null)
+									{
+										objectReal.attachedParticleEffect.gameObject.SetActive(false);
+									}
 								}
 							}
 						}

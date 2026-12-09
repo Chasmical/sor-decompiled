@@ -577,7 +577,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			if (gameObject2 != null)
 			{
 				PlayfieldObject component = gameObject2.GetComponent<PlayfieldObject>();
-				this.gc.audioHandler.Play(component, this.gc.audioHandler.FindClipName(clipNum), NetworkInstanceId.Invalid, true);
+				if (!component.dontPlayMultAudio)
+				{
+					this.gc.audioHandler.Play(component, this.gc.audioHandler.FindClipName(clipNum), NetworkInstanceId.Invalid, true);
+				}
 			}
 		}
 	}

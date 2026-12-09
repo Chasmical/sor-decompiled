@@ -223,6 +223,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public bool rogueVisionInvisible;
 
+	public bool rogueVisionUseFar;
+
 	public bool rogueVisionSeen;
 
 	public bool lowInteractionPriority;
@@ -356,6 +358,8 @@ public class PlayfieldObject : MonoBehaviour
 	public bool serverSaysStopOperating;
 
 	public bool hasSpecialInvDatabase;
+
+	public bool dontPlayMultAudio;
 
 	protected bool noMoreObjectActions;
 
@@ -1238,6 +1242,7 @@ public class PlayfieldObject : MonoBehaviour
 		this.makeObjectsHaveColliders = false;
 		this.hasInteracted = false;
 		this.rogueVisionInvisible = false;
+		this.rogueVisionUseFar = false;
 		this.rogueVisionSeen = false;
 		this.lowInteractionPriority = false;
 		this.specialCaseAmbient = false;
@@ -1286,6 +1291,7 @@ public class PlayfieldObject : MonoBehaviour
 		this.noBigQuestMarker = false;
 		this.bigQuestType = string.Empty;
 		this.serverSaysStopOperating = false;
+		this.dontPlayMultAudio = false;
 		if (this.objectMultPlayfield != null)
 		{
 			this.objectMultPlayfield.RevertAllVars();
