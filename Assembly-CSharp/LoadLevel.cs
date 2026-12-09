@@ -6171,7 +6171,7 @@ public class LoadLevel : MonoBehaviour
 			Debug.Log("SETUPMORE4_9");
 			this.gc.tileInfo.DetermineSwimInfo();
 			Debug.Log("SETUPMORE4_10");
-			if (this.gc.challenges.Contains("ManyWerewolf"))
+			if (this.gc.challenges.Contains("ManyWerewolf") && this.gc.levelType != "HomeBase")
 			{
 				List<Agent> list = new List<Agent>();
 				for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)

@@ -71,7 +71,7 @@ namespace Google2u
 			"StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull", "TranqDartsWorkFaster", "StandingStillCausesCamouflage",
 			"ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "MonkeyBarrel", "AmmoCapacityMod", "RateOfFireMod",
 			"BodySwapper", "ExplosiveStimulator", "Fireworks", "WalkieTalkie", "MemoryEraser", "GrenadeWarp", "BloodBag", "RubberBulletsMod", "Antidote", "BooUrn",
-			"Revolver", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
+			"Revolver", "BlockDebuffs", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -775,6 +775,7 @@ namespace Google2u
 			Antidote,
 			BooUrn,
 			Revolver,
+			BlockDebuffs,
 			CannibalizeRestoresHealth_Chinese,
 			CannibalizeFaster_Chinese,
 			CannibalizeMoreHealth_Chinese,

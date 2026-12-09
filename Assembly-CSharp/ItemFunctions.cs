@@ -573,7 +573,7 @@ public class ItemFunctions
 			}
 			else
 			{
-				List<ObjectReal> list2 = new List<ObjectReal>();
+				List<PlayfieldObject> list2 = new List<PlayfieldObject>();
 				for (int num14 = 0; num14 < this.gc.objectRealList.Count; num14++)
 				{
 					ObjectReal objectReal3 = this.gc.objectRealList[num14];
@@ -581,6 +581,16 @@ public class ItemFunctions
 					{
 						list2.Add(objectReal3);
 					}
+				}
+				for (int num15 = 0; num15 < this.gc.agentList.Count; num15++)
+				{
+				}
+				for (int num16 = 0; num16 < list2.Count; num16++)
+				{
+					PlayfieldObject playfieldObject = list2[num16];
+					int num17 = global::UnityEngine.Random.Range(num16, list2.Count);
+					list2[num16] = list2[num17];
+					list2[num17] = playfieldObject;
 				}
 				if (list2.Count > 0)
 				{
@@ -609,15 +619,15 @@ public class ItemFunctions
 		}
 		case "Fireworks":
 		{
-			int num15 = 0;
-			for (int num16 = 0; num16 < this.gc.itemList.Count; num16++)
+			int num18 = 0;
+			for (int num19 = 0; num19 < this.gc.itemList.Count; num19++)
 			{
-				if (this.gc.itemList[num16].itemName == "Fireworks")
+				if (this.gc.itemList[num19].itemName == "Fireworks")
 				{
-					num15++;
+					num18++;
 				}
 			}
-			if (num15 < 10)
+			if (num18 < 10)
 			{
 				Item item3 = agent.inventory.DropItemAmount(item, 1, true);
 			}
@@ -641,11 +651,11 @@ public class ItemFunctions
 			}
 			else
 			{
-				int num17 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num17);
+				int num20 = this.DetermineHealthChange(item, agent);
+				agent.statusEffects.ChangeHealth((float)num20);
 				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
-					this.GiveFollowersHealth(agent, num17);
+					this.GiveFollowersHealth(agent, num20);
 				}
 				item.database.SubtractFromItemCount(item, 1);
 				this.gc.audioHandler.Play(agent, "Heal");
@@ -665,7 +675,7 @@ public class ItemFunctions
 			if (agent.CanHaveMoreFollowers(true))
 			{
 				item.database.SubtractFromItemCount(item, 1);
-				for (int num18 = 0; num18 < 2; num18++)
+				for (int num21 = 0; num21 < 2; num21++)
 				{
 					Agent agent11 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, agent.agentName, "FriendPhone", agent);
 				}
@@ -690,11 +700,11 @@ public class ItemFunctions
 			}
 			else
 			{
-				int num19 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num19);
+				int num22 = this.DetermineHealthChange(item, agent);
+				agent.statusEffects.ChangeHealth((float)num22);
 				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
-					this.GiveFollowersHealth(agent, num19);
+					this.GiveFollowersHealth(agent, num22);
 				}
 				item.database.SubtractFromItemCount(item, 1);
 				this.gc.audioHandler.Play(agent, "UseFood");
@@ -719,11 +729,11 @@ public class ItemFunctions
 			}
 			else
 			{
-				int num20 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num20);
+				int num23 = this.DetermineHealthChange(item, agent);
+				agent.statusEffects.ChangeHealth((float)num23);
 				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
-					this.GiveFollowersHealth(agent, num20);
+					this.GiveFollowersHealth(agent, num23);
 				}
 				item.database.SubtractFromItemCount(item, 1);
 				this.gc.audioHandler.Play(agent, "UseFood");
@@ -741,9 +751,9 @@ public class ItemFunctions
 				{
 					this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
 					this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
-					for (int num21 = 0; num21 < this.gc.firesList.Count; num21++)
+					for (int num24 = 0; num24 < this.gc.firesList.Count; num24++)
 					{
-						this.gc.firesList[num21].hasSpreadOil = false;
+						this.gc.firesList[num24].hasSpreadOil = false;
 					}
 				}
 				if (agent.localPlayer)
@@ -804,11 +814,11 @@ public class ItemFunctions
 			}
 			else
 			{
-				int num22 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num22);
+				int num25 = this.DetermineHealthChange(item, agent);
+				agent.statusEffects.ChangeHealth((float)num25);
 				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
-					this.GiveFollowersHealth(agent, num22);
+					this.GiveFollowersHealth(agent, num25);
 				}
 				item.database.SubtractFromItemCount(item, 1);
 				this.gc.audioHandler.Play(agent, "UseFood");
@@ -825,9 +835,9 @@ public class ItemFunctions
 			}
 			else
 			{
-				for (int num23 = 0; num23 < this.gc.agentList.Count; num23++)
+				for (int num26 = 0; num26 < this.gc.agentList.Count; num26++)
 				{
-					Agent agent12 = this.gc.agentList[num23];
+					Agent agent12 = this.gc.agentList[num26];
 					if (agent12.isPlayer == 0)
 					{
 						agent12.statusEffects.AddStatusEffect("HearingBlocked");
@@ -880,19 +890,19 @@ public class ItemFunctions
 			}
 			else
 			{
-				for (int num24 = 0; num24 < this.gc.agentList.Count; num24++)
+				for (int num27 = 0; num27 < this.gc.agentList.Count; num27++)
 				{
-					Agent agent14 = this.gc.agentList[num24];
+					Agent agent14 = this.gc.agentList[num27];
 					agent14.relationships.ResetAllRelationships();
 				}
-				for (int num25 = 0; num25 < this.gc.agentList.Count; num25++)
+				for (int num28 = 0; num28 < this.gc.agentList.Count; num28++)
 				{
-					Agent agent15 = this.gc.agentList[num25];
-					if (agent15.isPlayer == 0)
+					Agent agent15 = this.gc.agentList[num28];
+					if (agent15.isPlayer == 0 && !agent15.hasEmployer)
 					{
-						for (int num26 = 0; num26 < this.gc.agentList.Count; num26++)
+						for (int num29 = 0; num29 < this.gc.agentList.Count; num29++)
 						{
-							Agent agent16 = this.gc.agentList[num26];
+							Agent agent16 = this.gc.agentList[num29];
 							if (agent16 != agent15)
 							{
 								agent15.memoryErasing = true;
@@ -903,6 +913,20 @@ public class ItemFunctions
 								agent16.memoryErasing = false;
 							}
 						}
+						if (agent15.shapeShifter)
+						{
+							for (int num30 = 0; num30 < this.gc.playerAgentList.Count; num30++)
+							{
+								agent15.relationships.SetRelHate(this.gc.playerAgentList[num28], 5);
+							}
+						}
+					}
+				}
+				for (int num31 = 0; num31 < this.gc.playerAgentList.Count; num31++)
+				{
+					if (this.gc.playerAgentList[num31].statusEffects.hasStatusEffect("NiceSmelling"))
+					{
+						this.gc.playerAgentList[num31].statusEffects.ApplyNiceSmelling();
 					}
 				}
 				this.gc.audioHandler.Play(agent, "UseMemoryEraser");
@@ -917,23 +941,23 @@ public class ItemFunctions
 			break;
 		case "MonkeyBarrel":
 		{
-			int num27 = 0;
-			for (int num28 = 0; num28 < this.gc.itemList.Count; num28++)
+			int num32 = 0;
+			for (int num33 = 0; num33 < this.gc.itemList.Count; num33++)
 			{
-				if (this.gc.itemList[num28].itemName == "MonkeyBarrel")
+				if (this.gc.itemList[num33].itemName == "MonkeyBarrel")
 				{
-					num27 += 3;
+					num32 += 3;
 				}
 			}
-			for (int num29 = 0; num29 < this.gc.agentList.Count; num29++)
+			for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
 			{
-				Agent agent17 = this.gc.agentList[num29];
+				Agent agent17 = this.gc.agentList[num34];
 				if (agent17.agentName == "Gorilla" && agent17.statusEffects.hasTrait("Diminutive") && !agent17.dead)
 				{
-					num27++;
+					num32++;
 				}
 			}
-			if (num27 < 15)
+			if (num32 < 15)
 			{
 				Item item4 = agent.inventory.DropItemAmount(item, 1, true);
 			}
@@ -948,24 +972,24 @@ public class ItemFunctions
 			if (agent.CanHaveMoreFollowers(true))
 			{
 				ObjectReal objectReal4 = null;
-				float num30 = 9999f;
-				for (int num31 = 0; num31 < this.gc.objectRealList.Count; num31++)
+				float num35 = 9999f;
+				for (int num36 = 0; num36 < this.gc.objectRealList.Count; num36++)
 				{
-					ObjectReal objectReal5 = this.gc.objectRealList[num31];
-					if (this.gc.objectRealList[num31].objectName == "Gravestone")
+					ObjectReal objectReal5 = this.gc.objectRealList[num36];
+					if (this.gc.objectRealList[num36].objectName == "Gravestone")
 					{
-						float num32 = Vector2.Distance(objectReal5.curPosition, agent.curPosition);
-						if (num32 < num30)
+						float num37 = Vector2.Distance(objectReal5.curPosition, agent.curPosition);
+						if (num37 < num35)
 						{
 							objectReal4 = objectReal5;
-							num30 = num32;
+							num35 = num37;
 						}
 					}
 				}
-				if (num30 < 6f)
+				if (num35 < 6f)
 				{
 					item.database.SubtractFromItemCount(item, 1);
-					for (int num33 = 0; num33 < 4; num33++)
+					for (int num38 = 0; num38 < 4; num38++)
 					{
 						Agent agent18 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(objectReal4.curPosition, agent, 1.28f, 2.56f, true, false), agent, "Zombie", "Necronomicon", agent);
 					}
@@ -988,31 +1012,31 @@ public class ItemFunctions
 		case "QuickEscapeTeleporter":
 		{
 			Vector3 vector = Vector3.zero;
-			int num34 = 0;
+			int num39 = 0;
 			do
 			{
 				vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
-				num34++;
+				num39++;
 			}
-			while (Vector2.Distance(vector, agent.tr.position) < 20f && num34 < 10);
+			while (Vector2.Distance(vector, agent.tr.position) < 20f && num39 < 10);
 			if (vector == Vector3.zero)
 			{
-				num34 = 0;
+				num39 = 0;
 				do
 				{
 					vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
-					num34++;
+					num39++;
 				}
-				while (Vector2.Distance(vector, agent.tr.position) < 10f && num34 < 10);
+				while (Vector2.Distance(vector, agent.tr.position) < 10f && num39 < 10);
 				if (vector == Vector3.zero)
 				{
-					num34 = 0;
+					num39 = 0;
 					do
 					{
 						vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
-						num34++;
+						num39++;
 					}
-					while (num34 < 10);
+					while (num39 < 10);
 				}
 			}
 			if (vector == Vector3.zero)
@@ -1088,85 +1112,85 @@ public class ItemFunctions
 			}
 			if (!flag5)
 			{
-				for (int num35 = 0; num35 < this.gc.agentList.Count; num35++)
+				for (int num40 = 0; num40 < this.gc.agentList.Count; num40++)
 				{
-					InvItem invItem = this.gc.agentList[num35].inventory.FindItem("SlaveHelmet");
-					if (invItem != null && this.gc.agentList[num35].slaveOwners.Contains(agent))
+					InvItem invItem = this.gc.agentList[num40].inventory.FindItem("SlaveHelmet");
+					if (invItem != null && this.gc.agentList[num40].slaveOwners.Contains(agent))
 					{
 						bool flag6 = false;
-						if (this.gc.agentList[num35].inventory.equippedArmorHead != null && this.gc.agentList[num35].slaveOwners.Count > 0 && this.gc.agentList[num35].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+						if (this.gc.agentList[num40].inventory.equippedArmorHead != null && this.gc.agentList[num40].slaveOwners.Count > 0 && this.gc.agentList[num40].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 						{
-							if (this.gc.agentList[num35].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num40].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num35].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num35].relationships.SetRelHate(agent, 5);
-								if (this.gc.agentList[num35].agentName == "Slave")
+								this.gc.agentList[num40].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num40].relationships.SetRelHate(agent, 5);
+								if (this.gc.agentList[num40].agentName == "Slave")
 								{
-									this.gc.agentList[num35].SetDefaultGoal("WanderFar");
+									this.gc.agentList[num40].SetDefaultGoal("WanderFar");
 								}
-								this.gc.agentList[num35].inventory.UnequipArmorHead();
+								this.gc.agentList[num40].inventory.UnequipArmorHead();
 							}
-							this.gc.agentList[num35].inventory.DestroyItem(invItem);
-							this.gc.agentList[num35].lastHitByAgent = agent;
-							this.gc.agentList[num35].justHitByAgent2 = agent;
-							this.gc.agentList[num35].deathKiller = agent.agentName;
+							this.gc.agentList[num40].inventory.DestroyItem(invItem);
+							this.gc.agentList[num40].lastHitByAgent = agent;
+							this.gc.agentList[num40].justHitByAgent2 = agent;
+							this.gc.agentList[num40].deathKiller = agent.agentName;
 							Debug.Log(string.Concat(new object[]
 							{
 								"Slave Helmet Explosion 3: ",
 								agent,
 								" - ",
-								this.gc.agentList[num35]
+								this.gc.agentList[num40]
 							}));
-							if (this.gc.serverPlayer && this.gc.agentList[num35].isPlayer != 0 && !this.gc.agentList[num35].localPlayer && this.gc.multiplayerMode)
+							if (this.gc.serverPlayer && this.gc.agentList[num40].isPlayer != 0 && !this.gc.agentList[num40].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num35].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num40].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num35].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num40].statusEffects.ChangeHealth(-200f);
 							}
 							flag6 = true;
 							flag5 = true;
 						}
 						if (!flag6)
 						{
-							if (this.gc.agentList[num35].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num40].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num35].inventory.UnequipArmorHead();
-								this.gc.agentList[num35].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num35].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num40].inventory.UnequipArmorHead();
+								this.gc.agentList[num40].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num40].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[num35].lastHitByAgent = agent;
-							this.gc.agentList[num35].justHitByAgent2 = agent;
-							this.gc.agentList[num35].deathKiller = agent.agentName;
-							this.gc.agentList[num35].inventory.DestroyItem(invItem);
+							this.gc.agentList[num40].lastHitByAgent = agent;
+							this.gc.agentList[num40].justHitByAgent2 = agent;
+							this.gc.agentList[num40].deathKiller = agent.agentName;
+							this.gc.agentList[num40].inventory.DestroyItem(invItem);
 							Debug.Log(string.Concat(new object[]
 							{
 								"Slave Helmet Explosion 4: ",
 								agent,
 								" - ",
-								this.gc.agentList[num35]
+								this.gc.agentList[num40]
 							}));
-							if (this.gc.serverPlayer && this.gc.agentList[num35].isPlayer != 0 && !this.gc.agentList[num35].localPlayer && this.gc.multiplayerMode)
+							if (this.gc.serverPlayer && this.gc.agentList[num40].isPlayer != 0 && !this.gc.agentList[num40].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num35].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num40].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num35].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num40].statusEffects.ChangeHealth(-200f);
 							}
 							if (agent.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent.oma.superSpecialAbility && agent.agentName == "Slavemaster"))
 							{
-								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num35].tr.position, "Big", true, -1, false, true);
+								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num40].tr.position, "Big", true, -1, false, true);
 							}
 							else
 							{
-								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num35].tr.position, "Normal", true, -1, false, true);
+								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num40].tr.position, "Normal", true, -1, false, true);
 							}
 							flag5 = true;
 						}
-						this.gc.agentList[num35].slaveOwners.Clear();
-						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num35]);
+						this.gc.agentList[num40].slaveOwners.Clear();
+						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num40]);
 					}
 				}
 			}
@@ -1268,15 +1292,15 @@ public class ItemFunctions
 		}
 		case "TimeBomb":
 		{
-			int num36 = 0;
-			for (int num37 = 0; num37 < this.gc.itemList.Count; num37++)
+			int num41 = 0;
+			for (int num42 = 0; num42 < this.gc.itemList.Count; num42++)
 			{
-				if (this.gc.itemList[num37].itemName == "TimeBomb")
+				if (this.gc.itemList[num42].itemName == "TimeBomb")
 				{
-					num36++;
+					num41++;
 				}
 			}
-			if (num36 < 10)
+			if (num41 < 10)
 			{
 				Item item5 = agent.inventory.DropItemAmount(item, 1, true);
 			}
@@ -1373,11 +1397,11 @@ public class ItemFunctions
 			}
 			else
 			{
-				int num38 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num38);
+				int num43 = this.DetermineHealthChange(item, agent);
+				agent.statusEffects.ChangeHealth((float)num43);
 				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
-					this.GiveFollowersHealth(agent, num38);
+					this.GiveFollowersHealth(agent, num43);
 				}
 				item.database.SubtractFromItemCount(item, 1);
 				this.gc.audioHandler.Play(agent, "UseDrink");
@@ -1392,11 +1416,11 @@ public class ItemFunctions
 		}
 		if (agent.copBotAccosting != -1)
 		{
-			for (int num39 = 0; num39 < this.gc.agentList.Count; num39++)
+			for (int num44 = 0; num44 < this.gc.agentList.Count; num44++)
 			{
-				if (this.gc.agentList[num39].agentID == agent.copBotAccosting)
+				if (this.gc.agentList[num44].agentID == agent.copBotAccosting)
 				{
-					this.gc.agentList[num39].agentSecurityBeams.DroppedItem(item, agent);
+					this.gc.agentList[num44].agentSecurityBeams.DroppedItem(item, agent);
 				}
 			}
 		}
@@ -1824,7 +1848,7 @@ public class ItemFunctions
 			if (agent != agent6 && !agent6.dead)
 			{
 				Relationship relationship4 = agent6.relationships.GetRelationship(agent);
-				if (agent6.isPlayer == 0 && !agent6.enforcer && agent6.prisoner == 0 && !agent6.invisible)
+				if (agent6.isPlayer == 0 && !agent6.enforcer && agent6.prisoner == 0 && !agent6.invisible && agent6.agentName != "Mayor")
 				{
 					if (combineType == "Combine")
 					{
@@ -2031,7 +2055,7 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "AmmoCapacityMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AmmoCapacityMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer")
+			if (item.invItemName == "AmmoCapacityMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AmmoCapacityMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && item.invItemName != "OilContainer" && item.invItemName != "Taser" && otherItem.invItemName != "Taser")
 			{
 				if (combineType == "Combine")
 				{
@@ -2056,7 +2080,7 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "RateOfFireMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("RateOfFireMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && !item.rapidFire && !otherItem.rapidFire)
+			if (item.invItemName == "RateOfFireMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("RateOfFireMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && item.invItemName != "Taser" && otherItem.invItemName != "Taser" && !item.rapidFire && !otherItem.rapidFire)
 			{
 				if (combineType == "Combine")
 				{

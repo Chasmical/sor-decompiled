@@ -1003,6 +1003,19 @@ public class Explosion : PlayfieldObject
 							}
 						}
 						agent3.SetRunBackToPosition(true);
+						if (agent3.prisoner != 0 && agent3.startingChunk != 0)
+						{
+							for (int i = 0; i < this.gc.objectRealList.Count; i++)
+							{
+								ObjectReal objectReal2 = this.gc.objectRealList[i];
+								if (objectReal2.startingChunk == agent3.startingChunk && objectReal2.prisonObject == agent3.prisoner && objectReal2.objectName == "Door")
+								{
+									Door component = objectReal2.GetComponent<Door>();
+									component.FreeAgentNoOpen(agent3, this.agent);
+									break;
+								}
+							}
+						}
 						agent3.Teleport(vector2);
 						if (agent3.isPlayer != 0 && agent3.localPlayer)
 						{
@@ -1099,15 +1112,15 @@ public class Explosion : PlayfieldObject
 			}
 			else if (hitObject.CompareTag("Fire"))
 			{
-				Fire component = hitObject.GetComponent<Fire>();
+				Fire component2 = hitObject.GetComponent<Fire>();
 				if (this.agent != null && !this.gc.serverPlayer && !this.agent.localPlayer && !this.mustHitOnServer)
 				{
 					this.FakeHit(hitObject);
 					return;
 				}
-				if (component != null && this.HasLOSExplosion(component.go) && this.explosionType == "Water")
+				if (component2 != null && this.HasLOSExplosion(component2.go) && this.explosionType == "Water")
 				{
-					component.DestroyMe();
+					component2.DestroyMe();
 				}
 			}
 			else if (hitObject.CompareTag("Wall"))

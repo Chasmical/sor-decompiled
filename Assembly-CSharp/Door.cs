@@ -2009,45 +2009,7 @@ public class Door : ObjectReal
 					agent.agentActive = true;
 					if (agent.prisoner == base.prisonObject && agent.prisoner != 0)
 					{
-						if (agent.ownerID == 0)
-						{
-							agent.prisoner = 0;
-							if (agent.zombified)
-							{
-								agent.startingChunk = 0;
-							}
-							agent.prisonEscape = base.prisonObject;
-							agent.cantSleep = true;
-							agent.agentActive = true;
-							Debug.Log("Free Prisoner: " + agent);
-							agent.SetDefaultGoal("WanderFar");
-							agent.SetPreviousDefaultGoal(agent.defaultGoal);
-							agent.canGoBetweenLevels = true;
-							Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Prison", "ChunkSizePlus");
-							if (danger != null)
-							{
-								danger.tr.position = this.startingChunkReal.transform.position;
-								danger.curPosition = danger.tr.position;
-							}
-							if (this.gc.percentChance(25) && agent.ownerID == 0 && !agent.dead && !agent.zombified)
-							{
-								agent.SayDialogue("PrisonEscape", true);
-							}
-							this.FreeAgentSpecialCases(agent);
-							if (Door.freerAgent != null)
-							{
-								Door.freerAgent.freedAgents.Add(agent);
-							}
-							if (this.gc.levelFeeling == "HarmAtIntervals")
-							{
-								agent.retreatIndoorsCheck = true;
-							}
-							Door.freedPrisoners++;
-						}
-						else
-						{
-							agent.prisoner = 0;
-						}
+						this.FreeAgent(agent, false);
 					}
 				}
 			}
@@ -2080,7 +2042,71 @@ public class Door : ObjectReal
 		}
 	}
 
-	public void FreeAgentSpecialCases(Agent myAgent)
+	public void FreeAgentNoOpen(Agent myAgent, Agent rescuer)
+	{
+		Debug.Log(string.Concat(new object[] { "FreeAgentNoOpen: ", this, " - ", base.prisonObject, " - ", this.prisonWallDown }));
+		if (Door.freerAgent == null && rescuer != null)
+		{
+			Door.freerAgent = rescuer;
+			base.StartCoroutine(this.FreeAgentNoOpen2());
+		}
+		this.FreeAgent(myAgent, true);
+	}
+
+	private IEnumerator FreeAgentNoOpen2()
+	{
+		yield return new WaitForSeconds(0.3f);
+		Door.freerAgent = null;
+		yield break;
+	}
+
+	public void FreeAgent(Agent myAgent, bool teleporting)
+	{
+		if (myAgent.ownerID == 0)
+		{
+			myAgent.prisoner = 0;
+			if (myAgent.zombified)
+			{
+				myAgent.startingChunk = 0;
+			}
+			myAgent.prisonEscape = base.prisonObject;
+			myAgent.cantSleep = true;
+			myAgent.agentActive = true;
+			Debug.Log("Free Prisoner: " + myAgent);
+			myAgent.SetDefaultGoal("WanderFar");
+			myAgent.SetPreviousDefaultGoal(myAgent.defaultGoal);
+			myAgent.canGoBetweenLevels = true;
+			if (!teleporting)
+			{
+				Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Prison", "ChunkSizePlus");
+				if (danger != null)
+				{
+					danger.tr.position = this.startingChunkReal.transform.position;
+					danger.curPosition = danger.tr.position;
+				}
+				if (this.gc.percentChance(25) && myAgent.ownerID == 0 && !myAgent.dead && !myAgent.zombified)
+				{
+					myAgent.SayDialogue("PrisonEscape", true);
+				}
+			}
+			this.FreeAgentSpecialCases(myAgent, teleporting);
+			if (Door.freerAgent != null)
+			{
+				Door.freerAgent.freedAgents.Add(myAgent);
+			}
+			if (this.gc.levelFeeling == "HarmAtIntervals")
+			{
+				myAgent.retreatIndoorsCheck = true;
+			}
+			Door.freedPrisoners++;
+		}
+		else
+		{
+			myAgent.prisoner = 0;
+		}
+	}
+
+	public void FreeAgentSpecialCases(Agent myAgent, bool teleporting)
 	{
 		bool flag = false;
 		if (Door.freerAgent == null)
@@ -2142,7 +2168,7 @@ public class Door : ObjectReal
 				}
 				if (agent != null)
 				{
-					if (Door.playerFreed && !myAgent.dead && myAgent.isPlayer == 0)
+					if (Door.playerFreed && !myAgent.dead && myAgent.isPlayer == 0 && !teleporting)
 					{
 						myAgent.SayDialogue("Rescue");
 					}
@@ -2698,7 +2724,7 @@ public class Door : ObjectReal
 		int numFreedAgents = 0;
 		for (int i = 0; i < myFreedAgents.Count; i++)
 		{
-			if (!myFreedAgents[i].dead)
+			if (!myFreedAgents[i].dead || myFreedAgents[i].teleporting)
 			{
 				numFreedAgents++;
 			}

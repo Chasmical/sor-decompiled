@@ -5572,19 +5572,8 @@ public class StatusEffects : MonoBehaviour
 				break;
 			}
 			case "NiceSmelling":
-			{
-				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
-				{
-					Agent agent9 = this.gc.agentList[num6];
-					if (agent9 != this.agent && (agent9.relationships.GetRel(this.agent) == "Neutral" || agent9.relationships.GetRel(this.agent) == "Annoyed") && !agent9.inhuman && (agent9.oma.modProtectsProperty != 1 || agent9.dontLeavePost))
-					{
-						agent9.relationships.SetRel(this.agent, "Friendly");
-						agent9.relationships.SetStrikes(this.agent, 0);
-						agent9.relationships.GetRelationship(this.agent).didCologne = true;
-					}
-				}
+				this.ApplyNiceSmelling();
 				break;
-			}
 			case "Paralyzed":
 				this.agent.FindSpeed();
 				break;
@@ -5614,12 +5603,12 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Suspicious":
 			{
-				for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
+				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 				{
-					Agent agent10 = this.gc.agentList[num7];
-					if ((agent10.agentName == "Shopkeeper" || agent10.agentName == "Bartender" || agent10.agentName == "OfficeDrone" || agent10.agentName == "Clerk" || (agent10.startingChunkRealDescription == "Mall" && agent10.ownerID != 0)) && agent10 != this.agent && agent10.relationships.GetRel(this.agent) == "Neutral" && agent10.ownerID > 0 && !agent10.relationships.QuestInvolvement(agent10) && !agent10.transforming)
+					Agent agent9 = this.gc.agentList[num6];
+					if ((agent9.agentName == "Shopkeeper" || agent9.agentName == "Bartender" || agent9.agentName == "OfficeDrone" || agent9.agentName == "Clerk" || (agent9.startingChunkRealDescription == "Mall" && agent9.ownerID != 0)) && agent9 != this.agent && agent9.relationships.GetRel(this.agent) == "Neutral" && agent9.ownerID > 0 && !agent9.relationships.QuestInvolvement(agent9) && !agent9.transforming)
 					{
-						agent10.relationships.SetStrikes(this.agent, 2);
+						agent9.relationships.SetStrikes(this.agent, 2);
 					}
 				}
 				break;
@@ -5628,21 +5617,21 @@ public class StatusEffects : MonoBehaviour
 				this.agent.enforcer = true;
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
+					for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 					{
-						Agent agent11 = this.gc.agentList[num8];
-						if (agent11.agentName == "Cop")
+						Agent agent10 = this.gc.agentList[num7];
+						if (agent10.agentName == "Cop")
 						{
-							if (agent11 != this.agent && agent11.enforcer && agent11.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+							if (agent10 != this.agent && agent10.enforcer && agent10.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 							{
-								agent11.relationships.SetRelHate(this.agent, 0);
-								agent11.relationships.SetRel(this.agent, "Aligned");
+								agent10.relationships.SetRelHate(this.agent, 0);
+								agent10.relationships.SetRel(this.agent, "Aligned");
 							}
 						}
-						else if (agent11.agentName == "Cop2" && agent11 != this.agent && agent11.enforcer && agent11.relationships.GetRelCode(this.agent) != relStatus.Hostile && agent11.relationships.GetRelCode(this.agent) != relStatus.Aligned && agent11.relationships.GetRelCode(this.agent) != relStatus.Loyal)
+						else if (agent10.agentName == "Cop2" && agent10 != this.agent && agent10.enforcer && agent10.relationships.GetRelCode(this.agent) != relStatus.Hostile && agent10.relationships.GetRelCode(this.agent) != relStatus.Aligned && agent10.relationships.GetRelCode(this.agent) != relStatus.Loyal)
 						{
-							agent11.relationships.SetRelHate(this.agent, 0);
-							agent11.relationships.SetRel(this.agent, "Friendly");
+							agent10.relationships.SetRelHate(this.agent, 0);
+							agent10.relationships.SetRel(this.agent, "Friendly");
 						}
 					}
 				}
@@ -5700,13 +5689,13 @@ public class StatusEffects : MonoBehaviour
 			case "HatesCrepes":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+					for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
 					{
-						Agent agent12 = this.gc.agentList[num9];
-						if (agent12.agentName == "Gangbanger" && agent12 != this.agent && agent12.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+						Agent agent11 = this.gc.agentList[num8];
+						if (agent11.agentName == "Gangbanger" && agent11 != this.agent && agent11.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
-							agent12.relationships.SetRelHate(this.agent, 5);
-							agent12.relationships.SetRel(this.agent, "Hateful");
+							agent11.relationships.SetRelHate(this.agent, 5);
+							agent11.relationships.SetRel(this.agent, "Hateful");
 						}
 					}
 				}
@@ -5714,13 +5703,13 @@ public class StatusEffects : MonoBehaviour
 			case "HatesBlahds":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
+					for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 					{
-						Agent agent13 = this.gc.agentList[num10];
-						if (agent13.agentName == "GangbangerB" && agent13 != this.agent && agent13.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+						Agent agent12 = this.gc.agentList[num9];
+						if (agent12.agentName == "GangbangerB" && agent12 != this.agent && agent12.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
-							agent13.relationships.SetRelHate(this.agent, 5);
-							agent13.relationships.SetRel(this.agent, "Hateful");
+							agent12.relationships.SetRelHate(this.agent, 5);
+							agent12.relationships.SetRel(this.agent, "Hateful");
 						}
 					}
 				}
@@ -5728,13 +5717,13 @@ public class StatusEffects : MonoBehaviour
 			case "HatesScientist":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
+					for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 					{
-						Agent agent14 = this.gc.agentList[num11];
-						if (agent14.agentName == "Scientist" && agent14 != this.agent && agent14.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+						Agent agent13 = this.gc.agentList[num10];
+						if (agent13.agentName == "Scientist" && agent13 != this.agent && agent13.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
-							agent14.relationships.SetRelHate(this.agent, 5);
-							agent14.relationships.SetRel(this.agent, "Hateful");
+							agent13.relationships.SetRelHate(this.agent, 5);
+							agent13.relationships.SetRel(this.agent, "Hateful");
 						}
 					}
 				}
@@ -5742,25 +5731,25 @@ public class StatusEffects : MonoBehaviour
 			case "HatesGorilla":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
+					for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
 					{
-						Agent agent15 = this.gc.agentList[num12];
-						if (agent15.agentName == "Gorilla" && agent15 != this.agent && agent15.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+						Agent agent14 = this.gc.agentList[num11];
+						if (agent14.agentName == "Gorilla" && agent14 != this.agent && agent14.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
-							agent15.relationships.SetRelHate(this.agent, 5);
-							agent15.relationships.SetRel(this.agent, "Hateful");
+							agent14.relationships.SetRelHate(this.agent, 5);
+							agent14.relationships.SetRel(this.agent, "Hateful");
 						}
 					}
 				}
 				break;
 			case "DontHitOwnKind":
 			{
-				for (int num13 = 0; num13 < this.gc.agentList.Count; num13++)
+				for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
 				{
-					Agent agent16 = this.gc.agentList[num13];
-					if (agent16.agentName == this.agent.agentName && agent16 != this.agent && agent16.relationships.GetRel(this.agent) == "Neutral")
+					Agent agent15 = this.gc.agentList[num12];
+					if (agent15.agentName == this.agent.agentName && agent15 != this.agent && agent15.relationships.GetRel(this.agent) == "Neutral")
 					{
-						agent16.relationships.SetRel(this.agent, "Friendly");
+						agent15.relationships.SetRel(this.agent, "Friendly");
 					}
 				}
 				break;
@@ -5768,17 +5757,17 @@ public class StatusEffects : MonoBehaviour
 			case "BlockDebuffs":
 			{
 				List<string> list = new List<string>();
-				for (int num14 = 0; num14 < this.StatusEffectList.Count; num14++)
+				for (int num13 = 0; num13 < this.StatusEffectList.Count; num13++)
 				{
-					string statusEffectName = this.StatusEffectList[num14].statusEffectName;
+					string statusEffectName = this.StatusEffectList[num13].statusEffectName;
 					if (this.IsAntidoteEffect(statusEffectName))
 					{
 						list.Add(statusEffectName);
 					}
 				}
-				for (int num15 = 0; num15 < list.Count; num15++)
+				for (int num14 = 0; num14 < list.Count; num14++)
 				{
-					this.RemoveStatusEffect(list[num15]);
+					this.RemoveStatusEffect(list[num14]);
 				}
 				break;
 			}
@@ -6665,6 +6654,20 @@ public class StatusEffects : MonoBehaviour
 			}
 		}
 		return text;
+	}
+
+	public void ApplyNiceSmelling()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent != this.agent && (agent.relationships.GetRel(this.agent) == "Neutral" || agent.relationships.GetRel(this.agent) == "Annoyed") && !agent.inhuman && (agent.oma.modProtectsProperty != 1 || agent.dontLeavePost))
+			{
+				agent.relationships.SetRel(this.agent, "Friendly");
+				agent.relationships.SetStrikes(this.agent, 0);
+				agent.relationships.GetRelationship(this.agent).didCologne = true;
+			}
+		}
 	}
 
 	public IEnumerator BecomeGiant()

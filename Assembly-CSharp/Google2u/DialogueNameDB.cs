@@ -75,7 +75,7 @@ namespace Google2u
 			"Sign_Uptown", "Sign_Uptown2", "Sign_Uptown3", "Sign_Uptown4", "Alien_NonEnglish", "NA_FundedResearch", "NA_FundedResearchSelf", "NA_PutMoneyTowardHome", "NA_PutMoneyTowardHomeSelf", "NA_PromotedToSupercop",
 			"NA_CuredAddiction", "NA_FightChallenge", "NA_FightChallenge2", "NA_NotFair", "NA_CantMakeSpeech", "NA_MugMayor", "NA_CantTeleportMayor", "NA_CantPutMoreMoneyTowardHome", "NA_CantGrillFud", "NA_CantOperateBarbecue",
 			"ATMInstruction", "ATMItemStored", "Clerk_CantGiveBlood", "Clerk_GaveBlood", "Clerk_GaveEnoughBlood", "Clerk_BoughtHotelKey", "NA_CantUseNecronomicon", "NA_RescueStart2", "ATMBeep", "OfficeDrone_OfferedOfficeDrone",
-			"OfficeDrone_OfferedOfficeDrone2", "OfficeDrone_InteractB_1", "Clerk_CantGiveBloodPossessing", "NA_CantRevivePossessing", "NA_PawnShopMachineOut", "CopBot_MayorTrigger", "Clerk_MayorComputerBroken", "Clerk_MayorDeadNoElection", "Clerk_MayorLostHat", "Clerk_MayorHatesPlayer",
+			"OfficeDrone_OfferedOfficeDrone2", "OfficeDrone_InteractB_1", "NA_CantGiveBloodPossessing", "NA_CantRevivePossessing", "NA_PawnShopMachineOut", "CopBot_MayorTrigger", "Clerk_MayorComputerBroken", "Clerk_MayorDeadNoElection", "Clerk_MayorLostHat", "Clerk_MayorHatesPlayer",
 			"Clerk_ElectionResultsIn", "Clerk_MayorNotReadyForResults", "Clerk_GetResultsAtPark", "Clerk_ReadyToGiveResults", "Clerk_ReadyForElectionWinner", "Clerk_ElectionWinnerIs", "Clerk_MayorWonElection", "Clerk_PlayerWonElection", "Mayor_WonElection", "Mayor_LostElection",
 			"Mayor_GaveHat", "Mayor_GaveHatAsked", "Mayor_NeedBadge", "Mayor_AskMayorHatFailed", "Mafia_ElectionBribed", "Sign_MayorOffice1", "Sign_MayorOffice2", "Sign_MayorOffice3", "Sign_MayorOffice4", "NA_CantBorrowHighFloor",
 			"MayorEvidence1", "MayorEvidence2", "MayorEvidence3", "NA_AngerAtMayor1", "NA_AngerAtMayor2", "NA_AngerAtMayor3", "Mayor_Interact_1", "Mayor_Interact_2", "Mayor_Interact_3", "Mayor_InteractB_1",
@@ -110,8 +110,8 @@ namespace Google2u
 			"Generic_FleeBattle_10", "Protip_40", "Protip_41", "Protip_42", "Protip_43", "Protip_44", "Protip_45", "Protip_46", "Protip_47", "Protip_48",
 			"Protip_49", "Protip_50", "Protip_51", "Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese", "Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese",
 			"NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2", "Tut_UseItemInToolbarJDirectional_3", "ResistanceLeader_Interact_1", "NA_WontEatCyanide", "NA_CantUseTimeBomb", "NA_CantUseMonkeyBarrel", "NA_CantUseExplosiveStimulator", "NA_CantUseExplosiveStimulator2",
-			"NA_CantUseFireworks", "NA_CantUseWalkieTalkie", "NA_HealedBlood", "NA_GaveBloodBag", "NA_NeedDoctorForBloodBag", "NA_CantUseBooUrn", "NA_CantUseBooUrn2", "NA_CantSetConfig", "N_CopBotAnnoyed", "N_CopBotAnnoyed2",
-			"NA_CantUseWalkieTalkie_Chinese"
+			"NA_CantUseFireworks", "NA_CantUseWalkieTalkie", "NA_HealedBlood", "NA_GaveBloodBag", "NA_NeedDoctorForBloodBag", "NA_CantUseBooUrn", "NA_CantUseBooUrn2", "NA_CantSetConfig", "Doctor_GaveEnoughBlood", "N_CopBotAnnoyed",
+			"N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -856,7 +856,7 @@ namespace Google2u
 			OfficeDrone_OfferedOfficeDrone,
 			OfficeDrone_OfferedOfficeDrone2,
 			OfficeDrone_InteractB_1,
-			Clerk_CantGiveBloodPossessing,
+			NA_CantGiveBloodPossessing,
 			NA_CantRevivePossessing,
 			NA_PawnShopMachineOut,
 			CopBot_MayorTrigger,
@@ -1212,6 +1212,7 @@ namespace Google2u
 			NA_CantUseBooUrn,
 			NA_CantUseBooUrn2,
 			NA_CantSetConfig,
+			Doctor_GaveEnoughBlood,
 			N_CopBotAnnoyed,
 			N_CopBotAnnoyed2,
 			NA_CantUseWalkieTalkie_Chinese

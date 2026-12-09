@@ -552,6 +552,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "CardboardBox", 3);
 		component.CreateRandomElement(randomList, "WallBypasser", 3);
 		component.CreateRandomElement(randomList, "WindowCutter", 3);
+		component.CreateRandomElement(randomList, "BodySwapper", 3);
 		randomList = component.CreateRandomList("UpperCrusterSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Cologne", 3);
 		component.CreateRandomElement(randomList, "Cocktail", 3);

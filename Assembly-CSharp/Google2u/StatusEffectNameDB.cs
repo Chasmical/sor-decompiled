@@ -41,7 +41,7 @@ namespace Google2u
 			"WerewolfNoDizzy", "FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown", "ZombiesFaster", "ZombiesStronger", "EnemiesDieWhenFleeing", "BuffFromMultipleKills", "BulletKnockouts", "FireproofSkin",
 			"FireproofSkin2", "FightsFires", "StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull",
 			"TranqDartsWorkFaster", "StandingStillCausesCamouflage", "ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "EnduranceTrait",
-			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "wwe"
+			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "BlockDebuffs"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -448,7 +448,7 @@ namespace Google2u
 			AccuracyTrait,
 			StrengthTrait,
 			CannibalsNeutral_Chinese,
-			wwe
+			BlockDebuffs
 		}
 	}
 }

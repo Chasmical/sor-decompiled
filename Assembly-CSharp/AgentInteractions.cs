@@ -6348,13 +6348,37 @@ public class AgentInteractions
 		}
 	}
 
-	public IEnumerator UseExplosiveStimulator(Agent agent, List<ObjectReal> explosiveStimulatorList)
+	public IEnumerator UseExplosiveStimulator(Agent agent, List<PlayfieldObject> explosiveStimulatorList)
 	{
 		agent.oma.explosiveStimulatorRunning = true;
 		for (int i = 0; i < explosiveStimulatorList.Count; i++)
 		{
-			ObjectReal myObject = explosiveStimulatorList[i];
-			myObject.HackExplode(agent);
+			if (explosiveStimulatorList[i].isObjectReal)
+			{
+				ObjectReal playfieldObjectReal = explosiveStimulatorList[i].playfieldObjectReal;
+				playfieldObjectReal.HackExplode(agent);
+			}
+			else
+			{
+				Agent playfieldObjectAgent = explosiveStimulatorList[i].playfieldObjectAgent;
+				if (playfieldObjectAgent.agentName == "Slave")
+				{
+					playfieldObjectAgent.brainUpdate.TurnOnCollision();
+					playfieldObjectAgent.inventory.UnequipArmorHead(false);
+					for (int j = 0; j < agent.gc.explosionList.Count; j++)
+					{
+						Explosion explosion = agent.gc.explosionList[i];
+						if (explosion.tr.position == playfieldObjectAgent.tr.position)
+						{
+							explosion.agent = agent;
+						}
+					}
+				}
+				else if (playfieldObjectAgent.copBot || playfieldObjectAgent.killerRobot)
+				{
+					playfieldObjectAgent.gc.spawnerMain.SpawnExplosion(agent, playfieldObjectAgent.tr.position, "Normal", false, -1, false, true);
+				}
+			}
 			yield return new WaitForSeconds(global::UnityEngine.Random.Range(0.1f, 0.2f));
 		}
 		agent.oma.explosiveStimulatorRunning = false;
