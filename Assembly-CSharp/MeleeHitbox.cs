@@ -485,18 +485,22 @@ public class MeleeHitbox : MonoBehaviour
 						if (Vector2.Distance(agent.tr.position, this.myMelee.agent.tr.position) < agent.LOSRange / this.myMelee.agent.hardToSeeFromDistance && agent != this.myMelee.agent && agent != otherAgent && !agent.zombified && !agent.oma.hidden && (!this.myMelee.agent.aboveTheLaw || !agent.enforcer || otherAgent.enforcer))
 						{
 							string rel = agent.relationships.GetRel(this.myMelee.agent);
-							if (rel == "Neutral" || rel == "Friendly")
+							string rel2 = agent.relationships.GetRel(otherAgent);
+							if (rel2 != "Hateful" && rel2 != "Annoyed")
 							{
-								if (agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)
+								if (rel == "Neutral" || rel == "Friendly")
+								{
+									if (agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)
+									{
+										agent.sawBiteList.Add(otherAgent);
+										agent.relationships.SetStrikes(this.myMelee.agent, 2);
+									}
+								}
+								else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)
 								{
 									agent.sawBiteList.Add(otherAgent);
-									agent.relationships.SetStrikes(this.myMelee.agent, 2);
+									agent.relationships.SetRelHate(this.myMelee.agent, 5);
 								}
-							}
-							else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)
-							{
-								agent.sawBiteList.Add(otherAgent);
-								agent.relationships.SetRelHate(this.myMelee.agent, 5);
 							}
 						}
 					}
@@ -653,6 +657,7 @@ public class MeleeHitbox : MonoBehaviour
 				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
 				otherAgent.finalDestObject = this.myMelee.agent;
 			}
+			this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0.8f, null, null, this.myMelee.agent);
 			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
 			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
@@ -665,6 +670,7 @@ public class MeleeHitbox : MonoBehaviour
 				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
 				otherAgent.finalDestObject = this.myMelee.agent;
 			}
+			this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0.8f, null, null, this.myMelee.agent);
 			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
 			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);

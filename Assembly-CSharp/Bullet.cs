@@ -731,7 +731,7 @@ public class Bullet : PlayfieldObject
 			this.speed = 10;
 			break;
 		case bulletStatus.Water:
-			this.damage = 0;
+			this.damage = 3;
 			this.speed = 10;
 			if (this.objectReal != null)
 			{
@@ -779,7 +779,7 @@ public class Bullet : PlayfieldObject
 			}
 			break;
 		case bulletStatus.Water2:
-			this.damage = 0;
+			this.damage = 3;
 			this.speed = 10;
 			this.particleStoppingPoint = this.FindParticleStoppingPoint();
 			break;

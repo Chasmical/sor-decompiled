@@ -3120,22 +3120,22 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					if (myButton.scrollingButtonType == "EnduranceTrait")
 					{
-						this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+						this.agent.SetEndurance(this.agent.enduranceStatMod + 1, true);
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
 					}
 					else if (myButton.scrollingButtonType == "SpeedTrait")
 					{
-						this.agent.SetSpeed(this.agent.speedStatMod + 1);
+						this.agent.SetSpeed(this.agent.speedStatMod + 1, true);
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
 					}
 					else if (myButton.scrollingButtonType == "StrengthTrait")
 					{
-						this.agent.SetStrength(this.agent.strengthStatMod + 1);
+						this.agent.SetStrength(this.agent.strengthStatMod + 1, true);
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
 					}
 					else if (myButton.scrollingButtonType == "AccuracyTrait")
 					{
-						this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+						this.agent.SetAccuracy(this.agent.accuracyStatMod + 1, true);
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
 					}
 					else
@@ -3190,22 +3190,22 @@ public class ScrollingMenu : MonoBehaviour
 						{
 							if (myButton.scrollingButtonType == "EnduranceTrait")
 							{
-								this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+								this.agent.SetEndurance(this.agent.enduranceStatMod + 1, true);
 								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
 							}
 							else if (myButton.scrollingButtonType == "SpeedTrait")
 							{
-								this.agent.SetSpeed(this.agent.speedStatMod + 1);
+								this.agent.SetSpeed(this.agent.speedStatMod + 1, true);
 								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
 							}
 							else if (myButton.scrollingButtonType == "StrengthTrait")
 							{
-								this.agent.SetStrength(this.agent.strengthStatMod + 1);
+								this.agent.SetStrength(this.agent.strengthStatMod + 1, true);
 								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
 							}
 							else if (myButton.scrollingButtonType == "AccuracyTrait")
 							{
-								this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+								this.agent.SetAccuracy(this.agent.accuracyStatMod + 1, true);
 								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
 							}
 							else
@@ -3596,11 +3596,13 @@ public class ScrollingMenu : MonoBehaviour
 					}
 					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(num7 * this.upgradeTraitAdjust)))
 					{
+						this.agent.usingAugmentationBooth = true;
 						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
 						this.agent.statusEffects.AddTrait(myButton.scrollingButtonUnlock.upgrade);
 						Debug.Log("UpgradeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + myButton.scrollingButtonUnlock.upgrade);
 						this.gc.audioHandler.Play(this.agent, "AddTrait");
 						this.agent.mainGUI.HideScrollingMenuPersonal();
+						this.agent.usingAugmentationBooth = false;
 					}
 					else
 					{
@@ -3611,9 +3613,11 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(myButton.scrollingButtonUnlock.cost3 * this.removeTraitAdjust)))
 					{
+						this.agent.usingAugmentationBooth = true;
 						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
 						Debug.Log("RemoveTrait: " + myButton.scrollingButtonUnlock.unlockName);
 						this.agent.mainGUI.HideScrollingMenuPersonal();
+						this.agent.usingAugmentationBooth = false;
 					}
 					else
 					{
@@ -3672,12 +3676,14 @@ public class ScrollingMenu : MonoBehaviour
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(num8))
 					{
+						this.agent.usingAugmentationBooth = true;
 						Unlock unlock6 = list[global::UnityEngine.Random.Range(0, list.Count)];
 						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
 						this.agent.statusEffects.AddTrait(unlock6.unlockName);
 						Debug.Log("ChangeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + unlock6.unlockName);
 						this.gc.audioHandler.Play(this.agent, "AddTrait");
 						this.agent.mainGUI.HideScrollingMenuPersonal();
+						this.agent.usingAugmentationBooth = false;
 					}
 					else
 					{

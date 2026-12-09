@@ -2360,14 +2360,6 @@ public class Item : PlayfieldObject
 				bool flag = false;
 				if (this.lightBrightnessTiming == 0)
 				{
-					this.lightBrightnessTiming = 1;
-				}
-				else
-				{
-					this.lightBrightnessTiming = 0;
-				}
-				if (this.lightBrightnessTiming == 0)
-				{
 					if (Vector2.Distance(this.curPosition, this.gc.playerAgent.curPosLateUpdate) < 13.44f)
 					{
 						flag = true;
@@ -2394,6 +2386,11 @@ public class Item : PlayfieldObject
 					{
 						this.SetLightBrightness();
 					}
+				}
+				this.lightBrightnessTiming++;
+				if ((this.lightBrightnessTiming > 1 && !this.gc.consoleVersion) || this.lightBrightnessTiming > 3)
+				{
+					this.lightBrightnessTiming = 0;
 				}
 			}
 			if (this.recentlyKnockedBack > 0f)

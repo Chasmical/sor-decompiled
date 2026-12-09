@@ -545,7 +545,7 @@ public class BrainUpdate : MonoBehaviour
 						this.agent.curOwnerTile = this.agent.curTileData.owner;
 						if (this.slowAIWait > 0 && !this.agent.notMovedSinceLastAIUpdate)
 						{
-							this.agent.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this.agent);
+							this.agent.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this.agent, this.agent.curPosition);
 						}
 						if (this.brain.Goals.Count == 0)
 						{
@@ -778,6 +778,12 @@ public class BrainUpdate : MonoBehaviour
 					{
 						this.agent.DestroySlaveHelmetRemote(this.agent.inventory.FindItem("SlaveHelmet").tiedToItemCode);
 						this.agent.inventory.DestroyItem(this.agent.inventory.FindItem("SlaveHelmet"));
+					}
+					if (slaveOwners.Count > 0)
+					{
+						this.agent.lastHitByAgent = slaveOwners[0];
+						this.agent.justHitByAgent2 = slaveOwners[0];
+						this.agent.deathKiller = slaveOwners[0].agentName;
 					}
 					if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{
@@ -1936,7 +1942,8 @@ public class BrainUpdate : MonoBehaviour
 			float num8 = 0f;
 			float num9 = 0f;
 			List<Agent> hateList = this.agent.relationships.hateList;
-			for (int i = 0; i < hateList.Count; i++)
+			int count = hateList.Count;
+			for (int i = 0; i < count; i++)
 			{
 				agent = hateList[i];
 				if (agent.brain.active && agent.go.activeSelf && this.agent.agentID != agent.agentID && !agent.objectMultAgent._dead && !agent.ghost && this.agent.prisoner == agent.prisoner)
@@ -2909,7 +2916,7 @@ public class BrainUpdate : MonoBehaviour
 					{
 						flag17 = false;
 					}
-					if (noise3.type == "Joke" && ((this.agent.curTileData.chunkID != noise3.curTileData.chunkID && noise3.curTileData.owner != 0) || this.agent.curTileData.owner != noise3.curTileData.owner) && !this.agent.answeringDoor)
+					if (noise3.type == "Joke" && ((this.agent.curTileData.chunkID != noise3.curTileData.chunkID && noise3.curTileData.owner != 0) || this.agent.curTileData.owner != noise3.curTileData.owner || (this.agent.prisoner != noise3.curTileData.prison && !noise3.curTileData.prisonOpened)) && !this.agent.answeringDoor)
 					{
 						flag17 = false;
 					}
@@ -3439,9 +3446,16 @@ public class BrainUpdate : MonoBehaviour
 		else if (this.agent.countdownToInvisible > 0)
 		{
 			this.agent.countdownToInvisible--;
-			if (this.agent.countdownToInvisible == 0 && !this.agent.objectMultAgent._dead && !this.agent.zombified && goalType != goalType.Battle)
+			if (this.agent.countdownToInvisible == 0)
 			{
-				this.agent.statusEffects.AddStatusEffect("InvisiblePermanent", false);
+				if (!this.agent.objectMultAgent._dead && !this.agent.zombified && goalType != goalType.Battle && goalType != goalType.DoNothing && goalType != goalType.Interact && goalType != goalType.Cinematic && this.agent.slaveOwners.Count == 0)
+				{
+					this.agent.statusEffects.AddStatusEffect("InvisiblePermanent", false);
+				}
+				else if (!this.agent.objectMultAgent._dead)
+				{
+					this.agent.countdownToInvisible = 1;
+				}
 			}
 		}
 		switch (goalType)

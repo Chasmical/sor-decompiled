@@ -73,9 +73,23 @@ public class BulletHitbox : MonoBehaviour
 			{
 				this.HitObject(other.gameObject, false);
 			}
-			else if (this.gc.loadComplete && !this.myBullet.streamBullet && other.CompareTag("BulletHitbox"))
+			else if (this.gc.loadComplete)
 			{
-				this.HitObject(other.gameObject, false);
+				if (!this.myBullet.streamBullet)
+				{
+					if (other.CompareTag("BulletHitbox"))
+					{
+						this.HitObject(other.gameObject, false);
+					}
+				}
+				else if (this.myBullet.bulletType == bulletStatus.Fire && other.CompareTag("BulletHitbox"))
+				{
+					Bullet bullet = other.GetComponent<BulletHitbox>().myBullet;
+					if (bullet.bulletType == bulletStatus.Water || bullet.bulletType == bulletStatus.Water2 || bullet.bulletType == bulletStatus.FireExtinguisher)
+					{
+						this.HitObject(other.gameObject, false);
+					}
+				}
 			}
 		}
 	}
@@ -189,6 +203,10 @@ public class BulletHitbox : MonoBehaviour
 						equippedSpecialAbility.invItemCount++;
 					}
 				}
+				if (agent.copBot || agent.killerRobot)
+				{
+					agent.Damage(this.myBullet, fromClient);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == bulletStatus.Water2)
@@ -237,6 +255,18 @@ public class BulletHitbox : MonoBehaviour
 				}
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
+				if (agent.isPlayer != 0 && agent.statusEffects.hasSpecialAbility("WaterCannon"))
+				{
+					InvItem equippedSpecialAbility2 = agent.inventory.equippedSpecialAbility;
+					if (equippedSpecialAbility2.invItemCount < equippedSpecialAbility2.initCount)
+					{
+						equippedSpecialAbility2.invItemCount++;
+					}
+				}
+				if (agent.copBot || agent.killerRobot)
+				{
+					agent.Damage(this.myBullet, fromClient);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == bulletStatus.FireExtinguisher)
@@ -273,14 +303,6 @@ public class BulletHitbox : MonoBehaviour
 				agent.movement.KnockBackBullet(this.myBullet.go, 7f, false, this.myBullet);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
-				if (agent.isPlayer != 0 && agent.statusEffects.hasSpecialAbility("WaterCannon"))
-				{
-					InvItem equippedSpecialAbility2 = agent.inventory.equippedSpecialAbility;
-					if (equippedSpecialAbility2.invItemCount < equippedSpecialAbility2.initCount)
-					{
-						equippedSpecialAbility2.invItemCount++;
-					}
-				}
 			}
 		}
 		else if (this.myBullet.bulletType == bulletStatus.Tranquilizer)
@@ -572,7 +594,7 @@ public class BulletHitbox : MonoBehaviour
 			{
 				if (flag)
 				{
-					if ((this.gc.serverPlayer || agent.localPlayer) && agent.isPlayer == 0)
+					if ((this.gc.serverPlayer || agent.localPlayer) && agent.isPlayer == 0 && !agent.zombified)
 					{
 						agent.statusEffects.AddStatusEffect("ZombieSpirit", true, this.myBullet.agent);
 						agent.zombieWhenDead = true;
@@ -721,7 +743,7 @@ public class BulletHitbox : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !flag && num != 0 && !fromClient)
 		{
 			bool flag2 = true;
-			if (!hitObject.CompareTag("ObjectRealSprite") && !hitObject.CompareTag("AgentSprite") && !hitObject.CompareTag("ItemImage"))
+			if (!hitObject.CompareTag("ObjectRealSprite") && !hitObject.CompareTag("AgentSprite") && !hitObject.CompareTag("ItemImage") && !hitObject.CompareTag("BulletHitbox"))
 			{
 				return;
 			}
@@ -736,6 +758,10 @@ public class BulletHitbox : MonoBehaviour
 				{
 					flag2 = false;
 				}
+			}
+			else if (hitObject.CompareTag("BulletHitbox"))
+			{
+				flag2 = this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher;
 			}
 			if (flag2)
 			{
@@ -1511,12 +1537,22 @@ public class BulletHitbox : MonoBehaviour
 							bullet.alteredSpeed = true;
 						}
 					}
-					else if (this.myBullet.bulletType == bulletStatus.Water2 && (this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || this.myBullet.agent.oma.superSpecialAbility) && this.myBullet.agent != bullet.agent)
+					else if (this.myBullet.bulletType == bulletStatus.Water2 && (this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || this.myBullet.agent.oma.superSpecialAbility || bullet.bulletType == bulletStatus.Fire || bullet.bulletType == bulletStatus.Fireball) && this.myBullet.agent != bullet.agent)
 					{
 						bullet.BulletHitEffect(base.gameObject);
 						bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
 					}
-					if (bullet.bulletType == bulletStatus.Water2 && (bullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || bullet.agent.oma.superSpecialAbility) && bullet.agent != this.myBullet.agent)
+					if (bullet.bulletType == bulletStatus.Water2 && (bullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || bullet.agent.oma.superSpecialAbility || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball) && bullet.agent != this.myBullet.agent)
+					{
+						this.myBullet.BulletHitEffect(base.gameObject);
+						this.myBullet.bulletHitboxScript.DestroyBullet(base.gameObject);
+					}
+					if ((this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher) && (bullet.bulletType == bulletStatus.Fire || bullet.bulletType == bulletStatus.Fireball))
+					{
+						bullet.BulletHitEffect(base.gameObject);
+						bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
+					}
+					if ((bullet.bulletType == bulletStatus.Water || bullet.bulletType == bulletStatus.FireExtinguisher) && (this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball))
 					{
 						this.myBullet.BulletHitEffect(base.gameObject);
 						this.myBullet.bulletHitboxScript.DestroyBullet(base.gameObject);

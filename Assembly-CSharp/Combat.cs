@@ -588,7 +588,7 @@ public class Combat : MonoBehaviour
 				for (int j = 0; j < weaponList.Count; j++)
 				{
 					Item item = weaponList[j];
-					if (!item.fellInHole && (item.invItem.weaponCode != weaponType.WeaponThrown || opponent.isPlayer == 0 || (opponent.localPlayer && this.gc.serverPlayer)) && this.agent.curPosX - 3f < item.curPosition.x && this.agent.curPosX + 3f > item.curPosition.x && this.agent.curPosY - 3f < item.curPosition.y && this.agent.curPosY + 3f > item.curPosition.y && this.agent.movement.HasLOSObject360(item) && this.agent.inventory.DetermineIfCanUseWeapon(item.invItem))
+					if (!item.fellInHole && (item.invItem.weaponCode != weaponType.WeaponProjectile || this.agent.challengedToFight == 0) && (item.invItem.weaponCode != weaponType.WeaponThrown || opponent.isPlayer == 0 || (opponent.localPlayer && this.gc.serverPlayer)) && this.agent.curPosX - 3f < item.curPosition.x && this.agent.curPosX + 3f > item.curPosition.x && this.agent.curPosY - 3f < item.curPosition.y && this.agent.curPosY + 3f > item.curPosition.y && this.agent.movement.HasLOSObject360(item) && this.agent.inventory.DetermineIfCanUseWeapon(item.invItem))
 					{
 						flag3 = true;
 						this.agent.SetFinalDestObject(item);

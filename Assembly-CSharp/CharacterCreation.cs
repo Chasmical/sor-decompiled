@@ -4698,7 +4698,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (!Directory.Exists(text + "/Characters/"))
 			{
@@ -4854,7 +4854,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (!Directory.Exists(text + "/Characters/"))
 			{
@@ -4954,7 +4954,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		string text2 = "/Characters/" + this.characterName + ".dat";
 		this.openLoadCount++;
@@ -5297,7 +5297,7 @@ public class CharacterCreation : MonoBehaviour
 			{
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
-					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
 				if (!Directory.Exists(text))
 				{
@@ -5402,7 +5402,7 @@ public class CharacterCreation : MonoBehaviour
 		string text2 = Application.persistentDataPath;
 		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
@@ -5430,7 +5430,7 @@ public class CharacterCreation : MonoBehaviour
 		string text2 = Application.persistentDataPath;
 		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
@@ -5483,7 +5483,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
@@ -5520,7 +5520,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
@@ -5673,7 +5673,7 @@ public class CharacterCreation : MonoBehaviour
 		string text2 = Application.persistentDataPath;
 		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		File.Delete(text2 + "/Characters/" + text + ".dat");
 	}

@@ -80,6 +80,8 @@ public class Consts
 
 	public const float zombieNoticeDistance = 6.72f;
 
+	public const float hackDistance = 15f;
+
 	public const int gamepadAttackDirectionThreshold = 60;
 
 	public const float hardAttackTime = 0.75f;

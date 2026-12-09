@@ -4330,6 +4330,7 @@ public class InvDatabase : MonoBehaviour
 									" weaponList.Count: ",
 									this.weaponList.Count
 								}));
+								this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 							}
 						}
 						else
@@ -4347,6 +4348,7 @@ public class InvDatabase : MonoBehaviour
 									" weaponList.Count: ",
 									this.weaponList.Count
 								}));
+								this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 							}
 						}
 						this.UpdateWeaponSelectImages();
@@ -4376,6 +4378,7 @@ public class InvDatabase : MonoBehaviour
 									" weaponList.Count: ",
 									this.weaponList.Count
 								}));
+								this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 							}
 						}
 						this.UpdateWeaponSelectImages();

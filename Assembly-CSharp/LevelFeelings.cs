@@ -656,7 +656,7 @@ public class LevelFeelings : MonoBehaviour
 				{
 					Agent agent2 = this.gc.agentList[j];
 					string rel = agent.relationships.GetRel(agent2);
-					if (agent2 != agent && (rel == "Neutral" || rel == "Annoyed" || rel == "Friendly") && agent.agentName != "Slave" && (!agent2.statusEffects.hasStatusEffect("GenericAgentsAligned") || !(agent.agentName == "Hobo")) && (!agent2.statusEffects.hasStatusEffect("MafiaAligned") || !(agent.agentName == "Mafia")) && (!agent2.statusEffects.hasTrait("CannibalsNeutral") || !(agent.agentName == "Cannibal")))
+					if (agent2 != agent && (rel == "Neutral" || rel == "Annoyed" || rel == "Friendly") && agent.agentName != "Slave" && (!agent2.statusEffects.hasTrait("GenericAgentsAligned") || !(agent.agentName == "Hobo")) && (!agent2.statusEffects.hasTrait("MafiaAligned") || !(agent.agentName == "Mafia")) && (!agent2.statusEffects.hasTrait("CannibalsNeutral") || !(agent.agentName == "Cannibal")))
 					{
 						agent.relationships.SetRel(agent2, "Hateful");
 						agent.relationships.SetRelHate(agent2, 5);

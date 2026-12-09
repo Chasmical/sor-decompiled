@@ -5970,12 +5970,12 @@ public class Quests : MonoBehaviour
 		case "Businessman":
 			if (flag)
 			{
-				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 4 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
+				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 3 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
 				{
 					return true;
 				}
 			}
-			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 6 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
+			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 4 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
 			{
 				return true;
 			}
@@ -6162,12 +6162,12 @@ public class Quests : MonoBehaviour
 		case "Businessman":
 			if (flag)
 			{
-				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 20 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
+				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 15 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
 				{
 					return true;
 				}
 			}
-			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 30 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
+			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 20 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
 			{
 				return true;
 			}

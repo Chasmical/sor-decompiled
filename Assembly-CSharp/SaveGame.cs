@@ -434,10 +434,10 @@ public class SaveGame : MonoBehaviour
 				{
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
-						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
 						{
-							Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+							Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/");
 						}
 					}
 					if (!Directory.Exists(text2 + "/CloudData/"))
@@ -484,10 +484,10 @@ public class SaveGame : MonoBehaviour
 			{
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
-					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
-					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
 					{
-						Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+						Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/");
 					}
 				}
 				if (!Directory.Exists(text + "/CloudData/"))
@@ -546,7 +546,7 @@ public class SaveGame : MonoBehaviour
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (File.Exists(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" })))
 			{
@@ -588,7 +588,7 @@ public class SaveGame : MonoBehaviour
 					string text2 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }), FileMode.Open);
@@ -684,7 +684,7 @@ public class SaveGame : MonoBehaviour
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (File.Exists(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" })))
 			{
@@ -717,7 +717,7 @@ public class SaveGame : MonoBehaviour
 				string text2 = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
-					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }), FileMode.Open);
@@ -738,7 +738,7 @@ public class SaveGame : MonoBehaviour
 				string text3 = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
-					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
 				BinaryFormatter binaryFormatter2 = new BinaryFormatter();
 				FileStream fileStream2 = File.Create(string.Concat(new string[] { text3, "/CloudData/", saveSlotText, text, ".dat" }));
@@ -764,10 +764,10 @@ public class SaveGame : MonoBehaviour
 				{
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
-						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+						text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
 						{
-							Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+							Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/");
 						}
 					}
 					if (!Directory.Exists(text + "/CloudData/"))
@@ -1224,7 +1224,7 @@ public class SaveGame : MonoBehaviour
 			string text3 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (File.Exists(text3 + text2))
 			{
@@ -1265,7 +1265,7 @@ public class SaveGame : MonoBehaviour
 					string text3 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Open(text3 + text2, FileMode.Open);
@@ -1706,7 +1706,7 @@ public class SaveGame : MonoBehaviour
 					string text2 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Open(text2 + text, FileMode.Open);

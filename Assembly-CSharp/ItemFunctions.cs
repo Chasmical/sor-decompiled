@@ -763,6 +763,9 @@ public class ItemFunctions
 								this.gc.agentList[num17].relationships.SetRelHate(agent, 5);
 							}
 							this.gc.agentList[num17].inventory.DestroyItem(invItem);
+							this.gc.agentList[num17].lastHitByAgent = agent;
+							this.gc.agentList[num17].justHitByAgent2 = agent;
+							this.gc.agentList[num17].deathKiller = agent.agentName;
 							if (this.gc.serverPlayer && this.gc.agentList[num17].isPlayer != 0 && !this.gc.agentList[num17].localPlayer && this.gc.multiplayerMode)
 							{
 								this.gc.agentList[num17].objectMult.CallRpcChangeHealthFromServer(-200);
@@ -782,6 +785,9 @@ public class ItemFunctions
 								this.gc.agentList[num17].relationships.SetRel(agent, "Hateful");
 								this.gc.agentList[num17].relationships.SetRelHate(agent, 5);
 							}
+							this.gc.agentList[num17].lastHitByAgent = agent;
+							this.gc.agentList[num17].justHitByAgent2 = agent;
+							this.gc.agentList[num17].deathKiller = agent.agentName;
 							this.gc.agentList[num17].inventory.DestroyItem(invItem);
 							if (this.gc.serverPlayer && this.gc.agentList[num17].isPlayer != 0 && !this.gc.agentList[num17].localPlayer && this.gc.multiplayerMode)
 							{
@@ -1162,6 +1168,12 @@ public class ItemFunctions
 							agent3 = agent.slaveOwners[0];
 						}
 					}
+					if (agent2 != null)
+					{
+						agent.lastHitByAgent = agent2;
+						agent.justHitByAgent2 = agent2;
+						agent.deathKiller = agent2.agentName;
+					}
 					if (!agent.dead)
 					{
 						agent.statusEffects.ChangeHealth(-200f);
@@ -1233,6 +1245,11 @@ public class ItemFunctions
 	public bool TargetObject(InvItem item, Agent agent, PlayfieldObject otherObject, string combineType)
 	{
 		this.MyStart();
+		float num = Vector2.Distance(agent.curPosition, otherObject.curPosition);
+		if (num > 15f)
+		{
+			return false;
+		}
 		bool flag = false;
 		if (otherObject.playfieldObjectType == "Agent" && (otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || ((otherObject.playfieldObjectAgent.killerRobot || otherObject.playfieldObjectAgent.copBot) && otherObject.hackable)) && !otherObject.playfieldObjectAgent.dead)
 		{
@@ -1387,15 +1404,15 @@ public class ItemFunctions
 				{
 					agent5.agentInteractions.UseAmmoStealer(agent5, agent);
 					InvItem equippedWeapon = agent5.inventory.equippedWeapon;
-					float num = (float)equippedWeapon.invItemCount / (float)equippedWeapon.maxAmmo;
+					float num2 = (float)equippedWeapon.invItemCount / (float)equippedWeapon.maxAmmo;
 					agent5.inventory.SubtractFromItemCount(equippedWeapon, equippedWeapon.invItemCount);
 					foreach (InvItem invItem in agent.agentInvDatabase.InvItemList)
 					{
 						if (invItem.itemType == "WeaponProjectile" && !invItem.noRefills && !invItem.Categories.Contains("NotRealWeapons"))
 						{
-							int num2 = (int)((float)invItem.maxAmmo * (num / 4f));
+							int num3 = (int)((float)invItem.maxAmmo * (num2 / 4f));
 							this.gc.mainGUI.invInterface.DirtySlots();
-							invItem.invItemCount += num2;
+							invItem.invItemCount += num3;
 							if (invItem.invItemCount > invItem.maxAmmo)
 							{
 								invItem.invItemCount = invItem.maxAmmo;
@@ -1650,6 +1667,10 @@ public class ItemFunctions
 					{
 						agent.agentInvDatabase.SubtractFromItemCount(invItem5, 1);
 					}
+					if (!this.gc.challenges.Contains("NoLimits"))
+					{
+						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("FoodProcessor"), 1);
+					}
 					if (item.invItemCount <= 0)
 					{
 						agent.mainGUI.invInterface.HideDraggedItem();
@@ -1716,6 +1737,10 @@ public class ItemFunctions
 						else
 						{
 							agent.agentInvDatabase.SubtractFromItemCount(invItem8, 1);
+						}
+						if (!this.gc.challenges.Contains("NoLimits"))
+						{
+							agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("AmmoProcessor"), 1);
 						}
 						if (item.invItemCount <= 0)
 						{

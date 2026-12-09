@@ -380,13 +380,13 @@ public class QuestSlotBig : MonoBehaviour
 				int num3;
 				if (flag)
 				{
-					num2 = 20;
-					num3 = 4;
+					num2 = 15;
+					num3 = 3;
 				}
 				else
 				{
-					num2 = 30;
-					num3 = 6;
+					num2 = 20;
+					num3 = 4;
 				}
 				this.DisplayCounterRunMessage(bigQuestObjectCount, num2, "Withdrawals", true, true);
 				this.DisplayCounterThemeMessage(bigQuestObjectCount, num3, "Withdrawals", true, true);

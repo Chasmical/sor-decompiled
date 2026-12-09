@@ -474,6 +474,8 @@
     <Compile Include="Lamp.cs" />
     <Compile Include="Laser.cs" />
     <Compile Include="LaserEmitter.cs" />
+    <Compile Include="LevelEditor.cs" />
+    <Compile Include="LevelEditorTile.cs" />
     <Compile Include="LevelFeelings.cs" />
     <Compile Include="LevelTransition.cs" />
     <Compile Include="Light2D\CustomSprite.cs" />

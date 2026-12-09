@@ -2716,6 +2716,7 @@ public class PoolsScene : MonoBehaviour
 			this.gc.tileInfo.DirtyWalls();
 			myAgent.agentHitboxScript.wholeBodyMode = 1;
 			myAgent.StopAllCoroutines();
+			myAgent.objectMult.StopAllCoroutines();
 			myAgent.objectMultAgent.StopAllCoroutines();
 			myAgent.inventory.StopAllCoroutines();
 			if (myAgent.hasSpecialInvDatabase && myAgent.specialInvDatabase != null)

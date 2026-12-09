@@ -329,6 +329,8 @@ public class MenuGUI : MonoBehaviour
 
 	private bool translatedControlMapper2;
 
+	private bool enteredGamepadBindingsScreen;
+
 	private string charSelectType;
 
 	public Selectable previousCurSelected;
@@ -398,6 +400,8 @@ public class MenuGUI : MonoBehaviour
 	public int startingSaveSlotSetting;
 
 	public int saveSlotSetting;
+
+	public string startingLightingType;
 
 	public string startingButtonImagesG1Setting;
 
@@ -1691,6 +1695,11 @@ public class MenuGUI : MonoBehaviour
 				this.OpenControlSetup();
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ChangeButtonImages")
+			{
+				this.OpenSettings();
+				this.gc.saveLoad.SaveSettings();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ChangeLightingType")
 			{
 				this.OpenSettings();
 				this.gc.saveLoad.SaveSettings();
@@ -3318,6 +3327,7 @@ public class MenuGUI : MonoBehaviour
 			num++;
 		}
 		this.SetResolutionText();
+		this.startingLightingType = this.lightingType;
 	}
 
 	public void CloseSettingsGraphics()
@@ -3355,6 +3365,17 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.curSelected = this.settingsContent.transform.Find("GraphicsButton").GetComponent<Selectable>();
 		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
+		if (this.lightingType != this.startingLightingType)
+		{
+			if (this.closingAllMenus)
+			{
+				this.lightingType = this.startingLightingType;
+			}
+			else if (this.titleScreen)
+			{
+				this.gc.loadLevel.QuitToMainMenu("ChangeLightingType");
+			}
+		}
 	}
 
 	public void ResetDefaultsGraphics()
@@ -3923,6 +3944,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenControlSetup3()
 	{
+		this.enteredGamepadBindingsScreen = true;
 		this.controlMapper2.Open();
 		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(true);
 		if (!this.translatedControlMapper2)
@@ -3994,7 +4016,11 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = this.settingsContent.transform.Find("ControlSetupButton").GetComponent<Selectable>();
 		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 		this.gc.proTip.SetProTipEscText();
-		if (this.buttonImagesG1Setting != this.startingButtonImagesG1Setting || this.buttonImagesG2Setting != this.startingButtonImagesG2Setting || this.buttonImagesG3Setting != this.startingButtonImagesG3Setting || this.buttonImagesG4Setting != this.startingButtonImagesG4Setting)
+		if (this.enteredGamepadBindingsScreen && this.titleScreen)
+		{
+			this.gc.loadLevel.QuitToMainMenu("ChangeButtonImages");
+		}
+		else if (this.buttonImagesG1Setting != this.startingButtonImagesG1Setting || this.buttonImagesG2Setting != this.startingButtonImagesG2Setting || this.buttonImagesG3Setting != this.startingButtonImagesG3Setting || this.buttonImagesG4Setting != this.startingButtonImagesG4Setting)
 		{
 			if (this.closingAllMenus)
 			{

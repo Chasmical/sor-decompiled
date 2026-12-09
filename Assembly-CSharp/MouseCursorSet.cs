@@ -114,7 +114,21 @@ public class MouseCursorSet : MonoBehaviour
 		}
 		else if (this.gc.menuGUI.onMenu)
 		{
-			this.SetCursor("Normal");
+			if (this.gc.levelEditing)
+			{
+				if (this.gc.levelEditor.mode == "Draw")
+				{
+					this.SetCursor("Target");
+				}
+				else
+				{
+					this.SetCursor("Normal");
+				}
+			}
+			else
+			{
+				this.SetCursor("Normal");
+			}
 		}
 		else if (this.mainGUI.showingTarget)
 		{

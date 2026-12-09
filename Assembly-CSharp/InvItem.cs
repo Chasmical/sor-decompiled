@@ -1207,13 +1207,14 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("GunAccessory");
 			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
-			this.itemValue = 50;
-			this.initCount = 1;
-			this.rewardCount = 1;
-			this.stackable = false;
+			this.itemValue = 4;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.notInLoadoutMachine = true;
+			this.hasCharges = true;
+			this.stackable = true;
+			this.initCount = 20;
+			this.rewardCount = 20;
 			break;
 		case "AmmoStealer":
 			this.LoadItemSprite("AmmoStealer");
@@ -1395,13 +1396,14 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
 			this.hierarchy = 0f;
-			this.itemValue = 60;
-			this.initCount = 1;
-			this.rewardCount = 1;
-			this.stackable = false;
+			this.itemValue = 4;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.notInLoadoutMachine = true;
+			this.hasCharges = true;
+			this.stackable = true;
+			this.initCount = 20;
+			this.rewardCount = 20;
 			break;
 		case "FourLeafClover":
 			this.LoadItemSprite("FourLeafClover");

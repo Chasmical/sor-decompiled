@@ -1362,6 +1362,7 @@ public class LevelTransition : MonoBehaviour
 			this.gc.cameraScript.ChangeInterfaceSizes();
 		}
 		this.gc.noCameraSwitch = false;
+		this.gc.secondaryTimeScale = -1f;
 		this.gc.playerAgent = null;
 		this.gc.playerAgent2 = null;
 		this.gc.playerAgent3 = null;

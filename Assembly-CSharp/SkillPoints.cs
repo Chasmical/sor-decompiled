@@ -536,25 +536,25 @@ public class SkillPoints : MonoBehaviour
 								{
 									if (text == "Speed")
 									{
-										this.agent.SetSpeed(this.agent.speedStatMod + 1);
+										this.agent.SetSpeed(this.agent.speedStatMod + 1, true);
 										this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
 									}
 								}
 								else
 								{
-									this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+									this.agent.SetAccuracy(this.agent.accuracyStatMod + 1, true);
 									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
 								}
 							}
 							else
 							{
-								this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+								this.agent.SetEndurance(this.agent.enduranceStatMod + 1, true);
 								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
 							}
 						}
 						else
 						{
-							this.agent.SetStrength(this.agent.strengthStatMod + 1);
+							this.agent.SetStrength(this.agent.strengthStatMod + 1, true);
 							this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
 						}
 					}
@@ -666,7 +666,12 @@ public class SkillPoints : MonoBehaviour
 
 	public int findLevelThreshold(int skillLevel)
 	{
-		return 1000 * (skillLevel * (skillLevel + 1) / 2);
+		int num = 1000;
+		if (this.gc.sessionDataBig.challenges.Contains("QuickGame"))
+		{
+			num = 800;
+		}
+		return num * (skillLevel * (skillLevel + 1) / 2);
 	}
 
 	public void RemoveTreasureVal(int treasureVal)

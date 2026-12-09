@@ -1703,12 +1703,15 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			myAgent.confused = this.confused[playerNum];
-			try
+			if (!gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
-				myAgent.diminutive = this.diminutive[playerNum];
-			}
-			catch
-			{
+				try
+				{
+					myAgent.diminutive = this.diminutive[playerNum];
+				}
+				catch
+				{
+				}
 			}
 			myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
 			try
@@ -1753,7 +1756,7 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			if (myAgent.statusEffects.hasTrait("Diminutive") || this.diminutive[playerNum])
+			if (myAgent.statusEffects.hasTrait("Diminutive") || (this.diminutive[playerNum] && !gc.challenges.Contains("NewCharacterEveryLevel")))
 			{
 				myAgent.oma.diminutive = true;
 				myAgent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, myAgent.agentSpriteTransform.localScale.z);

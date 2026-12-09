@@ -942,7 +942,14 @@ public class WorldSpaceGUI : MonoBehaviour
 						component24.sprite = this.gc.playerControl.buttonLB;
 						component25.sprite = this.gc.playerControl.buttonRB;
 						component26.sprite = this.gc.playerControl.buttonA;
-						component27.sprite = this.gc.playerControl.buttonY;
+						if (this.gc.switchVersion)
+						{
+							component27.sprite = this.gc.playerControl.buttonX;
+						}
+						else
+						{
+							component27.sprite = this.gc.playerControl.buttonY;
+						}
 						this.mainGUI.invInterface.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
 						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.playerControl.buttonB;
 						this.mainGUI.invInterface.instructionTextImage3.sprite = this.gc.playerControl.buttonDPad;

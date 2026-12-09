@@ -102,6 +102,8 @@ public class TileInfo : MonoBehaviour
 
 	public int origY;
 
+	public bool destroyingWallRpc;
+
 	public bool endOfFrameBuild;
 
 	public bool endOfFrameBuild2;
@@ -1862,19 +1864,7 @@ public class TileInfo : MonoBehaviour
 			{
 				if (this.gc.serverPlayer)
 				{
-					bool flag2 = false;
-					if (lastHitByAgent != null && !burntDown && lastHitByAgent.isPlayer > 0)
-					{
-						flag2 = true;
-					}
-					if (flag2)
-					{
-						lastHitByAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown, makeNoise, agentBody);
-					}
-					else
-					{
-						this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown, makeNoise, agentBody);
-					}
+					this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown, makeNoise, agentBody);
 				}
 				else
 				{
@@ -1882,16 +1872,11 @@ public class TileInfo : MonoBehaviour
 				}
 			}
 		}
-		else if (this.gc.loadComplete && gameObject == null && this.gc.multiplayerMode && this.gc.serverPlayer)
+		else if (this.gc.loadComplete && gameObject == null && this.gc.multiplayerMode)
 		{
-			bool flag3 = false;
-			if (lastHitByAgent != null && !burntDown && lastHitByAgent.isPlayer > 0)
+			if (this.gc.serverPlayer)
 			{
-				flag3 = true;
-			}
-			if (flag3)
-			{
-				lastHitByAgent.objectMult.DestroyWall(new Vector2(x, y), Vector3.zero, burntDown, makeNoise, agentBody);
+				this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), Vector3.zero, burntDown, makeNoise, agentBody);
 			}
 			else
 			{
@@ -1947,10 +1932,6 @@ public class TileInfo : MonoBehaviour
 		if (objectPos != Vector3.zero && !flag)
 		{
 			base.StartCoroutine(this.WallWreckage(objectPos, text, burntDown));
-		}
-		else if (!flag)
-		{
-			base.StartCoroutine(this.WallWreckage(new Vector3(objectPos.x * 0.64f, objectPos.y * 0.64f, 0f), text, burntDown));
 		}
 		if (this.gc.serverPlayer && this.gc.loadComplete)
 		{
@@ -2357,57 +2338,78 @@ public class TileInfo : MonoBehaviour
 		return tileData;
 	}
 
-	public TileData GetTileDataAndNearWater(Agent myAgent)
+	public TileData GetTileDataAndNearWater(Agent myAgent, Vector2 agentPos)
 	{
-		int num = (int)((myAgent.tr.position.x + 0.32f) / 0.64f);
-		int num2 = (int)((myAgent.tr.position.y + 0.32f) / 0.64f);
+		int num = (int)((agentPos.x + 0.32f) / 0.64f);
+		int num2 = (int)((agentPos.y + 0.32f) / 0.64f);
+		TileData tileData;
 		if ((this.gc.levelTheme == 0 || this.gc.levelTheme == 1) && !this.gc.loadLevel.hasLakes)
 		{
 			myAgent.nearWater = false;
+			tileData = this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)];
+			tileData.posX = num;
+			tileData.posY = num2;
 		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
+		else if (num > 0 && num < 159 && num2 > 0 && num2 < 159)
 		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
-		}
-		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
-		{
-			myAgent.nearWater = true;
+			if (this.gc.tileInfo.tileArray[num, num2].water || this.gc.tileInfo.tileArray[num + 1, num2 + 1].water || this.gc.tileInfo.tileArray[num + 1, num2 - 1].water || this.gc.tileInfo.tileArray[num + 1, num2].water || this.gc.tileInfo.tileArray[num - 1, num2 + 1].water || this.gc.tileInfo.tileArray[num - 1, num2 - 1].water || this.gc.tileInfo.tileArray[num - 1, num2].water || this.gc.tileInfo.tileArray[num, num2 + 1].water || this.gc.tileInfo.tileArray[num, num2 - 1].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else
+			{
+				myAgent.nearWater = false;
+			}
+			tileData = this.gc.tileInfo.tileArray[num, num2];
+			tileData.posX = num;
+			tileData.posY = num2;
 		}
 		else
 		{
-			myAgent.nearWater = false;
+			if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
+			{
+				myAgent.nearWater = true;
+			}
+			else
+			{
+				myAgent.nearWater = false;
+			}
+			tileData = this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)];
+			tileData.posX = num;
+			tileData.posY = num2;
 		}
-		TileData tileData = this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)];
-		tileData.posX = num;
-		tileData.posY = num2;
 		return tileData;
 	}
 

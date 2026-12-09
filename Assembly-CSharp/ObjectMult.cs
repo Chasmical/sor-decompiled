@@ -195,6 +195,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private bool destroyingWallsMakeNoise;
 
+	private float timeDestroyingWallsEndOfFrame;
+
 	private Agent destroyingWallsAgentBody;
 
 	private List<Vector2> destroyingWallsPos = new List<Vector2>();
@@ -534,6 +536,22 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kRpcRpcHideGun;
 
 	private static int kRpcRpcDestroyExtraLight;
+
+	private static int kRpcRpcSetStrength;
+
+	private static int kCmdCmdSetStrength;
+
+	private static int kRpcRpcSetAccuracy;
+
+	private static int kCmdCmdSetAccuracy;
+
+	private static int kRpcRpcSetEndurance;
+
+	private static int kCmdCmdSetEndurance;
+
+	private static int kRpcRpcSetSpeed;
+
+	private static int kCmdCmdSetSpeed;
 
 	private static int kCmdCmdChangeHealth;
 
@@ -1124,6 +1142,13 @@ public class ObjectMult : ObjectMultPlayfield
 		this.didSetRelPlayer3 = false;
 		this.didSetRelPlayer4 = false;
 		this.oma.netAgent = this.agent;
+		this.destroyingWallsEndOfFrame = false;
+		this.timeDestroyingWallsEndOfFrame = 0f;
+		this.destroyingWallsBurntDown = false;
+		this.destroyingWallsMakeNoise = false;
+		this.destroyingWallsAgentBody = null;
+		this.destroyingWallsPos.Clear();
+		this.destroyingWallsObjectPos.Clear();
 	}
 
 	public NetworkInstanceId IsFromClient()
@@ -5236,6 +5261,25 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	public void LoadEquippedWeaponContent()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent != this.agent && agent.inventory.equippedWeapon != null && agent.inventory.equippedWeapon.contents.Count > 0)
+			{
+				string[] array = new string[10];
+				int num = 0;
+				foreach (string text in agent.inventory.equippedWeapon.contents)
+				{
+					array[num] = text;
+					num++;
+				}
+				agent.objectMult.CallRpcEquipItemWithContent(agent.inventory.equippedWeapon.invItemName, array, false);
+			}
+		}
+	}
+
 	[Command]
 	public void CmdEquipItem(string itemName, bool sfx)
 	{
@@ -5386,6 +5430,118 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			global::UnityEngine.Object.Destroy(this.agent.extraLight);
 		}
+	}
+
+	public void SetStrength(int strengthNum)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.CallRpcSetStrength(strengthNum);
+		}
+		else
+		{
+			this.CallCmdSetStrength(strengthNum);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetStrength(int strengthNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.SetStrength(strengthNum);
+		}
+	}
+
+	[Command]
+	public void CmdSetStrength(int strengthNum)
+	{
+		this.agent.SetStrength(strengthNum);
+		this.CallRpcSetStrength(strengthNum);
+	}
+
+	public void SetAccuracy(int accuracyNum)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.CallRpcSetAccuracy(accuracyNum);
+		}
+		else
+		{
+			this.CallCmdSetAccuracy(accuracyNum);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetAccuracy(int accuracyNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.SetAccuracy(accuracyNum);
+		}
+	}
+
+	[Command]
+	public void CmdSetAccuracy(int accuracyNum)
+	{
+		this.agent.SetAccuracy(accuracyNum);
+		this.CallRpcSetAccuracy(accuracyNum);
+	}
+
+	public void SetEndurance(int enduranceNum)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.CallRpcSetEndurance(enduranceNum);
+		}
+		else
+		{
+			this.CallCmdSetEndurance(enduranceNum);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetEndurance(int enduranceNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.SetEndurance(enduranceNum);
+		}
+	}
+
+	[Command]
+	public void CmdSetEndurance(int enduranceNum)
+	{
+		this.agent.SetEndurance(enduranceNum);
+		this.CallRpcSetEndurance(enduranceNum);
+	}
+
+	public void SetSpeed(int speedNum)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.CallRpcSetSpeed(speedNum);
+		}
+		else
+		{
+			this.CallCmdSetSpeed(speedNum);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetSpeed(int speedNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.SetSpeed(speedNum);
+		}
+	}
+
+	[Command]
+	public void CmdSetSpeed(int speedNum)
+	{
+		this.agent.SetSpeed(speedNum);
+		this.CallRpcSetSpeed(speedNum);
 	}
 
 	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject, NetworkInstanceId cameFromClient, float finalHealthNum)
@@ -5694,7 +5850,7 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void RemoveTrait(string traitName)
 	{
-		if (this.gc.multiplayerMode && traitName != "Diminutive")
+		if (this.gc.multiplayerMode && (traitName != "Diminutive" || this.agent.usingAugmentationBooth))
 		{
 			if (this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0))
 			{
@@ -7048,9 +7204,12 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void DestroyWall(Vector2 wallPos, Vector3 objectPos, bool burntDown, bool makeNoise, Agent agentBody)
 	{
-		if (!this.destroyingWallsEndOfFrame)
+		if (!this.gc.serverPlayer && this.gc.tileInfo.destroyingWallRpc)
 		{
-			this.destroyingWallsEndOfFrame = true;
+			return;
+		}
+		if (!this.destroyingWallsEndOfFrame || this.timeDestroyingWallsEndOfFrame > 3f)
+		{
 			base.StartCoroutine(this.DestroyWallsEndOfFrame());
 		}
 		this.destroyingWallsPos.Add(wallPos);
@@ -7062,15 +7221,23 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private IEnumerator DestroyWallsEndOfFrame()
 	{
+		Debug.Log("DestroyWallsEndOfFrame: " + this);
+		this.destroyingWallsEndOfFrame = true;
 		yield return null;
 		yield return new WaitForEndOfFrame();
+		this.destroyingWallsEndOfFrame = false;
+		this.timeDestroyingWallsEndOfFrame = 0f;
 		Vector2[] destroyingWallsPosArray = new Vector2[this.destroyingWallsPos.Count];
 		Vector2[] destroyingWallsObjectPosArray = new Vector2[this.destroyingWallsObjectPos.Count];
 		for (int i = 0; i < this.destroyingWallsPos.Count; i++)
 		{
 			destroyingWallsPosArray[i] = this.destroyingWallsPos[i];
-			destroyingWallsObjectPosArray[i] = this.destroyingWallsObjectPos[i];
 		}
+		for (int j = 0; j < this.destroyingWallsObjectPos.Count; j++)
+		{
+			destroyingWallsObjectPosArray[j] = this.destroyingWallsObjectPos[j];
+		}
+		Debug.Log(string.Concat(new object[] { "DestroyWallsEndOfFrame 2: ", this, " - ", destroyingWallsPosArray.Length, " - ", destroyingWallsObjectPosArray.Length }));
 		NetworkInstanceId agentBodyID = NetworkInstanceId.Invalid;
 		if (this.destroyingWallsAgentBody != null)
 		{
@@ -7084,7 +7251,6 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.CallCmdDestroyWall(destroyingWallsPosArray, destroyingWallsObjectPosArray, this.destroyingWallsBurntDown, this.destroyingWallsMakeNoise, agentBodyID);
 		}
-		this.destroyingWallsEndOfFrame = false;
 		this.destroyingWallsBurntDown = false;
 		this.destroyingWallsMakeNoise = false;
 		this.destroyingWallsAgentBody = null;
@@ -7096,6 +7262,7 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown, bool makeNoise, NetworkInstanceId myAgentID)
 	{
+		Debug.Log(string.Concat(new object[] { "CmdDestroyWall: ", this, " - ", wallPos.Length }));
 		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
 		Agent agent = null;
 		if (gameObject != null)
@@ -7104,7 +7271,37 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		for (int i = 0; i < wallPos.Length; i++)
 		{
-			this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], true, this.agent, burntDown, makeNoise, true, agent);
+			try
+			{
+				if (objectPos.Length == wallPos.Length)
+				{
+					this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], true, this.agent, burntDown, makeNoise, true, agent);
+				}
+				else
+				{
+					this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, Vector3.zero, true, this.agent, burntDown, makeNoise, true, agent);
+				}
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[]
+				{
+					"Error Destroying Wall: ",
+					wallPos.Length,
+					" - ",
+					wallPos[i].x,
+					" - ",
+					wallPos[i].y,
+					" - ",
+					objectPos[i],
+					" - ",
+					burntDown,
+					" - ",
+					makeNoise,
+					" - ",
+					agent
+				}));
+			}
 		}
 	}
 
@@ -7113,16 +7310,49 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (!this.gc.serverPlayer)
 		{
+			Debug.Log(string.Concat(new object[] { "RpcDestroyWall: ", this, " - ", wallPos.Length }));
 			GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
 			Agent agent = null;
 			if (gameObject != null)
 			{
 				agent = gameObject.GetComponent<Agent>();
 			}
+			this.gc.tileInfo.destroyingWallRpc = true;
 			for (int i = 0; i < wallPos.Length; i++)
 			{
-				this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], false, null, burntDown, makeNoise, true, agent);
+				try
+				{
+					if (objectPos.Length == wallPos.Length)
+					{
+						this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], false, null, burntDown, makeNoise, true, agent);
+					}
+					else
+					{
+						this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, Vector3.zero, false, null, burntDown, makeNoise, true, agent);
+					}
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[]
+					{
+						"Error Destroying Wall: ",
+						wallPos.Length,
+						" - ",
+						wallPos[i].x,
+						" - ",
+						wallPos[i].y,
+						" - ",
+						objectPos.Length,
+						" - ",
+						burntDown,
+						" - ",
+						makeNoise,
+						" - ",
+						agent
+					}));
+				}
 			}
+			this.gc.tileInfo.destroyingWallRpc = false;
 		}
 	}
 
@@ -11433,6 +11663,10 @@ public class ObjectMult : ObjectMultPlayfield
 		this.agent.customCharacterData.endurance = endurance;
 		this.agent.customCharacterData.accuracy = accuracy;
 		this.agent.customCharacterData.speed = speed;
+		this.agent.SetStrength(strength);
+		this.agent.SetEndurance(endurance);
+		this.agent.SetAccuracy(accuracy);
+		this.agent.SetSpeed(speed);
 		if (this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.ExceedCheckLate());
@@ -11717,6 +11951,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.objectSprite.SetRenderer("Off");
+			this.LoadEquippedWeaponContent();
 		}
 		yield break;
 	}
@@ -13055,6 +13290,10 @@ public class ObjectMult : ObjectMultPlayfield
 						{
 						}
 					}
+					else if (this.destroyingWallsEndOfFrame)
+					{
+						this.timeDestroyingWallsEndOfFrame += 1f;
+					}
 				}
 				else
 				{
@@ -13130,6 +13369,11 @@ public class ObjectMult : ObjectMultPlayfield
 						{
 							this.ChangePlayerHealthBar();
 						}
+					}
+					if (!this.gc.loadComplete && this.oma.secretShapeShifter && !this.agent.secretShapeShifter)
+					{
+						this.agent.secretShapeShifter = true;
+						this.agent.agentHitboxScript.GetColorFromString("Red", "Eyes");
 					}
 					if (this.agent.onCamera || this.gc.serverPlayer)
 					{
@@ -14846,6 +15090,46 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdHideGun();
+	}
+
+	protected static void InvokeCmdCmdSetStrength(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetStrength called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetStrength((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSetAccuracy(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetAccuracy called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetAccuracy((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSetEndurance(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetEndurance called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetEndurance((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSetSpeed(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetSpeed called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetSpeed((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdChangeHealth(NetworkBehaviour obj, NetworkReader reader)
@@ -17635,6 +17919,90 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdHideGun");
 	}
 
+	public void CallCmdSetStrength(int strengthNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetStrength called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetStrength(strengthNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetStrength);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)strengthNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetStrength");
+	}
+
+	public void CallCmdSetAccuracy(int accuracyNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetAccuracy called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetAccuracy(accuracyNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetAccuracy);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)accuracyNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetAccuracy");
+	}
+
+	public void CallCmdSetEndurance(int enduranceNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetEndurance called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetEndurance(enduranceNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetEndurance);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)enduranceNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetEndurance");
+	}
+
+	public void CallCmdSetSpeed(int speedNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetSpeed called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetSpeed(speedNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetSpeed);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)speedNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetSpeed");
+	}
+
 	public void CallCmdChangeHealth(int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
 	{
 		if (!NetworkClient.active)
@@ -19977,6 +20345,46 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcDestroyExtraLight();
 	}
 
+	protected static void InvokeRpcRpcSetStrength(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetStrength called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetStrength((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSetAccuracy(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetAccuracy called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetAccuracy((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSetEndurance(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetEndurance called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetEndurance((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSetSpeed(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetSpeed called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetSpeed((int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeRpcRpcChangePlayerHealthBar(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -22091,6 +22499,70 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyExtraLight);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyExtraLight");
+	}
+
+	public void CallRpcSetStrength(int strengthNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetStrength called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetStrength);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)strengthNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetStrength");
+	}
+
+	public void CallRpcSetAccuracy(int accuracyNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetAccuracy called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetAccuracy);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)accuracyNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetAccuracy");
+	}
+
+	public void CallRpcSetEndurance(int enduranceNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetEndurance called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetEndurance);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)enduranceNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetEndurance");
+	}
+
+	public void CallRpcSetSpeed(int speedNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetSpeed called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetSpeed);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)speedNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetSpeed");
 	}
 
 	public void CallRpcChangePlayerHealthBar(float myHealth)
@@ -24263,6 +24735,14 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdUnequipArmorHead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdUnequipArmorHead));
 		ObjectMult.kCmdCmdHideGun = -710517201;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdHideGun, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdHideGun));
+		ObjectMult.kCmdCmdSetStrength = -1811152940;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetStrength, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetStrength));
+		ObjectMult.kCmdCmdSetAccuracy = -1439209332;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetAccuracy, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetAccuracy));
+		ObjectMult.kCmdCmdSetEndurance = -1722108716;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetEndurance, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetEndurance));
+		ObjectMult.kCmdCmdSetSpeed = -1667518060;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetSpeed, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetSpeed));
 		ObjectMult.kCmdCmdChangeHealth = -1968337093;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdChangeHealth, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdChangeHealth));
 		ObjectMult.kCmdCmdChangeHealthNPC = 458232230;
@@ -24537,6 +25017,14 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcHideGun, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcHideGun));
 		ObjectMult.kRpcRpcDestroyExtraLight = -1044346437;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyExtraLight, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyExtraLight));
+		ObjectMult.kRpcRpcSetStrength = 685390398;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetStrength, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetStrength));
+		ObjectMult.kRpcRpcSetAccuracy = 1057334006;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetAccuracy, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetAccuracy));
+		ObjectMult.kRpcRpcSetEndurance = -1638676566;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetEndurance, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetEndurance));
+		ObjectMult.kRpcRpcSetSpeed = -1718902934;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetSpeed, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetSpeed));
 		ObjectMult.kRpcRpcChangePlayerHealthBar = 136970785;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangePlayerHealthBar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangePlayerHealthBar));
 		ObjectMult.kRpcRpcChangeHealth = -1884904943;

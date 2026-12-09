@@ -411,7 +411,14 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			if (this.isHole)
 			{
-				return this.oha.objectName;
+				try
+				{
+					return this.oha.objectName;
+				}
+				catch
+				{
+					return "Hole";
+				}
 			}
 			string objectName;
 			try
@@ -448,7 +455,14 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			else if (this.isHole)
 			{
-				this.oha.NetworkobjectName = value;
+				try
+				{
+					this.oha.NetworkobjectName = value;
+				}
+				catch
+				{
+					this.objectName2 = value;
+				}
 			}
 			else
 			{
@@ -4447,6 +4461,10 @@ public class PlayfieldObject : MonoBehaviour
 		if (this.gc.challenges.Contains("HighCost") && flag6)
 		{
 			num *= 1.4f;
+		}
+		if (this.gc.challenges.Contains("QuickGame") && flag6)
+		{
+			num *= 0.8f;
 		}
 		moneyAmt = (int)num;
 		return moneyAmt;

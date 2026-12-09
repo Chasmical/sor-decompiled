@@ -98,6 +98,8 @@ public class GameController : MonoBehaviour
 
 	public bool testMe2;
 
+	public bool levelEditing;
+
 	public int __________________;
 
 	public string levelType;
@@ -170,6 +172,8 @@ public class GameController : MonoBehaviour
 
 	public PS4Functions ps4FunctionsPrefab;
 
+	public LevelEditor levelEditorPrefab;
+
 	public Movie moviePrefab;
 
 	public ControlMapper controlMapper;
@@ -203,6 +207,8 @@ public class GameController : MonoBehaviour
 	public Font polishFont;
 
 	public Font editundoFont;
+
+	public Font munro2Font;
 
 	public bool macVersion;
 
@@ -251,6 +257,8 @@ public class GameController : MonoBehaviour
 	public string splitScreenMode = "FullAndSplit";
 
 	public string splitScreenModeFourPlayer = "Full";
+
+	public string dataFolder;
 
 	public bool screenShakeDisabled;
 
@@ -690,6 +698,8 @@ public class GameController : MonoBehaviour
 
 	public Chatlog chatLog;
 
+	public LevelEditor levelEditor;
+
 	public GameObject weaponSelectionGO;
 
 	public GameObject weaponSelectionGO2;
@@ -979,6 +989,14 @@ public class GameController : MonoBehaviour
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
 		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
 		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
+		if (this.freeVersion)
+		{
+			this.dataFolder = "Streets of Rogue Free Version";
+		}
+		else
+		{
+			this.dataFolder = "Streets of Rogue";
+		}
 		if (this.sessionDataBig.challenges.Count != 0)
 		{
 			string text = "Mutators: ";
@@ -1143,6 +1161,28 @@ public class GameController : MonoBehaviour
 		this.DescriptionNames = gameObject.GetComponent<DescriptionNameDB>();
 		this.UnlockNames = gameObject.GetComponent<UnlockNameDB>();
 		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
+		if (this.levelEditing)
+		{
+			if (this.menuGUI.transform.Find("LevelEditor"))
+			{
+				this.levelEditor = this.menuGUI.transform.Find("LevelEditor").GetComponent<LevelEditor>();
+			}
+			else
+			{
+				this.levelEditor = global::UnityEngine.Object.Instantiate<LevelEditor>(this.levelEditorPrefab, this.menuGUI.transform).GetComponent<LevelEditor>();
+			}
+			this.staticChunk = "TestChunk";
+		}
+		else
+		{
+			try
+			{
+				this.menuGUI.transform.Find("LevelEditor").gameObject.SetActive(false);
+			}
+			catch
+			{
+			}
+		}
 		this.agentsNest = GameObject.Find("Agents");
 		this.itemsNest = GameObject.Find("Items");
 		this.wreckageNest = GameObject.Find("Wreckages");
@@ -1201,12 +1241,12 @@ public class GameController : MonoBehaviour
 		{
 			if (this.usingMyDocuments && (!this.consoleVersion || this.fakeConsole))
 			{
-				string text2 = "/Streets of Rogue/";
+				string text2 = "/" + this.dataFolder + "/";
 				string text3 = Application.persistentDataPath;
 				string text4 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 				if (this.macVersion || this.linuxVersion)
 				{
-					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
 					text4 = Application.persistentDataPath;
 					text2 = "/";
 				}
@@ -3062,7 +3102,14 @@ public class GameController : MonoBehaviour
 		}
 		else if (this.sessionDataBig.usePolishCharacters)
 		{
-			myText.font = this.polishFont;
+			if (myText.font == this.munroFont)
+			{
+				myText.font = this.munro2Font;
+			}
+			else
+			{
+				myText.font = this.polishFont;
+			}
 		}
 		else
 		{

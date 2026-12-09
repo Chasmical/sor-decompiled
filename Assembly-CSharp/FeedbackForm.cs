@@ -53,6 +53,11 @@ public class FeedbackForm : MonoBehaviour
 		this.closeButton = base.transform.Find("FeedbackCloseButton").GetComponent<Button>();
 		this.sendButton.interactable = true;
 		this.feedbackStatus.text = string.Empty;
+		this.feedbackText.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
+		this.feedbackText.GetComponent<RectTransform>().sizeDelta = new Vector2(598f, 367.25f);
+		this.feedbackText.transform.Find("Placeholder").gameObject.SetActive(false);
+		this.feedbackText.transform.Find("Text").GetComponent<Text>().fontSize = 28;
+		this.feedbackText.transform.Find("Text").GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -10f);
 	}
 
 	public void SubmitFeedback()

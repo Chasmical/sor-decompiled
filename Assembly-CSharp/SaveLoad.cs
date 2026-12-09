@@ -171,10 +171,10 @@ public class SaveLoad : MonoBehaviour
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				myDataPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
-				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+				myDataPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
 				{
-					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/");
 				}
 			}
 			if (!Directory.Exists(myDataPath + "/CloudData/"))
@@ -339,7 +339,7 @@ public class SaveLoad : MonoBehaviour
 				string text = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
-					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(text + "/Temp.dat");
@@ -389,7 +389,7 @@ public class SaveLoad : MonoBehaviour
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (File.Exists(text2 + text))
 			{
@@ -426,7 +426,7 @@ public class SaveLoad : MonoBehaviour
 					string text2 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
@@ -541,7 +541,7 @@ public class SaveLoad : MonoBehaviour
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (File.Exists(text2 + text))
 			{
@@ -577,7 +577,7 @@ public class SaveLoad : MonoBehaviour
 					string text2 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
@@ -871,10 +871,10 @@ public class SaveLoad : MonoBehaviour
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
-				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
 				{
-					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/");
 				}
 			}
 			if (!Directory.Exists(text + "/CloudData/"))
@@ -1020,7 +1020,7 @@ public class SaveLoad : MonoBehaviour
 				string text = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
-					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(text + "/TechSettings.dat");

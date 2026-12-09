@@ -1122,6 +1122,17 @@ public class Tutorial : MonoBehaviour
 				this.gc.nameDB.GetName("Tut_UseItemInToolbarJ_2", "Dialogue")
 			})));
 		}
+		else if (this.gc.ps4Version)
+		{
+			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, string.Concat(new string[]
+			{
+				this.gc.nameDB.GetName("Tut_UseItemInToolbar_1", "Dialogue"),
+				" ",
+				this.gc.nameDB.GetName("WallBypasser", "Item"),
+				".  ",
+				this.gc.nameDB.GetName("Tut_UseItemInToolbarJDirectional_3", "Dialogue")
+			})));
+		}
 		else
 		{
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, string.Concat(new string[]

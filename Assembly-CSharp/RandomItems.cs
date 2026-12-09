@@ -506,6 +506,7 @@ public class RandomItems
 		randomList = component.CreateRandomList("SoldierSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Gun2", 3);
 		component.CreateRandomElement(randomList, "Gun3", 3);
+		component.CreateRandomElement(randomList, "WeaponMod", 1);
 		randomList = component.CreateRandomList("GorillaSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Banana", 3);
 		randomList = component.CreateRandomList("ThiefSpecialInv", "Items", "Item");
@@ -516,8 +517,11 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "WallBypasser", 3);
 		component.CreateRandomElement(randomList, "WindowCutter", 3);
 		randomList = component.CreateRandomList("UpperCrusterSpecialInv", "Items", "Item");
-		component.CreateRandomElement(randomList, "Gun2", 3);
-		component.CreateRandomElement(randomList, "Gun3", 3);
+		component.CreateRandomElement(randomList, "Cologne", 3);
+		component.CreateRandomElement(randomList, "Cocktail", 3);
+		component.CreateRandomElement(randomList, "ResurrectionShampoo", 1);
+		component.CreateRandomElement(randomList, "BraceletStrength", 1);
+		component.CreateRandomElement(randomList, "FriendPhone", 1);
 		randomList = component.CreateRandomList("RandomItemsEveryLevelMelee", "Items", "Item");
 		component.CreateRandomElement(randomList, "Melee1", 6);
 		component.CreateRandomElement(randomList, "Melee2", 4);

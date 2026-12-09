@@ -585,6 +585,8 @@ public class Agent : PlayfieldObject
 
 	public bool arsonist;
 
+	public bool formerArsonist;
+
 	public bool activeArsonist;
 
 	public bool didArson;
@@ -610,6 +612,10 @@ public class Agent : PlayfieldObject
 	public bool didShopDrops;
 
 	public bool useQuickEscapeTeleporter;
+
+	public bool usingAugmentationBooth;
+
+	public bool secretShapeShifter;
 
 	public int stunLocked;
 
@@ -998,6 +1004,8 @@ public class Agent : PlayfieldObject
 	public int swimWaterID;
 
 	public float oozeTime;
+
+	public float timeInWater;
 
 	public string personalObjectButtonsType;
 
@@ -1751,6 +1759,8 @@ public class Agent : PlayfieldObject
 		this.usedAlarmButton = false;
 		this.didShopDrops = false;
 		this.useQuickEscapeTeleporter = false;
+		this.usingAugmentationBooth = false;
+		this.secretShapeShifter = false;
 		this.stunLocked = 0;
 		this.lightBrightnessTiming = 0;
 		this.losCheckAtIntervalsTime = 0;
@@ -1980,6 +1990,7 @@ public class Agent : PlayfieldObject
 		this.swimWater = null;
 		this.swimWaterID = 0;
 		this.oozeTime = 0f;
+		this.timeInWater = 0f;
 		this.curArsonTarget = null;
 		this.arsonTargets.Clear();
 		this.pathing = 0;
@@ -3224,9 +3235,12 @@ public class Agent : PlayfieldObject
 				{
 					this.statusEffects.GiveSpecialAbility(this.customCharacterData.specialAbility);
 				}
-				foreach (string text in this.customCharacterData.traits)
+				if (!this.transforming && !this.wasTransforming)
 				{
-					this.statusEffects.AddTrait(text);
+					foreach (string text in this.customCharacterData.traits)
+					{
+						this.statusEffects.AddTrait(text);
+					}
 				}
 				if (this.statusEffects.hasSpecialAbility("Possess") && (!this.shapeShifter || this.isDummy))
 				{
@@ -4605,6 +4619,10 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Money", 300);
+				if (base.startingChunkRealDescription == "Mall")
+				{
+					base.SetupSpecialInvDatabase();
+				}
 				this.agentHitboxScript.legsColor = this.legsColorGrey;
 			}
 			else if (this.agentName == "Vampire")
@@ -5745,10 +5763,24 @@ public class Agent : PlayfieldObject
 
 	public void SetStrength(int strengthNum)
 	{
+		this.SetStrength(strengthNum, false);
+	}
+
+	public void SetStrength(int strengthNum, bool doOnline)
+	{
 		this.strengthStatMod = strengthNum;
+		if (doOnline)
+		{
+			this.objectMult.SetStrength(strengthNum);
+		}
 	}
 
 	public void SetEndurance(int enduranceNum)
+	{
+		this.SetEndurance(enduranceNum, false);
+	}
+
+	public void SetEndurance(int enduranceNum, bool doOnline)
 	{
 		this.enduranceStatMod = enduranceNum;
 		if (enduranceNum == 90)
@@ -5808,6 +5840,10 @@ public class Agent : PlayfieldObject
 			}
 		}
 		this.objectMult.ChangeHealthMax();
+		if (doOnline)
+		{
+			this.objectMult.SetEndurance(enduranceNum);
+		}
 	}
 
 	public void ChangedHealth(float newVal)
@@ -5824,13 +5860,31 @@ public class Agent : PlayfieldObject
 
 	public void SetAccuracy(int accuracyNum)
 	{
+		this.SetAccuracy(accuracyNum, false);
+	}
+
+	public void SetAccuracy(int accuracyNum, bool doOnline)
+	{
 		this.accuracyStatMod = accuracyNum;
+		if (doOnline)
+		{
+			this.objectMult.SetAccuracy(accuracyNum);
+		}
 	}
 
 	public void SetSpeed(int speedNum)
 	{
+		this.SetSpeed(speedNum, false);
+	}
+
+	public void SetSpeed(int speedNum, bool doOnline)
+	{
 		this.speedStatMod = speedNum;
 		this.FindSpeed();
+		if (doOnline)
+		{
+			this.objectMult.SetSpeed(speedNum);
+		}
 	}
 
 	public IEnumerator SetHealthDelay(float newAmount)
@@ -6016,22 +6070,25 @@ public class Agent : PlayfieldObject
 
 	public void SetImageAngle()
 	{
-		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer > 0 && !this.enraged && !this.dizzy) || (!this.gc.serverPlayer && !this.localPlayer && (this.isPlayer != 0 || !this.gun.meshRenderer.enabled || !(this.mostRecentGoal == "Flee")))))
+		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer > 0 && !this.enraged && !this.dizzy) || (!this.gc.serverPlayer && !this.localPlayer && (this.isPlayer != 0 || !this.gun.meshRenderer.enabled || this.mostRecentGoalCode != goalType.Flee))))
 		{
 			if (this.melee.attackAnimPlaying)
 			{
 				this.playerDir = this.movement.FindAngle8Dir(this.melee.meleeContainerTr.eulerAngles.z);
 			}
-			else if (this.combat.clientBattle && this.opponent != null && this.oma.combatCanSee)
+			else if (this.combat.clientBattle && this.hasOpponent && this.oma.combatCanSee)
 			{
-				this.movement.RotateToObject(this.opponent.go);
-				this.playerDir = this.movement.FindAngle8Dir(this.tr.eulerAngles.z);
-				this.agentSpriteContainer.rotation = Quaternion.identity;
-				this.agentSpriteTransform.rotation = Quaternion.identity;
-				this.agentItemColliderTr.rotation = Quaternion.identity;
-				if (!this.gc.consoleVersion)
+				if (this.opponent != null)
 				{
-					this.agentMouseBoxTr.rotation = Quaternion.identity;
+					this.movement.RotateToObject(this.opponent.go);
+					this.playerDir = this.movement.FindAngle8Dir(this.tr.eulerAngles.z);
+					this.agentSpriteContainer.rotation = Quaternion.identity;
+					this.agentSpriteTransform.rotation = Quaternion.identity;
+					this.agentItemColliderTr.rotation = Quaternion.identity;
+					if (!this.gc.consoleVersion)
+					{
+						this.agentMouseBoxTr.rotation = Quaternion.identity;
+					}
 				}
 			}
 			else if (this.influenceAngle == 0)
@@ -6070,7 +6127,7 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (this.isPlayer == 0 && !this.dead && this.gun.meshRenderer.enabled && this.mostRecentGoal == "Flee")
+		if (this.isPlayer == 0 && !this.dead && this.gun.meshRenderer.enabled && this.mostRecentGoalCode == goalType.Flee)
 		{
 			num3 = 1;
 		}
@@ -6108,7 +6165,7 @@ public class Agent : PlayfieldObject
 			PlayfieldObject playfieldObject = this.movement.FindAimTarget();
 			if (this.isPlayer > 0 && this.localPlayer)
 			{
-				if (this.controllerType == "Keyboard")
+				if (this.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 				{
 					this.melee.meleeContainerMovement.RotateToMouseTrOffset(this.agentCamera.actualCamera);
 				}
@@ -9478,7 +9535,8 @@ public class Agent : PlayfieldObject
 			int num = 96;
 			Vector2 vector = this.curPosLateUpdate;
 			List<LightReal> lightRealsAmbientList = this.gc.lightRealsAmbientList;
-			for (int i = 0; i < lightRealsAmbientList.Count; i++)
+			int count = lightRealsAmbientList.Count;
+			for (int i = 0; i < count; i++)
 			{
 				LightReal lightReal = lightRealsAmbientList[i];
 				if (lightReal.startingChunk == this.curTileData.chunkID && this.curPosX - 12f < lightReal.curPosX && this.curPosX + 12f > lightReal.curPosX && this.curPosY - 12f < lightReal.curPosY && this.curPosY + 12f > lightReal.curPosY)
@@ -9502,7 +9560,8 @@ public class Agent : PlayfieldObject
 			}
 			int num4 = 0;
 			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
-			for (int j = 0; j < activeBrainAgentList.Count; j++)
+			int count2 = activeBrainAgentList.Count;
+			for (int j = 0; j < count2; j++)
 			{
 				Agent agent = activeBrainAgentList[j];
 				if (!agent.invisible && !agent.objectAgent && this.agentID != agent.agentID && agent.onCamera && this.curPosX - 3.2f < agent.curPosX && this.curPosX + 3.2f > agent.curPosX && this.curPosY - 3.2f < agent.curPosY && this.curPosY + 3.2f > agent.curPosY)
@@ -10309,7 +10368,7 @@ public class Agent : PlayfieldObject
 		{
 			flag3 = this.oma.secretWerewolf;
 		}
-		if (flag3 && !flag && !this.transforming && !this.gc.cinematic)
+		if (flag3 && !flag && !this.transforming && !this.gc.cinematic && !this.zombified)
 		{
 			List<Agent> playerAgentList = this.gc.playerAgentList;
 			for (int k = 0; k < playerAgentList.Count; k++)
@@ -10842,7 +10901,7 @@ public class Agent : PlayfieldObject
 		if ((this.brain.active || flag) && (this.brainUpdate.slowAIWait == 0 || this.agentActive) && this.curPosLateUpdate != this.previousPosTileDataCheck)
 		{
 			this.previousPosTileDataCheck = this.curPosLateUpdate;
-			this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this);
+			this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this, this.curPosLateUpdate);
 			this.curChunk = this.curTileData.chunkID;
 			this.curOwnerTile = this.curTileData.owner;
 		}
@@ -10855,17 +10914,17 @@ public class Agent : PlayfieldObject
 		{
 			flag2 = this.underWater;
 		}
-		if (this.lightBrightnessTiming == 0)
+		if (this.hasLight && this.onCamera && !this.objectAgent)
 		{
-			this.lightBrightnessTiming = 1;
-		}
-		else
-		{
-			this.lightBrightnessTiming = 0;
-		}
-		if (this.hasLight && this.onCamera && !this.objectAgent && this.lightBrightnessTiming == 0)
-		{
-			this.SetLightBrightness(flag);
+			if (this.lightBrightnessTiming == 0)
+			{
+				this.SetLightBrightness(flag);
+			}
+			this.lightBrightnessTiming++;
+			if ((this.lightBrightnessTiming > 1 && !this.gc.consoleVersion) || this.lightBrightnessTiming > 3)
+			{
+				this.lightBrightnessTiming = 0;
+			}
 		}
 		bool flag3 = true;
 		if (this.ghost && this.isPlayer != 0)
@@ -11155,6 +11214,57 @@ public class Agent : PlayfieldObject
 				else
 				{
 					this.timeInWall = 0;
+				}
+			}
+			if ((this.copBot || this.killerRobot) && (this.localPlayer || (this.gc.serverPlayer && this.isPlayer == 0)) && !this.dead)
+			{
+				if (flag2)
+				{
+					this.timeInWater += Time.deltaTime;
+					if (Time.timeScale != 0f && this.timeInWater > 1f)
+					{
+						this.lastHitByAgent = null;
+						this.justHitByAgent2 = null;
+						if (!this.dead)
+						{
+							this.deathMethod = "Water";
+							this.deathKiller = "Nature";
+						}
+						if (this.gc.challenges.Contains("LowHealth"))
+						{
+							this.statusEffects.ChangeHealth(-4f);
+						}
+						else
+						{
+							this.statusEffects.ChangeHealth(-10f);
+						}
+						this.gc.audioHandler.Play(this, "WithdrawalDamage");
+						this.timeInWater = 0f;
+					}
+				}
+				else if (this.curTileData.spillWater)
+				{
+					this.timeInWater += Time.deltaTime;
+					if (Time.timeScale != 0f && this.timeInWater > 1f)
+					{
+						this.lastHitByAgent = null;
+						this.justHitByAgent2 = null;
+						if (!this.dead)
+						{
+							this.deathMethod = "Water";
+							this.deathKiller = "Nature";
+						}
+						if (this.gc.challenges.Contains("LowHealth"))
+						{
+							this.statusEffects.ChangeHealth(-1f);
+						}
+						else
+						{
+							this.statusEffects.ChangeHealth(-3f);
+						}
+						this.gc.audioHandler.Play(this, "WithdrawalDamage");
+						this.timeInWater = 0f;
+					}
 				}
 			}
 		}

@@ -295,7 +295,7 @@ public class ReadChunks : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		Debug.LogError(string.Concat(new object[]
 		{
@@ -339,7 +339,7 @@ public class ReadChunks : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		if (!Directory.Exists(text + "/Chunks/"))
 		{
@@ -360,7 +360,7 @@ public class ReadChunks : MonoBehaviour
 		string text = Application.persistentDataPath;
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		if (secondTry)
 		{

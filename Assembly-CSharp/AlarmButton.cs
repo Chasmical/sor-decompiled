@@ -385,7 +385,10 @@ public class AlarmButton : ObjectReal
 		{
 			PoliceBox policeBox = (PoliceBox)objectReal;
 			this.gc.spawnerMain.SpawnEnforcer(criminal, causerAgent, policeBox, "PoliceBox", Vector3.zero);
-			causerAgent.spawnedSupercops++;
+			if (causerAgent != null)
+			{
+				causerAgent.spawnedSupercops++;
+			}
 		}
 	}
 

@@ -271,20 +271,32 @@ public class Explosion : PlayfieldObject
 			}
 			break;
 		}
-		if (this.immediateHit)
+		if (!this.immediateHit)
 		{
-			for (int k = 0; k < this.gc.agentList.Count; k++)
+			this.immediateHit = true;
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
-				if (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) <= this.circleCollider2D.radius && !this.gc.agentList[k].objectAgent && !this.gc.agentList[k].ghost && !this.gc.agentList[k].hologram)
+				if (Vector2.Distance(this.tr.position, this.gc.playerAgentList[k].tr.position) < 15f)
 				{
-					this.ExplosionHit(this.gc.agentList[k].agentColliderNormalGo, false);
+					this.immediateHit = false;
+					break;
 				}
 			}
-			for (int l = 0; l < this.gc.objectRealList.Count; l++)
+		}
+		if (this.immediateHit)
+		{
+			for (int l = 0; l < this.gc.agentList.Count; l++)
 			{
-				if (!this.gc.objectRealList[l].notRealObject && this.gc.objectRealList[l].tr != null && Vector2.Distance(this.tr.position, this.gc.objectRealList[l].tr.position) <= this.circleCollider2D.radius && this.gc.objectRealList[l].objectHitbox != null)
+				if (Vector2.Distance(this.tr.position, this.gc.agentList[l].tr.position) <= this.circleCollider2D.radius && !this.gc.agentList[l].objectAgent && !this.gc.agentList[l].ghost && !this.gc.agentList[l].hologram)
 				{
-					this.ExplosionHit(this.gc.objectRealList[l].objectHitbox.gameObject, false);
+					this.ExplosionHit(this.gc.agentList[l].agentColliderNormalGo, false);
+				}
+			}
+			for (int m = 0; m < this.gc.objectRealList.Count; m++)
+			{
+				if (!this.gc.objectRealList[m].notRealObject && this.gc.objectRealList[m].tr != null && Vector2.Distance(this.tr.position, this.gc.objectRealList[m].tr.position) <= this.circleCollider2D.radius && this.gc.objectRealList[m].objectHitbox != null)
+				{
+					this.ExplosionHit(this.gc.objectRealList[m].objectHitbox.gameObject, false);
 				}
 			}
 		}
@@ -698,7 +710,13 @@ public class Explosion : PlayfieldObject
 						if (!objectReal.notRealObject)
 						{
 							objectReal.damagerExplosion = this;
+							int num = this.damage;
+							if (this.destroySteel)
+							{
+								this.damage = 200;
+							}
 							objectReal.Damage(this, fromClient);
+							this.damage = num;
 							this.SpawnNoiseIfNotSpawned();
 							if (this.agent != null && this.gc.serverPlayer)
 							{
@@ -785,8 +803,8 @@ public class Explosion : PlayfieldObject
 						Quaternion rotation = item.tr.rotation;
 						Vector3 vector = this.tr.position - item.tr.position;
 						vector.Normalize();
-						float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-						item.tr.rotation = Quaternion.Euler(0f, 0f, num);
+						float num2 = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+						item.tr.rotation = Quaternion.Euler(0f, 0f, num2);
 						item.itemHelperTr.localRotation = Quaternion.identity;
 						item.itemHelperTr.localPosition = Vector3.zero;
 						item.itemHelperTr.localPosition = new Vector3(-10f, 0f, 0f);
@@ -941,8 +959,8 @@ public class Explosion : PlayfieldObject
 							Quaternion rotation2 = agent3.tr.rotation;
 							Vector3 vector2 = this.tr.position - agent3.tr.position;
 							vector2.Normalize();
-							float num2 = Mathf.Atan2(vector2.y, vector2.x) * 57.29578f;
-							agent3.tr.rotation = Quaternion.Euler(0f, 0f, num2);
+							float num3 = Mathf.Atan2(vector2.y, vector2.x) * 57.29578f;
+							agent3.tr.rotation = Quaternion.Euler(0f, 0f, num3);
 							agent3.agentHelperTr.localRotation = Quaternion.identity;
 							agent3.agentHelperTr.localPosition = Vector3.zero;
 							agent3.agentHelperTr.localPosition = new Vector3(-10f, 0f, 0f);

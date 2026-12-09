@@ -168,6 +168,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _networkTransformOff;
 
+	public bool _secretShapeShifter;
+
 	public int _sittingDir;
 
 	public int _healthMax;
@@ -2480,6 +2482,20 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4286578687U) | (Convert.ToUInt32(value) << 23));
 			this._networkTransformOff = value;
+		}
+	}
+
+	public bool secretShapeShifter
+	{
+		get
+		{
+			this._secretShapeShifter = ((this.boolsPack2 >> 24) & 1U) != 0U;
+			return ((this.boolsPack2 >> 24) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4278190079U) | (Convert.ToUInt32(value) << 24));
+			this._secretShapeShifter = value;
 		}
 	}
 

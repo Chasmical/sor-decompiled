@@ -2480,7 +2480,7 @@ public class AgentHitbox : MonoBehaviour
 			this.armsAnim.speed = 0f;
 			this.legsAnim.speed = 0f;
 		}
-		if (num3 == 0 && this.wholeBodyMode == 1 && this.agent.interactingAgent != null)
+		if (num3 == 0 && this.wholeBodyMode == 1 && this.agent.interactingAgent != null && !this.agent.sleeping && this.agent.oma.sittingDir == 0 && !this.agent.dancing)
 		{
 			this.agent.StopInteraction();
 		}
@@ -3602,6 +3602,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.agent.underWater = false;
 		}
+		this.agent.timeInWater = 0f;
 		this.agent.depthMask.SetActive(false);
 		if ((!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible) && !this.agent.invisible)
 		{

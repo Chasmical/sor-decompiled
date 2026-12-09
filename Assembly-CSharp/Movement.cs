@@ -73,6 +73,8 @@ public class Movement : MonoBehaviour
 
 	private Coroutine stunLockCoroutine;
 
+	private Coroutine stopChargingFailSafeCoroutine;
+
 	public float dizzyCountdown;
 
 	public float EWDizzyDir;
@@ -1681,6 +1683,11 @@ public class Movement : MonoBehaviour
 			}
 			this.agent.brain.Goals.Clear();
 		}
+		if (this.stopChargingFailSafeCoroutine != null)
+		{
+			base.StopCoroutine(this.stopChargingFailSafeCoroutine);
+			this.stopChargingFailSafeCoroutine = null;
+		}
 		this.agent.chargingForward = true;
 		this.chargingForwardInPlaceTime = 0f;
 		this.prevChargePos = Vector3.zero;
@@ -1695,7 +1702,7 @@ public class Movement : MonoBehaviour
 		{
 			flag = true;
 		}
-		if (this.agent.controllerType == "Keyboard")
+		if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 		{
 			this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
 		}
@@ -1764,10 +1771,10 @@ public class Movement : MonoBehaviour
 			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector());
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 			{
-				base.StartCoroutine(this.StopChargingFailSafe());
+				this.stopChargingFailSafeCoroutine = base.StartCoroutine(this.StopChargingFailSafe());
 			}
 		}
-		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer && this.gc.playerControl.cantPressGameplayButtonsCharge[this.agent.isPlayer - 1] != 0)
 		{
 			this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.agent.isPlayer - 1);
 		}
@@ -1865,7 +1872,8 @@ public class Movement : MonoBehaviour
 				}
 				if (vector != Vector2.zero)
 				{
-					float num4 = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
+					Vector2 normalized = vector.normalized;
+					float num4 = Mathf.Atan2(normalized.y, normalized.x) * 57.29578f;
 					if (num4 >= 75f && num4 <= 105f)
 					{
 						vector = new Vector2(0f, 1f);
@@ -1937,14 +1945,15 @@ public class Movement : MonoBehaviour
 			}
 			this.agent.jumpEuler = this.agent.tr.eulerAngles;
 		}
-		if (this.agent.melee.canMove && vector.normalized != Vector2.zero)
+		Vector2 normalized2 = vector.normalized;
+		if (this.agent.melee.canMove && normalized2 != Vector2.zero)
 		{
-			this.rb.AddForce(vector.normalized * this.agent.GetCurSpeed());
+			this.rb.AddForce(normalized2 * this.agent.GetCurSpeed());
 		}
 		if (this.agent.walking)
 		{
 			this.StopChargingForward();
-			float num7 = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
+			float num7 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, num7);
 			if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
 			{

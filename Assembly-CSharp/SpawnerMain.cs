@@ -4162,7 +4162,12 @@ public class SpawnerMain : MonoBehaviour
 				danger2.timer = 15f;
 				if (dangerSize == "Spooked")
 				{
-					danger2.timer = 60f;
+					int num3 = 2;
+					if (playfieldObject.playfieldObjectAgent != null && playfieldObject.playfieldObjectAgent.ghost)
+					{
+						num3 = 60;
+					}
+					danger2.timer = (float)num3;
 				}
 				else if (dangerSize == "AnnoyedAgent")
 				{
@@ -5139,11 +5144,11 @@ public class SpawnerMain : MonoBehaviour
 		{
 			flag = false;
 		}
-		else if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))
+		else if (!this.PositionOnCamera(myPlayfieldObject.curPosition))
 		{
 			flag = false;
 		}
-		else if (!this.PositionOnCamera(myPlayfieldObject.curPosition))
+		else if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit" || textType == "NPCHealthDown" || textType == "NPCHealthDownCrit" || textType == "HealthUp" || textType == "HealthUpSlow" || textType == "HealthUpSlower"))
 		{
 			flag = false;
 		}

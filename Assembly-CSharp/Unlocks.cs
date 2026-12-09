@@ -377,10 +377,10 @@ public class Unlocks : MonoBehaviour
 			{
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
-					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
-					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/"))
 					{
-						Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+						Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder + "/");
 					}
 				}
 				if (!Directory.Exists(text + "/CloudData/"))
@@ -564,7 +564,7 @@ public class Unlocks : MonoBehaviour
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			if (File.Exists(text2 + text))
 			{
@@ -601,7 +601,7 @@ public class Unlocks : MonoBehaviour
 					string text2 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
@@ -783,7 +783,7 @@ public class Unlocks : MonoBehaviour
 					string text3 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
 					FileStream fileStream2 = File.Create(text3 + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
@@ -812,7 +812,7 @@ public class Unlocks : MonoBehaviour
 			string text = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			File.Delete(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
 			File.Delete(text + "/CloudData/" + saveSlotText + "SavedGame.dat");

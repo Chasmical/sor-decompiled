@@ -10,6 +10,14 @@ public class PlayfieldObjectInteractions
 			Agent agent = (Agent)playfieldObject;
 			if ((agent.commander.target.targetType == "Attack" || agent.commander.target.targetType == "AllAttack" || agent.commander.target.targetType == "LockpickDoor" || agent.commander.target.targetType == "HackSomething") && otherObject != null)
 			{
+				if (agent.gc.splitScreen)
+				{
+					float num = Vector2.Distance(agent.commander.curPosition, otherObject.curPosition);
+					if (num > 15f)
+					{
+						return false;
+					}
+				}
 				if (otherObject.CompareTag("Agent"))
 				{
 					Agent agent2 = (Agent)otherObject;
@@ -42,9 +50,9 @@ public class PlayfieldObjectInteractions
 										{
 											int teamSize = agent3.relationships.GetTeamSize(false);
 											int teamSize2 = agent2.relationships.GetTeamSize(false);
-											float num = agent3.relationships.AssessBattle(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 2f, 1f, relationship);
-											float num2 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
-											if (num > num2 || agent3.slaveOwners.Count > 0 || agent3.zombified)
+											float num2 = agent3.relationships.AssessBattle(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 2f, 1f, relationship);
+											float num3 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
+											if (num2 > num3 || agent3.slaveOwners.Count > 0 || agent3.zombified)
 											{
 												agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2);
 												agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
@@ -153,20 +161,31 @@ public class PlayfieldObjectInteractions
 		else
 		{
 			ObjectReal objectReal2 = (ObjectReal)playfieldObject;
-			if (objectReal2.commander != null && objectReal2.commander.target.targetType == "MakeOffering" && otherObject != null && otherObject.CompareTag("Agent"))
+			if (objectReal2.commander != null && objectReal2.commander.target.targetType == "MakeOffering" && otherObject != null)
 			{
-				Agent agent5 = (Agent)otherObject;
-				if (agent5.dead && !agent5.resurrect && agent5.curChunk == objectReal2.startingChunk && agent5.gc.tileInfo.IsIndoors(agent5.tr.position))
+				if (objectReal2.gc.splitScreen)
 				{
-					if (combineType == "Combine")
+					float num4 = Vector2.Distance(objectReal2.commander.curPosition, otherObject.curPosition);
+					if (num4 > 15f)
 					{
-						Altar altar = (Altar)objectReal2;
-						altar.ChoseOffering(objectReal2.commander, agent5);
-						objectReal2.commander.mainGUI.invInterface.HideTarget();
+						return false;
 					}
-					return true;
 				}
-				return false;
+				if (otherObject.CompareTag("Agent"))
+				{
+					Agent agent5 = (Agent)otherObject;
+					if (agent5.dead && !agent5.resurrect && agent5.curChunk == objectReal2.startingChunk && agent5.gc.tileInfo.IsIndoors(agent5.tr.position))
+					{
+						if (combineType == "Combine")
+						{
+							Altar altar = (Altar)objectReal2;
+							altar.ChoseOffering(objectReal2.commander, agent5);
+							objectReal2.commander.mainGUI.invInterface.HideTarget();
+						}
+						return true;
+					}
+					return false;
+				}
 			}
 		}
 		return false;
