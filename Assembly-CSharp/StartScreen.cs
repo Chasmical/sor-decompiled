@@ -9,6 +9,10 @@ public class StartScreen : MonoBehaviour
 
 	public XboxFunctions xboxFunctionsPrefab;
 
+	public SwitchFunctions switchFunctionsPrefab;
+
+	public PS4Functions PS4FunctionsPrefab;
+
 	public GameResources gameResourcesPrefab;
 
 	public ChunkLoad chunkLoadPrefab;

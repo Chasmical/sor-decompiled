@@ -802,43 +802,50 @@ public class QuestSlot : MonoBehaviour
 			}
 			else if (n == 1)
 			{
-				if (this.quest.questType == "Deliver")
+				string questType = this.quest.questType;
+				if (questType != null)
 				{
-					agent = this.quest.questEnder;
-					this.questInstructionItem2.slotAgent = this.quest.questEnder;
-					this.questInstructionItem2.slotObjectType = "Agent";
+					if (questType == "Deliver")
+					{
+						agent = this.quest.questEnder;
+						this.questInstructionItem2.slotAgent = this.quest.questEnder;
+						this.questInstructionItem2.slotObjectType = "Agent";
+						goto IL_0236;
+					}
+					if (questType == "Escort")
+					{
+						this.questInstructionItem2.slotAgent = this.quest.questEnder;
+						this.questInstructionItem2.slotObjectType = "Agent";
+						agent = this.quest.questEnder;
+						goto IL_0236;
+					}
+					if (questType == "GiveStatusEffect")
+					{
+						this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+						this.questInstructionItem2.slotObjectType = "Agent";
+						agent = (Agent)this.quest.questTarget1;
+						goto IL_0236;
+					}
+					if (questType == "KillAndRetrieve")
+					{
+						this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+						this.questInstructionItem2.slotObjectType = "Agent";
+						agent = (Agent)this.quest.questTarget1;
+						goto IL_0236;
+					}
+					if (questType == "MayorQuest")
+					{
+						this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+						this.questInstructionItem2.slotObjectType = "Agent";
+						agent = (Agent)this.quest.questTarget1;
+						goto IL_0236;
+					}
 				}
-				if (this.quest.questType == "Escort")
-				{
-					this.questInstructionItem2.slotAgent = this.quest.questEnder;
-					this.questInstructionItem2.slotObjectType = "Agent";
-					agent = this.quest.questEnder;
-				}
-				if (this.quest.questType == "GiveStatusEffect")
-				{
-					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
-					this.questInstructionItem2.slotObjectType = "Agent";
-					agent = (Agent)this.quest.questTarget1;
-				}
-				if (this.quest.questType == "KillAndRetrieve")
-				{
-					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
-					this.questInstructionItem2.slotObjectType = "Agent";
-					agent = (Agent)this.quest.questTarget1;
-				}
-				if (this.quest.questType == "MayorQuest")
-				{
-					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
-					this.questInstructionItem2.slotObjectType = "Agent";
-					agent = (Agent)this.quest.questTarget1;
-				}
-				else
-				{
-					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget2;
-					this.questInstructionItem2.slotObjectType = "Agent";
-					agent = (Agent)this.quest.questTarget2;
-				}
+				this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget2;
+				this.questInstructionItem2.slotObjectType = "Agent";
+				agent = (Agent)this.quest.questTarget2;
 			}
+			IL_0236:
 			bool flag = true;
 			if (!flag)
 			{

@@ -108,6 +108,10 @@ namespace Rewired.UI.ControlMapper
 		private bool _allowElementAssignmentConflicts;
 
 		[SerializeField]
+		[Tooltip("If enabled, when an element assignment conflict is found, an option will be displayed that allows the user to swap conflicting assignments. This only applies to the first conflicting assignment found. This option will not be displayed if allowElementAssignmentConflicts is true.")]
+		private bool _allowElementAssignmentSwap;
+
+		[SerializeField]
 		[Tooltip("The width in relative pixels of the Action label column.")]
 		private int _actionLabelWidth = 200;
 
@@ -695,6 +699,19 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
+		public bool allowElementAssignmentSwap
+		{
+			get
+			{
+				return this._allowElementAssignmentSwap;
+			}
+			set
+			{
+				this._allowElementAssignmentSwap = value;
+				this.InspectorPropertyChanged(false);
+			}
+		}
+
 		public int actionLabelWidth
 		{
 			get
@@ -1268,8 +1285,6 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ControlMapper.Instance != null)
 			{
-				Debug.LogError("Rewired Control Mapper: Only one ControlMapper can exist at one time!");
-				return;
 			}
 			ControlMapper.Instance = this;
 			if (this.prefabs == null || !this.prefabs.Check())
@@ -1712,7 +1727,7 @@ namespace Rewired.UI.ControlMapper
 			this.CloseWindow(windowId);
 		}
 
-		private void OnElementAssignmentConflictReplaceConfirmed(int windowId, ControlMapper.InputMapping mapping, ElementAssignment assignment, bool skipOtherPlayers)
+		private void OnElementAssignmentConflictReplaceConfirmed(int windowId, ControlMapper.InputMapping mapping, ElementAssignment assignment, bool skipOtherPlayers, bool allowSwap)
 		{
 			if (this.currentPlayer == null || mapping == null)
 			{
@@ -1725,16 +1740,57 @@ namespace Rewired.UI.ControlMapper
 				this.CloseWindow(windowId);
 				return;
 			}
-			if (skipOtherPlayers)
+			ElementAssignmentConflictInfo elementAssignmentConflictInfo = default(ElementAssignmentConflictInfo);
+			ActionElementMap actionElementMap = null;
+			ActionElementMap actionElementMap2 = null;
+			bool flag = false;
+			if (allowSwap && mapping.aem != null && this.GetFirstElementAssignmentConflict(elementAssignmentConflictCheck, out elementAssignmentConflictInfo, skipOtherPlayers))
 			{
-				ReInput.players.SystemPlayer.controllers.conflictChecking.RemoveElementAssignmentConflicts(elementAssignmentConflictCheck);
-				this.currentPlayer.controllers.conflictChecking.RemoveElementAssignmentConflicts(elementAssignmentConflictCheck);
+				flag = true;
+				actionElementMap = elementAssignmentConflictInfo.elementMap;
+				actionElementMap2 = new ActionElementMap(mapping.aem);
 			}
-			else
+			IList<Player> allPlayers = ReInput.players.AllPlayers;
+			for (int i = 0; i < allPlayers.Count; i++)
 			{
-				ReInput.controllers.conflictChecking.RemoveElementAssignmentConflicts(elementAssignmentConflictCheck);
+				Player player = allPlayers[i];
+				if (!skipOtherPlayers || player == this.currentPlayer || player == ReInput.players.SystemPlayer)
+				{
+					player.controllers.conflictChecking.RemoveElementAssignmentConflicts(elementAssignmentConflictCheck);
+				}
 			}
 			mapping.map.ReplaceOrCreateElementMap(assignment);
+			if (allowSwap && flag)
+			{
+				int actionId = actionElementMap.actionId;
+				AxisRange axisRange = actionElementMap.axisRange;
+				Pole pole = actionElementMap.axisContribution;
+				bool flag2 = actionElementMap.invert;
+				if (actionElementMap2.elementType == ControllerElementType.Button)
+				{
+					if (actionElementMap.elementType == ControllerElementType.Axis && axisRange == AxisRange.Full)
+					{
+						flag2 = false;
+						pole = Pole.Positive;
+					}
+				}
+				else if (actionElementMap2.elementType == ControllerElementType.Axis && actionElementMap.elementType == ControllerElementType.Button && axisRange == AxisRange.Full)
+				{
+					axisRange = AxisRange.Positive;
+				}
+				int num = 0;
+				foreach (ActionElementMap actionElementMap3 in elementAssignmentConflictInfo.controllerMap.ElementMapsWithAction(actionId))
+				{
+					if (actionElementMap3.axisRange == axisRange)
+					{
+						num++;
+					}
+				}
+				if (num < this.GetControllerInputFieldCount(mapping.controllerType))
+				{
+					elementAssignmentConflictInfo.controllerMap.ReplaceOrCreateElementMap(ElementAssignment.CompleteAssignment(mapping.controllerType, actionElementMap2.elementType, actionElementMap2.elementIdentifierId, axisRange, actionElementMap2.keyCode, actionElementMap2.modifierKeyFlags, actionId, pole, flag2));
+				}
+			}
 			this.CloseWindow(windowId);
 		}
 
@@ -2342,13 +2398,20 @@ namespace Rewired.UI.ControlMapper
 			{
 				window.CreateButton(this.prefabs.fitButton, UIPivot.BottomLeft, UIAnchor.BottomLeft, Vector2.zero, this._language.replace, delegate
 				{
-					this.OnElementAssignmentConflictReplaceConfirmed(window.id, this.pendingInputMapping, assignment, skipOtherPlayers);
+					this.OnElementAssignmentConflictReplaceConfirmed(window.id, this.pendingInputMapping, assignment, skipOtherPlayers, false);
 				}, unityAction, true);
 				if (this._allowElementAssignmentConflicts)
 				{
 					window.CreateButton(this.prefabs.fitButton, UIPivot.BottomCenter, UIAnchor.BottomCenter, Vector2.zero, this._language.add, delegate
 					{
 						this.OnElementAssignmentAddConfirmed(window.id, this.pendingInputMapping, assignment);
+					}, unityAction, false);
+				}
+				else if (this._allowElementAssignmentSwap && this.pendingInputMapping.aem != null)
+				{
+					window.CreateButton(this.prefabs.fitButton, UIPivot.BottomCenter, UIAnchor.BottomCenter, Vector2.zero, this._language.swap, delegate
+					{
+						this.OnElementAssignmentConflictReplaceConfirmed(window.id, this.pendingInputMapping, assignment, skipOtherPlayers, true);
 					}, unityAction, false);
 				}
 				window.CreateButton(this.prefabs.fitButton, UIPivot.BottomRight, UIAnchor.BottomRight, Vector2.zero, this._language.cancel, unityAction, unityAction, false);
@@ -3121,6 +3184,7 @@ namespace Rewired.UI.ControlMapper
 		{
 			this.references.inputGridInnerGroup.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
 			this.references.inputGridVScrollbar.value = 1f;
+			this.references.inputGridScrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
 		}
 
 		private void CreateLayout()
@@ -3823,6 +3887,49 @@ namespace Rewired.UI.ControlMapper
 			modifierFlags = modifierKeyFlags;
 		}
 
+		private bool GetFirstElementAssignmentConflict(ElementAssignmentConflictCheck conflictCheck, out ElementAssignmentConflictInfo conflict, bool skipOtherPlayers)
+		{
+			if (this.GetFirstElementAssignmentConflict(this.currentPlayer, conflictCheck, out conflict))
+			{
+				return true;
+			}
+			if (this.GetFirstElementAssignmentConflict(ReInput.players.SystemPlayer, conflictCheck, out conflict))
+			{
+				return true;
+			}
+			if (!skipOtherPlayers)
+			{
+				IList<Player> players = ReInput.players.Players;
+				for (int i = 0; i < players.Count; i++)
+				{
+					Player player = players[i];
+					if (player != this.currentPlayer)
+					{
+						if (this.GetFirstElementAssignmentConflict(player, conflictCheck, out conflict))
+						{
+							return true;
+						}
+					}
+				}
+			}
+			return false;
+		}
+
+		private bool GetFirstElementAssignmentConflict(Player player, ElementAssignmentConflictCheck conflictCheck, out ElementAssignmentConflictInfo conflict)
+		{
+			using (IEnumerator<ElementAssignmentConflictInfo> enumerator = player.controllers.conflictChecking.ElementAssignmentConflicts(conflictCheck).GetEnumerator())
+			{
+				if (enumerator.MoveNext())
+				{
+					ElementAssignmentConflictInfo elementAssignmentConflictInfo = enumerator.Current;
+					conflict = elementAssignmentConflictInfo;
+					return true;
+				}
+			}
+			conflict = default(ElementAssignmentConflictInfo);
+			return false;
+		}
+
 		private void StartAxisCalibration(int axisIndex)
 		{
 			if (this.currentPlayer == null)
@@ -4386,6 +4493,21 @@ namespace Rewired.UI.ControlMapper
 				{
 					this._onInputPollingEnded.Invoke();
 				}
+			}
+		}
+
+		private int GetControllerInputFieldCount(ControllerType controllerType)
+		{
+			switch (controllerType)
+			{
+			case ControllerType.Keyboard:
+				return this._keyboardInputFieldCount;
+			case ControllerType.Mouse:
+				return this._mouseInputFieldCount;
+			case ControllerType.Joystick:
+				return this._controllerInputFieldCount;
+			default:
+				throw new NotImplementedException();
 			}
 		}
 

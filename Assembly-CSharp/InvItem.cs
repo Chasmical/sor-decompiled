@@ -933,6 +933,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 4;
+			this.initCount = 1;
 			this.noCountText = true;
 			break;
 		case "SlaveHelmet":

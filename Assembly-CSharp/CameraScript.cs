@@ -836,7 +836,10 @@ public class CameraScript : MonoBehaviour
 							num = num3;
 							break;
 						}
-						objectReal.objectSprite.SetHighlight("Off", myAgent);
+						if (objectReal.objectSprite != null)
+						{
+							objectReal.objectSprite.SetHighlight("Off", myAgent);
+						}
 					}
 				}
 				for (int k = 0; k < this.gc.itemList.Count; k++)

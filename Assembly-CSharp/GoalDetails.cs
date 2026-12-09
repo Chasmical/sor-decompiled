@@ -81,7 +81,7 @@ public class GoalDetails : MonoBehaviour
 
 	public void LockpickDoorReal()
 	{
-		if (this.goalTimer2 <= 0f && Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) <= 0.64f)
+		if (this.goalTimer2 <= 0f && Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) <= 0.92f)
 		{
 			this.agent.gc.audioHandler.Play(this.agent, "Operating");
 			this.agent.NetworkisOperating = true;
@@ -176,12 +176,14 @@ public class GoalDetails : MonoBehaviour
 						{
 							if (this.agent.assignedObject != null)
 							{
+								this.agent.assignedObject.hiredHackerHacking = true;
 								this.agent.assignedObject.TempNoOperating();
 								this.agent.assignedObject.InteractFar(this.agent.employer);
 								this.agent.assignedObject.FinishedOperating();
 							}
 							else
 							{
+								this.agent.assignedAgent.hiredHackerHacking = true;
 								this.agent.assignedAgent.FinishedOperating();
 								this.agent.assignedAgent.InteractFar(this.agent.employer);
 								this.agent.assignedAgent.DetermineButtons();
@@ -201,13 +203,6 @@ public class GoalDetails : MonoBehaviour
 				}
 				this.agent.NetworkisOperating = false;
 				this.gc.audioHandler.StopOnClients(this.agent, "Operating");
-			}
-			if (this.agent.employer != null && (this.agent.relationships.GetRel(this.agent.employer) == "Aligned" || this.agent.relationships.GetRel(this.agent.employer) == "Submissive"))
-			{
-				flag = false;
-			}
-			if (flag)
-			{
 			}
 		}
 	}

@@ -18,7 +18,7 @@ public class GoalLockpickDoorReal : Goal
 	{
 		base.Process();
 		this.agent.goalDetails.LockpickDoorReal();
-		if (Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) > 0.64f)
+		if (Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) > 0.92f)
 		{
 			this.gc.audioHandler.StopOnClients(this.agent, "Operating");
 			this.agent.NetworkisOperating = false;

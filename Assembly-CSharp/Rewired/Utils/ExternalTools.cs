@@ -22,6 +22,11 @@ namespace Rewired.Utils
 			return string.Empty;
 		}
 
+		public bool IsEditorSceneViewFocused()
+		{
+			return false;
+		}
+
 		public bool LinuxInput_IsJoystickPreconfigured(string name)
 		{
 			return false;

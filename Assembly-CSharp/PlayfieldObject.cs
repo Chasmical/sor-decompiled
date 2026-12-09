@@ -252,6 +252,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool hackingToolUsed;
 
+	public bool hiredHackerHacking;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -291,6 +293,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public bool wasOnCamera;
 
 	public bool tempRun;
+
+	public bool hasOptionalQuest;
 
 	public List<string> potentialQuestTypes = new List<string>();
 
@@ -460,6 +464,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.dangerWasEnabled = false;
 		this.hasTalkText = false;
 		this.hackingToolUsed = false;
+		this.hiredHackerHacking = false;
 		this.hasStatusText = 0;
 		this.nonLethal = false;
 		this.buttonsHaveTooltips = false;
@@ -479,6 +484,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.onCamera = false;
 		this.wasOnCamera = false;
 		this.tempRun = false;
+		this.hasOptionalQuest = false;
 		this.potentialQuestTypes = new List<string>();
 		this.noMoreObjectActions = false;
 		this.removingObjectRealLate = false;
@@ -3741,6 +3747,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		this.NetworksomeoneInteracting = false;
 		this.hackingToolUsed = false;
+		this.hiredHackerHacking = false;
 		if (this.interactingAgent != null)
 		{
 			this.interactingAgent.personalObjectButtonsType = string.Empty;

@@ -293,6 +293,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 			for (int i = 0; i < this.numBeams; i++)
 			{
 				this.particleSystems[i].Stop();
+				if (this.gc.levelTransitioning)
+				{
+					this.particleSystems[i].gameObject.Recycle();
+				}
 				if (fadeParticles)
 				{
 					base.StartCoroutine(this.RemoveParticlesDelayed(this.particles[i]));

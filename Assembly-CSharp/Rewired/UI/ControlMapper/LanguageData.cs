@@ -22,6 +22,9 @@ namespace Rewired.UI.ControlMapper
 		private string _remove = "Remove";
 
 		[SerializeField]
+		private string _swap = "Swap";
+
+		[SerializeField]
 		private string _cancel = "Cancel";
 
 		[SerializeField]
@@ -258,6 +261,14 @@ namespace Rewired.UI.ControlMapper
 			get
 			{
 				return this._remove;
+			}
+		}
+
+		public string swap
+		{
+			get
+			{
+				return this._swap;
 			}
 		}
 

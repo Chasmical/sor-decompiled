@@ -200,7 +200,7 @@ public class Computer : ObjectReal
 			if (objectReal2 != null && objectReal2.objectName == "GasVent" && (this.startingChunk == objectReal2.startingChunk || (this.startingSector == objectReal2.startingSector && this.startingSector != 0)))
 			{
 				GasVent gasVent = (GasVent)objectReal2;
-				if (this.interactingAgent.statusEffects.hasTrait("TechExpert") && !gasVent.releasedGas)
+				if ((this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking) && !gasVent.releasedGas)
 				{
 					this.buttons.Add("ReleaseGas");
 					break;
@@ -219,7 +219,7 @@ public class Computer : ObjectReal
 		for (int k = 0; k < this.gc.objectRealList.Count; k++)
 		{
 			ObjectReal objectReal3 = this.gc.objectRealList[k];
-			if (objectReal3.objectName == "TrapDoor" && (this.startingChunk == objectReal3.startingChunk || (this.startingSector == objectReal3.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			if (objectReal3.objectName == "TrapDoor" && (this.startingChunk == objectReal3.startingChunk || (this.startingSector == objectReal3.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				TrapDoor trapDoor = (TrapDoor)objectReal3;
 				this.buttons.Add("OpenTrapDoors");
@@ -229,7 +229,7 @@ public class Computer : ObjectReal
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
 			ObjectReal objectReal4 = this.gc.objectRealList[l];
-			if (objectReal4.objectName == "Crusher" && (this.startingChunk == objectReal4.startingChunk || (this.startingSector == objectReal4.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			if (objectReal4.objectName == "Crusher" && (this.startingChunk == objectReal4.startingChunk || (this.startingSector == objectReal4.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				Crusher crusher = (Crusher)objectReal4;
 				this.buttons.Add("OperateCrushers");
@@ -239,7 +239,7 @@ public class Computer : ObjectReal
 		for (int m = 0; m < this.gc.objectRealList.Count; m++)
 		{
 			ObjectReal objectReal5 = this.gc.objectRealList[m];
-			if (objectReal5.objectName == "SatelliteDish" && (this.startingChunk == objectReal5.startingChunk || (this.startingSector == objectReal5.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			if (objectReal5.objectName == "SatelliteDish" && (this.startingChunk == objectReal5.startingChunk || (this.startingSector == objectReal5.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				SatelliteDish satelliteDish = (SatelliteDish)objectReal5;
 				if (!satelliteDish.broadcasted)
@@ -253,7 +253,7 @@ public class Computer : ObjectReal
 		for (int n = 0; n < this.gc.objectRealList.Count; n++)
 		{
 			ObjectReal objectReal6 = this.gc.objectRealList[n];
-			if ((this.startingChunk == objectReal6.startingChunk || (this.startingSector == objectReal6.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			if ((this.startingChunk == objectReal6.startingChunk || (this.startingSector == objectReal6.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				if (objectReal6.objectName == "LaserEmitter")
 				{

@@ -9067,7 +9067,7 @@ public class Agent : PlayfieldObject
 			{
 				float num = 0f;
 				float num2 = 0f;
-				if ((this.objectMult.chargingSpecialLunge || (this.objectMult.gettingBitByAgent != null && !this.dead) || this.aboutToCombust || this.electrocuted) && Time.timeScale != 0f)
+				if ((this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust || this.electrocuted) && !this.dead && Time.timeScale != 0f)
 				{
 					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);

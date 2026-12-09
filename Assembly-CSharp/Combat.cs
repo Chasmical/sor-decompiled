@@ -522,7 +522,7 @@ public class Combat : NetworkBehaviour
 		bool flag3 = false;
 		if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && this.canSee)
 		{
-			if (this.gc.weaponList.Count > 0 && this.agent.inventory.equippedWeapon.invItemName == "Fist")
+			if (this.gc.weaponList.Count > 0 && this.agent.inventory.equippedWeapon.invItemName == "Fist" && !this.agent.ghost && this.gc.levelType != "Tutorial")
 			{
 				List<Item> weaponList = this.gc.weaponList;
 				for (int j = 0; j < weaponList.Count; j++)

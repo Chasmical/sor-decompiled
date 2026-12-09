@@ -29,9 +29,9 @@ public class PlayfieldObjectInteractions
 							}
 							return false;
 						}
-						else
+						else if (agent.commander.target.targetType != "LockpickDoor")
 						{
-							if ((agent.relationships.GetRel(agent2) != "Aligned" || agent.relationships.GetRel(agent.commander) == "Submissive") && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified) && !agent.gc.tileInfo.DifferentLockdownZones(agent2.curTileData, agent.curTileData))
+							if ((agent.relationships.GetRelCode(agent2) != relStatus.Aligned || agent.relationships.GetRelCode(agent.commander) == relStatus.Submissive) && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified) && !agent.gc.tileInfo.DifferentLockdownZones(agent2.curTileData, agent.curTileData))
 							{
 								if (combineType == "Combine")
 								{
@@ -66,7 +66,7 @@ public class PlayfieldObjectInteractions
 				{
 					ObjectReal objectReal = (ObjectReal)otherObject;
 					bool flag = false;
-					if (agent.commander != null && agent.relationships.GetRel(agent.commander) == "Submissive")
+					if (agent.commander != null && agent.relationships.GetRelCode(agent.commander) == relStatus.Submissive)
 					{
 						flag = true;
 					}
@@ -76,7 +76,26 @@ public class PlayfieldObjectInteractions
 					}
 					if (agent.commander.target.targetType == "LockpickDoor")
 					{
-						if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && (objectReal.prisonObject == 0 || objectReal.onPrisonEdge) && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null)
+						bool flag2 = false;
+						bool flag3 = false;
+						if (objectReal.objectName == "Window")
+						{
+							flag2 = true;
+							flag3 = true;
+						}
+						else if (objectReal.objectName == "Door")
+						{
+							Door door = (Door)objectReal;
+							if (door.locked)
+							{
+								flag2 = true;
+							}
+						}
+						if (!flag2)
+						{
+							return false;
+						}
+						if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && (objectReal.prisonObject == 0 || objectReal.onPrisonEdge || flag3) && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null)
 						{
 							if (combineType == "Combine")
 							{

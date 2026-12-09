@@ -1633,6 +1633,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.Networktripped = false;
 		this.agent.jumped = false;
 		this.agent.walking = false;
+		this.agent.objectMult.chargingSpecialLunge = false;
+		this.agent.objectMult.chargingSpecialCharge = false;
+		this.agent.electrocuted = false;
 		if (this.agent.underWater)
 		{
 			this.agent.agentSpriteAnimator.enabled = true;

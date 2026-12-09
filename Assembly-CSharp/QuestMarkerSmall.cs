@@ -378,7 +378,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void SetupLine()
 	{
-		if (this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
 		{
 			return;
 		}
@@ -425,7 +425,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void ModifyLine()
 	{
-		if (this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
 		{
 			return;
 		}
@@ -475,7 +475,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void RemoveLine()
 	{
-		if (this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
 		{
 			return;
 		}

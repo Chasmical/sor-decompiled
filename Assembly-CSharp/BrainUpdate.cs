@@ -637,7 +637,7 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent9 = this.agent.losCheckAtIntervalsList[num6];
 											Relationship relationship2 = this.agent.relationships.RelList2[agent9.agentID];
-											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent9.agentName != "Vampire" && !agent9.hasGettingBitByAgent && !agent9.dizzy && (agent9.localPlayer || agent9.isPlayer == 0))
+											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent9.agentName != "Vampire" && !agent9.hasGettingBitByAgent && !agent9.dizzy && (agent9.localPlayer || agent9.isPlayer == 0) && !agent9.dead && !agent9.ghost && !agent9.hologram && !agent9.inhuman && !agent9.zombified)
 											{
 												this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
 												this.agent.SetDefaultGoal("Bite");

@@ -871,6 +871,7 @@ public class SpawnerMain : MonoBehaviour
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
+			myAgent.mustFlee = true;
 			myAgent.SetDefaultGoal("WanderFar");
 			myAgent.alwaysRun = true;
 			myAgent.StartCoroutine(myAgent.JustSpawnedNoHitbox());
@@ -879,6 +880,10 @@ public class SpawnerMain : MonoBehaviour
 			invItem.invItemCount = global::UnityEngine.Random.Range(80, 101);
 			invItem.ItemSetup(false);
 			myAgent.inventory.AddItem(invItem);
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			{
+				myAgent.relationships.SetRelHate(this.gc.playerAgentList[k], 5);
+			}
 			break;
 		}
 		}
@@ -1537,6 +1542,7 @@ public class SpawnerMain : MonoBehaviour
 				}
 				catch
 				{
+					Debug.LogError("Bullet has no LightTemp: " + bullet);
 				}
 			}
 			if (agent != null)

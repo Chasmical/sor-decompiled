@@ -3376,6 +3376,7 @@ public class InvInterface : MonoBehaviour
 				if (invSlot.overSlot)
 				{
 					flag7 = true;
+					Debug.LogError("OVER3: " + this);
 					break;
 				}
 			}

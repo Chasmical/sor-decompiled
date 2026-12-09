@@ -2071,11 +2071,11 @@ public class ObjectReal : PlayfieldObject
 		}
 		else if (this.direction == "E")
 		{
-			position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+			position = new Vector3(this.tr.position.x - 0.24f, this.tr.position.y, this.tr.position.z);
 		}
 		else if (this.direction == "W")
 		{
-			position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+			position = new Vector3(this.tr.position.x + 0.24f, this.tr.position.y, this.tr.position.z);
 		}
 		return position;
 	}

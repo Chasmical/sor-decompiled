@@ -49,9 +49,23 @@ public class GoalHackSomethingReal : Goal
 		{
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;
-			this.agent.SetEmployer(null);
-			this.agent.SetTraversable(string.Empty);
-			this.agent.SetFollowing(null);
+			bool flag = true;
+			if (this.agent.employer != null && (this.agent.relationships.GetRel(this.agent.employer) == "Aligned" || this.agent.relationships.GetRel(this.agent.employer) == "Submissive"))
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				this.agent.SetEmployer(null);
+				this.agent.SetTraversable(string.Empty);
+				this.agent.SetFollowing(null);
+			}
+			else
+			{
+				this.agent.job = "Follow";
+				this.agent.jobCode = jobType.Follow;
+				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
+			}
 		}
 		this.agent.goalDetails.goalTimer2 = 0f;
 		this.gc.audioHandler.StopOnClients(this.agent, "Operating");

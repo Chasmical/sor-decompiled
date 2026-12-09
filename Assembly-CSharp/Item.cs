@@ -634,7 +634,7 @@ public class Item : PlayfieldObject
 			}
 			if (flag)
 			{
-				if (this.invItem.isWeapon && !this.invItem.Categories.Contains("NotRealWeapons"))
+				if (this.invItem.isWeapon && !this.invItem.Categories.Contains("NotRealWeapons") && this.invItem.invItemCount > 0 && !this.cantPickUp)
 				{
 					this.gc.weaponList.Add(this);
 				}

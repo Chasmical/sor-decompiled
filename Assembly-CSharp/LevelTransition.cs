@@ -72,23 +72,30 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.wallsList.Clear();
 		}
-		for (int j = 0; j < this.gc.agentListWithBackups.Count; j++)
+		for (int j = 0; j < this.gc.agentList.Count; j++)
 		{
-			if (this.gc.agentListWithBackups[j].talkText != null)
+			if (this.gc.agentList[j].agentSecurityBeams != null)
 			{
-				this.gc.agentListWithBackups[j].talkText.DestroyMe();
+				this.gc.agentList[j].agentSecurityBeams.RemoveParticles(false, false);
 			}
-			if (this.gc.agentListWithBackups[j].stateIndicator != null)
+		}
+		for (int k = 0; k < this.gc.agentListWithBackups.Count; k++)
+		{
+			if (this.gc.agentListWithBackups[k].talkText != null)
 			{
-				this.gc.agentListWithBackups[j].stateIndicator.StateIndicatorOff();
+				this.gc.agentListWithBackups[k].talkText.DestroyMe();
 			}
-			if (this.gc.agentListWithBackups[j].agentHealthBar != null)
+			if (this.gc.agentListWithBackups[k].stateIndicator != null)
 			{
-				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[j].agentHealthBar.gameObject);
+				this.gc.agentListWithBackups[k].stateIndicator.StateIndicatorOff();
 			}
-			if (!this.gc.agentPools || this.gc.agentListWithBackups[j].isPlayer != 0)
+			if (this.gc.agentListWithBackups[k].agentHealthBar != null)
 			{
-				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[j].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[k].agentHealthBar.gameObject);
+			}
+			if (!this.gc.agentPools || this.gc.agentListWithBackups[k].isPlayer != 0)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[k].gameObject);
 			}
 		}
 		if (this.gc.agentPools)
@@ -109,11 +116,22 @@ public class LevelTransition : MonoBehaviour
 		{
 			global::UnityEngine.Object.Destroy(this.gc.dummyAgent.gameObject);
 		}
-		for (int k = 0; k < this.gc.objectRealListWithDestroyed.Count; k++)
+		for (int l = 0; l < this.gc.objectRealList.Count; l++)
+		{
+			if (this.gc.objectRealList[l].objectName == "SecurityCam")
+			{
+				this.gc.objectRealList[l].GetComponent<SecurityCam>().RemoveParticles(false, false);
+			}
+			if (this.gc.objectRealList[l].lightTemp != null)
+			{
+				this.gc.objectRealList[l].lightTemp.RecycleMe();
+			}
+		}
+		for (int m = 0; m < this.gc.objectRealListWithDestroyed.Count; m++)
 		{
 			try
 			{
-				ObjectReal objectReal = this.gc.objectRealListWithDestroyed[k];
+				ObjectReal objectReal = this.gc.objectRealListWithDestroyed[m];
 				if (objectReal.talkText != null)
 				{
 					objectReal.talkText.DestroyMe();
@@ -124,7 +142,7 @@ public class LevelTransition : MonoBehaviour
 				}
 				if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools || objectReal.mustDestroyNotRecycle) && objectReal && (!objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle))
 				{
-					global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[k].gameObject);
+					global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[m].gameObject);
 				}
 			}
 			catch
@@ -181,11 +199,11 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.wreckageList.Remove(item2);
 		}
-		for (int l = 0; l < this.gc.wreckageList2.Count; l++)
+		for (int n = 0; n < this.gc.wreckageList2.Count; n++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.wreckageList2[l].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.wreckageList2[n].gameObject);
 			}
 			catch
 			{
@@ -211,11 +229,11 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.factoryItemList.Remove(factoryItem);
 		}
-		for (int m = 0; m < this.gc.floorDecalsList.Count; m++)
+		for (int num = 0; num < this.gc.floorDecalsList.Count; num++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.floorDecalsList[m]);
+				global::UnityEngine.Object.Destroy(this.gc.floorDecalsList[num]);
 			}
 			catch
 			{
@@ -247,11 +265,11 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.explosionList.Remove(explosion);
 		}
-		for (int n = 0; n < this.gc.particleEffectsList.Count; n++)
+		for (int num2 = 0; num2 < this.gc.particleEffectsList.Count; num2++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.particleEffectsList[n].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.particleEffectsList[num2].gameObject);
 			}
 			catch
 			{
@@ -344,54 +362,54 @@ public class LevelTransition : MonoBehaviour
 			this.gc.noiseList.Remove(noise);
 		}
 		this.gc.noiseDic.Clear();
-		for (int num = 0; num < this.gc.lightRealsList.Count; num++)
+		for (int num3 = 0; num3 < this.gc.lightRealsList.Count; num3++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.lightRealsList[num].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.lightRealsList[num3].gameObject);
 			}
 			catch
 			{
 			}
 		}
 		this.gc.lightRealsList.Clear();
-		for (int num2 = 0; num2 < this.gc.lightRealsAmbientList.Count; num2++)
+		for (int num4 = 0; num4 < this.gc.lightRealsAmbientList.Count; num4++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.lightRealsAmbientList[num2].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.lightRealsAmbientList[num4].gameObject);
 			}
 			catch
 			{
 			}
 		}
 		this.gc.lightRealsAmbientList.Clear();
-		for (int num3 = 0; num3 < this.gc.soundHelperList.Count; num3++)
+		for (int num5 = 0; num5 < this.gc.soundHelperList.Count; num5++)
 		{
 			try
 			{
-				this.gc.soundHelperList[num3].go.Recycle();
+				this.gc.soundHelperList[num5].go.Recycle();
 			}
 			catch
 			{
 			}
 		}
-		for (int num4 = 0; num4 < this.gc.questMarkerList.Count; num4++)
+		for (int num6 = 0; num6 < this.gc.questMarkerList.Count; num6++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.questMarkerList[num4].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.questMarkerList[num6].gameObject);
 			}
 			catch
 			{
 			}
 		}
 		this.gc.questMarkerList.Clear();
-		for (int num5 = 0; num5 < this.gc.questMarkerSmallList.Count; num5++)
+		for (int num7 = 0; num7 < this.gc.questMarkerSmallList.Count; num7++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.questMarkerSmallList[num5].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.questMarkerSmallList[num7].gameObject);
 			}
 			catch
 			{
@@ -420,11 +438,11 @@ public class LevelTransition : MonoBehaviour
 			}
 		}
 		this.gc.holeList.Clear();
-		for (int num6 = 0; num6 < this.gc.loadLevel.levelChunks.Count; num6++)
+		for (int num8 = 0; num8 < this.gc.loadLevel.levelChunks.Count; num8++)
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.loadLevel.levelChunks[num6].gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.loadLevel.levelChunks[num8].gameObject);
 			}
 			catch
 			{
@@ -486,15 +504,15 @@ public class LevelTransition : MonoBehaviour
 			}
 		}
 		this.gc.playfieldObjectDic.Clear();
-		for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+		for (int num9 = 0; num9 < this.gc.playerAgentList.Count; num9++)
 		{
-			if (this.gc.playerAgentList[num7].playerIndicator != null)
+			if (this.gc.playerAgentList[num9].playerIndicator != null)
 			{
-				global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num7].playerIndicator.gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num9].playerIndicator.gameObject);
 			}
-			if (this.gc.playerAgentList[num7].operatingBar != null)
+			if (this.gc.playerAgentList[num9].operatingBar != null)
 			{
-				global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num7].operatingBar.gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num9].operatingBar.gameObject);
 			}
 		}
 		this.gc.quests.mainQuestList.Clear();
@@ -516,9 +534,9 @@ public class LevelTransition : MonoBehaviour
 		this.gc.quests.canHaveBigQuestsAllPlayers = false;
 		try
 		{
-			for (int num8 = 0; num8 < this.gc.mainGUI.questSheetScript.questSlot.Length; num8++)
+			for (int num10 = 0; num10 < this.gc.mainGUI.questSheetScript.questSlot.Length; num10++)
 			{
-				this.gc.mainGUI.questSheetScript.questSlot[num8].myQuest = null;
+				this.gc.mainGUI.questSheetScript.questSlot[num10].myQuest = null;
 			}
 		}
 		catch
@@ -553,11 +571,11 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.usedChunksThisLevelBasic.Clear();
 		this.gc.loadLevel.usedChunksBeforeLevelLoad.Clear();
 		this.gc.loadLevel.mapChunkArray = new MapChunk[this.gc.loadLevel.levelSizeAxis, this.gc.loadLevel.levelSizeAxis];
-		for (int num9 = 0; num9 < this.gc.loadLevel.levelSizeAxis; num9++)
+		for (int num11 = 0; num11 < this.gc.loadLevel.levelSizeAxis; num11++)
 		{
-			for (int num10 = 0; num10 < this.gc.loadLevel.levelSizeAxis; num10++)
+			for (int num12 = 0; num12 < this.gc.loadLevel.levelSizeAxis; num12++)
 			{
-				this.gc.loadLevel.mapChunkArray[num9, num10] = new MapChunk();
+				this.gc.loadLevel.mapChunkArray[num11, num12] = new MapChunk();
 			}
 		}
 		this.gc.loadLevel.staticChunk = null;
@@ -567,11 +585,11 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.levelWest = 5;
 		this.gc.loadLevel.totalAISpeedOffset = 0f;
 		this.gc.loadLevel.curAIOffsetGroup = 0;
-		for (int num11 = 0; num11 < 6; num11++)
+		for (int num13 = 0; num13 < 6; num13++)
 		{
 			try
 			{
-				this.gc.loadLevel.AIOffsetGroups[num11].Clear();
+				this.gc.loadLevel.AIOffsetGroups[num13].Clear();
 			}
 			catch
 			{
@@ -607,31 +625,31 @@ public class LevelTransition : MonoBehaviour
 		{
 		}
 		this.gc.tileInfo.tileArray = new TileData[this.gc.loadLevel.levelSizeAxis * 16, this.gc.loadLevel.levelSizeAxis * 16];
-		for (int num12 = 0; num12 < this.gc.loadLevel.levelSizeAxis * 16; num12++)
+		for (int num14 = 0; num14 < this.gc.loadLevel.levelSizeAxis * 16; num14++)
 		{
-			for (int num13 = 0; num13 < this.gc.loadLevel.levelSizeAxis * 16; num13++)
+			for (int num15 = 0; num15 < this.gc.loadLevel.levelSizeAxis * 16; num15++)
 			{
-				this.gc.tileInfo.tileArray[num12, num13] = new TileData();
-				this.gc.tileInfo.tilemapWalls.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 1, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 2, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 3, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 4, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 5, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 6, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 7, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 8, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 9, -1);
-				this.gc.tileInfo.tilemapFloors.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapFloors2.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapFloors3.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapFloors4.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapLiquid.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapShadows.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapOutsideE.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapOutsideW.SetTile(num12, num13, 0, -1);
-				this.gc.tileInfo.tilemapOverlays.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tileArray[num14, num15] = new TileData();
+				this.gc.tileInfo.tilemapWalls.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 1, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 2, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 3, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 4, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 5, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 6, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 7, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 8, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num14, num15, 9, -1);
+				this.gc.tileInfo.tilemapFloors.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapFloors2.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapFloors3.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapFloors4.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapLiquid.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapShadows.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapOutsideE.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapOutsideW.SetTile(num14, num15, 0, -1);
+				this.gc.tileInfo.tilemapOverlays.SetTile(num14, num15, 0, -1);
 			}
 		}
 		this.gc.tileInfo.wallsDirtied = false;
@@ -695,11 +713,11 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.audioHandler.fadeOutMusic = 0f;
 		this.gc.audioHandler.fadeInMusic = 0f;
-		for (int num14 = 0; num14 < this.gc.quests.questCoroutineList.Count; num14++)
+		for (int num16 = 0; num16 < this.gc.quests.questCoroutineList.Count; num16++)
 		{
 			try
 			{
-				base.StopCoroutine(this.gc.quests.questCoroutineList[num14]);
+				base.StopCoroutine(this.gc.quests.questCoroutineList[num16]);
 			}
 			catch
 			{
@@ -743,6 +761,37 @@ public class LevelTransition : MonoBehaviour
 				this.gc.worldSpaceGUI3.overInterface = false;
 				this.gc.worldSpaceGUI4.overInterface = false;
 			}
+			if (this.gc.mainGUI.invInterface != null)
+			{
+				foreach (InvSlot invSlot in this.gc.mainGUI.invInterface.Slots)
+				{
+					invSlot.overSlot = false;
+				}
+			}
+			if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI2.invInterface != null)
+			{
+				foreach (InvSlot invSlot2 in this.gc.mainGUI2.invInterface.Slots)
+				{
+					invSlot2.overSlot = false;
+				}
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				if (this.gc.mainGUI3.invInterface != null)
+				{
+					foreach (InvSlot invSlot3 in this.gc.mainGUI3.invInterface.Slots)
+					{
+						invSlot3.overSlot = false;
+					}
+				}
+				if (this.gc.mainGUI4.invInterface != null)
+				{
+					foreach (InvSlot invSlot4 in this.gc.mainGUI4.invInterface.Slots)
+					{
+						invSlot4.overSlot = false;
+					}
+				}
+			}
 			try
 			{
 				this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Armor");
@@ -768,7 +817,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_229F;
+					goto IL_258D;
 				}
 			}
 			try
@@ -792,7 +841,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_229F:
+			IL_258D:
 			if (this.gc.fourPlayerMode)
 			{
 				try

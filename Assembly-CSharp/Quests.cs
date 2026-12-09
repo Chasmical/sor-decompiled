@@ -1313,14 +1313,17 @@ public class Quests : MonoBehaviour
 		{
 			quest.hasQuestEnder = true;
 		}
-		if (quest.questTarget1 != null)
+		if (quest.questTarget1 != null && quest.questGiver != null)
 		{
+			quest.questTarget1.hasOptionalQuest = true;
 		}
-		if (quest.questTarget2 != null)
+		if (quest.questTarget2 != null && quest.questGiver != null)
 		{
+			quest.questTarget2.hasOptionalQuest = true;
 		}
-		if (quest.questTarget3 != null)
+		if (quest.questTarget3 != null && quest.questGiver != null)
 		{
+			quest.questTarget3.hasOptionalQuest = true;
 		}
 		if (questAgent != null)
 		{
@@ -4750,7 +4753,7 @@ public class Quests : MonoBehaviour
 					if (myObject.objectName == "GangbangerB")
 					{
 						Agent agent2 = (Agent)myObject;
-						if (agent2.isPlayer == 0)
+						if (agent2.isPlayer == 0 && !agent2.hasOptionalQuest)
 						{
 							if (!this.bigQuestObjectList.Contains(myObject))
 							{
@@ -4773,12 +4776,12 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
 						Agent agent3 = (Agent)myObject;
-						if (agent3.isPlayer == 0)
+						if (agent3.isPlayer == 0 && !agent3.hasOptionalQuest)
 						{
 							if (!this.bigQuestObjectList.Contains(myObject))
 							{
@@ -4801,12 +4804,12 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
 						Agent agent4 = (Agent)myObject;
-						if (agent4.prisoner != 0 && agent4.isPlayer == 0)
+						if (agent4.prisoner != 0 && agent4.isPlayer == 0 && !agent4.hasOptionalQuest)
 						{
 							if (!this.bigQuestObjectList.Contains(myObject))
 							{
@@ -4832,31 +4835,34 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
 						ObjectReal objectReal = (ObjectReal)myObject;
-						if (!this.bigQuestObjectList.Contains(myObject))
+						if (!myObject.hasOptionalQuest)
 						{
-							this.bigQuestObjectList.Add(myObject);
-						}
-						myObject.isBigQuestObject = true;
-						myObject.bigQuestType = agent.bigQuest;
-						if (this.gc.serverPlayer && this.gc.multiplayerMode)
-						{
-							for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+							if (!this.bigQuestObjectList.Contains(myObject))
 							{
-								if (this.gc.playerAgentList[m].bigQuest == agent.bigQuest)
+								this.bigQuestObjectList.Add(myObject);
+							}
+							myObject.isBigQuestObject = true;
+							myObject.bigQuestType = agent.bigQuest;
+							if (this.gc.serverPlayer && this.gc.multiplayerMode)
+							{
+								for (int m = 0; m < this.gc.playerAgentList.Count; m++)
 								{
-									this.gc.playerAgentList[m].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+									if (this.gc.playerAgentList[m].bigQuest == agent.bigQuest)
+									{
+										this.gc.playerAgentList[m].objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+									}
 								}
 							}
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
+							return true;
 						}
-						agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
-						return true;
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				case "Athlete":
 					if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
@@ -4865,7 +4871,7 @@ public class Quests : MonoBehaviour
 						for (int n = 0; n < this.gc.objectRealList.Count; n++)
 						{
 							ObjectReal objectReal2 = this.gc.objectRealList[n];
-							if (objectReal2.breakForAthleteQuest)
+							if (objectReal2.breakForAthleteQuest && !objectReal2.hasOptionalQuest)
 							{
 								if (!list.Contains(objectReal2.objectName))
 								{
@@ -4948,9 +4954,9 @@ public class Quests : MonoBehaviour
 						myObject.bigQuestType = agent.bigQuest;
 						return true;
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				case "Soldier":
-					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && myObject.startingChunkRealDescription != "MilitaryOutpost")
+					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && myObject.startingChunkRealDescription != "MilitaryOutpost" && !myObject.hasOptionalQuest)
 					{
 						ObjectReal objectReal4 = (ObjectReal)myObject;
 						if (!this.bigQuestObjectList.Contains(myObject))
@@ -4976,7 +4982,7 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
@@ -5015,7 +5021,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				}
 				case "Assassin":
 					if (myObject.isAgent)
@@ -5077,7 +5083,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 				case "Scientist":
 					if (myObject.objectName == "Crate")
 					{
@@ -5097,9 +5103,9 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0D6E;
+					goto IL_0DB4;
 
-					goto IL_0D6E;
+					goto IL_0DB4;
 				}
 				if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
 				{
@@ -5107,7 +5113,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_0D6E:;
+			IL_0DB4:;
 		}
 		return false;
 	}

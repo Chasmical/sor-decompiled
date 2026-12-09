@@ -384,7 +384,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
 				this.AddItem("MayorBadge", 1);
-				this.AddItem("Syringe", 1);
+				this.AddItem("MoodRing", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -2501,7 +2501,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped))
 			{
-				if (!invItem2.isArmor || (this.agent.isPlayer != 0 && !invItem2.equipped))
+				if ((!invItem2.isArmor && !(invItem2.invItemName == "SlaveHelmet")) || (this.agent.isPlayer != 0 && !invItem2.equipped))
 				{
 					if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
 					{

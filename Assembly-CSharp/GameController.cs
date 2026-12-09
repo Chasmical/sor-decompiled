@@ -899,11 +899,19 @@ public class GameController : MonoBehaviour
 			this.player1Joy = false;
 			this.startInHomeBase = false;
 		}
-		this.SetCursorLocked(false);
-		if (this.debugMode && this.consoleVersion)
+		else
 		{
-			this.player1Joy = true;
+			if (this.multiplayerMode)
+			{
+				this.coopMode = false;
+				this.fourPlayerMode = false;
+			}
+			if (this.coopMode)
+			{
+				this.fourPlayerMode = false;
+			}
 		}
+		this.SetCursorLocked(false);
 		if (this.consoleVersion)
 		{
 			if (GameObject.Find("ConsoleFunctions") == null)
@@ -919,6 +927,10 @@ public class GameController : MonoBehaviour
 			this.consoleFunctions.RealAwake();
 			this.versionText.gameObject.SetActive(false);
 			Cursor.visible = false;
+		}
+		if (this.debugMode && this.consoleVersion)
+		{
+			this.player1Joy = true;
 		}
 		this.rnd = this.scriptObject.GetComponent<RandomSelection>();
 		this.loadLevel = this.scriptObject.GetComponent<LoadLevel>();
@@ -1203,7 +1215,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_11C8;
+								goto IL_11F8;
 							}
 						}
 						try
@@ -1218,7 +1230,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_11C8:;
+						IL_11F8:;
 					}
 					catch
 					{

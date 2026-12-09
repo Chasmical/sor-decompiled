@@ -2446,7 +2446,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemText.enabled = false;
 			}
 		}
-		if (this.mySelectable == this.mainGUI.curSelected && this.agent.controllerType == "Gamepad")
+		if (this.mySelectable == this.mainGUI.curSelected && this.agent.controllerType == "Gamepad" && this.gc.loadCompleteEarly)
 		{
 			this.overSlot = true;
 		}

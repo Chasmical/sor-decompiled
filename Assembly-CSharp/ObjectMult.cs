@@ -2454,12 +2454,14 @@ public class ObjectMult : NetworkBehaviour
 				if (gameObject.GetComponent<PlayfieldObject>().isObjectReal)
 				{
 					ObjectReal component = gameObject.GetComponent<ObjectReal>();
+					component.hiredHackerHacking = true;
 					component.InteractFar(this.agent);
 					component.FinishedOperating();
 				}
 				else
 				{
 					Agent component2 = gameObject.GetComponent<Agent>();
+					component2.hiredHackerHacking = true;
 					component2.FinishedOperating();
 					component2.InteractFar(this.agent);
 					component2.DetermineButtons();
