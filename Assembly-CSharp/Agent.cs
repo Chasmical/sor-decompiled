@@ -300,6 +300,8 @@ public class Agent : PlayfieldObject
 
 	public bool overHole;
 
+	public bool overWall;
+
 	public bool shrunk;
 
 	public bool underBox;
@@ -390,6 +392,8 @@ public class Agent : PlayfieldObject
 
 	public bool clientQuitting;
 
+	public bool clientBeingKicked;
+
 	public float timeSinceSpawn;
 
 	public int countdownToInvisible;
@@ -433,6 +437,8 @@ public class Agent : PlayfieldObject
 	public bool usingVoucher;
 
 	public float pause;
+
+	public int timeInWall;
 
 	public int investigation;
 
@@ -842,6 +848,7 @@ public class Agent : PlayfieldObject
 		this.finishedLevelRealMult = false;
 		this.stopTime = false;
 		this.overHole = false;
+		this.overWall = false;
 		this.shrunk = false;
 		this.underBox = false;
 		this.wantsToExit = false;
@@ -905,6 +912,7 @@ public class Agent : PlayfieldObject
 		this.hologram = false;
 		this.usingVoucher = false;
 		this.pause = 0f;
+		this.timeInWall = 0;
 		this.investigation = 0;
 		this.investigationTarget = null;
 		this.investigateX = 0;
@@ -1080,12 +1088,13 @@ public class Agent : PlayfieldObject
 
 	public override void OnStartLocalPlayer()
 	{
-		Debug.Log("OnStartLocalPlayer");
+		Debug.LogError("OnStartLocalPlayer");
 		this.GetNetIdentity();
 		this.SetIdentity();
 		if (!base.isServer)
 		{
 			this.gc.CreateMultPlayerAgent(base.gameObject, 1);
+			this.objectMult.PingServerRegularly();
 		}
 	}
 
@@ -4197,6 +4206,7 @@ public class Agent : PlayfieldObject
 		this.teleporting = false;
 		this.Networktripped = false;
 		this.overHole = false;
+		this.overWall = false;
 		this.NetworkfellInHole = false;
 	}
 
@@ -5561,6 +5571,31 @@ public class Agent : PlayfieldObject
 	protected override void LateUpdate()
 	{
 		base.LateUpdate();
+		this.overWall = false;
+		if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.ghost || this.isPlayer == 0))
+		{
+			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			if (tileData.wallMaterial != string.Empty && !tileData.destroyedWall)
+			{
+				if (tileData.wallMaterial == "Normal" || tileData.wallMaterial == "Border" || tileData.wallMaterial == "Wood" || tileData.wallMaterial == "Steel")
+				{
+					this.overWall = true;
+					this.timeInWall++;
+					if (this.timeInWall >= 5)
+					{
+						this.tr.position = this.mostRecentLandPos2;
+					}
+				}
+				else
+				{
+					this.timeInWall = 0;
+				}
+			}
+			else
+			{
+				this.timeInWall = 0;
+			}
+		}
 		this.previousPositionTick = this.tr.position;
 		if (!this.objectAgent)
 		{

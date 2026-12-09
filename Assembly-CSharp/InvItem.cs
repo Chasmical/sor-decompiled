@@ -415,7 +415,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.statusEffect = "Cyanide";
 			this.shadowOffset = 0;
-			this.goesInToolbar = true;
+			this.goesInToolbar = false;
 			break;
 		case "ElectroPill":
 			this.LoadItemSprite("ElectroPill");

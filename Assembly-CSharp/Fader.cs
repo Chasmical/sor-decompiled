@@ -28,6 +28,7 @@ public class Fader : MonoBehaviour
 
 	public void FadeOut()
 	{
+		this.AddLetterboxSides();
 		base.GetComponent<Animator>().speed = 2.5f;
 		base.GetComponent<Animator>().Play("FadeOut", 0, 0f);
 	}
@@ -41,6 +42,7 @@ public class Fader : MonoBehaviour
 
 	public void CurtainsClose()
 	{
+		this.AddLetterboxSides();
 		base.GetComponent<Animator>().speed = 2.5f;
 		base.GetComponent<Animator>().Play("FadeOutFake");
 		this.gc.mainGUI.curtains.GetComponent<Animator>().Play("CurtainsClose", 0, 0f);
@@ -51,12 +53,104 @@ public class Fader : MonoBehaviour
 		base.GetComponent<Animator>().Play("GiantExplosionFade", 0, 0f);
 	}
 
+	public void FadedIn()
+	{
+		this.RemoveLetterboxSides();
+	}
+
 	public void FadedOut()
 	{
+		this.AddLetterboxSides();
 		this.gc.audioHandler.StopAllSounds();
 		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
 		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
 		this.gc.mainTimeScale = 1f;
+	}
+
+	public void RemoveLetterboxSides()
+	{
+		if (this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f && !this.gc.sessionDataBig.mustSelectCharacter && !this.gc.mainGUI.openedCharacterSelect)
+		{
+			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxLeft").gameObject.SetActive(false);
+			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxRight").gameObject.SetActive(false);
+			this.gc.mainGUI.GetComponent<Mask>().enabled = true;
+			this.gc.mainGUI.GetComponent<Image>().enabled = true;
+			if (this.gc.mainGUI2 != null)
+			{
+				this.gc.mainGUI2.GetComponent<Mask>().enabled = true;
+				this.gc.mainGUI2.GetComponent<Image>().enabled = true;
+			}
+			if (this.gc.mainGUI3 != null)
+			{
+				this.gc.mainGUI3.GetComponent<Mask>().enabled = true;
+				this.gc.mainGUI3.GetComponent<Image>().enabled = true;
+			}
+			if (this.gc.mainGUI4 != null)
+			{
+				this.gc.mainGUI4.GetComponent<Mask>().enabled = true;
+				this.gc.mainGUI4.GetComponent<Image>().enabled = true;
+			}
+			this.gc.nonClickableGUI.GetComponent<Mask>().enabled = true;
+			this.gc.nonClickableGUI.GetComponent<Image>().enabled = true;
+			if (this.gc.nonClickableGUI2 != null)
+			{
+				this.gc.nonClickableGUI2.GetComponent<Mask>().enabled = true;
+				this.gc.nonClickableGUI2.GetComponent<Image>().enabled = true;
+			}
+			if (this.gc.nonClickableGUI3 != null)
+			{
+				this.gc.nonClickableGUI3.GetComponent<Mask>().enabled = true;
+				this.gc.nonClickableGUI3.GetComponent<Image>().enabled = true;
+			}
+			if (this.gc.nonClickableGUI4 != null)
+			{
+				this.gc.nonClickableGUI4.GetComponent<Mask>().enabled = true;
+				this.gc.nonClickableGUI4.GetComponent<Image>().enabled = true;
+			}
+		}
+	}
+
+	public void AddLetterboxSides()
+	{
+		if (this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f)
+		{
+			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxLeft").gameObject.SetActive(true);
+			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxRight").gameObject.SetActive(true);
+			this.gc.mainGUI.GetComponent<Mask>().enabled = false;
+			this.gc.mainGUI.GetComponent<Image>().enabled = false;
+			if (this.gc.mainGUI2 != null)
+			{
+				this.gc.mainGUI2.GetComponent<Mask>().enabled = false;
+				this.gc.mainGUI2.GetComponent<Image>().enabled = false;
+			}
+			if (this.gc.mainGUI3 != null)
+			{
+				this.gc.mainGUI3.GetComponent<Mask>().enabled = false;
+				this.gc.mainGUI3.GetComponent<Image>().enabled = false;
+			}
+			if (this.gc.mainGUI4 != null)
+			{
+				this.gc.mainGUI4.GetComponent<Mask>().enabled = false;
+				this.gc.mainGUI4.GetComponent<Image>().enabled = false;
+			}
+			this.gc.nonClickableGUI.GetComponent<Mask>().enabled = false;
+			this.gc.nonClickableGUI.GetComponent<Image>().enabled = false;
+			if (this.gc.nonClickableGUI2 != null)
+			{
+				this.gc.nonClickableGUI2.GetComponent<Mask>().enabled = false;
+				this.gc.nonClickableGUI2.GetComponent<Image>().enabled = false;
+			}
+			if (this.gc.nonClickableGUI3 != null)
+			{
+				this.gc.nonClickableGUI3.GetComponent<Mask>().enabled = false;
+				this.gc.nonClickableGUI3.GetComponent<Image>().enabled = false;
+			}
+			if (this.gc.nonClickableGUI4 != null)
+			{
+				this.gc.nonClickableGUI4.GetComponent<Mask>().enabled = false;
+				this.gc.nonClickableGUI4.GetComponent<Image>().enabled = false;
+			}
+		}
 	}
 
 	public void Exploded()

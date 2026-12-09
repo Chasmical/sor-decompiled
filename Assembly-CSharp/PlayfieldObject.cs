@@ -1768,7 +1768,14 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (this.gc.serverPlayer && !component3.localPlayer && component3.playerUniqueID != string.Empty && component3.playerUniqueID != null && !this.gc.loadLevel.switchingLevel && !this.gc.loadLevel.restartingGame)
 				{
-					this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", component3.playerUniqueID, component3.playerColor + string.Empty);
+					if (component3.clientBeingKicked)
+					{
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", component3.playerUniqueID, component3.playerColor + string.Empty);
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", component3.playerUniqueID, component3.playerColor + string.Empty);
+					}
 				}
 				if (component3.isPlayer != 0)
 				{

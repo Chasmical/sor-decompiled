@@ -1652,7 +1652,7 @@ public class Quests : MonoBehaviour
 				{
 					if (this.loadLevel.mapChunkArray[i, j].special == "LevelEnd")
 					{
-						text = this.GetRewardItem();
+						text = this.GetRewardItem(false);
 					}
 				}
 			}
@@ -1726,7 +1726,7 @@ public class Quests : MonoBehaviour
 		return this.gc.multiplayerMode && (myItem == "WaterPistol" || myItem == "RagePoison");
 	}
 
-	public string GetRewardItem()
+	public string GetRewardItem(bool secondTry)
 	{
 		string text = null;
 		int num = 0;
@@ -1798,6 +1798,11 @@ public class Quests : MonoBehaviour
 				}
 			}
 			num++;
+		}
+		if (text == null && !secondTry)
+		{
+			this.questItemsGiven.Clear();
+			return this.GetRewardItem(true);
 		}
 		return text;
 	}

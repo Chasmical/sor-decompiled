@@ -259,7 +259,7 @@ public class BrainUpdate : MonoBehaviour
 			{
 				this.agent.prisoner = 0;
 			}
-			if (!this.agent.overHole)
+			if (!this.agent.overHole && !this.agent.overWall)
 			{
 				this.agent.mostRecentLandPos2 = this.agent.mostRecentLandPos;
 				this.agent.mostRecentLandPos = this.agent.tr.position;

@@ -135,11 +135,12 @@ public class LevelFeelings : MonoBehaviour
 			for (int k = 0; k < 35; k++)
 			{
 				Vector2 vector = Vector2.zero;
+				int num = 0;
 				do
 				{
 					vector = this.gc.tileInfo.FindRandLocationGeneral();
 				}
-				while (vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f);
+				while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num < 200);
 				string text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
 				Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
 				agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -154,11 +155,12 @@ public class LevelFeelings : MonoBehaviour
 			for (int l = 0; l < 35; l++)
 			{
 				Vector2 vector2 = Vector2.zero;
+				int num2 = 0;
 				do
 				{
 					vector2 = this.gc.tileInfo.FindRandLocationGeneral();
 				}
-				while (vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 20f);
+				while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
 				string text2 = "Zombie";
 				Agent agent4 = this.gc.spawnerMain.SpawnAgent(vector2, null, text2);
 				agent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -169,11 +171,18 @@ public class LevelFeelings : MonoBehaviour
 		else if (this.gc.levelFeeling == "Killer")
 		{
 			Vector2 vector3 = Vector2.zero;
+			int num3 = 0;
+			int num4 = 40;
 			do
 			{
 				vector3 = this.gc.tileInfo.FindRandLocationGeneral();
+				num3++;
+				if (num3 > 100)
+				{
+					num4 = 20;
+				}
 			}
-			while (vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < 40f);
+			while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 200);
 			this.gc.spawnerMain.SpawnAgent(vector3, null, "Robot");
 		}
 		else if (this.gc.levelFeeling == "HarmAtIntervals")
@@ -188,26 +197,26 @@ public class LevelFeelings : MonoBehaviour
 			}
 			else if (this.gc.levelFeeling == "Mines")
 			{
-				int num = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
-				for (int m = 0; m < num; m++)
+				int num5 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
+				for (int m = 0; m < num5; m++)
 				{
 					Vector2 vector4 = Vector2.zero;
-					int num2 = 0;
+					int num6 = 0;
 					do
 					{
 						vector4 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-						num2++;
+						num6++;
 					}
-					while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num2 < 100);
-					num2 = 0;
+					while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num6 < 100);
+					num6 = 0;
 					if (vector4 == Vector2.zero)
 					{
 						do
 						{
 							vector4 = this.gc.tileInfo.FindRandLocationGeneral();
-							num2++;
+							num6++;
 						}
-						while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num2 < 50);
+						while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num6 < 50);
 					}
 					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector4, null, "Mine");
 				}

@@ -169,7 +169,7 @@ public class QuestSheet : MonoBehaviour
 		}
 		if (this.gc.levelType == "Tutorial")
 		{
-			if (this.gc.tutorial.tutorialPart == "Teleport" || this.gc.tutorial.tutorialPart == "QuickTeleport" || this.gc.tutorial.tutorialPart == "CompleteMission" || this.gc.tutorial.tutorialPart == "ExitTutorial")
+			if ((this.gc.tutorial.tutorialPart == "Teleport" || this.gc.tutorial.tutorialPart == "QuickTeleport" || this.gc.tutorial.tutorialPart == "CompleteMission") && !this.gc.tutorial.noTeleport)
 			{
 				this.teleportMessage = this.openedByPlayer.CanTeleport(false);
 				this.instructionText.gameObject.SetActive(true);

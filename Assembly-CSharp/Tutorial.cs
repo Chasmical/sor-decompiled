@@ -23,6 +23,8 @@ public class Tutorial : MonoBehaviour
 
 	public int tutorialPeopleKilled;
 
+	public bool noTeleport;
+
 	private Vector3 agentInitialPosition;
 
 	private bool firstDoorDestroyed;

@@ -70,7 +70,7 @@ public class GoalRobotFollow : Goal
 		}
 		else
 		{
-			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 0.8f && this.agent.relationships.RelDic[this.followingAgent.UID].HasLOS("360") && !this.followingAgent.dead)
+			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 1.28f && this.agent.relationships.RelDic[this.followingAgent.UID].HasLOS("360") && !this.followingAgent.dead)
 			{
 				this.agent.melee.Attack(this.followingAgent);
 			}

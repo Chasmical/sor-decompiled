@@ -2111,7 +2111,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.saveLoad.SaveTechSettings();
 			if (this.resNum != this.gc.sessionDataBig.resNum || this.fullScreen != this.gc.sessionDataBig.fullScreen)
 			{
-				Screen.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
+				this.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
 			}
 		}
 		this.settingsGraphics.SetActive(false);
@@ -2149,6 +2149,94 @@ public class MenuGUI : MonoBehaviour
 		QualitySettings.vSyncCount = 1;
 		this.gc.sessionDataBig.vSyncEnabled = true;
 		this.SetVSyncText();
+	}
+
+	public void SetResolution(int width, int height, bool fullScreen)
+	{
+		Screen.SetResolution(width, height, fullScreen);
+		base.StartCoroutine(this.SetResolutionAspectWait());
+	}
+
+	private IEnumerator SetResolutionAspectWait()
+	{
+		yield return null;
+		this.SetResolutionAspect();
+		yield break;
+	}
+
+	public void SetResolutionAspect()
+	{
+		this.gc = GameController.gameController;
+		if (this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f)
+		{
+			this.gc.mainGUI.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			if (this.gc.mainGUI2 != null)
+			{
+				this.gc.mainGUI2.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			}
+			if (this.gc.mainGUI3 != null)
+			{
+				this.gc.mainGUI3.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			}
+			if (this.gc.mainGUI4 != null)
+			{
+				this.gc.mainGUI4.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			}
+			this.gc.nonClickableGUI.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			if (this.gc.nonClickableGUI2 != null)
+			{
+				this.gc.nonClickableGUI2.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			}
+			if (this.gc.nonClickableGUI3 != null)
+			{
+				this.gc.nonClickableGUI3.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			}
+			if (this.gc.nonClickableGUI4 != null)
+			{
+				this.gc.nonClickableGUI4.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			}
+			if (this.gc.nuggetDisplay != null)
+			{
+				this.gc.nuggetDisplay.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+			}
+			if (this.gc.loadComplete)
+			{
+				this.gc.mainGUI.fader.GetComponent<Fader>().RemoveLetterboxSides();
+			}
+		}
+		else
+		{
+			this.gc.mainGUI.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			if (this.gc.mainGUI2 != null)
+			{
+				this.gc.mainGUI2.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			}
+			if (this.gc.mainGUI3 != null)
+			{
+				this.gc.mainGUI3.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			}
+			if (this.gc.mainGUI4 != null)
+			{
+				this.gc.mainGUI4.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			}
+			this.gc.nonClickableGUI.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			if (this.gc.nonClickableGUI2 != null)
+			{
+				this.gc.nonClickableGUI2.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			}
+			if (this.gc.nonClickableGUI3 != null)
+			{
+				this.gc.nonClickableGUI3.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			}
+			if (this.gc.nonClickableGUI4 != null)
+			{
+				this.gc.nonClickableGUI4.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			}
+			if (this.gc.nuggetDisplay != null)
+			{
+				this.gc.nuggetDisplay.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;
+			}
+		}
 	}
 
 	public void OpenSettingsAudio()
@@ -2780,7 +2868,7 @@ public class MenuGUI : MonoBehaviour
 			this.yesNoScreen.transform.FindChild("CountdownText").GetComponent<Text>().text = string.Empty;
 			if (!this.dontRevertResolution)
 			{
-				Screen.SetResolution(1024, 768, false);
+				this.SetResolution(1024, 768, false);
 			}
 			this.dontRevertResolution = false;
 			this.curSelected = this.firstGraphicsSelect.transform.FindChild("DoneButtonGraphics").GetComponent<Selectable>();
@@ -3104,7 +3192,7 @@ public class MenuGUI : MonoBehaviour
 	public void CloseFirstGraphicsSelect()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		Screen.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
+		this.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
 		this.yesNoType = "ResolutionRevert";
 		this.OpenYesNoScreen();
 		this.resolutionRevertCountdownCoroutine = base.StartCoroutine(this.ResolutionRevertCountdown());
@@ -3743,6 +3831,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedStartDailyRun()
 	{
+		this.gc.sessionDataBig.ResetCharacterLooks();
 		this.gc.sessionDataBig.dailyRun = true;
 		this.gc.sessionDataBig.dailyRunSeed = this.dailyRunSeed;
 		this.gc.sessionDataBig.dailyRunDate = this.dailyRunDate;
@@ -5875,7 +5964,7 @@ public class MenuGUI : MonoBehaviour
 			Display display = Display.displays[this.gc.sessionDataBig.monitorNum];
 			int systemWidth = display.systemWidth;
 			int systemHeight = display.systemHeight;
-			Screen.SetResolution(800, 600, Screen.fullScreen);
+			this.SetResolution(800, 600, Screen.fullScreen);
 			base.StartCoroutine(this.SwitchMonitor(systemWidth, systemHeight));
 		}
 		this.SetMonitorNumText();
@@ -5897,7 +5986,7 @@ public class MenuGUI : MonoBehaviour
 			Display display = Display.displays[this.gc.sessionDataBig.monitorNum];
 			int systemWidth = display.systemWidth;
 			int systemHeight = display.systemHeight;
-			Screen.SetResolution(800, 600, Screen.fullScreen);
+			this.SetResolution(800, 600, Screen.fullScreen);
 			base.StartCoroutine(this.SwitchMonitor(systemWidth, systemHeight));
 		}
 		this.SetMonitorNumText();
@@ -5906,7 +5995,7 @@ public class MenuGUI : MonoBehaviour
 	private IEnumerator SwitchMonitor(int resWidth, int resHeight)
 	{
 		yield return null;
-		Screen.SetResolution(resWidth, resHeight, Screen.fullScreen);
+		this.SetResolution(resWidth, resHeight, Screen.fullScreen);
 		yield break;
 	}
 

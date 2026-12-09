@@ -111,16 +111,6 @@ public class TwitchFunctions : MonoBehaviour
 		yield break;
 	}
 
-	public void ChangeTimer()
-	{
-		if (this.timerCount == 0)
-		{
-			this.twitchVote.SetActive(false);
-		}
-		this.twitchCountText.text = string.Empty + this.timerCount;
-		this.timerCount--;
-	}
-
 	public IEnumerator ChangeTimer2()
 	{
 		float secondsTime = Time.unscaledTime;

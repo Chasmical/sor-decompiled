@@ -4669,6 +4669,7 @@ public class LoadLevel : MonoBehaviour
 		else
 		{
 			this.gc.sessionDataBig.nextLevelType = "HomeBase";
+			this.gc.sessionDataBig.elevatorLevel = -1;
 		}
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{
@@ -4745,6 +4746,7 @@ public class LoadLevel : MonoBehaviour
 		this.restartingGame = true;
 		this.gc.sessionDataBig.curLevel = 0;
 		this.gc.sessionDataBig.curLevelEndless = 0;
+		this.gc.sessionDataBig.elevatorLevel = -1;
 		this.gc.sessionData.ClearData();
 		this.gc.sessionData.ClearNPCData();
 		this.gc.sessionData.gotData = false;
@@ -4769,6 +4771,7 @@ public class LoadLevel : MonoBehaviour
 		try
 		{
 			this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut");
+			this.gc.mainGUI.fader.GetComponent<Fader>().AddLetterboxSides();
 		}
 		catch
 		{

@@ -847,10 +847,10 @@ public class GameController : MonoBehaviour
 		{
 			this.networkManagerExtra.StartNewLevel();
 		}
+		string[] commandLineArgs = Environment.GetCommandLineArgs();
 		if (!this.sessionDataBig.didInitialInvite)
 		{
 			this.sessionDataBig.didInitialInvite = true;
-			string[] commandLineArgs = Environment.GetCommandLineArgs();
 			for (int i = 0; i < commandLineArgs.Length; i++)
 			{
 				if (commandLineArgs[i].Contains("connect_lobby"))
@@ -866,8 +866,78 @@ public class GameController : MonoBehaviour
 				}
 			}
 		}
+		bool flag = false;
+		for (int j = 0; j < commandLineArgs.Length; j++)
+		{
+			if (commandLineArgs[j].Contains("+fullscreen"))
+			{
+				Debug.Log("+fullscreen");
+				flag = true;
+				this.sessionDataBig.resNum = Screen.resolutions.Length - 1;
+				this.sessionDataBig.fullScreen = true;
+				this.menuGUI.SetResolution(Screen.resolutions[Screen.resolutions.Length - 1].width, Screen.resolutions[Screen.resolutions.Length - 1].height, true);
+				this.saveLoad.SaveTechSettings();
+				break;
+			}
+			if (commandLineArgs[j].Contains("+windowed"))
+			{
+				Debug.Log("+windowed");
+				flag = true;
+				this.sessionDataBig.resNum = 0;
+				this.sessionDataBig.fullScreen = false;
+				this.menuGUI.SetResolution(Screen.resolutions[0].width, Screen.resolutions[0].height, false);
+				this.saveLoad.SaveTechSettings();
+				break;
+			}
+			if (commandLineArgs[j].Contains("screen-fullscreen"))
+			{
+				try
+				{
+					Debug.Log("screen-fullscreen " + commandLineArgs[j + 1]);
+					if (commandLineArgs[j + 1] == "1")
+					{
+						flag = true;
+						for (int k = 0; k < Screen.resolutions.Length; k++)
+						{
+							if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
+							{
+								this.sessionDataBig.resNum = j;
+							}
+						}
+						this.sessionDataBig.fullScreen = true;
+						Debug.Log("ResNum: " + this.sessionDataBig.resNum);
+						Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
+						this.saveLoad.SaveTechSettings();
+						break;
+					}
+					if (commandLineArgs[j + 1] == "0")
+					{
+						flag = true;
+						for (int l = 0; l < Screen.resolutions.Length; l++)
+						{
+							if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
+							{
+								this.sessionDataBig.resNum = j;
+							}
+						}
+						this.sessionDataBig.fullScreen = false;
+						Debug.Log("ResNum: " + this.sessionDataBig.resNum);
+						Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
+						this.saveLoad.SaveTechSettings();
+						break;
+					}
+				}
+				catch
+				{
+				}
+			}
+		}
 		this.gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(new Callback<GameLobbyJoinRequested_t>.DispatchDelegate(this.OnGameLobbyJoinRequested));
 		this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+		if (!flag)
+		{
+			this.menuGUI.SetResolutionAspect();
+		}
 		if (this.multiplayerMode)
 		{
 			base.StartCoroutine(this.WaitForRealStart());
@@ -953,7 +1023,7 @@ public class GameController : MonoBehaviour
 		{
 			if (this.debugMode)
 			{
-				Screen.SetResolution(640, 480, false);
+				this.menuGUI.SetResolution(640, 480, false);
 			}
 			Debug.Log("WaitForRealStart");
 		}
@@ -1619,6 +1689,7 @@ public class GameController : MonoBehaviour
 						disposable9.Dispose();
 					}
 				}
+				this.menuGUI.SetResolutionAspect();
 			}
 		}
 		else if (this.fourPlayerMode)

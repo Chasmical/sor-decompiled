@@ -1670,7 +1670,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				base.StartCoroutine(this.HideInterfaceAnim("CharacterSelect"));
 			}
 		}
-		this.characterSelectScript.elevatorLevel = -1;
+		if (this.gc.levelType == "HomeBase")
+		{
+			this.gc.sessionDataBig.elevatorLevel = -1;
+		}
 		if (!this.doingInitialCharacterSelect && !this.gc.loadCompleteEarly && this.agent.isPlayer == 1 && !this.questNotification.gameIsOver && ((this.gc.levelType == "HomeBase" && (this.gc.alphasMode || this.gc.sessionDataBig.mustSelectCharacter)) || (this.gc.multiplayerMode && (this.gc.sessionDataBig.newCharacter == string.Empty || this.gc.sessionDataBig.newCharacter == null))))
 		{
 			base.StartCoroutine(this.InitialCharacterSelect());

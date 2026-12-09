@@ -308,7 +308,7 @@ public class RandomAgentItems
 		randomList = component.CreateRandomList("ResistanceLeader3", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
 		randomList = component.CreateRandomList("Robot1", "Agents", string.Empty);
-		component.CreateRandomElement(randomList, "Empty", 3);
+		component.CreateRandomElement(randomList, "RocketLauncher", 3);
 		randomList = component.CreateRandomList("Robot2", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2);
 		randomList = component.CreateRandomList("Robot3", "Agents", string.Empty);

@@ -295,6 +295,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool newLanguageNextLevel;
 
+	public int elevatorLevel = -1;
+
 	public CSteamID inviteLobby;
 
 	public bool didInitialInvite;
@@ -369,6 +371,18 @@ public class SessionDataBig : MonoBehaviour
 				this.musicOn = true;
 			}
 		}
+	}
+
+	public void ResetCharacterLooks()
+	{
+		this.hairType = new string[10];
+		this.hairColor = new string[10];
+		this.facialHairColor = new string[10];
+		this.facialHairType = new string[10];
+		this.skinColor = new string[10];
+		this.hairColor32 = new Color32[10];
+		this.facialHairColor32 = new Color32[10];
+		this.skinColor32 = new Color32[10];
 	}
 
 	public void ResetCharSelect()

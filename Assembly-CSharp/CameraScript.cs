@@ -434,8 +434,8 @@ public class CameraScript : MonoBehaviour
 					num6 = (myAgent.target.tr.position.y - myAgent.tr.position.y) * 0.66f;
 				}
 				this.targetHelperItemPos = new Vector3(myAgent.target.tr.position.x - num5, myAgent.target.tr.position.y - num6, myAgent.target.tr.position.z);
-				float num7 = myAgent.target.tr.localPosition.x + vector.x / 3f;
-				float num8 = myAgent.target.tr.localPosition.y + vector.y / 3f;
+				float num7 = myAgent.target.tr.localPosition.x + vector.x / 4.5f;
+				float num8 = myAgent.target.tr.localPosition.y + vector.y / 4.5f;
 				float num9 = 12f;
 				float num10 = 9.5f;
 				if (num7 > myAgent.tr.position.x + num9)

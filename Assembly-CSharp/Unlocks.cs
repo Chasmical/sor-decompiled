@@ -163,7 +163,7 @@ public class Unlocks : MonoBehaviour
 
 	public bool CanDoUnlocks()
 	{
-		return !this.gc.challenges.Contains("Sandbox") && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed));
+		return (!this.gc.challenges.Contains("Sandbox") || !(this.gc.levelType != "HomeBase")) && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed));
 	}
 
 	public bool IsUnlocked(string unlockName, string unlockType)

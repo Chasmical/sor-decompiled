@@ -255,6 +255,16 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 			{
+				this.AddItem("Sword", 100);
+				this.AddItem("Silencer", 1);
+				this.AddItem("Hypnotizer", 3);
+				this.AddItem("FreezeRay", 100);
+				this.AddItem("GhostBlaster", 1000);
+				this.AddItem("Flamethrower", 1000);
+				this.AddItem("BananaPeel", 100);
+				this.AddItem("BearTrap", 10);
+				this.AddItem("FirstAidKit", 10);
+				this.AddItem("Rock", 10);
 				this.AddItem("MachineGun", 100);
 				this.AddItem("Shotgun", 100);
 				this.AddItem("BaseballBat", 100);
@@ -268,11 +278,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("WaterPistol", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("Syringe", 1);
-				this.AddItem("Syringe", 1);
-				this.AddItem("Syringe", 1);
-				this.AddItem("Syringe", 1);
-				this.AddItem("Syringe", 1);
+				this.AddItem("RagePoison", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -510,7 +516,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		this.AddRandWeapon();
 		num++;
-		if ((num3 == 0 && num < 3) || this.agent.agentName == "Ghost")
+		if ((num3 == 0 && num < 3) || this.agent.agentName == "Ghost" || this.agent.agentName == "Robot")
 		{
 			this.AddRandItem("1");
 			num++;
@@ -521,7 +527,7 @@ public class InvDatabase : MonoBehaviour
 			}
 		}
 		int num4 = this.FindMoneyAmt(false);
-		if (num4 != 0 && num < 3)
+		if (num4 != 0 && num < 3 && this.agent.agentName != "Robot")
 		{
 			this.AddItem("Money", num4);
 		}
@@ -1463,7 +1469,6 @@ public class InvDatabase : MonoBehaviour
 								}
 							}
 						}
-						this.InvItemList[i].autoSortToolbarSlot = item.autoSortToolbarSlot;
 						if (this.agent != null)
 						{
 							this.InvItemList[i].invInterface = this.agent.mainGUI.invInterface;
@@ -1481,7 +1486,6 @@ public class InvDatabase : MonoBehaviour
 						{
 							this.InvItemList[i].sectors.Add(item.sectors[m]);
 						}
-						this.InvItemList[i].autoSortToolbarSlot = item.autoSortToolbarSlot;
 						if (this.agent != null)
 						{
 							this.InvItemList[i].invInterface = this.agent.mainGUI.invInterface;

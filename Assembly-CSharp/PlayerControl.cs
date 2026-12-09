@@ -1941,7 +1941,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					if (!this.gc.mainGUI.questNotification.showingWinMessage)
 					{
-						if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
+						if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete && !this.gc.loadLevel.restartingGame)
 						{
 							if ((!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
 							{
@@ -1955,7 +1955,7 @@ public class PlayerControl : MonoBehaviour
 								}
 							}
 						}
-						else if ((this.gc.coopMode || this.gc.fourPlayerMode) && ((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && (!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
+						else if ((this.gc.coopMode || this.gc.fourPlayerMode) && ((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && !this.gc.loadLevel.restartingGame && (!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
 						{
 							this.gc.loadLevel.RestartGame(0);
 						}

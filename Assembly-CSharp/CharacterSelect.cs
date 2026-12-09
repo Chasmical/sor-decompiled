@@ -128,8 +128,6 @@ public class CharacterSelect : MonoBehaviour
 
 	public Animator[] slotAgentAnimator;
 
-	public int elevatorLevel;
-
 	public bool unlockedNewCharacters;
 
 	public float pauseCountdown;
@@ -156,7 +154,6 @@ public class CharacterSelect : MonoBehaviour
 		this.slotAgentTypes.Add("ShapeShifter");
 		this.slotAgentTypes.Add("Businessman");
 		this.slotAgentTypes.Add("Werewolf");
-		this.elevatorLevel = -1;
 	}
 
 	private void Start()
@@ -1187,7 +1184,7 @@ public class CharacterSelect : MonoBehaviour
 			text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " - </color>\n";
 			foreach (InvItem invItem in this.dummyAgent.inventory.InvItemList)
 			{
-				if (invItem.invItemName != null)
+				if (invItem.invItemName != null && invItem.invItemName != string.Empty)
 				{
 					Text text10 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
 					text10.text += invItem.invItemRealName;
@@ -1878,10 +1875,10 @@ public class CharacterSelect : MonoBehaviour
 			this.gc.sessionDataBig.mustSelectCharacter = false;
 			if (!this.gc.multiplayerMode)
 			{
-				if (this.elevatorLevel != -1)
+				if (this.gc.sessionDataBig.elevatorLevel != -1)
 				{
 					this.gc.sessionDataBig.comingFromElevator = true;
-					this.gc.loadLevel.RestartGame(this.elevatorLevel);
+					this.gc.loadLevel.RestartGame(this.gc.sessionDataBig.elevatorLevel);
 				}
 				else
 				{

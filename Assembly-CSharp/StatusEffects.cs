@@ -775,17 +775,6 @@ public class StatusEffects : MonoBehaviour
 				this.RemoveStatusEffect("Frozen");
 				this.agent.frozen = false;
 			}
-			if (!this.gc.bloodEnabled && this.agent.lastHitByAgent != null && !flag7 && this.agent.lastHitByAgent.statusEffects.hasTrait("Bloodlust"))
-			{
-				if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer)
-				{
-					this.agent.lastHitByAgent.objectMult.SpecialAbility("Bloodlust2", null);
-				}
-				else
-				{
-					this.agent.lastHitByAgent.statusEffects.ActivateBloodlust(8);
-				}
-			}
 			if (this.agent.ghost && this.agent.dead)
 			{
 				if (this.gc.multiplayerMode)
@@ -794,7 +783,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				this.GhostGib();
 			}
-			else if (this.agent.frozen && this.agent.dead && !this.agent.knockedOut && !this.agent.fellInHole && !this.agent.disappeared && this.gc.bloodEnabled)
+			else if (this.agent.frozen && this.agent.dead && !this.agent.knockedOut && !this.agent.fellInHole && !this.agent.disappeared)
 			{
 				if (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7)))
 				{
@@ -816,7 +805,7 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			else if ((this.agent.health <= -20f || healthNum <= -20f || (this.gc.levelType == "Tutorial" && healthNum <= -10f) || flag9 || this.agent.bloodyMessed) && this.gc.bloodEnabled && this.agent.dead && !this.agent.knockedOut && !this.agent.resurrect && !this.agent.fellInHole && !this.agent.disappeared && !flag5)
+			else if ((this.agent.health <= -20f || healthNum <= -20f || (this.gc.levelType == "Tutorial" && healthNum <= -10f) || flag9 || this.agent.bloodyMessed) && this.agent.dead && !this.agent.knockedOut && !this.agent.resurrect && !this.agent.fellInHole && !this.agent.disappeared && !flag5)
 			{
 				bool flag12 = true;
 				if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.melee.successfullyBackstabbed)
@@ -1378,24 +1367,32 @@ public class StatusEffects : MonoBehaviour
 		if (!this.agent.disappeared)
 		{
 			this.Disappear();
-			if (!this.agent.overHole)
+			if (this.gc.bloodEnabled)
 			{
-				InvItem invItem = new InvItem();
-				invItem.invItemName = "Giblet";
-				invItem.SetupDetails(false);
-				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
-				invItem.LoadItemSprite("Giblet2");
-				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
-				invItem.LoadItemSprite("Giblet3");
-				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
-				invItem.LoadItemSprite("Giblet4");
-				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
-				invItem.LoadItemSprite("Giblet5");
-				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
-				this.gc.spawnerMain.SpawnFloorDecal(this.agent.tr.position, "BloodExplosion");
+				if (!this.agent.overHole)
+				{
+					InvItem invItem = new InvItem();
+					invItem.invItemName = "Giblet";
+					invItem.SetupDetails(false);
+					this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+					invItem.LoadItemSprite("Giblet2");
+					this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+					invItem.LoadItemSprite("Giblet3");
+					this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+					invItem.LoadItemSprite("Giblet4");
+					this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+					invItem.LoadItemSprite("Giblet5");
+					this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+					this.gc.spawnerMain.SpawnFloorDecal(this.agent.tr.position, "BloodExplosion");
+				}
+				this.gc.spawnerMain.SpawnParticleEffect("BloodExplosion", this.agent.tr.position, 0f);
+				this.gc.audioHandler.Play(this.agent, "AgentGib");
 			}
-			this.gc.spawnerMain.SpawnParticleEffect("BloodExplosion", this.agent.tr.position, 0f);
-			this.gc.audioHandler.Play(this.agent, "AgentGib");
+			else
+			{
+				this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", this.agent.tr.position, 0f);
+				this.gc.audioHandler.Play(this.agent, "AgentDie");
+			}
 			if (this.agent.isPlayer != 0)
 			{
 				this.gc.audioHandler.Play(this.agent, "PlayerDeath");
@@ -1408,7 +1405,7 @@ public class StatusEffects : MonoBehaviour
 		if (!this.agent.disappeared)
 		{
 			this.Disappear();
-			if (!this.agent.overHole)
+			if (!this.agent.overHole && this.gc.bloodEnabled)
 			{
 				InvItem invItem = new InvItem();
 				invItem.invItemName = "Giblet";
@@ -4614,6 +4611,14 @@ public class StatusEffects : MonoBehaviour
 				this.agent.inventory.equippedArmorHead = invItem3;
 			}
 		}
+		if ((this.hasTrait("CantUseWeapons") || this.hasTrait("CantUseWeapons2")) && this.agent.inventory.equippedWeapon != null)
+		{
+			this.agent.inventory.UnequipWeapon();
+		}
+		if (this.hasTrait("CantUseGuns") && this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
+		{
+			this.agent.inventory.UnequipWeapon();
+		}
 	}
 
 	public void DepossessStart(InvItem item, bool isDead)
@@ -5118,8 +5123,6 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.inventory.buffDisplay.RemoveSpecialAbility();
 		}
-		this.agent.inventory.equippedSpecialAbility = null;
-		this.agent.specialAbility = string.Empty;
 		bool flag2 = false;
 		if (this.agent.invisible)
 		{

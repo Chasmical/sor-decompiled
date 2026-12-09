@@ -1964,6 +1964,7 @@ public class InvInterface : MonoBehaviour
 				if (!this.database.AddItemAtEmptySlot(this.draggedInvItem, false, true))
 				{
 					this.database.DropItem(this.draggedInvItem);
+					this.HideDraggedItem();
 				}
 				else
 				{
@@ -2540,7 +2541,11 @@ public class InvInterface : MonoBehaviour
 			string invItemName = this.draggedInvItem.invItemName;
 			this.gc.audioHandler.preventPlaying.Add("SelectItem");
 			this.PutDraggedItemBack();
-			this.database.DropItem(this.database.FindItem(invItemName));
+			InvItem invItem = this.database.FindItem(invItemName);
+			if (invItem != null)
+			{
+				this.database.DropItem(invItem);
+			}
 			this.HideCursorText();
 			this.HideDraggedItem();
 			this.justThrewItem = true;

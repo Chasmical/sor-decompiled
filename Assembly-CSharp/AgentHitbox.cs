@@ -2100,7 +2100,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public float GetWalkSpeedAnim()
 	{
-		if (this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && !this.agent.localPlayer && !this.gc.clientControlling && Time.deltaTime != 0f))
+		if ((this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && !this.agent.localPlayer && !this.gc.clientControlling)) && Time.deltaTime != 0f)
 		{
 			float num = Vector2.Distance(this.agent.tr.position, this.agent.previousPositionTick) / Time.deltaTime;
 			return 1f + 1f * num / this.agent.agentSpriteTransform.localScale.x;

@@ -181,6 +181,10 @@ public class Generator : ObjectReal
 			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.lastHitByAgent);
 			this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
 		}
+		if (this.gc.levelType == "Tutorial")
+		{
+			this.gc.tutorial.noTeleport = true;
+		}
 		Vector3 particlePosition = new Vector3(this.tr.position.x, this.tr.position.y + 0.36f, this.tr.position.z);
 		base.SpawnParticleEffect("Smoke", particlePosition);
 		base.PlayAnim("MachineGoingToExplode", this.gc.playerAgent);

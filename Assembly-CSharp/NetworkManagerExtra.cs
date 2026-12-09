@@ -50,6 +50,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public List<string> nextCharacter = new List<string>();
 
+	public List<float> timeSinceLastPing = new List<float>();
+
 	public bool waitingForClientsToExitLevel;
 
 	public List<string> disconnectingIDs = new List<string>();
@@ -140,6 +142,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				this.colorsAvailable.Add(true);
 				this.networkConnectionList.Add(null);
+				this.timeSinceLastPing.Add(-1f);
 				this.nextCharacter.Add(string.Empty);
 			}
 			this.nextCharacter[0] = string.Empty;
@@ -206,6 +209,10 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.currentNum = 0;
 		this.waitingForClientsToExitLevel = false;
 		this.agentList.Clear();
+		for (int i = 0; i < this.timeSinceLastPing.Count; i++)
+		{
+			this.timeSinceLastPing[i] = 0f;
+		}
 	}
 
 	public override void OnServerAddPlayer(NetworkConnection conn, short playerControllerId)
@@ -378,6 +385,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 						num = i + 1;
 						this.colorsAvailable[i] = false;
 						this.networkConnectionList[i] = conn;
+						this.timeSinceLastPing[i] = -1f;
 						flag = true;
 						break;
 					}
@@ -407,6 +415,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 						num = num2;
 						this.colorsAvailable[num2 - 1] = false;
 						this.networkConnectionList[num2 - 1] = conn;
+						this.timeSinceLastPing[num2 - 1] = -1f;
 					}
 				}
 			}
@@ -470,12 +479,14 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				SteamMatchmaking.SetLobbyData(this.myLobby, "curPlayers", string.Empty + this.FindNumPlayers());
 			}
+			agent.objectMult.CheckTimeSinceLastPing();
 		}
 		yield break;
 	}
 
 	public void WaitForClientsToExitLevel()
 	{
+		this.waitingForClientsToExitLevel = true;
 		base.StartCoroutine(this.WaitForClientsToExitLevel2());
 	}
 
@@ -603,14 +614,14 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			yield return null;
 		}
-		while (waitTime < 8f)
+		while (waitTime < 4f)
 		{
 			yield return new WaitForFixedUpdate();
 			if (this.dontDisconnectIDs.Contains(myPlayerUniqueID))
 			{
-				waitTime = 8f;
+				waitTime = 4f;
 			}
-			else if (waitTime > 4f && !didSecondCheck)
+			else if (waitTime > 2f && !didSecondCheck)
 			{
 				didSecondCheck = true;
 				for (int j = 0; j < this.networkConnectionList.Count; j++)
@@ -646,7 +657,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			if (disconnectingAgent != null && disconnectingAgent.clientQuitting)
 			{
-				waitTime = 8f;
+				waitTime = 4f;
 			}
 			waitTime += Time.deltaTime;
 		}
@@ -721,18 +732,21 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				{
 					this.colorsAvailable[1] = true;
 					this.networkConnectionList[1] = null;
+					this.timeSinceLastPing[1] = -1f;
 					this.gc.playerAgent.objectMult.CallRpcClearPlayerData(2);
 				}
 				if (!list.Contains(3))
 				{
 					this.colorsAvailable[2] = true;
 					this.networkConnectionList[2] = null;
+					this.timeSinceLastPing[2] = -1f;
 					this.gc.playerAgent.objectMult.CallRpcClearPlayerData(3);
 				}
 				if (!list.Contains(4))
 				{
 					this.colorsAvailable[3] = true;
 					this.networkConnectionList[3] = null;
+					this.timeSinceLastPing[3] = -1f;
 					this.gc.playerAgent.objectMult.CallRpcClearPlayerData(4);
 				}
 			}
@@ -740,6 +754,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				Debug.Log(string.Concat(new object[] { agent.playerUniqueID, " - ", agent.playerColor, " - Disconnected" }));
 				this.networkConnectionList[i] = null;
+				this.timeSinceLastPing[i] = -1f;
 				this.agentList.Remove(agent);
 				this.gc.playerAgent.objectMult.CallRpcClearPlayerData(agent.playerColor);
 				this.colorsAvailable[agent.playerColor - 1] = true;
@@ -749,6 +764,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		catch
 		{
 			this.networkConnectionList[i] = null;
+			this.timeSinceLastPing[i] = -1f;
 			this.gc.playerAgent.objectMult.CallRpcClearPlayerData(i + 1);
 			this.colorsAvailable[i] = true;
 			Debug.Log(i + 1 + " - Disconnected on Catch");

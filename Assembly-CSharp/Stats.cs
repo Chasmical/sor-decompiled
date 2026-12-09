@@ -146,7 +146,7 @@ public class Stats : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			if (!this.gc.playerAgentList[i].stopTime && this.gc.playerAgentList[i].localPlayer)
+			if (!this.gc.playerAgentList[i].stopTime && this.gc.playerAgentList[i].localPlayer && this.gc.loadCompleteReally)
 			{
 				this.timeTaken[this.gc.playerAgentList[i].isPlayer] += Time.deltaTime;
 			}
