@@ -319,6 +319,8 @@ public class GameController : MonoBehaviour
 
 	public List<ConveyorBelt> conveyorBeltList = new List<ConveyorBelt>();
 
+	public List<LockdownWall> lockdownWallList = new List<LockdownWall>();
+
 	public List<ObjectSprite> extraObjectSprites = new List<ObjectSprite>();
 
 	public Dictionary<int, Spawner> spawnerDic = new Dictionary<int, Spawner>();
@@ -546,6 +548,10 @@ public class GameController : MonoBehaviour
 	public bool hideCursor;
 
 	public bool levelHasGlassWall;
+
+	public bool lockdown;
+
+	public bool justDidLockdown;
 
 	public GameObject edgeColliders;
 
@@ -840,7 +846,7 @@ public class GameController : MonoBehaviour
 		this.DialogueNames = gameObject2.GetComponent<DialogueNameDB>();
 		this.DescriptionNames = gameObject2.GetComponent<DescriptionNameDB>();
 		this.UnlockNames = gameObject2.GetComponent<UnlockNameDB>();
-		this.movie = this.mainGUI.transform.Find("Movie").GetComponent<Movie>();
+		this.movie = GameObject.Find("Movie").GetComponent<Movie>();
 		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
 		this.agentsNest = GameObject.Find("Agents");
 		this.itemsNest = GameObject.Find("Items");

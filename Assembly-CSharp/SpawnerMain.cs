@@ -185,6 +185,10 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleSecurityCamBeam2Prefab;
 
+	public GameObject particleSecurityCamBeam3Prefab;
+
+	public GameObject particleSecurityCamBeam4Prefab;
+
 	public GameObject particleSmokePrefab;
 
 	public GameObject particleSmokePuffsPrefab;
@@ -389,6 +393,8 @@ public class SpawnerMain : MonoBehaviour
 		this.particleObjectDestroyedPrefab.CreatePool(20);
 		this.particleSecurityCamBeamPrefab.CreatePool(30);
 		this.particleSecurityCamBeam2Prefab.CreatePool(30);
+		this.particleSecurityCamBeam3Prefab.CreatePool(30);
+		this.particleSecurityCamBeam4Prefab.CreatePool(30);
 		this.particleObjectDestroyedSmokePrefab.CreatePool(20);
 		this.particleSmokePrefab.CreatePool(10);
 		this.particleSmokePuffsPrefab.CreatePool(5);
@@ -1784,6 +1790,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject);
+			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -1847,6 +1854,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject);
+			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -1989,6 +1997,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject);
+			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -3023,6 +3032,18 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleSecurityCamBeam2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "SecurityCamBeam3":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSecurityCamBeam3Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "SecurityCamBeam4":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSecurityCamBeam4Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SlimeExplosion":

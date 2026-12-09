@@ -94,11 +94,19 @@ public class GoalBattle : Goal
 				foreach (KeyValuePair<int, Noise> keyValuePair in this.gc.noiseDic)
 				{
 					Noise value = keyValuePair.Value;
-					if (value.state == 0 && value.searchAgentSource == this.battlingAgent && !value.dontAttract && value.type != "WindowHelper" && value.type != "DoorHelper" && Vector2.Distance(this.agent.tr.position, value.tr.position) < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+					if (value.state == 0 && value.searchAgentSource == this.battlingAgent && !value.dontAttract && value.type != "WindowHelper" && value.type != "DoorHelper")
 					{
-						this.numSearches = 3;
-						this.relationship.lastSawPosition = value.tr.position;
-						break;
+						bool flag3 = true;
+						if (this.gc.lockdown && (this.gc.tileInfo.DifferentLockdownZones(value.curTileData, this.agent.curTileData) || this.gc.tileInfo.DifferentLockdownZones(this.battlingAgent.curTileData, this.agent.curTileData)))
+						{
+							flag3 = false;
+						}
+						if (Vector2.Distance(this.agent.tr.position, value.tr.position) < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked") && flag3)
+						{
+							this.numSearches = 3;
+							this.relationship.lastSawPosition = value.tr.position;
+							break;
+						}
 					}
 				}
 			}

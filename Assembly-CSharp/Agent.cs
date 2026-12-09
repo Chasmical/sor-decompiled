@@ -70,6 +70,8 @@ public class Agent : PlayfieldObject
 
 	public Animator agentSpriteAnimator;
 
+	public AgentSecurityBeams agentSecurityBeams;
+
 	public goalType mostRecentGoalCode;
 
 	[SyncVar]
@@ -500,6 +502,8 @@ public class Agent : PlayfieldObject
 
 	public bool killerRobot;
 
+	public bool copBot;
+
 	public bool hasDangerMajorMinor;
 
 	public bool justStartedGameClient;
@@ -645,6 +649,8 @@ public class Agent : PlayfieldObject
 	public int gangMugging;
 
 	public int doingMugging;
+
+	public int copBotAccosting;
 
 	public bool inCombat;
 
@@ -1192,7 +1198,7 @@ public class Agent : PlayfieldObject
 		this.gang = 0;
 		this.gangStalking = 0;
 		this.gangMugging = 0;
-		this.doingMugging = 0;
+		this.doingMugging = -1;
 		this.inCombat = false;
 		this.inFleeCombat = false;
 		this.wontFlee = false;
@@ -1321,6 +1327,7 @@ public class Agent : PlayfieldObject
 			this.gc.dummyAgent = this;
 			this.isDummy = true;
 		}
+		this.isAgent = true;
 		this.relationships = base.GetComponent<Relationships>();
 		this.LOSRange = 13.44f;
 		this.LOSCone = 96f;
@@ -1354,6 +1361,7 @@ public class Agent : PlayfieldObject
 		this.networkVisibility2 = base.GetComponent<NetworkVisibility2>();
 		this.rogueLight = this.agentHitboxScript.transform.Find("RogueLight").GetComponent<LightSprite>();
 		this.depthMask = this.tr.GetChild(0).Find("DepthMask").gameObject;
+		this.agentSecurityBeams = base.GetComponent<AgentSecurityBeams>();
 		this.wasOnCamera = true;
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
@@ -1874,6 +1882,15 @@ public class Agent : PlayfieldObject
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this, "Sleep");
 		}
+		if (this.agentName == "CopBot")
+		{
+			this.tr.Find("AgentSecurityBeams").gameObject.SetActive(true);
+			this.agentSecurityBeams.SetupParticleStuff();
+		}
+		else
+		{
+			this.agentSecurityBeams.enabled = false;
+		}
 		this.objectSprite.agentColorDirty = true;
 		this.currentlySettingUpStats = false;
 		this.didStartReal = true;
@@ -2314,6 +2331,26 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Money", 300);
 				this.inventory.AddItemPlayerStart("Cocaine", 0);
 			}
+			else if (this.agentName == "ButlerBot")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.moneyTier = 0;
+				this.preventsMindControl = true;
+				this.preventStatusEffects = true;
+				base.Networkhackable = true;
+				this.AddDesire("Supplies");
+				this.AddDesire("Technology");
+				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
+				this.inhuman = true;
+				this.usesNewHead = true;
+			}
 			else if (this.agentName == "Cannibal")
 			{
 				this.SetStrength(2);
@@ -2438,7 +2475,7 @@ public class Agent : PlayfieldObject
 				this.SetStrength(2);
 				this.SetEndurance(3);
 				this.SetAccuracy(3);
-				this.SetSpeed(3);
+				this.SetSpeed(2);
 				this.enforcer = true;
 				this.statusEffects.AddTrait("TheLaw");
 				this.modMeleeSkill = 2;
@@ -2459,6 +2496,47 @@ public class Agent : PlayfieldObject
 				{
 					this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
 				}
+			}
+			else if (this.agentName == "CopBot")
+			{
+				this.SetStrength(3);
+				this.SetEndurance(0);
+				this.SetAccuracy(3);
+				this.SetSpeed(0);
+				this.enforcer = true;
+				this.statusEffects.AddTrait("TheLaw");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.moneyTier = 0;
+				this.preventsMindControl = true;
+				this.preventStatusEffects = true;
+				this.copBot = true;
+				this.SetDefaultGoal("Wander");
+				this.AddDesire("Supplies");
+				this.AddDesire("Technology");
+				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
+				this.inhuman = true;
+				this.usesNewHead = true;
+			}
+			else if (this.agentName == "Cultist")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(2);
+				this.SetAccuracy(0);
+				this.SetSpeed(2);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.mustFlee = true;
+				this.AddJob("Ruckus", 5);
+				this.AddDesire("Food");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				base.SetupSpecialInvDatabase();
+				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
 			}
 			else if (this.agentName == "Doctor")
 			{
@@ -4343,7 +4421,7 @@ public class Agent : PlayfieldObject
 
 	public void LoadDialogue()
 	{
-		for (int i = 0; i < 55; i++)
+		for (int i = 0; i < 58; i++)
 		{
 			DialogueType dialogueType = new DialogueType();
 			this.gc.sessionDataBig.dialogueTypes.Add(dialogueType);
@@ -4513,6 +4591,15 @@ public class Agent : PlayfieldObject
 				break;
 			case 54:
 				dialogueType.className = "Clerk";
+				break;
+			case 55:
+				dialogueType.className = "ButlerBot";
+				break;
+			case 56:
+				dialogueType.className = "CopBot";
+				break;
+			case 57:
+				dialogueType.className = "Cultist";
 				break;
 			}
 			this.RefreshDialogue(dialogueType, "StartBattle");
@@ -4959,7 +5046,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(54)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(59)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5014,7 +5101,12 @@ public class Agent : PlayfieldObject
 					{ "BlowUpHelmet", 50 },
 					{ "FinishedHackingKillerRobot", 51 },
 					{ "TamperRobotAim", 52 },
-					{ "AdministerTreatment", 53 }
+					{ "AdministerTreatment", 53 },
+					{ "MugDrugsAlcohol", 54 },
+					{ "MugID", 55 },
+					{ "SecurityBeamSpawnParticles", 56 },
+					{ "SecurityBeamRemoveParticles", 57 },
+					{ "SecurityBeamRemoveThenSpawnParticles", 58 }
 				};
 			}
 			int num;
@@ -5184,6 +5276,21 @@ public class Agent : PlayfieldObject
 				case 53:
 					this.agentInteractions.AdministerTreatment(this, causerAgent);
 					break;
+				case 54:
+					this.agentInteractions.MugDrugsAlcohol(this, causerAgent);
+					break;
+				case 55:
+					this.agentInteractions.MugID(this, causerAgent);
+					break;
+				case 56:
+					this.agentSecurityBeams.SpawnParticles(false);
+					break;
+				case 57:
+					this.agentSecurityBeams.RemoveParticles(true, false);
+					break;
+				case 58:
+					this.agentSecurityBeams.RemoveThenSpawnParticles(extraString);
+					break;
 				}
 			}
 		}
@@ -5313,6 +5420,8 @@ public class Agent : PlayfieldObject
 			this.stateIndicator.StateIndicatorDisappear();
 		}
 		this.gc.tileInfo.DirtyWalls();
+		this.mainGUI.invInterface.justClosedInterface = false;
+		this.mainGUI.invInterface.justPressedInteract = false;
 		this.pathing = 0;
 		this.movement.PathStop();
 		if (this.isPlayer > 0)
@@ -5571,6 +5680,14 @@ public class Agent : PlayfieldObject
 					}
 					text = "CantTeleportIndoors";
 				}
+				else if (this.gc.lockdown)
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportLockdown");
+					}
+					text = "CantTeleportLockdown";
+				}
 				else
 				{
 					for (int k = 0; k < this.gc.agentList.Count; k++)
@@ -5594,6 +5711,22 @@ public class Agent : PlayfieldObject
 			{
 				Agent agent = this.gc.agentList[l];
 				if (agent.gang == this.gangMugging && Vector2.Distance(agent.curPosition, this.curPosition) < 13.44f)
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportHatefulClose");
+					}
+					text = "CantTeleportHatefulClose";
+					break;
+				}
+			}
+		}
+		else if (this.copBotAccosting != 0)
+		{
+			for (int m = 0; m < this.gc.agentList.Count; m++)
+			{
+				Agent agent2 = this.gc.agentList[m];
+				if (agent2.agentID == this.copBotAccosting && Vector2.Distance(agent2.curPosition, this.curPosition) < 13.44f)
 				{
 					if (sayDialogue)
 					{
@@ -6429,6 +6562,12 @@ public class Agent : PlayfieldObject
 				{
 					this.gc.lastSawAgentList.Remove(this);
 				}
+			}
+			List<Relationship> relList = this.relationships.RelList;
+			for (int i = 0; i < relList.Count; i++)
+			{
+				relList[i].hasLOS = false;
+				relList[i].hasLOS360 = false;
 			}
 		}
 	}

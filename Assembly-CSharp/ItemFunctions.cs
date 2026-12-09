@@ -833,6 +833,16 @@ public class ItemFunctions
 			}
 			break;
 		}
+		if (agent.copBotAccosting != -1)
+		{
+			for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+			{
+				if (this.gc.agentList[num6].agentID == agent.copBotAccosting)
+				{
+					this.gc.agentList[num6].agentSecurityBeams.DroppedItem(item, agent);
+				}
+			}
+		}
 	}
 
 	public int DetermineHealthChange(InvItem item, Agent agent)
@@ -989,11 +999,11 @@ public class ItemFunctions
 	{
 		this.MyStart();
 		bool flag = false;
-		if (otherObject.playfieldObjectType == "Agent" && (otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || (otherObject.playfieldObjectAgent.killerRobot && otherObject.hackable)))
+		if (otherObject.playfieldObjectType == "Agent" && (otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || (otherObject.playfieldObjectAgent.killerRobot && otherObject.hackable && !otherObject.playfieldObjectAgent.dead)))
 		{
 			flag = true;
 		}
-		if (item.invItemName == "Laptop" && ((otherObject.hackable && otherObject.functional) || flag) && otherObject.interactingAgent == null && otherObject.fire == null && !otherObject.someoneInteracting)
+		if (item.invItemName == "Laptop" && ((otherObject.hackable && otherObject.functional && otherObject.isObjectReal) || flag) && otherObject.interactingAgent == null && otherObject.fire == null && !otherObject.someoneInteracting)
 		{
 			if (combineType == "Combine")
 			{
@@ -1013,7 +1023,7 @@ public class ItemFunctions
 			}
 			return true;
 		}
-		if (item.invItemName == "HackingTool" && ((otherObject.hackable && otherObject.functional) || flag) && otherObject.functional && otherObject.interactingAgent == null && !otherObject.someoneInteracting)
+		if (item.invItemName == "HackingTool" && ((otherObject.hackable && otherObject.functional && otherObject.isObjectReal) || flag) && otherObject.functional && otherObject.interactingAgent == null && !otherObject.someoneInteracting)
 		{
 			if (combineType == "Combine")
 			{

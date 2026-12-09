@@ -247,6 +247,9 @@ public class CloneMachine : ObjectReal
 				list.Add("Musician");
 				list.Add("Clerk");
 			}
+			else if (this.gc.level5Ready)
+			{
+			}
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 		}
 		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);

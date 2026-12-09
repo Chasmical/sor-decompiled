@@ -309,6 +309,7 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealDic.Add(this.objectRealID, this);
 		this.gc.objectRealList.Add(this);
 		this.gc.objectRealListWithDestroyed.Add(this);
+		this.isObjectReal = true;
 		this.objectCollider = base.GetComponent<BoxCollider2D>();
 		try
 		{

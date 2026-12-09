@@ -887,7 +887,7 @@ public class MenuGUI : MonoBehaviour
 				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
 			}
 		}
-		else
+		else if (!this.gc.demoMode)
 		{
 			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
 			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
@@ -2494,14 +2494,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			GameObject.Find("LANClientPortField").GetComponent<InputField>().text = this.gc.sessionDataBig.multClientPort;
 		}
-		if (this.gc.sessionDataBig.multIPAddress == string.Empty || this.gc.sessionDataBig.multIPAddress == null)
-		{
-			GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = "192.168.0.2";
-		}
-		else
-		{
-			GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = this.gc.sessionDataBig.multIPAddress;
-		}
+		GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = this.gc.sessionDataBig.multIPAddress;
 		if (this.gc.sessionDataBig.multLANPlayerName == string.Empty || this.gc.sessionDataBig.multLANPlayerName == null)
 		{
 			GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = string.Empty;

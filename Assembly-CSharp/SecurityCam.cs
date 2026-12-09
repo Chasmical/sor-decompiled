@@ -930,7 +930,7 @@ public class SecurityCam : ObjectReal
 						int num = this.particleShapeTimer / 2;
 						this.RotateParticles(num);
 						this.FindParticleShape(num);
-						if (this.particleShapeTimer == 14)
+						if (this.particleShapeTimer == this.numBeams * 2 - 2)
 						{
 							this.particleShapeTimer = -1;
 						}

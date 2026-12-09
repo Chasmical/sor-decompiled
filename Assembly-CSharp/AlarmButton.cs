@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -12,6 +13,8 @@ public class AlarmButton : ObjectReal
 	[SyncVar]
 	public int numSpawns;
 
+	public static float lockdownTimer;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -23,6 +26,7 @@ public class AlarmButton : ObjectReal
 		this.pickUppable = false;
 		base.Networkhackable = true;
 		this.noStrikesIfDestroyed = true;
+		AlarmButton.lockdownTimer = 20f;
 	}
 
 	public override void Interact(Agent agent)
@@ -89,7 +93,24 @@ public class AlarmButton : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "ToggleSwitch")
+			if (!(myAction == "ToggleSwitch"))
+			{
+				if (!(myAction == "DoLockdown"))
+				{
+					if (myAction == "EndLockdown")
+					{
+						if (!this.gc.serverPlayer)
+						{
+							this.EndLockdown();
+						}
+					}
+				}
+				else if (!this.gc.serverPlayer)
+				{
+					this.DoLockdown();
+				}
+			}
+			else
 			{
 				this.ToggleSwitch(this.interactingAgent, null);
 			}
@@ -168,6 +189,7 @@ public class AlarmButton : ObjectReal
 					this.SpawnEnforcer(causerAgent, criminal);
 				}
 			}
+			this.DoLockdown();
 		}
 		else
 		{
@@ -187,16 +209,37 @@ public class AlarmButton : ObjectReal
 	{
 		ObjectReal objectReal = null;
 		float num = 99999f;
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		if (this.gc.levelTheme == 3)
 		{
-			ObjectReal objectReal2 = this.gc.objectRealList[i];
-			if (objectReal2.objectName == "PoliceBox")
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				float num2 = Vector2.Distance(objectReal2.tr.position, this.tr.position);
-				if (num2 < num)
+				ObjectReal objectReal2 = this.gc.objectRealList[i];
+				if (objectReal2.objectName == "PoliceBox")
 				{
-					num = num2;
-					objectReal = objectReal2;
+					float num2 = Vector2.Distance(objectReal2.tr.position, this.tr.position);
+					if (num2 < num)
+					{
+						num = num2;
+						objectReal = objectReal2;
+					}
+				}
+			}
+		}
+		else if (this.gc.levelTheme == 4)
+		{
+			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			{
+				ObjectReal objectReal3 = this.gc.objectRealList[j];
+				TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal3.tr.position);
+				if (objectReal3.objectName == "PoliceBox" && tileData2.lockdownZone == tileData.lockdownZone)
+				{
+					float num3 = Vector2.Distance(objectReal3.tr.position, this.tr.position);
+					if (num3 < num)
+					{
+						num = num3;
+						objectReal = objectReal3;
+					}
 				}
 			}
 		}
@@ -225,6 +268,91 @@ public class AlarmButton : ObjectReal
 		}
 	}
 
+	public void DoLockdown()
+	{
+		if (this.gc.levelTheme == 4)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (this.gc.lockdown)
+				{
+					AlarmButton.lockdownTimer = 20f;
+				}
+				else
+				{
+					AlarmButton.lockdownTimer = 20f;
+					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "DoLockdown");
+					base.StartCoroutine(this.EndLockdownCoroutine());
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						if (this.gc.agentList[i].pathing == 1)
+						{
+							this.gc.agentList[i].pathfindingAI.rePath = true;
+							base.StartCoroutine(this.JustDidLockdown());
+						}
+					}
+				}
+			}
+			for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
+			{
+				LockdownWall lockdownWall = this.gc.lockdownWallList[j];
+				lockdownWall.SetWallUpAnim();
+			}
+		}
+	}
+
+	private IEnumerator JustDidLockdown()
+	{
+		this.gc.justDidLockdown = true;
+		yield return new WaitForSeconds(0.4f);
+		this.gc.justDidLockdown = false;
+		yield break;
+	}
+
+	private IEnumerator EndLockdownCoroutine()
+	{
+		bool keepGoing = true;
+		do
+		{
+			yield return new WaitForSeconds(0.1f);
+			AlarmButton.lockdownTimer -= 0.1f;
+			keepGoing = false;
+			List<Agent> agentList = this.gc.agentList;
+			for (int i = 0; i < agentList.Count; i++)
+			{
+				Agent agent = agentList[i];
+				if (agent.agentName == "Cop2" && agent.investigation != 4 && agent.investigation != 0 && !agent.dead)
+				{
+					if (AlarmButton.lockdownTimer > 0f || agent.inCombatRecently)
+					{
+						keepGoing = true;
+						break;
+					}
+					agent.investigation = 6;
+				}
+			}
+		}
+		while (keepGoing && AlarmButton.lockdownTimer > 0f);
+		this.EndLockdown();
+		yield break;
+	}
+
+	public void EndLockdown()
+	{
+		if (this.gc.levelTheme == 4)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "EndLockdown");
+			}
+			for (int i = 0; i < this.gc.lockdownWallList.Count; i++)
+			{
+				LockdownWall lockdownWall = this.gc.lockdownWallList[i];
+				lockdownWall.SetWallDownAnim();
+			}
+		}
+	}
+
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
@@ -239,6 +367,7 @@ public class AlarmButton : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
+			this.DoLockdown();
 		}
 		base.DestroyMe(damagerObject);
 	}

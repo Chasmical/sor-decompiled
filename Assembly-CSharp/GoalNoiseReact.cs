@@ -135,6 +135,10 @@ public class GoalNoiseReact : Goal
 					flag4 = true;
 				}
 			}
+			if (this.gc.lockdown && this.gc.tileInfo.DifferentLockdownZones(tileData3, this.agent.curTileData))
+			{
+				flag4 = true;
+			}
 			bool flag9 = false;
 			if (tileData3.owner > 0 && tileData3.owner == this.agent.ownerID && tileData3.chunkID == this.agent.startingChunk && this.noise.type != "WindowHelper")
 			{

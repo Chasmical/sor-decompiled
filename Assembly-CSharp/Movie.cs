@@ -1,10 +1,12 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.Video;
 
 public class Movie : MonoBehaviour
 {
 	private GameController gc;
+
+	public VideoPlayer videoPlayer;
 
 	public MovieTexture myMovie;
 
@@ -13,17 +15,10 @@ public class Movie : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		base.GetComponent<RawImage>().texture = this.myMovie;
-		this.myAudio = base.GetComponent<AudioSource>();
-		if (this.myMovie != null)
+		this.videoPlayer = base.GetComponent<VideoPlayer>();
+		if (this.gc.levelType != "Attract")
 		{
-			this.myAudio.clip = this.myMovie.audioClip;
-			this.myMovie.loop = true;
-		}
-		if (!this.gc.sessionDataBig.passedAttract)
-		{
-			Time.captureFramerate = 30;
-			QualitySettings.vSyncCount = 0;
+			base.gameObject.SetActive(false);
 		}
 	}
 

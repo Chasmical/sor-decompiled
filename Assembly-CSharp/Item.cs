@@ -179,6 +179,7 @@ public class Item : PlayfieldObject
 	protected override void Awake()
 	{
 		base.Awake();
+		this.isItem = true;
 		this.itemImage = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.itemImageReal = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.itemImageRealTransform = this.itemImageReal.GetComponent<Transform>();

@@ -735,7 +735,6 @@ public class AudioHandler : MonoBehaviour
 		}
 		if (!this.readInFiles)
 		{
-			this.demoAllMusic = true;
 			if (this.gc.demoMode)
 			{
 				if (!this.demoAllMusic)

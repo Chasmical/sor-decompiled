@@ -62,11 +62,19 @@ public class ProTip : MonoBehaviour
 
 	private void Start()
 	{
-		this.SetProTipLevelStart();
+		base.StartCoroutine(this.SetProTipLevelStart());
 	}
 
-	public void SetProTipLevelStart()
+	public IEnumerator SetProTipLevelStart()
 	{
+		if (this.gc.sessionDataBig.fanTranslationsOn && this.proTips.Count == 0)
+		{
+			while (!NameDB.gotFanTranslations)
+			{
+				yield return null;
+			}
+			yield return null;
+		}
 		this.protipOnScreen = true;
 		if (this.proTips.Count == 0 && !this.gc.sessionDataBig.finishedEarlyProTips && !this.gc.debugMode)
 		{
@@ -116,6 +124,7 @@ public class ProTip : MonoBehaviour
 		{
 			this.SetupEscText();
 		}
+		yield break;
 	}
 
 	public void ClearProTip()

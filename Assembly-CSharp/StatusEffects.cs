@@ -1216,7 +1216,7 @@ public class StatusEffects : MonoBehaviour
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			Agent agent = this.gc.playerAgentList[i];
-			if (agent.localPlayer && agent.interactionHelper.go.activeSelf)
+			if (agent.localPlayer && agent.interactionHelper.go.activeSelf && agent.interactionHelper.isActiveAndEnabled)
 			{
 				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 			}
@@ -1250,11 +1250,15 @@ public class StatusEffects : MonoBehaviour
 			this.agent.lightReal.gameObject.SetActive(true);
 		}
 		this.agent.Networkdead = false;
+		this.agent.objectSprite.SetRenderer("Off");
+		this.agent.objectSprite.RefreshRenderer();
+		this.agent.agentHitboxScript.mustRefresh = true;
+		this.agent.agentHitboxScript.UpdateAnim();
 		base.StartCoroutine(this.UpdateAnim());
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			Agent agent = this.gc.playerAgentList[i];
-			if (agent.localPlayer)
+			if (agent.localPlayer && agent.interactionHelper.isActiveAndEnabled)
 			{
 				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 			}
@@ -1480,7 +1484,7 @@ public class StatusEffects : MonoBehaviour
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			Agent agent = this.gc.playerAgentList[i];
-			if (agent.localPlayer)
+			if (agent.localPlayer && agent.interactionHelper.isActiveAndEnabled)
 			{
 				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 			}
@@ -2538,7 +2542,7 @@ public class StatusEffects : MonoBehaviour
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			Agent agent2 = this.gc.playerAgentList[i];
-			if (agent2.localPlayer)
+			if (agent2.localPlayer && agent2.interactionHelper.isActiveAndEnabled)
 			{
 				agent2.interactionHelper.StartCoroutine(agent2.interactionHelper.RefreshMe());
 			}
@@ -4938,7 +4942,13 @@ public class StatusEffects : MonoBehaviour
 						" - ",
 						relationship.relType,
 						" - ",
-						agent.employer
+						agent.employer,
+						" - ",
+						relationship.checkedLOS,
+						" - ",
+						relationship.hasLOS,
+						" - ",
+						relationship.hasLOS360
 					}));
 					if (this.agent.localPlayer)
 					{

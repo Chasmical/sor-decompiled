@@ -46,7 +46,7 @@ public class ExitPoint : ObjectReal
 		{
 			if (this.gc.quests.floorComplete || this.gc.debugMode || this.gc.debugControls || this.gc.challenges.Contains("Sandbox"))
 			{
-				if (((!this.gc.freeVersion && ((!this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 9) || (this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 12))) || (this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6)) && !this.gc.menuGUI.endedGame && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+				if (((!this.gc.freeVersion && ((!this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 13))) || (this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6)) && !this.gc.menuGUI.endedGame && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
 				{
 					if (this.gc.serverPlayer)
 					{

@@ -239,6 +239,30 @@ public class SpawnerFloor : Spawner
 					num5 = 1104;
 					floorMaterialType = floorMaterialType.CleanTilesRaised;
 					break;
+				case "SmallTiles":
+					num5 = 1164;
+					floorMaterialType = floorMaterialType.SmallTiles;
+					break;
+				case "ElectronicPlates":
+					num5 = 1184;
+					floorMaterialType = floorMaterialType.ElectronicPlates;
+					break;
+				case "SolidPlates":
+					num5 = 1204;
+					floorMaterialType = floorMaterialType.SolidPlates;
+					break;
+				case "Facility":
+					num5 = 1224;
+					floorMaterialType = floorMaterialType.Facility;
+					break;
+				case "MetalPlates":
+					num5 = 1244;
+					floorMaterialType = floorMaterialType.MetalPlates;
+					break;
+				case "Muted":
+					num5 = 1264;
+					floorMaterialType = floorMaterialType.Muted;
+					break;
 				case "Hole":
 					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 					{
@@ -296,7 +320,7 @@ public class SpawnerFloor : Spawner
 					this.tileInfo.tileArray[num, num2].arenaFloor = true;
 					break;
 				}
-				IL_0B29:
+				IL_0BF5:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (this.ownedByID != 55)
@@ -326,7 +350,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0B29;
+				goto IL_0BF5;
 			}
 		}
 		this.spawned = true;
@@ -361,26 +385,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_0F27;
+							goto IL_0FF3;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_0F27;
+							goto IL_0FF3;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_0F27;
+							goto IL_0FF3;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_0F27;
+							goto IL_0FF3;
 						}
 					}
 					text2 = "S";
-					IL_0F27:
+					IL_0FF3:
 					if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))

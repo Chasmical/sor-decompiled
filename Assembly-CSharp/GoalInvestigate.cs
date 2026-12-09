@@ -64,8 +64,15 @@ public class GoalInvestigate : Goal
 				this.agent.investigation = 2;
 				this.searchPosition = this.agent.tr.position;
 			}
+			if (this.gc.lockdown && this.agent.investigation == 1 && this.gc.tileInfo.DifferentLockdownZones(this.gc.tileInfo.GetTileData(this.agent.finalDestPosition), this.agent.curTileData))
+			{
+				this.brain.TerminateSubgoalType(this, "PathTo");
+				this.brain.RemoveSubgoalType(this, "PathTo");
+				this.agent.investigation = 2;
+				this.searchPosition = this.agent.tr.position;
+			}
 		}
-		if (this.agent.investigation == 2 && Vector2.Distance(this.agent.tr.position, this.searchPosition) <= 0.64f && this.numSearches > 0)
+		if (this.agent.investigation == 2 && (Vector2.Distance(this.agent.tr.position, this.searchPosition) <= 0.64f || this.searchPosition == Vector3.zero) && this.numSearches > 0)
 		{
 			Vector3 vector = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 			GoalPathTo goalPathTo = new GoalPathTo();
@@ -78,8 +85,13 @@ public class GoalInvestigate : Goal
 			this.numSearches--;
 			this.onSearch = true;
 		}
-		else if ((this.agent.investigation == 2 && this.numSearches == 0) || this.agent.investigation == 5)
+		else if ((this.agent.investigation == 2 && this.numSearches == 0) || this.agent.investigation == 5 || this.agent.investigation == 6)
 		{
+			if (this.agent.investigation == 6)
+			{
+				this.brain.TerminateSubgoalType(this, "PathTo");
+				this.brain.RemoveSubgoalType(this, "PathTo");
+			}
 			this.agent.investigation = 3;
 			GoalPathTo goalPathTo2 = new GoalPathTo();
 			goalPathTo2.pathToPosition = this.agent.startingPosition;
@@ -94,6 +106,7 @@ public class GoalInvestigate : Goal
 			goalPathTo3.pathToPosition = this.agent.startingPosition;
 			this.brain.AddSubgoal(this, goalPathTo3);
 		}
+		TileData tileData = this.gc.tileInfo.GetTileData(this.searchPosition);
 		if (this.agent.investigation == 3 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) <= 0.64f)
 		{
 			this.agent.investigation = 4;

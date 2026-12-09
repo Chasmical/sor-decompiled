@@ -525,13 +525,17 @@ public class CameraScript : MonoBehaviour
 					rectTransform4.gameObject.layer = 17;
 				}
 				this.gc.playerAgent.targetImage.spr.gameObject.layer = 14;
+				this.gc.playerAgent.targetImageThrow.spr.gameObject.layer = 14;
 				this.gc.playerAgent2.targetImage.spr.gameObject.layer = 15;
+				this.gc.playerAgent2.targetImageThrow.spr.gameObject.layer = 15;
 				if (this.gc.fourPlayerMode)
 				{
 					this.gc.playerAgent3.targetImage.spr.gameObject.layer = 16;
+					this.gc.playerAgent3.targetImageThrow.spr.gameObject.layer = 16;
 					if (!this.gc.sessionDataBig.threePlayer)
 					{
 						this.gc.playerAgent4.targetImage.spr.gameObject.layer = 17;
+						this.gc.playerAgent4.targetImageThrow.spr.gameObject.layer = 17;
 					}
 				}
 			}
@@ -1099,15 +1103,23 @@ public class CameraScript : MonoBehaviour
 			}
 			else if (this.gc.fourPlayerMode && this.playerAgent.worldSpaceGUI.openedObjectButtons)
 			{
-				if (this.playerAgent.isPlayer == 1 || this.playerAgent.isPlayer == 3)
+				if (base.name != "Camera")
 				{
-					num3 = -1.5f;
-					num4 = -1.5f;
+					if (this.playerAgent.isPlayer == 1 || this.playerAgent.isPlayer == 3)
+					{
+						num3 = -1.5f;
+						num4 = -1.5f;
+					}
+					else
+					{
+						num3 = 1.5f;
+						num4 = -1.5f;
+					}
 				}
 				else
 				{
-					num3 = 1.5f;
-					num4 = -1.5f;
+					num3 = 0f;
+					num4 = 0f;
 				}
 				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x + num3, this.cameraHelperMovement.transform.position.y + num4, this.cameraHelperMovement.transform.position.z);
 			}
@@ -1874,25 +1886,16 @@ public class CameraScript : MonoBehaviour
 		{
 			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), 0.1f * Time.deltaTime * 60f);
 		}
-		else if (this.playerAgent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown)
+		else
 		{
 			float num28 = num25;
+			Vector3 vector2 = this.playerAgent.target.tr.position;
 			if (num28 == 0f)
 			{
 				num28 = 0.025f;
-			}
-			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), num28 * Time.deltaTime * 60f);
-		}
-		else
-		{
-			float num29 = num25;
-			Vector3 vector2 = this.playerAgent.target.tr.position;
-			if (num29 == 0f)
-			{
-				num29 = 0.025f;
 				vector2 = this.playerAgent.tr.position;
 			}
-			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(vector2.x + this.playerAgent.rb.velocity.x / num26, vector2.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), num29 * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(vector2.x + this.playerAgent.rb.velocity.x / num26, vector2.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), num28 * Time.deltaTime * 60f);
 		}
 		if (this.bumping)
 		{

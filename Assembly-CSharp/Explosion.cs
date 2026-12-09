@@ -396,64 +396,57 @@ public class Explosion : PlayfieldObject
 		{
 			return true;
 		}
-		float num = 360f;
 		Vector2 vector = otherGameObject.transform.position - this.explosionHelperTr.position;
-		float num2 = Vector2.Angle(vector, this.explosionHelperTr.right);
-		if (this.explosionType == "EMP" && otherGameObject.name.Contains("Door"))
+		float num = Vector2.Angle(vector, this.explosionHelperTr.right);
+		RaycastHit2D[] array;
+		if (this.damage > 0)
 		{
-			return true;
+			array = Physics2D.RaycastAll(this.explosionHelperTr.position, vector.normalized, 13.44f, this.myLayerMask);
 		}
-		if (num2 < num * 0.5f)
+		else
 		{
-			RaycastHit2D[] array;
-			if (this.damage > 0)
+			array = Physics2D.RaycastAll(this.explosionHelperTr.position, vector.normalized, 13.44f, this.myLayerMaskOther);
+		}
+		float num2 = 1000000f;
+		foreach (RaycastHit2D raycastHit2D in array)
+		{
+			bool flag = false;
+			if (this.explosionType == "Huge" && raycastHit2D.collider.name.Contains("Steel"))
 			{
-				array = Physics2D.RaycastAll(this.explosionHelperTr.position, vector.normalized, 13.44f, this.myLayerMask);
+				flag = true;
 			}
-			else
+			if (raycastHit2D.collider.CompareTag("Wall") && ((raycastHit2D.collider.name.Contains("Steel") && !flag) || this.damage == 0) && Vector2.Distance(this.explosionHelperTr.position, raycastHit2D.collider.transform.position) < num2)
 			{
-				array = Physics2D.RaycastAll(this.explosionHelperTr.position, vector.normalized, 13.44f, this.myLayerMaskOther);
+				num2 = Vector2.Distance(this.explosionHelperTr.position, raycastHit2D.collider.transform.position);
 			}
-			float num3 = 1000000f;
-			foreach (RaycastHit2D raycastHit2D in array)
+			if (raycastHit2D.collider.CompareTag("ObjectReal"))
 			{
-				bool flag = false;
-				if (this.explosionType == "Huge" && raycastHit2D.collider.name.Contains("Steel"))
+				ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
+				bool flag2 = false;
+				if (component.objectName == "Window")
 				{
-					flag = true;
-				}
-				if (raycastHit2D.collider.CompareTag("Wall") && ((raycastHit2D.collider.name.Contains("Steel") && !flag) || this.damage == 0) && Vector2.Distance(this.explosionHelperTr.position, raycastHit2D.collider.transform.position) < num3)
-				{
-					num3 = Vector2.Distance(this.explosionHelperTr.position, raycastHit2D.collider.transform.position);
-				}
-				if (raycastHit2D.collider.CompareTag("ObjectReal") && this.damage == 0)
-				{
-					ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
-					bool flag2 = false;
-					if (component.objectName == "Window")
-					{
-						Window window = (Window)component;
-						if (!window.hitWindowOnce)
-						{
-							flag2 = true;
-						}
-					}
-					if (component.objectName == "Door")
+					Window window = (Window)component;
+					if (!window.hitWindowOnce)
 					{
 						flag2 = true;
 					}
-					if (flag2 && Vector2.Distance(this.explosionHelperTr.position, raycastHit2D.collider.transform.position) < num3)
-					{
-						num3 = raycastHit2D.distance;
-					}
+				}
+				if (component.objectName == "Door")
+				{
+					Door door = (Door)component;
+					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous";
+				}
+				if (component.objectName == "LockdownWall")
+				{
+					flag2 = true;
+				}
+				if (flag2 && Vector2.Distance(this.explosionHelperTr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = raycastHit2D.distance;
 				}
 			}
-			if (Vector2.Distance(otherGameObject.transform.position, this.explosionHelperTr.position) < num3)
-			{
-				return true;
-			}
 		}
-		return false;
+		return Vector2.Distance(otherGameObject.transform.position, this.explosionHelperTr.position) < num2;
 	}
 
 	public void FakeHit(GameObject hitObject)

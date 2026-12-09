@@ -74,7 +74,7 @@ public class GoalWanderFar : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.agent.pathing == 2)
+		if (this.agent.pathing == 2 || this.gc.justDidLockdown)
 		{
 			this.brain.RemoveAllSubgoals(this);
 			Vector3 vector = Vector3.zero;

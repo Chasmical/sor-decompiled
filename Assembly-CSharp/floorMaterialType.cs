@@ -47,5 +47,11 @@ public enum floorMaterialType
 	DirtyTiles,
 	DanceFloorRaised,
 	CleanTilesRaised,
-	ArenaFloor
+	ArenaFloor,
+	SmallTiles,
+	ElectronicPlates,
+	SolidPlates,
+	MetalPlates,
+	Muted,
+	Facility
 }

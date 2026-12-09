@@ -1131,7 +1131,7 @@ public class Movement : MonoBehaviour
 		}
 		Vector2 vector = otherPos - this.tr.position;
 		float num2 = Vector2.Angle(vector, this.tr.right);
-		if (num2 < num * 0.5f || originalAgent != null)
+		if (num2 < num * 0.5f || num == 360f || originalAgent != null)
 		{
 			int num3 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
 			float num4 = 1000000f;
@@ -1203,7 +1203,7 @@ public class Movement : MonoBehaviour
 		}
 		Vector2 vector = playfieldObject.tr.position - this.tr.position;
 		float num2 = Vector2.Angle(vector, this.tr.right);
-		if (num2 < num * 0.5f)
+		if (num2 < num * 0.5f || num == 360f)
 		{
 			int num3;
 			if (!includeItemsCanPass)

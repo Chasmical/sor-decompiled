@@ -1161,7 +1161,7 @@ public class Door : ObjectReal
 			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
 				Agent agent = this.gc.playerAgentList[k];
-				if (agent.localPlayer)
+				if (agent.localPlayer && agent.interactionHelper.gameObject.activeSelf)
 				{
 					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 				}
@@ -1236,7 +1236,7 @@ public class Door : ObjectReal
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				Agent agent = this.gc.playerAgentList[i];
-				if (agent.localPlayer)
+				if (agent.localPlayer && agent.interactionHelper.gameObject.activeSelf)
 				{
 					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 				}
@@ -1376,7 +1376,7 @@ public class Door : ObjectReal
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					Agent agent2 = this.gc.playerAgentList[j];
-					if (agent2.localPlayer)
+					if (agent2.localPlayer && agent2.interactionHelper.gameObject.activeSelf)
 					{
 						agent2.interactionHelper.StartCoroutine(agent2.interactionHelper.RefreshMe());
 					}
@@ -1444,7 +1444,7 @@ public class Door : ObjectReal
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				Agent agent = this.gc.playerAgentList[i];
-				if (agent.localPlayer)
+				if (agent.localPlayer && agent.interactionHelper.gameObject.activeSelf)
 				{
 					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 				}

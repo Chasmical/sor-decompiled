@@ -2911,6 +2911,8 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.mainGUI.toolbar.SetActive(false);
 							this.gc.nonClickableGUI.HideGUI();
+							this.gc.versionText2.gameObject.SetActive(false);
+							this.gc.dailyRunText.gameObject.SetActive(false);
 							if (this.gc.coopMode || this.gc.fourPlayerMode)
 							{
 								this.gc.mainGUI2.toolbar.SetActive(false);
@@ -2928,6 +2930,8 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.mainGUI.toolbar.SetActive(true);
 							this.gc.nonClickableGUI.ShowGUI();
+							this.gc.versionText2.gameObject.SetActive(true);
+							this.gc.dailyRunText.gameObject.SetActive(true);
 							if (this.gc.coopMode || this.gc.fourPlayerMode)
 							{
 								this.gc.mainGUI2.toolbar.SetActive(true);
@@ -2947,7 +2951,7 @@ public class PlayerControl : MonoBehaviour
 						this.gc.loadLevel.NextLevel();
 					}
 				}
-				if (Time.timeScale == 0f && this.pressedSpecialAbilityTime[j] > 0f)
+				if (Time.timeScale == 0f && this.gc.freezeFrame == -1f && !this.gc.justEndedFreezeFrame && this.pressedSpecialAbilityTime[j] > 0f)
 				{
 					this.pressedSpecialAbilityTime[j] = 0f;
 					this.player[j].statusEffects.ReleasedSpecialAbility();

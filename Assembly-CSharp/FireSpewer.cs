@@ -145,11 +145,11 @@ public class FireSpewer : ObjectReal
 			Vector2 zero = Vector2.zero;
 			if (this.direction == "E")
 			{
-				zero = new Vector2(this.originalPosition.x + (float)num2 * 0.64f, this.originalPosition.y);
+				zero = new Vector2(this.originalPosition.x + (float)num2 * 0.64f + 0.08f, this.originalPosition.y);
 			}
 			else if (this.direction == "W")
 			{
-				zero = new Vector2(this.originalPosition.x - (float)num2 * 0.64f, this.originalPosition.y);
+				zero = new Vector2(this.originalPosition.x - (float)num2 * 0.64f - 0.08f, this.originalPosition.y);
 			}
 			else if (this.direction == "N")
 			{

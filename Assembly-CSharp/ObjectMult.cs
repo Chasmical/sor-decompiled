@@ -213,7 +213,7 @@ public class ObjectMult : NetworkBehaviour
 
 	public bool waitingForClientCharacterSelection;
 
-	private bool pauseEndLevelCountdowns;
+	public List<Agent> pauseEndLevelCountdowns = new List<Agent>();
 
 	public string firstCharacter;
 
@@ -624,6 +624,10 @@ public class ObjectMult : NetworkBehaviour
 	private static int kRpcRpcSetGangMugging;
 
 	private static int kRpcRpcSetGangMuggingOff;
+
+	private static int kRpcRpcSetCopBotAccosting;
+
+	private static int kRpcRpcSetCopBotAccostingOff;
 
 	private static int kCmdCmdSpawnNoise;
 
@@ -4054,7 +4058,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
-	public void DropItem(InvItem invItem, int amountToDrop, bool actionsAfterDrop)
+	public void DropItem(InvItem invItem, int amountToDrop, bool actionsAfterDrop, Vector2 teleportingItemLocation)
 	{
 		string[] array = new string[10];
 		int[] array2 = new int[10];
@@ -4079,18 +4083,18 @@ public class ObjectMult : NetworkBehaviour
 		}
 		int num4 = invItem.invItemCount - amountToDrop;
 		Debug.Log(string.Concat(new object[] { "CmdDropItem (Client): ", invItem.itemNetID, " - ", invItem.invItemName, " - ", amountToDrop, " - ", num4 }));
-		this.CallCmdDropItem(amountToDrop, num4, actionsAfterDrop, invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector);
+		this.CallCmdDropItem(amountToDrop, num4, actionsAfterDrop, invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector, teleportingItemLocation);
 	}
 
 	[Command]
-	public void CmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	public void CmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, Vector2 teleportingItemLocation)
 	{
 		InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
 		Debug.Log("CmdDropItem");
 		if (amountToDrop == 0)
 		{
 			this.DestroyItem(itemNetID);
-			Item item = this.agent.inventory.DropItem(invItem, actionsAfterDrop);
+			Item item = this.agent.inventory.DropItem(invItem, actionsAfterDrop, teleportingItemLocation);
 			Debug.Log(string.Concat(new object[] { "Item: ", itemNetID, " - ", item.itemName }));
 		}
 		else
@@ -4099,7 +4103,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.DestroyItem(itemNetID);
 			}
-			Item item = this.agent.inventory.DropItemAmount(invItem, amountToDrop, actionsAfterDrop);
+			Item item = this.agent.inventory.DropItemAmount(invItem, amountToDrop, actionsAfterDrop, teleportingItemLocation);
 			Debug.Log(string.Concat(new object[] { "Item: ", itemNetID, " - ", item.itemName, " - ", amountToDrop }));
 		}
 	}
@@ -4644,6 +4648,10 @@ public class ObjectMult : NetworkBehaviour
 				component.SetJustHitByAgent(component2);
 				component.justHitByAgent2 = component2;
 				component.lastHitByAgent = component2;
+				if (damagerObjectName == "Melee" && component2.zombified && component.isPlayer == 0)
+				{
+					component.zombieWhenDead = true;
+				}
 			}
 			component.statusEffects.ChangeHealth((float)healthNum, null, this.agent.objectNetID, (float)finalHealthNum, damagerObjectName, extraVar);
 		}
@@ -5438,7 +5446,7 @@ public class ObjectMult : NetworkBehaviour
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			Agent agent = this.gc.playerAgentList[i];
-			if (agent.localPlayer)
+			if (agent.localPlayer && agent.interactionHelper.isActiveAndEnabled)
 			{
 				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 			}
@@ -5727,7 +5735,7 @@ public class ObjectMult : NetworkBehaviour
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				Agent agent = this.gc.playerAgentList[i];
-				if (agent.localPlayer)
+				if (agent.localPlayer && agent.interactionHelper.isActiveAndEnabled)
 				{
 					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 				}
@@ -6019,7 +6027,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "DiedPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6041,7 +6049,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "DiedOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6059,7 +6067,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "DiedSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6077,7 +6085,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "KnockedOutAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6099,7 +6107,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "KnockedOutPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6121,7 +6129,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "KnockedOutOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6139,7 +6147,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "KnockedOutSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6157,10 +6165,10 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "Suicided":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
-			goto IL_1D09;
+			goto IL_1D33;
 		case "RevivedAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6178,7 +6186,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "AcceptedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6192,7 +6200,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage2, "Interface"),
 				"\"</color>"
 			});
-			goto IL_1D09;
+			goto IL_1D33;
 		case "CompletedQuest":
 			if (this.gc.multiplayerMode && myMessage3 == "Nugget")
 			{
@@ -6242,7 +6250,7 @@ public class ObjectMult : NetworkBehaviour
 					text2 = string.Concat(new object[] { text3, " (", myMessage4, ")" });
 				}
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "FailedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6254,14 +6262,14 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage3, "Interface"),
 				"</color>"
 			});
-			goto IL_1D09;
+			goto IL_1D33;
 		case "AllQuestsComplete":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
 			if (this.agent != this.gc.playerAgent)
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "JoinedGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6277,7 +6285,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "LeftGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6298,7 +6306,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				}
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "SelectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6331,7 +6339,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "DeselectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6355,7 +6363,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				base.StartCoroutine(this.ExceedCheckLate());
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "WantsToGo":
 			text2 = string.Concat(new string[]
 			{
@@ -6410,7 +6418,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "NeedsMoreTime":
 			text2 = string.Concat(new string[]
 			{
@@ -6426,7 +6434,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "FinishedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6442,7 +6450,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "LevelUp":
 			text2 = string.Concat(new string[]
 			{
@@ -6460,7 +6468,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "ReadyForNextLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6476,7 +6484,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "ChoseTrait":
 			text2 = string.Concat(new string[]
 			{
@@ -6496,8 +6504,8 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = false;
-			goto IL_1D09;
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(this.agent);
+			goto IL_1D33;
 		case "KickedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -6520,7 +6528,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "KickedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -6537,7 +6545,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "ChangedPVPMode":
 			text2 = string.Concat(new string[]
 			{
@@ -6558,7 +6566,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.pvp = true;
 				}
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "AddedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6579,7 +6587,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "RemovedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6600,7 +6608,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1D09;
+			goto IL_1D33;
 		case "ClearedAllChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -6616,7 +6624,7 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.sessionDataBig.challenges = this.gc.challenges;
 			this.gc.SetDailyRunText();
 			this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
-			goto IL_1D09;
+			goto IL_1D33;
 		case "WaitingForTwitchVoteDisasters":
 			text2 = string.Concat(new string[]
 			{
@@ -6628,8 +6636,8 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName("MultMsg_WaitingForTwitchVoteDisasters", "Interface"),
 				"</color>"
 			});
-			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = true;
-			goto IL_1D09;
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
+			goto IL_1D33;
 		case "WaitingForTwitchVoteTraits":
 			text2 = string.Concat(new string[]
 			{
@@ -6641,8 +6649,8 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName("MultMsg_WaitingForTwitchVoteTraits", "Interface"),
 				"</color>"
 			});
-			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = true;
-			goto IL_1D09;
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
+			goto IL_1D33;
 		case "ChoseDisaster":
 			text2 = string.Concat(new string[]
 			{
@@ -6660,11 +6668,11 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = false;
-			goto IL_1D09;
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(this.agent);
+			goto IL_1D33;
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
-		IL_1D09:
+		IL_1D33:
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
 
@@ -7168,6 +7176,46 @@ public class ObjectMult : NetworkBehaviour
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				this.gc.playerAgentList[i].gangMugging = 0;
+			}
+		}
+	}
+
+	public void SetCopBotAccosting()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			this.CallRpcSetCopBotAccosting();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetCopBotAccosting()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].copBotAccosting = this.agent.agentID;
+			}
+		}
+	}
+
+	public void SetCopBotAccostingOff()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			this.CallRpcSetCopBotAccostingOff();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetCopBotAccostingOff()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].copBotAccosting = 0;
 			}
 		}
 	}
@@ -8614,13 +8662,13 @@ public class ObjectMult : NetworkBehaviour
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout2", "Interface"));
 			yield return new WaitForSeconds(15f);
 		}
-		while (this.pauseEndLevelCountdowns)
+		while (this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Count > 0)
 		{
 			yield return null;
 		}
 		this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout3", "Interface"));
 		yield return new WaitForSeconds(15f);
-		while (this.pauseEndLevelCountdowns)
+		while (this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Count > 0)
 		{
 			yield return null;
 		}
@@ -8647,7 +8695,7 @@ public class ObjectMult : NetworkBehaviour
 			if (fiveMoreSeconds)
 			{
 				yield return new WaitForSeconds(5f);
-				while (this.pauseEndLevelCountdowns)
+				while (this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Count > 0)
 				{
 					yield return null;
 				}
@@ -11427,7 +11475,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdDropItem called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdDropItem((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdDropItem((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdSpillItem(NetworkBehaviour obj, NetworkReader reader)
@@ -13737,7 +13785,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdTakeItemFromPlayerFail");
 	}
 
-	public void CallCmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	public void CallCmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, Vector2 teleportingItemLocation)
 	{
 		if (!NetworkClient.active)
 		{
@@ -13746,7 +13794,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdDropItem(amountToDrop, amountAfterDrop, actionsAfterDrop, itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			this.CmdDropItem(amountToDrop, amountAfterDrop, actionsAfterDrop, itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector, teleportingItemLocation);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -13772,6 +13820,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(identifiedContents);
 		networkWriter.WritePackedUInt32((uint)specificChunk);
 		networkWriter.WritePackedUInt32((uint)specificSector);
+		networkWriter.Write(teleportingItemLocation);
 		base.SendCommandInternal(networkWriter, 0, "CmdDropItem");
 	}
 
@@ -16320,6 +16369,26 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcSetGangMuggingOff();
 	}
 
+	protected static void InvokeRpcRpcSetCopBotAccosting(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetCopBotAccosting called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetCopBotAccosting();
+	}
+
+	protected static void InvokeRpcRpcSetCopBotAccostingOff(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetCopBotAccostingOff called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetCopBotAccostingOff();
+	}
+
 	protected static void InvokeRpcRpcPlayObjectAnim(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -18228,6 +18297,36 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcSetGangMuggingOff");
 	}
 
+	public void CallRpcSetCopBotAccosting()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetCopBotAccosting called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetCopBotAccosting);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetCopBotAccosting");
+	}
+
+	public void CallRpcSetCopBotAccostingOff()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetCopBotAccostingOff called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetCopBotAccostingOff);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetCopBotAccostingOff");
+	}
+
 	public void CallRpcPlayObjectAnim(NetworkInstanceId objectID, int animNum)
 	{
 		if (!NetworkServer.active)
@@ -19650,6 +19749,10 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetGangMugging, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetGangMugging));
 		ObjectMult.kRpcRpcSetGangMuggingOff = 868804965;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetGangMuggingOff, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetGangMuggingOff));
+		ObjectMult.kRpcRpcSetCopBotAccosting = -304917613;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetCopBotAccosting, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetCopBotAccosting));
+		ObjectMult.kRpcRpcSetCopBotAccostingOff = 55301340;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetCopBotAccostingOff, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetCopBotAccostingOff));
 		ObjectMult.kRpcRpcPlayObjectAnim = 77911785;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayObjectAnim, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayObjectAnim));
 		ObjectMult.kRpcRpcAgentFlash = -474435312;

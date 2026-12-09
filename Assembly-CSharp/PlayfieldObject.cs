@@ -296,6 +296,12 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public Item playfieldObjectItem;
 
+	public bool isAgent;
+
+	public bool isItem;
+
+	public bool isObjectReal;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -2122,6 +2128,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (component3.isPlayer != 0)
 				{
 					this.gc.playerAgentList.Remove(component3);
+					this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(component3);
 				}
 				this.gc.minimap.SetPlayerMarkerInactive(component3.playerColor);
 				this.gc.minimapBig.SetPlayerMarkerInactive(component3.playerColor);
@@ -3259,7 +3266,10 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hackingToolUsed = false;
 		if (this.interactingAgent != null)
 		{
-			this.interactingAgent.StartCoroutine(this.interactingAgent.interactionHelper.RefreshMe());
+			if (this.interactingAgent.interactionHelper.isActiveAndEnabled)
+			{
+				this.interactingAgent.StartCoroutine(this.interactingAgent.interactionHelper.RefreshMe());
+			}
 			if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && !dontSend)
 			{
 				Debug.Log("CmdStopInteract " + this);

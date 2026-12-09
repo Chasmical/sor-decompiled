@@ -370,7 +370,7 @@ public class Minimap : MonoBehaviour
 					Color black = Color.black;
 					this.texture.SetPixel(i, j, black);
 				}
-				else if (this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.Bars || this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.BarbedWire)
+				else if (this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.Bars || this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.BarbedWire || this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.LockdownWall)
 				{
 					Color color = this.waterColor;
 					this.texture.SetPixel(i, j, color);

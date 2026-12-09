@@ -7,5 +7,6 @@ public enum wallSideType
 	Top,
 	Bars,
 	Door,
-	Window
+	Window,
+	LockdownWall
 }

@@ -12,5 +12,6 @@ public enum wallMaterialType
 	DoorOpen,
 	Window,
 	Bars,
-	BarbedWire
+	BarbedWire,
+	LockdownWall
 }

@@ -60,7 +60,7 @@ public class GoalWander : Goal
 			this.agent.SetRunBackToPosition(false);
 			this.agent.goBackToPosition = false;
 		}
-		if (this.agent.pathing == 2)
+		if (this.agent.pathing == 2 || this.gc.justDidLockdown)
 		{
 			this.brain.RemoveAllSubgoals(this);
 		}

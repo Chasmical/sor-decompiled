@@ -512,7 +512,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.multLANLevelSetting = "NewGame";
 		this.gc.sessionDataBig.multInternetLevelSetting = "NewGame";
 		this.gc.sessionDataBig.multHostPort = "7777";
-		this.gc.sessionDataBig.multIPAddress = "192.168.0.2";
+		this.gc.sessionDataBig.multIPAddress = Network.player.ipAddress;
 		this.gc.sessionDataBig.multClientPort = "7777";
 		this.gc.sessionDataBig.multGameTitle = string.Empty;
 		this.gc.sessionDataBig.multPassword = string.Empty;
@@ -611,7 +611,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.multLANLevelSetting = "NewGame";
 			settingsSaveData.multInternetLevelSetting = "NewGame";
 			settingsSaveData.multHostPort = "7777";
-			settingsSaveData.multIPAddress = "192.168.0.2";
+			settingsSaveData.multIPAddress = Network.player.ipAddress;
 			settingsSaveData.multClientPort = "7777";
 			settingsSaveData.multGameTitle = string.Empty;
 			settingsSaveData.multPassword = string.Empty;

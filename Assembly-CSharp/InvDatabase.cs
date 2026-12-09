@@ -308,6 +308,10 @@ public class InvDatabase : MonoBehaviour
 			{
 			}
 		}
+		else if (base.CompareTag("Agent") && this.gc.debugControls && this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.AddItem("ItemTeleporter", 1);
+		}
 	}
 
 	public void CreateInventory()
@@ -1947,10 +1951,15 @@ public class InvDatabase : MonoBehaviour
 
 	public Item DropItem(InvItem item)
 	{
-		return this.DropItem(item, false);
+		return this.DropItem(item, false, Vector2.zero);
 	}
 
 	public Item DropItem(InvItem item, bool actionsAfterDrop)
+	{
+		return this.DropItem(item, actionsAfterDrop, Vector2.zero);
+	}
+
+	public Item DropItem(InvItem item, bool actionsAfterDrop, Vector2 teleportingItemLocation)
 	{
 		Debug.Log("DropItem: " + item.invItemName);
 		if (item.equipped && item.isWeapon)
@@ -1972,17 +1981,27 @@ public class InvDatabase : MonoBehaviour
 		Item item2 = null;
 		if (this.gc.serverPlayer)
 		{
-			Vector3 vector = new Vector3(this.tr.position.x + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
-			item2 = this.gc.spawnerMain.SpawnItem(vector, item, actionsAfterDrop);
+			Vector2 vector = this.tr.position;
+			if (teleportingItemLocation != Vector2.zero)
+			{
+				vector = teleportingItemLocation;
+			}
+			Vector3 vector2 = new Vector3(vector.x + global::UnityEngine.Random.Range(0f, 0.08f), vector.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop);
 			item2.owner = base.GetComponent<Agent>();
 			if (!actionsAfterDrop)
 			{
 				item2.SetCantPickUp(false);
 			}
+			if (teleportingItemLocation != Vector2.zero)
+			{
+				base.StartCoroutine(this.PlaySpawnSoundLate(item2));
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", vector2, 0f);
+			}
 		}
 		else
 		{
-			this.agent.objectMult.DropItem(item, 0, actionsAfterDrop);
+			this.agent.objectMult.DropItem(item, 0, actionsAfterDrop, teleportingItemLocation);
 		}
 		item.autoSortToolbarSlot = -1;
 		this.DestroyItem(item, false, true);
@@ -1991,25 +2010,52 @@ public class InvDatabase : MonoBehaviour
 		{
 			item2.owner.mainGUI.invInterface.justPressedAttackOnInterface = true;
 		}
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && teleportingItemLocation == Vector2.zero)
 		{
 			this.gc.audioHandler.Play(this.agent, "DropItem");
+		}
+		if (this.agent.copBotAccosting != -1 && teleportingItemLocation == Vector2.zero)
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				if (this.gc.agentList[i].agentID == this.agent.copBotAccosting)
+				{
+					this.gc.agentList[i].agentSecurityBeams.DroppedItem(item, this.agent);
+				}
+			}
 		}
 		return item2;
 	}
 
+	private IEnumerator PlaySpawnSoundLate(Item newItem)
+	{
+		yield return null;
+		this.gc.audioHandler.Play(newItem, "Spawn");
+		yield break;
+	}
+
 	public Item DropItemAmount(InvItem item, int amount)
 	{
-		return this.DropItemAmount(item, amount, false);
+		return this.DropItemAmount(item, amount, false, Vector2.zero);
 	}
 
 	public Item DropItemAmount(InvItem item, int amount, bool actionsAfterDrop)
 	{
+		return this.DropItemAmount(item, amount, actionsAfterDrop, Vector2.zero);
+	}
+
+	public Item DropItemAmount(InvItem item, int amount, bool actionsAfterDrop, Vector2 teleportingItemLocation)
+	{
 		Item item2 = null;
 		if (this.gc.serverPlayer)
 		{
-			Vector3 vector = new Vector3(this.tr.position.x + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
-			item2 = this.gc.spawnerMain.SpawnItem(vector, item, actionsAfterDrop);
+			Vector2 vector = this.tr.position;
+			if (teleportingItemLocation != Vector2.zero)
+			{
+				vector = teleportingItemLocation;
+			}
+			Vector3 vector2 = new Vector3(vector.x + global::UnityEngine.Random.Range(0f, 0.08f), vector.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop);
 			item2.owner = base.GetComponent<Agent>();
 			if (!actionsAfterDrop)
 			{
@@ -2027,14 +2073,14 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			this.agent.objectMult.DropItem(item, amount, actionsAfterDrop);
+			this.agent.objectMult.DropItem(item, amount, actionsAfterDrop, teleportingItemLocation);
 		}
 		this.SubtractFromItemCount(item, amount);
 		if (this.gc.serverPlayer && item2.owner != null && item2.owner.isPlayer > 0 && item2.owner.localPlayer)
 		{
 			item2.owner.mainGUI.invInterface.justPressedAttackOnInterface = true;
 		}
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && teleportingItemLocation == Vector2.zero)
 		{
 			this.gc.audioHandler.Play(this.agent, "DropItem");
 		}
@@ -2053,7 +2099,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			this.agent.objectMult.DropItem(item, 0, false);
+			this.agent.objectMult.DropItem(item, 0, false, Vector2.zero);
 		}
 		item.autoSortToolbarSlot = -1;
 		if (this.gc.serverPlayer && item2.owner != null && item2.owner.isPlayer > 0 && item2.owner.localPlayer)
@@ -3934,6 +3980,34 @@ public class InvDatabase : MonoBehaviour
 		}
 	}
 
+	public bool HasDrugsAndAlcohol()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].Categories.Contains("Drugs") || this.InvItemList[i].Categories.Contains("Alcohol"))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public void TeleportDrugsAlcohol()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].Categories.Contains("Drugs") || this.InvItemList[i].Categories.Contains("Alcohol"))
+			{
+				this.DropItem(this.InvItemList[i], false, this.FindTeleportItemLocation());
+			}
+		}
+	}
+
+	public Vector2 FindTeleportItemLocation()
+	{
+		return new Vector2(50f, 50f);
+	}
+
 	public InvItem FindItemWithCount(string itemName, int itemCount)
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
@@ -4175,7 +4249,7 @@ public class InvDatabase : MonoBehaviour
 					if (flag2)
 					{
 						flag = true;
-						if (this.agent.isPlayer > 0 && InvSlot.autoSort && !this.agent.worldSpaceGUI.openedUseOn)
+						if (this.agent != null && this.agent.isPlayer > 0 && InvSlot.autoSort && !this.agent.worldSpaceGUI.openedUseOn)
 						{
 							base.StartCoroutine(this.EquipItemAnim(this.InvItemList[i]));
 						}

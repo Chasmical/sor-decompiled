@@ -108,7 +108,7 @@ public class GasVent : ObjectReal
 					if (this.gc.agentList[l].startingChunk == this.startingChunk)
 					{
 						this.gc.agentList[l].inventory.startingHeadPiece = "GasMask";
-						this.gc.agentList[l].inventory.AddStartingHeadPiece("GasMask");
+						this.gc.agentList[l].inventory.AddStartingHeadPiece2("GasMask");
 					}
 				}
 			}

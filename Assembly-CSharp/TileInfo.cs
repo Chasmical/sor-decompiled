@@ -112,6 +112,8 @@ public class TileInfo : MonoBehaviour
 
 	public int lakeWTile;
 
+	public List<int> lockdownZones = new List<int>();
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -2600,6 +2602,11 @@ public class TileInfo : MonoBehaviour
 		}
 	}
 
+	public bool DifferentLockdownZones(TileData tileData1, TileData tileData2)
+	{
+		return tileData1.lockdownZone != tileData2.lockdownZone && this.gc.lockdown;
+	}
+
 	public bool SafeToWalk(Agent myAgent, Vector3 myPos)
 	{
 		TileData tileData = this.GetTileData(myPos);
@@ -2621,6 +2628,10 @@ public class TileInfo : MonoBehaviour
 			flag = false;
 		}
 		else if (tileData.owner > 0 && tileData.owner == myAgent.ownerID && tileData.chunkID != myAgent.startingChunk)
+		{
+			flag = false;
+		}
+		else if (this.DifferentLockdownZones(tileData, myAgent.curTileData))
 		{
 			flag = false;
 		}
@@ -2652,6 +2663,10 @@ public class TileInfo : MonoBehaviour
 			flag = false;
 		}
 		else if (tileData.prison > 0 && tileData.prison == myAgent.prisoner && tileData.chunkID != myAgent.startingChunk && !tileData.prisonOpened)
+		{
+			flag = false;
+		}
+		else if (this.DifferentLockdownZones(tileData, myAgent.curTileData))
 		{
 			flag = false;
 		}
@@ -2747,6 +2762,10 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
 			{
 				flag = true;
 			}
@@ -3030,6 +3049,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
+			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
+			{
+				flag = true;
+			}
 			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
 			{
 				flag = true;
@@ -3136,6 +3159,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag4 = true;
 			}
+			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
+			{
+				flag4 = true;
+			}
 			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
 			{
 				flag4 = true;
@@ -3209,6 +3236,10 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.prison > 0)
+			{
+				flag = true;
+			}
+			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
 			{
 				flag = true;
 			}
@@ -3303,6 +3334,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
+			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
+			{
+				flag = true;
+			}
 			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
 			{
 				flag = true;
@@ -3383,6 +3418,10 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
 			{
 				flag = true;
 			}
@@ -4000,6 +4039,324 @@ public class TileInfo : MonoBehaviour
 		for (int i = 0; i < 160; i++)
 		{
 			this.tilemapFloors3.SetTile(i, verticalNum, 0, 669);
+		}
+		this.tilemapFloors3.Build();
+		yield break;
+	}
+
+	public void PlaceLockdownWalls()
+	{
+		List<int> list = new List<int>();
+		list.Add(79);
+		list.Add(80);
+		list.Add(63);
+		list.Add(64);
+		list.Add(95);
+		list.Add(96);
+		list.Add(47);
+		list.Add(48);
+		list.Add(111);
+		list.Add(112);
+		list.Add(31);
+		list.Add(32);
+		list.Add(127);
+		list.Add(128);
+		list.Add(15);
+		list.Add(16);
+		list.Add(143);
+		list.Add(144);
+		List<int> list2 = new List<int>();
+		list2.Add(79);
+		list2.Add(80);
+		list2.Add(63);
+		list2.Add(64);
+		list2.Add(95);
+		list2.Add(96);
+		list2.Add(47);
+		list2.Add(48);
+		list2.Add(111);
+		list2.Add(112);
+		list2.Add(31);
+		list2.Add(32);
+		list2.Add(127);
+		list2.Add(128);
+		list2.Add(15);
+		list2.Add(16);
+		list2.Add(143);
+		list2.Add(144);
+		List<int> list3 = new List<int>();
+		List<int> list4 = new List<int>();
+		list3.Add(0);
+		list3.Add(159);
+		list4.Add(0);
+		list4.Add(159);
+		for (int i = 0; i < list.Count; i++)
+		{
+			int num = list[i];
+			int num2 = global::UnityEngine.Random.Range(i, list.Count);
+			list[i] = list[num2];
+			list[num2] = num;
+		}
+		for (int j = 0; j < list2.Count; j++)
+		{
+			int num3 = list2[j];
+			int num4 = global::UnityEngine.Random.Range(j, list2.Count);
+			list2[j] = list2[num4];
+			list2[num4] = num3;
+		}
+		int num5 = 4;
+		int num6 = 0;
+		for (int k = 0; k < num5; k++)
+		{
+			int num7 = 0;
+			bool flag = true;
+			foreach (int num8 in list)
+			{
+				flag = true;
+				int num9 = 0;
+				for (int l = 0; l < 160; l++)
+				{
+					TileData tileData = this.tileArray[l, num8];
+					if (tileData.wallMaterial != wallMaterialType.None && tileData.wallMaterial != wallMaterialType.Border && tileData.wallMaterial != wallMaterialType.LockdownWall)
+					{
+						flag = false;
+						Debug.LogError(string.Concat(new object[]
+						{
+							"NO: ",
+							num8,
+							" - ",
+							(float)num8 * 0.64f,
+							" - ",
+							tileData.wallMaterial
+						}));
+						break;
+					}
+					if (tileData.wallMaterial == wallMaterialType.Border)
+					{
+						num9++;
+					}
+				}
+				if (num9 >= 158)
+				{
+					flag = false;
+				}
+				if (flag)
+				{
+					num7 = num8;
+					Debug.LogError(string.Concat(new object[]
+					{
+						"CANPROCEED: ",
+						num8,
+						" - ",
+						(float)num8 * 0.64f
+					}));
+					break;
+				}
+			}
+			if (num7 == 0 || num7 == 159)
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				num6++;
+				list.Remove(num7);
+				list.Remove(num7 + 1);
+				list.Remove(num7 - 1);
+				list.Remove(num7 + 15);
+				list.Remove(num7 + 16);
+				list.Remove(num7 + 17);
+				list.Remove(num7 - 15);
+				list.Remove(num7 - 16);
+				list.Remove(num7 - 17);
+				int num10 = 0;
+				for (int m = 16; m < 144; m++)
+				{
+					TileData tileData2 = this.tileArray[m, num7];
+					TileData tileData3 = this.tileArray[m, num7 + 1];
+					TileData tileData4 = this.tileArray[m, num7 - 1];
+					if (tileData2.wallMaterial != wallMaterialType.Border && tileData3.wallMaterial != wallMaterialType.Border && tileData4.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial == wallMaterialType.None && tileData3.wallMaterial == wallMaterialType.None && tileData4.wallMaterial == wallMaterialType.None && (tileData2.floorMaterial == floorMaterialType.None || tileData2.floorMaterial == floorMaterialType.CityParkFloor) && tileData2.floorMaterial3 == floorMaterialType.None && tileData2.floorMaterial4 == floorMaterialType.None)
+					{
+						int num11 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+						this.tilemapWalls.ClearTile(m, num7, 0);
+						this.tileArray[m, num7].wallMaterialOffset = 0;
+						this.tileArray[m, num7].wallMaterialOffsetTop = 0;
+						this.tileArray[m, num7].wallMaterial = wallMaterialType.LockdownWall;
+						this.tileArray[m, num7].dangerousToWalk = true;
+						this.tileArray[m, num7 + 1].dangerousToWalk = true;
+						this.tileArray[m, num7 - 1].dangerousToWalk = true;
+						this.tileArray[m, num7].lockdownWall = true;
+						this.tilemapOutsideE.SetTile(m, num7, 0, 669);
+						this.tilemapOutsideW.SetTile(m, num7, 0, 669);
+						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)m * 0.64f, (float)num7 * 0.64f), null, "LockdownWall");
+						objectReal.Networkdirection = "N";
+						num10++;
+					}
+				}
+				if (num10 == 0)
+				{
+					k--;
+				}
+				else
+				{
+					base.StartCoroutine(this.SetLockdownWallsLate(num7, true));
+					list3.Add(num7);
+				}
+			}
+		}
+		Debug.LogError("--------------------");
+		num5 = 4;
+		for (int n = 0; n < num5; n++)
+		{
+			int num12 = 0;
+			bool flag2 = true;
+			foreach (int num13 in list2)
+			{
+				flag2 = true;
+				int num14 = 0;
+				for (int num15 = 0; num15 < 160; num15++)
+				{
+					TileData tileData5 = this.tileArray[num13, num15];
+					if (tileData5.wallMaterial != wallMaterialType.None && tileData5.wallMaterial != wallMaterialType.Border && tileData5.wallMaterial != wallMaterialType.LockdownWall)
+					{
+						flag2 = false;
+						Debug.LogError(string.Concat(new object[]
+						{
+							"NO: ",
+							num13,
+							" - ",
+							(float)num13 * 0.64f,
+							" - ",
+							tileData5.wallMaterial
+						}));
+						break;
+					}
+					if (tileData5.wallMaterial == wallMaterialType.Border)
+					{
+						num14++;
+					}
+				}
+				if (num14 >= 158)
+				{
+					flag2 = false;
+				}
+				if (flag2)
+				{
+					num12 = num13;
+					Debug.LogError(string.Concat(new object[]
+					{
+						"CANPROCEED: ",
+						num13,
+						" - ",
+						(float)num13 * 0.64f
+					}));
+					break;
+				}
+			}
+			if (num12 == 0 || num12 == 159)
+			{
+				flag2 = false;
+			}
+			if (flag2)
+			{
+				list2.Remove(num12);
+				list2.Remove(num12 + 1);
+				list2.Remove(num12 - 1);
+				list2.Remove(num12 + 15);
+				list2.Remove(num12 + 16);
+				list2.Remove(num12 + 17);
+				list2.Remove(num12 - 15);
+				list2.Remove(num12 - 16);
+				list2.Remove(num12 - 17);
+				int num16 = 0;
+				for (int num17 = 16; num17 < 144; num17++)
+				{
+					TileData tileData6 = this.tileArray[num12, num17];
+					TileData tileData7 = this.tileArray[num12 + 1, num17];
+					TileData tileData8 = this.tileArray[num12 - 1, num17];
+					if (tileData6.wallMaterial != wallMaterialType.Border && tileData7.wallMaterial != wallMaterialType.Border && tileData8.wallMaterial != wallMaterialType.Border && tileData6.wallMaterial == wallMaterialType.None && tileData7.wallMaterial == wallMaterialType.None && tileData8.wallMaterial == wallMaterialType.None && (tileData6.floorMaterial == floorMaterialType.None || tileData6.floorMaterial == floorMaterialType.CityParkFloor) && tileData6.floorMaterial3 == floorMaterialType.None && tileData6.floorMaterial4 == floorMaterialType.None)
+					{
+						int num18 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+						this.tilemapWalls.ClearTile(num12, num17, 0);
+						this.tileArray[num12, num17].wallMaterialOffset = 0;
+						this.tileArray[num12, num17].wallMaterialOffsetTop = 0;
+						this.tileArray[num12, num17].wallMaterial = wallMaterialType.LockdownWall;
+						this.tileArray[num12, num17].dangerousToWalk = true;
+						this.tileArray[num12 + 1, num17].dangerousToWalk = true;
+						this.tileArray[num12 - 1, num17].dangerousToWalk = true;
+						this.tileArray[num12, num17].lockdownWall = true;
+						this.tilemapOutsideE.SetTile(num12, num17, 0, 669);
+						this.tilemapOutsideW.SetTile(num12, num17, 0, 669);
+						ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)num12 * 0.64f, (float)num17 * 0.64f), null, "LockdownWall");
+						objectReal2.Networkdirection = "E";
+						num16++;
+					}
+				}
+				if (num16 == 0)
+				{
+					n--;
+				}
+				else
+				{
+					base.StartCoroutine(this.SetLockdownWallsLate(num12, false));
+					list4.Add(num12);
+				}
+			}
+		}
+		list3.Sort();
+		list4.Sort();
+		for (int num19 = 0; num19 < 160; num19++)
+		{
+			for (int num20 = 0; num20 < 160; num20++)
+			{
+				int num21 = 0;
+				for (int num22 = 0; num22 < list3.Count - 1; num22++)
+				{
+					for (int num23 = 0; num23 < list4.Count - 1; num23++)
+					{
+						num21++;
+						if (num20 >= list3[num22] && num20 < list3[num22 + 1] && num19 >= list4[num23] && num19 < list4[num23 + 1])
+						{
+							this.tileArray[num19, num20].lockdownZone = num21;
+							if (!this.lockdownZones.Contains(num21))
+							{
+								this.lockdownZones.Add(num21);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private IEnumerator SetLockdownWallsLate(int lineNum, bool vertical)
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		for (int i = 16; i < 144; i++)
+		{
+			if (vertical)
+			{
+				TileData tileData = this.tileArray[i, lineNum];
+				TileData tileData2 = this.tileArray[i, lineNum + 1];
+				TileData tileData3 = this.tileArray[i, lineNum - 1];
+				if (tileData.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial != wallMaterialType.Border && tileData3.wallMaterial != wallMaterialType.Border && tileData.wallMaterial == wallMaterialType.None && tileData2.wallMaterial == wallMaterialType.None && tileData3.wallMaterial == wallMaterialType.None && (tileData.floorMaterial == floorMaterialType.None || tileData.floorMaterial == floorMaterialType.CityParkFloor) && tileData.floorMaterial3 == floorMaterialType.None && tileData.floorMaterial4 == floorMaterialType.None)
+				{
+					this.tilemapFloors3.SetTile(i, lineNum, 0, 669);
+				}
+			}
+			else
+			{
+				TileData tileData4 = this.tileArray[lineNum, i];
+				TileData tileData5 = this.tileArray[lineNum + 1, i];
+				TileData tileData6 = this.tileArray[lineNum - 1, i];
+				if (tileData4.wallMaterial != wallMaterialType.Border && tileData5.wallMaterial != wallMaterialType.Border && tileData6.wallMaterial != wallMaterialType.Border && tileData4.wallMaterial == wallMaterialType.None && tileData5.wallMaterial == wallMaterialType.None && tileData6.wallMaterial == wallMaterialType.None && (tileData4.floorMaterial == floorMaterialType.None || tileData4.floorMaterial == floorMaterialType.CityParkFloor) && tileData4.floorMaterial3 == floorMaterialType.None && tileData4.floorMaterial4 == floorMaterialType.None)
+				{
+					this.tilemapFloors3.SetTile(lineNum, i, 0, 669);
+				}
+			}
 		}
 		this.tilemapFloors3.Build();
 		yield break;

@@ -636,6 +636,11 @@ public class CharacterCreation : MonoBehaviour
 			this.bodyTypes.Add("Musician");
 			this.bodyTypes.Add("Clerk");
 		}
+		if (this.gc.level5Ready)
+		{
+			this.bodyTypes.Add("ButlerBot");
+			this.bodyTypes.Add("CopBot");
+		}
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
 		this.bodyTypes.Add("G_Bartender");
@@ -672,6 +677,11 @@ public class CharacterCreation : MonoBehaviour
 			this.bodyTypes.Add("G_Cop2");
 			this.bodyTypes.Add("G_Musician");
 			this.bodyTypes.Add("G_Clerk");
+		}
+		if (this.gc.level5Ready)
+		{
+			this.bodyTypes.Add("G_ButlerBot");
+			this.bodyTypes.Add("G_CopBot");
 		}
 		this.bodyColors.Add("White");
 		this.bodyColors.Add("Black");

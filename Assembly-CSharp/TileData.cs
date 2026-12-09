@@ -18,6 +18,8 @@ public class TileData
 
 	public bool tracks;
 
+	public bool lockdownWall;
+
 	public bool dangerousToWalk;
 
 	public bool water;
@@ -99,4 +101,6 @@ public class TileData
 	public bool spillOil;
 
 	public bool groundFire;
+
+	public int lockdownZone;
 }

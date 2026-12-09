@@ -80,6 +80,8 @@ public class Consts
 
 	public const float defaultAISpeed = 0.1f;
 
+	public const float slowAISpeed = 0.4f;
+
 	public const int dangerPrisonTime = 15;
 
 	public const int dangerMinorTime = 7;
