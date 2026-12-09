@@ -2894,7 +2894,6 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error removing from TriggerList: " + this);
 				}
 				try
 				{
@@ -3011,7 +3010,7 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			if (!this.isObjectReal)
 			{
-				goto IL_058D;
+				goto IL_057D;
 			}
 		}
 		try
@@ -3022,7 +3021,7 @@ public class PlayfieldObject : MonoBehaviour
 		catch
 		{
 		}
-		IL_058D:
+		IL_057D:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
