@@ -117,6 +117,10 @@ public class StateIndicator : MonoBehaviour
 	{
 		this.previouslyOnCamera = false;
 		this.rogueVision = false;
+		if (!this.setupStateIndicator)
+		{
+			this.canvasGroup = base.GetComponent<CanvasGroup>();
+		}
 		this.canvasGroup.alpha = 1f;
 		if (this.doTempAwake)
 		{
