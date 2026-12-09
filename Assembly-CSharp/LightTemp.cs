@@ -51,8 +51,25 @@ public class LightTemp : MonoBehaviour
 
 	public bool destroying;
 
+	private bool awoken;
+
+	private bool doTempAwake;
+
 	private void Awake()
 	{
+		if (!this.awoken)
+		{
+			this.RealAwake();
+		}
+	}
+
+	public void RealAwake()
+	{
+		if (this.awoken)
+		{
+			return;
+		}
+		this.awoken = true;
 		this.gc = GameController.gameController;
 		this.go = base.gameObject;
 		this.tr = base.transform;
@@ -71,10 +88,36 @@ public class LightTemp : MonoBehaviour
 		catch
 		{
 		}
+		if (this.animator != null)
+		{
+			this.animator.enabled = false;
+		}
+	}
+
+	public void TempAwake()
+	{
+		if (!this.gc.loadComplete)
+		{
+			this.doTempAwake = true;
+			this.go.SetActive(true);
+			base.StartCoroutine(this.TempAwake2());
+		}
+	}
+
+	private IEnumerator TempAwake2()
+	{
+		yield return null;
+		this.go.SetActive(false);
+		this.doTempAwake = false;
+		yield break;
 	}
 
 	private void OnEnable()
 	{
+		if (this.doTempAwake)
+		{
+			return;
+		}
 		this.destroying = false;
 		this.fancyLightRenderer.enabled = true;
 	}
@@ -94,6 +137,7 @@ public class LightTemp : MonoBehaviour
 	{
 		this.fakeActive = false;
 		this.destroying = true;
+		this.animator.enabled = false;
 		this.OnDisable();
 	}
 

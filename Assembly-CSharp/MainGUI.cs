@@ -1041,6 +1041,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.agent.interactionHelper.clientInteracting = false;
 			this.agent.worldSpaceGUI.HideObjectNameDisplay();
 		}
+		this.gc.mainGUI.invInterface.DirtySlots();
 	}
 
 	public void ShowCharacterSheet()

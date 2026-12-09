@@ -79,6 +79,10 @@ public class Bullet : PlayfieldObject
 
 	private RaycastHit2D[] hitsAlloc;
 
+	private bool awoken;
+
+	private bool doTempAwake;
+
 	public LayerMask myLayerMask;
 
 	public float stoppingPointDistance;
@@ -91,14 +95,26 @@ public class Bullet : PlayfieldObject
 
 	protected override void Awake()
 	{
+		if (!this.awoken)
+		{
+			this.RealAwake();
+		}
+	}
+
+	public void RealAwake()
+	{
+		if (this.awoken)
+		{
+			return;
+		}
 		base.Awake();
+		this.awoken = true;
 		this.movement = base.GetComponent<Movement>();
 		this.hitsAlloc = new RaycastHit2D[20];
 		this.dirHelper = this.tr.Find("DirHelper").transform;
 		base.NetworkobjectName = "Bullet";
 		this.playfieldObjectType = "Bullet";
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
-		base.transform.SetParent(this.gc.bulletsNest.transform);
 		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.bulletHitboxScript = this.bulletSprite.GetComponent<BulletHitbox>();
 		this.bulletCollider = this.tr.Find("BulletCollider").GetComponent<BulletCollider>();
@@ -108,13 +124,48 @@ public class Bullet : PlayfieldObject
 		{
 			base.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
-		this.bulletHitboxColliderReal.enabled = false;
-		this.bulletColliderReal.enabled = false;
+		if (this.gc.activePooling)
+		{
+			this.bulletHitboxColliderReal.enabled = false;
+			this.bulletColliderReal.enabled = false;
+		}
+		this.TempAwake();
+	}
+
+	public void TempAwake()
+	{
+		if (!this.gc.loadComplete)
+		{
+			this.doTempAwake = true;
+			this.go.SetActive(true);
+			base.StartCoroutine(this.TempAwake2());
+		}
+	}
+
+	private IEnumerator TempAwake2()
+	{
+		yield return null;
+		this.go.SetActive(false);
+		this.doTempAwake = false;
+		yield break;
 	}
 
 	private void OnEnable()
 	{
+		if (this.doTempAwake)
+		{
+			return;
+		}
+		if (!this.gc.activePooling)
+		{
+			this.bulletHitboxColliderReal.enabled = true;
+			this.bulletColliderReal.enabled = true;
+			this.bulletID = this.gc.bulletCount++;
+			this.gc.bulletDic.Add(this.bulletID, this);
+			this.gc.bulletList.Add(this);
+		}
 		this.bulletHitboxScript.objectList.Clear();
+		this.tr.SetParent(this.gc.bulletsNest.transform);
 		this.agent = null;
 		this.bulletNetID = -1;
 		this.belongsToUID = 0;
@@ -146,6 +197,10 @@ public class Bullet : PlayfieldObject
 
 	private void OnDisable()
 	{
+		if (this.doTempAwake)
+		{
+			return;
+		}
 	}
 
 	private void Start()
@@ -877,9 +932,12 @@ public class Bullet : PlayfieldObject
 			return;
 		}
 		this.destroying = true;
-		this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
-		this.bulletHitboxColliderReal.enabled = false;
-		this.bulletColliderReal.enabled = false;
+		if (this.gc.activePooling)
+		{
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+			this.bulletHitboxColliderReal.enabled = false;
+			this.bulletColliderReal.enabled = false;
+		}
 		if (this.bulletType == "Rocket" && !this.exploding)
 		{
 			bool flag = true;
@@ -989,7 +1047,7 @@ public class Bullet : PlayfieldObject
 
 	private void FixedUpdate()
 	{
-		if (!this.fakeActive)
+		if (!this.fakeActive && this.gc.activePooling)
 		{
 			return;
 		}
@@ -1003,13 +1061,19 @@ public class Bullet : PlayfieldObject
 		{
 			if (Vector2.Distance(this.gc.cameraContainer.transform.position, this.tr.position) > 13f && !flag)
 			{
-				this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+				if (this.gc.activePooling)
+				{
+					this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+				}
 				base.DestroyMe();
 			}
 		}
 		else if (Vector2.Distance(this.gc.cameraContainerS1.transform.position, this.tr.position) > 13f && Vector2.Distance(this.gc.cameraContainerS2.transform.position, this.tr.position) > 13f && !flag)
 		{
-			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+			if (this.gc.activePooling)
+			{
+				this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+			}
 			base.DestroyMe();
 		}
 	}

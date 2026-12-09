@@ -75,8 +75,59 @@ public class Noise : PlayfieldObject
 
 	private List<WindowHelper> windowHelpers = new List<WindowHelper>();
 
+	private bool awoken;
+
+	private bool doTempAwake;
+
+	protected override void Awake()
+	{
+		if (!this.awoken)
+		{
+			this.RealAwake();
+		}
+	}
+
+	public void RealAwake()
+	{
+		if (this.awoken)
+		{
+			return;
+		}
+		base.Awake();
+		this.awoken = true;
+		this.TempAwake();
+	}
+
+	public void TempAwake()
+	{
+		if (!this.gc.loadComplete)
+		{
+			this.doTempAwake = true;
+			this.go.SetActive(true);
+			base.StartCoroutine(this.TempAwake2());
+		}
+	}
+
+	private IEnumerator TempAwake2()
+	{
+		yield return null;
+		this.go.SetActive(false);
+		this.doTempAwake = false;
+		yield break;
+	}
+
 	private void OnEnable()
 	{
+		if (this.doTempAwake)
+		{
+			return;
+		}
+		if (!this.gc.activePooling)
+		{
+			this.noiseID = this.gc.noiseCount++;
+			this.gc.noiseDic.Add(this.noiseID, this);
+			this.gc.noiseList.Add(this);
+		}
 		this.timeTotal = 0f;
 		this.timeLeft = 1.1f;
 		this.initialPause = 0.1f;
@@ -318,7 +369,7 @@ public class Noise : PlayfieldObject
 				base.StartCoroutine(this.HasWindowFalse(this.windowHelperAgent));
 			}
 		}
-		base.InvokeRepeating("OwnCheck", 0.01f, 0.1f);
+		base.StartCoroutine(this.OwnCheck());
 	}
 
 	private IEnumerator HasWindowFalse(Agent myAgent)
@@ -328,73 +379,74 @@ public class Noise : PlayfieldObject
 		yield break;
 	}
 
-	public void OwnCheck()
+	public IEnumerator OwnCheck()
 	{
-		for (int i = 0; i < this.noiseCrimes.Count; i++)
+		while (!this.stopInvoke)
 		{
-			NoiseCrime noiseCrime = this.noiseCrimes[i];
-			if (noiseCrime.criminal != null && noiseCrime.criminal != this.gc.dummyAgent)
+			for (int i = 0; i < this.noiseCrimes.Count; i++)
 			{
-				if (noiseCrime.criminal2 != null && noiseCrime.criminal2 != this.gc.dummyAgent)
+				NoiseCrime noiseCrime = this.noiseCrimes[i];
+				if (noiseCrime.criminal != null && noiseCrime.criminal != this.gc.dummyAgent)
 				{
-					if ((noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal2.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2)))
+					if (noiseCrime.criminal2 != null && noiseCrime.criminal2 != this.gc.dummyAgent)
 					{
-						if (noiseCrime.strikes == 0)
+						if ((noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal2.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2)))
 						{
-							noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
-							noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal2, 5);
+							if (noiseCrime.strikes == 0)
+							{
+								noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
+								noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal2, 5);
+							}
+							else if (noiseCrime.strikes > 0)
+							{
+								noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal, noiseCrime.strikes);
+								noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal2, noiseCrime.strikes);
+							}
+							this.noiseCrimes.Remove(noiseCrime);
+							if (this.noiseCrimes.Count == 0)
+							{
+								this.stopInvoke = true;
+							}
+							break;
 						}
-						else if (noiseCrime.strikes > 0)
+					}
+					else
+					{
+						if (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal))
 						{
-							noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal, noiseCrime.strikes);
-							noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal2, noiseCrime.strikes);
+							if (noiseCrime.strikes == 0)
+							{
+								noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
+							}
+							else if (noiseCrime.strikes > 0)
+							{
+								noiseCrime.victim.relationships.AddStrikes(noiseCrime.criminal, noiseCrime.strikes);
+							}
+							this.noiseCrimes.Remove(noiseCrime);
+							if (this.noiseCrimes.Count == 0)
+							{
+								this.stopInvoke = true;
+							}
+							break;
 						}
-						this.noiseCrimes.Remove(noiseCrime);
-						if (this.noiseCrimes.Count == 0)
+						if (noiseCrime.victim.dead || noiseCrime.victim.tr == null)
 						{
-							base.CancelInvoke();
+							this.noiseCrimes.Remove(noiseCrime);
+							if (this.noiseCrimes.Count == 0)
+							{
+								this.stopInvoke = true;
+							}
 						}
-						break;
 					}
 				}
-				else
+				if (this.stopInvoke)
 				{
-					if (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal))
-					{
-						if (noiseCrime.strikes == 0)
-						{
-							noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
-						}
-						else if (noiseCrime.strikes > 0)
-						{
-							noiseCrime.victim.relationships.AddStrikes(noiseCrime.criminal, noiseCrime.strikes);
-						}
-						this.noiseCrimes.Remove(noiseCrime);
-						if (this.noiseCrimes.Count == 0)
-						{
-							base.CancelInvoke();
-						}
-						break;
-					}
-					if (noiseCrime.victim.dead || noiseCrime.victim.tr == null)
-					{
-						this.noiseCrimes.Remove(noiseCrime);
-						if (this.noiseCrimes.Count == 0)
-						{
-							base.CancelInvoke();
-						}
-					}
+					break;
 				}
 			}
-			if (this.stopInvoke)
-			{
-				break;
-			}
+			yield return new WaitForSeconds(0.1f);
 		}
-		if (this.stopInvoke)
-		{
-			base.CancelInvoke();
-		}
+		yield break;
 	}
 
 	public override void DestroyMe()

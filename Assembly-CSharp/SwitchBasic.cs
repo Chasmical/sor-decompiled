@@ -17,7 +17,6 @@ public class SwitchBasic : ObjectReal
 		this.customShadow = true;
 		this.animates = true;
 		this.pickUppable = false;
-		base.NetworkfireProof = true;
 	}
 
 	protected override void Start()

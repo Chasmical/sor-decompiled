@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Updater : MonoBehaviour
@@ -18,9 +19,10 @@ public class Updater : MonoBehaviour
 
 	public void FixedUpdateAgents()
 	{
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		List<Agent> agentList = this.gc.agentList;
+		for (int i = 0; i < agentList.Count; i++)
 		{
-			Agent agent = this.gc.agentList[i];
+			Agent agent = agentList[i];
 			if (agent.brain.active || (agent.dead && agent.deadTime < 5f && !agent.ghost))
 			{
 				agent.AgentFixedUpdate();
@@ -31,12 +33,11 @@ public class Updater : MonoBehaviour
 
 	public void FixedUpdateOther()
 	{
-		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+		List<SoundHelper> soundHelperList = this.gc.soundHelperList;
+		for (int i = 0; i < soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].fakeActive)
-			{
-				this.gc.soundHelperList[i].FixedUpdateSoundHelper();
-			}
+			SoundHelper soundHelper = soundHelperList[i];
+			soundHelperList[i].FixedUpdateSoundHelper();
 		}
 	}
 
@@ -51,9 +52,10 @@ public class Updater : MonoBehaviour
 
 	public void UpdateAgents()
 	{
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		List<Agent> agentList = this.gc.agentList;
+		for (int i = 0; i < agentList.Count; i++)
 		{
-			Agent agent = this.gc.agentList[i];
+			Agent agent = agentList[i];
 			agent.AgentOnCamera();
 			if (agent.onCamera && !agent.wasOnCamera)
 			{
@@ -150,9 +152,10 @@ public class Updater : MonoBehaviour
 
 	public void UpdateObjectReals()
 	{
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		List<ObjectReal> objectRealList = this.gc.objectRealList;
+		for (int i = 0; i < objectRealList.Count; i++)
 		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
+			ObjectReal objectReal = objectRealList[i];
 			objectReal.ObjectRealOnCamera();
 			if (objectReal.hasAnimator)
 			{
@@ -177,9 +180,10 @@ public class Updater : MonoBehaviour
 
 	public void UpdateItems()
 	{
-		for (int i = 0; i < this.gc.itemList.Count; i++)
+		List<Item> itemList = this.gc.itemList;
+		for (int i = 0; i < itemList.Count; i++)
 		{
-			Item item = this.gc.itemList[i];
+			Item item = itemList[i];
 			item.ItemOnCamera();
 			item.UpdateItem();
 			if (this.gc.multiplayerMode)
@@ -187,9 +191,10 @@ public class Updater : MonoBehaviour
 				item.objectMultPlayfield.UpdateObjectMultPlayfield();
 			}
 		}
-		for (int j = 0; j < this.gc.wreckageList.Count; j++)
+		List<Item> wreckageList = this.gc.wreckageList;
+		for (int j = 0; j < wreckageList.Count; j++)
 		{
-			Item item2 = this.gc.wreckageList[j];
+			Item item2 = wreckageList[j];
 			item2.ItemOnCamera();
 			item2.UpdateItem();
 		}
@@ -197,49 +202,42 @@ public class Updater : MonoBehaviour
 
 	public void UpdateOther()
 	{
-		for (int i = 0; i < this.gc.particleEffectsList.Count; i++)
+		List<SoundHelper> soundHelperList = this.gc.soundHelperList;
+		for (int i = 0; i < soundHelperList.Count; i++)
 		{
-			if (this.gc.particleEffectsList[i].fakeActive)
-			{
-				this.gc.particleEffectsList[i].UpdateParticleEffect();
-			}
+			SoundHelper soundHelper = soundHelperList[i];
+			soundHelper.UpdateSoundHelper();
 		}
-		for (int j = 0; j < this.gc.soundHelperList.Count; j++)
+		List<Danger> dangerList = this.gc.dangerList;
+		for (int j = 0; j < dangerList.Count; j++)
 		{
-			if (this.gc.soundHelperList[j].fakeActive)
-			{
-				this.gc.soundHelperList[j].UpdateSoundHelper();
-			}
+			Danger danger = dangerList[j];
+			danger.UpdateDanger();
 		}
-		for (int k = 0; k < this.gc.dangerList.Count; k++)
+		List<Noise> noiseList = this.gc.noiseList;
+		for (int k = 0; k < noiseList.Count; k++)
 		{
-			if (this.gc.dangerList[k].fakeActive)
-			{
-				this.gc.dangerList[k].UpdateDanger();
-			}
+			Noise noise = noiseList[k];
+			noise.UpdateNoise();
 		}
-		for (int l = 0; l < this.gc.noiseList.Count; l++)
+		List<Fire> firesList = this.gc.firesList;
+		for (int l = 0; l < firesList.Count; l++)
 		{
-			if (this.gc.noiseList[l].fakeActive)
-			{
-				this.gc.noiseList[l].UpdateNoise();
-			}
+			firesList[l].UpdateFire();
 		}
-		for (int m = 0; m < this.gc.firesList.Count; m++)
+		List<Gas> gasesList = this.gc.gasesList;
+		for (int m = 0; m < gasesList.Count; m++)
 		{
-			this.gc.firesList[m].UpdateFire();
-		}
-		for (int n = 0; n < this.gc.gasesList.Count; n++)
-		{
-			this.gc.gasesList[n].UpdateGas();
+			gasesList[m].UpdateGas();
 		}
 	}
 
 	public void UpdateInterface()
 	{
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		List<Agent> playerAgentList = this.gc.playerAgentList;
+		for (int i = 0; i < playerAgentList.Count; i++)
 		{
-			Agent agent = this.gc.playerAgentList[i];
+			Agent agent = playerAgentList[i];
 			if (agent.localPlayer)
 			{
 				agent.worldSpaceGUI.WorldSpaceGUIUpdate();
@@ -249,9 +247,10 @@ public class Updater : MonoBehaviour
 				agent.skillBar.UpdateSkillBar();
 			}
 		}
-		for (int j = 0; j < this.gc.weaponSelectImageList.Count; j++)
+		List<WeaponSelectImage> weaponSelectImageList = this.gc.weaponSelectImageList;
+		for (int j = 0; j < weaponSelectImageList.Count; j++)
 		{
-			this.gc.weaponSelectImageList[j].UpdateWeaponSelectImage();
+			weaponSelectImageList[j].UpdateWeaponSelectImage();
 		}
 		this.gc.stats.UpdateStats();
 		this.gc.fpsCounter.UpdateFPSCounter();
@@ -269,9 +268,10 @@ public class Updater : MonoBehaviour
 
 	public void LateUpdateAgents()
 	{
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		List<Agent> agentList = this.gc.agentList;
+		for (int i = 0; i < agentList.Count; i++)
 		{
-			Agent agent = this.gc.agentList[i];
+			Agent agent = agentList[i];
 			if (agent.tickEndDamage > 0)
 			{
 				agent.TickEndDamage();
@@ -299,9 +299,10 @@ public class Updater : MonoBehaviour
 
 	public void LateUpdateObjectReals()
 	{
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		List<ObjectReal> objectRealList = this.gc.objectRealList;
+		for (int i = 0; i < objectRealList.Count; i++)
 		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
+			ObjectReal objectReal = objectRealList[i];
 			objectReal.ObjectLateUpdate();
 			if (objectReal.tickEndDamage > 0)
 			{
@@ -312,20 +313,23 @@ public class Updater : MonoBehaviour
 				objectReal.objectSprite.LateUpdateObjectSprite();
 			}
 		}
-		for (int j = 0; j < this.gc.extraObjectSprites.Count; j++)
+		List<ObjectSprite> extraObjectSprites = this.gc.extraObjectSprites;
+		for (int j = 0; j < extraObjectSprites.Count; j++)
 		{
-			if (this.gc.extraObjectSprites[j].objectReal.onCamera)
+			ObjectSprite objectSprite = extraObjectSprites[j];
+			if (objectSprite.objectReal.onCamera)
 			{
-				this.gc.extraObjectSprites[j].LateUpdateObjectSprite();
+				objectSprite.LateUpdateObjectSprite();
 			}
 		}
 	}
 
 	public void LateUpdateItems()
 	{
-		for (int i = 0; i < this.gc.itemList.Count; i++)
+		List<Item> itemList = this.gc.itemList;
+		for (int i = 0; i < itemList.Count; i++)
 		{
-			Item item = this.gc.itemList[i];
+			Item item = itemList[i];
 			item.ItemLateUpdate();
 			item.movement.LateUpdateMovement();
 			if (item.onCamera)
@@ -333,9 +337,10 @@ public class Updater : MonoBehaviour
 				item.objectSprite.LateUpdateObjectSprite();
 			}
 		}
-		for (int j = 0; j < this.gc.wreckageList.Count; j++)
+		List<Item> wreckageList = this.gc.wreckageList;
+		for (int j = 0; j < wreckageList.Count; j++)
 		{
-			Item item2 = this.gc.wreckageList[j];
+			Item item2 = wreckageList[j];
 			item2.ItemLateUpdate();
 			item2.movement.LateUpdateMovement();
 			if (item2.onCamera && this.gc.serverPlayer)
@@ -347,16 +352,16 @@ public class Updater : MonoBehaviour
 
 	public void LateUpdateOther()
 	{
-		for (int i = 0; i < this.gc.bulletList.Count; i++)
+		List<Bullet> bulletList = this.gc.bulletList;
+		for (int i = 0; i < bulletList.Count; i++)
 		{
-			if (this.gc.bulletList[i].fakeActive)
-			{
-				this.gc.bulletList[i].LateUpdateBullet();
-			}
+			Bullet bullet = bulletList[i];
+			bullet.LateUpdateBullet();
 		}
-		for (int j = 0; j < this.gc.gasesList.Count; j++)
+		List<Gas> gasesList = this.gc.gasesList;
+		for (int j = 0; j < gasesList.Count; j++)
 		{
-			this.gc.gasesList[j].LateUpdateGas();
+			gasesList[j].LateUpdateGas();
 		}
 	}
 
@@ -364,9 +369,10 @@ public class Updater : MonoBehaviour
 	{
 		this.gc.audioHandler.AudioHandlerLateUpdate();
 		this.gc.mouseCursorSet.LateUpdatMouseCursorSet();
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		List<Agent> playerAgentList = this.gc.playerAgentList;
+		for (int i = 0; i < playerAgentList.Count; i++)
 		{
-			Agent agent = this.gc.playerAgentList[i];
+			Agent agent = playerAgentList[i];
 			if (agent.localPlayer)
 			{
 				agent.worldSpaceGUI.WorldSpaceGUILateUpdate();
@@ -392,9 +398,10 @@ public class Updater : MonoBehaviour
 				}
 			}
 		}
-		for (int j = 0; j < this.gc.weaponSelectImageList.Count; j++)
+		List<WeaponSelectImage> weaponSelectImageList = this.gc.weaponSelectImageList;
+		for (int j = 0; j < weaponSelectImageList.Count; j++)
 		{
-			this.gc.weaponSelectImageList[j].LateUpdateWeaponSelectImage();
+			weaponSelectImageList[j].LateUpdateWeaponSelectImage();
 		}
 	}
 }

@@ -268,7 +268,7 @@ public class Pipe : ObjectReal
 		this.FindColliderSize();
 	}
 
-	public void ChangePathing()
+	public new void ChangePathing()
 	{
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{

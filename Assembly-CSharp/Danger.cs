@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -50,8 +51,64 @@ public class Danger : MonoBehaviour
 
 	public Collider2D myCollider;
 
+	private bool awoken;
+
+	private bool doTempAwake;
+
+	private void Awake()
+	{
+		if (!this.awoken)
+		{
+			this.RealAwake();
+		}
+	}
+
+	public void RealAwake()
+	{
+		if (this.awoken)
+		{
+			return;
+		}
+		this.awoken = true;
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.go = base.gameObject;
+		this.myCollider = base.GetComponent<Collider2D>();
+		if (this.gc.activePooling)
+		{
+			this.myCollider.enabled = false;
+		}
+		this.TempAwake();
+	}
+
+	public void TempAwake()
+	{
+		if (!this.gc.loadComplete)
+		{
+			this.doTempAwake = true;
+			this.go.SetActive(true);
+			base.StartCoroutine(this.TempAwake2());
+		}
+	}
+
+	private IEnumerator TempAwake2()
+	{
+		yield return null;
+		this.go.SetActive(false);
+		this.doTempAwake = false;
+		yield break;
+	}
+
 	private void OnEnable()
 	{
+		if (this.doTempAwake)
+		{
+			return;
+		}
+		if (!this.gc.activePooling)
+		{
+			this.gc.dangerList.Add(this);
+		}
 		this.dangerType = string.Empty;
 		this.dangerTypeCode = dangerStatus.None;
 		this.noFlee = false;
@@ -78,6 +135,7 @@ public class Danger : MonoBehaviour
 	{
 		this.fakeActive = true;
 		this.gc.dangerList.Add(this);
+		this.myCollider.enabled = true;
 		this.OnEnable();
 	}
 
@@ -86,14 +144,6 @@ public class Danger : MonoBehaviour
 		this.fakeActive = false;
 		this.destroying = true;
 		this.OnDisable();
-	}
-
-	private void Awake()
-	{
-		this.gc = GameController.gameController;
-		this.tr = base.transform;
-		this.go = base.gameObject;
-		this.myCollider = base.GetComponent<Collider2D>();
 	}
 
 	private void Start()
@@ -207,6 +257,10 @@ public class Danger : MonoBehaviour
 		{
 			this.playfieldObject.danger = null;
 			this.playfieldObject.hasDanger = false;
+		}
+		if (this.gc.activePooling)
+		{
+			this.myCollider.enabled = false;
 		}
 		if (!noRecycle && !this.destroying)
 		{

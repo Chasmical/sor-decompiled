@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 
 public class SoundHelper : MonoBehaviour
@@ -49,17 +50,64 @@ public class SoundHelper : MonoBehaviour
 
 	public bool destroying;
 
+	private bool awoken;
+
+	private bool doTempAwake;
+
 	private void Awake()
 	{
+		if (!this.awoken)
+		{
+			this.RealAwake();
+		}
+	}
+
+	public void RealAwake()
+	{
+		if (this.awoken)
+		{
+			return;
+		}
+		this.awoken = true;
 		this.audioSource = base.GetComponent<AudioSource>();
 		this.go = base.gameObject;
 		this.tr = base.transform;
 		this.gc = GameController.gameController;
-		this.audioSource.enabled = false;
+		if (this.gc.activePooling)
+		{
+			this.audioSource.enabled = false;
+		}
+		this.TempAwake();
+	}
+
+	public void TempAwake()
+	{
+		if (!this.gc.loadComplete)
+		{
+			this.doTempAwake = true;
+			this.go.SetActive(true);
+			base.StartCoroutine(this.TempAwake2());
+		}
+	}
+
+	private IEnumerator TempAwake2()
+	{
+		yield return null;
+		this.go.SetActive(false);
+		this.doTempAwake = false;
+		yield break;
 	}
 
 	private void OnEnable()
 	{
+		if (this.doTempAwake)
+		{
+			return;
+		}
+		if (!this.gc.activePooling)
+		{
+			this.gc.soundHelperList.Add(this);
+		}
 		this.twoDSound = false;
 		this.noSlowdown = false;
 		this.originalPitch = 1f;

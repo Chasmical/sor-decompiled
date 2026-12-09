@@ -58,7 +58,7 @@ public class Manhole : ObjectReal
 		yield break;
 	}
 
-	public void ChangePathing()
+	public new void ChangePathing()
 	{
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{

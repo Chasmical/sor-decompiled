@@ -204,6 +204,11 @@ public class ItemHitbox : MonoBehaviour
 		}
 	}
 
+	public void TurnOffAnimator()
+	{
+		this.item.animator.enabled = false;
+	}
+
 	public void DestroyMe()
 	{
 		this.item.DestroyMe();

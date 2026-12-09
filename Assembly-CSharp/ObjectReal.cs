@@ -204,6 +204,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool collidersDontDisappear;
 
+	public bool collidersDontDisappearActiveObject;
+
 	public Agent usedQuestObject;
 
 	public Quest destroyForQuest;
@@ -1892,6 +1894,19 @@ public class ObjectReal : PlayfieldObject
 		}
 		this.onCamera = false;
 		return false;
+	}
+
+	public void ChangePathing()
+	{
+		List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+		for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
+		{
+			Agent agent = activeBrainAgentList[i];
+			if (agent.pathing == 1)
+			{
+				agent.pathfindingAI.rePath = true;
+			}
+		}
 	}
 
 	public void SetLightBrightness()

@@ -670,10 +670,6 @@ public class SecurityCam : ObjectReal
 				{
 					base.StartCoroutine(this.RemoveParticlesDelayed(this.particles[i]));
 				}
-				else if (this.particles[i].GetComponent<ParticleEffect>().fakeActive)
-				{
-					this.particles[i].Recycle();
-				}
 			}
 			this.particles.Clear();
 			this.particleSystems.Clear();
@@ -708,10 +704,6 @@ public class SecurityCam : ObjectReal
 	private IEnumerator RemoveParticlesDelayed(GameObject myParticles)
 	{
 		yield return new WaitForSeconds(1f);
-		if (myParticles.GetComponent<ParticleEffect>().fakeActive)
-		{
-			myParticles.Recycle();
-		}
 		yield break;
 	}
 

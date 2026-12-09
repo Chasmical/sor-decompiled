@@ -5404,6 +5404,7 @@ public class Agent : PlayfieldObject
 
 	public jobType GetJobCode(string jobString)
 	{
+		jobType jobType = jobType.None;
 		if (jobString != null)
 		{
 			if (!(jobString == string.Empty))
@@ -5416,30 +5417,30 @@ public class Agent : PlayfieldObject
 						{
 							if (jobString == "Attack")
 							{
-								this.jobCode = jobType.Attack;
+								jobType = jobType.Attack;
 							}
 						}
 						else
 						{
-							this.jobCode = jobType.Ruckus;
+							jobType = jobType.Ruckus;
 						}
 					}
 					else
 					{
-						this.jobCode = jobType.GoHere;
+						jobType = jobType.GoHere;
 					}
 				}
 				else
 				{
-					this.jobCode = jobType.Follow;
+					jobType = jobType.Follow;
 				}
 			}
 			else
 			{
-				this.jobCode = jobType.None;
+				jobType = jobType.None;
 			}
 		}
-		return this.jobCode;
+		return jobType;
 	}
 
 	public void Trip(Item causerObject)

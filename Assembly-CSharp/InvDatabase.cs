@@ -1208,6 +1208,7 @@ public class InvDatabase : MonoBehaviour
 
 	public bool MoveItemToToolbar(int slotNum)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		for (int i = this.playerInvSlots; i < this.playerInvSlots + this.toolbarSlots; i++)
 		{
 			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
@@ -1240,6 +1241,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void MoveItemToToolbarSlot(int slotNum, int toolbarSlotNum)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		InvItem invItem = null;
 		if (InvSlot.autoSort && this.invInterface != null)
 		{
@@ -1312,6 +1314,7 @@ public class InvDatabase : MonoBehaviour
 
 	public bool MoveItemFromToolbar(int slotNum)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		bool flag = false;
 		if (InvSlot.autoSort && this.invInterface != null)
 		{
@@ -1357,6 +1360,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void CopyAllFromOtherAgent(Agent otherAgent)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		foreach (InvItem invItem in otherAgent.inventory.InvItemList)
 		{
 			if (invItem != null && invItem.invItemName != string.Empty && invItem.invItemName != null)
@@ -1480,6 +1484,7 @@ public class InvDatabase : MonoBehaviour
 
 	public bool AddItemAtEmptySlot(InvItem item, bool showAnim, bool puttingBack, int fromClientOrServer, int itemNetID)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		bool flag = false;
 		bool flag2 = false;
 		if (item.stackable || item.stackableContents)
@@ -1992,6 +1997,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void SubtractFromItemCount(int slotNum, int amount, bool toolbarMove)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		this.InvItemList[slotNum].invItemCount = this.InvItemList[slotNum].invItemCount - amount;
 		if (this.InvItemList[slotNum].invItemCount < 1)
 		{
@@ -2024,6 +2030,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void SubtractFromItemCount(InvItem invItem, int amount, bool toolbarMove)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		invItem.invItemCount -= amount;
 		if (invItem.equipped && invItem.invItemName == "WaterPistol")
 		{
@@ -2546,6 +2553,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void DestroyItem(int slotNum, bool toolbarMove)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		InvItem invItem = this.InvItemList[slotNum];
 		if (invItem.equipped && invItem.isWeapon)
 		{
@@ -2603,6 +2611,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void DestroyItem(InvItem item, bool toolbarMove, bool droppingItem)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (item == null)
 		{
 			return;
@@ -2695,6 +2704,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void ReplaceItem(InvItem item, int slotNum)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		this.InvItemList[slotNum] = item;
 		this.InvItemList[slotNum].agent = this.agent;
 		this.InvItemList[slotNum].database = this;
@@ -2716,6 +2726,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void EquipWeapon(InvItem item, bool sfx)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (item == null)
 		{
 			item = this.fist;
@@ -2800,6 +2811,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void EquipArmor(InvItem item, bool sfx)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (item == null)
 		{
 			return;
@@ -2850,6 +2862,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void EquipArmorHead(InvItem item, bool sfx)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (item == null)
 		{
 			return;
@@ -2935,6 +2948,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void UnequipWeapon(bool sfx, bool dontUnequipMulti)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (this.agent != null)
 		{
 			bool flag = true;
@@ -3000,6 +3014,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void UnequipArmor(bool sfx, bool dontUnequipMulti)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (this.agent != null)
 		{
 			InvItem invItem = null;
@@ -3094,6 +3109,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void UnequipArmorHead(bool sfx, bool dontUnequipMulti)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (this.agent != null)
 		{
 			InvItem invItem = null;
@@ -3815,6 +3831,7 @@ public class InvDatabase : MonoBehaviour
 
 	public InvItem AddItem(string itemName, int itemCount, List<string> contents, List<int> chunks, List<int> sectors, int slotNumber, bool notNew, bool puttingBack, int fromClientOrServer, int itemNetID, bool equipped, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, int autoSortToolbarSlot, bool itemAlreadyExists)
 	{
+		this.gc.mainGUI.invInterface.DirtySlots();
 		if (itemName == "Nugget")
 		{
 			this.gc.unlocks.AddNuggets(itemCount);

@@ -321,7 +321,7 @@ public class SawBlade : ObjectReal
 		return false;
 	}
 
-	public void ChangePathing()
+	public new void ChangePathing()
 	{
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{

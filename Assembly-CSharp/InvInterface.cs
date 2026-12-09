@@ -190,6 +190,8 @@ public class InvInterface : MonoBehaviour
 
 	private ColorBlock cb;
 
+	public bool slotsDirty;
+
 	private Vector3 mousePosition;
 
 	public float moveSpeed = 0.1f;
@@ -3256,6 +3258,22 @@ public class InvInterface : MonoBehaviour
 				}
 			}
 		}
+	}
+
+	public void DirtySlots()
+	{
+		if (!this.slotsDirty)
+		{
+			base.StartCoroutine(this.DirtySlots2());
+		}
+	}
+
+	private IEnumerator DirtySlots2()
+	{
+		this.slotsDirty = true;
+		yield return null;
+		this.slotsDirty = false;
+		yield break;
 	}
 
 	private void Update()

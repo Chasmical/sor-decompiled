@@ -102,6 +102,8 @@ public class GameController : MonoBehaviour
 
 	public int __________________;
 
+	public bool activePooling;
+
 	public MainGUI mainGUIPrefab;
 
 	public WorldSpaceGUI worldSpaceGUIPrefab;

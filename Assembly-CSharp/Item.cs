@@ -90,6 +90,10 @@ public class Item : PlayfieldObject
 
 	public tk2dSprite itemImageReal;
 
+	public tk2dSprite shadowImage;
+
+	public Renderer shadowRenderer;
+
 	public ItemHitbox itemHitbox;
 
 	public CircleCollider2D itemCollider;
@@ -188,10 +192,22 @@ public class Item : PlayfieldObject
 		this.spriteRealTr = this.spr.transform.GetChild(0).transform;
 		this.shadowTr = this.spr.transform.Find("Shadow").transform;
 		this.shadowGO = this.spr.transform.Find("Shadow").gameObject;
+		this.shadowImage = this.shadowGO.GetComponent<tk2dSprite>();
+		this.shadowRenderer = this.shadowGO.GetComponent<Renderer>();
 		this.originalShadowPos = this.shadowTr.localPosition.y;
 		this.playfieldObjectType = "Item";
 		this.objectMultItem = base.GetComponent<ObjectMultItem>();
 		this.playfieldObjectItem = this;
+		if (this.gc.activePooling)
+		{
+			this.animator.enabled = false;
+			this.itemCollider.enabled = false;
+			this.itemHitboxCollider.enabled = false;
+			this.rb.simulated = false;
+			this.rb.isKinematic = true;
+			this.objectSprite.GetComponent<Rigidbody2D>().simulated = false;
+			this.objectSprite.GetComponent<Rigidbody2D>().isKinematic = false;
+		}
 	}
 
 	public override void Interact(Agent agent)
@@ -276,15 +292,22 @@ public class Item : PlayfieldObject
 
 	private void OnEnable()
 	{
-		this.itemID = this.gc.itemCount++;
-		if (base.CompareTag("Item"))
+		if (!this.gc.activePooling)
 		{
-			this.gc.itemDic.Add(this.itemID, this);
-			this.gc.itemList.Add(this);
-		}
-		else
-		{
-			this.gc.wreckageList.Add(this);
+			this.itemID = this.gc.itemCount++;
+			if (base.CompareTag("Item"))
+			{
+				this.gc.itemDic.Add(this.itemID, this);
+				this.gc.itemList.Add(this);
+				this.itemCollider.enabled = true;
+				this.itemHitboxCollider.enabled = true;
+				this.isRealItem = true;
+				this.fakeActive = true;
+			}
+			else
+			{
+				this.gc.wreckageList.Add(this);
+			}
 		}
 		this.curPosition = this.tr.position;
 		if (this.gc.serverPlayer)
@@ -304,6 +327,14 @@ public class Item : PlayfieldObject
 			}
 			catch
 			{
+			}
+			if (!this.gc.activePooling)
+			{
+				this.itemCollider.enabled = true;
+				if (this.objectSprite.itemHitbox != null)
+				{
+					this.objectSprite.itemHitbox.enabled = true;
+				}
 			}
 			this.belongsToUID = 0;
 			this.owner = null;
@@ -337,11 +368,6 @@ public class Item : PlayfieldObject
 			base.NetworksomeoneInteracting = false;
 			this.makeObjectsHaveColliders = false;
 			this.important = false;
-			this.itemCollider.enabled = true;
-			if (this.objectSprite.itemHitbox != null)
-			{
-				this.objectSprite.itemHitbox.enabled = true;
-			}
 			this.rb.isKinematic = false;
 			this.itemHitbox.item = this;
 			this.hazardType = string.Empty;
@@ -361,14 +387,59 @@ public class Item : PlayfieldObject
 			this.hasLightTemp = false;
 			this.turnedIntoWreckage2 = false;
 		}
-		else if (this.invItem.invItemName != "Wreckage" && this.invItem.invItemName != "Giblet")
+		else if (!this.gc.activePooling)
 		{
-			this.isRealItem = true;
+			if (base.CompareTag("Item"))
+			{
+				this.isRealItem = true;
+			}
+		}
+		else if (this.gc.loadComplete || !this.gc.debugMode)
+		{
+			this.itemID = this.gc.itemCount++;
+			if (base.CompareTag("Item"))
+			{
+				this.gc.itemDic.Add(this.itemID, this);
+				this.gc.itemList.Add(this);
+				this.itemCollider.enabled = true;
+				this.itemHitboxCollider.enabled = true;
+				this.isRealItem = true;
+				this.fakeActive = true;
+			}
+			else
+			{
+				this.gc.wreckageList.Add(this);
+			}
 		}
 	}
 
 	private void OnDisable()
 	{
+	}
+
+	public override void FakeSetActive()
+	{
+		base.FakeSetActive();
+		this.itemID = this.gc.itemCount++;
+		if (base.CompareTag("Item"))
+		{
+			this.gc.itemDic.Add(this.itemID, this);
+			this.gc.itemList.Add(this);
+		}
+		else
+		{
+			this.gc.wreckageList.Add(this);
+		}
+		this.itemCollider.enabled = true;
+		this.itemHitboxCollider.enabled = true;
+		this.shadowRenderer.enabled = true;
+		this.OnEnable();
+	}
+
+	public override void FakeSetInactive()
+	{
+		base.FakeSetInactive();
+		this.OnDisable();
 	}
 
 	private void Start()
@@ -423,15 +494,17 @@ public class Item : PlayfieldObject
 				this.itemImage.transform.localPosition = Vector3.zero;
 				if (this.justSpilled && base.CompareTag("Item") && !this.underwater)
 				{
-					this.itemHitbox.GetComponent<Animator>().Play("ItemJump 1", -1, 0f);
+					this.animator.enabled = true;
+					this.animator.Play("ItemJump 1", -1, 0f);
 				}
 				else if (this.underwater)
 				{
-					this.itemHitbox.GetComponent<Animator>().Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+					this.animator.enabled = true;
+					this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
 				}
 				else
 				{
-					this.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
+					this.animator.enabled = false;
 				}
 				this.invItem.slotNum = -1;
 				if (this.dangerous && !this.invItem.dontFlash)
@@ -887,7 +960,7 @@ public class Item : PlayfieldObject
 			if (this.cantPickUp)
 			{
 				base.Networkfunctional = false;
-				this.animator.Play("ItemStop", -1, 0f);
+				this.animator.enabled = false;
 				if (this.stateIndicator != null)
 				{
 					this.stateIndicator.StateIndicatorOff();
@@ -998,12 +1071,15 @@ public class Item : PlayfieldObject
 
 	public void StopItemAudio()
 	{
-		string invItemName = this.invItem.invItemName;
-		if (invItemName != null)
+		if (this.invItem != null)
 		{
-			if (invItemName == "Boombox")
+			string invItemName = this.invItem.invItemName;
+			if (invItemName != null)
 			{
-				this.gc.audioHandler.StopOnClients(this, "Boombox");
+				if (invItemName == "Boombox")
+				{
+					this.gc.audioHandler.StopOnClients(this, "Boombox");
+				}
 			}
 		}
 	}
@@ -1273,7 +1349,7 @@ public class Item : PlayfieldObject
 	public IEnumerator DestroyMe2()
 	{
 		this.SetupDestroyStuff(true);
-		this.animator.Play("ItemStop", -1, 0f);
+		this.animator.enabled = false;
 		this.StopItemAudio();
 		if (this.stateIndicator != null)
 		{
@@ -1348,6 +1424,17 @@ public class Item : PlayfieldObject
 		this.itemImage.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
 		this.NetworkflashingRepeatedly = false;
 		this.Networkdangerous = false;
+		if (this.gc.serverPlayer)
+		{
+			this.animator.enabled = false;
+			this.shadowRenderer.enabled = false;
+			this.itemImageReal.SetSprite(this.gc.spawnerMain.objectSprites, "Clear");
+			this.objectSprite.sprH.color = Color.clear;
+			if (this.hasLightTemp)
+			{
+				this.lightTemp.RecycleMe();
+			}
+		}
 		base.DestroyMe();
 		yield break;
 	}
@@ -1484,6 +1571,7 @@ public class Item : PlayfieldObject
 			base.StartCoroutine(this.TemporarilyStopBeforeFalling(myHole));
 		}
 		this.SetupDestroyStuff(false);
+		this.animator.enabled = true;
 		this.animator.Play("ItemFall", 0, 0f);
 		if (this.cantPickUp)
 		{
@@ -1551,6 +1639,7 @@ public class Item : PlayfieldObject
 				this.NetworkclientActionsAfterDrop = true;
 				this.gc.audioHandler.Play(this, "Boombox");
 				this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
+				this.animator.enabled = true;
 				this.animator.Play("BoomboxAnim", -1, 0f);
 				if (this.gc.serverPlayer)
 				{
@@ -1743,19 +1832,21 @@ public class Item : PlayfieldObject
 		this.underwater = true;
 		if (this.wasAirborne && !comingFromSouth)
 		{
-			this.itemHitbox.GetComponent<Animator>().Play("ItemFallInWater", -1, 0f);
+			this.animator.enabled = true;
+			this.animator.Play("ItemFallInWater", -1, 0f);
 			this.shadowGO.SetActive(false);
 			this.depthMask.SetActive(true);
 		}
 		else
 		{
+			this.animator.enabled = true;
 			if (comingFromSouth)
 			{
-				this.itemHitbox.GetComponent<Animator>().Play("ItemFloat", -1, 0f);
+				this.animator.Play("ItemFloat", -1, 0f);
 			}
 			else
 			{
-				this.itemHitbox.GetComponent<Animator>().Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+				this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
 			}
 			this.shadowGO.SetActive(false);
 			this.depthMask.SetActive(true);
@@ -1784,7 +1875,7 @@ public class Item : PlayfieldObject
 	public void ExitWater()
 	{
 		this.underwater = false;
-		this.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
+		this.animator.enabled = false;
 		this.shadowGO.SetActive(true);
 		this.depthMask.SetActive(false);
 	}

@@ -115,6 +115,7 @@ public class GoalDoJob : Goal
 		}
 		else
 		{
+			Debug.Log("NO JOB " + this.agent.job);
 			this.agent.job = string.Empty;
 			this.agent.jobCode = jobType.None;
 		}

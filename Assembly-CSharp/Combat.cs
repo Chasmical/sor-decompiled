@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -175,9 +176,10 @@ public class Combat : NetworkBehaviour
 					Agent agent = null;
 					float num2 = 1000000f;
 					bool flag3 = false;
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					List<Agent> agentList = this.gc.agentList;
+					for (int i = 0; i < agentList.Count; i++)
 					{
-						Agent agent2 = this.gc.agentList[i];
+						Agent agent2 = agentList[i];
 						if (agent2.brain.active && !agent2.dead && agent2.agentID != this.agent.agentID && agent2.agentID != this.agent.opponent.agentID)
 						{
 							float num3 = Vector2.Distance(agent2.curPosLateUpdate, this.agent.curPosLateUpdate);
@@ -381,9 +383,10 @@ public class Combat : NetworkBehaviour
 			this.hasMoveAwayFromInCombatAgent = false;
 			if (opponent.isPlayer > 0 && !opponent.outOfControl)
 			{
-				for (int i = 0; i < this.gc.objectRealList.Count; i++)
+				List<ObjectReal> objectRealList = this.gc.objectRealList;
+				for (int i = 0; i < objectRealList.Count; i++)
 				{
-					ObjectReal objectReal = this.gc.objectRealList[i];
+					ObjectReal objectReal = objectRealList[i];
 					if (objectReal.objectName == "CornerCombatHelper" && (double)Vector2.Distance(objectReal.tr.position, opponent.curPosLateUpdate) < 1.28)
 					{
 						float num2 = Vector2.Distance(objectReal.tr.position, this.agent.curPosLateUpdate);
@@ -527,9 +530,10 @@ public class Combat : NetworkBehaviour
 				{
 					Danger danger = null;
 					float num3 = 1000000f;
-					for (int j = 0; j < this.agent.dangersAvoid.Count; j++)
+					List<Danger> dangersAvoid = this.agent.dangersAvoid;
+					for (int j = 0; j < dangersAvoid.Count; j++)
 					{
-						Danger danger2 = this.agent.dangersAvoid[j];
+						Danger danger2 = dangersAvoid[j];
 						if (danger2.avoidInCombat)
 						{
 							float num4 = Vector2.Distance(danger2.tr.position, this.agent.curPosLateUpdate);
@@ -558,9 +562,10 @@ public class Combat : NetworkBehaviour
 				float num6 = 1000000f;
 				bool flag4 = false;
 				bool flag5 = false;
-				for (int k = 0; k < this.gc.agentList.Count; k++)
+				List<Agent> agentList = this.gc.agentList;
+				for (int k = 0; k < agentList.Count; k++)
 				{
-					Agent agent3 = this.gc.agentList[k];
+					Agent agent3 = agentList[k];
 					if (agent3.brain.active && !agent3.dead && agent3.agentID != this.agent.agentID && agent3.agentID != opponent.agentID)
 					{
 						float num7 = Vector2.Distance(agent3.curPosLateUpdate, this.agent.curPosLateUpdate);
@@ -872,9 +877,10 @@ public class Combat : NetworkBehaviour
 					bool flag9 = false;
 					Danger danger3 = null;
 					float num12 = 1000000f;
-					for (int l = 0; l < this.agent.dangersAvoid.Count; l++)
+					List<Danger> dangersAvoid2 = this.agent.dangersAvoid;
+					for (int l = 0; l < dangersAvoid2.Count; l++)
 					{
-						Danger danger4 = this.agent.dangersAvoid[l];
+						Danger danger4 = dangersAvoid2[l];
 						if (danger4.avoidInCombat)
 						{
 							float num13 = Vector2.Distance(danger4.tr.position, this.agent.curPosLateUpdate);

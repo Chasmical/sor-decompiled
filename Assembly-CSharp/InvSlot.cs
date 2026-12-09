@@ -200,6 +200,14 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		base.StartCoroutine(this.YieldUntilMultStart());
 	}
 
+	private void OnEnable()
+	{
+		if (this.gc.loadComplete)
+		{
+			this.gc.mainGUI.invInterface.DirtySlots();
+		}
+	}
+
 	private IEnumerator YieldUntilMultStart()
 	{
 		while (!this.gc.gameEventsStarted)
@@ -2192,7 +2200,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	private void LateUpdate()
 	{
-		if (this.gc.gameEventsStarted && this.realStarted)
+		if (this.gc.gameEventsStarted && this.realStarted && (this.gc.mainGUI.invInterface.slotsDirty || this.gc.mainGUI.openedCharacterSelect))
 		{
 			this.UpdateInvSlot();
 		}

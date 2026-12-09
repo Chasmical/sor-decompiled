@@ -495,15 +495,24 @@ public class Fire : PlayfieldObject
 					this.DestroyMe();
 				}
 			}
-			else if (!this.destroying && this.hasBurningObject)
+			else if (!this.destroying)
 			{
-				if (this.burningObject.CompareTag("Agent"))
+				try
 				{
-					this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
+					if (this.hasBurningObject)
+					{
+						if (this.burningObject.CompareTag("Agent"))
+						{
+							this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
+						}
+						else
+						{
+							this.tr.position = this.burningObject.transform.position;
+						}
+					}
 				}
-				else
+				catch
 				{
-					this.tr.position = this.burningObject.transform.position;
 				}
 			}
 			if (this.timeLeft > 0f)

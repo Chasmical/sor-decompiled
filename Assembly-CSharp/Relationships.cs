@@ -1434,9 +1434,10 @@ public class Relationships : MonoBehaviour
 		if (this.agent.agentName == "Hologram" && otherAgent.isPlayer == 0)
 		{
 			bool flag = true;
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			List<Agent> playerAgentList = this.gc.playerAgentList;
+			for (int i = 0; i < playerAgentList.Count; i++)
 			{
-				string rel = otherAgent.relationships.GetRel(this.gc.playerAgentList[i]);
+				string rel = otherAgent.relationships.GetRel(playerAgentList[i]);
 				if (rel == "Aligned" || rel == "Loyal" || rel == "Submissive")
 				{
 					flag = false;
@@ -1459,18 +1460,20 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetRelInitial(otherAgent, "Aligned");
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
-			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			List<Agent> playerAgentList2 = this.gc.playerAgentList;
+			for (int j = 0; j < playerAgentList2.Count; j++)
 			{
-				string rel2 = otherAgent.relationships.GetRel(this.gc.playerAgentList[j]);
-				if ((rel2 == string.Empty || rel2 == "Neutral") && (this.GetRel(this.gc.playerAgentList[j]) == "Aligned" || this.GetRel(this.gc.playerAgentList[j]) == "Hateful"))
+				Agent agent = playerAgentList2[j];
+				string rel2 = otherAgent.relationships.GetRel(agent);
+				if ((rel2 == string.Empty || rel2 == "Neutral") && (this.GetRel(agent) == "Aligned" || this.GetRel(agent) == "Hateful"))
 				{
-					if (this.GetRel(this.gc.playerAgentList[j]) == "Aligned")
+					if (this.GetRel(agent) == "Aligned")
 					{
-						otherAgent.relationships.SetRelInitial(this.gc.playerAgentList[j], "Aligned");
+						otherAgent.relationships.SetRelInitial(agent, "Aligned");
 					}
-					if (this.GetRel(this.gc.playerAgentList[j]) == "Hateful")
+					if (this.GetRel(agent) == "Hateful")
 					{
-						otherAgent.relationships.SetRelInitial(this.gc.playerAgentList[j], "Annoyed");
+						otherAgent.relationships.SetRelInitial(agent, "Annoyed");
 					}
 				}
 			}
@@ -1813,9 +1816,10 @@ public class Relationships : MonoBehaviour
 			}
 			if (joinType == "GetSlave")
 			{
-				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				List<Agent> playerAgentList = this.gc.playerAgentList;
+				for (int j = 0; j < playerAgentList.Count; j++)
 				{
-					Agent agent2 = this.gc.playerAgentList[j];
+					Agent agent2 = playerAgentList[j];
 					if (agent2 != otherAgent)
 					{
 						this.agent.relationships.SetRel(agent2, "Neutral");
@@ -2150,11 +2154,13 @@ public class Relationships : MonoBehaviour
 				}
 				if (flag)
 				{
+					List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+					List<int> activeBrainAgentListIDs = this.gc.activeBrainAgentListIDs;
 					for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 					{
-						if (this.gc.activeBrainAgentList[i] != this.agent && Vector2.Distance(this.agent.curPosition, this.gc.activeBrainAgentList[i].curPosition) <= this.agent.LOSRange / this.gc.activeBrainAgentList[i].hardToSeeFromDistance)
+						if (this.gc.activeBrainAgentListIDs[i] != this.agent.agentID && Vector2.Distance(this.agent.curPosition, activeBrainAgentList[i].curPosition) <= this.agent.LOSRange / activeBrainAgentList[i].hardToSeeFromDistance)
 						{
-							Agent agent = this.gc.activeBrainAgentList[i];
+							Agent agent = activeBrainAgentList[i];
 							Relationship relationship2 = this.RelList2[agent.agentID];
 							relStatus relTypeCode2 = relationship2.relTypeCode;
 							if (relTypeCode2 != relStatus.Hostile && this.agent != agent && otherAgent != agent && (this.agent.slaveOwners.Count <= 0 || this.agent.rescueForQuest == null))
@@ -2197,11 +2203,13 @@ public class Relationships : MonoBehaviour
 				}
 				if (flag2)
 				{
-					for (int j = 0; j < this.gc.activeBrainAgentList.Count; j++)
+					List<Agent> activeBrainAgentList2 = this.gc.activeBrainAgentList;
+					List<int> activeBrainAgentListIDs2 = this.gc.activeBrainAgentListIDs;
+					for (int j = 0; j < activeBrainAgentList2.Count; j++)
 					{
-						if (this.gc.activeBrainAgentList[j] != this.agent && Vector2.Distance(this.agent.curPosition, this.gc.activeBrainAgentList[j].curPosition) <= this.agent.LOSRange / this.gc.activeBrainAgentList[j].hardToSeeFromDistance)
+						if (activeBrainAgentListIDs2[j] != this.agent.agentID && Vector2.Distance(this.agent.curPosition, activeBrainAgentList2[j].curPosition) <= this.agent.LOSRange / activeBrainAgentList2[j].hardToSeeFromDistance)
 						{
-							Agent agent2 = this.gc.activeBrainAgentList[j];
+							Agent agent2 = activeBrainAgentList2[j];
 							Relationship relationship4 = this.RelList2[agent2.agentID];
 							relStatus relTypeCode5 = relationship4.relTypeCode;
 							if (relTypeCode5 != relStatus.Hostile && this.agent != agent2 && otherAgent != agent2 && (agent2.slaveOwners.Count <= 0 || agent2.rescueForQuest == null))
@@ -2238,9 +2246,10 @@ public class Relationships : MonoBehaviour
 				{
 					myRelationship.didDeadBodySearch = true;
 					this.gc.spawnerMain.SpawnNoise(otherAgent.curPosition, 3f, null, null, otherAgent.killedByAgent, false, this.agent);
-					for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
+					List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+					for (int i = 0; i < activeBrainAgentList.Count; i++)
 					{
-						Agent agent = this.gc.activeBrainAgentList[i];
+						Agent agent = activeBrainAgentList[i];
 						if (agent != this.agent && agent != otherAgent && Vector2.Distance(agent.curPosition, this.agent.curPosition) < 7.4f)
 						{
 							Relationship relationship2 = agent.relationships.RelList2[this.agent.agentID];
@@ -2273,9 +2282,10 @@ public class Relationships : MonoBehaviour
 		bool flag = false;
 		if (!this.agent.ghost && !this.agent.invisible)
 		{
-			for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
+			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+			for (int i = 0; i < activeBrainAgentList.Count; i++)
 			{
-				Agent agent = this.gc.activeBrainAgentList[i];
+				Agent agent = activeBrainAgentList[i];
 				if (agent != this.agent && agent != hurtAgent)
 				{
 					relStatus relCode = agent.relationships.GetRelCode(hurtAgent);
@@ -2444,7 +2454,8 @@ public class Relationships : MonoBehaviour
 			{
 				flag = true;
 			}
-			for (int i = 0; i < this.gc.noiseList.Count; i++)
+			List<Noise> noiseList = this.gc.noiseList;
+			for (int i = 0; i < noiseList.Count; i++)
 			{
 				Noise noise = this.gc.noiseList[i];
 				if ((Vector2.Distance(this.agent.curPosition, noise.curPosition) < noise.noiseDistance || (noise.bulletMadeNoise && Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) < 10.8f) || (Vector2.Distance(this.agent.curPosition, otherAgent.curPosLateUpdate) < noise.noiseDistance && Vector2.Distance(otherAgent.curPosition, noise.curPosition) < 0.96f)) && Vector2.Distance(myPosition, noise.curPosition) < 0.512f && noise.timeTotal == 0f)
@@ -2690,7 +2701,8 @@ public class Relationships : MonoBehaviour
 						flag9 = true;
 					}
 					Vector2 vector = affectedGameObject.transform.position;
-					for (int i = 0; i < this.gc.noiseList.Count; i++)
+					List<Noise> noiseList = this.gc.noiseList;
+					for (int i = 0; i < noiseList.Count; i++)
 					{
 						Noise noise = this.gc.noiseList[i];
 						if (Vector2.Distance(this.agent.curPosition, noise.curPosition) < 7.4f && Vector2.Distance(vector, noise.curPosition) < 0.512f)
@@ -2756,7 +2768,8 @@ public class Relationships : MonoBehaviour
 						flag11 = true;
 					}
 					Vector2 vector2 = affectedGameObject.transform.position;
-					for (int j = 0; j < this.gc.noiseList.Count; j++)
+					List<Noise> noiseList2 = this.gc.noiseList;
+					for (int j = 0; j < noiseList2.Count; j++)
 					{
 						Noise noise2 = this.gc.noiseList[j];
 						if (((Vector2.Distance(this.agent.curPosition, noise2.curPosition) < noise2.noiseDistance || (noise2.bulletMadeNoise && Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) < 10.8f) || (Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) < noise2.noiseDistance && Vector2.Distance(otherAgent.curPosition, noise2.curPosition) < 0.96f)) && (Vector2.Distance(vector2, noise2.curPosition) < 0.512f || (ownCheckType == "Explosion" && noise2.volume == 3f && Vector2.Distance(vector2, noise2.curPosition) < 2.048f) || (flag6 && Vector2.Distance(vector2, noise2.curPosition) < 0.768f))) || (ownCheckType == "Security" && noise2.timeTotal == 0f))
@@ -2935,7 +2948,8 @@ public class Relationships : MonoBehaviour
 	{
 		float num = 1000000f;
 		Agent agent = null;
-		for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
+		List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+		for (int i = 0; i < activeBrainAgentList.Count; i++)
 		{
 			if (this.gc.activeBrainAgentList[i].enforcer)
 			{

@@ -312,9 +312,9 @@ public class SpawnerMain : MonoBehaviour
 		this.firePrefab.CreatePool(30);
 		this.gasPrefab.CreatePool(10);
 		this.itemPrefab.CreatePool(50);
-		this.wreckagePrefab.CreatePool(70);
+		this.wreckagePrefab.CreatePool(100);
 		this.wreckage2Prefab.CreatePool(400);
-		this.noisePrefab.CreatePool(40);
+		this.noisePrefab.CreatePool(100);
 		this.dangerPrefab.CreatePool(40);
 		this.dangerBoxColliderPrefab.CreatePool(20);
 		this.floorDecalPrefab.CreatePool(50);
@@ -367,7 +367,8 @@ public class SpawnerMain : MonoBehaviour
 		this.particleGasPrefab.CreatePool(30);
 		this.particleMeleeTrailPrefab.CreatePool(20);
 		this.particleObjectDestroyedPrefab.CreatePool(20);
-		this.particleSecurityCamBeamPrefab.CreatePool(8);
+		this.particleSecurityCamBeamPrefab.CreatePool(30);
+		this.particleSecurityCamBeam2Prefab.CreatePool(30);
 		this.particleObjectDestroyedSmokePrefab.CreatePool(20);
 		this.particleSmokePrefab.CreatePool(10);
 		this.particleSmokePuffsPrefab.CreatePool(5);
@@ -1311,7 +1312,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				this.SpawnNoise(zero, 1f, null, null, fire2.agent);
 			}
-			if (!fire2.itemFire && fire2.hasBurningObject && fire2.hasAgent)
+			if (!fire2.itemFire && fire2.burningObject != null && fire2.hasAgent)
 			{
 				fire2.StartCoroutine(fire2.DoOwnChecks());
 			}

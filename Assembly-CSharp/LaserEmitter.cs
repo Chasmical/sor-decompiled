@@ -61,7 +61,6 @@ public class LaserEmitter : ObjectReal
 		this.customShadow = true;
 		base.NetworkcantMakeFollowersAttack = true;
 		this.electronic = true;
-		base.NetworkfireProof = true;
 	}
 
 	protected override void Start()
