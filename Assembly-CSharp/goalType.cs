@@ -3,6 +3,7 @@
 public enum goalType
 {
 	None,
+	InitialGoal,
 	Battle,
 	Flee,
 	FleeDanger,

@@ -20,6 +20,8 @@ public class StatusText : MonoBehaviour
 
 	public Canvas canvas;
 
+	public bool fakeActive;
+
 	private void OnEnable()
 	{
 		this.gc = GameController.gameController;
@@ -28,11 +30,24 @@ public class StatusText : MonoBehaviour
 		this.go = base.gameObject;
 		this.animator = base.GetComponent<Animator>();
 		this.canvas = base.GetComponent<Canvas>();
+		this.animator.enabled = true;
 	}
 
 	private void OnDisable()
 	{
 		this.tr.localScale = new Vector3(1f, 1f, 1f);
+	}
+
+	public void FakeSetActive()
+	{
+		this.fakeActive = true;
+		this.OnEnable();
+	}
+
+	public void FakeSetInactive()
+	{
+		this.fakeActive = false;
+		this.OnDisable();
 	}
 
 	private void Start()
@@ -43,19 +58,29 @@ public class StatusText : MonoBehaviour
 		{
 			this.gc.SetFont(this.myText);
 		}
+		this.animator.enabled = false;
 	}
 
 	public void DestroyMe()
 	{
-		this.gc.statusTextList.Remove(this);
-		if (base.gameObject)
+		if (this.fakeActive)
 		{
-			base.gameObject.Recycle();
+			this.gc.statusTextList.Remove(this);
+			this.animator.enabled = false;
+			this.myText.text = string.Empty;
+			if (base.gameObject)
+			{
+				base.gameObject.Recycle();
+			}
 		}
 	}
 
 	private void LateUpdate()
 	{
+		if (!this.fakeActive)
+		{
+			return;
+		}
 		if (this.playfieldObject == null)
 		{
 			return;

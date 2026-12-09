@@ -33,7 +33,10 @@ public class Updater : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 		{
-			this.gc.soundHelperList[i].FixedUpdateSoundHelper();
+			if (this.gc.soundHelperList[i].fakeActive)
+			{
+				this.gc.soundHelperList[i].FixedUpdateSoundHelper();
+			}
 		}
 	}
 
@@ -71,7 +74,7 @@ public class Updater : MonoBehaviour
 				agent.agentSpriteAnimator.enabled = false;
 				agent.gun.gunAnim.enabled = false;
 				agent.gun.gunContainerAnim.enabled = false;
-				agent.melee.meleeContainerAnim.enabled = false;
+				agent.melee.meleeContainerAnim.enabled = true;
 				agent.agentHitboxScript.headAnim.enabled = false;
 				agent.agentHitboxScript.bodyAnim.enabled = false;
 				agent.agentHitboxScript.armsAnim.enabled = false;
@@ -94,7 +97,7 @@ public class Updater : MonoBehaviour
 				{
 					agent.gun.GunUpdate();
 				}
-				if (agent.isPlayer == 0)
+				if (agent.isPlayer == 0 && !agent.objectAgent)
 				{
 					agent.pathfindingAI.UpdatePathfindingAI();
 				}
@@ -184,25 +187,43 @@ public class Updater : MonoBehaviour
 				item.objectMultPlayfield.UpdateObjectMultPlayfield();
 			}
 		}
+		for (int j = 0; j < this.gc.wreckageList.Count; j++)
+		{
+			Item item2 = this.gc.wreckageList[j];
+			item2.ItemOnCamera();
+			item2.UpdateItem();
+		}
 	}
 
 	public void UpdateOther()
 	{
 		for (int i = 0; i < this.gc.particleEffectsList.Count; i++)
 		{
-			this.gc.particleEffectsList[i].UpdateParticleEffect();
+			if (this.gc.particleEffectsList[i].fakeActive)
+			{
+				this.gc.particleEffectsList[i].UpdateParticleEffect();
+			}
 		}
 		for (int j = 0; j < this.gc.soundHelperList.Count; j++)
 		{
-			this.gc.soundHelperList[j].UpdateSoundHelper();
+			if (this.gc.soundHelperList[j].fakeActive)
+			{
+				this.gc.soundHelperList[j].UpdateSoundHelper();
+			}
 		}
 		for (int k = 0; k < this.gc.dangerList.Count; k++)
 		{
-			this.gc.dangerList[k].UpdateDanger();
+			if (this.gc.dangerList[k].fakeActive)
+			{
+				this.gc.dangerList[k].UpdateDanger();
+			}
 		}
 		for (int l = 0; l < this.gc.noiseList.Count; l++)
 		{
-			this.gc.noiseList[l].UpdateNoise();
+			if (this.gc.noiseList[l].fakeActive)
+			{
+				this.gc.noiseList[l].UpdateNoise();
+			}
 		}
 		for (int m = 0; m < this.gc.firesList.Count; m++)
 		{
@@ -221,8 +242,8 @@ public class Updater : MonoBehaviour
 			Agent agent = this.gc.playerAgentList[i];
 			if (agent.localPlayer)
 			{
-				agent.mainGUI.MainGUIUpdate();
 				agent.worldSpaceGUI.WorldSpaceGUIUpdate();
+				agent.mainGUI.MainGUIUpdate();
 				agent.interactionHelper.UpdateInteractionHelper();
 				agent.healthBar.UpdateHealthBar();
 				agent.skillBar.UpdateSkillBar();
@@ -239,11 +260,11 @@ public class Updater : MonoBehaviour
 
 	private void LateUpdate()
 	{
+		this.LateUpdateInterface();
 		this.LateUpdateAgents();
 		this.LateUpdateObjectReals();
 		this.LateUpdateItems();
 		this.LateUpdateOther();
-		this.LateUpdateInterface();
 	}
 
 	public void LateUpdateAgents()
@@ -312,13 +333,26 @@ public class Updater : MonoBehaviour
 				item.objectSprite.LateUpdateObjectSprite();
 			}
 		}
+		for (int j = 0; j < this.gc.wreckageList.Count; j++)
+		{
+			Item item2 = this.gc.wreckageList[j];
+			item2.ItemLateUpdate();
+			item2.movement.LateUpdateMovement();
+			if (item2.onCamera && this.gc.serverPlayer)
+			{
+				item2.objectSprite.LateUpdateObjectSprite();
+			}
+		}
 	}
 
 	public void LateUpdateOther()
 	{
 		for (int i = 0; i < this.gc.bulletList.Count; i++)
 		{
-			this.gc.bulletList[i].LateUpdateBullet();
+			if (this.gc.bulletList[i].fakeActive)
+			{
+				this.gc.bulletList[i].LateUpdateBullet();
+			}
 		}
 		for (int j = 0; j < this.gc.gasesList.Count; j++)
 		{
@@ -335,8 +369,8 @@ public class Updater : MonoBehaviour
 			Agent agent = this.gc.playerAgentList[i];
 			if (agent.localPlayer)
 			{
-				agent.mainGUI.MainGUILateUpdate();
 				agent.worldSpaceGUI.WorldSpaceGUILateUpdate();
+				agent.mainGUI.MainGUILateUpdate();
 				if (this.gc.loadComplete)
 				{
 					agent.inventory.buffDisplay.LateUpdateBuffDisplay();

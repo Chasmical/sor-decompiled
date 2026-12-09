@@ -238,6 +238,8 @@ public class ObjectReal : PlayfieldObject
 
 	public Agent objectAgent;
 
+	public bool hasObjectAgent;
+
 	public PlayfieldObject dangerHelper;
 
 	public PlayfieldObject pathingHelper;
@@ -405,6 +407,7 @@ public class ObjectReal : PlayfieldObject
 				if (gameObject != null)
 				{
 					this.objectAgent = gameObject.GetComponent<Agent>();
+					this.hasObjectAgent = true;
 					this.objectAgent.assignedObjectReal = this;
 				}
 			}
@@ -1648,6 +1651,7 @@ public class ObjectReal : PlayfieldObject
 		if (this.gc.serverPlayer)
 		{
 			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
+			this.hasObjectAgent = true;
 		}
 		yield break;
 	}
@@ -1657,6 +1661,7 @@ public class ObjectReal : PlayfieldObject
 		if (this.gc.serverPlayer)
 		{
 			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
+			this.hasObjectAgent = true;
 		}
 		return this.objectAgent;
 	}
@@ -1668,6 +1673,7 @@ public class ObjectReal : PlayfieldObject
 			this.objectAgent.Networkdead = true;
 			this.objectAgent.statusEffects.Disappear();
 			this.objectAgent = null;
+			this.hasObjectAgent = false;
 		}
 	}
 
@@ -1810,35 +1816,76 @@ public class ObjectReal : PlayfieldObject
 			this.onCamera = false;
 			return false;
 		}
-		Vector2 vector = this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
-		if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+		if (!this.gc.coopMode || this.gc.splitScreen)
 		{
-			this.onCamera = true;
-			return true;
-		}
-		if (this.gc.coopMode || this.gc.fourPlayerMode)
-		{
-			vector = this.gc.playerAgent2.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
-			if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+			float num = 13f;
+			float num2 = 8f;
+			Vector2 vector = this.gc.playerAgent.agentCamera.curPosition;
+			if (vector.x > this.curPosition.x - num && vector.x < this.curPosition.x + num && vector.y > this.curPosition.y - num2 && vector.y < this.curPosition.y + num2)
 			{
 				this.onCamera = true;
 				return true;
 			}
-			if (this.gc.fourPlayerMode)
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
-				vector = this.gc.playerAgent3.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
-				if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+				vector = this.gc.playerAgent2.agentCamera.curPosition;
+				if (vector.x > this.curPosition.x - num && vector.x < this.curPosition.x + num && vector.y > this.curPosition.y - num2 && vector.y < this.curPosition.y + num2)
 				{
 					this.onCamera = true;
 					return true;
 				}
-				if (!this.gc.sessionDataBig.threePlayer)
+				if (this.gc.fourPlayerMode)
 				{
-					vector = this.gc.playerAgent4.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
-					if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+					vector = this.gc.playerAgent3.agentCamera.curPosition;
+					if (vector.x > this.curPosition.x - num && vector.x < this.curPosition.x + num && vector.y > this.curPosition.y - num2 && vector.y < this.curPosition.y + num2)
 					{
 						this.onCamera = true;
 						return true;
+					}
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						vector = this.gc.playerAgent4.agentCamera.curPosition;
+						if (vector.x > this.curPosition.x - num && vector.x < this.curPosition.x + num && vector.y > this.curPosition.y - num2 && vector.y < this.curPosition.y + num2)
+						{
+							this.onCamera = true;
+							return true;
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			Vector2 vector2 = this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+			if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+			{
+				this.onCamera = true;
+				return true;
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				vector2 = this.gc.playerAgent2.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+				if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+				{
+					this.onCamera = true;
+					return true;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					vector2 = this.gc.playerAgent3.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+					if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+					{
+						this.onCamera = true;
+						return true;
+					}
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						vector2 = this.gc.playerAgent4.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+						if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+						{
+							this.onCamera = true;
+							return true;
+						}
 					}
 				}
 			}

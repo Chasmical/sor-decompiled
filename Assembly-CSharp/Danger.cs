@@ -8,7 +8,11 @@ public class Danger : MonoBehaviour
 
 	public string dangerType;
 
+	public dangerStatus dangerTypeCode;
+
 	public string dangerSize;
+
+	public dangerSizeType dangerSizeCode;
 
 	public bool noFlee;
 
@@ -21,6 +25,10 @@ public class Danger : MonoBehaviour
 	public int startingChunk;
 
 	public float timer = -1f;
+
+	public bool fakeActive;
+
+	public bool destroying;
 
 	public List<GameObject> objectList = new List<GameObject>();
 
@@ -44,8 +52,8 @@ public class Danger : MonoBehaviour
 
 	private void OnEnable()
 	{
-		this.gc.dangerList.Add(this);
 		this.dangerType = string.Empty;
+		this.dangerTypeCode = dangerStatus.None;
 		this.noFlee = false;
 		this.avoidInCombat = true;
 		this.dangerHate = 0;
@@ -59,10 +67,25 @@ public class Danger : MonoBehaviour
 		this.item = null;
 		this.dangerTargets.Clear();
 		this.colliderList.Clear();
+		this.destroying = false;
 	}
 
 	private void OnDisable()
 	{
+	}
+
+	public void FakeSetActive()
+	{
+		this.fakeActive = true;
+		this.gc.dangerList.Add(this);
+		this.OnEnable();
+	}
+
+	public void FakeSetInactive()
+	{
+		this.fakeActive = false;
+		this.destroying = true;
+		this.OnDisable();
 	}
 
 	private void Awake()
@@ -131,10 +154,6 @@ public class Danger : MonoBehaviour
 		}
 	}
 
-	private void OnTriggerStay2D(Collider2D other)
-	{
-	}
-
 	private void OnTriggerExit2D(Collider2D other)
 	{
 		if (other.CompareTag("AgentSprite"))
@@ -189,7 +208,7 @@ public class Danger : MonoBehaviour
 			this.playfieldObject.danger = null;
 			this.playfieldObject.hasDanger = false;
 		}
-		if (!noRecycle)
+		if (!noRecycle && !this.destroying)
 		{
 			this.go.Recycle();
 		}

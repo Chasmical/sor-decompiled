@@ -2322,6 +2322,7 @@ public class Quests : MonoBehaviour
 				}
 				agent.relationships.JoinParty(myQuest.player);
 				agent.job = "Follow";
+				agent.jobCode = jobType.Follow;
 				agent.SetEmployer(myQuest.player);
 				agent.SetTraversable(string.Empty);
 				agent.SetFollowing(myQuest.player);
@@ -2377,6 +2378,7 @@ public class Quests : MonoBehaviour
 			}
 			agent.relationships.JoinParty(myQuest.player);
 			agent.job = "Follow";
+			agent.jobCode = jobType.Follow;
 			agent.SetEmployer(myQuest.player);
 			agent.SetTraversable(string.Empty);
 			agent.SetFollowing(myQuest.player);
@@ -2504,7 +2506,9 @@ public class Quests : MonoBehaviour
 				Agent agent = (Agent)myQuest.questTarget1;
 				agent.relationships.LeaveParty(myAgent);
 				agent.job = string.Empty;
+				agent.jobCode = jobType.None;
 				agent.jobBig = string.Empty;
+				agent.jobBigCode = jobType.None;
 				agent.SetFollowing(null);
 				agent.SetEmployer(null);
 				agent.SetTraversable(string.Empty);
@@ -3462,6 +3466,7 @@ public class Quests : MonoBehaviour
 					quest.tookRetrieveTarget = true;
 					agent.relationships.JoinParty(agent3);
 					agent.job = "Follow";
+					agent.jobCode = jobType.Follow;
 					agent.SetEmployer(agent3);
 					agent.SetTraversable(string.Empty);
 					agent.SetFollowing(agent3);
@@ -3829,7 +3834,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_2683:
+			IL_268B:
 			if (quest.questGiver != null)
 			{
 				if (quest.questEnder.dead && (!quest.questEnder.resurrect || quest.questEnder.zombified) && !quest.questEnder.teleporting)
@@ -3854,7 +3859,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_2683;
+			goto IL_268B;
 		}
 	}
 

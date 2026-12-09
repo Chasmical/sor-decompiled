@@ -16,6 +16,8 @@ public class Brain : MonoBehaviour
 	{
 		Goal goal = new Goal();
 		goal.goalName = "InitialGoal";
+		goal.goalCode = goalType.InitialGoal;
+		goal.brain = this;
 		this.Goals.Add(goal);
 	}
 

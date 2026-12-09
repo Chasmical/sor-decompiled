@@ -461,26 +461,26 @@ public class SpawnerObject : Spawner
 							{
 								if (text2 == "W")
 								{
-									zero = new Vector3(base.transform.position.x - 0.64f, base.transform.position.y, component.transform.position.z + 20f);
-									zero2 = new Vector3(base.transform.position.x - 0.14f, base.transform.position.y, component.transform.position.z + 20f);
+									zero = new Vector3(base.transform.position.x - 0.64f, base.transform.position.y, component.transform.position.z);
+									zero2 = new Vector3(base.transform.position.x - 0.14f, base.transform.position.y, component.transform.position.z);
 								}
 							}
 							else
 							{
-								zero = new Vector3(base.transform.position.x + 0.64f, base.transform.position.y, component.transform.position.z + 20f);
-								zero2 = new Vector3(base.transform.position.x + 0.14f, base.transform.position.y, component.transform.position.z + 20f);
+								zero = new Vector3(base.transform.position.x + 0.64f, base.transform.position.y, component.transform.position.z);
+								zero2 = new Vector3(base.transform.position.x + 0.14f, base.transform.position.y, component.transform.position.z);
 							}
 						}
 						else
 						{
-							zero = new Vector3(base.transform.position.x, base.transform.position.y - 0.64f, component.transform.position.z + 20f);
-							zero2 = new Vector3(base.transform.position.x, base.transform.position.y, component.transform.position.z + 20f);
+							zero = new Vector3(base.transform.position.x, base.transform.position.y - 0.64f, component.transform.position.z);
+							zero2 = new Vector3(base.transform.position.x, base.transform.position.y, component.transform.position.z);
 						}
 					}
 					else
 					{
-						zero = new Vector3(base.transform.position.x, base.transform.position.y + 0.64f, component.transform.position.z + 20f);
-						zero2 = new Vector3(base.transform.position.x, base.transform.position.y + 0.26f, component.transform.position.z + 20f);
+						zero = new Vector3(base.transform.position.x, base.transform.position.y + 0.64f, component.transform.position.z);
+						zero2 = new Vector3(base.transform.position.x, base.transform.position.y + 0.26f, component.transform.position.z);
 					}
 				}
 				component.Networkdirection = text2;

@@ -79,6 +79,8 @@ public class InvDatabase : MonoBehaviour
 
 	public Text weaponSelectText;
 
+	public bool hasPropertyDeed;
+
 	public bool filledSpecialInv;
 
 	public bool cycledWeapon;
@@ -291,6 +293,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
+				this.AddItem("ItemTeleporter", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -1616,6 +1619,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.AddToMoneyCount(item);
 		}
+		if (item.invItemName == "PropertyDeed")
+		{
+			this.hasPropertyDeed = true;
+		}
 		bool flag4 = false;
 		if (this.agent != null && this.agent.isDummy)
 		{
@@ -2431,6 +2438,7 @@ public class InvDatabase : MonoBehaviour
 				if (this.gc.serverPlayer)
 				{
 					item.itemObject = this.agent.hoistingObject;
+					item.hasItemObject = true;
 					item.mouseable = false;
 				}
 				this.agent.hoistingObject = null;
@@ -2563,6 +2571,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.agent.objectMult.NetworkhasSafeCombination = false;
 		}
+		if (invItem.invItemName == "PropertyDeed")
+		{
+			this.hasPropertyDeed = false;
+		}
 		this.InvItemList[slotNum] = new InvItem();
 		this.UpdateWeaponList();
 		if (toolbarMove && slotNum >= this.playerInvSlots && slotNum < this.playerInvSlots + this.toolbarSlots)
@@ -2622,6 +2634,10 @@ public class InvDatabase : MonoBehaviour
 		if (item.questItem && this.agent != null)
 		{
 			this.agent.objectMult.NetworkhasQuestItem = false;
+		}
+		if (item.invItemName == "PropertyDeed")
+		{
+			this.hasPropertyDeed = false;
 		}
 		int num = 0;
 		for (int i = 0; i < this.InvItemList.Count; i++)
@@ -2704,7 +2720,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			item = this.fist;
 		}
-		if ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2")))
+		if (((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer))
 		{
 			if (!item.equipped && item.invItemCount > 0)
 			{
@@ -3983,6 +3999,10 @@ public class InvDatabase : MonoBehaviour
 			invItem.agent = null;
 			this.AddToMoneyCount(invItem);
 			invItem.agent = this.agent;
+		}
+		if (itemName == "PropertyDeed")
+		{
+			this.hasPropertyDeed = true;
 		}
 		if (this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase"))
 		{

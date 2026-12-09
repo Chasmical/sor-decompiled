@@ -188,6 +188,14 @@ public class Movement : MonoBehaviour
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 90f);
 	}
 
+	public void RotateToAgent(Agent otherAgent)
+	{
+		Vector3 vector = otherAgent.curPosLateUpdate - this.agent.curPosLateUpdate;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+	}
+
 	public void RotateAwayObjectOffset(GameObject otherObject)
 	{
 		Vector3 vector = otherObject.transform.position - this.tr.position;
@@ -1245,8 +1253,8 @@ public class Movement : MonoBehaviour
 		{
 			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
-		Vector2 vector = playfieldObject.transform.position - this.tr.position;
-		int num = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+		Vector2 vector = this.tr.position;
+		int num = Physics2D.RaycastNonAlloc(vector, (playfieldObject.curPosition - vector).normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
 		float num2 = 1000000f;
 		for (int i = 0; i < num; i++)
 		{
@@ -1254,32 +1262,41 @@ public class Movement : MonoBehaviour
 			this.myCollider = raycastHit2D.collider;
 			if (this.myCollider.CompareTag(this.tagWall))
 			{
-				if (Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				float num3 = Vector2.Distance(vector, raycastHit2D.collider.transform.position);
+				if (num3 < num2)
 				{
-					num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+					num2 = num3;
 				}
 			}
 			else if (this.myCollider.CompareTag(this.tagObjectReal))
 			{
 				ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
-				if ((((component.objectName == "Door" || component.blocksView) && component.objectAgent == null) || (component.damageThreshold >= 15 && component.objectAgent == null && !component.bulletsCanPass)) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if (((component.objectName == "Door" || component.blocksView) && !component.hasObjectAgent) || (component.damageThreshold >= 15 && !component.hasObjectAgent && !component.bulletsCanPass))
 				{
-					num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+					float num4 = Vector2.Distance(vector, raycastHit2D.collider.transform.position);
+					if (num4 < num2)
+					{
+						num2 = num4;
+					}
 				}
 			}
 			else if (this.myCollider.CompareTag(this.tagDangerDetector))
 			{
 				Agent component2 = raycastHit2D.collider.transform.parent.GetComponent<Agent>();
-				if (this.agent.relationships.GetRel(component2) != "Hateful" && this.agent != component2 && !component2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2 && this.agent.DontHitAlignedCheck(component2))
+				if (this.agent.relationships.GetRelCode(component2) != relStatus.Hostile && this.agent.agentID != component2.agentID && !component2.dead)
 				{
-					num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+					float num5 = Vector2.Distance(vector, raycastHit2D.collider.transform.position);
+					if (num5 < num2 && this.agent.DontHitAlignedCheck(component2))
+					{
+						num2 = num5;
+					}
 				}
 			}
 		}
 		for (int j = 0; j < num; j++)
 		{
 			RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
-			if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num2)
+			if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(vector, raycastHit2D2.collider.transform.position) < num2)
 			{
 				return true;
 			}
@@ -1299,21 +1316,30 @@ public class Movement : MonoBehaviour
 		{
 			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
-		Vector2 vector = playfieldObject.transform.position - this.tr.position;
+		Vector2 vector = this.tr.position;
+		Vector2 vector2 = playfieldObject.curPosition - vector;
 		float num = 10f;
 		if (this.isAgent)
 		{
 			num = this.agent.LOSRange;
 		}
-		int num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, num, this.myLayerMaskGlassWall);
-		float num3 = Vector2.Distance(this.tr.position, gameObject.transform.position);
+		int num2 = Physics2D.RaycastNonAlloc(vector, vector2.normalized, this.hitsAlloc, num, this.myLayerMaskGlassWall);
+		float num3;
+		if (this.gc.multiplayerMode)
+		{
+			num3 = Vector2.Distance(vector, gameObject.transform.position);
+		}
+		else
+		{
+			num3 = Vector2.Distance(vector, playfieldObject.curPosition);
+		}
 		for (int i = 0; i < num2; i++)
 		{
 			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 			this.myCollider = raycastHit2D.collider;
-			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num3 && this.myCollider.name.Contains("Glass"))
+			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(vector, raycastHit2D.collider.transform.position) < num3 && this.myCollider.name.Contains("Glass"))
 			{
-				num3 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+				num3 = Vector2.Distance(vector, raycastHit2D.collider.transform.position);
 				return false;
 			}
 		}

@@ -8,6 +8,8 @@ public class GoalFleeDanger : Goal
 
 	public string dangerType;
 
+	public dangerStatus dangerTypeCode;
+
 	public Vector3 dangerPos;
 
 	public GoalFleeDanger()
@@ -71,6 +73,7 @@ public class GoalFleeDanger : Goal
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
 		this.dangerType = "Stop";
+		this.dangerTypeCode = dangerStatus.Stop;
 		for (int i = 0; i < this.agent.dangerRels.Count; i++)
 		{
 			DangerRel dangerRel = this.agent.dangerRels[i];

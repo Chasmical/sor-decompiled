@@ -843,6 +843,10 @@ public class AgentInteractions
 			agent.gc.sessionDataBig.fourPlayerMode = false;
 			agent.gc.sessionDataBig.threePlayer = false;
 			agent.gc.loadLevel.switchLevelMessage = "CoopMode";
+			agent.gc.sessionDataBig.newCharacter = "Hobo";
+			agent.gc.sessionDataBig.newCharacter2 = "Soldier";
+			agent.gc.sessionDataBig.newCharacter3 = "Gangbanger";
+			agent.gc.sessionDataBig.newCharacter4 = "Thief";
 			agent.gc.loadLevel.RestartGame(0);
 			return;
 		case "Start3Player":
@@ -851,6 +855,10 @@ public class AgentInteractions
 			agent.gc.sessionDataBig.fourPlayerMode = true;
 			agent.gc.sessionDataBig.threePlayer = true;
 			agent.gc.loadLevel.switchLevelMessage = "CoopMode";
+			agent.gc.sessionDataBig.newCharacter = "Hobo";
+			agent.gc.sessionDataBig.newCharacter2 = "Soldier";
+			agent.gc.sessionDataBig.newCharacter3 = "Gangbanger";
+			agent.gc.sessionDataBig.newCharacter4 = "Thief";
 			agent.gc.loadLevel.RestartGame(0);
 			return;
 		case "Start4Player":
@@ -859,6 +867,10 @@ public class AgentInteractions
 			agent.gc.sessionDataBig.fourPlayerMode = true;
 			agent.gc.sessionDataBig.threePlayer = false;
 			agent.gc.loadLevel.switchLevelMessage = "CoopMode";
+			agent.gc.sessionDataBig.newCharacter = "Hobo";
+			agent.gc.sessionDataBig.newCharacter2 = "Soldier";
+			agent.gc.sessionDataBig.newCharacter3 = "Gangbanger";
+			agent.gc.sessionDataBig.newCharacter4 = "Thief";
 			agent.gc.loadLevel.RestartGame(0);
 			return;
 		case "StartOnline":
@@ -1460,7 +1472,9 @@ public class AgentInteractions
 		if (interactingAgent.gc.serverPlayer)
 		{
 			agent.job = "Follow";
+			agent.jobCode = jobType.Follow;
 			agent.jobBig = string.Empty;
+			agent.jobBigCode = jobType.None;
 			agent.SetFollowing(interactingAgent);
 			agent.SayDialogue("FollowMeResponse");
 			agent.gc.audioHandler.Play(agent, "AgentOK");
@@ -1476,7 +1490,9 @@ public class AgentInteractions
 		if (interactingAgent.gc.serverPlayer)
 		{
 			agent.job = "GoHere";
+			agent.jobCode = jobType.GoHere;
 			agent.jobBig = "GoHere";
+			agent.jobBigCode = jobType.GoHere;
 			agent.assignedPos = goPos;
 		}
 		else
@@ -1490,6 +1506,7 @@ public class AgentInteractions
 		if (interactingAgent.gc.serverPlayer)
 		{
 			agent.job = "Ruckus";
+			agent.jobCode = jobType.Ruckus;
 			agent.assignedPos = goPos;
 		}
 		else
@@ -1513,6 +1530,7 @@ public class AgentInteractions
 				agent2 = objectReal.objectAgent;
 			}
 			agent.job = "Attack";
+			agent.jobCode = jobType.Attack;
 			agent.StartCoroutine(agent.ChangeJobBig(string.Empty));
 			agent.assignedPos = agent2.tr.position;
 			agent.assignedAgent = agent2;
@@ -1842,7 +1860,7 @@ public class AgentInteractions
 			for (int i = 0; i < agent.gc.agentList.Count; i++)
 			{
 				Agent agent2 = agent.gc.agentList[i];
-				if ((agent2.isPlayer > 0 || agent2.employer.agentID != agent.gc.dummyAgent.agentID) && agent.relationships.GetRel(agent2) != "Hateful")
+				if ((agent2.isPlayer > 0 || (agent2.employer != null && agent2.employer != agent.gc.dummyAgent)) && agent.relationships.GetRel(agent2) != "Hateful")
 				{
 					agent2.statusEffects.AddStatusEffect("AboveTheLaw");
 					if (agent2 != interactingAgent)
@@ -2083,7 +2101,9 @@ public class AgentInteractions
 		}
 		agent.relationships.LeaveParty(otherAgent);
 		agent.job = string.Empty;
+		agent.jobCode = jobType.None;
 		agent.jobBig = string.Empty;
+		agent.jobBigCode = jobType.None;
 		agent.SetFollowing(null);
 		agent.SetEmployer(null);
 		agent.SetTraversable(string.Empty);
@@ -2409,7 +2429,9 @@ public class AgentInteractions
 	public void FreeSlave(Agent agent)
 	{
 		agent.job = string.Empty;
+		agent.jobCode = jobType.None;
 		agent.jobBig = string.Empty;
+		agent.jobBigCode = jobType.None;
 		agent.SetFollowing(null);
 		agent.SetEmployer(null);
 		agent.SetTraversable(string.Empty);
@@ -2803,21 +2825,21 @@ public class AgentInteractions
 				agent.deathMethod = "Arrested";
 				agent.deathKiller = agent.gettingArrestedByAgent.agentName;
 				agent.statusEffects.ChangeHealth(-200f);
-				agent.gettingArrestedByAgent.arrestingAgent = null;
+				agent.gettingArrestedByAgent.SetArrestingAgent(null);
 				agent.SetGettingArrestedByAgent(null);
 				agent.agentHitboxScript.SetWBSprites();
 				agent.StopInteraction();
 			}
 			else
 			{
-				agent.gettingArrestedByAgent.arrestingAgent = null;
+				agent.gettingArrestedByAgent.SetArrestingAgent(null);
 				agent.SetGettingArrestedByAgent(null);
 				agent.StopInteraction();
 			}
 		}
 		else
 		{
-			agent.gettingArrestedByAgent.arrestingAgent = null;
+			agent.gettingArrestedByAgent.SetArrestingAgent(null);
 			agent.SetGettingArrestedByAgent(null);
 			agent.StopInteraction();
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "ArrestAgent");
@@ -2831,7 +2853,7 @@ public class AgentInteractions
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "CancelArrest");
 		}
 		agent.SetJustHitByAgent(agent.gettingArrestedByAgent);
-		agent.gettingArrestedByAgent.arrestingAgent = null;
+		agent.gettingArrestedByAgent.SetArrestingAgent(null);
 		agent.SetGettingArrestedByAgent(null);
 	}
 
@@ -2867,12 +2889,12 @@ public class AgentInteractions
 			invItem.ItemSetup(true);
 			agent.inventory.AddItem(invItem);
 			agent.inventory.EquipArmorHead(invItem, false);
-			agent.gettingArrestedByAgent.arrestingAgent = null;
+			agent.gettingArrestedByAgent.SetArrestingAgent(null);
 			agent.StopInteraction();
 		}
 		else
 		{
-			agent.gettingArrestedByAgent.arrestingAgent = null;
+			agent.gettingArrestedByAgent.SetArrestingAgent(null);
 			agent.SetGettingArrestedByAgent(null);
 			agent.StopInteraction();
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "EnslaveAgent");
@@ -2886,7 +2908,7 @@ public class AgentInteractions
 			agent.gc.playerAgent.objectMult.ObjectAction(agent.objectNetID, "CancelEnslave");
 		}
 		agent.SetJustHitByAgent(agent.gettingArrestedByAgent);
-		agent.gettingArrestedByAgent.arrestingAgent = null;
+		agent.gettingArrestedByAgent.SetArrestingAgent(null);
 		agent.SetGettingArrestedByAgent(null);
 	}
 

@@ -219,6 +219,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject conveyorBeltPrefab;
 
+	public GameObject conveyorBeltImagePrefab;
+
 	public Material agentsMaterial;
 
 	public Material headPiecesMaterial;
@@ -305,41 +307,41 @@ public class SpawnerMain : MonoBehaviour
 
 	private void Start()
 	{
-		this.bulletPrefab.CreatePool(20);
+		this.bulletPrefab.CreatePool(30);
 		this.explosionPrefab.CreatePool(10);
 		this.firePrefab.CreatePool(30);
 		this.gasPrefab.CreatePool(10);
 		this.itemPrefab.CreatePool(50);
-		this.wreckagePrefab.CreatePool(30);
-		this.wreckage2Prefab.CreatePool(200);
+		this.wreckagePrefab.CreatePool(70);
+		this.wreckage2Prefab.CreatePool(400);
 		this.noisePrefab.CreatePool(40);
-		this.dangerPrefab.CreatePool(20);
+		this.dangerPrefab.CreatePool(40);
 		this.dangerBoxColliderPrefab.CreatePool(20);
 		this.floorDecalPrefab.CreatePool(50);
-		this.lightTempPrefab.CreatePool(20);
-		this.lightTemp2Prefab.CreatePool(20);
+		this.lightTempPrefab.CreatePool(80);
+		this.lightTemp2Prefab.CreatePool(80);
 		this.uiAnimPrefab.CreatePool(10);
-		this.statusTextPrefab.CreatePool(20);
-		this.talkTextPrefab.CreatePool(10);
+		this.statusTextPrefab.CreatePool(30);
+		this.talkTextPrefab.CreatePool(20);
 		this.objectInfoPrefab.CreatePool(50);
-		this.dizzyStarsPrefab.CreatePool(10);
-		this.dizzyBStarsPrefab.CreatePool(10);
+		this.dizzyStarsPrefab.CreatePool(30);
+		this.dizzyBStarsPrefab.CreatePool(30);
 		this.stateIndicatorPrefab.CreatePool(10);
-		this.soundHelperPrefab.CreatePool(10);
+		this.soundHelperPrefab.CreatePool(50);
 		this.statusEffectDisplayPiecePrefab.CreatePool(10);
 		this.particleAirParticlesPrefab.CreatePool(10);
-		this.particleBloodExplosionPrefab.CreatePool(5);
-		this.particleBloodExplosionGhostPrefab.CreatePool(3);
-		this.particleBloodHitPrefab.CreatePool(10);
-		this.particleBloodHitMedPrefab.CreatePool(10);
-		this.particleBloodHitLargePrefab.CreatePool(10);
-		this.particleBloodHitYellowPrefab.CreatePool(3);
-		this.particleBloodHitYellowMedPrefab.CreatePool(3);
-		this.particleBloodHitYellowLargePrefab.CreatePool(3);
+		this.particleBloodExplosionPrefab.CreatePool(10);
+		this.particleBloodExplosionGhostPrefab.CreatePool(5);
+		this.particleBloodHitPrefab.CreatePool(30);
+		this.particleBloodHitMedPrefab.CreatePool(30);
+		this.particleBloodHitLargePrefab.CreatePool(30);
+		this.particleBloodHitYellowPrefab.CreatePool(30);
+		this.particleBloodHitYellowMedPrefab.CreatePool(30);
+		this.particleBloodHitYellowLargePrefab.CreatePool(30);
 		this.particleBloodTrailPrefab.CreatePool(10);
 		this.particleSlimeExplosionPrefab.CreatePool(5);
 		this.particleWaterExplosionPrefab.CreatePool(5);
-		this.particleBulletHitPrefab.CreatePool(10);
+		this.particleBulletHitPrefab.CreatePool(30);
 		this.particleBulletHitTranquilizerPrefab.CreatePool(10);
 		this.particleBulletHitTaserPrefab.CreatePool(10);
 		this.particleBulletHitShrinkRayPrefab.CreatePool(10);
@@ -353,26 +355,26 @@ public class SpawnerMain : MonoBehaviour
 		this.particleBulletTrailZombieSpitPrefab.CreatePool(10);
 		this.particleBulletTrailGhostBlasterPrefab.CreatePool(5);
 		this.particleBulletTrailClearPrefab.CreatePool(10);
-		this.particleElectrocutionPrefab.CreatePool(5);
+		this.particleElectrocutionPrefab.CreatePool(10);
 		this.particleExplosionPrefab.CreatePool(10);
 		this.particleExplosionEMPPrefab.CreatePool(10);
 		this.particleExplosionDizzyPrefab.CreatePool(10);
 		this.particleFirePrefab.CreatePool(30);
-		this.particleFireExtinguisherPrefab.CreatePool(3);
-		this.particleFlamethrowerPrefab.CreatePool(5);
-		this.particleWaterSprayPrefab.CreatePool(5);
-		this.particleLeafBlowerPrefab.CreatePool(5);
-		this.particleGasPrefab.CreatePool(10);
-		this.particleMeleeTrailPrefab.CreatePool(5);
-		this.particleObjectDestroyedPrefab.CreatePool(5);
+		this.particleFireExtinguisherPrefab.CreatePool(20);
+		this.particleFlamethrowerPrefab.CreatePool(30);
+		this.particleWaterSprayPrefab.CreatePool(30);
+		this.particleLeafBlowerPrefab.CreatePool(30);
+		this.particleGasPrefab.CreatePool(30);
+		this.particleMeleeTrailPrefab.CreatePool(20);
+		this.particleObjectDestroyedPrefab.CreatePool(20);
 		this.particleSecurityCamBeamPrefab.CreatePool(8);
-		this.particleObjectDestroyedSmokePrefab.CreatePool(10);
+		this.particleObjectDestroyedSmokePrefab.CreatePool(20);
 		this.particleSmokePrefab.CreatePool(10);
 		this.particleSmokePuffsPrefab.CreatePool(5);
-		this.particleHackPrefab.CreatePool(2);
-		this.particleHack2Prefab.CreatePool(2);
+		this.particleHackPrefab.CreatePool(5);
+		this.particleHack2Prefab.CreatePool(5);
 		this.particleSpawnPrefab.CreatePool(10);
-		this.particleWallDestroyedPrefab.CreatePool(10);
+		this.particleWallDestroyedPrefab.CreatePool(20);
 		this.agentTransform = this.gc.agentsNest.transform;
 		this.bulletTransform = this.gc.bulletsNest.transform;
 		this.explosionTransform = this.gc.explosionsNest.transform;
@@ -495,7 +497,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(num));
 		}
-		component.brain.active = true;
+		component.SetBrainActive(true);
 		this.gc.tileInfo.DirtyWalls(1.5f);
 		if (this.gc.multiplayerMode && !multPlayer)
 		{
@@ -1091,6 +1093,8 @@ public class SpawnerMain : MonoBehaviour
 			return null;
 		}
 		bool flag = false;
+		int num = -1;
+		int num2 = -1;
 		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
 		{
 			if (keyValuePair.Value.objectName == "Fire")
@@ -1124,6 +1128,8 @@ public class SpawnerMain : MonoBehaviour
 				{
 					flag = true;
 				}
+				num = tileData.owner;
+				num2 = tileData.chunkID;
 			}
 			else if (burningObject.CompareTag("ObjectReal"))
 			{
@@ -1154,11 +1160,25 @@ public class SpawnerMain : MonoBehaviour
 			fire2 = this.firePrefab.Spawn(zero);
 			fire2.tr.parent = this.fireTransform;
 			fire2.agent = this.FindSourceAgent(sourceObject);
+			if (fire2.agent != null)
+			{
+				fire2.hasAgent = true;
+			}
 			fire2.fireNetID = fireNetID;
+			fire2.wallOwner = num;
+			fire2.wallStartingChunk = num2;
 			fire2.burningObject = burningObject;
+			if (fire2.burningObject != null)
+			{
+				fire2.hasBurningObject = true;
+			}
 			fire2.sourceObject = sourceObject;
 			if (burningObject != null && (burningObject.CompareTag("ObjectReal") || burningObject.CompareTag("Item") || burningObject.CompareTag("Agent")))
 			{
+				if (burningObject.CompareTag("Item"))
+				{
+					fire2.itemFire = true;
+				}
 				burningObject.transform.GetComponent<PlayfieldObject>().fire = fire2;
 				burningObject.transform.GetComponent<PlayfieldObject>().burnt = true;
 				fire2.NetworkburningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
@@ -1290,6 +1310,10 @@ public class SpawnerMain : MonoBehaviour
 			if (!noObject)
 			{
 				this.SpawnNoise(zero, 1f, null, null, fire2.agent);
+			}
+			if (!fire2.itemFire && fire2.hasBurningObject && fire2.hasAgent)
+			{
+				fire2.StartCoroutine(fire2.DoOwnChecks());
 			}
 			fire2.InvokeRepeating("DoOwnChecks", -1f, 0.2f);
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
@@ -1426,6 +1450,18 @@ public class SpawnerMain : MonoBehaviour
 			item2.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
 		}
 		item.slotNum = -1;
+		if (item.invItemName != "Wreckage" && item.invItemName != "Giblet")
+		{
+			item2.isRealItem = true;
+		}
+		else
+		{
+			item2.isWreckage = true;
+			if (item.invItemName == "Giblet")
+			{
+				item2.isGiblet = true;
+			}
+		}
 		CircleCollider2D component2 = item2.GetComponent<CircleCollider2D>();
 		CircleCollider2D component3 = item2.spr.GetComponent<CircleCollider2D>();
 		string colliderSize = item2.invItem.colliderSize;
@@ -1433,14 +1469,14 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_0234;
+				goto IL_028D;
 			}
 		}
 		component2.radius = 0.16f;
 		component2.offset = new Vector2(0f, 0f);
 		component3.radius = 0.32f;
 		component3.offset = new Vector2(0f, 0f);
-		IL_0234:
+		IL_028D:
 		if (actionsAfterDrop)
 		{
 			item2.ActionsAfterDrop();
@@ -1488,7 +1524,16 @@ public class SpawnerMain : MonoBehaviour
 		if (item.invItemName == "Wreckage" || item.invItemName == "Giblet")
 		{
 			item2.tag = "Wreckage";
+			item2.isWreckage = true;
+			if (item.invItemName == "Giblet")
+			{
+				item2.isGiblet = true;
+			}
 			num = 160;
+		}
+		else
+		{
+			item2.isRealItem = true;
 		}
 		if (spillTowardObject == null)
 		{
@@ -1551,6 +1596,7 @@ public class SpawnerMain : MonoBehaviour
 		item2.invItem = item;
 		item.equipped = false;
 		item2.NetworkitemName = item.invItemName;
+		item2.isWreckage = true;
 		if (this.gc.scaledDown)
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
@@ -1609,6 +1655,7 @@ public class SpawnerMain : MonoBehaviour
 		item2.invItem = invItem;
 		item2.NetworkitemName = item.invItemName;
 		item2.NetworkitemCount = item.invItemCount;
+		item2.isRealItem = true;
 		if (item.contents.Count > 0)
 		{
 			item2.NetworkfirstContents = item.contents[0];
@@ -1929,44 +1976,100 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (playfieldObject.danger == null || flag)
 		{
+			dangerStatus dangerStatus = dangerStatus.None;
+			dangerSizeType dangerSizeType = dangerSizeType.None;
 			float num = 0f;
 			switch (dangerType)
 			{
+			case "Stop":
+				dangerStatus = dangerStatus.Stop;
+				break;
 			case "ReallyMinor":
+				dangerStatus = dangerStatus.ReallyMinor;
 				num = 0.1f;
 				break;
 			case "Minor":
+				dangerStatus = dangerStatus.Minor;
 				num = 0.1f;
 				break;
 			case "MajorMinor":
+				dangerStatus = dangerStatus.MajorMinor;
 				num = 0.1f;
 				break;
 			case "Major":
+				dangerStatus = dangerStatus.Major;
 				num = 0.02f;
 				break;
 			case "Gas":
+				dangerStatus = dangerStatus.Gas;
 				num = 0.02f;
 				break;
 			case "Fire":
+				dangerStatus = dangerStatus.Fire;
 				num = 0.02f;
 				break;
 			case "Prison":
+				dangerStatus = dangerStatus.Prison;
 				num = 0.06f;
 				break;
 			case "Targeted":
+				dangerStatus = dangerStatus.Targeted;
 				num = 0.06f;
 				break;
 			case "Hole":
+				dangerStatus = dangerStatus.Hole;
 				num = 0.06f;
 				break;
 			case "Water":
+				dangerStatus = dangerStatus.Water;
 				num = 0.06f;
 				break;
 			case "ConveyorBelt":
+				dangerStatus = dangerStatus.ConveyorBelt;
 				num = 0.06f;
 				break;
 			case "FireSpewer":
+				dangerStatus = dangerStatus.FireSpewer;
 				num = 0.06f;
+				break;
+			}
+			switch (dangerSize)
+			{
+			case "None":
+				dangerSizeType = dangerSizeType.None;
+				break;
+			case "Normal":
+				dangerSizeType = dangerSizeType.Normal;
+				break;
+			case "Medium":
+				dangerSizeType = dangerSizeType.Medium;
+				break;
+			case "Large":
+				dangerSizeType = dangerSizeType.Large;
+				break;
+			case "Huge":
+				dangerSizeType = dangerSizeType.Huge;
+				break;
+			case "Spooked":
+				dangerSizeType = dangerSizeType.Spooked;
+				break;
+			case "AnnoyedAgent":
+				dangerSizeType = dangerSizeType.AnnoyedAgent;
+				break;
+			case "ChunkSize":
+				dangerSizeType = dangerSizeType.ChunkSize;
+				break;
+			case "ChunkSizePlus":
+				dangerSizeType = dangerSizeType.ChunkSizePlus;
+				break;
+			case "HoleSize":
+				dangerSizeType = dangerSizeType.HoleSize;
+				break;
+			case "ConveyorBeltSize":
+				dangerSizeType = dangerSizeType.ConveyorBeltSize;
+				break;
+			case "Varied":
+				dangerSizeType = dangerSizeType.Varied;
 				break;
 			}
 			Vector3 vector = new Vector3(playfieldObject.tr.position.x, playfieldObject.tr.position.y, num);
@@ -1986,7 +2089,9 @@ public class SpawnerMain : MonoBehaviour
 			}
 			danger2.playfieldObject = playfieldObject;
 			danger2.dangerType = dangerType;
+			danger2.dangerTypeCode = dangerStatus;
 			danger2.dangerSize = dangerSize;
+			danger2.dangerSizeCode = dangerSizeType;
 			danger2.startingChunk = playfieldObject.startingChunk;
 			if (playfieldObject.danger != null)
 			{
@@ -2185,10 +2290,12 @@ public class SpawnerMain : MonoBehaviour
 				{
 					playfieldObject.danger.GetComponent<CircleCollider2D>().radius = 6f;
 					playfieldObject.danger.dangerSize = "Huge";
+					playfieldObject.danger.dangerSizeCode = dangerSizeType.Huge;
 				}
 				if (dangerType != playfieldObject.danger.dangerType && dangerType == "Minor")
 				{
 					playfieldObject.danger.dangerType = "Minor";
+					playfieldObject.danger.dangerTypeCode = dangerStatus.Minor;
 				}
 			}
 			return null;

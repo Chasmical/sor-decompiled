@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using Pathfinding;
 using UnityEngine;
 
@@ -51,7 +52,7 @@ public class PathfindingAI : MonoBehaviour
 		this.agent = base.GetComponent<Agent>();
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.tr = base.transform;
-		base.InvokeRepeating("UpdateTargetPosition", 0.1f, 0.1f);
+		base.StartCoroutine(this.UpdateTargetPosition());
 	}
 
 	public void Blah()
@@ -77,30 +78,35 @@ public class PathfindingAI : MonoBehaviour
 		}
 	}
 
-	public void UpdateTargetPosition()
+	public IEnumerator UpdateTargetPosition()
 	{
-		if (this.agent.finalDestPosition != Vector3.zero)
+		for (;;)
 		{
-			if (this.targetPosition != this.agent.finalDestPosition || this.rePath)
+			if (this.agent.finalDestPosition != Vector3.zero)
 			{
-				this.targetPosition = this.agent.finalDestPosition;
-				this.seeker.StartPath(base.transform.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+				if (this.targetPosition != this.agent.finalDestPosition || this.rePath)
+				{
+					this.targetPosition = this.agent.finalDestPosition;
+					this.seeker.StartPath(base.transform.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+				}
 			}
-		}
-		else if (this.agent.finalDestObject != null)
-		{
-			if (this.targetPosition != this.agent.finalDestObject.transform.position || this.rePath)
+			else if (this.agent.finalDestObject != null)
 			{
-				this.targetPosition = this.agent.finalDestObject.transform.position;
-				this.seeker.StartPath(base.transform.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+				if (this.targetPosition != this.agent.finalDestObject.transform.position || this.rePath)
+				{
+					this.targetPosition = this.agent.finalDestObject.transform.position;
+					this.seeker.StartPath(base.transform.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+				}
 			}
+			else
+			{
+				this.path = null;
+				this.targetPosition = Vector2.zero;
+			}
+			this.rePath = false;
+			yield return new WaitForSeconds(0.1f);
 		}
-		else
-		{
-			this.path = null;
-			this.targetPosition = Vector2.zero;
-		}
-		this.rePath = false;
+		yield break;
 	}
 
 	public void UpdatePathfindingAI()

@@ -24,7 +24,11 @@ public class MeleeContainer : MonoBehaviour
 
 	public void SetCanDamage()
 	{
-		this.melee.canDamage = true;
+		if (!this.melee.throwing)
+		{
+			this.melee.canDamage = true;
+			this.melee.boxCollider2D.enabled = true;
+		}
 	}
 
 	public void SetCantDamage()

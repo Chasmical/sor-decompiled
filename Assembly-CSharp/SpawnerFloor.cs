@@ -29,6 +29,7 @@ public class SpawnerFloor : Spawner
 		int num = 0;
 		int num2 = 0;
 		List<TileData> list = new List<TileData>();
+		List<GameObject> list2 = new List<GameObject>();
 		if (floorName == "Water" && (this.gc.sessionDataBig.curLevel == 8 || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2)))
 		{
 			floorName = "Ice";
@@ -201,6 +202,7 @@ public class SpawnerFloor : Spawner
 					num5 = 628;
 					this.tileInfo.tileArray[num, num2].conveyorBelt = true;
 					list.Add(this.tileInfo.tileArray[num, num2]);
+					list2.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.conveyorBeltImagePrefab, new Vector2((float)num * 0.64f, (float)num2 * 0.64f), Quaternion.Euler(0f, 0f, 0f)));
 					this.floorLayer = 2;
 					break;
 				case "Water":
@@ -216,7 +218,7 @@ public class SpawnerFloor : Spawner
 					this.floorLayer = 2;
 					break;
 				}
-				IL_08DC:
+				IL_092F:
 				if (floorName == "ClearFloor")
 				{
 					this.ownedByID = 88;
@@ -240,7 +242,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_08DC;
+				goto IL_092F;
 			}
 		}
 		this.spawned = true;
@@ -273,26 +275,26 @@ public class SpawnerFloor : Spawner
 					if (text == "N")
 					{
 						text2 = "N";
-						goto IL_0C3F;
+						goto IL_0C92;
 					}
 					if (text == "S")
 					{
 						text2 = "S";
-						goto IL_0C3F;
+						goto IL_0C92;
 					}
 					if (text == "E")
 					{
 						text2 = "E";
-						goto IL_0C3F;
+						goto IL_0C92;
 					}
 					if (text == "W")
 					{
 						text2 = "W";
-						goto IL_0C3F;
+						goto IL_0C92;
 					}
 				}
 				text2 = "S";
-				IL_0C3F:
+				IL_0C92:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -377,15 +379,32 @@ public class SpawnerFloor : Spawner
 						text2 = "W";
 					}
 				}
+				GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true).gameObject;
 				for (int i = 0; i < list.Count; i++)
 				{
 					list[i].direction = text2;
+					list2[i].transform.SetParent(gameObject2.transform);
+					if (text2 == "N")
+					{
+						list2[i].GetComponent<tk2dSpriteAnimator>().Play("North");
+					}
+					if (text2 == "S")
+					{
+						list2[i].GetComponent<tk2dSpriteAnimator>().Play("South");
+					}
+					if (text2 == "E")
+					{
+						list2[i].GetComponent<tk2dSpriteAnimator>().Play("East");
+					}
+					if (text2 == "W")
+					{
+						list2[i].GetComponent<tk2dSpriteAnimator>().Play("West");
+					}
 					if (text2 == "E" || text2 == "W")
 					{
 						list[i].floorMaterialOffset4 = 648;
 					}
 				}
-				this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true);
 			}
 			else
 			{
@@ -400,8 +419,8 @@ public class SpawnerFloor : Spawner
 				if (this.ownedByID != 0)
 				{
 					Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
-					GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-					BoxCollider2D component = gameObject2.GetComponent<BoxCollider2D>();
+					GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+					BoxCollider2D component = gameObject3.GetComponent<BoxCollider2D>();
 					if (base.transform.rotation.z > 0f)
 					{
 						component.size = new Vector2(base.transform.localScale.y * 0.64f, base.transform.localScale.x * 0.64f);
@@ -410,7 +429,7 @@ public class SpawnerFloor : Spawner
 					{
 						component.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
 					}
-					gameObject2.transform.parent = this.gc.floorPenaltiesNest.transform;
+					gameObject3.transform.parent = this.gc.floorPenaltiesNest.transform;
 				}
 			}
 		}

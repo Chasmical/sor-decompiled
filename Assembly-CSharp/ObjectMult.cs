@@ -9660,11 +9660,11 @@ public class ObjectMult : NetworkBehaviour
 							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch)
 							{
 								this.agent.combat.NetworkmeleeOpponentNum = this.agent.opponent.playerColor;
-								if (!this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoal == "Battle")
+								if (!this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoalCode == goalType.Battle)
 								{
 									base.StartCoroutine(this.objectMultPlayfield.GiveClientControl(this.agent.opponent));
 								}
-								else if (this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoal != "Battle")
+								else if (this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoalCode != goalType.Battle)
 								{
 									this.objectMultPlayfield.StopGiveClientControl();
 								}
@@ -9701,12 +9701,14 @@ public class ObjectMult : NetworkBehaviour
 					{
 						if (this.agent.combat.meleeOpponentNum == this.gc.playerAgent.playerColor)
 						{
-							this.agent.opponent = this.gc.playerAgent;
+							this.agent.SetOpponent(this.gc.playerAgent);
 							this.agent.combat.ClientMelee();
+							this.agent.agentCollider.enabled = true;
 						}
 						else if (this.agent.opponent == this.gc.playerAgent)
 						{
-							this.agent.opponent = null;
+							this.agent.SetOpponent(null);
+							this.agent.agentCollider.enabled = false;
 						}
 					}
 					if (new Vector2(this.agent.finalDestPosition.x, this.agent.finalDestPosition.y) != this.agent.objectMultExtra.finalDest)
@@ -9799,6 +9801,7 @@ public class ObjectMult : NetworkBehaviour
 					{
 						this.previousJob = this.job;
 						this.agent.job = this.job;
+						this.agent.jobCode = this.agent.GetJobCode(this.agent.job);
 					}
 					if (this.prisoner != this.previousPrisoner)
 					{
@@ -9855,18 +9858,18 @@ public class ObjectMult : NetworkBehaviour
 						this.previousOpponentID = this.opponentID;
 						if (this.opponentID == NetworkInstanceId.Invalid)
 						{
-							this.agent.opponent = null;
+							this.agent.SetOpponent(null);
 						}
 						else
 						{
 							GameObject gameObject = ClientScene.FindLocalObject(this.opponentID);
 							if (gameObject != null)
 							{
-								this.agent.opponent = gameObject.GetComponent<Agent>();
+								this.agent.SetOpponent(gameObject.GetComponent<Agent>());
 							}
 							else
 							{
-								this.agent.opponent = null;
+								this.agent.SetOpponent(null);
 							}
 						}
 					}

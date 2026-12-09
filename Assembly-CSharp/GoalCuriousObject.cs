@@ -69,6 +69,7 @@ public class GoalCuriousObject : Goal
 		else if (this.agent.pathing == 2)
 		{
 			this.brain.RemoveAllSubgoals(this);
+			this.agent.interests.Remove(this.interest);
 		}
 	}
 

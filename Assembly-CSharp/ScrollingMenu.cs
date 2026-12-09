@@ -1444,6 +1444,10 @@ public class ScrollingMenu : MonoBehaviour
 				this.gc.SetDailyRunText();
 				this.UpdateOtherVisibleMenus(this.menuType);
 			}
+			else
+			{
+				this.gc.audioHandler.Play(this.agent, "CantDo");
+			}
 		}
 		else if (this.menuType == "Floors")
 		{

@@ -139,7 +139,7 @@ public class MeleeHitbox : MonoBehaviour
 		return Vector2.Distance(playfieldObject.tr.position, this.myMelee.agent.tr.position) < num2;
 	}
 
-	private void OnTriggerStay2D(Collider2D other)
+	private void OnTriggerEnter2D(Collider2D other)
 	{
 		this.HitObject(other.gameObject, false);
 	}
@@ -512,9 +512,23 @@ public class MeleeHitbox : MonoBehaviour
 		}
 	}
 
+	public bool ObjectListContains(GameObject hitObject)
+	{
+		bool flag = false;
+		for (int i = 0; i < this.objectList.Count; i++)
+		{
+			if (this.objectList[i] == hitObject)
+			{
+				flag = true;
+				break;
+			}
+		}
+		return flag;
+	}
+
 	public void HitObject(GameObject hitObject, bool fromClient)
 	{
-		if ((!this.objectList.Contains(hitObject) && this.myMelee.canDamage && this.canHitMore) || fromClient)
+		if ((!this.ObjectListContains(hitObject) && this.myMelee.canDamage && this.canHitMore) || fromClient)
 		{
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && !fromClient)
 			{

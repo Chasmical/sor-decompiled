@@ -47,6 +47,10 @@ public class LightTemp : MonoBehaviour
 
 	public Material light60PointsDupe;
 
+	public bool fakeActive;
+
+	public bool destroying;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -62,6 +66,7 @@ public class LightTemp : MonoBehaviour
 		{
 			this.fancyLight = this.tr.GetComponentInChildren<LightSprite>();
 			this.fancyLightRenderer = this.fancyLight.GetComponent<Renderer>();
+			this.fancyLightRenderer.enabled = false;
 		}
 		catch
 		{
@@ -70,17 +75,36 @@ public class LightTemp : MonoBehaviour
 
 	private void OnEnable()
 	{
+		this.destroying = false;
+		this.fancyLightRenderer.enabled = true;
 	}
 
 	private void OnDisable()
 	{
+		this.fancyLightRenderer.enabled = false;
+	}
+
+	public void FakeSetActive()
+	{
+		this.fakeActive = true;
+		this.OnEnable();
+	}
+
+	public void FakeSetInactive()
+	{
+		this.fakeActive = false;
+		this.destroying = true;
+		this.OnDisable();
 	}
 
 	public void RecycleMe()
 	{
 		try
 		{
-			base.gameObject.Recycle();
+			if (!this.destroying)
+			{
+				base.gameObject.Recycle();
+			}
 		}
 		catch
 		{
@@ -153,6 +177,11 @@ public class LightTemp : MonoBehaviour
 			this.animator.Play("ShotgunBullet");
 			break;
 		}
+		this.tr.localScale = Vector3.one;
+		if (this.fancyLight != null)
+		{
+			base.StartCoroutine(this.LateLight());
+		}
 		if (!this.wallsBlock && this.fancyLight != null)
 		{
 			base.StartCoroutine(this.SetNoWallCollisions());
@@ -160,11 +189,6 @@ public class LightTemp : MonoBehaviour
 		else
 		{
 			base.StartCoroutine(this.SetWallCollisions());
-		}
-		this.tr.localScale = Vector3.one;
-		if (this.fancyLight != null)
-		{
-			base.StartCoroutine(this.LateLight());
 		}
 	}
 
@@ -199,7 +223,10 @@ public class LightTemp : MonoBehaviour
 			yield return new WaitForFixedUpdate();
 			this.fancyLight.Color = new Color(this.fancyLight.Color.r, this.fancyLight.Color.g, this.fancyLight.Color.b, this.fancyLight.Color.a - 0.05f);
 		}
-		this.RecycleMe();
+		if (!this.destroying)
+		{
+			this.RecycleMe();
+		}
 		yield break;
 	}
 

@@ -24,15 +24,10 @@ public class GoalBattle : Goal
 		base.Activate();
 		bool flag = false;
 		string empty = string.Empty;
-		this.relationship = this.agent.relationships.RelDic[this.battlingAgent.UID];
+		this.relationship = this.agent.relationships.RelList2[this.battlingAgent.agentID];
 		if (!flag)
 		{
-			if (this.agent.relationships.RelDic[this.battlingAgent.UID].hasLOS360)
-			{
-				Noise noise = this.gc.spawnerMain.SpawnNoise(this.battlingAgent.tr.position, 1f, this.agent, null, this.battlingAgent);
-				noise.playfieldObject = this.agent;
-			}
-			this.agent.relationships.RelDic[this.battlingAgent.UID].hasLOS360 = true;
+			this.agent.relationships.RelList2[this.battlingAgent.agentID].hasLOS360 = true;
 			GoalCombatEngage goalCombatEngage = new GoalCombatEngage();
 			goalCombatEngage.battlingAgent = this.battlingAgent;
 			this.brain.AddSubgoal(this, goalCombatEngage);

@@ -77,12 +77,6 @@ public class Noise : PlayfieldObject
 
 	private void OnEnable()
 	{
-		this.tr = base.transform;
-		this.curPosition = this.tr.position;
-		this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
-		this.noiseID = this.gc.noiseCount++;
-		this.gc.noiseDic.Add(this.noiseID, this);
-		this.gc.noiseList.Add(this);
 		this.timeTotal = 0f;
 		this.timeLeft = 1.1f;
 		this.initialPause = 0.1f;
@@ -123,8 +117,24 @@ public class Noise : PlayfieldObject
 	{
 	}
 
+	public override void FakeSetActive()
+	{
+		base.FakeSetActive();
+		this.noiseID = this.gc.noiseCount++;
+		this.gc.noiseDic.Add(this.noiseID, this);
+		this.gc.noiseList.Add(this);
+		this.OnEnable();
+	}
+
+	public override void FakeSetInactive()
+	{
+		base.FakeSetInactive();
+		this.OnDisable();
+	}
+
 	private void Start()
 	{
+		this.tr = base.transform;
 	}
 
 	public void OnPathComplete(Path p)
@@ -168,6 +178,8 @@ public class Noise : PlayfieldObject
 
 	public void SetupNoise()
 	{
+		this.curPosition = this.tr.position;
+		this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
 		if (this.volume == 0f)
 		{
 			this.noiseDistance = 1.28f;
@@ -403,7 +415,7 @@ public class Noise : PlayfieldObject
 				NoiseCrime noiseCrime = this.noiseCrimes[i];
 				if (!noiseCrime.victim.dead && noiseCrime.victim.brain.Goals.Count > 0)
 				{
-					if (noiseCrime.victim.brain.Goals[0].goalName == "NoiseReact")
+					if (noiseCrime.victim.brain.Goals[0].goalCode == goalType.NoiseReact)
 					{
 						GoalNoiseReact goalNoiseReact = (GoalNoiseReact)noiseCrime.victim.brain.Goals[0];
 						if (goalNoiseReact.noise == this)
@@ -412,7 +424,7 @@ public class Noise : PlayfieldObject
 							flag = true;
 						}
 					}
-					else if (noiseCrime.victim.brain.Goals[0].goalName == "DoJob")
+					else if (noiseCrime.victim.brain.Goals[0].goalCode == goalType.DoJob)
 					{
 						if (noiseCrime.victim.following != null)
 						{

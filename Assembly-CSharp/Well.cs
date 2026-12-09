@@ -114,7 +114,9 @@ public class Well : ObjectReal
 			this.gc.spawnerMain.SpawnDanger(this.hole, "Hole", "HoleSize");
 			this.hole.danger.playfieldObject = this.hole;
 			this.hole.danger.dangerType = "Hole";
+			this.hole.danger.dangerTypeCode = dangerStatus.Hole;
 			this.hole.danger.dangerSize = "HoleSize";
+			this.hole.danger.dangerSizeCode = dangerSizeType.HoleSize;
 			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().setTag = 1;
 			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().Apply();
 			this.hole.StartCoroutine(this.hole.HoleJustOpened());

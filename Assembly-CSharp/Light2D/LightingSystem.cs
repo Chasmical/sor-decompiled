@@ -214,6 +214,7 @@ namespace Light2D
 					this.mediumLighting = true;
 				}
 				this.setMediumLighting = true;
+				return;
 			}
 			this.LightCamera.enabled = false;
 			this.LightCamera.targetTexture = this._obstaclesTexture;

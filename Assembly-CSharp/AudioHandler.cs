@@ -358,8 +358,8 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("WerewolfSlash1-Old", this.audioClipRealList[283]);
 			this.audioClipDic.Add("WerewolfSlash2", this.audioClipRealList[284]);
 			this.audioClipDic.Add("WerewolfSlash2-Old", this.audioClipRealList[285]);
-			this.audioClipDic.Add("WerewolfTransfrom", this.audioClipRealList[286]);
-			this.audioClipDic.Add("WerewolfTransfromBack", this.audioClipRealList[287]);
+			this.audioClipDic.Add("WerewolfTransform", this.audioClipRealList[286]);
+			this.audioClipDic.Add("WerewolfTransformBack", this.audioClipRealList[287]);
 			this.audioClipDic.Add("Whoosh2", this.audioClipRealList[288]);
 			this.audioClipDic.Add("Win", this.audioClipRealList[289]);
 			this.audioClipDic.Add("WindowDamage", this.audioClipRealList[290]);
@@ -988,7 +988,10 @@ public class AudioHandler : MonoBehaviour
 				{
 					this.Play(playfieldObject, this.gc.soundHelperList[i].playOnStop);
 				}
-				this.gc.soundHelperList[i].go.Recycle();
+				if (!this.gc.soundHelperList[i].destroying)
+				{
+					this.gc.soundHelperList[i].go.Recycle();
+				}
 			}
 		}
 	}
@@ -1006,7 +1009,10 @@ public class AudioHandler : MonoBehaviour
 				{
 					this.Play(playfieldObject, this.gc.soundHelperList[i].playOnStop);
 				}
-				this.gc.soundHelperList[i].go.Recycle();
+				if (!this.gc.soundHelperList[i].destroying)
+				{
+					this.gc.soundHelperList[i].go.Recycle();
+				}
 			}
 		}
 	}
@@ -1039,7 +1045,10 @@ public class AudioHandler : MonoBehaviour
 					this.soundsPlaying.Remove(clipName);
 					this.soundsPlayingRecently.Remove(clipName);
 					this.Play(playfieldObject, this.gc.soundHelperList[i].playOnStop);
-					this.gc.soundHelperList[i].go.Recycle();
+					if (!this.gc.soundHelperList[i].destroying)
+					{
+						this.gc.soundHelperList[i].go.Recycle();
+					}
 				}
 				else if (this.gc.soundHelperList[i].fadeOut == -1f)
 				{
@@ -1058,7 +1067,10 @@ public class AudioHandler : MonoBehaviour
 				this.gc.soundHelperList[i].clipLength = -1f;
 				this.soundsPlaying.Remove(this.gc.soundHelperList[i].clipName);
 				this.soundsPlayingRecently.Remove(this.gc.soundHelperList[i].clipName);
-				this.gc.soundHelperList[i].go.Recycle();
+				if (!this.gc.soundHelperList[i].destroying)
+				{
+					this.gc.soundHelperList[i].go.Recycle();
+				}
 			}
 		}
 	}
@@ -1072,7 +1084,10 @@ public class AudioHandler : MonoBehaviour
 				this.gc.soundHelperList[i].clipLength = -1f;
 				this.soundsPlaying.Remove(this.gc.soundHelperList[i].clipName);
 				this.soundsPlayingRecently.Remove(this.gc.soundHelperList[i].clipName);
-				this.gc.soundHelperList[i].go.Recycle();
+				if (!this.gc.soundHelperList[i].destroying)
+				{
+					this.gc.soundHelperList[i].go.Recycle();
+				}
 			}
 		}
 	}
@@ -1138,7 +1153,16 @@ public class AudioHandler : MonoBehaviour
 
 	public void Play(PlayfieldObject playfieldObject, string clipName, NetworkInstanceId cameFromClient, bool dontPlayOnClients)
 	{
-		if (this.gc.SFXOn && (this.gc.loadCompleteReally || (this.gc.loadComplete && this.gc.menuGUI.onMenu) || this.gc.menuGUI.titleScreen || this.playMust) && !this.preventPlaying.Contains(clipName))
+		bool flag = false;
+		for (int i = 0; i < this.preventPlaying.Count; i++)
+		{
+			if (this.preventPlaying[i] == clipName)
+			{
+				flag = true;
+				break;
+			}
+		}
+		if (this.gc.SFXOn && (this.gc.loadCompleteReally || (this.gc.loadComplete && this.gc.menuGUI.onMenu) || this.gc.menuGUI.titleScreen || this.playMust) && !flag)
 		{
 			if (this.gc.sessionDataBig.mustSelectCharacter && !this.playMust)
 			{
@@ -1147,71 +1171,71 @@ public class AudioHandler : MonoBehaviour
 			string text = clipName;
 			float num = 1f;
 			float num2 = 1f;
-			bool flag = false;
 			bool flag2 = false;
 			bool flag3 = false;
 			bool flag4 = false;
 			bool flag5 = false;
 			bool flag6 = false;
+			bool flag7 = false;
 			string text2 = string.Empty;
 			string text3 = string.Empty;
 			float num3 = 0f;
 			int num4 = 25;
-			bool flag7 = false;
+			bool flag8 = false;
 			switch (clipName)
 			{
 			case "ArmedMine":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "SecurityCamTurn":
 				num4 = 16;
 				num2 = 0.8f;
-				flag6 = true;
-				break;
-			case "ClickButton":
 				flag7 = true;
 				break;
+			case "ClickButton":
+				flag8 = true;
+				break;
 			case "ConveyorBelt":
-				flag5 = true;
-				num4 = 18;
 				flag6 = true;
+				num4 = 18;
+				flag7 = true;
 				break;
 			case "DoorKnock":
 				num3 = 0.35f;
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "FireConstant":
-				flag5 = true;
-				num4 = 18;
 				flag6 = true;
-				break;
-			case "FireHydrantBreak":
+				num4 = 18;
 				flag7 = true;
 				break;
+			case "FireHydrantBreak":
+				flag8 = true;
+				break;
 			case "FlamingBarrelCrackle":
-				flag5 = true;
-				num4 = 12;
 				flag6 = true;
+				num4 = 12;
+				flag7 = true;
 				break;
 			case "SawBladeRun":
 				num2 = 0.7f;
-				flag5 = true;
-				num4 = 12;
 				flag6 = true;
+				num4 = 12;
+				flag7 = true;
 				break;
 			case "FloorTrap":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "GasConstant":
-				flag5 = true;
-				num4 = 18;
 				flag6 = true;
+				num4 = 18;
+				flag7 = true;
 				break;
 			case "GasSpawn":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "HighVolume":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "JumpIntoWater":
 				text = this.gc.Choose<string>("JumpIntoWater", "JumpIntoWater2", new string[] { "JumpIntoWater3" });
@@ -1221,18 +1245,18 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "MineCart":
 				num2 = 0.6f;
-				flag5 = true;
-				num4 = 24;
 				flag6 = true;
+				num4 = 24;
+				flag7 = true;
 				break;
 			case "Train":
 				num2 = 3f;
-				flag5 = true;
-				num4 = 28;
 				flag6 = true;
+				num4 = 28;
+				flag7 = true;
 				break;
 			case "PolluteWater":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "PushTrap":
 				num4 = 18;
@@ -1244,32 +1268,32 @@ public class AudioHandler : MonoBehaviour
 				num4 = 18;
 				break;
 			case "RobotWalk":
-				flag5 = true;
-				num4 = 18;
 				flag6 = true;
+				num4 = 18;
+				flag7 = true;
 				break;
 			case "SecurityCamSpot":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "SecurityShutdown":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "TripLaser":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "TripLaser2":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "RapOnWindow":
 				num3 = 0.35f;
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "Boombox":
 				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
-				flag5 = true;
+				flag6 = true;
 				break;
 			case "Spawn":
 				text = "Teleport";
@@ -1278,10 +1302,10 @@ public class AudioHandler : MonoBehaviour
 					Agent agent = (Agent)playfieldObject;
 					if (agent.isPlayer > 0 && agent.localPlayer)
 					{
-						flag2 = true;
+						flag3 = true;
 					}
 				}
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "SpawnOnClients":
 				text = "Teleport";
@@ -1290,154 +1314,154 @@ public class AudioHandler : MonoBehaviour
 					Agent agent2 = (Agent)playfieldObject;
 					if (agent2.isPlayer > 0 && agent2.localPlayer)
 					{
-						flag2 = true;
+						flag3 = true;
 					}
 				}
-				flag7 = true;
-				flag3 = true;
+				flag8 = true;
+				flag4 = true;
 				break;
 			case "GhostGibberFire":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				text2 = "GhostGibberLoop";
 				break;
 			case "GhostGibberLoop":
-				flag6 = true;
+				flag7 = true;
 				text3 = "GhostGibberEnd";
-				flag5 = true;
+				flag6 = true;
 				break;
 			case "GhostGibberEnd":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				break;
 			case "FireExtinguisherFire":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				text2 = "FireExtinguisherLoop";
 				break;
 			case "FireExtinguisherLoop":
-				flag6 = true;
+				flag7 = true;
 				text3 = "FireExtinguisherEnd";
-				flag5 = true;
+				flag6 = true;
 				break;
 			case "FireExtinguisherEnd":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				break;
 			case "FirePersist":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				num4 = 18;
 				break;
 			case "FireSpewerFire":
 				num2 = 1.2f;
-				flag5 = true;
-				flag4 = true;
 				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				num4 = 18;
 				break;
 			case "FlamethrowerFire":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				text2 = "FlamethrowerLoop";
 				break;
 			case "FlamethrowerLoop":
-				flag6 = true;
+				flag7 = true;
 				text3 = "FlamethrowerEnd";
-				flag5 = true;
+				flag6 = true;
 				break;
 			case "FlamethrowerEnd":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				break;
 			case "FreezeRayFire":
-				flag = true;
+				flag2 = true;
 				break;
 			case "LeafBlowerFire":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				text2 = "LeafBlowerLoop";
 				break;
 			case "LeafBlowerLoop":
-				flag6 = true;
+				flag7 = true;
 				text3 = "LeafBlowerEnd";
-				flag5 = true;
+				flag6 = true;
 				break;
 			case "LeafBlowerEnd":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				break;
 			case "MachineGun1":
 				num = global::UnityEngine.Random.Range(0.85f, 1f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				flag = true;
+				flag2 = true;
 				break;
 			case "MachineGunFire":
 				num = global::UnityEngine.Random.Range(0.9f, 1f);
 				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
-				flag = true;
+				flag2 = true;
 				break;
 			case "Pistol1":
 				num = global::UnityEngine.Random.Range(0.85f, 1f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				flag = true;
+				flag2 = true;
 				break;
 			case "PistolFire":
 				num = global::UnityEngine.Random.Range(0.9f, 1f);
 				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
-				flag = true;
+				flag2 = true;
 				break;
 			case "PourOil":
 				text = this.gc.Choose<string>("PourOil", "PourOil2", new string[] { "PourOil3", "PourOil4", "PourOil5" });
-				flag = true;
-				flag7 = true;
+				flag2 = true;
+				flag8 = true;
 				break;
 			case "RocketLauncher1":
-				flag = true;
+				flag2 = true;
 				break;
 			case "RocketLauncherFire":
-				flag = true;
+				flag2 = true;
 				break;
 			case "Shotgun1":
-				flag = true;
+				flag2 = true;
 				break;
 			case "ShotgunFire":
-				flag = true;
+				flag2 = true;
 				break;
 			case "ShrinkRayFire":
-				flag = true;
+				flag2 = true;
 				break;
 			case "SilencedGun":
 				text = this.gc.Choose<string>("SilencedGun", "SilencedGun2", new string[] { "SilencedGun3" });
-				flag = true;
+				flag2 = true;
 				break;
 			case "SpitFireball":
 				num = global::UnityEngine.Random.Range(0.9f, 1f);
 				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
-				flag = true;
+				flag2 = true;
 				break;
 			case "WaterFire":
-				flag5 = true;
-				flag4 = true;
 				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				num4 = 18;
 				break;
 			case "WaterBlastFire":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				text2 = "WaterBlastLoop";
 				break;
 			case "WaterBlastLoop":
-				flag6 = true;
+				flag7 = true;
 				text3 = "WaterBlastEnd";
-				flag5 = true;
+				flag6 = true;
 				break;
 			case "WaterBlastEnd":
-				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				break;
 			case "ZombieSpitFire":
-				flag = true;
+				flag2 = true;
 				break;
 			case "ChainsawSwing":
 				text = "ChainsawSwing2";
@@ -1457,7 +1481,7 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "ThrowItem":
-				flag = true;
+				flag2 = true;
 				break;
 			case "Whoosh1":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
@@ -1468,7 +1492,7 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "AgentGib":
-				flag = true;
+				flag2 = true;
 				break;
 			case "Explode":
 				text = "Explosion";
@@ -1519,14 +1543,14 @@ public class AudioHandler : MonoBehaviour
 				text = "ExplosionEMP";
 				break;
 			case "ExplodeGiant":
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "IceBreak":
-				flag = true;
+				flag2 = true;
 				break;
 			case "AmmoOut":
 				text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", new string[0]);
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "ItemFallInHole":
 				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
@@ -1535,16 +1559,16 @@ public class AudioHandler : MonoBehaviour
 				num4 = 18;
 				break;
 			case "Hack":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "Hack2":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "Hypnotize":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "ChargePrepare":
-				flag5 = true;
+				flag6 = true;
 				break;
 			case "BulletHitAgent":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
@@ -1591,14 +1615,14 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "LungePrepare":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "ZombieSpitCharge":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "LungeSwing":
 				text = this.gc.Choose<string>("LungeSwing", "LungeSwing2", new string[0]);
-				flag7 = true;
+				flag8 = true;
 				this.Stop(playfieldObject, "LungePrepare");
 				break;
 			case "WerewolfSlash":
@@ -1617,13 +1641,13 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "MeleeHitAgentCutSmallClients":
 				text = "MeleeHitAgentCutSmall";
-				flag7 = true;
+				flag8 = true;
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "SawBladeHit":
 				text = this.gc.Choose<string>("SawBladeHit", "SawBladeHit2", new string[0]);
-				flag7 = true;
+				flag8 = true;
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
@@ -1673,7 +1697,7 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "WindowDamage":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "Bite":
 				text = "UseFood";
@@ -1681,395 +1705,395 @@ public class AudioHandler : MonoBehaviour
 			case "BiteCannibal":
 			{
 				text = this.gc.Choose<string>("BiteCannibal", "BiteCannibal2", new string[] { "BiteCannibal3" });
-				flag7 = true;
+				flag8 = true;
 				Agent agent3 = (Agent)playfieldObject;
 				agent3.cannibalizedAmount++;
 				break;
 			}
 			case "BloodSuck":
 			{
-				flag7 = true;
+				flag8 = true;
 				Agent agent4 = (Agent)playfieldObject;
 				agent4.bloodTaken += 4;
 				break;
 			}
 			case "BeginCombine":
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "CombineItem":
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "DropItem":
-				flag7 = true;
-				flag = true;
-				flag3 = true;
+				flag8 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "EquipArmor":
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "EquipWeapon":
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "GoInvisible":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "Heal":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "LoseStatusEffect":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "Recharge":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "SelectItem":
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "UseItemTeleporter":
 				text = this.gc.Choose<string>("UseItemTeleporter", "UseItemTeleporter2", new string[] { "UseItemTeleporter3" });
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "UseBlindenizer":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseCigarettes":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseCocaine":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseCologne":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseDrink":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseEarwarpWhistle":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseFood":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseSyringe":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "UseCigaretteLighter":
-				flag7 = true;
+				flag8 = true;
 				break;
 			case "WithdrawalStart":
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "WithdrawalDamage":
 				num2 = 0.6f;
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "Poisoned":
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "PoisonDamage":
 				num2 = 0.6f;
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "BuyItem":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "BuyUnlock":
-				flag = true;
-				flag3 = true;
+				flag2 = true;
+				flag4 = true;
 				break;
 			case "Operating":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "OperatingArrest":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "OperatingElectronicsSuccess":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "SellItem":
 				text = "BuyItem";
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "Win":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "Fail":
-				flag = true;
-				flag3 = true;
-				flag7 = true;
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "ChatAnnouncement":
 				text = "DialogueTextCrawl1";
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "ChatMessage":
 				text = "DialogueTextCrawl1";
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "ChatCommand":
 				text = "DialogueTextCrawl1";
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "CantDo":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "CloseMenu":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "Countdown":
 				num2 = 0.7f;
+				flag3 = true;
 				flag2 = true;
-				flag = true;
 				break;
 			case "CountdownEnd":
 				num2 = 0.7f;
+				flag3 = true;
 				flag2 = true;
-				flag = true;
 				break;
 			case "DialogueTextCrawl":
 				text = "DialogueTextCrawl6";
 				num2 = 0.5f;
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "HideInterface":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "LevelUp":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "LevelWarning":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "AddTrait":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "ChooseDisaster":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "ChooseReward":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "MenuChangeOption":
 				text = "MenuMove";
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "MenuMove":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "ClickButtonMenu":
 				text = "ClickButton";
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "PickUp":
 				text = this.gc.Choose<string>("PickUp1", "PickUp2", new string[] { "PickUp3" });
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "ShowInterface":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "OpenMenu":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "SelectCharacter":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "SelectCharacter2":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "SelectCharacter3":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "SelectCharacter4":
-				flag2 = true;
+				flag3 = true;
 				break;
 			case "SplitScreenSwitch":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "SwitchCharacter":
 				text = "MenuMove";
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "QuestComplete":
-				flag = true;
 				flag2 = true;
-				flag7 = true;
+				flag3 = true;
+				flag8 = true;
 				break;
 			case "QuestAccept":
-				flag = true;
 				flag2 = true;
-				flag7 = true;
+				flag3 = true;
+				flag8 = true;
 				break;
 			case "QuestFail":
-				flag = true;
 				flag2 = true;
-				flag4 = true;
-				flag7 = true;
+				flag3 = true;
+				flag5 = true;
+				flag8 = true;
 				break;
 			case "BigUnlock":
-				flag = true;
 				flag2 = true;
+				flag3 = true;
 				break;
 			case "AgentArrest":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "AgentEnslave":
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "AgentDie":
 				text = this.gc.Choose<string>("AgentDie", "AgentDie1", new string[] { "AgentDie2", "AgentDie3" });
 				break;
 			case "PlayerDeath":
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "AgentAlert":
-				flag3 = true;
-				flag6 = true;
-				break;
-			case "AgentAnnoyed":
-				flag3 = true;
-				flag6 = true;
+				flag4 = true;
 				flag7 = true;
 				break;
+			case "AgentAnnoyed":
+				flag4 = true;
+				flag7 = true;
+				flag8 = true;
+				break;
 			case "AgentFlee":
-				flag3 = true;
-				flag6 = true;
+				flag4 = true;
+				flag7 = true;
 				break;
 			case "AgentGiant":
 				text = this.gc.Choose<string>("AgentGiant1", "AgentGiant2", new string[] { "AgentGiant3" });
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "AgentInvestigate":
 				text = this.gc.Choose<string>("AgentInvestigate", "AgentInvestigate2", new string[] { "AgentInvestigate3" });
-				flag3 = true;
+				flag4 = true;
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag6 = true;
+				flag7 = true;
 				break;
 			case "AgentJoin":
 				text = this.gc.Choose<string>("AgentJoin", "AgentJoin2", new string[] { "AgentJoin3" });
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag3 = true;
-				flag6 = true;
+				flag4 = true;
+				flag7 = true;
 				break;
 			case "AgentJoke":
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag3 = true;
-				flag6 = true;
+				flag4 = true;
 				flag7 = true;
+				flag8 = true;
 				break;
 			case "AgentKnockOut":
 				text = this.gc.Choose<string>("AgentKnockOut", "AgentKnockOut2", new string[] { "AgentKnockOut3" });
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "AgentLaugh":
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag3 = true;
-				flag6 = true;
+				flag4 = true;
+				flag7 = true;
 				break;
 			case "AgentOK":
 				text = this.gc.Choose<string>("AgentOK", "AgentOK2", new string[0]);
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag3 = true;
-				flag6 = true;
+				flag4 = true;
 				flag7 = true;
+				flag8 = true;
 				break;
 			case "AgentRevive":
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "AgentReviveZombie":
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "AgentRuckus":
 				text = this.gc.Choose<string>("AgentRuckus", "AgentRuckus2", new string[] { "AgentRuckus3" });
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag3 = true;
-				flag6 = true;
+				flag4 = true;
+				flag7 = true;
 				break;
 			case "AgentShrink":
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "AgentTalk":
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				text = this.gc.Choose<string>("AgentTalk", "AgentTalk2", new string[] { "AgentTalk3", "AgentTalk4", "AgentTalk5" });
-				flag3 = true;
 				flag4 = true;
-				flag6 = true;
+				flag5 = true;
+				flag7 = true;
 				break;
 			case "ChloroformAgent":
 				text = this.gc.Choose<string>("ChloroformAgent", "ChloroformAgent2", new string[0]);
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag3 = true;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "Dizzy":
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "Intro_Whoosh":
-				flag3 = true;
+				flag4 = true;
 				break;
 			case "Intro_Hit":
-				flag3 = true;
+				flag4 = true;
 				break;
 			}
 			if (this.gc.debugMode)
@@ -2081,7 +2105,7 @@ public class AudioHandler : MonoBehaviour
 				num2 *= this.gc.SFXVolume / 100f;
 			}
 			num2 = Mathf.Pow(num2, 2f);
-			if (this.gc.multiplayerMode && flag7 && !dontPlayOnClients)
+			if (this.gc.multiplayerMode && flag8 && !dontPlayOnClients)
 			{
 				if (playfieldObject.playfieldObjectType == "Agent")
 				{
@@ -2110,48 +2134,75 @@ public class AudioHandler : MonoBehaviour
 					this.gc.playerAgent.objectMultPlayfield.CallRpcPlayAudioObject(playfieldObject.objectNetID, this.FindClipNum(text), cameFromClient);
 				}
 			}
-			bool flag8 = false;
+			bool flag9 = false;
 			if (num4 != 25 && playfieldObject != null)
 			{
-				flag8 = true;
+				flag9 = true;
 			}
-			if ((!this.soundList.Contains(text) && this.audioClipList.Contains(text)) || flag8)
+			bool flag10 = false;
+			for (int j = 0; j < this.soundList.Count; j++)
 			{
-				bool flag9 = true;
-				if (flag4 && this.soundsPlaying.Contains(text))
+				if (this.soundList[j] == text)
 				{
-					for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+					flag10 = true;
+					break;
+				}
+			}
+			bool flag11 = false;
+			for (int k = 0; k < this.audioClipList.Count; k++)
+			{
+				if (this.audioClipList[k] == text)
+				{
+					flag11 = true;
+					break;
+				}
+			}
+			if ((!flag10 && flag11) || flag9)
+			{
+				bool flag12 = true;
+				bool flag13 = false;
+				for (int l = 0; l < this.soundsPlaying.Count; l++)
+				{
+					if (this.soundsPlaying[l] == text)
 					{
-						if (this.gc.soundHelperList[i].playfieldObject == playfieldObject && this.gc.soundHelperList[i].clipName == clipName && this.gc.soundHelperList[i].fadeOut == -1f)
+						flag13 = true;
+						break;
+					}
+				}
+				if (flag5 && flag13)
+				{
+					for (int m = 0; m < this.gc.soundHelperList.Count; m++)
+					{
+						if (this.gc.soundHelperList[m].playfieldObject == playfieldObject && this.gc.soundHelperList[m].clipName == clipName && this.gc.soundHelperList[m].fadeOut == -1f)
 						{
-							flag9 = false;
+							flag12 = false;
 						}
 					}
 				}
 				if (num3 > 0f)
 				{
-					for (int j = 0; j < this.gc.soundHelperList.Count; j++)
+					for (int n = 0; n < this.gc.soundHelperList.Count; n++)
 					{
-						if (this.gc.soundHelperList[j].playfieldObject == playfieldObject && this.gc.soundHelperList[j].clipName == clipName && this.gc.soundHelperList[j].fadeOut == -1f && this.gc.soundHelperList[j].delayBeforeOthersCanPlay > 0f)
+						if (this.gc.soundHelperList[n].playfieldObject == playfieldObject && this.gc.soundHelperList[n].clipName == clipName && this.gc.soundHelperList[n].fadeOut == -1f && this.gc.soundHelperList[n].delayBeforeOthersCanPlay > 0f)
 						{
-							flag9 = false;
+							flag12 = false;
 						}
 					}
 				}
-				if (!flag2 && this.stopThreeDSounds)
+				if (!flag3 && this.stopThreeDSounds)
 				{
-					flag9 = false;
+					flag12 = false;
 				}
 				if (playfieldObject == null)
 				{
-					flag9 = false;
+					flag12 = false;
 				}
-				if (flag9)
+				if (flag12)
 				{
 					this.soundList.Add(text);
 					this.soundsPlaying.Add(text);
 					this.soundsPlayingRecently.Add(text);
-					base.StartCoroutine(this.PlayClipAt(this.audioClipDic[text], clipName, playfieldObject.tr.position, num, num2, flag, flag2, flag3, num3, flag5, flag6, text2, text3, num4, playfieldObject));
+					base.StartCoroutine(this.PlayClipAt(this.audioClipDic[text], clipName, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject));
 				}
 			}
 		}
@@ -2236,7 +2287,10 @@ public class AudioHandler : MonoBehaviour
 			soundHelper.audioSource.clip = myAudioClip;
 			soundHelper.audioSource.Play();
 			yield return new WaitForSeconds(myAudioClip.length);
-			soundHelper.go.Recycle();
+			if (!soundHelper.destroying)
+			{
+				soundHelper.go.Recycle();
+			}
 		}
 		yield break;
 	}
@@ -2286,7 +2340,7 @@ public class AudioHandler : MonoBehaviour
 		soundHelper.audioSource.pitch = pitch;
 		soundHelper.audioSource.volume = vol;
 		soundHelper.originalVol = vol;
-		soundHelper.tr.parent = this.soundHelpersNestTransform;
+		soundHelper.tr.SetParent(this.soundHelpersNestTransform);
 		if (twoDSound)
 		{
 			soundHelper.audioSource.spatialBlend = 0f;
@@ -2314,7 +2368,10 @@ public class AudioHandler : MonoBehaviour
 			{
 				yield return null;
 			}
-			soundHelper.gameObject.Recycle();
+			if (!soundHelper.destroying)
+			{
+				soundHelper.gameObject.Recycle();
+			}
 		}
 		yield return null;
 		yield break;

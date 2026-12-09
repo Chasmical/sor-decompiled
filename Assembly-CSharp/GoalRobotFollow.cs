@@ -39,6 +39,7 @@ public class GoalRobotFollow : Goal
 				num = Vector2.Distance(agent.tr.position, this.agent.tr.position);
 				this.followingAgent = agent;
 				this.agent.opponent = agent;
+				this.agent.hasOpponent = true;
 			}
 		}
 		for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -49,6 +50,7 @@ public class GoalRobotFollow : Goal
 				{
 					this.followingAgent = this.gc.agentList[j];
 					this.agent.opponent = this.gc.agentList[j];
+					this.agent.hasOpponent = true;
 				}
 				break;
 			}
@@ -59,11 +61,11 @@ public class GoalRobotFollow : Goal
 		}
 		if (this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
 		{
-			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 13.44f && this.agent.relationships.RelDic[this.followingAgent.UID].HasLOS("360") && !this.followingAgent.dead)
+			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 13.44f && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS("360") && !this.followingAgent.dead)
 			{
 				this.agent.gun.StartCoroutine(this.agent.gun.CheckAttackDelay());
 			}
-			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.RelDic[this.followingAgent.UID].HasLOS(string.Empty))
+			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS(string.Empty))
 			{
 				this.agent.movement.PathStop();
 				this.brain.RemoveAllSubgoals(this);
@@ -71,11 +73,11 @@ public class GoalRobotFollow : Goal
 		}
 		else
 		{
-			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 1.28f && this.agent.relationships.RelDic[this.followingAgent.UID].HasLOS("360") && !this.followingAgent.dead)
+			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 1.28f && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS("360") && !this.followingAgent.dead)
 			{
 				this.agent.melee.Attack(this.followingAgent);
 			}
-			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= 0.64f && this.agent.relationships.RelDic[this.followingAgent.UID].HasLOS(string.Empty))
+			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= 0.64f && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS(string.Empty))
 			{
 				this.agent.movement.PathStop();
 				this.brain.RemoveAllSubgoals(this);

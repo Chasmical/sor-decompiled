@@ -15,7 +15,7 @@ public class ItemHitbox : MonoBehaviour
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (this.item.CompareTag("Item") && other.CompareTag("AgentSprite") && (this.item.rb.velocity.magnitude < 4f || !this.item.airborne))
+		if (this.item.isRealItem && other.CompareTag("AgentSprite") && (this.item.rb.velocity.magnitude < 4f || !this.item.airborne))
 		{
 			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
 			if (this.item.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
@@ -36,7 +36,7 @@ public class ItemHitbox : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (this.item.CompareTag("Item"))
+		if (this.item.isRealItem)
 		{
 			if (other.CompareTag("ItemImage"))
 			{

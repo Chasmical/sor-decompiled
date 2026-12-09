@@ -183,6 +183,8 @@
     <Compile Include="Danger.cs" />
     <Compile Include="DangerDetector.cs" />
     <Compile Include="DangerRel.cs" />
+    <Compile Include="dangerSizeType.cs" />
+    <Compile Include="dangerStatus.cs" />
     <Compile Include="DartTrap.cs" />
     <Compile Include="DebugText.cs" />
     <Compile Include="Desire.cs" />
@@ -318,6 +320,7 @@
     <Compile Include="ItemFunctions.cs" />
     <Compile Include="ItemHitbox.cs" />
     <Compile Include="Job.cs" />
+    <Compile Include="jobType.cs" />
     <Compile Include="Jukebox.cs" />
     <Compile Include="Key.cs" />
     <Compile Include="KillerPlant.cs" />
@@ -909,6 +912,7 @@
     <Compile Include="WaterPump.cs" />
     <Compile Include="WeaponSelectImage.cs" />
     <Compile Include="WeaponSlot.cs" />
+    <Compile Include="weaponType.cs" />
     <Compile Include="Well.cs" />
     <Compile Include="WholeBody.cs" />
     <Compile Include="Wife.cs" />

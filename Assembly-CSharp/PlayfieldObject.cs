@@ -56,6 +56,8 @@ public class PlayfieldObject : NetworkBehaviour
 	[SyncVar]
 	public bool noHighlighting;
 
+	public bool fakeActive;
+
 	public bool immediateInteractions;
 
 	public bool justInteractedImmediate;
@@ -335,6 +337,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.objectInfo = new ObjectInfo[4];
 		this.visibleToMultPlayer = new bool[4];
 		this.originalLocation = this.tr.position;
+		this.curPosition = this.tr.position;
 		this.Networkfunctional = true;
 		this.audioSource = base.GetComponent<AudioSource>();
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
@@ -1585,6 +1588,14 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void DestroyMe()
 	{
+		if (!base.CompareTag("Bullet"))
+		{
+			if (base.CompareTag("Noise"))
+			{
+				this.DestroyNoise();
+				return;
+			}
+		}
 		if (!base.CompareTag("Noise") && !base.CompareTag("Bullet"))
 		{
 			if (this.danger != null && this.danger.dangerType != "Prison")
@@ -1667,10 +1678,14 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			this.DestroyAgentExtras();
 		}
-		else if (base.CompareTag("Item") || base.CompareTag("Wreckage"))
+		else if (base.CompareTag("Item"))
 		{
 			this.gc.itemDic.Remove(base.GetComponent<Item>().itemID);
 			this.gc.itemList.Remove((Item)this);
+		}
+		else if (base.CompareTag("Wreckage"))
+		{
+			this.gc.wreckageList.Remove((Item)this);
 		}
 		else if (base.CompareTag("Bullet"))
 		{
@@ -1696,7 +1711,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!base.CompareTag("ObjectReal"))
 			{
-				goto IL_0529;
+				goto IL_0571;
 			}
 		}
 		try
@@ -1708,7 +1723,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0529:
+		IL_0571:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -1877,6 +1892,38 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 	}
 
+	public void DestroyBullet()
+	{
+		Bullet bullet = (Bullet)this;
+		this.gc.playfieldObjectDic.Remove(this.UID);
+		this.gc.bulletDic.Remove(bullet.bulletID);
+		this.gc.bulletList.Remove(bullet);
+		try
+		{
+			this.lightTemp.go.Recycle();
+		}
+		catch
+		{
+		}
+		try
+		{
+			bullet.particles.gameObject.Recycle();
+		}
+		catch
+		{
+		}
+		this.go.Recycle();
+	}
+
+	public void DestroyNoise()
+	{
+		Noise noise = (Noise)this;
+		this.gc.playfieldObjectDic.Remove(this.UID);
+		this.gc.noiseDic.Remove(noise.noiseID);
+		this.gc.noiseList.Remove(noise);
+		this.go.Recycle();
+	}
+
 	private void OnDestroy()
 	{
 		if (this.gc.loadLevel.restartingGame)
@@ -1970,6 +2017,9 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					this.gc.agentDic.Remove(component3.agentID);
 					this.gc.agentList.Remove(component3);
+					this.gc.activeBrainAgentList.Remove(component3);
+					this.gc.activeBrainAgentListIDs.Remove(component3.agentID);
+					this.gc.lastSawAgentList.Remove(component3);
 					this.gc.audioHandler.StopObjectSounds(this);
 					QuestMarker componentInChildren2 = this.tr.GetComponentInChildren<QuestMarker>();
 					if (componentInChildren2 != null)
@@ -2020,6 +2070,9 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.agentDicWithBackups.Remove(agent.agentID);
 		this.gc.agentList.Remove(agent);
 		this.gc.agentListWithBackups.Remove(agent);
+		this.gc.activeBrainAgentList.Remove(agent);
+		this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
+		this.gc.lastSawAgentList.Remove(agent);
 		if (this.danger != null)
 		{
 			this.danger.DestroyMe(false);
@@ -2142,7 +2195,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (this.lightTemp != null)
 		{
-			this.lightTemp.gameObject.SetActive(false);
+			this.lightTemp.RecycleMe();
 		}
 		if (this.lightRealSpecial != null)
 		{
@@ -3073,6 +3126,16 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 		}
 		this.damageThisTick = 0;
+	}
+
+	public virtual void FakeSetActive()
+	{
+		this.fakeActive = true;
+	}
+
+	public virtual void FakeSetInactive()
+	{
+		this.fakeActive = false;
 	}
 
 	private void UNetVersion()

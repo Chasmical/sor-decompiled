@@ -148,6 +148,8 @@ public class Agent : PlayfieldObject
 
 	public string job;
 
+	public jobType jobCode;
+
 	public int prisoner;
 
 	public bool dismissed;
@@ -554,6 +556,8 @@ public class Agent : PlayfieldObject
 
 	public string jobBig;
 
+	public jobType jobBigCode;
+
 	public Agent canWarn;
 
 	public int justWarnedID;
@@ -656,6 +660,8 @@ public class Agent : PlayfieldObject
 
 	public Vector3 mostRecentLandPos2;
 
+	public Vector2 previousPosTileDataCheck;
+
 	public bool isDummy;
 
 	public bool previousActiveState;
@@ -665,6 +671,8 @@ public class Agent : PlayfieldObject
 	public float curPosX;
 
 	public float curPosY;
+
+	public Vector2 curPosLateUpdate;
 
 	public Vector2 previousPosition;
 
@@ -848,6 +856,10 @@ public class Agent : PlayfieldObject
 
 	public bool suiciding;
 
+	public bool hasOpponent;
+
+	public bool hasPreviousOpponent;
+
 	public bool hasEmployer;
 
 	public bool hasPreviousEmployer;
@@ -855,6 +867,10 @@ public class Agent : PlayfieldObject
 	public bool hasFormerEmployer;
 
 	public bool hasJustHitByAgent;
+
+	public bool hasArrestingAgent;
+
+	public bool hasBitingAgent;
 
 	public bool hasGettingArrestedByAgent;
 
@@ -905,6 +921,7 @@ public class Agent : PlayfieldObject
 		this.NetworkmostRecentGoalByte = 0;
 		this.previousMostRecentGoalByte = 0;
 		this.job = string.Empty;
+		this.jobCode = jobType.None;
 		this.prisoner = 0;
 		this.dismissed = false;
 		this.NetworkplayerColor = 0;
@@ -1072,6 +1089,7 @@ public class Agent : PlayfieldObject
 		this.attackCooldown = 0f;
 		this.weaponCooldown = 0f;
 		this.jobBig = string.Empty;
+		this.jobBigCode = jobType.None;
 		this.canWarn = null;
 		this.justWarnedID = -1;
 		this.canWarnBestDist = 0f;
@@ -1581,7 +1599,7 @@ public class Agent : PlayfieldObject
 		this.gc.spawnerMain.SetLighting(this);
 		if (this.gc.multiplayerMode && !this.brainUpdate.startedBrain && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0) || !this.gc.serverPlayer))
 		{
-			this.brain.active = true;
+			this.SetBrainActive(true);
 			base.StartCoroutine(this.brainUpdate.StartBrain(this.gc.loadLevel.totalAISpeedOffset));
 		}
 		if (!this.transforming && !this.possessing && !this.wasPossessing && !this.gc.serverPlayer && !this.localPlayer && this.agentHealthBar != null && this.playerColor == 0 && !this.isDummy && !base.name.Contains("Backup"))
@@ -3377,7 +3395,7 @@ public class Agent : PlayfieldObject
 		{
 			num *= 0.1f;
 		}
-		else if (this.bitingAgent != null || this.arrestingAgent != null)
+		else if (this.hasBitingAgent || this.hasArrestingAgent)
 		{
 			num = 4f;
 		}
@@ -4278,22 +4296,28 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.gc.fourPlayerMode)
 			{
-				this.playerIndicator.myText.text = this.gc.nameDB.GetName("PlayerMultRevive", "Interface");
-				if (this.isPlayer == 1)
+				if (this.ghost || this.knockedOut)
 				{
-					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player1", "Interface");
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("PlayerMultRevive", "Interface");
 				}
-				if (this.isPlayer == 2)
+				else
 				{
-					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player2", "Interface");
-				}
-				if (this.isPlayer == 3)
-				{
-					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player3", "Interface");
-				}
-				if (this.isPlayer == 4)
-				{
-					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player4", "Interface");
+					if (this.isPlayer == 1)
+					{
+						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player1", "Interface");
+					}
+					if (this.isPlayer == 2)
+					{
+						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player2", "Interface");
+					}
+					if (this.isPlayer == 3)
+					{
+						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player3", "Interface");
+					}
+					if (this.isPlayer == 4)
+					{
+						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player4", "Interface");
+					}
 				}
 			}
 			yield return new WaitForSeconds(displayTime);
@@ -4605,7 +4629,7 @@ public class Agent : PlayfieldObject
 		}
 		else if (this.gc.serverPlayer)
 		{
-			this.brain.active = false;
+			this.SetBrainActive(false);
 			if (this.brain.Goals.Count > 0)
 			{
 				this.brain.RemoveAllSubgoals(this.brain.Goals[0]);
@@ -5374,7 +5398,48 @@ public class Agent : PlayfieldObject
 	{
 		yield return new WaitForSeconds(0.3f);
 		this.jobBig = newJob;
+		this.jobBigCode = this.GetJobCode(this.jobBig);
 		yield break;
+	}
+
+	public jobType GetJobCode(string jobString)
+	{
+		if (jobString != null)
+		{
+			if (!(jobString == string.Empty))
+			{
+				if (!(jobString == "Follow"))
+				{
+					if (!(jobString == "GoHere"))
+					{
+						if (!(jobString == "Ruckus"))
+						{
+							if (jobString == "Attack")
+							{
+								this.jobCode = jobType.Attack;
+							}
+						}
+						else
+						{
+							this.jobCode = jobType.Ruckus;
+						}
+					}
+					else
+					{
+						this.jobCode = jobType.GoHere;
+					}
+				}
+				else
+				{
+					this.jobCode = jobType.Follow;
+				}
+			}
+			else
+			{
+				this.jobCode = jobType.None;
+			}
+		}
+		return this.jobCode;
 	}
 
 	public void Trip(Item causerObject)
@@ -5569,6 +5634,56 @@ public class Agent : PlayfieldObject
 		yield break;
 	}
 
+	public void SetBrainActive(bool isActive)
+	{
+		if (isActive)
+		{
+			if (!this.brain.active)
+			{
+				this.brain.active = true;
+				this.gc.activeBrainAgentListIDs.Add(this.agentID);
+				this.gc.activeBrainAgentList.Add(this);
+				this.gc.lastSawAgentList.Add(this);
+			}
+		}
+		else if (this.brain.active)
+		{
+			this.brain.active = false;
+			this.gc.activeBrainAgentListIDs.Remove(this.agentID);
+			this.gc.activeBrainAgentList.Remove(this);
+			if (!this.dead || this.teleporting || this.fellInHole)
+			{
+				this.gc.lastSawAgentList.Remove(this);
+			}
+		}
+	}
+
+	public void SetOpponent(Agent myOpponent)
+	{
+		if (myOpponent == null)
+		{
+			this.hasOpponent = false;
+		}
+		else
+		{
+			this.hasOpponent = true;
+		}
+		this.opponent = myOpponent;
+	}
+
+	public void SetPreviousOpponent(Agent myPreviousOpponent)
+	{
+		if (myPreviousOpponent == null)
+		{
+			this.hasPreviousOpponent = false;
+		}
+		else
+		{
+			this.hasPreviousOpponent = true;
+		}
+		this.previousOpponent = myPreviousOpponent;
+	}
+
 	public void SetEmployer(Agent myEmployer)
 	{
 		if (myEmployer == null)
@@ -5627,6 +5742,32 @@ public class Agent : PlayfieldObject
 			}
 			this.justHitByAgent = myJustHitByAgent;
 		}
+	}
+
+	public void SetArrestingAgent(Agent myArrestingAgent)
+	{
+		if (myArrestingAgent == null)
+		{
+			this.hasArrestingAgent = false;
+		}
+		else
+		{
+			this.hasArrestingAgent = true;
+		}
+		this.arrestingAgent = myArrestingAgent;
+	}
+
+	public void SetBitingAgent(Agent myBitingAgent)
+	{
+		if (myBitingAgent == null)
+		{
+			this.hasBitingAgent = false;
+		}
+		else
+		{
+			this.hasBitingAgent = true;
+		}
+		this.bitingAgent = myBitingAgent;
 	}
 
 	public void SetGettingArrestedByAgent(Agent myGettingArrestedByAgent)
@@ -5725,7 +5866,7 @@ public class Agent : PlayfieldObject
 			Color32 color = this.lightReal.fancyLight.Color;
 			int num = 96;
 			this.lightReal.fancyLight.Color = new Color32(color.r, color.g, color.b, 96);
-			Vector2 vector = this.tr.position;
+			Vector2 vector = this.curPosLateUpdate;
 			for (int i = 0; i < this.gc.lightRealsAmbientList.Count; i++)
 			{
 				LightReal lightReal = this.gc.lightRealsAmbientList[i];
@@ -5751,10 +5892,10 @@ public class Agent : PlayfieldObject
 				}
 			}
 			int num4 = 0;
-			for (int j = 0; j < this.gc.agentList.Count; j++)
+			for (int j = 0; j < this.gc.activeBrainAgentList.Count; j++)
 			{
-				Agent agent = this.gc.agentList[j];
-				if (agent.brain.active && !agent.invisible && !agent.objectAgent && this.agentID != agent.agentID && this.curPosX - 3.2f < agent.curPosX && this.curPosX + 3.2f > agent.curPosX && this.curPosY - 3.2f < agent.curPosY && this.curPosY + 3.2f > agent.curPosY)
+				Agent agent = this.gc.activeBrainAgentList[j];
+				if (!agent.invisible && !agent.objectAgent && this.agentID != agent.agentID && agent.onCamera && this.curPosX - 3.2f < agent.curPosX && this.curPosX + 3.2f > agent.curPosX && this.curPosY - 3.2f < agent.curPosY && this.curPosY + 3.2f > agent.curPosY)
 				{
 					LightReal lightReal2 = agent.lightReal;
 					float num5 = Vector2.Distance(vector, lightReal2.tr.position);
@@ -6251,10 +6392,6 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (this.hasLight && !this.objectAgent)
-		{
-			this.SetLightBrightness();
-		}
 		if (this.objectAgent)
 		{
 			if (this.gc.serverPlayer && this.assignedObjectReal != null && this.assignedObjectReal.movingObject)
@@ -6275,6 +6412,7 @@ public class Agent : PlayfieldObject
 					{
 						this.assignedObjectReal = gameObject.GetComponent<ObjectReal>();
 						this.assignedObjectReal.objectAgent = this;
+						this.assignedObjectReal.hasObjectAgent = true;
 					}
 				}
 			}
@@ -6362,10 +6500,16 @@ public class Agent : PlayfieldObject
 
 	public void AgentLateUpdate()
 	{
+		this.curPosLateUpdate = this.tr.position;
 		this.overWall = false;
-		if (this.brain.active || this.dead)
+		if ((this.brain.active || this.dead) && (this.brainUpdate.slowAIWait == 0 || this.agentActive) && this.curPosLateUpdate != this.previousPosTileDataCheck)
 		{
+			this.previousPosTileDataCheck = this.curPosLateUpdate;
 			this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this);
+		}
+		if (this.hasLight && !this.objectAgent)
+		{
+			this.SetLightBrightness();
 		}
 		bool flag = true;
 		if (this.ghost && this.isPlayer != 0)
@@ -6412,17 +6556,17 @@ public class Agent : PlayfieldObject
 		}
 		else if (flag)
 		{
-			TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, 0f));
-			TileData tileData2 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, 0f));
-			TileData tileData3 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, 0f));
+			TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.32f, 0f));
+			TileData tileData2 = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x - 0.32f, this.curPosLateUpdate.y, 0f));
+			TileData tileData3 = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x + 0.32f, this.curPosLateUpdate.y, 0f));
 			if (this.underWater && !this.jumped)
 			{
-				tileData = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.48f, 0f));
+				tileData = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.48f, 0f));
 				if (!tileData.water)
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y + 0.32f);
 					}
 					else
 					{
@@ -6433,7 +6577,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.32f);
 					}
 					else
 					{
@@ -6444,7 +6588,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x + 0.32f, this.curPosLateUpdate.y);
 					}
 					else
 					{
@@ -6455,7 +6599,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x - 0.32f, this.curPosLateUpdate.y);
 					}
 					else
 					{
@@ -6469,7 +6613,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y + 0.32f);
 					}
 					else
 					{
@@ -6480,7 +6624,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.32f);
 					}
 					else
 					{
@@ -6491,7 +6635,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x + 0.32f, this.curPosLateUpdate.y);
 					}
 					else
 					{
@@ -6502,7 +6646,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.justLanded)
 					{
-						this.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y);
+						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x - 0.32f, this.curPosLateUpdate.y);
 					}
 					else
 					{
@@ -6611,6 +6755,7 @@ public class Agent : PlayfieldObject
 								if (Time.timeScale != 0f && (float)this.timeInWall >= 5f * (1f / Time.timeScale) && this.mostRecentLandPos2 != Vector3.zero)
 								{
 									this.tr.position = this.mostRecentLandPos2;
+									this.curPosLateUpdate = this.mostRecentLandPos2;
 								}
 							}
 						}
@@ -6626,7 +6771,7 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		this.previousPositionTick = this.tr.position;
+		this.previousPositionTick = this.curPosLateUpdate;
 		if (!this.objectAgent)
 		{
 			this.agentSpriteContainer.rotation = Quaternion.identity;
@@ -6646,16 +6791,16 @@ public class Agent : PlayfieldObject
 					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 				}
-				Vector3 vector = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.tr.position.y - 0.08f) * 100f / 100000f);
+				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
 				this.agentSpriteContainer.position = vector;
 				if (this.agentSpriteTransform.localScale.x > 1f)
 				{
-					this.agentMouseBox.tr.position = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
+					this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
 					this.agentMouseBox.tr.localScale = this.agentSpriteTransform.localScale;
 				}
 				else
 				{
-					this.agentMouseBox.tr.position = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2, this.agentMouseBox.tr.position.z);
+					this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2, this.agentMouseBox.tr.position.z);
 					this.agentMouseBox.tr.localScale = Vector3.one;
 				}
 			}
@@ -6671,7 +6816,7 @@ public class Agent : PlayfieldObject
 		{
 			if (this.opponent != this.previousOpponent)
 			{
-				this.previousOpponent = this.opponent;
+				this.SetPreviousOpponent(this.opponent);
 				if (this.opponent == null)
 				{
 					this.objectMult.NetworkopponentID = NetworkInstanceId.Invalid;

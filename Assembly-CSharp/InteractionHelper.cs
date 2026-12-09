@@ -63,11 +63,6 @@ public class InteractionHelper : MonoBehaviour
 		this.agent = base.transform.parent.GetComponent<Agent>();
 	}
 
-	private void OnTriggerEnter2D(Collider2D other)
-	{
-		this.EnterRange(other.gameObject);
-	}
-
 	public void EnterRange(GameObject myObject)
 	{
 		for (int i = 0; i < this.TriggerList.Count; i++)

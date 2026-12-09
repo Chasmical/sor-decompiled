@@ -1545,6 +1545,7 @@ public class Door : ObjectReal
 					}
 					myAgent.relationships.JoinParty(agent);
 					myAgent.job = "Follow";
+					myAgent.jobCode = jobType.Follow;
 					myAgent.SetFollowing(agent);
 					myAgent.SetEmployer(agent);
 					myAgent.SetTraversable(string.Empty);

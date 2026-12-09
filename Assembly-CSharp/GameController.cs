@@ -234,6 +234,12 @@ public class GameController : MonoBehaviour
 
 	public List<Agent> agentListWithBackups = new List<Agent>();
 
+	public List<Agent> activeBrainAgentList = new List<Agent>();
+
+	public List<int> activeBrainAgentListIDs = new List<int>();
+
+	public List<Agent> lastSawAgentList = new List<Agent>();
+
 	public Dictionary<int, Bullet> bulletDic = new Dictionary<int, Bullet>();
 
 	public List<Bullet> bulletList = new List<Bullet>();
@@ -247,6 +253,8 @@ public class GameController : MonoBehaviour
 	public Dictionary<int, Item> itemDic = new Dictionary<int, Item>();
 
 	public List<Item> itemList = new List<Item>();
+
+	public List<Item> wreckageList = new List<Item>();
 
 	public List<PlayfieldObject> objectModifyEnvironmentList = new List<PlayfieldObject>();
 
@@ -479,6 +487,8 @@ public class GameController : MonoBehaviour
 	public bool changeFont;
 
 	public bool hideCursor;
+
+	public bool levelHasGlassWall;
 
 	public GameObject edgeColliders;
 
@@ -836,6 +846,10 @@ public class GameController : MonoBehaviour
 			{
 				QualitySettings.vSyncCount = 0;
 			}
+		}
+		if (this.debugMode)
+		{
+			QualitySettings.vSyncCount = 0;
 		}
 		if (this.multiplayerMode && this.debugMode)
 		{
@@ -2302,11 +2316,11 @@ public class GameController : MonoBehaviour
 			otherAgent.objectMult.OwnCheck(affectedGameObject, ownCheckType, strikes, fire);
 			return;
 		}
-		if (otherAgent != null && !otherAgent.inventory.HasItem("PropertyDeed"))
+		if (!otherAgent.inventory.hasPropertyDeed)
 		{
 			for (int i = 0; i < this.agentList.Count; i++)
 			{
-				if (this.agentList[i] != otherAgent && !this.agentList[i].dead && this.agentList[i].isPlayer == 0)
+				if (this.agentList[i].isPlayer != otherAgent.isPlayer && !this.agentList[i].dead && this.agentList[i].isPlayer == 0)
 				{
 					this.agentList[i].relationships.OwnCheck(otherAgent, affectedGameObject, ownCheckType, strikes, fire);
 				}

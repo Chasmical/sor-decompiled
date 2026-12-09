@@ -139,7 +139,7 @@ public class SecurityCam : ObjectReal
 					this.turrets.Add((Turret)this.gc.objectRealList[i]);
 				}
 			}
-			base.InvokeRepeating("MyUpdate", 0.01f, 0.1f);
+			base.StartCoroutine(this.MyUpdate());
 			int num = 0;
 			int num2 = 0;
 			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(this.tr.position.x, this.tr.position.y - 0.16f), out num, out num2);
@@ -670,7 +670,7 @@ public class SecurityCam : ObjectReal
 				{
 					base.StartCoroutine(this.RemoveParticlesDelayed(this.particles[i]));
 				}
-				else
+				else if (this.particles[i].GetComponent<ParticleEffect>().fakeActive)
 				{
 					this.particles[i].Recycle();
 				}
@@ -708,7 +708,10 @@ public class SecurityCam : ObjectReal
 	private IEnumerator RemoveParticlesDelayed(GameObject myParticles)
 	{
 		yield return new WaitForSeconds(1f);
-		myParticles.Recycle();
+		if (myParticles.GetComponent<ParticleEffect>().fakeActive)
+		{
+			myParticles.Recycle();
+		}
 		yield break;
 	}
 
@@ -932,113 +935,118 @@ public class SecurityCam : ObjectReal
 		}
 	}
 
-	private void MyUpdate()
+	private IEnumerator MyUpdate()
 	{
-		if (this.functional && !this.destroyed && this.activeObject)
+		for (;;)
 		{
-			this.agentsInView.Clear();
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			if (this.functional && !this.destroyed && this.activeObject)
 			{
-				bool flag = false;
-				if (this.gc.agentList[i].brain.active && !this.gc.agentList[i].invisible && !this.gc.agentList[i].ghost && !this.gc.agentList[i].objectAgent && !this.gc.agentList[i].dead && (this.gc.agentList[i].prisoner <= 0 || this.gc.agentList[i].ownerID != 0) && !this.gc.agentList[i].underBox)
+				this.agentsInView.Clear();
+				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
-					if (this.targets == "NonOwners")
+					bool flag = false;
+					if (this.gc.agentList[i].brain.active && !this.gc.agentList[i].invisible && !this.gc.agentList[i].ghost && !this.gc.agentList[i].objectAgent && !this.gc.agentList[i].dead && (this.gc.agentList[i].prisoner <= 0 || this.gc.agentList[i].ownerID != 0) && !this.gc.agentList[i].underBox)
 					{
-						if (this.gc.agentList[i].ownerID != this.owner || (this.gc.agentList[i].startingChunk != this.startingChunk && (this.startingSector == 0 || this.gc.agentList[i].startingSector != this.startingSector)))
+						if (this.targets == "NonOwners")
+						{
+							if (this.gc.agentList[i].ownerID != this.owner || (this.gc.agentList[i].startingChunk != this.startingChunk && (this.startingSector == 0 || this.gc.agentList[i].startingSector != this.startingSector)))
+							{
+								flag = true;
+							}
+						}
+						else if (this.targets == "Owners")
+						{
+							if (this.gc.agentList[i].ownerID == this.owner && (this.gc.agentList[i].startingChunk == this.startingChunk || (this.startingSector != 0 && this.gc.agentList[i].startingSector == this.startingSector)))
+							{
+								flag = true;
+							}
+						}
+						else if (this.targets == "Everyone")
 						{
 							flag = true;
 						}
 					}
-					else if (this.targets == "Owners")
+					if (flag)
 					{
-						if (this.gc.agentList[i].ownerID == this.owner && (this.gc.agentList[i].startingChunk == this.startingChunk || (this.startingSector != 0 && this.gc.agentList[i].startingSector == this.startingSector)))
+						float num = Vector2.Distance(this.gc.agentList[i].tr.position, this.tr.position);
+						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(this.gc.agentList[i]) && this.gc.tileInfo.IsIndoors(this.gc.agentList[i].tr.position) && !this.gc.agentList[i].statusEffects.hasTrait("InvisibleToCameras"))
 						{
-							flag = true;
+							this.agentsInView.Add(this.gc.agentList[i]);
 						}
 					}
-					else if (this.targets == "Everyone")
-					{
-						flag = true;
-					}
 				}
-				if (flag)
+				if (this.securityType == "Turret")
 				{
-					float num = Vector2.Distance(this.gc.agentList[i].tr.position, this.tr.position);
-					if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(this.gc.agentList[i]) && this.gc.tileInfo.IsIndoors(this.gc.agentList[i].tr.position) && !this.gc.agentList[i].statusEffects.hasTrait("InvisibleToCameras"))
+					for (int j = 0; j < this.turrets.Count; j++)
 					{
-						this.agentsInView.Add(this.gc.agentList[i]);
-					}
-				}
-			}
-			if (this.securityType == "Turret")
-			{
-				for (int j = 0; j < this.turrets.Count; j++)
-				{
-					if (this.agentsInView.Count > 0)
-					{
-						this.turrets[j].FindOpponent();
-					}
-					else
-					{
-						this.turrets[j].agentsInView.Clear();
-						this.turrets[j].opponent = null;
-					}
-				}
-				if (this.agentsInView.Count > 0 && this.countdownToNoise <= 0f)
-				{
-					for (int k = 0; k < this.agentsInView.Count; k++)
-					{
-						this.ChangeDoorTags();
-						this.gc.audioHandler.Play(this, "SecurityCamSpot");
-						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-						this.gc.spawnerMain.SpawnNoise(this.agentsInView[k].tr.position, 4f, this, "Alarm", this.agentsInView[k]);
-						if ((this.targets == "Everyone" || this.targets == "Owners") && this.agentsInView[k].ownerID == this.owner && this.agentsInView[k].startingChunk == this.startingChunk)
+						if (this.agentsInView.Count > 0)
 						{
-							this.agentsInView[k].relationships.SetRel(this.objectAgent, "Hateful");
-							this.agentsInView[k].relationships.SetRelHate(this.objectAgent, 5);
+							this.turrets[j].FindOpponent();
 						}
-						this.countdownToNoise = 1f;
-					}
-				}
-				else if (this.agentsInView.Count == 0)
-				{
-					this.countdownToNoise = 0f;
-				}
-			}
-			else if (this.securityType == "Noise")
-			{
-				if (this.agentsInView.Count > 0 && this.countdownToNoise <= 0f)
-				{
-					for (int l = 0; l < this.agentsInView.Count; l++)
-					{
-						this.ChangeDoorTags();
-						this.gc.audioHandler.Play(this, "SecurityCamSpot");
-						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-						this.gc.spawnerMain.SpawnNoise(this.agentsInView[l].tr.position, 4f, this, "Alarm", this.agentsInView[l]);
-						if ((this.targets == "Everyone" || this.targets == "Owners") && this.agentsInView[l].ownerID == this.owner && this.agentsInView[l].startingChunk == this.startingChunk)
+						else
 						{
-							this.agentsInView[l].relationships.SetRel(this.objectAgent, "Hateful");
-							this.agentsInView[l].relationships.SetRelHate(this.objectAgent, 5);
+							this.turrets[j].agentsInView.Clear();
+							this.turrets[j].opponent = null;
 						}
-						this.countdownToNoise = 1f;
+					}
+					if (this.agentsInView.Count > 0 && this.countdownToNoise <= 0f)
+					{
+						for (int k = 0; k < this.agentsInView.Count; k++)
+						{
+							this.ChangeDoorTags();
+							this.gc.audioHandler.Play(this, "SecurityCamSpot");
+							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+							this.gc.spawnerMain.SpawnNoise(this.agentsInView[k].tr.position, 4f, this, "Alarm", this.agentsInView[k]);
+							if ((this.targets == "Everyone" || this.targets == "Owners") && this.agentsInView[k].ownerID == this.owner && this.agentsInView[k].startingChunk == this.startingChunk)
+							{
+								this.agentsInView[k].relationships.SetRel(this.objectAgent, "Hateful");
+								this.agentsInView[k].relationships.SetRelHate(this.objectAgent, 5);
+							}
+							this.countdownToNoise = 1f;
+						}
+					}
+					else if (this.agentsInView.Count == 0)
+					{
+						this.countdownToNoise = 0f;
 					}
 				}
-				else if (this.agentsInView.Count == 0)
+				else if (this.securityType == "Noise")
 				{
-					this.countdownToNoise = 0f;
+					if (this.agentsInView.Count > 0 && this.countdownToNoise <= 0f)
+					{
+						for (int l = 0; l < this.agentsInView.Count; l++)
+						{
+							this.ChangeDoorTags();
+							this.gc.audioHandler.Play(this, "SecurityCamSpot");
+							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+							this.gc.spawnerMain.SpawnNoise(this.agentsInView[l].tr.position, 4f, this, "Alarm", this.agentsInView[l]);
+							if ((this.targets == "Everyone" || this.targets == "Owners") && this.agentsInView[l].ownerID == this.owner && this.agentsInView[l].startingChunk == this.startingChunk)
+							{
+								this.agentsInView[l].relationships.SetRel(this.objectAgent, "Hateful");
+								this.agentsInView[l].relationships.SetRelHate(this.objectAgent, 5);
+							}
+							this.countdownToNoise = 1f;
+						}
+					}
+					else if (this.agentsInView.Count == 0)
+					{
+						this.countdownToNoise = 0f;
+					}
+				}
+				if (!this.agentsPreviouslyInView && this.agentsInView.Count > 0)
+				{
+					this.agentsPreviouslyInView = true;
+					this.RemoveThenSpawnParticles(string.Empty);
+				}
+				else if (this.agentsPreviouslyInView && this.agentsInView.Count == 0)
+				{
+					this.agentsPreviouslyInView = false;
+					this.RemoveThenSpawnParticles(string.Empty);
 				}
 			}
-			if (!this.agentsPreviouslyInView && this.agentsInView.Count > 0)
-			{
-				this.agentsPreviouslyInView = true;
-				this.RemoveThenSpawnParticles(string.Empty);
-			}
-			else if (this.agentsPreviouslyInView && this.agentsInView.Count == 0)
-			{
-				this.agentsPreviouslyInView = false;
-				this.RemoveThenSpawnParticles(string.Empty);
-			}
+			yield return new WaitForSeconds(0.1f);
 		}
+		yield break;
 	}
 
 	private void UNetVersion()

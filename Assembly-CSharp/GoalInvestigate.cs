@@ -78,7 +78,7 @@ public class GoalInvestigate : Goal
 			goalPathTo2.pathToPosition = this.agent.startingPosition;
 			this.brain.AddSubgoal(this, goalPathTo2);
 		}
-		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && this.agent.relationships.RelDic[this.agent.investigationTarget.UID].HasLOS(string.Empty) && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
+		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && this.agent.relationships.RelList2[this.agent.investigationTarget.agentID].HasLOS(string.Empty) && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
 		{
 			this.brain.TerminateSubgoalType(this, "PathTo");
 			this.brain.RemoveSubgoalType(this, "PathTo");

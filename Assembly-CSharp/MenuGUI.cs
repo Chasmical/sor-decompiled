@@ -8411,8 +8411,8 @@ public class MenuGUI : MonoBehaviour
 		{
 			global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
 			NetworkManagerExtra.networkManagerExtra = null;
-			this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
 		}
+		this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
 	}
 
 	public void PressedDeleteSaveData()

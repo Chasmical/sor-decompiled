@@ -273,7 +273,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.hideCursor = false;
 		this.gc.mainGUI.ShowDialogueBox();
 		this.gc.dialogueBox.GetComponent<Canvas>().overrideSorting = true;
-		this.gc.dialogueBox.GetComponent<Canvas>().sortingOrder = 18;
+		this.gc.dialogueBox.GetComponent<Canvas>().sortingOrder = 8;
 		this.gc.dialogueBox.SetupInstructionText();
 		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_1", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)

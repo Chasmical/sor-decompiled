@@ -45,6 +45,8 @@ public class Bullet : PlayfieldObject
 
 	public bool silenced;
 
+	public bool destroying;
+
 	private bool exploding;
 
 	private string substance;
@@ -67,7 +69,11 @@ public class Bullet : PlayfieldObject
 
 	public BulletCollider bulletCollider;
 
-	private BoxCollider2D bulletHitbox;
+	public BoxCollider2D bulletHitbox;
+
+	public CircleCollider2D bulletHitboxColliderReal;
+
+	public CircleCollider2D bulletColliderReal;
 
 	private tk2dSprite bulletSprite;
 
@@ -96,17 +102,18 @@ public class Bullet : PlayfieldObject
 		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.bulletHitboxScript = this.bulletSprite.GetComponent<BulletHitbox>();
 		this.bulletCollider = this.tr.Find("BulletCollider").GetComponent<BulletCollider>();
+		this.bulletHitboxColliderReal = this.bulletHitboxScript.GetComponent<CircleCollider2D>();
+		this.bulletColliderReal = this.bulletCollider.GetComponent<CircleCollider2D>();
 		if (this.gc.scaledDown)
 		{
 			base.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
+		this.bulletHitboxColliderReal.enabled = false;
+		this.bulletColliderReal.enabled = false;
 	}
 
 	private void OnEnable()
 	{
-		this.bulletID = this.gc.bulletCount++;
-		this.gc.bulletDic.Add(this.bulletID, this);
-		this.gc.bulletList.Add(this);
 		this.bulletHitboxScript.objectList.Clear();
 		this.agent = null;
 		this.bulletNetID = -1;
@@ -134,6 +141,7 @@ public class Bullet : PlayfieldObject
 		this.rogueVisionSeen = false;
 		this.rogueVisionInvisible = false;
 		this.silenced = false;
+		this.destroying = false;
 	}
 
 	private void OnDisable()
@@ -142,6 +150,23 @@ public class Bullet : PlayfieldObject
 
 	private void Start()
 	{
+	}
+
+	public override void FakeSetActive()
+	{
+		base.FakeSetActive();
+		this.bulletHitboxColliderReal.enabled = true;
+		this.bulletColliderReal.enabled = true;
+		this.bulletID = this.gc.bulletCount++;
+		this.gc.bulletDic.Add(this.bulletID, this);
+		this.gc.bulletList.Add(this);
+		this.OnEnable();
+	}
+
+	public override void FakeSetInactive()
+	{
+		base.FakeSetInactive();
+		this.OnDisable();
 	}
 
 	public Vector2 FindStoppingPoint()
@@ -455,84 +480,84 @@ public class Bullet : PlayfieldObject
 
 	public void SetupBullet()
 	{
-		tk2dSprite component = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+		this.bulletSprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
 		string bulletType = this.bulletType;
 		switch (bulletType)
 		{
 		case "Normal":
-			component.SetSprite(component.GetSpriteIdByName("Bullet"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Bullet"));
 			this.damage = 5;
 			this.speed = 17;
 			break;
 		case "Shotgun":
-			component.SetSprite(component.GetSpriteIdByName("Bullet"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Bullet"));
 			this.damage = 5;
 			this.speed = 17;
 			break;
 		case "Fire":
-			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 			this.damage = 2;
 			this.speed = 10;
 			this.particleStoppingPoint = this.FindParticleStoppingPoint();
 			break;
 		case "Fireball":
-			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 			this.damage = 10;
 			this.speed = 10;
 			break;
 		case "GhostBlaster":
-			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 			this.damage = 2;
 			this.speed = 0;
 			break;
 		case "Rocket":
-			component.SetSprite(component.GetSpriteIdByName(this.bulletType));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName(this.bulletType));
 			this.damage = 0;
 			this.speed = 10;
 			break;
 		case "Tranquilizer":
-			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("TranquilizerDart"));
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case "Taser":
-			component.SetSprite(component.GetSpriteIdByName("TaserBullet"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("TaserBullet"));
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case "Dart":
-			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("TranquilizerDart"));
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case "Shrink":
-			component.SetSprite(component.GetSpriteIdByName("ShrinkerBullet"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("ShrinkerBullet"));
 			this.damage = 0;
 			this.speed = 10;
 			break;
 		case "FreezeRay":
-			component.SetSprite(component.GetSpriteIdByName("ShrinkerBullet"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("ShrinkerBullet"));
 			this.damage = 0;
 			this.speed = 10;
 			break;
 		case "Water":
-			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 			this.damage = 0;
 			this.speed = 10;
 			this.particleStoppingPoint = this.FindParticleStoppingPoint();
 			break;
 		case "WaterPistol":
-			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("TranquilizerDart"));
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case "LeafBlower":
-			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case "ZombieSpit":
-			component.SetSprite(component.GetSpriteIdByName("ZombieSpitBullet"));
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("ZombieSpitBullet"));
 			this.damage = 10;
 			this.speed = 17;
 			break;
@@ -847,6 +872,14 @@ public class Bullet : PlayfieldObject
 
 	public override void DestroyMe()
 	{
+		if (this.destroying)
+		{
+			return;
+		}
+		this.destroying = true;
+		this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+		this.bulletHitboxColliderReal.enabled = false;
+		this.bulletColliderReal.enabled = false;
 		if (this.bulletType == "Rocket" && !this.exploding)
 		{
 			bool flag = true;
@@ -956,6 +989,10 @@ public class Bullet : PlayfieldObject
 
 	private void FixedUpdate()
 	{
+		if (!this.fakeActive)
+		{
+			return;
+		}
 		this.travelForward();
 		bool flag = true;
 		if (this.agent != null && Vector2.Distance(this.agent.tr.position, this.tr.position) > 13f)
@@ -966,11 +1003,13 @@ public class Bullet : PlayfieldObject
 		{
 			if (Vector2.Distance(this.gc.cameraContainer.transform.position, this.tr.position) > 13f && !flag)
 			{
+				this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 				base.DestroyMe();
 			}
 		}
 		else if (Vector2.Distance(this.gc.cameraContainerS1.transform.position, this.tr.position) > 13f && Vector2.Distance(this.gc.cameraContainerS2.transform.position, this.tr.position) > 13f && !flag)
 		{
+			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 			base.DestroyMe();
 		}
 	}

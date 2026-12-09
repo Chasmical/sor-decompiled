@@ -51,6 +51,8 @@ public class StateIndicator : MonoBehaviour
 
 	public GameObject dizzyStars2;
 
+	public bool fakeActive;
+
 	private void Awake()
 	{
 		this.SetupStateIndicator();
@@ -62,6 +64,18 @@ public class StateIndicator : MonoBehaviour
 
 	private void OnDisable()
 	{
+	}
+
+	public void FakeSetActive()
+	{
+		this.fakeActive = true;
+		this.OnEnable();
+	}
+
+	public void FakeSetInactive()
+	{
+		this.fakeActive = false;
+		this.OnDisable();
 	}
 
 	public void SetupStateIndicator()

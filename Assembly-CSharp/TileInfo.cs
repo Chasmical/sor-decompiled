@@ -675,7 +675,6 @@ public class TileInfo : MonoBehaviour
 		}
 		if (this.conveyorBeltList.Count > 0)
 		{
-			base.InvokeRepeating("SetConveyorBelt", 0.01f, 0.05f);
 		}
 		yield break;
 	}
@@ -2259,6 +2258,28 @@ public class TileInfo : MonoBehaviour
 			}
 		}
 		return null;
+	}
+
+	public bool IsOverlappingBattlingAgent(Vector2 pos)
+	{
+		int num = Physics2D.OverlapPointNonAlloc(pos, this.hitsAlloc);
+		for (int i = 0; i < num; i++)
+		{
+			Collider2D collider2D = this.hitsAlloc[i];
+			if (collider2D.CompareTag("Wall"))
+			{
+				return true;
+			}
+			if (collider2D.CompareTag("ObjectReal"))
+			{
+				return true;
+			}
+			if (collider2D.CompareTag("Hole"))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public void DeterminePrivateProperty()

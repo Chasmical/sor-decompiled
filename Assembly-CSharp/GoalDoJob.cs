@@ -8,6 +8,8 @@ public class GoalDoJob : Goal
 
 	public string curJob;
 
+	public jobType curJobCode;
+
 	public Vector3 assignedPos;
 
 	public Agent assignedAgent;
@@ -91,7 +93,9 @@ public class GoalDoJob : Goal
 		{
 			this.brain.RemoveAllSubgoals(this);
 			this.agent.job = string.Empty;
+			this.agent.jobCode = jobType.None;
 			this.agent.jobBig = string.Empty;
+			this.agent.jobBigCode = jobType.None;
 			this.agent.SayDialogue("CantPath");
 		}
 		else if (this.assignedPos != Vector3.zero && this.agent.blockedByDoor == null && this.agent.finalDestPosition == Vector3.zero)
@@ -107,10 +111,12 @@ public class GoalDoJob : Goal
 		if (this.agent.following != null && this.agent.job == string.Empty)
 		{
 			this.agent.job = "Follow";
+			this.agent.jobCode = jobType.Follow;
 		}
 		else
 		{
 			this.agent.job = string.Empty;
+			this.agent.jobCode = jobType.None;
 		}
 		if (this.curJob == "Attack" && this.agent.curTraversable != "Normal")
 		{

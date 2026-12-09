@@ -87,6 +87,8 @@ public class InvItem : IComparable<InvItem>
 
 	public string itemType;
 
+	public weaponType weaponCode;
+
 	public int specificChunk;
 
 	public int specificSector;
@@ -935,6 +937,7 @@ public class InvItem : IComparable<InvItem>
 			break;
 		case "TossItem":
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -1179,6 +1182,7 @@ public class InvItem : IComparable<InvItem>
 		case "Crowbar":
 			this.LoadItemSprite("Crowbar");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
@@ -1340,6 +1344,7 @@ public class InvItem : IComparable<InvItem>
 		case "GrapplingHook":
 			this.LoadItemSprite("GrapplingHook");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Supplies");
 			this.isWeapon = true;
 			this.hierarchy = 1f;
@@ -1460,6 +1465,7 @@ public class InvItem : IComparable<InvItem>
 		case "Jackhammer":
 			this.LoadItemSprite("Jackhammer");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
@@ -1730,6 +1736,7 @@ public class InvItem : IComparable<InvItem>
 		case "Shovel":
 			this.LoadItemSprite("Shovel");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
@@ -1877,6 +1884,7 @@ public class InvItem : IComparable<InvItem>
 		case "Wrench":
 			this.LoadItemSprite("Wrench");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
@@ -1923,6 +1931,7 @@ public class InvItem : IComparable<InvItem>
 		case "BFG":
 			this.LoadItemSprite("BFG");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 27f;
@@ -1938,6 +1947,7 @@ public class InvItem : IComparable<InvItem>
 		case "FireExtinguisher":
 			this.LoadItemSprite("FireExtinguisher");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Supplies");
 			this.isWeapon = true;
 			this.rapidFire = true;
@@ -1953,6 +1963,7 @@ public class InvItem : IComparable<InvItem>
 		case "Flamethrower":
 			this.LoadItemSprite("Flamethrower");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
@@ -1969,6 +1980,7 @@ public class InvItem : IComparable<InvItem>
 		case "FreezeRay":
 			this.LoadItemSprite("FreezeRay");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 21f;
@@ -1984,6 +1996,7 @@ public class InvItem : IComparable<InvItem>
 		case "GhostBlaster":
 			this.LoadItemSprite("GhostBlaster");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
@@ -1999,6 +2012,7 @@ public class InvItem : IComparable<InvItem>
 		case "GuidedMissileLauncher":
 			this.LoadItemSprite("NoImage");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 24f;
@@ -2012,6 +2026,7 @@ public class InvItem : IComparable<InvItem>
 		case "LeafBlower":
 			this.LoadItemSprite("LeafBlower");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2029,6 +2044,7 @@ public class InvItem : IComparable<InvItem>
 		case "MachineGun":
 			this.LoadItemSprite("MachineGun");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
@@ -2044,6 +2060,7 @@ public class InvItem : IComparable<InvItem>
 		case "OilContainer":
 			this.LoadItemSprite("OilContainer");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NotRealWeapons");
 			this.isWeapon = true;
@@ -2060,6 +2077,7 @@ public class InvItem : IComparable<InvItem>
 		case "Pistol":
 			this.LoadItemSprite("Pistol");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
@@ -2073,6 +2091,7 @@ public class InvItem : IComparable<InvItem>
 		case "RocketLauncher":
 			this.LoadItemSprite("RocketLauncher");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 23f;
@@ -2095,6 +2114,7 @@ public class InvItem : IComparable<InvItem>
 		case "RocketLauncherInf":
 			this.LoadItemSprite("RocketLauncher");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 100f;
@@ -2110,6 +2130,7 @@ public class InvItem : IComparable<InvItem>
 		case "Shotgun":
 			this.LoadItemSprite("Shotgun");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 21f;
@@ -2124,6 +2145,7 @@ public class InvItem : IComparable<InvItem>
 		case "ShrinkRay":
 			this.LoadItemSprite("ShrinkRay");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
@@ -2139,6 +2161,7 @@ public class InvItem : IComparable<InvItem>
 		case "SniperRifle":
 			this.LoadItemSprite("SniperRifle");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 26f;
@@ -2153,6 +2176,7 @@ public class InvItem : IComparable<InvItem>
 		case "Taser":
 			this.LoadItemSprite("Taser");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2173,6 +2197,7 @@ public class InvItem : IComparable<InvItem>
 		case "TranquilizerGun":
 			this.LoadItemSprite("TranquilizerGun");
 			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2187,6 +2212,7 @@ public class InvItem : IComparable<InvItem>
 			break;
 		case "WaterPistol":
 			this.LoadItemSprite("WaterPistol");
+			this.weaponCode = weaponType.WeaponProjectile;
 			this.itemType = "Combine";
 			this.Categories.Add("Weapons");
 			this.isWeapon = false;
@@ -2206,6 +2232,7 @@ public class InvItem : IComparable<InvItem>
 		case "Axe":
 			this.LoadItemSprite("Axe");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 6f;
@@ -2220,6 +2247,7 @@ public class InvItem : IComparable<InvItem>
 		case "BaseballBat":
 			this.LoadItemSprite("BaseballBat");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 5f;
@@ -2234,6 +2262,7 @@ public class InvItem : IComparable<InvItem>
 		case "Blowtorch":
 			this.LoadItemSprite("NoImage");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
@@ -2247,6 +2276,7 @@ public class InvItem : IComparable<InvItem>
 		case "Chainsaw":
 			this.LoadItemSprite("Chainsaw");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("Supplies");
 			this.isWeapon = true;
@@ -2262,6 +2292,7 @@ public class InvItem : IComparable<InvItem>
 		case "ChloroformHankie":
 			this.LoadItemSprite("ChloroformHankie");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 0f;
@@ -2280,6 +2311,7 @@ public class InvItem : IComparable<InvItem>
 		case "Fist":
 			this.LoadItemSprite("Fist");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 1f;
@@ -2295,6 +2327,7 @@ public class InvItem : IComparable<InvItem>
 		case "Knife":
 			this.LoadItemSprite("Knife");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 7f;
@@ -2309,6 +2342,7 @@ public class InvItem : IComparable<InvItem>
 		case "KnockerMelee":
 			this.LoadItemSprite("NoImage");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 4f;
@@ -2320,6 +2354,7 @@ public class InvItem : IComparable<InvItem>
 		case "PoliceBaton":
 			this.LoadItemSprite("PoliceBaton");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 24f;
@@ -2334,6 +2369,7 @@ public class InvItem : IComparable<InvItem>
 		case "PowerDrill":
 			this.LoadItemSprite("PowerDrill");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("Supplies");
 			this.isWeapon = true;
@@ -2348,6 +2384,7 @@ public class InvItem : IComparable<InvItem>
 		case "Sledgehammer":
 			this.LoadItemSprite("Sledgehammer");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 11f;
@@ -2362,6 +2399,7 @@ public class InvItem : IComparable<InvItem>
 		case "StealingGlove":
 			this.LoadItemSprite("StealingGlove");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 0f;
@@ -2378,6 +2416,7 @@ public class InvItem : IComparable<InvItem>
 		case "Sword":
 			this.LoadItemSprite("Sword");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 8f;
@@ -2392,6 +2431,7 @@ public class InvItem : IComparable<InvItem>
 		case "FlamingSword":
 			this.LoadItemSprite("Sword");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 9f;
@@ -2406,6 +2446,7 @@ public class InvItem : IComparable<InvItem>
 		case "PlasmaSword":
 			this.LoadItemSprite("PlasmaSword");
 			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 9f;
@@ -2420,6 +2461,7 @@ public class InvItem : IComparable<InvItem>
 		case "BananaPeel":
 			this.LoadItemSprite("BananaPeel");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2439,6 +2481,7 @@ public class InvItem : IComparable<InvItem>
 		case "BearTrap":
 			this.LoadItemSprite("BearTrap");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 35f;
@@ -2458,6 +2501,7 @@ public class InvItem : IComparable<InvItem>
 		case "BearTrapPark":
 			this.LoadItemSprite("BearTrapPark");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 35f;
@@ -2479,6 +2523,7 @@ public class InvItem : IComparable<InvItem>
 		case "DartPoison":
 			this.LoadItemSprite("WaterPistol");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 38f;
@@ -2490,6 +2535,7 @@ public class InvItem : IComparable<InvItem>
 		case "Grenade":
 			this.LoadItemSprite("Grenade");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 31f;
@@ -2506,6 +2552,7 @@ public class InvItem : IComparable<InvItem>
 		case "GrenadeEMP":
 			this.LoadItemSprite("GrenadeEMP");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2523,6 +2570,7 @@ public class InvItem : IComparable<InvItem>
 		case "GrenadeKnocker":
 			this.LoadItemSprite("GrenadeKnocker");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2540,6 +2588,7 @@ public class InvItem : IComparable<InvItem>
 		case "GrenadeDizzy":
 			this.LoadItemSprite("GrenadeDizzy");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2557,6 +2606,7 @@ public class InvItem : IComparable<InvItem>
 		case "LandMine":
 			this.LoadItemSprite("LandMine");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 35f;
@@ -2575,6 +2625,7 @@ public class InvItem : IComparable<InvItem>
 		case "MolotovCocktail":
 			this.LoadItemSprite("NoImage");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 19f;
@@ -2589,6 +2640,7 @@ public class InvItem : IComparable<InvItem>
 		case "ParalyzerTrap":
 			this.LoadItemSprite("ParalyzerTrap");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2609,6 +2661,7 @@ public class InvItem : IComparable<InvItem>
 		case "Rock":
 			this.LoadItemSprite("Rock");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
@@ -2634,6 +2687,7 @@ public class InvItem : IComparable<InvItem>
 		case "Shuriken":
 			this.LoadItemSprite("Shuriken");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 18f;
@@ -2652,6 +2706,7 @@ public class InvItem : IComparable<InvItem>
 		case "StickyMine":
 			this.LoadItemSprite("NoImage");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 33f;
@@ -2667,6 +2722,7 @@ public class InvItem : IComparable<InvItem>
 		case "TripMine":
 			this.LoadItemSprite("NoImage");
 			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 34f;

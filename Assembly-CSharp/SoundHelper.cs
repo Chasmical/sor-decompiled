@@ -45,12 +45,17 @@ public class SoundHelper : MonoBehaviour
 
 	public float originalVol;
 
+	public bool fakeActive;
+
+	public bool destroying;
+
 	private void Awake()
 	{
 		this.audioSource = base.GetComponent<AudioSource>();
 		this.go = base.gameObject;
 		this.tr = base.transform;
 		this.gc = GameController.gameController;
+		this.audioSource.enabled = false;
 	}
 
 	private void OnEnable()
@@ -68,17 +73,33 @@ public class SoundHelper : MonoBehaviour
 		this.looping = false;
 		this.stopOnDeath = false;
 		this.audioSource.maxDistance = 25f;
-		this.gc.soundHelperList.Add(this);
 		this.playOnEnd = string.Empty;
 		this.playOnStop = string.Empty;
 		this.playOnEndTime = 0f;
 		this.fadeIn = false;
 		this.originalVol = 1f;
+		this.destroying = false;
 	}
 
 	private void OnDisable()
 	{
+		this.destroying = true;
 		this.gc.soundHelperList.Remove(this);
+	}
+
+	public void FakeSetActive()
+	{
+		this.fakeActive = true;
+		this.gc.soundHelperList.Add(this);
+		this.audioSource.enabled = true;
+		this.OnEnable();
+	}
+
+	public void FakeSetInactive()
+	{
+		this.fakeActive = false;
+		this.audioSource.enabled = false;
+		this.OnDisable();
 	}
 
 	public void FixedUpdateSoundHelper()
@@ -182,7 +203,10 @@ public class SoundHelper : MonoBehaviour
 					this.clipLength = -1f;
 					this.gc.audioHandler.soundsPlaying.Remove(this.clipName);
 					this.gc.audioHandler.soundsPlayingRecently.Remove(this.clipName);
-					this.go.Recycle();
+					if (!this.destroying)
+					{
+						this.go.Recycle();
+					}
 				}
 			}
 		}

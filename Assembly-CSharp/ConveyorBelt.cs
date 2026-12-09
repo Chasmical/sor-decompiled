@@ -65,7 +65,7 @@ public class ConveyorBelt : PlayfieldObject
 					}
 				}
 				component.SetOverHole(true);
-				Vector2 vector = new Vector2(0f, 0f);
+				Vector2 vector = Vector2.zero;
 				string text = this.direction;
 				if (text != null)
 				{
@@ -106,7 +106,8 @@ public class ConveyorBelt : PlayfieldObject
 					return;
 				}
 				component2.overHole = true;
-				Vector2 vector2 = new Vector2(0f, 0f);
+				Vector2 vector2 = Vector2.zero;
+				new Vector2(0f, 0f);
 				string text2 = this.direction;
 				if (text2 != null)
 				{

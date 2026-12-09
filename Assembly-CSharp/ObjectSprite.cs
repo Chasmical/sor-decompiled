@@ -116,6 +116,8 @@ public class ObjectSprite : MonoBehaviour
 
 	public Color32 greenHighlightColor;
 
+	public Color32 clearColor;
+
 	public string playerText;
 
 	public string player1Text;
@@ -170,6 +172,7 @@ public class ObjectSprite : MonoBehaviour
 		this.highlightColor = new Color32(byte.MaxValue, 226, 0, 128);
 		this.redHighlightColor = new Color32(199, 75, 75, byte.MaxValue);
 		this.greenHighlightColor = new Color32(0, byte.MaxValue, 0, 128);
+		this.clearColor = new Color32(0, 0, 0, 0);
 		if (base.CompareTag("ItemImage"))
 		{
 			this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
@@ -182,6 +185,8 @@ public class ObjectSprite : MonoBehaviour
 				this.objectRendererH = this.sprH.GetComponent<Renderer>();
 				this.sprGoH = this.sprH.gameObject;
 				this.sprTrH = this.sprH.transform;
+				this.sprGoH.SetActive(true);
+				this.sprH.color = this.clearColor;
 			}
 		}
 		else if (base.CompareTag("ObjectRealSprite"))
@@ -209,6 +214,8 @@ public class ObjectSprite : MonoBehaviour
 			this.objectRendererH = this.sprH.GetComponent<Renderer>();
 			this.sprGoH = this.sprH.gameObject;
 			this.sprTrH = this.sprH.transform;
+			this.sprGoH.SetActive(true);
+			this.sprH.color = this.clearColor;
 		}
 		else
 		{
@@ -782,7 +789,6 @@ public class ObjectSprite : MonoBehaviour
 
 	public void SetAgentHighlight(int i, int agentNum)
 	{
-		this.agentHitbox.agentSpriteGoListH[i].SetActive(true);
 		this.agentHitbox.agentSpriteListH[i].SetSprite(this.agentHitbox.agentSpriteList[i].spriteId);
 		this.agentHitbox.agentSpriteRendererListH[i].sharedMaterial = this.agentHitbox.lightUpMaterials[i];
 		this.agentHitbox.agentSpriteTrListH[i].localRotation = this.agentHitbox.agentSpriteTrList[i].localRotation;
@@ -807,13 +813,9 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.agentHitbox.agentSpriteRendererListH[i].enabled = false;
 		}
-		if (this.agentHitbox.agentSpriteGoList[i].activeSelf)
+		if (!this.agentHitbox.agentSpriteGoList[i].activeSelf)
 		{
-			this.agentHitbox.agentSpriteGoListH[i].SetActive(true);
-		}
-		else
-		{
-			this.agentHitbox.agentSpriteGoListH[i].SetActive(false);
+			this.agentHitbox.agentSpriteListH[i].color = this.clearColor;
 		}
 		if (this.agent.agentSpriteTransform.localScale.x > 1f)
 		{
@@ -854,10 +856,6 @@ public class ObjectSprite : MonoBehaviour
 
 	public void SetObjectHighlight(int agentNum)
 	{
-		if (this.sprGoH != null)
-		{
-			this.sprGoH.SetActive(true);
-		}
 		this.sprH.SetSprite(this.spr.spriteId);
 		if (base.CompareTag("ItemImage"))
 		{
@@ -889,13 +887,9 @@ public class ObjectSprite : MonoBehaviour
 		}
 		if (this.sprGoH != null)
 		{
-			if (this.sprGo.activeSelf)
+			if (!this.sprGo.activeSelf)
 			{
-				this.sprGoH.SetActive(true);
-			}
-			else
-			{
-				this.sprGoH.SetActive(false);
+				this.sprH.color = this.clearColor;
 			}
 			if (this.player1Highlight && !this.player2Highlight)
 			{
@@ -1018,7 +1012,7 @@ public class ObjectSprite : MonoBehaviour
 				}
 				tk2dSprite.color = new Color(tk2dSprite.color.r, tk2dSprite.color.g, tk2dSprite.color.b, num2);
 			}
-			this.agentHitbox.agentSpriteGoListH[i].SetActive(false);
+			this.agentHitbox.agentSpriteListH[i].color = this.clearColor;
 		}
 		if (this.agent.ghost)
 		{
@@ -1141,7 +1135,7 @@ public class ObjectSprite : MonoBehaviour
 					this.curShader[agentNum] = "Off";
 					if (this.sprGoH != null)
 					{
-						this.sprGoH.SetActive(false);
+						this.sprH.color = this.clearColor;
 					}
 				}
 				else
@@ -1149,7 +1143,7 @@ public class ObjectSprite : MonoBehaviour
 					this.curShader[agentNum] = "Off";
 					if (this.sprGoH != null)
 					{
-						this.sprGoH.SetActive(false);
+						this.sprH.color = this.clearColor;
 					}
 				}
 				break;
@@ -1273,7 +1267,7 @@ public class ObjectSprite : MonoBehaviour
 							this.flashRepeatedlyOn = false;
 							if (this.sprGoH != null)
 							{
-								this.sprGoH.SetActive(false);
+								this.sprH.color = this.clearColor;
 							}
 						}
 						else if (this.flashRepeatedlySequence == 2)
@@ -1316,7 +1310,7 @@ public class ObjectSprite : MonoBehaviour
 							}
 							if (this.sprGoH != null)
 							{
-								this.sprGoH.SetActive(false);
+								this.sprH.color = this.clearColor;
 							}
 						}
 						else

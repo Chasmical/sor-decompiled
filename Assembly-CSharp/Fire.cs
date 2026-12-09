@@ -10,6 +10,8 @@ public class Fire : PlayfieldObject
 {
 	public Agent agent;
 
+	public bool hasAgent;
+
 	public int fireID;
 
 	public int fireNetID;
@@ -24,6 +26,10 @@ public class Fire : PlayfieldObject
 
 	[SyncVar]
 	public NetworkInstanceId burningObjectID;
+
+	public bool hasBurningObject;
+
+	public bool itemFire;
 
 	public ObjectReal objectReal;
 
@@ -70,6 +76,10 @@ public class Fire : PlayfieldObject
 
 	public static List<Agent> recentlyHitAgents;
 
+	public int wallOwner;
+
+	public int wallStartingChunk;
+
 	private static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
@@ -86,6 +96,7 @@ public class Fire : PlayfieldObject
 		this.timeToOilSpreadBase = 0.25f;
 		this.timeToOilSpread = this.timeToOilSpreadBase;
 		this.agent = null;
+		this.hasAgent = false;
 		this.fireID = 0;
 		this.fireNetID = -1;
 		this.damage = 10;
@@ -94,6 +105,8 @@ public class Fire : PlayfieldObject
 		this.objectList.Clear();
 		this.burningObject = null;
 		this.NetworkburningObjectID = NetworkInstanceId.Invalid;
+		this.hasBurningObject = false;
+		this.itemFire = false;
 		this.fireHasSpread = false;
 		this.Networkdestroying = false;
 		this.particles = null;
@@ -110,6 +123,8 @@ public class Fire : PlayfieldObject
 		this.canSpread = true;
 		this.sourceObject = null;
 		this.getOut = false;
+		this.wallOwner = -1;
+		this.wallStartingChunk = -1;
 		Fire.recentlyHitAgents = new List<Agent>();
 		if (!this.gc.serverPlayer)
 		{
@@ -121,6 +136,7 @@ public class Fire : PlayfieldObject
 	{
 		this.gc.firesList.Remove(this);
 		this.burningObject = null;
+		this.hasBurningObject = false;
 		base.CancelInvoke();
 	}
 
@@ -134,6 +150,7 @@ public class Fire : PlayfieldObject
 			if (!this.gc.serverPlayer && this.burningObjectID != NetworkInstanceId.Invalid)
 			{
 				this.burningObject = ClientScene.FindLocalObject(this.burningObjectID);
+				this.hasBurningObject = true;
 			}
 		}
 	}
@@ -149,12 +166,17 @@ public class Fire : PlayfieldObject
 		this.lightTemp = this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
 	}
 
-	public void DoOwnChecks()
+	public IEnumerator DoOwnChecks()
 	{
-		if (this.burningObject != null && this.agent != null)
+		while (!this.destroying)
 		{
-			this.gc.OwnCheck(this.agent, this.burningObject, "Fire", 0, this);
+			if (this.hasBurningObject && this.hasAgent)
+			{
+				this.gc.OwnCheck(this.agent, this.burningObject, "Fire", 0, this);
+			}
+			yield return new WaitForSeconds(0.2f);
 		}
+		yield break;
 	}
 
 	public IEnumerator FireSpread()
@@ -398,6 +420,10 @@ public class Fire : PlayfieldObject
 		}
 		if (other.CompareTag("ObjectRealSprite") && !this.destroying)
 		{
+			if (!this.gc.serverPlayer)
+			{
+				return;
+			}
 			ObjectReal objectReal;
 			if (base.GetComponent<Collider2D>().name.Contains("ExtraSprite"))
 			{
@@ -406,10 +432,6 @@ public class Fire : PlayfieldObject
 			else
 			{
 				objectReal = base.GetComponent<Collider2D>().transform.parent.GetComponent<ObjectReal>();
-			}
-			if (!this.gc.serverPlayer)
-			{
-				return;
 			}
 			if (objectReal == null)
 			{
@@ -465,7 +487,7 @@ public class Fire : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
-			if (this.burningObject == null && !this.noObject)
+			if (!this.hasBurningObject && !this.noObject)
 			{
 				this.timeLeft = 0f;
 				if (!this.destroying)
@@ -473,7 +495,7 @@ public class Fire : PlayfieldObject
 					this.DestroyMe();
 				}
 			}
-			else if (!this.destroying && this.burningObject != null)
+			else if (!this.destroying && this.hasBurningObject)
 			{
 				if (this.burningObject.CompareTag("Agent"))
 				{

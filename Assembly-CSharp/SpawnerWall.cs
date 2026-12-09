@@ -122,11 +122,11 @@ public class SpawnerWall : Spawner
 					int num12 = 0;
 					if (wallName == null)
 					{
-						goto IL_0AF1;
+						goto IL_0AFD;
 					}
-					if (SpawnerWall.<>f__switch$map78 == null)
+					if (SpawnerWall.<>f__switch$map79 == null)
 					{
-						SpawnerWall.<>f__switch$map78 = new Dictionary<string, int>(10)
+						SpawnerWall.<>f__switch$map79 = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -144,9 +144,9 @@ public class SpawnerWall : Spawner
 						};
 					}
 					int num13;
-					if (!SpawnerWall.<>f__switch$map78.TryGetValue(wallName, out num13))
+					if (!SpawnerWall.<>f__switch$map79.TryGetValue(wallName, out num13))
 					{
-						goto IL_0AF1;
+						goto IL_0AFD;
 					}
 					switch (num13)
 					{
@@ -302,6 +302,7 @@ public class SpawnerWall : Spawner
 						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 268;
 						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1435;
 						this.tileInfo.tileArray[num9, num10].wallMaterial = "Glass";
+						this.gc.levelHasGlassWall = true;
 						break;
 					case 8:
 						if (this.gc.serverPlayer)
@@ -322,17 +323,17 @@ public class SpawnerWall : Spawner
 						}
 						break;
 					case 10:
-						goto IL_0AF1;
+						goto IL_0AFD;
 					default:
-						goto IL_0AF1;
+						goto IL_0AFD;
 					}
-					IL_0B07:
+					IL_0B13:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_0AF1:
+					IL_0AFD:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_0B07;
+					goto IL_0B13;
 				}
 				num++;
 				num2 = 0;

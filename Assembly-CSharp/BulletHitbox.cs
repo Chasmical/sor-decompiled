@@ -445,6 +445,20 @@ public class BulletHitbox : MonoBehaviour
 		}
 	}
 
+	public bool ObjectListContains(GameObject hitObject)
+	{
+		bool flag = false;
+		for (int i = 0; i < this.objectList.Count; i++)
+		{
+			if (this.objectList[i] == hitObject)
+			{
+				flag = true;
+				break;
+			}
+		}
+		return flag;
+	}
+
 	public void HitObject(GameObject hitObject, bool fromClient)
 	{
 		this.myBullet.doingFakeHit = false;
@@ -491,7 +505,7 @@ public class BulletHitbox : MonoBehaviour
 				this.myBullet.doingFakeHit = true;
 			}
 		}
-		if (!this.objectList.Contains(hitObject))
+		if (!this.ObjectListContains(hitObject))
 		{
 			this.objectList.Add(hitObject);
 			if (this.myBullet.bulletType != "GhostBlaster")
@@ -702,7 +716,7 @@ public class BulletHitbox : MonoBehaviour
 						{
 							if (!this.myBullet.doingFakeHit)
 							{
-								if ((this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof)
+								if ((this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof && !objectReal.burnt)
 								{
 									this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
 								}
@@ -719,7 +733,7 @@ public class BulletHitbox : MonoBehaviour
 						}
 						if (!this.myBullet.doingFakeHit && flag5)
 						{
-							if ((this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof)
+							if ((this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof && !objectReal.burnt)
 							{
 								this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
 							}
@@ -983,7 +997,10 @@ public class BulletHitbox : MonoBehaviour
 								{
 									this.gc.OwnCheck(this.myBullet.agent, item.go, "Normal", 1);
 								}
-								this.gc.spawnerMain.SpawnFire(this.myBullet, item.go, item.tr.position, true);
+								if (!item.burnt)
+								{
+									this.gc.spawnerMain.SpawnFire(this.myBullet, item.go, item.tr.position, true);
+								}
 							}
 						}
 						if (!this.gc.serverPlayer && flag)

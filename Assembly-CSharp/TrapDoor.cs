@@ -158,7 +158,9 @@ public class TrapDoor : ObjectReal
 			gameObject.transform.localScale = new Vector3(5f, 5f, 5f);
 			this.hole.danger.playfieldObject = this.hole;
 			this.hole.danger.dangerType = "Hole";
+			this.hole.danger.dangerTypeCode = dangerStatus.Hole;
 			this.hole.danger.dangerSize = "HoleSize";
+			this.hole.danger.dangerSizeCode = dangerSizeType.HoleSize;
 			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().setTag = 1;
 			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().Apply();
 			this.hole.StartCoroutine(this.hole.HoleJustOpened());

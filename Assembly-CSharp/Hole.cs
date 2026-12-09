@@ -92,7 +92,8 @@ public class Hole : PlayfieldObject
 					{
 						component.pathing = 0;
 						component.movement.PathStop();
-						component.brain.active = false;
+						component.SetBrainActive(false);
+						component.brainUpdate.slowAIWait = 0;
 						if (component.brain.Goals.Count > 0)
 						{
 							component.brain.RemoveAllSubgoals(component.brain.Goals[0]);
@@ -188,13 +189,16 @@ public class Hole : PlayfieldObject
 					return;
 				}
 				component2.overHole = true;
-				if (component2.itemObject != null && component2.rb.velocity.magnitude <= 8f && !component2.fellInHole)
+				if (!component2.fellInHole)
 				{
-					component2.FallInHole(this);
-				}
-				if (component2.rb.velocity.magnitude <= 4f && !component2.fellInHole)
-				{
-					component2.FallInHole(this);
+					if (component2.hasItemObject && component2.rb.velocity.magnitude <= 8f)
+					{
+						component2.FallInHole(this);
+					}
+					if (component2.rb.velocity.magnitude <= 4f)
+					{
+						component2.FallInHole(this);
+					}
 				}
 			}
 		}
@@ -262,7 +266,7 @@ public class Hole : PlayfieldObject
 				myAgent.SetOverHole(false);
 				myAgent.NetworkfellInHole = false;
 			}
-			if (myAgent.health > 0f)
+			if (myAgent.health > 0f && !this.gc.mainGUI.questNotification.gameIsOver)
 			{
 				myAgent.bulletsCanPass = false;
 				myAgent.meleeCanPass = false;

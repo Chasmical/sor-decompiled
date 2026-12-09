@@ -68,6 +68,17 @@ public class Laser : ObjectReal
 		this.spr.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.normalObjectShaderMaterial;
 		this.defaultShader = this.gc.normalShader;
 		base.StartCoroutine(this.SetSizeAndShape());
+		base.StartCoroutine(this.WaitForActive());
+	}
+
+	public IEnumerator WaitForActive()
+	{
+		while (!this.activeObject)
+		{
+			yield return new WaitForSeconds(1f);
+		}
+		this.graphUpdateScene.Apply();
+		yield break;
 	}
 
 	private IEnumerator FindLaserEmitters()
