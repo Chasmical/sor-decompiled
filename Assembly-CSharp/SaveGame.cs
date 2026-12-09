@@ -40,6 +40,13 @@ public class SaveGame : MonoBehaviour
 		invItem.invItemCount = myItem.invItemCount;
 		invItem.equipped = myItem.equipped;
 		invItem.hierarchy = myItem.hierarchy;
+		try
+		{
+			invItem.hierarchy2 = myItem.hierarchy2;
+		}
+		catch
+		{
+		}
 		invItem.itemValue = myItem.itemValue;
 		invItem.slotNum = myItem.slotNum;
 		invItem.autoSortToolbarSlot = myItem.autoSortToolbarSlot;
@@ -190,6 +197,13 @@ public class SaveGame : MonoBehaviour
 		invItemLight.invItemCount = myItem.invItemCount;
 		invItemLight.equipped = myItem.equipped;
 		invItemLight.hierarchy = myItem.hierarchy;
+		try
+		{
+			invItemLight.hierarchy2 = myItem.hierarchy2;
+		}
+		catch
+		{
+		}
 		invItemLight.itemValue = myItem.itemValue;
 		invItemLight.slotNum = myItem.slotNum;
 		invItemLight.autoSortToolbarSlot = myItem.autoSortToolbarSlot;

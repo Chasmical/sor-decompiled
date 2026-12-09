@@ -11020,7 +11020,7 @@ public class Agent : PlayfieldObject
 						base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector(false));
 					}
 				}
-				else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10)
+				else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10 || this.wallDestroyDetectorCollider.enabled)
 				{
 					this.wallDestroyDetector.wallsStop = false;
 					this.go.layer = 20;

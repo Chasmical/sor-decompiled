@@ -42,6 +42,8 @@ public class InvItem : IComparable<InvItem>
 
 	public float hierarchy;
 
+	public float hierarchy2;
+
 	public int itemValue;
 
 	public int slotNum = -1;
@@ -1339,6 +1341,7 @@ public class InvItem : IComparable<InvItem>
 			this.canBeUsedOnDoor = true;
 			this.isWeapon = true;
 			this.hierarchy = 12f;
+			this.hierarchy2 = 3f;
 			this.itemValue = 40;
 			this.initCount = 100;
 			this.stackable = true;
@@ -2104,6 +2107,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 13f;
+			this.hierarchy2 = 2f;
 			this.itemValue = 40;
 			this.initCount = 100;
 			this.stackable = true;
@@ -3078,6 +3082,10 @@ public class InvItem : IComparable<InvItem>
 				this.itemValue = (int)((float)this.itemValue * 0.5f);
 			}
 		}
+		if (this.hierarchy2 == 0f)
+		{
+			this.hierarchy2 = this.hierarchy;
+		}
 		if (this.maxAmmo == 0)
 		{
 			this.maxAmmo = this.initCount;
@@ -3408,5 +3416,10 @@ public class InvItem : IComparable<InvItem>
 			return !flag;
 		}
 		return false;
+	}
+
+	public bool IsRealWeapon(Agent myAgent)
+	{
+		return (this.Categories.Contains("Weapons") && !this.Categories.Contains("GunAccessory") && !this.Categories.Contains("NotRealWeapons") && this.itemType != "Wearable" && !this.CantDrop(myAgent)) || this.itemType == "WeaponThrown";
 	}
 }

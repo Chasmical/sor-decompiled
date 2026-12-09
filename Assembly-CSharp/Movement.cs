@@ -1443,7 +1443,8 @@ public class Movement : MonoBehaviour
 		Vector2 vector2 = myItem.tr.position;
 		Vector2 vector3 = vector2 - vector;
 		float num = Vector2.Angle(vector3, this.tr.right);
-		int num2 = Physics2D.RaycastNonAlloc(vector, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjectsAndDoors);
+		int num2 = 0;
+		num2 = Physics2D.RaycastNonAlloc(vector, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjectsAndDoors);
 		float num3 = 1000000f;
 		for (int i = 0; i < num2; i++)
 		{
@@ -1453,16 +1454,41 @@ public class Movement : MonoBehaviour
 			{
 				num3 = Vector2.Distance(vector, this.myCollider.transform.position);
 			}
-			if (this.myCollider.CompareTag(this.tagObjectReal))
+			ObjectReal objectReal = null;
+			if (this.myCollider.CompareTag("ObjectRealSprite"))
 			{
-				ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
-				if (component.objectName == "Door" || component.objectName == "Laser" || component.objectName == "LaserEmitter" || component.objectWall || component.blocksView)
+				try
 				{
-					float num4 = Vector2.Distance(vector, this.myCollider.transform.position);
-					if (num4 < num3)
+					ObjectReal objectReal2 = raycastHit2D.collider.GetComponent<ObjectSprite>().objectReal;
+					if (objectReal2.objectName == "Laser" && !this.agent.statusEffects.hasTrait("IgnoreLasers"))
 					{
-						num3 = num4;
+						if (objectReal2.GetComponent<Laser>().laserEmitter.securityType == "MetalDetector")
+						{
+							if (myItem.invItem.IsRealWeapon(this.agent))
+							{
+								objectReal = raycastHit2D.collider.GetComponent<ObjectSprite>().objectReal;
+							}
+						}
+						else
+						{
+							objectReal = raycastHit2D.collider.GetComponent<ObjectSprite>().objectReal;
+						}
 					}
+				}
+				catch
+				{
+				}
+			}
+			else if (this.myCollider.CompareTag(this.tagObjectReal))
+			{
+				objectReal = raycastHit2D.collider.GetComponent<ObjectReal>();
+			}
+			if (objectReal != null && (objectReal.objectName == "Door" || objectReal.objectName == "Laser" || objectReal.objectName == "LaserEmitter" || objectReal.objectName == "Window" || objectReal.objectWall || objectReal.blocksView))
+			{
+				float num4 = Vector2.Distance(vector, raycastHit2D.point);
+				if (num4 < num3)
+				{
+					num3 = num4;
 				}
 			}
 		}

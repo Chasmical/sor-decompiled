@@ -4567,15 +4567,15 @@ public class InvDatabase : MonoBehaviour
 		}
 		foreach (InvItem invItem3 in this.InvItemList)
 		{
-			if (invItem3.itemType == "WeaponProjectile" && invItem3.hierarchy > num && (!noGuns || invItem3.Categories.Contains("NotRealWeapons")) && (!flag2 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (this.agent.isPlayer <= 0 || !(invItem3.itemType != this.lastEquippedWeaponType)) && (!invItem3.dontSelectNPC || this.agent.isPlayer != 0))
+			if (invItem3.itemType == "WeaponProjectile" && invItem3.hierarchy2 > num && (!noGuns || invItem3.Categories.Contains("NotRealWeapons")) && (!flag2 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (this.agent.isPlayer <= 0 || !(invItem3.itemType != this.lastEquippedWeaponType)) && (!invItem3.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem = invItem3;
-				num = invItem3.hierarchy;
+				num = invItem3.hierarchy2;
 			}
-			if (invItem3.itemType == "WeaponMelee" && invItem3.hierarchy > num2 && !flag && (!flag3 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem3.dontSelectNPC || this.agent.isPlayer != 0))
+			if (invItem3.itemType == "WeaponMelee" && invItem3.hierarchy2 > num2 && !flag && (!flag3 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem3.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem2 = invItem3;
-				num2 = invItem3.hierarchy;
+				num2 = invItem3.hierarchy2;
 			}
 		}
 		if (invItem != null && (this.agent.isPlayer <= 0 || !(this.equippedWeapon.itemType == "WeaponMelee") || this.equippedWeapon == this.fist) && !this.equippedWeapon.Categories.Contains("NonViolent"))
@@ -4932,7 +4932,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable" && !this.InvItemList[i].CantDrop(this.agent)) || this.InvItemList[i].itemType == "WeaponThrown")
+			if (this.InvItemList[i].IsRealWeapon(this.agent))
 			{
 				return true;
 			}
@@ -4944,7 +4944,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable" && !this.InvItemList[i].CantDrop(this.agent)) || this.InvItemList[i].itemType == "WeaponThrown")
+			if (this.InvItemList[i].IsRealWeapon(this.agent))
 			{
 				this.DropItem(i);
 			}

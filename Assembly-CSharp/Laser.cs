@@ -308,7 +308,24 @@ public class Laser : ObjectReal
 			{
 				return;
 			}
-			this.laserEmitter.TripLaser(other.GetComponent<Item>().owner, true);
+			if (this.laserEmitter.securityType == "MetalDetector")
+			{
+				Item component2 = other.GetComponent<Item>();
+				try
+				{
+					if (component2.invItem.IsRealWeapon(component2.owner))
+					{
+						this.laserEmitter.TripLaser(component2.owner, true);
+					}
+				}
+				catch
+				{
+				}
+			}
+			else
+			{
+				this.laserEmitter.TripLaser(other.GetComponent<Item>().owner, true);
+			}
 			if (this.gc.levelType == "Tutorial")
 			{
 				this.gc.tutorial.ThrowItemAtTarget();

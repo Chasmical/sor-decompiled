@@ -613,6 +613,7 @@ public class SecurityCam : ObjectReal
 	{
 		this.RemoveParticles(true, false);
 		this.gc.audioHandler.Stop(this, "SecurityCamTurn");
+		this.agentsInView.Clear();
 		for (int i = 0; i < this.turrets.Count; i++)
 		{
 			this.turrets[i].opponent = null;
@@ -1142,7 +1143,7 @@ public class SecurityCam : ObjectReal
 					if (flag && agent.curTileData.chunkID == base.startingChunk && agent.curTileData.floorMaterial != floorMaterialType.None)
 					{
 						float num = Vector2.Distance(agent.tr.position, this.tr.position);
-						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent, num) && agent.curOwnerTile == base.owner && !agent.statusEffects.hasTrait("InvisibleToCameras"))
+						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent, num) && agent.curOwnerTile == base.owner && !agent.statusEffects.hasTrait("InvisibleToCameras") && base.functional && !base.destroyed && !this.destroying)
 						{
 							this.agentsInView.Add(agent);
 						}

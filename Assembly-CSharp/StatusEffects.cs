@@ -1122,7 +1122,10 @@ public class StatusEffects : MonoBehaviour
 							this.gc.stats.AddToStat(this.agent.justHitByAgent2.employer, "IndirectlyKilled", 1);
 							if (this.KillerIsRival())
 							{
-								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKillRival");
+								if (this.agent.killedByAgent.employer != null)
+								{
+									this.agent.killedByAgent.employer.skillPoints.AddPoints("IndirectlyKillRival");
+								}
 							}
 							else if (flag15)
 							{
@@ -6634,6 +6637,8 @@ public class StatusEffects : MonoBehaviour
 		this.agent.gun.arm2Sprite.gameObject.layer = 25;
 		this.agent.gun.gunSprite.gameObject.layer = 25;
 		this.agent.melee.meleeHitbox.gameObject.layer = 23;
+		this.agent.wallDestroyDetector.DisableIfPossible();
+		base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector(false));
 		yield break;
 	}
 
@@ -6820,7 +6825,7 @@ public class StatusEffects : MonoBehaviour
 				if (this.gc.objectRealList[j].objectName == "SecurityCam")
 				{
 					SecurityCam securityCam = (SecurityCam)this.gc.objectRealList[j];
-					if (securityCam.agentsInView.Contains(this.agent))
+					if (securityCam.agentsInView.Contains(this.agent) && !securityCam.destroyed && securityCam.functional)
 					{
 						flag = false;
 						Debug.Log(string.Concat(new object[] { "Can't Go Invisible 2: ", securityCam, " - ", securityCam.functional }));

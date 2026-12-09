@@ -7464,7 +7464,11 @@ public class Quests : MonoBehaviour
 						}
 					}
 				}
-				if (!agent.setUpBigQuestDetails && this.gc.loadCompleteEarly)
+				if (this.gc.levelTheme == 5)
+				{
+					agent.setUpBigQuestDetails = true;
+				}
+				else if (!agent.setUpBigQuestDetails && this.gc.loadCompleteEarly)
 				{
 					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 					if (!flag)

@@ -13,6 +13,8 @@ public class LaserEmitter : ObjectReal
 
 	public LaserEmitter originalLaserEmitter;
 
+	public bool justPlayedNoise;
+
 	private int stepCount;
 
 	public Vector3 laserPosition;
@@ -127,6 +129,7 @@ public class LaserEmitter : ObjectReal
 		this.securityType = string.Empty;
 		this.isOtherEmitter = false;
 		this.stepCount = 0;
+		this.justPlayedNoise = false;
 		this.laserID = NetworkInstanceId.Invalid;
 		this.otherLaserEmitterID = NetworkInstanceId.Invalid;
 		this.originalLaserEmitterID = NetworkInstanceId.Invalid;
@@ -691,8 +694,9 @@ public class LaserEmitter : ObjectReal
 						this.laser.DestroyMe();
 						this.graphUpdateScene.Apply();
 					}
-					if (myAgent != null && (myAgent.inventory.HasWeapons() || (!myAgent.localPlayer && myAgent.isPlayer != 0) || thrownItem) && ((myAgent.ownerID != base.owner && myAgent.ownerID != 99) || myAgent.startingChunk != base.startingChunk) && (!(base.startingChunkRealDescription != "Arena") || !myAgent.enforcer || myAgent.isPlayer != 0) && !this.isOtherEmitter)
+					if (myAgent != null && (myAgent.inventory.HasWeapons() || (!myAgent.localPlayer && myAgent.isPlayer != 0) || thrownItem) && ((myAgent.ownerID != base.owner && myAgent.ownerID != 99) || myAgent.startingChunk != base.startingChunk) && (!(base.startingChunkRealDescription != "Arena") || !myAgent.enforcer || myAgent.isPlayer != 0) && !this.justPlayedNoise && !this.isOtherEmitter)
 					{
+						base.StartCoroutine(this.JustPlayedNoise());
 						this.gc.audioHandler.Play(this.laser, "TripLaser");
 						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 						this.gc.spawnerMain.SpawnStateIndicator(this.otherLaserEmitter, "HighVolume");
@@ -782,6 +786,14 @@ public class LaserEmitter : ObjectReal
 				}
 			}
 		}
+	}
+
+	private IEnumerator JustPlayedNoise()
+	{
+		this.justPlayedNoise = true;
+		yield return new WaitForSeconds(1f);
+		this.justPlayedNoise = false;
+		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

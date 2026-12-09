@@ -22,6 +22,8 @@ public class InvItemLight
 
 	public float hierarchy;
 
+	public float hierarchy2;
+
 	public int itemValue;
 
 	public int slotNum;

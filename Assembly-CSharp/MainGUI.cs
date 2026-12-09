@@ -3141,6 +3141,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		GameObject myGameObject = this.GetInterfaceGO(interfaceType);
 		CanvasGroup myCanvasGroup = myGameObject.GetComponent<CanvasGroup>();
 		RectTransform myRectTransform = myGameObject.GetComponent<RectTransform>();
+		Canvas myCanvas = null;
 		if (interfaceType != "ItemButtons")
 		{
 			this.interfaceAnimPlaying = true;
@@ -3163,6 +3164,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				Vector3 originalPosition = myRectTransform.anchoredPosition;
 				Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
 				totalTime = (1150f - (1150f - originalPosition.y)) / 1150f * totalTime;
+				if (this.gc.pixelPerfectCanvases)
+				{
+					myCanvas = this.questSheet.GetComponent<Canvas>();
+					if (myCanvas.pixelPerfect)
+					{
+						myCanvas.overridePixelPerfect = true;
+						myCanvas.pixelPerfect = false;
+					}
+				}
 				while (elapsedTime < totalTime && this.IsInterfaceOpened(interfaceType))
 				{
 					try
@@ -3186,6 +3196,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
 					}
 					yield return null;
+				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					myCanvas.pixelPerfect = true;
 				}
 				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
 				{
@@ -3259,6 +3273,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
 					totalTime3 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime3;
 				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					myCanvas = this.invContent.GetComponent<Canvas>();
+					if (myCanvas.pixelPerfect)
+					{
+						myCanvas.overridePixelPerfect = true;
+						myCanvas.pixelPerfect = false;
+					}
+				}
 				while (elapsedTime3 < totalTime3 && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
@@ -3276,6 +3299,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
 					myCanvasGroup.alpha = 1f;
 					yield return null;
+				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					myCanvas.pixelPerfect = true;
 				}
 				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
 				{
@@ -3348,6 +3375,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					finalPosition3 = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
 					totalTime5 = (840f - (840f - (originalPosition3.x - rightSideXPos))) / 840f * totalTime5;
 				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					myCanvas = this.characterSheet.GetComponent<Canvas>();
+					if (myCanvas.pixelPerfect)
+					{
+						myCanvas.overridePixelPerfect = true;
+						myCanvas.pixelPerfect = false;
+					}
+				}
 				while (elapsedTime5 < totalTime5 && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
@@ -3363,6 +3399,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t3);
 					myCanvasGroup.alpha = 1f;
 					yield return null;
+				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					myCanvas.pixelPerfect = true;
 				}
 				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
 				{
@@ -3442,6 +3482,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					myGameObject.GetComponent<Canvas>().enabled = true;
 				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					if (interfaceType == "BigImage" || interfaceType == "SetSeed" || interfaceType == "BigMessage" || interfaceType == "CreditsList" || interfaceType == "ArcadeGUI" || interfaceType == "CharacterSelect" || interfaceType == "ScrollingMenu" || interfaceType == "ScrollingMenuPersonal" || interfaceType == "CharacterCreation" || interfaceType == "DialogueBox" || interfaceType == "Minimap")
+					{
+						myCanvas = myGameObject.GetComponent<Canvas>();
+					}
+					if (myCanvas != null && myCanvas.pixelPerfect)
+					{
+						myCanvas.overridePixelPerfect = true;
+						myCanvas.pixelPerfect = false;
+					}
+				}
 				while (elapsedTime7 < totalTime7 && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
@@ -3464,6 +3516,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 					myCanvasGroup.alpha = elapsedTime7 / totalTime7;
 					yield return null;
+				}
+				if (this.gc.pixelPerfectCanvases && myCanvas != null)
+				{
+					myCanvas.pixelPerfect = true;
 				}
 				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadCompleteEarly)
 				{
@@ -3645,6 +3701,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				Vector3 originalPosition = myRectTransform.anchoredPosition;
 				Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 				totalTime = (1150f - originalPosition.y) / 1150f * totalTime;
+				if (this.gc.pixelPerfectCanvases)
+				{
+					this.questSheet.GetComponent<Canvas>().pixelPerfect = false;
+				}
 				while (elapsedTime < totalTime && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
@@ -3750,6 +3810,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						totalTime3 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime3;
 					}
 				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					this.invContent.GetComponent<Canvas>().pixelPerfect = false;
+				}
 				while (elapsedTime3 < totalTime3 && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
@@ -3850,6 +3914,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						totalTime5 = (840f + (340f - originalPosition3.x)) / 840f * totalTime5;
 					}
 				}
+				if (this.gc.pixelPerfectCanvases)
+				{
+					this.characterSheet.GetComponent<Canvas>().pixelPerfect = false;
+				}
 				while (elapsedTime5 < totalTime5 && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
@@ -3942,6 +4010,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				else
 				{
 					myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+				}
+			}
+			if (this.gc.pixelPerfectCanvases)
+			{
+				Canvas canvas = null;
+				if (interfaceType == "BigImage" || interfaceType == "SetSeed" || interfaceType == "BigMessage" || interfaceType == "CreditsList" || interfaceType == "ArcadeGUI" || interfaceType == "CharacterSelect" || interfaceType == "ScrollingMenu" || interfaceType == "ScrollingMenuPersonal" || interfaceType == "CharacterCreation" || interfaceType == "DialogueBox" || interfaceType == "Minimap")
+				{
+					canvas = myGameObject.GetComponent<Canvas>();
+				}
+				if (canvas != null)
+				{
+					canvas.pixelPerfect = false;
 				}
 			}
 			while (elapsedTime7 < totalTime7 && !this.IsInterfaceOpened(interfaceType))
