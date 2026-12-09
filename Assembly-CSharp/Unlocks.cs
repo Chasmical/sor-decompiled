@@ -584,6 +584,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("CompleteLevel2", "Extra", false);
 		this.AddUnlock("CompleteLevel3", "Extra", false);
 		this.AddUnlock("CompleteLevel4", "Extra", false);
+		this.AddUnlock("CompleteLevel5", "Extra", false);
 		this.AddUnlock("Floor1", "Floor", true);
 		this.AddUnlock("Floor2", "Floor", false);
 		this.AddUnlock("Floor3", "Floor", false);

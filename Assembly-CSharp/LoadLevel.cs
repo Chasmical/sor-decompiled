@@ -702,7 +702,13 @@ public class LoadLevel : MonoBehaviour
 					this.quickGame = true;
 				}
 				this.SetLevelTheme();
-				Debug.Log("CREATING INITIAL MAP WITH SEED NUM: " + this.randomSeedNum);
+				Debug.Log(string.Concat(new object[]
+				{
+					"CREATING INITIAL MAP WITH SEED NUM: ",
+					this.randomSeedNum,
+					" - UsedChunks Count: ",
+					this.gc.sessionData.usedChunks.Count
+				}));
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 				this.CreateInitialMap();
 				Debug.Log("Random Number After CreateInitialMap: " + global::UnityEngine.Random.Range(0, 1000));

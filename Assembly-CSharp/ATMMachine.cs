@@ -8,6 +8,8 @@ public class ATMMachine : ObjectReal
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
+		this.shiftAmountEW = 0.2f;
+		this.shiftAmountN = 0.36f;
 		base.NetworkdamageThreshold = 30;
 		this.pickUppable = true;
 		this.customShadow = true;
