@@ -32,6 +32,19 @@ public class FlameGrate : ObjectReal
 			base.RemoveMe();
 		}
 		this.gc.tileInfo.GetTileData(this.tr.position).dangerousToWalk = true;
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		base.StartCoroutine(this.WaitForLoadCompleteEarly());
+	}
+
+	private IEnumerator WaitForLoadCompleteEarly()
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		yield break;
 	}
 
 	protected override void Start()

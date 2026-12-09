@@ -407,7 +407,52 @@ public class SkillPoints : MonoBehaviour
 			}
 			if (this.agent.health > 0f && !this.gc.menuGUI.demoOver)
 			{
-				this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
+				if (this.agent.possessing)
+				{
+					if (!this.gc.multiplayerMode)
+					{
+						if (this.agent.isPlayer == 1)
+						{
+							this.gc.backupAgent1.health = this.gc.backupAgent1.healthMax;
+						}
+						if (this.agent.isPlayer == 2)
+						{
+							this.gc.backupAgent2.health = this.gc.backupAgent2.healthMax;
+						}
+						if (this.agent.isPlayer == 3)
+						{
+							this.gc.backupAgent3.health = this.gc.backupAgent3.healthMax;
+						}
+						if (this.agent.isPlayer == 4)
+						{
+							this.gc.backupAgent4.health = this.gc.backupAgent4.healthMax;
+						}
+					}
+					else
+					{
+						if (this.agent.playerColor == 1)
+						{
+							this.gc.backupAgent1.health = this.gc.backupAgent1.healthMax;
+						}
+						if (this.agent.playerColor == 2)
+						{
+							this.gc.backupAgent2.health = this.gc.backupAgent2.healthMax;
+						}
+						if (this.agent.playerColor == 3)
+						{
+							this.gc.backupAgent3.health = this.gc.backupAgent3.healthMax;
+						}
+						if (this.agent.playerColor == 4)
+						{
+							this.gc.backupAgent4.health = this.gc.backupAgent4.healthMax;
+						}
+					}
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUpSlower", this.gc.nameDB.GetName("FullHealth", "StatusEffect"));
+				}
+				else
+				{
+					this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
+				}
 			}
 			if (this.agent.localPlayer && !dontShowOnUI)
 			{

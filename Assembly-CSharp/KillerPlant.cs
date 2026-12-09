@@ -43,12 +43,12 @@ public class KillerPlant : ObjectReal
 		this.extraSprites.Add(this.objectSprite);
 		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		base.InvokeRepeating("PlantUpdate", 0.01f, 0.1f);
-		base.StartCoroutine(this.WaitForLoadComplete());
+		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 	}
 
-	private IEnumerator WaitForLoadComplete()
+	private IEnumerator WaitForLoadCompleteEarly()
 	{
-		while (!this.gc.loadComplete)
+		while (!this.gc.loadCompleteEarly)
 		{
 			yield return null;
 		}

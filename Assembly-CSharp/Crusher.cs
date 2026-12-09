@@ -204,6 +204,7 @@ public class Crusher : ObjectReal
 		danger.GetComponent<GraphUpdateScene>().Apply();
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		this.pathingHelper.GetComponent<BoxCollider2D>().enabled = false;
 	}
 
 	private IEnumerator ContinuousCrush()
@@ -433,7 +434,7 @@ public class Crusher : ObjectReal
 						{
 							return;
 						}
-						if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
+						if (!agent.objectAgent && !agent.disappeared && !agent.ghost && agent.movement.HasLOSObject360(this))
 						{
 							this.gc.audioHandler.Play(this, "PushTrapHit");
 							agent.Damage(this);
@@ -483,6 +484,7 @@ public class Crusher : ObjectReal
 			this.timeToNextstate = this.state1Time;
 			this.crushing = true;
 			this.state = 1;
+			this.damageOnTouch = true;
 			if (!this.continuous)
 			{
 				this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "Major", "Varied");
@@ -728,6 +730,7 @@ public class Crusher : ObjectReal
 									{
 										this.tr.position = this.finalPosition;
 										this.state = 2;
+										this.damageOnTouch = false;
 										this.gc.audioHandler.Stop(this, "PushTrap");
 										this.gc.audioHandler.Play(this, "PushTrapHitWall");
 									}
@@ -737,6 +740,7 @@ public class Crusher : ObjectReal
 							{
 								this.tr.position = this.finalPosition;
 								this.state = 2;
+								this.damageOnTouch = false;
 								this.gc.audioHandler.Stop(this, "PushTrap");
 								this.gc.audioHandler.Play(this, "PushTrapHitWall");
 							}
@@ -745,6 +749,7 @@ public class Crusher : ObjectReal
 						{
 							this.tr.position = this.finalPosition;
 							this.state = 2;
+							this.damageOnTouch = false;
 							this.gc.audioHandler.Stop(this, "PushTrap");
 							this.gc.audioHandler.Play(this, "PushTrapHitWall");
 						}
@@ -753,6 +758,7 @@ public class Crusher : ObjectReal
 					{
 						this.tr.position = this.finalPosition;
 						this.state = 2;
+						this.damageOnTouch = false;
 						this.gc.audioHandler.Stop(this, "PushTrap");
 						this.gc.audioHandler.Play(this, "PushTrapHitWall");
 					}

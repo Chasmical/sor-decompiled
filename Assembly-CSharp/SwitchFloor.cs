@@ -50,12 +50,12 @@ public class SwitchFloor : ObjectReal
 		{
 			this.spawnChanceSpecial = true;
 		}
-		base.StartCoroutine(this.WaitForLoadComplete());
+		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 	}
 
-	private IEnumerator WaitForLoadComplete()
+	private IEnumerator WaitForLoadCompleteEarly()
 	{
-		while (!this.gc.loadComplete)
+		while (!this.gc.loadCompleteEarly)
 		{
 			yield return null;
 		}

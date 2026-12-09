@@ -670,7 +670,7 @@ public class Combat : NetworkBehaviour
 					{
 						if (this.meleeJustHitCloseCooldown <= 0f)
 						{
-							if (opponent.objectAgent && this.agent.assignedAgent.assignedObjectReal != null && this.agent.assignedAgent.assignedObjectReal.dangerousAttackable)
+							if (opponent.objectAgent && this.agent.assignedAgent != null && this.agent.assignedAgent.assignedObjectReal != null && this.agent.assignedAgent.assignedObjectReal.dangerousAttackable)
 							{
 								this.agent.SetTraversable("AttackingDangerousObject");
 								if (this.agent.modMeleeSkill == 0)

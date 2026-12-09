@@ -75,6 +75,14 @@ public class SessionData : MonoBehaviour
 
 	public int[] debtAmount;
 
+	public string[] deathMethod;
+
+	public string[] deathMethodItem;
+
+	public string[] deathMethodObject;
+
+	public string[] deathKiller;
+
 	public int[] modMeleeSkill;
 
 	public int[] modGunSkill;
@@ -155,6 +163,8 @@ public class SessionData : MonoBehaviour
 
 	public Dictionary<string, RandomList> randomListTable;
 
+	public List<string> availableAgentsNewCharacterEveryLevel;
+
 	public string nextLevelFeeling;
 
 	private void Awake()
@@ -202,6 +212,10 @@ public class SessionData : MonoBehaviour
 			this.critChance = new int[30];
 			this.employerNum = new int[30];
 			this.debtAmount = new int[30];
+			this.deathMethod = new string[30];
+			this.deathMethodItem = new string[30];
+			this.deathMethodObject = new string[30];
+			this.deathKiller = new string[30];
 			this.modMeleeSkill = new int[30];
 			this.modGunSkill = new int[30];
 			this.modToughness = new int[30];
@@ -244,6 +258,7 @@ public class SessionData : MonoBehaviour
 			this.fourPlayerActive = new bool[4];
 			this.usedChunks = new List<int>();
 			this.randomListTable = new Dictionary<string, RandomList>();
+			this.availableAgentsNewCharacterEveryLevel = new List<string>();
 		}
 	}
 
@@ -389,6 +404,7 @@ public class SessionData : MonoBehaviour
 				{
 					gameController.networkManagerExtra.nextCharacter[3] = gameController.playerAgent.objectMult.setNewChar4;
 				}
+				this.availableAgentsNewCharacterEveryLevel.Remove(this.agentName[playerNum]);
 			}
 		}
 		else
@@ -426,6 +442,10 @@ public class SessionData : MonoBehaviour
 		this.strengthStatMod[playerNum] = agent.strengthStatMod;
 		this.accuracyStatDefault[playerNum] = agent.accuracyStatDefault;
 		this.accuracyStatMod[playerNum] = agent.accuracyStatMod;
+		this.deathMethod[playerNum] = agent.deathMethod;
+		this.deathMethodItem[playerNum] = agent.deathMethodItem;
+		this.deathMethodObject[playerNum] = agent.deathMethodObject;
+		this.deathKiller[playerNum] = agent.deathKiller;
 		this.modMeleeSkill[playerNum] = agent.modMeleeSkill;
 		this.modGunSkill[playerNum] = agent.modGunSkill;
 		this.modToughness[playerNum] = agent.modToughness;
@@ -575,6 +595,10 @@ public class SessionData : MonoBehaviour
 			myAgent.strengthStatMod = this.strengthStatMod[playerNum];
 			myAgent.accuracyStatDefault = this.accuracyStatDefault[playerNum];
 			myAgent.accuracyStatMod = this.accuracyStatMod[playerNum];
+			myAgent.deathMethod = this.deathMethod[playerNum];
+			myAgent.deathMethodItem = this.deathMethodItem[playerNum];
+			myAgent.deathMethodObject = this.deathMethodObject[playerNum];
+			myAgent.deathKiller = this.deathKiller[playerNum];
 			myAgent.modMeleeSkill = this.modMeleeSkill[playerNum];
 			myAgent.modGunSkill = this.modGunSkill[playerNum];
 			myAgent.modToughness = this.modToughness[playerNum];
@@ -1045,6 +1069,7 @@ public class SessionData : MonoBehaviour
 		this.syringeReferences.Clear();
 		this.syringeColorsAvailable.Clear();
 		this.questItemsGiven.Clear();
+		this.availableAgentsNewCharacterEveryLevel.Clear();
 	}
 
 	public void ClearDataIndividual(int i)
@@ -1072,6 +1097,10 @@ public class SessionData : MonoBehaviour
 		this.gravestonesDestroyed = 0;
 		this.critChance[i] = 0;
 		this.debtAmount[i] = 0;
+		this.deathMethod[i] = string.Empty;
+		this.deathMethodItem[i] = string.Empty;
+		this.deathMethodObject[i] = string.Empty;
+		this.deathKiller[i] = string.Empty;
 		this.ClearNormalData(i);
 	}
 
@@ -1121,6 +1150,10 @@ public class SessionData : MonoBehaviour
 		this.critChance[i] = 0;
 		this.employerNum[i] = 0;
 		this.debtAmount[i] = 0;
+		this.deathMethod[i] = string.Empty;
+		this.deathMethodItem[i] = string.Empty;
+		this.deathMethodObject[i] = string.Empty;
+		this.deathKiller[i] = string.Empty;
 		this.modMeleeSkill[i] = 0;
 		this.modGunSkill[i] = 0;
 		this.modToughness[i] = 0;

@@ -346,6 +346,10 @@ public class Item : PlayfieldObject
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		}
 		this.gc.spawnerMain.SetLighting(this);
+		if (this.itemName == "BearTrapPark" && this.lightTemp != null)
+		{
+			this.lightTemp.tr.localScale = new Vector3(2f, 2f, 1f);
+		}
 		if (!base.CompareTag("Wreckage"))
 		{
 			if (this.tr.parent == null)
@@ -863,7 +867,7 @@ public class Item : PlayfieldObject
 						this.gc.noiseList[i].DestroyMe();
 					}
 				}
-				this.gc.audioHandler.StopOnClients(this, "Boombox");
+				this.StopItemAudio();
 			}
 			break;
 		case "LandMine":
@@ -954,6 +958,18 @@ public class Item : PlayfieldObject
 			}
 			break;
 		}
+		}
+	}
+
+	public void StopItemAudio()
+	{
+		string invItemName = this.invItem.invItemName;
+		if (invItemName != null)
+		{
+			if (invItemName == "Boombox")
+			{
+				this.gc.audioHandler.StopOnClients(this, "Boombox");
+			}
 		}
 	}
 
@@ -1212,6 +1228,7 @@ public class Item : PlayfieldObject
 
 	public override void DestroyMe()
 	{
+		this.rb.velocity = Vector2.zero;
 		if (this.go.activeSelf)
 		{
 			base.StartCoroutine("DestroyMe2");
@@ -1222,6 +1239,11 @@ public class Item : PlayfieldObject
 	{
 		this.SetupDestroyStuff(true);
 		this.animator.Play("ItemStop", -1, 0f);
+		this.StopItemAudio();
+		if (this.stateIndicator != null)
+		{
+			this.stateIndicator.StateIndicatorOff();
+		}
 		this.itemHitbox.transform.localScale = Vector3.one;
 		if (!this.pickingUp && !this.fellInHole && !base.CompareTag("Wreckage"))
 		{

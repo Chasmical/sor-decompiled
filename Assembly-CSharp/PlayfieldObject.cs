@@ -454,6 +454,7 @@ public class PlayfieldObject : NetworkBehaviour
 		string text = string.Empty;
 		bool flag = false;
 		Item item = null;
+		bool flag2 = true;
 		if (damagerObject.CompareTag("Agent"))
 		{
 			Agent component = damagerObject.GetComponent<Agent>();
@@ -465,6 +466,10 @@ public class PlayfieldObject : NetworkBehaviour
 			else if (agent2.statusEffects.hasStatusEffect("ElectroTouch"))
 			{
 				num = 15f;
+				if (agent != null && agent.underWater)
+				{
+					num *= 3f;
+				}
 			}
 			else if (agent2.chargingForward)
 			{
@@ -713,16 +718,27 @@ public class PlayfieldObject : NetworkBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		bool flag2 = false;
-		if (agent2 != null && agent2.isPlayer != 0 && !agent2.localPlayer)
+		bool flag3 = false;
+		if (agent2 != null)
 		{
-			flag2 = true;
+			if (agent2.isPlayer != 0 && !agent2.localPlayer)
+			{
+				flag3 = true;
+			}
+			if (agent != null && agent.isPlayer != 0 && agent2.isPlayer != 0 && !this.gc.pvp)
+			{
+				flag2 = false;
+			}
 		}
 		if (text == "Melee")
 		{
 			if (agent2.statusEffects.hasTrait("Strength"))
 			{
 				num *= 1.5f;
+			}
+			if (agent2.statusEffects.hasTrait("StrengthSmall"))
+			{
+				num *= 1.25f;
 			}
 			if (agent2.statusEffects.hasTrait("Weak"))
 			{
@@ -744,13 +760,17 @@ public class PlayfieldObject : NetworkBehaviour
 				if (agent2.statusEffects.hasStatusEffect("ElectroTouch"))
 				{
 					num = Mathf.Clamp(num * 2f, 15f, 25f);
+					if (agent != null && agent.underWater)
+					{
+						num *= 3f;
+					}
 				}
 				if (agent2.statusEffects.hasTrait("StrongFists"))
 				{
 					num *= 1.4f;
 				}
 			}
-			if (!flag2)
+			if (!flag3 && flag2)
 			{
 				if (agent2.inventory.equippedArmor != null && !testOnly)
 				{
@@ -772,7 +792,7 @@ public class PlayfieldObject : NetworkBehaviour
 			if (agent != null)
 			{
 				float num2 = num / agent2.agentSpriteTransform.localScale.x;
-				if (!agent.dead && !testOnly && !flag2)
+				if (!agent.dead && !testOnly && !flag3 && flag2)
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num2, 0, 15));
 				}
@@ -799,7 +819,7 @@ public class PlayfieldObject : NetworkBehaviour
 						}
 					}
 				}
-				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited") && !flag2)
+				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited") && !flag3)
 				{
 					agent2.statusEffects.RemoveInvisibleLimited();
 				}
@@ -917,7 +937,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 2f;
 			}
-			if (agent2 != null)
+			if (agent2 != null && flag2)
 			{
 				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2 != agent)
 				{
@@ -929,7 +949,7 @@ public class PlayfieldObject : NetworkBehaviour
 						num += num4;
 					}
 				}
-				if (!testOnly)
+				if (!testOnly && agent2 != agent)
 				{
 					int num5 = agent2.critChance;
 					if (agent2.inventory.HasItem("FourLeafClover"))
@@ -953,13 +973,13 @@ public class PlayfieldObject : NetworkBehaviour
 						num *= 2f;
 						agent.critted = true;
 					}
-					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies") && this.gc.percentChance(8))
+					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies") && this.gc.percentChance(98))
 					{
 						agent.statusEffects.AddStatusEffect("Slow");
 					}
 				}
 			}
-			if (agent.inventory.equippedArmor != null && !testOnly)
+			if (agent.inventory.equippedArmor != null && !testOnly && flag2)
 			{
 				InvItem equippedArmor2 = agent.inventory.equippedArmor;
 				if (equippedArmor2.armorDepletionType == "Everything")
@@ -975,7 +995,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.inventory.DepleteArmor("Normal", (int)(num * 2f));
 				}
 			}
-			if (agent.inventory.equippedArmorHead != null && !testOnly)
+			if (agent.inventory.equippedArmorHead != null && !testOnly && flag2)
 			{
 				InvItem equippedArmorHead2 = agent.inventory.equippedArmorHead;
 				if (equippedArmorHead2.armorDepletionType == "Everything")
@@ -1009,26 +1029,26 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if ((float)num6 < agent.health)
 			{
-				bool flag3 = false;
+				bool flag4 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				string text2 = string.Empty;
-				bool flag4 = false;
+				bool flag5 = false;
 				if (relationship != null)
 				{
 					text2 = relationship.relType;
-					flag4 = relationship.sawBecomeHidden;
+					flag5 = relationship.sawBecomeHidden;
 				}
-				if (!agent2.invisible || flag4)
+				if (!agent2.invisible || flag5)
 				{
 					if (text2 != "Hateful" && text2 != "Aligned")
 					{
-						flag3 = true;
+						flag4 = true;
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
 					{
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num6, 5, 200));
 					}
-					if (flag3)
+					if (flag4)
 					{
 						for (int j = 0; j < this.gc.agentList.Count; j++)
 						{
@@ -1637,7 +1657,6 @@ public class PlayfieldObject : NetworkBehaviour
 					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
 					this.mainGUI.invInterface.HideCursorText();
 				}
-				this.timeCountdownClock = -1;
 			}
 			else if (base.CompareTag("Agent"))
 			{
@@ -1646,18 +1665,14 @@ public class PlayfieldObject : NetworkBehaviour
 					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
 					this.mainGUI.invInterface.HideCursorText();
 				}
-				this.timeCountdownClock = -1;
 			}
-			else if (base.CompareTag("Item"))
+			else if (base.CompareTag("Item") && this.mainGUI.invInterface.cursorTextString.text.Contains(base.GetComponent<Item>().invItem.invItemRealName))
 			{
-				if (this.mainGUI.invInterface.cursorTextString.text.Contains(base.GetComponent<Item>().invItem.invItemRealName))
-				{
-					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
-					this.mainGUI.invInterface.HideCursorText();
-				}
-				this.timeCountdownClock = -1;
+				this.mainGUI.invInterface.cursorTextString.text = string.Empty;
+				this.mainGUI.invInterface.HideCursorText();
 			}
 		}
+		this.timeCountdownClock = -1;
 		if (base.CompareTag("Noise"))
 		{
 			this.go.Recycle();

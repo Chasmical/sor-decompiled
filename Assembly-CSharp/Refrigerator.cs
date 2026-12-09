@@ -133,6 +133,7 @@ public class Refrigerator : ObjectReal
 			base.NetworkhazardDamage = 5;
 			base.NetworkdamageThreshold = 30;
 			this.movingObject = true;
+			this.damageOnTouch = true;
 			this.go.isStatic = false;
 			this.objectCollider.isTrigger = true;
 			this.go.layer = 23;
@@ -155,6 +156,7 @@ public class Refrigerator : ObjectReal
 		base.NetworkhazardDamage = 5;
 		base.NetworkdamageThreshold = 30;
 		this.movingObject = true;
+		this.damageOnTouch = true;
 		this.go.isStatic = false;
 		this.objectCollider.isTrigger = true;
 		this.go.layer = 23;

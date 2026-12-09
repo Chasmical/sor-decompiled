@@ -316,6 +316,8 @@ public class Agent : PlayfieldObject
 
 	public bool overWall;
 
+	public bool overDanger;
+
 	public bool shrunk;
 
 	public bool underBox;
@@ -604,6 +606,8 @@ public class Agent : PlayfieldObject
 
 	public Vector3 previousPositionTick;
 
+	public Vector2 chargeDirection;
+
 	public Vector2 jumpDirection;
 
 	public Vector3 jumpEuler;
@@ -888,6 +892,7 @@ public class Agent : PlayfieldObject
 		this.stopTime = false;
 		this.overHole = false;
 		this.overWall = false;
+		this.overDanger = false;
 		this.shrunk = false;
 		this.underBox = false;
 		this.wantsToExit = false;
@@ -1601,6 +1606,30 @@ public class Agent : PlayfieldObject
 		}
 		this.agentHitboxScript.eyesColor = Color.white;
 		bool flag = false;
+		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			if (this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Count == 0)
+			{
+				foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+				{
+					if (this.gc.sessionDataBig.dailyRun)
+					{
+						if (unlock.unlockType == "Agent")
+						{
+							this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
+						}
+					}
+					else if (unlock.unlockType == "Agent" && unlock.unlocked)
+					{
+						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
+					}
+				}
+			}
+			if (!this.gc.sessionData.gotData)
+			{
+				this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Remove(this.agentName);
+			}
+		}
 		if (((this.isPlayer > 0 && this.localPlayer) || (this.gc.serverPlayer && this.npcFromPreviousLevel > 0) || this.gc.sessionData.filled[this.playerColor]) && this.gc.sessionData.gotData && !this.transforming && !this.possessing && !this.wasPossessing)
 		{
 			flag = true;
@@ -1613,22 +1642,26 @@ public class Agent : PlayfieldObject
 				if (!this.gc.multiplayerMode)
 				{
 					List<string> list = new List<string>();
-					foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+					foreach (Unlock unlock2 in this.gc.sessionDataBig.unlocks)
 					{
 						if (this.gc.sessionDataBig.dailyRun)
 						{
-							if (unlock.unlockType == "Agent")
+							if (unlock2.unlockType == "Agent" && this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Contains(unlock2.unlockName))
 							{
-								list.Add(unlock.unlockName);
+								list.Add(unlock2.unlockName);
 							}
 						}
-						else if (unlock.unlockType == "Agent" && unlock.unlocked)
+						else if (unlock2.unlockType == "Agent" && unlock2.unlocked && this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Contains(unlock2.unlockName))
 						{
-							list.Add(unlock.unlockName);
+							list.Add(unlock2.unlockName);
 						}
 					}
 					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
 					this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
+					if (!this.gc.fourPlayerMode || !this.gc.sessionDataBig.threePlayer || this.isPlayer != 4)
+					{
+						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Remove(this.agentName);
+					}
 				}
 				flag = false;
 			}
@@ -2724,7 +2757,7 @@ public class Agent : PlayfieldObject
 			{
 				this.inventory.buffDisplay = this.gc.nonClickableGUI.GetComponentInChildren<BuffDisplay>();
 			}
-			else if (this.gc.coopMode && this == this.gc.playerAgent2)
+			else if ((this.gc.coopMode || this.gc.fourPlayerMode) && this == this.gc.playerAgent2)
 			{
 				this.inventory.buffDisplay = this.gc.nonClickableGUI2.GetComponentInChildren<BuffDisplay>();
 			}
@@ -2775,7 +2808,7 @@ public class Agent : PlayfieldObject
 					this.gc.sessionDataBig.RetrieveInitialStats(this.isPlayer);
 				}
 			}
-			if (this.gc.sessionDataBig.curLevelEndless == 1)
+			if (this.gc.sessionDataBig.curLevelEndless >= 1)
 			{
 				if (this.isPlayer == 1)
 				{
@@ -2851,18 +2884,21 @@ public class Agent : PlayfieldObject
 			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
 			{
 				ObjectReal value = keyValuePair.Value;
-				if (value.objectName == "Bed" && this.gc.levelType != "HomeBase" && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f && this.movement.HasLOSObject360(value))
+				if (value.objectName == "Bed" && this.gc.levelType != "HomeBase")
 				{
-					string text3 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
-					if (text3 == "Sleep")
+					Bed bed = (Bed)value;
+					if (bed.sleeperAgent == null && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f && this.movement.HasLOSObject360(value))
 					{
-						this.defaultGoal = "Sleep";
-						base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
-						this.tr.position = this.startingPosition;
-						Bed bed = (Bed)value;
-						bed.sleeperAgent = this;
+						string text3 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
+						if (text3 == "Sleep")
+						{
+							this.defaultGoal = "Sleep";
+							base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
+							this.tr.position = this.startingPosition;
+							bed.sleeperAgent = this;
+						}
+						break;
 					}
-					break;
 				}
 			}
 		}
@@ -3082,7 +3118,7 @@ public class Agent : PlayfieldObject
 		{
 			num /= 2f;
 		}
-		else if (this.objectMult.chargingSpecialLunge)
+		else if (this.objectMult.chargingSpecialCharge)
 		{
 			num = 0f;
 		}
@@ -3282,7 +3318,6 @@ public class Agent : PlayfieldObject
 			otherAgent.statusEffects.RemoveInvisibleLimited();
 			base.ShowObjectButtons();
 			base.StartCoroutine(this.TemporarilyStop());
-			Debug.Log(this + " A_INTERACT");
 		}
 	}
 
@@ -4224,11 +4259,14 @@ public class Agent : PlayfieldObject
 		{
 			this.objectMult.TeleportEffects(pos);
 		}
-		Debug.Log("TeleportEffects");
 		this.Say(string.Empty);
 		this.gc.audioHandler.Play(this, "Spawn");
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", pos, 0f);
 		this.rb.velocity = Vector2.zero;
+		if (this.stateIndicator != null)
+		{
+			this.stateIndicator.StateIndicatorDisappear();
+		}
 		this.gc.tileInfo.DirtyWalls();
 		this.pathing = 0;
 		this.movement.PathStop();
@@ -4294,9 +4332,12 @@ public class Agent : PlayfieldObject
 		{
 			this.objectMult.TeleportReturnEffects(pos);
 		}
-		Debug.Log("TeleportReturnEffects");
 		this.gc.audioHandler.Play(this, "Spawn");
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", pos, 0f);
+		if (this.stateIndicator != null)
+		{
+			this.stateIndicator.StateIndicatorReappear();
+		}
 		this.gc.tileInfo.DirtyWalls();
 		this.bulletsCanPass = false;
 		this.meleeCanPass = false;
@@ -4980,6 +5021,22 @@ public class Agent : PlayfieldObject
 		this.justSpawnedFourPlayer = true;
 		yield return new WaitForSeconds(0.2f);
 		this.justSpawnedFourPlayer = false;
+		yield break;
+	}
+
+	public IEnumerator StartedFire(Bullet myBullet)
+	{
+		this.gun.timeSinceLastExtendedFire = 0f;
+		yield return new WaitForSeconds(0.15f);
+		if (this.gun.timeSinceLastExtendedFire > 0.1f || this.disappeared || this.teleporting)
+		{
+			this.gc.audioHandler.Fade(this, "FlamethrowerFire");
+			this.gc.audioHandler.Fade(this, "FlamethrowerLoop");
+			this.gc.audioHandler.Fade(this, "GhostGibberFire");
+			this.gc.audioHandler.Fade(this, "GhostGibberLoop");
+			this.gc.audioHandler.Fade(this, "LeafBlowerFire");
+			this.gc.audioHandler.Fade(this, "LeafBlowerLoop");
+		}
 		yield break;
 	}
 
@@ -5871,6 +5928,10 @@ public class Agent : PlayfieldObject
 						flag2 = true;
 					}
 				}
+				if (this.preventStatusEffects)
+				{
+					flag2 = true;
+				}
 				if (!flag2)
 				{
 					this.statusEffects.AddStatusEffectSpecial(text, null, this);
@@ -5893,6 +5954,10 @@ public class Agent : PlayfieldObject
 						flag3 = true;
 					}
 				}
+				if (this.preventStatusEffects)
+				{
+					flag3 = true;
+				}
 				if (!flag3)
 				{
 					this.statusEffects.AddStatusEffectSpecial(text2, null, this);
@@ -5902,6 +5967,14 @@ public class Agent : PlayfieldObject
 		if (tileData.water)
 		{
 			this.SetOverHole(true);
+		}
+		if (tileData.dangerousToWalk || tileData.hole || tileData.conveyorBelt || tileData.incinerator)
+		{
+			this.overDanger = true;
+		}
+		else
+		{
+			this.overDanger = false;
 		}
 		if (tileData.ice && !this.onIce && !this.ghost)
 		{

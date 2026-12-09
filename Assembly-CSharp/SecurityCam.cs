@@ -385,9 +385,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map55 == null)
+			if (SecurityCam.<>f__switch$map56 == null)
 			{
-				SecurityCam.<>f__switch$map55 = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map56 = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -403,7 +403,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map55.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map56.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

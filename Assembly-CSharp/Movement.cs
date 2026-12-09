@@ -154,11 +154,7 @@ public class Movement : MonoBehaviour
 
 	public void RotateToObject(PlayfieldObject otherObject)
 	{
-		if (otherObject == null)
-		{
-			Debug.LogError("COULDN'T ROTATE TO OBJECT");
-		}
-		else
+		if (!(otherObject == null))
 		{
 			this.RotateToObject(otherObject.tr);
 		}
@@ -425,83 +421,25 @@ public class Movement : MonoBehaviour
 				}
 			}
 		}
-		for (int l = 0; l < this.gc.objectRealList.Count; l++)
-		{
-			ObjectReal objectReal = this.gc.objectRealList[l];
-			if ((objectReal.destroyForQuest != null || objectReal.objectAgent != null || objectReal.aimAtObject) && this.agent != null && objectReal != null)
-			{
-				float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
-				if (num8 < 13.44f)
-				{
-					GameObject go = objectReal.go;
-					Vector2 vector3 = objectReal.transform.position - this.tr.position;
-					float num9 = Vector2.Angle(vector3, vector);
-					float num10 = Mathf.Clamp(1f / num8 * 60f, 0f, 40f);
-					if (num9 < (num + num10) * 0.5f)
-					{
-						int num11 = Physics2D.RaycastNonAlloc(this.tr.position, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
-						float num12 = 1000000f;
-						for (int m = 0; m < num11; m++)
-						{
-							RaycastHit2D raycastHit2D3 = this.hitsAlloc[m];
-							this.myCollider = raycastHit2D3.collider;
-							if (this.myCollider.CompareTag(this.tagWall))
-							{
-								if (Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
-								{
-									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
-								}
-							}
-							else if (this.myCollider.CompareTag(this.tagObjectReal))
-							{
-								ObjectReal component2 = raycastHit2D3.collider.GetComponent<ObjectReal>();
-								if ((component2.objectName == "Door" || component2.blocksView || (component2.damageThreshold >= 15 && !component2.bulletsCanPass)) && component2 != objectReal && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
-								{
-									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
-								}
-							}
-							else if (this.myCollider.CompareTag(this.tagAgentSprite))
-							{
-								Agent agent3 = raycastHit2D3.collider.transform.GetComponent<ObjectSprite>().agent;
-								if (agent3.relationships.GetRel(this.agent) != "Hateful" && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
-								{
-									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
-								}
-							}
-						}
-						for (int n = 0; n < num11; n++)
-						{
-							RaycastHit2D raycastHit2D4 = this.hitsAlloc[n];
-							if (raycastHit2D4.collider.gameObject == go && Vector2.Distance(this.tr.position, raycastHit2D4.collider.transform.position) < num12)
-							{
-								list.Add(objectReal);
-								objectReal.aimAtAngle = num9;
-								objectReal.aimAtDistance = num8;
-							}
-						}
-					}
-				}
-			}
-		}
 		if (list.Count > 0)
 		{
 			string text = "Neutral";
-			float num13 = 10000f;
-			float num14 = 10000f;
-			float num15 = 10000f;
+			float num8 = 10000f;
+			float num9 = 10000f;
+			float num10 = 10000f;
 			bool flag2 = false;
 			PlayfieldObject playfieldObject = null;
 			foreach (PlayfieldObject playfieldObject2 in list)
 			{
 				if (playfieldObject2.CompareTag("Agent"))
 				{
-					Agent agent4 = (Agent)playfieldObject2;
-					string text2 = agent4.relationships.GetRel(this.agent);
+					Agent agent3 = (Agent)playfieldObject2;
+					string text2 = agent3.relationships.GetRel(this.agent);
 					if (text2 == "Hateful")
 					{
 						text = "Hateful";
 					}
-					else if (agent4.killForQuest != null)
+					else if (agent3.killForQuest != null)
 					{
 						text = "Hateful";
 						text2 = "Hateful";
@@ -512,26 +450,26 @@ public class Movement : MonoBehaviour
 					}
 					if (text2 == "Hateful")
 					{
-						if (playfieldObject2.aimAtAngle < num14)
+						if (playfieldObject2.aimAtAngle < num9)
 						{
-							num14 = agent4.aimAtAngle;
-							playfieldObject = agent4;
+							num9 = agent3.aimAtAngle;
+							playfieldObject = agent3;
 							flag2 = false;
 						}
 					}
-					else if (text2 != "Hateful" && text != "Hateful" && !flag2 && playfieldObject2.aimAtAngle < num15)
+					else if (text2 != "Hateful" && text != "Hateful" && !flag2 && playfieldObject2.aimAtAngle < num10)
 					{
-						num15 = agent4.aimAtAngle;
-						playfieldObject = agent4;
+						num10 = agent3.aimAtAngle;
+						playfieldObject = agent3;
 						flag2 = false;
 					}
 				}
 				else if (playfieldObject2.CompareTag("ObjectReal"))
 				{
-					ObjectReal objectReal2 = (ObjectReal)playfieldObject2;
-					if ((text != "Hateful" || objectReal2.destroyForQuest != null || objectReal2.objectAgent != null || objectReal2.aimAtObject) && playfieldObject2.aimAtAngle < num13)
+					ObjectReal objectReal = (ObjectReal)playfieldObject2;
+					if ((text != "Hateful" || objectReal.destroyForQuest != null || objectReal.objectAgent != null || objectReal.aimAtObject) && playfieldObject2.aimAtAngle < num8)
 					{
-						num13 = playfieldObject2.aimAtAngle;
+						num8 = playfieldObject2.aimAtAngle;
 						playfieldObject = playfieldObject2;
 						flag2 = true;
 					}
@@ -1327,6 +1265,7 @@ public class Movement : MonoBehaviour
 			this.agent.chargingForward = false;
 			this.agent.wallDestroyDetector.transform.localPosition = new Vector3(0f, 0f, 0f);
 			this.agent.wallDestroyDetector.circleCollider.radius = 0.96f;
+			this.agent.wallDestroyDetector.destroyedObjects.Clear();
 			if (this.agent.agentSpriteTransform.localScale.x == 3f)
 			{
 				this.agent.wallDestroyDetector.circleCollider.radius = 0.64f;
@@ -1372,6 +1311,7 @@ public class Movement : MonoBehaviour
 			float num = this.tr.eulerAngles.z - 90f;
 			Vector2 vector2 = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
 			this.rb.AddForce(vector2 * 54f);
+			this.agent.chargeDirection = vector2;
 		}
 		if (this.agent.jumped)
 		{
@@ -1456,14 +1396,16 @@ public class Movement : MonoBehaviour
 		{
 			vector = new Vector2(-vector.x, -vector.y);
 		}
-		if (this.agent.walking && !this.agent.jumped)
+		if (this.agent.chargingForward && !this.agent.jumped)
+		{
+			this.agent.jumpSpeed = 54f;
+			this.agent.jumpDirection = this.agent.chargeDirection;
+			this.agent.jumpEuler = this.agent.tr.eulerAngles;
+		}
+		else if (this.agent.walking && !this.agent.jumped)
 		{
 			this.agent.jumpDirection = vector;
-			if (this.agent.chargingForward)
-			{
-				this.agent.jumpSpeed = 54f;
-			}
-			else if (this.agent.bouncy || this.agent.melee.attackAnimPlaying)
+			if (this.agent.bouncy || this.agent.melee.attackAnimPlaying)
 			{
 				this.agent.jumpSpeed = 0f;
 			}

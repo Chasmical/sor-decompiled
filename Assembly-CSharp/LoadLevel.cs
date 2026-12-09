@@ -5816,6 +5816,10 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.gc.sessionDataBig.curLevel = myLevel;
 		this.gc.sessionDataBig.curLevelEndless = myLevel;
+		if (this.gc.sessionDataBig.dailyRun)
+		{
+			this.gc.sessionDataBig.newCharacter = this.gc.sessionDataBig.dailyRunInitialCharacter;
+		}
 		if (this.gc.levelType != "Tutorial")
 		{
 			this.gc.sessionData.ClearData();

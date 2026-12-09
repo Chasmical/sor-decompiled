@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
 
@@ -32,6 +33,8 @@ public class WallDestroyDetector : MonoBehaviour
 	public int curFrameCount;
 
 	public CircleCollider2D mySmallerDetectorCollider;
+
+	public List<ObjectReal> destroyedObjects = new List<ObjectReal>();
 
 	public LayerMask myLayerMask;
 
@@ -202,37 +205,52 @@ public class WallDestroyDetector : MonoBehaviour
 					}
 				}
 			}
-			else if (other.CompareTag("ObjectReal"))
+			else if (other.CompareTag("ObjectReal") || other.CompareTag("ObjectRealSprite"))
 			{
 				float magnitude2 = this.agent.rb.velocity.magnitude;
 				this.SetBreakModifier(magnitude2);
-				ObjectReal component = other.GetComponent<ObjectReal>();
-				bool flag = true;
-				if (component.objectName == "Door")
+				ObjectReal objectReal = other.GetComponent<ObjectReal>();
+				if (other.CompareTag("ObjectRealSprite"))
 				{
-					Door door = (Door)component;
+					if (other.name.Contains("ExtraSprite"))
+					{
+						objectReal = other.transform.parent.transform.parent.GetComponent<ObjectReal>();
+					}
+					else
+					{
+						objectReal = other.GetComponent<ObjectSprite>().objectReal;
+					}
+					if (!objectReal.chargeSpecialDestroy)
+					{
+						return;
+					}
+				}
+				bool flag = true;
+				if (objectReal.objectName == "Door")
+				{
+					Door door = (Door)objectReal;
 					if (door.doorType == "Hard")
 					{
 						flag = false;
 					}
 				}
-				else if (component.objectName == "Laser")
+				else if (objectReal.objectName == "Laser")
 				{
-					Laser laser = (Laser)component;
+					Laser laser = (Laser)objectReal;
 					laser.TripLaser(this.agent.myCollider2D);
 				}
-				else if (component.cantBeDestroyed)
+				else if (objectReal.cantBeDestroyed)
 				{
 					flag = false;
 				}
-				else if (component.damageThreshold > 30 && !component.damageAccumulates && component.objectName != "Window")
+				else if (objectReal.damageThreshold > 30 && !objectReal.damageAccumulates && objectReal.objectName != "Window")
 				{
 					flag = false;
 				}
-				if (component.OnFloor && this.agent.go.layer != 20)
+				if (objectReal.OnFloor && this.agent.go.layer != 20)
 				{
 					flag = true;
-					component.ObjectCollide(this.agent, true);
+					objectReal.ObjectCollide(this.agent, true);
 				}
 				if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && this.agent.recentlyKnockedBack <= 1.6f)
 				{
@@ -240,22 +258,26 @@ public class WallDestroyDetector : MonoBehaviour
 				}
 				if ((magnitude2 > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward) && flag)
 				{
-					if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+					if ((isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward) && !this.destroyedObjects.Contains(objectReal))
 					{
-						this.agent.Damage(component);
+						this.destroyedObjects.Add(objectReal);
+						if (objectReal.damageOnTouch)
+						{
+							this.agent.Damage(objectReal);
+						}
 						if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 						{
-							component.Damage(this.agent);
+							objectReal.Damage(this.agent);
 						}
 						else if (this.agent.lastHitByAgent != null)
 						{
-							component.Damage(this.agent.lastHitByAgent);
+							objectReal.Damage(this.agent.lastHitByAgent);
 						}
 						else
 						{
-							component.Damage(this.agent);
+							objectReal.Damage(this.agent);
 						}
-						if (component.destroying || component.justDamaged)
+						if (objectReal.destroying || objectReal.justDamaged)
 						{
 							if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 							{
@@ -266,9 +288,9 @@ public class WallDestroyDetector : MonoBehaviour
 								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
 							}
 						}
-						if (this.gc.serverPlayer && !component.noDamageNoise)
+						if (this.gc.serverPlayer && !objectReal.noDamageNoise)
 						{
-							this.gc.spawnerMain.SpawnNoise(component.FindDamageNoisePos(component.tr.position), (float)component.noiseHitVol, null, null, this.agent);
+							this.gc.spawnerMain.SpawnNoise(objectReal.FindDamageNoisePos(objectReal.tr.position), (float)objectReal.noiseHitVol, null, null, this.agent);
 						}
 						if (this.agent.rigidBody2D.velocity.magnitude > (float)(17 - this.breakSpeedModifier))
 						{
@@ -298,7 +320,7 @@ public class WallDestroyDetector : MonoBehaviour
 					}
 				}
 			}
-			else if ((other.CompareTag("Hole") || other.CompareTag("Water")) && this.agent.chargingForward)
+			else if (other.CompareTag("Hole") && this.agent.chargingForward)
 			{
 				this.agent.go.layer = 20;
 				this.DisableIfPossible();

@@ -1038,6 +1038,10 @@ public class Quests : MonoBehaviour
 			invItem.invItemCount = 3;
 			quest.targetItem = invItem;
 			quest.discovered = true;
+			quest.questTarget1.startingChunkReal.finalQuest = quest;
+			quest.questTarget2.startingChunkReal.finalQuest = quest;
+			quest.questTarget3.startingChunkReal.finalQuest = quest;
+			quest.ownerID = 9999;
 			break;
 		}
 		if (quest.questTarget1 != null && quest.questTarget1.GetComponent<ObjectReal>() != null)
@@ -1650,7 +1654,6 @@ public class Quests : MonoBehaviour
 		}
 		if (text != "Money" && text != "Nugget")
 		{
-			text = this.gc.playerAgent.inventory.SwapWeaponTypes(text);
 			InvItem invItem3 = new InvItem();
 			invItem3.invItemName = text;
 			invItem3.SetupDetails(false);
@@ -1660,7 +1663,6 @@ public class Quests : MonoBehaviour
 		}
 		if (text == "Nugget")
 		{
-			text = this.gc.playerAgent.inventory.SwapWeaponTypes(text);
 			InvItem invItem4 = new InvItem();
 			invItem4.invItemName = text;
 			invItem4.SetupDetails(false);
@@ -1709,7 +1711,8 @@ public class Quests : MonoBehaviour
 					text = null;
 				}
 			}
-			if (text != null)
+			text = this.gc.playerAgent.inventory.SwapWeaponTypes(text);
+			if (text != null && text != string.Empty)
 			{
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{

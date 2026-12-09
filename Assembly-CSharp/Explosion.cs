@@ -387,6 +387,10 @@ public class Explosion : PlayfieldObject
 		float num = 360f;
 		Vector2 vector = otherGameObject.transform.position - this.explosionHelperTr.position;
 		float num2 = Vector2.Angle(vector, this.explosionHelperTr.right);
+		if (this.explosionType == "EMP" && otherGameObject.name.Contains("Door"))
+		{
+			return true;
+		}
 		if (num2 < num * 0.5f)
 		{
 			RaycastHit2D[] array;
@@ -553,6 +557,15 @@ public class Explosion : PlayfieldObject
 					}
 					else if (this.explosionType == "EMP")
 					{
+						if (objectReal.objectName == "Door")
+						{
+							Door door = (Door)objectReal;
+							if (door.hasDetonator)
+							{
+								this.gc.audioHandler.Play(objectReal, "Hack");
+								door.Disarm();
+							}
+						}
 						if (objectReal.electronic && objectReal.functional)
 						{
 							this.gc.audioHandler.Play(objectReal, "Hack");
@@ -673,7 +686,7 @@ public class Explosion : PlayfieldObject
 				}
 				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost)
 				{
-					if (this.damage > 0)
+					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{
 						agent3.Damage(this, fromClient);
 						if (agent3.hitByRocket == Vector3.zero)
@@ -705,6 +718,8 @@ public class Explosion : PlayfieldObject
 						else if (this.explosionType == "EMP" && agent3.agentName == "Robot")
 						{
 							agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+							this.damage = 100;
+							agent3.Damage(this, fromClient);
 						}
 					}
 					if (this.agent != null && !this.gc.serverPlayer && this.agent.localPlayer && agent3.isPlayer == 0)

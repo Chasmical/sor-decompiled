@@ -182,6 +182,10 @@ public class ObjectReal : PlayfieldObject
 
 	public bool dangerousAttackable;
 
+	public bool damageOnTouch;
+
+	public bool chargeSpecialDestroy;
+
 	public int fireDamage;
 
 	public bool destroying;

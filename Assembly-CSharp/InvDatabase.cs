@@ -267,18 +267,14 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Rock", 10);
 				this.AddItem("MachineGun", 100);
 				this.AddItem("Shotgun", 100);
-				this.AddItem("BaseballBat", 100);
 				this.AddItem("RocketLauncher", 100);
 				this.AddItem("ResurrectionShampoo", 100);
-				this.AddItem("Money", 150);
-				this.AddItem("GrenadeDizzy", 10);
+				this.AddItem("Money", 1500);
 				this.AddItem("QuickEscapeTeleporter", 10);
 				this.AddItem("ShrinkRay", 10);
-				this.AddItem("WaterPistol", 0);
 				this.AddItem("Sledgehammer", 1000);
-				this.AddItem("FriendPhone", 1000);
-				this.AddItem("OilContainer", 100);
-				this.AddItem("Giantizer", 100);
+				this.AddItem("WindowCutter", 1000);
+				this.AddItem("BananaPeel", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -625,7 +621,12 @@ public class InvDatabase : MonoBehaviour
 				invItem3.startingChunk = component.startingChunk;
 				invItem3.ownerID = component.owner;
 			}
-			if (invItem == null && invItem2 == null && invItem3 == null && !flag)
+			bool flag3 = true;
+			if (component.objectName == "Lamp" && this.gc.percentChance(40))
+			{
+				flag3 = false;
+			}
+			if (invItem == null && invItem2 == null && invItem3 == null && flag3 && !flag)
 			{
 				int num4 = this.FindMoneyAmt(afterQuestAssigned);
 				if (num4 != 0)
@@ -699,7 +700,11 @@ public class InvDatabase : MonoBehaviour
 			try
 			{
 				text2 = this.rnd.RandomSelect(text, "Items");
-				flag = true;
+				text2 = this.SwapWeaponTypes(text2);
+				if (text2 != string.Empty)
+				{
+					flag = true;
+				}
 			}
 			catch
 			{
@@ -719,7 +724,6 @@ public class InvDatabase : MonoBehaviour
 		{
 			text2 = "Empty";
 		}
-		text2 = this.SwapWeaponTypes(text2);
 		if (text2 != "Empty" && text2 != string.Empty)
 		{
 			InvItem invItem2 = this.AddItem(text2, 1);
@@ -867,94 +871,92 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.gc.challenges.Contains("NoGuns"))
 			{
-				if (originalItem != null)
+				switch (originalItem)
 				{
-					if (originalItem == "MachineGun")
-					{
-						return "Sword";
-					}
-					if (originalItem == "Pistol")
-					{
-						return "BaseballBat";
-					}
-					if (originalItem == "RocketLauncher")
-					{
-						return "Sledgehammer";
-					}
-					if (originalItem == "Shotgun")
-					{
-						return "Sword";
-					}
-					if (originalItem == "TranquilizerGun")
-					{
-						return "Knife";
-					}
+				case "MachineGun":
+					return "Sword";
+				case "Pistol":
+					return "BaseballBat";
+				case "RocketLauncher":
+					return "Sledgehammer";
+				case "Shotgun":
+					return "Sword";
+				case "TranquilizerGun":
+					return "Knife";
+				case "Flamethrower":
+					return "Sledgehammer";
+				case "FreezeRay":
+					return "Sword";
+				case "ShrinkRay":
+					return "Sword";
+				case "GhostBlaster":
+					return "Sword";
+				case "LeafBlower":
+					return "Sledgehammer";
+				case "WaterPistol":
+					return "BaseballBat";
+				case "BFG":
+					return "Knife";
+				case "GuidedMissileLauncher":
+					return "Knife";
+				case "SniperRifle":
+					return "Knife";
+				}
+				InvItem invItem = new InvItem();
+				invItem.invItemName = originalItem;
+				invItem.SetupDetails(false);
+				if (invItem.Categories.Contains("GunAccessory"))
+				{
+					return string.Empty;
 				}
 			}
-			else if (this.gc.challenges.Contains("NoMelee") && originalItem != null)
+			else if (this.gc.challenges.Contains("NoMelee"))
 			{
-				if (InvDatabase.<>f__switch$map24 == null)
+				switch (originalItem)
 				{
-					InvDatabase.<>f__switch$map24 = new Dictionary<string, int>(14)
-					{
-						{ "Axe", 0 },
-						{ "BaseballBat", 1 },
-						{ "Chainsaw", 2 },
-						{ "ChloroformHankie", 3 },
-						{ "Crowbar", 4 },
-						{ "PlasmaSword", 5 },
-						{ "FlamingSword", 6 },
-						{ "Handcuffs", 7 },
-						{ "Knife", 8 },
-						{ "PoliceBaton", 9 },
-						{ "Shovel", 10 },
-						{ "Sledgehammer", 11 },
-						{ "Sword", 12 },
-						{ "Wrench", 13 }
-					};
+				case "Axe":
+					return "Shotgun";
+				case "BaseballBat":
+					return "Pistol";
+				case "Chainsaw":
+					return "MachineGun";
+				case "ChloroformHankie":
+					return "Pistol";
+				case "Crowbar":
+					return "Pistol";
+				case "PlasmaSword":
+					return "Shotgun";
+				case "FlamingSword":
+					return "Shotgun";
+				case "Handcuffs":
+					return "Pistol";
+				case "Knife":
+					return "Pistol";
+				case "PoliceBaton":
+					return "Pistol";
+				case "Shovel":
+					return "Pistol";
+				case "Sledgehammer":
+					return "MachineGun";
+				case "Sword":
+					return "Shotgun";
+				case "Wrench":
+					return "Pistol";
 				}
-				int num;
-				if (InvDatabase.<>f__switch$map24.TryGetValue(originalItem, out num))
+				InvItem invItem2 = new InvItem();
+				invItem2.invItemName = originalItem;
+				invItem2.SetupDetails(false);
+				if (invItem2.Categories.Contains("MeleeAccessory"))
 				{
-					switch (num)
-					{
-					case 0:
-						return "Shotgun";
-					case 1:
-						return "Pistol";
-					case 2:
-						return "MachineGun";
-					case 3:
-						return "Pistol";
-					case 4:
-						return "Pistol";
-					case 5:
-						return "Shotgun";
-					case 6:
-						return "Shotgun";
-					case 7:
-						return "Pistol";
-					case 8:
-						return "Pistol";
-					case 9:
-						return "Pistol";
-					case 10:
-						return "Pistol";
-					case 11:
-						return "MachineGun";
-					case 12:
-						return "Shotgun";
-					case 13:
-						return "Pistol";
-					}
+					return string.Empty;
 				}
 			}
 			return originalItem;
 		}
-		InvItem invItem = new InvItem();
-		invItem.invItemName = originalItem;
-		invItem.SetupDetails(false);
-		if ((invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee") && invItem.invItemName != "StealingGlove")
+		InvItem invItem3 = new InvItem();
+		invItem3.invItemName = originalItem;
+		invItem3.SetupDetails(false);
+		if ((invItem3.itemType == "WeaponProjectile" || invItem3.itemType == "WeaponMelee" || invItem3.Categories.Contains("GunAccessory") || invItem3.Categories.Contains("MeleeAccessory")) && invItem3.invItemName != "StealingGlove" && !invItem3.Categories.Contains("NotRealWeapons"))
 		{
 			return string.Empty;
 		}
@@ -1721,6 +1723,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.UnequipArmorHead();
 		}
+		if (this.agent.underBox && item.invItemName == "CardboardBox")
+		{
+			this.agent.statusEffects.ExitBox(false);
+		}
 		Item item2 = null;
 		if (this.gc.serverPlayer)
 		{
@@ -1849,6 +1855,14 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.UnequipArmorHead();
 		}
+		if (this.agent.underBox && myItem.invItemName == "CardboardBox")
+		{
+			this.agent.statusEffects.ExitBox(false);
+		}
+		if (myItem.invItemName == "Syringe")
+		{
+			this.agent.statusEffects.IdentifySyringe(myItem.contents[0]);
+		}
 		if (myItem.invItemName == "Cocktail" && otherAgent.employer != this.agent)
 		{
 			if (this.gc.serverPlayer)
@@ -1945,6 +1959,10 @@ public class InvDatabase : MonoBehaviour
 			{
 				this.UnequipArmorHead();
 			}
+			if (this.agent.underBox && this.InvItemList[slotNum].invItemName == "CardboardBox")
+			{
+				this.agent.statusEffects.ExitBox(false);
+			}
 			this.DestroyItem(slotNum, toolbarMove);
 			this.MoneyCheck();
 		}
@@ -1977,6 +1995,10 @@ public class InvDatabase : MonoBehaviour
 			{
 				this.UnequipArmorHead();
 			}
+			if (this.agent.underBox && invItem.invItemName == "CardboardBox")
+			{
+				this.agent.statusEffects.ExitBox(false);
+			}
 			this.DestroyItem(invItem, toolbarMove);
 			this.MoneyCheck();
 		}
@@ -2005,21 +2027,24 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (!invItem2.isArmor && !invItem2.isArmorHead)
 				{
-					if (invItem2.questItem)
+					if (!invItem2.characterExclusive && !invItem2.cantDrop)
 					{
-						text = invItem2.invItemName;
-					}
-					else if (invItem2.invItemName == "SafeCombination")
-					{
-						flag = true;
-					}
-					else if (invItem2.invItemName == "Key")
-					{
-						flag2 = true;
-					}
-					else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
-					{
-						list.Add(invItem2);
+						if (invItem2.questItem)
+						{
+							text = invItem2.invItemName;
+						}
+						else if (invItem2.invItemName == "SafeCombination")
+						{
+							flag = true;
+						}
+						else if (invItem2.invItemName == "Key")
+						{
+							flag2 = true;
+						}
+						else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
+						{
+							list.Add(invItem2);
+						}
 					}
 				}
 			}
@@ -2429,6 +2454,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.UnequipArmorHead();
 		}
+		if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
+		{
+			this.agent.statusEffects.ExitBox(false);
+		}
 		if (invItem.invItemName == "Key")
 		{
 			this.agent.objectMult.NetworkhasKey = false;
@@ -2480,6 +2509,10 @@ public class InvDatabase : MonoBehaviour
 		if (item.equipped && item.isArmorHead)
 		{
 			this.UnequipArmorHead();
+		}
+		if (this.agent.underBox && item.invItemName == "CardboardBox")
+		{
+			this.agent.statusEffects.ExitBox(false);
 		}
 		if (item.invItemName == "Key" && this.agent != null)
 		{
@@ -2613,14 +2646,25 @@ public class InvDatabase : MonoBehaviour
 					this.agent.objectMult.EquipItem(item);
 				}
 			}
+			else if (this.agent.isPlayer != 0 && this.agent.localPlayer)
+			{
+				this.gc.audioHandler.Play(this.agent, "CantDo");
+			}
 		}
-		else if (this.agent.agentName == "Gorilla")
+		else
 		{
-			this.agent.SayDialogue("CantUseGuns");
-		}
-		else if (this.agent.agentName == "Doctor" || this.agent.agentName == "WerewolfB")
-		{
-			this.agent.SayDialogue("CantUseWeapons");
+			if (this.agent.agentName == "Gorilla")
+			{
+				this.agent.SayDialogue("CantUseGuns");
+			}
+			else if (this.agent.agentName == "Doctor" || this.agent.agentName == "WerewolfB")
+			{
+				this.agent.SayDialogue("CantUseWeapons");
+			}
+			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
+			{
+				this.gc.audioHandler.Play(this.agent, "CantDo");
+			}
 		}
 	}
 

@@ -51,6 +51,10 @@ public class ItemFunctions
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
 			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
+			}
 			else
 			{
 				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
@@ -72,6 +76,10 @@ public class ItemFunctions
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
 			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
+			}
 			else
 			{
 				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
@@ -85,6 +93,10 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
 			}
 			else
 			{
@@ -312,6 +324,10 @@ public class ItemFunctions
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth2");
 			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
+			}
 			else
 			{
 				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
@@ -348,6 +364,10 @@ public class ItemFunctions
 			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
 			}
 			else
 			{
@@ -399,6 +419,10 @@ public class ItemFunctions
 			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
 			}
 			else
 			{
@@ -716,6 +740,10 @@ public class ItemFunctions
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
 			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
+			}
 			else
 			{
 				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
@@ -795,9 +823,6 @@ public class ItemFunctions
 		{
 			if (!(invItemName == "BalletShoes"))
 			{
-				if (!(invItemName == "BraceletStrength"))
-				{
-				}
 			}
 		}
 		foreach (string text in item.contents)
@@ -856,7 +881,19 @@ public class ItemFunctions
 		{
 			foreach (string text in item.contents)
 			{
-				agent.statusEffects.RemoveStatusEffect(text, false);
+				bool flag = true;
+				if (item.isArmor && agent.inventory.equippedArmorHead != null && agent.inventory.equippedArmorHead.contents.Contains(text))
+				{
+					flag = false;
+				}
+				if (item.isArmorHead && agent.inventory.equippedArmor != null && agent.inventory.equippedArmor.contents.Contains(text))
+				{
+					flag = false;
+				}
+				if (flag)
+				{
+					agent.statusEffects.RemoveStatusEffect(text, false);
+				}
 			}
 			if (item.speedMod > 0)
 			{
@@ -1020,7 +1057,7 @@ public class ItemFunctions
 		}
 		else
 		{
-			if (item.invItemName == "Silencer" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("Silencer") && item.invItemName != "TranquilizerGun" && otherItem.invItemName != "TranquilizerGun" && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol")
+			if (item.invItemName == "Silencer" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("Silencer") && item.invItemName != "TranquilizerGun" && otherItem.invItemName != "TranquilizerGun" && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && otherItem.invItemName != "Flamethrower" && otherItem.invItemName != "GhostGibber" && otherItem.invItemName != "LeafBlower")
 			{
 				if (combineType == "Combine")
 				{
@@ -1049,7 +1086,7 @@ public class ItemFunctions
 					{
 						invItem = agent.inventory.FindItem("WaterPistol");
 					}
-					if (otherItem.invItemName == "Syringe")
+					if (otherItem.invItemName == "Syringe" || otherItem.invItemName == "Cocktail")
 					{
 						invItem.contents.Add(otherItem.contents[0]);
 						invItem.identifiedContents = false;
@@ -1115,7 +1152,7 @@ public class ItemFunctions
 					return true;
 				}
 			}
-			if (item.invItemName == "AccuracyMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AccuracyMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol")
+			if (item.invItemName == "AccuracyMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AccuracyMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer")
 			{
 				if (combineType == "Combine")
 				{
@@ -1255,7 +1292,7 @@ public class ItemFunctions
 					bool flag2 = false;
 					foreach (InvItem invItem7 in agent.agentInvDatabase.InvItemList)
 					{
-						if (invItem7.itemType == "WeaponProjectile")
+						if (invItem7.itemType == "WeaponProjectile" && !invItem7.noRefills)
 						{
 							flag2 = true;
 							break;
@@ -1296,7 +1333,7 @@ public class ItemFunctions
 						int num2 = 0;
 						foreach (InvItem invItem9 in agent.agentInvDatabase.InvItemList)
 						{
-							if (invItem9.itemType == "WeaponProjectile")
+							if (invItem9.itemType == "WeaponProjectile" && !invItem9.noRefills)
 							{
 								int num3 = Mathf.Clamp((int)((float)invItem9.maxAmmo * num), 1, 1000);
 								invItem9.invItemCount += num3;

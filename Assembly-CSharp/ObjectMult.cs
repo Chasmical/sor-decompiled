@@ -1877,7 +1877,7 @@ public class ObjectMult : NetworkBehaviour
 			else if (myObject.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)myObject;
-				if (this.agent.statusEffects.hasTrait("ArtOfTheDeal"))
+				if (this.agent.statusEffects.hasTrait("ArtOfTheDeal") && agent.isPlayer == 0)
 				{
 					flag2 = true;
 					array4 = new string[agent.agentInvDatabase.npcInvSlots];
@@ -2582,7 +2582,6 @@ public class ObjectMult : NetworkBehaviour
 	[ClientRpc]
 	public void RpcSpecialAbility(string myAction, NetworkInstanceId affectedObjectID, string extraString)
 	{
-		Debug.LogError("EHH? : " + myAction);
 		if (!this.gc.serverPlayer)
 		{
 			PlayfieldObject playfieldObject = null;
@@ -8403,7 +8402,7 @@ public class ObjectMult : NetworkBehaviour
 				Agent agent = this.gc.playerAgentList[i];
 				if (!(agent == null))
 				{
-					if ((agent.dead || agent.ghost) && !agent.resurrect && !agent.teleporting && (!agent.fellInHole || agent.health <= 0f))
+					if ((agent.dead || agent.ghost) && !agent.knockedOut && !agent.resurrect && !agent.teleporting && (!agent.fellInHole || agent.health <= 0f))
 					{
 						if (agent.fakeDead && !agent.suicided && (agent.finishedLevelImmediate || agent.finishedLevel) && agent.health > 0f)
 						{
@@ -8598,12 +8597,22 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
-			List<string> list = new List<string>();
-			foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+			if (this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Count == 0)
 			{
-				if (unlock.unlockType == "Agent" && unlock.unlocked)
+				foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
 				{
-					list.Add(unlock.unlockName);
+					if (unlock.unlockType == "Agent" && unlock.unlocked)
+					{
+						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
+					}
+				}
+			}
+			List<string> list = new List<string>();
+			foreach (Unlock unlock2 in this.gc.sessionDataBig.unlocks)
+			{
+				if (unlock2.unlockType == "Agent" && unlock2.unlocked && this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Contains(unlock2.unlockName))
+				{
+					list.Add(unlock2.unlockName);
 				}
 			}
 			this.setNewChar1 = list[global::UnityEngine.Random.Range(0, list.Count)];

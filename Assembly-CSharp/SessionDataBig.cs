@@ -193,6 +193,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public string dailyRunDate;
 
+	public string dailyRunInitialCharacter;
+
 	public string userSetSeed;
 
 	public ControllerScheme player1Keyboard;
@@ -423,6 +425,14 @@ public class SessionDataBig : MonoBehaviour
 		this.CSskinColor32 = new Color32[4, 50];
 		this.CSarmorBehindHair = new bool[50];
 		this.CScantShowHair = new bool[50];
+	}
+
+	public void ClearLoadouts()
+	{
+		this.loadouts1.Clear();
+		this.loadouts2.Clear();
+		this.loadouts3.Clear();
+		this.loadouts4.Clear();
 	}
 
 	private void Start()

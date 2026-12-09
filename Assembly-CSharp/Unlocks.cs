@@ -334,6 +334,17 @@ public class Unlocks : MonoBehaviour
 		}
 	}
 
+	public void DeleteUnlockData()
+	{
+		File.Delete(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
+		File.Delete(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+		this.gc.sessionDataBig.loaded = false;
+		SessionDataBig.sessionDataBig = null;
+		global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);
+		global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+		this.gc.loadLevel.QuitToMainMenu(string.Empty);
+	}
+
 	public Unlock AddUnlock(string myName, string myType, bool isUnlocked)
 	{
 		return this.AddUnlock(myName, myType, isUnlocked, 0, 0, null);

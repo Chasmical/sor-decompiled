@@ -42,6 +42,10 @@ public class Lamp : ObjectReal
 		{
 			this.canSpill = true;
 		}
+		if (this.objectBeingThrown && this.tossedBy != null && this.tossedBy.inventory.HasItem("CubeOfLampey"))
+		{
+			this.canSpill = true;
+		}
 		base.DestroyMe(damagerObject);
 	}
 

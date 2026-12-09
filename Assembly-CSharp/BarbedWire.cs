@@ -20,6 +20,7 @@ public class BarbedWire : ObjectReal
 		base.NetworkdamageAccumulates = true;
 		base.NetworkdamageThreshold = 15;
 		base.NetworkhazardDamage = 5;
+		this.damageOnTouch = true;
 		base.NetworkcantMakeFollowersAttack = true;
 		base.NetworkfireProof = true;
 		this.collidersDontDisappear = true;

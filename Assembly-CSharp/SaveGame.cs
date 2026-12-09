@@ -331,6 +331,10 @@ public class SaveGame : MonoBehaviour
 					saveGameData.critChance = this.gc.sessionData.critChance;
 					saveGameData.employerNum = this.gc.sessionData.employerNum;
 					saveGameData.debtAmount = this.gc.sessionData.debtAmount;
+					saveGameData.deathMethod = this.gc.sessionData.deathMethod;
+					saveGameData.deathMethodItem = this.gc.sessionData.deathMethodItem;
+					saveGameData.deathMethodObject = this.gc.sessionData.deathMethodObject;
+					saveGameData.deathKiller = this.gc.sessionData.deathKiller;
 					saveGameData.modMeleeSkill = this.gc.sessionData.modMeleeSkill;
 					saveGameData.modGunSkill = this.gc.sessionData.modGunSkill;
 					saveGameData.modToughness = this.gc.sessionData.modToughness;
@@ -486,6 +490,10 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.critChance = saveGameData.critChance;
 			this.gc.sessionData.employerNum = saveGameData.employerNum;
 			this.gc.sessionData.debtAmount = saveGameData.debtAmount;
+			this.gc.sessionData.deathMethod = saveGameData.deathMethod;
+			this.gc.sessionData.deathMethodItem = saveGameData.deathMethodItem;
+			this.gc.sessionData.deathMethodObject = saveGameData.deathMethodObject;
+			this.gc.sessionData.deathKiller = saveGameData.deathKiller;
 			this.gc.sessionData.modMeleeSkill = saveGameData.modMeleeSkill;
 			this.gc.sessionData.modGunSkill = saveGameData.modGunSkill;
 			this.gc.sessionData.modToughness = saveGameData.modToughness;

@@ -54,6 +54,7 @@ public class SawBlade : ObjectReal
 		this.hazardType = "NoFlee";
 		base.NetworkfireProof = true;
 		base.NetworkhazardDamage = 10;
+		this.damageOnTouch = true;
 		base.NetworkdamageThreshold = 30;
 		this.noInterest = true;
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();

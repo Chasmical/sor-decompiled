@@ -637,9 +637,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map51 == null)
+			if (Door.<>f__switch$map52 == null)
 			{
-				Door.<>f__switch$map51 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map52 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -655,7 +655,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map51.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map52.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -871,6 +871,7 @@ public class Door : ObjectReal
 			base.NetworkdamageThreshold = 30;
 			base.RemoveAttachmentImage();
 			this.noInterest = true;
+			this.timeCountdownClock = -1;
 			base.RemoveAgentInterests();
 			this.Unlock();
 		}

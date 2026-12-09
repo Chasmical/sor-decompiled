@@ -2390,6 +2390,10 @@ public class Relationships : MonoBehaviour
 	public void EnforcerAlertAttack(Agent criminal, Agent victim, float noiseDist)
 	{
 		bool flag = false;
+		if (victim.dead && !victim.justDied2)
+		{
+			return;
+		}
 		if (noiseDist == 0f && this.agent.movement.HasLOSObjectNormal(criminal) && this.agent.movement.InVisionBounds(criminal))
 		{
 			if (this.agent.movement.HasLOSObjectNormal(criminal))

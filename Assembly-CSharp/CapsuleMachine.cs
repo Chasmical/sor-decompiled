@@ -164,6 +164,7 @@ public class CapsuleMachine : ObjectReal
 				{
 					invItem.invItemName = string.Empty;
 				}
+				invItem.invItemName = this.interactingAgent.agentInvDatabase.SwapWeaponTypes(invItem.invItemName);
 				num++;
 			}
 			invItem.ItemSetup(true);

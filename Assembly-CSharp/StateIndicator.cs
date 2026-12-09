@@ -212,6 +212,30 @@ public class StateIndicator : MonoBehaviour
 		}
 	}
 
+	public void StateIndicatorDisappear()
+	{
+		if (this.dizzyStars1 != null)
+		{
+			this.dizzyStars1.GetComponent<CanvasGroup>().alpha = 0f;
+		}
+		if (this.dizzyStars2 != null)
+		{
+			this.dizzyStars2.GetComponent<CanvasGroup>().alpha = 0f;
+		}
+	}
+
+	public void StateIndicatorReappear()
+	{
+		if (this.dizzyStars1 != null)
+		{
+			this.dizzyStars1.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		if (this.dizzyStars2 != null)
+		{
+			this.dizzyStars2.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+	}
+
 	public IEnumerator Wait1Second()
 	{
 		yield return new WaitForSeconds(1f);

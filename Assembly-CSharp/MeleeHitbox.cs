@@ -406,7 +406,7 @@ public class MeleeHitbox : MonoBehaviour
 		Debug.Log(this.myMelee.invItem.invItemName);
 		if (meleeType == "ChloroformHankie")
 		{
-			if (!otherAgent.statusEffects.hasStatusEffect("Invincible"))
+			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman)
 			{
 				otherAgent.NetworkknockedOut = true;
 				if (this.gc.serverPlayer)
@@ -832,6 +832,14 @@ public class MeleeHitbox : MonoBehaviour
 			{
 				this.objectList.Add(hitObject);
 				Melee melee = hitObject.GetComponent<MeleeHitbox>().myMelee;
+				if (this.myMelee.invItem.invItemName == "StealingGlove" || this.myMelee.invItem.invItemName == "ChloroformHankie")
+				{
+					return;
+				}
+				if (melee.invItem.invItemName == "StealingGlove" || melee.invItem.invItemName == "ChloroformHankie")
+				{
+					return;
+				}
 				Agent agent3 = hitObject.GetComponent<MeleeHitbox>().myMelee.agent;
 				if (this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent3.isPlayer > 0 && !agent3.localPlayer)
 				{

@@ -140,6 +140,10 @@ public class SpawnerLight : Spawner
 			case "GraveyardLight":
 				component.lightReal2Color = this.cyanColor;
 				break;
+			case "FarmLight":
+				component.lightReal2Color = this.homeColor;
+				component.fancyLight.Sprite = component.pointLightSpecial;
+				break;
 			}
 		}
 		else if (this.gc.lightingType == "Med")

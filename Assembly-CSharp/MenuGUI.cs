@@ -829,6 +829,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.canResumeSavedGame = true;
 			}
+			this.gc.sessionDataBig.ClearLoadouts();
 		}
 		else
 		{
@@ -1790,7 +1791,7 @@ public class MenuGUI : MonoBehaviour
 				this.matchHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
 				component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60));
 			}
-			base.StartCoroutine(this.SetGameListingScrolling());
+			base.StartCoroutine(this.SetGameListingScrolling(true));
 		}
 	}
 
@@ -1811,7 +1812,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			try
 			{
-				base.StartCoroutine(this.SetGameListingScrolling());
+				base.StartCoroutine(this.SetGameListingScrolling(true));
 			}
 			catch
 			{
@@ -1836,7 +1837,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			try
 			{
-				base.StartCoroutine(this.SetGameListingScrolling());
+				base.StartCoroutine(this.SetGameListingScrolling(true));
 			}
 			catch
 			{
@@ -1915,7 +1916,7 @@ public class MenuGUI : MonoBehaviour
 		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, lobbyData7, text, text2, lobbyData8);
 		try
 		{
-			base.StartCoroutine(this.SetGameListingScrolling());
+			base.StartCoroutine(this.SetGameListingScrolling(true));
 		}
 		catch
 		{
@@ -1976,9 +1977,12 @@ public class MenuGUI : MonoBehaviour
 		this.gameBrowserMessage.text = this.gc.nameDB.GetName("ListMatchesFailed", "Interface");
 	}
 
-	private IEnumerator SetGameListingScrolling()
+	private IEnumerator SetGameListingScrolling(bool doYield)
 	{
-		yield return null;
+		if (doYield)
+		{
+			yield return null;
+		}
 		this.curScrollBar = this.gameBrowser.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		yield break;
@@ -2389,7 +2393,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = this.settingsGameplayContent.transform.Find("ScreenShakeButton").GetComponent<Selectable>();
 		this.instructionText = this.settingsGameplay.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
-		this.curNumChoices = 14f;
+		this.curNumChoices = 15f;
 		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		this.SetScreenShakeText();
@@ -2474,6 +2478,12 @@ public class MenuGUI : MonoBehaviour
 		this.SetSlowMotionMenusText();
 		this.gc.sessionDataBig.slowMotionCinematic = true;
 		this.SetSlowMotionCinematicText();
+	}
+
+	public void DeleteSaveData()
+	{
+		this.yesNoType = "DeleteSaveDataWarning";
+		this.OpenYesNoScreen();
 	}
 
 	public void OpenSettingsLanguages()
@@ -2998,6 +3008,14 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.curSelected = this.gameStartMenuContent.transform.Find("QuickStartButton").GetComponent<Selectable>();
 			}
+		}
+		else if (this.yesNoType == "DeleteSaveDataWarning")
+		{
+			this.curSelected = this.settingsGameplayContent.transform.Find("DeleteSaveDataButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "DeleteSaveDataWarning2")
+		{
+			this.curSelected = this.settingsGameplayContent.transform.Find("DeleteSaveDataButton").GetComponent<Selectable>();
 		}
 		this.yesNoType = string.Empty;
 	}
@@ -3950,6 +3968,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.dailyRunSeed = this.dailyRunSeed;
 		this.gc.sessionDataBig.dailyRunDate = this.dailyRunDate;
 		this.gc.sessionDataBig.newCharacter = this.dailyRunCharacter;
+		this.gc.sessionDataBig.dailyRunInitialCharacter = this.dailyRunCharacter;
 		this.gc.challenges.Add(this.dailyRunMutator);
 		if (this.dailyRunMutator2 != string.Empty && this.dailyRunMutator2 != null)
 		{
@@ -4833,6 +4852,7 @@ public class MenuGUI : MonoBehaviour
 				num++;
 			}
 		}
+		base.StartCoroutine(this.SetGameListingScrolling(false));
 	}
 
 	public void PressedIncreaseFilter()
@@ -8007,6 +8027,12 @@ public class MenuGUI : MonoBehaviour
 		}
 	}
 
+	public void PressedDeleteSaveData()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.DeleteSaveData();
+	}
+
 	public void PressedCloseReadThis()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
@@ -8261,6 +8287,16 @@ public class MenuGUI : MonoBehaviour
 			this.okWithNoSplitScreen = true;
 			this.gc.sessionDataBig.splitScreenMode = "Full";
 			this.PressedStartGame(2);
+		}
+		else if (this.yesNoType == "DeleteSaveDataWarning")
+		{
+			this.CloseYesNoScreen();
+			this.yesNoType = "DeleteSaveDataWarning2";
+			this.OpenYesNoScreen();
+		}
+		else if (this.yesNoType == "DeleteSaveDataWarning2")
+		{
+			this.gc.unlocks.DeleteUnlockData();
 		}
 	}
 
@@ -8886,6 +8922,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "SlowMotionCinematic1PButton":
+			text = "DeleteSaveDataButton";
+			text2 = "Gameplay";
+			break;
+		case "DeleteSaveDataButton":
 			text = "ResetDefaultsButtonGameplay";
 			text2 = "Gameplay";
 			break;
@@ -9627,8 +9667,12 @@ public class MenuGUI : MonoBehaviour
 			text = "SlowMotionMenus1PButton";
 			text2 = "Gameplay";
 			break;
-		case "ResetDefaultsButtonGameplay":
+		case "DeleteSaveDataButton":
 			text = "SlowMotionCinematic1PButton";
+			text2 = "Gameplay";
+			break;
+		case "ResetDefaultsButtonGameplay":
+			text = "DeleteSaveDataButton";
 			text2 = "Gameplay";
 			break;
 		case "DoneButtonGameplay":
@@ -10502,6 +10546,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "ResetControlsButton":
 			this.PressedResetControls();
+			break;
+		case "DeleteSaveDataButton":
+			this.PressedDeleteSaveData();
 			break;
 		case "ResetDefaultsButtonGraphics":
 			this.PressedResetDefaultsGraphics();

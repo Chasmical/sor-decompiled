@@ -33,6 +33,7 @@ public class MineCart : ObjectReal
 		this.hazardType = "NoFlee";
 		this.fireDoesntDestroy = true;
 		base.NetworkhazardDamage = 30;
+		this.damageOnTouch = true;
 		base.NetworkdamageThreshold = 50;
 		base.NetworkdamageAccumulates = false;
 		this.noInterest = true;

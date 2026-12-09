@@ -609,10 +609,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.speedMod = 1;
-			if (!notNew)
-			{
-				this.contents.Add("SpeedPlus1");
-			}
+			this.contents.Add("SpeedPlus1");
 			break;
 		case "BraceletStrength":
 			this.LoadItemSprite("BraceletStrength");
@@ -623,19 +620,16 @@ public class InvItem : IComparable<InvItem>
 			this.itemValue = 70;
 			this.stackable = false;
 			this.throwDamage = 0;
-			this.strengthMod = 1;
 			this.initCount = 100;
 			this.shadowOffset = 1;
 			this.armorDepletionType = "MeleeAttack";
-			if (!notNew)
-			{
-				this.contents.Add("StrengthPlus1");
-			}
+			this.contents.Add("StrengthSmall");
 			break;
 		case "BulletproofVest":
 			this.LoadItemSprite("BulletproofVest");
 			this.itemType = "Wearable";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("GunAccessory");
 			this.isArmor = true;
 			this.hierarchy = 15f;
 			this.itemValue = 100;
@@ -644,10 +638,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.armorDepletionType = "Bullet";
 			this.shadowOffset = 1;
-			if (!notNew)
-			{
-				this.contents.Add("ResistBullets");
-			}
+			this.contents.Add("ResistBullets");
 			break;
 		case "CodPiece":
 			this.LoadItemSprite("CodPiece");
@@ -662,10 +653,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
 			this.armorDepletionType = "Everything";
-			if (!notNew)
-			{
-				this.contents.Add("ResistDamageSmall");
-			}
+			this.contents.Add("ResistDamageSmall");
 			break;
 		case "Condom":
 			this.LoadItemSprite("NoImage");
@@ -706,10 +694,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
 			this.armorDepletionType = "Fire";
-			if (!notNew)
-			{
-				this.contents.Add("ResistFire");
-			}
+			this.contents.Add("ResistFire");
 			break;
 		case "GasMask":
 			this.LoadItemSprite("GasMask");
@@ -726,10 +711,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.doSpill = false;
-			if (!notNew)
-			{
-				this.contents.Add("ResistGas");
-			}
+			this.contents.Add("ResistGas");
 			break;
 		case "HackerGlasses":
 			this.LoadItemSprite("HackerGlasses");
@@ -755,10 +737,7 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 5;
 			this.chanceToWear = 40;
 			this.armorDepletionType = "Everything";
-			if (!notNew)
-			{
-				this.contents.Add("ResistDamageSmall");
-			}
+			this.contents.Add("ResistDamageSmall");
 			break;
 		case "HatBlue":
 			this.LoadItemSprite("HatBlue");
@@ -787,10 +766,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
-			if (!notNew)
-			{
-				this.contents.Add("IgnoreLasers");
-			}
+			this.contents.Add("IgnoreLasers");
 			break;
 		case "MoodRing":
 			this.LoadItemSprite("MoodRing");
@@ -834,10 +810,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 5;
 			this.armorDepletionType = "Everything";
-			if (!notNew)
-			{
-				this.contents.Add("ResistDamageSmall");
-			}
+			this.contents.Add("ResistDamageSmall");
 			break;
 		case "Sunglasses":
 			this.LoadItemSprite("Sunglasses");
@@ -1024,6 +997,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("AmmoProcessor");
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
+			this.Categories.Add("GunAccessory");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1037,6 +1011,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("GunAccessory");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1484,6 +1459,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("KillProfiterAmmo");
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
+			this.Categories.Add("GunAccessory");
 			this.hierarchy = 0f;
 			this.itemValue = 70;
 			this.initCount = 1;
@@ -1556,6 +1532,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("MeleeDurabilityDoubler");
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
+			this.Categories.Add("MeleeAccessory");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1860,6 +1837,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("AccuracyMod");
 			this.itemType = "Combine";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("GunAccessory");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.stackable = true;
@@ -1870,6 +1848,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Silencer");
 			this.itemType = "Combine";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("GunAccessory");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.stackable = true;
@@ -2001,6 +1980,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("OilContainer");
 			this.itemType = "WeaponProjectile";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NotRealWeapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 50f;
@@ -2408,6 +2388,7 @@ public class InvItem : IComparable<InvItem>
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 4;
 			this.dontFlash = true;
+			this.noShadow = true;
 			break;
 		case "DartPoison":
 			this.LoadItemSprite("WaterPistol");

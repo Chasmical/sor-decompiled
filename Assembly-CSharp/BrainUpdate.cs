@@ -251,7 +251,7 @@ public class BrainUpdate : MonoBehaviour
 				this.agent.networkTransform.interpolateMovement = Mathf.Clamp(1f - (float)this.gc.playerAgent.clientPing / 1000f * 2f, 0.2f, 1f);
 			}
 		}
-		if (!this.agent.overHole && !this.agent.overWall)
+		if (!this.agent.overHole && !this.agent.overWall && !this.agent.overDanger)
 		{
 			this.agent.mostRecentLandPos2 = this.agent.mostRecentLandPos;
 			this.agent.mostRecentLandPos = this.agent.tr.position;

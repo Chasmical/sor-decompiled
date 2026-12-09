@@ -102,6 +102,7 @@ public class Bullet : PlayfieldObject
 		this.bulletID = this.gc.bulletCount++;
 		this.gc.bulletDic.Add(this.bulletID, this);
 		this.gc.bulletList.Add(this);
+		this.bulletHitboxScript.objectList.Clear();
 		this.agent = null;
 		this.bulletNetID = -1;
 		this.belongsToUID = 0;
@@ -904,11 +905,8 @@ public class Bullet : PlayfieldObject
 	{
 		if (myObject.playfieldObjectType == "ObjectReal")
 		{
-			if (this.bulletType != "GhostBlaster")
+			if (this.bulletType == "GhostBlaster")
 			{
-				ObjectReal objectReal = (ObjectReal)myObject;
-				objectReal.Damage(this);
-				this.gc.OwnCheck(this.agent, objectReal.go, "Normal", 1);
 			}
 		}
 		else if (myObject.playfieldObjectType == "Agent")

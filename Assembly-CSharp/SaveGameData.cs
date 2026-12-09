@@ -72,6 +72,14 @@ internal class SaveGameData
 
 	public int[] debtAmount;
 
+	public string[] deathMethod;
+
+	public string[] deathMethodItem;
+
+	public string[] deathMethodObject;
+
+	public string[] deathKiller;
+
 	public int[] modMeleeSkill;
 
 	public int[] modGunSkill;

@@ -376,7 +376,7 @@ public class FireHydrant : ObjectReal
 		{
 			this.DestroyMe(damagerObject);
 		}
-		else if (this.state == 0)
+		else if (this.state == 0 && damageAmount > 0f)
 		{
 			bool flag = true;
 			if (this.lastHitByAgent != null)

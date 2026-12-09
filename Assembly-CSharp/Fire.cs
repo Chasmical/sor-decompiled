@@ -411,6 +411,10 @@ public class Fire : PlayfieldObject
 			{
 				return;
 			}
+			if (objectReal == null)
+			{
+				return;
+			}
 			if (objectReal.spr == null)
 			{
 				return;

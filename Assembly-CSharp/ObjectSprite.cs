@@ -1132,7 +1132,10 @@ public class ObjectSprite : MonoBehaviour
 				else if (base.CompareTag("ItemImage"))
 				{
 					this.curShader[agentNum] = "Off";
-					this.sprGoH.SetActive(false);
+					if (this.sprGoH != null)
+					{
+						this.sprGoH.SetActive(false);
+					}
 				}
 				else
 				{
@@ -1566,6 +1569,10 @@ public class ObjectSprite : MonoBehaviour
 			{
 				this.MouseOrTargetExit(this.gc.playerAgent);
 			}
+		}
+		if (this.gc.menuGUI.onMenu || this.gc.mainGUI.openedQuestSheet)
+		{
+			this.SetRenderer("Off");
 		}
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{

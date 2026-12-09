@@ -1793,6 +1793,7 @@ public class SpawnerMain : MonoBehaviour
 		if (spawnDanger)
 		{
 			Danger danger = this.gc.spawnerMain.SpawnDanger(component, "ConveyorBelt", "ConveyorBeltSize");
+			danger.noFlee = true;
 		}
 		return component;
 	}

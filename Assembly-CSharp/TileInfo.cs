@@ -2156,7 +2156,7 @@ public class TileInfo : MonoBehaviour
 			Collider2D collider2D = this.hitsAlloc[i];
 			if (myTag == "Anything")
 			{
-				if (collider2D.CompareTag("Wall") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Danger") || collider2D.CompareTag("Hole") || collider2D.CompareTag("ConveyorBelt") || collider2D.CompareTag("Water"))
+				if (collider2D.CompareTag("Wall") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Danger") || collider2D.CompareTag("Hole") || collider2D.CompareTag("ConveyorBelt") || collider2D.CompareTag("Water") || collider2D.CompareTag("ItemImage"))
 				{
 					return collider2D.gameObject;
 				}
@@ -2362,7 +2362,7 @@ public class TileInfo : MonoBehaviour
 	{
 		TileData tileData = this.GetTileData(myPos);
 		bool flag = true;
-		if (this.IsOverlapping(myPos, "ObjectReal") || this.IsOverlapping(myPos, "ObjectRealSprite") || this.IsOverlapping(myPos, "Wall") || this.IsOverlapping(myPos, "Danger") || this.IsOverlapping(myPos, "Hole") || this.IsOverlapping(myPos, "ConveyorBelt"))
+		if (this.IsOverlapping(myPos, "ObjectReal") || this.IsOverlapping(myPos, "ObjectRealSprite") || this.IsOverlapping(myPos, "ItemImage") || this.IsOverlapping(myPos, "Wall") || this.IsOverlapping(myPos, "Danger") || this.IsOverlapping(myPos, "Hole") || this.IsOverlapping(myPos, "ConveyorBelt"))
 		{
 			flag = false;
 		}
@@ -2485,7 +2485,7 @@ public class TileInfo : MonoBehaviour
 			if (flag2)
 			{
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "ItemImage") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt"))
 			{
 				flag = true;
 			}
@@ -2566,11 +2566,11 @@ public class TileInfo : MonoBehaviour
 			if (flag2)
 			{
 			}
-			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius)))
+			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius)))
 			{
 				flag = true;
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "ItemImage") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt"))
 			{
 				flag = true;
 			}
@@ -2634,11 +2634,11 @@ public class TileInfo : MonoBehaviour
 			if (flag2)
 			{
 			}
-			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius)))
+			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius)))
 			{
 				flag = true;
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "ItemImage") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt"))
 			{
 				flag = true;
 			}
@@ -2699,7 +2699,7 @@ public class TileInfo : MonoBehaviour
 			bool flag = false;
 			Vector2 vector = new Vector2(pos.x + num, pos.y + num2);
 			TileData tileData = this.GetTileData(vector);
-			if ((this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt")) && accountForObstacles)
+			if ((this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "ItemImage") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt")) && accountForObstacles)
 			{
 				flag = true;
 			}
@@ -2777,7 +2777,7 @@ public class TileInfo : MonoBehaviour
 			Vector2 vector2 = new Vector2(searcher.agentHelperTr.position.x, searcher.agentHelperTr.position.y);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector2);
-			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Water") || this.IsOverlapping(vector2, "ConveyorBelt") || this.IsOverlapping(vector2, "Danger"))
+			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "ItemImage") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Water") || this.IsOverlapping(vector2, "ConveyorBelt") || this.IsOverlapping(vector2, "Danger"))
 			{
 				flag = true;
 			}
@@ -2880,7 +2880,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag4 = true;
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "ItemImage") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
 			{
 				flag3 = true;
 			}
@@ -2964,7 +2964,7 @@ public class TileInfo : MonoBehaviour
 			if (!(gameObject != null) || gameObject.GetComponent<Danger>().dangerType == "Minor")
 			{
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "ItemImage") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
 			{
 				flag = true;
 			}
@@ -3047,7 +3047,7 @@ public class TileInfo : MonoBehaviour
 			}
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector2);
-			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Water") || this.IsOverlapping(vector2, "ConveyorBelt") || this.IsOverlapping(vector2, "Danger"))
+			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "ItemImage") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Water") || this.IsOverlapping(vector2, "ConveyorBelt") || this.IsOverlapping(vector2, "Danger"))
 			{
 				flag = true;
 			}
@@ -3130,7 +3130,7 @@ public class TileInfo : MonoBehaviour
 			vector = this.GetFleeLocation(searcher, pursuer.tr.position);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "ItemImage") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
 			{
 				flag = true;
 			}
@@ -3381,7 +3381,6 @@ public class TileInfo : MonoBehaviour
 			return false;
 		}
 		ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(pos, null, "Bush");
-		objectReal.NetworknoLight = true;
 		return true;
 	}
 

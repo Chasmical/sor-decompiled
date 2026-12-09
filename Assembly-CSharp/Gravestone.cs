@@ -25,7 +25,7 @@ public class Gravestone : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (!this.destroyed && !this.destroying)
+		if ((!this.destroyed && !this.destroying) || this.objectBeingThrown)
 		{
 			this.gc.sessionData.gravestonesDestroyed++;
 			if (this.gc.sessionData.gravestonesDestroyed >= this.gc.unlocks.gravestoneUnlockAmount)

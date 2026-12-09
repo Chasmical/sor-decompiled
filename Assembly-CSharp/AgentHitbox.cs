@@ -2221,7 +2221,7 @@ public class AgentHitbox : MonoBehaviour
 						return;
 					}
 				}
-				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied))
+				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied) && !this.agent.ghost)
 				{
 					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{
@@ -2244,7 +2244,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else if (this.agent.statusEffects.hasStatusEffect("ElectroTouch"))
 				{
-					if ((!agent.dead || agent.justDied) && !agent.disappeared)
+					if ((!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost)
 					{
 						if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
 						{

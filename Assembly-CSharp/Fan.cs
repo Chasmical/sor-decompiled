@@ -10,6 +10,7 @@ public class Fan : ObjectReal
 		base.Networkinteractable = false;
 		this.hazardType = "NoFlee";
 		base.NetworkhazardDamage = 5;
+		this.damageOnTouch = true;
 		base.NetworkdamageThreshold = 30;
 	}
 

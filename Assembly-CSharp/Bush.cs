@@ -18,6 +18,8 @@ public class Bush : ObjectReal
 		this.noDamageSound = true;
 		this.specialDestroySound = "BushDestroy";
 		this.noDamageNoise = true;
+		this.chargeSpecialDestroy = true;
+		base.NetworknoLight = true;
 	}
 
 	public override void Interact(Agent agent)
