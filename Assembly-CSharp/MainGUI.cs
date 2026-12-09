@@ -329,7 +329,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterSelect = GameObject.Find("CharacterSelectMenu").gameObject;
 		this.scrollingMenu = GameObject.Find("ScrollingMenu").gameObject;
 		this.scrollingMenuPersonal = base.transform.Find("ScrollingMenuPersonal").gameObject;
-		this.characterCreation = base.transform.Find("CharacterCreation").gameObject;
+		if (this.agent.isPlayer == 1)
+		{
+			this.characterCreation = base.transform.Find("CharacterCreation").gameObject;
+		}
 		if (base.name == "MainGUI")
 		{
 			this.dialogueBox = GameObject.Find("DialogueBox").gameObject;
@@ -345,7 +348,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterSelectScript = this.characterSelect.GetComponent<CharacterSelect>();
 		this.scrollingMenuScript = this.scrollingMenu.GetComponent<ScrollingMenu>();
 		this.scrollingMenuPersonalScript = this.scrollingMenuPersonal.GetComponent<ScrollingMenu>();
-		this.characterCreationScript = this.characterCreation.GetComponent<CharacterCreation>();
+		if (this.agent.isPlayer == 1)
+		{
+			this.characterCreationScript = this.characterCreation.GetComponent<CharacterCreation>();
+		}
 		if (base.name == "MainGUI")
 		{
 			this.dialogueBoxScript = this.dialogueBox.GetComponent<DialogueBox>();
@@ -1908,6 +1914,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowCharacterCreation(PlayfieldObject otherObject, Agent myAgent)
 	{
+		if (this.agent.isPlayer != 1)
+		{
+			return;
+		}
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
 		this.characterCreation.SetActive(true);
@@ -1935,6 +1945,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideCharacterCreation()
 	{
+		if (this.agent.isPlayer != 1)
+		{
+			return;
+		}
 		if (this.openedCharacterCreation && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"))
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
