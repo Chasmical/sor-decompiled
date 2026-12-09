@@ -50,7 +50,14 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 		this.timeUntilHide = this.standardTimeUntilHide;
 		if (this.gc.consoleVersion)
 		{
-			base.transform.localPosition = new Vector3(base.transform.localPosition.x, -40f, base.transform.localPosition.z);
+			if (this.gc.ps4Version)
+			{
+				base.transform.localPosition = new Vector3(base.transform.localPosition.x, 30f, base.transform.localPosition.z);
+			}
+			else
+			{
+				base.transform.localPosition = new Vector3(base.transform.localPosition.x, -40f, base.transform.localPosition.z);
+			}
 			this.scrollBar.transform.Find("PanelEdges").gameObject.SetActive(false);
 			this.scrollBar.transform.Find("Sliding Area").gameObject.SetActive(false);
 		}

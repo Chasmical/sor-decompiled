@@ -1153,18 +1153,39 @@ public class CharacterCreation : MonoBehaviour
 		{
 			try
 			{
-				Text text21 = this.pointTallyText;
-				text5 = text21.text;
-				text21.text = string.Concat(new object[]
+				InvItem invItem = new InvItem();
+				invItem.invItemName = unlock5.unlockName;
+				invItem.SetupDetails(false);
+				if (invItem.rewardCount != 1 && !invItem.isArmor && !invItem.isArmorHead && invItem.itemType != "WeaponMelee")
 				{
-					text5,
-					this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
-					" | <color=orange>",
-					unlock5.cost3,
-					"</color>"
-				});
-				Text text22 = this.pointTallyText;
-				text22.text += "\n";
+					Text text21 = this.pointTallyText;
+					text5 = text21.text;
+					text21.text = string.Concat(new object[]
+					{
+						text5,
+						this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
+						" (",
+						invItem.rewardCount,
+						") | <color=orange>",
+						unlock5.cost3,
+						"</color>"
+					});
+				}
+				else
+				{
+					Text text22 = this.pointTallyText;
+					text5 = text22.text;
+					text22.text = string.Concat(new object[]
+					{
+						text5,
+						this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
+						" | <color=orange>",
+						unlock5.cost3,
+						"</color>"
+					});
+				}
+				Text text23 = this.pointTallyText;
+				text23.text += "\n";
 			}
 			catch
 			{

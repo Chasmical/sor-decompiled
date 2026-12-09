@@ -683,9 +683,9 @@ public class Door : ObjectReal
 			{
 				base.StartCoroutine(this.HardIfBars());
 			}
-			if (this.doMakeHard)
+			if (this.doMakeHard && !this.gc.loadLevel.doorsMakeHard.Contains(this))
 			{
-				base.StartCoroutine(this.MakeDoorHard());
+				this.gc.loadLevel.doorsMakeHard.Add(this);
 			}
 		}
 		this.doorHelperPosition = this.doorHelper.tr.position;
@@ -822,45 +822,40 @@ public class Door : ObjectReal
 		yield break;
 	}
 
-	public IEnumerator MakeDoorHard()
+	public void MakeDoorHard()
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling)
 		{
-			while (!this.gc.loadComplete)
-			{
-				yield return null;
-			}
-			int myDifficulty = this.gc.FindScenarioDifficulty(this);
+			int num = this.gc.FindScenarioDifficulty(this);
 			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
-			string doorIsHard = this.gc.rnd.RandomSelect("DoorIsHard" + myDifficulty, "Others");
+			string text = this.gc.rnd.RandomSelect("DoorIsHard" + num, "Others");
 			if (this.startingChunkReal.quested && this.prisonDoor == 0)
 			{
-				doorIsHard = "No";
+				text = "No";
 			}
 			if (this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
 			{
 				this.doorMustBeHard = true;
 			}
-			if (doorIsHard == "Yes" || this.doorMustBeHard)
+			if (text == "Yes" || this.doorMustBeHard)
 			{
 				if (this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 				{
 					this.doorType = "Hard";
 				}
 				base.cantMakeFollowersAttack = true;
-				string text = string.Empty;
+				string text2 = string.Empty;
 				if (base.direction == "E" || base.direction == "W")
 				{
-					text = "NS";
+					text2 = "NS";
 				}
-				base.SetObjectSprite("DoorHardLocked" + text);
+				base.SetObjectSprite("DoorHardLocked" + text2);
 				base.damageAccumulates = false;
 				base.damageThreshold = 50;
 				base.fireProof = true;
 				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
 			}
 		}
-		yield break;
 	}
 
 	public void DetermineIfOutsideDoor()
@@ -1204,6 +1199,7 @@ public class Door : ObjectReal
 
 	public void DetonatorOrNo()
 	{
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		if (!this.gc.percentChance(75))
 		{
 			if (!this.startingChunkReal.quested && this.gc.serverPlayer)
@@ -1215,6 +1211,7 @@ public class Door : ObjectReal
 
 	public void LockOrDetonatorOrNo()
 	{
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		if (!this.gc.percentChance(50))
 		{
 			if (this.gc.percentChance(50) && !this.startingChunkReal.quested)
@@ -1222,7 +1219,10 @@ public class Door : ObjectReal
 				if (this.gc.serverPlayer)
 				{
 					this.Lock();
-					base.StartCoroutine(this.MakeDoorHard());
+					if (!this.gc.loadLevel.doorsMakeHard.Contains(this))
+					{
+						this.gc.loadLevel.doorsMakeHard.Add(this);
+					}
 				}
 			}
 			else if (!this.startingChunkReal.quested && this.gc.serverPlayer)
@@ -1234,12 +1234,16 @@ public class Door : ObjectReal
 
 	public void LockOrDetonator()
 	{
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		if (this.gc.percentChance(75))
 		{
 			if (this.gc.serverPlayer)
 			{
 				this.Lock();
-				base.StartCoroutine(this.MakeDoorHard());
+				if (!this.gc.loadLevel.doorsMakeHard.Contains(this))
+				{
+					this.gc.loadLevel.doorsMakeHard.Add(this);
+				}
 			}
 		}
 		else if (this.gc.serverPlayer)

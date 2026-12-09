@@ -2500,6 +2500,10 @@ public class SpawnerMain : MonoBehaviour
 			}
 			return null;
 		}
+		if (this.gc.levelTransitioning || !this.gc.loadLevel.startedSetupMore)
+		{
+			return null;
+		}
 		bool flag = false;
 		int num = -1;
 		int num2 = -1;

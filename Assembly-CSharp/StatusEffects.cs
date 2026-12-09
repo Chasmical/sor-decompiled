@@ -967,7 +967,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && !flag16 && this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 						{
-							if ((this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist"))
+							if (this.KillerIsRival())
 							{
 								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKillRival");
 							}
@@ -1032,7 +1032,7 @@ public class StatusEffects : MonoBehaviour
 										this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
 									}
 								}
-								else if ((this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist"))
+								else if (this.KillerIsRival())
 								{
 									if (this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 									{
@@ -1065,7 +1065,7 @@ public class StatusEffects : MonoBehaviour
 								if (this.agent.deathMethod == "Bite")
 								{
 								}
-								if ((this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist"))
+								if (this.KillerIsRival())
 								{
 									if (this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 									{
@@ -1115,7 +1115,7 @@ public class StatusEffects : MonoBehaviour
 						{
 							this.agent.justHitByAgent2.killsForEmployer++;
 							this.gc.stats.AddToStat(this.agent.justHitByAgent2.employer, "IndirectlyKilled", 1);
-							if ((this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist"))
+							if (this.KillerIsRival())
 							{
 								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKillRival");
 							}
@@ -1379,6 +1379,11 @@ public class StatusEffects : MonoBehaviour
 		this.agent.bloodyMessed = false;
 		this.agent.slippedOnBananaPeel = false;
 		this.agent.justHitByAgent2 = null;
+	}
+
+	public bool KillerIsRival()
+	{
+		return (this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.originalWerewolf) || (this.agent.killedByAgent.originalWerewolf && this.agent.agentName == "Vampire") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.oma.secretWerewolf) || (this.agent.killedByAgent.oma.secretWerewolf && this.agent.agentName == "Vampire");
 	}
 
 	public void RealKillRepercussions(bool killedOnClient)

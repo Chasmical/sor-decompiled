@@ -231,6 +231,8 @@ public class LoadLevel : MonoBehaviour
 
 	public bool waitingForCompletedRebuildChangedObjectsOverTime;
 
+	public List<Door> doorsMakeHard = new List<Door>();
+
 	public List<OneOfEachTracker> oneOfEachList = new List<OneOfEachTracker>();
 
 	public bool hasSetLevelTheme;
@@ -6422,6 +6424,13 @@ public class LoadLevel : MonoBehaviour
 	{
 		Debug.Log("FADE");
 		yield return null;
+		for (int j = 0; j < this.doorsMakeHard.Count; j++)
+		{
+			if (this.doorsMakeHard[j] != null)
+			{
+				this.doorsMakeHard[j].MakeDoorHard();
+			}
+		}
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -6442,18 +6451,18 @@ public class LoadLevel : MonoBehaviour
 			}
 			global::UnityEngine.Random.InitState(this.randomSeedNum + i);
 		}
-		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 		{
-			if (this.gc.playerAgentList[j].localPlayer)
+			if (this.gc.playerAgentList[k].localPlayer)
 			{
-				this.gc.playerAgentList[j].SetBrainActive(true);
+				this.gc.playerAgentList[k].SetBrainActive(true);
 			}
-			if (!this.gc.serverPlayer && !this.gc.playerAgentList[j].localPlayer)
+			if (!this.gc.serverPlayer && !this.gc.playerAgentList[k].localPlayer)
 			{
-				this.gc.playerAgentList[j].agentHitboxScript.SetCantShowHairUnderHeadPiece();
-				this.gc.playerAgentList[j].agentHitboxScript.MustRefresh();
-				this.gc.playerAgentList[j].objectSprite.agentColorDirty = true;
-				this.gc.playerAgentList[j].objectSprite.SetRenderer("Off");
+				this.gc.playerAgentList[k].agentHitboxScript.SetCantShowHairUnderHeadPiece();
+				this.gc.playerAgentList[k].agentHitboxScript.MustRefresh();
+				this.gc.playerAgentList[k].objectSprite.agentColorDirty = true;
+				this.gc.playerAgentList[k].objectSprite.SetRenderer("Off");
 			}
 		}
 		do

@@ -1624,11 +1624,13 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("LowCostJobs", "Trait", false, num2, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("GoodTrader");
+		unlock6.cancellations.Add("NoFollowers");
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "LowCostJobs2";
 		unlock5 = new Unlock("LowCostJobs2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("GoodTrader");
+		unlock6.cancellations.Add("NoFollowers");
 		unlock6.categories.Add("Social");
 		unlock6.isUpgrade = true;
 		unlock6.unavailable = true;
@@ -1955,6 +1957,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Cannibal");
 		unlock6.cancellations.Add("MoreFollowers");
 		unlock6.cancellations.Add("ZombieArmy");
+		unlock6.cancellations.Add("LowCostJobs");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Negative");
 		unlock6.categories.Add("Social");

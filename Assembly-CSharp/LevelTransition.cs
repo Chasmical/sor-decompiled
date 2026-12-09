@@ -907,6 +907,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.usedChunksThisLevel.Clear();
 		this.gc.loadLevel.usedChunksThisLevelBasic.Clear();
 		this.gc.loadLevel.usedChunksBeforeLevelLoad.Clear();
+		this.gc.loadLevel.doorsMakeHard.Clear();
 		this.gc.loadLevel.mapChunkArray = new MapChunk[this.gc.loadLevel.levelSizeAxis, this.gc.loadLevel.levelSizeAxis];
 		for (int num22 = 0; num22 < this.gc.loadLevel.levelSizeAxis; num22++)
 		{
@@ -1173,7 +1174,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_3113;
+					goto IL_3128;
 				}
 			}
 			try
@@ -1197,7 +1198,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_3113:
+			IL_3128:
 			if (this.gc.fourPlayerMode)
 			{
 				try
@@ -1525,6 +1526,41 @@ public class LevelTransition : MonoBehaviour
 			if ((disposable = enumerator as IDisposable) != null)
 			{
 				disposable.Dispose();
+			}
+		}
+		yield return null;
+		Fire[] extraFires = global::UnityEngine.Object.FindObjectsOfType<Fire>();
+		if (extraFires.Length > 0)
+		{
+			Debug.LogError("Extra Fires 3: " + extraFires.Length);
+			for (int l = 0; l < extraFires.Length; l++)
+			{
+				if (extraFires[l].gameObject.activeSelf)
+				{
+					Debug.LogError(string.Concat(new object[]
+					{
+						extraFires[l],
+						" - ",
+						extraFires[l].UID,
+						" - ",
+						extraFires[l].objectReal,
+						" - ",
+						extraFires[l].agent,
+						" - ",
+						extraFires[l].burningObject,
+						" - ",
+						extraFires[l].burningObjectAgent,
+						" - ",
+						extraFires[l].burningObjectItem,
+						" - ",
+						extraFires[l].burningObjectWall,
+						" - ",
+						extraFires[l].burningObjectObjectReal,
+						" -  - ",
+						extraFires[l].sourceObject
+					}));
+					global::UnityEngine.Object.Destroy(extraFires[l].gameObject);
+				}
 			}
 		}
 		yield break;
