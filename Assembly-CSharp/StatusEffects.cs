@@ -846,6 +846,7 @@ public class StatusEffects : MonoBehaviour
 			}
 		}
 		this.agent.bloodyMessed = false;
+		this.agent.slippedOnBananaPeel = false;
 		this.agent.justHitByAgent2 = null;
 	}
 
@@ -1331,7 +1332,6 @@ public class StatusEffects : MonoBehaviour
 				}
 			}
 		}
-		this.agent.slippedOnBananaPeel = false;
 	}
 
 	public void StopInteractionsDead()
@@ -3433,10 +3433,16 @@ public class StatusEffects : MonoBehaviour
 				this.agent.hardToSeeFromDistance = 1f;
 				break;
 			case "Withdrawal":
-				this.AddStatusEffect("FeelingGood");
+				if ((this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+				{
+					this.AddStatusEffect("FeelingGood");
+				}
 				break;
 			case "FeelingGood":
-				this.AddStatusEffect("Withdrawal");
+				if ((this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+				{
+					this.AddStatusEffect("Withdrawal");
+				}
 				break;
 			case "WerewolfEffect":
 				if (this.agent.health == 0f)

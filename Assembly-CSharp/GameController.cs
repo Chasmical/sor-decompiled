@@ -39,6 +39,8 @@ public class GameController : MonoBehaviour
 
 	public bool showFPS;
 
+	public bool unlockAtStart;
+
 	public bool multiplayerMode;
 
 	public bool coopMode;
@@ -1827,7 +1829,7 @@ public class GameController : MonoBehaviour
 		if (this.doLoadUnlockData && !this.debugMode)
 		{
 			this.unlocks.LoadUnlockData();
-			if (this.freeVersion || this.demoMode)
+			if (this.freeVersion || this.demoMode || this.unlockAtStart)
 			{
 				this.unlocks.UnlockEverything();
 			}
@@ -1905,7 +1907,6 @@ public class GameController : MonoBehaviour
 
 	private void OnGetLobbyInfo(LobbyDataUpdate_t result)
 	{
-		Debug.Log("OnGetLobbyInfo");
 		if (this.inviteLobby != CSteamID.Nil)
 		{
 			this.sessionDataBig.inviteLobby = this.inviteLobby;

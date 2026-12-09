@@ -1842,6 +1842,7 @@ public class LoadLevel : MonoBehaviour
 
 	private IEnumerator Fade()
 	{
+		Debug.Log("FADE");
 		yield return null;
 		do
 		{
@@ -1849,6 +1850,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		while (this.gc.mainGUI.menuGUI.gameObject.activeSelf);
 		this.gc.mainGUI.proTip.ClearProTip();
+		Debug.Log("FADE2");
 		if (this.gc.levelType == "Tutorial")
 		{
 			do
@@ -1860,6 +1862,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.levelType == "HomeBase")
 		{
+			Debug.Log("FADE3");
 			if (this.gc.sessionDataBig.justFinishedTutorial)
 			{
 				this.gc.sessionDataBig.justFinishedTutorial = false;
@@ -1871,24 +1874,30 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.gc.unlocks.SetAchievement("CompleteTutorial");
 			}
+			Debug.Log("FADE4");
 			this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();
 		}
 		else
 		{
+			Debug.Log("FADE5");
 			this.gc.mainGUI.fader.GetComponent<Fader>().CurtainsOpen();
 		}
+		Debug.Log("FADE6");
 		if (!this.gc.debugMode || this.gc.sessionDataBig.curLevel == 0)
 		{
+			Debug.Log("FADE7");
 			this.gc.cameraScript.actualCamera.ZoomFactor = 0.49999997f;
 			this.gc.cameraScript.zoomLevel = 0.9f;
 			if (this.gc.coopMode && this.gc.sessionDataBig.splitScreenMode == "Split")
 			{
+				Debug.Log("FADE8");
 				this.gc.cameraScriptS1.actualCamera.ZoomFactor = 0.4f;
 				this.gc.cameraScriptS2.actualCamera.ZoomFactor = 0.4f;
 				this.gc.cameraScriptS1.zoomLevel = 0.8f;
 				this.gc.cameraScriptS2.zoomLevel = 0.8f;
 			}
 		}
+		Debug.Log("FADE9");
 		if (this.gc.sessionDataBig.curLevel > 0 && !this.gc.playerAgent.objectMult.finishedLevelAll && !this.gc.playerAgent.objectMult.allDead && (!this.gc.demoMode || this.gc.sessionDataBig.curLevel != 1))
 		{
 			base.StartCoroutine(this.gc.mainGUI.questNotification.LevelStart());
@@ -1897,6 +1906,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.mainGUI.questNotification.showedLevelStart = true;
 		}
+		Debug.Log("FADE10");
 		if (this.gc.multiplayerMode)
 		{
 			this.gc.playerAgent.invisible = false;
@@ -1911,6 +1921,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.audioHandler.MusicPlay();
 		}
+		Debug.Log("FADE11");
 		this.gc.loadCompleteReally = true;
 		yield break;
 	}

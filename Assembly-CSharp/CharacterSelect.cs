@@ -449,6 +449,15 @@ public class CharacterSelect : MonoBehaviour
 		this.bigSlotText[2] = this.bigSlot[2].FindChild("Text").GetComponent<Text>();
 		this.bigSlotText[3] = this.bigSlot[3].FindChild("Text").GetComponent<Text>();
 		this.blocker2 = base.transform.FindChild("Blocker2").gameObject;
+		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		{
+			for (int i = 0; i < 4; i++)
+			{
+				this.characterSelectStatsText[i].resizeTextForBestFit = false;
+				this.characterSelectDescriptionText[i].resizeTextForBestFit = false;
+				this.characterSelectQuestBigText[i].resizeTextForBestFit = false;
+			}
+		}
 		if (this.gc.coopMode)
 		{
 			Vector3 vector = this.player2Tr.FindChild("CharacterSelectStats").transform.localPosition;

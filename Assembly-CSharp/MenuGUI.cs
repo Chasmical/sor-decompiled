@@ -2362,6 +2362,8 @@ public class MenuGUI : MonoBehaviour
 		string text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
 		string text2 = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
 		string text3 = GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text;
+		text = text.ToLower();
+		text2 = text2.ToLower();
 		this.gc.sessionDataBig.twitchName = text;
 		this.gc.sessionDataBig.twitchChannel = text2;
 		this.gc.sessionDataBig.twitchOAuth = text3;
@@ -3008,7 +3010,6 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenFirstControllerSelect()
 	{
-		Screen.SetResolution(1024, 768, false);
 		this.firstControllerSelect.gameObject.SetActive(true);
 		this.firstControllerSelect.transform.FindChild("KeyboardButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Keyboard", "Interface");
 		this.firstControllerSelect.transform.FindChild("GamepadButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Gamepad", "Interface");
@@ -4536,6 +4537,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.multFilter == "NumPlayers")
 		{
+			this.multFilter = "PasswordProtected";
+		}
+		else if (this.multFilter == "PasswordProtected")
+		{
 			this.multFilter = "None";
 		}
 		this.SetFilterText();
@@ -4546,7 +4551,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.multFilter == "None")
 		{
-			this.multFilter = "NumPlayers";
+			this.multFilter = "PasswordProtected";
 		}
 		else if (this.multFilter == "HostName")
 		{
@@ -4559,6 +4564,10 @@ public class MenuGUI : MonoBehaviour
 		else if (this.multFilter == "NumPlayers")
 		{
 			this.multFilter = "LevelName";
+		}
+		else if (this.multFilter == "PasswordProtected")
+		{
+			this.multFilter = "NumPlayers";
 		}
 		this.SetFilterText();
 	}

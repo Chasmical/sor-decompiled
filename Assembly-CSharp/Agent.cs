@@ -3746,6 +3746,10 @@ public class Agent : PlayfieldObject
 
 	public bool CanUnderstandEachOther(Agent otherAgent, bool nonEnglishSpeakingCheck)
 	{
+		if (this.gc.levelType == "HomeBase")
+		{
+			return true;
+		}
 		bool flag = false;
 		if (nonEnglishSpeakingCheck && this.statusEffects.hasTrait("CantSpeakEnglish"))
 		{

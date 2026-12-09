@@ -560,6 +560,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	private IEnumerator DisconnectWait(NetworkConnection conn)
 	{
+		Debug.Log("DisconnectWait");
 		Agent disconnectingAgent = null;
 		bool dontDisconnect = false;
 		string myPlayerUniqueID = string.Empty;
@@ -584,7 +585,6 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 							{
 								this.disconnectingIDs.Add(myPlayerUniqueID);
 							}
-							Debug.Log("Disconnecting Agent: " + disconnectingAgent);
 						}
 					}
 				}
@@ -593,6 +593,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 			}
 		}
+		Debug.Log("Disconnecting Agent: " + disconnectingAgent);
 		float waitTime = 0f;
 		bool didSecondCheck = false;
 		while (!this.gc.loadCompleteEarly)
@@ -630,7 +631,6 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 									{
 										this.disconnectingIDs.Add(myPlayerUniqueID);
 									}
-									Debug.Log("Disconnecting Agent (2): " + disconnectingAgent);
 								}
 							}
 						}
@@ -639,6 +639,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 						}
 					}
 				}
+				Debug.Log("Disconnecting Agent (2): " + disconnectingAgent);
 			}
 			waitTime += Time.deltaTime;
 		}
@@ -700,6 +701,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		try
 		{
 			Agent agent = this.agentList[i];
+			Debug.Log("DisconnectReal");
 			if (agent == this.gc.playerAgent)
 			{
 				Debug.Log("Host Disconnect Attempt?");
@@ -785,6 +787,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void StopHostingExtra()
 	{
+		Debug.Log("StopHostingExtra");
 		this.DestroyMatch();
 		if (this.usingNATTraversal)
 		{
@@ -800,6 +803,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void StopClientingExtra()
 	{
+		Debug.Log("StopClientingExtra");
 		this.StopClient();
 		if (this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
 		{
@@ -834,6 +838,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public new void StopHost()
 	{
+		Debug.Log("StopHost");
 		this.OnStopHost();
 		this.StopServer();
 		this.StopClient();
@@ -841,10 +846,12 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public new void StopServer()
 	{
+		Debug.Log("StopHost");
 		if (!NetworkServer.active)
 		{
 			return;
 		}
+		Debug.Log("StopHost2");
 		this.OnStopServer();
 		if (LogFilter.logDebug)
 		{
@@ -857,6 +864,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public new void StopClient()
 	{
+		Debug.Log("StopClient");
 		this.OnStopClient();
 		if (LogFilter.logDebug)
 		{
@@ -931,6 +939,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		if (this.usingNATTraversal)
 		{
+			Debug.Log("JoinMatch");
 			this.SetupNewNatHelper();
 			this.gc.mainTimeScale = this.gc.selectedTimeScale;
 			this.gc.multiplayerMode = true;
@@ -948,6 +957,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void JoinMatchSteam(CSteamID matchSteam, string myPassword)
 	{
+		Debug.Log("JoinMatchSteam");
 		ulong num = ulong.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "matchID"));
 		NetworkID networkID = (NetworkID)Convert.ToUInt64(num);
 		ulong num2 = (ulong)long.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "guid"));
@@ -958,11 +968,11 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void ListMatches()
 	{
+		Debug.Log("ListMatches");
 		if (this.usingSteam)
 		{
 			if (SteamManager.Initialized)
 			{
-				Debug.Log("REQUEST");
 				SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
 			}
 			else

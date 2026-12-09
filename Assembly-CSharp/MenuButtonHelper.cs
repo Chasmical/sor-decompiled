@@ -95,7 +95,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 	{
 		if (this.gc.menuGUI.multFilter == "HostName")
 		{
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "name").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "name"));
+			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "hostName"));
 		}
 		if (this.gc.menuGUI.multFilter == "NumPlayers")
 		{
@@ -104,6 +104,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		if (this.gc.menuGUI.multFilter == "LevelName")
 		{
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "levelName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "levelName"));
+		}
+		if (this.gc.menuGUI.multFilter == "PasswordProtected")
+		{
+			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "password").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
 		}
 		return 0;
 	}

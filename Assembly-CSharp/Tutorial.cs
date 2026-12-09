@@ -1014,7 +1014,7 @@ public class Tutorial : MonoBehaviour
 			if (this.tutorialAgent.tr.position.x != 32.4f)
 			{
 				this.tutorialAgent.SpawnParticleEffect("Spawn", this.tutorialAgent.tr.position, false);
-				this.tutorialAgent.tr.position = new Vector3(32.4f, 52.3f, this.tutorialAgent.tr.position.z);
+				this.tutorialAgent.tr.position = new Vector3(32.4f, 53f, this.tutorialAgent.tr.position.z);
 				this.tutorialAgent.SpawnParticleEffect("Spawn", this.tutorialAgent.tr.position, false);
 				this.gc.audioHandler.Play(this.tutorialAgent, "SpawnOnClients");
 			}
@@ -1741,7 +1741,7 @@ public class Tutorial : MonoBehaviour
 
 	public void ItemNearLaser(Item myItem)
 	{
-		if (this.tutorialPart == "QuickHealth" || (this.tutorialPart == "ThrowItemAtTarget" && myItem.itemName != "Rock"))
+		if ((this.tutorialPart == "QuickHealth" || this.tutorialPart == "ThrowItemAtTarget") && !this.pickedUpRocks)
 		{
 			this.gc.spawnerMain.SpawnParticleEffect("Spawn", myItem.tr.position, 0f);
 			myItem.tr.position = new Vector3(47.4f, 61.7f, this.agent.tr.position.z);

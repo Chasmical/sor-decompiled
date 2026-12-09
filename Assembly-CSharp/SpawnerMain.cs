@@ -2165,6 +2165,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			return null;
 		}
+		Debug.Log(string.Concat(new object[] { "SpawnStatusText: ", myPlayfieldObject, " - ", textType, " - ", myText }));
 		StatusText statusText = null;
 		bool flag = true;
 		if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))
