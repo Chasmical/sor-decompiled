@@ -3424,7 +3424,10 @@ public class CharacterCreation : MonoBehaviour
 		this.previousSelectedSpace = this.selectedSpace;
 		this.previousCurSelectedMainGUI = this.gc.mainGUI.curSelected;
 		this.previousCurSelectedMenuGUI = this.gc.menuGUI.curSelected;
-		this.gc.mainGUI.curSelectedChild = 0;
+		if (this.agent.controllerType == "Gamepad")
+		{
+			this.gc.mainGUI.curSelectedChild = 0;
+		}
 		this.selectedSpace = "Load";
 		if (!Directory.Exists(Application.dataPath + "/Characters/"))
 		{
@@ -3494,7 +3497,7 @@ public class CharacterCreation : MonoBehaviour
 			component.button.interactable = true;
 			num2++;
 		}
-		if (this.buttonsLoad.Count > 0)
+		if (this.buttonsLoad.Count > 0 && this.agent.controllerType == "Gamepad")
 		{
 			this.agent.mainGUI.curSelected = this.buttonsLoad[0].GetComponent<Selectable>();
 		}
