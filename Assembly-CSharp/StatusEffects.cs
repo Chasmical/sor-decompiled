@@ -2128,6 +2128,10 @@ public class StatusEffects : MonoBehaviour
 		this.agent.meleeCanPass = false;
 		this.playedPlayerDeath = false;
 		bool flag = false;
+		if (!this.gc.agentFixedUpdateList.Contains(this.agent))
+		{
+			this.gc.agentFixedUpdateList.Add(this.agent);
+		}
 		if (this.agent.possessing && !wasKnockedOut)
 		{
 			if (this.gc.serverPlayer)

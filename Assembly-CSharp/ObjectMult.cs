@@ -5508,6 +5508,10 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.bulletsCanPass = false;
 			this.agent.meleeCanPass = false;
 			bool flag = false;
+			if (!this.gc.agentFixedUpdateList.Contains(this.agent))
+			{
+				this.gc.agentFixedUpdateList.Add(this.agent);
+			}
 			if (this.agent.fellInHole)
 			{
 				this.agent.SetOverHole(false);

@@ -1600,6 +1600,7 @@ public class PlayfieldObject : NetworkBehaviour
 			if (!this.onCamera)
 			{
 				this.objectSprite.flashTime = 0f;
+				this.objectSprite.mustRefreshColor = true;
 				this.objectSprite.SetRenderer("Off");
 				this.objectSprite.RefreshRenderer();
 			}
