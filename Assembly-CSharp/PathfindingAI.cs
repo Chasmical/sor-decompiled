@@ -78,14 +78,14 @@ public class PathfindingAI : MonoBehaviour
 		this.pathNull = true;
 		this.targetPosition = Vector2.zero;
 		this.rePath = false;
-	}
-
-	public void Start()
-	{
 		this.seeker = base.GetComponent<Seeker>();
 		this.agent = base.GetComponent<Agent>();
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.tr = base.transform;
+	}
+
+	public void Start()
+	{
 		base.StartCoroutine(this.UpdateTargetPosition());
 	}
 

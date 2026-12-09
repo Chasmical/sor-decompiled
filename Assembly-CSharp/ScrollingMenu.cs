@@ -780,7 +780,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
-							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer)
+							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty)
 							{
 								base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 							}
@@ -857,10 +857,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_19E6:
+			IL_1A05:
 			num4++;
 			continue;
-			goto IL_19E6;
+			goto IL_1A05;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -988,15 +988,7 @@ public class ScrollingMenu : MonoBehaviour
 	public void SetupChallenges(ButtonHelper myButtonHelper, Unlock myUnlock)
 	{
 		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
-		if (myUnlock.unlockName.Contains("NoD_"))
-		{
-			string text = Regex.Replace(myUnlock.unlockName, "NoD_", string.Empty);
-			myButtonHelper.myText.text = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text + "_Name", "Interface");
-		}
-		else
-		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Unlock");
-		}
+		myButtonHelper.myText.text = this.gc.unlocks.GetChallengeName(myUnlock.unlockName);
 		myButtonHelper.scrollingButtonUnlock = myUnlock;
 		if (!myUnlock.unlocked)
 		{
@@ -1776,7 +1768,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
-							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer)
+							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty)
 							{
 								base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 							}
@@ -1821,7 +1813,7 @@ public class ScrollingMenu : MonoBehaviour
 								{
 									base.StartCoroutine(this.PersonalMenuDelay());
 								}
-								else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer)
+								else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty)
 								{
 									base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 								}

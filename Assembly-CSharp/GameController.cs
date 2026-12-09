@@ -2692,20 +2692,21 @@ public class GameController : MonoBehaviour
 				int num = 0;
 				foreach (string text4 in this.sessionDataBig.challenges)
 				{
+					string challengeName = this.unlocks.GetChallengeName(text4);
 					if (num == 0)
 					{
 						Text text5 = this.dailyRunText;
-						text5.text += this.nameDB.GetName(text4, "Unlock");
+						text5.text += challengeName;
 					}
 					else if (num == 1)
 					{
 						Text text6 = this.dailyRunText;
-						text6.text = text6.text + ", " + this.nameDB.GetName(text4, "Unlock");
+						text6.text = text6.text + ", " + challengeName;
 					}
 					else if (num == 2)
 					{
 						Text text7 = this.dailyRunText;
-						text7.text = text7.text + ", " + this.nameDB.GetName(text4, "Unlock");
+						text7.text = text7.text + ", " + challengeName;
 					}
 					else if (num == 3)
 					{
@@ -2718,7 +2719,7 @@ public class GameController : MonoBehaviour
 				for (int i = 0; i < this.sessionDataBig.challenges.Count; i++)
 				{
 					Text mutatorList = this.menuGUI.mutatorList;
-					mutatorList.text = mutatorList.text + this.nameDB.GetName(this.sessionDataBig.challenges[i], "Unlock") + "\n";
+					mutatorList.text = mutatorList.text + this.unlocks.GetChallengeName(this.sessionDataBig.challenges[i]) + "\n";
 				}
 				Text mutatorList2 = this.menuGUI.mutatorList;
 				mutatorList2.text += "\n";

@@ -1871,7 +1871,14 @@ public class AgentHitbox : MonoBehaviour
 						}
 						else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
 						{
-							this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U"));
+							if (this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U") == 0)
+							{
+								this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir));
+							}
+							else
+							{
+								this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U"));
+							}
 						}
 					}
 				}

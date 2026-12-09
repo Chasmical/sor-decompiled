@@ -78,7 +78,8 @@ public class LevelFeelings : MonoBehaviour
 		}
 		string text = string.Empty;
 		bool flag = false;
-		while (!flag)
+		int num = 0;
+		while (!flag && num < 200)
 		{
 			text = this.gc.rnd.RandomSelect("LevelFeelings", "Scenarios");
 			DateTime dateTime = DateTime.UtcNow.ToUniversalTime();
@@ -158,6 +159,11 @@ public class LevelFeelings : MonoBehaviour
 				}
 				flag = true;
 			}
+			num++;
+		}
+		if (!flag)
+		{
+			text = string.Empty;
 		}
 		return text;
 	}

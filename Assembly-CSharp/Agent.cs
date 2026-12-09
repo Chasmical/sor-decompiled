@@ -7826,6 +7826,9 @@ public class Agent : PlayfieldObject
 			{
 				this.gc.spawnerMain.SpawnButlerBot();
 				this.spawnedAnotherButlerBot = true;
+				this.SpawnParticleEffect("Spawn", this.tr.position);
+				this.gc.audioHandler.Play(this, "SpawnOnClients");
+				this.DestroyMe();
 			}
 		}
 		if (this.curTileData.spillOoze)

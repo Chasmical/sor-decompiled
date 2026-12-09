@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.RegularExpressions;
 using Steamworks;
 using UnityEngine;
 
@@ -1978,5 +1979,15 @@ public class Unlocks : MonoBehaviour
 		{
 			unlock.unlocked = true;
 		}
+	}
+
+	public string GetChallengeName(string unlockName)
+	{
+		if (unlockName.Contains("NoD_"))
+		{
+			string text = Regex.Replace(unlockName, "NoD_", string.Empty);
+			return this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text + "_Name", "Interface");
+		}
+		return this.gc.nameDB.GetName(unlockName, "Unlock");
 	}
 }

@@ -744,13 +744,6 @@ public class SaveGame : MonoBehaviour
 			catch
 			{
 			}
-			Debug.LogError(string.Concat(new object[]
-			{
-				"SAAAVE ",
-				saveGameData.playerColor,
-				" - ",
-				this.gc.sessionData.agentName[saveGameData.playerColor]
-			}));
 			saveGameData.statusEffectList = new List<StatusEffectLight>[30];
 			for (int i = 0; i < this.gc.sessionData.statusEffectList.Length; i++)
 			{
@@ -1043,15 +1036,6 @@ public class SaveGame : MonoBehaviour
 				catch
 				{
 				}
-				Debug.LogError(string.Concat(new object[]
-				{
-					"LOAD: ",
-					this.gc.multiplayerMode,
-					" - ",
-					saveGameData.playerColor,
-					" - ",
-					this.gc.sessionData.agentName[this.gc.loadedPlayerColor]
-				}));
 				for (int i = 0; i < saveGameData.statusEffectList.Length; i++)
 				{
 					this.gc.sessionData.statusEffectList[i] = new List<StatusEffect>();
@@ -1215,7 +1199,6 @@ public class SaveGame : MonoBehaviour
 
 	public void LoadClient(bool secondTry)
 	{
-		Debug.LogError("LOADCLIENT");
 		this.gc = GameController.gameController;
 		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 		string text = "/CloudData/" + saveSlotText + "SavedGameClient.dat";
@@ -1243,7 +1226,6 @@ public class SaveGame : MonoBehaviour
 
 	public void LoadClient2(bool secondTry, bool foundFile, object mySaveObject)
 	{
-		Debug.LogError("LOADCLIENT2 " + foundFile);
 		this.gc = GameController.gameController;
 		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 		string text = "/CloudData/" + saveSlotText + "SavedGameClient.dat";
@@ -1337,15 +1319,6 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.modGunSkill[playerColor] = saveGameData.modGunSkill[loadedPlayerColor];
 					this.gc.sessionData.modToughness[playerColor] = saveGameData.modToughness[loadedPlayerColor];
 					this.gc.sessionData.modVigilant[playerColor] = saveGameData.modVigilant[loadedPlayerColor];
-					Debug.LogError(string.Concat(new object[]
-					{
-						"LOAD: ",
-						this.gc.multiplayerMode,
-						" - ",
-						saveGameData.playerColor,
-						" - ",
-						this.gc.sessionData.agentName[this.gc.loadedPlayerColor]
-					}));
 					this.gc.sessionData.statusEffectList[playerColor] = new List<StatusEffect>();
 					if (saveGameData.statusEffectList[loadedPlayerColor] != null)
 					{

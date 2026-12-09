@@ -7126,6 +7126,8 @@ public class ObjectMult : NetworkBehaviour
 		}
 		else
 		{
+			myMessage = myMessage.Replace("<", string.Empty);
+			myMessage = myMessage.Replace(">", string.Empty);
 			this.ShowChatMessage(myMessage);
 			if (this.gc.multiplayerMode)
 			{

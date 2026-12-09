@@ -124,8 +124,9 @@ namespace Google2u
 			"QuestStartFromBeginning", "QuestWaitForNextArea", "CurrentRun", "Neutralized", "Zombified", "NotFunded", "Funded", "FundResearch", "GetPromotedBySupercop", "PromoteMeToSupercop",
 			"GetCuredByDoctorAddiction", "CureAddiction", "OutOfOptions", "InstallMalware", "InstalledMalware", "NoComputersLeft", "Slain", "CopPoints", "NoWayToFund", "BigQuestRequirementsChanged",
 			"BigQuestBonusFloor", "BigQuestBonusSlums", "BigQuestBonusIndustrial", "BigQuestBonusPark", "BigQuestBonusDowntown", "BigQuestBonusUptown", "BigQuestBonusGame", "BigQuestCompleted", "P1", "P2",
-			"P3", "P4", "Remove", "SkipTutorialPrompt", "SaveSlot", "SaveSlotWarning", "SaveSlotCantChange", "Kick", "Ban", "WhichPlayerKick",
-			"NoPlayersToKick", "Banned", "MultMsg_BannedPlayer", "Chat_HelpBan", "WhichPlayerBan", "NoPlayersToBan", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy"
+			"P3", "P4", "Remove", "SkipTutorialPrompt", "SaveSlot", "SaveSlotWarning", "SaveSlotCantChange", "ChangeSaveSlotButton", "ChangeSaveSlotButton_Instr", "Kick",
+			"Ban", "WhichPlayerKick", "NoPlayersToKick", "Banned", "MultMsg_BannedPlayer", "Chat_HelpBan", "WhichPlayerBan", "NoPlayersToBan", "yyuyuyuyu", "bvbnbb",
+			"aartrrsdrf", "hghyuy"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1365,6 +1366,8 @@ namespace Google2u
 			SaveSlot,
 			SaveSlotWarning,
 			SaveSlotCantChange,
+			ChangeSaveSlotButton,
+			ChangeSaveSlotButton_Instr,
 			Kick,
 			Ban,
 			WhichPlayerKick,
