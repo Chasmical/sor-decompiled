@@ -27,6 +27,10 @@ public class StatusEffects : MonoBehaviour
 
 	public float timeSinceLastDamaged;
 
+	private bool removingAllStatusEffects;
+
+	private bool removingAllTraits;
+
 	public bool justExitedBox;
 
 	public bool justTempExitedBox;
@@ -2109,7 +2113,7 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddictCheck()
 	{
-		if (this.hasTrait("Addict"))
+		if (((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.hasTrait("Addict"))
 		{
 			if (this.hasStatusEffect("FeelingGood"))
 			{
@@ -2592,6 +2596,7 @@ public class StatusEffects : MonoBehaviour
 
 	public void RemoveAllStatusEffectsNotBetweenLevels()
 	{
+		this.removingAllStatusEffects = true;
 		if (this.StatusEffectList != null)
 		{
 			bool flag;
@@ -2610,10 +2615,12 @@ public class StatusEffects : MonoBehaviour
 			}
 			while (flag);
 		}
+		this.removingAllStatusEffects = false;
 	}
 
 	public void RemoveAllTraits()
 	{
+		this.removingAllTraits = true;
 		if (this.TraitList != null)
 		{
 			bool flag;
@@ -2632,6 +2639,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			while (flag);
 		}
+		this.removingAllTraits = false;
 	}
 
 	public int GetStatusEffectHate(string statusEffectName)
@@ -3317,32 +3325,35 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 				this.agent.invisible = false;
-				if (this.agent.isPlayer == 0)
+				if (!this.agent.rogueVisionInvisible)
 				{
-					if (this.agent.lightReal != null)
+					if (this.agent.isPlayer == 0)
 					{
-						this.agent.lightReal.gameObject.SetActive(true);
-					}
-					this.agent.agentHitboxScript.shadowGO.SetActive(true);
-					if (this.agent.questObjectMarker != null)
-					{
-						this.agent.questObjectMarker.mySprite.gameObject.SetActive(true);
-						this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
-					}
-					if (this.agent.nonQuestObjectMarker != null)
-					{
-						this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(true);
-						if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+						if (this.agent.lightReal != null)
 						{
-							this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+							this.agent.lightReal.gameObject.SetActive(true);
+						}
+						this.agent.agentHitboxScript.shadowGO.SetActive(true);
+						if (this.agent.questObjectMarker != null)
+						{
+							this.agent.questObjectMarker.mySprite.gameObject.SetActive(true);
+							this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+						}
+						if (this.agent.nonQuestObjectMarker != null)
+						{
+							this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(true);
+							if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+							{
+								this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+							}
 						}
 					}
+					else
+					{
+						this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14"));
+					}
+					this.agent.objectSprite.RefreshRenderer();
 				}
-				else
-				{
-					this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14"));
-				}
-				this.agent.objectSprite.RefreshRenderer();
 				this.gc.tileInfo.DirtyWalls();
 				break;
 			case "InvisibleLimited":
@@ -3433,13 +3444,13 @@ public class StatusEffects : MonoBehaviour
 				this.agent.hardToSeeFromDistance = 1f;
 				break;
 			case "Withdrawal":
-				if ((this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+				if ((!this.removingAllStatusEffects && !this.removingAllStatusEffects && this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0)) || (!this.gc.serverPlayer && this.agent.localPlayer))
 				{
 					this.AddStatusEffect("FeelingGood");
 				}
 				break;
 			case "FeelingGood":
-				if ((this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+				if ((!this.removingAllStatusEffects && !this.removingAllStatusEffects && this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0)) || (!this.gc.serverPlayer && this.agent.localPlayer))
 				{
 					this.AddStatusEffect("Withdrawal");
 				}
@@ -3644,6 +3655,7 @@ public class StatusEffects : MonoBehaviour
 			spriteTr.localScale = new Vector3(growthMax, growthMax, spriteTr.localScale.z);
 			this.agent.agentCollider.radius = 0.48f;
 			this.agent.wallDestroyDetector.circleCollider.radius = 0.64f;
+			this.agent.wallDestroyDetector.EnableIfPossible();
 		}
 		yield break;
 	}

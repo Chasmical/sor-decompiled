@@ -68,7 +68,7 @@ public class AgentHealthBar : MonoBehaviour
 		{
 			return;
 		}
-		if (!this.agent.dead && !this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram && !this.agent.invisible)
+		if (!this.agent.dead && !this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram && !this.agent.invisible && !this.agent.rogueVisionInvisible)
 		{
 			if (this.agent.cantShowHealthBar <= 0f)
 			{
@@ -88,7 +88,7 @@ public class AgentHealthBar : MonoBehaviour
 	{
 		if (!this.agent.objectAgent && !this.agent.hologram && (this.gc.serverPlayer || !this.gc.clientControlling))
 		{
-			if (!this.agent.brain.active || this.agent.dead || this.agent.ghost || (this.agent.invisible && this.agent.isPlayer == 0))
+			if (!this.agent.brain.active || this.agent.dead || this.agent.ghost || ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0))
 			{
 				this.isActive = false;
 			}

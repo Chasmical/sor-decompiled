@@ -521,7 +521,7 @@ public class ObjectSprite : MonoBehaviour
 			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic && myAgent != null)
 			{
 				this.CursorHighlight(mainGUI, true);
-				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI && (!this.agent.invisible || this.agent.isPlayer != 0))
+				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI && ((!this.agent.invisible && !this.agent.rogueVisionInvisible) || this.agent.isPlayer != 0))
 				{
 					if (this.agent.isPlayer != 0)
 					{
@@ -957,14 +957,14 @@ public class ObjectSprite : MonoBehaviour
 			IL_0323:
 			renderer.sharedMaterial = this.agentHitbox.offMaterials[i];
 			this.curShader[agentNum] = "Off";
-			if (this.agent.invisible || this.agent.ghost || this.agent.hologram)
+			if (this.agent.invisible || this.agent.rogueVisionInvisible || this.agent.ghost || this.agent.hologram)
 			{
 				float num2 = 0.5f;
 				if (this.agent.ghost || this.agent.hologram)
 				{
 					num2 = 0.8f;
 				}
-				if (this.agent.invisible && this.agent.isPlayer == 0)
+				if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0)
 				{
 					num2 = 0f;
 				}
@@ -1005,14 +1005,14 @@ public class ObjectSprite : MonoBehaviour
 		this.agent.gun.arm1SpriteRenderer.sharedMaterial = this.agent.gun.arm1Off;
 		this.agent.gun.arm2SpriteRenderer.sharedMaterial = this.agent.gun.arm2Off;
 		this.agent.gun.gunSpriteRenderer.sharedMaterial = this.agent.gun.gunOff;
-		if (this.agent.invisible || this.agent.ghost || this.agent.hologram)
+		if (this.agent.invisible || this.agent.rogueVisionInvisible || this.agent.ghost || this.agent.hologram)
 		{
 			float num3 = 0.5f;
 			if (this.agent.ghost || this.agent.hologram)
 			{
 				num3 = 0.3f;
 			}
-			if (this.agent.invisible && this.agent.isPlayer == 0)
+			if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0)
 			{
 				num3 = 0f;
 			}

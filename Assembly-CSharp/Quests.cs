@@ -80,6 +80,7 @@ public class Quests : MonoBehaviour
 		this.settingUpQuests = true;
 		this.questItemsGiven.Remove("Money");
 		this.questItemsGiven.Remove("TwitchMystery");
+		this.questItemsGiven.Remove("Nugget");
 		if (this.oneQuest != string.Empty || this.gc.levelType == "Tutorial")
 		{
 			this.totalQuests = 1;
@@ -781,10 +782,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_187E:
+					IL_188F:
 					num++;
 					continue;
-					goto IL_187E;
+					goto IL_188F;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -1573,7 +1574,7 @@ public class Quests : MonoBehaviour
 			{
 				text2 = this.gc.Choose<string>("Item", "Money", new string[0]);
 			}
-			else if (!this.questItemsGiven.Contains("TwitchMystery") && (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)))
+			else if (!this.questItemsGiven.Contains("TwitchMystery") && (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)) && !this.gc.multiplayerMode)
 			{
 				text2 = "TwitchMystery";
 			}
@@ -1586,7 +1587,7 @@ public class Quests : MonoBehaviour
 		{
 			text2 = "Money";
 		}
-		else if (!this.questItemsGiven.Contains("TwitchMystery") && (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)))
+		else if (!this.questItemsGiven.Contains("TwitchMystery") && (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)) && !this.gc.multiplayerMode)
 		{
 			text2 = "TwitchMystery";
 		}
@@ -2443,7 +2444,7 @@ public class Quests : MonoBehaviour
 						}
 					}
 				}
-				else if (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards))
+				else if ((this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)) && !this.gc.multiplayerMode)
 				{
 					base.StartCoroutine(this.GetTwitchReward(myAgent, myQuest));
 				}

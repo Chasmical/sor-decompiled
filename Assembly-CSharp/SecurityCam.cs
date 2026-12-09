@@ -61,6 +61,8 @@ public class SecurityCam : ObjectReal
 
 	public float pauseTime;
 
+	public bool rogueVisionOn;
+
 	public LayerMask myLayerMask;
 
 	public float stoppingPointDistance;
@@ -218,6 +220,10 @@ public class SecurityCam : ObjectReal
 				this.tr.eulerAngles = new Vector3(0f, 0f, this.initialRotation + 45f);
 			}
 			this.zRot = this.tr.eulerAngles.z;
+		}
+		if (this.gc.challenges.Contains("RogueVision"))
+		{
+			this.rogueVisionOn = true;
 		}
 	}
 
@@ -860,16 +866,23 @@ public class SecurityCam : ObjectReal
 		{
 			if (this.activeObject)
 			{
-				this.SpawnParticles(false);
-				if (this.rotatingCamera)
+				if (this.rogueVisionOn && !this.rogueVisionSeen)
 				{
-					this.RotateCamera();
+					this.RemoveParticles(true, false);
 				}
-				this.RotateParticles();
-				this.FindParticleShape();
-				if (this.countdownToNoise > 0f)
+				else
 				{
-					this.countdownToNoise -= Time.deltaTime;
+					this.SpawnParticles(false);
+					if (this.rotatingCamera)
+					{
+						this.RotateCamera();
+					}
+					this.RotateParticles();
+					this.FindParticleShape();
+					if (this.countdownToNoise > 0f)
+					{
+						this.countdownToNoise -= Time.deltaTime;
+					}
 				}
 			}
 			else

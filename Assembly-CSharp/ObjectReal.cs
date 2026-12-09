@@ -150,6 +150,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool spawnedShadow;
 
+	public bool activeObjectRogueVision;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -336,7 +338,32 @@ public class ObjectReal : PlayfieldObject
 					this.objectAgent.assignedObjectReal = this;
 				}
 			}
+			if (this.gc.challenges.Contains("RogueVision") && (!this.gc.playerAgent.movement.HasLOSObject360(this) || this.destroyed) && this.objectName != "Door" && this.objectName != "Window" && this.objectName != "Shelf")
+			{
+				base.StartCoroutine(this.TurnOffLightReal());
+				base.StartCoroutine(this.TurnOffLightTemp());
+			}
 		}
+	}
+
+	private IEnumerator TurnOffLightReal()
+	{
+		while (this.lightReal == null)
+		{
+			yield return null;
+		}
+		this.lightReal.gameObject.SetActive(false);
+		yield break;
+	}
+
+	private IEnumerator TurnOffLightTemp()
+	{
+		while (this.lightTemp == null)
+		{
+			yield return null;
+		}
+		this.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+		yield break;
 	}
 
 	public IEnumerator DestroyObjectExtrasLate()

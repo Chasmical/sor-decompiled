@@ -1264,8 +1264,12 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null)
+		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal")
 		{
+			if (this.agent.agentName == "Gangbanger" && otherAgent.agentName == "Gangbanger")
+			{
+				Debug.Log(string.Concat(new object[] { "HEERE: ", this.agent, " - ", otherAgent }));
+			}
 			otherAgent.relationships.SetRel(this.agent, "Hateful");
 			otherAgent.relationships.SetRelHate(this.agent, 5);
 		}

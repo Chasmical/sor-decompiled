@@ -2257,9 +2257,11 @@ public class Tutorial : MonoBehaviour
 			base.StartCoroutine(this.TutorialPurchaseItem());
 			break;
 		case "OpenQuestSheet":
+			this.showedOpenQuestSheetDialogue = false;
 			base.StartCoroutine(this.TutorialTargetSomething());
 			break;
 		case "OpenObjectInfo":
+			this.showedOpenObjectInfoDialogue = false;
 			base.StartCoroutine(this.TutorialOpenQuestSheet());
 			break;
 		case "UseItemInToolbar":

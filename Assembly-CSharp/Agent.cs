@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Light2D;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -58,6 +59,8 @@ public class Agent : PlayfieldObject
 	public AgentHealthBar agentHealthBar;
 
 	public GameObject playerIdentifier;
+
+	public LightSprite rogueLight;
 
 	[SyncVar]
 	public string playerUniqueID;
@@ -393,6 +396,8 @@ public class Agent : PlayfieldObject
 	public bool clientQuitting;
 
 	public bool clientBeingKicked;
+
+	public bool rogueVisionSeenDead;
 
 	public float timeSinceSpawn;
 
@@ -900,6 +905,7 @@ public class Agent : PlayfieldObject
 		this.listeningToAgentsJoke = null;
 		this.hoistingObject = null;
 		this.isHoisting = false;
+		this.rogueVisionSeenDead = false;
 		this.lastTeleportedLocation = Vector2.zero;
 		this.lastTeleportedQuest = null;
 		this.curTraversable = string.Empty;
@@ -1066,6 +1072,7 @@ public class Agent : PlayfieldObject
 		this.myCollider2D = base.GetComponent<Collider2D>();
 		this.agentInteractions = new AgentInteractions();
 		this.networkVisibility2 = base.GetComponent<NetworkVisibility2>();
+		this.rogueLight = this.agentHitboxScript.transform.FindChild("RogueLight").GetComponent<LightSprite>();
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
 		this.brain = base.GetComponent<Brain>();
@@ -1566,7 +1573,14 @@ public class Agent : PlayfieldObject
 					List<string> list = new List<string>();
 					foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
 					{
-						if (unlock.unlockType == "Agent" && unlock.unlocked)
+						if (this.gc.sessionDataBig.dailyRun)
+						{
+							if (unlock.unlockType == "Agent")
+							{
+								list.Add(unlock.unlockName);
+							}
+						}
+						else if (unlock.unlockType == "Agent" && unlock.unlocked)
 						{
 							list.Add(unlock.unlockName);
 						}
@@ -1582,7 +1596,7 @@ public class Agent : PlayfieldObject
 			{
 				this.inventory.AddItemPlayerStart("ItemTeleporter", 0);
 			}
-			if (this.gc.challenges.Contains("RocketLaunchers") && this.isPlayer != 0 && !this.inventory.HasItem("RocketLauncher") && !this.gc.sessionData.gotData)
+			if (this.gc.challenges.Contains("RocketLaunchers") && this.isPlayer != 0 && this.agentName != "Robot" && !this.inventory.HasItem("RocketLauncher") && !this.gc.sessionData.gotData)
 			{
 				this.inventory.AddItemPlayerStart("RocketLauncher", 0);
 			}
@@ -3700,7 +3714,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.isPlayer == 0 || playerSayToAll))
 		{
-			this.objectMult.CallRpcSay(text, importantText);
+			this.objectMult.CallRpcSayDialogue(type, importantText);
 		}
 		return text2;
 	}
@@ -5114,6 +5128,10 @@ public class Agent : PlayfieldObject
 					}
 				}
 			}
+			if (this.isPlayer != 0 && this.localPlayer && this.gc.challenges.Contains("RogueVision"))
+			{
+				this.rogueLight.Color = new Color(this.rogueLight.Color.r, this.rogueLight.Color.g, this.rogueLight.Color.b, Mathf.Clamp((float)num / 255f * 0.75f, 0.175f, 0.25f));
+			}
 		}
 	}
 
@@ -5579,11 +5597,19 @@ public class Agent : PlayfieldObject
 			{
 				if (tileData.wallMaterial == "Normal" || tileData.wallMaterial == "Border" || tileData.wallMaterial == "Wood" || tileData.wallMaterial == "Steel")
 				{
-					this.overWall = true;
-					this.timeInWall++;
-					if (this.timeInWall >= 5 && this.mostRecentLandPos2 != Vector3.zero)
+					bool flag = false;
+					if (tileData.posY != 0 && this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow)
 					{
-						this.tr.position = this.mostRecentLandPos2;
+						flag = true;
+					}
+					if (!flag)
+					{
+						this.overWall = true;
+						this.timeInWall++;
+						if (this.timeInWall >= 5 && this.mostRecentLandPos2 != Vector3.zero)
+						{
+							this.tr.position = this.mostRecentLandPos2;
+						}
 					}
 				}
 				else

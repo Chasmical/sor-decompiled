@@ -691,7 +691,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
-							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings"))
+							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
 							{
 								base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 							}
@@ -768,10 +768,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_18D4:
+			IL_18E4:
 			num4++;
 			continue;
-			goto IL_18D4;
+			goto IL_18E4;
 		}
 		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -782,6 +782,14 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			this.twitchCountdownOn = true;
 			this.twitchCountdown = 0f;
+			if (this.menuType == "LevelFeelings")
+			{
+				this.agent.objectMult.SendChatAnnouncement("WaitingForTwitchVoteDisasters", string.Empty, string.Empty);
+			}
+			else if (this.menuType == "Traits")
+			{
+				this.agent.objectMult.SendChatAnnouncement("WaitingForTwitchVoteTraits", string.Empty, string.Empty);
+			}
 			this.gc.twitchFunctions.NewVote(this.numButtons);
 		}
 		if (this.needSave)
@@ -1463,7 +1471,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
-							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings"))
+							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
 							{
 								base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 							}
@@ -1508,7 +1516,7 @@ public class ScrollingMenu : MonoBehaviour
 								{
 									base.StartCoroutine(this.PersonalMenuDelay());
 								}
-								else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings"))
+								else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
 								{
 									base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 								}
@@ -1743,6 +1751,7 @@ public class ScrollingMenu : MonoBehaviour
 					this.gc.nameDB.GetName("LevelFeeling" + myButton.scrollingButtonLevelFeeling + "_Name", "Interface"),
 					" ***"
 				}));
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("ChoseDisaster", myButton.scrollingButtonType, string.Empty);
 				base.StartCoroutine(this.NextLevelDelay());
 			}
 		}

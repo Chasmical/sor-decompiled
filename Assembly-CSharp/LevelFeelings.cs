@@ -51,7 +51,11 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
-			if ((this.gc.challenges.Contains("Sandbox") || this.gc.challenges.Contains("TimeLimit") || this.gc.challenges.Contains("TimeLimit2") || this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime")) && !this.gc.challenges.Contains("LevelFeelingsEveryLevel") && text == "FindBombs")
+			if ((this.gc.challenges.Contains("TimeLimit") || this.gc.challenges.Contains("TimeLimit2") || this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime")) && (text == "FindBombs" || text == "HarmAtIntervals"))
+			{
+				flag = false;
+			}
+			if (this.gc.challenges.Contains("Sandbox") && text == "FindBombs")
 			{
 				flag = false;
 			}

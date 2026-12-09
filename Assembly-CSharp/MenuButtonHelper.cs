@@ -100,21 +100,33 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public int CompareTo(MenuButtonHelper otherMenuButtonHelper)
 	{
-		if (this.gc.menuGUI.multFilter == "HostName")
+		if (this.gc.menuGUI.multFilter == "PasswordProtected")
 		{
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "hostName"));
+			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "password").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
 		}
 		if (this.gc.menuGUI.multFilter == "NumPlayers")
 		{
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "curPlayers").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "curPlayers"));
 		}
+		if (this.gc.menuGUI.multFilter == "GameName")
+		{
+			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "name").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "name"));
+		}
+		if (this.gc.menuGUI.multFilter == "HostName")
+		{
+			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "hostName"));
+		}
 		if (this.gc.menuGUI.multFilter == "LevelName")
 		{
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "levelName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "levelName"));
 		}
-		if (this.gc.menuGUI.multFilter == "PasswordProtected")
+		if (this.gc.menuGUI.multFilter == "Mutators")
 		{
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "password").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
+			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "mutator1").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "mutator1"));
+		}
+		if (this.gc.menuGUI.multFilter == "VersionNum")
+		{
+			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "version").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "version"));
 		}
 		return 0;
 	}
@@ -129,6 +141,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	private IEnumerator FindMatchPing2()
 	{
+		Debug.Log("Finding Ping: " + SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName") + " - " + this.myMatchIpAddress);
 		Ping myPing = new Ping(this.myMatchIpAddress);
 		while (!myPing.isDone)
 		{

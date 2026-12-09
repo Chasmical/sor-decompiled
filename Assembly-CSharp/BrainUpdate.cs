@@ -171,6 +171,10 @@ public class BrainUpdate : MonoBehaviour
 					}
 				}
 			}
+			if (this.gc.challenges.Contains("RogueVision") && this.gc.levelType != "HomeBase" && this.gc.loadComplete)
+			{
+				this.RogueVisionChecks();
+			}
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
@@ -408,6 +412,265 @@ public class BrainUpdate : MonoBehaviour
 		this.agent.previousPreviousAngle = this.agent.previousAngle;
 		this.agent.previousAngle = this.agent.tr.eulerAngles.z;
 		this.agent.justGotUp = false;
+	}
+
+	public void RogueVisionChecks()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			bool flag = false;
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				if (this.gc.playerAgentList[j].localPlayer)
+				{
+					if (this.gc.agentList[i].dead)
+					{
+						if (this.gc.agentList[i].isPlayer == 0)
+						{
+							if (this.gc.playerAgentList[j].movement.HasLOSObject360(this.gc.agentList[i]))
+							{
+								this.gc.agentList[i].rogueVisionSeenDead = true;
+								this.gc.agentList[i].rogueVisionSeen = true;
+								flag = true;
+								this.gc.agentList[i].brainUpdate.RogueVisionVisible();
+							}
+							else if (!this.gc.agentList[i].rogueVisionSeenDead && !flag)
+							{
+								this.gc.agentList[i].brainUpdate.RogueVisionInvisible();
+							}
+						}
+					}
+					else if (this.gc.agentList[i].isPlayer == 0 && this.gc.agentList[i].brain.active)
+					{
+						if (this.gc.playerAgentList[j].movement.HasLOSObject360(this.gc.agentList[i]))
+						{
+							flag = true;
+							this.gc.agentList[i].rogueVisionSeen = true;
+							this.gc.agentList[i].brainUpdate.RogueVisionVisible();
+						}
+						else if (!flag)
+						{
+							this.gc.agentList[i].brainUpdate.RogueVisionInvisible();
+						}
+					}
+				}
+			}
+		}
+		for (int k = 0; k < this.gc.itemList.Count; k++)
+		{
+			bool flag2 = false;
+			for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+			{
+				if (this.gc.playerAgentList[l].localPlayer)
+				{
+					Item item = this.gc.itemList[k];
+					if (this.gc.playerAgentList[l].movement.HasLOSObject360(item))
+					{
+						flag2 = true;
+						this.gc.itemList[k].rogueVisionSeen = true;
+						if (item.rogueVisionInvisible)
+						{
+							item.rogueVisionInvisible = false;
+							item.itemImageReal.GetComponent<MeshRenderer>().enabled = true;
+							item.shadowTr.GetComponent<MeshRenderer>().enabled = true;
+							if (item.lightTemp != null)
+							{
+								item.lightTemp.GetComponent<MeshRenderer>().enabled = true;
+							}
+							if (item.lightReal != null)
+							{
+								item.lightReal.gameObject.SetActive(true);
+							}
+						}
+					}
+					else if (!flag2 && !item.rogueVisionInvisible)
+					{
+						item.rogueVisionInvisible = true;
+						item.itemImageReal.GetComponent<MeshRenderer>().enabled = false;
+						item.shadowTr.GetComponent<MeshRenderer>().enabled = false;
+						if (item.lightTemp != null)
+						{
+							item.lightTemp.GetComponent<MeshRenderer>().enabled = false;
+						}
+						if (item.lightReal != null)
+						{
+							item.lightReal.gameObject.SetActive(false);
+						}
+					}
+				}
+			}
+		}
+		for (int m = 0; m < this.gc.bulletList.Count; m++)
+		{
+			bool flag3 = false;
+			for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+			{
+				if (this.gc.playerAgentList[n].localPlayer)
+				{
+					Bullet bullet = this.gc.bulletList[m];
+					bool flag4 = false;
+					if (bullet.agent != null && !bullet.agent.rogueVisionInvisible)
+					{
+						flag4 = true;
+					}
+					if (!(bullet.bulletType == "Fire"))
+					{
+						if ((this.gc.playerAgentList[n].movement.HasLOSObject360(bullet) && !flag3) || flag4)
+						{
+							flag3 = true;
+							this.gc.bulletList[m].rogueVisionSeen = true;
+							bullet.rogueVisionInvisible = false;
+							bullet.spr.GetComponent<MeshRenderer>().enabled = true;
+							if (bullet.lightTemp != null)
+							{
+								bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+							}
+							if (bullet.lightReal != null)
+							{
+								bullet.lightReal.gameObject.SetActive(true);
+							}
+							if (bullet.particles != null)
+							{
+								bullet.particles.gameObject.SetActive(true);
+							}
+						}
+						else if (!flag3 && !bullet.rogueVisionSeen && !bullet.rogueVisionInvisible)
+						{
+							bullet.rogueVisionInvisible = true;
+							bullet.spr.GetComponent<MeshRenderer>().enabled = false;
+							if (bullet.lightTemp != null)
+							{
+								bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+							}
+							if (bullet.lightReal != null)
+							{
+								bullet.lightReal.gameObject.SetActive(false);
+							}
+							if (bullet.particles != null)
+							{
+								bullet.particles.gameObject.SetActive(false);
+							}
+						}
+					}
+				}
+			}
+		}
+		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		{
+			if (!this.gc.objectRealList[num].notRealObject && this.gc.objectRealList[num].objectSprite != null)
+			{
+				bool flag5 = false;
+				for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
+				{
+					if (this.gc.playerAgentList[num2].localPlayer)
+					{
+						ObjectReal objectReal = this.gc.objectRealList[num];
+						if (this.gc.playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.objectName == "Door" || objectReal.objectName == "Window" || objectReal.objectName == "SwitchFloor" || objectReal.objectName == "Shelf")
+						{
+							flag5 = true;
+							this.gc.objectRealList[num].rogueVisionSeen = true;
+							if (objectReal.rogueVisionInvisible)
+							{
+								objectReal.rogueVisionInvisible = false;
+								objectReal.objectSprite.go.SetActive(true);
+								if (!this.gc.serverPlayer)
+								{
+									this.gc.spawnerMain.SetLighting(objectReal);
+								}
+								if (objectReal.lightSprite != null)
+								{
+									objectReal.lightSprite.gameObject.SetActive(true);
+								}
+								if (objectReal.lightTemp != null && !objectReal.destroyed)
+								{
+									objectReal.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+									objectReal.lightTemp.SetupLight();
+								}
+								if (objectReal.lightReal != null && !objectReal.destroyed)
+								{
+									objectReal.lightReal.gameObject.SetActive(true);
+								}
+								if (objectReal.attachedParticleEffect != null)
+								{
+									objectReal.attachedParticleEffect.gameObject.SetActive(true);
+								}
+							}
+						}
+						else if (!flag5 && !objectReal.rogueVisionInvisible && !objectReal.rogueVisionSeen)
+						{
+							objectReal.rogueVisionInvisible = true;
+							objectReal.objectSprite.go.SetActive(false);
+							if (objectReal.lightSprite != null)
+							{
+								objectReal.lightSprite.gameObject.SetActive(false);
+							}
+							if (objectReal.lightTemp != null && !objectReal.destroyed)
+							{
+								objectReal.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+							}
+							if (objectReal.lightReal != null && !objectReal.destroyed)
+							{
+								objectReal.lightReal.gameObject.SetActive(false);
+							}
+							if (objectReal.attachedParticleEffect != null)
+							{
+								objectReal.attachedParticleEffect.gameObject.SetActive(false);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public void RogueVisionInvisible()
+	{
+		if (!this.agent.rogueVisionInvisible)
+		{
+			this.agent.rogueVisionInvisible = true;
+			this.agent.objectSprite.SetRenderer("Off");
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.gameObject.SetActive(false);
+			}
+			this.agent.agentHitboxScript.shadowGO.SetActive(false);
+			for (int i = 0; i < this.gc.objectInfoList.Count; i++)
+			{
+				if (this.gc.objectInfoList[i].playfieldObject == this.agent)
+				{
+					this.gc.objectInfoList[i].isActive = false;
+				}
+			}
+			this.agent.objectSprite.RefreshRenderer();
+		}
+	}
+
+	public void RogueVisionVisible()
+	{
+		if (this.agent.rogueVisionInvisible)
+		{
+			this.agent.rogueVisionInvisible = false;
+			this.agent.objectSprite.SetRenderer("Off");
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.gameObject.SetActive(true);
+			}
+			this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			if (this.agent.questObjectMarker != null)
+			{
+				this.agent.questObjectMarker.mySprite.gameObject.SetActive(true);
+				this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+			}
+			if (this.agent.nonQuestObjectMarker != null)
+			{
+				this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(true);
+				if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+				{
+					this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+				}
+			}
+			this.agent.objectSprite.RefreshRenderer();
+		}
 	}
 
 	public void TurnOffCollision()

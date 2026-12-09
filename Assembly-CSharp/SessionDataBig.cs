@@ -299,6 +299,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public string externalIP;
 
+	public string fakePing;
+
 	public CSteamID inviteLobby;
 
 	public bool didInitialInvite;

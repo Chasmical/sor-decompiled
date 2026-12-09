@@ -304,6 +304,10 @@ public class MenuGUI : MonoBehaviour
 
 	public string multFilter = "None";
 
+	public string prevMultFilter = "None";
+
+	public bool justFilteredReverse;
+
 	public int playerLimitSetting = 4;
 
 	public string levelSettingHost = "NewGame";
@@ -1559,6 +1563,18 @@ public class MenuGUI : MonoBehaviour
 		yield break;
 	}
 
+	private IEnumerator FindFakePing()
+	{
+		Debug.Log("Finding FakePing");
+		Ping myPing = new Ping("http://www.google.com");
+		while (!myPing.isDone)
+		{
+			yield return null;
+		}
+		Debug.Log("FakePing: " + myPing.time);
+		yield break;
+	}
+
 	public void OpenMultiplayerHost()
 	{
 		if (this.gc.sessionDataBig.externalIP == string.Empty || this.gc.sessionDataBig.externalIP == null || this.gc.sessionDataBig.externalIP == "UNASSIGNED_SYSTEM_ADDRESS")
@@ -1665,13 +1681,14 @@ public class MenuGUI : MonoBehaviour
 			this.curSelected = this.multiplayerJoinContent.transform.FindChild("RegionButton").GetComponent<Selectable>();
 		}
 		Transform transform = this.gameBrowser.transform.FindChild("GameBrowserHeadings").transform;
-		transform.FindChild("PasswordProtectedHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("PasswordProtectedHeading", "Interface");
-		transform.FindChild("NumPlayersHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("NumPlayersHeading", "Interface");
-		transform.FindChild("GameNameHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
-		transform.FindChild("HostNameHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNameHeading", "Interface");
-		transform.FindChild("LevelNameHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("LevelNameHeading", "Interface");
-		transform.FindChild("MutatorsHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("Mutators", "Interface");
-		transform.FindChild("VersionNumHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
+		transform.FindChild("PasswordProtectedHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PasswordProtectedHeading", "Interface");
+		transform.FindChild("NumPlayersHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("NumPlayersHeading", "Interface");
+		transform.FindChild("GameNameHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
+		transform.FindChild("HostNameHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNameHeading", "Interface");
+		transform.FindChild("LevelNameHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("LevelNameHeading", "Interface");
+		transform.FindChild("MutatorsHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Mutators", "Interface");
+		transform.FindChild("VersionNumHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
+		base.StartCoroutine(this.SetGameBrowserHeadingsSize(transform));
 		this.RefreshMatches();
 		if (this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
 		{
@@ -1687,6 +1704,26 @@ public class MenuGUI : MonoBehaviour
 			}
 			this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().interactable = false;
 		}
+	}
+
+	private IEnumerator SetGameBrowserHeadingsSize(Transform gameBrowserHeadings)
+	{
+		yield return null;
+		RectTransform myRect = gameBrowserHeadings.FindChild("PasswordProtectedHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.FindChild("NumPlayersHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.FindChild("GameNameHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.FindChild("HostNameHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.FindChild("LevelNameHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.FindChild("MutatorsHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.FindChild("VersionNumHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		yield break;
 	}
 
 	public void RefreshMatches()
@@ -1852,6 +1889,11 @@ public class MenuGUI : MonoBehaviour
 		string lobbyData6 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "curPlayers");
 		string lobbyData7 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "maxPlayers");
 		string text = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "levelName");
+		bool flag = false;
+		if (flag)
+		{
+			Debug.Log(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "ping"));
+		}
 		if (text == "0")
 		{
 			text = this.gc.nameDB.GetName("Home", "Interface");
@@ -1944,6 +1986,8 @@ public class MenuGUI : MonoBehaviour
 
 	public void CloseMultiplayerJoin()
 	{
+		this.justFilteredReverse = false;
+		this.prevMultFilter = "None";
 		if (this.multiplayerJoin != null)
 		{
 			this.multiplayerJoin.SetActive(false);
@@ -2190,7 +2234,10 @@ public class MenuGUI : MonoBehaviour
 	public void SetResolution(int width, int height, bool fullScreen)
 	{
 		Screen.SetResolution(width, height, fullScreen);
-		base.StartCoroutine(this.SetResolutionAspectWait());
+		if (!this.gc.debugMode)
+		{
+			base.StartCoroutine(this.SetResolutionAspectWait());
+		}
 	}
 
 	private IEnumerator SetResolutionAspectWait()
@@ -2498,6 +2545,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchOAuth;
 		}
+		this.settingsTwitchContent.transform.FindChild("ResetDefaultsButtonTwitch").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("OfflineOnly", "Interface") + ")";
 		this.instructionText.text = string.Empty;
 		this.curNumChoices = 10f;
 		this.curScrollBar = this.settingsTwitch.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
@@ -3867,7 +3915,6 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedStartDailyRun()
 	{
-		this.gc.sessionDataBig.ResetCharacterLooks();
 		this.gc.sessionDataBig.dailyRun = true;
 		this.gc.sessionDataBig.dailyRunSeed = this.dailyRunSeed;
 		this.gc.sessionDataBig.dailyRunDate = this.dailyRunDate;
@@ -4177,7 +4224,6 @@ public class MenuGUI : MonoBehaviour
 			this.gc.networkManagerExtra.colorsAvailable[j] = true;
 		}
 		Debug.Log("STARTING MATCH ");
-		this.gc.sessionDataBig.twitchOn = false;
 		this.gc.networkManagerExtra.gameObject.SetActive(true);
 		this.gc.sessionDataBig.startedFirstGame = true;
 		base.transform.FindChild("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
@@ -4463,7 +4509,6 @@ public class MenuGUI : MonoBehaviour
 		{
 			Debug.Log("JOINING MATCH " + this.myCurrentMatch.name);
 		}
-		this.gc.sessionDataBig.twitchOn = false;
 		this.gc.networkManagerExtra.gameObject.SetActive(true);
 		this.gc.sessionDataBig.startedFirstGame = true;
 		this.gc.serverPlayer = false;
@@ -4706,7 +4751,7 @@ public class MenuGUI : MonoBehaviour
 	public void SetFilterText()
 	{
 		Text component = this.multiplayerJoinContent.transform.FindChild("FilterButton").transform.FindChild("Text2").GetComponent<Text>();
-		if (this.multFilter == "None")
+		if (this.multFilter == "None" || this.multFilter == "Mutators")
 		{
 			component.text = this.gc.nameDB.GetName(this.multFilter, "Interface");
 		}
@@ -4722,9 +4767,33 @@ public class MenuGUI : MonoBehaviour
 		if (this.multFilter != "None")
 		{
 			this.matchHelpers.Sort();
-			if (this.multFilter == "NumPlayers" || this.multFilter == "LevelName")
+			if (this.multFilter == "NumPlayers" || this.multFilter == "LevelName" || this.multFilter == "Mutators")
 			{
-				this.matchHelpers.Reverse();
+				if (this.multFilter != this.prevMultFilter)
+				{
+					this.matchHelpers.Reverse();
+				}
+				else if (!this.justFilteredReverse)
+				{
+					this.justFilteredReverse = true;
+				}
+				else
+				{
+					this.justFilteredReverse = false;
+					this.matchHelpers.Reverse();
+				}
+			}
+			else if (!(this.multFilter != this.prevMultFilter))
+			{
+				if (!this.justFilteredReverse)
+				{
+					this.matchHelpers.Reverse();
+					this.justFilteredReverse = true;
+				}
+				else
+				{
+					this.justFilteredReverse = false;
+				}
 			}
 			int num = 0;
 			foreach (MenuButtonHelper menuButtonHelper in this.matchHelpers)
@@ -4738,7 +4807,21 @@ public class MenuGUI : MonoBehaviour
 	public void PressedIncreaseFilter()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.prevMultFilter = this.multFilter;
+		this.justFilteredReverse = false;
 		if (this.multFilter == "None")
+		{
+			this.multFilter = "PasswordProtected";
+		}
+		else if (this.multFilter == "PasswordProtected")
+		{
+			this.multFilter = "NumPlayers";
+		}
+		else if (this.multFilter == "NumPlayers")
+		{
+			this.multFilter = "GameName";
+		}
+		else if (this.multFilter == "GameName")
 		{
 			this.multFilter = "HostName";
 		}
@@ -4748,13 +4831,13 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.multFilter == "LevelName")
 		{
-			this.multFilter = "NumPlayers";
+			this.multFilter = "Mutators";
 		}
-		else if (this.multFilter == "NumPlayers")
+		else if (this.multFilter == "Mutators")
 		{
-			this.multFilter = "PasswordProtected";
+			this.multFilter = "VersionNum";
 		}
-		else if (this.multFilter == "PasswordProtected")
+		else if (this.multFilter == "VersionNum")
 		{
 			this.multFilter = "None";
 		}
@@ -4764,26 +4847,51 @@ public class MenuGUI : MonoBehaviour
 	public void PressedDecreaseFilter()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.prevMultFilter = this.multFilter;
+		this.justFilteredReverse = false;
 		if (this.multFilter == "None")
+		{
+			this.multFilter = "VersionNum";
+		}
+		else if (this.multFilter == "PasswordProtected")
+		{
+			this.multFilter = "None";
+		}
+		else if (this.multFilter == "NumPlayers")
 		{
 			this.multFilter = "PasswordProtected";
 		}
+		else if (this.multFilter == "GameName")
+		{
+			this.multFilter = "NumPlayers";
+		}
 		else if (this.multFilter == "HostName")
 		{
-			this.multFilter = "None";
+			this.multFilter = "GameName";
 		}
 		else if (this.multFilter == "LevelName")
 		{
 			this.multFilter = "HostName";
 		}
-		else if (this.multFilter == "NumPlayers")
+		else if (this.multFilter == "Mutators")
 		{
 			this.multFilter = "LevelName";
 		}
-		else if (this.multFilter == "PasswordProtected")
+		else if (this.multFilter == "VersionNum")
 		{
-			this.multFilter = "NumPlayers";
+			this.multFilter = "Mutators";
 		}
+		this.SetFilterText();
+	}
+
+	public void PressedFilterHeading(string filterType)
+	{
+		if (this.prevMultFilter != this.multFilter)
+		{
+			this.justFilteredReverse = false;
+		}
+		this.prevMultFilter = this.multFilter;
+		this.multFilter = filterType;
 		this.SetFilterText();
 	}
 
@@ -7752,6 +7860,7 @@ public class MenuGUI : MonoBehaviour
 					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
 				}
 				this.gc.sessionDataBig.generatingFloorText = string.Empty;
+				this.gc.sessionDataBig.ResetCharacterLooks();
 				this.gc.saveGame.Invalidate();
 				if (NetworkManagerExtra.networkManagerExtra != null)
 				{

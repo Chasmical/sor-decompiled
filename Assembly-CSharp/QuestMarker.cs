@@ -382,7 +382,19 @@ public class QuestMarker : NetworkBehaviour
 			yield return new WaitForSeconds(0.1f);
 			if (!(this.gc.playerAgent == null))
 			{
-				if (Vector2.Distance(this.gc.playerAgent.transform.position, base.transform.position) < this.visDistance || this.playerSeen)
+				bool flag = false;
+				if (this.gc.challenges.Contains("RogueVision") && this.quest == null)
+				{
+					if (this.myObject.rogueVisionSeen || this.playerSeen)
+					{
+						flag = true;
+					}
+				}
+				else if (Vector2.Distance(this.gc.playerAgent.transform.position, base.transform.position) < this.visDistance || this.playerSeen)
+				{
+					flag = true;
+				}
+				if (flag)
 				{
 					this.playerSeen = true;
 					if (this.quest != null)
@@ -404,7 +416,19 @@ public class QuestMarker : NetworkBehaviour
 				{
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
-						if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.tr.position) < this.visDistance || this.playerSeen)
+						bool flag2 = false;
+						if (this.gc.challenges.Contains("RogueVision") && this.quest == null)
+						{
+							if (this.myObject.rogueVisionSeen || this.playerSeen)
+							{
+								flag2 = true;
+							}
+						}
+						else if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.tr.position) < this.visDistance || this.playerSeen)
+						{
+							flag2 = true;
+						}
+						if (flag2)
 						{
 							this.playerSeen = true;
 							if (this.quest != null)

@@ -805,6 +805,41 @@ public class SpawnerMain : MonoBehaviour
 		{
 			this.SpawnLightTemp(bulletPos, bullet, "Bullet" + bulletType);
 		}
+		if (this.gc.challenges.Contains("RogueVision") && bullet.agent != null)
+		{
+			if (!bullet.agent.rogueVisionInvisible)
+			{
+				bullet.spr.GetComponent<MeshRenderer>().enabled = true;
+				if (bullet.lightTemp != null)
+				{
+					bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+				}
+				if (bullet.lightReal != null)
+				{
+					bullet.lightReal.gameObject.SetActive(true);
+				}
+				if (bullet.particles != null)
+				{
+					bullet.particles.gameObject.SetActive(true);
+				}
+			}
+			else
+			{
+				bullet.spr.GetComponent<MeshRenderer>().enabled = false;
+				if (bullet.lightTemp != null)
+				{
+					bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+				}
+				if (bullet.lightReal != null)
+				{
+					bullet.lightReal.gameObject.SetActive(false);
+				}
+				if (bullet.particles != null)
+				{
+					bullet.particles.gameObject.SetActive(false);
+				}
+			}
+		}
 		return bullet;
 	}
 
@@ -2369,7 +2404,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
-			if (!this.gc.agentList[i].dead && (this.gc.agentList[i].isPlayer == 0 || (this.gc.multiplayerMode && this.gc.agentList[i].isPlayer != 1)) && this.gc.agentList[i].objectInfo[myAgent.isPlayer - 1] == null && !this.gc.agentList[i].objectAgent && (!this.gc.agentList[i].invisible || this.gc.agentList[i].isPlayer != 0) && this.gc.agentList[i].tr != null && myAgent.tr != null)
+			if (!this.gc.agentList[i].dead && (this.gc.agentList[i].isPlayer == 0 || (this.gc.multiplayerMode && this.gc.agentList[i].isPlayer != 1)) && this.gc.agentList[i].objectInfo[myAgent.isPlayer - 1] == null && !this.gc.agentList[i].objectAgent && ((!this.gc.agentList[i].invisible && !this.gc.agentList[i].rogueVisionInvisible) || this.gc.agentList[i].isPlayer != 0) && this.gc.agentList[i].tr != null && myAgent.tr != null)
 			{
 				if (this.gc.coopMode && !this.gc.splitScreen)
 				{
@@ -2451,7 +2486,7 @@ public class SpawnerMain : MonoBehaviour
 		if (myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			if (agent.invisible)
+			if (agent.invisible || agent.rogueVisionInvisible)
 			{
 				flag = false;
 			}
@@ -2682,7 +2717,7 @@ public class SpawnerMain : MonoBehaviour
 						lightReal.transform.position = new Vector3(lightReal.transform.position.x, lightReal.transform.position.y, lightReal.transform.position.z - 0.5f);
 					}
 					myObject.lightReal = lightReal;
-					if (agent.invisible)
+					if (agent.invisible || agent.rogueVisionInvisible)
 					{
 						lightReal.gameObject.SetActive(false);
 					}

@@ -999,7 +999,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		ulong num2 = (ulong)long.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "guid"));
 		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "publicIP");
 		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "internalIP");
-		this.StartClientAll(lobbyData, lobbyData2, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
+		this.StartClientAll(lobbyData, lobbyData2, num2, networkID, this.externalIPv6, this.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
 	}
 
 	public void ListMatches()
@@ -1108,6 +1108,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		string personaName = SteamFriends.GetPersonaName();
 		Debug.LogError("HAAAAARE: " + this.externalIP + " - " + Network.player.externalIP);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "ipAddress", Network.player.externalIP);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "ping", this.gc.sessionDataBig.fakePing);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "port", base.networkPort.ToString());
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "name", this.savedMatchName);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "hostName", this.savedHostPlayerName);

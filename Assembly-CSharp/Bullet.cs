@@ -123,6 +123,8 @@ public class Bullet : PlayfieldObject
 		this.playedBulletHitEffect = false;
 		this.mustExplode = false;
 		this.explosionFromNonLocalPlayer = false;
+		this.rogueVisionSeen = false;
+		this.rogueVisionInvisible = false;
 	}
 
 	private void OnDisable()

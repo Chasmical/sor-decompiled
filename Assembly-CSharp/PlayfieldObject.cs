@@ -206,6 +206,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool hasInteracted;
 
+	public bool rogueVisionInvisible;
+
+	public bool rogueVisionSeen;
+
 	public int hasStatusText;
 
 	public bool nonLethal;

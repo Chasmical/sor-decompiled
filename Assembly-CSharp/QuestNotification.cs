@@ -179,7 +179,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -189,7 +189,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -199,7 +199,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -209,7 +209,11 @@ public class QuestNotification : MonoBehaviour
 			else
 			{
 				this.messageOnScreen = true;
-				if (Time.timeScale != 0f)
+				if (this.gc.mainGUI.openedQuestSheet)
+				{
+					yield return null;
+				}
+				else if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 				{
 					if (completedAgent.mainGUI.showingInterface)
 					{
@@ -358,7 +362,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -368,7 +372,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -378,7 +382,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -388,7 +392,7 @@ public class QuestNotification : MonoBehaviour
 			else
 			{
 				this.messageOnScreen = true;
-				if (Time.timeScale != 0f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -441,7 +445,7 @@ public class QuestNotification : MonoBehaviour
 		else
 		{
 			this.messageOnScreen = true;
-			if (Time.timeScale != 0f)
+			if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 			{
 				yield return new WaitForSeconds(0.2f);
 			}
@@ -488,7 +492,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -498,7 +502,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -508,7 +512,7 @@ public class QuestNotification : MonoBehaviour
 							{
 								yield return null;
 							}
-							if (Time.timeScale != 0f)
+							if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 							{
 								yield return new WaitForSeconds(0.2f);
 							}
@@ -518,7 +522,7 @@ public class QuestNotification : MonoBehaviour
 				else
 				{
 					this.messageOnScreen = true;
-					if (Time.timeScale != 0f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -616,7 +620,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -626,7 +630,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -636,7 +640,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -646,7 +650,7 @@ public class QuestNotification : MonoBehaviour
 			else
 			{
 				this.messageOnScreen = true;
-				if (Time.timeScale != 0f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -713,7 +717,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -723,7 +727,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -733,7 +737,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}

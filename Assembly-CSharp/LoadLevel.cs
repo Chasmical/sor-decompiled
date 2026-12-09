@@ -1758,8 +1758,11 @@ public class LoadLevel : MonoBehaviour
 						{
 							for (int m = 0; m < this.gc.playerAgentList.Count; m++)
 							{
-								agent4.relationships.SetRel(this.gc.playerAgentList[m], "Hateful");
-								agent4.relationships.SetRelHate(this.gc.playerAgentList[m], 5);
+								if (agent4.relationships.GetRel(this.gc.playerAgentList[m]) != "Aligned" && agent4.relationships.GetRel(this.gc.playerAgentList[m]) != "Loyal")
+								{
+									agent4.relationships.SetRel(this.gc.playerAgentList[m], "Hateful");
+									agent4.relationships.SetRelHate(this.gc.playerAgentList[m], 5);
+								}
 							}
 						}
 					}
@@ -2073,9 +2076,34 @@ public class LoadLevel : MonoBehaviour
 			{
 				RenderSettings.ambientLight = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 			}
+			base.StartCoroutine(this.SetRogueVisionLighting());
 		}
 		this.originalLightingRendererColor = RenderSettings.ambientLight;
 		this.originalLightingAmbientColor = GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color;
+	}
+
+	private IEnumerator SetRogueVisionLighting()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (!this.gc.loadComplete && !this.gc.challenges.Contains("RogueVision"));
+		if (this.gc.challenges.Contains("RogueVision") && this.gc.levelType != "HomeBase")
+		{
+			SpriteRenderer component = GameObject.Find("Ambient").GetComponent<SpriteRenderer>();
+			component.color = new Color(component.color.r, component.color.g, component.color.b, 0.5f);
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.gc.playerAgentList[i].localPlayer)
+				{
+					this.gc.playerAgentList[i].rogueLight.gameObject.SetActive(true);
+				}
+			}
+			this.originalLightingRendererColor = RenderSettings.ambientLight;
+			this.originalLightingAmbientColor = GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color;
+		}
+		yield break;
 	}
 
 	public void SetNewLightingRenderer(float r, float g, float b, float a, float lerpTime)

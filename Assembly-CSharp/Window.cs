@@ -329,6 +329,14 @@ public class Window : ObjectReal
 		this.reallyDestroyedWindow = true;
 		this.windowHelper.DestroyMe();
 		this.DestroyMe(damagerObject);
+		if (this.direction == "E" || this.direction == "W")
+		{
+			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow = true;
+			if (this.gc.serverPlayer && this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);
+			}
+		}
 	}
 
 	public override void DestroyMe()
@@ -337,6 +345,15 @@ public class Window : ObjectReal
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, true);
+		}
+		if (this.direction == "E" || this.direction == "W")
+		{
+			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow = true;
+			if (this.gc.serverPlayer && this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);
+			}
 		}
 	}
 

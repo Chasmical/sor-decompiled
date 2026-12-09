@@ -58,4 +58,6 @@ public class TileData
 	public int posY;
 
 	public bool destroyedWall;
+
+	public bool destroyedWindow;
 }

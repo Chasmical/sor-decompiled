@@ -310,6 +310,8 @@ public class Item : PlayfieldObject
 			this.overHole = false;
 			this.itemObject = null;
 			this.destroyedForReal = false;
+			this.rogueVisionSeen = false;
+			this.rogueVisionInvisible = false;
 		}
 	}
 
@@ -384,6 +386,10 @@ public class Item : PlayfieldObject
 				if (this.clientActionsAfterDrop)
 				{
 					this.ActionsAfterDrop();
+				}
+				if (!this.cantPickUp)
+				{
+					this.SetCantPickUp(false);
 				}
 			}
 		}

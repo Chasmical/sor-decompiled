@@ -207,6 +207,8 @@ public class ObjectMult : NetworkBehaviour
 
 	public bool waitingForClientCharacterSelection;
 
+	private bool pauseEndLevelCountdowns;
+
 	public bool doingFinalCheckBeforeSceneChange;
 
 	private bool waitingForEveryoneToDie;
@@ -387,6 +389,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcAddItem;
 
+	private static int kCmdCmdGiveItem;
+
 	private static int kCmdCmdDropItem;
 
 	private static int kCmdCmdSpillItem;
@@ -530,6 +534,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kCmdCmdDestroyWall;
 
 	private static int kRpcRpcDestroyWall;
+
+	private static int kRpcRpcDestroyWindow;
 
 	private static int kRpcRpcSay;
 
@@ -3308,6 +3314,47 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	public void GiveItem(InvItem invItem, Agent otherAgent)
+	{
+		string[] array = new string[10];
+		int[] array2 = new int[10];
+		int[] array3 = new int[10];
+		int num = 0;
+		foreach (string text in invItem.contents)
+		{
+			array[num] = text;
+			num++;
+		}
+		num = 0;
+		foreach (int num2 in invItem.sectors)
+		{
+			array2[num] = num2;
+			num++;
+		}
+		num = 0;
+		foreach (int num3 in invItem.chunks)
+		{
+			array3[num] = num3;
+			num++;
+		}
+		int invItemCount = invItem.invItemCount;
+		Debug.Log(string.Concat(new object[] { "CmdGiveItem (Client): ", invItem.itemNetID, " - ", invItem.invItemName, " - ", invItemCount }));
+		this.CallCmdGiveItem(invItemCount, invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector, otherAgent.objectNetID);
+	}
+
+	[Command]
+	public void CmdGiveItem(int amountAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, NetworkInstanceId otherAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			Debug.Log("CmdGiveItem " + itemName);
+			this.agent.inventory.GiveItem(invItem, component);
+		}
+	}
+
 	public void DropItem(InvItem invItem, int amountToDrop, bool actionsAfterDrop)
 	{
 		string[] array = new string[10];
@@ -4938,6 +4985,12 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	[ClientRpc]
+	public void RpcDestroyWindow(int posX, int posY)
+	{
+		this.gc.tileInfo.tileArray[posX, posY].destroyedWindow = true;
+	}
+
 	public string GetChatPlayerColor(int myPlayerColor)
 	{
 		string text = string.Empty;
@@ -5049,7 +5102,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "DiedPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -5071,7 +5124,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "DiedOther":
 			text2 = string.Concat(new string[]
 			{
@@ -5089,7 +5142,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "DiedSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -5107,7 +5160,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "KnockedOutAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -5129,7 +5182,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "KnockedOutPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -5151,7 +5204,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "KnockedOutOther":
 			text2 = string.Concat(new string[]
 			{
@@ -5169,7 +5222,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "KnockedOutSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -5187,10 +5240,10 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "Suicided":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
-			goto IL_17FE;
+			goto IL_1A15;
 		case "RevivedAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -5208,7 +5261,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "AcceptedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -5222,7 +5275,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage2, "Interface"),
 				"\"</color>"
 			});
-			goto IL_17FE;
+			goto IL_1A15;
 		case "CompletedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -5245,7 +5298,7 @@ public class ObjectMult : NetworkBehaviour
 				string text3 = text2;
 				text2 = string.Concat(new object[] { text3, " (", myMessage4, ")" });
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "FailedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -5257,14 +5310,14 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage3, "Interface"),
 				"</color>"
 			});
-			goto IL_17FE;
+			goto IL_1A15;
 		case "AllQuestsComplete":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
 			if (this.agent != this.gc.playerAgent)
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "JoinedGame":
 			text2 = string.Concat(new string[]
 			{
@@ -5280,7 +5333,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "LeftGame":
 			text2 = string.Concat(new string[]
 			{
@@ -5301,7 +5354,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				}
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "SelectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -5319,7 +5372,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "DeselectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -5335,7 +5388,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "WantsToGo":
 			text2 = string.Concat(new string[]
 			{
@@ -5351,7 +5404,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "NeedsMoreTime":
 			text2 = string.Concat(new string[]
 			{
@@ -5367,7 +5420,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "FinishedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -5383,7 +5436,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "LevelUp":
 			text2 = string.Concat(new string[]
 			{
@@ -5401,7 +5454,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "ReadyForNextLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -5417,7 +5470,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "ChoseTrait":
 			text2 = string.Concat(new string[]
 			{
@@ -5437,7 +5490,8 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_17FE;
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = false;
+			goto IL_1A15;
 		case "KickedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -5460,7 +5514,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "KickedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -5477,7 +5531,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "ChangedPVPMode":
 			text2 = string.Concat(new string[]
 			{
@@ -5498,7 +5552,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.pvp = true;
 				}
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "AddedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -5519,7 +5573,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "RemovedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -5540,7 +5594,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_17FE;
+			goto IL_1A15;
 		case "ClearedAllChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -5556,10 +5610,55 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.sessionDataBig.challenges = this.gc.challenges;
 			this.gc.SetDailyRunText();
 			this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
-			goto IL_17FE;
+			goto IL_1A15;
+		case "WaitingForTwitchVoteDisasters":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_WaitingForTwitchVoteDisasters", "Interface"),
+				"</color>"
+			});
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = true;
+			goto IL_1A15;
+		case "WaitingForTwitchVoteTraits":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_WaitingForTwitchVoteTraits", "Interface"),
+				"</color>"
+			});
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = true;
+			goto IL_1A15;
+		case "ChoseDisaster":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_ChoseDisaster", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName("LevelFeeling" + myMessage2 + "_Name", "Interface"),
+				"\" </color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = false;
+			goto IL_1A15;
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
-		IL_17FE:
+		IL_1A15:
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
 
@@ -7182,11 +7281,23 @@ public class ObjectMult : NetworkBehaviour
 		{
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout", "Interface"));
 			yield return new WaitForSeconds(30f);
+			while (this.pauseEndLevelCountdowns)
+			{
+				yield return null;
+			}
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout2", "Interface"));
 			yield return new WaitForSeconds(15f);
 		}
+		while (this.pauseEndLevelCountdowns)
+		{
+			yield return null;
+		}
 		this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout3", "Interface"));
 		yield return new WaitForSeconds(15f);
+		while (this.pauseEndLevelCountdowns)
+		{
+			yield return null;
+		}
 		if (this.gc.serverPlayer)
 		{
 			bool canProceed = true;
@@ -7210,6 +7321,10 @@ public class ObjectMult : NetworkBehaviour
 			if (fiveMoreSeconds)
 			{
 				yield return new WaitForSeconds(5f);
+				while (this.pauseEndLevelCountdowns)
+				{
+					yield return null;
+				}
 				this.gc.loadLevel.NextLevel();
 			}
 			else if (canProceed)
@@ -9427,6 +9542,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdAddItem((int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeCmdCmdGiveItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdGiveItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdGiveItem((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadNetworkId());
+	}
+
 	protected static void InvokeCmdCmdDropItem(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -11353,6 +11478,43 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)specificChunk);
 		networkWriter.WritePackedUInt32((uint)specificSector);
 		base.SendCommandInternal(networkWriter, 0, "CmdAddItem");
+	}
+
+	public void CallCmdGiveItem(int amountAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, NetworkInstanceId otherAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdGiveItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdGiveItem(amountAfterDrop, itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector, otherAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdGiveItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)amountAfterDrop);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		networkWriter.WritePackedUInt32((uint)itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		networkWriter.WritePackedUInt32((uint)slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		networkWriter.Write(itemType);
+		networkWriter.Write(isWeapon);
+		networkWriter.WritePackedUInt32((uint)tiedToItemCode);
+		networkWriter.Write(identifiedContents);
+		networkWriter.WritePackedUInt32((uint)specificChunk);
+		networkWriter.WritePackedUInt32((uint)specificSector);
+		networkWriter.Write(otherAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdGiveItem");
 	}
 
 	public void CallCmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
@@ -13591,6 +13753,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean());
 	}
 
+	protected static void InvokeRpcRpcDestroyWindow(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDestroyWindow called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDestroyWindow((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeRpcRpcSay(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -15163,6 +15335,23 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyWall");
 	}
 
+	public void CallRpcDestroyWindow(int posX, int posY)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDestroyWindow called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyWindow);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)posX);
+		networkWriter.WritePackedUInt32((uint)posY);
+		this.SendRPCInternal(networkWriter, 0, "RpcDestroyWindow");
+	}
+
 	public void CallRpcSay(string myDialogue, bool importantText)
 	{
 		if (!NetworkServer.active)
@@ -16175,6 +16364,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddItemsPlayerStart, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddItemsPlayerStart));
 		ObjectMult.kCmdCmdAddItem = 1522954469;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddItem));
+		ObjectMult.kCmdCmdGiveItem = -1778623917;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdGiveItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdGiveItem));
 		ObjectMult.kCmdCmdDropItem = 790232881;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDropItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDropItem));
 		ObjectMult.kCmdCmdSpillItem = 1376201392;
@@ -16445,6 +16636,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFellInHole, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFellInHole));
 		ObjectMult.kRpcRpcDestroyWall = -782605217;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyWall));
+		ObjectMult.kRpcRpcDestroyWindow = -456893115;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyWindow, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyWindow));
 		ObjectMult.kRpcRpcSay = -1644645786;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSay, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSay));
 		ObjectMult.kRpcRpcSayDialogue = -1001051554;

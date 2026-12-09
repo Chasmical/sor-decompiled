@@ -278,7 +278,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("WaterPistol", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("RagePoison", 1);
+				this.AddItem("CyanidePill", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -755,7 +755,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		string text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
 		text = this.SwapWeaponTypes(text);
-		if (this.gc.challenges.Contains("RocketLaunchers"))
+		if (this.gc.challenges.Contains("RocketLaunchers") && this.agent.agentName != "Robot")
 		{
 			text = "RocketLauncher";
 		}
@@ -1821,6 +1821,10 @@ public class InvDatabase : MonoBehaviour
 
 	public void GiveItem(InvItem myItem, Agent otherAgent)
 	{
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.objectMult.GiveItem(myItem, otherAgent);
+		}
 		InvItem invItem = null;
 		if (myItem.equipped && myItem.isWeapon)
 		{
@@ -1836,25 +1840,37 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (myItem.invItemName == "Cocktail" && otherAgent.employer != this.agent)
 		{
-			myItem.addStatusEffectFromContents(otherAgent, this.agent);
+			if (this.gc.serverPlayer)
+			{
+				myItem.addStatusEffectFromContents(otherAgent, this.agent);
+				this.gc.audioHandler.Play(otherAgent, "UseDrink");
+			}
 			this.agent.statusEffects.IdentifySyringe(myItem.contents[0]);
-			this.gc.audioHandler.Play(otherAgent, "UseDrink");
 			this.SubtractFromItemCount(myItem, 1);
 			this.agent.mainGUI.HideInventory();
 		}
 		else if (myItem.itemType != "WeaponProjectile" && myItem.itemType != "WeaponMelee" && !myItem.isArmor && !myItem.isArmorHead && (myItem.stackable || myItem.stackableContents))
 		{
-			invItem = otherAgent.inventory.AddItem(myItem.invItemName, 1, myItem.contents, myItem.chunks, myItem.sectors, -1, false, false, 0, myItem.itemNetID, false, string.Empty, false, 0, false, 0, 0, -1, false);
-			invItem.autoSortToolbarSlot = -1;
+			if (this.gc.serverPlayer)
+			{
+				invItem = otherAgent.inventory.AddItem(myItem.invItemName, 1, myItem.contents, myItem.chunks, myItem.sectors, -1, true, false, 0, myItem.itemNetID, false, string.Empty, false, 0, false, 0, 0, -1, false);
+			}
+			if (invItem != null)
+			{
+				invItem.autoSortToolbarSlot = -1;
+			}
 			this.SubtractFromItemCount(myItem, 1);
 		}
 		else
 		{
-			invItem = otherAgent.inventory.AddItem(myItem);
+			if (this.gc.serverPlayer)
+			{
+				invItem = otherAgent.inventory.AddItem(myItem);
+			}
 			this.DestroyItem(myItem);
 		}
 		this.MoneyCheck();
-		if (otherAgent.employer == this.agent)
+		if (otherAgent.employer == this.agent && this.gc.serverPlayer)
 		{
 			bool flag = true;
 			if (myItem.isWeapon && myItem.invItemName != otherAgent.inventory.equippedWeapon.invItemName)
