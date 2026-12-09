@@ -119,6 +119,10 @@ namespace Rewired.UI.ControlMapper
 					colors.fadeDuration = fadeDuration;
 					selectable.colors = colors;
 				}
+				else
+				{
+					selectable.interactable = state;
+				}
 			}
 			else
 			{

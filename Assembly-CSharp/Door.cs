@@ -2070,7 +2070,7 @@ public class Door : ObjectReal
 					return;
 				}
 			}
-			if (agent.killerRobot && !this.open)
+			if ((agent.killerRobot || agent.butlerBot) && !this.open)
 			{
 				this.DamagedObject(agent, 300f);
 			}

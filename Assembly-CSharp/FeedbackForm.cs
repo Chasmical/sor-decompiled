@@ -89,6 +89,19 @@ public class FeedbackForm : MonoBehaviour
 			{
 				steamName = SteamFriends.GetPersonaName();
 			}
+			string mutatorsLog = string.Empty;
+			if (this.gc.sessionDataBig.challenges.Count != 0)
+			{
+				mutatorsLog = " - Mutators: ";
+				for (int j = 0; j < this.gc.sessionDataBig.challenges.Count; j++)
+				{
+					mutatorsLog += this.gc.sessionDataBig.challenges[j];
+					if (j < this.gc.sessionDataBig.challenges.Count - 1)
+					{
+						mutatorsLog += ", ";
+					}
+				}
+			}
 			string url = string.Concat(new string[]
 			{
 				"http://mattdabrowski.net/MailScript.php?message=",
@@ -109,6 +122,7 @@ public class FeedbackForm : MonoBehaviour
 					this.gc.loadLevel.randomSeedLetter,
 					" - Level ",
 					this.gc.sessionDataBig.curLevelEndless,
+					mutatorsLog,
 					"\n\n",
 					this.feedbackText.text
 				})),

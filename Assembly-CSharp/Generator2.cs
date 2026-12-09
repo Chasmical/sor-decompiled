@@ -257,8 +257,7 @@ public class Generator2 : ObjectReal
 			this.timer -= Time.deltaTime;
 			if (this.timer <= 0f)
 			{
-				Debug.Log("DestroyMe");
-				this.DestroyMe(this.savedDamagerObject);
+				this.DestroyMe(null);
 			}
 		}
 	}

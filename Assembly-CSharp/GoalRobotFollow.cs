@@ -33,7 +33,7 @@ public class GoalRobotFollow : Goal
 		Agent agent = this.gc.playerAgent;
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.agent.tr.position) < num && !this.gc.playerAgentList[i].dead && !this.gc.playerAgentList[i].ghost)
+			if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.agent.tr.position) < num && !this.gc.playerAgentList[i].dead && !this.gc.playerAgentList[i].ghost && !this.gc.playerAgentList[i].finishedLevel)
 			{
 				agent = this.gc.playerAgentList[i];
 				num = Vector2.Distance(agent.tr.position, this.agent.tr.position);

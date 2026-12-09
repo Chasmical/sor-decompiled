@@ -32,6 +32,10 @@ public class GoalGuard : Goal
 		}
 		this.agent.needsCurAngle = true;
 		this.agent.curAngle = this.agent.tr.eulerAngles.z;
+		if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "SearchStatic")
+		{
+			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+		}
 	}
 
 	public override void Process()

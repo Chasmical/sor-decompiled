@@ -144,6 +144,8 @@ public class CharacterSelect : MonoBehaviour
 
 	public float pauseCountdown;
 
+	private bool settingInitialInstructionText;
+
 	private void Awake()
 	{
 		this.slotAgentTypes.Add("Hobo");
@@ -871,6 +873,7 @@ public class CharacterSelect : MonoBehaviour
 		this.hairColors.Add("Purple");
 		this.hairColors.Add("Pink");
 		this.hairColors.Add("Blue");
+		base.StartCoroutine(this.SetInstructionTextWhenPossible());
 	}
 
 	public void SetupSlotAgent(int n, string mySlotAgentType, Agent curPlayer)
@@ -2931,6 +2934,36 @@ public class CharacterSelect : MonoBehaviour
 		}
 	}
 
+	private IEnumerator SetInstructionTextWhenPossible()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.settingInitialInstructionText = true;
+		try
+		{
+			this.SetInstructionText(0);
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.SetInstructionText(1);
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.SetInstructionText(2);
+			}
+			if (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer)
+			{
+				this.SetInstructionText(3);
+			}
+		}
+		catch
+		{
+		}
+		this.settingInitialInstructionText = false;
+		yield break;
+	}
+
 	public void SetInstructionText(int playerNum)
 	{
 		if (playerNum == 0 && this.gc.playerAgent.controllerType == "Keyboard")
@@ -2958,7 +2991,7 @@ public class CharacterSelect : MonoBehaviour
 				this.instructionTextImage4[playerNum].gameObject.SetActive(false);
 			}
 		}
-		else if (this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.openedCharacterCreation)
+		else if ((this.gc.mainGUI.openedCharacterSelect || this.settingInitialInstructionText) && !this.gc.mainGUI.openedCharacterCreation)
 		{
 			bool flag = false;
 			if (this.gc.playerAgent.mainGUI.curSelected != null && playerNum == 0 && this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>() == null)

@@ -103,6 +103,10 @@ public class AgentHealthBar : MonoBehaviour
 			{
 				this.isActive = true;
 			}
+			else if (this.agent.showingCursorText)
+			{
+				this.isActive = true;
+			}
 			else if (this.activeTime > 0f || this.agent.mostRecentGoal == "Battle" || this.agent.mostRecentGoal == "Flee")
 			{
 				this.isActive = true;

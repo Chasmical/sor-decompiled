@@ -76,6 +76,7 @@ public class GasVent : ObjectReal
 		if (this.gc.serverPlayer && !this.fumigationSelected && this.gc.levelTheme == 1 && (this.startingChunkReal.description == "Hideout" || this.startingChunkReal.description == "Factory"))
 		{
 			string text = this.gc.rnd.RandomSelect("FumigatingHideout", "Scenarios");
+			text = "Yes";
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				if (this.gc.objectRealList[i].objectName == "GasVent" && this.gc.objectRealList[i].startingChunk == this.startingChunk)

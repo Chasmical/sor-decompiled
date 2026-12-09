@@ -502,6 +502,16 @@ public class MeleeHitbox : MonoBehaviour
 							invItem2.invItemName = invItem.invItemName;
 							invItem2.SetupDetails(false);
 							invItem2.invItemCount = num;
+							invItem2.contents.Clear();
+							for (int i = 0; i < invItem.contents.Count; i++)
+							{
+								invItem2.contents.Add(invItem.contents[i]);
+								Debug.LogError(invItem.contents[i]);
+							}
+							for (int j = 0; j < invItem2.contents.Count; j++)
+							{
+								Debug.LogError(invItem2.contents[j]);
+							}
 							this.myMelee.agent.inventory.AddItem(invItem2);
 							otherAgent.inventory.SubtractFromItemCount(invItem, num);
 						}

@@ -432,7 +432,7 @@ public class ObjectInfo : MonoBehaviour
 			num = this.myTextRect4.rect.width;
 		}
 		this.myBackgroundRect.sizeDelta = new Vector2(num * 0.5f + 30f, this.myBackgroundRect.sizeDelta.y);
-		if (this.otherAgent != null && this.otherAgent.dead && !this.otherAgent.resurrect)
+		if (this.otherAgent != null && ((this.otherAgent.dead && !this.otherAgent.resurrect) || this.otherAgent.invisible || this.otherAgent.rogueVisionInvisible))
 		{
 			this.isActive = false;
 		}

@@ -351,6 +351,31 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		this.gc.serverPlayer = true;
 		this.isServerTest = true;
+		if (this.playerNum == 0 && conn.hostId != -1)
+		{
+			Debug.LogError("CLIENT JOINED AT THE WRONG TIME");
+			while (this.currentNum == 0)
+			{
+				yield return null;
+			}
+			yield return null;
+			Debug.LogError("FIXING CLIENT");
+			foundPreviousConnection = false;
+			for (int k = 0; k < this.networkConnectionList.Count; k++)
+			{
+				if (conn == this.networkConnectionList[k])
+				{
+					this.playerNum = k;
+					if (k != 0)
+					{
+						this.playerNum = k + 2;
+					}
+					Debug.Log("PLAYER NUM CHOSEN: " + this.playerNum);
+					foundPreviousConnection = true;
+					break;
+				}
+			}
+		}
 		if (this.playerNum == 0)
 		{
 			GameObject player = global::UnityEngine.Object.Instantiate<GameObject>(base.playerPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
@@ -376,7 +401,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 				else
 				{
-					Debug.LogError("DIDN'T START LOCALPLAYER PROPERLY");
+					Debug.LogError("DIDN'T START LOCALPLAYER PROPERLY 2");
 				}
 				yield return null;
 				yield return new WaitForSeconds(1f);

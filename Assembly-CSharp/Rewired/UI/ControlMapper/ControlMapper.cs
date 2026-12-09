@@ -3072,7 +3072,7 @@ namespace Rewired.UI.ControlMapper
 					}
 					else if (actionSet.axisRange == AxisRange.Positive)
 					{
-						if (actionElementMap.axisRange == AxisRange.Full)
+						if (actionElementMap.axisRange == AxisRange.Full && ReInput.mapping.GetAction(actionSet.actionId).type != InputActionType.Button)
 						{
 							continue;
 						}

@@ -518,7 +518,7 @@ public class Gun : MonoBehaviour
 				cooldownTime -= 0.1f;
 			}
 		}
-		cooldownTime = Mathf.Clamp(cooldownTime, 0.09f, 100f);
+		cooldownTime = Mathf.Clamp(cooldownTime, 0.05f, 100f);
 		this.agent.weaponCooldown = cooldownTime;
 	}
 

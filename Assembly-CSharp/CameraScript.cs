@@ -1156,6 +1156,9 @@ public class CameraScript : MonoBehaviour
 					this.zoomLevel = 0.40000004f;
 				}
 			}
+			else if (this.gc.coopMode || !this.gc.fourPlayerMode)
+			{
+			}
 		}
 		else if (this.playerAgent.interactionHelper.interactionObject != null && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
 		{

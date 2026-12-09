@@ -14,6 +14,7 @@ public class LevelTransition : MonoBehaviour
 
 	public void ChangeLevel()
 	{
+		Debug.Log("ChangeLevel");
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			this.gc.playerAgent.objectMult.CallRpcLevelTransition();
@@ -495,6 +496,7 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.levelFeelingsScript.startFeeling = false;
 		this.gc.levelFeelingsScript.awoken = false;
+		this.gc.levelFeelingsScript.floorCover.color = Vector4.zero;
 		this.gc.levelFeelingsScript.StopAllCoroutines();
 		this.gc.levelFeelingsScript.CancelInvoke();
 		this.gc.spawnerDic.Clear();
@@ -669,6 +671,24 @@ public class LevelTransition : MonoBehaviour
 				this.gc.mainGUI3.HideStatsScreen();
 				this.gc.mainGUI4.HideStatsScreen();
 			}
+			this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Armor");
+			this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Head");
+			this.gc.playerAgent.inventory.buffDisplay.RemoveSpecialAbility();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.inventory.buffDisplay.RemoveArmor("Armor");
+				this.gc.playerAgent2.inventory.buffDisplay.RemoveArmor("Head");
+				this.gc.playerAgent2.inventory.buffDisplay.RemoveSpecialAbility();
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("Armor");
+				this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("Head");
+				this.gc.playerAgent3.inventory.buffDisplay.RemoveSpecialAbility();
+				this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("Armor");
+				this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("Head");
+				this.gc.playerAgent4.inventory.buffDisplay.RemoveSpecialAbility();
+			}
 			this.gc.minimap.playerMarker.gameObject.SetActive(true);
 			this.gc.minimapBig.playerMarker.gameObject.SetActive(true);
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -693,6 +713,7 @@ public class LevelTransition : MonoBehaviour
 			this.gc.mainGUI.questNotification.showingLevelFeeling = false;
 			this.gc.mainGUI.questNotification.canStopAnim = false;
 			this.gc.mainGUI.questNotification.showingWinMessage = false;
+			this.gc.mainGUI.questNotification.showingSoon = false;
 			this.gc.mainGUI.questNotification.AnimationCompleted();
 			this.gc.mainGUI.questNotification.StopAllCoroutines();
 			this.gc.mainGUI.statsScreenScript.RevertValues();
@@ -729,6 +750,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.playerAgentList.Clear();
 		GC.Collect();
 		Resources.UnloadUnusedAssets();
+		Debug.Log("------- LEVEL TRANSITION -------");
 		this.gc.loadComplete = false;
 		this.gc.loadCompleteEarly = false;
 		this.gc.loadCompleteReally = false;
@@ -756,6 +778,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.wanderersNeedRepath = false;
 		this.gc.justEndedLockdown = false;
 		this.gc.stopThreeDSounds = false;
+		this.gc.didWaitForRealStart = false;
 		this.gc.proTip.loadAmount = 1f;
 		this.gc.proTip.IncreaseLoadAmount();
 		this.gc.CreateMainPlayerAgent();

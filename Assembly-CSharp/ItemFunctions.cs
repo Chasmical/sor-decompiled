@@ -403,22 +403,20 @@ public class ItemFunctions
 				{
 					if (!this.gc.challenges.Contains("InfiniteAmmo"))
 					{
-						item.database.SubtractFromItemCount(item, 1);
+						agent.gun.SubtractBullets(1, item);
 					}
 					this.gc.mainGUI.invInterface.DirtySlots();
 					this.gc.audioHandler.Play(agent, "PourOil");
 					if (item.invItemCount <= 0)
 					{
-						this.gc.spawnerMain.SpawnStatusText(agent, "OutOfAmmo", item.invItemRealName);
 						if (!this.gc.serverPlayer && agent.isPlayer > 0)
 						{
 							agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", item.invItemRealName, agent.objectNetID);
 						}
-						this.gc.audioHandler.Play(agent, "AmmoOut");
 						agent.inventory.EquipWeapon(agent.inventory.fist);
 					}
 				}
-				if (this.gc.multiplayerMode)
+				if (this.gc.multiplayerMode && this.gc.serverPlayer)
 				{
 					agent.objectMult.CallRpcAgentSpillOil(agent.tr.position);
 				}
@@ -942,14 +940,19 @@ public class ItemFunctions
 				{
 					agent.DestroySlaveHelmetRemote(item.tiedToItemCode);
 					agent.inventory.DestroyItem(item);
+					Agent agent2 = null;
+					if (!agent.destroySlaveHelmetNoCauser)
+					{
+						agent2 = agent.slaveOwners[0];
+					}
 					if (!agent.dead)
 					{
 						agent.statusEffects.ChangeHealth(-200f);
-						this.gc.spawnerMain.SpawnExplosion(agent.slaveOwners[0], agent.tr.position, "Normal", true, -1, false, true);
+						this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Normal", true, -1, false, true);
 					}
 					else
 					{
-						this.gc.spawnerMain.SpawnExplosion(agent.slaveOwners[0], agent.tr.position, "Normal", false, -1, false, true);
+						this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Normal", false, -1, false, true);
 					}
 					if (agent.isPlayer > 0 && agent.localPlayer)
 					{
@@ -1112,7 +1115,7 @@ public class ItemFunctions
 		if (item.invItemName == "AmmoStealer" && otherObject.playfieldObjectType == "Agent" && !otherObject.someoneInteracting)
 		{
 			Agent agent5 = (Agent)otherObject;
-			if (agent5.inventory.equippedWeapon.itemType == "WeaponProjectile" && !agent5.invisible && !agent5.dead && agent5 != agent)
+			if (agent5.inventory.equippedWeapon.itemType == "WeaponProjectile" && !agent5.invisible && !agent5.dead && agent5 != agent && agent5.isPlayer == 0)
 			{
 				if (combineType == "Combine")
 				{
@@ -1122,7 +1125,7 @@ public class ItemFunctions
 					agent5.inventory.SubtractFromItemCount(equippedWeapon, equippedWeapon.invItemCount);
 					foreach (InvItem invItem in agent.agentInvDatabase.InvItemList)
 					{
-						if (invItem.itemType == "WeaponProjectile")
+						if (invItem.itemType == "WeaponProjectile" && !invItem.noRefills && !invItem.Categories.Contains("NotRealWeapons"))
 						{
 							int num2 = (int)((float)invItem.maxAmmo * (num / 4f));
 							this.gc.mainGUI.invInterface.DirtySlots();

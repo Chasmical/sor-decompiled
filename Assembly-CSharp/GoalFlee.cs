@@ -55,6 +55,7 @@ public class GoalFlee : Goal
 			GoalRotate180 goalRotate = new GoalRotate180();
 			this.brain.AddSubgoal(this, goalRotate);
 		}
+		this.agent.pathfindingAI.DoMustChangeDirection();
 		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Flee");
 		this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, "Flee", this.fleeingAgent);
 		this.agent.SetTraversable("AttackFlee");

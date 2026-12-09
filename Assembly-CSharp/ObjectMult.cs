@@ -3568,18 +3568,21 @@ public class ObjectMult : NetworkBehaviour
 				if (fireAgent != null && fireAgent.localPlayer)
 				{
 					bool flag = false;
-					if (burningObject.CompareTag("ObjectReal"))
+					if (burningObject != null)
 					{
-						ObjectReal component2 = burningObject.GetComponent<ObjectReal>();
-						if (component2.simpleObject)
+						if (burningObject.CompareTag("ObjectReal"))
 						{
-							flag = true;
-							this.gc.playerAgent.objectMult.CallCmdSpawnFireSimple(component2.tr.position, num);
+							ObjectReal component2 = burningObject.GetComponent<ObjectReal>();
+							if (component2.simpleObject)
+							{
+								flag = true;
+								this.gc.playerAgent.objectMult.CallCmdSpawnFireSimple(component2.tr.position, num);
+							}
 						}
-					}
-					if (!flag)
-					{
-						this.CallCmdSpawnFire(firePos, networkInstanceId, noObject, num, oilFire, neverGoOut);
+						if (!flag)
+						{
+							this.CallCmdSpawnFire(firePos, networkInstanceId, noObject, num, oilFire, neverGoOut);
+						}
 					}
 				}
 			}
@@ -3891,7 +3894,7 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (this.gc.multiplayerMode && !this.agent.isDummy && !this.gc.serverPlayer)
 		{
-			string[] array = new string[50];
+			string[] array = new string[this.agent.statusEffects.TraitList.Count];
 			for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
 			{
 				if (!this.agent.statusEffects.hasStatusEffect(array[i]))
@@ -6002,9 +6005,18 @@ public class ObjectMult : NetworkBehaviour
 		{
 			this.gc.tileInfo.SpillLiquid(pos, "Oil", false);
 			InvItem invItem = this.agent.inventory.FindItem("OilContainer");
-			if (invItem != null)
+			if (invItem != null && !this.gc.challenges.Contains("InfiniteAmmo"))
 			{
-				this.agent.inventory.SubtractFromItemCount(invItem, 1);
+				this.agent.gun.SubtractBullets(1, invItem);
+				if (this.agent.localPlayer)
+				{
+					this.gc.mainGUI.invInterface.DirtySlots();
+				}
+				this.gc.audioHandler.Play(this.agent, "PourOil");
+				if (invItem.invItemCount <= 0 && this.agent.localPlayer)
+				{
+					this.agent.inventory.EquipWeapon(this.agent.inventory.fist);
+				}
 			}
 		}
 	}
@@ -9073,6 +9085,10 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.statusEffects.AddTrait(traitArray[i]);
 			}
+			if (!this.agent.customCharacterData.traits.Contains(traitArray[i]) && traitArray[i] != null && traitArray[i] != string.Empty)
+			{
+				this.agent.customCharacterData.traits.Add(traitArray[i]);
+			}
 		}
 		yield break;
 	}
@@ -9828,7 +9844,50 @@ public class ObjectMult : NetworkBehaviour
 			this.objectMultExtra.NetworkrealName = setting;
 			this.agent.customCharacterData.characterName = this.objectMultExtra.realName;
 			this.agent.agentRealName = this.objectMultExtra.realName;
+			if (this.agent.isPlayer == 0 && !this.agent.isDummy)
+			{
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].customCharacterData.characterName == this.agent.customCharacterData.characterName)
+					{
+						this.SetCustomAgentData(this.gc.playerAgentList[i]);
+						break;
+					}
+				}
+			}
+			else if (this.agent.isPlayer != 0 && !this.agent.isDummy)
+			{
+				if (this.agent.inventory.equippedSpecialAbility != null)
+				{
+					this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
+				}
+				foreach (Trait trait in this.agent.statusEffects.TraitList)
+				{
+					if (!this.agent.customCharacterData.traits.Contains(trait.traitName))
+					{
+						this.agent.customCharacterData.traits.Add(trait.traitName);
+					}
+				}
+			}
 			break;
+		}
+	}
+
+	public void SetCustomAgentData(Agent otherAgent)
+	{
+		this.agent.customCharacterData = otherAgent.customCharacterData;
+		this.agent.agentRealName = this.agent.customCharacterData.characterName;
+		this.agent.SetStrength(this.agent.customCharacterData.strength);
+		this.agent.SetEndurance(this.agent.customCharacterData.endurance);
+		this.agent.SetAccuracy(this.agent.customCharacterData.accuracy);
+		this.agent.SetSpeed(this.agent.customCharacterData.speed);
+		if (this.agent.customCharacterData.specialAbility != string.Empty && this.agent.customCharacterData.specialAbility != null)
+		{
+			this.agent.statusEffects.GiveSpecialAbility(this.agent.customCharacterData.specialAbility);
+		}
+		foreach (string text in this.agent.customCharacterData.traits)
+		{
+			this.agent.statusEffects.AddTrait(text);
 		}
 	}
 
@@ -10605,6 +10664,31 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.characterName = this.objectMultExtra.realName;
 								this.agent.agentRealName = this.objectMultExtra.realName;
+								if (this.agent.isPlayer == 0 && !this.agent.isDummy)
+								{
+									for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+									{
+										if (this.gc.playerAgentList[i].customCharacterData.characterName == this.agent.customCharacterData.characterName)
+										{
+											this.SetCustomAgentData(this.gc.playerAgentList[i]);
+											break;
+										}
+									}
+								}
+								else if (this.agent.isPlayer != 0 && !this.agent.isDummy)
+								{
+									if (this.agent.inventory.equippedSpecialAbility != null)
+									{
+										this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
+									}
+									foreach (Trait trait in this.agent.statusEffects.TraitList)
+									{
+										if (!this.agent.customCharacterData.traits.Contains(trait.traitName))
+										{
+											this.agent.customCharacterData.traits.Add(trait.traitName);
+										}
+									}
+								}
 							}
 						}
 					}

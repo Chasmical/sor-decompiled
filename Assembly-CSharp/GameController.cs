@@ -620,6 +620,8 @@ public class GameController : MonoBehaviour
 
 	public bool mustDoSceneChange;
 
+	public bool didWaitForRealStart;
+
 	public GameObject agentsNest;
 
 	public GameObject itemsNest;
@@ -755,6 +757,7 @@ public class GameController : MonoBehaviour
 	private void Awake()
 	{
 		Debug.Log("------- LOADED SCENE -------");
+		Debug.Log(this.version);
 		GameController.gameController = this;
 		this.permanentStarter = PermanentStarter.permanentStarter;
 		if (GameObject.Find("GameResources") == null)
@@ -801,6 +804,19 @@ public class GameController : MonoBehaviour
 		this.levelTransition = base.GetComponent<LevelTransition>();
 		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
+		if (this.sessionDataBig.challenges.Count != 0)
+		{
+			string text = "Mutators: ";
+			for (int i = 0; i < this.sessionDataBig.challenges.Count; i++)
+			{
+				text += this.sessionDataBig.challenges[i];
+				if (i < this.sessionDataBig.challenges.Count - 1)
+				{
+					text += ", ";
+				}
+			}
+			Debug.Log(text);
+		}
 		if (!this.debugMode)
 		{
 			this.coopMode = false;
@@ -1129,13 +1145,13 @@ public class GameController : MonoBehaviour
 			if (!this.sessionDataBig.didInitialInvite)
 			{
 				this.sessionDataBig.didInitialInvite = true;
-				for (int i = 0; i < commandLineArgs.Length; i++)
+				for (int j = 0; j < commandLineArgs.Length; j++)
 				{
-					if (commandLineArgs[i].Contains("connect_lobby"))
+					if (commandLineArgs[j].Contains("connect_lobby"))
 					{
 						try
 						{
-							this.JoinLobbyAtStart(commandLineArgs[i + 1]);
+							this.JoinLobbyAtStart(commandLineArgs[j + 1]);
 						}
 						catch
 						{
@@ -1144,9 +1160,9 @@ public class GameController : MonoBehaviour
 					}
 				}
 			}
-			for (int j = 0; j < commandLineArgs.Length; j++)
+			for (int k = 0; k < commandLineArgs.Length; k++)
 			{
-				if (commandLineArgs[j].Contains("+fullscreen"))
+				if (commandLineArgs[k].Contains("+fullscreen"))
 				{
 					Debug.Log("+fullscreen");
 					flag = true;
@@ -1156,7 +1172,7 @@ public class GameController : MonoBehaviour
 					this.saveLoad.SaveTechSettings();
 					break;
 				}
-				if (commandLineArgs[j].Contains("+windowed"))
+				if (commandLineArgs[k].Contains("+windowed"))
 				{
 					Debug.Log("+windowed");
 					flag = true;
@@ -1166,19 +1182,19 @@ public class GameController : MonoBehaviour
 					this.saveLoad.SaveTechSettings();
 					break;
 				}
-				if (commandLineArgs[j].Contains("screen-fullscreen"))
+				if (commandLineArgs[k].Contains("screen-fullscreen"))
 				{
 					try
 					{
-						Debug.Log("screen-fullscreen " + commandLineArgs[j + 1]);
-						if (commandLineArgs[j + 1] == "1")
+						Debug.Log("screen-fullscreen " + commandLineArgs[k + 1]);
+						if (commandLineArgs[k + 1] == "1")
 						{
 							flag = true;
-							for (int k = 0; k < Screen.resolutions.Length; k++)
+							for (int l = 0; l < Screen.resolutions.Length; l++)
 							{
-								if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
+								if (Screen.currentResolution.width == Screen.resolutions[k].width && Screen.currentResolution.height == Screen.resolutions[k].height)
 								{
-									this.sessionDataBig.resNum = j;
+									this.sessionDataBig.resNum = k;
 								}
 							}
 							this.sessionDataBig.fullScreen = true;
@@ -1187,14 +1203,14 @@ public class GameController : MonoBehaviour
 							this.saveLoad.SaveTechSettings();
 							break;
 						}
-						if (commandLineArgs[j + 1] == "0")
+						if (commandLineArgs[k + 1] == "0")
 						{
 							flag = true;
-							for (int l = 0; l < Screen.resolutions.Length; l++)
+							for (int m = 0; m < Screen.resolutions.Length; m++)
 							{
-								if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
+								if (Screen.currentResolution.width == Screen.resolutions[k].width && Screen.currentResolution.height == Screen.resolutions[k].height)
 								{
-									this.sessionDataBig.resNum = j;
+									this.sessionDataBig.resNum = k;
 								}
 							}
 							this.sessionDataBig.fullScreen = false;
@@ -1326,31 +1342,38 @@ public class GameController : MonoBehaviour
 
 	public IEnumerator WaitForRealStart()
 	{
-		if (this.multiplayerMode)
+		if (this.didWaitForRealStart)
 		{
-			if (this.debugMode)
+			Debug.LogError("ERROR: Already did WaitForRealStart");
+		}
+		else
+		{
+			this.didWaitForRealStart = true;
+			Debug.Log("WaitForRealStart");
+			if (this.multiplayerMode && this.debugMode)
 			{
 				this.menuGUI.SetResolution(640, 480, false);
 			}
-			Debug.Log("WaitForRealStart");
-		}
-		yield return new WaitForSeconds(0.1f);
-		this.permanentStarter = PermanentStarter.permanentStarter;
-		if (this.permanentStarter != null)
-		{
-		}
-		this.poolsScene = GameObject.Find("ObjectPool2").GetComponent<PoolsScene>();
-		if (this.loadPoolsScene)
-		{
-			while (!this.poolsScene.poolLoaded)
+			yield return new WaitForSeconds(0.1f);
+			Debug.Log("WaitForRealStart 2");
+			this.permanentStarter = PermanentStarter.permanentStarter;
+			if (this.permanentStarter != null)
 			{
-				yield return null;
 			}
-		}
-		if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
-		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
-			this.CreateMultPlayerAgent(gameObject, 1);
+			this.poolsScene = GameObject.Find("ObjectPool2").GetComponent<PoolsScene>();
+			if (this.loadPoolsScene)
+			{
+				while (!this.poolsScene.poolLoaded)
+				{
+					yield return null;
+				}
+			}
+			Debug.Log("WaitForRealStart 3");
+			if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
+			{
+				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+				this.CreateMultPlayerAgent(gameObject, 1);
+			}
 		}
 		yield break;
 	}
@@ -3032,6 +3055,11 @@ public class GameController : MonoBehaviour
 
 	public void EnforcerAlertAttack(Agent criminal, Agent victim, float noiseDist)
 	{
+		this.EnforcerAlertAttack(criminal, victim, noiseDist, Vector2.zero);
+	}
+
+	public void EnforcerAlertAttack(Agent criminal, Agent victim, float noiseDist, Vector2 noisePos)
+	{
 		if (victim.dead && !victim.justDied2)
 		{
 			return;
@@ -3046,7 +3074,7 @@ public class GameController : MonoBehaviour
 			{
 				if (this.agentList[i].enforcer && this.agentList[i].brain.active && !this.agentList[i].dead && this.agentList[i] != criminal && this.agentList[i] != victim)
 				{
-					this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, Vector2.zero, 0);
+					this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, noisePos, 0);
 				}
 			}
 		}

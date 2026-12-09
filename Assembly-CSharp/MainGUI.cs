@@ -1228,6 +1228,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowQuestSheet(Agent questGiver)
 	{
+		Debug.Log("Show QuestSheet");
+		if (this.questNotification.showingSoon && !this.gc.multiplayerMode)
+		{
+			return;
+		}
 		if (questGiver == null)
 		{
 			this.HideEverything();
@@ -1441,6 +1446,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideQuestSheet()
 	{
+		Debug.Log("Hide QuestSheet");
 		if (this.questSheetScript.openedByPlayer != this.agent && this.gc.loadComplete)
 		{
 			return;
@@ -2060,6 +2066,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		base.StartCoroutine(this.ShowInterfaceAnim("ScrollingMenu"));
 		base.StartCoroutine(this.scrollingMenuScript.ScrollingMenuCoroutine());
 		this.HideExtraInfoAndMinimap();
+		if (type == "FreeItems")
+		{
+			this.gc.mainTimeScale = 0.2f;
+		}
 	}
 
 	public void HideScrollingMenu()
@@ -2067,6 +2077,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.openedScrollingMenu && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"))
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
+		}
+		if (this.scrollingMenuScript.menuType == "FreeItems")
+		{
+			this.gc.mainTimeScale = this.gc.selectedTimeScale;
 		}
 		if (this.scrollingMenuScript.otherObject != null)
 		{
@@ -3007,6 +3021,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						}
 					}
 				}
+			}
+			if (interfaceType == "Inventory" && this.openedScrollingMenu && this.scrollingMenuScript.menuType == "FreeItems")
+			{
+				flag = false;
 			}
 			if (flag)
 			{

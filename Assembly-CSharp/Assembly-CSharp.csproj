@@ -502,6 +502,7 @@
     <Compile Include="ObjectButton.cs" />
     <Compile Include="ObjectColliderChild.cs" />
     <Compile Include="ObjectInfo.cs" />
+    <Compile Include="ObjectMouseBox.cs" />
     <Compile Include="ObjectMult.cs" />
     <Compile Include="ObjectMultExtra.cs" />
     <Compile Include="ObjectMultExtraVars.cs" />

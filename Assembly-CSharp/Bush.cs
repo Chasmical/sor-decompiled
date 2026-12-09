@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class Bush : ObjectReal
@@ -10,7 +11,7 @@ public class Bush : ObjectReal
 		this.bulletsCanPass = true;
 		base.NetworkdamageThreshold = 5;
 		this.canSpill = false;
-		this.pickUppable = true;
+		this.pickUppable = false;
 		this.simpleObject = true;
 		this.mouseable = false;
 		this.noDestroyEffects = true;
@@ -58,6 +59,18 @@ public class Bush : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.objectMultExtra.hidden && Vector2.Distance(this.curPosition, agent.curPosition) < 0.64f)
+				{
+					agent.statusEffects.BecomeNotHidden();
+					break;
+				}
+			}
+		}
 		base.DestroyMe(damagerObject);
 	}
 

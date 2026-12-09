@@ -536,7 +536,17 @@ public class Agent : PlayfieldObject
 
 	public bool bountyHunterProjectileWeapon;
 
+	public bool showingCursorText;
+
+	public bool hasSecretKiller;
+
+	public bool destroySlaveHelmetNoCauser;
+
+	public bool spawnedAnotherButlerBot;
+
 	public string previousStatusEffectChange;
+
+	public float timeSinceCleaned;
 
 	public Agent zombieSpiritAgent;
 
@@ -1206,7 +1216,12 @@ public class Agent : PlayfieldObject
 		this.dontChangeRelationships = false;
 		this.bountyHunter = false;
 		this.bountyHunterProjectileWeapon = false;
+		this.showingCursorText = false;
+		this.hasSecretKiller = false;
+		this.destroySlaveHelmetNoCauser = false;
+		this.spawnedAnotherButlerBot = false;
 		this.previousStatusEffectChange = string.Empty;
+		this.timeSinceCleaned = 0f;
 		this.zombieSpiritAgent = null;
 		this.hasProtector = false;
 		this.protectingAgent = null;
@@ -2939,7 +2954,6 @@ public class Agent : PlayfieldObject
 				this.modGunSkill = 2;
 				this.modToughness = 2;
 				this.modVigilant = 0;
-				this.canGoBetweenLevels = true;
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Money");
 				this.inventory.AddItemPlayerStart("Banana", 2);
@@ -3431,16 +3445,19 @@ public class Agent : PlayfieldObject
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Weapons");
 				this.AddDesire("Supplies");
-				if (this.isPlayer != 0 || this.isDummy)
+				if (this.inventory.startingHeadPiece == string.Empty || this.inventory.startingHeadPiece == null)
 				{
-					this.inventory.startingHeadPiece = "SoldierHelmet";
-				}
-				else
-				{
-					string text3 = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
-					if (text3 != "Empty")
+					if (this.isPlayer != 0 || this.isDummy)
 					{
-						this.inventory.startingHeadPiece = text3;
+						this.inventory.startingHeadPiece = "SoldierHelmet";
+					}
+					else
+					{
+						string text3 = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+						if (text3 != "Empty")
+						{
+							this.inventory.startingHeadPiece = text3;
+						}
 					}
 				}
 				this.inventory.AddItemPlayerStart("MachineGun", 0);
@@ -3577,16 +3594,19 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Wrench", 0);
 				this.inventory.AddItemPlayerStart("Saw", 0);
-				if (this.isPlayer != 0 || this.isDummy)
+				if (this.inventory.startingHeadPiece == string.Empty || this.inventory.startingHeadPiece == null)
 				{
-					this.inventory.startingHeadPiece = "HardHat";
-				}
-				else
-				{
-					string text4 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
-					if (text4 != "Empty")
+					if (this.isPlayer != 0 || this.isDummy)
 					{
-						this.inventory.startingHeadPiece = text4;
+						this.inventory.startingHeadPiece = "HardHat";
+					}
+					else
+					{
+						string text4 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+						if (text4 != "Empty")
+						{
+							this.inventory.startingHeadPiece = text4;
+						}
 					}
 				}
 				this.agentHitboxScript.legsColor = new Color32(26, 62, 120, byte.MaxValue);
@@ -4532,12 +4552,13 @@ public class Agent : PlayfieldObject
 	public override void Interact(Agent otherAgent)
 	{
 		base.Interact(otherAgent);
-		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && this.relationships.GetStrikes(this.interactingAgent) > 1f && (this.gang != this.interactingAgent.gangMugging || this.gang == 0))
+		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && this.relationships.GetStrikes(this.interactingAgent) > 1f && (this.gang != this.interactingAgent.gangMugging || this.gang == 0) && this.doingMugging != this.interactingAgent.agentID)
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
 			if (tileData.owner != this.ownerID || this.ownerID == 0)
 			{
 				this.SayDialogue("AnnoyedWontTalk");
+				this.gc.audioHandler.Play(this, "AgentAnnoyed");
 			}
 			base.StopInteraction();
 		}
@@ -5820,6 +5841,7 @@ public class Agent : PlayfieldObject
 		{
 			this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] = 0;
 		}
+		base.StartCoroutine(this.TeleportEndFailSafe());
 		if (this.localPlayer)
 		{
 			if (this.isPlayer == 1 && !this.teleporting)
@@ -5832,6 +5854,62 @@ public class Agent : PlayfieldObject
 				yield return new WaitForSeconds(2f);
 				this.gc.mainGUI.HideMinimap(true);
 			}
+		}
+		yield break;
+	}
+
+	private IEnumerator TeleportEndFailSafe()
+	{
+		yield return null;
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] = 0;
+		}
+		this.teleporting = false;
+		yield return null;
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Teleport End 1: ",
+				this,
+				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1],
+				this.gc.playerControl.cantPressGameplayButtons,
+				" - ",
+				this.teleporting,
+				" - ",
+				this.dead
+			}));
+		}
+		yield return null;
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Teleport End 2: ",
+				this,
+				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1],
+				this.gc.playerControl.cantPressGameplayButtons,
+				" - ",
+				this.teleporting,
+				" - ",
+				this.dead
+			}));
+		}
+		yield return null;
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Teleport End 3: ",
+				this,
+				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1],
+				this.gc.playerControl.cantPressGameplayButtons,
+				" - ",
+				this.teleporting,
+				" - ",
+				this.dead
+			}));
 		}
 		yield break;
 	}
@@ -6937,6 +7015,18 @@ public class Agent : PlayfieldObject
 		this.employer = myEmployer;
 	}
 
+	public void SetEmployerNullLate()
+	{
+		base.StartCoroutine(this.SetEmployerNullLate2());
+	}
+
+	private IEnumerator SetEmployerNullLate2()
+	{
+		yield return null;
+		this.SetEmployer(null);
+		yield break;
+	}
+
 	public void SetPreviousEmployer(Agent myPreviousEmployer)
 	{
 		if (myPreviousEmployer == null)
@@ -7608,6 +7698,15 @@ public class Agent : PlayfieldObject
 		if (this.justKnocked > 0f)
 		{
 			this.justKnocked -= Time.deltaTime;
+		}
+		if (this.butlerBot)
+		{
+			this.timeSinceCleaned += Time.deltaTime;
+			if (this.timeSinceCleaned > 20f && !this.spawnedAnotherButlerBot)
+			{
+				this.gc.spawnerMain.SpawnButlerBot();
+				this.spawnedAnotherButlerBot = true;
+			}
 		}
 		if (this.curTileData.spillOoze)
 		{

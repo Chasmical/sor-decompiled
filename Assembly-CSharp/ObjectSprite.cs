@@ -145,6 +145,10 @@ public class ObjectSprite : MonoBehaviour
 
 	public bool didSetMaterials;
 
+	public bool hasObjectMouseBox;
+
+	public ObjectMouseBox objectMouseBox;
+
 	public bool agentColorDirtyInitial;
 
 	private string cursorObjectRealRealName = string.Empty;
@@ -294,6 +298,10 @@ public class ObjectSprite : MonoBehaviour
 			this.sprGoH.SetActive(true);
 			this.sprH.color = this.clearColor;
 			this.originalSprite = this.spr.CurrentSprite.name;
+			if (this.objectMouseBox != null && !this.gc.consoleVersion)
+			{
+				this.objectMouseBox.gameObject.SetActive(true);
+			}
 		}
 		else
 		{
@@ -565,7 +573,7 @@ public class ObjectSprite : MonoBehaviour
 
 	public void OnMouseOver()
 	{
-		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu)
+		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu && !this.hasObjectMouseBox)
 		{
 			this.MouseOrTargetOver(this.gc.playerAgent);
 		}
@@ -622,7 +630,7 @@ public class ObjectSprite : MonoBehaviour
 
 	public void OnMouseExit()
 	{
-		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu)
+		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu && !this.hasObjectMouseBox)
 		{
 			this.MouseOrTargetExit(this.gc.playerAgent);
 		}
@@ -1953,6 +1961,10 @@ public class ObjectSprite : MonoBehaviour
 					{
 						this.SetRenderer("Off");
 					}
+				}
+				else
+				{
+					this.SetRenderer("Flash");
 				}
 			}
 			else if (this.flashingRepeatedly)

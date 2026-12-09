@@ -1095,7 +1095,7 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						agent.agentHelperTr.localPosition = Vector3.zero;
 						agent.statusEffects.CreateBuffText("Backstab", agent.objectNetID);
-						if (agent2.statusEffects.hasStatusEffect("InvisibleLimited"))
+						if (agent2.statusEffects.hasStatusEffect("InvisibleLimited") || (agent2.statusEffects.hasStatusEffect("Invisible") && agent2.statusEffects.hasSpecialAbility("InvisibleLimitedItem")))
 						{
 							num *= 10f;
 							agent2.melee.successfullyBackstabbed = true;
@@ -1372,10 +1372,22 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (damagerObject.CompareTag("Explosion"))
 				{
-					this.gc.EnforcerAlertAttack(agent2, agent, 10.8f);
-					if (agent2.ownerID != 0)
+					Explosion explosion = (Explosion)damagerObject;
+					if (explosion.explosionType == "Huge" || explosion.explosionType == "Ridiculous")
 					{
-						this.gc.EnforcerAlertAttack(agent, agent2, 10.8f);
+						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f, explosion.tr.position);
+						if (agent2.ownerID != 0)
+						{
+							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f, explosion.tr.position);
+						}
+					}
+					else
+					{
+						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f);
+						if (agent2.ownerID != 0)
+						{
+							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f);
+						}
 					}
 				}
 				else
@@ -2582,6 +2594,10 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			component.tr.Find("MovingObjectItemCollider").gameObject.SetActive(false);
 		}
+		if (this.objectSprite.hasObjectMouseBox)
+		{
+			this.objectSprite.objectMouseBox.gameObject.SetActive(false);
+		}
 		component.objectHitbox.enabled = false;
 		if (component.dangerHelper != null && component.dangerHelper.danger != null)
 		{
@@ -2752,7 +2768,7 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		float num = (float)moneyAmt;
 		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
-		if (myItem.itemType == "WeaponThrown")
+		if (myItem.itemType == "WeaponThrown" && transactionType == "LoadoutMachine")
 		{
 			num *= (float)myItem.invItemCount;
 		}
@@ -3032,50 +3048,9 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (myAgent.interactionHelper.interactingFar)
 				{
-					Vector3 vector = myAgent.agentCamera.originalCamera.WorldToScreenPoint(myAgent.tr.position);
-					if (!this.gc.splitScreen)
-					{
-						if (vector.x < 0f || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
-						{
-							stoppedOperating = true;
-						}
-					}
-					else if (this.gc.coopMode)
-					{
-						if (myAgent.isPlayer == 1)
-						{
-							if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
-							{
-								stoppedOperating = true;
-							}
-						}
-						else if (myAgent.isPlayer == 2 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height))
-						{
-							stoppedOperating = true;
-						}
-					}
-					else if (myAgent.isPlayer == 1)
-					{
-						if (vector.x < 0f || vector.y < (float)(Screen.height / 2) || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
-						{
-							stoppedOperating = true;
-						}
-					}
-					else if (myAgent.isPlayer == 2)
-					{
-						if (vector.x < (float)(Screen.width / 2) || vector.y < (float)(Screen.height / 2) || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
-						{
-							stoppedOperating = true;
-						}
-					}
-					else if (myAgent.isPlayer == 3)
-					{
-						if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)(Screen.height / 2))
-						{
-							stoppedOperating = true;
-						}
-					}
-					else if (myAgent.isPlayer == 4 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)(Screen.height / 2)))
+					float num = Vector2.Distance(myAgent.curPosition, this.curPosition);
+					Debug.LogError(num);
+					if (num > 15f)
 					{
 						stoppedOperating = true;
 					}
@@ -3133,14 +3108,14 @@ public class PlayfieldObject : NetworkBehaviour
 							}
 						}
 					}
-					else
+					else if (!myAgent.underBox)
 					{
 						this.gc.OwnCheck(myAgent, this.go, "Operating", 0);
 					}
 					timeToOwnCheck = 0.1f;
 				}
-				float num = timeToUnlock / originalTimeToUnlock;
-				myAgent.operatingBar.dTr.localScale = new Vector3(num, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
+				float num2 = timeToUnlock / originalTimeToUnlock;
+				myAgent.operatingBar.dTr.localScale = new Vector3(num2, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
 				if (this.firstTicks > 40 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
 				{
 					stoppedOperating = true;

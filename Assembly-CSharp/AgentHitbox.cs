@@ -1200,11 +1200,19 @@ public class AgentHitbox : MonoBehaviour
 				{
 					if (this.agent.customCharacterData == null)
 					{
+						if (this.agent.isPlayer == 1)
+						{
+							Debug.LogError("SET 2");
+						}
 						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
 						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;
 					}
 					else if (this.agent.customCharacterData.bodyType == string.Empty || this.agent.customCharacterData.bodyType == null)
 					{
+						if (this.agent.isPlayer == 1)
+						{
+							Debug.LogError("SET 3");
+						}
 						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
 						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;
 					}
@@ -2995,7 +3003,7 @@ public class AgentHitbox : MonoBehaviour
 						return;
 					}
 				}
-				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied) && !this.agent.ghost)
+				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied) && !this.agent.ghost && !agent.ghost)
 				{
 					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{

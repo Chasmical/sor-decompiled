@@ -383,7 +383,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
-				this.AddItem("Duster", 100);
+				this.AddItem("Syringe", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -2154,6 +2154,10 @@ public class InvDatabase : MonoBehaviour
 				}
 			}
 		}
+		if (this.equippedWeapon != null && item.invItemName == this.equippedWeapon.invItemName)
+		{
+			this.EquipWeapon(this.fist);
+		}
 		return item2;
 	}
 
@@ -2529,6 +2533,18 @@ public class InvDatabase : MonoBehaviour
 		}
 		else if (list.Count > 0)
 		{
+			if (list.Count > 1)
+			{
+				for (int i = 0; i < list.Count; i++)
+				{
+					if (list[i].invItemName == "Money")
+					{
+						Debug.LogError("REMOVE: " + list[i].invItemName);
+						list.Remove(list[i]);
+						break;
+					}
+				}
+			}
 			string invItemName = list[global::UnityEngine.Random.Range(0, list.Count)].invItemName;
 			invItem = this.FindItem(invItemName);
 		}
@@ -2984,6 +3000,11 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.UnequipArmorHead();
 		}
+		if (this.lastEquippedWeapon == invItem)
+		{
+			this.lastEquippedWeapon = this.fist;
+			this.lastEquippedWeaponType = this.fist.itemType;
+		}
 		if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
 		{
 			this.agent.statusEffects.ExitBox(false);
@@ -3044,6 +3065,11 @@ public class InvDatabase : MonoBehaviour
 		if (item.equipped && item.isArmorHead)
 		{
 			this.UnequipArmorHead();
+		}
+		if (this.lastEquippedWeapon == item)
+		{
+			this.lastEquippedWeapon = this.fist;
+			this.lastEquippedWeaponType = this.fist.itemType;
 		}
 		if (this.agent != null && this.agent.underBox && item.invItemName == "CardboardBox")
 		{

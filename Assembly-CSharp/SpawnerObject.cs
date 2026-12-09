@@ -401,21 +401,22 @@ public class SpawnerObject : Spawner
 				if (component.attachedToWall)
 				{
 					TileData tileData = this.gc.tileInfo.GetTileData(component.tr.position);
+					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY].isNearAttachedObject = true;
 					if (text2 == "W")
 					{
-						this.gc.tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearDoorGeneral = true;
+						this.gc.tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearAttachedObject = true;
 					}
 					else if (text2 == "E")
 					{
-						this.gc.tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearDoorGeneral = true;
+						this.gc.tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearAttachedObject = true;
 					}
 					else if (text2 == "S")
 					{
-						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].isNearDoorGeneral = true;
+						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].isNearAttachedObject = true;
 					}
 					else if (text2 == "N")
 					{
-						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].isNearDoorGeneral = true;
+						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].isNearAttachedObject = true;
 					}
 				}
 				if (component.shiftTowardWalls)

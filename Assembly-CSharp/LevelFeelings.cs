@@ -11,6 +11,8 @@ public class LevelFeelings : MonoBehaviour
 
 	public bool awoken;
 
+	public tk2dSprite floorCover;
+
 	public bool giantBombsExploded;
 
 	private void Awake()
@@ -21,6 +23,7 @@ public class LevelFeelings : MonoBehaviour
 			this.awoken = true;
 			base.StartCoroutine(this.StartAfterNotification());
 		}
+		this.floorCover = GameObject.Find("FloorCover").GetComponent<tk2dSprite>();
 	}
 
 	public void RealAwakeB()
@@ -536,8 +539,7 @@ public class LevelFeelings : MonoBehaviour
 
 	public IEnumerator HarmAtIntervalEffect()
 	{
-		tk2dSprite floorCover = GameObject.Find("FloorCover").GetComponent<tk2dSprite>();
-		floorCover.GetComponent<tk2dSprite>().SortingOrder = -5;
+		this.floorCover.GetComponent<tk2dSprite>().SortingOrder = -5;
 		float myAlpha = 0f;
 		byte myAlpha2 = 0;
 		byte myAlpha3 = 0;
@@ -578,7 +580,7 @@ public class LevelFeelings : MonoBehaviour
 			}
 			myAlpha2 = (byte)(myAlpha / 1.5f);
 			myAlpha3 = (byte)myAlpha;
-			floorCover.color = new Color32(9, byte.MaxValue, 33, myAlpha2);
+			this.floorCover.color = new Color32(9, byte.MaxValue, 33, myAlpha2);
 			RenderSettings.ambientSkyColor = new Color32(byte.MaxValue - myAlpha3, byte.MaxValue, byte.MaxValue - myAlpha3, byte.MaxValue);
 			RenderSettings.ambientIntensity = 1f + myAlpha / 100f;
 			yield return new WaitForFixedUpdate();
@@ -903,8 +905,7 @@ public class LevelFeelings : MonoBehaviour
 
 	public IEnumerator StatusEffectChangeEffect()
 	{
-		tk2dSprite floorCover = GameObject.Find("FloorCover").GetComponent<tk2dSprite>();
-		floorCover.GetComponent<tk2dSprite>().SortingOrder = 0;
+		this.floorCover.GetComponent<tk2dSprite>().SortingOrder = 0;
 		float myAlpha = 0f;
 		byte myAlpha2 = 0;
 		byte myAlpha3 = 0;
@@ -935,7 +936,7 @@ public class LevelFeelings : MonoBehaviour
 			}
 			myAlpha2 = (byte)(myAlpha / 1.5f);
 			myAlpha3 = (byte)myAlpha;
-			floorCover.color = new Color32(byte.MaxValue, 0, byte.MaxValue, myAlpha2);
+			this.floorCover.color = new Color32(byte.MaxValue, 0, byte.MaxValue, myAlpha2);
 			RenderSettings.ambientSkyColor = new Color32(byte.MaxValue, byte.MaxValue - myAlpha3, byte.MaxValue, byte.MaxValue);
 			RenderSettings.ambientIntensity = 1f + myAlpha / 100f;
 			yield return new WaitForFixedUpdate();

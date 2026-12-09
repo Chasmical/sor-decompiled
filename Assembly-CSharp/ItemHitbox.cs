@@ -157,7 +157,7 @@ public class ItemHitbox : MonoBehaviour
 		}
 		else if (this.item.gc.levelTheme == 2)
 		{
-			text = "Park";
+			text = "Outdoor";
 		}
 		else if (this.item.gc.levelTheme == 3)
 		{
@@ -167,13 +167,14 @@ public class ItemHitbox : MonoBehaviour
 		{
 			text = "Uptown";
 		}
-		this.item.itemImageReal.SetSprite(this.item.itemImageReal.GetSpriteIdByName(string.Concat(new object[]
+		string text2 = string.Concat(new object[]
 		{
 			this.item.wallType,
 			text,
 			"Wreckage",
 			global::UnityEngine.Random.Range(0, 5) + 1
-		})));
+		});
+		this.item.itemImageReal.SetSprite(this.item.itemImageReal.GetSpriteIdByName(text2));
 		Transform transform = base.transform;
 		if (this.item.gc.tileInfo.IsOverlapping(transform.position, "Hole") || this.item.gc.tileInfo.IsOverlapping(transform.position, "Water"))
 		{

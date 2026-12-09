@@ -812,7 +812,7 @@ public class SessionData : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("FAILED RETRIEVEINVENTORY 2");
+			Debug.LogError(string.Concat(new object[] { "FAILED RETRIEVEINVENTORY 2 - ", myAgent.inventory, " - ", this.invItemList }));
 		}
 		try
 		{

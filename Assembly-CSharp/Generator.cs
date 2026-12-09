@@ -260,7 +260,14 @@ public class Generator : ObjectReal
 			this.timer -= Time.deltaTime;
 			if (this.timer <= 0f)
 			{
-				this.DestroyMe(this.savedDamagerObject);
+				if (this.startedFlashing)
+				{
+					this.DestroyMe(this.savedDamagerObject);
+				}
+				else
+				{
+					this.DestroyMe(null);
+				}
 			}
 		}
 	}

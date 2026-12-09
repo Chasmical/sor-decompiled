@@ -1150,15 +1150,36 @@ public class ObjectReal : PlayfieldObject
 			InvItem invItem2 = new InvItem();
 			invItem2.invItemName = "Wreckage";
 			invItem2.SetupDetails(false);
-			invItem2.LoadItemSprite(this.objectName + "Wreckage1");
+			string text;
+			if (this.objectName == "Door")
+			{
+				Door door2 = (Door)this;
+				if (door2.doorType == "Hard" || door2.doorType == "Automatic" || door2.doorType == "PanicRoom")
+				{
+					text = "DoorHard";
+				}
+				else if (door2.doorType == "DoorNoEntry")
+				{
+					text = "DoorNoEntry";
+				}
+				else
+				{
+					text = "Door";
+				}
+			}
+			else
+			{
+				text = this.objectName;
+			}
+			invItem2.LoadItemSprite(text + "Wreckage1");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(this.objectName + "Wreckage2");
+			invItem2.LoadItemSprite(text + "Wreckage2");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(this.objectName + "Wreckage3");
+			invItem2.LoadItemSprite(text + "Wreckage3");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(this.objectName + "Wreckage4");
+			invItem2.LoadItemSprite(text + "Wreckage4");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(this.objectName + "Wreckage5");
+			invItem2.LoadItemSprite(text + "Wreckage5");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
 			this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyedSmoke", this.tr.position, 0f);
 		}

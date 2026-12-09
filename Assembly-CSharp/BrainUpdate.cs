@@ -581,7 +581,7 @@ public class BrainUpdate : MonoBehaviour
 							if (this.agent.agentID != agent7.agentID && !agent7.dead && !agent7.ghost && !agent7.invisible && this.agent.prisoner == agent7.prisoner)
 							{
 								Relationship relationship = this.agent.relationships.RelList2[agent7.agentID];
-								if (agent7.isPlayer != 0 && Vector2.Distance(agent7.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent7) && (!(this.agent.agentName == "Thief") || !agent7.statusEffects.hasTrait("HonorAmongThieves")))
+								if (agent7.isPlayer != 0 && Vector2.Distance(agent7.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent7) && (!(this.agent.agentName == "Thief") || !agent7.statusEffects.hasTrait("HonorAmongThieves")) && (!(this.agent.agentName == "Cannibal") || relationship.relTypeCode == relStatus.Hostile) && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly)
 								{
 									Manhole manhole = (Manhole)this.agent.hiddenInObject;
 									this.agent.statusEffects.BecomeNotHidden();
@@ -3068,8 +3068,7 @@ public class BrainUpdate : MonoBehaviour
 						Relationship relationship3 = this.agent.relationships.RelList2[this.tempGoalBattle.battlingAgent.agentID];
 						if (!relationship3.didAnger)
 						{
-							relationship3.didAnger = true;
-							this.gc.stats.AddToStat(this.tempGoalBattle.battlingAgent, "Angered", 1);
+							this.agent.relationships.AddToAngerStat(this.tempGoalBattle.battlingAgent, relationship3);
 						}
 						if (!relationship3.didHostile)
 						{

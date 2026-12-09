@@ -236,6 +236,8 @@ public class InvInterface : MonoBehaviour
 
 	public bool showingTarget;
 
+	public Agent cursorTextAgent;
+
 	private Vector3 mousePosition;
 
 	public float moveSpeed = 0.1f;
@@ -1007,6 +1009,11 @@ public class InvInterface : MonoBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
+		if (this.cursorTextAgent != null)
+		{
+			this.cursorTextAgent.showingCursorText = false;
+			this.cursorTextAgent = null;
+		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
 			if (this.gc.mainGUI2.openedQuestSheet && this.gc.mainGUI2.questSheetScript.openedByPlayer == this.gc.playerAgent2)
@@ -1034,6 +1041,12 @@ public class InvInterface : MonoBehaviour
 				if (myPlayfieldObject.playfieldObjectType == "Agent")
 				{
 					Agent agent = (Agent)myPlayfieldObject;
+					this.cursorTextAgent = agent;
+					this.cursorTextAgent.showingCursorText = true;
+					if (this.gc.levelType == "Normal" && agent.health != agent.healthMax && !agent.localPlayer)
+					{
+						agent.agentHealthBar.ChangeHealth(true, false);
+					}
 					if (agent.ownerID > 0)
 					{
 						this.cursorTextString.color = new Color32(byte.MaxValue, 225, 0, byte.MaxValue);
@@ -1273,6 +1286,11 @@ public class InvInterface : MonoBehaviour
 		this.cursorTextCanvas4.enabled = false;
 		this.cursorTextCanvas5.enabled = false;
 		this.cursorTextBackgroundCanvas.enabled = false;
+		if (this.cursorTextAgent != null)
+		{
+			this.cursorTextAgent.showingCursorText = false;
+			this.cursorTextAgent = null;
+		}
 	}
 
 	public string AddSyringeText(InvItem item, bool isTitle)

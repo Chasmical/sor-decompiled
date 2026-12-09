@@ -1695,45 +1695,50 @@ public class TileInfo : MonoBehaviour
 						break;
 					}
 				}
-				else if (objectReal.objectName == "Window")
+				else if (objectReal.objectName == "Window" && Vector2.Distance(objectReal.curPosition, new Vector2(x, y)) < 1.28f)
 				{
-					if (Vector2.Distance(objectReal.curPosition, new Vector2(x, y)) < 1.28f)
+					Window window = (Window)objectReal;
+					if (!window.broken)
 					{
-						Window window = (Window)objectReal;
-						if (!window.broken)
-						{
-							window.SpawnShards(null);
-						}
-						if (lastHitByAgent != null)
-						{
-							objectReal.lastHitByAgent = lastHitByAgent;
-						}
-						window.SpecialWindowDestroy(null);
-						break;
+						window.SpawnShards(null);
 					}
-				}
-				else if (objectReal.attachedToWall)
-				{
-					if (objectReal.objectName == "Crusher")
+					if (lastHitByAgent != null)
 					{
-						Crusher crusher = (Crusher)objectReal;
+						objectReal.lastHitByAgent = lastHitByAgent;
+					}
+					window.SpecialWindowDestroy(null);
+					break;
+				}
+			}
+		}
+		if (this.gc.loadComplete && this.tileArray[num, num2].isNearAttachedObject)
+		{
+			List<ObjectReal> objectRealList2 = this.gc.objectRealList;
+			for (int j = 0; j < objectRealList2.Count; j++)
+			{
+				ObjectReal objectReal2 = objectRealList2[j];
+				if (objectReal2.attachedToWall)
+				{
+					if (objectReal2.objectName == "Crusher")
+					{
+						Crusher crusher = (Crusher)objectReal2;
 						if (Vector2.Distance(crusher.originalPosition, new Vector2(x, y)) < 1.28f)
 						{
 							if (lastHitByAgent != null)
 							{
-								objectReal.lastHitByAgent = lastHitByAgent;
+								objectReal2.lastHitByAgent = lastHitByAgent;
 							}
-							objectReal.DestroyMe();
+							objectReal2.DestroyMe();
 							break;
 						}
 					}
-					else if (Vector2.Distance(objectReal.curPosition, new Vector2(x, y)) < 1.28f)
+					else if (Vector2.Distance(objectReal2.curPosition, new Vector2(x, y)) < 1.28f)
 					{
 						if (lastHitByAgent != null)
 						{
-							objectReal.lastHitByAgent = lastHitByAgent;
+							objectReal2.lastHitByAgent = lastHitByAgent;
 						}
-						objectReal.DestroyMe();
+						objectReal2.DestroyMe();
 						break;
 					}
 				}
@@ -1928,13 +1933,29 @@ public class TileInfo : MonoBehaviour
 		if (this.gc.loadCompleteEarly)
 		{
 			string levelType = string.Empty;
-			if (this.gc.levelTheme == 0)
+			if (wallType == "WallCave" || wallType == "WallGlass" || wallType == "WallHedge")
+			{
+				levelType = string.Empty;
+			}
+			else if (this.gc.levelTheme == 0)
 			{
 				levelType = string.Empty;
 			}
 			else if (this.gc.levelTheme == 1)
 			{
 				levelType = "Industrial";
+			}
+			else if (this.gc.levelTheme == 2)
+			{
+				levelType = "Outdoor";
+			}
+			else if (this.gc.levelTheme == 3)
+			{
+				levelType = "Downtown";
+			}
+			else if (this.gc.levelTheme == 4)
+			{
+				levelType = "Uptown";
 			}
 			InvItem wreckage = new InvItem();
 			wreckage.invItemName = "Wreckage";
@@ -3771,6 +3792,16 @@ public class TileInfo : MonoBehaviour
 	public bool WaterNearby(Vector3 myPos)
 	{
 		return this.gc.levelTheme >= 2 && (this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y + 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y - 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y)).water);
+	}
+
+	public bool WaterNearby2(Vector3 myPos)
+	{
+		return this.gc.levelTheme >= 2 && (this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y + 1.28f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 1.28f, myPos.y + 1.28f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 1.28f, myPos.y + 1.28f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 1.28f, myPos.y)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y - 1.28f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 1.28f, myPos.y - 1.28f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 1.28f, myPos.y - 1.28f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 1.28f, myPos.y)).water);
+	}
+
+	public bool IceNearby(Vector3 myPos)
+	{
+		return this.gc.levelTheme >= 2 && (this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y + 0.64f)).ice || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).ice || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).ice || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y)).ice || this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y - 0.64f)).ice || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).ice || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).ice || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y)).ice);
 	}
 
 	public bool BridgeNearby(Vector3 myPos)

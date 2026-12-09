@@ -47,7 +47,7 @@ public class BulletHitbox : MonoBehaviour
 	{
 		if (!this.myBullet.destroying)
 		{
-			if (other.CompareTag("Wall"))
+			if (other.CompareTag("Wall") && this.myBullet.bulletType != bulletStatus.LeafBlower)
 			{
 				this.CollideWithWall(other);
 			}
@@ -62,7 +62,17 @@ public class BulletHitbox : MonoBehaviour
 	{
 		if (!this.myBullet.destroying)
 		{
-			this.CollideWithWall(other);
+			if (this.myBullet.bulletType == bulletStatus.LeafBlower)
+			{
+				if (!other.CompareTag("Wall"))
+				{
+					this.CollideWithWall(other);
+				}
+			}
+			else
+			{
+				this.CollideWithWall(other);
+			}
 		}
 	}
 

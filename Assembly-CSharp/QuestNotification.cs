@@ -67,6 +67,8 @@ public class QuestNotification : MonoBehaviour
 
 	public bool showingWinMessage;
 
+	public bool showingSoon;
+
 	public GameObject blocker;
 
 	public CanvasGroup canvasGroup;
@@ -158,6 +160,7 @@ public class QuestNotification : MonoBehaviour
 
 	public IEnumerator MissionComplete(InvItem reward1, InvItem reward2, Agent completedAgent, Quest myQuest)
 	{
+		this.showingSoon = true;
 		if (this.gc.multiplayerMode)
 		{
 			yield return null;
@@ -337,11 +340,13 @@ public class QuestNotification : MonoBehaviour
 				this.messageOnScreen = false;
 			}
 		}
+		this.showingSoon = false;
 		yield break;
 	}
 
 	public IEnumerator MissionFailed(string failureReason, Quest myQuest)
 	{
+		this.showingSoon = true;
 		if (this.gc.multiplayerMode)
 		{
 			yield return null;
@@ -432,6 +437,7 @@ public class QuestNotification : MonoBehaviour
 				this.messageOnScreen = false;
 			}
 		}
+		this.showingSoon = false;
 		yield break;
 	}
 
@@ -565,6 +571,7 @@ public class QuestNotification : MonoBehaviour
 
 	public IEnumerator Unlock(string unlockType, string unlockName)
 	{
+		this.showingSoon = true;
 		if (this.gc.multiplayerMode)
 		{
 			yield return null;
@@ -697,6 +704,7 @@ public class QuestNotification : MonoBehaviour
 				this.gc.SetTimeScaleZero();
 			}
 		}
+		this.showingSoon = false;
 		yield break;
 	}
 
@@ -717,6 +725,7 @@ public class QuestNotification : MonoBehaviour
 				if (this.gc.playerAgent.suicided)
 				{
 					this.gc.sessionData.continues = 3;
+					this.gc.saveGame.Invalidate();
 				}
 				else
 				{
@@ -724,6 +733,7 @@ public class QuestNotification : MonoBehaviour
 					if (this.continues <= 0)
 					{
 						this.gc.sessionData.continues = 3;
+						this.gc.saveGame.Invalidate();
 					}
 				}
 			}

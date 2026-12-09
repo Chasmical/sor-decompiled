@@ -35,6 +35,7 @@ public class FireHydrant : ObjectReal
 		base.Networkinteractable = false;
 		this.hazardType = "NoFlee";
 		base.NetworkfireProof = true;
+		this.fireDoesntDamage = true;
 		this.agentsCanMove = true;
 		this.pickUppable = false;
 		this.customShadow = true;

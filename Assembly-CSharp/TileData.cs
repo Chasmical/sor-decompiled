@@ -98,6 +98,8 @@ public class TileData
 
 	public bool isNearDoorGeneral;
 
+	public bool isNearAttachedObject;
+
 	public int isNearWindowS;
 
 	public int posX;
