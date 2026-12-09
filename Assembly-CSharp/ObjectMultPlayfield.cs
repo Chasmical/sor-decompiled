@@ -703,7 +703,6 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		{
 			string particleEffect = this.GetParticleEffect(effectTypeByte);
 			Vector2 vector = particlePosition;
-			Debug.LogError(particleEffect + " - " + particlePosition);
 			if (cameFromClient != NetworkInstanceId.Invalid && particlePosition == Vector2.zero)
 			{
 				GameObject gameObject = ClientScene.FindLocalObject(cameFromClient);

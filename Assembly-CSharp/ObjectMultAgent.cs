@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -171,7 +172,8 @@ public class ObjectMultAgent : ObjectMultExtraVars
 
 	public int _playerColor;
 
-	public int _playerUniqueNum;
+	[SyncVar]
+	public int playerUniqueNum;
 
 	public int _defaultGoalCode;
 
@@ -2530,20 +2532,6 @@ public class ObjectMultAgent : ObjectMultExtraVars
 		}
 	}
 
-	public int playerUniqueNum
-	{
-		get
-		{
-			this._playerUniqueNum = (int)((this.intsPack >> 48) & 255UL);
-			return (int)((this.intsPack >> 48) & 255UL);
-		}
-		set
-		{
-			base.NetworkintsPack = (this.intsPack & 18374967954648334335UL) | (ulong)((ulong)((long)value) << 48);
-			this._playerUniqueNum = value;
-		}
-	}
-
 	public int defaultGoalCode
 	{
 		get
@@ -3076,6 +3064,19 @@ public class ObjectMultAgent : ObjectMultExtraVars
 	{
 	}
 
+	public int NetworkplayerUniqueNum
+	{
+		get
+		{
+			return this.playerUniqueNum;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.playerUniqueNum, 1U);
+		}
+	}
+
 	protected static void InvokeCmdCmdTellServerMyIdentity(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -3174,12 +3175,40 @@ public class ObjectMultAgent : ObjectMultExtraVars
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.playerUniqueNum);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.playerUniqueNum);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1) != 0)
+		{
+			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
+		}
 	}
 }

@@ -1362,7 +1362,7 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list2.Count == 0);
 					}
-					if (list2.Count == 0)
+					if (list2.Count < 3)
 					{
 						do
 						{
@@ -1524,7 +1524,7 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list3.Count == 0);
 					}
-					if (list3.Count == 0)
+					if (list3.Count < 3)
 					{
 						do
 						{
@@ -1720,7 +1720,7 @@ public class ScrollingMenu : MonoBehaviour
 					num2++;
 				}
 				while (num2 < 500 && list5.Count == 0);
-				if (list5.Count == 0)
+				if (list5.Count < 3)
 				{
 					do
 					{
@@ -1760,6 +1760,10 @@ public class ScrollingMenu : MonoBehaviour
 					do
 					{
 						unlock = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+						if (this.gc.sessionData.levelsGained[1] == -12)
+						{
+							Debug.LogError(unlock.unlockName + " - " + list5.Count);
+						}
 						num++;
 					}
 					while ((!this.TraitOK(unlock) || (num < 30 && this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))) && num < 500);
@@ -1963,7 +1967,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.usedCategory3 = text2;
 			}
-			if (unlock.unlockName != "AccuracyTrait" && unlock.unlockName != "SpeedTrait" && unlock.unlockName != "EnduranceTrait" && unlock.unlockName != "StrengthTrait")
+			if (unlock.unlockName != "AccuracyTrait" && unlock.unlockName != "SpeedTrait" && unlock.unlockName != "EnduranceTrait" && unlock.unlockName != "StrengthTrait" && !this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))
 			{
 				this.gc.sessionData.shownTraits[this.agent.isPlayer].Add(unlock.unlockName);
 			}

@@ -1205,7 +1205,7 @@ public class Agent : PlayfieldObject
 		}
 		set
 		{
-			this.objectMultAgent.playerUniqueNum = value;
+			this.objectMultAgent.NetworkplayerUniqueNum = value;
 		}
 	}
 

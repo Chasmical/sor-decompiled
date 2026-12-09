@@ -554,7 +554,7 @@ public class SpawnerMain : MonoBehaviour
 		this.stateIndicatorPrefab.CreatePool(20);
 		this.agentHealthBarPrefab.CreatePool(150);
 		this.soundHelperPrefab.CreatePool(50);
-		this.statusEffectDisplayPiecePrefab.CreatePool(10);
+		this.statusEffectDisplayPiecePrefab.CreatePool(20);
 		this.particleAirParticlesPrefab.CreatePool(10);
 		this.particleBloodExplosionPrefab.CreatePool(10);
 		this.particleBloodExplosionGhostPrefab.CreatePool(5);

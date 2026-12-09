@@ -4637,7 +4637,7 @@ public class AgentInteractions
 					}
 					else
 					{
-						if (item.stackable && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee" && !item.isArmor && !item.isArmorHead)
+						if ((item.stackable || item.stackableContents) && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee" && !item.isArmor && !item.isArmorHead && !item.hasCharges)
 						{
 							interactingAgent.inventory.SubtractFromItemCount(item, 1);
 						}
@@ -4662,7 +4662,7 @@ public class AgentInteractions
 					}
 					else
 					{
-						if (item.stackable && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee" && !item.isArmor && !item.isArmorHead)
+						if ((item.stackable || item.stackableContents) && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee" && !item.isArmor && !item.isArmorHead && !item.hasCharges)
 						{
 							interactingAgent.inventory.SubtractFromItemCount(item, 1);
 						}

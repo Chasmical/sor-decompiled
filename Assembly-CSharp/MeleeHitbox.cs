@@ -471,6 +471,31 @@ public class MeleeHitbox : MonoBehaviour
 					this.myMelee.agent.inventory.equippedSpecialAbility.invItemCount = 5;
 					this.myMelee.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
 				}
+				if (this.gc.serverPlayer)
+				{
+					this.gc.EnforcerAlert(this.myMelee.agent, 0f, Vector2.zero, 0);
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						Agent agent = this.gc.agentList[i];
+						if (Vector2.Distance(agent.tr.position, this.myMelee.agent.tr.position) < agent.LOSRange / this.myMelee.agent.hardToSeeFromDistance && agent != this.myMelee.agent && agent != otherAgent && !agent.zombified && !agent.oma.hidden && (!this.myMelee.agent.aboveTheLaw || !agent.enforcer || otherAgent.enforcer))
+						{
+							string rel = agent.relationships.GetRel(this.myMelee.agent);
+							if (rel == "Neutral" || rel == "Friendly")
+							{
+								if (agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)
+								{
+									agent.sawBiteList.Add(otherAgent);
+									agent.relationships.SetStrikes(this.myMelee.agent, 2);
+								}
+							}
+							else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.myMelee.agent).hasLOS)
+							{
+								agent.sawBiteList.Add(otherAgent);
+								agent.relationships.SetRelHate(this.myMelee.agent, 5);
+							}
+						}
+					}
+				}
 			}
 		}
 		else if (meleeType == "StealingGlove")
@@ -542,9 +567,9 @@ public class MeleeHitbox : MonoBehaviour
 							invItem2.SetupDetails(false);
 							invItem2.invItemCount = num;
 							invItem2.contents.Clear();
-							for (int i = 0; i < invItem.contents.Count; i++)
+							for (int j = 0; j < invItem.contents.Count; j++)
 							{
-								invItem2.contents.Add(invItem.contents[i]);
+								invItem2.contents.Add(invItem.contents[j]);
 							}
 							this.myMelee.agent.inventory.AddItem(invItem2);
 							otherAgent.inventory.SubtractFromItemCount(invItem, num);
@@ -1398,7 +1423,10 @@ public class MeleeHitbox : MonoBehaviour
 					if (!this.myMelee.successfullySleepKilled && !this.myMelee.agent.statusEffects.hasTrait("HitObjectsNoNoise") && (this.gc.serverPlayer || (!this.gc.serverPlayer && this.myMelee.agent.localPlayer)))
 					{
 						this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 1f, null, null, this.myMelee.agent);
-						this.gc.spawnerMain.SpawnNoise(hitObject.transform.position, 1f, null, null, this.myMelee.agent);
+						if (flag6)
+						{
+							this.gc.spawnerMain.SpawnNoise(hitObject.transform.position, 1f, null, null, this.myMelee.agent);
+						}
 					}
 					if (flag6 && this.myMelee.agent != null)
 					{

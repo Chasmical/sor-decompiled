@@ -4486,6 +4486,19 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (flag)
 		{
+			Unlock unlock = this.gc.unlocks.GetUnlock(traitName, "Trait");
+			if (unlock != null && unlock.isUpgrade)
+			{
+				for (int i = 0; i < this.TraitList.Count; i++)
+				{
+					Unlock unlock2 = this.gc.unlocks.GetUnlock(this.TraitList[i].traitName, "Trait");
+					if (unlock2 != null && unlock2.upgrade == traitName)
+					{
+						this.RemoveTrait(unlock2.unlockName);
+						break;
+					}
+				}
+			}
 			Trait trait2 = new Trait();
 			trait2.traitName = traitName;
 			this.TraitList.Add(trait2);
@@ -4523,9 +4536,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Attractive":
 			{
-				for (int i = 0; i < this.gc.agentList.Count; i++)
+				for (int j = 0; j < this.gc.agentList.Count; j++)
 				{
-					Agent agent = this.gc.agentList[i];
+					Agent agent = this.gc.agentList[j];
 					if (agent != this.agent && agent.relationships.GetRel(this.agent) == "Neutral")
 					{
 						if (agent.gender == this.agent.gender)
@@ -4598,9 +4611,9 @@ public class StatusEffects : MonoBehaviour
 						}
 					}
 				}
-				for (int j = 0; j < this.gc.agentList.Count; j++)
+				for (int k = 0; k < this.gc.agentList.Count; k++)
 				{
-					Agent agent2 = this.gc.agentList[j];
+					Agent agent2 = this.gc.agentList[k];
 					if (agent2 != this.agent)
 					{
 						Relationship relationship = this.agent.relationships.GetRelationship(agent2);
@@ -4696,9 +4709,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "GenericAgentsAligned":
 			{
-				for (int k = 0; k < this.gc.agentList.Count; k++)
+				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
-					Agent agent3 = this.gc.agentList[k];
+					Agent agent3 = this.gc.agentList[l];
 					if (agent3 != this.agent && agent3.agentName == "Hobo" && agent3.isPlayer == 0)
 					{
 						agent3.relationships.SetRel(this.agent, "Loyal");
@@ -4708,9 +4721,9 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "MafiaAligned":
 			{
-				for (int l = 0; l < this.gc.agentList.Count; l++)
+				for (int m = 0; m < this.gc.agentList.Count; m++)
 				{
-					Agent agent4 = this.gc.agentList[l];
+					Agent agent4 = this.gc.agentList[m];
 					if (agent4 != this.agent && agent4.agentName == "Mafia" && agent4.isPlayer == 0)
 					{
 						agent4.relationships.SetRel(this.agent, "Aligned");
@@ -4759,9 +4772,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Likeable":
 			{
-				for (int m = 0; m < this.gc.agentList.Count; m++)
+				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
-					Agent agent5 = this.gc.agentList[m];
+					Agent agent5 = this.gc.agentList[n];
 					if (!agent5.inhuman)
 					{
 						if (this.agent.agentName == "Bartender" && this.agent.oma.superSpecialAbility)
@@ -4781,9 +4794,9 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "Likeable2":
 			{
-				for (int n = 0; n < this.gc.agentList.Count; n++)
+				for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 				{
-					Agent agent6 = this.gc.agentList[n];
+					Agent agent6 = this.gc.agentList[num2];
 					if (!agent6.inhuman && agent6 != this.agent && (agent6.relationships.GetRel(this.agent) == "Neutral" || agent6.relationships.GetRel(this.agent) == "Friendly") && (agent6.oma.modProtectsProperty != 1 || agent6.dontLeavePost))
 					{
 						agent6.relationships.SetRel(this.agent, "Loyal");
@@ -4793,9 +4806,9 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "Unlikeable":
 			{
-				for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
+				for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
 				{
-					Agent agent7 = this.gc.agentList[num2];
+					Agent agent7 = this.gc.agentList[num3];
 					if (agent7 != this.agent && agent7.relationships.GetRel(this.agent) == "Neutral" && !agent7.inhuman && !agent7.relationships.QuestInvolvement(agent7) && !agent7.transforming)
 					{
 						agent7.relationships.SetStrikes(this.agent, 2);
@@ -4811,11 +4824,11 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "MapFilled":
 			{
-				for (int num3 = 0; num3 < this.gc.questMarkerList.Count; num3++)
+				for (int num4 = 0; num4 < this.gc.questMarkerList.Count; num4++)
 				{
 					try
 					{
-						this.gc.questMarkerList[num3].playerSeen = true;
+						this.gc.questMarkerList[num4].playerSeen = true;
 					}
 					catch
 					{
@@ -4835,9 +4848,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Naked":
 			{
-				for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
+				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 				{
-					Agent agent8 = this.gc.agentList[num4];
+					Agent agent8 = this.gc.agentList[num5];
 					if ((agent8.agentName == "Shopkeeper" || agent8.agentName == "Bartender" || agent8.agentName == "OfficeDrone" || agent8.agentName == "Clerk") && agent8 != this.agent && agent8.relationships.GetRel(this.agent) == "Neutral" && agent8.ownerID > 0 && !agent8.relationships.QuestInvolvement(agent8) && !agent8.transforming)
 					{
 						agent8.relationships.SetStrikes(this.agent, 2);
@@ -4852,9 +4865,9 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "NiceSmelling":
 			{
-				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 				{
-					Agent agent9 = this.gc.agentList[num5];
+					Agent agent9 = this.gc.agentList[num6];
 					if (agent9 != this.agent && agent9.relationships.GetRel(this.agent) == "Neutral" && !agent9.inhuman && (agent9.oma.modProtectsProperty != 1 || agent9.dontLeavePost))
 					{
 						agent9.relationships.SetRel(this.agent, "Friendly");
@@ -4892,9 +4905,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Suspicious":
 			{
-				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+				for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 				{
-					Agent agent10 = this.gc.agentList[num6];
+					Agent agent10 = this.gc.agentList[num7];
 					if ((agent10.agentName == "Shopkeeper" || agent10.agentName == "Bartender" || agent10.agentName == "OfficeDrone" || agent10.agentName == "Clerk") && agent10 != this.agent && agent10.relationships.GetRel(this.agent) == "Neutral" && agent10.ownerID > 0 && !agent10.relationships.QuestInvolvement(agent10) && !agent10.transforming)
 					{
 						agent10.relationships.SetStrikes(this.agent, 2);
@@ -4906,9 +4919,9 @@ public class StatusEffects : MonoBehaviour
 				this.agent.enforcer = true;
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
+					for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
 					{
-						Agent agent11 = this.gc.agentList[num7];
+						Agent agent11 = this.gc.agentList[num8];
 						if (agent11.agentName == "Cop")
 						{
 							if (agent11 != this.agent && agent11.enforcer && agent11.relationships.GetRelCode(this.agent) != relStatus.Hostile)
@@ -4978,9 +4991,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesCrepes":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
+					for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 					{
-						Agent agent12 = this.gc.agentList[num8];
+						Agent agent12 = this.gc.agentList[num9];
 						if (agent12.agentName == "Gangbanger" && agent12 != this.agent && agent12.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent12.relationships.SetRelHate(this.agent, 5);
@@ -4992,9 +5005,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesBlahds":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+					for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 					{
-						Agent agent13 = this.gc.agentList[num9];
+						Agent agent13 = this.gc.agentList[num10];
 						if (agent13.agentName == "GangbangerB" && agent13 != this.agent && agent13.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent13.relationships.SetRelHate(this.agent, 5);
@@ -5006,9 +5019,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesScientist":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
+					for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
 					{
-						Agent agent14 = this.gc.agentList[num10];
+						Agent agent14 = this.gc.agentList[num11];
 						if (agent14.agentName == "Scientist" && agent14 != this.agent && agent14.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent14.relationships.SetRelHate(this.agent, 5);
@@ -5020,9 +5033,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesGorilla":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
+					for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
 					{
-						Agent agent15 = this.gc.agentList[num11];
+						Agent agent15 = this.gc.agentList[num12];
 						if (agent15.agentName == "Gorilla" && agent15 != this.agent && agent15.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent15.relationships.SetRelHate(this.agent, 5);
@@ -5033,9 +5046,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "DontHitOwnKind":
 			{
-				for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
+				for (int num13 = 0; num13 < this.gc.agentList.Count; num13++)
 				{
-					Agent agent16 = this.gc.agentList[num12];
+					Agent agent16 = this.gc.agentList[num13];
 					if (agent16.agentName == this.agent.agentName && agent16 != this.agent && agent16.relationships.GetRel(this.agent) == "Neutral")
 					{
 						agent16.relationships.SetRel(this.agent, "Friendly");
