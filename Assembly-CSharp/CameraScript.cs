@@ -790,7 +790,17 @@ public class CameraScript : MonoBehaviour
 							myAgent.target.playfieldObject = value;
 							break;
 						}
-						value.objectSprite.SetHighlight("Off", myAgent);
+						if (value.isAgent)
+						{
+							if (!value.playfieldObjectAgent.objectAgent)
+							{
+								value.objectSprite.SetHighlight("Off", myAgent);
+							}
+						}
+						else
+						{
+							value.objectSprite.SetHighlight("Off", myAgent);
+						}
 					}
 				}
 			}

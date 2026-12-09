@@ -2295,10 +2295,10 @@ public class InvInterface : MonoBehaviour
 				if (objectReal.objectSprite != null)
 				{
 					objectReal.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-				}
-				if (this.mainGUI.targetItem.TargetObject(objectReal, string.Empty))
-				{
-					objectReal.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					if (this.mainGUI.targetItem.TargetObject(objectReal, string.Empty))
+					{
+						objectReal.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					}
 				}
 			}
 			for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -2307,10 +2307,10 @@ public class InvInterface : MonoBehaviour
 				if (agent.objectSprite != null)
 				{
 					agent.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-				}
-				if (this.mainGUI.targetItem.TargetObject(agent, string.Empty))
-				{
-					agent.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					if (this.mainGUI.targetItem.TargetObject(agent, string.Empty))
+					{
+						agent.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					}
 				}
 			}
 		}

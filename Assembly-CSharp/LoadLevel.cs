@@ -778,8 +778,8 @@ public class LoadLevel : MonoBehaviour
 				}
 				else
 				{
-					chunk = gameObject3.GetComponent<Chunk>();
 					gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, base.transform.position, base.transform.rotation);
+					chunk = gameObject4.GetComponent<Chunk>();
 				}
 				if (gameObject4.name.Contains("Long") || gameObject4.name.Contains("Huge"))
 				{
