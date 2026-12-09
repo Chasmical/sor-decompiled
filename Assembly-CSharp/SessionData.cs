@@ -131,6 +131,8 @@ public class SessionData : MonoBehaviour
 
 	public List<InvItem>[] invItemList;
 
+	public List<string>[] shownTraits;
+
 	public InvItem[] equippedWeapon;
 
 	public InvItem[] equippedSpecialAbility;
@@ -325,21 +327,26 @@ public class SessionData : MonoBehaviour
 			this.statusEffectList = new List<StatusEffect>[30];
 			this.traitList = new List<Trait>[30];
 			this.invItemList = new List<InvItem>[30];
+			this.shownTraits = new List<string>[30];
+			for (int i = 0; i < 30; i++)
+			{
+				this.shownTraits[i] = new List<string>();
+			}
 			this.equippedWeapon = new InvItem[30];
 			this.equippedSpecialAbility = new InvItem[30];
 			this.equippedArmor = new InvItem[30];
 			this.equippedArmorHead = new InvItem[30];
 			this.defaultArmorHead = new InvItem[30];
 			this.skillLevel = new int[30];
-			for (int i = 0; i < 30; i++)
+			for (int j = 0; j < 30; j++)
 			{
-				this.skillLevel[i] = 1;
+				this.skillLevel[j] = 1;
 			}
 			this.skillPoints = new int[30];
 			this.electionScore = new int[30];
-			for (int j = 0; j < 30; j++)
+			for (int k = 0; k < 30; k++)
 			{
-				this.electionScore[j] = -5;
+				this.electionScore[k] = -5;
 			}
 			this.electionBribedMob = new bool[30];
 			this.setInitialCategories = new bool[30];
@@ -354,7 +361,7 @@ public class SessionData : MonoBehaviour
 			this.bigQuestStatusTheme = new string[30];
 			this.bigQuestCountGame = new int[30];
 			this.bigQuestCountTheme = new int[30];
-			for (int k = 0; k < 30; k++)
+			for (int l = 0; l < 30; l++)
 			{
 			}
 			this.skinColor = new Color32[30];
@@ -376,9 +383,9 @@ public class SessionData : MonoBehaviour
 			this.cantShowHairUnderHeadPiece = new bool[30];
 			this.customCharacterData = new SaveCharacterData[30];
 			this.endStats = new EndStats[30];
-			for (int l = 1; l < 30; l++)
+			for (int m = 1; m < 30; m++)
 			{
-				this.endStats[l] = new EndStats();
+				this.endStats[m] = new EndStats();
 			}
 			this.fourPlayerActive = new bool[4];
 			this.usedChunks = new List<int>();
@@ -848,7 +855,7 @@ public class SessionData : MonoBehaviour
 		myAgent.firstName = this.firstName[playerNum];
 		myAgent.lastName = this.lastName[playerNum];
 		myAgent.health = this.health[playerNum];
-		myAgent.skillPoints.levelsGained = this.levelsGained[playerNum];
+		myAgent.skillPoints.levelsGained = this.levelsGained[myAgent.isPlayer];
 		if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 		{
 			myAgent.healthMax = this.healthMax[playerNum];
@@ -2142,6 +2149,16 @@ public class SessionData : MonoBehaviour
 		if (this.invItemList[i] != null)
 		{
 			this.invItemList[i].Clear();
+		}
+		try
+		{
+			if (this.shownTraits[i] != null)
+			{
+				this.shownTraits[i].Clear();
+			}
+		}
+		catch
+		{
 		}
 		this.equippedWeapon[i] = null;
 		this.equippedSpecialAbility[i] = null;

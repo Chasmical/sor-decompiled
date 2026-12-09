@@ -961,32 +961,56 @@ public class SaveGame : MonoBehaviour
 							}
 						}
 					}
+					try
+					{
+						saveGameData.shownTraits = new List<string>[30];
+						for (int num = 0; num < this.gc.sessionData.shownTraits.Length; num++)
+						{
+							saveGameData.shownTraits[num] = new List<string>();
+							if (this.gc.sessionData.shownTraits[num] != null)
+							{
+								for (int num2 = 0; num2 < this.gc.sessionData.shownTraits[num].Count; num2++)
+								{
+									string text2 = this.gc.sessionData.shownTraits[num][num2];
+									saveGameData.shownTraits[num].Add(text2);
+								}
+							}
+						}
+					}
+					catch
+					{
+						this.gc.sessionData.shownTraits = new List<string>[30];
+						for (int num3 = 0; num3 < 30; num3++)
+						{
+							this.gc.sessionData.shownTraits[num3] = new List<string>();
+						}
+					}
 					saveGameData.equippedWeapon = new InvItemLight[30];
 					saveGameData.equippedSpecialAbility = new InvItemLight[30];
 					saveGameData.equippedArmor = new InvItemLight[30];
 					saveGameData.equippedArmorHead = new InvItemLight[30];
 					saveGameData.defaultArmorHead = new InvItemLight[30];
-					for (int num = 0; num < saveGameData.equippedWeapon.Length; num++)
+					for (int num4 = 0; num4 < saveGameData.equippedWeapon.Length; num4++)
 					{
-						if (this.gc.sessionData.equippedWeapon[num] != null)
+						if (this.gc.sessionData.equippedWeapon[num4] != null)
 						{
-							saveGameData.equippedWeapon[num] = this.GetItemLight(this.gc.sessionData.equippedWeapon[num]);
+							saveGameData.equippedWeapon[num4] = this.GetItemLight(this.gc.sessionData.equippedWeapon[num4]);
 						}
-						if (this.gc.sessionData.equippedSpecialAbility[num] != null)
+						if (this.gc.sessionData.equippedSpecialAbility[num4] != null)
 						{
-							saveGameData.equippedSpecialAbility[num] = this.GetItemLight(this.gc.sessionData.equippedSpecialAbility[num]);
+							saveGameData.equippedSpecialAbility[num4] = this.GetItemLight(this.gc.sessionData.equippedSpecialAbility[num4]);
 						}
-						if (this.gc.sessionData.equippedArmor[num] != null)
+						if (this.gc.sessionData.equippedArmor[num4] != null)
 						{
-							saveGameData.equippedArmor[num] = this.GetItemLight(this.gc.sessionData.equippedArmor[num]);
+							saveGameData.equippedArmor[num4] = this.GetItemLight(this.gc.sessionData.equippedArmor[num4]);
 						}
-						if (this.gc.sessionData.equippedArmorHead[num] != null)
+						if (this.gc.sessionData.equippedArmorHead[num4] != null)
 						{
-							saveGameData.equippedArmorHead[num] = this.GetItemLight(this.gc.sessionData.equippedArmorHead[num]);
+							saveGameData.equippedArmorHead[num4] = this.GetItemLight(this.gc.sessionData.equippedArmorHead[num4]);
 						}
-						if (this.gc.sessionData.defaultArmorHead[num] != null)
+						if (this.gc.sessionData.defaultArmorHead[num4] != null)
 						{
-							saveGameData.defaultArmorHead[num] = this.GetItemLight(this.gc.sessionData.defaultArmorHead[num]);
+							saveGameData.defaultArmorHead[num4] = this.GetItemLight(this.gc.sessionData.defaultArmorHead[num4]);
 						}
 					}
 					saveGameData.skillPoints = this.gc.sessionData.skillPoints;
@@ -1052,14 +1076,14 @@ public class SaveGame : MonoBehaviour
 					saveGameData.bodyColor = new Color32Light[30];
 					saveGameData.legsColor = new Color32Light[30];
 					saveGameData.eyesColor = new Color32Light[30];
-					for (int num2 = 0; num2 < saveGameData.skinColor.Length; num2++)
+					for (int num5 = 0; num5 < saveGameData.skinColor.Length; num5++)
 					{
-						saveGameData.skinColor[num2] = this.GetColor32Light(this.gc.sessionData.skinColor[num2]);
-						saveGameData.hairColor[num2] = this.GetColor32Light(this.gc.sessionData.hairColor[num2]);
-						saveGameData.facialHairColor[num2] = this.GetColor32Light(this.gc.sessionData.facialHairColor[num2]);
-						saveGameData.bodyColor[num2] = this.GetColor32Light(this.gc.sessionData.bodyColor[num2]);
-						saveGameData.legsColor[num2] = this.GetColor32Light(this.gc.sessionData.legsColor[num2]);
-						saveGameData.eyesColor[num2] = this.GetColor32Light(this.gc.sessionData.eyesColor[num2]);
+						saveGameData.skinColor[num5] = this.GetColor32Light(this.gc.sessionData.skinColor[num5]);
+						saveGameData.hairColor[num5] = this.GetColor32Light(this.gc.sessionData.hairColor[num5]);
+						saveGameData.facialHairColor[num5] = this.GetColor32Light(this.gc.sessionData.facialHairColor[num5]);
+						saveGameData.bodyColor[num5] = this.GetColor32Light(this.gc.sessionData.bodyColor[num5]);
+						saveGameData.legsColor[num5] = this.GetColor32Light(this.gc.sessionData.legsColor[num5]);
+						saveGameData.eyesColor[num5] = this.GetColor32Light(this.gc.sessionData.eyesColor[num5]);
 					}
 					saveGameData.skinColorName = this.gc.sessionData.skinColorName;
 					saveGameData.hairColorName = this.gc.sessionData.hairColorName;
@@ -1119,35 +1143,35 @@ public class SaveGame : MonoBehaviour
 					saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
 					saveGameData.levelTheme = this.gc.levelTheme;
 					saveGameData.continues = this.gc.sessionData.continues;
-					string text2 = "SavedGame";
+					string text3 = "SavedGame";
 					if (this.gc.multiplayerMode)
 					{
 						if (this.gc.serverPlayer)
 						{
-							text2 = "SavedGameHost";
+							text3 = "SavedGameHost";
 						}
 						else
 						{
-							text2 = "SavedGameClient";
+							text3 = "SavedGameClient";
 							this.myClientData = saveGameData;
 						}
 					}
 					string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 					if (this.gc.consoleVersion && !this.gc.fakeConsole)
 					{
-						this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text2);
+						this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text3);
 					}
 					else
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
 						FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
-						if (!File.Exists(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text2, ".dat" })))
+						if (!File.Exists(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" })))
 						{
-							File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text2, ".dat" }));
+							File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
 						}
 						binaryFormatter.Serialize(fileStream, saveGameData);
 						fileStream.Close();
-						File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text2, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text2, ".dat" }));
+						File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text3, ".dat" }));
 					}
 				}
 			}
@@ -1408,32 +1432,55 @@ public class SaveGame : MonoBehaviour
 						}
 					}
 				}
+				try
+				{
+					for (int num = 0; num < saveGameData.shownTraits.Length; num++)
+					{
+						this.gc.sessionData.shownTraits[num] = new List<string>();
+						if (saveGameData.shownTraits[num] != null)
+						{
+							for (int num2 = 0; num2 < saveGameData.shownTraits[num].Count; num2++)
+							{
+								string text4 = saveGameData.shownTraits[num][num2];
+								this.gc.sessionData.shownTraits[num].Add(text4);
+							}
+						}
+					}
+				}
+				catch
+				{
+					this.gc.sessionData.shownTraits = new List<string>[30];
+					for (int num3 = 0; num3 < 30; num3++)
+					{
+						this.gc.sessionData.shownTraits[num3] = new List<string>();
+					}
+				}
 				this.gc.sessionData.equippedWeapon = new InvItem[30];
 				this.gc.sessionData.equippedSpecialAbility = new InvItem[30];
 				this.gc.sessionData.equippedArmor = new InvItem[30];
 				this.gc.sessionData.equippedArmorHead = new InvItem[30];
 				this.gc.sessionData.defaultArmorHead = new InvItem[30];
-				for (int num = 0; num < this.gc.sessionData.equippedWeapon.Length; num++)
+				for (int num4 = 0; num4 < this.gc.sessionData.equippedWeapon.Length; num4++)
 				{
-					if (saveGameData.equippedWeapon[num] != null)
+					if (saveGameData.equippedWeapon[num4] != null)
 					{
-						this.gc.sessionData.equippedWeapon[num] = this.GetItem(saveGameData.equippedWeapon[num]);
+						this.gc.sessionData.equippedWeapon[num4] = this.GetItem(saveGameData.equippedWeapon[num4]);
 					}
-					if (saveGameData.equippedSpecialAbility[num] != null)
+					if (saveGameData.equippedSpecialAbility[num4] != null)
 					{
-						this.gc.sessionData.equippedSpecialAbility[num] = this.GetItem(saveGameData.equippedSpecialAbility[num]);
+						this.gc.sessionData.equippedSpecialAbility[num4] = this.GetItem(saveGameData.equippedSpecialAbility[num4]);
 					}
-					if (saveGameData.equippedArmor[num] != null)
+					if (saveGameData.equippedArmor[num4] != null)
 					{
-						this.gc.sessionData.equippedArmor[num] = this.GetItem(saveGameData.equippedArmor[num]);
+						this.gc.sessionData.equippedArmor[num4] = this.GetItem(saveGameData.equippedArmor[num4]);
 					}
-					if (saveGameData.equippedArmorHead[num] != null)
+					if (saveGameData.equippedArmorHead[num4] != null)
 					{
-						this.gc.sessionData.equippedArmorHead[num] = this.GetItem(saveGameData.equippedArmorHead[num]);
+						this.gc.sessionData.equippedArmorHead[num4] = this.GetItem(saveGameData.equippedArmorHead[num4]);
 					}
-					if (saveGameData.defaultArmorHead[num] != null)
+					if (saveGameData.defaultArmorHead[num4] != null)
 					{
-						this.gc.sessionData.defaultArmorHead[num] = this.GetItem(saveGameData.defaultArmorHead[num]);
+						this.gc.sessionData.defaultArmorHead[num4] = this.GetItem(saveGameData.defaultArmorHead[num4]);
 					}
 				}
 				this.gc.sessionData.skillPoints = saveGameData.skillPoints;
@@ -1499,31 +1546,31 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.bodyColor = new Color32[30];
 				this.gc.sessionData.legsColor = new Color32[30];
 				this.gc.sessionData.eyesColor = new Color32[30];
-				for (int num2 = 0; num2 < this.gc.sessionData.skinColor.Length; num2++)
+				for (int num5 = 0; num5 < this.gc.sessionData.skinColor.Length; num5++)
 				{
-					if (saveGameData.skinColor[num2] != null)
+					if (saveGameData.skinColor[num5] != null)
 					{
-						this.gc.sessionData.skinColor[num2] = this.GetColor32(saveGameData.skinColor[num2]);
+						this.gc.sessionData.skinColor[num5] = this.GetColor32(saveGameData.skinColor[num5]);
 					}
-					if (saveGameData.hairColor[num2] != null)
+					if (saveGameData.hairColor[num5] != null)
 					{
-						this.gc.sessionData.hairColor[num2] = this.GetColor32(saveGameData.hairColor[num2]);
+						this.gc.sessionData.hairColor[num5] = this.GetColor32(saveGameData.hairColor[num5]);
 					}
-					if (saveGameData.facialHairColor[num2] != null)
+					if (saveGameData.facialHairColor[num5] != null)
 					{
-						this.gc.sessionData.facialHairColor[num2] = this.GetColor32(saveGameData.facialHairColor[num2]);
+						this.gc.sessionData.facialHairColor[num5] = this.GetColor32(saveGameData.facialHairColor[num5]);
 					}
-					if (saveGameData.bodyColor[num2] != null)
+					if (saveGameData.bodyColor[num5] != null)
 					{
-						this.gc.sessionData.bodyColor[num2] = this.GetColor32(saveGameData.bodyColor[num2]);
+						this.gc.sessionData.bodyColor[num5] = this.GetColor32(saveGameData.bodyColor[num5]);
 					}
-					if (saveGameData.legsColor[num2] != null)
+					if (saveGameData.legsColor[num5] != null)
 					{
-						this.gc.sessionData.legsColor[num2] = this.GetColor32(saveGameData.legsColor[num2]);
+						this.gc.sessionData.legsColor[num5] = this.GetColor32(saveGameData.legsColor[num5]);
 					}
-					if (saveGameData.eyesColor[num2] != null)
+					if (saveGameData.eyesColor[num5] != null)
 					{
-						this.gc.sessionData.eyesColor[num2] = this.GetColor32(saveGameData.eyesColor[num2]);
+						this.gc.sessionData.eyesColor[num5] = this.GetColor32(saveGameData.eyesColor[num5]);
 					}
 				}
 				this.gc.sessionData.skinColorName = saveGameData.skinColorName;
@@ -1563,9 +1610,9 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.randomListTable.Clear();
-					for (int num3 = 0; num3 < saveGameData.randomListTableKeys.Count; num3++)
+					for (int num6 = 0; num6 < saveGameData.randomListTableKeys.Count; num6++)
 					{
-						this.gc.sessionData.randomListTable.Add(saveGameData.randomListTableKeys[num3], saveGameData.randomListTableObjects[num3]);
+						this.gc.sessionData.randomListTable.Add(saveGameData.randomListTableKeys[num6], saveGameData.randomListTableObjects[num6]);
 					}
 				}
 				catch
@@ -1575,9 +1622,9 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.randomListTableStatic.Clear();
-					for (int num4 = 0; num4 < saveGameData.randomListTableStaticKeys.Count; num4++)
+					for (int num7 = 0; num7 < saveGameData.randomListTableStaticKeys.Count; num7++)
 					{
-						this.gc.sessionData.randomListTableStatic.Add(saveGameData.randomListTableStaticKeys[num4], saveGameData.randomListTableStaticObjects[num4]);
+						this.gc.sessionData.randomListTableStatic.Add(saveGameData.randomListTableStaticKeys[num7], saveGameData.randomListTableStaticObjects[num7]);
 					}
 				}
 				catch
@@ -1812,13 +1859,39 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.invItemList[playerColor].Add(item);
 				}
 			}
-			this.gc.sessionData.traitList[playerColor] = new List<Trait>();
-			if (saveGameData.traitList[loadedPlayerColor] != null)
+			try
 			{
-				for (int k = 0; k < saveGameData.traitList[loadedPlayerColor].Count; k++)
+				this.gc.sessionData.traitList[playerColor] = new List<Trait>();
+				if (saveGameData.traitList[loadedPlayerColor] != null)
 				{
-					Trait trait = saveGameData.traitList[loadedPlayerColor][k];
-					this.gc.sessionData.traitList[playerColor].Add(trait);
+					for (int k = 0; k < saveGameData.traitList[loadedPlayerColor].Count; k++)
+					{
+						Trait trait = saveGameData.traitList[loadedPlayerColor][k];
+						this.gc.sessionData.traitList[playerColor].Add(trait);
+					}
+				}
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.shownTraits[1] = new List<string>();
+				if (saveGameData.shownTraits[1] != null)
+				{
+					for (int l = 0; l < saveGameData.shownTraits[1].Count; l++)
+					{
+						string text = saveGameData.shownTraits[1][l];
+						this.gc.sessionData.shownTraits[1].Add(text);
+					}
+				}
+			}
+			catch
+			{
+				this.gc.sessionData.shownTraits = new List<string>[30];
+				for (int m = 0; m < 30; m++)
+				{
+					this.gc.sessionData.shownTraits[m] = new List<string>();
 				}
 			}
 			this.gc.sessionData.equippedWeapon[playerColor] = new InvItem();

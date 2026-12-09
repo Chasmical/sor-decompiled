@@ -7881,9 +7881,9 @@ public class Agent : PlayfieldObject
 				if (this.gc.tileInfo.IsIndoors(vector))
 				{
 					List<ObjectReal> list = new List<ObjectReal>();
-					for (int i = 0; i < this.gc.objectRealList.Count; i++)
+					for (int i = 0; i < this.gc.objectRealListWithDestroyed.Count; i++)
 					{
-						ObjectReal objectReal = this.gc.objectRealList[i];
+						ObjectReal objectReal = this.gc.objectRealListWithDestroyed[i];
 						if (objectReal.objectName == "Door" && objectReal.startingChunk == tileData.chunkID)
 						{
 							list.Add(objectReal);
@@ -7906,7 +7906,10 @@ public class Agent : PlayfieldObject
 								}
 							}
 						}
-						vector = objectReal2.tr.position;
+						if (objectReal2 != null)
+						{
+							vector = objectReal2.tr.position;
+						}
 					}
 				}
 				Vector2 vector2 = this.FindTeleportLocation(vector);
@@ -10786,7 +10789,7 @@ public class Agent : PlayfieldObject
 						if (!flag7)
 						{
 							this.overWall = true;
-							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp))
+							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp) && this.curTileData.wallMaterial != wallMaterialType.Border)
 							{
 								this.timeInWall++;
 								if (Time.timeScale != 0f && (float)this.timeInWall >= 5f * (1f / Time.timeScale) && this.mostRecentLandPosLight2 != Vector3.zero)

@@ -1429,7 +1429,7 @@ public class ScrollingMenu : MonoBehaviour
 							unlock = list2[global::UnityEngine.Random.Range(0, list2.Count)];
 							num++;
 						}
-						while (!this.TraitOK(unlock) && num < 500);
+						while ((!this.TraitOK(unlock) || (num < 30 && this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))) && num < 500);
 						if (num >= 500)
 						{
 							Debug.Log("1: tries >= 500: " + unlock.unlockName);
@@ -1591,7 +1591,7 @@ public class ScrollingMenu : MonoBehaviour
 							unlock = list3[global::UnityEngine.Random.Range(0, list3.Count)];
 							num++;
 						}
-						while (!this.TraitOK(unlock) && num < 500);
+						while ((!this.TraitOK(unlock) || (num < 30 && this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))) && num < 500);
 					}
 					if (num >= 500)
 					{
@@ -1682,7 +1682,7 @@ public class ScrollingMenu : MonoBehaviour
 						unlock = list4[global::UnityEngine.Random.Range(0, list4.Count)];
 						num++;
 					}
-					while (!this.TraitOK(unlock) && num < 500);
+					while ((!this.TraitOK(unlock) || (num < 30 && this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))) && num < 500);
 					if (num >= 500)
 					{
 						Debug.Log("4: tries >= 500: " + unlock.unlockName);
@@ -1762,7 +1762,7 @@ public class ScrollingMenu : MonoBehaviour
 						unlock = list5[global::UnityEngine.Random.Range(0, list5.Count)];
 						num++;
 					}
-					while (!this.TraitOK(unlock) && num < 500);
+					while ((!this.TraitOK(unlock) || (num < 30 && this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))) && num < 500);
 					if (num >= 500)
 					{
 						Debug.Log("5: tries >= 500: " + unlock.unlockName);
@@ -1837,7 +1837,7 @@ public class ScrollingMenu : MonoBehaviour
 						unlock = list5[global::UnityEngine.Random.Range(0, list5.Count)];
 						num++;
 					}
-					while (!this.TraitOK(unlock) && num < 500);
+					while ((!this.TraitOK(unlock) || (num < 30 && this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))) && num < 500);
 					if (num >= 500)
 					{
 						Debug.Log("6: tries >= 500: " + unlock.unlockName);
@@ -1935,7 +1935,7 @@ public class ScrollingMenu : MonoBehaviour
 							unlock = list5[global::UnityEngine.Random.Range(0, list5.Count)];
 							num++;
 						}
-						while (!this.TraitOK(unlock) && num < 500);
+						while ((!this.TraitOK(unlock) || (num < 30 && this.gc.sessionData.shownTraits[this.agent.isPlayer].Contains(unlock.unlockName))) && num < 500);
 						if (num >= 500)
 						{
 							Debug.Log("8: tries >= 500: " + unlock.unlockName);
@@ -1962,6 +1962,10 @@ public class ScrollingMenu : MonoBehaviour
 			if (unlock.categories.Contains(text2))
 			{
 				this.usedCategory3 = text2;
+			}
+			if (unlock.unlockName != "AccuracyTrait" && unlock.unlockName != "SpeedTrait" && unlock.unlockName != "EnduranceTrait" && unlock.unlockName != "StrengthTrait")
+			{
+				this.gc.sessionData.shownTraits[this.agent.isPlayer].Add(unlock.unlockName);
 			}
 		}
 		return unlock;

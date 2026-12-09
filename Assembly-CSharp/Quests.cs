@@ -5006,7 +5006,7 @@ public class Quests : MonoBehaviour
 
 	public bool CanHaveBigQuest(string agentName)
 	{
-		return !this.gc.arcadeMode && !this.gc.demoMode && !this.gc.freeVersion && !(agentName == "Custom") && !this.gc.challenges.Contains("NewCharacterEveryLevel") && !(this.gc.levelType == "HomeBase") && !(this.gc.levelType == "Tutorial");
+		return !this.gc.arcadeMode && !this.gc.demoMode && !this.gc.freeVersion && !(agentName == "Custom") && !this.gc.challenges.Contains("NewCharacterEveryLevel") && !(this.gc.levelType == "HomeBase") && !(this.gc.levelType == "Tutorial") && this.gc.levelTheme != 5;
 	}
 
 	public bool CheckIfBigQuestObject(PlayfieldObject myObject)
@@ -6297,6 +6297,7 @@ public class Quests : MonoBehaviour
 				{
 					agent.bigQuestObjectCountTotalTemp = 100;
 				}
+				array[i] = true;
 				this.bigQuestUpdateTimer[i]++;
 				if (this.bigQuestUpdateTimer[i] >= 10)
 				{
@@ -7527,6 +7528,10 @@ public class Quests : MonoBehaviour
 						{
 							agent31.bigQuestObjectCountTemp++;
 						}
+					}
+					if (agent31.bigQuestObjectCountTotalTemp >= 3)
+					{
+						agent31.bigQuestObjectCountTotalTemp = 3;
 					}
 				}
 				break;

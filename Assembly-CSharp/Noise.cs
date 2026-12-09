@@ -82,6 +82,7 @@ public class Noise : PlayfieldObject
 
 	protected override void Awake()
 	{
+		this.isNoise = true;
 		if (!this.awoken)
 		{
 			this.RealAwake();
@@ -100,7 +101,6 @@ public class Noise : PlayfieldObject
 		this.movement = base.GetComponent<Movement>();
 		this.standardInitialPause = 0.2f;
 		this.playfieldObjectNoise = this;
-		this.isNoise = true;
 		this.TempAwake();
 	}
 

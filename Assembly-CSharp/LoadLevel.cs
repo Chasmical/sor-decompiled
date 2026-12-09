@@ -10545,6 +10545,12 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.SaveLoadoutChanges();
+		if (this.gc.mustDoSceneChange)
+		{
+			this.gc.dialogueBox.gameObject.SetActive(false);
+			this.gc.mainGUI.transform.Find("IntroText").gameObject.SetActive(false);
+			this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(false);
+		}
 		this.gc.sessionDataBig.curLevel = myLevel;
 		Debug.Log("CURLEVEL_11: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = myLevel;
@@ -10962,6 +10968,10 @@ public class LoadLevel : MonoBehaviour
 		this.quittingToMainMenu = true;
 		this.switchLevelMessage = "LoadingMainMenu";
 		this.gc.proTip.SetActualText();
+		this.gc.dialogueBox.gameObject.SetActive(false);
+		this.gc.proTip.protipEscText.gameObject.SetActive(false);
+		this.gc.proTip.protipEscTextJ.gameObject.SetActive(false);
+		this.gc.proTip.protipEscImage.gameObject.SetActive(false);
 		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial" && this.gc.loadComplete && !this.gc.gettingInvitedToGame)
 		{
 			try

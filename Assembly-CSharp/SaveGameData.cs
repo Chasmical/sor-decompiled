@@ -124,6 +124,8 @@ public class SaveGameData
 
 	public List<InvItemLight>[] invItemList;
 
+	public List<string>[] shownTraits;
+
 	public InvItemLight[] equippedWeapon;
 
 	public InvItemLight[] equippedSpecialAbility;

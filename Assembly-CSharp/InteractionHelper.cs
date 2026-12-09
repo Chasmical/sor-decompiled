@@ -159,7 +159,6 @@ public class InteractionHelper : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("InteractionHelper Error 1");
 						}
 						try
 						{

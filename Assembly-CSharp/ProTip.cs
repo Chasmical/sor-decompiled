@@ -237,6 +237,12 @@ public class ProTip : MonoBehaviour
 			}
 			else
 			{
+				if (this.gc.mustDoSceneChange)
+				{
+					this.gc.dialogueBox.gameObject.SetActive(false);
+					this.gc.mainGUI.transform.Find("IntroText").gameObject.SetActive(false);
+					this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(false);
+				}
 				SceneManager.LoadSceneAsync("MainGame");
 			}
 		}

@@ -320,6 +320,10 @@ public class Item : PlayfieldObject
 		this.itemHitboxCollider = base.transform.GetChild(0).GetComponent<CircleCollider2D>();
 		this.myCollider2D = base.GetComponent<Collider2D>();
 		this.depthMask = base.transform.GetChild(0).transform.Find("DepthMask").gameObject;
+		if (base.CompareTag("Item"))
+		{
+			this.isRealItem = true;
+		}
 		if (this.isRealItem)
 		{
 			this.itemHelperTr = this.tr.Find("ItemHelper").transform;

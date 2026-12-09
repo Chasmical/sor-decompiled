@@ -973,7 +973,7 @@ public class BrainUpdate : MonoBehaviour
 							{
 								flag = objectReal.destroyed;
 							}
-							if (!objectReal.collidersDontDisappear && !flag && !objectReal.isQuestObject && !objectReal.isBigQuestObject)
+							if (!objectReal.collidersDontDisappear && !flag && !objectReal.isQuestObject)
 							{
 								if (this.ContainsNearbyChunksObjects(objectReal) || this.chunkStatic || !this.levelTypeNormal)
 								{
@@ -1052,7 +1052,7 @@ public class BrainUpdate : MonoBehaviour
 									objectReal.activeObject = false;
 								}
 							}
-							else if (objectReal.collidersDontDisappear && !objectReal.isQuestObject && !objectReal.isBigQuestObject)
+							else if (objectReal.collidersDontDisappear && !objectReal.isQuestObject)
 							{
 								if (!flag)
 								{
@@ -1108,7 +1108,7 @@ public class BrainUpdate : MonoBehaviour
 									objectReal.activeObject = false;
 								}
 							}
-							else if (!flag && (objectReal.isQuestObject || objectReal.isBigQuestObject) && (!objectReal.activeObject || !objectReal.setInitialActiveness))
+							else if (!flag && objectReal.isQuestObject && (!objectReal.activeObject || !objectReal.setInitialActiveness))
 							{
 								this.gc.objectRealListActive.Add(objectReal);
 								objectReal.setInitialActiveness = true;

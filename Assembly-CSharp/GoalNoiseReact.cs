@@ -181,7 +181,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag6 && ((this.noise.volume == 3f && !flag2 && !flag8) || flag7) && this.agent.modVigilant != 1 && this.agent.job == string.Empty && this.agent.prisoner == 0 && (!this.agent.dontLeavePost || flag9) && !flag4 && !flag3 && !flag5 && !tileData3.arenaFloor)
+			if (!flag6 && ((this.noise.volume == 3f && !flag2 && !flag8 && this.gc.levelFeeling != "Lockdown") || flag7) && this.agent.modVigilant != 1 && this.agent.job == string.Empty && this.agent.prisoner == 0 && (!this.agent.dontLeavePost || flag9) && !flag4 && !flag3 && !flag5 && !tileData3.arenaFloor)
 			{
 				flag10 = true;
 				GoalCurious goalCurious3 = new GoalCurious();
