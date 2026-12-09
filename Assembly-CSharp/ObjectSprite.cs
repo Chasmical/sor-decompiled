@@ -1176,7 +1176,6 @@ public class ObjectSprite : MonoBehaviour
 						this.mySpriteColor = spriteColor.Flash;
 					}
 				}
-				this.curShader[agentNum] = "Normal";
 				this.player1Highlight = true;
 				this.player2Highlight = true;
 				this.player3Highlight = true;

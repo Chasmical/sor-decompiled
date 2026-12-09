@@ -432,7 +432,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void Update()
 	{
-		if (this.reallyStarted && this.gc.mainGUI.openedQuestSheet)
+		if (this.reallyStarted && (this.gc.mainGUI.openedQuestSheet || !this.minimapBig))
 		{
 			if (!this.simpleMarker)
 			{

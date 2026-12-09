@@ -2912,6 +2912,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.NetworksomeoneInteracting = false;
 		if (this.interactingAgent != null)
 		{
+			this.interactingAgent.StartCoroutine(this.interactingAgent.interactionHelper.RefreshMe());
 			if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && !dontSend)
 			{
 				Debug.Log("CmdStopInteract " + this);

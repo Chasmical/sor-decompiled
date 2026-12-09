@@ -36,7 +36,7 @@ public class GameController : MonoBehaviour
 
 	public bool consoleVersion;
 
-	public bool consoleTesting;
+	public bool switchVersion;
 
 	public bool demoMode;
 
@@ -76,18 +76,6 @@ public class GameController : MonoBehaviour
 
 	public string seedString;
 
-	public float musicVolume;
-
-	public float SFXVolume;
-
-	public bool musicOn;
-
-	public bool SFXOn;
-
-	public bool scaledDown;
-
-	public bool allChunks;
-
 	public string lightingType = "Full";
 
 	public int levelShape;
@@ -101,6 +89,18 @@ public class GameController : MonoBehaviour
 	public bool level5Ready;
 
 	public int __________________;
+
+	public float musicVolume;
+
+	public float SFXVolume;
+
+	public bool musicOn;
+
+	public bool SFXOn;
+
+	public bool scaledDown;
+
+	public bool allChunks;
 
 	public bool activePooling;
 

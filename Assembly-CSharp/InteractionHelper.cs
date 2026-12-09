@@ -481,7 +481,7 @@ public class InteractionHelper : MonoBehaviour
 		}
 	}
 
-	private IEnumerator RefreshMe()
+	public IEnumerator RefreshMe()
 	{
 		this.doRefresh = true;
 		yield return null;
