@@ -47,6 +47,7 @@ public class KillerPlant : ObjectReal
 		this.needsObjectCollideStay = true;
 		this.extraSprites.Add(this.objectSprite);
 		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
+		this.gc.extraObjectSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		base.InvokeRepeating("PlantUpdate", 0.01f, 0.1f);
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 	}

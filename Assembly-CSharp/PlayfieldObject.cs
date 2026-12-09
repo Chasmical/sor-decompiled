@@ -1560,6 +1560,16 @@ public class PlayfieldObject : NetworkBehaviour
 			yield return null;
 		}
 		this.gc.objectRealList.Remove((ObjectReal)this);
+		if (this.playfieldObjectReal.extraSprites.Count > 0)
+		{
+			for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
+			{
+				if (this.playfieldObjectReal.extraSprites[i] != this.playfieldObjectReal.objectSprite)
+				{
+					this.gc.extraObjectSprites.Remove(this.playfieldObjectReal.extraSprites[i]);
+				}
+			}
+		}
 		yield break;
 	}
 
@@ -1872,6 +1882,16 @@ public class PlayfieldObject : NetworkBehaviour
 			ObjectReal component = base.GetComponent<ObjectReal>();
 			this.gc.objectRealDic.Remove(component.objectRealID);
 			this.gc.objectRealList.Remove(component);
+			if (this.playfieldObjectReal.extraSprites.Count > 0)
+			{
+				for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
+				{
+					if (this.playfieldObjectReal.extraSprites[i] != this.playfieldObjectReal.objectSprite)
+					{
+						this.gc.extraObjectSprites.Remove(this.playfieldObjectReal.extraSprites[i]);
+					}
+				}
+			}
 			if (this.spr != null && this.spr.CurrentSprite.name == "Clear" && !component.questChest && !component.destroyableForQuest && !component.importantToClient)
 			{
 				this.gc.objectRealListWithDestroyed.Remove(component);
@@ -1924,9 +1944,9 @@ public class PlayfieldObject : NetworkBehaviour
 				this.gc.minimap.SetPlayerMarkerInactive(component3.playerColor);
 				this.gc.minimapBig.SetPlayerMarkerInactive(component3.playerColor);
 				this.DestroyAgentExtras();
-				for (int i = 0; i < this.gc.agentList.Count; i++)
+				for (int j = 0; j < this.gc.agentList.Count; j++)
 				{
-					Agent agent = this.gc.agentList[i];
+					Agent agent = this.gc.agentList[j];
 					if (agent != component3)
 					{
 						foreach (Relationship relationship in agent.relationships.RelList)

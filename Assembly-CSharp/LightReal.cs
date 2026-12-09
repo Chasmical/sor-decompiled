@@ -73,7 +73,11 @@ public class LightReal : MonoBehaviour
 		{
 			this.fancyLight.Color = this.lightReal2Color;
 		}
-		if (this.lightSize != -1)
+		if (this.lightSize == 2 && this.gc.lightingType == "Med")
+		{
+			this.tr.localScale = new Vector3(9f, 9f, 1f);
+		}
+		else if (this.lightSize != -1)
 		{
 			this.tr.localScale = new Vector3((float)(this.lightSize * 6), (float)(this.lightSize * 6), 1f);
 		}

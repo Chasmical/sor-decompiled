@@ -274,6 +274,8 @@ public class GameController : MonoBehaviour
 
 	public List<ObjectReal> chestList = new List<ObjectReal>();
 
+	public List<ObjectSprite> extraObjectSprites = new List<ObjectSprite>();
+
 	public Dictionary<int, Spawner> spawnerDic = new Dictionary<int, Spawner>();
 
 	public Dictionary<int, GameObject> floorPenaltiesDic = new Dictionary<int, GameObject>();
@@ -1453,7 +1455,7 @@ public class GameController : MonoBehaviour
 				}
 			}
 		}
-		if (this.lightingType == "Full")
+		if (this.lightingType == "Full" || this.lightingType == "Med")
 		{
 			RenderSettings.ambientLight = new Color32(58, 58, 58, byte.MaxValue);
 		}

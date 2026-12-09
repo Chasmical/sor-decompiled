@@ -3081,27 +3081,13 @@ public class SpawnerMain : MonoBehaviour
 					this.litObjectShaderMaterial.shader = this.gc.litShader;
 					this.setObjectLightingMaterials = true;
 				}
-				if (this.gc.lightingType == "Full")
+				if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 				{
 					if (!objectReal.noLight)
 					{
 						objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
 						objectReal.defaultShader = this.gc.litShader;
 						base.StartCoroutine(this.SetLightingLater(objectReal));
-					}
-					else
-					{
-						objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
-						objectReal.defaultShader = this.gc.litShader;
-					}
-				}
-				else if (this.gc.lightingType == "Med")
-				{
-					if (!objectReal.noLight)
-					{
-						objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
-						objectReal.defaultShader = this.gc.normalShader;
-						this.SpawnLightReal(objectReal.transform.position, objectReal, 1);
 					}
 					else
 					{
@@ -3130,27 +3116,12 @@ public class SpawnerMain : MonoBehaviour
 				this.litItemShaderMaterial.shader = this.gc.litShader;
 				this.setItemLightingMaterials = true;
 			}
-			if (this.gc.lightingType == "Full")
+			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 			{
 				myObject.spr.color = this.gc.normalColor;
 				if (item.invItem.itemType != "NonItem")
 				{
 					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
-					this.SpawnLightTemp(myObject.transform.position, myObject, "Item");
-					myObject.defaultShader = this.gc.normalShader;
-				}
-				else
-				{
-					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
-					myObject.defaultShader = this.gc.litShader;
-				}
-			}
-			else if (this.gc.lightingType == "Med")
-			{
-				myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
-				myObject.spr.color = this.gc.normalColor;
-				if (item.invItem.itemType != "NonItem")
-				{
 					this.SpawnLightTemp(myObject.transform.position, myObject, "Item");
 					myObject.defaultShader = this.gc.normalShader;
 				}
@@ -3171,7 +3142,7 @@ public class SpawnerMain : MonoBehaviour
 			Agent agent = (Agent)myObject;
 			if (!agent.objectAgent)
 			{
-				if (this.gc.lightingType == "Full")
+				if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 				{
 					myObject.defaultShader = this.gc.litShader;
 					LightReal lightReal = this.SpawnLightReal(myObject.transform.position, myObject, 0);
@@ -3184,15 +3155,6 @@ public class SpawnerMain : MonoBehaviour
 					if (agent.invisible || agent.rogueVisionInvisible)
 					{
 						lightReal.gameObject.SetActive(false);
-					}
-				}
-				else if (this.gc.lightingType == "Med")
-				{
-					myObject.defaultShader = this.gc.normalShader;
-					LightReal lightReal2 = this.SpawnLightReal(myObject.transform.position, myObject, 0);
-					if (agent.isPlayer > 0)
-					{
-						lightReal2.transform.position = new Vector3(lightReal2.transform.position.x, lightReal2.transform.position.y, lightReal2.transform.position.z - 0.5f);
 					}
 				}
 				else

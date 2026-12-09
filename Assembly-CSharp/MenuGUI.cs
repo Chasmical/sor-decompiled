@@ -6442,6 +6442,10 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.lightingType == "Full")
 		{
+			this.lightingType = "Med";
+		}
+		else if (this.lightingType == "Med")
+		{
 			this.lightingType = "None";
 		}
 		else if (this.lightingType == "None")
@@ -6458,9 +6462,13 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.lightingType = "None";
 		}
-		else if (this.lightingType == "None")
+		else if (this.lightingType == "Med")
 		{
 			this.lightingType = "Full";
+		}
+		else if (this.lightingType == "None")
+		{
+			this.lightingType = "Med";
 		}
 		this.SetLightingTypeText();
 	}

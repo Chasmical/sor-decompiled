@@ -1165,7 +1165,7 @@ public class ObjectReal : PlayfieldObject
 			return;
 		}
 		this.objectSprite.meshRenderer.material = this.gc.spawnerMain.objectRealsMaterial;
-		if (this.gc.lightingType == "Full")
+		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 		{
 			this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
 			this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.litShader;

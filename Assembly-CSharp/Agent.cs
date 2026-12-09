@@ -382,6 +382,8 @@ public class Agent : PlayfieldObject
 
 	public bool wasPossessed;
 
+	public bool wasPossessed2;
+
 	public bool possessingAndDestroying;
 
 	public bool inhuman;
@@ -1248,7 +1250,7 @@ public class Agent : PlayfieldObject
 		this.playerIdentifierTr = this.playerIdentifier.transform;
 		this.rotationThreshold = 1f;
 		this.lerpRateRot = 15f;
-		if (this.gc.lightingType == "Full")
+		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 		{
 			this.hasLight = true;
 		}
@@ -5662,7 +5664,7 @@ public class Agent : PlayfieldObject
 			this.onCamera = true;
 			return true;
 		}
-		if ((!this.brain.active && !this.dead && !this.frozen) || this.objectAgent)
+		if ((!this.brain.active && !this.dead && !this.frozen && !this.wasPossessed2) || this.objectAgent)
 		{
 			this.onCamera = false;
 			return false;

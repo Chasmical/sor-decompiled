@@ -263,14 +263,10 @@ public class CameraScript : MonoBehaviour
 
 	public void SetLighting()
 	{
-		if (this.gc.lightingType == "Full")
+		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 		{
 			this.lightingSystem.enabled = true;
 			this.lightingSystem.LoopAmbientLight(1);
-		}
-		else if (this.gc.lightingType == "Med")
-		{
-			this.lightingSystem.enabled = false;
 		}
 		else
 		{

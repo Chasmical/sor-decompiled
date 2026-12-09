@@ -224,6 +224,13 @@ public class Updater : MonoBehaviour
 				objectReal.objectSprite.LateUpdateObjectSprite();
 			}
 		}
+		for (int j = 0; j < this.gc.extraObjectSprites.Count; j++)
+		{
+			if (this.gc.extraObjectSprites[j].objectReal.onCamera)
+			{
+				this.gc.extraObjectSprites[j].LateUpdateObjectSprite();
+			}
+		}
 	}
 
 	public void LateUpdateItems()

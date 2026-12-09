@@ -7,6 +7,10 @@ namespace Light2D
 	[RequireComponent(typeof(Camera))]
 	public class LightingSystem : MonoBehaviour
 	{
+		private GameController gc;
+
+		private bool mediumLighting;
+
 		public float LightPixelSize = 0.05f;
 
 		public float LightCameraSizeAdd = 3f;
@@ -74,6 +78,8 @@ namespace Light2D
 		private static LightingSystem _instance;
 
 		private tk2dCamera _tk2dCamera;
+
+		private bool setMediumLighting;
 
 		private float LightPixelsPerUnityMeter
 		{
@@ -165,7 +171,10 @@ namespace Light2D
 		{
 			this.Update2DTK();
 			this.UpdateCamera();
-			this.RenderObstacles();
+			if (!this.mediumLighting)
+			{
+				this.RenderObstacles();
+			}
 			this.SetupShaders();
 			this.RenderLightSources();
 			this.RenderAmbientLight();
@@ -197,6 +206,15 @@ namespace Light2D
 
 		private void RenderObstacles()
 		{
+			if (!this.setMediumLighting)
+			{
+				this.gc = GameController.gameController;
+				if (this.gc.lightingType == "Med")
+				{
+					this.mediumLighting = true;
+				}
+				this.setMediumLighting = true;
+			}
 			this.LightCamera.enabled = false;
 			this.LightCamera.targetTexture = this._obstaclesTexture;
 			this.LightCamera.cullingMask = 1 << this.LightObstaclesLayer;

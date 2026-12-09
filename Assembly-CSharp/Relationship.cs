@@ -6,6 +6,8 @@ public class Relationship
 {
 	public Agent agent;
 
+	public Agent thisAgent;
+
 	public string relType;
 
 	public string initialRelType;
@@ -113,8 +115,12 @@ public class Relationship
 		case "Annoyed":
 			this.relTypeCode = relStatus.Annoyed;
 			break;
-		case "Hostile":
+		case "Hateful":
 			this.relTypeCode = relStatus.Hostile;
+			if (!this.thisAgent.relationships.hateList.Contains(this.agent))
+			{
+				this.thisAgent.relationships.hateList.Add(this.agent);
+			}
 			break;
 		case "Submissive":
 			this.relTypeCode = relStatus.Submissive;
@@ -143,8 +149,12 @@ public class Relationship
 		case "Annoyed":
 			this.initialRelTypeCode = relStatus.Annoyed;
 			break;
-		case "Hostile":
+		case "Hateful":
 			this.initialRelTypeCode = relStatus.Hostile;
+			if (!this.thisAgent.relationships.hateList.Contains(this.agent))
+			{
+				this.thisAgent.relationships.hateList.Add(this.agent);
+			}
 			break;
 		case "Submissive":
 			this.initialRelTypeCode = relStatus.Submissive;

@@ -1652,7 +1652,7 @@ public class LoadLevel : MonoBehaviour
 									water.SpreadPoisonWait(this.gc.playerAgent.statusEffects.ChooseRandomStatusEffectLake());
 								}
 							}
-							if (this.gc.lightingType == "Full")
+							if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 							{
 								LightReal lightReal = this.gc.spawnerMain.SpawnLightReal(vector2, null, 2);
 								lightReal.name = "LakeLight";

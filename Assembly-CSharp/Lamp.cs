@@ -21,7 +21,7 @@ public class Lamp : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.lightingType == "Full")
+		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 		{
 			LightTemp lightTemp = this.gc.spawnerMain.SpawnLightTemp(base.transform.position, this, "Lamp");
 			lightTemp.transform.position = new Vector3(lightTemp.transform.position.x, lightTemp.transform.position.y + 0.24f, lightTemp.transform.position.z);

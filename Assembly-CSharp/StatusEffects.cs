@@ -5876,6 +5876,12 @@ public class StatusEffects : MonoBehaviour
 		if (agent != null)
 		{
 			agent.statusEffects.AddStatusEffect("Dizzy");
+			agent.agentHitboxScript.mustRefresh = true;
+			agent.SetImageAngle();
+			agent.AgentLateUpdate();
+			agent.melee.MeleeLateUpdate();
+			agent.gun.GunLateUpdate();
+			agent.objectSprite.MouseExitAgent();
 		}
 		for (int j = 0; j < this.gc.agentList.Count; j++)
 		{
