@@ -452,7 +452,7 @@ public class MenuGUI : MonoBehaviour
 
 	public List<string> resolutionList = new List<string>();
 
-	public bool fullScreen;
+	public FullScreenMode fullScreen;
 
 	public int musicVol = 100;
 
@@ -4349,7 +4349,7 @@ public class MenuGUI : MonoBehaviour
 		this.SetVSyncText();
 		this.SetSoftwareCursorText();
 		this.SetMonitorNumText();
-		this.fullScreen = this.gc.sessionDataBig.fullScreen;
+		this.fullScreen = this.gc.sessionDataBig.fullScreenMode;
 		this.SetFullScreenText();
 		this.resolutions = Screen.resolutions;
 		int num = 0;
@@ -4372,9 +4372,9 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.saveLoad.SaveSettings();
 			this.gc.saveLoad.SaveTechSettings();
-			if (this.resNum != this.gc.sessionDataBig.resNum || this.fullScreen != this.gc.sessionDataBig.fullScreen)
+			if (this.resNum != this.gc.sessionDataBig.resNum || this.fullScreen != this.gc.sessionDataBig.fullScreenMode)
 			{
-				this.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
+				this.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreenMode);
 			}
 		}
 		this.settingsGraphics.SetActive(false);
@@ -4430,7 +4430,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.mouseCursorSet.SetupCursors();
 	}
 
-	public void SetResolution(int width, int height, bool fullScreen)
+	public void SetResolution(int width, int height, FullScreenMode fullScreen)
 	{
 		Screen.SetResolution(width, height, fullScreen);
 		if (!this.gc.debugMode)
@@ -5401,7 +5401,7 @@ public class MenuGUI : MonoBehaviour
 			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = "";
 			if (!this.dontRevertResolution)
 			{
-				this.SetResolution(1024, 768, false);
+				this.SetResolution(1024, 768, FullScreenMode.Windowed);
 			}
 			this.dontRevertResolution = false;
 			this.curSelected = this.firstGraphicsSelect.transform.Find("DoneButtonGraphics").GetComponent<Selectable>();
@@ -5693,10 +5693,9 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenFirstControllerSelect()
 	{
-		Debug.LogError("OPIE");
 		if (this.gc.linuxVersion)
 		{
-			this.SetResolution(1024, 768, false);
+			this.SetResolution(1024, 768, FullScreenMode.Windowed);
 		}
 		this.firstControllerSelect.gameObject.SetActive(true);
 		this.firstControllerSelect.transform.Find("KeyboardButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Keyboard", "Interface");
@@ -5760,7 +5759,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.curSelected = this.firstGraphicsSelect.transform.Find("ControlBindingsButton").GetComponent<Selectable>();
 		this.SetMonitorNumText();
-		this.fullScreen = this.gc.sessionDataBig.fullScreen;
+		this.fullScreen = this.gc.sessionDataBig.fullScreenMode;
 		this.SetFullScreenText();
 		this.resolutions = Screen.resolutions;
 		int num = 0;
@@ -5782,7 +5781,7 @@ public class MenuGUI : MonoBehaviour
 	public void CloseFirstGraphicsSelect()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		this.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
+		this.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreenMode);
 		this.yesNoType = "ResolutionRevert";
 		this.OpenYesNoScreen();
 		this.resolutionRevertCountdownCoroutine = base.StartCoroutine(this.ResolutionRevertCountdown());
@@ -10451,7 +10450,7 @@ public class MenuGUI : MonoBehaviour
 			Display display = Display.displays[this.gc.sessionDataBig.monitorNum];
 			int systemWidth = display.systemWidth;
 			int systemHeight = display.systemHeight;
-			this.SetResolution(800, 600, Screen.fullScreen);
+			this.SetResolution(800, 600, FullScreenMode.ExclusiveFullScreen);
 			base.StartCoroutine(this.SwitchMonitor(systemWidth, systemHeight));
 		}
 		this.SetMonitorNumText();
@@ -10473,7 +10472,7 @@ public class MenuGUI : MonoBehaviour
 			Display display = Display.displays[this.gc.sessionDataBig.monitorNum];
 			int systemWidth = display.systemWidth;
 			int systemHeight = display.systemHeight;
-			this.SetResolution(800, 600, Screen.fullScreen);
+			this.SetResolution(800, 600, FullScreenMode.ExclusiveFullScreen);
 			base.StartCoroutine(this.SwitchMonitor(systemWidth, systemHeight));
 		}
 		this.SetMonitorNumText();
@@ -10482,7 +10481,7 @@ public class MenuGUI : MonoBehaviour
 	private IEnumerator SwitchMonitor(int resWidth, int resHeight)
 	{
 		yield return null;
-		this.SetResolution(resWidth, resHeight, Screen.fullScreen);
+		this.SetResolution(resWidth, resHeight, FullScreenMode.ExclusiveFullScreen);
 		yield break;
 	}
 

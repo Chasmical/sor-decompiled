@@ -2345,7 +2345,7 @@ public class GameController : MonoBehaviour
 			Debug.Log("WaitForRealStart");
 			if (this.multiplayerMode && this.debugMode)
 			{
-				this.menuGUI.SetResolution(640, 480, false);
+				this.menuGUI.SetResolution(640, 480, FullScreenMode.Windowed);
 			}
 			yield return new WaitForSeconds(0.1f);
 			Debug.Log("WaitForRealStart 2");
