@@ -381,20 +381,24 @@ public class BrainUpdate : MonoBehaviour
 		}
 		if (this.brain.active)
 		{
-			if (this.agent.statusEffects.hasTrait("Loud") && this.agent.rb.velocity.magnitude > 2f && this.gc.serverPlayer)
+			if (this.agent.statusEffects.hasTrait("Loud") && !this.agent.ghost && this.agent.rb.velocity.magnitude > 2f && this.gc.serverPlayer)
 			{
 				this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 0.5f, this.agent, "Normal", this.agent);
 			}
 			if (this.gc.serverPlayer && this.agent.objectMultExtra.hidden && this.agent.isPlayer == 0)
 			{
-				for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 				{
-					Agent agent3 = this.gc.playerAgentList[num5];
-					if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < 3f && this.agent.movement.HasLOSObject360(agent3))
+					Agent agent3 = this.gc.agentList[num5];
+					if (agent3.brain.active && this.agent != agent3 && !agent3.dead && !agent3.ghost && this.agent.prisoner == agent3.prisoner)
 					{
-						this.agent.statusEffects.BecomeNotHidden();
-						this.agent.relationships.AddRelHate(agent3, 5);
-						this.agent.movement.RotateToObject(agent3);
+						Relationship relationship = this.agent.relationships.RelDic[agent3.UID];
+						if (relationship.relType == "Hateful" && Vector2.Distance(agent3.tr.position, this.agent.tr.position) < 3f && this.agent.movement.HasLOSObject360(agent3))
+						{
+							this.agent.statusEffects.BecomeNotHidden();
+							this.agent.relationships.AddRelHate(agent3, 5);
+							this.agent.movement.RotateToObject(agent3);
+						}
 					}
 				}
 			}

@@ -1756,14 +1756,31 @@ public class CharacterSelect : MonoBehaviour
 				this.blocker2.SetActive(true);
 			}
 			int num = this.curSelectedNum[playerNum];
-			this.gc.sessionDataBig.hairType[playerNum + 1] = this.hairType[playerNum, num];
-			this.gc.sessionDataBig.hairColor[playerNum + 1] = this.hairColor[playerNum, num];
-			this.gc.sessionDataBig.facialHairColor[playerNum + 1] = this.facialHairColor[playerNum, num];
-			this.gc.sessionDataBig.facialHairType[playerNum + 1] = this.facialHairType[playerNum, num];
-			this.gc.sessionDataBig.skinColor[playerNum + 1] = this.skinColor[playerNum, num];
-			this.gc.sessionDataBig.hairColor32[playerNum + 1] = this.hairColor32[playerNum, num];
-			this.gc.sessionDataBig.facialHairColor32[playerNum + 1] = this.facialHairColor32[playerNum, num];
-			this.gc.sessionDataBig.skinColor32[playerNum + 1] = this.skinColor32[playerNum, num];
+			Agent agent = this.gc.playerAgent;
+			if (playerNum == 1)
+			{
+				agent = this.gc.playerAgent2;
+			}
+			else if (playerNum == 2)
+			{
+				agent = this.gc.playerAgent3;
+			}
+			else if (playerNum == 3)
+			{
+				agent = this.gc.playerAgent4;
+			}
+			this.gc.loadLevel.nextHairType[playerNum + 1] = this.hairType[playerNum, num];
+			this.gc.loadLevel.nextHairColor[playerNum + 1] = this.hairColor[playerNum, num];
+			this.gc.loadLevel.nextFacialHairColor[playerNum + 1] = this.facialHairColor[playerNum, num];
+			this.gc.loadLevel.nextFacialHairType[playerNum + 1] = this.facialHairType[playerNum, num];
+			this.gc.loadLevel.nextSkinColor[playerNum + 1] = this.skinColor[playerNum, num];
+			this.gc.loadLevel.nextHairColor32[playerNum + 1] = this.hairColor32[playerNum, num];
+			this.gc.loadLevel.nextFacialHairColor32[playerNum + 1] = this.facialHairColor32[playerNum, num];
+			this.gc.loadLevel.nextSkinColor32[playerNum + 1] = this.skinColor32[playerNum, num];
+			if (!this.gc.loadComplete)
+			{
+				this.gc.loadLevel.SetNextLevelSkinHair();
+			}
 			this.gc.spawnerMain.SpawnUIAnim("EquipItem", this.selectedInvSlot[playerNum].tr.position, null, this.gc.mainGUI);
 			if (playerNum == 0)
 			{
@@ -2365,6 +2382,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						flag = true;
 						this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+						this.slotAgentAnimator[0].Play("SlotAgentUp", 0, 0f);
 						this.SetupSlotAgent(48, this.slotAgent[num].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent);
 						this.gc.playerAgent.mainGUI.curSelected = this.selectedInvSlot[0].GetComponent<Selectable>();
 					}
@@ -2443,6 +2461,7 @@ public class CharacterSelect : MonoBehaviour
 						{
 							flag2 = true;
 							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.slotAgentAnimator[1].Play("SlotAgentUp", 0, 0f);
 							this.SetupSlotAgent(48, this.slotAgent[num2].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent2);
 							this.gc.playerAgent2.mainGUI.curSelected = this.selectedInvSlot[1].GetComponent<Selectable>();
 						}
@@ -2522,6 +2541,7 @@ public class CharacterSelect : MonoBehaviour
 						{
 							flag3 = true;
 							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.slotAgentAnimator[2].Play("SlotAgentUp", 0, 0f);
 							this.SetupSlotAgent(48, this.slotAgent[num3].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent3);
 							this.gc.playerAgent3.mainGUI.curSelected = this.selectedInvSlot[2].GetComponent<Selectable>();
 						}
@@ -2601,6 +2621,7 @@ public class CharacterSelect : MonoBehaviour
 						{
 							flag4 = true;
 							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.slotAgentAnimator[3].Play("SlotAgentUp", 0, 0f);
 							this.SetupSlotAgent(48, this.slotAgent[num4].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent4);
 							this.gc.playerAgent4.mainGUI.curSelected = this.selectedInvSlot[3].GetComponent<Selectable>();
 						}

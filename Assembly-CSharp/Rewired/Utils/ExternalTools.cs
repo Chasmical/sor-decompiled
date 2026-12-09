@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using Rewired.Data;
 using Rewired.Utils.Interfaces;
 using UnityEngine;
 using UnityEngine.UI;
@@ -195,11 +194,6 @@ namespace Rewired.Utils
 				return;
 			}
 			(graphic as Graphic).raycastTarget = value;
-		}
-
-		public object InitializePlatform(ConfigVars configVars)
-		{
-			return null;
 		}
 	}
 }

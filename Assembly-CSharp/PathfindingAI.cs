@@ -32,7 +32,7 @@ public class PathfindingAI : MonoBehaviour
 
 	public Vector3 confusedDir;
 
-	private int currentWaypoint;
+	public int currentWaypoint;
 
 	public float pickNextWaypointDist = 0.32f;
 

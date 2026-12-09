@@ -194,7 +194,7 @@ namespace Rewired.UI.ControlMapper
 
 		public void Initialize()
 		{
-			if (!this._initialized)
+			if (this._initialized)
 			{
 				return;
 			}

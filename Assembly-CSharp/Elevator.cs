@@ -60,7 +60,14 @@ public class Elevator : ObjectReal
 			}
 			else
 			{
-				this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+				if (this.interactingAgent.statusEffects.hasTrait("CantInteract"))
+				{
+					this.interactingAgent.SayDialogue("CantInteract");
+				}
+				else
+				{
+					this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+				}
 				base.StopInteraction();
 			}
 		}
@@ -73,7 +80,14 @@ public class Elevator : ObjectReal
 			}
 			else if (this.extraVar == 2)
 			{
-				this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+				if (this.interactingAgent.statusEffects.hasTrait("CantInteract"))
+				{
+					this.interactingAgent.SayDialogue("CantInteract");
+				}
+				else
+				{
+					this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+				}
 				base.StopInteraction();
 			}
 			else
@@ -101,7 +115,14 @@ public class Elevator : ObjectReal
 		}
 		else
 		{
-			this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+			if (this.interactingAgent.statusEffects.hasTrait("CantInteract"))
+			{
+				this.interactingAgent.SayDialogue("CantInteract");
+			}
+			else
+			{
+				this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+			}
 			base.StopInteraction();
 		}
 	}

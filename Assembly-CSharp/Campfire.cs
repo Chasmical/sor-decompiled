@@ -22,7 +22,7 @@ public class Campfire : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
-		this.gc.tileInfo.GetTileData(this.tr.position).dangerousToWalk = true;
+		base.SetSDangerousToWalk(true);
 	}
 
 	protected override void Start()

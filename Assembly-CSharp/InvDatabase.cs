@@ -261,7 +261,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("FreezeRay", 100);
 				this.AddItem("GhostBlaster", 1000);
 				this.AddItem("Flamethrower", 1000);
-				this.AddItem("BananaPeel", 100);
+				this.AddItem("BananaPeel", 10);
 				this.AddItem("BearTrap", 10);
 				this.AddItem("FirstAidKit", 10);
 				this.AddItem("Rock", 10);
@@ -270,11 +270,9 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("RocketLauncher", 100);
 				this.AddItem("ResurrectionShampoo", 100);
 				this.AddItem("Money", 1500);
-				this.AddItem("QuickEscapeTeleporter", 10);
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
-				this.AddItem("WindowCutter", 1000);
-				this.AddItem("BananaPeel", 1000);
+				this.AddItem("FriendPhone", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -1007,6 +1005,10 @@ public class InvDatabase : MonoBehaviour
 				if (itemCount == 0)
 				{
 					invItem.invItemCount = invItem.initCount;
+				}
+				else if (itemCount == -1)
+				{
+					invItem.invItemCount = invItem.rewardCount;
 				}
 				if (invItem.goesInToolbar && this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
@@ -1995,7 +1997,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				this.UnequipArmorHead();
 			}
-			if (this.agent.underBox && invItem.invItemName == "CardboardBox")
+			if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
 			{
 				this.agent.statusEffects.ExitBox(false);
 			}
@@ -2314,7 +2316,6 @@ public class InvDatabase : MonoBehaviour
 		}
 		bool flag2 = false;
 		bool flag3 = false;
-		bool flag4 = false;
 		if (invItem.invItemCount <= 1)
 		{
 			if (invItem.invItemName != "TossItem")
@@ -2324,14 +2325,13 @@ public class InvDatabase : MonoBehaviour
 				{
 					this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
 				}
-				flag2 = true;
 				this.SubtractFromItemCount(invItem, 1);
 				flag = true;
 			}
 			else
 			{
-				flag4 = true;
 				flag3 = true;
+				flag2 = true;
 				if (this.gc.serverPlayer)
 				{
 					item.itemObject = this.agent.hoistingObject;
@@ -2354,10 +2354,6 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.SubtractFromItemCount(invItem, 1);
 			flag = true;
-		}
-		if (flag2)
-		{
-			this.ChooseWeapon();
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -2417,7 +2413,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				num2 = (float)num;
 			}
-			if (flag4)
+			if (flag3)
 			{
 				num2 += 3f;
 			}
@@ -2426,7 +2422,7 @@ public class InvDatabase : MonoBehaviour
 			component.Throw(num2);
 		}
 		this.agent.melee.Throw(flag, invItem);
-		if (flag3)
+		if (flag2)
 		{
 			this.lastEquippedWeapon.equipped = false;
 			this.EquipWeapon(this.lastEquippedWeapon, false);
@@ -2510,7 +2506,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.UnequipArmorHead();
 		}
-		if (this.agent.underBox && item.invItemName == "CardboardBox")
+		if (this.agent != null && this.agent.underBox && item.invItemName == "CardboardBox")
 		{
 			this.agent.statusEffects.ExitBox(false);
 		}

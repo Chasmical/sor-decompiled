@@ -966,7 +966,7 @@ public class Gun : MonoBehaviour
 		}
 		if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 		{
-			if (((this.mainGUI.overInterface || this.worldSpaceGUI.overInterface) && this.agent.controllerType == "Keyboard") || this.mainGUI.showingTarget || this.worldSpaceGUI.openedObjectButtons || this.worldSpaceGUI.preventClicks || this.mainGUI.showingInterface || this.mainGUI.preventClicks || this.mainGUI.invInterface.thrownItem != null || this.agent.isOperating)
+			if (((this.mainGUI.overInterface || this.worldSpaceGUI.overInterface) && this.agent.controllerType == "Keyboard") || this.mainGUI.showingTarget || this.worldSpaceGUI.openedObjectButtons || this.worldSpaceGUI.preventClicks || this.mainGUI.showingInterface || this.mainGUI.preventClicks || this.mainGUI.invInterface.thrownItem != null || this.mainGUI.invInterface.draggedInvItem != null || this.agent.isOperating)
 			{
 				flag = false;
 			}

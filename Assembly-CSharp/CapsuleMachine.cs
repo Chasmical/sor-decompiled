@@ -10,6 +10,9 @@ public class CapsuleMachine : ObjectReal
 	[SyncVar]
 	public int myPrice;
 
+	[SyncVar]
+	public int numPurchases;
+
 	public int normalPrice;
 
 	public int hackedPrice;
@@ -42,7 +45,15 @@ public class CapsuleMachine : ObjectReal
 		base.Interact(agent);
 		if (!base.isBroken())
 		{
-			base.ShowObjectButtons();
+			if (this.numPurchases >= 3)
+			{
+				this.interactingAgent.SayDialogue("ObjectBroken");
+				base.StopInteraction();
+			}
+			else
+			{
+				base.ShowObjectButtons();
+			}
 		}
 	}
 
@@ -112,7 +123,14 @@ public class CapsuleMachine : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "LowerCapsuleMachinePrice")
+			if (!(myAction == "LowerCapsuleMachinePrice"))
+			{
+				if (myAction == "IncreaseNumPurchases")
+				{
+					this.IncreaseNumPurchases();
+				}
+			}
+			else
 			{
 				this.LowerCapsuleMachinePrice();
 			}
@@ -130,6 +148,18 @@ public class CapsuleMachine : ObjectReal
 		else
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "LowerCapsuleMachinePrice");
+		}
+	}
+
+	public void IncreaseNumPurchases()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.NetworknumPurchases = this.numPurchases + 1;
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseNumPurchases");
 		}
 	}
 
@@ -171,6 +201,7 @@ public class CapsuleMachine : ObjectReal
 			invItem.invItemCount = invItem.rewardCount;
 			invItem.ShowPickingUpText(this.interactingAgent);
 			this.interactingAgent.inventory.AddItem(invItem);
+			this.IncreaseNumPurchases();
 			base.PlayAnim("MachineOperate", this.interactingAgent);
 			base.StopInteraction();
 		}
@@ -206,6 +237,19 @@ public class CapsuleMachine : ObjectReal
 		}
 	}
 
+	public int NetworknumPurchases
+	{
+		get
+		{
+			return this.numPurchases;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.numPurchases, 4194304U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
@@ -213,6 +257,7 @@ public class CapsuleMachine : ObjectReal
 		{
 			writer.Write(this.hacked);
 			writer.WritePackedUInt32((uint)this.myPrice);
+			writer.WritePackedUInt32((uint)this.numPurchases);
 			return true;
 		}
 		bool flag2 = false;
@@ -234,6 +279,15 @@ public class CapsuleMachine : ObjectReal
 			}
 			writer.WritePackedUInt32((uint)this.myPrice);
 		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.numPurchases);
+		}
 		if (!flag2)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -248,6 +302,7 @@ public class CapsuleMachine : ObjectReal
 		{
 			this.hacked = reader.ReadBoolean();
 			this.myPrice = (int)reader.ReadPackedUInt32();
+			this.numPurchases = (int)reader.ReadPackedUInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -258,6 +313,10 @@ public class CapsuleMachine : ObjectReal
 		if ((num & 2097152) != 0)
 		{
 			this.myPrice = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.numPurchases = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

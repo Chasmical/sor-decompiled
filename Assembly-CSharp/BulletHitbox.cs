@@ -628,15 +628,15 @@ public class BulletHitbox : MonoBehaviour
 						bool flag6 = true;
 						if (this.myBullet.agent != null)
 						{
-							if (this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" && this.myBullet.agent.statusEffects.hasTrait("DontHitAligned"))
+							if ((this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" || this.myBullet.agent.relationships.GetRel(agent3) == "LightAligned" || this.myBullet.agent.relationships.GetRel(agent3) == "Submissive") && this.myBullet.agent.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && agent3.relationships.GetRel(this.myBullet.agent) != "Hateful")
 							{
 								flag6 = false;
 							}
-							else if (agent3.relationships.GetRel(this.myBullet.agent) == "Aligned" && agent3.statusEffects.hasTrait("DontHitAligned"))
+							else if ((agent3.relationships.GetRel(this.myBullet.agent) == "Aligned" || agent3.relationships.GetRel(this.myBullet.agent) == "LightAligned" || agent3.relationships.GetRel(this.myBullet.agent) == "Submissive") && agent3.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && this.myBullet.agent.relationships.GetRel(agent3) != "Hateful")
 							{
 								flag6 = false;
 							}
-							if (this.myBullet.agent.employer != null && this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" && this.myBullet.agent.employer.statusEffects.hasTrait("DontHitAligned"))
+							if (this.myBullet.agent.employer != null && (this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" || this.myBullet.agent.relationships.GetRel(agent3) == "LightAligned" || this.myBullet.agent.relationships.GetRel(agent3) == "Submissive") && this.myBullet.agent.employer.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && agent3.relationships.GetRel(this.myBullet.agent) != "Hateful")
 							{
 								flag6 = false;
 							}

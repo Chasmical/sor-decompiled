@@ -213,6 +213,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private bool pauseEndLevelCountdowns;
 
+	public string firstCharacter;
+
 	public bool doingFinalCheckBeforeSceneChange;
 
 	private bool waitingForEveryoneToDie;
@@ -1835,11 +1837,13 @@ public class ObjectMult : NetworkBehaviour
 					array = new string[objectReal.objectInvDatabase.chestInvSlots];
 					array2 = new bool[objectReal.objectInvDatabase.chestInvSlots];
 					array3 = new bool[objectReal.objectInvDatabase.chestInvSlots];
+					array7 = new int[objectReal.objectInvDatabase.chestInvSlots];
 					for (int i = 0; i < objectReal.objectInvDatabase.InvItemList.Count; i++)
 					{
 						array[i] = objectReal.objectInvDatabase.InvItemList[i].invItemName;
 						array2[i] = objectReal.objectInvDatabase.InvItemList[i].stealable;
 						array3[i] = objectReal.objectInvDatabase.InvItemList[i].questItem;
+						array7[i] = objectReal.objectInvDatabase.InvItemList[i].invItemCount;
 					}
 				}
 				if (objectReal.counterAgent != null)
@@ -1916,7 +1920,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else if (flag)
 			{
-				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChest(myObject.objectNetID, array, array2, array3);
+				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChest(myObject.objectNetID, array, array2, array3, array7);
 			}
 			else if (flag2)
 			{
@@ -2105,7 +2109,14 @@ public class ObjectMult : NetworkBehaviour
 				invItem.SetupDetails(false);
 				if (invItemCountArray != null)
 				{
-					invItem.invItemCount = invItemCountArray[j];
+					if (invItemCountArray.Length > j)
+					{
+						invItem.invItemCount = invItemCountArray[j];
+					}
+					else
+					{
+						invItem.invItemCount = invItem.initCount;
+					}
 				}
 				else
 				{
@@ -2117,7 +2128,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray)
+	public void RpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
 	{
 		if (this.agent.localPlayer)
 		{
@@ -2142,7 +2153,7 @@ public class ObjectMult : NetworkBehaviour
 					invDatabase = component.specialInvDatabase;
 				}
 				Debug.Log(component + " - " + component.specialInvDatabase);
-				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, null);
+				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
 				this.agent.interactionHelper.clientInteracting = true;
 				component.Interact(this.agent);
 				this.agent.interactionHelper.AfterInteract(component);
@@ -5515,6 +5526,8 @@ public class ObjectMult : NetworkBehaviour
 	public void RpcDestroyWindow(int posX, int posY)
 	{
 		this.gc.tileInfo.tileArray[posX, posY].destroyedWindow = true;
+		this.gc.tileInfo.tileArray[posX, posY + 1].destroyedWindow = true;
+		this.gc.tileInfo.tileArray[posX, posY - 1].destroyedWindow = true;
 	}
 
 	public string GetChatPlayerColor(int myPlayerColor)
@@ -6516,6 +6529,10 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			string relFromInt = this.GetRelFromInt(relType);
+			if (this.agent.agentName == "Soldier")
+			{
+				Debug.Log(string.Concat(new object[] { "SOLDIER ", this.agent, " - ", otherAgentID }));
+			}
 			base.StartCoroutine(this.SetRelWhenAgentSpawned(otherAgentID, relFromInt));
 		}
 	}
@@ -7571,6 +7588,15 @@ public class ObjectMult : NetworkBehaviour
 			if (this.gc.serverPlayer)
 			{
 				this.CallRpcAcceptQuest();
+				Quest quest = null;
+				for (int i = 0; i < this.gc.quests.unchangingQuestList.Count; i++)
+				{
+					if (this.gc.quests.unchangingQuestList[i].questGiver != null)
+					{
+						quest = this.gc.quests.unchangingQuestList[i];
+					}
+				}
+				this.agent.objectMult.SendChatAnnouncement("AcceptedQuest", quest.questType, string.Empty);
 			}
 			else
 			{
@@ -7998,8 +8024,11 @@ public class ObjectMult : NetworkBehaviour
 	[ClientRpc]
 	public void RpcFinishLevel()
 	{
+		this.gc.minimap.SetPlayerMarkerInactive(this.agent.playerColor);
+		this.gc.minimapBig.SetPlayerMarkerInactive(this.agent.playerColor);
 		if (this.gc.serverPlayer)
 		{
+			this.agent.objectMultExtra.NetworkfinishedLevel = true;
 			this.agent.objectMult.SendChatAnnouncement("FinishedLevel", string.Empty, string.Empty);
 		}
 		if (!this.gc.serverPlayer)
@@ -8184,6 +8213,10 @@ public class ObjectMult : NetworkBehaviour
 	[ClientRpc]
 	public void RpcCharacterSelected(string characterName)
 	{
+		if (characterName == string.Empty)
+		{
+			characterName = this.firstCharacter;
+		}
 		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
 		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
 		{
@@ -14494,7 +14527,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcInteractSuccessLoadItemsFromChest called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChest(reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader));
+		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChest(reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
 	}
 
 	protected static void InvokeRpcRpcInteractSuccessLoadItemsFromInventory(NetworkBehaviour obj, NetworkReader reader)
@@ -15866,7 +15899,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcBecomeHidden");
 	}
 
-	public void CallRpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray)
+	public void CallRpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
 	{
 		if (!NetworkServer.active)
 		{
@@ -15882,6 +15915,7 @@ public class ObjectMult : NetworkBehaviour
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemArray);
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, stealableArray);
 		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, questItemArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, invItemCountArray);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccessLoadItemsFromChest");
 	}
 

@@ -28,7 +28,7 @@ public class BulletCollider : MonoBehaviour
 		if (!this.myBullet.fakeDestroyed && ((other.CompareTag("Wall") && this.myBullet.bulletType != "GhostBlaster") || (other.CompareTag("ObjectRealSprite") && this.myBullet.bulletType == "LeafBlower")))
 		{
 			bool flag = true;
-			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front"))
+			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front") && this.myBullet.bulletType != "Fire")
 			{
 				flag = false;
 			}

@@ -14,7 +14,7 @@ public class PlayfieldObjectInteractions
 				if (agent != agent2 && !agent2.invisible && agent.relationships.RelDic.ContainsKey(agent2.UID))
 				{
 					Relationship relationship = agent.relationships.RelDic[agent2.UID];
-					if (agent.relationships.GetRel(agent2) != "Aligned" && agent.relationships.GetRel(agent2) != "LightAligned" && agent2.prisoner == 0 && !agent2.dead && agent != agent2)
+					if (agent.relationships.GetRel(agent2) != "Aligned" && agent2.prisoner == 0 && !agent2.dead && agent != agent2)
 					{
 						if (combineType == "Combine")
 						{

@@ -815,7 +815,10 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.graphUpdateScene.setTag = 0;
 		}
-		this.graphUpdateScene.Apply();
+		if (this.graphUpdateScene.GetBounds().size != Vector3.zero)
+		{
+			this.graphUpdateScene.Apply();
+		}
 		if (this.destroyForQuest != null && this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0)
 		{
 			this.destroyForQuest.playerTally[this.lastHitByAgent.isPlayer - 1]++;
@@ -1315,6 +1318,11 @@ public class ObjectReal : PlayfieldObject
 
 	public void ShiftTowardWalls()
 	{
+		this.ShiftTowardWalls(string.Empty);
+	}
+
+	public void ShiftTowardWalls(string myDir)
+	{
 		if (this.shiftAmountN == 99f)
 		{
 			this.shiftAmountN = 0.24f;
@@ -1330,19 +1338,19 @@ public class ObjectReal : PlayfieldObject
 		int num;
 		int num2;
 		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != string.Empty)
+		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "S"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
 		}
-		if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != string.Empty)
+		if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "N"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
 		}
-		if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty)
+		if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "E"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 		}
-		if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty)
+		if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "W"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 		}
@@ -1518,7 +1526,10 @@ public class ObjectReal : PlayfieldObject
 		this.gc.playfieldObjectDic.Remove(this.UID);
 		this.gc.objectRealDic.Remove(this.objectRealID);
 		this.gc.objectRealList.Remove(this);
-		this.graphUpdateScene.Apply();
+		if (this.graphUpdateScene.GetBounds().size != Vector3.zero)
+		{
+			this.graphUpdateScene.Apply();
+		}
 		base.DestroyObjectExtras();
 		this.spr.SetSprite("Clear");
 	}
@@ -1672,6 +1683,67 @@ public class ObjectReal : PlayfieldObject
 		{
 			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
 			component.emission.enabled = false;
+		}
+	}
+
+	public void SetMustStopAgentHelperPos(Agent myAgent, string myDir)
+	{
+		if (myDir == "N" || myDir == "S")
+		{
+			if (myAgent.pathfindingAI.path != null)
+			{
+				if (myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint].x > myAgent.tr.position.x)
+				{
+					myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x + 3f, myAgent.tr.position.y);
+				}
+				else
+				{
+					myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x - 3f, myAgent.tr.position.y);
+				}
+			}
+			else if (myAgent.tr.eulerAngles.z > 90f && myAgent.tr.eulerAngles.z < 270f)
+			{
+				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x - 3f, myAgent.tr.position.y);
+			}
+			else
+			{
+				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x + 3f, myAgent.tr.position.y);
+			}
+		}
+		else if (myAgent.pathfindingAI.path != null)
+		{
+			if (myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint].y > myAgent.tr.position.y)
+			{
+				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y + 3f);
+			}
+			else
+			{
+				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y - 3f);
+			}
+		}
+		else if (myAgent.tr.eulerAngles.z > 0f && myAgent.tr.eulerAngles.z < 180f)
+		{
+			myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y + 3f);
+		}
+		else
+		{
+			myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y - 3f);
+		}
+	}
+
+	public void SetSDangerousToWalk(bool surrounding)
+	{
+		this.gc.tileInfo.GetTileData(this.tr.position).dangerousToWalk = true;
+		if (surrounding)
+		{
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f)).dangerousToWalk = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f)).dangerousToWalk = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).dangerousToWalk = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f)).dangerousToWalk = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f)).dangerousToWalk = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).dangerousToWalk = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).dangerousToWalk = true;
+			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).dangerousToWalk = true;
 		}
 	}
 

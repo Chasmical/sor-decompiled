@@ -85,6 +85,11 @@ public class ExitPoint : ObjectReal
 					myAgent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
 					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position, false);
 					this.gc.audioHandler.Play(myAgent, "SpawnOnClients");
+					if (!this.gc.multiplayerMode)
+					{
+						this.gc.minimap.SetPlayerMarkerInactiveLocal(myAgent.isPlayer);
+						this.gc.minimapBig.SetPlayerMarkerInactiveLocal(myAgent.isPlayer);
+					}
 					myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
 					myAgent.GetComponent<CircleCollider2D>().enabled = false;
 					myAgent.statusEffects.Disappear();

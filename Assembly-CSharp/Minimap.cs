@@ -46,6 +46,8 @@ public class Minimap : MonoBehaviour
 
 	public Color waterColor;
 
+	public Color windowColor;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -53,6 +55,7 @@ public class Minimap : MonoBehaviour
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		this.loadLevel = this.gc.GetComponent<LoadLevel>();
 		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
+		this.windowColor = new Color(0.375f, 0.375f, 0.375f, 1f);
 		if (!this.gc.multiplayerMode)
 		{
 			this.playerMarker = base.transform.Find("PlayerMarker").GetComponent<RectTransform>();
@@ -152,8 +155,47 @@ public class Minimap : MonoBehaviour
 		}
 	}
 
+	public void SetPlayerMarkerInactiveLocal(int playerMarkerNum)
+	{
+		switch (playerMarkerNum)
+		{
+		case 1:
+			this.playerMarkerAgent = null;
+			if (this.playerMarker != null)
+			{
+				this.playerMarker.gameObject.SetActive(false);
+			}
+			break;
+		case 2:
+			this.playerMarker2Agent = null;
+			if (this.playerMarker2 != null)
+			{
+				this.playerMarker2.gameObject.SetActive(false);
+			}
+			break;
+		case 3:
+			this.playerMarker3Agent = null;
+			if (this.playerMarker3 != null)
+			{
+				this.playerMarker3.gameObject.SetActive(false);
+			}
+			break;
+		case 4:
+			this.playerMarker4Agent = null;
+			if (this.playerMarker4 != null)
+			{
+				this.playerMarker4.gameObject.SetActive(false);
+			}
+			break;
+		}
+	}
+
 	public void SetPlayerMarkerActive(Agent myAgent, int playerMarkerNum)
 	{
+		if (myAgent.objectMultExtra.finishedLevel)
+		{
+			return;
+		}
 		switch (playerMarkerNum)
 		{
 		case 1:
@@ -230,10 +272,15 @@ public class Minimap : MonoBehaviour
 					Color color = this.waterColor;
 					this.texture.SetPixel(i, j, color);
 				}
+				else if (this.tileInfo.tileArray[i, j].wallMaterial == "Window")
+				{
+					Color color2 = this.windowColor;
+					this.texture.SetPixel(i, j, color2);
+				}
 				else if (this.tileInfo.tileArray[i, j].water || this.tileInfo.tileArray[i, j].ice)
 				{
-					Color color2 = this.waterColor;
-					this.texture.SetPixel(i, j, color2);
+					Color color3 = this.waterColor;
+					this.texture.SetPixel(i, j, color3);
 				}
 				else
 				{

@@ -466,9 +466,17 @@ public class PlayfieldObject : NetworkBehaviour
 			else if (agent2.statusEffects.hasStatusEffect("ElectroTouch"))
 			{
 				num = 15f;
-				if (agent != null && agent.underWater)
+				if (agent != null)
 				{
-					num *= 3f;
+					if (agent.underWater)
+					{
+						num *= 3f;
+					}
+					if (!agent.dead && !testOnly)
+					{
+						agent.deathMethod = "ElectroTouch";
+						agent.deathKiller = agent2.agentName;
+					}
 				}
 			}
 			else if (agent2.chargingForward)
@@ -476,6 +484,11 @@ public class PlayfieldObject : NetworkBehaviour
 				if (agent != null)
 				{
 					num = 10f;
+					if (!agent.dead && !testOnly)
+					{
+						agent.deathMethod = "Charge";
+						agent.deathKiller = agent2.agentName;
+					}
 				}
 				else
 				{
@@ -493,6 +506,11 @@ public class PlayfieldObject : NetworkBehaviour
 			if (agent != null && agent.shrunk && !agent2.shrunk)
 			{
 				num = 200f;
+				if (!agent.dead && !testOnly)
+				{
+					agent.deathMethod = "Stomping";
+					agent.deathKiller = agent2.agentName;
+				}
 			}
 			text = "TouchDamage";
 		}
@@ -502,6 +520,10 @@ public class PlayfieldObject : NetworkBehaviour
 			agent2 = component2.agent;
 			num = (float)component2.damage;
 			text = "Bullet";
+			if (component2.bulletType == "Fire" || component2.bulletType == "Fireball")
+			{
+				text = "Fire";
+			}
 			if (component2.bulletType == "Shotgun" && (this.tickEndObject == null || this.tickEndObject.bulletType == "Shotgun"))
 			{
 				flag = true;
@@ -819,9 +841,17 @@ public class PlayfieldObject : NetworkBehaviour
 						}
 					}
 				}
-				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited") && !flag3)
+				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited"))
 				{
-					agent2.statusEffects.RemoveInvisibleLimited();
+					bool flag4 = false;
+					if (agent != null && agent.dead)
+					{
+						flag4 = true;
+					}
+					if (!flag3 && !flag4)
+					{
+						agent2.statusEffects.RemoveInvisibleLimited();
+					}
 				}
 			}
 		}
@@ -973,7 +1003,7 @@ public class PlayfieldObject : NetworkBehaviour
 						num *= 2f;
 						agent.critted = true;
 					}
-					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies") && this.gc.percentChance(98))
+					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies") && this.gc.percentChance(8))
 					{
 						agent.statusEffects.AddStatusEffect("Slow");
 					}
@@ -1029,26 +1059,26 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if ((float)num6 < agent.health)
 			{
-				bool flag4 = false;
+				bool flag5 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				string text2 = string.Empty;
-				bool flag5 = false;
+				bool flag6 = false;
 				if (relationship != null)
 				{
 					text2 = relationship.relType;
-					flag5 = relationship.sawBecomeHidden;
+					flag6 = relationship.sawBecomeHidden;
 				}
-				if (!agent2.invisible || flag5)
+				if (!agent2.invisible || flag6)
 				{
 					if (text2 != "Hateful" && text2 != "Aligned")
 					{
-						flag4 = true;
+						flag5 = true;
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
 					{
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num6, 5, 200));
 					}
-					if (flag4)
+					if (flag5)
 					{
 						for (int j = 0; j < this.gc.agentList.Count; j++)
 						{
@@ -1755,12 +1785,16 @@ public class PlayfieldObject : NetworkBehaviour
 				this.objectSprite.flashingRepeatedly = false;
 				this.objectSprite.dangerous = false;
 				this.objectSprite.useWithItem[0] = false;
+				this.objectSprite.useWithItem2[0] = false;
 				this.objectSprite.useWithItemB[0] = false;
 				this.objectSprite.useWithItem[1] = false;
+				this.objectSprite.useWithItem2[1] = false;
 				this.objectSprite.useWithItemB[1] = false;
 				this.objectSprite.useWithItem[2] = false;
+				this.objectSprite.useWithItem2[2] = false;
 				this.objectSprite.useWithItemB[2] = false;
 				this.objectSprite.useWithItem[3] = false;
+				this.objectSprite.useWithItem2[3] = false;
 				this.objectSprite.useWithItemB[3] = false;
 				this.objectSprite.curShader[0] = "Off";
 				this.objectSprite.curHighlight[0] = "Off";
@@ -2049,12 +2083,16 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.tileInfo.DirtyWalls();
 		this.objectSprite.dangerous = false;
 		this.objectSprite.useWithItem[0] = false;
+		this.objectSprite.useWithItem2[0] = false;
 		this.objectSprite.useWithItemB[0] = false;
 		this.objectSprite.useWithItem[1] = false;
+		this.objectSprite.useWithItem2[1] = false;
 		this.objectSprite.useWithItemB[1] = false;
 		this.objectSprite.useWithItem[2] = false;
+		this.objectSprite.useWithItem2[2] = false;
 		this.objectSprite.useWithItemB[2] = false;
 		this.objectSprite.useWithItem[3] = false;
+		this.objectSprite.useWithItem2[3] = false;
 		this.objectSprite.useWithItemB[3] = false;
 		this.objectSprite.curShader[0] = "Off";
 		this.objectSprite.curHighlight[0] = "Off";
@@ -2148,12 +2186,16 @@ public class PlayfieldObject : NetworkBehaviour
 					component.extraSprites[i].flashingRepeatedly = false;
 					component.extraSprites[i].dangerous = false;
 					component.extraSprites[i].useWithItem[0] = false;
+					component.extraSprites[i].useWithItem2[0] = false;
 					component.extraSprites[i].useWithItemB[0] = false;
 					component.extraSprites[i].useWithItem[1] = false;
+					component.extraSprites[i].useWithItem2[1] = false;
 					component.extraSprites[i].useWithItemB[1] = false;
 					component.extraSprites[i].useWithItem[2] = false;
+					component.extraSprites[i].useWithItem2[2] = false;
 					component.extraSprites[i].useWithItemB[2] = false;
 					component.extraSprites[i].useWithItem[3] = false;
+					component.extraSprites[i].useWithItem2[3] = false;
 					component.extraSprites[i].useWithItemB[3] = false;
 					component.extraSprites[i].curShader[0] = "Off";
 					component.extraSprites[i].curHighlight[0] = "Off";

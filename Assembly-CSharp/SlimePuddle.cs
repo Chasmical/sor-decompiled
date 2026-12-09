@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections;
 using System.Runtime.InteropServices;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -25,6 +27,9 @@ public class SlimePuddle : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		base.StartCoroutine(this.WaitForLoadCompleteEarly());
+		base.SetSDangerousToWalk(true);
 	}
 
 	protected override void Start()
@@ -33,6 +38,17 @@ public class SlimePuddle : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 		}
+	}
+
+	private IEnumerator WaitForLoadCompleteEarly()
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 11;
+		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		yield break;
 	}
 
 	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)

@@ -70,13 +70,13 @@ public class StatusEffectDisplay : MonoBehaviour
 		}
 		if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 		{
-			this.pieceXPosition = -470f;
-			this.pieceXPosition2 = -25f;
+			this.pieceXPosition = -490f;
+			this.pieceXPosition2 = 15f;
 		}
 		else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 		{
-			this.pieceXPosition = 515f;
-			this.pieceXPosition2 = 70f;
+			this.pieceXPosition = 535f;
+			this.pieceXPosition2 = 30f;
 			this.tr.Find("Mask").transform.localPosition = new Vector3(60f, 0f, 0f);
 		}
 		if (base.name == "TraitDisplay")

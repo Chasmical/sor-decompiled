@@ -123,7 +123,7 @@ public class MineCart : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
+		base.SetMustStopAgentHelperPos(myAgent, this.direction);
 		if (myAgent.mostRecentGoal == "Flee" || myAgent.mostRecentGoal == "FleeDanger")
 		{
 			return false;

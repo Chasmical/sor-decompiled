@@ -316,9 +316,9 @@ public class Noise : PlayfieldObject
 		for (int i = 0; i < this.noiseCrimes.Count; i++)
 		{
 			NoiseCrime noiseCrime = this.noiseCrimes[i];
-			if (noiseCrime.criminal != null)
+			if (noiseCrime.criminal != null && noiseCrime.criminal != this.gc.dummyAgent)
 			{
-				if (noiseCrime.criminal2 != null)
+				if (noiseCrime.criminal2 != null && noiseCrime.criminal2 != this.gc.dummyAgent)
 				{
 					if ((noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBounds(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal2.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBounds(noiseCrime.criminal2)))
 					{

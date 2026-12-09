@@ -692,41 +692,10 @@ public class Relationships : MonoBehaviour
 		this.agent.inventory.defaultArmorHead = otherAgent.inventory.defaultArmorHead;
 		this.agent.agentHitboxScript.facialHair.gameObject.SetActive(otherAgent.agentHitboxScript.facialHair.gameObject.activeSelf);
 		this.agent.agentHitboxScript.facialHairWB.gameObject.SetActive(otherAgent.agentHitboxScript.facialHairWB.gameObject.activeSelf);
-		this.agent.agentHitboxScript.agentBodyStrings.Clear();
-		string text = string.Empty;
-		for (int i = 0; i < 8; i++)
-		{
-			switch (i)
-			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "NE";
-				break;
-			case 2:
-				text = "E";
-				break;
-			case 3:
-				text = "SE";
-				break;
-			case 4:
-				text = "S";
-				break;
-			case 5:
-				text = "SW";
-				break;
-			case 6:
-				text = "W";
-				break;
-			case 7:
-				text = "NW";
-				break;
-			}
-			this.agent.agentHitboxScript.agentBodyStrings.Add(otherAgent.agentName + text);
-			this.agent.playerDir = "X";
-			this.agent.agentHitboxScript.UpdateAnim();
-		}
+		string empty = string.Empty;
+		this.agent.agentHitboxScript.SetupBodyStrings();
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
 		this.agent.melee.realArm2.enabled = true;
 		this.agent.agentHitboxScript.hasSetup = true;
 		this.agent.health = otherAgent.health;
@@ -1437,23 +1406,49 @@ public class Relationships : MonoBehaviour
 			{
 				this.agent.following = null;
 			}
-			if (this.agent.employer == otherAgent)
-			{
-				this.agent.employer = null;
-			}
 			this.agent.SetTraversable(string.Empty);
 			this.LeaveParty(this.agent);
 		}
 	}
 
-	public IEnumerator joinPartyDelay(Agent otherAgent)
+	public IEnumerator joinPartyDelay(Agent otherAgent, string joinType)
 	{
 		yield return null;
+		if (otherAgent.playerColor != 0 && otherAgent.objectMultExtra.notReadyToEnterLevel)
+		{
+			while (otherAgent.objectMultExtra.notReadyToEnterLevel)
+			{
+				yield return null;
+			}
+		}
 		this.JoinParty(otherAgent);
 		this.agent.job = "Follow";
 		this.agent.following = otherAgent;
 		this.agent.employer = otherAgent;
 		this.agent.SetTraversable(string.Empty);
+		if (joinType == "HireAsProtection")
+		{
+			if (this.agent.relationships.GetRel(otherAgent) != "Aligned")
+			{
+				this.agent.relationships.SetRel(otherAgent, "LightAligned");
+			}
+			this.agent.killsForEmployer = 0;
+		}
+		else if (joinType == "HireUnofficially")
+		{
+			otherAgent.GetComponent<Relationships>().SetRel(this.agent, "Aligned");
+			this.agent.relationships.SetRel(otherAgent, "Aligned");
+		}
+		else if (joinType == "PurchaseSlave")
+		{
+			if (this.agent.relationships.GetRel(otherAgent) != "Aligned")
+			{
+				this.agent.relationships.SetRel(otherAgent, "Submissive");
+			}
+			this.agent.slaveOwners.Clear();
+			this.agent.slaveOwners.Add(otherAgent);
+			this.agent.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
+		}
 		yield break;
 	}
 
@@ -1503,13 +1498,29 @@ public class Relationships : MonoBehaviour
 				{
 					if (agent.relationships.GetRel(interactingAgent) == "LightAligned")
 					{
-						this.agent.relationships.SetRel(agent, "LightAligned");
-						agent.relationships.SetRel(this.agent, "LightAligned");
+						if (agent.employer == interactingAgent)
+						{
+							this.agent.relationships.SetRel(agent, "LightAligned");
+							agent.relationships.SetRel(this.agent, "LightAligned");
+						}
+						else
+						{
+							this.agent.relationships.SetRel(agent, "Friendly");
+							agent.relationships.SetRel(this.agent, "Friendly");
+						}
 					}
 					if (agent.relationships.GetRel(interactingAgent) == "Aligned")
 					{
-						this.agent.relationships.SetRel(agent, "LightAligned");
-						agent.relationships.SetRel(this.agent, "LightAligned");
+						if (agent.employer == interactingAgent)
+						{
+							this.agent.relationships.SetRel(agent, "LightAligned");
+							agent.relationships.SetRel(this.agent, "LightAligned");
+						}
+						else
+						{
+							this.agent.relationships.SetRel(agent, "Friendly");
+							agent.relationships.SetRel(this.agent, "Friendly");
+						}
 					}
 				}
 			}
@@ -1728,7 +1739,7 @@ public class Relationships : MonoBehaviour
 							{
 								string relType3 = agent.relationships.RelDic[otherAgent.UID].relType;
 								string relType4 = otherAgent.relationships.RelDic[agent.UID].relType;
-								if ((relType4 == "Hateful" || relType3 == "Hateful") && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBounds(agent) && !agent.invisible && !agent.ghost && (!(relType == "LightAligned") || !agent.aboveTheLaw || !this.agent.enforcer) && this.agent.movement.HasLOSObject360(agent))
+								if ((relType4 == "Hateful" || relType3 == "Hateful") && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBounds(agent) && !agent.invisible && !agent.ghost && agent.deadTime < 8f && (!(relType == "LightAligned") || !agent.aboveTheLaw || !this.agent.enforcer) && this.agent.movement.HasLOSObject360(agent))
 								{
 									this.SetRelHate(agent, 5);
 								}
@@ -1775,7 +1786,7 @@ public class Relationships : MonoBehaviour
 							{
 								string relType6 = agent2.relationships.RelDic[otherAgent.UID].relType;
 								string relType7 = otherAgent.relationships.RelDic[agent2.UID].relType;
-								if (((relType7 == "Aligned" && relType6 != "Submissive") || (relType6 == "Aligned" || (relType7 == "LightAligned" && relType6 != "Submissive")) || relType6 == "LightAligned") && relationship4.distance <= this.agent.LOSRange / agent2.hardToSeeFromDistance && this.agent.movement.InVisionBounds(agent2) && !agent2.invisible && !agent2.ghost && this.agent.movement.HasLOSObject360(agent2))
+								if (((relType7 == "Aligned" && relType6 != "Submissive") || relType6 == "Aligned" || (relType7 == "LightAligned" && relType6 != "Submissive" && (agent2.employer == otherAgent || otherAgent.employer == agent2))) && relationship4.distance <= this.agent.LOSRange / agent2.hardToSeeFromDistance && this.agent.movement.InVisionBounds(agent2) && !agent2.invisible && !agent2.ghost && agent2.deadTime < 8f && this.agent.movement.HasLOSObject360(agent2))
 								{
 									this.SetRelHate(agent2, 5);
 								}
@@ -1822,7 +1833,14 @@ public class Relationships : MonoBehaviour
 							}
 						}
 					}
-					this.gc.OwnCheck(otherAgent.killedByAgent, otherAgent.gameObject, "Agent", 0);
+					if (otherAgent.deadTime < 8f)
+					{
+						this.gc.OwnCheck(otherAgent.killedByAgent, otherAgent.gameObject, "Agent", 0);
+					}
+					else
+					{
+						this.gc.OwnCheck(this.gc.dummyAgent, otherAgent.gameObject, "Agent", 0);
+					}
 				}
 			}
 		}

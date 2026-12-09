@@ -340,7 +340,7 @@ public class QuestSheet : MonoBehaviour
 		{
 			if (!this.gc.chatLog.chatting)
 			{
-				if (Input.GetButtonDown("Menu") || this.gc.playerControl.pressButtonDown(this.gc.playerControl.menuJStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.questsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.inventoryStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || (this.gc.playerControl.pressButtonDown(this.gc.playerControl.statsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) && this.lastOpenedByPlayer.controllerType == "Keyboard"))
+				if (Input.GetButtonDown("Menu") || this.gc.playerControl.pressButtonDown(this.gc.playerControl.menuJStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.questsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.inventoryStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.statsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer))
 				{
 					if (Time.timeScale == 0f || (this.gc.multiplayerMode && this.lastOpenedByPlayer.controllerType != "Keyboard"))
 					{

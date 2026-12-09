@@ -398,6 +398,7 @@ public class Melee : PlayfieldObject
 			{
 				num3 = 0f;
 				num4 = 0f;
+				num = 0f;
 			}
 			this.meleeContainerTr.localScale = this.meleeScale;
 			if (this.agent.agentSpriteTransform.localScale.x > 0.65f && this.agent.agentSpriteTransform.localScale.x < 0.67f)
@@ -471,7 +472,7 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponFist");
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
-				goto IL_1D36;
+				goto IL_1D3D;
 			}
 			case "ChloroformHankie":
 				this.SetWeaponCooldown(1f);
@@ -489,7 +490,7 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Handcuffs":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
@@ -506,7 +507,7 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "StealingGlove":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
@@ -523,7 +524,7 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Axe":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -545,7 +546,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "BaseballBat":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -567,7 +568,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Blowtorch":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -579,7 +580,7 @@ public class Melee : PlayfieldObject
 				this.realArm1.enabled = false;
 				this.realArm2.enabled = false;
 				this.twoHandSwing = true;
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Chainsaw":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -596,7 +597,7 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 				}
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Crowbar":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -618,7 +619,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "FlamingSword":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -637,11 +638,11 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 				}
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "FlamingHook":
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Jackhammer":
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Knife":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
@@ -658,9 +659,9 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 				}
 				this.hitParticlesTr.localPosition = new Vector3(0.3f, 0f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "KnockerMelee":
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "PlasmaSword":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -682,7 +683,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "PoliceBaton":
 			{
 				this.SetWeaponCooldown(1f);
@@ -704,7 +705,7 @@ public class Melee : PlayfieldObject
 				gameObject.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.particles = gameObject;
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			}
 			case "Shovel":
 				this.SetWeaponCooldown(1f);
@@ -727,7 +728,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Sledgehammer":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -749,7 +750,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Sword":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 4f;
@@ -771,7 +772,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			case "Wrench":
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
@@ -791,7 +792,7 @@ public class Melee : PlayfieldObject
 				this.particles.transform.SetParent(this.meleeHitbox.tr);
 				this.particles.transform.localPosition = new Vector3(-0.12f, 0.12f, 0f);
 				this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-				goto IL_1D36;
+				goto IL_1D3D;
 			}
 			this.SetWeaponCooldown(1f);
 			this.meleeContainerAnim.speed = 5f;
@@ -808,7 +809,7 @@ public class Melee : PlayfieldObject
 				this.gc.audioHandler.Play(this.agent, "SwingWeaponFist");
 			}
 			this.hitParticlesTr.localPosition = Vector3.zero;
-			IL_1D36:
+			IL_1D3D:
 			if (this.agent.statusEffects.hasTrait("MeleeMobility"))
 			{
 				this.canMove = true;
@@ -910,7 +911,7 @@ public class Melee : PlayfieldObject
 		}
 		if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 		{
-			if (((this.mainGUI.overInterface || this.worldSpaceGUI.overInterface) && !this.specialLunge && this.agent.controllerType == "Keyboard") || this.mainGUI.showingTarget || this.worldSpaceGUI.openedObjectButtons || this.worldSpaceGUI.preventClicks || this.mainGUI.showingInterface || this.mainGUI.preventClicks || this.mainGUI.invInterface.thrownItem != null || this.agent.isOperating || !(this.gc.levelType != "HomeBase"))
+			if (((this.mainGUI.overInterface || this.worldSpaceGUI.overInterface) && !this.specialLunge && this.agent.controllerType == "Keyboard") || this.mainGUI.showingTarget || this.worldSpaceGUI.openedObjectButtons || this.worldSpaceGUI.preventClicks || this.mainGUI.showingInterface || this.mainGUI.preventClicks || this.mainGUI.invInterface.thrownItem != null || this.mainGUI.invInterface.draggedInvItem != null || this.agent.isOperating || !(this.gc.levelType != "HomeBase"))
 			{
 				flag = false;
 			}

@@ -362,7 +362,7 @@ public class Movement : MonoBehaviour
 		{
 			Agent agent = this.gc.agentList[i];
 			string rel = agent.relationships.GetRel(this.agent);
-			if (agent != this.agent && agent.brain.active && !agent.dead && (rel == "Hateful" || rel == "Annoyed" || rel == "Neutral"))
+			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.objectMultExtra.hidden && (rel == "Hateful" || rel == "Annoyed" || rel == "Neutral"))
 			{
 				float num3 = Vector2.Distance(this.agent.tr.position, agent.tr.position);
 				if (num3 < num2)

@@ -2761,7 +2761,7 @@ public class Quests : MonoBehaviour
 			case "Kill":
 			{
 				Agent agent = (Agent)quest.questTarget1;
-				if (agent.dead && !agent.resurrect)
+				if (agent.dead && !agent.resurrect && !agent.teleporting)
 				{
 					this.SetQuestProgress(quest, "Completed");
 					if (agent.lastHitByAgent != null)
@@ -2790,7 +2790,7 @@ public class Quests : MonoBehaviour
 					Agent agent2 = this.gc.agentList[j];
 					if (quest.chunkTarget == agent2.startingChunk && agent2.ownerID == agent.ownerID && agent2.agentName != "Bouncer" && agent2.agentName != "Guard")
 					{
-						if (!agent2.dead || agent2.resurrect)
+						if (!agent2.dead || agent2.teleporting || agent2.resurrect)
 						{
 							flag = true;
 						}
@@ -3630,7 +3630,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_2325:
+			IL_233D:
 			if (quest.questGiver != null)
 			{
 				if (quest.questEnder.dead && !quest.questEnder.resurrect)
@@ -3655,7 +3655,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_2325;
+			goto IL_233D;
 		}
 	}
 

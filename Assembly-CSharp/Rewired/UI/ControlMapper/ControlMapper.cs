@@ -290,6 +290,8 @@ namespace Rewired.UI.ControlMapper
 
 		private Action<ToggleInfo, bool> inputFieldInvertToggleStateChangedDelegate;
 
+		private Action _restoreDefaultsDelegate;
+
 		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Action ScreenClosedEvent;
 
@@ -872,6 +874,18 @@ namespace Rewired.UI.ControlMapper
 			{
 				this._showAssignedControllers = value;
 				this.InspectorPropertyChanged(true);
+			}
+		}
+
+		public Action restoreDefaultsDelegate
+		{
+			get
+			{
+				return this._restoreDefaultsDelegate;
+			}
+			set
+			{
+				this._restoreDefaultsDelegate = value;
 			}
 		}
 
@@ -1561,21 +1575,28 @@ namespace Rewired.UI.ControlMapper
 
 		private void OnRestoreDefaultsConfirmed(int windowId)
 		{
-			IList<Player> players = ReInput.players.Players;
-			for (int i = 0; i < players.Count; i++)
+			if (this._restoreDefaultsDelegate != null)
 			{
-				Player player = players[i];
-				if (this._showControllers)
+				this._restoreDefaultsDelegate();
+			}
+			else
+			{
+				IList<Player> players = ReInput.players.Players;
+				for (int i = 0; i < players.Count; i++)
 				{
-					player.controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
-				}
-				if (this._showKeyboard)
-				{
-					player.controllers.maps.LoadDefaultMaps(ControllerType.Keyboard);
-				}
-				if (this._showMouse)
-				{
-					player.controllers.maps.LoadDefaultMaps(ControllerType.Mouse);
+					Player player = players[i];
+					if (this._showControllers)
+					{
+						player.controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
+					}
+					if (this._showKeyboard)
+					{
+						player.controllers.maps.LoadDefaultMaps(ControllerType.Keyboard);
+					}
+					if (this._showMouse)
+					{
+						player.controllers.maps.LoadDefaultMaps(ControllerType.Mouse);
+					}
 				}
 			}
 			this.CloseWindow(windowId);

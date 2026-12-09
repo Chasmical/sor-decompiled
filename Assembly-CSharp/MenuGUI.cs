@@ -106,6 +106,10 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject screenBlocker;
 
+	public Transform scrollHelperS;
+
+	public Transform scrollHelperN;
+
 	public ControlMapper controlMapper;
 
 	public ControlMapper controlMapper2;
@@ -387,6 +391,8 @@ public class MenuGUI : MonoBehaviour
 			this.firstGraphicsSelect = base.transform.Find("FirstGraphicsSelect").gameObject;
 			this.nuggetSlot = base.transform.Find("NuggetSlot").gameObject;
 			this.mutatorList = base.transform.Find("MutatorList").GetComponent<Text>();
+			this.scrollHelperS = this.gc.menuGUI.transform.Find("ScrollHelperS").transform;
+			this.scrollHelperN = this.gc.menuGUI.transform.Find("ScrollHelperN").transform;
 		}
 		this.settingsGraphics = base.transform.Find("SettingsGraphics").gameObject;
 		this.settingsGraphicsContent = this.settingsGraphics.transform.Find("ScrollView").transform.Find("Content").gameObject;
@@ -9276,7 +9282,7 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
 				}
-				if (!this.gc.demoMode && this.curSelected.transform.position.y / (float)Screen.height < 0.17f && this.curScrollBar != null)
+				if (!this.gc.demoMode && this.curSelected.transform.position.y < this.scrollHelperS.position.y && this.curScrollBar != null)
 				{
 					this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
 				}
@@ -10024,7 +10030,7 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
 				}
-				if (this.curSelected.transform.position.y / (float)Screen.height > 0.83f && this.curScrollBar != null)
+				if (this.curSelected.transform.position.y > this.scrollHelperN.position.y && this.curScrollBar != null)
 				{
 					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
 				}

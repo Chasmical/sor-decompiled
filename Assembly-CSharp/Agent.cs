@@ -1593,6 +1593,10 @@ public class Agent : PlayfieldObject
 		}
 		this.setupStats = true;
 		this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
+		if (this.objectMult.firstCharacter == string.Empty || this.objectMult.firstCharacter == null)
+		{
+			this.objectMult.firstCharacter = this.agentName;
+		}
 		if (this.isPlayer > 0 && this.gc.debugMode && !this.possessing)
 		{
 			base.StartCoroutine(this.TestStatusEffect());
@@ -1900,6 +1904,7 @@ public class Agent : PlayfieldObject
 				this.SetSpeed(1);
 				this.statusEffects.GiveSpecialAbility("Joke");
 				this.statusEffects.AddTrait("KnockbackMore");
+				this.statusEffects.AddTrait("MoreFollowers");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;
@@ -2204,6 +2209,9 @@ public class Agent : PlayfieldObject
 				this.modGunSkill = 0;
 				this.modToughness = 0;
 				this.modVigilant = 0;
+				this.preventsMindControl = true;
+				this.preventStatusEffects = true;
+				this.inhuman = true;
 			}
 			else if (this.agentName == "Janitor")
 			{
@@ -2814,7 +2822,7 @@ public class Agent : PlayfieldObject
 				{
 					for (int i = 0; i < this.gc.sessionDataBig.loadouts1.Count; i++)
 					{
-						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], 0);
+						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], -1);
 					}
 					this.gc.sessionDataBig.loadouts1.Clear();
 				}
@@ -2822,7 +2830,7 @@ public class Agent : PlayfieldObject
 				{
 					for (int j = 0; j < this.gc.sessionDataBig.loadouts2.Count; j++)
 					{
-						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[j], 0);
+						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[j], -1);
 					}
 					this.gc.sessionDataBig.loadouts2.Clear();
 				}
@@ -2832,7 +2840,7 @@ public class Agent : PlayfieldObject
 					{
 						for (int k = 0; k < this.gc.sessionDataBig.loadouts3.Count; k++)
 						{
-							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[k], 0);
+							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[k], -1);
 						}
 						this.gc.sessionDataBig.loadouts3.Clear();
 					}
@@ -2840,7 +2848,7 @@ public class Agent : PlayfieldObject
 					{
 						for (int l = 0; l < this.gc.sessionDataBig.loadouts4.Count; l++)
 						{
-							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[l], 0);
+							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[l], -1);
 						}
 						this.gc.sessionDataBig.loadouts4.Clear();
 					}
@@ -3369,6 +3377,7 @@ public class Agent : PlayfieldObject
 	public bool CanCommandAttack(Agent curAgent, Agent otherAgent)
 	{
 		string rel = curAgent.relationships.GetRel(otherAgent);
+		Debug.LogError(string.Concat(new object[] { "EHHH: ", curAgent.following, " - ", rel }));
 		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "LightAligned" || rel == "Submissive");
 	}
 
@@ -3923,6 +3932,10 @@ public class Agent : PlayfieldObject
 		if (this.statusEffects.hasTrait("MoreFollowers") && num < 3)
 		{
 			flag = true;
+		}
+		else if (this.statusEffects.hasTrait("NoFollowers"))
+		{
+			flag = false;
 		}
 		else if (num < 1)
 		{
@@ -4489,11 +4502,23 @@ public class Agent : PlayfieldObject
 				text = "CantTeleportRescuing";
 			}
 		}
+		bool flag = false;
+		if (this.gc.levelFeeling == "Killer")
+		{
+			flag = true;
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				if (this.gc.agentList[j].agentName == "Robot" && !this.gc.agentList[j].dead)
+				{
+					flag = false;
+				}
+			}
+		}
 		if (!(text != "Yes"))
 		{
 			if (!this.ghost)
 			{
-				if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count <= 0))
+				if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count <= 0) && !flag)
 				{
 					if (sayDialogue)
 					{
@@ -4516,9 +4541,9 @@ public class Agent : PlayfieldObject
 				}
 				else
 				{
-					for (int j = 0; j < this.gc.agentList.Count; j++)
+					for (int k = 0; k < this.gc.agentList.Count; k++)
 					{
-						if (this.gc.agentList[j].relationships.GetRel(this) == "Hateful" && !this.gc.agentList[j].dead && (Vector2.Distance(this.tr.position, this.gc.agentList[j].tr.position) < 10.24f || this.gc.levelType == "Tutorial") && (this.gc.agentList[j].mostRecentGoal == "Battle" || this.gc.agentList[j].mostRecentGoal == "Flee" || this.gc.agentList[j].mostRecentGoal == "FleeDanger" || this.gc.agentList[j].mostRecentGoal == "Follow" || this.gc.agentList[j].mostRecentGoal == "DoJob" || this.gc.agentList[j].mostRecentGoal == "NoiseReact" || this.gc.agentList[j].mostRecentGoal == "WaitForDangerEnd" || this.gc.agentList[j].mostRecentGoal == "Investigate" || this.gc.agentList[j].mostRecentGoal == "Trip" || this.gc.agentList[j].mostRecentGoal == "RobotFollow"))
+						if (this.gc.agentList[k].relationships.GetRel(this) == "Hateful" && !this.gc.agentList[k].dead && (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) < 10.24f || this.gc.levelType == "Tutorial") && (this.gc.agentList[k].mostRecentGoal == "Battle" || this.gc.agentList[k].mostRecentGoal == "Flee" || this.gc.agentList[k].mostRecentGoal == "FleeDanger" || this.gc.agentList[k].mostRecentGoal == "Follow" || this.gc.agentList[k].mostRecentGoal == "DoJob" || this.gc.agentList[k].mostRecentGoal == "NoiseReact" || this.gc.agentList[k].mostRecentGoal == "WaitForDangerEnd" || this.gc.agentList[k].mostRecentGoal == "Investigate" || this.gc.agentList[k].mostRecentGoal == "Trip" || this.gc.agentList[k].mostRecentGoal == "RobotFollow"))
 						{
 							if (sayDialogue)
 							{
@@ -5088,6 +5113,7 @@ public class Agent : PlayfieldObject
 		{
 			if (this.gc.serverPlayer)
 			{
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("Suicided", string.Empty, string.Empty);
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
 					if (this.gc.playerAgentList[i] != this.gc.playerAgent)
@@ -5104,7 +5130,7 @@ public class Agent : PlayfieldObject
 		}
 		else
 		{
-			if (!this.gc.playerAgent.dead && !this.gc.playerAgent.suicided)
+			if ((!this.gc.playerAgent.dead || this.gc.playerAgent.finishedLevelImmediate) && !this.gc.playerAgent.suicided)
 			{
 				this.gc.playerAgent.finishedLevel = false;
 				this.gc.playerAgent.finishedLevelImmediate = false;
@@ -5138,7 +5164,7 @@ public class Agent : PlayfieldObject
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					Agent agent = this.gc.playerAgentList[j];
-					if (!agent.dead && !agent.suicided)
+					if ((!agent.dead || agent.finishedLevelImmediate) && !agent.suicided)
 					{
 						agent.finishedLevel = false;
 						agent.finishedLevelImmediate = false;
@@ -6004,7 +6030,7 @@ public class Agent : PlayfieldObject
 						if (!this.ghost)
 						{
 							this.timeInWall++;
-							if (this.timeInWall >= 5 && this.mostRecentLandPos2 != Vector3.zero)
+							if (Time.timeScale != 0f && (float)this.timeInWall >= 5f * (1f / Time.timeScale) && this.mostRecentLandPos2 != Vector3.zero)
 							{
 								this.tr.position = this.mostRecentLandPos2;
 							}

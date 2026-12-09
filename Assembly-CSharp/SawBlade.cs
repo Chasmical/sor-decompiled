@@ -289,7 +289,7 @@ public class SawBlade : ObjectReal
 		{
 			return false;
 		}
-		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
+		base.SetMustStopAgentHelperPos(myAgent, this.direction);
 		if (this.direction == "N" || this.direction == "S")
 		{
 			if (this.tr.position.x - myAgent.tr.position.x > 0.5f || this.tr.position.x - myAgent.tr.position.x < -0.5f)

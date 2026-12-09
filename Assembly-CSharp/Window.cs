@@ -333,6 +333,8 @@ public class Window : ObjectReal
 		this.DestroyMe(damagerObject);
 		if (this.direction == "E" || this.direction == "W")
 		{
+			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY].destroyedWindow = true;
+			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].destroyedWindow = true;
 			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow = true;
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
@@ -351,6 +353,8 @@ public class Window : ObjectReal
 		if (this.direction == "E" || this.direction == "W")
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY].destroyedWindow = true;
+			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].destroyedWindow = true;
 			this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow = true;
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{

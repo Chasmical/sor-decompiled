@@ -158,6 +158,17 @@ public class FireSpewer : ObjectReal
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f);
 			}
 			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
+			this.gc.tileInfo.GetTileData(zero).dangerousToWalk = true;
+			if (this.direction == "E" || this.direction == "W")
+			{
+				this.gc.tileInfo.GetTileData(new Vector2(zero.x, zero.y + 0.64f)).dangerousToWalk = true;
+				this.gc.tileInfo.GetTileData(new Vector2(zero.x, zero.y - 0.64f)).dangerousToWalk = true;
+			}
+			else
+			{
+				this.gc.tileInfo.GetTileData(new Vector2(zero.x + 0.64f, zero.y)).dangerousToWalk = true;
+				this.gc.tileInfo.GetTileData(new Vector2(zero.x - 0.64f, zero.y)).dangerousToWalk = true;
+			}
 			if (this.myBlocker != null)
 			{
 				flag = true;
@@ -650,29 +661,33 @@ public class FireSpewer : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
+		if (myAgent.isPlayer != 0 && !myAgent.outOfControl)
+		{
+			return false;
+		}
 		if (myAgent.dontStopForDanger)
 		{
 			return false;
 		}
-		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
+		base.SetMustStopAgentHelperPos(myAgent, this.direction);
 		if (this.direction == "N" || this.direction == "S")
 		{
-			if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x)
+			if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x && this.tr.position.x - myAgent.tr.position.x > 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x)
+			if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x && myAgent.tr.position.x - this.tr.position.x > 0.96f)
 			{
 				return true;
 			}
 		}
 		else
 		{
-			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y)
+			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y && this.tr.position.y - myAgent.tr.position.y > 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y)
+			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y && myAgent.tr.position.y - this.tr.position.y > 0.96f)
 			{
 				return true;
 			}
@@ -688,21 +703,6 @@ public class FireSpewer : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.Networkstate = 1;
-		}
-		if (this.gc.serverPlayer && !this.movingObject)
-		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
-			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
-				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.pathfindingAI.rePath = true;
-					if (this.MustStop(component))
-					{
-						component.tempDontMove = true;
-					}
-				}
-			}
 		}
 	}
 
@@ -791,6 +791,21 @@ public class FireSpewer : ObjectReal
 					}
 					this.agentsCanMove = true;
 				}
+				if (this.timeToNextstate < 0.5f && this.gc.serverPlayer && !this.movingObject)
+				{
+					for (int j = 0; j < this.dangerHelper.danger.colliderList.Count; j++)
+					{
+						if (this.dangerHelper.danger.colliderList[j] != null && this.dangerHelper.danger.colliderList[j].CompareTag("AgentSprite"))
+						{
+							Agent component2 = this.dangerHelper.danger.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
+							component2.pathfindingAI.rePath = true;
+							if (this.MustStop(component2))
+							{
+								component2.tempDontMove = true;
+							}
+						}
+					}
+				}
 				if (this.timeToNextstate <= 0f)
 				{
 					this.StartSpewing();
@@ -844,14 +859,15 @@ public class FireSpewer : ObjectReal
 					if (this.timeSinceLastPathChange <= 0f)
 					{
 						this.timeSinceLastPathChange = 0.2f;
-						for (int j = 0; j < this.dangerHelper.danger.colliderList.Count; j++)
+						for (int k = 0; k < this.dangerHelper.danger.colliderList.Count; k++)
 						{
-							if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[j] != null && this.dangerHelper.danger.colliderList[j].CompareTag("AgentSprite"))
+							if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[k] != null && this.dangerHelper.danger.colliderList[k].CompareTag("AgentSprite"))
 							{
-								Agent component2 = this.dangerHelper.danger.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
-								if (this.MustStop(component2))
+								Agent component3 = this.dangerHelper.danger.colliderList[k].transform.parent.transform.parent.GetComponent<Agent>();
+								if (this.MustStop(component3))
 								{
-									component2.tempDontMove = true;
+									component3.tempDontMove = true;
+									component3.movement.PathStop();
 								}
 							}
 						}

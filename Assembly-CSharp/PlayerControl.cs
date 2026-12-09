@@ -2515,7 +2515,7 @@ public class PlayerControl : MonoBehaviour
 					{
 						if (this.pressedExtraInfo)
 						{
-							if (!this.gc.mainGUI.showingInterface && Time.timeScale > 0f)
+							if (Time.timeScale > 0f)
 							{
 								this.gc.mainGUI.HeldExtraInfo();
 							}

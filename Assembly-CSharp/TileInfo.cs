@@ -3743,6 +3743,8 @@ public class TileInfo : MonoBehaviour
 					this.tileArray[l, num4].wallMaterialOffsetTop = 0;
 					this.tileArray[l, num4].wallMaterial = string.Empty;
 					this.tileArray[l, num4].dangerousToWalk = true;
+					this.tileArray[l, num4 + 1].dangerousToWalk = true;
+					this.tileArray[l, num4 - 1].dangerousToWalk = true;
 					this.tileArray[l, num4].tracks = true;
 					this.tilemapOutsideE.SetTile(l, num4, 0, 669);
 					this.tilemapOutsideW.SetTile(l, num4, 0, 669);

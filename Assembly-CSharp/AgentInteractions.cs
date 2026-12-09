@@ -1175,6 +1175,11 @@ public class AgentInteractions
 				agent.SayDialogue("WontJoinA");
 				agent.StopInteraction();
 			}
+			else if (interactingAgent.statusEffects.hasTrait("NoFollowers"))
+			{
+				agent.SayDialogue("WontJoinA");
+				agent.StopInteraction();
+			}
 			else if (num < 1)
 			{
 				flag = true;
@@ -1822,11 +1827,7 @@ public class AgentInteractions
 		{
 			agent.SayDialogue("Joined");
 			agent.gc.audioHandler.Play(agent, "AgentJoin");
-			agent.job = "Follow";
-			agent.relationships.JoinParty(interactingAgent);
-			agent.following = interactingAgent;
-			agent.employer = interactingAgent;
-			agent.SetTraversable(string.Empty);
+			agent.relationships.StartCoroutine(agent.relationships.joinPartyDelay(interactingAgent, string.Empty));
 		}
 		else
 		{
@@ -2027,6 +2028,11 @@ public class AgentInteractions
 			agent.SayDialogue("WontJoinA");
 			agent.StopInteraction();
 		}
+		else if (interactingAgent.statusEffects.hasTrait("NoFollowers"))
+		{
+			agent.SayDialogue("WontJoinA");
+			agent.StopInteraction();
+		}
 		else if (num < 1)
 		{
 			flag = true;
@@ -2062,16 +2068,7 @@ public class AgentInteractions
 	{
 		if (interactingAgent.gc.serverPlayer)
 		{
-			if (agent.relationships.GetRel(interactingAgent) != "Aligned")
-			{
-				agent.relationships.SetRel(interactingAgent, "LightAligned");
-			}
-			agent.relationships.JoinParty(interactingAgent);
-			agent.job = "Follow";
-			agent.following = interactingAgent;
-			agent.employer = interactingAgent;
-			agent.SetTraversable(string.Empty);
-			agent.killsForEmployer = 0;
+			agent.relationships.StartCoroutine(agent.relationships.joinPartyDelay(interactingAgent, "HireAsProtection"));
 		}
 		else
 		{
@@ -2084,9 +2081,7 @@ public class AgentInteractions
 		if (agent.gc.serverPlayer)
 		{
 			Relationships component = otherAgent.GetComponent<Relationships>();
-			component.SetRel(agent, "Aligned");
-			agent.relationships.SetRel(otherAgent, "Aligned");
-			component.StartCoroutine(component.joinPartyDelay(agent));
+			component.StartCoroutine(component.joinPartyDelay(agent, "HireUnofficially"));
 		}
 		else
 		{
@@ -2098,18 +2093,7 @@ public class AgentInteractions
 	{
 		if (agent.gc.serverPlayer)
 		{
-			if (agent.relationships.GetRel(interactingAgent) != "Aligned")
-			{
-				agent.relationships.SetRel(interactingAgent, "Submissive");
-			}
-			agent.relationships.JoinParty(interactingAgent);
-			agent.job = "Follow";
-			agent.following = interactingAgent;
-			agent.employer = interactingAgent;
-			agent.SetTraversable(string.Empty);
-			agent.slaveOwners.Clear();
-			agent.slaveOwners.Add(interactingAgent);
-			agent.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+			agent.relationships.StartCoroutine(agent.relationships.joinPartyDelay(interactingAgent, "PurchaseSlave"));
 		}
 		else
 		{
@@ -2184,6 +2168,11 @@ public class AgentInteractions
 				canFollow = true;
 			}
 			else if (mustPay && interactingAgent.statusEffects.hasTrait("Unlikeable") && !interactingAgent.statusEffects.hasTrait("Likeable") && !interactingAgent.statusEffects.hasTrait("NiceSmelling"))
+			{
+				agent.SayDialogue("WontJoinA");
+				agent.StopInteraction();
+			}
+			else if (interactingAgent.statusEffects.hasTrait("NoFollowers"))
 			{
 				agent.SayDialogue("WontJoinA");
 				agent.StopInteraction();

@@ -1066,6 +1066,9 @@ public class AgentHitbox : MonoBehaviour
 		string text = string.Empty;
 		this.agentBodyStrings.Clear();
 		this.eyesStrings.Clear();
+		this.eyesDeadStrings.Clear();
+		this.eyesNarrowStrings.Clear();
+		this.eyesWideStrings.Clear();
 		this.headStrings.Clear();
 		for (int i = 0; i < 8; i++)
 		{

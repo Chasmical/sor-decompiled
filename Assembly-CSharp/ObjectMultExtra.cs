@@ -60,6 +60,9 @@ public class ObjectMultExtra : NetworkBehaviour
 	[SyncVar]
 	public int relPlayer4;
 
+	[SyncVar]
+	public bool finishedLevel;
+
 	public bool didSetRelPlayer2;
 
 	public bool didSetRelPlayer3;
@@ -323,6 +326,19 @@ public class ObjectMultExtra : NetworkBehaviour
 		}
 	}
 
+	public bool NetworkfinishedLevel
+	{
+		get
+		{
+			return this.finishedLevel;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.finishedLevel, 262144U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -350,6 +366,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			writer.WritePackedUInt32((uint)this.relPlayer2);
 			writer.WritePackedUInt32((uint)this.relPlayer3);
 			writer.WritePackedUInt32((uint)this.relPlayer4);
+			writer.Write(this.finishedLevel);
 			return true;
 		}
 		bool flag = false;
@@ -515,6 +532,15 @@ public class ObjectMultExtra : NetworkBehaviour
 			}
 			writer.WritePackedUInt32((uint)this.relPlayer4);
 		}
+		if ((base.syncVarDirtyBits & 262144U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.finishedLevel);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -544,6 +570,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			this.relPlayer2 = (int)reader.ReadPackedUInt32();
 			this.relPlayer3 = (int)reader.ReadPackedUInt32();
 			this.relPlayer4 = (int)reader.ReadPackedUInt32();
+			this.finishedLevel = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -618,6 +645,10 @@ public class ObjectMultExtra : NetworkBehaviour
 		if ((num & 131072) != 0)
 		{
 			this.relPlayer4 = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 262144) != 0)
+		{
+			this.finishedLevel = reader.ReadBoolean();
 		}
 	}
 }
