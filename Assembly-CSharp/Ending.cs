@@ -491,6 +491,11 @@ public class Ending : MonoBehaviour
 				this.winnerAgent.agentName = "Cop";
 				changedName = true;
 			}
+			else if (this.winnerAgent.agentName == "Guard2")
+			{
+				this.winnerAgent.agentName = "Guard";
+				changedName = true;
+			}
 			else if (this.winnerAgent.agentName == "UpperCruster")
 			{
 				this.winnerAgent.agentName = "Hobo";

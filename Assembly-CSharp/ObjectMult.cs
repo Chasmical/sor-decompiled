@@ -6662,6 +6662,10 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.agentName = "Cop2";
 			this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
 		}
+		else if (this.agent.agentName == "Guard")
+		{
+			this.agent.agentName = "Guard2";
+		}
 		else if (this.agent.agentName == "Hobo")
 		{
 			this.agent.agentName = "UpperCruster";
@@ -13556,7 +13560,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
 				{
-					if (unlock.unlockType == "Agent" && unlock.unlocked && unlock.unlockName != "Cop2" && unlock.unlockName != "UpperCruster")
+					if (unlock.unlockType == "Agent" && unlock.unlocked && unlock.unlockName != "Cop2" && unlock.unlockName != "Guard2" && unlock.unlockName != "UpperCruster")
 					{
 						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
 					}

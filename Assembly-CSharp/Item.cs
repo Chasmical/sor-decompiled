@@ -1573,6 +1573,9 @@ public class Item : PlayfieldObject
 		case "LandMine":
 			this.Explode();
 			break;
+		case "RemoteBomb":
+			this.Explode();
+			break;
 		case "MolotovCocktail":
 			this.Explode();
 			break;

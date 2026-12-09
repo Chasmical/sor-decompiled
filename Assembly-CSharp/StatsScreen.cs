@@ -400,6 +400,10 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					this.agent.agentName = "Cop2";
 					this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
 				}
+				else if (this.agent.agentName == "Guard")
+				{
+					this.agent.agentName = "Guard2";
+				}
 				else if (this.agent.agentName == "Hobo")
 				{
 					this.agent.agentName = "UpperCruster";

@@ -10,6 +10,10 @@ public class SteamGog : MonoBehaviour
 {
 	public GameController gc;
 
+	private string lobbyListKeyFilter;
+
+	private string lobbyListValueFilter;
+
 	protected Callback<ItemInstalled_t> Callback_ItemInstalled;
 
 	private CallResult<CreateItemResult_t> Callresult_createItemResult;
@@ -205,12 +209,33 @@ public class SteamGog : MonoBehaviour
 		}
 	}
 
+	public void AddRequestLobbyListStringFilter(string key, string val)
+	{
+		if (this.gc.usingGalaxy)
+		{
+			try
+			{
+				this.lobbyListKeyFilter = key;
+				this.lobbyListValueFilter = val;
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError(string.Concat(new object[] { "AddRequestLobbyListStringFilter Error: ", key, " - ", val, " - ", error }));
+			}
+			return;
+		}
+	}
+
 	public void RequestLobbyList()
 	{
 		if (this.gc.usingGalaxy)
 		{
 			try
 			{
+				if (this.lobbyListKeyFilter != string.Empty && this.lobbyListKeyFilter != null && this.lobbyListValueFilter != string.Empty && this.lobbyListValueFilter != null)
+				{
+					GalaxyInstance.Matchmaking().AddRequestLobbyListStringFilter(this.lobbyListKeyFilter, this.lobbyListValueFilter, LobbyComparisonType.LOBBY_COMPARISON_TYPE_EQUAL);
+				}
 				GalaxyInstance.Matchmaking().RequestLobbyList();
 			}
 			catch (GalaxyInstance.Error error)

@@ -64,7 +64,6 @@ public class Sign : ObjectReal
 		base.Start();
 		if (this.startingChunkReal != null && this.startingChunkReal.userCreated)
 		{
-			this.dontSpawn = false;
 			this.isUserCreated = true;
 		}
 		if (this.gc.serverPlayer)

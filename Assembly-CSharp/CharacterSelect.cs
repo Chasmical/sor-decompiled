@@ -288,6 +288,10 @@ public class CharacterSelect : MonoBehaviour
 		}
 		this.slotAgentTypesComplete.Add("UpperCruster");
 		this.slotAgentTypesComplete.Add("Cop2");
+		if (GameController.gameController.dcContent)
+		{
+			this.slotAgentTypesComplete.Add("Guard2");
+		}
 		this.canvas = base.GetComponent<Canvas>();
 		this.characterLoaded = new bool[16];
 		this.attemptedCharacterLoad = new bool[16];
@@ -533,6 +537,10 @@ public class CharacterSelect : MonoBehaviour
 			else if (this.gc.playerAgent.agentName == "Cop2" && !this.gc.playerAgent.possessing)
 			{
 				text = "Cop";
+			}
+			else if (this.gc.playerAgent.agentName == "Guard2" && !this.gc.playerAgent.possessing)
+			{
+				text = "Guard";
 			}
 			else if (this.gc.playerAgent.agentName == "UpperCruster" && !this.gc.playerAgent.possessing)
 			{
@@ -1398,6 +1406,14 @@ public class CharacterSelect : MonoBehaviour
 			{
 				mySlotAgentType = "Cop2";
 			}
+			if (mySlotAgentType == "Guard2")
+			{
+				mySlotAgentType = "Guard";
+			}
+			if (mySlotAgentType == "Guard" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Guard2";
+			}
 			if (mySlotAgentType == "UpperCruster")
 			{
 				mySlotAgentType = "Hobo";
@@ -1733,6 +1749,14 @@ public class CharacterSelect : MonoBehaviour
 			if (mySlotAgentType == "Cop" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
 			{
 				mySlotAgentType = "Cop2";
+			}
+			if (mySlotAgentType == "Guard2")
+			{
+				mySlotAgentType = "Guard";
+			}
+			if (mySlotAgentType == "Guard" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Guard2";
 			}
 			if (mySlotAgentType == "UpperCruster")
 			{
@@ -2135,6 +2159,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				mySlotAgentType = "Cop";
 			}
+			if (mySlotAgentType == "Guard2" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted("Guard") && !this.slotAgentTypes.Contains("Guard2"))
+			{
+				mySlotAgentType = "Guard";
+			}
 			if (mySlotAgentType == "UpperCruster" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted("Hobo") && !this.slotAgentTypes.Contains("UpperCruster"))
 			{
 				mySlotAgentType = "Hobo";
@@ -2160,6 +2188,14 @@ public class CharacterSelect : MonoBehaviour
 			if (mySlotAgentType == "Cop" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
 			{
 				mySlotAgentType = "Cop2";
+			}
+			if (mySlotAgentType == "Guard2")
+			{
+				mySlotAgentType = "Guard";
+			}
+			if (mySlotAgentType == "Guard" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Guard2";
 			}
 			if (mySlotAgentType == "UpperCruster")
 			{
@@ -2499,6 +2535,10 @@ public class CharacterSelect : MonoBehaviour
 				{
 					text10 = "Cop";
 				}
+				else if (text10 == "Guard2")
+				{
+					text10 = "Guard";
+				}
 				if (this.gc.unlocks.isBigQuestCompleted(text10))
 				{
 					Text text11 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
@@ -2665,13 +2705,17 @@ public class CharacterSelect : MonoBehaviour
 				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";
 			}
 			this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_BQ", "Unlock") + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_BQ", "Unlock");
-			if ((this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.oma.superSpecialAbility) || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "UpperCruster")
+			if ((this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.oma.superSpecialAbility) || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "Guard2" || this.dummyAgent.agentName == "UpperCruster")
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=magenta>" + this.gc.nameDB.GetName("SuperSpecialAbility", "Interface") + "</color>";
 				string text24 = this.dummyAgent.agentName;
 				if (text24 == "Cop2")
 				{
 					text24 = "Cop";
+				}
+				else if (text24 == "Guard2")
+				{
+					text24 = "Guard";
 				}
 				else if (text24 == "UpperCruster")
 				{
@@ -2688,6 +2732,10 @@ public class CharacterSelect : MonoBehaviour
 				if (text26 == "Cop2")
 				{
 					text26 = "Cop";
+				}
+				else if (text26 == "Guard2")
+				{
+					text26 = "Guard";
 				}
 				else if (text26 == "UpperCruster")
 				{
@@ -2822,6 +2870,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = "Cop";
 			}
+			else if (text == "Guard2")
+			{
+				text = "Guard";
+			}
 			else if (text == "UpperCruster")
 			{
 				text = "Hobo";
@@ -2909,6 +2961,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = "Cop";
 			}
+			else if (text == "Guard2")
+			{
+				text = "Guard";
+			}
 			else if (text == "UpperCruster")
 			{
 				text = "Hobo";
@@ -2988,6 +3044,10 @@ public class CharacterSelect : MonoBehaviour
 			if (text == "Cop2")
 			{
 				text = "Cop";
+			}
+			else if (text == "Guard2")
+			{
+				text = "Guard";
 			}
 			else if (text == "UpperCruster")
 			{
@@ -3132,6 +3192,10 @@ public class CharacterSelect : MonoBehaviour
 			if (text == "Cop2")
 			{
 				text = "Cop";
+			}
+			else if (text == "Guard2")
+			{
+				text = "Guard";
 			}
 			else if (text == "UpperCruster")
 			{

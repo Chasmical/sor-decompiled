@@ -5448,7 +5448,7 @@ public class AgentInteractions
 	{
 		if (agent.relationships.GetRel(otherAgent) != "Aligned")
 		{
-			if (agent.relationships.GetRel(otherAgent) == "Loyal" || agent.relationships.GetRel(otherAgent) == "Friendly")
+			if (agent.relationships.GetRel(otherAgent) == "Loyal" || agent.relationships.GetRel(otherAgent) == "Friendly" || agent.relationships.GetRel(otherAgent) == "Submissive")
 			{
 				agent.relationships.SetRel(otherAgent, "Friendly");
 				otherAgent.relationships.SetRel(agent, "Friendly");

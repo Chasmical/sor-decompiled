@@ -1776,6 +1776,55 @@ public class SessionData : MonoBehaviour
 				catch
 				{
 				}
+				try
+				{
+					myAgent.confused = this.confused[playerNum];
+					if (!gc.challenges.Contains("NewCharacterEveryLevel"))
+					{
+						try
+						{
+							myAgent.diminutive = this.diminutive[playerNum];
+						}
+						catch
+						{
+						}
+					}
+					myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
+					try
+					{
+						myAgent.oma.superSpecialAbility = this.superSpecialAbility[playerNum];
+					}
+					catch
+					{
+					}
+					if (myAgent.oma.superSpecialAbility && !gc.serverPlayer && myAgent.localPlayer)
+					{
+						myAgent.objectMult.CallCmdSetSuperSpecial(true);
+					}
+					myAgent.mutinous = this.mutinous[playerNum];
+					try
+					{
+						myAgent.preventsMindControl = this.preventsMindControl[playerNum];
+						myAgent.preventStatusEffects = this.preventStatusEffects[playerNum];
+						myAgent.wontFlee = this.wontFlee[playerNum];
+						myAgent.mustFlee = this.mustFlee[playerNum];
+						myAgent.originalWerewolf = this.originalWerewolf[playerNum];
+						myAgent.ownersNotHostile = this.ownersNotHostile[playerNum];
+						myAgent.bigCollider = this.bigCollider[playerNum];
+					}
+					catch
+					{
+					}
+					myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
+					myAgent.feelingLucky = this.feelingLucky[playerNum];
+					myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
+					myAgent.scary = this.scary[playerNum];
+					myAgent.scary2 = this.scary2[playerNum];
+				}
+				catch
+				{
+					Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 3");
+				}
 			}
 			else
 			{
@@ -1803,55 +1852,6 @@ public class SessionData : MonoBehaviour
 		catch
 		{
 			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 2");
-		}
-		try
-		{
-			myAgent.confused = this.confused[playerNum];
-			if (!gc.challenges.Contains("NewCharacterEveryLevel"))
-			{
-				try
-				{
-					myAgent.diminutive = this.diminutive[playerNum];
-				}
-				catch
-				{
-				}
-			}
-			myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
-			try
-			{
-				myAgent.oma.superSpecialAbility = this.superSpecialAbility[playerNum];
-			}
-			catch
-			{
-			}
-			if (myAgent.oma.superSpecialAbility && !gc.serverPlayer && myAgent.localPlayer)
-			{
-				myAgent.objectMult.CallCmdSetSuperSpecial(true);
-			}
-			myAgent.mutinous = this.mutinous[playerNum];
-			try
-			{
-				myAgent.preventsMindControl = this.preventsMindControl[playerNum];
-				myAgent.preventStatusEffects = this.preventStatusEffects[playerNum];
-				myAgent.wontFlee = this.wontFlee[playerNum];
-				myAgent.mustFlee = this.mustFlee[playerNum];
-				myAgent.originalWerewolf = this.originalWerewolf[playerNum];
-				myAgent.ownersNotHostile = this.ownersNotHostile[playerNum];
-				myAgent.bigCollider = this.bigCollider[playerNum];
-			}
-			catch
-			{
-			}
-			myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
-			myAgent.feelingLucky = this.feelingLucky[playerNum];
-			myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
-			myAgent.scary = this.scary[playerNum];
-			myAgent.scary2 = this.scary2[playerNum];
-		}
-		catch
-		{
-			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 3");
 		}
 		try
 		{
@@ -2014,6 +2014,24 @@ public class SessionData : MonoBehaviour
 					myAgent.SetSpeed(2);
 				}
 				myAgent.inventory.startingHeadPiece = "Cop2Hat";
+				break;
+			case "Guard2":
+				if (myAgent.strengthStatMod < 2)
+				{
+					myAgent.SetStrength(2);
+				}
+				if (myAgent.enduranceStatMod < 2)
+				{
+					myAgent.SetEndurance(2);
+				}
+				if (myAgent.accuracyStatMod < 3)
+				{
+					myAgent.SetAccuracy(3);
+				}
+				if (myAgent.speedStatMod < 2)
+				{
+					myAgent.SetSpeed(2);
+				}
 				break;
 			case "Gorilla":
 				if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))

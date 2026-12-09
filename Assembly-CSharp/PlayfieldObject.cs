@@ -4349,6 +4349,9 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			flag2 = true;
 			break;
+		case "BombMaker":
+			num *= 4f;
+			break;
 		case "BuyRound":
 			num *= 10f;
 			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))

@@ -704,6 +704,10 @@ public class QuestNotification : MonoBehaviour
 				{
 					text2 = "Cop_BQ";
 				}
+				else if (unlockName == "Guard2_BQ")
+				{
+					text2 = "Guard_BQ";
+				}
 				else if (unlockName == "UpperCruster_BQ")
 				{
 					text2 = "Hobo_BQ";
@@ -872,6 +876,10 @@ public class QuestNotification : MonoBehaviour
 				if (unlockName == "Cop2_BQ")
 				{
 					text5 = "Cop_BQ";
+				}
+				else if (unlockName == "Guard2_BQ")
+				{
+					text5 = "Guard_BQ";
 				}
 				else if (unlockName == "UpperCruster_BQ")
 				{

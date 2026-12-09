@@ -303,6 +303,10 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 				{
 					text7 = "Cop";
 				}
+				else if (this.agent.agentName == "Guard2")
+				{
+					text7 = "Guard";
+				}
 				else if (this.agent.agentName == "UpperCruster")
 				{
 					text7 = "Hobo";

@@ -1419,6 +1419,8 @@ public class Unlocks : MonoBehaviour
 			unlock4 = this.AddUnlock(unlock3);
 			unlock3 = new Unlock("Guard", "Agent", true, 0, 0, 0);
 			unlock4 = this.AddUnlock(unlock3);
+			unlock3 = new Unlock("Guard2", "Agent", true, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
 			unlock3 = new Unlock("Demolitionist", "Agent", true, 0, 0, 0);
 			unlock4 = this.AddUnlock(unlock3);
 			unlock3 = new Unlock("MechPilot", "Agent", true, 0, 0, 0);
@@ -1456,6 +1458,7 @@ public class Unlocks : MonoBehaviour
 			this.AddUnlock("Bouncer_BQ", "BigQuest", false);
 			this.AddUnlock("Courier_BQ", "BigQuest", false);
 			this.AddUnlock("Guard_BQ", "BigQuest", false);
+			this.AddUnlock("Guard2_BQ", "BigQuest", true);
 			this.AddUnlock("Demolitionist_BQ", "BigQuest", false);
 			this.AddUnlock("MechPilot_BQ", "BigQuest", false);
 			this.AddUnlock("Alien_BQ", "BigQuest", false);
@@ -3350,7 +3353,7 @@ public class Unlocks : MonoBehaviour
 			{
 				if (unlock.unlockType == "Agent" || unlock.unlockType == "Floor")
 				{
-					if (unlock.unlockName != "Cop2" && unlock.unlockName != "Doctor" && unlock.unlockName != "Gangbanger" && unlock.unlockName != "Hacker" && unlock.unlockName != "Hobo" && unlock.unlockName != "UpperCruster" && unlock.unlockName != "Soldier" && unlock.unlockName != "Thief" && unlock.unlockName != "Floor1")
+					if (unlock.unlockName != "Cop2" && unlock.unlockName != "Doctor" && unlock.unlockName != "Gangbanger" && unlock.unlockName != "Hacker" && unlock.unlockName != "Hobo" && unlock.unlockName != "UpperCruster" && unlock.unlockName != "Soldier" && unlock.unlockName != "Thief" && unlock.unlockName != "Floor1" && unlock.unlockName != "Guard2")
 					{
 						this.SetAchievement(unlock.unlockType + "_" + unlock.unlockName);
 					}

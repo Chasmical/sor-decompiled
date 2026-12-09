@@ -12475,6 +12475,10 @@ public class LoadLevel : MonoBehaviour
 				this.gc.sessionData.charactersExceed = true;
 			}
 		}
+		if (this.gc.sessionDataBig.curLevel == 0)
+		{
+			this.gc.sessionData.charactersExceed = false;
+		}
 		this.gc.SetDailyRunText();
 		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		this.gc.audioHandler.MusicFade();

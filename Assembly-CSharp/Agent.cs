@@ -3249,6 +3249,10 @@ public class Agent : PlayfieldObject
 			{
 				this.agentName = "Cop2";
 			}
+			else if (this.agentName == "Guard")
+			{
+				this.agentName = "Guard2";
+			}
 			else if (this.agentName == "Hobo")
 			{
 				this.agentName = "UpperCruster";
@@ -3309,12 +3313,12 @@ public class Agent : PlayfieldObject
 				{
 					if (this.gc.sessionDataBig.dailyRun)
 					{
-						if (unlock.unlockType == "Agent" && unlock.unlockName != "Cop2" && unlock.unlockName != "UpperCruster" && unlock.unlockName != "Bouncer" && unlock.unlockName != "Courier" && unlock.unlockName != "Alien" && unlock.unlockName != "Guard" && unlock.unlockName != "Demolitionist" && unlock.unlockName != "MechPilot")
+						if (unlock.unlockType == "Agent" && unlock.unlockName != "Cop2" && unlock.unlockName != "Guard2" && unlock.unlockName != "UpperCruster" && unlock.unlockName != "Bouncer" && unlock.unlockName != "Courier" && unlock.unlockName != "Alien" && unlock.unlockName != "Guard" && unlock.unlockName != "Demolitionist" && unlock.unlockName != "MechPilot")
 						{
 							this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
 						}
 					}
-					else if (unlock.unlockType == "Agent" && unlock.unlocked && unlock.unlockName != "Cop2" && unlock.unlockName != "UpperCruster")
+					else if (unlock.unlockType == "Agent" && unlock.unlocked && unlock.unlockName != "Cop2" && unlock.unlockName != "Guard2" && unlock.unlockName != "UpperCruster")
 					{
 						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
 					}
@@ -3365,6 +3369,10 @@ public class Agent : PlayfieldObject
 						if (this.agentName == "Cop")
 						{
 							this.agentName = "Cop2";
+						}
+						else if (this.agentName == "Guard")
+						{
+							this.agentName = "Guard2";
 						}
 						else if (this.agentName == "Hobo")
 						{
@@ -5168,6 +5176,10 @@ public class Agent : PlayfieldObject
 			if (this.agentName == "Cop2")
 			{
 				this.bigQuest = "Cop";
+			}
+			else if (this.agentName == "Guard2")
+			{
+				this.bigQuest = "Guard";
 			}
 			else if (this.agentName == "UpperCruster")
 			{
@@ -12050,6 +12062,66 @@ public class Agent : PlayfieldObject
 				this.movement.SetPhysics("Normal");
 			}
 			this.justLanded = false;
+			if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && (this.brainUpdate.collidersEnabled || this.curTileData.wallMaterial == wallMaterialType.LockdownWall))
+			{
+				if (this.curTileData.wallMaterial != wallMaterialType.None && !this.curTileData.destroyedWall)
+				{
+					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Glass || this.curTileData.wallMaterial == wallMaterialType.LockdownWall)
+					{
+						bool flag8 = false;
+						if (this.curTileData.posY != 0 && this.gc.tileInfo.tileArray[this.curTileData.posX, this.curTileData.posY - 1].destroyedWindow)
+						{
+							flag8 = true;
+						}
+						if (!flag8)
+						{
+							this.overWall = true;
+							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp))
+							{
+								this.timeInWall++;
+								if (Time.timeScale != 0f)
+								{
+									int num = 5;
+									if (this.curTileData.wallMaterial == wallMaterialType.Border)
+									{
+										num = 60;
+									}
+									if ((float)this.timeInWall >= (float)num * (1f / Time.timeScale) && this.mostRecentLandPosLight2 != Vector3.zero)
+									{
+										try
+										{
+											TileData tileData4 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f, this.tr.position.z));
+											TileData tileData5 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f, this.tr.position.z));
+											TileData tileData6 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, this.tr.position.z));
+											TileData tileData7 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, this.tr.position.z));
+											TileData tileData8 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, this.tr.position.z));
+											TileData tileData9 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f, this.tr.position.z));
+											TileData tileData10 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f, this.tr.position.z));
+											TileData tileData11 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, this.tr.position.z));
+											if (tileData4.wallMaterial != wallMaterialType.None && !tileData4.destroyedWall && tileData5.wallMaterial != wallMaterialType.None && !tileData5.destroyedWall && tileData6.wallMaterial != wallMaterialType.None && !tileData6.destroyedWall && tileData7.wallMaterial != wallMaterialType.None && !tileData7.destroyedWall && tileData8.wallMaterial != wallMaterialType.None && !tileData8.destroyedWall && tileData9.wallMaterial != wallMaterialType.None && !tileData9.destroyedWall && tileData10.wallMaterial != wallMaterialType.None && !tileData10.destroyedWall && tileData11.wallMaterial != wallMaterialType.None && !tileData11.destroyedWall)
+											{
+												this.tr.position = this.mostRecentLandPosLight2;
+												this.curPosLateUpdate = this.mostRecentLandPosLight2;
+											}
+										}
+										catch
+										{
+										}
+									}
+								}
+							}
+						}
+					}
+					else
+					{
+						this.timeInWall = 0;
+					}
+				}
+				else
+				{
+					this.timeInWall = 0;
+				}
+			}
 			if ((this.copBot || this.killerRobot || this.electronic) && (this.localPlayer || (this.gc.serverPlayer && this.isPlayer == 0)) && !this.dead)
 			{
 				if (flag2)
@@ -12121,25 +12193,25 @@ public class Agent : PlayfieldObject
 		{
 			try
 			{
-				float num = 0f;
 				float num2 = 0f;
+				float num3 = 0f;
 				if ((this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust || this.electrocuted) && !flag && !this.zombified && !this.frozen && !this.hasGettingArrestedByAgent && Time.timeScale != 0f)
 				{
-					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
+					num3 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 				}
-				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
+				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
 				this.agentSpriteContainer.position = vector;
 				if (!this.gc.consoleVersion)
 				{
 					if (this.agentSpriteTransform.localScale.x > 1f)
 					{
-						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBoxTr.position.z);
+						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBoxTr.position.z);
 						this.agentMouseBoxTr.localScale = this.agentSpriteTransform.localScale;
 					}
 					else
 					{
-						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2, this.agentMouseBoxTr.position.z);
+						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3, this.agentMouseBoxTr.position.z);
 						this.agentMouseBoxTr.localScale = Vector3.one;
 					}
 				}

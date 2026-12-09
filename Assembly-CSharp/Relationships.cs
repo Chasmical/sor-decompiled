@@ -3457,7 +3457,7 @@ public class Relationships : MonoBehaviour
 				{
 					relStatus relCode = agent.relationships.GetRelCode(this.agent);
 					relStatus relCode2 = agent.relationships.GetRelCode(battlingAgent);
-					if (((relCode == relStatus.Aligned && relCode2 != relStatus.Aligned) || (relCode == relStatus.Loyal && relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal)) && Vector2.Distance(agent.curPosition, battlingAgent.curPosition) <= agent.LOSRange / battlingAgent.hardToSeeFromDistance && agent.movement.HasLOSObject360(battlingAgent))
+					if (((relCode == relStatus.Aligned && relCode2 != relStatus.Aligned) || (relCode == relStatus.Loyal && relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal)) && (relCode != relStatus.Aligned || relCode2 != relStatus.Submissive || battlingAgent.isPlayer != 0) && Vector2.Distance(agent.curPosition, battlingAgent.curPosition) <= agent.LOSRange / battlingAgent.hardToSeeFromDistance && agent.movement.HasLOSObject360(battlingAgent))
 					{
 						if (battlingAgent.isPlayer != 0)
 						{

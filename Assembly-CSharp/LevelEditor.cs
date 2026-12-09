@@ -1543,6 +1543,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.SetNameText(this.chunkDescriptionField, "None", "Interface");
 		this.chunkSpecialTypeField.text = "0";
 		this.SetNameText(this.chunkSpecialTypeField, "0", "Interface");
+		this.curLongDescriptionText = string.Empty;
 		this.interfaceTypeText.text = this.gc.nameDB.GetName("ChunkMode", "Interface");
 		this.drawSelectButton.SetActive(true);
 		this.chunkDescriptionField.gameObject.SetActive(true);
@@ -3762,9 +3763,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 				this.extraVarObject.gameObject.SetActive(true);
 				this.SetNameText(this.extraVarObject, text16, "Interface");
+				this.extraVarStringObject.gameObject.SetActive(false);
+				this.extraVarString2Object.gameObject.SetActive(false);
+				this.extraVarString3Object.gameObject.SetActive(false);
 			}
 			else if (text10 == "ChestBasic" || text10 == "Safe")
 			{
+				this.extraVarObject.gameObject.SetActive(false);
 				this.extraVarStringObject.gameObject.SetActive(true);
 				this.extraVarString2Object.gameObject.SetActive(true);
 				this.extraVarString3Object.gameObject.SetActive(true);
@@ -3774,6 +3779,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			else if (text10 == "Sign")
 			{
+				this.extraVarObject.gameObject.SetActive(false);
 				this.extraVarStringObject.gameObject.SetActive(true);
 				this.curLongDescriptionText = text17;
 				if (text17 == string.Empty)
@@ -3784,6 +3790,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				{
 					this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = this.gc.nameDB.GetName("HasText", "Interface");
 				}
+				this.extraVarString2Object.gameObject.SetActive(false);
+				this.extraVarString3Object.gameObject.SetActive(false);
 			}
 			else
 			{
@@ -3806,6 +3814,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.SetCheckbox(this.importantAgent, text21);
 			this.ownerIDAgent.text = text15;
 			this.extraVarAgent.text = text16;
+			this.extraVarStringAgent.text = text2;
+			this.extraVarString2Agent.text = text3;
+			this.extraVarString3Agent.text = text4;
+			this.extraVarString4Agent.text = text5;
 			this.SetNameText(this.extraVarStringAgent, text17, "Item");
 			this.SetNameText(this.extraVarString2Agent, text18, "Item");
 			this.SetNameText(this.extraVarString3Agent, text19, "Item");
@@ -6802,29 +6814,35 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "LoadObject":
 			this.tileNameObject.text = myButtonHelper.scrollingButtonType;
 			this.SetNameText(this.tileNameObject, myButtonHelper.scrollingButtonType, "Object");
+			this.extraVarObject.text = "0";
+			this.extraVarStringObject.text = string.Empty;
+			this.extraVarString2Object.text = string.Empty;
+			this.extraVarString3Object.text = string.Empty;
 			if (myButtonHelper.scrollingButtonType == "Door" || myButtonHelper.scrollingButtonType == "FlameGrate" || myButtonHelper.scrollingButtonType == "LaserEmitter" || myButtonHelper.scrollingButtonType == "Elevator")
 			{
 				this.extraVarObject.gameObject.SetActive(true);
-				this.extraVarObject.text = "0";
 				this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
+				this.extraVarStringObject.gameObject.SetActive(false);
+				this.extraVarString2Object.gameObject.SetActive(false);
+				this.extraVarString3Object.gameObject.SetActive(false);
 			}
 			else if (myButtonHelper.scrollingButtonType == "ChestBasic" || myButtonHelper.scrollingButtonType == "Safe")
 			{
+				this.extraVarObject.gameObject.SetActive(false);
 				this.extraVarStringObject.gameObject.SetActive(true);
-				this.extraVarStringObject.text = string.Empty;
 				this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Interface");
 				this.extraVarString2Object.gameObject.SetActive(true);
-				this.extraVarString2Object.text = string.Empty;
 				this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Interface");
 				this.extraVarString3Object.gameObject.SetActive(true);
-				this.extraVarString3Object.text = string.Empty;
 				this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Interface");
 			}
 			else if (myButtonHelper.scrollingButtonType == "Sign")
 			{
+				this.extraVarObject.gameObject.SetActive(false);
 				this.extraVarStringObject.gameObject.SetActive(true);
-				this.extraVarStringObject.text = string.Empty;
 				this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Interface");
+				this.extraVarString2Object.gameObject.SetActive(false);
+				this.extraVarString3Object.gameObject.SetActive(false);
 			}
 			else
 			{
@@ -6838,7 +6856,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "LoadAgent":
 			this.tileNameAgent.text = myButtonHelper.scrollingButtonType;
 			this.SetNameText(this.tileNameAgent, myButtonHelper.scrollingButtonType, "Agent");
-			this.extraVarStringObject.text = string.Empty;
 			this.DeactivateLoadMenu();
 			break;
 		case "LoadItem":
@@ -6885,36 +6902,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					if (scrollingButtonType == "North")
 					{
 						this.directionObject.text = "N";
-						goto IL_08E9;
+						goto IL_0940;
 					}
 					if (scrollingButtonType == "South")
 					{
 						this.directionObject.text = "S";
-						goto IL_08E9;
+						goto IL_0940;
 					}
 					if (scrollingButtonType == "East")
 					{
 						this.directionObject.text = "E";
-						goto IL_08E9;
+						goto IL_0940;
 					}
 					if (scrollingButtonType == "West")
 					{
 						this.directionObject.text = "W";
-						goto IL_08E9;
+						goto IL_0940;
 					}
 					if (scrollingButtonType == string.Empty)
 					{
 						this.directionObject.text = "None";
-						goto IL_08E9;
+						goto IL_0940;
 					}
 					if (scrollingButtonType == "None")
 					{
 						this.directionObject.text = "None";
-						goto IL_08E9;
+						goto IL_0940;
 					}
 				}
 				this.directionObject.text = string.Empty;
-				IL_08E9:
+				IL_0940:
 				this.SetNameText(this.directionObject, this.directionObject.text, "Interface");
 				this.DeactivateLoadMenu();
 			}
@@ -6926,36 +6943,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					if (scrollingButtonType2 == "North")
 					{
 						this.directionFloor.text = "N";
-						goto IL_0A32;
+						goto IL_0A89;
 					}
 					if (scrollingButtonType2 == "South")
 					{
 						this.directionFloor.text = "S";
-						goto IL_0A32;
+						goto IL_0A89;
 					}
 					if (scrollingButtonType2 == "East")
 					{
 						this.directionFloor.text = "E";
-						goto IL_0A32;
+						goto IL_0A89;
 					}
 					if (scrollingButtonType2 == "West")
 					{
 						this.directionFloor.text = "W";
-						goto IL_0A32;
+						goto IL_0A89;
 					}
 					if (scrollingButtonType2 == string.Empty)
 					{
 						this.directionFloor.text = "None";
-						goto IL_0A32;
+						goto IL_0A89;
 					}
 					if (scrollingButtonType2 == "None")
 					{
 						this.directionFloor.text = "None";
-						goto IL_0A32;
+						goto IL_0A89;
 					}
 				}
 				this.directionFloor.text = string.Empty;
-				IL_0A32:
+				IL_0A89:
 				this.SetNameText(this.directionFloor, this.directionFloor.text, "Interface");
 				this.DeactivateLoadMenu();
 			}
@@ -6967,36 +6984,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					if (scrollingButtonType3 == "North")
 					{
 						this.directionAgent.text = "N";
-						goto IL_0B66;
+						goto IL_0BBD;
 					}
 					if (scrollingButtonType3 == "South")
 					{
 						this.directionAgent.text = "S";
-						goto IL_0B66;
+						goto IL_0BBD;
 					}
 					if (scrollingButtonType3 == "East")
 					{
 						this.directionAgent.text = "E";
-						goto IL_0B66;
+						goto IL_0BBD;
 					}
 					if (scrollingButtonType3 == "West")
 					{
 						this.directionAgent.text = "W";
-						goto IL_0B66;
+						goto IL_0BBD;
 					}
 					if (scrollingButtonType3 == string.Empty)
 					{
 						this.directionAgent.text = "None";
-						goto IL_0B66;
+						goto IL_0BBD;
 					}
 					if (scrollingButtonType3 == "None")
 					{
 						this.directionAgent.text = "None";
-						goto IL_0B66;
+						goto IL_0BBD;
 					}
 				}
 				this.directionAgent.text = string.Empty;
-				IL_0B66:
+				IL_0BBD:
 				this.SetNameText(this.directionAgent, this.directionAgent.text, "Interface");
 				this.DeactivateLoadMenu();
 			}
@@ -7008,37 +7025,37 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 			case "Normal":
 				this.extraVarObject.text = "0";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "LockedMaterialRandom":
 				this.extraVarObject.text = "1";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "LockedNormal":
 				this.extraVarObject.text = "8";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "LockedSteel":
 				this.extraVarObject.text = "7";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "DoorNoEntry":
 				this.extraVarObject.text = "2";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "LockDetonatorNoRandom":
 				this.extraVarObject.text = "3";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "DetonatorRandom":
 				this.extraVarObject.text = "4";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "LockDetonator":
 				this.extraVarObject.text = "5";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "Arena":
 				this.extraVarObject.text = "9";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			case "PanicRoom":
 				this.extraVarObject.text = "10";
-				goto IL_0D5E;
+				goto IL_0DB5;
 			}
 			this.extraVarObject.text = "0";
-			IL_0D5E:
+			IL_0DB5:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -7051,16 +7068,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType5 == "Intermittent")
 				{
 					this.extraVarObject.text = "0";
-					goto IL_0DFA;
+					goto IL_0E51;
 				}
 				if (scrollingButtonType5 == "Constant")
 				{
 					this.extraVarObject.text = "1";
-					goto IL_0DFA;
+					goto IL_0E51;
 				}
 			}
 			this.extraVarObject.text = "0";
-			IL_0DFA:
+			IL_0E51:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -7073,26 +7090,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType6 == "Normal")
 				{
 					this.extraVarObject.text = "0";
-					goto IL_0EE2;
+					goto IL_0F39;
 				}
 				if (scrollingButtonType6 == "WeaponDetector")
 				{
 					this.extraVarObject.text = "1";
-					goto IL_0EE2;
+					goto IL_0F39;
 				}
 				if (scrollingButtonType6 == "Explosive")
 				{
 					this.extraVarObject.text = "2";
-					goto IL_0EE2;
+					goto IL_0F39;
 				}
 				if (scrollingButtonType6 == "Alarm")
 				{
 					this.extraVarObject.text = "3";
-					goto IL_0EE2;
+					goto IL_0F39;
 				}
 			}
 			this.extraVarObject.text = "0";
-			IL_0EE2:
+			IL_0F39:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -7105,16 +7122,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType7 == "LevelStart")
 				{
 					this.extraVarObject.text = "0";
-					goto IL_0F7E;
+					goto IL_0FD5;
 				}
 				if (scrollingButtonType7 == "LevelEnd")
 				{
 					this.extraVarObject.text = "1";
-					goto IL_0F7E;
+					goto IL_0FD5;
 				}
 			}
 			this.extraVarObject.text = "0";
-			IL_0F7E:
+			IL_0FD5:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -7199,21 +7216,21 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType8 == "None")
 				{
 					this.protectsPropertyAgent.text = "0";
-					goto IL_1238;
+					goto IL_128F;
 				}
 				if (scrollingButtonType8 == "Hostile")
 				{
 					this.protectsPropertyAgent.text = "1";
-					goto IL_1238;
+					goto IL_128F;
 				}
 				if (scrollingButtonType8 == "Annoyed")
 				{
 					this.protectsPropertyAgent.text = "2";
-					goto IL_1238;
+					goto IL_128F;
 				}
 			}
 			this.protectsPropertyAgent.text = "0";
-			IL_1238:
+			IL_128F:
 			this.SetNameText(this.protectsPropertyAgent, this.protectsPropertyAgent.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -15188,6 +15205,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		list.Add("Slavemaster");
 		list.Add("Zombie");
 		list.Add("Firefighter");
+		list.Add("Mafia");
+		list.Add("RobotPlayer");
 		string text = Application.persistentDataPath;
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{

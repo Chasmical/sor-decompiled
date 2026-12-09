@@ -985,6 +985,20 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.toolbarNumText.text = "$" + num;
 						this.toolbarArrowImageGo.SetActive(false);
 					}
+					else if (this.slotType == "Player" && this.invInterface.draggedInvItem.invItemName == "BombMaker")
+					{
+						if (this.item.invItemName == "BombMaker")
+						{
+							this.toolbarNumTextGo.SetActive(false);
+						}
+						else
+						{
+							this.toolbarNumTextGo.SetActive(true);
+							int num2 = this.agent.determineMoneyCost(this.item, this.item.itemValue, "BombMaker");
+							this.toolbarNumText.text = num2.ToString();
+							this.toolbarArrowImageGo.SetActive(false);
+						}
+					}
 				}
 				else if (this.slotType != "NPCChest")
 				{
@@ -995,7 +1009,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.slotType == "Player" && this.agent.controllerType != "Keyboard")
 					{
 						this.toolbarNumTextGo.SetActive(false);
-						if (this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic")
+						if (this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic" || this.invInterface.draggedInvItem.invItemName == "BombMaker")
 						{
 							this.toolbarArrowImageGo.SetActive(false);
 						}
@@ -1015,7 +1029,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 				this.toolbarNumTextGo.SetActive(false);
-				if (this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic")
+				if (this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic" || this.invInterface.draggedInvItem.invItemName == "BombMaker")
 				{
 					this.toolbarArrowImageGo.SetActive(false);
 				}
@@ -1061,8 +1075,21 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.mainGUI.targetItem.invItemName == "PortableSellOMatic" && this.slotType != "NPCChest" && this.slotType != "Chest")
 					{
 						this.toolbarNumTextGo.SetActive(true);
-						int num2 = this.agent.determineMoneyCostSelling(this.item, this.item.itemValue, "PortableSellOMatic");
-						this.toolbarNumText.text = "$" + num2;
+						int num3 = this.agent.determineMoneyCostSelling(this.item, this.item.itemValue, "PortableSellOMatic");
+						this.toolbarNumText.text = "$" + num3;
+					}
+					else if (this.mainGUI.targetItem.invItemName == "BombMaker" && this.slotType != "NPCChest" && this.slotType != "Chest")
+					{
+						if (this.item.invItemName == "BombMaker")
+						{
+							this.toolbarNumTextGo.SetActive(false);
+						}
+						else
+						{
+							this.toolbarNumTextGo.SetActive(true);
+							int num4 = this.agent.determineMoneyCost(this.item, this.item.itemValue, "BombMaker");
+							this.toolbarNumText.text = num4.ToString();
+						}
 					}
 				}
 				else if ((!(this.slotType == "Toolbar") || this.mainGUI.openedInventory) && this.slotType != "NPCChest")
@@ -1071,7 +1098,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 					this.myImage.sprite = this.invBoxNormal;
 					this.itemText.color = this.whiteTransparent;
-					if (this.mainGUI.targetItem.invItemName == "PortableSellOMatic")
+					if (this.mainGUI.targetItem.invItemName == "PortableSellOMatic" || this.mainGUI.targetItem.invItemName == "BombMaker")
 					{
 						this.toolbarNumTextGo.SetActive(false);
 					}
@@ -1103,7 +1130,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				{
 					this.itemText.color = this.whiteVisible;
 				}
-				if (this.slotType == "Toolbar" && this.mainGUI.targetItem.invItemName == "PortableSellOMatic")
+				if (this.slotType == "Toolbar" && (this.mainGUI.targetItem.invItemName == "PortableSellOMatic" || this.mainGUI.targetItem.invItemName == "BombMaker"))
 				{
 					this.toolbarNumTextGo.SetActive(false);
 				}

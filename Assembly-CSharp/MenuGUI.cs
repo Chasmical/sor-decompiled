@@ -362,6 +362,8 @@ public class MenuGUI : MonoBehaviour
 
 	private bool findingExternalIP;
 
+	private bool multFilterSpecificIsHost;
+
 	public List<GameObject> matchesGo = new List<GameObject>();
 
 	public List<MenuButtonHelper> matchHelpers = new List<MenuButtonHelper>();
@@ -3443,6 +3445,47 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerHostButton").GetComponent<Selectable>();
 	}
 
+	public void AddMultFilterSpecific()
+	{
+		string text = this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+		if (this.multFilterSpecificIsHost)
+		{
+			this.gc.steamGog.AddRequestLobbyListStringFilter("hostName", text);
+		}
+		else
+		{
+			this.gc.steamGog.AddRequestLobbyListStringFilter("name", text);
+		}
+	}
+
+	public void PressedIncreaseMultFilterSpecific()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		bool flag = false;
+		if (this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text != string.Empty)
+		{
+			flag = true;
+		}
+		this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = string.Empty;
+		if (!this.multFilterSpecificIsHost)
+		{
+			this.multFilterSpecificIsHost = true;
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").Find("Placeholder").GetComponent<Text>()
+				.text = this.gc.nameDB.GetName("HostNameHeading", "Interface");
+		}
+		else
+		{
+			this.multFilterSpecificIsHost = false;
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").Find("Placeholder").GetComponent<Text>()
+				.text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
+		}
+		if (flag)
+		{
+			this.AddMultFilterSpecific();
+			this.RefreshMatches();
+		}
+	}
+
 	public void OpenMultiplayerJoin()
 	{
 		this.multiplayerJoin.SetActive(true);
@@ -3500,11 +3543,16 @@ public class MenuGUI : MonoBehaviour
 		else if (this.gc.usingGalaxy)
 		{
 			this.curSelected = this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<Selectable>();
+			this.multFilterSpecificIsHost = false;
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = string.Empty;
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").Find("Placeholder").GetComponent<Text>()
+				.text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
+			Vector3 localPosition = this.multiplayerJoinContent.transform.Find("FilterButton").transform.localPosition;
+			this.multiplayerJoinContent.transform.Find("FilterButton").transform.localPosition = this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.localPosition;
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.localPosition = localPosition;
+			this.AddMultFilterSpecific();
 			this.multiplayerJoinContent.transform.Find("RegionButton").gameObject.SetActive(false);
-			Vector3 localPosition = this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<RectTransform>().localPosition;
-			this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<RectTransform>().localPosition = new Vector3(localPosition.x, 220f, localPosition.z);
-			Vector3 localPosition2 = this.multiplayerJoinContent.transform.Find("RefreshGamesButton").GetComponent<RectTransform>().localPosition;
-			this.multiplayerJoinContent.transform.Find("RefreshGamesButton").GetComponent<RectTransform>().localPosition = new Vector3(localPosition2.x, 140f, localPosition2.z);
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").gameObject.SetActive(true);
 		}
 		else
 		{
@@ -13772,6 +13820,17 @@ public class MenuGUI : MonoBehaviour
 			text2 = "MultiplayerJoin";
 			break;
 		case "FilterButton":
+			if (this.gc.usingGalaxy)
+			{
+				text = "MultFilterSpecific";
+			}
+			else
+			{
+				text = "RefreshGamesButton";
+			}
+			text2 = "MultiplayerJoin";
+			break;
+		case "MultFilterSpecific":
 			text = "RefreshGamesButton";
 			text2 = "MultiplayerJoin";
 			break;
@@ -14983,8 +15042,19 @@ public class MenuGUI : MonoBehaviour
 			}
 			text2 = "MultiplayerJoin";
 			break;
-		case "RefreshGamesButton":
+		case "MultFilterSpecific":
 			text = "FilterButton";
+			text2 = "MultiplayerJoin";
+			break;
+		case "RefreshGamesButton":
+			if (this.gc.usingGalaxy)
+			{
+				text = "MultFilterSpecific";
+			}
+			else
+			{
+				text = "FilterButton";
+			}
 			text2 = "MultiplayerJoin";
 			break;
 		case "GoBackButtonMultiplayerJoin":
@@ -15913,6 +15983,9 @@ public class MenuGUI : MonoBehaviour
 		case "FilterButton":
 			this.PressedDecreaseFilter();
 			break;
+		case "MultFilterSpecific":
+			this.PressedIncreaseMultFilterSpecific();
+			break;
 		case "RegionButton":
 			this.PressedDecreaseRegion();
 			break;
@@ -16192,6 +16265,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "FilterButton":
 			this.PressedIncreaseFilter();
+			break;
+		case "MultFilterSpecific":
+			this.PressedIncreaseMultFilterSpecific();
 			break;
 		case "RegionButton":
 			this.PressedIncreaseRegion();
@@ -16746,6 +16822,10 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "HostPasswordButton":
 			this.virtualKeyboardType = "HostPasswordButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "MultFilterSpecific":
+			this.virtualKeyboardType = "MultFilterSpecific";
 			this.AccessVirtualKeyboard();
 			break;
 		case "LANPlayerNameButton":

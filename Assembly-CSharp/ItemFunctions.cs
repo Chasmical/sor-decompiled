@@ -2629,7 +2629,7 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "BombMaker" && !otherItem.questItem && otherItem.invItemName != "Money" && otherItem.invItemName != "RemoteBomb" && otherItem.invItemName != "BombTrigger" && item != otherItem && !otherItem.CantDrop(agent) && otherItem.itemValue != 0)
+			if (item.invItemName == "BombMaker" && !otherItem.questItem && otherItem.invItemName != "Money" && otherItem.invItemName != "RemoteBomb" && otherItem.invItemName != "BombTrigger" && item != otherItem && !otherItem.CantDrop(agent) && otherItem.itemValue != 0 && item != otherItem)
 			{
 				if (combineType == "Combine")
 				{
@@ -2666,7 +2666,7 @@ public class ItemFunctions
 					int num4 = 0;
 					int i = invItem12.invItemCount;
 					i += agent.determineMoneyCost(invItem13, invItem13.itemValue, "BombMaker");
-					while (i > 100)
+					while (i >= 100)
 					{
 						i -= 100;
 						num4++;

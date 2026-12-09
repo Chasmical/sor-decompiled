@@ -1647,6 +1647,10 @@ public class AgentHitbox : MonoBehaviour
 				break;
 			}
 		}
+		if (this.agent.agentName == "RobotPlayer" || this.agent.agentName == "Gorilla" || this.agent.agentName == "Assassin" || this.agent.agentName == "Slavemaster")
+		{
+			this.canHaveFacialHair = false;
+		}
 		if (this.canHaveFacialHair)
 		{
 			if (!this.hasSetup)
@@ -1654,10 +1658,6 @@ public class AgentHitbox : MonoBehaviour
 				if (this.agent.agentName == "Werewolf")
 				{
 					this.facialHairType = "Beard";
-				}
-				else if (this.agent.agentName == "MechEmpty")
-				{
-					this.facialHairType = "None";
 				}
 				else
 				{

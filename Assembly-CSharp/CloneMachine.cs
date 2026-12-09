@@ -340,6 +340,7 @@ public class CloneMachine : ObjectReal
 			list.Add("UpperCruster");
 			list.Add("Mafia");
 			list.Add("Cop2");
+			list.Add("Guard2");
 			list.Add("Musician");
 			list.Add("Clerk");
 			list.Add("Firefighter");
