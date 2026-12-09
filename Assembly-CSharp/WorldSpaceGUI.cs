@@ -1379,25 +1379,29 @@ public class WorldSpaceGUI : MonoBehaviour
 				num6 = this.mainGUI.agent.agentCamera.originalCamera.transform.position.y + num8 / 2f - 2.5f;
 				num7 = this.mainGUI.agent.agentCamera.originalCamera.transform.position.y - num8 / 2f + 2.5f;
 			}
-			this.worldSpaceGUIScalerTR.localScale = new Vector2(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f);
-			if (this.agent == this.gc.playerAgent)
+			if (this.agent.agentCamera.previousZoomFactor != this.agent.agentCamera.actualCamera.ZoomFactor)
 			{
-				this.worldSpaceGUIMainScalerTR.localScale = new Vector2(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f);
-				this.worldSpaceGUIP1ScalerTR.localScale = new Vector2(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f);
-				this.worldSpaceGUIAltScalerTR.localScale = new Vector2(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f);
+				this.worldSpaceGUIScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+				if (this.agent == this.gc.playerAgent)
+				{
+					this.worldSpaceGUIMainScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+					this.worldSpaceGUIP1ScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+					this.worldSpaceGUIAltScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+				}
+				else if (this.agent == this.gc.playerAgent2)
+				{
+					this.worldSpaceGUIP2ScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+				}
+				else if (this.agent == this.gc.playerAgent3)
+				{
+					this.worldSpaceGUIP3ScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+				}
+				else if (this.agent == this.gc.playerAgent4)
+				{
+					this.worldSpaceGUIP4ScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+				}
 			}
-			else if (this.agent == this.gc.playerAgent2)
-			{
-				this.worldSpaceGUIP2ScalerTR.localScale = new Vector2(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f);
-			}
-			else if (this.agent == this.gc.playerAgent3)
-			{
-				this.worldSpaceGUIP3ScalerTR.localScale = new Vector2(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f);
-			}
-			else if (this.agent == this.gc.playerAgent4)
-			{
-				this.worldSpaceGUIP4ScalerTR.localScale = new Vector2(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f);
-			}
+			this.agent.agentCamera.previousZoomFactor = this.agent.agentCamera.actualCamera.ZoomFactor;
 			if (this.chest.activeSelf && !this.gc.coopMode && !this.gc.fourPlayerMode && this.openedChest)
 			{
 				this.chest.transform.position = new Vector3(num + 0.32f, num2 - 1.48f, -9f);

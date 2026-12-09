@@ -93,6 +93,8 @@ public class CameraScript : MonoBehaviour
 
 	public float zoomSpeed;
 
+	public float previousZoomFactor;
+
 	public int shakeNum;
 
 	public float decreaseFactor = 1f;
