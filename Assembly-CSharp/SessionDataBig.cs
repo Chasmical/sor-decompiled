@@ -130,6 +130,10 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool alienFXEnabled;
 
+	public string fontSelection;
+
+	public bool endLevelTimer;
+
 	public string splitScreenMode;
 
 	public string splitScreenModeFourPlayer;

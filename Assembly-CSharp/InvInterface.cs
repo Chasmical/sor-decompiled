@@ -1222,6 +1222,11 @@ public class InvInterface : MonoBehaviour
 					this.cursorTextString2.color = Color.white;
 					this.cursorTextString2.text = myText2;
 				}
+				if (this.cursorTextString2.text.Contains("E_"))
+				{
+					this.cursorTextString2.color = Color.white;
+					this.cursorTextString2.text = myText2;
+				}
 				if (!myText2.Contains("Neutral"))
 				{
 					this.cursorTextCanvas2.enabled = true;

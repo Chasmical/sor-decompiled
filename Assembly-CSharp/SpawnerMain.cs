@@ -1986,6 +1986,7 @@ public class SpawnerMain : MonoBehaviour
 		else if (flag2)
 		{
 			bullet.item = item;
+			bullet.explosionOwner = item.owner;
 			bullet.cameFromCollider = item.itemHitboxCollider;
 			bullet.cameFromWeapon = myPlayfieldObject.objectName;
 		}
@@ -2492,25 +2493,30 @@ public class SpawnerMain : MonoBehaviour
 
 	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType)
 	{
-		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, false, -1, false, false);
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, false, -1, false, false, null);
 	}
 
 	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit)
 	{
-		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, -1, false, false);
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, -1, false, false, null);
 	}
 
 	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit, bool hitMultPlayer)
 	{
-		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, -1, hitMultPlayer, false);
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, -1, hitMultPlayer, false, null);
 	}
 
 	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit, int explosionNetID, bool hitMultPlayer)
 	{
-		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, explosionNetID, hitMultPlayer, false);
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, explosionNetID, hitMultPlayer, false, null);
 	}
 
 	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit, int explosionNetID, bool hitMultPlayer, bool mustSpawnOnClients)
+	{
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, explosionNetID, hitMultPlayer, mustSpawnOnClients, null);
+	}
+
+	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit, int explosionNetID, bool hitMultPlayer, bool mustSpawnOnClients, Agent explosionOwner)
 	{
 		Vector3 vector = new Vector3(explosionPos.x, explosionPos.y, -0.8f);
 		Explosion explosion = this.explosionPrefab.Spawn(vector);
@@ -2523,7 +2529,15 @@ public class SpawnerMain : MonoBehaviour
 		explosion.explosionType = explosionType;
 		explosion.immediateHit = immediateHit;
 		explosion.tr.parent = this.explosionTransform;
-		explosion.agent = this.FindSourceAgent(sourceObject);
+		if (explosionOwner != null)
+		{
+			explosion.agent = explosionOwner;
+			mustSpawnOnClients = true;
+		}
+		else
+		{
+			explosion.agent = this.FindSourceAgent(sourceObject);
+		}
 		explosion.explosionNetID = explosionNetID;
 		explosion.mustSpawnOnClients = mustSpawnOnClients;
 		if (hitMultPlayer)

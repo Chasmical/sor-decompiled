@@ -6573,18 +6573,26 @@ public class LoadLevel : MonoBehaviour
 		{
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				if (!this.gc.playerAgentList[i].agentHitboxScript.didSetup && this.gc.playerAgentList[i] != this.gc.playerAgent)
+				Agent myAgent = this.gc.playerAgentList[i];
+				if (!myAgent.agentHitboxScript.didSetup && myAgent != this.gc.playerAgent)
 				{
-					Agent agent = this.gc.playerAgentList[i];
-					if (agent.agentName == "Custom")
+					if (myAgent.agentName == "Custom")
 					{
-						agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.bodyColorName, "Body");
-						agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.legsColorName, "Legs");
-						agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.eyesColorName, "Eyes");
+						myAgent.agentHitboxScript.GetColorFromString(myAgent.customCharacterData.bodyColorName, "Body");
+						myAgent.agentHitboxScript.GetColorFromString(myAgent.customCharacterData.legsColorName, "Legs");
+						myAgent.agentHitboxScript.GetColorFromString(myAgent.customCharacterData.eyesColorName, "Eyes");
 					}
-					agent.agentHitboxScript.StartSetup2();
-					agent.agentHitboxScript.hasSetup = false;
-					agent.agentHitboxScript.SetupFeatures();
+					myAgent.agentHitboxScript.StartSetup2();
+					myAgent.agentHitboxScript.hasSetup = false;
+					myAgent.agentHitboxScript.SetupFeatures();
+				}
+				if (!myAgent.localPlayer)
+				{
+					myAgent.agentHitboxScript.prevDir = string.Empty;
+					myAgent.objectSprite.agentColorDirty = true;
+					myAgent.objectSprite.SetRenderer("Off");
+					myAgent.agentHitboxScript.MustRefresh();
+					myAgent.agentHitboxScript.UpdateAnim();
 				}
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{

@@ -6,6 +6,8 @@ public class Bullet : PlayfieldObject
 {
 	public Agent agent;
 
+	public Agent explosionOwner;
+
 	public ObjectReal objectReal;
 
 	public Item item;
@@ -239,6 +241,7 @@ public class Bullet : PlayfieldObject
 		}
 		this.bulletHitboxScript.objectList.Clear();
 		this.agent = null;
+		this.explosionOwner = null;
 		this.objectReal = null;
 		this.item = null;
 		this.cameFromCollider = null;
@@ -1318,10 +1321,9 @@ public class Bullet : PlayfieldObject
 			if (flag)
 			{
 				this.exploding = true;
-				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, this.mustExplode);
+				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, this.mustExplode, false, this.explosionOwner);
 				explosion.tr.eulerAngles = this.tr.eulerAngles;
 				explosion.explosionHelperTr.transform.Translate(Vector3.up * -0.32f, Space.Self);
-				explosion.agent = this.agent;
 				if (this.explosionFromNonLocalPlayer)
 				{
 					this.gc.playerAgent.objectMult.SpawnExplosion(explosion);

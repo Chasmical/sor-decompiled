@@ -647,6 +647,8 @@ public class Agent : PlayfieldObject
 
 	public bool clonedAgent;
 
+	public bool haunted;
+
 	public int pickpocketedTimes;
 
 	public int justPlayedJumpIntoWater;
@@ -1833,6 +1835,7 @@ public class Agent : PlayfieldObject
 		this.memoryErasing = false;
 		this.barrelMonkey = false;
 		this.clonedAgent = false;
+		this.haunted = false;
 		this.pickpocketedTimes = 0;
 		this.justPlayedJumpIntoWater = 0;
 		this.stunLocked = 0;

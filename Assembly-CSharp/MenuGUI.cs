@@ -226,6 +226,8 @@ public class MenuGUI : MonoBehaviour
 
 	private string lightingType = "Full";
 
+	private string fontSelection = "NormalFont";
+
 	private bool coopMode;
 
 	private bool fourPlayerMode;
@@ -399,6 +401,8 @@ public class MenuGUI : MonoBehaviour
 	public int musicVol = 100;
 
 	public int SFXVol = 100;
+
+	public string startingFontSelection;
 
 	public int startingSaveSlotSetting;
 
@@ -642,6 +646,10 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.lightingType != string.Empty)
 		{
 			this.lightingType = this.gc.sessionDataBig.lightingType;
+		}
+		if (this.gc.sessionDataBig.fontSelection != string.Empty)
+		{
+			this.fontSelection = this.gc.sessionDataBig.fontSelection;
 		}
 		if (!this.gc.debugMode)
 		{
@@ -900,7 +908,7 @@ public class MenuGUI : MonoBehaviour
 				{
 					object obj8 = enumerator8.Current;
 					Transform transform8 = (Transform)obj8;
-					if (transform8.name == "CoopCameraButton")
+					if (transform8.name == "FontSelectionButton")
 					{
 						flag2 = true;
 					}
@@ -1738,6 +1746,11 @@ public class MenuGUI : MonoBehaviour
 				this.gc.saveLoad.SaveSettings();
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ChangeLightingType")
+			{
+				this.OpenSettings();
+				this.gc.saveLoad.SaveSettings();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ChangeFontSelection")
 			{
 				this.OpenSettings();
 				this.gc.saveLoad.SaveSettings();
@@ -3651,29 +3664,29 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (this.gc.switchVersion)
 				{
-					this.curNumChoices = 17f;
+					this.curNumChoices = 19f;
 				}
 				else
 				{
-					this.curNumChoices = 19f;
+					this.curNumChoices = 21f;
 				}
 			}
 			else if (this.gc.switchVersion)
 			{
-				this.curNumChoices = 18f;
+				this.curNumChoices = 20f;
 			}
 			else
 			{
-				this.curNumChoices = 20f;
+				this.curNumChoices = 22f;
 			}
 		}
 		else if (this.gc.chineseVersion)
 		{
-			this.curNumChoices = 21f;
+			this.curNumChoices = 23f;
 		}
 		else
 		{
-			this.curNumChoices = 22f;
+			this.curNumChoices = 24f;
 		}
 		this.settingsGameplayContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -3681,6 +3694,8 @@ public class MenuGUI : MonoBehaviour
 		this.SetScreenShakeText();
 		this.SetBloodTypeText();
 		this.SetAlienFXText();
+		this.SetFontSelectionText();
+		this.SetEndLevelTimerText();
 		this.Set2PlayerCameraText();
 		this.Set4PlayerCameraText();
 		this.SetFreezeFrameText();
@@ -3699,6 +3714,7 @@ public class MenuGUI : MonoBehaviour
 		this.saveSlotSetting = this.gc.sessionDataBig.saveSlot;
 		this.startingSaveSlotSetting = this.saveSlotSetting;
 		this.SetSaveSlotText();
+		this.startingFontSelection = this.fontSelection;
 	}
 
 	public void CloseSettingsGameplay()
@@ -3742,6 +3758,17 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.yesNoType = "SaveSlotWarning";
 				this.OpenYesNoScreen();
+			}
+		}
+		else if (this.fontSelection != this.startingFontSelection)
+		{
+			if (this.closingAllMenus)
+			{
+				this.fontSelection = this.startingFontSelection;
+			}
+			else if (this.titleScreen)
+			{
+				this.gc.loadLevel.QuitToMainMenu("ChangeFontSelection");
 			}
 		}
 	}
@@ -3802,6 +3829,11 @@ public class MenuGUI : MonoBehaviour
 		this.SetTimerOnText();
 		this.gc.sessionDataBig.profanityFilter = false;
 		this.SetProfanityFilterText();
+		this.fontSelection = "NormalFont";
+		this.gc.sessionDataBig.fontSelection = "NormalFont";
+		this.SetFontSelectionText();
+		this.gc.sessionDataBig.endLevelTimer = false;
+		this.SetEndLevelTimerText();
 	}
 
 	public void DeleteSaveData()
@@ -4546,6 +4578,10 @@ public class MenuGUI : MonoBehaviour
 		else if (this.notificationType == "CantChangeAutoSort")
 		{
 			this.curSelected = this.settingsGameplayContent.transform.Find("AutoSortInventoryButton").GetComponent<Selectable>();
+		}
+		else if (this.notificationType == "CantChangeFontSelection")
+		{
+			this.curSelected = this.settingsGameplayContent.transform.Find("FontSelectionButton").GetComponent<Selectable>();
 		}
 		else if (this.notificationType == "JoinMatchFailed")
 		{
@@ -7632,6 +7668,104 @@ public class MenuGUI : MonoBehaviour
 		this.SetAlienFXText();
 	}
 
+	public void SetFontSelectionText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("FontSelectionButton").transform.Find("Text2").GetComponent<Text>();
+		string text = this.gc.sessionDataBig.fontSelection;
+		if (text != null)
+		{
+			if (text == "NormalFont")
+			{
+				component.text = this.gc.nameDB.GetName("NormalFont", "Interface");
+				return;
+			}
+			if (text == "AlternateFont")
+			{
+				component.text = this.gc.nameDB.GetName("AlternateFont", "Interface");
+				return;
+			}
+		}
+		component.text = this.gc.nameDB.GetName("NormalFont", "Interface");
+		this.gc.sessionDataBig.fontSelection = "NormalFont";
+	}
+
+	public void PressedIncreaseFontSelection()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.sessionDataBig.startedGame)
+		{
+			this.notificationType = "CantChangeFontSelection";
+			this.OpenNotification();
+		}
+		else
+		{
+			if (this.gc.sessionDataBig.fontSelection == "NormalFont")
+			{
+				this.gc.sessionDataBig.fontSelection = "AlternateFont";
+			}
+			else
+			{
+				this.gc.sessionDataBig.fontSelection = "NormalFont";
+			}
+			this.fontSelection = this.gc.sessionDataBig.fontSelection;
+			this.SetFontSelectionText();
+		}
+	}
+
+	public void PressedDecreaseFontSelection()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.sessionDataBig.startedGame)
+		{
+			this.notificationType = "CantChangeFontSelection";
+			this.OpenNotification();
+		}
+		else
+		{
+			if (this.gc.sessionDataBig.fontSelection == "NormalFont")
+			{
+				this.gc.sessionDataBig.fontSelection = "AlternateFont";
+			}
+			else
+			{
+				this.gc.sessionDataBig.fontSelection = "NormalFont";
+			}
+			this.fontSelection = this.gc.sessionDataBig.fontSelection;
+			this.SetFontSelectionText();
+		}
+	}
+
+	public void SetEndLevelTimerText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("EndLevelTimerButton").transform.Find("Text2").GetComponent<Text>();
+		bool endLevelTimer = this.gc.sessionDataBig.endLevelTimer;
+		if (!endLevelTimer)
+		{
+			if (!endLevelTimer)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseEndLevelTimer()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.sessionDataBig.endLevelTimer)
+		{
+			this.gc.sessionDataBig.endLevelTimer = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.endLevelTimer = true;
+		}
+		this.SetEndLevelTimerText();
+	}
+
 	public void Set2PlayerCameraText()
 	{
 		Text component = this.settingsGameplayContent.transform.Find("CoopCameraButton").transform.Find("Text2").GetComponent<Text>();
@@ -8041,6 +8175,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseAutoSortInventory()
 	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.startedGame && this.gc.levelType != "HomeBase")
 		{
 			this.notificationType = "CantChangeAutoSort";
@@ -8048,7 +8183,6 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 			if (this.gc.autoSortInventory)
 			{
 				this.gc.autoSortInventory = false;
@@ -12286,7 +12420,7 @@ public class MenuGUI : MonoBehaviour
 		case "BloodButton":
 			if (this.gc.consoleVersion)
 			{
-				text = "CoopCameraButton";
+				text = "FontSelectionButton";
 			}
 			else
 			{
@@ -12295,17 +12429,14 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "ProfanityFilterButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "CoopCameraButton";
-			}
-			else
-			{
-				text = "AlienFXButton";
-			}
+			text = "AlienFXButton";
 			text2 = "Gameplay";
 			break;
 		case "AlienFXButton":
+			text = "FontSelectionButton";
+			text2 = "Gameplay";
+			break;
+		case "FontSelectionButton":
 			text = "CoopCameraButton";
 			text2 = "Gameplay";
 			break;
@@ -12350,6 +12481,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "PvpButton":
+			text = "EndLevelTimerButton";
+			text2 = "Gameplay";
+			break;
+		case "EndLevelTimerButton":
 			text = "SlowMotionMenus1PButton";
 			text2 = "Gameplay";
 			break;
@@ -13302,7 +13437,7 @@ public class MenuGUI : MonoBehaviour
 			text = "ProfanityFilterButton";
 			text2 = "Gameplay";
 			break;
-		case "CoopCameraButton":
+		case "FontSelectionButton":
 			if (this.gc.chineseVersion)
 			{
 				if (this.gc.consoleVersion)
@@ -13322,6 +13457,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				text = "AlienFXButton";
 			}
+			text2 = "Gameplay";
+			break;
+		case "CoopCameraButton":
+			text = "FontSelectionButton";
 			text2 = "Gameplay";
 			break;
 		case "FourPlayerCameraButton":
@@ -13364,8 +13503,12 @@ public class MenuGUI : MonoBehaviour
 			text = "AutoEquipWeaponsButton";
 			text2 = "Gameplay";
 			break;
-		case "SlowMotionMenus1PButton":
+		case "EndLevelTimerButton":
 			text = "PvpButton";
+			text2 = "Gameplay";
+			break;
+		case "SlowMotionMenus1PButton":
+			text = "EndLevelTimerButton";
 			text2 = "Gameplay";
 			break;
 		case "SlowMotionCinematic1PButton":
@@ -13923,6 +14066,12 @@ public class MenuGUI : MonoBehaviour
 		case "AlienFXButton":
 			this.PressedDecreaseAlienFX();
 			break;
+		case "FontSelectionButton":
+			this.PressedDecreaseFontSelection();
+			break;
+		case "EndLevelTimerButton":
+			this.PressedIncreaseEndLevelTimer();
+			break;
 		case "CoopCameraButton":
 			this.PressedDecrease2PlayerCamera();
 			break;
@@ -14193,6 +14342,12 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "AlienFXButton":
 			this.PressedIncreaseAlienFX();
+			break;
+		case "FontSelectionButton":
+			this.PressedIncreaseFontSelection();
+			break;
+		case "EndLevelTimerButton":
+			this.PressedIncreaseEndLevelTimer();
 			break;
 		case "CoopCameraButton":
 			this.PressedIncrease2PlayerCamera();

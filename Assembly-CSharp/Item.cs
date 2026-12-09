@@ -1593,9 +1593,14 @@ public class Item : PlayfieldObject
 			break;
 		case "MonkeyBarrel":
 		{
+			if (this.danger != null)
+			{
+				this.danger.DestroyMe(false);
+			}
 			for (int i = 0; i < 3; i++)
 			{
-				Agent agent = this.gc.spawnerMain.SpawnAgent(this.tr.position, null, "Gorilla", "MonkeyBarrel", null);
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 0f, 0.32f, true, false), null, "Gorilla", "MonkeyBarrel", null);
+				agent.SpawnParticleEffect("Spawn", agent.tr.position);
 			}
 			this.gc.audioHandler.Play(this, "ExplodeMonkeyBarrel");
 			this.DestroyMe();
@@ -1739,7 +1744,7 @@ public class Item : PlayfieldObject
 		this.StopItemAudio();
 		for (int i = 0; i < 10; i++)
 		{
-			this.FireworksFire(0, 0);
+			this.FireworksFire(0, 0, null);
 			yield return new WaitForSeconds(global::UnityEngine.Random.Range(0.3f, 0.6f));
 		}
 		Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
@@ -1749,8 +1754,12 @@ public class Item : PlayfieldObject
 		yield break;
 	}
 
-	public void FireworksFire(int bulletNetID, int bulletRotation)
+	public void FireworksFire(int bulletNetID, int bulletRotation, Agent fireworksOwner)
 	{
+		if (fireworksOwner != null)
+		{
+			this.owner = fireworksOwner;
+		}
 		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Rocket, this);
 		float num;
 		if (this.gc.serverPlayer)
@@ -1767,7 +1776,12 @@ public class Item : PlayfieldObject
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireworksFire", num.ToString(), (float)bulletNetID, NetworkInstanceId.Invalid);
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			if (this.owner != null)
+			{
+				networkInstanceId = this.owner.objectNetID;
+			}
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireworksFire", num.ToString(), (float)bulletNetID, networkInstanceId);
 		}
 	}
 
@@ -1778,7 +1792,7 @@ public class Item : PlayfieldObject
 		{
 			if (myAction == "FireworksFire")
 			{
-				this.FireworksFire((int)extraFloat, int.Parse(extraString));
+				this.FireworksFire((int)extraFloat, int.Parse(extraString), extraObject.playfieldObjectAgent);
 			}
 		}
 	}

@@ -13,7 +13,14 @@ public class GoalWanderFar : Goal
 	public override void Activate()
 	{
 		base.Activate();
-		this.agent.SetTraversable("Normal");
+		if (this.agent.enraged)
+		{
+			this.agent.SetTraversable("AttackFlee");
+		}
+		else
+		{
+			this.agent.SetTraversable("Normal");
+		}
 		GoalPathTo goalPathTo = new GoalPathTo();
 		Vector3 vector = Vector3.zero;
 		bool flag = true;

@@ -1816,7 +1816,7 @@ public class ItemFunctions
 			if (agent != agent4 && !agent4.dead && agent4.prisoner == 0)
 			{
 				Relationship relationship3 = agent4.relationships.GetRelationship(agent);
-				if (agent4.isPlayer == 0 && relationship3.relType != "Friendly" && (!agent4.preventsMindControl || !(agent4.agentName != "Alien")) && !agent4.invisible)
+				if (agent4.isPlayer == 0 && (!agent4.preventsMindControl || !(agent4.agentName != "Alien")) && !agent4.invisible)
 				{
 					if (combineType == "Combine")
 					{

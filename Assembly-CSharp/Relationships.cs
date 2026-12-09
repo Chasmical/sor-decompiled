@@ -1432,9 +1432,16 @@ public class Relationships : MonoBehaviour
 			try
 			{
 				Relationship relationship2 = otherAgent.relationships.RelList2[this.agent.agentID];
-				if ((relationship.relTypeCode == relStatus.Loyal || relationship2.relTypeCode == relStatus.Loyal) && !this.agent.hasEmployer)
+				if (relationship.relTypeCode == relStatus.Loyal || relationship2.relTypeCode == relStatus.Loyal)
 				{
-					num /= 3;
+					if (this.agent.isPlayer != 0 || otherAgent.isPlayer != 0)
+					{
+						num /= 3;
+					}
+					else if (relationship.relTypeCode != relStatus.Hostile && relationship2.relTypeCode != relStatus.Hostile)
+					{
+						num /= 4;
+					}
 				}
 				if (relationship2.relTypeCode != relStatus.Hostile && this.agent.isPlayer > 0)
 				{
@@ -2373,7 +2380,7 @@ public class Relationships : MonoBehaviour
 			}
 			break;
 		case relStatus.Loyal:
-			if (num >= 5f && !this.agent.hasEmployer)
+			if (num >= 5f)
 			{
 				this.SetRel(otherAgent, "Hateful");
 			}
@@ -4232,7 +4239,7 @@ public class Relationships : MonoBehaviour
 									}
 								}
 							}
-							if (flag2 && !otherAgent.statusEffects.hasStatusEffect("Invisible") && (flag12 || !this.agent.statusEffects.hasStatusEffect("HearingBlocked")))
+							if (flag2 && !otherAgent.statusEffects.hasStatusEffect("Invisible") && (flag12 || !this.agent.statusEffects.hasStatusEffect("HearingBlocked")) && !this.agent.haunted)
 							{
 								this.agent.job = "Follow";
 								this.agent.jobCode = jobType.Follow;

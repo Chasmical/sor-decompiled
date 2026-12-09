@@ -2567,8 +2567,17 @@ public class Door : ObjectReal
 					}
 					if (!flag2 && base.prisonObject == 0)
 					{
-						int num = Physics2D.OverlapCircleNonAlloc(agent.tr.position, 0.08f, this.hitsAlloc);
-						for (int i = 0; i < num; i++)
+						float num = 0.08f;
+						if (agent.shrunk)
+						{
+							num = 0.12f;
+						}
+						else if (agent.diminutive)
+						{
+							num = 0.12f;
+						}
+						int num2 = Physics2D.OverlapCircleNonAlloc(agent.tr.position, num, this.hitsAlloc);
+						for (int i = 0; i < num2; i++)
 						{
 							Collider2D collider2D = this.hitsAlloc[i];
 							if (collider2D.CompareTag("DoorHelper"))

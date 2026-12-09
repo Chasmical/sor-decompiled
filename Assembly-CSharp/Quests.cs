@@ -7130,6 +7130,7 @@ public class Quests : MonoBehaviour
 					}
 					if (this.gc.levelFeeling == "Zombies")
 					{
+						agent.oma.NetworkbigQuestTarget1 = "x";
 						agent.oma.NetworkbigQuestObjectCount = 0;
 						agent.oma.bigQuestObjectCountTotal = 0;
 					}

@@ -235,6 +235,8 @@ public class SaveLoad : MonoBehaviour
 				settingsSaveData.bloodEnabled = this.gc.sessionDataBig.bloodEnabled;
 				settingsSaveData.soundWhenUnfocused = this.gc.sessionDataBig.soundWhenUnfocused;
 				settingsSaveData.alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled;
+				settingsSaveData.fontSelection = this.gc.sessionDataBig.fontSelection;
+				settingsSaveData.endLevelTimer = this.gc.sessionDataBig.endLevelTimer;
 				settingsSaveData.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
 				settingsSaveData.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
 				settingsSaveData.cameraSpeedKeyboard = this.gc.sessionDataBig.cameraSpeedKeyboard;
@@ -495,6 +497,14 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.bloodEnabled = settingsSaveData.bloodEnabled;
 				this.gc.sessionDataBig.soundWhenUnfocused = settingsSaveData.soundWhenUnfocused;
 				this.gc.sessionDataBig.alienFXEnabled = settingsSaveData.alienFXEnabled;
+				try
+				{
+					this.gc.sessionDataBig.fontSelection = settingsSaveData.fontSelection;
+					this.gc.sessionDataBig.endLevelTimer = settingsSaveData.endLevelTimer;
+				}
+				catch
+				{
+				}
 				this.gc.sessionDataBig.splitScreenMode = settingsSaveData.splitScreenMode;
 				this.gc.sessionDataBig.splitScreenModeFourPlayer = settingsSaveData.splitScreenModeFourPlayer;
 				this.gc.sessionDataBig.cameraSpeedKeyboard = settingsSaveData.cameraSpeedKeyboard;
@@ -746,6 +756,8 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.bloodEnabled = true;
 		this.gc.sessionDataBig.soundWhenUnfocused = false;
 		this.gc.sessionDataBig.alienFXEnabled = true;
+		this.gc.sessionDataBig.fontSelection = "NormalFont";
+		this.gc.sessionDataBig.endLevelTimer = false;
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
 		this.gc.sessionDataBig.vSyncEnabled = true;
@@ -860,6 +872,8 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.bloodEnabled = true;
 		this.gc.sessionDataBig.soundWhenUnfocused = false;
 		this.gc.sessionDataBig.alienFXEnabled = true;
+		this.gc.sessionDataBig.fontSelection = "NormalFont";
+		this.gc.sessionDataBig.endLevelTimer = false;
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
 		this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
@@ -964,6 +978,8 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.bloodEnabled = true;
 			settingsSaveData.soundWhenUnfocused = false;
 			settingsSaveData.alienFXEnabled = true;
+			settingsSaveData.fontSelection = "NormalFont";
+			settingsSaveData.endLevelTimer = false;
 			settingsSaveData.splitScreenMode = "FullAndSplit";
 			settingsSaveData.splitScreenModeFourPlayer = "Full";
 			settingsSaveData.cameraSpeedKeyboard = 0.1f;

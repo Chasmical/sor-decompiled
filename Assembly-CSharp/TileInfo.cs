@@ -2865,6 +2865,10 @@ public class TileInfo : MonoBehaviour
 		{
 			flag = false;
 		}
+		else if (tileData.owner != 0 && tileData.owner != 88 && myAgent.haunted)
+		{
+			flag = false;
+		}
 		else if (this.DifferentLockdownZones(tileData, myAgent.curTileData))
 		{
 			flag = false;
@@ -3017,6 +3021,10 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
 			{
 				flag = true;
 			}
@@ -3345,6 +3353,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
+			else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
+			{
+				flag = true;
+			}
 			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
 			{
 				flag = true;
@@ -3515,6 +3527,10 @@ public class TileInfo : MonoBehaviour
 				flag5 = true;
 			}
 			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag5 = true;
+			}
+			else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
 			{
 				flag5 = true;
 			}
@@ -3737,6 +3753,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag2 = true;
 			}
+			else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
+			{
+				flag2 = true;
+			}
 			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
 			{
 				flag2 = true;
@@ -3841,6 +3861,10 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
 			{
 				flag = true;
 			}

@@ -402,6 +402,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdStopOperating;
 
+	private static int kRpcRpcObjectActionAll;
+
 	private static int kCmdCmdObjectAction;
 
 	private static int kRpcRpcObjectAction;
@@ -3041,7 +3043,11 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			if (this.gc.serverPlayer)
 			{
-				if (extraObjectID != NetworkInstanceId.Invalid && extraFloat != -999f)
+				if (extraObjectID != NetworkInstanceId.Invalid && extraFloat != -999f && extraString != string.Empty && extraString != null)
+				{
+					this.CallRpcObjectActionAll(objectID, myAction, extraString, extraFloat, extraObjectID);
+				}
+				else if (extraObjectID != NetworkInstanceId.Invalid && extraFloat != -999f)
 				{
 					this.CallRpcObjectActionExtraObjectIDAndFloat(objectID, myAction, extraObjectID, extraFloat);
 				}
@@ -3081,6 +3087,26 @@ public class ObjectMult : ObjectMultPlayfield
 			else
 			{
 				this.CallCmdObjectAction(objectID, myAction);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcObjectActionAll(NetworkInstanceId objectID, string myAction, string extraString, float extraFloat, NetworkInstanceId extraObjectID)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				GameObject gameObject2 = ClientScene.FindLocalObject(extraObjectID);
+				if (gameObject2 != null)
+				{
+					PlayfieldObject component2 = gameObject2.GetComponent<PlayfieldObject>();
+					Debug.Log(string.Concat(new object[] { "RpcObjectActionAll - ", component2, " - ", myAction, " - ", extraObjectID }));
+					component.ObjectAction(myAction, extraString, extraFloat, this.agent, component2);
+				}
 			}
 		}
 	}
@@ -11794,8 +11820,9 @@ public class ObjectMult : ObjectMultPlayfield
 					everyoneFinished = false;
 				}
 			}
-			if (!this.gc.playerAgent.finishedLevel || this.startedWaitForEveryoneToFinishLevelTimeout || this.gc.ending.endingState == 0)
+			if (this.gc.playerAgent.finishedLevel && !this.startedWaitForEveryoneToFinishLevelTimeout && this.gc.ending.endingState == 0 && this.gc.sessionDataBig.endLevelTimer)
 			{
+				this.WaitForEveryoneToFinishLevelTimeout(true);
 			}
 			yield return new WaitForSeconds(0.1f);
 			if (everyoneFinished && atLeastOneFinished)
@@ -21006,6 +21033,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcInteractFar(reader.ReadNetworkId());
 	}
 
+	protected static void InvokeRpcRpcObjectActionAll(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcObjectActionAll called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcObjectActionAll(reader.ReadNetworkId(), reader.ReadString(), reader.ReadString(), reader.ReadSingle(), reader.ReadNetworkId());
+	}
+
 	protected static void InvokeRpcRpcObjectAction(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -23009,6 +23046,26 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myNetID);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractFar");
+	}
+
+	public void CallRpcObjectActionAll(NetworkInstanceId objectID, string myAction, string extraString, float extraFloat, NetworkInstanceId extraObjectID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcObjectActionAll called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcObjectActionAll);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		networkWriter.Write(extraString);
+		networkWriter.Write(extraFloat);
+		networkWriter.Write(extraObjectID);
+		this.SendRPCInternal(networkWriter, 0, "RpcObjectActionAll");
 	}
 
 	public void CallRpcObjectAction(NetworkInstanceId objectID, string myAction)
@@ -26140,6 +26197,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractFail, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractFail));
 		ObjectMult.kRpcRpcInteractFar = -1251175300;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractFar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractFar));
+		ObjectMult.kRpcRpcObjectActionAll = -544794361;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionAll, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionAll));
 		ObjectMult.kRpcRpcObjectAction = 1019119162;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectAction, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectAction));
 		ObjectMult.kRpcRpcObjectActionExtraString = 1881238951;

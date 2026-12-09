@@ -46,6 +46,10 @@ public class SettingsSaveData
 
 	public bool alienFXEnabled;
 
+	public string fontSelection;
+
+	public bool endLevelTimer;
+
 	public string splitScreenMode;
 
 	public string splitScreenModeFourPlayer;

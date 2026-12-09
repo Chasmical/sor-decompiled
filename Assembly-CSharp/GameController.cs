@@ -3145,7 +3145,7 @@ public class GameController : MonoBehaviour
 	public void ChangeFont()
 	{
 		this.ChangeFontProtip();
-		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.gameLanguage == "schinese" || this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.fanTranslationsOn)
+		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.gameLanguage == "schinese" || this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.fanTranslationsOn || this.sessionDataBig.fontSelection == "AlternateFont")
 		{
 			this.changeFont = true;
 			Text[] array = this.mainGUI.transform.GetComponentsInChildren<Text>(true);
@@ -3256,7 +3256,18 @@ public class GameController : MonoBehaviour
 		}
 		else if (this.sessionDataBig.usePolishCharacters)
 		{
-			myText.font = this.munroExpandedFont;
+			if (this.sessionDataBig.fontSelection == "AlternateFont")
+			{
+				myText.font = this.russianFont;
+			}
+			else
+			{
+				myText.font = this.munroExpandedFont;
+			}
+		}
+		else if (this.sessionDataBig.fontSelection == "AlternateFont")
+		{
+			myText.font = this.russianFont;
 		}
 		else
 		{

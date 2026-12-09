@@ -3564,7 +3564,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.knockedOutLocal = false;
 		if (flag)
 		{
-			if (this.gc.challenges.Contains("SuperSpecialCharacters") && ((this.gc.unlocks.isBigQuestCompleted("ShapeShifter") && this.agent.localPlayer) || this.agent.canHaveSuperSpecialAbility))
+			if (this.gc.challenges.Contains("SuperSpecialCharacters") && ((this.gc.unlocks.isBigQuestCompleted("ShapeShifter") && this.agent.localPlayer) || this.agent.canHaveSuperSpecialAbility) && this.agent.bigQuest == "ShapeShifter")
 			{
 				this.agent.oma.superSpecialAbility = true;
 				if (!this.gc.serverPlayer)

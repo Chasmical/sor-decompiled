@@ -2381,6 +2381,7 @@ public class BrainUpdate : MonoBehaviour
 						this.agent.SetDefaultGoal("WanderFar");
 						this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
 					}
+					this.agent.haunted = true;
 					List<Quest> mainQuestList2 = this.gc.quests.mainQuestList;
 					for (int m = 0; m < mainQuestList2.Count; m++)
 					{
@@ -2533,7 +2534,7 @@ public class BrainUpdate : MonoBehaviour
 		if (this.agent.defaultGoalCode == goalType.Bite && this.highestDesirability < 10f)
 		{
 			this.curDesirability = 10f;
-			relStatus relCode2 = this.agent.relationships.GetRelCode(this.agent.stealingFromAgent);
+			relStatus relCode2 = this.agent.relationships.GetRelCode(this.agent.bitingTarget);
 			if (this.agent.bitingTarget.invisible || this.agent.bitingTarget.disappeared || this.agent.slaveOwners.Count > 0 || relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Friendly || this.agent.hasGettingArrestedByAgent)
 			{
 				this.curDesirability = 0f;
