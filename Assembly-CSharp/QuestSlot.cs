@@ -227,7 +227,7 @@ public class QuestSlot : MonoBehaviour
 		this.orangeBackground = new Color32(36, 36, 0, 180);
 		this.slotAgent = new GameObject[2];
 		this.setSlotAgent = new bool[2];
-		this.questRewards.text = this.gc.nameDB.GetName("Rewards", "Interface");
+		this.questRewards.text = this.gc.nameDB.GetName("Reward", "Interface");
 		if (base.name == "QuestSlot4")
 		{
 			this.optionalText.text = this.gc.nameDB.GetName("Optional", "Interface");
@@ -253,6 +253,7 @@ public class QuestSlot : MonoBehaviour
 		this.quest = null;
 		this.myQuest = null;
 		this.HideSlotAgent();
+		this.questRewards.text = this.gc.nameDB.GetName("Reward", "Interface");
 	}
 
 	public void UpdateQuest()
@@ -623,6 +624,25 @@ public class QuestSlot : MonoBehaviour
 				this.questInstructionItem1Go.SetActive(true);
 				this.questInstructionItem2Go.SetActive(false);
 				break;
+			case "MayorQuest":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
+				this.questRewards.text = this.gc.nameDB.GetName("GiveSpeech", "Interface") + ":";
+				this.questInstructionItem1.item = this.quest.targetItem;
+				this.questInstructionItem1.slotObjectType = "Item";
+				this.questInstructionItem1.slotObject = null;
+				this.SetupSlotAgent(1);
+				this.questImage3.sprite = this.gr.objectDic["Podium"];
+				this.questInstructionItem2.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = true;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
 			}
 			if (this.questImage1.sprite != null)
 			{
@@ -632,25 +652,23 @@ public class QuestSlot : MonoBehaviour
 			{
 				this.questImage2.SetNativeSize();
 			}
-			this.questReward1.item = this.quest.reward1;
-			if (this.questReward1 != null)
+			if (this.quest.questType == "MayorQuest")
 			{
-				this.questRewards.enabled = true;
-				this.questReward1Go.SetActive(true);
+				this.questReward1.item = null;
 			}
 			else
 			{
-				this.questRewards.enabled = false;
-				this.questReward1Go.SetActive(false);
-			}
-			this.questReward2.item = this.quest.reward2;
-			if (this.questReward2 != null)
-			{
-				this.questReward2Go.SetActive(true);
-			}
-			else
-			{
-				this.questReward2Go.SetActive(false);
+				this.questReward1.item = this.quest.reward1;
+				if (this.questReward1 != null)
+				{
+					this.questRewards.enabled = true;
+					this.questReward1Go.SetActive(true);
+				}
+				else
+				{
+					this.questRewards.enabled = false;
+					this.questReward1Go.SetActive(false);
+				}
 			}
 			this.questStatus.enabled = true;
 			this.questActionButton.enabled = true;
@@ -716,7 +734,7 @@ public class QuestSlot : MonoBehaviour
 				this.questStatus.text = "<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
 				if (this.questSheet.otherAgent != null)
 				{
-					if ((this.quest.questType == "Retrieve" || this.quest.questType == "DestroyAndRetrieve" || this.quest.questType == "KillAndRetrieve" || this.quest.questType == "RetrieveDontKill") && !this.questSheet.openedByPlayer.inventory.HasItem(this.quest.targetItem.invItemName))
+					if ((this.quest.questType == "Retrieve" || this.quest.questType == "DestroyAndRetrieve" || this.quest.questType == "KillAndRetrieve" || this.quest.questType == "RetrieveDontKill" || this.quest.questType == "MayorQuest") && !this.questSheet.openedByPlayer.inventory.HasItem(this.quest.targetItem.invItemName))
 					{
 						this.questActionButtonGo.SetActive(false);
 						this.questActionButtonReplacementTextGo.SetActive(true);
@@ -803,6 +821,12 @@ public class QuestSlot : MonoBehaviour
 					agent = (Agent)this.quest.questTarget1;
 				}
 				if (this.quest.questType == "KillAndRetrieve")
+				{
+					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+					this.questInstructionItem2.slotObjectType = "Agent";
+					agent = (Agent)this.quest.questTarget1;
+				}
+				if (this.quest.questType == "MayorQuest")
 				{
 					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
 					this.questInstructionItem2.slotObjectType = "Agent";

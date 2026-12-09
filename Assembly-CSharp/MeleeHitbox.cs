@@ -1113,7 +1113,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
 					}
-					if ((this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")) && agent3.inventory.equippedWeapon.invItemName != "Fist" && (this.gc.percentChance(15) || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")))
+					if ((this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && agent3.inventory.equippedWeapon.invItemName != "Fist" && (this.gc.percentChance(15) || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")))
 					{
 						InvItem invItem = agent3.inventory.FindItem(agent3.inventory.equippedWeapon.invItemName);
 						agent3.inventory.DestroyItem(invItem);
@@ -1121,11 +1121,11 @@ public class MeleeHitbox : MonoBehaviour
 						this.gc.spawnerMain.SpawnStatusText(agent3, "OutOfAmmo", invItem.invItemRealName);
 						if (!this.gc.serverPlayer)
 						{
-							agent3.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.myMelee.agent.objectNetID);
+							agent3.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.myMelee.agent.objectNetID);
 						}
 						agent3.statusEffects.CreateBuffText("DroppedWeapon");
 					}
-					if ((agent3.statusEffects.hasTrait("ChanceToKnockWeapons") || agent3.statusEffects.hasTrait("KnockWeapons")) && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && (this.gc.percentChance(15) || agent3.statusEffects.hasTrait("KnockWeapons")))
+					if ((agent3.statusEffects.hasTrait("ChanceToKnockWeapons") || agent3.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && (this.gc.percentChance(15) || agent3.statusEffects.hasTrait("KnockWeapons")))
 					{
 						InvItem invItem2 = this.myMelee.agent.inventory.FindItem(this.myMelee.agent.inventory.equippedWeapon.invItemName);
 						this.myMelee.agent.inventory.DestroyItem(invItem2);
@@ -1133,7 +1133,7 @@ public class MeleeHitbox : MonoBehaviour
 						this.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "OutOfAmmo", invItem2.invItemRealName);
 						if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer != 0)
 						{
-							this.myMelee.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", invItem2.invItemRealName, this.myMelee.agent.objectNetID);
+							this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem2.invItemRealName, this.myMelee.agent.objectNetID);
 						}
 						this.myMelee.agent.statusEffects.CreateBuffText("DroppedWeapon", this.myMelee.agent.objectNetID);
 					}

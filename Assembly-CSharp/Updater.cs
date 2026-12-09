@@ -260,7 +260,14 @@ public class Updater : MonoBehaviour
 		List<ObjectReal> objectRealListUpdate = this.gc.objectRealListUpdate;
 		for (int i = 0; i < objectRealListUpdate.Count; i++)
 		{
-			objectRealListUpdate[i].ObjectUpdate();
+			try
+			{
+				objectRealListUpdate[i].ObjectUpdate();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update ObjectReals (1): " + objectRealListUpdate[i]);
+			}
 		}
 		if (this.gc.multiplayerMode)
 		{

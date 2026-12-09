@@ -376,7 +376,7 @@ public class Combat : NetworkBehaviour
 		Relationship relationship = this.agent.relationships.RelList2[opponent.agentID];
 		Relationship relationship2 = opponent.relationships.RelList2[this.agent.agentID];
 		float num = Vector2.Distance(this.agent.curPosLateUpdate, opponent.curPosLateUpdate);
-		if (this.gc.serverPlayer && this.agent.objectMultPlayfield.clientHasControl)
+		if (this.gc.serverPlayer && this.agent.objectMultPlayfield.clientHasControl && !this.agent.clientOutOfControl)
 		{
 			this.agent.movement.PathStop();
 			this.agent.pathing = 0;
@@ -387,7 +387,7 @@ public class Combat : NetworkBehaviour
 			}
 			return;
 		}
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer || this.agent.clientOutOfControl)
 		{
 			this.NetworkcanSee = relationship.HasLOS(string.Empty);
 		}
@@ -399,7 +399,7 @@ public class Combat : NetworkBehaviour
 		this.SetSawProjectileWeapon(opponent, relationship);
 		if (!this.canSee)
 		{
-			if (this.gc.serverPlayer)
+			if (this.gc.serverPlayer || this.agent.clientOutOfControl)
 			{
 				this.agent.SetFinalDestPosition(relationship.lastSawPosition);
 			}
@@ -485,7 +485,7 @@ public class Combat : NetworkBehaviour
 			{
 				this.agent.inventory.ChooseWeapon();
 			}
-			if (!this.gc.serverPlayer)
+			if (!this.gc.serverPlayer && !this.agent.clientOutOfControl)
 			{
 				this.clientLastSawPosition = opponent.curPosLateUpdate;
 			}
@@ -1542,12 +1542,12 @@ public class Combat : NetworkBehaviour
 	{
 		if (this.gc.multiplayerMode)
 		{
-			if (this.gc.serverPlayer && this.meleeOpponentNum != 0)
+			if ((this.gc.serverPlayer || this.agent.clientOutOfControl) && this.meleeOpponentNum != 0)
 			{
 				this.agent.walking = true;
 				return;
 			}
-			if (!this.gc.serverPlayer && !this.clientBattle)
+			if (!this.gc.serverPlayer && !this.clientBattle && !this.agent.clientOutOfControl)
 			{
 				return;
 			}

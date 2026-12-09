@@ -1138,7 +1138,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		yield return null;
 		this.SetupFeatures();
-		this.agent.agentHitboxScript.mustRefresh = true;
+		this.agent.agentHitboxScript.MustRefresh();
 		yield break;
 	}
 
@@ -1168,7 +1168,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetupBodyStrings()
 	{
-		this.mustRefresh = true;
+		this.MustRefresh();
 		string text = string.Empty;
 		this.agentBodyStrings.Clear();
 		this.eyesStrings.Clear();
@@ -1685,7 +1685,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetupFeatures()
 	{
-		this.mustRefresh = true;
+		this.MustRefresh();
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && this.agent.localPlayer)
 		{
 			this.hasSetup = false;
@@ -1831,6 +1831,11 @@ public class AgentHitbox : MonoBehaviour
 		this.wholeBodyAnim.enabled = false;
 		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.CullCompletely;
 		yield break;
+	}
+
+	public void MustRefresh()
+	{
+		this.mustRefresh = true;
 	}
 
 	public void UpdateAnim()
@@ -3244,7 +3249,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
 		}
 		this.agent.pathfindingAI.rePath = true;
 		this.agent.jumped = false;
@@ -3260,7 +3265,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
 		}
 		this.agent.pathfindingAI.rePath = true;
 		this.agent.jumped = false;

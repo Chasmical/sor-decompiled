@@ -237,7 +237,7 @@ public class Hole : PlayfieldObject
 					component.jumped = false;
 					if (component.isPlayer > 0 && component.localPlayer)
 					{
-						this.gc.playerControl.cantPressGameplayButtonsP[component.isPlayer - 1] = 0;
+						this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, component.isPlayer - 1);
 						component.mainGUI.invInterface.HideTarget();
 					}
 					component.agentHitboxScript.wholeBodyMode = 0;

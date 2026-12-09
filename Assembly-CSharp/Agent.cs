@@ -318,6 +318,8 @@ public class Agent : PlayfieldObject
 
 	public bool outOfControl;
 
+	public bool clientOutOfControl;
+
 	public bool suicided;
 
 	public bool justDied;
@@ -571,6 +573,8 @@ public class Agent : PlayfieldObject
 	public bool NPCChestIsSpecial;
 
 	public bool readyToEnterLevel;
+
+	public bool recentlyAddedStatusEffect;
 
 	public string bigQuest;
 
@@ -1174,6 +1178,7 @@ public class Agent : PlayfieldObject
 		this.invisible = false;
 		this.enraged = false;
 		this.outOfControl = false;
+		this.clientOutOfControl = false;
 		this.suicided = false;
 		this.justDied = false;
 		this.justDied2 = false;
@@ -1282,6 +1287,7 @@ public class Agent : PlayfieldObject
 		this.AICanGo = false;
 		this.NPCChestIsSpecial = false;
 		this.readyToEnterLevel = false;
+		this.recentlyAddedStatusEffect = false;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
@@ -3281,6 +3287,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Whiskey", 0);
 				base.SetupSpecialInvDatabase();
 				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+				this.inventory.startingHeadPiece = "MayorHat";
 			}
 			else if (this.agentName == "Mortician")
 			{
@@ -4578,7 +4585,7 @@ public class Agent : PlayfieldObject
 
 	public void SetImageAngle()
 	{
-		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer > 0) || (!this.gc.serverPlayer && !this.localPlayer && (this.isPlayer != 0 || !this.gun.meshRenderer.enabled || !(this.mostRecentGoal == "Flee")))))
+		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer > 0 && !this.enraged && !this.dizzy) || (!this.gc.serverPlayer && !this.localPlayer && (this.isPlayer != 0 || !this.gun.meshRenderer.enabled || !(this.mostRecentGoal == "Flee")))))
 		{
 			if (this.melee.attackAnimPlaying)
 			{
@@ -6052,7 +6059,7 @@ public class Agent : PlayfieldObject
 		this.TeleportReturnEffects(pos);
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
-			this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] = 0;
+			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.isPlayer - 1);
 		}
 		base.StartCoroutine(this.TeleportEndFailSafe());
 		if (this.localPlayer)
@@ -6077,7 +6084,7 @@ public class Agent : PlayfieldObject
 		yield return null;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
-			this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] = 0;
+			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.isPlayer - 1);
 		}
 		this.teleporting = false;
 		yield return null;
@@ -6958,7 +6965,7 @@ public class Agent : PlayfieldObject
 		{
 			if (this.localPlayer)
 			{
-				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] = 1;
+				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, this.isPlayer - 1);
 			}
 		}
 		else if (this.mostRecentGoal == "Battle")
@@ -7896,6 +7903,14 @@ public class Agent : PlayfieldObject
 		yield break;
 	}
 
+	private IEnumerator RecentlyAddedStatusEffect()
+	{
+		this.recentlyAddedStatusEffect = true;
+		yield return new WaitForSeconds(1f);
+		this.recentlyAddedStatusEffect = false;
+		yield break;
+	}
+
 	public void AgentUpdate()
 	{
 		if (this.gc.multiplayerMode)
@@ -8408,7 +8423,7 @@ public class Agent : PlayfieldObject
 					base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
 				}
 			}
-			if (this.dizzy && !this.dead && !this.frozen && !this.hasGettingArrestedByAgent && !this.hasGettingBitByAgent && this.gc.serverPlayer)
+			if (this.dizzy && !this.dead && !this.frozen && !this.hasGettingArrestedByAgent && !this.hasGettingBitByAgent && (this.gc.serverPlayer || this.clientOutOfControl))
 			{
 				this.movement.DizzyMovement();
 			}
@@ -8632,11 +8647,16 @@ public class Agent : PlayfieldObject
 				{
 					flag3 = true;
 				}
+				if (this.recentlyAddedStatusEffect)
+				{
+					flag3 = true;
+				}
 				if (!flag3)
 				{
 					if (this.gc.multiplayer && this.gc.serverPlayer && this.playerColor != 0 && !this.localPlayer)
 					{
 						this.objectMult.CallRpcAddStatusEffectSpecial(text2, this.objectNetID, true, NetworkInstanceId.Invalid, false);
+						base.StartCoroutine(this.RecentlyAddedStatusEffect());
 					}
 					else
 					{

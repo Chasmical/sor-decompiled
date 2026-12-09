@@ -411,7 +411,7 @@ public class ItemFunctions
 					{
 						if (!this.gc.serverPlayer && agent.isPlayer > 0)
 						{
-							agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", item.invItemRealName, agent.objectNetID);
+							agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", item.invItemRealName, agent.objectNetID);
 						}
 						agent.inventory.EquipWeapon(agent.inventory.fist);
 					}
@@ -808,7 +808,7 @@ public class ItemFunctions
 			Agent playerAgent2 = this.gc.playerAgent2;
 			Agent playerAgent3 = this.gc.playerAgent3;
 			Agent playerAgent4 = this.gc.playerAgent4;
-			this.gc.playerControl.cantPressButtons = true;
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 			this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent.tr.position, 0f);
 			this.gc.audioHandler.Play(agent, "Spawn");
 			playerAgent.statusEffects.Disappear();

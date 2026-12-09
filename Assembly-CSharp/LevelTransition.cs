@@ -21,22 +21,26 @@ public class LevelTransition : MonoBehaviour
 			this.gc.playerAgent.objectMult.CallRpcLevelTransition();
 		}
 		this.gc.levelTransitioning = true;
-		this.gc.playerControl.cantPressButtons = true;
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		try
 		{
 			this.gc.playerAgent.skillBar.DynamicTextQueue.Clear();
 			this.gc.playerAgent.skillBar.ColorQueue.Clear();
+			this.gc.playerAgent.skillBar.skillBarDynamicText.text = string.Empty;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.playerAgent2.skillBar.DynamicTextQueue.Clear();
 				this.gc.playerAgent2.skillBar.ColorQueue.Clear();
+				this.gc.playerAgent2.skillBar.skillBarDynamicText.text = string.Empty;
 			}
 			if (this.gc.fourPlayerMode)
 			{
 				this.gc.playerAgent3.skillBar.DynamicTextQueue.Clear();
 				this.gc.playerAgent4.skillBar.DynamicTextQueue.Clear();
+				this.gc.playerAgent3.skillBar.skillBarDynamicText.text = string.Empty;
 				this.gc.playerAgent3.skillBar.ColorQueue.Clear();
 				this.gc.playerAgent4.skillBar.ColorQueue.Clear();
+				this.gc.playerAgent4.skillBar.skillBarDynamicText.text = string.Empty;
 			}
 		}
 		catch
@@ -744,7 +748,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_20FC;
+					goto IL_217E;
 				}
 			}
 			try
@@ -768,7 +772,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_20FC:
+			IL_217E:
 			if (this.gc.fourPlayerMode)
 			{
 				try

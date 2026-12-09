@@ -377,7 +377,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			return;
 		}
-		if (this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && !this.agent.isHoisting && ((this.gc.playerControl.mouseButtonDown(0) && this.mainGUI.agent.controllerType == "Keyboard" && this.overSlot) || this.mainGUI.agent.controllerType != "Keyboard" || rightClicked) && (!this.mainGUI.showingTarget || this.mainGUI.targetItem != null))
+		if (this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && this.gc.playerControl.cantPressGameplayButtonsPB[this.agent.isPlayer - 1] == 0 && !this.agent.isHoisting && ((this.gc.playerControl.mouseButtonDown(0) && this.mainGUI.agent.controllerType == "Keyboard" && this.overSlot) || this.mainGUI.agent.controllerType != "Keyboard" || rightClicked) && (!this.mainGUI.showingTarget || this.mainGUI.targetItem != null))
 		{
 			InvDatabase invDatabase = null;
 			InvItem invItem = null;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 
 public class WholeBody : MonoBehaviour
@@ -45,8 +46,16 @@ public class WholeBody : MonoBehaviour
 		this.agent.justGotUp = true;
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+			base.StartCoroutine(this.GetUpFromGround2());
 		}
+	}
+
+	private IEnumerator GetUpFromGround2()
+	{
+		yield return null;
+		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+		yield break;
 	}
 
 	public void StopWholeBodyAnim()

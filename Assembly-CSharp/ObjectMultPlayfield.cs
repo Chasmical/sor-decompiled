@@ -731,6 +731,14 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 	}
 
+	public void SpawnStatusText(string textType, string myText, NetworkInstanceId cameFromClient)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.CallCmdSpawnStatusText(textType, myText, cameFromClient);
+		}
+	}
+
 	[Command]
 	public void CmdSpawnStatusText(string textType, string myText, NetworkInstanceId cameFromClient)
 	{

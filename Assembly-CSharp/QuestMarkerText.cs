@@ -198,6 +198,16 @@ public class QuestMarkerText : NetworkBehaviour
 		case "FindBombs":
 			this.SetText("FindBombsMarker");
 			break;
+		case "MayorQuest":
+			if (this.quest.triggerPoint == 0 || this.quest.triggerPoint == 1)
+			{
+				this.SetText("MayorQuestMarker");
+			}
+			else
+			{
+				this.SetText("PodiumQuestMarker");
+			}
+			break;
 		}
 		if (this.isBigQuest)
 		{

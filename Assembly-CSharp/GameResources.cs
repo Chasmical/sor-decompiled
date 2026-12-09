@@ -409,6 +409,7 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("ZombieSpit", this.itemList[200]);
 		this.itemDic.Add("FireHelmet", this.itemList[201]);
 		this.itemDic.Add("Duster", this.itemList[202]);
+		this.itemDic.Add("MayorHat", this.itemList[203]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);
@@ -844,6 +845,8 @@ public class GameResources : MonoBehaviour
 		this.headPiecesDic.Add("HeadphonesSE", this.headPiecesList[31]);
 		this.headPiecesDic.Add("FireHelmetS", this.headPiecesList[32]);
 		this.headPiecesDic.Add("FireHelmetSE", this.headPiecesList[33]);
+		this.headPiecesDic.Add("MayorHatS", this.headPiecesList[34]);
+		this.headPiecesDic.Add("MayorHatSE", this.headPiecesList[35]);
 		this.headDic.Add("Head", this.headList[0]);
 		this.headDic.Add("HeadCannibal", this.headList[1]);
 		this.headDic.Add("HeadSE", this.headList[2]);

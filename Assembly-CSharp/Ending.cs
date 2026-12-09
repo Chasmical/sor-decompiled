@@ -311,7 +311,7 @@ public class Ending : MonoBehaviour
 		this.gc.playerAgent.agentHitboxScript.facialHairType = "None";
 		this.gc.sessionData.skinColorName[1] = this.gc.playerAgent.agentHitboxScript.skinColorName;
 		this.gc.sessionData.skinColor[1] = this.gc.playerAgent.agentHitboxScript.skinColor;
-		this.gc.playerAgent.agentHitboxScript.mustRefresh = true;
+		this.gc.playerAgent.agentHitboxScript.MustRefresh();
 		this.gc.playerAgent.agentHitboxScript.UpdateAnim();
 		this.tutorialAgent.agentHitboxScript.canHaveFacialHair = true;
 		this.tutorialAgent.agentHitboxScript.facialHair.gameObject.SetActive(true);
@@ -324,7 +324,7 @@ public class Ending : MonoBehaviour
 		this.tutorialAgent.agentHitboxScript.GetColorFromString("Orange", "Hair");
 		this.tutorialAgent.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
 		this.tutorialAgent.agentHitboxScript.GetColorFromString("PaleSkin", "Skin");
-		this.tutorialAgent.agentHitboxScript.mustRefresh = true;
+		this.tutorialAgent.agentHitboxScript.MustRefresh();
 		this.tutorialAgent.agentHitboxScript.UpdateAnim();
 		this.tutorialAgent2.agentHitboxScript.canHaveFacialHair = true;
 		this.tutorialAgent2.agentHitboxScript.facialHair.gameObject.SetActive(true);
@@ -337,7 +337,7 @@ public class Ending : MonoBehaviour
 		this.tutorialAgent2.agentHitboxScript.GetColorFromString("Brown", "Hair");
 		this.tutorialAgent2.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
 		this.tutorialAgent2.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
-		this.tutorialAgent2.agentHitboxScript.mustRefresh = true;
+		this.tutorialAgent2.agentHitboxScript.MustRefresh();
 		this.tutorialAgent2.agentHitboxScript.UpdateAnim();
 		yield return new WaitForSeconds(0.5f);
 		this.BlackScreenDialogue();

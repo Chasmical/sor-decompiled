@@ -670,6 +670,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcPlayQuestNotification;
 
+	private static int kRpcRpcUpdateQuest;
+
 	private static int kRpcRpcUnlock;
 
 	private static int kRpcRpcUnlockAll;
@@ -4546,6 +4548,12 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.isHoisting = true;
 			}
 		}
+		if (invItem.invItemName == "WaterPistol")
+		{
+			invItem.itemType = "WeaponProjectile";
+			invItem.isWeapon = true;
+			invItem.invItemCount = 100;
+		}
 		if (invItem.isWeapon)
 		{
 			this.agent.inventory.EquipWeapon(invItem, sfx);
@@ -5082,6 +5090,7 @@ public class ObjectMult : NetworkBehaviour
 			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
 			{
 				this.agent.objectMult.CallCmdAddStatusEffect(statusEffectName, networkInstanceId, showText, dontPrevent, specificTime);
+				Debug.Log("CmdAddStatusEffect: " + statusEffectName);
 			}
 			else if (this.gc.serverPlayer)
 			{
@@ -8190,7 +8199,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				networkInstanceId5 = quest.questTarget3.objectNetID;
 			}
-			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num14, num15, quest.chunkTarget, quest.chosenChunkID);
+			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num14, num15, quest.chunkTarget, quest.chosenChunkID, quest.triggerPoint);
 		}
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -8396,7 +8405,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[TargetRpc]
-	public void TargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID)
+	public void TargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID, int triggerPoint)
 	{
 		if (this.gc.serverPlayer)
 		{
@@ -8504,6 +8513,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.mainGUI.questSheetScript.questSlot[questSlotNum].myQuest = quest;
 		}
 		quest.questSlot = this.agent.mainGUI.questSheetScript.questSlot[questSlotNum];
+		quest.triggerPoint = triggerPoint;
 	}
 
 	private IEnumerator RetrieveQuestsWaitForObject(NetworkInstanceId objectID, string purpose, Quest newQuest)
@@ -8686,7 +8696,7 @@ public class ObjectMult : NetworkBehaviour
 
 	private IEnumerator CheckForQuestMarkerTransition2(Quest quest)
 	{
-		if (quest != null && (quest.questType == "Retrieve" || quest.questType == "KillAndRetrieve" || quest.questType == "DestroyAndRetrieve" || quest.questType == "FindBombs"))
+		if (quest != null && (quest.questType == "Retrieve" || quest.questType == "KillAndRetrieve" || quest.questType == "DestroyAndRetrieve" || quest.questType == "FindBombs" || quest.questType == "MayorQuest"))
 		{
 			bool createdMarker = false;
 			do
@@ -8766,6 +8776,62 @@ public class ObjectMult : NetworkBehaviour
 				{
 					base.StartCoroutine(this.gc.mainGUI.questNotification.MissionComplete(quest.reward1, quest.reward2, agent, quest));
 					this.gc.playerAgent.mainGUI.HideQuestSheet();
+				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcUpdateQuest(string newState)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			if (newState == "CreatePodium")
+			{
+				for (int i = 0; i < this.gc.quests.mainQuestList.Count; i++)
+				{
+					Quest quest = this.gc.quests.mainQuestList[i];
+					if (quest.questType == "MayorQuest")
+					{
+						quest.triggerPoint = 2;
+						ObjectReal objectReal = null;
+						for (int j = 0; j < this.gc.objectRealList.Count; j++)
+						{
+							if (this.gc.objectRealList[j].objectName == "Podium")
+							{
+								objectReal = this.gc.objectRealList[j];
+								break;
+							}
+						}
+						if (objectReal != null)
+						{
+							this.gc.quests.CreateQuestMarker(objectReal, quest, "QuestTarget");
+						}
+					}
+				}
+			}
+			else if (newState == "DestroyPodium")
+			{
+				for (int k = 0; k < this.gc.quests.mainQuestList.Count; k++)
+				{
+					Quest quest2 = this.gc.quests.mainQuestList[k];
+					if (quest2.questType == "MayorQuest")
+					{
+						quest2.triggerPoint = 3;
+						ObjectReal objectReal2 = null;
+						for (int l = 0; l < this.gc.objectRealList.Count; l++)
+						{
+							if (this.gc.objectRealList[l].objectName == "Podium")
+							{
+								objectReal2 = this.gc.objectRealList[l];
+								break;
+							}
+						}
+						if (objectReal2 != null && objectReal2.questObjectMarker != null)
+						{
+							global::UnityEngine.Object.Destroy(objectReal2.questObjectMarker.gameObject);
+						}
+					}
 				}
 			}
 		}
@@ -10091,11 +10157,11 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.mainGUI.HideEverything();
 				this.agent.worldSpaceGUI.HideEverything();
 				this.agent.mainGUI.invInterface.HideTarget();
-				this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 1;
+				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, this.agent.isPlayer - 1);
 			}
 			else
 			{
-				this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
 			}
 		}
 	}
@@ -10184,7 +10250,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
 			this.agent.objectSprite.agentColorDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 1:
@@ -10198,7 +10264,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 			this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
 			this.agent.objectSprite.agentColorDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 2:
@@ -10209,7 +10275,7 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.customCharacterData.hairType = this.hairType;
 			}
 			this.agent.agentHitboxScript.SetUsesNewHead();
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
 			this.agent.agentHitboxScript.UpdateAnim();
@@ -10222,7 +10288,7 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.customCharacterData.facialHair = this.facialHairType;
 			}
 			this.agent.objectSprite.spriteRendererDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			if (this.facialHairType == "None")
 			{
@@ -10238,7 +10304,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
 			this.agent.objectSprite.agentColorDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 5:
@@ -10246,7 +10312,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
 			this.agent.agentHitboxScript.SetupBodyStrings();
 			this.agent.objectSprite.spriteRendererDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 6:
@@ -10254,7 +10320,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
 			this.agent.objectSprite.agentColorDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 7:
@@ -10262,7 +10328,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
 			this.agent.agentHitboxScript.SetupBodyStrings();
 			this.agent.objectSprite.spriteRendererDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 8:
@@ -10270,7 +10336,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
 			this.agent.objectSprite.agentColorDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 9:
@@ -10278,7 +10344,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.customCharacterData.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
 			this.agent.inventory.AddStartingHeadPiece(this.objectMultExtra.startingHeadPiece);
 			this.agent.objectSprite.spriteRendererDirty = true;
-			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 10:
@@ -11013,7 +11079,7 @@ public class ObjectMult : NetworkBehaviour
 							}
 							this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
 							this.agent.objectSprite.agentColorDirty = true;
-							this.agent.agentHitboxScript.mustRefresh = true;
+							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
 						if (this.agent.agentHitboxScript.hairColorName != this.hairColor)
@@ -11027,7 +11093,7 @@ public class ObjectMult : NetworkBehaviour
 							this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 							this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
 							this.agent.objectSprite.agentColorDirty = true;
-							this.agent.agentHitboxScript.mustRefresh = true;
+							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
 						if (this.agent.agentHitboxScript.hairType != this.hairType)
@@ -11039,7 +11105,7 @@ public class ObjectMult : NetworkBehaviour
 							}
 							this.agent.objectSprite.spriteRendererDirty = true;
 							this.agent.agentHitboxScript.SetUsesNewHead();
-							this.agent.agentHitboxScript.mustRefresh = true;
+							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
 						if (this.agent.agentHitboxScript.facialHairType != this.facialHairType)
@@ -11050,7 +11116,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.facialHair = this.facialHairType;
 							}
 							this.agent.objectSprite.spriteRendererDirty = true;
-							this.agent.agentHitboxScript.mustRefresh = true;
+							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
 							if (this.facialHairType == "None")
 							{
@@ -11068,7 +11134,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
 								this.agent.objectSprite.agentColorDirty = true;
-								this.agent.agentHitboxScript.mustRefresh = true;
+								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.bodyType != this.objectMultExtra.bodyType)
@@ -11076,7 +11142,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
 								this.agent.agentHitboxScript.SetupBodyStrings();
 								this.agent.objectSprite.spriteRendererDirty = true;
-								this.agent.agentHitboxScript.mustRefresh = true;
+								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.legsColorName != this.objectMultExtra.legsColor)
@@ -11084,7 +11150,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
 								this.agent.objectSprite.agentColorDirty = true;
-								this.agent.agentHitboxScript.mustRefresh = true;
+								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.eyesType != this.objectMultExtra.eyesType)
@@ -11092,7 +11158,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
 								this.agent.agentHitboxScript.SetupBodyStrings();
 								this.agent.objectSprite.spriteRendererDirty = true;
-								this.agent.agentHitboxScript.mustRefresh = true;
+								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.eyesColorName != this.objectMultExtra.eyesColor)
@@ -11100,7 +11166,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
 								this.agent.objectSprite.agentColorDirty = true;
-								this.agent.agentHitboxScript.mustRefresh = true;
+								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.startingHeadPiece != this.agent.objectMultExtra.startingHeadPiece)
@@ -11108,7 +11174,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.startingHeadPiece = this.agent.objectMultExtra.startingHeadPiece;
 								this.agent.inventory.AddStartingHeadPiece(this.agent.objectMultExtra.startingHeadPiece);
 								this.agent.objectSprite.spriteRendererDirty = true;
-								this.agent.agentHitboxScript.mustRefresh = true;
+								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.characterName != this.objectMultExtra.realName)
@@ -17321,6 +17387,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcPlayQuestNotification(reader.ReadString(), (int)reader.ReadPackedUInt32(), reader.ReadNetworkId(), reader.ReadString());
 	}
 
+	protected static void InvokeRpcRpcUpdateQuest(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUpdateQuest called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUpdateQuest(reader.ReadString());
+	}
+
 	protected static void InvokeRpcRpcUnlock(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -17808,7 +17884,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("TargetRPC TargetRetrieveQuests called on server.");
 			return;
 		}
-		((ObjectMult)obj).TargetRetrieveQuests(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).TargetRetrieveQuests(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcTargetCheckIfOnHomeBaseCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
@@ -19379,6 +19455,22 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcPlayQuestNotification");
 	}
 
+	public void CallRpcUpdateQuest(string newState)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUpdateQuest called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUpdateQuest);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(newState);
+		this.SendRPCInternal(networkWriter, 0, "RpcUpdateQuest");
+	}
+
 	public void CallRpcUnlock(string unlockName, string unlockType)
 	{
 		if (!NetworkServer.active)
@@ -20194,7 +20286,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetGotAllQuests");
 	}
 
-	public void CallTargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID)
+	public void CallTargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID, int triggerPoint)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20229,6 +20321,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)rewardItemCount);
 		networkWriter.WritePackedUInt32((uint)chunkTarget);
 		networkWriter.WritePackedUInt32((uint)chosenChunkID);
+		networkWriter.WritePackedUInt32((uint)triggerPoint);
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveQuests");
 	}
 
@@ -20777,6 +20870,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAcceptQuest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAcceptQuest));
 		ObjectMult.kRpcRpcPlayQuestNotification = -1321720876;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayQuestNotification, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayQuestNotification));
+		ObjectMult.kRpcRpcUpdateQuest = 613372180;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUpdateQuest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUpdateQuest));
 		ObjectMult.kRpcRpcUnlock = 1413288681;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlock, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlock));
 		ObjectMult.kRpcRpcUnlockAll = -281241096;

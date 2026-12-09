@@ -307,7 +307,7 @@ public class LoadLevel : MonoBehaviour
 				this.mapChunkArray[i, j] = new MapChunk();
 			}
 		}
-		this.gc.playerControl.cantPressButtons = true;
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 	}
 
 	public IEnumerator loadStuffWait()
@@ -514,8 +514,8 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (this.gc.levelType == "Attract")
 			{
-				this.gc.playerControl.cantPressGameplayButtonsP[0] = 1;
-				this.gc.playerControl.cantPressGameplayButtonsP[1] = 1;
+				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 0);
+				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 1);
 				this.gc.mainGUI.transform.Find("PressStart").gameObject.SetActive(true);
 				this.gc.mainGUI.arcadeGUIScript.pressStartHolder.gameObject.SetActive(false);
 				this.gc.mainGUI2.arcadeGUIScript.pressStartHolder.gameObject.SetActive(false);
@@ -2218,7 +2218,7 @@ public class LoadLevel : MonoBehaviour
 							myAgent.agentHitboxScript.skinColorName = this.gc.sessionData.skinColorName[1];
 							myAgent.agentHitboxScript.hairColor = this.gc.sessionData.hairColor[1];
 							myAgent.agentHitboxScript.skinColor = this.gc.sessionData.skinColor[1];
-							myAgent.agentHitboxScript.mustRefresh = true;
+							myAgent.agentHitboxScript.MustRefresh();
 							myAgent.agentHitboxScript.UpdateAnim();
 						}
 					}
@@ -2359,18 +2359,18 @@ public class LoadLevel : MonoBehaviour
 			this.HomeBaseAgentSpawns();
 		}
 		this.gc.playerAgent.agentHitboxScript.SetupFeatures();
-		this.gc.playerAgent.agentHitboxScript.mustRefresh = true;
+		this.gc.playerAgent.agentHitboxScript.MustRefresh();
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
 			this.gc.playerAgent2.agentHitboxScript.SetupFeatures();
-			this.gc.playerAgent2.agentHitboxScript.mustRefresh = true;
+			this.gc.playerAgent2.agentHitboxScript.MustRefresh();
 		}
 		if (this.gc.fourPlayerMode)
 		{
 			this.gc.playerAgent3.agentHitboxScript.SetupFeatures();
-			this.gc.playerAgent3.agentHitboxScript.mustRefresh = true;
+			this.gc.playerAgent3.agentHitboxScript.MustRefresh();
 			this.gc.playerAgent4.agentHitboxScript.SetupFeatures();
-			this.gc.playerAgent4.agentHitboxScript.mustRefresh = true;
+			this.gc.playerAgent4.agentHitboxScript.MustRefresh();
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -5371,7 +5371,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.nuggetDisplay.HideGUI();
 		}
 		this.gc.clock.StartClock();
-		this.gc.playerControl.cantPressButtons = false;
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 		{
 			this.gc.playerAgentList[j].stopTime = false;
@@ -5432,7 +5432,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (!this.gc.agentList[i].objectAgent)
 			{
-				this.gc.agentList[i].agentHitboxScript.mustRefresh = true;
+				this.gc.agentList[i].agentHitboxScript.MustRefresh();
 				this.gc.agentList[i].SetImageAngle();
 				this.gc.agentList[i].AgentLateUpdate();
 				this.gc.agentList[i].melee.MeleeLateUpdate();
@@ -5813,7 +5813,7 @@ public class LoadLevel : MonoBehaviour
 						agent.agentHitboxScript.GetColorFromString("Brown", "Hair");
 						agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
 						agent.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
-						agent.agentHitboxScript.mustRefresh = true;
+						agent.agentHitboxScript.MustRefresh();
 						agent.agentHitboxScript.UpdateAnim();
 					}
 					else if (agent.extraVar == 30)
@@ -8984,7 +8984,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.levelTheme == 5 && text != "Generic")
 		{
-			if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Farm" || text == "Shack" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Casino" || text == "Bar" || text == "Arcade" || text == "MovieTheater" || text == "Arena" || text == "DanceClub" || text == "Hotel" || text == "Hideout")
+			if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Farm" || text == "Shack" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Casino" || text == "Bar" || text == "Arcade" || text == "MovieTheater" || text == "Arena" || text == "DanceClub" || text == "Hotel" || text == "Hideout" || text == "ConfiscationCenter" || text == "DeportationCenter")
 			{
 				return false;
 			}
@@ -9000,7 +9000,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				return false;
 			}
-			if (num >= 1 && !this.squareMap && (text == "Bank" || text == "Graveyard" || text == "Hideout" || text == "Shop" || text == "SlaveShop" || text == "IceRink" || text == "TVStation" || text == "Church" || text == "CityPark" || text == "Mall" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "DeportationCenter" || text == "PoliceStation" || text == "ConfiscationCenter" || text == "Pit" || text == "FireStation"))
+			if (num >= 1 && !this.squareMap && (text == "Bank" || text == "Graveyard" || text == "Hideout" || text == "Shop" || text == "SlaveShop" || text == "IceRink" || text == "TVStation" || text == "Church" || text == "CityPark" || text == "Mall" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "PoliceStation" || text == "Pit" || text == "FireStation"))
 			{
 				return false;
 			}
@@ -9107,7 +9107,7 @@ public class LoadLevel : MonoBehaviour
 
 	private IEnumerator ContinueGame2()
 	{
-		this.gc.playerControl.cantPressButtons = true;
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		if (this.gc.serverPlayer)
 		{
 			this.gc.sessionDataBig.restoringGame = true;
@@ -9204,7 +9204,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			this.gc.sessionDataBig.nextLevelType = "Normal";
 			this.gc.analyticsFunctions.SendData("EndLevel");
-			this.gc.playerControl.cantPressButtons = true;
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 			this.IncreaseLevel();
 			this.gc.audioHandler.MusicFade();
 			this.gc.alienFX.ReturnToNormal();
@@ -9470,7 +9470,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.gc.sessionDataBig.newCharacter = this.gc.playerAgent.agentName;
 			}
-			this.gc.playerControl.cantPressButtons = true;
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 			this.gc.audioHandler.MusicFade();
 			this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
 			this.gc.mainTimeScale = 0f;
@@ -9493,7 +9493,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.gc.sessionDataBig.newCharacter2 = this.gc.playerAgent2.agentName;
 			}
-			this.gc.playerControl.cantPressButtons = true;
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 			this.gc.audioHandler.MusicFade();
 			this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
 			this.gc.mainTimeScale = 0f;
@@ -9545,7 +9545,7 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionData.fourPlayerActive[3] = true;
 				}
 			}
-			this.gc.playerControl.cantPressButtons = true;
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 			this.gc.audioHandler.MusicFade();
 			this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
 			this.gc.mainTimeScale = 0f;
@@ -9798,7 +9798,7 @@ public class LoadLevel : MonoBehaviour
 		catch
 		{
 		}
-		this.gc.playerControl.cantPressButtons = true;
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		if (this.gc.multiplayerMode && this.gc.playerAgent != null)
 		{
 			if (this.gc.serverPlayer)

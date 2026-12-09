@@ -367,6 +367,8 @@ public class MenuGUI : MonoBehaviour
 
 	public string previousUserName;
 
+	private bool changingUserMidGame;
+
 	public Selectable curSelected;
 
 	public Selectable prevSelected;
@@ -1228,10 +1230,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			try
 			{
-				this.gc.playerControl.cantPressGameplayButtonsP[0] = 1;
-				this.gc.playerControl.cantPressGameplayButtonsP[1] = 1;
-				this.gc.playerControl.cantPressGameplayButtonsP[2] = 1;
-				this.gc.playerControl.cantPressGameplayButtonsP[3] = 1;
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 1, 0);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 1, 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 1, 2);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 1, 3);
 				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.JustOpenedClosedMenuYield(true));
 			}
 			catch
@@ -1596,10 +1598,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (!this.gc.cinematic)
 				{
-					this.gc.playerControl.cantPressGameplayButtonsP[0] = 0;
-					this.gc.playerControl.cantPressGameplayButtonsP[1] = 0;
-					this.gc.playerControl.cantPressGameplayButtonsP[2] = 0;
-					this.gc.playerControl.cantPressGameplayButtonsP[3] = 0;
+					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
+					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
+					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
+					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
 				}
 				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.JustOpenedClosedMenuYield(false));
 			}
@@ -4314,19 +4316,30 @@ public class MenuGUI : MonoBehaviour
 	public void ChangedUser()
 	{
 		string userName = this.gc.consoleFunctions.GetUserName();
-		if (!(userName == string.Empty) && !(userName == this.previousUserName))
+		if ((userName == string.Empty && !this.changingUserMidGame) || userName == this.previousUserName)
 		{
-			if (this.onFirstUserSelect)
+			if (this.changingUserMidGame)
 			{
-				this.gc.saveLoad.SaveSettings();
-				this.gc.saveLoad.SaveTechSettings(true);
-				this.FirstStartStuff();
-			}
-			else
-			{
-				this.gc.loadLevel.QuitToMainMenu();
+				this.firstUserSelect.gameObject.SetActive(false);
+				this.CloseYesNoScreen();
+				if (this.previousCurSelected == null)
+				{
+					this.previousCurSelected = base.transform.Find("ResumeGame").GetComponent<Selectable>();
+				}
+				this.curSelected = this.previousCurSelected;
 			}
 		}
+		else if (this.onFirstUserSelect)
+		{
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings(true);
+			this.FirstStartStuff();
+		}
+		else
+		{
+			this.gc.loadLevel.QuitToMainMenu();
+		}
+		this.changingUserMidGame = false;
 	}
 
 	private IEnumerator GenericJustClosed()
@@ -9564,6 +9577,23 @@ public class MenuGUI : MonoBehaviour
 		this.gc.consoleFunctions.ChangeUser();
 	}
 
+	public void ChangeUserMidGame(string previousName)
+	{
+		this.changingUserMidGame = true;
+		this.previousUserName = previousName;
+		if (!this.onMenu)
+		{
+			this.OpenMainMenu();
+			if (!this.gc.multiplayerMode || !this.gc.mainGUI.justOpenedClosedMenuMult)
+			{
+				this.gc.StartCoroutine(this.gc.mainGUI.ClosingMenu());
+			}
+		}
+		this.firstUserSelect.gameObject.SetActive(true);
+		this.yesNoType = "UserNotFound";
+		this.OpenYesNoScreen();
+	}
+
 	public void PressedDeleteSaveData()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
@@ -9896,6 +9926,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.CloseYesNoScreen();
 			this.NoUserSelected();
+			this.changingUserMidGame = false;
 		}
 	}
 

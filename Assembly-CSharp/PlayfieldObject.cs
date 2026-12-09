@@ -3623,7 +3623,7 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		yield return new WaitForSeconds(0.1f);
 		Agent thisAgent = (Agent)this;
-		thisAgent.agentHitboxScript.mustRefresh = true;
+		thisAgent.agentHitboxScript.MustRefresh();
 		thisAgent.objectSprite.RefreshRenderer();
 		yield break;
 	}

@@ -355,6 +355,8 @@ public class PlayerControl : MonoBehaviour
 
 	public int[] cantPressGameplayButtonsP;
 
+	public int[] cantPressGameplayButtonsPB;
+
 	public Sprite buttonA;
 
 	public Sprite buttonB;
@@ -564,6 +566,7 @@ public class PlayerControl : MonoBehaviour
 		this.analogNEWSDir = new string[this.players];
 		this.analogNEWSTime = new float[this.players];
 		this.cantPressGameplayButtonsP = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsPB = new int[this.playersWithClients];
 		this.keyboard = new ControllerScheme();
 		this.xbox1 = new ControllerScheme();
 		this.xbox2 = new ControllerScheme();
@@ -1683,6 +1686,38 @@ public class PlayerControl : MonoBehaviour
 		}
 	}
 
+	public void SetCantPressGameplayButtons(string myType, int myStatus, int playerNum)
+	{
+		if (myType != null)
+		{
+			if (!(myType == "Gameplay"))
+			{
+				if (!(myType == "Menu"))
+				{
+					if (myType == "All")
+					{
+						if (myStatus == 0)
+						{
+							this.cantPressButtons = false;
+						}
+						else
+						{
+							this.cantPressButtons = true;
+						}
+					}
+				}
+				else
+				{
+					this.cantPressGameplayButtonsPB[playerNum] = myStatus;
+				}
+			}
+			else
+			{
+				this.cantPressGameplayButtonsP[playerNum] = myStatus;
+			}
+		}
+	}
+
 	private void Update()
 	{
 		if (this.gc.levelTransitioning)
@@ -1883,7 +1918,7 @@ public class PlayerControl : MonoBehaviour
 							this.heldDownK[i] = true;
 						}
 					}
-					if (!this.player[i].dead && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsP[i] == 0)
+					if (!this.player[i].dead && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsP[i] == 0 && this.cantPressGameplayButtonsPB[i] == 0)
 					{
 						if (this.rewiredPlayer[i].GetButtonDown(this.item1Str[i]))
 						{
@@ -3582,7 +3617,7 @@ public class PlayerControl : MonoBehaviour
 
 	public bool keyCheck(string button, Agent myAgent)
 	{
-		if (myAgent.isPlayer > 0 && myAgent.localPlayer && !myAgent.mainGUI.noInterfaceControl && !myAgent.mainGUI.noGameplayControl && !this.cantPressButtons && this.cantPressGameplayButtonsP[myAgent.isPlayer - 1] == 0)
+		if (myAgent.isPlayer > 0 && myAgent.localPlayer && !myAgent.mainGUI.noInterfaceControl && !myAgent.mainGUI.noGameplayControl && !this.cantPressButtons && this.cantPressGameplayButtonsP[myAgent.isPlayer - 1] == 0 && this.cantPressGameplayButtonsPB[myAgent.isPlayer - 1] == 0)
 		{
 			int isPlayer = myAgent.isPlayer;
 			if (isPlayer == 0)

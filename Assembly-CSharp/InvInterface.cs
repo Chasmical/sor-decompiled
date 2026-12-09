@@ -2052,7 +2052,7 @@ public class InvInterface : MonoBehaviour
 					}
 				}
 			}
-			if (this.gc.playerControl.cantPressGameplayButtonsP[this.mainGUI.agent.isPlayer - 1] == 1)
+			if (this.gc.playerControl.cantPressGameplayButtonsP[this.mainGUI.agent.isPlayer - 1] == 1 || this.gc.playerControl.cantPressGameplayButtonsPB[this.mainGUI.agent.isPlayer - 1] == 1)
 			{
 				this.tooltipText2[num].text = string.Empty;
 				this.tooltipText3[num].text = string.Empty;

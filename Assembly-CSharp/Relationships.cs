@@ -971,7 +971,7 @@ public class Relationships : MonoBehaviour
 		this.agent.agentOriginalName = otherAgent.agentOriginalName;
 		string empty = string.Empty;
 		this.agent.agentHitboxScript.SetupBodyStrings();
-		this.agent.agentHitboxScript.mustRefresh = true;
+		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
 		this.agent.melee.realArm2.enabled = true;
 	}

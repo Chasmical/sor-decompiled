@@ -86,6 +86,12 @@ public class ConsoleFunctions : MonoBehaviour
 		this.gc.menuGUI.ChangedUser();
 	}
 
+	public void ChangeUserMidGame()
+	{
+		string empty = string.Empty;
+		this.gc.menuGUI.ChangeUserMidGame(empty);
+	}
+
 	public string GetUserName()
 	{
 		return string.Empty;

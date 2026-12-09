@@ -3762,16 +3762,18 @@ public class SpawnerMain : MonoBehaviour
 					{
 						textType = "NPCHealthDownCrit";
 					}
+					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", agent }));
 					agent.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
 				}
 				else
 				{
+					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", myPlayfieldObject }));
 					myPlayfieldObject.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
 				}
 			}
 			else if (textType == "BuffSend" || textType == "BuffSpecial" || textType == "LevelUp")
 			{
-				myPlayfieldObject.objectMultPlayfield.CallCmdSpawnStatusText(textType, myText, myPlayfieldObject.objectNetID);
+				myPlayfieldObject.objectMultPlayfield.SpawnStatusText(textType, myText, myPlayfieldObject.objectNetID);
 			}
 		}
 		return statusText;

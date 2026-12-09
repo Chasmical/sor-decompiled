@@ -320,7 +320,7 @@ public class QuestNotification : MonoBehaviour
 				this.gc.audioHandler.Play(completedAgent, "QuestComplete");
 				if (!this.gc.multiplayerMode)
 				{
-					this.gc.playerControl.cantPressButtons = true;
+					this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 					this.gc.SetTimeScaleZero();
 				}
 				if (this.gc.levelType == "Tutorial")
@@ -428,7 +428,7 @@ public class QuestNotification : MonoBehaviour
 				this.animator.Play("MissionComplete1", 0, 0f);
 				if (!this.gc.multiplayerMode)
 				{
-					this.gc.playerControl.cantPressButtons = true;
+					this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 					this.gc.SetTimeScaleZero();
 				}
 			}
@@ -557,7 +557,7 @@ public class QuestNotification : MonoBehaviour
 				this.animator.Play("MissionComplete2", 0, 0f);
 				if (!this.gc.multiplayerMode)
 				{
-					this.gc.playerControl.cantPressButtons = true;
+					this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 					this.gc.SetTimeScaleZero();
 				}
 			}
@@ -718,7 +718,7 @@ public class QuestNotification : MonoBehaviour
 			this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
 			if (!this.gc.multiplayerMode)
 			{
-				this.gc.playerControl.cantPressButtons = true;
+				this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 				this.gc.SetTimeScaleZero();
 			}
 		}
@@ -1103,7 +1103,7 @@ public class QuestNotification : MonoBehaviour
 			this.messageOnScreen = false;
 			if (!this.gc.finishedLevel)
 			{
-				this.gc.playerControl.cantPressButtons = false;
+				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 			}
 			if (Time.timeScale == 0f && !this.showingLevelFeeling)
 			{

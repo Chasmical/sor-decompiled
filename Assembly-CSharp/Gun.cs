@@ -484,7 +484,7 @@ public class Gun : MonoBehaviour
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemRealName);
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", myWeapon.invItemRealName, this.agent.objectNetID);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myWeapon.invItemRealName, this.agent.objectNetID);
 				}
 				this.gc.audioHandler.Play(this.agent, "AmmoOut");
 				this.agent.inventory.ChooseWeapon();
@@ -1132,8 +1132,10 @@ public class Gun : MonoBehaviour
 		this.meshRendererArm2.enabled = true;
 		this.gunAnim.enabled = true;
 		this.gunContainerAnim.enabled = true;
-		this.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = false;
-		this.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = false;
+		Color32 color = this.agent.agentHitboxScript.arm1.color;
+		this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, 0);
+		color = this.agent.agentHitboxScript.arm2.color;
+		this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, 0);
 		this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
 		this.visibleTime = 4f;
 		this.visibleGun = this.agent.inventory.equippedWeapon;
@@ -1146,13 +1148,15 @@ public class Gun : MonoBehaviour
 		this.meshRendererArm2.enabled = false;
 		this.gunAnim.enabled = false;
 		this.gunContainerAnim.enabled = false;
-		this.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = true;
-		this.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = true;
+		Color32 color = this.agent.agentHitboxScript.arm1.color;
+		this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, byte.MaxValue);
+		color = this.agent.agentHitboxScript.arm2.color;
+		this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, byte.MaxValue);
 		this.visibleTime = 0f;
 		this.visibleGun = null;
 		if (this.agent.isPlayer > 0 && this.gc.loadComplete && !this.agent.outOfControl && !this.agent.frozen && !this.agent.underBox)
 		{
-			this.agent.rb.rotation = this.gunContainerTr.eulerAngles.z;
+			this.agent.tr.rotation = Quaternion.Euler(0f, 0f, this.gunContainerTr.eulerAngles.z);
 		}
 	}
 

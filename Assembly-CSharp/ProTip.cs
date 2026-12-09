@@ -208,6 +208,7 @@ public class ProTip : MonoBehaviour
 
 	public IEnumerator SetProTipLevelEnd()
 	{
+		Debug.Log("SetProTipLevelEnd");
 		base.gameObject.SetActive(true);
 		this.protipOnScreen = true;
 		string generatingFloorText;

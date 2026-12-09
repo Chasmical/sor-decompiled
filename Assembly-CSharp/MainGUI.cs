@@ -1724,13 +1724,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public IEnumerator ShowStatsScreenDelayed()
 	{
-		this.gc.playerControl.cantPressButtons = true;
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		yield return new WaitForSeconds(1f);
 		if (this.agent.finishedLevel)
 		{
 			this.gc.finishedLevel = true;
 		}
-		this.gc.playerControl.cantPressButtons = true;
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		this.ShowStatsScreen();
 		yield break;
 	}
@@ -2169,7 +2169,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
 			if (!this.gc.finishedLevel)
 			{
-				this.gc.playerControl.cantPressButtons = false;
+				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 			}
 		}
 	}
@@ -2233,7 +2233,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
 			if (!this.gc.finishedLevel)
 			{
-				this.gc.playerControl.cantPressButtons = false;
+				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 			}
 		}
 		if (this.gc.levelType == "HomeBase" && this.agent == this.gc.playerAgent)
@@ -2394,7 +2394,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
 			if (!this.gc.finishedLevel)
 			{
-				this.gc.playerControl.cantPressButtons = false;
+				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 			}
 		}
 		if (this.gc.playerAgent != null && this.gc.loadComplete && this.gc.playerAgent.controllerType != "Keyboard")
@@ -3044,7 +3044,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (interfaceType == "ScrollingMenu" && this.openedScrollingMenu && this.scrollingMenuScript.menuType == "Rewards")
 		{
 			this.gc.playerAgent.mainGUI.noGameplayControl = true;
-			this.gc.playerControl.cantPressButtons = true;
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.playerAgent2.mainGUI.noGameplayControl = true;

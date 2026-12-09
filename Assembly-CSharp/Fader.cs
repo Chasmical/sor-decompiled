@@ -86,6 +86,7 @@ public class Fader : MonoBehaviour
 
 	public void FadedOut()
 	{
+		Debug.Log("FadedOut");
 		this.AddLetterboxSides();
 		this.gc.audioHandler.StopAllSounds();
 		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());

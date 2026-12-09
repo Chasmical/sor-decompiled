@@ -1394,7 +1394,7 @@ public class InvDatabase : MonoBehaviour
 			}
 		}
 		this.SaveStartingItemSessionData(itemName);
-		this.agent.agentHitboxScript.mustRefresh = true;
+		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
 		base.StartCoroutine(this.NotAddingHeadPiece());
 	}
@@ -2597,7 +2597,7 @@ public class InvDatabase : MonoBehaviour
 			this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfArmor", invItem.invItemRealName);
 			if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 			{
-				this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfArmor", invItem.invItemRealName, this.agent.objectNetID);
+				this.agent.objectMultPlayfield.SpawnStatusText("OutOfArmor", invItem.invItemRealName, this.agent.objectNetID);
 			}
 			if (armorType == "Normal")
 			{
@@ -2635,7 +2635,7 @@ public class InvDatabase : MonoBehaviour
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemRealName);
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
 				}
 				this.DestroyItem(invItem);
 				if (invItem.canFix)
@@ -2740,7 +2740,7 @@ public class InvDatabase : MonoBehaviour
 			this.UnequipArmorHead();
 		}
 		this.agent.agentHitboxScript.prevDir = "X";
-		this.agent.agentHitboxScript.mustRefresh = true;
+		this.agent.agentHitboxScript.MustRefresh();
 		Item item2;
 		if (gamepadChanges)
 		{
@@ -2870,7 +2870,7 @@ public class InvDatabase : MonoBehaviour
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemRealName);
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
 				}
 				this.SubtractFromItemCount(invItem, 1);
 				flag = true;
@@ -4093,20 +4093,53 @@ public class InvDatabase : MonoBehaviour
 				}
 			}
 			InvItem invItem2 = null;
+			InvItem invItem3 = null;
 			int num = 0;
-			foreach (InvItem invItem3 in list)
+			int num2 = 9999;
+			if (this.agent.health != this.agent.healthMax)
 			{
-				int num2 = invItem3.itemFunctions.DetermineHealthChange(invItem3, this.agent);
-				if ((this.agent.health <= this.agent.healthMax - (float)num2 || (this.gc.challenges.Contains("LowHealth") && this.agent.health != this.agent.healthMax)) && invItem3.healthChange > num)
+				if (this.gc.challenges.Contains("LowHealth"))
 				{
-					invItem2 = invItem3;
-					num = num2;
+					foreach (InvItem invItem4 in list)
+					{
+						int num3 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
+						if (this.agent.health <= this.agent.healthMax - (float)num3)
+						{
+							if (num3 > num)
+							{
+								invItem2 = invItem4;
+								num = num3;
+							}
+						}
+						else if (num3 < num2)
+						{
+							invItem3 = invItem4;
+							num2 = num3;
+						}
+					}
+				}
+				else
+				{
+					foreach (InvItem invItem5 in list)
+					{
+						int num4 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
+						if (this.agent.health <= this.agent.healthMax - (float)num4 && num4 > num)
+						{
+							invItem2 = invItem5;
+							num = num4;
+						}
+					}
 				}
 			}
 			if (invItem2 != null)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem2.invItemRealName);
 				invItem2.UseItem();
+			}
+			else if (invItem3 != null)
+			{
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem3.invItemRealName);
+				invItem3.UseItem();
 			}
 		}
 	}

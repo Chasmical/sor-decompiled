@@ -351,7 +351,7 @@ public class BrainUpdate : MonoBehaviour
 					this.agent.prisoner = 0;
 				}
 			}
-			else if (!this.gc.serverPlayer && !this.gc.clientControlling)
+			else if (!this.gc.serverPlayer && !this.gc.clientControlling && !this.agent.clientOutOfControl)
 			{
 				this.agent.SetBrainActive(true);
 				if (Vector2.Distance(this.gc.playerAgent.curPosition, this.agent.curPosition) > 16f)
