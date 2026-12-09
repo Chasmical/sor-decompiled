@@ -11,6 +11,8 @@ public class SpawnerBasic
 
 	public string type = string.Empty;
 
+	public bool levelEditorSpawner;
+
 	public int startingChunk;
 
 	public Chunk startingChunkReal;
@@ -44,6 +46,12 @@ public class SpawnerBasic
 	public string mustSpawn = string.Empty;
 
 	public bool skipRotations;
+
+	public int totalNum;
+
+	public float simplePosX;
+
+	public float simplePosY;
 
 	public float myPosX;
 
@@ -96,6 +104,14 @@ public class SpawnerBasic
 	public int itemCount = 1;
 
 	public int lightSize;
+
+	public int lightSizeMedX;
+
+	public int lightSizeMedY;
+
+	public bool onlyFull;
+
+	public bool onlyMed;
 
 	public int pointNum;
 }

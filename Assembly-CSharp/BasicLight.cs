@@ -1,5 +1,4 @@
 ﻿using System;
-using Light2D;
 using UnityEngine;
 
 public class BasicLight : MonoBehaviour
@@ -91,112 +90,119 @@ public class BasicLight : MonoBehaviour
 			spawner.spawned = true;
 			return;
 		}
+		Chunk startingChunkReal = spawner.startingChunkReal;
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.5f);
-		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+		if ((this.gc.lightingType == "Med" && spawner.onlyFull) || (this.gc.lightingType == "Full" && spawner.onlyMed))
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
-			LightReal component = gameObject.GetComponent<LightReal>();
-			gameObject.name = string.Concat(new object[] { lightRealName, " (", component.lightRealID, ")" });
-			component.transform.SetParent(this.gc.lightsNest.transform);
-			component.startingChunk = spawner.startingChunk;
-			this.gc.lightRealsAmbientList.Add(component);
-			component.curPosition = component.transform.position;
-			component.curPosX = component.curPosition.x;
-			component.curPosY = component.curPosition.y;
-			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+			return;
+		}
+		if (this.gc.lightingType == "Med" && spawner.lightSizeMedX != 0 && spawner.lightSizeMedY != 0)
+		{
+			string text = "N";
+			if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 			{
-				LightSprite componentInChildren = component.GetComponentInChildren<LightSprite>();
-				if (spawner.lightSize == 0)
+				if (!(text == "N"))
 				{
-					spawner.lightSize = 2;
-				}
-				component.lightSize = spawner.lightSize;
-				switch (lightRealName)
-				{
-				case "DefaultLight":
-					component.lightReal2Color = this.defaultColor;
-					break;
-				case "RedLight":
-					component.lightReal2Color = this.redColor;
-					break;
-				case "WhiteLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "PinkLight":
-					component.lightReal2Color = this.pinkColor;
-					break;
-				case "PinkWhiteLight":
-					component.lightReal2Color = this.pinkWhiteColor;
-					break;
-				case "BlueLight":
-					component.lightReal2Color = this.blueColor;
-					break;
-				case "PurpleLight":
-					component.lightReal2Color = this.purpleColor;
-					break;
-				case "CyanLight":
-					component.lightReal2Color = this.cyanColor;
-					break;
-				case "GreenLight":
-					component.lightReal2Color = this.greenColor;
-					break;
-				case "CyanGreenLight":
-					component.lightReal2Color = this.cyanGreenColor;
-					break;
-				case "LabLight":
-					component.lightReal2Color = this.labColor;
-					break;
-				case "HomeLight":
-					if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
+					if (!(text == "S"))
 					{
-						component.lightReal2Color = this.homeColorUptown;
+						if (!(text == "E"))
+						{
+							if (text == "W")
+							{
+								text = "E";
+							}
+						}
+						else
+						{
+							text = "W";
+						}
 					}
 					else
 					{
-						component.lightReal2Color = this.homeColor;
+						text = "S";
 					}
-					break;
-				case "KitchenLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "OfficeLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "HospitalLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "BankLight":
-					component.lightReal2Color = this.whiteColor;
-					break;
-				case "GraveyardLight":
-					component.lightReal2Color = this.cyanColor;
-					break;
-				case "FarmLight":
-					component.lightReal2Color = this.homeColor;
-					component.fancyLight.Sprite = component.pointLightSpecial;
-					break;
-				case "PoolLight":
-					component.lightReal2Color = this.poolColor;
-					break;
-				case "ZooLight":
-					component.lightReal2Color = this.zooColor;
-					break;
-				case "PrivateClubLight":
-					component.lightReal2Color = this.homeColor;
-					break;
-				case "LightBlueLight":
-					component.lightReal2Color = this.lightBlueColor;
-					break;
-				case "FireStationLight":
-					component.lightReal2Color = this.fireStationColor;
-					break;
+				}
+				else
+				{
+					text = "N";
 				}
 			}
-			if (this.gc.multiplayerMode)
+			if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations && text != null)
 			{
+				if (!(text == "N"))
+				{
+					if (!(text == "S"))
+					{
+						if (!(text == "E"))
+						{
+							if (text == "W")
+							{
+								text = "W";
+							}
+						}
+						else
+						{
+							text = "E";
+						}
+					}
+					else
+					{
+						text = "N";
+					}
+				}
+				else
+				{
+					text = "S";
+				}
 			}
-			spawner.spawned = true;
-			return;
+			if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations && text != null)
+			{
+				if (!(text == "N"))
+				{
+					if (!(text == "S"))
+					{
+						if (!(text == "E"))
+						{
+							if (text == "W")
+							{
+								text = "S";
+							}
+						}
+						else
+						{
+							text = "N";
+						}
+					}
+					else
+					{
+						text = "E";
+					}
+				}
+				else
+				{
+					text = "W";
+				}
+			}
+			if (text == "E" || text == "W")
+			{
+				int lightSizeMedX = spawner.lightSizeMedX;
+				spawner.lightSizeMedX = spawner.lightSizeMedY;
+				spawner.lightSizeMedY = lightSizeMedX;
+			}
 		}
+		bool flag = false;
+		if (!flag)
+		{
+			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+			{
+				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				LightReal component = gameObject.GetComponent<LightReal>();
+				this.gc.spawnerMain.SetLightRealDetails(component, gameObject, spawner.startingChunk, startingChunkReal, spawner.lightSize, spawner.lightSizeMedX, spawner.lightSizeMedY, lightRealName);
+			}
+		}
+		if (this.gc.multiplayerMode)
+		{
+		}
+		spawner.spawned = true;
 	}
 }

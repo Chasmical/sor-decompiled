@@ -292,7 +292,18 @@ public class BasicSpawn : MonoBehaviour
 		{
 			spawnerBasic.type = "Clerk";
 		}
-		if (spawnerBasic.type == "SlumsAgent")
+		if (spawnerBasic.type == "Kidnapped")
+		{
+			for (int m = 0; m < 5; m++)
+			{
+				if (this.gc.sessionData.agentName[m] == "Gorilla")
+				{
+					spawnerBasic.type = "Gorilla";
+					flag = true;
+				}
+			}
+		}
+		else if (spawnerBasic.type == "SlumsAgent")
 		{
 			Chunk startingChunkReal5 = spawnerBasic.startingChunkReal;
 			if (this.gc.levelTheme == 3)
@@ -463,6 +474,9 @@ public class BasicSpawn : MonoBehaviour
 		Vector2 vector2 = new Vector2(spawnerBasic.myScaleX, spawnerBasic.myScaleY);
 		Chunk startingChunkReal = spawnerBasic.startingChunkReal;
 		Vector2 vector3 = new Vector2(spawnerBasic.myPosX, spawnerBasic.myPosY) / 64f * 0.64f;
+		if (spawnerBasic.levelEditorSpawner)
+		{
+		}
 		if (startingChunkReal.chunkDirX == "Reverse" && !spawnerBasic.skipRotations)
 		{
 			vector3 = new Vector2(-vector3.x, vector3.y);

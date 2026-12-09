@@ -408,11 +408,6 @@ public class SpawnerFloor : Spawner
 			}
 		}
 		this.spawned = true;
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.floorPenaltyPrefab, base.transform.position, Quaternion.Euler(base.transform.eulerAngles.x, base.transform.eulerAngles.y, base.transform.eulerAngles.z));
-		gameObject.transform.localScale = base.transform.localScale;
-		gameObject.transform.SetParent(this.gc.floorPenaltiesNest.transform);
-		this.gc.floorPenaltiesCount++;
-		this.gc.floorPenaltiesList.Add(gameObject);
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
 		{
 			this.gc.spawnerMain.StartCoroutine(this.gc.spawnerMain.SpawnHoleLate(null, base.transform.position, base.transform.localScale, base.transform.rotation, true, false));
@@ -449,26 +444,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_12C4;
+							goto IL_1209;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_12C4;
+							goto IL_1209;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_12C4;
+							goto IL_1209;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_12C4;
+							goto IL_1209;
 						}
 					}
 					text2 = "S";
-					IL_12C4:
+					IL_1209:
 					if (chunk2.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))
@@ -553,12 +548,12 @@ public class SpawnerFloor : Spawner
 							text2 = "W";
 						}
 					}
-					GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true, chunk2).gameObject;
-					ConveyorBelt component2 = gameObject2.GetComponent<ConveyorBelt>();
+					GameObject gameObject = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true, chunk2).gameObject;
+					ConveyorBelt component2 = gameObject.GetComponent<ConveyorBelt>();
 					for (int j = 0; j < list.Count; j++)
 					{
 						list[j].direction = text2;
-						list2[j].transform.SetParent(gameObject2.transform);
+						list2[j].transform.SetParent(gameObject.transform);
 						component2.imageList.Add(list2[j]);
 					}
 				}
@@ -575,8 +570,8 @@ public class SpawnerFloor : Spawner
 					if (this.ownedByID != 0)
 					{
 						Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
-						GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-						BoxCollider2D component3 = gameObject3.GetComponent<BoxCollider2D>();
+						GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+						BoxCollider2D component3 = gameObject2.GetComponent<BoxCollider2D>();
 						if (base.transform.rotation.z > 0f)
 						{
 							component3.size = new Vector2(base.transform.localScale.y * 0.64f, base.transform.localScale.x * 0.64f);
@@ -585,8 +580,8 @@ public class SpawnerFloor : Spawner
 						{
 							component3.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
 						}
-						gameObject3.transform.SetParent(this.gc.floorPenaltiesNest.transform);
-						this.gc.ownerPropertyList.Add(gameObject3);
+						gameObject2.transform.SetParent(this.gc.floorPenaltiesNest.transform);
+						this.gc.ownerPropertyList.Add(gameObject2);
 					}
 				}
 			}

@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -33,6 +35,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public List<LevelEditorTile> lightTiles = new List<LevelEditorTile>();
 
 	public List<LevelEditorTile> patrolPointTiles = new List<LevelEditorTile>();
+
+	public string chunkName;
+
+	public int chunkShape;
+
+	public string chunkDescription;
 
 	public bool holdingLeftMouse;
 
@@ -162,6 +170,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private InputField spawnChanceLight;
 
+	private InputField lightSizeLight;
+
+	private InputField lightSizeMedXLight;
+
+	private InputField lightSizeMedYLight;
+
+	private InputField onlyFullLight;
+
+	private InputField onlyMedLight;
+
 	private InputField tileNamePatrolPoint;
 
 	private InputField spawnChancePatrolPoint;
@@ -233,6 +251,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.directionAgent = this.agentInterface.transform.Find("DirectionAgent").GetComponent<InputField>();
 			this.tileNameLight = this.lightInterface.transform.Find("TileNameLight").GetComponent<InputField>();
 			this.spawnChanceLight = this.lightInterface.transform.Find("SpawnChanceLight").GetComponent<InputField>();
+			this.lightSizeLight = this.lightInterface.transform.Find("LightSizeLight").GetComponent<InputField>();
+			this.lightSizeMedXLight = this.lightInterface.transform.Find("LightSizeMedXLight").GetComponent<InputField>();
+			this.lightSizeMedYLight = this.lightInterface.transform.Find("LightSizeMedYLight").GetComponent<InputField>();
+			this.onlyFullLight = this.lightInterface.transform.Find("OnlyFullLight").GetComponent<InputField>();
+			this.onlyMedLight = this.lightInterface.transform.Find("OnlyMedLight").GetComponent<InputField>();
 			this.tileNamePatrolPoint = this.patrolPointInterface.transform.Find("TileNamePatrolPoint").GetComponent<InputField>();
 			this.spawnChancePatrolPoint = this.patrolPointInterface.transform.Find("SpawnChancePatrolPoint").GetComponent<InputField>();
 			this.patrolNumPatrolPoint = this.patrolPointInterface.transform.Find("PatrolNumPatrolPoint").GetComponent<InputField>();
@@ -299,6 +322,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			transform = this.patrolPointTilesLayer.transform;
 			break;
 		}
+		int num7 = 0;
 		for (int i = 0; i < num2; i++)
 		{
 			for (int j = 0; j < num; j++)
@@ -347,6 +371,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					break;
 				}
 				component.tileType = text;
+				component.totalNum = num7;
+				component.posX = (float)j;
+				component.posY = (float)i;
 				gameObject2.GetComponent<RectTransform>().localPosition = new Vector3((float)num3, (float)num4, 0f);
 				num3 += num5;
 				if (j == num - 1)
@@ -354,6 +381,41 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					num3 = -128;
 					num4 -= num5;
 				}
+				num7++;
+			}
+		}
+	}
+
+	public void ClearAllTiles()
+	{
+		foreach (LevelEditorTile levelEditorTile in this.levelEditorTiles)
+		{
+			levelEditorTile.tileName = string.Empty;
+			levelEditorTile.posX = 0f;
+			levelEditorTile.posY = 0f;
+			levelEditorTile.spawnChance = 0;
+			levelEditorTile.important = 0;
+			levelEditorTile.ownerID = 0;
+			levelEditorTile.ownedByID = 0;
+			levelEditorTile.extraVar = 0;
+			levelEditorTile.multipleInChunk = 0;
+			levelEditorTile.prison = 0;
+			levelEditorTile.floorLayer = 0;
+			levelEditorTile.protectsProperty = 0;
+			levelEditorTile.patrolNum = 0;
+			levelEditorTile.pointNum = 0;
+			levelEditorTile.oneOfEachScene = string.Empty;
+			levelEditorTile.direction = string.Empty;
+			levelEditorTile.defaultGoal = string.Empty;
+			levelEditorTile.lightSize = 0;
+			levelEditorTile.lightSizeMedX = 0;
+			levelEditorTile.lightSizeMedY = 0;
+			levelEditorTile.onlyFull = 0;
+			levelEditorTile.onlyMed = 0;
+			if (levelEditorTile.tileFilled)
+			{
+				levelEditorTile.tileFilled = false;
+				levelEditorTile.SetTileImage();
 			}
 		}
 	}
@@ -587,6 +649,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		string text2 = string.Empty;
 		string text3 = string.Empty;
 		string text4 = string.Empty;
+		int num12 = 0;
+		int num13 = 0;
+		int num14 = 0;
+		int num15 = 0;
+		int num16 = 0;
 		string text5 = string.Empty;
 		string text6 = string.Empty;
 		string text7 = string.Empty;
@@ -602,28 +669,33 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		string text17 = string.Empty;
 		string text18 = string.Empty;
 		string text19 = string.Empty;
+		string text20 = string.Empty;
+		string text21 = string.Empty;
+		string text22 = string.Empty;
+		string text23 = string.Empty;
+		string text24 = string.Empty;
 		if (this.selectedTiles.Count == 0)
 		{
 			if (!setDefaults)
 			{
 				return;
 			}
-			string text20 = this.currentInterface;
-			if (text20 != null)
+			string text25 = this.currentInterface;
+			if (text25 != null)
 			{
-				if (!(text20 == "Walls"))
+				if (!(text25 == "Walls"))
 				{
-					if (!(text20 == "Floors"))
+					if (!(text25 == "Floors"))
 					{
-						if (!(text20 == "Objects"))
+						if (!(text25 == "Objects"))
 						{
-							if (!(text20 == "Agents"))
+							if (!(text25 == "Agents"))
 							{
-								if (!(text20 == "Lights"))
+								if (!(text25 == "Lights"))
 								{
-									if (text20 == "PatrolPoints")
+									if (text25 == "PatrolPoints")
 									{
-										text5 = string.Empty;
+										text5 = "PatrolPoint";
 										text6 = "100";
 										text15 = "0";
 										text16 = "0";
@@ -633,6 +705,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								{
 									text5 = string.Empty;
 									text6 = "100";
+									text20 = "0";
+									text21 = "0";
+									text22 = "0";
+									text23 = "0";
+									text24 = "0";
 								}
 							}
 							else
@@ -695,27 +772,32 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					num5 = levelEditorTile.extraVar;
 					num6 = levelEditorTile.multipleInChunk;
 					num7 = levelEditorTile.prison;
-					num8 = levelEditorTile.layer;
+					num8 = levelEditorTile.floorLayer;
 					num9 = levelEditorTile.protectsProperty;
 					num10 = levelEditorTile.patrolNum;
 					num11 = levelEditorTile.pointNum;
 					text2 = levelEditorTile.oneOfEachScene;
 					text3 = levelEditorTile.direction;
 					text4 = levelEditorTile.defaultGoal;
-					string text21 = this.currentInterface;
-					if (text21 != null)
+					num12 = levelEditorTile.lightSize;
+					num13 = levelEditorTile.lightSizeMedX;
+					num14 = levelEditorTile.lightSizeMedY;
+					num15 = levelEditorTile.onlyFull;
+					num16 = levelEditorTile.onlyMed;
+					string text26 = this.currentInterface;
+					if (text26 != null)
 					{
-						if (!(text21 == "Walls"))
+						if (!(text26 == "Walls"))
 						{
-							if (!(text21 == "Floors"))
+							if (!(text26 == "Floors"))
 							{
-								if (!(text21 == "Objects"))
+								if (!(text26 == "Objects"))
 								{
-									if (!(text21 == "Agents"))
+									if (!(text26 == "Agents"))
 									{
-										if (!(text21 == "Lights"))
+										if (!(text26 == "Lights"))
 										{
-											if (text21 == "PatrolPoints")
+											if (text26 == "PatrolPoints")
 											{
 												text5 = text;
 												text6 = num.ToString();
@@ -727,6 +809,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 										{
 											text5 = text;
 											text6 = num.ToString();
+											text20 = num12.ToString();
+											text21 = num13.ToString();
+											text22 = num14.ToString();
+											text23 = num15.ToString();
+											text24 = num16.ToString();
 										}
 									}
 									else
@@ -808,7 +895,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					{
 						text12 = string.Empty;
 					}
-					if (levelEditorTile.layer != num8)
+					if (levelEditorTile.floorLayer != num8)
 					{
 						text13 = string.Empty;
 					}
@@ -836,23 +923,43 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					{
 						text19 = string.Empty;
 					}
+					if (levelEditorTile.lightSize != num12)
+					{
+						text20 = string.Empty;
+					}
+					if (levelEditorTile.lightSizeMedX != num13)
+					{
+						text21 = string.Empty;
+					}
+					if (levelEditorTile.lightSizeMedY != num14)
+					{
+						text22 = string.Empty;
+					}
+					if (levelEditorTile.onlyFull != num15)
+					{
+						text23 = string.Empty;
+					}
+					if (levelEditorTile.onlyMed != num16)
+					{
+						text24 = string.Empty;
+					}
 				}
 			}
 		}
-		string text22 = this.currentInterface;
-		if (text22 != null)
+		string text27 = this.currentInterface;
+		if (text27 != null)
 		{
-			if (!(text22 == "Walls"))
+			if (!(text27 == "Walls"))
 			{
-				if (!(text22 == "Floors"))
+				if (!(text27 == "Floors"))
 				{
-					if (!(text22 == "Objects"))
+					if (!(text27 == "Objects"))
 					{
-						if (!(text22 == "Agents"))
+						if (!(text27 == "Agents"))
 						{
-							if (!(text22 == "Lights"))
+							if (!(text27 == "Lights"))
 							{
-								if (text22 == "PatrolPoints")
+								if (text27 == "PatrolPoints")
 								{
 									this.tileNamePatrolPoint.text = text5;
 									this.spawnChancePatrolPoint.text = text6;
@@ -864,6 +971,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							{
 								this.tileNameLight.text = text5;
 								this.spawnChanceLight.text = text6;
+								this.lightSizeLight.text = text20;
+								this.lightSizeMedXLight.text = text21;
+								this.lightSizeMedYLight.text = text22;
+								this.onlyFullLight.text = text23;
+								this.onlyMedLight.text = text24;
 							}
 						}
 						else
@@ -1252,7 +1364,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
-	public void SetLayer()
+	public void SetFloorLayer()
 	{
 		string text = string.Empty;
 		string text2 = this.currentInterface;
@@ -1268,7 +1380,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			int num = int.Parse(text);
 			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
 			{
-				levelEditorTile.layer = num;
+				levelEditorTile.floorLayer = num;
 			}
 		}
 	}
@@ -1365,15 +1477,263 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
+	public void SetLightSize()
+	{
+		string text = string.Empty;
+		string text2 = this.currentInterface;
+		if (text2 != null)
+		{
+			if (text2 == "Lights")
+			{
+				text = this.lightSizeLight.text;
+			}
+		}
+		if (text != string.Empty)
+		{
+			int num = int.Parse(text);
+			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+			{
+				levelEditorTile.lightSize = num;
+			}
+		}
+	}
+
+	public void SetLightSizeMedX()
+	{
+		string text = string.Empty;
+		string text2 = this.currentInterface;
+		if (text2 != null)
+		{
+			if (text2 == "Lights")
+			{
+				text = this.lightSizeMedXLight.text;
+			}
+		}
+		if (text != string.Empty)
+		{
+			int num = int.Parse(text);
+			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+			{
+				levelEditorTile.lightSizeMedX = num;
+			}
+		}
+	}
+
+	public void SetLightSizeMedY()
+	{
+		string text = string.Empty;
+		string text2 = this.currentInterface;
+		if (text2 != null)
+		{
+			if (text2 == "Lights")
+			{
+				text = this.lightSizeMedYLight.text;
+			}
+		}
+		if (text != string.Empty)
+		{
+			int num = int.Parse(text);
+			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+			{
+				levelEditorTile.lightSizeMedY = num;
+			}
+		}
+	}
+
+	public void SetOnlyFull()
+	{
+		string text = string.Empty;
+		string text2 = this.currentInterface;
+		if (text2 != null)
+		{
+			if (text2 == "Lights")
+			{
+				text = this.onlyFullLight.text;
+			}
+		}
+		if (text != string.Empty)
+		{
+			int num = int.Parse(text);
+			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+			{
+				levelEditorTile.onlyFull = num;
+			}
+		}
+	}
+
+	public void SetOnlyMed()
+	{
+		string text = string.Empty;
+		string text2 = this.currentInterface;
+		if (text2 != null)
+		{
+			if (text2 == "Lights")
+			{
+				text = this.onlyMedLight.text;
+			}
+		}
+		if (text != string.Empty)
+		{
+			int num = int.Parse(text);
+			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+			{
+				levelEditorTile.onlyMed = num;
+			}
+		}
+	}
+
+	public bool CompareTiles(LevelEditorTile tile1, LevelEditorTile tile2)
+	{
+		return tile1.tileFilled == tile2.tileFilled && tile1.tileType == tile2.tileType && tile1.tileName == tile2.tileName && tile1.spawnChance == tile2.spawnChance && tile1.important == tile2.important && tile1.ownedByID == tile2.ownedByID && tile1.ownerID == tile2.ownerID && tile1.extraVar == tile2.extraVar && tile1.multipleInChunk == tile2.multipleInChunk && tile1.prison == tile2.prison && tile1.floorLayer == tile2.floorLayer && tile1.protectsProperty == tile2.protectsProperty && tile1.patrolNum == tile2.patrolNum && tile1.pointNum == tile2.pointNum && tile1.oneOfEachScene == tile2.oneOfEachScene && tile1.direction == tile2.direction && tile1.defaultGoal == tile2.defaultGoal && tile1.lightSize == tile2.lightSize && tile1.lightSizeMedX == tile2.lightSizeMedX && tile1.lightSizeMedY == tile2.lightSizeMedY && tile1.onlyFull == tile2.onlyFull && tile1.onlyMed == tile2.onlyMed;
+	}
+
 	public void PressedSave()
 	{
+		this.SaveData();
+	}
+
+	public void SaveData()
+	{
+		ChunkData chunkData = new ChunkData();
+		chunkData.chunkName = this.chunkName;
+		chunkData.chunkName = "TestData";
+		chunkData.shape = this.chunkShape;
+		chunkData.description = this.chunkDescription;
+		int num = 16;
+		int num2 = 16;
+		int num3 = 16;
+		if (this.chunkShape == 5)
+		{
+			num = 16;
+			num2 = 32;
+			num3 = 16;
+		}
+		else if (this.chunkShape == 6)
+		{
+			num = 32;
+			num2 = 32;
+			num3 = 32;
+		}
+		int num4 = num * num2;
 		foreach (LevelEditorTile levelEditorTile in this.levelEditorTiles)
 		{
-			SpawnerBasic spawnerBasic = new SpawnerBasic();
-			if (levelEditorTile.tileName != string.Empty)
+			levelEditorTile.groupNum = 0;
+		}
+		for (int i = 0; i < 4; i++)
+		{
+			List<LevelEditorTile> list = new List<LevelEditorTile>();
+			switch (i)
 			{
-				spawnerBasic.spawnChance = levelEditorTile.spawnChance;
-				if (levelEditorTile.important == 1)
+			case 0:
+				list = this.wallTiles;
+				break;
+			case 1:
+				list = this.floorTiles;
+				break;
+			case 2:
+				list = this.floorTiles2;
+				break;
+			case 3:
+				list = this.floorTiles3;
+				break;
+			}
+			int num5 = 0;
+			bool flag = true;
+			int num6 = 0;
+			while (flag && num6 < 100)
+			{
+				bool flag2 = false;
+				LevelEditorTile levelEditorTile2 = null;
+				foreach (LevelEditorTile levelEditorTile3 in list)
+				{
+					if (!flag2 && levelEditorTile3.groupNum == 0 && levelEditorTile3.tileName != string.Empty && levelEditorTile3.tileFilled)
+					{
+						levelEditorTile2 = levelEditorTile3;
+						flag2 = true;
+						num5++;
+						levelEditorTile3.groupNum = num5;
+						break;
+					}
+				}
+				if (flag2)
+				{
+					int num7 = 1;
+					int num8 = 1;
+					int num9 = 0;
+					for (int j = levelEditorTile2.totalNum + 1; j < num4; j++)
+					{
+						LevelEditorTile levelEditorTile4 = list[j];
+						if (levelEditorTile4.posY != levelEditorTile2.posY || levelEditorTile4.groupNum != 0)
+						{
+							num9 = j;
+							break;
+						}
+						if (!this.CompareTiles(levelEditorTile4, levelEditorTile2))
+						{
+							num9 = j;
+							break;
+						}
+						levelEditorTile4.groupNum = num5;
+						num7++;
+					}
+					int num10 = levelEditorTile2.totalNum;
+					int num11 = num9;
+					bool flag3 = true;
+					int num12 = 0;
+					while (flag3 && num12 < 100)
+					{
+						num10 += num3;
+						num11 += num3;
+						if (num10 < num4)
+						{
+							for (int k = num10; k < num11; k++)
+							{
+								LevelEditorTile levelEditorTile5 = list[k];
+								if (!this.CompareTiles(levelEditorTile5, levelEditorTile2) || levelEditorTile5.groupNum != 0)
+								{
+									flag3 = false;
+									break;
+								}
+							}
+						}
+						else
+						{
+							flag3 = false;
+						}
+						if (flag3)
+						{
+							for (int l = num10; l < num11; l++)
+							{
+								LevelEditorTile levelEditorTile6 = list[l];
+								levelEditorTile6.groupNum = num5;
+							}
+							num8++;
+						}
+						num12++;
+					}
+				}
+				else
+				{
+					flag = false;
+				}
+				num6++;
+			}
+			Debug.LogError(string.Concat(new object[] { "GROUPNUMS: ", i, " - ", num5 }));
+		}
+		foreach (LevelEditorTile levelEditorTile7 in this.levelEditorTiles)
+		{
+			SpawnerBasic spawnerBasic = new SpawnerBasic();
+			if (levelEditorTile7.tileName != string.Empty)
+			{
+				spawnerBasic.spawnerName = levelEditorTile7.tileName;
+				spawnerBasic.levelEditorSpawner = true;
+				spawnerBasic.totalNum = levelEditorTile7.totalNum;
+				spawnerBasic.simplePosX = levelEditorTile7.posX;
+				spawnerBasic.simplePosY = levelEditorTile7.posY;
+				spawnerBasic.myScaleX = 1f;
+				spawnerBasic.myScaleY = 1f;
+				spawnerBasic.spawnChance = levelEditorTile7.spawnChance;
+				if (levelEditorTile7.important == 1)
 				{
 					spawnerBasic.important = true;
 				}
@@ -1381,12 +1741,38 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				{
 					spawnerBasic.important = false;
 				}
-				spawnerBasic.ownerID = levelEditorTile.ownerID;
-				spawnerBasic.ownedByID = levelEditorTile.ownedByID;
-				spawnerBasic.extraVar = levelEditorTile.extraVar;
-				spawnerBasic.multipleInChunk = levelEditorTile.multipleInChunk;
-				spawnerBasic.oneOfEachScene = levelEditorTile.oneOfEachScene;
-				string tileType = levelEditorTile.tileType;
+				spawnerBasic.ownerID = levelEditorTile7.ownerID;
+				spawnerBasic.ownedByID = levelEditorTile7.ownedByID;
+				spawnerBasic.extraVar = levelEditorTile7.extraVar;
+				spawnerBasic.multipleInChunk = levelEditorTile7.multipleInChunk;
+				spawnerBasic.prison = levelEditorTile7.prison;
+				spawnerBasic.floorLayer = levelEditorTile7.floorLayer;
+				spawnerBasic.protectsProperty = levelEditorTile7.protectsProperty;
+				spawnerBasic.patrolNum = levelEditorTile7.patrolNum;
+				spawnerBasic.pointNum = levelEditorTile7.pointNum;
+				spawnerBasic.oneOfEachScene = levelEditorTile7.oneOfEachScene;
+				spawnerBasic.direction = levelEditorTile7.direction;
+				spawnerBasic.defaultGoal = levelEditorTile7.defaultGoal;
+				spawnerBasic.lightSize = levelEditorTile7.lightSize;
+				spawnerBasic.lightSizeMedX = levelEditorTile7.lightSizeMedX;
+				spawnerBasic.lightSizeMedY = levelEditorTile7.lightSizeMedY;
+				if (levelEditorTile7.onlyFull == 1)
+				{
+					spawnerBasic.onlyFull = true;
+				}
+				else
+				{
+					spawnerBasic.onlyFull = false;
+				}
+				if (levelEditorTile7.onlyMed == 1)
+				{
+					spawnerBasic.onlyMed = true;
+				}
+				else
+				{
+					spawnerBasic.onlyMed = false;
+				}
+				string tileType = levelEditorTile7.tileType;
 				if (tileType != null)
 				{
 					if (!(tileType == "Walls"))
@@ -1429,12 +1815,214 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						spawnerBasic.spawnerType = "Wall";
 					}
 				}
+				chunkData.spawnerList.Add(spawnerBasic);
 			}
 		}
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		Debug.LogError(string.Concat(new object[]
+		{
+			"HERE1 ",
+			text,
+			"/Chunks/ - ",
+			this.gc.serverPlayer,
+			" - ",
+			chunkData.spawnerList.Count
+		}));
+		if (!Directory.Exists(text + "/Chunks/"))
+		{
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Chunks/");
+		}
+		if (!Directory.Exists(text + "/Chunks/"))
+		{
+			Debug.LogError("Could not create directory");
+			return;
+		}
+		BinaryFormatter binaryFormatter = new BinaryFormatter();
+		FileStream fileStream = File.Create(text + "/Chunks/Temp.dat");
+		if (!File.Exists(text + "/Chunks/" + chunkData.chunkName + ".dat"))
+		{
+			File.Create(text + "/Chunks/" + chunkData.chunkName + ".dat");
+		}
+		binaryFormatter.Serialize(fileStream, chunkData);
+		fileStream.Close();
+		File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + chunkData.chunkName + ".dat", text + "/Chunks/Backup" + chunkData.chunkName + ".dat");
 	}
 
 	public void PressedLoad()
 	{
+		this.ClearAllTiles();
+		this.LoadData("TestData");
+	}
+
+	public void LoadData(string myFileName)
+	{
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		if (File.Exists(text + "/Chunks/" + myFileName + ".dat"))
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Open(text + "/Chunks/" + myFileName + ".dat", FileMode.Open);
+			ChunkData chunkData = (ChunkData)binaryFormatter.Deserialize(fileStream);
+			fileStream.Close();
+			this.chunkName = chunkData.chunkName;
+			this.chunkShape = chunkData.shape;
+			this.chunkDescription = chunkData.description;
+			foreach (SpawnerBasic spawnerBasic in chunkData.spawnerList)
+			{
+				List<LevelEditorTile> list = new List<LevelEditorTile>();
+				string spawnerType = spawnerBasic.spawnerType;
+				if (spawnerType != null)
+				{
+					if (!(spawnerType == "Wall"))
+					{
+						if (!(spawnerType == "Floor"))
+						{
+							if (!(spawnerType == "Object"))
+							{
+								if (!(spawnerType == "Agent"))
+								{
+									if (!(spawnerType == "Light"))
+									{
+										if (spawnerType == "PatrolPoint")
+										{
+											list = this.patrolPointTiles;
+										}
+									}
+									else
+									{
+										list = this.lightTiles;
+									}
+								}
+								else
+								{
+									list = this.agentTiles;
+								}
+							}
+							else
+							{
+								list = this.objectTiles;
+							}
+						}
+						else if (spawnerBasic.floorLayer == 0)
+						{
+							list = this.floorTiles;
+						}
+						else if (spawnerBasic.floorLayer == 1)
+						{
+							list = this.floorTiles2;
+						}
+						else if (spawnerBasic.floorLayer == 2)
+						{
+							list = this.floorTiles3;
+						}
+					}
+					else
+					{
+						list = this.wallTiles;
+					}
+				}
+				LevelEditorTile levelEditorTile = list[spawnerBasic.totalNum];
+				if (spawnerBasic.spawnerName != string.Empty)
+				{
+					levelEditorTile.tileName = spawnerBasic.spawnerName;
+					levelEditorTile.posX = spawnerBasic.simplePosX;
+					levelEditorTile.posY = spawnerBasic.simplePosY;
+					levelEditorTile.spawnChance = spawnerBasic.spawnChance;
+					if (spawnerBasic.important)
+					{
+						levelEditorTile.important = 1;
+					}
+					else
+					{
+						levelEditorTile.important = 0;
+					}
+					levelEditorTile.ownerID = spawnerBasic.ownerID;
+					levelEditorTile.ownedByID = spawnerBasic.ownedByID;
+					levelEditorTile.extraVar = spawnerBasic.extraVar;
+					levelEditorTile.multipleInChunk = spawnerBasic.multipleInChunk;
+					levelEditorTile.prison = spawnerBasic.prison;
+					levelEditorTile.floorLayer = spawnerBasic.floorLayer;
+					levelEditorTile.protectsProperty = spawnerBasic.protectsProperty;
+					levelEditorTile.patrolNum = spawnerBasic.patrolNum;
+					levelEditorTile.pointNum = spawnerBasic.pointNum;
+					levelEditorTile.oneOfEachScene = spawnerBasic.oneOfEachScene;
+					levelEditorTile.direction = spawnerBasic.direction;
+					levelEditorTile.defaultGoal = spawnerBasic.defaultGoal;
+					levelEditorTile.lightSize = spawnerBasic.lightSize;
+					levelEditorTile.lightSizeMedX = spawnerBasic.lightSizeMedX;
+					levelEditorTile.lightSizeMedY = spawnerBasic.lightSizeMedY;
+					if (spawnerBasic.onlyFull)
+					{
+						levelEditorTile.onlyFull = 1;
+					}
+					else
+					{
+						levelEditorTile.onlyFull = 0;
+					}
+					if (spawnerBasic.onlyMed)
+					{
+						levelEditorTile.onlyMed = 1;
+					}
+					else
+					{
+						levelEditorTile.onlyMed = 0;
+					}
+					string spawnerType2 = spawnerBasic.spawnerType;
+					if (spawnerType2 != null)
+					{
+						if (!(spawnerType2 == "Walls"))
+						{
+							if (!(spawnerType2 == "Floors"))
+							{
+								if (!(spawnerType2 == "Objects"))
+								{
+									if (!(spawnerType2 == "Agents"))
+									{
+										if (!(spawnerType2 == "Lights"))
+										{
+											if (spawnerType2 == "PatrolPoints")
+											{
+												levelEditorTile.tileType = "PatrolPoint";
+											}
+										}
+										else
+										{
+											levelEditorTile.tileType = "Light";
+										}
+									}
+									else
+									{
+										levelEditorTile.tileType = "Agent";
+									}
+								}
+								else
+								{
+									levelEditorTile.tileType = "Object";
+								}
+							}
+							else
+							{
+								levelEditorTile.tileType = "Floor";
+							}
+						}
+						else
+						{
+							levelEditorTile.tileType = "Wall";
+						}
+					}
+					levelEditorTile.tileFilled = true;
+					levelEditorTile.SetTileImage();
+				}
+			}
+			this.UpdateInterface(false);
+		}
 	}
 
 	public void SelectAll(LevelEditorTile selectedTile)
@@ -1587,32 +2175,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void ScrollN()
 	{
-		this.tileLayers.transform.localPosition = new Vector2(this.tileLayers.transform.localPosition.x, this.tileLayers.transform.localPosition.y + 200f);
 	}
 
 	public void ScrollS()
 	{
-		this.tileLayers.transform.localPosition = new Vector2(this.tileLayers.transform.localPosition.x, this.tileLayers.transform.localPosition.y - 200f);
 	}
 
 	public void ScrollE()
 	{
-		this.tileLayers.transform.localPosition = new Vector2(this.tileLayers.transform.localPosition.x + 200f, this.tileLayers.transform.localPosition.y);
 	}
 
 	public void ScrollW()
 	{
-		this.tileLayers.transform.localPosition = new Vector2(this.tileLayers.transform.localPosition.x - 200f, this.tileLayers.transform.localPosition.y);
 	}
 
 	public void ZoomOut()
 	{
-		this.tileLayers.transform.localScale = new Vector3(this.tileLayers.transform.localScale.x + 0.3f, this.tileLayers.transform.localScale.y + 0.3f, 1f);
 	}
 
 	public void ZoomIn()
 	{
-		this.tileLayers.transform.localScale = new Vector3(this.tileLayers.transform.localScale.x - 0.3f, this.tileLayers.transform.localScale.y - 0.3f, 1f);
 	}
 
 	private void Update()

@@ -140,7 +140,21 @@ public class BasicObject : MonoBehaviour
 				this.gc.quests.RemoveObjectFromQuestLists(component);
 				this.gc.quests.bigQuestObjectList.Remove(component);
 				component.graphUpdateScene.Apply();
-				global::UnityEngine.Object.Destroy(gameObject2);
+				if (this.gc.objectPools)
+				{
+					if (this.gc.poolsScene.CanPoolObject(objectRealName))
+					{
+						gameObject2.SetActive(false);
+					}
+					else
+					{
+						global::UnityEngine.Object.Destroy(gameObject2);
+					}
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(gameObject2);
+				}
 			}
 			else if (text == "Yes")
 			{
@@ -237,26 +251,26 @@ public class BasicObject : MonoBehaviour
 					if (direction == "N")
 					{
 						text2 = "N";
-						goto IL_09DB;
+						goto IL_0A1A;
 					}
 					if (direction == "S")
 					{
 						text2 = "S";
-						goto IL_09DB;
+						goto IL_0A1A;
 					}
 					if (direction == "E")
 					{
 						text2 = "E";
-						goto IL_09DB;
+						goto IL_0A1A;
 					}
 					if (direction == "W")
 					{
 						text2 = "W";
-						goto IL_09DB;
+						goto IL_0A1A;
 					}
 				}
 				text2 = "S";
-				IL_09DB:
+				IL_0A1A:
 				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -371,7 +385,7 @@ public class BasicObject : MonoBehaviour
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0F14;
+							goto IL_0F53;
 						}
 						if (colliderSize == "Long")
 						{
@@ -382,7 +396,7 @@ public class BasicObject : MonoBehaviour
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0F14;
+							goto IL_0F53;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -396,7 +410,7 @@ public class BasicObject : MonoBehaviour
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0F14;
+							goto IL_0F53;
 						}
 					}
 					if (boxCollider2D != null)
@@ -406,7 +420,7 @@ public class BasicObject : MonoBehaviour
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0F14:;
+					IL_0F53:;
 				}
 				catch
 				{
@@ -526,138 +540,18 @@ public class BasicObject : MonoBehaviour
 				component.direction = text2;
 				if (component.objectName == "Door")
 				{
-					DoorHelper component4 = component.transform.Find("DoorHelper").GetComponent<DoorHelper>();
-					component4.transform.position = zero;
-					component4.objectName = "DoorHelper";
-					component4.owner = spawner.ownedByID;
-					component4.startingChunk = spawner.startingChunk;
-					component4.startingPosition = myPos;
-					component4.transform.SetParent(component.transform);
-					DoorHelper2 component5 = component.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
-					component5.transform.position = zero2;
-					component5.objectName = "DoorHelper2";
-					component5.owner = spawner.ownedByID;
-					component5.startingChunk = spawner.startingChunk;
-					component5.startingPosition = myPos;
-					component5.transform.SetParent(component.transform);
 					Door door = (Door)component;
-					door.doorHelper = component4;
-					component4.door = door;
-					door.doorHelper2 = component5;
-					component5.door = door;
-					door.direction = text2;
-					if (text2 == "N" || text2 == "S")
-					{
-						boxCollider2D.size = new Vector2(0.64f, 0.4f);
-						boxCollider2D.offset = new Vector2(0f, 0.12f);
-						door.spr.transform.position = new Vector3(door.spr.transform.position.x, door.spr.transform.position.y + 0.12f, door.spr.transform.position.z);
-					}
-					else if (text2 == "W" || text2 == "E")
-					{
-						boxCollider2D.size = new Vector2(0.24f, 0.84f);
-						boxCollider2D.offset = new Vector2(0f, -0.1f);
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y + 0.28f, component.transform.position.z);
-						door.ChangeSprite("DoorNS");
-					}
-					if (spawner.extraVar == 1 && (this.gc.serverPlayer || this.gc.clientControlling))
-					{
-						door.Lock();
-						door.doMakeHard = true;
-					}
-					else if (spawner.extraVar == 7 && (this.gc.serverPlayer || this.gc.clientControlling))
-					{
-						door.Lock();
-						door.doMakeHard = true;
-					}
-					else if (spawner.extraVar == 8 && (this.gc.serverPlayer || this.gc.clientControlling))
-					{
-						door.Lock();
-						door.doMakeHard = false;
-					}
-					if (spawner.extraVar == 2 && (this.gc.serverPlayer || this.gc.clientControlling))
-					{
-						string text3 = string.Empty;
-						if (door.direction == "E" || door.direction == "W")
-						{
-							text3 = "NS";
-						}
-						door.ChangeSprite("DoorNoEntry" + text3);
-						door.doorType = "DoorNoEntry";
-					}
-					if (spawner.extraVar == 3)
-					{
-						door.LockOrDetonatorOrNo();
-					}
-					if (spawner.extraVar == 4)
-					{
-						door.DetonatorOrNo();
-					}
-					if (spawner.extraVar == 5)
-					{
-						door.LockOrDetonator();
-					}
-					if (spawner.extraVar == 9)
-					{
-						door.Lock();
-						door.doMakeHard = true;
-						door.doorType = "DoorAutomatic";
-						door.openAfterLoad = true;
-					}
-					else if (spawner.extraVar == 10)
-					{
-						door.Lock();
-						door.doMakeHard = true;
-						door.doorType = "DoorPanicRoom";
-						door.openAfterLoad = true;
-					}
-					int num11;
-					int num12;
-					this.tilemapWalls.GetTileAtPosition(new Vector2(myPos.x, myPos.y), out num11, out num12);
-					this.tileInfo.tileArray[num11, num12].wallMaterialOffset = 0;
-					this.tileInfo.tileArray[num11, num12].wallMaterialOffsetTop = 0;
-					this.tileInfo.tileArray[num11, num12].wallMaterial = wallMaterialType.Door;
+					door.SpawnActions(zero, zero2, spawner.ownedByID, spawner.startingChunk, text2, spawner.extraVar, boxCollider2D, this.tilemapWalls);
 				}
 				if (component.objectName == "Window")
 				{
-					WindowHelper component6 = component.transform.Find("WindowHelper").GetComponent<WindowHelper>();
-					component6.transform.position = zero;
-					component6.objectName = "WindowHelper";
-					component6.owner = spawner.ownedByID;
-					component6.startingChunk = spawner.startingChunk;
-					component6.startingPosition = myPos;
-					component6.transform.SetParent(component.transform);
 					Window window = (Window)component;
-					window.windowHelperDir = text2;
-					window.windowHelper = component6;
-					component6.window = window;
-					window.direction = text2;
-					window.windowHelperPosition = component6.transform.position;
-					int num13;
-					int num14;
-					this.tilemapWalls.GetTileAtPosition(new Vector2(myPos.x, myPos.y), out num13, out num14);
-					if (text2 == "N" || text2 == "S")
-					{
-						boxCollider2D.size = new Vector2(0.64f, 0.44f);
-						boxCollider2D.offset = new Vector2(0f, 0.1f);
-						component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0.12f, -1E-06f);
-					}
-					else if (text2 == "W" || text2 == "E")
-					{
-						boxCollider2D.size = new Vector2(0.24f, 0.84f);
-						boxCollider2D.offset = new Vector2(0f, -0.02f);
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y + 0.28f, component.transform.position.z);
-						window.spr.SetSprite(window.spr.GetSpriteIdByName("WindowNS"));
-						component.startingObjectSprite = "WindowNS";
-					}
-					this.tileInfo.tileArray[num13, num14].wallMaterialOffset = 0;
-					this.tileInfo.tileArray[num13, num14].wallMaterialOffsetTop = 0;
-					window.wallMaterial = this.tileInfo.tileArray[num13, num14].wallMaterial;
-					this.tileInfo.tileArray[num13, num14].wallMaterial = wallMaterialType.Window;
+					window.SpawnActions(zero, zero2, spawner.ownedByID, spawner.startingChunk, text2, spawner.extraVar, boxCollider2D, this.tilemapWalls);
 				}
 				if (component.spr != null && component.objectName != "Door" && component.objectName != "Window")
 				{
-					int num15 = (int)(component.spr.GetBounds().size.y * 100f);
-					if (num15 == 79)
+					int num11 = (int)(component.spr.GetBounds().size.y * 100f);
+					if (num11 == 79)
 					{
 						component.tr.position = new Vector3(component.tr.position.x, component.tr.position.y + 0.08f, component.tr.position.z);
 						boxCollider2D.offset = new Vector2(boxCollider2D.offset.x, boxCollider2D.offset.y - 0.08f);

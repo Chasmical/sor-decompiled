@@ -352,14 +352,21 @@ public class AlarmButton : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal2 = this.gc.objectRealList[i];
-				if (objectReal2.objectName == "PoliceBox")
+				try
 				{
-					float num2 = Vector2.Distance(objectReal2.tr.position, this.tr.position);
-					if (num2 < num)
+					if (objectReal2.objectName == "PoliceBox")
 					{
-						num = num2;
-						objectReal = objectReal2;
+						float num2 = Vector2.Distance(objectReal2.tr.position, this.tr.position);
+						if (num2 < num)
+						{
+							num = num2;
+							objectReal = objectReal2;
+						}
 					}
+				}
+				catch
+				{
+					Debug.LogError("Error in AlarmButton.SpawnEnforcer: " + objectReal2);
 				}
 			}
 		}
@@ -369,15 +376,22 @@ public class AlarmButton : ObjectReal
 			for (int j = 0; j < this.gc.objectRealList.Count; j++)
 			{
 				ObjectReal objectReal3 = this.gc.objectRealList[j];
-				TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal3.tr.position);
-				if (objectReal3.objectName == "PoliceBox" && (tileData2.lockdownZone == tileData.lockdownZone || this.noLockdown))
+				try
 				{
-					float num3 = Vector2.Distance(objectReal3.tr.position, this.tr.position);
-					if (num3 < num)
+					TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal3.tr.position);
+					if (objectReal3.objectName == "PoliceBox" && (tileData2.lockdownZone == tileData.lockdownZone || this.noLockdown))
 					{
-						num = num3;
-						objectReal = objectReal3;
+						float num3 = Vector2.Distance(objectReal3.tr.position, this.tr.position);
+						if (num3 < num)
+						{
+							num = num3;
+							objectReal = objectReal3;
+						}
 					}
+				}
+				catch
+				{
+					Debug.LogError("Error in AlarmButton.SpawnEnforcer 2: " + objectReal3);
 				}
 			}
 		}

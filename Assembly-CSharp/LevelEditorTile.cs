@@ -25,6 +25,12 @@ public class LevelEditorTile : MonoBehaviour, IPointerDownHandler, IPointerUpHan
 
 	public string tileType;
 
+	public float posX;
+
+	public float posY;
+
+	public int totalNum;
+
 	public string tileName;
 
 	public int spawnChance;
@@ -41,7 +47,7 @@ public class LevelEditorTile : MonoBehaviour, IPointerDownHandler, IPointerUpHan
 
 	public int prison;
 
-	public int layer;
+	public int floorLayer;
 
 	public int protectsProperty;
 
@@ -54,6 +60,18 @@ public class LevelEditorTile : MonoBehaviour, IPointerDownHandler, IPointerUpHan
 	public string direction;
 
 	public string defaultGoal;
+
+	public int lightSize;
+
+	public int lightSizeMedX;
+
+	public int lightSizeMedY;
+
+	public int onlyFull;
+
+	public int onlyMed;
+
+	public int groupNum;
 
 	public Sprite clear;
 
@@ -259,11 +277,16 @@ public class LevelEditorTile : MonoBehaviour, IPointerDownHandler, IPointerUpHan
 				this.levelEditor.SetOneOfEachScene();
 				this.levelEditor.SetMultipleInChunk();
 				this.levelEditor.SetPrison();
-				this.levelEditor.SetLayer();
+				this.levelEditor.SetFloorLayer();
 				this.levelEditor.SetPatrolNum();
 				this.levelEditor.SetPointNum();
 				this.levelEditor.SetDefaultGoal();
 				this.levelEditor.SetProtectsProperty();
+				this.levelEditor.SetLightSize();
+				this.levelEditor.SetLightSizeMedX();
+				this.levelEditor.SetLightSizeMedY();
+				this.levelEditor.SetOnlyFull();
+				this.levelEditor.SetOnlyMed();
 				this.levelEditor.selectedTiles.Remove(this);
 			}
 		}

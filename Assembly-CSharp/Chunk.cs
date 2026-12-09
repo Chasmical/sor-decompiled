@@ -89,7 +89,7 @@ public class Chunk : MonoBehaviour
 
 	public void SaveChunk()
 	{
-		GameObject.Find("ChunkLoad").GetComponent<ReadChunks>().ReadChunk(this);
+		GameObject.Find("ChunkLoadBasic").GetComponent<ReadChunks>().ReadChunk(this);
 		Debug.LogError("SAVE");
 	}
 }

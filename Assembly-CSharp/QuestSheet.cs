@@ -125,6 +125,8 @@ public class QuestSheet : MonoBehaviour
 
 	public Transform lineObjectNest;
 
+	public int timeOnQuestSheet;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -368,7 +370,7 @@ public class QuestSheet : MonoBehaviour
 			{
 				if (Input.GetButtonDown("Menu") || this.gc.playerControl.pressButtonDown(this.gc.playerControl.menuJStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.questsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.inventoryStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.statsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer))
 				{
-					if (Time.timeScale == 0f || (this.gc.multiplayerMode && this.lastOpenedByPlayer.controllerType != "Keyboard"))
+					if (Time.timeScale == 0f || (this.gc.multiplayerMode && this.lastOpenedByPlayer.controllerType != "Keyboard" && this.timeOnQuestSheet > 0))
 					{
 						Agent agent = this.lastOpenedByPlayer;
 						this.lastOpenedByPlayer.mainGUI.HideQuestSheet();
@@ -393,7 +395,7 @@ public class QuestSheet : MonoBehaviour
 						this.gc.playerAgent.mainGUI.invInterface.HideTooltip();
 						this.lastOpenedByPlayer.mainGUI.curSelected = this.questSlot[0].fakeSlot.GetComponent<Selectable>();
 					}
-					else if (Time.timeScale == 0f || (this.gc.multiplayerMode && this.lastOpenedByPlayer.controllerType != "Keyboard"))
+					else if (Time.timeScale == 0f || (this.gc.multiplayerMode && this.lastOpenedByPlayer.controllerType != "Keyboard" && this.timeOnQuestSheet > 0))
 					{
 						if (this.openedByPlayer != null)
 						{
@@ -454,6 +456,7 @@ public class QuestSheet : MonoBehaviour
 					canContinue = true;
 				}
 			}
+			this.timeOnQuestSheet++;
 		}
 		yield break;
 	}

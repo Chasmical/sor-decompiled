@@ -97,6 +97,8 @@ public class InvDatabase : MonoBehaviour
 
 	public bool dontPlayPickupSound2;
 
+	public bool justEquippedSlaveHelmet;
+
 	public bool cycledWeapon;
 
 	public bool updatingWeaponList;
@@ -142,6 +144,7 @@ public class InvDatabase : MonoBehaviour
 		this.dontPlayPickupSound = false;
 		this.dontPlayPickupSound2 = false;
 		this.updatingWeaponList = false;
+		this.justEquippedSlaveHelmet = false;
 	}
 
 	private void Awake()
@@ -3854,7 +3857,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (!item.equipped && item.invItemCount > 0)
 		{
-			if (this.equippedArmorHead != null)
+			if (this.equippedArmorHead != null && (!(this.equippedArmorHead.invItemName == "SlaveHelmet") || !(item.invItemName == "SlaveHelmet")))
 			{
 				this.UnequipArmorHead(sfx, true);
 			}
@@ -3884,6 +3887,10 @@ public class InvDatabase : MonoBehaviour
 				this.buffDisplay.AddArmor("ArmorHead");
 			}
 			base.StartCoroutine(this.EquipItemAnim(item));
+			if (item.invItemName == "SlaveHelmet" && this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.EquippingSlaveHelmet());
+			}
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.agent.localPlayer)
 			{
 				this.agent.objectMult.EquipItem(item, sfx);
@@ -3918,6 +3925,14 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.equippedArmorHead.equipped = true;
 		}
+		yield break;
+	}
+
+	private IEnumerator EquippingSlaveHelmet()
+	{
+		this.justEquippedSlaveHelmet = true;
+		yield return new WaitForSeconds(2f);
+		this.justEquippedSlaveHelmet = false;
 		yield break;
 	}
 

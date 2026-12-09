@@ -146,6 +146,10 @@ public class ReadChunks : MonoBehaviour
 			SpawnerLight component6 = child.GetComponent<SpawnerLight>();
 			SpawnerBasic spawnerBasic6 = this.ReadSpawnerInfo(child);
 			spawnerBasic6.lightSize = component6.lightSize;
+			spawnerBasic6.lightSizeMedX = component6.lightSizeMedX;
+			spawnerBasic6.lightSizeMedY = component6.lightSizeMedY;
+			spawnerBasic6.onlyFull = component6.onlyFull;
+			spawnerBasic6.onlyMed = component6.onlyMed;
 			spawnerBasic6.spawnerType = "Light";
 			spawnerBasic6.spawnerName = child.name;
 			data.spawnerList.Add(spawnerBasic6);
@@ -286,6 +290,10 @@ public class ReadChunks : MonoBehaviour
 		newSpawner.patrolNum = originalSpawner.patrolNum;
 		newSpawner.itemCount = originalSpawner.itemCount;
 		newSpawner.lightSize = originalSpawner.lightSize;
+		newSpawner.lightSizeMedX = originalSpawner.lightSizeMedX;
+		newSpawner.lightSizeMedY = originalSpawner.lightSizeMedY;
+		newSpawner.onlyFull = originalSpawner.onlyFull;
+		newSpawner.onlyMed = originalSpawner.onlyMed;
 		newSpawner.pointNum = originalSpawner.pointNum;
 	}
 

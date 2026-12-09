@@ -766,6 +766,13 @@ public class ItemFunctions
 							this.gc.agentList[num17].lastHitByAgent = agent;
 							this.gc.agentList[num17].justHitByAgent2 = agent;
 							this.gc.agentList[num17].deathKiller = agent.agentName;
+							Debug.Log(string.Concat(new object[]
+							{
+								"Slave Helmet Explosion 3: ",
+								agent,
+								" - ",
+								this.gc.agentList[num17]
+							}));
 							if (this.gc.serverPlayer && this.gc.agentList[num17].isPlayer != 0 && !this.gc.agentList[num17].localPlayer && this.gc.multiplayerMode)
 							{
 								this.gc.agentList[num17].objectMult.CallRpcChangeHealthFromServer(-200);
@@ -789,6 +796,13 @@ public class ItemFunctions
 							this.gc.agentList[num17].justHitByAgent2 = agent;
 							this.gc.agentList[num17].deathKiller = agent.agentName;
 							this.gc.agentList[num17].inventory.DestroyItem(invItem);
+							Debug.Log(string.Concat(new object[]
+							{
+								"Slave Helmet Explosion 4: ",
+								agent,
+								" - ",
+								this.gc.agentList[num17]
+							}));
 							if (this.gc.serverPlayer && this.gc.agentList[num17].isPlayer != 0 && !this.gc.agentList[num17].localPlayer && this.gc.multiplayerMode)
 							{
 								this.gc.agentList[num17].objectMult.CallRpcChangeHealthFromServer(-200);
@@ -1160,6 +1174,20 @@ public class ItemFunctions
 					agent.inventory.DestroyItem(item);
 					Agent agent2 = null;
 					Agent agent3 = null;
+					if (agent.slaveOwners.Count > 0)
+					{
+						Debug.Log(string.Concat(new object[]
+						{
+							"Slave Helmet Explosion 2: ",
+							agent,
+							" - ",
+							agent.slaveOwners[0]
+						}));
+					}
+					else
+					{
+						Debug.Log("Slave Helmet Explosion 2: " + agent);
+					}
 					if (!agent.destroySlaveHelmetNoCauser)
 					{
 						agent2 = agent.slaveOwners[0];

@@ -801,13 +801,23 @@ public class BrainUpdate : MonoBehaviour
 							this.agent.relationships.SetRelHate(this.agent.slaveOwners[0], 5);
 							this.agent.inventory.UnequipArmorHead();
 						}
-						else if (this.agent.slaveOwners[0].statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (this.agent.slaveOwners[0].oma.superSpecialAbility && this.agent.slaveOwners[0].agentName == "Slavemaster"))
-						{
-							this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Big", true);
-						}
 						else
 						{
-							this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Normal", true);
+							Debug.Log(string.Concat(new object[]
+							{
+								"Slave Helmet Explosion 1: ",
+								this.agent,
+								" - ",
+								this.agent.slaveOwners[0]
+							}));
+							if (this.agent.slaveOwners[0].statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (this.agent.slaveOwners[0].oma.superSpecialAbility && this.agent.slaveOwners[0].agentName == "Slavemaster"))
+							{
+								this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Big", true);
+							}
+							else
+							{
+								this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Normal", true);
+							}
 						}
 						this.agent.slaveOwners.Clear();
 						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);

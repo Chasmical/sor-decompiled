@@ -657,7 +657,6 @@ public class MeleeHitbox : MonoBehaviour
 				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
 				otherAgent.finalDestObject = this.myMelee.agent;
 			}
-			this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0.8f, null, null, this.myMelee.agent);
 			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
 			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);

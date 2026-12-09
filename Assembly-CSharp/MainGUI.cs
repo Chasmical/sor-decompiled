@@ -1359,6 +1359,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.questSheetScript.canvas.enabled = true;
 		this.questSheetScript.canvasEnabled = true;
+		this.questSheetScript.timeOnQuestSheet = 0;
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
 			this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = true;

@@ -1008,15 +1008,13 @@ public class LoadLevel : MonoBehaviour
 		int floorSpawners = 0;
 		int lightSpawners = 0;
 		bool highFrameRate = true;
-		bool tempStop = true;
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		this.memoryTest = false;
 		if (this.gc.basicSpawns)
 		{
-			if (highFrameRate && !tempStop)
+			if (highFrameRate)
 			{
-				Debug.LogError("HIGH");
 				List<SpawnerBasic> wallList = new List<SpawnerBasic>();
 				for (int num12 = 0; num12 < this.spawnersBasic.Count; num12++)
 				{
@@ -1116,7 +1114,7 @@ public class LoadLevel : MonoBehaviour
 		}));
 		if (this.gc.basicSpawns)
 		{
-			if (highFrameRate && !tempStop)
+			if (highFrameRate)
 			{
 				List<SpawnerBasic> floorList = new List<SpawnerBasic>();
 				for (int num20 = 0; num20 < this.spawnersBasic.Count; num20++)
@@ -1258,7 +1256,7 @@ public class LoadLevel : MonoBehaviour
 		Debug.Log("RANDOM NUMBER 4: " + global::UnityEngine.Random.Range(0, 1000));
 		if (this.gc.basicSpawns)
 		{
-			if (highFrameRate && !tempStop)
+			if (highFrameRate)
 			{
 				List<SpawnerBasic> lightList = new List<SpawnerBasic>();
 				for (int num32 = 0; num32 < this.spawnersBasic.Count; num32++)
@@ -1353,7 +1351,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (this.gc.basicSpawns)
 			{
-				if (highFrameRate && !tempStop)
+				if (highFrameRate)
 				{
 					List<SpawnerBasic> otherSpawnerList = new List<SpawnerBasic>();
 					for (int num40 = 0; num40 < this.spawnersBasic.Count; num40++)
@@ -9506,6 +9504,9 @@ public class LoadLevel : MonoBehaviour
 												if (this.chunkListBasic[m].description == "PodiumPark")
 												{
 													chunkData2 = this.chunkListBasic[m];
+													text = "Normal";
+													text2 = "Normal";
+													num4 = 0;
 												}
 											}
 										}

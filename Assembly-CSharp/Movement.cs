@@ -1105,7 +1105,14 @@ public class Movement : MonoBehaviour
 	private IEnumerator LungeAfter()
 	{
 		yield return new WaitForSeconds(0.1f);
-		this.SetPhysics("Normal");
+		if (this.agent.onIce)
+		{
+			this.SetPhysics("Ice");
+		}
+		else
+		{
+			this.SetPhysics("Normal");
+		}
 		yield break;
 	}
 

@@ -5551,7 +5551,7 @@ public class ObjectMult : ObjectMultPlayfield
 			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
 			string text = string.Empty;
 			byte b = 0;
-			if (!this.gc.serverPlayer && this.gc.playerAgent.melee.successfullyBackstabbed)
+			if (!this.gc.serverPlayer && (this.gc.playerAgent.melee.successfullyBackstabbed || this.gc.playerAgent.melee.successfullySleepKilled))
 			{
 				b = 1;
 			}
@@ -13528,7 +13528,10 @@ public class ObjectMult : ObjectMultPlayfield
 						string text5 = this.oma.convertIntToArmorHead(this.oma.equippedArmorHead);
 						if (text5 == string.Empty || text5 == null)
 						{
-							this.agent.inventory.UnequipArmorHead();
+							if (!this.agent.inventory.justEquippedSlaveHelmet)
+							{
+								this.agent.inventory.UnequipArmorHead();
+							}
 						}
 						else if (this.agent.inventory.equippedArmorHead.invItemName != text5 && text5 != string.Empty && text5 != null)
 						{

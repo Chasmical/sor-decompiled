@@ -441,9 +441,16 @@ public class SwitchFloor : ObjectReal
 		{
 			for (int i = 0; i < this.myTraps.Count; i++)
 			{
-				if (this.myTraps[i].gameObject.activeSelf)
+				try
 				{
-					this.myTraps[i].Trap(myAgent);
+					if (this.myTraps[i].gameObject.activeSelf)
+					{
+						this.myTraps[i].Trap(myAgent);
+					}
+				}
+				catch
+				{
+					Debug.LogError("OperateCreatedTraps Error (missing GameObject): " + this.myTraps[i]);
 				}
 			}
 		}

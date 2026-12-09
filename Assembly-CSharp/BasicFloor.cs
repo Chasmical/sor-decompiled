@@ -79,11 +79,11 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.None;
 					break;
 				case "Normal":
-					if (this.gc.levelTheme == 3)
+					if (this.gc.levelTheme == 3 || this.gc.levelTheme == 5)
 					{
 						num9 = 924;
 					}
-					else if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
+					else if (this.gc.levelTheme == 4)
 					{
 						num9 = 1184;
 					}
@@ -150,7 +150,14 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.HideoutFloor;
 					break;
 				case "BankFloor":
-					num9 = 172;
+					if (this.gc.levelTheme == 5)
+					{
+						num9 = 1356;
+					}
+					else
+					{
+						num9 = 172;
+					}
 					floorMaterialType = floorMaterialType.BankFloor;
 					break;
 				case "HospitalFloor":
@@ -249,7 +256,18 @@ public class BasicFloor : MonoBehaviour
 					}
 					break;
 				case "CityParkFloor":
-					num9 = 1044;
+					if (this.gc.levelTheme == 3)
+					{
+						num9 = 1416;
+					}
+					else if (this.gc.levelTheme == 5)
+					{
+						num9 = 1396;
+					}
+					else
+					{
+						num9 = 1044;
+					}
 					floorMaterialType = floorMaterialType.CityParkFloor;
 					break;
 				case "CleanTiles":
@@ -358,7 +376,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0C79:
+				IL_0CD0:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -402,15 +420,10 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0C79;
+				goto IL_0CD0;
 			}
 		}
 		spawner.spawned = true;
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.floorPenaltyPrefab, myPos, Quaternion.Euler(base.transform.eulerAngles.x, base.transform.eulerAngles.y, base.transform.eulerAngles.z));
-		gameObject.transform.localScale = myScale;
-		gameObject.transform.SetParent(this.gc.floorPenaltiesNest.transform);
-		this.gc.floorPenaltiesCount++;
-		this.gc.floorPenaltiesList.Add(gameObject);
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
 		{
 			this.gc.spawnerMain.StartCoroutine(this.gc.spawnerMain.SpawnHoleLate(null, base.transform.position, base.transform.localScale, base.transform.rotation, true, false));
@@ -439,26 +452,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_11AF;
+							goto IL_1154;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_11AF;
+							goto IL_1154;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_11AF;
+							goto IL_1154;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_11AF;
+							goto IL_1154;
 						}
 					}
 					text = "S";
-					IL_11AF:
+					IL_1154:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))
@@ -543,12 +556,12 @@ public class BasicFloor : MonoBehaviour
 							text = "W";
 						}
 					}
-					GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, myPos, myScale, base.transform.rotation, text, true, startingChunkReal2).gameObject;
-					ConveyorBelt component = gameObject2.GetComponent<ConveyorBelt>();
+					GameObject gameObject = this.gc.spawnerMain.SpawnConveyorBelt(null, myPos, myScale, base.transform.rotation, text, true, startingChunkReal2).gameObject;
+					ConveyorBelt component = gameObject.GetComponent<ConveyorBelt>();
 					for (int j = 0; j < list.Count; j++)
 					{
 						list[j].direction = text;
-						list2[j].transform.SetParent(gameObject2.transform);
+						list2[j].transform.SetParent(gameObject.transform);
 						component.imageList.Add(list2[j]);
 					}
 				}
@@ -565,8 +578,8 @@ public class BasicFloor : MonoBehaviour
 					if (spawner.ownedByID != 0)
 					{
 						Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
-						GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-						BoxCollider2D component2 = gameObject3.GetComponent<BoxCollider2D>();
+						GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+						BoxCollider2D component2 = gameObject2.GetComponent<BoxCollider2D>();
 						if (base.transform.rotation.z > 0f)
 						{
 							component2.size = new Vector2(myScale.y * 0.64f, myScale.x * 0.64f);
@@ -575,7 +588,8 @@ public class BasicFloor : MonoBehaviour
 						{
 							component2.size = new Vector2(myScale.x * 0.64f, myScale.y * 0.64f);
 						}
-						gameObject3.transform.SetParent(this.gc.floorPenaltiesNest.transform);
+						gameObject2.transform.SetParent(this.gc.floorPenaltiesNest.transform);
+						this.gc.ownerPropertyList.Add(gameObject2);
 					}
 				}
 			}
