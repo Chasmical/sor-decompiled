@@ -13,6 +13,14 @@ public class TileData
 
 	public bool hole;
 
+	public bool conveyorBelt;
+
+	public bool tracks;
+
+	public bool dangerousToWalk;
+
+	public string direction = string.Empty;
+
 	public int owner;
 
 	public string wallMaterial = string.Empty;
@@ -60,4 +68,10 @@ public class TileData
 	public bool destroyedWall;
 
 	public bool destroyedWindow;
+
+	public bool spillWater;
+
+	public bool spillOil;
+
+	public bool groundFire;
 }

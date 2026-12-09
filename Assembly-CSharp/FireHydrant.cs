@@ -1,0 +1,643 @@
+﻿using System;
+using System.Collections;
+using System.Runtime.InteropServices;
+using Pathfinding;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class FireHydrant : ObjectReal
+{
+	[SyncVar]
+	public int state;
+
+	public float timeSinceLastBullet;
+
+	public float timeSinceLastWaterSpewed;
+
+	public float timeSinceLastPathChange;
+
+	private string movementDirection;
+
+	public bool agentsCanMove;
+
+	private Vector3 originalPosition;
+
+	private GameObject myBlocker;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		base.NetworkdamageThreshold = 30;
+		base.Networkinteractable = false;
+		this.hazardType = "NoFlee";
+		base.NetworkfireProof = true;
+		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.agentsCanMove = true;
+		this.originalPosition = this.tr.position;
+		this.pickUppable = false;
+		this.customShadow = true;
+		this.aimAtObject = true;
+		this.damageImmediateOnClient = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+	}
+
+	public void SetupDangerStart()
+	{
+		float num = 0f;
+		string direction = this.direction;
+		switch (direction)
+		{
+		case "N":
+			num = 0f;
+			break;
+		case "NW":
+			num = 45f;
+			break;
+		case "W":
+			num = 90f;
+			break;
+		case "SW":
+			num = 135f;
+			break;
+		case "S":
+			num = 180f;
+			break;
+		case "SE":
+			num = 225f;
+			break;
+		case "E":
+			num = 270f;
+			break;
+		case "NE":
+			num = 315f;
+			break;
+		}
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+		bool flag = false;
+		int num3 = 0;
+		while (!flag && num3 < 100)
+		{
+			num3++;
+			Vector2 zero = Vector2.zero;
+			if (this.direction == "E")
+			{
+				zero = new Vector2(this.originalPosition.x + (float)num3 * 0.64f, this.originalPosition.y);
+			}
+			else if (this.direction == "NE")
+			{
+				zero = new Vector2(this.originalPosition.x + (float)num3 * 0.32f, this.originalPosition.y + (float)num3 * 0.32f);
+			}
+			else if (this.direction == "N")
+			{
+				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num3 * 0.64f + 0.08f);
+			}
+			else if (this.direction == "NW")
+			{
+				zero = new Vector2(this.originalPosition.x - (float)num3 * 0.32f, this.originalPosition.y + (float)num3 * 0.32f);
+			}
+			else if (this.direction == "W")
+			{
+				zero = new Vector2(this.originalPosition.x - (float)num3 * 0.64f, this.originalPosition.y);
+			}
+			else if (this.direction == "SW")
+			{
+				zero = new Vector2(this.originalPosition.x - (float)num3 * 0.32f, this.originalPosition.y - (float)num3 * 0.32f);
+			}
+			else if (this.direction == "S")
+			{
+				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num3 * 0.64f);
+			}
+			else if (this.direction == "SE")
+			{
+				zero = new Vector2(this.originalPosition.x + (float)num3 * 0.32f, this.originalPosition.y - (float)num3 * 0.32f);
+			}
+			this.myBlocker = this.gc.tileInfo.IsOverlapping(zero, "Wall");
+			if (this.myBlocker != null)
+			{
+				flag = true;
+			}
+		}
+		this.SetupDanger();
+	}
+
+	public void SetupDanger()
+	{
+		if (this.myBlocker == null)
+		{
+			float num = 5f;
+			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num);
+			if (this.direction == "S")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num / 2f);
+			}
+			else if (this.direction == "SE")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 0.64f, this.tr.position.y - num / 2f + 0.64f);
+			}
+			else if (this.direction == "E")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f, this.tr.position.y);
+			}
+			else if (this.direction == "NE")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 0.64f, this.tr.position.y + num / 2f - 0.64f);
+			}
+			else if (this.direction == "N")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num / 2f);
+			}
+			else if (this.direction == "NW")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 0.64f, this.tr.position.y + num / 2f - 0.64f);
+			}
+			else if (this.direction == "W")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f, this.tr.position.y);
+			}
+			else if (this.direction == "SW")
+			{
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 0.64f, this.tr.position.y - num / 2f + 0.64f);
+			}
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
+		else
+		{
+			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			this.ChangePathing();
+		}
+	}
+
+	public override void Trap(Agent myAgent)
+	{
+		base.Trap(myAgent);
+		this.StartSpewing();
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+	}
+
+	public void ChangePathing()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (this.gc.agentList[i].pathing == 1)
+			{
+				this.gc.agentList[i].pathfindingAI.rePath = true;
+			}
+		}
+	}
+
+	public string GetDamageDir(PlayfieldObject damagerObject)
+	{
+		string text = "S";
+		if (damagerObject.playfieldObjectType == "Bullet")
+		{
+			float num = damagerObject.tr.eulerAngles.z;
+			if (num < 22.5f || num >= 337.5f)
+			{
+				text = "S";
+			}
+			else if (num >= 22.5f && num < 67.5f)
+			{
+				text = "SE";
+			}
+			else if (num >= 67.5f && num < 112.5f)
+			{
+				text = "E";
+			}
+			else if (num >= 112.5f && num < 157.5f)
+			{
+				text = "NE";
+			}
+			else if (num >= 157.5f && num < 202.5f)
+			{
+				text = "N";
+			}
+			else if (num >= 202.5f && num < 247.5f)
+			{
+				text = "NW";
+			}
+			else if (num >= 247.5f && num < 292.5f)
+			{
+				text = "W";
+			}
+			else if (num >= 292.5f && num < 337.5f)
+			{
+				text = "SW";
+			}
+		}
+		else if (damagerObject.playfieldObjectType == "Melee")
+		{
+			Melee melee = (Melee)damagerObject;
+			float num = melee.meleeContainerTr.eulerAngles.z;
+			if (num < 22.5f || num >= 337.5f)
+			{
+				text = "W";
+			}
+			else if (num >= 22.5f && num < 67.5f)
+			{
+				text = "SW";
+			}
+			else if (num >= 67.5f && num < 112.5f)
+			{
+				text = "S";
+			}
+			else if (num >= 112.5f && num < 157.5f)
+			{
+				text = "SE";
+			}
+			else if (num >= 157.5f && num < 202.5f)
+			{
+				text = "E";
+			}
+			else if (num >= 202.5f && num < 247.5f)
+			{
+				text = "NE";
+			}
+			else if (num >= 247.5f && num < 292.5f)
+			{
+				text = "N";
+			}
+			else if (num >= 292.5f && num < 337.5f)
+			{
+				text = "NW";
+			}
+		}
+		else if (damagerObject.playfieldObjectType == "Item")
+		{
+			Item item = (Item)damagerObject;
+			float num = item.tr.eulerAngles.z;
+			if (num < 22.5f || num >= 337.5f)
+			{
+				text = "S";
+			}
+			else if (num >= 22.5f && num < 67.5f)
+			{
+				text = "SE";
+			}
+			else if (num >= 67.5f && num < 112.5f)
+			{
+				text = "E";
+			}
+			else if (num >= 112.5f && num < 157.5f)
+			{
+				text = "NE";
+			}
+			else if (num >= 157.5f && num < 202.5f)
+			{
+				text = "N";
+			}
+			else if (num >= 202.5f && num < 247.5f)
+			{
+				text = "NW";
+			}
+			else if (num >= 247.5f && num < 292.5f)
+			{
+				text = "W";
+			}
+			else if (num >= 292.5f && num < 337.5f)
+			{
+				text = "SW";
+			}
+		}
+		return text;
+	}
+
+	public string FindSprayDir(PlayfieldObject damagerObject)
+	{
+		string text = this.GetDamageDir(damagerObject);
+		if (text == "N")
+		{
+			text = "S";
+		}
+		else if (text == "NE")
+		{
+			text = "SW";
+		}
+		else if (text == "E")
+		{
+			text = "W";
+		}
+		else if (text == "SE")
+		{
+			text = "NW";
+		}
+		else if (text == "S")
+		{
+			text = "N";
+		}
+		else if (text == "SW")
+		{
+			text = "NE";
+		}
+		else if (text == "W")
+		{
+			text = "E";
+		}
+		else if (text == "NW")
+		{
+			text = "SE";
+		}
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "BreakHydrant", text);
+		}
+		return text;
+	}
+
+	public void BreakHydrant()
+	{
+		this.Networkstate = 1;
+		base.SetObjectSprite("FireHydrantBroken");
+		this.gc.audioHandler.Play(this, "ObjectDestroy");
+		if (this.gc.serverPlayer)
+		{
+			this.SetupDangerStart();
+		}
+		base.StartCoroutine(this.SetupBrokenFireHydrant());
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+		else if (this.state == 0)
+		{
+			bool flag = true;
+			if (this.lastHitByAgent != null)
+			{
+				if (this.lastHitByAgent.localPlayer || (this.gc.serverPlayer && this.lastHitByAgent.isPlayer == 0))
+				{
+					base.Networkdirection = this.FindSprayDir(damagerObject);
+				}
+				else
+				{
+					flag = false;
+				}
+			}
+			if (flag)
+			{
+				this.BreakHydrant();
+			}
+		}
+	}
+
+	private IEnumerator SetupBrokenFireHydrant()
+	{
+		yield return null;
+		base.NetworkdamageThreshold = 30;
+		yield break;
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		this.ChangePathing();
+		if (this.gc.serverPlayer)
+		{
+			bool flag = false;
+			if (damagerObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)damagerObject;
+				if (agent.isPlayer > 0 && !agent.localPlayer)
+				{
+					flag = true;
+				}
+			}
+			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Water", false, -1, false, flag);
+		}
+		base.DestroyMe(damagerObject);
+	}
+
+	private void UpdateDanger()
+	{
+		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "BreakHydrant")
+			{
+				base.Networkdirection = extraString;
+				Debug.Log("BREAK");
+				this.BreakHydrant();
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public IEnumerator StartedWater(Bullet myBullet)
+	{
+		this.timeSinceLastWaterSpewed = 0f;
+		yield return new WaitForSeconds(0.15f);
+		if (this.timeSinceLastWaterSpewed > 0.1f)
+		{
+		}
+		yield break;
+	}
+
+	public void StartSpewing()
+	{
+		this.timeSinceLastBullet = 0f;
+		this.timeSinceLastPathChange = 0f;
+		if (this.gc.serverPlayer)
+		{
+			this.Networkstate = 1;
+		}
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			{
+				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				{
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					component.pathfindingAI.rePath = true;
+				}
+			}
+		}
+	}
+
+	public void ToggleFunctional()
+	{
+		if (this.functional)
+		{
+			this.MakeNonFunctional(null);
+		}
+		else
+		{
+			this.MakeFunctional();
+		}
+	}
+
+	public override void MakeFunctional()
+	{
+		base.MakeFunctional();
+		if (!this.functional)
+		{
+			base.Networkfunctional = true;
+			this.SwitchOn();
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			this.SwitchOff();
+		}
+	}
+
+	public void SwitchOff()
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			{
+				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				{
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					component.tempDontMove = false;
+					component.tempRun = false;
+				}
+			}
+			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
+			this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
+			this.dangerHelper.danger.DestroyMe(false);
+		}
+	}
+
+	public void SwitchOn()
+	{
+		this.SetupDangerStart();
+	}
+
+	private void Update()
+	{
+		if (!this.destroyed && !this.destroying && this.functional && this.state == 1)
+		{
+			this.timeSinceLastBullet -= Time.deltaTime;
+			this.timeSinceLastPathChange -= Time.deltaTime;
+			if (this.timeSinceLastBullet <= 0f)
+			{
+				this.timeSinceLastBullet = 0.05f;
+				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, "Water", this);
+				float num = 0f;
+				string direction = this.direction;
+				switch (direction)
+				{
+				case "N":
+					num = 0f;
+					break;
+				case "NW":
+					num = 45f;
+					break;
+				case "W":
+					num = 90f;
+					break;
+				case "SW":
+					num = 135f;
+					break;
+				case "S":
+					num = 180f;
+					break;
+				case "SE":
+					num = 225f;
+					break;
+				case "E":
+					num = 270f;
+					break;
+				case "NE":
+					num = 315f;
+					break;
+				}
+				bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
+				bullet.movement.MoveForwardTransform(0.16f);
+				base.StartCoroutine(this.StartedWater(bullet));
+			}
+			if (this.gc.serverPlayer && this.timeSinceLastPathChange <= 0f)
+			{
+				this.timeSinceLastPathChange = 0.2f;
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public int Networkstate
+	{
+		get
+		{
+			return this.state;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.state, 1048576U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.state);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.state);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.state = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.state = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

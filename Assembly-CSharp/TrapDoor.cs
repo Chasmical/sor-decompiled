@@ -157,6 +157,7 @@ public class TrapDoor : ObjectReal
 			this.hole.danger.dangerSize = "HoleSize";
 			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().setTag = 1;
 			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().Apply();
+			this.hole.StartCoroutine(this.hole.HoleJustOpened());
 			this.graphUpdateScene.Apply();
 			this.ChangePathing();
 			if (this.gc.serverPlayer)

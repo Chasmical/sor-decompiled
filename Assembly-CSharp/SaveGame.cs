@@ -60,6 +60,7 @@ public class SaveGame : MonoBehaviour
 		invItem.permanentHeadPiece = myItem.permanentHeadPiece;
 		invItem.behindHair = myItem.behindHair;
 		invItem.cantShowHair = myItem.cantShowHair;
+		invItem.cantShowHairAtAll = myItem.cantShowHairAtAll;
 		invItem.destroyAtLevelEnd = myItem.destroyAtLevelEnd;
 		invItem.specialMeleeTexture = myItem.specialMeleeTexture;
 		invItem.doSpill = myItem.doSpill;
@@ -135,6 +136,7 @@ public class SaveGame : MonoBehaviour
 			permanentHeadPiece = myItem.permanentHeadPiece,
 			behindHair = myItem.behindHair,
 			cantShowHair = myItem.cantShowHair,
+			cantShowHairAtAll = myItem.cantShowHairAtAll,
 			destroyAtLevelEnd = myItem.destroyAtLevelEnd,
 			specialMeleeTexture = myItem.specialMeleeTexture,
 			doSpill = myItem.doSpill,

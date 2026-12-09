@@ -18,6 +18,9 @@ public class RandomScenarios
 		component.CreateRandomElement(randomList, "Gangbangers", 5);
 		component.CreateRandomElement(randomList, "Junkies", 5);
 		component.CreateRandomElement(randomList, "No", 5);
+		randomList = component.CreateRandomList("FumigatingHideout", "Scenarios", string.Empty);
+		component.CreateRandomElement(randomList, "Yes", 2);
+		component.CreateRandomElement(randomList, "No", 18);
 		randomList = component.CreateRandomList("DrugDenAgents", "Scenarios", string.Empty);
 		component.CreateRandomElement(randomList, "Scenario1", 5);
 		component.CreateRandomElement(randomList, "Scenario2", 5);

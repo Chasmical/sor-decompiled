@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SpawnerFloor : Spawner
@@ -6,6 +7,8 @@ public class SpawnerFloor : Spawner
 	public int prison;
 
 	public int floorLayer;
+
+	public string direction;
 
 	protected override void Awake()
 	{
@@ -19,18 +22,19 @@ public class SpawnerFloor : Spawner
 		float x2 = base.transform.gameObject.GetComponent<Renderer>().bounds.max.x;
 		float y = base.transform.gameObject.GetComponent<Renderer>().bounds.min.y;
 		float y2 = base.transform.gameObject.GetComponent<Renderer>().bounds.max.y;
-		for (float num = x + 0.32f; num < x2; num += 0.64f)
+		int num = 0;
+		int num2 = 0;
+		List<TileData> list = new List<TileData>();
+		for (float num3 = x + 0.32f; num3 < x2; num3 += 0.64f)
 		{
-			float num2 = y + 0.32f;
-			while (num2 < y2)
+			float num4 = y + 0.32f;
+			while (num4 < y2)
 			{
-				int num3 = 0;
-				num = Mathf.Round(num * 100f) / 100f;
-				num2 = Mathf.Round(num2 * 100f) / 100f;
-				int num4;
-				int num5;
-				this.tilemapFloors.GetTileAtPosition(new Vector2(num, num2), out num4, out num5);
-				if (num4 > 159 || num5 > 159)
+				int num5 = 0;
+				num3 = Mathf.Round(num3 * 100f) / 100f;
+				num4 = Mathf.Round(num4 * 100f) / 100f;
+				this.tilemapFloors.GetTileAtPosition(new Vector2(num3, num4), out num, out num2);
+				if (num > 159 || num2 > 159)
 				{
 					Debug.LogError(this + " (Floor) out of bounds in " + base.transform.parent.GetComponent<Chunk>());
 					this.spawned = true;
@@ -40,93 +44,127 @@ public class SpawnerFloor : Spawner
 				switch (floorName)
 				{
 
-					num3 = 0;
+					num5 = 0;
 					break;
 				case "Normal":
-					num3 = 110;
+					num5 = 110;
 					break;
 				case "MetalFloor":
-					num3 = 86;
+					num5 = 86;
 					break;
 				case "GreyTile":
-					num3 = 13;
+					num5 = 13;
 					break;
 				case "PurpleRug":
-					num3 = 556;
+					num5 = 556;
 					break;
 				case "BlueRug":
-					num3 = 252;
+					num5 = 252;
 					break;
 				case "DarkBlueRug":
-					num3 = 272;
+					num5 = 272;
 					break;
 				case "GreenRug":
-					num3 = 212;
+					num5 = 212;
 					break;
 				case "RedRug":
-					num3 = 232;
+					num5 = 232;
 					break;
 				case "BathroomTile":
-					num3 = 46;
+					num5 = 46;
 					break;
 				case "Checkerboard":
-					num3 = 66;
+					num5 = 66;
 					break;
 				case "OfficeFloor":
-					num3 = 456;
+					num5 = 456;
 					break;
 				case "CasinoFloor":
-					num3 = 152;
+					num5 = 152;
 					break;
 				case "HideoutFloor":
-					num3 = 172;
+					num5 = 172;
+					if (this.gc.levelTheme == 1)
+					{
+						num5 = 476;
+					}
 					break;
 				case "BankFloor":
-					num3 = 172;
+					num5 = 172;
 					break;
 				case "HospitalFloor":
-					num3 = 436;
+					num5 = 436;
 					break;
 				case "ArmoryFloor":
-					num3 = 172;
+					num5 = 172;
 					break;
 				case "PoliceStationFloor":
-					num3 = 172;
+					num5 = 172;
 					break;
 				case "FactoryFloor":
-					num3 = 476;
+					num5 = 476;
 					break;
 				case "DrugDenFloor":
-					num3 = 496;
+					num5 = 496;
 					break;
 				case "PrisonFloor":
-					num3 = 536;
+					num5 = 536;
 					break;
 				case "Hole":
-					num3 = 192;
-					this.tileInfo.tileArray[num4, num5].hole = true;
+					if (this.gc.levelTheme != 1)
+					{
+						global::UnityEngine.Object.Destroy(base.gameObject);
+						return;
+					}
+					num5 = 192;
+					this.tileInfo.tileArray[num, num2].hole = true;
+					this.floorLayer = 2;
+					break;
+				case "FlamePit":
+				{
+					if (this.gc.levelTheme != 1)
+					{
+						global::UnityEngine.Object.Destroy(base.gameObject);
+						return;
+					}
+					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num * 0.64f, (float)num2 * 0.64f), null, "FlameGrate");
+					objectReal.extraVar = 1;
+					this.floorLayer = -1;
+					this.tileInfo.tileArray[num, num2].dangerousToWalk = true;
 					break;
 				}
-				IL_042C:
+				case "ConveyorBelt":
+					if (this.gc.levelTheme != 1)
+					{
+						global::UnityEngine.Object.Destroy(base.gameObject);
+						return;
+					}
+					num5 = 628;
+					this.tileInfo.tileArray[num, num2].conveyorBelt = true;
+					list.Add(this.tileInfo.tileArray[num, num2]);
+					this.floorLayer = 2;
+					break;
+				}
+				IL_057D:
 				if (this.floorLayer == 0)
 				{
-					this.tilemapFloors.SetTile(num4, num5, 0, 1);
-					this.tileInfo.tileArray[num4, num5].floorMaterialOffset = num3;
-					this.SetExtraFloorParams(num4, num5, floorName);
+					this.tilemapFloors.SetTile(num, num2, 0, 1);
+					this.tileInfo.tileArray[num, num2].floorMaterialOffset = num5;
+					this.SetExtraFloorParams(num, num2, floorName);
 				}
 				else if (this.floorLayer == 1)
 				{
-					this.tilemapFloors3.SetTile(num4, num5, 0, 1);
-					this.tileInfo.tileArray[num4, num5].floorMaterialOffset3 = num3;
+					this.tilemapFloors3.SetTile(num, num2, 0, 1);
+					this.tileInfo.tileArray[num, num2].floorMaterialOffset3 = num5;
 				}
 				else if (this.floorLayer == 2)
 				{
-					this.tilemapFloors4.SetTile(num4, num5, 0, 1);
-					this.tileInfo.tileArray[num4, num5].floorMaterialOffset4 = num3;
+					this.tilemapFloors4.SetTile(num, num2, 0, 1);
+					this.tileInfo.tileArray[num, num2].floorMaterialOffset4 = num5;
 				}
-				num2 += 0.64f;
+				num4 += 0.64f;
 				continue;
-				goto IL_042C;
+				goto IL_057D;
 			}
 		}
 		this.spawned = true;
@@ -138,6 +176,134 @@ public class SpawnerFloor : Spawner
 		if (floorName == "Hole")
 		{
 			this.gc.spawnerMain.SpawnHole(null, base.transform.position, base.transform.localScale, base.transform.rotation, true);
+		}
+		else if (floorName == "ConveyorBelt")
+		{
+			Chunk chunk = base.transform.parent.GetComponent<Chunk>();
+			if (chunk == null)
+			{
+				chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
+			}
+			string text = this.direction;
+			string text2;
+			if (text != null)
+			{
+				if (text == "N")
+				{
+					text2 = "N";
+					goto IL_085A;
+				}
+				if (text == "S")
+				{
+					text2 = "S";
+					goto IL_085A;
+				}
+				if (text == "E")
+				{
+					text2 = "E";
+					goto IL_085A;
+				}
+				if (text == "W")
+				{
+					text2 = "W";
+					goto IL_085A;
+				}
+			}
+			text2 = "S";
+			IL_085A:
+			if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
+			{
+				if (!(text2 == "N"))
+				{
+					if (!(text2 == "S"))
+					{
+						if (!(text2 == "E"))
+						{
+							if (text2 == "W")
+							{
+								text2 = "E";
+							}
+						}
+						else
+						{
+							text2 = "W";
+						}
+					}
+					else
+					{
+						text2 = "S";
+					}
+				}
+				else
+				{
+					text2 = "N";
+				}
+			}
+			if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
+			{
+				if (!(text2 == "N"))
+				{
+					if (!(text2 == "S"))
+					{
+						if (!(text2 == "E"))
+						{
+							if (text2 == "W")
+							{
+								text2 = "W";
+							}
+						}
+						else
+						{
+							text2 = "E";
+						}
+					}
+					else
+					{
+						text2 = "N";
+					}
+				}
+				else
+				{
+					text2 = "S";
+				}
+			}
+			if (chunk.chunkRotate == 1 && !this.skipRotations && text2 != null)
+			{
+				if (!(text2 == "N"))
+				{
+					if (!(text2 == "S"))
+					{
+						if (!(text2 == "E"))
+						{
+							if (text2 == "W")
+							{
+								text2 = "S";
+							}
+						}
+						else
+						{
+							text2 = "N";
+						}
+					}
+					else
+					{
+						text2 = "E";
+					}
+				}
+				else
+				{
+					text2 = "W";
+				}
+			}
+			for (int i = 0; i < list.Count; i++)
+			{
+				list[i].direction = text2;
+				if (text2 == "E" || text2 == "W")
+				{
+					list[i].floorMaterialOffset4 = 648;
+				}
+			}
+			this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true);
 		}
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}

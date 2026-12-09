@@ -99,6 +99,10 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleBloodTrailPrefab;
 
+	public GameObject particleSlimeExplosionPrefab;
+
+	public GameObject particleWaterExplosionPrefab;
+
 	public GameObject particleBulletHitPrefab;
 
 	public GameObject particleBulletHitTranquilizerPrefab;
@@ -139,6 +143,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleFlamethrowerPrefab;
 
+	public GameObject particleWaterSprayPrefab;
+
 	public GameObject particleLeafBlowerPrefab;
 
 	public GameObject particleGasPrefab;
@@ -156,6 +162,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject particleSecurityCamBeam2Prefab;
 
 	public GameObject particleSmokePrefab;
+
+	public GameObject particleSmokePuffsPrefab;
 
 	public GameObject particleHackPrefab;
 
@@ -192,6 +200,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject floorPenaltyPrefab;
 
 	public GameObject holePrefab;
+
+	public GameObject conveyorBeltPrefab;
 
 	public Material agentsMaterial;
 
@@ -310,6 +320,8 @@ public class SpawnerMain : MonoBehaviour
 		this.particleBloodHitYellowMedPrefab.CreatePool(3);
 		this.particleBloodHitYellowLargePrefab.CreatePool(3);
 		this.particleBloodTrailPrefab.CreatePool(10);
+		this.particleSlimeExplosionPrefab.CreatePool(5);
+		this.particleWaterExplosionPrefab.CreatePool(5);
 		this.particleBulletHitPrefab.CreatePool(10);
 		this.particleBulletHitTranquilizerPrefab.CreatePool(10);
 		this.particleBulletHitShrinkRayPrefab.CreatePool(10);
@@ -326,6 +338,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleFirePrefab.CreatePool(30);
 		this.particleFireExtinguisherPrefab.CreatePool(3);
 		this.particleFlamethrowerPrefab.CreatePool(5);
+		this.particleWaterSprayPrefab.CreatePool(5);
 		this.particleLeafBlowerPrefab.CreatePool(5);
 		this.particleGasPrefab.CreatePool(10);
 		this.particleMeleeTrailPrefab.CreatePool(5);
@@ -333,6 +346,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleSecurityCamBeamPrefab.CreatePool(8);
 		this.particleObjectDestroyedSmokePrefab.CreatePool(10);
 		this.particleSmokePrefab.CreatePool(10);
+		this.particleSmokePuffsPrefab.CreatePool(5);
 		this.particleHackPrefab.CreatePool(2);
 		this.particleHack2Prefab.CreatePool(2);
 		this.particleSpawnPrefab.CreatePool(10);
@@ -748,16 +762,16 @@ public class SpawnerMain : MonoBehaviour
 				bullet.myParticleScale = gameObject.transform.localScale.x;
 			}
 			bullet.particles = gameObject;
+			bullet.FloorChecks();
 		}
-		else if (bulletType == "LeafBlower")
+		else if (bulletType == "Water")
 		{
-			GameObject gameObject2 = this.SpawnParticleEffect("LeafBlower", bulletPos, bullet.tr.eulerAngles.z);
+			GameObject gameObject2 = this.SpawnParticleEffect("WaterSpray", bulletPos, bullet.tr.eulerAngles.z);
 			gameObject2.transform.parent = bullet.tr;
 			gameObject2.transform.localPosition = new Vector3(0f, 0.16f, 0f);
 			if (agent != null)
 			{
 				float x2 = agent.spr.transform.localScale.x;
-				gameObject2.transform.localScale = Vector3.one;
 				if (x2 != 1f && !flag)
 				{
 					gameObject2.transform.localScale = new Vector3(x2, x2, x2);
@@ -766,71 +780,122 @@ public class SpawnerMain : MonoBehaviour
 				{
 					gameObject2.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
-				bullet.spr.transform.localScale *= 6f;
-				gameObject2.transform.localScale *= 3f;
 				bullet.myParticleScale = gameObject2.transform.localScale.x;
 			}
 			bullet.particles = gameObject2;
+			bullet.FloorChecks();
 		}
-		else if (bulletType == "GhostBlaster")
+		else if (bulletType == "Fireball")
 		{
-			GameObject gameObject3 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
+			GameObject gameObject3 = this.SpawnParticleEffect("Flamethrower", bulletPos, bullet.tr.eulerAngles.z);
 			gameObject3.transform.parent = bullet.tr;
 			gameObject3.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-			gameObject3.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
-			gameObject3.transform.localScale = Vector3.one;
-			bullet.tr.localScale = Vector3.one;
-			bullet.myParticleScale = 1f;
-			gameObject3.GetComponent<ParticleSystem>().emissionRate = 0f;
-			gameObject3.GetComponent<ParticleSystem>().shape.length = 0f;
-			bullet.particles = gameObject3;
-		}
-		else
-		{
-			GameObject gameObject4;
-			if (bulletType == "Tranquilizer")
-			{
-				gameObject4 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == "Dart")
-			{
-				gameObject4 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == "WaterPistol")
-			{
-				gameObject4 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == "Shrink")
-			{
-				gameObject4 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == "FreezeRay")
-			{
-				gameObject4 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == "Fire")
-			{
-				gameObject4 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else
-			{
-				gameObject4 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			gameObject4.transform.parent = bullet.tr;
-			gameObject4.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 			if (agent != null)
 			{
 				float x3 = agent.spr.transform.localScale.x;
 				if (x3 != 1f && !flag)
 				{
-					gameObject4.transform.localScale = new Vector3(x3, x3, x3);
+					gameObject3.transform.localScale = new Vector3(x3, x3, x3);
+				}
+				else if (agent.statusEffects.hasTrait("BigBullets"))
+				{
+					gameObject3.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+				bullet.myParticleScale = gameObject3.transform.localScale.x;
+			}
+			bullet.particles = gameObject3;
+			bullet.FloorChecks();
+		}
+		else if (bulletType == "LeafBlower")
+		{
+			GameObject gameObject4 = this.SpawnParticleEffect("LeafBlower", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject4.transform.parent = bullet.tr;
+			gameObject4.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			if (agent != null)
+			{
+				float x4 = agent.spr.transform.localScale.x;
+				gameObject4.transform.localScale = Vector3.one;
+				if (x4 != 1f && !flag)
+				{
+					gameObject4.transform.localScale = new Vector3(x4, x4, x4);
 				}
 				else if (agent.statusEffects.hasTrait("BigBullets"))
 				{
 					gameObject4.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
+				bullet.spr.transform.localScale *= 6f;
+				gameObject4.transform.localScale *= 3f;
+				bullet.myParticleScale = gameObject4.transform.localScale.x;
 			}
 			bullet.particles = gameObject4;
+		}
+		else if (bulletType == "GhostBlaster")
+		{
+			GameObject gameObject5 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject5.transform.parent = bullet.tr;
+			gameObject5.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			gameObject5.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
+			gameObject5.transform.localScale = Vector3.one;
+			bullet.tr.localScale = Vector3.one;
+			bullet.myParticleScale = 1f;
+			gameObject5.GetComponent<ParticleSystem>().emissionRate = 0f;
+			gameObject5.GetComponent<ParticleSystem>().shape.length = 0f;
+			bullet.particles = gameObject5;
+		}
+		else
+		{
+			GameObject gameObject6;
+			if (bulletType == "Tranquilizer")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Dart")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "WaterPistol")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Shrink")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "FreezeRay")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Fire")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Water")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Fireball")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			gameObject6.transform.parent = bullet.tr;
+			gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+			if (agent != null)
+			{
+				float x5 = agent.spr.transform.localScale.x;
+				if (x5 != 1f && !flag)
+				{
+					gameObject6.transform.localScale = new Vector3(x5, x5, x5);
+				}
+				else if (agent.statusEffects.hasTrait("BigBullets"))
+				{
+					gameObject6.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+			}
+			bullet.particles = gameObject6;
 		}
 		if (bulletType != "LeafBlower")
 		{
@@ -915,32 +980,37 @@ public class SpawnerMain : MonoBehaviour
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject)
 	{
-		return this.SpawnFire(sourceObject, burningObject, Vector3.zero, false, false, -1);
+		return this.SpawnFire(sourceObject, burningObject, Vector3.zero, false, false, -1, false);
 	}
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, Vector3 firePos)
 	{
-		return this.SpawnFire(sourceObject, null, firePos, true, false, -1);
+		return this.SpawnFire(sourceObject, null, firePos, true, false, -1, false);
+	}
+
+	public Fire SpawnFire(PlayfieldObject sourceObject, Vector3 firePos, bool oilFire)
+	{
+		return this.SpawnFire(sourceObject, null, firePos, true, false, -1, oilFire);
 	}
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject)
 	{
-		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, false, -1);
+		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, false, -1, false);
 	}
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients)
 	{
-		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, spawnOnClients, -1);
+		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, spawnOnClients, -1, false);
 	}
 
-	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients, int fireNetID)
+	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients, int fireNetID, bool oilFire)
 	{
 		if (!this.gc.serverPlayer && !spawnOnClients)
 		{
 			Agent agent = this.FindSourceAgent(sourceObject);
 			if (agent != null && agent.localPlayer)
 			{
-				this.gc.playerAgent.objectMult.SpawnFire(null, agent, firePos, burningObject, noObject);
+				this.gc.playerAgent.objectMult.SpawnFire(null, agent, firePos, burningObject, noObject, oilFire);
 			}
 			return null;
 		}
@@ -1059,14 +1129,36 @@ public class SpawnerMain : MonoBehaviour
 			{
 				fire2.startingChunkReal = this.gc.loadLevel.staticChunk;
 			}
+			if (oilFire)
+			{
+				fire2.oilFireTime = 2;
+			}
 			if (burningObject == null)
 			{
 				if (sourceObject != null)
 				{
-					if (sourceObject.objectName != "FlameGrate")
+					if (oilFire)
+					{
+						fire2.pathingHelper.gameObject.SetActive(true);
+						fire2.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 1;
+						fire2.pathingHelper.go.layer = 21;
+						fire2.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+						for (int i = 0; i < this.gc.agentList.Count; i++)
+						{
+							if (this.gc.agentList[i].pathing == 1)
+							{
+								this.gc.agentList[i].pathfindingAI.rePath = true;
+							}
+						}
+					}
+					else if (sourceObject.objectName != "FlameGrate")
 					{
 						Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
 						danger.noFlee = true;
+					}
+					else if (sourceObject.objectName == "FlameGrate")
+					{
+						fire2.canSpread = false;
 					}
 				}
 				else
@@ -1079,12 +1171,16 @@ public class SpawnerMain : MonoBehaviour
 			{
 				Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
 			}
+			else if (burningObject.CompareTag("Item"))
+			{
+				Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+			}
 			else
 			{
 				bool flag2 = true;
-				for (int i = 0; i < this.gc.dangerList.Count; i++)
+				for (int j = 0; j < this.gc.dangerList.Count; j++)
 				{
-					if (this.gc.dangerList[i].dangerType == "Fire" && this.gc.dangerList[i].dangerSize == "ChunkSize" && this.gc.dangerList[i].startingChunk == fire2.startingChunk)
+					if (this.gc.dangerList[j].dangerType == "Fire" && this.gc.dangerList[j].dangerSize == "ChunkSize" && this.gc.dangerList[j].startingChunk == fire2.startingChunk)
 					{
 						flag2 = false;
 						break;
@@ -1210,7 +1306,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
-		this.SpawnItemSprite(item, component);
+		this.SpawnItemSprite(item, component, item2);
 		item2.NetworkspriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
 		item2.itemHitbox.GetComponent<Animator>().Play("ItemStop");
@@ -1222,14 +1318,14 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_01D9;
+				goto IL_01DA;
 			}
 		}
 		component2.radius = 0.16f;
 		component2.offset = new Vector2(0f, 0f);
 		component3.radius = 0.32f;
 		component3.offset = new Vector2(0f, 0f);
-		IL_01D9:
+		IL_01DA:
 		if (actionsAfterDrop)
 		{
 			item2.ActionsAfterDrop();
@@ -1267,7 +1363,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
-		this.SpawnItemSprite(item, component);
+		this.SpawnItemSprite(item, component, item2);
 		item2.NetworkspriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
 		item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 1");
@@ -1293,7 +1389,7 @@ public class SpawnerMain : MonoBehaviour
 		return item2;
 	}
 
-	public void SpawnItemSprite(InvItem item, tk2dSprite itemImage)
+	public void SpawnItemSprite(InvItem item, tk2dSprite itemImage, Item newItem)
 	{
 		itemImage.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
 		itemImage.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
@@ -1530,13 +1626,109 @@ public class SpawnerMain : MonoBehaviour
 		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
 		BoxCollider2D component3 = gameObject.transform.FindChild("HoleNoWalkZone").GetComponent<BoxCollider2D>();
 		component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
+		component.noWalkZone = component3;
+		component.transform.parent = this.gc.holesNest.transform;
+		component.playfieldObject = playfieldObject;
 		if (spawnDanger)
 		{
 			this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
 		}
+		return component;
+	}
+
+	public ConveyorBelt SpawnConveyorBelt(PlayfieldObject playfieldObject, Vector3 beltPos, Vector3 beltScale, Quaternion beltRot, string myDir, bool spawnDanger)
+	{
+		Vector3 vector = new Vector3(beltPos.x, beltPos.y, -0.7f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.conveyorBeltPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		ConveyorBelt component = gameObject.GetComponent<ConveyorBelt>();
+		BoxCollider2D component2 = gameObject.GetComponent<BoxCollider2D>();
+		if (beltRot.z > 0f)
+		{
+			component2.size = new Vector2(beltScale.y * 0.64f - 0.32f, beltScale.x * 0.64f - 0.32f);
+		}
+		else
+		{
+			component2.size = new Vector2(beltScale.x * 0.64f - 0.32f, beltScale.y * 0.64f - 0.32f);
+		}
+		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
+		component.direction = myDir;
+		BoxCollider2D component3 = gameObject.transform.FindChild("BeltNoWalkZone").GetComponent<BoxCollider2D>();
+		string direction = component.direction;
+		if (direction != null)
+		{
+			if (!(direction == "N"))
+			{
+				if (!(direction == "S"))
+				{
+					if (!(direction == "E"))
+					{
+						if (direction == "W")
+						{
+							TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.GetComponent<BoxCollider2D>().bounds.min.x - 0.32f, gameObject.transform.position.y, 0f));
+							if (tileData.dangerousToWalk || tileData.hole)
+							{
+								component3.size = new Vector2(1.92f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
+								component3.transform.position = new Vector2(component3.transform.position.x - gameObject.GetComponent<BoxCollider2D>().size.x / 2f + 0.96f, component3.transform.position.y);
+							}
+							else
+							{
+								component3.enabled = false;
+								spawnDanger = false;
+							}
+						}
+					}
+					else
+					{
+						TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.GetComponent<BoxCollider2D>().bounds.max.x + 0.32f, gameObject.transform.position.y, 0f));
+						if (tileData.dangerousToWalk || tileData.hole)
+						{
+							component3.size = new Vector2(1.92f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
+							component3.transform.position = new Vector2(component3.transform.position.x + gameObject.GetComponent<BoxCollider2D>().size.x / 2f - 0.96f, component3.transform.position.y);
+						}
+						else
+						{
+							component3.enabled = false;
+							spawnDanger = false;
+						}
+					}
+				}
+				else
+				{
+					TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.transform.position.x, gameObject.GetComponent<BoxCollider2D>().bounds.min.y - 0.32f, 0f));
+					if (tileData.dangerousToWalk || tileData.hole)
+					{
+						component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, 1.92f);
+						component3.transform.position = new Vector2(component3.transform.position.x, component3.transform.position.y - gameObject.GetComponent<BoxCollider2D>().size.y / 2f + 0.96f);
+					}
+					else
+					{
+						component3.enabled = false;
+						spawnDanger = false;
+					}
+				}
+			}
+			else
+			{
+				TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.transform.position.x, gameObject.GetComponent<BoxCollider2D>().bounds.max.y + 0.32f, 0f));
+				if (tileData.dangerousToWalk || tileData.hole)
+				{
+					component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, 1.92f);
+					component3.transform.position = new Vector2(component3.transform.position.x, component3.transform.position.y + gameObject.GetComponent<BoxCollider2D>().size.y / 2f - 0.96f);
+				}
+				else
+				{
+					component3.enabled = false;
+					spawnDanger = false;
+				}
+			}
+		}
 		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;
 		component.noWalkZone = component3;
+		if (spawnDanger)
+		{
+			Danger danger = this.gc.spawnerMain.SpawnDanger(component, "ConveyorBelt", "ConveyorBeltSize");
+		}
 		return component;
 	}
 
@@ -1605,13 +1797,16 @@ public class SpawnerMain : MonoBehaviour
 			case "Hole":
 				num = 0.06f;
 				break;
+			case "ConveyorBelt":
+				num = 0.06f;
+				break;
 			case "FireSpewer":
 				num = 0.06f;
 				break;
 			}
 			Vector3 vector = new Vector3(playfieldObject.tr.position.x, playfieldObject.tr.position.y, num);
 			Danger danger = this.dangerPrefab;
-			if (dangerSize == "AnnoyedAgent" || dangerSize == "ChunkSize" || dangerSize == "ChunkSizePlus" || dangerSize == "HoleSize" || dangerSize == "Varied")
+			if (dangerSize == "AnnoyedAgent" || dangerSize == "ChunkSize" || dangerSize == "ChunkSizePlus" || dangerSize == "HoleSize" || dangerSize == "ConveyorBeltSize" || dangerSize == "Varied")
 			{
 				danger = this.dangerBoxColliderPrefab;
 			}
@@ -1729,6 +1924,13 @@ public class SpawnerMain : MonoBehaviour
 			case "HoleSize":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.GetComponent<BoxCollider2D>().size.x + 1.28f, playfieldObject.GetComponent<BoxCollider2D>().size.y + 1.28f);
 				break;
+			case "ConveyorBeltSize":
+			{
+				ConveyorBelt conveyorBelt = (ConveyorBelt)playfieldObject;
+				danger2.GetComponent<BoxCollider2D>().size = new Vector2(conveyorBelt.noWalkZone.size.x, conveyorBelt.noWalkZone.size.y);
+				danger2.transform.position = conveyorBelt.noWalkZone.transform.position;
+				break;
+			}
 			case "Varied":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.tr.localScale.x, playfieldObject.tr.localScale.y);
 				break;
@@ -1779,6 +1981,10 @@ public class SpawnerMain : MonoBehaviour
 				danger2.dangerTargets.Add(dangerTarget);
 				break;
 			case "Hole":
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "ConveyorBelt":
 				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
@@ -2145,10 +2351,34 @@ public class SpawnerMain : MonoBehaviour
 			gameObject = this.particleSecurityCamBeam2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
+		case "SlimeExplosion":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSlimeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "WaterSpray":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleWaterSprayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "WaterExplosion":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleWaterExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
 		case "Smoke":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "SmokePuffs":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSmokePuffsPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Hack":

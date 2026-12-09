@@ -203,6 +203,24 @@ public class Explosion : PlayfieldObject
 			this.gc.FreezeFrames(1);
 			break;
 		}
+		case "Water":
+		{
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.radius = 1.28f;
+			GameObject gameObject6 = this.gc.spawnerMain.SpawnParticleEffect("WaterExplosion", this.tr.position, 0f);
+			base.StartCoroutine(this.SpillLiquidLate());
+			break;
+		}
+		case "Slime":
+		{
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.radius = 1.28f;
+			GameObject gameObject7 = this.gc.spawnerMain.SpawnParticleEffect("SlimeExplosion", this.tr.position, 0f);
+			base.StartCoroutine(this.SpillLiquidLate());
+			break;
+		}
 		}
 		if (this.immediateHit)
 		{
@@ -223,6 +241,20 @@ public class Explosion : PlayfieldObject
 		}
 	}
 
+	private IEnumerator SpillLiquidLate()
+	{
+		yield return new WaitForSeconds(0.2f);
+		if (this.explosionType == "Water")
+		{
+			this.gc.tileInfo.SpillLiquidLarge(this.tr.position, "Water", true, 0);
+		}
+		else if (this.explosionType == "Slime" && this.gc.serverPlayer)
+		{
+			this.gc.spawnerMain.spawnObjectReal(this.tr.position, this, "SlimePuddle");
+		}
+		yield break;
+	}
+
 	public void SpawnNoiseIfNotSpawned()
 	{
 		if (!this.spawnedNoise && this.gc.serverPlayer)
@@ -235,6 +267,10 @@ public class Explosion : PlayfieldObject
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.agent);
 			}
+			else if (this.explosionType == "Water" || this.explosionType == "Slime")
+			{
+				this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, null, null, this.agent);
+			}
 			else
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 3f, null, null, this.agent);
@@ -246,9 +282,12 @@ public class Explosion : PlayfieldObject
 	public IEnumerator PlaySoundAfterTick()
 	{
 		yield return null;
-		yield return null;
-		yield return null;
-		yield return null;
+		if (this.explosionType != "Water" && this.explosionType != "Slime")
+		{
+			yield return null;
+			yield return null;
+			yield return null;
+		}
 		if (this.explosionType == "EMP")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeEMP");
@@ -256,6 +295,14 @@ public class Explosion : PlayfieldObject
 		else if (this.explosionType == "Dizzy")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeDizzy");
+		}
+		else if (this.explosionType == "Water")
+		{
+			this.gc.audioHandler.Play(this, "ExplodeWater");
+		}
+		else if (this.explosionType == "Slime")
+		{
+			this.gc.audioHandler.Play(this, "ExplodeSlime");
 		}
 		else if (this.initialBreak && (this.explosionType != "Normal" || !this.playedSound))
 		{
@@ -628,6 +675,15 @@ public class Explosion : PlayfieldObject
 					{
 						agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
 					}
+					else if (this.explosionType == "Water")
+					{
+						agent3.statusEffects.AddStatusEffect("Wet", this.agent, this.agent);
+						agent3.statusEffects.AddStatusEffect("Wet", this.agent, this.agent, true);
+					}
+					else if (this.explosionType == "Slime")
+					{
+						agent3.statusEffects.AddStatusEffect("Poisoned", this.agent, this.agent);
+					}
 					else if (this.explosionType == "EMP" && agent3.agentName == "Robot")
 					{
 						agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
@@ -662,6 +718,19 @@ public class Explosion : PlayfieldObject
 							this.agent.objectMult.CallCmdExplosionHitObject2(agent3.objectNetID, this.explosionNetID, position3, 150, agent3.tr.position);
 						}
 					}
+				}
+			}
+			else if (hitObject.CompareTag("Fire"))
+			{
+				Fire component = hitObject.GetComponent<Fire>();
+				if (this.agent != null && !this.gc.serverPlayer && !this.agent.localPlayer && !this.mustHitOnServer)
+				{
+					this.FakeHit(hitObject);
+					return;
+				}
+				if (component != null && this.HasLOSExplosion(component.go) && this.explosionType == "Water")
+				{
+					component.DestroyMe();
 				}
 			}
 			else if (hitObject.CompareTag("Wall"))

@@ -1246,6 +1246,12 @@ public class AudioHandler : MonoBehaviour
 			case "ExplodeEMP":
 				text = "ExplosionEMP";
 				break;
+			case "ExplodeWater":
+				text = "AgentGib";
+				break;
+			case "ExplodeSlime":
+				text = "AgentGib";
+				break;
 			case "IceBreak":
 				flag = true;
 				break;
@@ -1429,6 +1435,9 @@ public class AudioHandler : MonoBehaviour
 			case "UseSyringe":
 				flag = true;
 				flag3 = true;
+				flag7 = true;
+				break;
+			case "UseCigaretteLighter":
 				flag7 = true;
 				break;
 			case "BuyItem":

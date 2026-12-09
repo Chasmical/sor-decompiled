@@ -88,6 +88,8 @@ public class InvItemLight
 
 	public bool cantShowHair;
 
+	public bool cantShowHairAtAll;
+
 	public bool destroyAtLevelEnd;
 
 	public bool specialMeleeTexture;

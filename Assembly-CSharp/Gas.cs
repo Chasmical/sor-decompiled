@@ -43,6 +43,8 @@ public class Gas : PlayfieldObject
 	[SyncVar]
 	public bool particlesFading;
 
+	public bool neverGoAway;
+
 	private void OnEnable()
 	{
 		this.timeLeft = 10f;
@@ -109,6 +111,10 @@ public class Gas : PlayfieldObject
 		if (myObject.CompareTag("Agent"))
 		{
 			Agent component = myObject.GetComponent<Agent>();
+			if (!this.gc.loadComplete)
+			{
+				return;
+			}
 			if (this.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
 			{
 				return;
@@ -148,7 +154,10 @@ public class Gas : PlayfieldObject
 		{
 			if (this.timeLeft > 0f)
 			{
-				this.timeLeft -= Time.deltaTime;
+				if (!this.neverGoAway)
+				{
+					this.timeLeft -= Time.deltaTime;
+				}
 				if (this.timeLeft <= 0f && this.particles != null)
 				{
 					this.particles.GetComponent<ParticleSystem>().Stop();

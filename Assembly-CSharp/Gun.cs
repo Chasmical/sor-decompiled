@@ -93,6 +93,8 @@ public class Gun : MonoBehaviour
 
 	public bool dontAttackOneFrame;
 
+	public bool firstShotCompleted;
+
 	public bool shootAnimPlaying;
 
 	private void Awake()
@@ -801,6 +803,10 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
+			case "OilContainer":
+				invItem.UseItem();
+				this.SetWeaponCooldown(0.05f);
+				break;
 			}
 			if (invItem.gunKnockback != 0 && bullet != null && (this.agent.statusEffects.hasTrait("KnockbackMore") || invItem.gunKnockback >= 30) && !this.agent.statusEffects.hasTrait("KnockbackLess") && !this.agent.statusEffects.hasTrait("KnockbackLess2"))
 			{
@@ -809,7 +815,21 @@ public class Gun : MonoBehaviour
 				this.agent.movement.KnockBackBullet(quaternion, (float)invItem.gunKnockback, true, null);
 			}
 			this.gunContainerAnim.Play(string.Empty);
-			this.gunContainerAnim.Play("Gun-Shoot");
+			if (invItem.invItemName == "OilContainer")
+			{
+				if (!this.firstShotCompleted)
+				{
+					this.gunContainerAnim.Play("Item-Push");
+				}
+				else
+				{
+					this.gunContainerAnim.Play("Item-Push-2");
+				}
+			}
+			else
+			{
+				this.gunContainerAnim.Play("Gun-Shoot");
+			}
 			this.shootAnimPlaying = true;
 			if (this.agent.statusEffects.hasTrait("GunKnockback"))
 			{
@@ -819,6 +839,10 @@ public class Gun : MonoBehaviour
 			{
 				this.gc.stats.AddToStat(this.agent, "GunsUsed", true);
 			}
+		}
+		if (!this.firstShotCompleted)
+		{
+			this.firstShotCompleted = true;
 		}
 	}
 

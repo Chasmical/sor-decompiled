@@ -347,7 +347,7 @@ public class Computer : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			base.SwitchLinkOperate("Crushers", null, causerAgent);
+			base.SwitchLinkOperate("CrushersOperate", null, causerAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 		}
 		else
@@ -366,6 +366,8 @@ public class Computer : ObjectReal
 			base.SwitchLinkOperate("Turrets", "Off", causerAgent);
 			base.SwitchLinkOperate("FireSpewers", "Off", causerAgent);
 			base.SwitchLinkOperate("SwitchFloors", "Off", causerAgent);
+			base.SwitchLinkOperate("SawBlades", "Off", this.interactingAgent);
+			base.SwitchLinkOperate("Crushers", "Off", this.interactingAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 		}
 		else
@@ -385,6 +387,8 @@ public class Computer : ObjectReal
 			base.SwitchLinkOperate("Turrets", "On", causerAgent);
 			base.SwitchLinkOperate("FireSpewers", "On", causerAgent);
 			base.SwitchLinkOperate("SwitchFloors", "On", causerAgent);
+			base.SwitchLinkOperate("SawBlades", "On", this.interactingAgent);
+			base.SwitchLinkOperate("Crushers", "On", this.interactingAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 		}
 		else
@@ -514,6 +518,9 @@ public class Computer : ObjectReal
 				base.SwitchLinkOperate("FireSpewers", "Off", this.interactingAgent);
 				base.SwitchLinkOperate("SwitchFloors", "Off", this.interactingAgent);
 				base.SwitchLinkOperate("Safes", "Off", this.interactingAgent);
+				base.SwitchLinkOperate("SawBlades", "Off", this.interactingAgent);
+				base.SwitchLinkOperate("Crushers", "Off", this.interactingAgent);
+				base.SwitchLinkOperate("FlameGrates", "Off", this.interactingAgent);
 			}
 		}
 	}

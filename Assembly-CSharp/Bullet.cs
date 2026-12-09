@@ -75,6 +75,8 @@ public class Bullet : PlayfieldObject
 
 	public PlayfieldObject stoppingPointObject;
 
+	private Coroutine floorCheckCoroutine;
+
 	public bool bulletFireStopped;
 
 	protected override void Awake()
@@ -450,6 +452,11 @@ public class Bullet : PlayfieldObject
 			this.speed = 10;
 			this.particleStoppingPoint = this.FindParticleStoppingPoint();
 			break;
+		case "Fireball":
+			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.damage = 10;
+			this.speed = 10;
+			break;
 		case "GhostBlaster":
 			component.SetSprite(component.GetSpriteIdByName("Clear"));
 			this.damage = 2;
@@ -479,6 +486,12 @@ public class Bullet : PlayfieldObject
 			component.SetSprite(component.GetSpriteIdByName("ShrinkerBullet"));
 			this.damage = 0;
 			this.speed = 10;
+			break;
+		case "Water":
+			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.damage = 0;
+			this.speed = 10;
+			this.particleStoppingPoint = this.FindParticleStoppingPoint();
 			break;
 		case "WaterPistol":
 			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
@@ -524,6 +537,26 @@ public class Bullet : PlayfieldObject
 				}
 			}
 			break;
+		case "Fireball":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			if (!this.fireParticlesStopped)
+			{
+				this.dirHelper.localPosition = new Vector3(0f, 0.64f, 0f);
+				bool flag2 = false;
+				if (Vector2.Distance(this.tr.position, this.particleStoppingPoint) < 1.28f)
+				{
+					flag2 = true;
+				}
+				if (flag2)
+				{
+					this.particles.GetComponent<ParticleSystem>().Stop();
+					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
+					this.fireParticlesStopped = true;
+					base.StartCoroutine(this.StopBulletInTime(0.075f));
+				}
+			}
+			break;
 		case "Rocket":
 			this.movement.MoveForwardAtSpeed(this.speed);
 			break;
@@ -539,6 +572,26 @@ public class Bullet : PlayfieldObject
 		case "FreezeRay":
 			this.movement.MoveForwardAtSpeed(this.speed);
 			break;
+		case "Water":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			if (!this.fireParticlesStopped)
+			{
+				this.dirHelper.localPosition = new Vector3(0f, 0.64f, 0f);
+				bool flag3 = false;
+				if (Vector2.Distance(this.tr.position, this.particleStoppingPoint) < 1.28f)
+				{
+					flag3 = true;
+				}
+				if (flag3)
+				{
+					this.particles.GetComponent<ParticleSystem>().Stop();
+					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
+					this.fireParticlesStopped = true;
+					base.StartCoroutine(this.StopBulletInTime(0.075f));
+				}
+			}
+			break;
 		case "WaterPistol":
 			this.movement.MoveForwardAtSpeed(this.speed);
 			break;
@@ -547,12 +600,12 @@ public class Bullet : PlayfieldObject
 			if (!this.fireParticlesStopped)
 			{
 				this.dirHelper.localPosition = new Vector3(0f, 0.64f, 0f);
-				bool flag2 = false;
+				bool flag4 = false;
 				if (Vector2.Distance(this.tr.position, this.particleStoppingPoint) < 1.28f)
 				{
-					flag2 = true;
+					flag4 = true;
 				}
-				if (flag2)
+				if (flag4)
 				{
 					this.particles.GetComponent<ParticleSystem>().Stop();
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
@@ -584,67 +637,70 @@ public class Bullet : PlayfieldObject
 			GameObject gameObject = null;
 			if (!(this.bulletType == "Fire"))
 			{
-				if (!(this.bulletType == "LeafBlower"))
+				if (!(this.bulletType == "Water"))
 				{
-					if (this.bulletType == "Normal" || this.bulletType == "Shotgun")
+					if (!(this.bulletType == "LeafBlower"))
 					{
-						if (hitObject.CompareTag("ObjectRealSprite"))
+						if (this.bulletType == "Normal" || this.bulletType == "Shotgun")
 						{
-							if (objectReal.destroying || objectReal.justDamaged || this.doingFakeHit)
+							if (hitObject.CompareTag("ObjectRealSprite"))
 							{
-								gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
-								this.playedBulletHitEffect = true;
-							}
-							if (objectReal.damagedAmount < objectReal.damageThreshold && !objectReal.damageAccumulates)
-							{
-								this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+								if (objectReal.destroying || objectReal.justDamaged || this.doingFakeHit)
+								{
+									gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+									this.playedBulletHitEffect = true;
+								}
+								if (objectReal.damagedAmount < objectReal.damageThreshold && !objectReal.damageAccumulates)
+								{
+									this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+								}
+								else
+								{
+									this.gc.audioHandler.Play(objectReal, "BulletHitObject");
+								}
 							}
 							else
 							{
-								this.gc.audioHandler.Play(objectReal, "BulletHitObject");
+								gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+								this.playedBulletHitEffect = true;
+								this.gc.audioHandler.Play(this, "BulletHitWall");
 							}
 						}
-						else
+						else if (this.bulletType == "Tranquilizer")
 						{
-							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
-							this.playedBulletHitEffect = true;
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
 							this.gc.audioHandler.Play(this, "BulletHitWall");
 						}
-					}
-					else if (this.bulletType == "Tranquilizer")
-					{
-						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-						this.gc.audioHandler.Play(this, "BulletHitWall");
-					}
-					else if (this.bulletType == "Dart")
-					{
-						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-						this.gc.audioHandler.Play(this, "BulletHitWall");
-					}
-					else if (this.bulletType == "Shrink")
-					{
-						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitShrinkRay", this.tr.position, this.tr.eulerAngles.z);
-						this.gc.audioHandler.Play(this, "BulletHitWall");
-					}
-					else if (this.bulletType == "FreezeRay")
-					{
-						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitFreezeRay", this.tr.position, this.tr.eulerAngles.z);
-						this.gc.audioHandler.Play(this, "BulletHitWall");
-					}
-					else if (this.bulletType == "WaterPistol")
-					{
-						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-						this.gc.audioHandler.Play(this, "BulletHitWall");
-					}
-					else if (this.bulletType == "Fire")
-					{
-						if (hitObject.CompareTag("ObjectRealSprite"))
+						else if (this.bulletType == "Dart")
 						{
-							this.gc.audioHandler.Play(objectReal, "FireHitShort");
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
+							this.gc.audioHandler.Play(this, "BulletHitWall");
 						}
-						else
+						else if (this.bulletType == "Shrink")
 						{
-							this.gc.audioHandler.Play(this, "FireHitShort");
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitShrinkRay", this.tr.position, this.tr.eulerAngles.z);
+							this.gc.audioHandler.Play(this, "BulletHitWall");
+						}
+						else if (this.bulletType == "FreezeRay")
+						{
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitFreezeRay", this.tr.position, this.tr.eulerAngles.z);
+							this.gc.audioHandler.Play(this, "BulletHitWall");
+						}
+						else if (this.bulletType == "WaterPistol")
+						{
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
+							this.gc.audioHandler.Play(this, "BulletHitWall");
+						}
+						else if (this.bulletType == "Fire")
+						{
+							if (hitObject.CompareTag("ObjectRealSprite"))
+							{
+								this.gc.audioHandler.Play(objectReal, "FireHitShort");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this, "FireHitShort");
+							}
 						}
 					}
 				}
@@ -662,6 +718,29 @@ public class Bullet : PlayfieldObject
 				}
 			}
 		}
+	}
+
+	public void FloorChecks()
+	{
+		this.floorCheckCoroutine = base.StartCoroutine(this.FloorChecks2());
+	}
+
+	private IEnumerator FloorChecks2()
+	{
+		for (;;)
+		{
+			if (this.bulletType == "Fire" || this.bulletType == "Fireball")
+			{
+				TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+				if (tileData.spillOil && !tileData.groundFire)
+				{
+					tileData.groundFire = true;
+					this.gc.spawnerMain.SpawnFire(this, new Vector3((float)tileData.posX * 0.64f, (float)tileData.posY * 0.64f, 0f), true);
+				}
+			}
+			yield return null;
+		}
+		yield break;
 	}
 
 	public override void DestroyMe()
@@ -692,10 +771,15 @@ public class Bullet : PlayfieldObject
 				}
 			}
 		}
-		else if (this.bulletType == "Normal" || this.bulletType == "Shotgun")
+		else if (!(this.bulletType == "Normal") && !(this.bulletType == "Shotgun"))
 		{
+			if (this.bulletType == "Water")
+			{
+				this.dirHelper.localPosition = new Vector3(0f, -0.16f, 0f);
+				this.gc.tileInfo.ExpandLiquid(this.dirHelper.position, "Water", 0);
+			}
 		}
-		if (this.particles != null && !this.fakeDestroyed && (this.bulletType == "Fire" || this.bulletType == "LeafBlower") && !this.bulletFireStopped)
+		if (this.particles != null && !this.fakeDestroyed && (this.bulletType == "Fire" || this.bulletType == "Water" || this.bulletType == "LeafBlower") && !this.bulletFireStopped)
 		{
 			this.bulletFireStopped = true;
 			this.particles.GetComponent<ParticleSystem>().Stop();
@@ -703,13 +787,18 @@ public class Bullet : PlayfieldObject
 			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 			this.particles.transform.localScale = new Vector3(num, num, num);
 		}
+		if (this.floorCheckCoroutine != null)
+		{
+			base.StopCoroutine(this.floorCheckCoroutine);
+			this.floorCheckCoroutine = null;
+		}
 		this.tr.localScale = Vector3.one;
 		base.DestroyMe();
 	}
 
 	public void FakeDestroyMe()
 	{
-		if (this.particles != null && (this.bulletType == "Fire" || this.bulletType == "LeafBlower") && !this.bulletFireStopped)
+		if (this.particles != null && (this.bulletType == "Fire" || this.bulletType == "Water" || this.bulletType == "LeafBlower") && !this.bulletFireStopped)
 		{
 			this.bulletFireStopped = true;
 			this.particles.GetComponent<ParticleSystem>().Stop();
@@ -816,7 +905,7 @@ public class Bullet : PlayfieldObject
 			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -2f + (this.tr.position.y - 1.28f) * 100f / 100000f);
 			this.bulletSprite.transform.position = vector;
 			this.timeSinceLaunch += Time.deltaTime;
-			if (this.bulletType == "Fire" || this.bulletType == "LeafBlower")
+			if (this.bulletType == "Fire" || this.bulletType == "Water" || this.bulletType == "LeafBlower")
 			{
 				if (this.timeSinceLaunch >= 0.35f && !this.bulletFireStopped)
 				{

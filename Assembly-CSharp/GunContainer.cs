@@ -14,5 +14,6 @@ public class GunContainer : MonoBehaviour
 	{
 		this.gun.shootAnimPlaying = false;
 		this.gun.gunContainerAnim.Play("GunContainerNoAnim");
+		this.gun.firstShotCompleted = false;
 	}
 }

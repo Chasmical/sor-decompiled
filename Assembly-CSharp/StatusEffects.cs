@@ -1959,97 +1959,100 @@ public class StatusEffects : MonoBehaviour
 		{
 		case "AboveTheLaw":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Accurate":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Acid":
 			num2 = 2;
-			goto IL_04E2;
+			goto IL_0513;
 		case "AlwaysCrit":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "BadVision":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Confused":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Cyanide":
 			num2 = 2;
-			goto IL_04E2;
+			goto IL_0513;
 		case "DecreaseAllStats":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Dizzy":
 			num2 = 7;
-			goto IL_04E2;
+			goto IL_0513;
 		case "DizzyB":
 			num2 = 5;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Drunk":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
+		case "Electrocuted":
+			num2 = 2;
+			goto IL_0513;
 		case "ElectroTouch":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Enraged":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "ExtraLife":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Fast":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Frozen":
 			num2 = 10;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Giant":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "HearingBlocked":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "InDebt":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "InDebt2":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "InDebt3":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Invincible":
 			num2 = 15;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Invisible":
 			num2 = 20;
-			goto IL_04E2;
+			goto IL_0513;
 		case "InvisibleLimited":
 			num2 = 10;
-			goto IL_04E2;
+			goto IL_0513;
 		case "InvisiblePermanent":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "KillerThrower":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Loud":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "NiceSmelling":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Nicotine":
 			num2 = 2;
-			goto IL_04E2;
+			goto IL_0513;
 		case "NumbToPain":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "OnFire":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Paralyzed":
 			if (this.agent.agentName == "Robot")
 			{
@@ -2059,47 +2062,50 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 15;
 			}
-			goto IL_04E2;
+			goto IL_0513;
 		case "Poisoned":
 			num2 = 15;
-			goto IL_04E2;
+			goto IL_0513;
 		case "RegenerateHealth":
 			num2 = 15;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Resurrection":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Shrunk":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Slow":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Strength":
 			num2 = 30;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Tranquilized":
 			if (this.hasStatusEffect("Tranquilized"))
 			{
 				this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
 			}
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "Weak":
 			num2 = 20;
-			goto IL_04E2;
+			goto IL_0513;
+		case "Wet":
+			num2 = 30;
+			goto IL_0513;
 		case "Withdrawal":
 			num2 = 9999;
-			goto IL_04E2;
+			goto IL_0513;
 		case "FeelingGood":
 			num2 = 40;
-			goto IL_04E2;
+			goto IL_0513;
 		case "WerewolfEffect":
 			num2 = 15;
-			goto IL_04E2;
+			goto IL_0513;
 		}
 		num2 = 9999;
-		IL_04E2:
+		IL_0513:
 		if (this.hasTrait("StatusEffectsLonger") && num2 != 9999)
 		{
 			num2 = (int)((float)num2 * 1.5f);
@@ -2162,6 +2168,16 @@ public class StatusEffects : MonoBehaviour
 	{
 		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
 		this.AddStatusEffect(statusEffectName, showText, null, networkInstanceId, dontPrevent);
+	}
+
+	public void AddStatusEffect(string statusEffectName, Agent otherAgent, Agent causingAgent, bool dontPrevent)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, true, causingAgent, networkInstanceId, dontPrevent);
+		if (this.agent != otherAgent && otherAgent != null)
+		{
+			this.agent.relationships.AddRelHate(otherAgent, this.GetStatusEffectHate(statusEffectName));
+		}
 	}
 
 	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent)
@@ -2679,9 +2695,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map73 == null)
+			if (StatusEffects.<>f__switch$map75 == null)
 			{
-				StatusEffects.<>f__switch$map73 = new Dictionary<string, int>(22)
+				StatusEffects.<>f__switch$map75 = new Dictionary<string, int>(24)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -2698,17 +2714,19 @@ public class StatusEffects : MonoBehaviour
 					{ "Dizzy", 12 },
 					{ "DizzyB", 13 },
 					{ "Drunk", 14 },
-					{ "Loud", 15 },
-					{ "OnFire", 16 },
-					{ "Paralyzed", 17 },
-					{ "Poisoned", 18 },
-					{ "Slow", 19 },
-					{ "Weak", 20 },
-					{ "WerewolfEffect", 21 }
+					{ "Electrocuted", 15 },
+					{ "Loud", 16 },
+					{ "OnFire", 17 },
+					{ "Paralyzed", 18 },
+					{ "Poisoned", 19 },
+					{ "Slow", 20 },
+					{ "Weak", 21 },
+					{ "Wet", 22 },
+					{ "WerewolfEffect", 23 }
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map73.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map75.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -2765,6 +2783,10 @@ public class StatusEffects : MonoBehaviour
 				case 21:
 					return 5;
 				case 22:
+					return 5;
+				case 23:
+					return 5;
+				case 24:
 					return 0;
 				default:
 					return 0;
@@ -3605,6 +3627,29 @@ public class StatusEffects : MonoBehaviour
 					this.agent.relationships.AddRelHate(damagerAgent, 5);
 				}
 			}
+			else if (effect == "Electrocuted" && !this.hasStatusEffect("Electrocuted"))
+			{
+				this.agent.statusEffects.AddStatusEffect("Electrocuted");
+				this.agent.lastHitByAgent = causingAgent;
+				this.agent.justHitByAgent2 = causingAgent;
+				this.agent.deathMethod = "Electrocuted";
+				if (causingAgent != null)
+				{
+					this.agent.deathKiller = causingAgent.agentName;
+				}
+				if (this.gc.challenges.Contains("LowHealth"))
+				{
+					this.agent.statusEffects.ChangeHealth(-10f);
+				}
+				else
+				{
+					this.agent.statusEffects.ChangeHealth(-20f);
+				}
+				if (damagerAgent != this.agent && damagerAgent != null)
+				{
+					this.agent.relationships.AddRelHate(damagerAgent, 5);
+				}
+			}
 			else if (effect == "Cyanide" && !this.hasStatusEffect("Cyanide"))
 			{
 				this.agent.statusEffects.AddStatusEffect("Cyanide");
@@ -4100,11 +4145,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.objectMult.SpecialAbility("StopBiting", chosenAgent);
 		}
-		if (this.agent.bitingAgent.bloodTaken >= 20)
-		{
-			this.agent.SayDialogue("BloodTappedOut");
-		}
-		else if (this.agent.health >= this.agent.healthMax)
+		if (this.agent.health >= this.agent.healthMax)
 		{
 			this.agent.SayDialogue("FullOfBlood");
 		}
@@ -4152,11 +4193,11 @@ public class StatusEffects : MonoBehaviour
 			{
 				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 				{
-					this.agent.objectMult.CallRpcChangeHealthFromServer(3);
+					this.agent.objectMult.CallRpcChangeHealthFromServer(1);
 				}
 				else
 				{
-					this.ChangeHealth(3f);
+					this.ChangeHealth(1f);
 				}
 				myBitingAgent.lastHitByAgent = this.agent;
 				myBitingAgent.justHitByAgent2 = this.agent;
@@ -4164,17 +4205,17 @@ public class StatusEffects : MonoBehaviour
 				myBitingAgent.deathKiller = this.agent.agentName;
 				if (this.gc.serverPlayer && myBitingAgent.isPlayer != 0 && !myBitingAgent.localPlayer)
 				{
-					myBitingAgent.objectMult.CallRpcChangeHealthFromServer(-4);
+					myBitingAgent.objectMult.CallRpcChangeHealthFromServer(-3);
 				}
 				else
 				{
-					myBitingAgent.statusEffects.ChangeHealth(-4f);
+					myBitingAgent.statusEffects.ChangeHealth(-3f);
 				}
 				this.gc.audioHandler.Play(myBitingAgent, "BloodSuck");
 				myBitingAgent.SpawnParticleEffect("BloodHit", myBitingAgent.tr.position, this.agent.tr.eulerAngles.z + 90f);
 				if (this.gc.serverPlayer)
 				{
-					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, myBitingAgent, "Normal", myBitingAgent);
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, myBitingAgent, "Normal", myBitingAgent);
 				}
 				this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 7.4f);
 				myTime = 3;
@@ -4191,7 +4232,7 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			if (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && myBitingAgent.bloodTaken < 20 && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
+			if (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 			{
 				yield return new WaitForSeconds(0.1f);
 			}
@@ -4203,7 +4244,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			myTime--;
 		}
-		while (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && myBitingAgent.bloodTaken < 20 && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
+		while (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
 		if (myBitingAgent.isPlayer > 0)
 		{
 			if (myBitingAgent.localPlayer)
@@ -5814,12 +5855,7 @@ public class StatusEffects : MonoBehaviour
 					Agent agent = (Agent)this.FindSpecialAbilityObject();
 					if (agent != null)
 					{
-						if (agent.bloodTaken >= 20)
-						{
-							this.agent.SayDialogue("BloodTappedOut");
-							this.gc.audioHandler.Play(this.agent, "CantDo");
-						}
-						else if (this.agent.health >= this.agent.healthMax)
+						if (this.agent.health >= this.agent.healthMax)
 						{
 							this.agent.SayDialogue("FullOfBlood");
 							this.gc.audioHandler.Play(this.agent, "CantDo");

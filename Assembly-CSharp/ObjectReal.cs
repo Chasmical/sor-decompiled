@@ -72,6 +72,8 @@ public class ObjectReal : PlayfieldObject
 	[SyncVar]
 	public bool questChest;
 
+	public bool fireDoesntDestroy;
+
 	public bool removeClientVersion;
 
 	public bool dontDestroyImmediateOnClient;
@@ -155,6 +157,8 @@ public class ObjectReal : PlayfieldObject
 	public bool aimAtObject;
 
 	public bool objectSpriteNotActive;
+
+	public bool usingObjectColliderChild;
 
 	public int fireDamage;
 
@@ -305,6 +309,14 @@ public class ObjectReal : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnShadow());
 		}
+		if (this.OnFloor)
+		{
+			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			if (tileData.hole || tileData.conveyorBelt)
+			{
+				this.RemoveMe();
+			}
+		}
 		if (!this.gc.serverPlayer)
 		{
 			if (this.objectCollider != null)
@@ -381,12 +393,15 @@ public class ObjectReal : PlayfieldObject
 
 	private void OnCollisionEnter2D(Collision2D other)
 	{
-		this.CollisionEnter(other.collider, false);
+		if (!this.usingObjectColliderChild)
+		{
+			this.CollisionEnter(other.collider, false);
+		}
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (this.danger == null)
+		if (this.danger == null && !this.usingObjectColliderChild)
 		{
 			this.CollisionEnter(other, true);
 		}
@@ -454,18 +469,21 @@ public class ObjectReal : PlayfieldObject
 
 	private void OnCollisionStay2D(Collision2D other)
 	{
-		this.CollisionStay(other.collider, false);
+		if (!this.usingObjectColliderChild)
+		{
+			this.CollisionStay(other.collider, false);
+		}
 	}
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (this.danger == null)
+		if (this.danger == null && !this.usingObjectColliderChild)
 		{
 			this.CollisionStay(other, true);
 		}
 	}
 
-	private void CollisionStay(Collider2D collider2D, bool isTrigger)
+	public void CollisionStay(Collider2D collider2D, bool isTrigger)
 	{
 		if (collider2D.CompareTag("Agent"))
 		{
@@ -479,18 +497,21 @@ public class ObjectReal : PlayfieldObject
 
 	private void OnCollisionExit2D(Collision2D other)
 	{
-		this.CollisionExit(other.collider, false);
+		if (!this.usingObjectColliderChild)
+		{
+			this.CollisionExit(other.collider, false);
+		}
 	}
 
 	private void OnTriggerExit2D(Collider2D other)
 	{
-		if (this.danger == null)
+		if (this.danger == null && !this.usingObjectColliderChild)
 		{
 			this.CollisionExit(other, true);
 		}
 	}
 
-	private void CollisionExit(Collider2D collider2D, bool isTrigger)
+	public void CollisionExit(Collider2D collider2D, bool isTrigger)
 	{
 		if (collider2D.CompareTag("Agent"))
 		{
@@ -869,7 +890,7 @@ public class ObjectReal : PlayfieldObject
 				myAgent.objectMult.ObjectAction(trapDoor.objectNetID, "OpenTrapDoor");
 				trapDoor.OpenTrapDoor(false, false, true);
 			}
-			if (otherObject.objectName == "Crusher" && (type == "Crushers" || type == null))
+			if (otherObject.objectName == "Crusher" && type == "CrushersOperate")
 			{
 				Crusher crusher = (Crusher)otherObject;
 				myAgent.objectMult.ObjectAction(crusher.objectNetID, "Crush");
@@ -937,6 +958,54 @@ public class ObjectReal : PlayfieldObject
 				else if (state == "Off")
 				{
 					turret.MakeNonFunctional(null);
+				}
+			}
+			if (otherObject.objectName == "SawBlade" && (type == "SawBlades" || type == null))
+			{
+				SawBlade sawBlade = (SawBlade)otherObject;
+				if (state == null)
+				{
+					sawBlade.ToggleFunctional();
+				}
+				else if (state == "On")
+				{
+					sawBlade.MakeFunctional();
+				}
+				else if (state == "Off")
+				{
+					sawBlade.MakeNonFunctional(null);
+				}
+			}
+			if (otherObject.objectName == "Crusher" && (type == "Crushers" || type == null))
+			{
+				Crusher crusher2 = (Crusher)otherObject;
+				if (state == null)
+				{
+					crusher2.ToggleFunctional();
+				}
+				else if (state == "On")
+				{
+					crusher2.MakeFunctional();
+				}
+				else if (state == "Off")
+				{
+					crusher2.MakeNonFunctional(null);
+				}
+			}
+			if (otherObject.objectName == "FlameGrate" && (type == "FlameGrates" || type == null))
+			{
+				FlameGrate flameGrate = (FlameGrate)otherObject;
+				if (state == null)
+				{
+					flameGrate.ToggleFunctional();
+				}
+				else if (state == "On")
+				{
+					flameGrate.MakeFunctional();
+				}
+				else if (state == "Off")
+				{
+					flameGrate.MakeNonFunctional(null);
 				}
 			}
 			if (otherObject.objectName == "Safe" && (type == "Safes" || type == null))

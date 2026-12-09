@@ -1489,7 +1489,11 @@ public class AgentHitbox : MonoBehaviour
 						{
 							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 1E-06f);
 						}
-						if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+						if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
+						{
+							this.hair.SetSprite("Clear");
+						}
+						else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
 						{
 							this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U"));
 						}
@@ -1510,7 +1514,11 @@ public class AgentHitbox : MonoBehaviour
 					{
 						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 1E-06f);
 					}
-					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
+					{
+						this.hair.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
 					{
 						this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U"));
 					}
@@ -2022,7 +2030,11 @@ public class AgentHitbox : MonoBehaviour
 				if (this.agent.dancing && !this.agent.dead)
 				{
 					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + "S"));
-					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S_U"));
 					}
@@ -2030,7 +2042,11 @@ public class AgentHitbox : MonoBehaviour
 				else if (this.agent.arrested)
 				{
 					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + "E"));
-					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E_U"));
 					}
@@ -2038,7 +2054,11 @@ public class AgentHitbox : MonoBehaviour
 				else
 				{
 					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + "SE"));
-					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "SE_U"));
 					}
@@ -2061,7 +2081,11 @@ public class AgentHitbox : MonoBehaviour
 				if (this.agent.dancing && !this.agent.dead)
 				{
 					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "S"));
-					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S_U"));
 					}
@@ -2069,7 +2093,11 @@ public class AgentHitbox : MonoBehaviour
 				else if (this.agent.arrested)
 				{
 					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "E"));
-					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E_U"));
 					}
@@ -2077,7 +2105,11 @@ public class AgentHitbox : MonoBehaviour
 				else
 				{
 					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "SE"));
-					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "SE_U"));
 					}

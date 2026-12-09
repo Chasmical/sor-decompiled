@@ -20,10 +20,31 @@ public class SpawnerObject : Spawner
 
 	public override void spawn(string objectRealName)
 	{
+		if (this.gc.tileInfo.GetTileData(base.transform.position).tracks)
+		{
+			this.spawned = true;
+			global::UnityEngine.Object.Destroy(base.gameObject);
+			return;
+		}
 		Chunk chunk = base.transform.parent.GetComponent<Chunk>();
 		if (chunk == null)
 		{
 			chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
+		}
+		if (this.gc.levelTheme == 1 && objectRealName == "Generator" && (chunk.description == "Hideout" || chunk.description == "Factory"))
+		{
+			bool flag = true;
+			foreach (ObjectReal objectReal in this.gc.objectRealList)
+			{
+				if (objectReal.objectName == "Generator2")
+				{
+					flag = false;
+				}
+			}
+			if (flag)
+			{
+				objectRealName = "Generator2";
+			}
 		}
 		int num = 0;
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
@@ -185,26 +206,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_0B7F;
+						goto IL_0C6B;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_0B7F;
+						goto IL_0C6B;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_0B7F;
+						goto IL_0C6B;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_0B7F;
+						goto IL_0C6B;
 					}
 				}
 				text2 = "S";
-				IL_0B7F:
+				IL_0C6B:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -293,58 +314,68 @@ public class SpawnerObject : Spawner
 				{
 					component.transform.localScale = new Vector3(-component.transform.localScale.x, component.transform.localScale.y, component.transform.localScale.z);
 				}
-				BoxCollider2D component2 = component.GetComponent<BoxCollider2D>();
+				BoxCollider2D boxCollider2D = component.GetComponent<BoxCollider2D>();
 				try
 				{
-					BoxCollider2D component3 = component.transform.GetChild(0).GetComponent<BoxCollider2D>();
+					if (boxCollider2D == null)
+					{
+						boxCollider2D = component.transform.FindChild("ObjectColliderChild").GetComponent<BoxCollider2D>();
+					}
+				}
+				catch
+				{
+				}
+				try
+				{
+					BoxCollider2D component2 = component.transform.GetChild(0).GetComponent<BoxCollider2D>();
 					string colliderSize = component.colliderSize;
 					if (colliderSize != null)
 					{
 						if (colliderSize == "Wide")
 						{
-							if (component2 != null)
+							if (boxCollider2D != null)
 							{
-								component2.size = new Vector2(0.64f, 0.24f);
-								component2.offset = new Vector2(0f, 0.04f);
+								boxCollider2D.size = new Vector2(0.64f, 0.24f);
+								boxCollider2D.offset = new Vector2(0f, 0.04f);
 							}
-							component3.size = new Vector2(0.56f, 0.64f);
-							component3.offset = new Vector2(0f, 0f);
-							goto IL_1088;
+							component2.size = new Vector2(0.56f, 0.64f);
+							component2.offset = new Vector2(0f, 0f);
+							goto IL_11A4;
 						}
 						if (colliderSize == "Long")
 						{
-							if (component2 != null)
+							if (boxCollider2D != null)
 							{
-								component2.size = new Vector2(0.4f, 0.28f);
-								component2.offset = new Vector2(0f, -0.18f);
+								boxCollider2D.size = new Vector2(0.4f, 0.28f);
+								boxCollider2D.offset = new Vector2(0f, -0.18f);
 							}
-							component3.size = new Vector2(0.56f, 1f);
-							component3.offset = new Vector2(0f, -0.08f);
-							goto IL_1088;
+							component2.size = new Vector2(0.56f, 1f);
+							component2.offset = new Vector2(0f, -0.08f);
+							goto IL_11A4;
 						}
 						if (colliderSize == "Huge")
 						{
-							if (component2 != null)
+							if (boxCollider2D != null)
 							{
-								component2.size = new Vector2(1.04f, 0.68f);
-								component2.offset = new Vector2(0f, 0.02f);
+								boxCollider2D.size = new Vector2(1.04f, 0.68f);
+								boxCollider2D.offset = new Vector2(0f, 0.02f);
 							}
-							component3.size = new Vector2(1.12f, 1.12f);
-							component3.offset = new Vector2(0f, 0f);
+							component2.size = new Vector2(1.12f, 1.12f);
+							component2.offset = new Vector2(0f, 0f);
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_1088;
+							goto IL_11A4;
 						}
 					}
-					if (component2 != null)
+					if (boxCollider2D != null)
 					{
-						component2.size = new Vector2(0.4f, 0.28f);
-						component2.offset = new Vector2(0f, 0.06f);
+						boxCollider2D.size = new Vector2(0.4f, 0.28f);
+						boxCollider2D.offset = new Vector2(0f, 0.06f);
 					}
-					component3.size = new Vector2(0.56f, 0.56f);
-					component3.offset = new Vector2(0f, 0f);
-					IL_1088:;
+					component2.size = new Vector2(0.56f, 0.56f);
+					component2.offset = new Vector2(0f, 0f);
+					IL_11A4:;
 				}
 				catch
 				{
@@ -452,30 +483,30 @@ public class SpawnerObject : Spawner
 				}
 				if (component.fourDirection)
 				{
-					BoxCollider2D component4 = component.transform.GetChild(0).GetComponent<BoxCollider2D>();
+					BoxCollider2D component3 = component.transform.GetChild(0).GetComponent<BoxCollider2D>();
 					if (text2 == "E")
 					{
 						component.ChangeSprite(component.objectName + "E");
 						component.NetworkstartingObjectSprite = component.objectName + "E";
-						if (component2 != null)
+						if (boxCollider2D != null)
 						{
-							component2.size = new Vector2(0.32f, 0.28f);
-							component2.offset = new Vector2(-0f, 0.06f);
+							boxCollider2D.size = new Vector2(0.32f, 0.28f);
+							boxCollider2D.offset = new Vector2(-0f, 0.06f);
 						}
-						component4.size = new Vector2(0.4f, 0.56f);
-						component4.offset = new Vector2(0f, 0f);
+						component3.size = new Vector2(0.4f, 0.56f);
+						component3.offset = new Vector2(0f, 0f);
 					}
 					else if (text2 == "W")
 					{
 						component.ChangeSprite(component.objectName + "W");
 						component.NetworkstartingObjectSprite = component.objectName + "W";
-						if (component2 != null)
+						if (boxCollider2D != null)
 						{
-							component2.size = new Vector2(0.32f, 0.28f);
-							component2.offset = new Vector2(0f, 0.06f);
+							boxCollider2D.size = new Vector2(0.32f, 0.28f);
+							boxCollider2D.offset = new Vector2(0f, 0.06f);
 						}
-						component4.size = new Vector2(0.4f, 0.56f);
-						component4.offset = new Vector2(0f, 0f);
+						component3.size = new Vector2(0.4f, 0.56f);
+						component3.offset = new Vector2(0f, 0f);
 					}
 					else if (text2 == "N")
 					{
@@ -525,38 +556,38 @@ public class SpawnerObject : Spawner
 				component.Networkdirection = text2;
 				if (component.objectName == "Door")
 				{
-					DoorHelper component5 = component.transform.FindChild("DoorHelper").GetComponent<DoorHelper>();
-					component5.transform.position = zero;
-					component5.name = "DoorHelper (" + component.UID + ")";
-					component5.NetworkobjectName = "DoorHelper";
+					DoorHelper component4 = component.transform.FindChild("DoorHelper").GetComponent<DoorHelper>();
+					component4.transform.position = zero;
+					component4.name = "DoorHelper (" + component.UID + ")";
+					component4.NetworkobjectName = "DoorHelper";
+					component4.Networkowner = this.ownedByID;
+					component4.NetworkstartingChunk = this.startingChunk;
+					component4.NetworkstartingPosition = base.transform.position;
+					component4.transform.parent = component.transform;
+					DoorHelper2 component5 = component.transform.FindChild("DoorHelper2").GetComponent<DoorHelper2>();
+					component5.transform.position = zero2;
+					component5.name = "DoorHelper2 (" + component.UID + ")";
+					component5.NetworkobjectName = "DoorHelper2";
 					component5.Networkowner = this.ownedByID;
 					component5.NetworkstartingChunk = this.startingChunk;
 					component5.NetworkstartingPosition = base.transform.position;
 					component5.transform.parent = component.transform;
-					DoorHelper2 component6 = component.transform.FindChild("DoorHelper2").GetComponent<DoorHelper2>();
-					component6.transform.position = zero2;
-					component6.name = "DoorHelper2 (" + component.UID + ")";
-					component6.NetworkobjectName = "DoorHelper2";
-					component6.Networkowner = this.ownedByID;
-					component6.NetworkstartingChunk = this.startingChunk;
-					component6.NetworkstartingPosition = base.transform.position;
-					component6.transform.parent = component.transform;
 					Door door = (Door)component;
-					door.doorHelper = component5;
+					door.doorHelper = component4;
+					component4.door = door;
+					door.doorHelper2 = component5;
 					component5.door = door;
-					door.doorHelper2 = component6;
-					component6.door = door;
 					door.Networkdirection = text2;
 					if (text2 == "N" || text2 == "S")
 					{
-						component2.size = new Vector2(0.64f, 0.4f);
-						component2.offset = new Vector2(0f, 0.12f);
+						boxCollider2D.size = new Vector2(0.64f, 0.4f);
+						boxCollider2D.offset = new Vector2(0f, 0.12f);
 						door.spr.transform.position = new Vector3(door.spr.transform.position.x, door.spr.transform.position.y + 0.12f, door.spr.transform.position.z);
 					}
 					else if (text2 == "W" || text2 == "E")
 					{
-						component2.size = new Vector2(0.24f, 0.84f);
-						component2.offset = new Vector2(0f, -0.1f);
+						boxCollider2D.size = new Vector2(0.24f, 0.84f);
+						boxCollider2D.offset = new Vector2(0f, -0.1f);
 						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y + 0.28f, component.transform.position.z);
 						door.ChangeSprite("DoorNS");
 					}
@@ -601,33 +632,33 @@ public class SpawnerObject : Spawner
 				}
 				if (component.objectName == "Window")
 				{
-					WindowHelper component7 = component.transform.FindChild("WindowHelper").GetComponent<WindowHelper>();
-					component7.transform.position = zero;
-					component7.name = "WindowHelper (" + component.UID + ")";
-					component7.NetworkobjectName = "WindowHelper";
-					component7.Networkowner = this.ownedByID;
-					component7.NetworkstartingChunk = this.startingChunk;
-					component7.NetworkstartingPosition = base.transform.position;
-					component7.transform.parent = component.transform;
+					WindowHelper component6 = component.transform.FindChild("WindowHelper").GetComponent<WindowHelper>();
+					component6.transform.position = zero;
+					component6.name = "WindowHelper (" + component.UID + ")";
+					component6.NetworkobjectName = "WindowHelper";
+					component6.Networkowner = this.ownedByID;
+					component6.NetworkstartingChunk = this.startingChunk;
+					component6.NetworkstartingPosition = base.transform.position;
+					component6.transform.parent = component.transform;
 					Window window = (Window)component;
 					window.windowHelperDir = text2;
-					window.windowHelper = component7;
-					component7.window = window;
+					window.windowHelper = component6;
+					component6.window = window;
 					window.Networkdirection = text2;
-					window.NetworkwindowHelperPosition = component7.transform.position;
+					window.NetworkwindowHelperPosition = component6.transform.position;
 					int num17;
 					int num18;
 					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num17, out num18);
 					if (text2 == "N" || text2 == "S")
 					{
-						component2.size = new Vector2(0.64f, 0.44f);
-						component2.offset = new Vector2(0f, 0.1f);
+						boxCollider2D.size = new Vector2(0.64f, 0.44f);
+						boxCollider2D.offset = new Vector2(0f, 0.1f);
 						component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0.12f, -1E-06f);
 					}
 					else if (text2 == "W" || text2 == "E")
 					{
-						component2.size = new Vector2(0.24f, 0.84f);
-						component2.offset = new Vector2(0f, -0.02f);
+						boxCollider2D.size = new Vector2(0.24f, 0.84f);
+						boxCollider2D.offset = new Vector2(0f, -0.02f);
 						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y + 0.28f, component.transform.position.z);
 						window.spr.SetSprite(window.spr.GetSpriteIdByName("WindowNS"));
 						component.NetworkstartingObjectSprite = "WindowNS";
@@ -643,7 +674,7 @@ public class SpawnerObject : Spawner
 					if (num19 == 79)
 					{
 						component.tr.position = new Vector3(component.tr.position.x, component.tr.position.y + 0.08f, component.tr.position.z);
-						component2.offset = new Vector2(component2.offset.x, component2.offset.y - 0.08f);
+						boxCollider2D.offset = new Vector2(boxCollider2D.offset.x, boxCollider2D.offset.y - 0.08f);
 					}
 				}
 				if (component.blocksView)
@@ -652,10 +683,10 @@ public class SpawnerObject : Spawner
 				}
 				if (this.gc.multiplayerMode)
 				{
-					if (component2 != null)
+					if (boxCollider2D != null)
 					{
-						component.NetworkstartingBoxColliderSize = component2.size;
-						component.NetworkstartingBoxColliderOffset = component2.offset;
+						component.NetworkstartingBoxColliderSize = boxCollider2D.size;
+						component.NetworkstartingBoxColliderOffset = boxCollider2D.offset;
 					}
 					if (component.transform.childCount > 0)
 					{

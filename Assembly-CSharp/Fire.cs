@@ -29,6 +29,12 @@ public class Fire : PlayfieldObject
 
 	public float timeLeft;
 
+	public float timeToOilSpreadBase;
+
+	public float timeToOilSpread;
+
+	public int oilFireTime;
+
 	public bool fireHasSpread;
 
 	public GameObject particles;
@@ -52,6 +58,12 @@ public class Fire : PlayfieldObject
 
 	public Transform ownCheckWallHelper;
 
+	public bool neverGoOut;
+
+	public PlayfieldObject pathingHelper;
+
+	public bool canSpread;
+
 	private static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
@@ -59,11 +71,14 @@ public class Fire : PlayfieldObject
 		base.Awake();
 		this.playfieldObjectType = "Fire";
 		base.NetworkobjectName = "Fire";
+		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
 	}
 
 	private void OnEnable()
 	{
 		this.timeLeft = 10f;
+		this.timeToOilSpreadBase = 0.25f;
+		this.timeToOilSpread = this.timeToOilSpreadBase;
 		this.agent = null;
 		this.fireID = 0;
 		this.fireNetID = -1;
@@ -83,6 +98,10 @@ public class Fire : PlayfieldObject
 		this.mustDestroy = false;
 		this.danger = null;
 		this.clientDestroyed = false;
+		this.neverGoOut = false;
+		this.oilFireTime = 0;
+		this.pathingHelper.gameObject.SetActive(false);
+		this.canSpread = true;
 		if (!this.gc.serverPlayer)
 		{
 			this.SetParticlesAndLight();
@@ -220,6 +239,18 @@ public class Fire : PlayfieldObject
 		return false;
 	}
 
+	public void FireSpreadOil()
+	{
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f, 0f)), this);
+	}
+
 	public override void DestroyMe()
 	{
 		if (this.danger != null && this.danger.dangerSize == "ChunkSize")
@@ -248,6 +279,11 @@ public class Fire : PlayfieldObject
 				{
 					this.burningObject.transform.GetComponent<Window>().SpecialWindowDestroy(null);
 				}
+				else if (this.burningObject.transform.GetComponent<ObjectReal>().fireDoesntDestroy)
+				{
+					this.burningObject.transform.GetComponent<ObjectReal>().fire = null;
+					this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = null;
+				}
 				else
 				{
 					this.burningObject.transform.GetComponent<PlayfieldObject>().DestroyMe();
@@ -257,6 +293,11 @@ public class Fire : PlayfieldObject
 			{
 				this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
 				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+			}
+			if (this.burningObject.CompareTag("Item"))
+			{
+				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+				this.burningObject.GetComponent<Item>().DestroyMe();
 			}
 			else if (this.burningObject.CompareTag("Wall"))
 			{
@@ -272,6 +313,13 @@ public class Fire : PlayfieldObject
 				}
 			}
 		}
+		if (this.pathingHelper.gameObject.activeSelf)
+		{
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			this.pathingHelper.go.layer = 22;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
+		this.gc.tileInfo.CleanUpLiquid(this.tr.position, "Oil");
 		this.particles.GetComponent<ParticleSystem>().Stop();
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
 		{
@@ -327,6 +375,30 @@ public class Fire : PlayfieldObject
 				this.AddTimesDamaged(component);
 			}
 		}
+		if (other.CompareTag("ObjectRealSprite") && !this.destroying)
+		{
+			ObjectReal component2 = other.transform.parent.GetComponent<ObjectReal>();
+			if (!this.gc.serverPlayer)
+			{
+				return;
+			}
+			if (component2.spr.GetComponent<MeshRenderer>().enabled && !component2.destroyed && !component2.destroying && component2.fire == null && component2.destroyedByFire == null && !component2.fireProof && component2.movingObject)
+			{
+				Fire fire = this.gc.spawnerMain.SpawnFire(this, component2.go);
+			}
+		}
+		if (other.CompareTag("ItemImage") && !this.destroying)
+		{
+			Item component3 = other.transform.parent.GetComponent<Item>();
+			if (!this.gc.serverPlayer)
+			{
+				return;
+			}
+			if (component3.invItem.canCatchFire && !component3.destroying && component3.fire == null)
+			{
+				Fire fire2 = this.gc.spawnerMain.SpawnFire(this, component3.go, component3.tr.position, true);
+			}
+		}
 	}
 
 	public void AddTimesDamaged(Agent myAgent)
@@ -334,7 +406,7 @@ public class Fire : PlayfieldObject
 		if (this.gc.serverPlayer)
 		{
 			this.NetworktimesDamaged = this.timesDamaged + 1;
-			if (this.timesDamaged >= 2)
+			if (this.timesDamaged >= 2 && !this.neverGoOut)
 			{
 				this.DestroyMe();
 			}
@@ -378,7 +450,8 @@ public class Fire : PlayfieldObject
 			if (this.timeLeft > 0f)
 			{
 				this.timeLeft -= Time.deltaTime;
-				if (this.timeLeft <= 5f && !this.fireHasSpread)
+				this.timeToOilSpread -= Time.deltaTime;
+				if (this.timeLeft <= 5f && !this.fireHasSpread && this.canSpread)
 				{
 					if (this.generation < 6 && this.gc.serverPlayer)
 					{
@@ -386,9 +459,23 @@ public class Fire : PlayfieldObject
 					}
 					this.fireHasSpread = true;
 				}
+				if (this.timeLeft <= 5f && this.neverGoOut)
+				{
+					this.timeLeft = 10f;
+				}
+				if (this.timeLeft <= 5f && this.oilFireTime > 0)
+				{
+					this.oilFireTime--;
+					this.timeLeft = 10f;
+				}
 				if (this.timeLeft <= 0f && !this.destroying)
 				{
 					this.DestroyMe();
+				}
+				else if (this.timeToOilSpread <= 0f)
+				{
+					this.timeToOilSpread = this.timeToOilSpreadBase;
+					this.FireSpreadOil();
 				}
 			}
 		}

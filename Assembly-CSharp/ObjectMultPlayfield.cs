@@ -517,6 +517,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			case "BloodHitYellow":
 				b = 7;
 				break;
+			case "SmokePuffs":
+				b = 8;
+				break;
 			}
 			if (this.gc.serverPlayer)
 			{
@@ -554,6 +557,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			break;
 		case 7:
 			text = "BloodHitYellow";
+			break;
+		case 8:
+			text = "SmokePuffs";
 			break;
 		}
 		return text;

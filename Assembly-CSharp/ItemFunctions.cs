@@ -175,6 +175,57 @@ public class ItemFunctions
 				agent.statusEffects.ExitBox(false);
 			}
 			break;
+		case "CigaretteLighter":
+			if (!this.gc.serverPlayer)
+			{
+				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+			}
+			else
+			{
+				float num4 = 0.96f;
+				bool flag = false;
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y + num4, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y - num4, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num4, agent.tr.position.y, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num4, agent.tr.position.y, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num4, agent.tr.position.y + num4, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num4, agent.tr.position.y - num4, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num4, agent.tr.position.y + num4, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num4, agent.tr.position.y - num4, 0f)), agent))
+				{
+					flag = true;
+				}
+				if (flag)
+				{
+					this.gc.audioHandler.Play(agent, "UseCigaretteLighter");
+				}
+				else
+				{
+					agent.SayDialogue("CantUseCigaretteLighter");
+				}
+			}
+			break;
 		case "Cigarettes":
 			if (item.database.HasItem("CigaretteLighter") || item.database.HasItem("Blowtorch"))
 			{
@@ -292,6 +343,23 @@ public class ItemFunctions
 				item.database.SubtractFromItemCount(item, 1);
 				this.gc.audioHandler.Play(agent, "UseFood");
 				this.UseItemAnim(item, agent);
+			}
+			break;
+		case "OilContainer":
+			if (!this.gc.serverPlayer)
+			{
+				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+			}
+			else if (this.gc.tileInfo.SpillLiquid(agent.tr.position, "Oil", false))
+			{
+				if (agent.localPlayer)
+				{
+					item.database.SubtractFromItemCount(item, 1);
+				}
+				if (this.gc.multiplayerMode)
+				{
+					agent.objectMult.CallRpcAgentSpillOil(agent.tr.position);
+				}
 			}
 			break;
 		case "Giantizer":
@@ -435,7 +503,7 @@ public class ItemFunctions
 			break;
 		case "SlaveHelmetRemote":
 		{
-			bool flag = false;
+			bool flag2 = false;
 			if (!this.gc.serverPlayer)
 			{
 				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
@@ -446,28 +514,27 @@ public class ItemFunctions
 			{
 				item.database.SubtractFromItemCount(item, 1);
 			}
-			Debug.Log("HURRRR: " + item.tiedToItemCode);
 			foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
 			{
 				if (keyValuePair.Value.invItem.tiedToItemCode == item.tiedToItemCode)
 				{
 					this.gc.spawnerMain.SpawnExplosion(agent, keyValuePair.Value.tr.position, "Big", true, -1, false, true);
 					keyValuePair.Value.DestroyMe();
-					flag = true;
+					flag2 = true;
 				}
 			}
-			if (!flag)
+			if (!flag2)
 			{
 				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
 					InvItem invItem = this.gc.agentList[n].inventory.FindItem("SlaveHelmet");
 					if (invItem != null && invItem.tiedToItemCode == item.tiedToItemCode)
 					{
-						bool flag2 = false;
+						bool flag3 = false;
 						if (this.gc.agentList[n].inventory.equippedArmorHead != null && this.gc.agentList[n].slaveOwners.Count > 0 && this.gc.agentList[n].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 						{
 							this.gc.agentList[n].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer)
+							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer && this.gc.multiplayerMode)
 							{
 								this.gc.agentList[n].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
@@ -475,12 +542,12 @@ public class ItemFunctions
 							{
 								this.gc.agentList[n].statusEffects.ChangeHealth(-200f);
 							}
-							flag2 = true;
+							flag3 = true;
 						}
-						if (!flag2)
+						if (!flag3)
 						{
 							this.gc.agentList[n].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer)
+							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer && this.gc.multiplayerMode)
 							{
 								this.gc.agentList[n].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
@@ -500,14 +567,14 @@ public class ItemFunctions
 		}
 		case "SlaveHelmetRemover":
 		{
-			bool flag3 = false;
 			bool flag4 = false;
+			bool flag5 = false;
 			if (agent.inventory.equippedArmorHead != null && agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 			{
-				flag4 = true;
+				flag5 = true;
 				if (agent.slaveOwners.Count > 0)
 				{
-					flag3 = true;
+					flag4 = true;
 					foreach (Agent agent9 in agent.slaveOwners)
 					{
 						agent9.relationships.SetRel(agent, "Hateful");
@@ -530,7 +597,7 @@ public class ItemFunctions
 					agent.SayDialogue("CantRemoveSlaveHelmet2");
 				}
 			}
-			if (!flag3 && !flag4)
+			if (!flag4 && !flag5)
 			{
 				agent.SayDialogue("CantRemoveSlaveHelmet");
 			}

@@ -23,7 +23,13 @@ public class LoadLevel : MonoBehaviour
 
 	private tk2dTileMap tilemapFloors4;
 
+	private tk2dTileMap tilemapLiquid;
+
 	private tk2dTileMap tilemapShadows;
+
+	private tk2dTileMap tilemapOutsideW;
+
+	private tk2dTileMap tilemapOutsideE;
 
 	private tk2dTileMap tilemapOverlays;
 
@@ -176,15 +182,21 @@ public class LoadLevel : MonoBehaviour
 		this.tilemapFloors2 = this.tileInfo.tilemapFloors2;
 		this.tilemapFloors3 = this.tileInfo.tilemapFloors3;
 		this.tilemapFloors4 = this.tileInfo.tilemapFloors4;
+		this.tilemapLiquid = this.tileInfo.tilemapLiquid;
 		this.tilemapShadows = this.tileInfo.tilemapShadows;
+		this.tilemapOutsideW = this.tileInfo.tilemapOutsideW;
+		this.tilemapOutsideE = this.tileInfo.tilemapOutsideE;
 		this.tilemapOverlays = this.tileInfo.tilemapOverlays;
 		this.tilemapWalls.transform.position = new Vector3(0f, 0f, -0.2f);
 		this.tilemapWallTops.transform.position = new Vector3(0f, -0.12f, -0.2f);
 		this.tilemapFloors.transform.position = new Vector3(0f, 0f, -0.002f);
 		this.tilemapFloors2.transform.position = new Vector3(0f, 0f, -0.001f);
 		this.tilemapFloors3.transform.position = new Vector3(0f, 0f, -0.003f);
-		this.tilemapFloors4.transform.position = new Vector3(0f, 0f, -0.003f);
+		this.tilemapFloors4.transform.position = new Vector3(0f, 0f, -0.005f);
+		this.tilemapLiquid.transform.position = new Vector3(0f, 0f, -0.007f);
 		this.tilemapShadows.transform.position = new Vector3(-0.12f, 0f, -0.3f);
+		this.tilemapOutsideW.transform.position = new Vector3(-102.4f, 0f, -0.003f);
+		this.tilemapOutsideE.transform.position = new Vector3(102.4f, 0f, -0.003f);
 		this.tilemapOverlays.transform.position = new Vector3(0f, 0f, -5f);
 		this.minimap = GameObject.Find("Minimap").GetComponent<Minimap>();
 		this.chunkList = this.gc.chunkLoad.chunkList;
@@ -635,6 +647,10 @@ public class LoadLevel : MonoBehaviour
 				num5++;
 			}
 		}
+		if (this.gc.levelTheme == 1 && this.gc.staticChunk == string.Empty)
+		{
+			this.gc.tileInfo.PlaceTracks();
+		}
 		Debug.Log("RANDOM NUMBER 3.5: " + global::UnityEngine.Random.Range(0, 1000));
 		this.gc.rnd.LoadRandomness();
 		if (this.gc.sessionData.syringeReferences.Count == 0)
@@ -837,6 +853,14 @@ public class LoadLevel : MonoBehaviour
 			else if (this.gc.sessionDataBig.curLevel >= 7 && this.gc.sessionDataBig.curLevel <= 9)
 			{
 				this.gc.levelTheme = 2;
+			}
+			else if (this.gc.sessionDataBig.curLevel >= 10 && this.gc.sessionDataBig.curLevel <= 12)
+			{
+				this.gc.levelTheme = 3;
+			}
+			else if (this.gc.sessionDataBig.curLevel >= 13 && this.gc.sessionDataBig.curLevel <= 15)
+			{
+				this.gc.levelTheme = 4;
 			}
 		}
 		this.SetNormalLighting();
@@ -1053,7 +1077,10 @@ public class LoadLevel : MonoBehaviour
 		this.tilemapFloors2.Build();
 		this.tilemapFloors3.Build();
 		this.tilemapFloors4.Build();
+		this.tilemapLiquid.Build();
 		this.tilemapShadows.Build();
+		this.tilemapOutsideW.Build();
+		this.tilemapOutsideE.Build();
 		this.minimap.UpdateMiniMap();
 		if (this.gc.serverPlayer)
 		{
@@ -1438,180 +1465,248 @@ public class LoadLevel : MonoBehaviour
 			if (this.gc.sessionDataBig.curLevel > 0 && this.gc.staticChunk == string.Empty && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 			{
 				bool flag = false;
-				if (this.gc.sessionDataBig.curLevel >= 4 && this.gc.sessionDataBig.curLevel <= 6)
+				if (this.gc.levelTheme == 1)
 				{
 					flag = true;
 				}
-				if (flag)
+				if (flag && this.gc.serverPlayer)
 				{
 					int num = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 					for (int i = 0; i < num; i++)
 					{
 						Vector2 vector = Vector2.zero;
-						int num2 = 0;
-						do
-						{
-							vector = this.gc.tileInfo.FindRandLocationGeneral(2f);
-							num2++;
-						}
-						while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 5f) && num2 < 100);
-						num2 = 0;
-						if (vector == Vector2.zero)
-						{
-							do
-							{
-								vector = this.gc.tileInfo.FindRandLocationGeneral();
-								num2++;
-							}
-							while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 5f) && num2 < 50);
-						}
-						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector, null, "ExplodingBarrel");
+						vector = this.gc.tileInfo.FindRandLocationGeneral();
+						this.gc.tileInfo.SpillLiquidLarge(vector, "Oil", false, 0);
 					}
 				}
 				bool flag2 = false;
-				if (this.gc.sessionDataBig.curLevel >= 1)
+				if (this.gc.levelTheme == 1)
 				{
 					flag2 = true;
 				}
 				if (flag2)
 				{
-					int num3 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
-					for (int j = 0; j < num3; j++)
+					int num2 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					for (int j = 0; j < num2; j++)
 					{
 						Vector2 vector2 = Vector2.zero;
-						int num4 = 0;
+						int num3 = 0;
 						do
 						{
 							vector2 = this.gc.tileInfo.FindRandLocationGeneral(2f);
-							num4++;
+							for (int k = 0; k < this.gc.objectRealList.Count; k++)
+							{
+								if (this.gc.objectRealList[k].objectName == "FireHydrant" && Vector2.Distance(this.gc.objectRealList[k].tr.position, vector2) < 14f)
+								{
+									vector2 = Vector2.zero;
+								}
+							}
+							num3++;
 						}
-						while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 5f) && num4 < 100);
-						num4 = 0;
+						while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 5f) && num3 < 100);
+						num3 = 0;
 						if (vector2 == Vector2.zero)
 						{
 							do
 							{
 								vector2 = this.gc.tileInfo.FindRandLocationGeneral();
-								num4++;
+								for (int l = 0; l < this.gc.objectRealList.Count; l++)
+								{
+									if (this.gc.objectRealList[l].objectName == "FireHydrant" && Vector2.Distance(this.gc.objectRealList[l].tr.position, vector2) < 14f)
+									{
+										vector2 = Vector2.zero;
+									}
+								}
+								num3++;
 							}
-							while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 5f) && num4 < 50);
+							while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 5f) && num3 < 50);
 						}
-						ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector2, null, "FlamingBarrel");
+						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector2, null, "FireHydrant");
 					}
 				}
 				bool flag3 = false;
-				if (this.gc.sessionDataBig.curLevel >= 4 && this.gc.sessionDataBig.curLevel <= 6)
+				if (this.gc.levelTheme == 1)
 				{
 					flag3 = true;
 				}
 				if (flag3)
 				{
-					int num5 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
-					for (int k = 0; k < num5; k++)
+					int num4 = (int)((float)global::UnityEngine.Random.Range(11, 16) * this.levelSizeModifier);
+					for (int m = 0; m < num4; m++)
 					{
 						Vector2 vector3 = Vector2.zero;
-						int num6 = 0;
+						int num5 = 0;
 						do
 						{
-							vector3 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-							num6++;
+							vector3 = this.gc.tileInfo.FindRandLocationGeneral(2f);
+							num5++;
 						}
-						while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < 5f) && num6 < 100);
-						num6 = 0;
+						while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < 5f) && num5 < 100);
+						num5 = 0;
 						if (vector3 == Vector2.zero)
 						{
 							do
 							{
 								vector3 = this.gc.tileInfo.FindRandLocationGeneral();
-								num6++;
+								num5++;
 							}
-							while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < 5f) && num6 < 50);
+							while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < 5f) && num5 < 50);
 						}
-						ObjectReal objectReal3 = this.gc.spawnerMain.spawnObjectReal(vector3, null, "FlameGrate");
+						string text = this.gc.Choose<string>("ExplodingBarrel", "SlimeBarrel", new string[0]);
+						ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector3, null, text);
+					}
+				}
+				bool flag4 = false;
+				if (this.gc.sessionDataBig.curLevel >= 1)
+				{
+					flag4 = true;
+				}
+				if (flag4)
+				{
+					int num6 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					for (int n = 0; n < num6; n++)
+					{
+						Vector2 vector4 = Vector2.zero;
+						int num7 = 0;
+						do
+						{
+							vector4 = this.gc.tileInfo.FindRandLocationGeneral(2f);
+							num7++;
+						}
+						while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num7 < 100);
+						num7 = 0;
+						if (vector4 == Vector2.zero)
+						{
+							do
+							{
+								vector4 = this.gc.tileInfo.FindRandLocationGeneral();
+								num7++;
+							}
+							while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num7 < 50);
+						}
+						ObjectReal objectReal3 = this.gc.spawnerMain.spawnObjectReal(vector4, null, "FlamingBarrel");
+					}
+				}
+				bool flag5 = false;
+				if (this.gc.levelTheme == 1)
+				{
+					flag5 = true;
+				}
+				if (flag5)
+				{
+					int num8 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					for (int num9 = 0; num9 < num8; num9++)
+					{
+						Vector2 vector5 = Vector2.zero;
+						int num10 = 0;
+						bool flag6;
+						do
+						{
+							vector5 = this.gc.tileInfo.FindRandLocationGeneral(1f);
+							num10++;
+							flag6 = false;
+							if (vector5 != Vector2.zero && (this.gc.tileInfo.GetTileData(new Vector3(vector5.x, vector5.y, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x, vector5.y + 0.64f, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x, vector5.y - 0.64f, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x + 0.64f, vector5.y, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x - 0.64f, vector5.y, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x + 0.64f, vector5.y + 0.64f, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x + 0.64f, vector5.y - 0.64f, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x - 0.64f, vector5.y + 0.64f, 0f)).spillOil || this.gc.tileInfo.GetTileData(new Vector3(vector5.x - 0.64f, vector5.y - 0.64f, 0f)).spillOil))
+							{
+								flag6 = true;
+							}
+							TileData tileData = this.gc.tileInfo.GetTileData(vector5);
+						}
+						while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f || flag6) && num10 < 100);
+						num10 = 0;
+						if (vector5 == Vector2.zero)
+						{
+							do
+							{
+								vector5 = this.gc.tileInfo.FindRandLocationGeneral();
+								num10++;
+							}
+							while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num10 < 50);
+						}
+						ObjectReal objectReal4 = this.gc.spawnerMain.spawnObjectReal(vector5, null, "FlameGrate");
 					}
 				}
 				if (this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown")
 				{
-					bool flag4 = true;
+					bool flag7 = true;
 					if (this.gc.sessionDataBig.curLevel >= 1)
 					{
-						flag4 = true;
+						flag7 = true;
 					}
-					if (flag4 && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "HarmAtIntervals")
+					if (flag7 && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "HarmAtIntervals")
 					{
-						int num7 = (int)((float)global::UnityEngine.Random.Range(16, 20) * this.levelSizeModifier);
-						for (int l = 0; l < num7; l++)
+						int num11 = (int)((float)global::UnityEngine.Random.Range(16, 20) * this.levelSizeModifier);
+						for (int num12 = 0; num12 < num11; num12++)
 						{
-							Vector2 vector4 = Vector2.zero;
+							Vector2 vector6 = Vector2.zero;
 							do
 							{
-								vector4 = this.gc.tileInfo.FindRandLocationGeneral();
+								vector6 = this.gc.tileInfo.FindRandLocationGeneral();
 							}
-							while (vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 10f);
-							string text = "Hobo";
-							if (this.gc.sessionDataBig.curLevel >= 4 && this.gc.sessionDataBig.curLevel <= 6)
+							while (vector6 == Vector2.zero || Vector2.Distance(vector6, this.gc.playerAgent.tr.position) < 10f);
+							string text2 = "Hobo";
+							if (this.gc.levelTheme == 1)
 							{
-								text = this.gc.Choose<string>("Hobo", "Worker", new string[0]);
+								text2 = this.gc.Choose<string>("Hobo", "Worker", new string[0]);
 							}
-							Agent agent = this.gc.spawnerMain.SpawnAgent(vector4, null, text);
+							Agent agent = this.gc.spawnerMain.SpawnAgent(vector6, null, text2);
 							agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 						}
 					}
-					bool flag5 = false;
+					bool flag8 = false;
 					if (this.gc.sessionDataBig.curLevel >= 2)
 					{
-						flag5 = true;
+						flag8 = true;
 					}
-					if (flag5)
+					if (flag8)
 					{
-						int num8 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
-						for (int m = 0; m < num8; m++)
+						int num13 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+						for (int num14 = 0; num14 < num13; num14++)
 						{
-							Vector2 vector5 = Vector2.zero;
+							Vector2 vector7 = Vector2.zero;
 							do
 							{
-								vector5 = this.gc.tileInfo.FindRandLocationGeneral();
+								vector7 = this.gc.tileInfo.FindRandLocationGeneral();
 							}
-							while (vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 20f);
-							string text2 = "Cop";
-							Agent agent2 = this.gc.spawnerMain.SpawnAgent(vector5, null, text2);
+							while (vector7 == Vector2.zero || Vector2.Distance(vector7, this.gc.playerAgent.tr.position) < 20f);
+							string text3 = "Cop";
+							Agent agent2 = this.gc.spawnerMain.SpawnAgent(vector7, null, text3);
 							agent2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 						}
 					}
 				}
-				for (int n = 0; n < this.gc.agentList.Count; n++)
+				for (int num15 = 0; num15 < this.gc.agentList.Count; num15++)
 				{
-					if (this.gc.agentList[n].isPlayer > 0 && this.gc.agentList[n].statusEffects.hasStatusEffect("InDebt3"))
+					if (this.gc.agentList[num15].isPlayer > 0 && this.gc.agentList[num15].statusEffects.hasStatusEffect("InDebt3"))
 					{
 						List<Agent> list = new List<Agent>();
 						Agent.gangCount++;
-						this.gc.agentList[n].gangStalking = Agent.gangCount;
-						Vector2 vector6 = Vector2.zero;
-						int num9 = 0;
-						int num10 = this.gc.agentList[n].CalculateDebt();
-						while (num10 > 0)
+						this.gc.agentList[num15].gangStalking = Agent.gangCount;
+						Vector2 vector8 = Vector2.zero;
+						int num16 = 0;
+						int num17 = this.gc.agentList[num15].CalculateDebt();
+						while (num17 > 0)
 						{
-							num10 -= 50;
-							num9++;
+							num17 -= 50;
+							num16++;
 						}
-						for (int num11 = 0; num11 < num9; num11++)
+						for (int num18 = 0; num18 < num16; num18++)
 						{
-							Vector2 vector7 = Vector2.zero;
-							if (num11 == 0)
+							Vector2 vector9 = Vector2.zero;
+							if (num18 == 0)
 							{
 								do
 								{
-									vector7 = this.gc.tileInfo.FindRandLocationGeneral();
+									vector9 = this.gc.tileInfo.FindRandLocationGeneral();
 								}
-								while (vector7 == Vector2.zero || Vector2.Distance(vector7, this.gc.playerAgent.tr.position) < 20f);
-								vector6 = vector7;
+								while (vector9 == Vector2.zero || Vector2.Distance(vector9, this.gc.playerAgent.tr.position) < 20f);
+								vector8 = vector9;
 							}
 							else
 							{
-								vector7 = this.gc.tileInfo.FindLocationNearLocation(vector6, null, 0.32f, 1.28f, true, true);
+								vector9 = this.gc.tileInfo.FindLocationNearLocation(vector8, null, 0.32f, 1.28f, true, true);
 							}
-							string text3 = "Assassin";
-							Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector7, null, text3);
+							string text4 = "Assassin";
+							Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector9, null, text4);
 							agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 							agent3.gang = Agent.gangCount;
 							agent3.alwaysRun = true;
@@ -1621,19 +1716,19 @@ public class LoadLevel : MonoBehaviour
 							list.Add(agent3);
 							if (list.Count > 1)
 							{
-								for (int num12 = 0; num12 < list.Count; num12++)
+								for (int num19 = 0; num19 < list.Count; num19++)
 								{
-									if (list[num12] != agent3)
+									if (list[num19] != agent3)
 									{
-										agent3.relationships.SetRelInitial(list[num12], "Aligned");
-										list[num12].relationships.SetRelInitial(agent3, "Aligned");
+										agent3.relationships.SetRelInitial(list[num19], "Aligned");
+										list[num19].relationships.SetRelInitial(agent3, "Aligned");
 									}
 								}
 							}
-							agent3.relationships.SetRel(this.gc.agentList[n], "Hateful");
-							agent3.relationships.SetRelHate(this.gc.agentList[n], 5);
-							this.gc.agentList[n].relationships.SetRel(agent3, "Hateful");
-							this.gc.agentList[n].relationships.SetRelHate(agent3, 5);
+							agent3.relationships.SetRel(this.gc.agentList[num15], "Hateful");
+							agent3.relationships.SetRelHate(this.gc.agentList[num15], 5);
+							this.gc.agentList[num15].relationships.SetRel(agent3, "Hateful");
+							this.gc.agentList[num15].relationships.SetRelHate(agent3, 5);
 						}
 					}
 				}
@@ -2050,15 +2145,15 @@ public class LoadLevel : MonoBehaviour
 				break;
 			case 1:
 				RenderSettings.ambientLight = new Color32(byte.MaxValue, 240, 250, byte.MaxValue);
-				if (this.gc.sessionDataBig.curLevel == 4)
+				if (this.gc.sessionDataBig.curLevel == 4 || (this.gc.debugMode && this.gc.sessionDataBig.curLevel == 0))
 				{
 					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(66, 50, 59, byte.MaxValue);
 				}
-				else if (this.gc.sessionDataBig.curLevel == 5)
+				else if (this.gc.sessionDataBig.curLevel == 5 || (this.gc.debugMode && this.gc.sessionDataBig.curLevel == 1))
 				{
 					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(82, 42, 105, byte.MaxValue);
 				}
-				else if (this.gc.sessionDataBig.curLevel == 6)
+				else if (this.gc.sessionDataBig.curLevel == 6 || (this.gc.debugMode && this.gc.sessionDataBig.curLevel == 2))
 				{
 					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(83, 45, 67, byte.MaxValue);
 				}

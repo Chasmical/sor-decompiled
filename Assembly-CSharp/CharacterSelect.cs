@@ -798,9 +798,16 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
 				this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
 			}
-			if (this.dummyAgent.inventory.defaultArmorHead != null && flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
+			if (this.dummyAgent.inventory.defaultArmorHead != null)
 			{
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, n] + "S_U");
+				if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+				}
+				else if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, n] + "S_U");
+				}
 			}
 		}
 		else if (!this.setSlotAgent[n] && n != 48)
@@ -923,7 +930,11 @@ public class CharacterSelect : MonoBehaviour
 					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
 					this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
 				}
-				if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
+				if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+				}
+				else if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 				{
 					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S_U");
 				}
@@ -1113,9 +1124,16 @@ public class CharacterSelect : MonoBehaviour
 				gameObject2.transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(gameObject2.transform.FindChild("Body").transform);
 				gameObject2.transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(gameObject2.transform.FindChild("Head").transform);
 			}
-			if (this.dummyAgent.inventory.defaultArmorHead != null && flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
+			if (this.dummyAgent.inventory.defaultArmorHead != null)
 			{
-				gameObject2.transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, num] + "S_U");
+				if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+				}
+				else if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
+				{
+					gameObject2.transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, num] + "S_U");
+				}
 			}
 			this.dummyAgent.agentHitboxScript.canHaveFacialHair = false;
 			this.dummyAgent.inventory.DestroyAllItems();
@@ -1297,10 +1315,17 @@ public class CharacterSelect : MonoBehaviour
 			gameObject.transform.FindChild("Head").transform.FindChild("Hair").gameObject.SetActive(true);
 			foreach (RandomElement randomElement in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
 			{
-				if (this.dummyAgent.inventory.defaultArmorHead != null && randomElement.rName == this.hairType[curPlayer.isPlayer - 1, num] && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
+				if (this.dummyAgent.inventory.defaultArmorHead != null)
 				{
-					gameObject.transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text4 + "S_U");
-					break;
+					if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
+					{
+						gameObject.transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+					}
+					else if (randomElement.rName == this.hairType[curPlayer.isPlayer - 1, num] && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
+					{
+						gameObject.transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text4 + "S_U");
+						break;
+					}
 				}
 			}
 			this.SetupSlotAgent(48, this.slotAgentTypes[num], curPlayer);

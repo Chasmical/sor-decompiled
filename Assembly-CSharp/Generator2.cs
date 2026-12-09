@@ -1,0 +1,247 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Generator2 : ObjectReal
+{
+	private bool mustSpawnExplosionOnClients;
+
+	private PlayfieldObject savedDamagerObject;
+
+	private float animationCountdown;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		base.NetworkdamageThreshold = 50;
+		this.noDestroySound = true;
+		this.customShadow = true;
+		base.NetworkfireProof = true;
+		this.electronic = true;
+		this.dontDestroyImmediateOnClient = true;
+		this.animates = true;
+		if (this.gc.levelType == "HomeBase")
+		{
+			base.Networkinteractable = false;
+		}
+		this.aimAtObject = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y + 0.36f, this.tr.position.z);
+		base.SpawnParticleEffect("SmokePuffs", vector);
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		if (this.timer > 0f || this.startedFlashing)
+		{
+			base.StopInteraction();
+		}
+		else
+		{
+			base.ShowObjectButtons();
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		this.timeCountdownClock = (int)this.timer;
+		base.InvokeRepeating("Countdown", 0.01f, 1f);
+		base.Networkinteractable = false;
+		this.savedDamagerObject = damagerObject;
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.interactingAgent.inventory.HasItem("Wrench"))
+		{
+			if (!this.startedFlashing)
+			{
+				this.buttons.Add("UseWrenchToDetonate");
+			}
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("CantOperateGenerator");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "UseWrenchToDetonate")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "UseWrenchToDetonate")
+			{
+				this.UseWrenchToDetonate();
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public override void FinishedOperating()
+	{
+		string invItemName = this.operatingItem.invItemName;
+		if (invItemName != null)
+		{
+			if (invItemName == "Wrench")
+			{
+				this.UseWrenchToDetonate();
+				base.StopInteraction();
+			}
+		}
+	}
+
+	public void UseWrenchToDetonate()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.timer = 10f;
+			this.MakeNonFunctional(this.interactingAgent);
+			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
+			this.interactingAgent.skillPoints.AddPoints("TamperGeneratorPoints");
+			this.gc.playerAgent.checkUseWithItemsAgain = true;
+		}
+		else
+		{
+			base.Networkfunctional = false;
+			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDetonate");
+		}
+	}
+
+	public void Countdown()
+	{
+		string text = this.timeCountdownClock + string.Empty;
+		if (this.timeCountdownClock > 0 && !this.destroyed && !this.destroying)
+		{
+			this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
+		}
+		this.timeCountdownClock--;
+		if (this.timeCountdownClock == 0 || this.destroyed)
+		{
+			base.CancelInvoke();
+		}
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= 30f && !this.startedFlashing && this.interactable)
+		{
+			this.AboutToExplode(damagerObject);
+		}
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+		}
+	}
+
+	public override void DestroyMe3()
+	{
+		if (this.gc.serverPlayer)
+		{
+			if (this.savedDamagerObject != null && this.savedDamagerObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)this.savedDamagerObject;
+				if (agent.isPlayer > 0 && !agent.localPlayer)
+				{
+					this.mustSpawnExplosionOnClients = true;
+				}
+			}
+			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Huge", false, -1, false, true);
+		}
+	}
+
+	public override bool playerHasUsableItem(InvItem myItem)
+	{
+		return myItem.invItemName == "Wrench" && this.timer == 0f && !this.startedFlashing;
+	}
+
+	public void AboutToExplode(PlayfieldObject damagerObject)
+	{
+		base.Networkinteractable = false;
+		base.PlayObjectSpriteEffect("FlashingRepeatedly");
+		if (this.lastHitByAgent != null)
+		{
+			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.lastHitByAgent);
+			this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
+		}
+		ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
+		component.main.duration = 0.2f;
+		base.PlayAnim("MachineGoingToExplode", this.gc.playerAgent);
+		this.animator.speed = 1.5f;
+		base.RemoveObjectAgent();
+		base.NetworkcantMakeFollowersAttack = true;
+		this.timer = 7f;
+		this.MakeNonFunctional(damagerObject);
+	}
+
+	public void AnimationSequence()
+	{
+		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow)
+		{
+			this.animationCountdown -= Time.deltaTime;
+			if (this.animationCountdown <= 0f)
+			{
+				if (this.spr.CurrentSprite.name == "Generator2")
+				{
+					base.ChangeSprite("Generator2B");
+				}
+				else
+				{
+					base.ChangeSprite("Generator2");
+				}
+				this.animationCountdown = 0.5f;
+			}
+		}
+	}
+
+	private void Update()
+	{
+		this.AnimationSequence();
+		if (this.timer > 0f)
+		{
+			this.timer -= Time.deltaTime;
+			if (this.timer <= 0f)
+			{
+				this.DestroyMe(this.savedDamagerObject);
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		bool flag2;
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+	}
+}

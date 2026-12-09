@@ -106,9 +106,13 @@ public class Consts
 
 	public const int damageAmtSmall = 5;
 
+	public const int damageAmtSmallMed = 10;
+
 	public const int damageAmtMed = 15;
 
 	public const int damageAmtLarge = 30;
+
+	public const int damageAmtLarger = 50;
 
 	public const float zWorldSpaceButtons = -9f;
 
@@ -135,6 +139,10 @@ public class Consts
 	public const float zFloorTiles2 = -0.001f;
 
 	public const float zFloorTiles3 = -0.003f;
+
+	public const float zFloorTiles4 = -0.005f;
+
+	public const float zFloorTilesLiquid = -0.007f;
 
 	public const float flashLengthAgent = 0.075f;
 

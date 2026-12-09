@@ -13,6 +13,8 @@ public class Hole : PlayfieldObject
 
 	public BoxCollider2D noWalkZone;
 
+	public bool holeJustOpened;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -56,6 +58,26 @@ public class Hole : PlayfieldObject
 					{
 						return;
 					}
+				}
+				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !this.holeJustOpened)
+				{
+					if (component.tr.position.y > this.tr.position.y + (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
+					{
+						component.tr.position = new Vector3(component.tr.position.x, component.previousPositionTick.y, component.tr.position.z);
+					}
+					if (component.tr.position.y < this.tr.position.y - (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
+					{
+						component.tr.position = new Vector3(component.tr.position.x, component.previousPositionTick.y, component.tr.position.z);
+					}
+					if (component.tr.position.x > this.tr.position.x + (base.GetComponent<BoxCollider2D>().size.x / 2f - 0.16f))
+					{
+						component.tr.position = new Vector3(component.previousPositionTick.x, component.tr.position.y, component.tr.position.z);
+					}
+					if (component.tr.position.x < this.tr.position.x - (base.GetComponent<BoxCollider2D>().size.x / 2f - 0.16f))
+					{
+						component.tr.position = new Vector3(component.previousPositionTick.x, component.tr.position.y, component.tr.position.z);
+					}
+					return;
 				}
 				component.overHole = true;
 				if (component.rb.velocity.magnitude < 8f && !component.ghost && !component.fellInHole)
@@ -190,14 +212,25 @@ public class Hole : PlayfieldObject
 		}
 	}
 
+	public IEnumerator HoleJustOpened()
+	{
+		this.holeJustOpened = true;
+		yield return new WaitForSeconds(0.1f);
+		this.holeJustOpened = false;
+		yield break;
+	}
+
 	public IEnumerator AgentFell(Agent myAgent)
 	{
 		yield return new WaitForSeconds(1.5f);
 		this.agentsInHole--;
 		if (myAgent.isPlayer > 0)
 		{
-			myAgent.deathMethod = "FellInHole";
-			myAgent.deathKiller = "Self";
+			if (myAgent.health > 0f)
+			{
+				myAgent.deathMethod = "FellInHole";
+				myAgent.deathKiller = "Self";
+			}
 			if (this.gc.challenges.Contains("LowHealth"))
 			{
 				myAgent.statusEffects.ChangeHealth(-15f);
@@ -247,8 +280,11 @@ public class Hole : PlayfieldObject
 		}
 		else
 		{
-			myAgent.deathMethod = "FellInHole";
-			myAgent.deathKiller = "Self";
+			if (myAgent.health > 0f)
+			{
+				myAgent.deathMethod = "FellInHole";
+				myAgent.deathKiller = "Self";
+			}
 			myAgent.justHitByAgent2 = myAgent.lastHitByAgent;
 			myAgent.statusEffects.ChangeHealth(-200f);
 			myAgent.fakeDead = false;

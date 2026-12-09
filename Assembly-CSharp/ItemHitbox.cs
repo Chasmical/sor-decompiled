@@ -142,11 +142,11 @@ public class ItemHitbox : MonoBehaviour
 	public void SetRandomWreckage()
 	{
 		string text = string.Empty;
-		if (this.item.gc.sessionDataBig.curLevel >= 1 && this.item.gc.sessionDataBig.curLevel <= 3)
+		if (this.item.gc.levelTheme == 0)
 		{
 			text = string.Empty;
 		}
-		else if (this.item.gc.sessionDataBig.curLevel >= 4 && this.item.gc.sessionDataBig.curLevel <= 6)
+		else if (this.item.gc.levelTheme == 1)
 		{
 			text = "Industrial";
 		}

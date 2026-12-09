@@ -208,7 +208,7 @@ public class Generator : ObjectReal
 			{
 				if (this.spr.CurrentSprite.name == "Generator")
 				{
-					base.ChangeSprite("Generator2");
+					base.ChangeSprite("GeneratorB");
 				}
 				else
 				{

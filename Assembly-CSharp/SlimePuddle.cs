@@ -1,0 +1,107 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class SlimePuddle : ObjectReal
+{
+	[SyncVar]
+	public int state;
+
+	public Fire myFire;
+
+	public Coroutine fireCycleCoroutine;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.OnFloor = true;
+		base.Networkinteractable = false;
+		this.bulletsCanPass = true;
+		this.meleeCanPass = true;
+		base.NetworkdamageAccumulates = false;
+		this.noInterest = true;
+		base.NetworknoLight = true;
+		base.NetworkfireProof = true;
+		base.NetworkdamageAccumulates = false;
+		this.noShadow = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (this.gc.serverPlayer)
+		{
+		}
+	}
+
+	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollide(collidingObject, isTrigger);
+		if (collidingObject.playfieldObjectType == "Agent")
+		{
+			Agent agent = (Agent)collidingObject;
+			if (!agent.statusEffects.hasStatusEffect("Poisoned"))
+			{
+				agent.statusEffects.AddStatusEffect("Poisoned");
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public int Networkstate
+	{
+		get
+		{
+			return this.state;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.state, 1048576U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.state);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.state);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.state = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.state = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

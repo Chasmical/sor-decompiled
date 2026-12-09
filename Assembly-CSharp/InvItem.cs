@@ -111,6 +111,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool cantShowHair;
 
+	public bool cantShowHairAtAll;
+
 	public bool destroyAtLevelEnd;
 
 	public bool specialMeleeTexture;
@@ -130,6 +132,10 @@ public class InvItem : IComparable<InvItem>
 	public bool weaponToBeLoaded;
 
 	public bool reactOnTouch;
+
+	public bool noShadow;
+
+	public bool canCatchFire;
 
 	public int treasureVal;
 
@@ -274,6 +280,13 @@ public class InvItem : IComparable<InvItem>
 			break;
 		case "TwitchMystery":
 			this.LoadItemSprite("TwitchMystery");
+			break;
+		case "FactoryObject":
+			this.LoadItemSprite(this.gc.Choose<string>("Giblet1", "Giblet2", new string[] { "Giblet3", "Giblet4", "Giblet5" }));
+			this.itemType = "NonItem";
+			this.noShadow = true;
+			this.canCatchFire = true;
+			this.throwDamage = 0;
 			break;
 		case "BaconCheeseburger":
 			this.LoadItemSprite("BaconCheeseburger");
@@ -701,14 +714,14 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Supplies");
 			this.isArmorHead = true;
 			this.behindHair = false;
-			this.cantShowHair = true;
+			this.cantShowHairAtAll = true;
 			this.hierarchy = 7f;
 			this.itemValue = 70;
 			this.initCount = 100;
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
-			this.armorDepletionType = "Gas";
+			this.doSpill = false;
 			if (!notNew)
 			{
 				this.contents.Add("ResistGas");
@@ -1112,12 +1125,13 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Drugs");
 			this.Categories.Add("Supplies");
-			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Usable");
 			this.hierarchy = 0f;
 			this.itemValue = 10;
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 3;
+			this.goesInToolbar = true;
 			break;
 		case "Crowbar":
 			this.LoadItemSprite("Crowbar");
@@ -1279,17 +1293,6 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.goesInToolbar = true;
-			break;
-		case "GasCan":
-			this.LoadItemSprite("GasCan");
-			this.itemType = "Tool";
-			this.Categories.Add("Supplies");
-			this.hierarchy = 0f;
-			this.itemValue = 5;
-			this.initCount = 60;
-			this.stackable = true;
-			this.throwDamage = 0;
-			this.shadowOffset = 1;
 			break;
 		case "GrapplingHook":
 			this.LoadItemSprite("GrapplingHook");
@@ -1987,6 +1990,20 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 2;
 			this.gunKnockback = 15;
 			break;
+		case "OilContainer":
+			this.LoadItemSprite("OilContainer");
+			this.itemType = "WeaponProjectile";
+			this.Categories.Add("Weapons");
+			this.isWeapon = true;
+			this.rapidFire = true;
+			this.hierarchy = 50f;
+			this.itemValue = 100;
+			this.initCount = 50;
+			this.stackable = true;
+			this.dontAutomaticallySelect = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 1;
+			break;
 		case "Pistol":
 			this.LoadItemSprite("Pistol");
 			this.itemType = "WeaponProjectile";
@@ -2020,7 +2037,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
-			this.hierarchy = 23f;
+			this.hierarchy = 100f;
 			this.itemValue = 120;
 			this.initCount = 10000;
 			this.initCountAI = 10000;

@@ -668,6 +668,8 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("ParalyzerTrap");
 		unlock5 = new Unlock("DoorDetonator", "Item", true, 0, num7);
 		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("OilContainer", "Item", false, num4, num9);
+		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("TimeBomb", "Item", false, num4, num9);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("DoorDetonator");
@@ -682,6 +684,8 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("MeleeDurabilityDoubler", "Item", false, num2, num7);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("HardHat", "Item", true, 0, num6);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("GasMask", "Item", false, num3, num8);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("BulletproofVest", "Item", false, num4, num9);
 		unlock6 = this.AddUnlock(unlock5);

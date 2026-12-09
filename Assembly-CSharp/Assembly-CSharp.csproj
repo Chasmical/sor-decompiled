@@ -140,6 +140,7 @@
     <Compile Include="ConnectionType.cs" />
     <Compile Include="Consts.cs" />
     <Compile Include="ControllerScheme.cs" />
+    <Compile Include="ConveyorBelt.cs" />
     <Compile Include="CornerCombatHelper.cs" />
     <Compile Include="CoroutineUtil.cs" />
     <Compile Include="Counter.cs" />
@@ -173,6 +174,8 @@
     <Compile Include="FanMoving.cs" />
     <Compile Include="FeedbackForm.cs" />
     <Compile Include="Fire.cs" />
+    <Compile Include="FireballSpitter.cs" />
+    <Compile Include="FireHydrant.cs" />
     <Compile Include="FireSpewer.cs" />
     <Compile Include="FlameGrate.cs" />
     <Compile Include="FlamingBarrel.cs" />
@@ -192,6 +195,7 @@
     <Compile Include="Gas.cs" />
     <Compile Include="GasVent.cs" />
     <Compile Include="Generator.cs" />
+    <Compile Include="Generator2.cs" />
     <Compile Include="GetNextTargetDelegate.cs" />
     <Compile Include="Goal.cs" />
     <Compile Include="GoalBattle.cs" />
@@ -342,6 +346,7 @@
     <Compile Include="MenuController.cs" />
     <Compile Include="MenuGUI.cs" />
     <Compile Include="Mine.cs" />
+    <Compile Include="MineCart.cs" />
     <Compile Include="Minimap.cs" />
     <Compile Include="MoneySlot.cs" />
     <Compile Include="MouseCursorSet.cs" />
@@ -366,6 +371,7 @@
     <Compile Include="NonClickableGUI.cs" />
     <Compile Include="NuggetSlot.cs" />
     <Compile Include="ObjectButton.cs" />
+    <Compile Include="ObjectColliderChild.cs" />
     <Compile Include="ObjectInfo.cs" />
     <Compile Include="ObjectMult.cs" />
     <Compile Include="ObjectMultExtra.cs" />
@@ -496,6 +502,7 @@
     <Compile Include="PatrolPointInterest.cs" />
     <Compile Include="PauseFreeCamera.cs" />
     <Compile Include="PawnShopMachine.cs" />
+    <Compile Include="Pipe.cs" />
     <Compile Include="Plant.cs" />
     <Compile Include="PlayerControl.cs" />
     <Compile Include="PlayerIndicator.cs" />
@@ -583,6 +590,7 @@
     <Compile Include="SaveGame.cs" />
     <Compile Include="SaveGameData.cs" />
     <Compile Include="SaveLoad.cs" />
+    <Compile Include="SawBlade.cs" />
     <Compile Include="Scenario.cs" />
     <Compile Include="ScrollingMenu.cs" />
     <Compile Include="SecurityCam.cs" />
@@ -599,6 +607,8 @@
     <Compile Include="SkillBar.cs" />
     <Compile Include="SkillBarDynamicText.cs" />
     <Compile Include="SkillPoints.cs" />
+    <Compile Include="SlimeBarrel.cs" />
+    <Compile Include="SlimePuddle.cs" />
     <Compile Include="SlotMachine.cs" />
     <Compile Include="SoundHelper.cs" />
     <Compile Include="Spawner.cs" />
@@ -758,6 +768,7 @@
     <Compile Include="Transmogrifier.cs" />
     <Compile Include="TrapDoor.cs" />
     <Compile Include="TrashCan.cs" />
+    <Compile Include="Tube.cs" />
     <Compile Include="Turret.cs" />
     <Compile Include="Tutorial.cs" />
     <Compile Include="TwitchChatClient.cs" />

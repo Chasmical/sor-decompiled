@@ -26,7 +26,13 @@ public class TileInfo : MonoBehaviour
 
 	public tk2dTileMap tilemapFloors4;
 
+	public tk2dTileMap tilemapLiquid;
+
 	public tk2dTileMap tilemapShadows;
+
+	public tk2dTileMap tilemapOutsideW;
+
+	public tk2dTileMap tilemapOutsideE;
 
 	public tk2dTileMap tilemapOverlays;
 
@@ -46,11 +52,19 @@ public class TileInfo : MonoBehaviour
 
 	public List<Vector2> destroyedWalls = new List<Vector2>();
 
+	public List<Vector2> oilTiles = new List<Vector2>();
+
+	public List<Vector2> waterTiles = new List<Vector2>();
+
 	public List<Vector2> doorPositions = new List<Vector2>();
 
 	public List<Vector2> windowPositionsNS = new List<Vector2>();
 
 	public List<Vector2> windowPositionsEW = new List<Vector2>();
+
+	private List<TileData> conveyorBeltList = new List<TileData>();
+
+	private int conveyorBeltPosition;
 
 	private bool justSetWallTop;
 
@@ -84,7 +98,10 @@ public class TileInfo : MonoBehaviour
 		this.tilemapFloors2 = GameObject.Find("TileMapFloors2").GetComponent<tk2dTileMap>();
 		this.tilemapFloors3 = GameObject.Find("TileMapFloors3").GetComponent<tk2dTileMap>();
 		this.tilemapFloors4 = GameObject.Find("TileMapFloors4").GetComponent<tk2dTileMap>();
+		this.tilemapLiquid = GameObject.Find("TileMapLiquid").GetComponent<tk2dTileMap>();
 		this.tilemapShadows = GameObject.Find("TileMapShadows").GetComponent<tk2dTileMap>();
+		this.tilemapOutsideW = GameObject.Find("TileMapOutsideW").GetComponent<tk2dTileMap>();
+		this.tilemapOutsideE = GameObject.Find("TileMapOutsideE").GetComponent<tk2dTileMap>();
 		this.tilemapOverlays = GameObject.Find("TileMapOverlays").GetComponent<tk2dTileMap>();
 		this.tileLogic = this.gc.GetComponent<TileLogic>();
 		this.hitsAlloc = new Collider2D[100];
@@ -93,6 +110,7 @@ public class TileInfo : MonoBehaviour
 
 	private void Start()
 	{
+		base.StartCoroutine(this.StartConveyorBelts());
 	}
 
 	public void SetupWallTiles()
@@ -177,7 +195,7 @@ public class TileInfo : MonoBehaviour
 		{
 			return (type == "SameType" && this.tilemapFloors3.GetTile(x, y, 0) != -1 && this.tileArray[x, y].floorMaterial3 == this.tileArray[this.origX, this.origY].floorMaterial3) || (!(type == "SameType") && this.tilemapFloors3.GetTile(x, y, 0) != -1);
 		}
-		return layerNum == 4 && ((type == "SameType" && this.tilemapFloors4.GetTile(x, y, 0) != -1 && this.tileArray[x, y].floorMaterial4 == this.tileArray[this.origX, this.origY].floorMaterial4) || (!(type == "SameType") && this.tilemapFloors4.GetTile(x, y, 0) != -1));
+		return layerNum == 4 && ((type == "SameType" && this.tilemapFloors4.GetTile(x, y, 0) != -1 && this.tileArray[x, y].floorMaterial4 == this.tileArray[this.origX, this.origY].floorMaterial4 && this.tileArray[x, y].direction == this.tileArray[this.origX, this.origY].direction) || (!(type == "SameType") && this.tilemapFloors4.GetTile(x, y, 0) != -1));
 	}
 
 	public void setWall(int x, int y, int tileNum)
@@ -217,6 +235,17 @@ public class TileInfo : MonoBehaviour
 					this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset);
 				}
 			}
+			else if (this.tileArray[x, y].conveyorBelt)
+			{
+				if (tileNum == 2)
+				{
+					this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset + int.Parse(this.gc.rnd.RandomSelect("HoleTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset);
+				}
+			}
 			else if (tileNum == 1)
 			{
 				this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
@@ -229,7 +258,29 @@ public class TileInfo : MonoBehaviour
 		}
 		if (layerNum == 3)
 		{
-			if (tileNum == 1)
+			if (this.tileArray[x, y].hole)
+			{
+				if (tileNum == 2)
+				{
+					this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3 + int.Parse(this.gc.rnd.RandomSelect("HoleTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3);
+				}
+			}
+			else if (this.tileArray[x, y].conveyorBelt)
+			{
+				if (tileNum == 2)
+				{
+					this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3 + int.Parse(this.gc.rnd.RandomSelect("HoleTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3);
+				}
+			}
+			else if (tileNum == 1)
 			{
 				this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3 + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
 			}
@@ -241,7 +292,29 @@ public class TileInfo : MonoBehaviour
 		}
 		if (layerNum == 4)
 		{
-			if (tileNum == 1)
+			if (this.tileArray[x, y].hole)
+			{
+				if (tileNum == 2)
+				{
+					this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4 + int.Parse(this.gc.rnd.RandomSelect("HoleTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4);
+				}
+			}
+			else if (this.tileArray[x, y].conveyorBelt)
+			{
+				if (tileNum == 2)
+				{
+					this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4 + int.Parse(this.gc.rnd.RandomSelect("HoleTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4);
+				}
+			}
+			else if (tileNum == 1)
 			{
 				this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4 + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
 			}
@@ -250,6 +323,76 @@ public class TileInfo : MonoBehaviour
 				this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4);
 			}
 			this.tileArray[x, y].floorTileBeforeOffset4 = tileNum;
+		}
+	}
+
+	private IEnumerator StartConveyorBelts()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		for (int i = 0; i < this.loadLevel.levelSizeAxis * 16; i++)
+		{
+			for (int j = 0; j < this.loadLevel.levelSizeAxis * 16; j++)
+			{
+				if (this.tileArray[i, j].conveyorBelt)
+				{
+					TileData tileData = this.tileArray[i, j];
+					tileData.posX = i;
+					tileData.posY = j;
+					this.conveyorBeltList.Add(tileData);
+				}
+			}
+		}
+		if (this.conveyorBeltList.Count > 0)
+		{
+			base.InvokeRepeating("SetConveyorBelt", 0.01f, 0.05f);
+		}
+		yield break;
+	}
+
+	public void SetConveyorBelt()
+	{
+		for (int i = 0; i < this.conveyorBeltList.Count; i++)
+		{
+			int posX = this.conveyorBeltList[i].posX;
+			int posY = this.conveyorBeltList[i].posY;
+			string direction = this.conveyorBeltList[i].direction;
+			if (direction != null)
+			{
+				if (!(direction == "N"))
+				{
+					if (!(direction == "S"))
+					{
+						if (!(direction == "E"))
+						{
+							if (direction == "W")
+							{
+								this.tilemapFloors3.SetTile(posX, posY, 0, 616 + this.conveyorBeltPosition);
+							}
+						}
+						else
+						{
+							this.tilemapFloors3.SetTile(posX, posY, 0, 623 - this.conveyorBeltPosition);
+						}
+					}
+					else
+					{
+						this.tilemapFloors3.SetTile(posX, posY, 0, 615 - this.conveyorBeltPosition);
+					}
+				}
+				else
+				{
+					this.tilemapFloors3.SetTile(posX, posY, 0, 608 + this.conveyorBeltPosition);
+				}
+			}
+		}
+		this.tilemapFloors3.Build();
+		this.conveyorBeltPosition++;
+		if (this.conveyorBeltPosition >= 8)
+		{
+			this.conveyorBeltPosition = 0;
 		}
 	}
 
@@ -1229,11 +1372,11 @@ public class TileInfo : MonoBehaviour
 	{
 		yield return new WaitForSeconds(0.1f);
 		string levelType = string.Empty;
-		if (this.gc.sessionDataBig.curLevel >= 1 && this.gc.sessionDataBig.curLevel <= 3)
+		if (this.gc.levelTheme == 0)
 		{
 			levelType = string.Empty;
 		}
-		else if (this.gc.sessionDataBig.curLevel >= 4 && this.gc.sessionDataBig.curLevel <= 6)
+		else if (this.gc.levelTheme == 1)
 		{
 			levelType = "Industrial";
 		}
@@ -1603,7 +1746,7 @@ public class TileInfo : MonoBehaviour
 			Collider2D collider2D = this.hitsAlloc[i];
 			if (myTag == "Anything")
 			{
-				if (collider2D.CompareTag("Wall") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Danger") || collider2D.CompareTag("Hole"))
+				if (collider2D.CompareTag("Wall") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Danger") || collider2D.CompareTag("Hole") || collider2D.CompareTag("ConveyorBelt"))
 				{
 					return collider2D.gameObject;
 				}
@@ -1787,7 +1930,7 @@ public class TileInfo : MonoBehaviour
 	{
 		TileData tileData = this.GetTileData(myPos);
 		bool flag = true;
-		if (this.IsOverlapping(myPos, "ObjectReal") || this.IsOverlapping(myPos, "ObjectRealSprite") || this.IsOverlapping(myPos, "Wall") || this.IsOverlapping(myPos, "Danger") || this.IsOverlapping(myPos, "Hole"))
+		if (this.IsOverlapping(myPos, "ObjectReal") || this.IsOverlapping(myPos, "ObjectRealSprite") || this.IsOverlapping(myPos, "Wall") || this.IsOverlapping(myPos, "Danger") || this.IsOverlapping(myPos, "Hole") || this.IsOverlapping(myPos, "ConveyorBelt"))
 		{
 			flag = false;
 		}
@@ -1812,6 +1955,14 @@ public class TileInfo : MonoBehaviour
 			flag = false;
 		}
 		else if (tileData.hole)
+		{
+			flag = false;
+		}
+		else if (tileData.conveyorBelt)
+		{
+			flag = false;
+		}
+		else if (tileData.dangerousToWalk)
 		{
 			flag = false;
 		}
@@ -1902,7 +2053,7 @@ public class TileInfo : MonoBehaviour
 			if (flag2)
 			{
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt"))
 			{
 				flag = true;
 			}
@@ -1927,6 +2078,14 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
 			{
 				flag = true;
 			}
@@ -1963,11 +2122,11 @@ public class TileInfo : MonoBehaviour
 			if (flag2)
 			{
 			}
-			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius)))
+			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius)))
 			{
 				flag = true;
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt"))
 			{
 				flag = true;
 			}
@@ -1984,6 +2143,14 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
 			{
 				flag = true;
 			}
@@ -2012,7 +2179,7 @@ public class TileInfo : MonoBehaviour
 			bool flag = false;
 			Vector2 vector = new Vector2(pos.x + num, pos.y + num2);
 			TileData tileData = this.GetTileData(vector);
-			if ((this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole")) && accountForObstacles)
+			if ((this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt")) && accountForObstacles)
 			{
 				flag = true;
 			}
@@ -2021,6 +2188,14 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
 			{
 				flag = true;
 			}
@@ -2035,7 +2210,7 @@ public class TileInfo : MonoBehaviour
 					flag = true;
 				}
 			}
-			else if (!accountForObstacles && (this.GetWallMaterial(vector.x, vector.y) == "Border" || this.IsOverlapping(vector, "Hole")))
+			else if (!accountForObstacles && (this.GetWallMaterial(vector.x, vector.y) == "Border" || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt")))
 			{
 				flag = true;
 			}
@@ -2078,7 +2253,7 @@ public class TileInfo : MonoBehaviour
 			Vector2 vector2 = new Vector2(searcher.agentHelperTr.position.x, searcher.agentHelperTr.position.y);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector2);
-			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Danger"))
+			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "ConveyorBelt") || this.IsOverlapping(vector2, "Danger"))
 			{
 				flag = true;
 			}
@@ -2103,6 +2278,14 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
 			{
 				flag = true;
 			}
@@ -2156,7 +2339,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag4 = true;
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Danger"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
 			{
 				flag3 = true;
 			}
@@ -2192,6 +2375,14 @@ public class TileInfo : MonoBehaviour
 			{
 				flag3 = true;
 			}
+			else if (tileData.conveyorBelt)
+			{
+				flag3 = true;
+			}
+			else if (tileData.dangerousToWalk)
+			{
+				flag3 = true;
+			}
 			if (flag2 && !this.IsIndoors(vector))
 			{
 				flag3 = true;
@@ -2220,7 +2411,7 @@ public class TileInfo : MonoBehaviour
 			if (!(gameObject != null) || gameObject.GetComponent<Danger>().dangerType == "Minor")
 			{
 			}
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Danger"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
 			{
 				flag = true;
 			}
@@ -2237,6 +2428,14 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
 			{
 				flag = true;
 			}
@@ -2291,7 +2490,7 @@ public class TileInfo : MonoBehaviour
 			}
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector2);
-			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Danger"))
+			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "ConveyorBelt") || this.IsOverlapping(vector2, "Danger"))
 			{
 				flag = true;
 			}
@@ -2320,6 +2519,14 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
 			{
 				flag = true;
 			}
@@ -2354,7 +2561,7 @@ public class TileInfo : MonoBehaviour
 			vector = this.GetFleeLocation(searcher, pursuer.tr.position);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
-			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Danger"))
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "ConveyorBelt") || this.IsOverlapping(vector, "Danger"))
 			{
 				flag = true;
 			}
@@ -2379,6 +2586,14 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
 			{
 				flag = true;
 			}
@@ -2418,6 +2633,408 @@ public class TileInfo : MonoBehaviour
 		{
 			this.wallsDirtied = false;
 		}
+		yield break;
+	}
+
+	public void ExpandLiquid(Vector2 pos, string liquidType, int expandLevel)
+	{
+		if (expandLevel > 4 || !this.gc.serverPlayer)
+		{
+			return;
+		}
+		if (liquidType == "Water" && !this.GetTileData(pos).spillWater)
+		{
+			this.SpillLiquid(new Vector2(pos.x, pos.y), liquidType, true);
+			return;
+		}
+		if (liquidType == "Oil" && !this.GetTileData(pos).spillOil)
+		{
+			this.SpillLiquid(new Vector2(pos.x, pos.y), liquidType, true);
+			return;
+		}
+		int num = global::UnityEngine.Random.Range(0, 4);
+		Vector2 zero = Vector2.zero;
+		if (num == 0)
+		{
+			zero = new Vector2(pos.x + 0.64f, pos.y);
+		}
+		else if (num == 4)
+		{
+			zero = new Vector2(pos.x + 0.64f, pos.y + 0.64f);
+		}
+		else if (num == 1)
+		{
+			zero = new Vector2(pos.x, pos.y + 0.64f);
+		}
+		else if (num == 5)
+		{
+			zero = new Vector2(pos.x - 0.64f, pos.y + 0.64f);
+		}
+		else if (num == 2)
+		{
+			zero = new Vector2(pos.x - 0.64f, pos.y);
+		}
+		else if (num == 6)
+		{
+			zero = new Vector2(pos.x - 0.64f, pos.y - 0.64f);
+		}
+		else if (num == 3)
+		{
+			zero = new Vector2(pos.x, pos.y - 0.64f);
+		}
+		else if (num == 7)
+		{
+			zero = new Vector2(pos.x + 0.64f, pos.y - 0.64f);
+		}
+		if (liquidType == "Water" && !this.GetTileData(zero).spillOil)
+		{
+			this.ExpandLiquid(zero, liquidType, expandLevel + 1);
+		}
+		else if (liquidType == "Oil")
+		{
+			this.ExpandLiquid(zero, liquidType, expandLevel + 1);
+		}
+		else
+		{
+			this.SpillLiquid(zero, liquidType, true);
+		}
+	}
+
+	public void SpillLiquidLarge(Vector2 pos, string liquidType, bool sendToClients, int expandLevel)
+	{
+		int num = global::UnityEngine.Random.Range(2, 4);
+		if (expandLevel > num || !this.gc.serverPlayer)
+		{
+			return;
+		}
+		if (liquidType == "Water" && this.GetTileData(pos).spillWater && expandLevel != 0)
+		{
+			return;
+		}
+		if (liquidType == "Oil" && this.GetTileData(pos).spillOil && expandLevel != 0)
+		{
+			return;
+		}
+		TileData tileData = this.GetTileData(pos);
+		if (tileData.wallMaterial != string.Empty && !tileData.destroyedWall)
+		{
+			return;
+		}
+		this.SpillLiquid(new Vector2(pos.x, pos.y), liquidType, sendToClients);
+		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1);
+	}
+
+	public bool SpillLiquid(Vector2 pos, string liquidType, bool sendToClients)
+	{
+		TileData tileData = this.GetTileData(pos);
+		if (tileData.hole || tileData.conveyorBelt || (tileData.wallMaterial != string.Empty && !tileData.destroyedWall))
+		{
+			return false;
+		}
+		GameObject gameObject = this.IsOverlapping(pos, "ObjectRealSprite");
+		if (gameObject != null)
+		{
+			if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Door")
+			{
+				Door component = gameObject.transform.parent.GetComponent<Door>();
+				if (!component.open && !component.destroyed)
+				{
+					return false;
+				}
+			}
+			else if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Window" && !gameObject.transform.parent.GetComponent<Window>().hitWindowOnce)
+			{
+				return false;
+			}
+		}
+		if (liquidType == "Water")
+		{
+			if (tileData.spillWater || tileData.spillOil)
+			{
+				return false;
+			}
+			tileData.spillWater = true;
+			this.waterTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
+			if (this.gc.multiplayerMode && sendToClients)
+			{
+				this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
+			}
+		}
+		else if (liquidType == "Oil")
+		{
+			if (tileData.spillOil)
+			{
+				return false;
+			}
+			if (tileData.spillWater)
+			{
+				tileData.spillWater = false;
+			}
+			tileData.spillOil = true;
+			this.oilTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
+			if (this.gc.multiplayerMode && sendToClients)
+			{
+				this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
+			}
+		}
+		this.UpdateLiquid(pos, liquidType);
+		this.UpdateLiquid(new Vector3(pos.x, pos.y + 0.64f, 0f), liquidType);
+		this.UpdateLiquid(new Vector3(pos.x, pos.y - 0.64f, 0f), liquidType);
+		this.UpdateLiquid(new Vector3(pos.x + 0.64f, pos.y, 0f), liquidType);
+		this.UpdateLiquid(new Vector3(pos.x - 0.64f, pos.y, 0f), liquidType);
+		this.tilemapLiquid.Build();
+		return true;
+	}
+
+	public void CleanUpLiquid(Vector2 pos, string liquidType)
+	{
+		TileData tileData = this.GetTileData(pos);
+		if (liquidType == "Water")
+		{
+			tileData.spillWater = false;
+			this.waterTiles.Remove(new Vector2((float)tileData.posX, (float)tileData.posY));
+		}
+		else if (liquidType == "Oil")
+		{
+			tileData.spillOil = false;
+			tileData.groundFire = false;
+			this.oilTiles.Remove(new Vector2((float)tileData.posX, (float)tileData.posY));
+		}
+		this.UpdateLiquid(pos, "None");
+		Vector3 vector = new Vector3(pos.x, pos.y + 0.64f, 0f);
+		TileData tileData2 = this.GetTileData(vector);
+		if (this.GetTileData(vector).spillWater)
+		{
+			this.UpdateLiquid(vector, "Water");
+		}
+		else if (this.GetTileData(vector).spillOil)
+		{
+			this.UpdateLiquid(vector, "Oil");
+		}
+		Vector3 vector2 = new Vector3(pos.x, pos.y - 0.64f, 0f);
+		TileData tileData3 = this.GetTileData(vector2);
+		if (this.GetTileData(vector2).spillWater)
+		{
+			this.UpdateLiquid(vector2, "Water");
+		}
+		else if (this.GetTileData(vector2).spillOil)
+		{
+			this.UpdateLiquid(vector2, "Oil");
+		}
+		Vector3 vector3 = new Vector3(pos.x + 0.64f, pos.y, 0f);
+		TileData tileData4 = this.GetTileData(vector3);
+		if (this.GetTileData(vector3).spillWater)
+		{
+			this.UpdateLiquid(vector3, "Water");
+		}
+		else if (this.GetTileData(vector3).spillOil)
+		{
+			this.UpdateLiquid(vector3, "Oil");
+		}
+		Vector3 vector4 = new Vector3(pos.x - 0.64f, pos.y);
+		TileData tileData5 = this.GetTileData(vector4);
+		if (this.GetTileData(vector4).spillWater)
+		{
+			this.UpdateLiquid(vector4, "Water");
+		}
+		else if (this.GetTileData(vector4).spillOil)
+		{
+			this.UpdateLiquid(vector4, "Oil");
+		}
+		this.tilemapLiquid.Build();
+	}
+
+	public void UpdateLiquid(Vector2 pos, string liquidType)
+	{
+		TileData tileData = this.GetTileData(pos);
+		TileData tileData2 = this.GetTileData(new Vector3(pos.x, pos.y + 0.64f, 0f));
+		TileData tileData3 = this.GetTileData(new Vector3(pos.x, pos.y - 0.64f, 0f));
+		TileData tileData4 = this.GetTileData(new Vector3(pos.x + 0.64f, pos.y, 0f));
+		TileData tileData5 = this.GetTileData(new Vector3(pos.x - 0.64f, pos.y, 0f));
+		if (liquidType == "None")
+		{
+			this.tilemapLiquid.ClearTile(tileData.posX, tileData.posY, 0);
+		}
+		else if ((liquidType == "Water" && tileData.spillWater) || (liquidType == "Oil" && tileData.spillWater))
+		{
+			int num = 576;
+			if (tileData2.spillWater)
+			{
+				num++;
+			}
+			if (tileData5.spillWater)
+			{
+				num += 2;
+			}
+			if (tileData3.spillWater)
+			{
+				num += 4;
+			}
+			if (tileData4.spillWater)
+			{
+				num += 8;
+			}
+			this.tilemapLiquid.SetTile(tileData.posX, tileData.posY, 0, num);
+		}
+		if ((liquidType == "Oil" && tileData.spillOil) || (liquidType == "Water" && tileData.spillOil))
+		{
+			int num2 = 592;
+			if (tileData2.spillOil)
+			{
+				num2++;
+			}
+			if (tileData5.spillOil)
+			{
+				num2 += 2;
+			}
+			if (tileData3.spillOil)
+			{
+				num2 += 4;
+			}
+			if (tileData4.spillOil)
+			{
+				num2 += 8;
+			}
+			this.tilemapLiquid.SetTile(tileData.posX, tileData.posY, 0, num2);
+		}
+	}
+
+	public bool FireSpreadOil(TileData tileData, PlayfieldObject sourceObject)
+	{
+		if (tileData.spillOil && !tileData.groundFire)
+		{
+			tileData.groundFire = true;
+			this.gc.spawnerMain.SpawnFire(sourceObject, new Vector3((float)tileData.posX * 0.64f, (float)tileData.posY * 0.64f, 0f), true);
+			return true;
+		}
+		return false;
+	}
+
+	public void PlaceTracks()
+	{
+		List<int> list = new List<int>();
+		list.Add(79);
+		list.Add(80);
+		list.Add(63);
+		list.Add(64);
+		list.Add(95);
+		list.Add(96);
+		list.Add(47);
+		list.Add(48);
+		list.Add(111);
+		list.Add(112);
+		list.Add(31);
+		list.Add(32);
+		list.Add(127);
+		list.Add(128);
+		list.Add(15);
+		list.Add(16);
+		list.Add(143);
+		list.Add(144);
+		for (int i = 0; i < list.Count; i++)
+		{
+			int num = list[i];
+			int num2 = global::UnityEngine.Random.Range(i, list.Count);
+			list[i] = list[num2];
+			list[num2] = num;
+		}
+		int num3 = 2;
+		for (int j = 0; j < num3; j++)
+		{
+			int num4 = 0;
+			bool flag = true;
+			foreach (int num5 in list)
+			{
+				flag = true;
+				int num6 = 0;
+				for (int k = 0; k < 160; k++)
+				{
+					TileData tileData = this.tileArray[k, num5];
+					if (tileData.wallMaterial != string.Empty && tileData.wallMaterial != "Border")
+					{
+						flag = false;
+						break;
+					}
+					if (tileData.wallMaterial == "Border")
+					{
+						num6++;
+					}
+				}
+				if (num6 >= 158)
+				{
+					flag = false;
+				}
+				if (flag)
+				{
+					num4 = num5;
+					break;
+				}
+			}
+			if (flag)
+			{
+				list.Remove(num4);
+				list.Remove(num4 + 1);
+				list.Remove(num4 - 1);
+				if (this.gc.serverPlayer)
+				{
+					base.StartCoroutine(this.SpawnMineCart(num4));
+				}
+				base.StartCoroutine(this.SetTracksLate(num4));
+				for (int l = 0; l < 160; l++)
+				{
+					int num7 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+					this.tilemapWalls.ClearTile(l, num4, 0);
+					this.tileArray[l, num4].wallMaterialOffset = 0;
+					this.tileArray[l, num4].wallMaterialOffsetTop = 0;
+					this.tileArray[l, num4].wallMaterial = string.Empty;
+					this.tileArray[l, num4].dangerousToWalk = true;
+					this.tileArray[l, num4].tracks = true;
+					this.tilemapOutsideE.SetTile(l, num4, 0, 669);
+					this.tilemapOutsideW.SetTile(l, num4, 0, 669);
+				}
+			}
+		}
+	}
+
+	private IEnumerator SetTracksLate(int verticalNum)
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		for (int i = 0; i < 160; i++)
+		{
+			this.tilemapFloors3.SetTile(i, verticalNum, 0, 669);
+		}
+		yield break;
+	}
+
+	private IEnumerator SpawnMineCart(int verticalNum)
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		string myDir = this.gc.Choose<string>("E", "W", new string[0]);
+		Vector3 startingPos = Vector3.zero;
+		if (myDir == "E")
+		{
+			startingPos = new Vector2(-12.16f, (float)verticalNum * 0.64f);
+		}
+		else if (myDir == "W")
+		{
+			startingPos = new Vector2(114.56f, (float)verticalNum * 0.64f);
+		}
+		ObjectReal myObjectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart");
+		MineCart mineCart = (MineCart)myObjectReal;
+		mineCart.Networkdirection = myDir;
 		yield break;
 	}
 }

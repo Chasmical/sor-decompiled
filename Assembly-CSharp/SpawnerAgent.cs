@@ -25,6 +25,13 @@ public class SpawnerAgent : Spawner
 
 	public override void spawn(string agentName)
 	{
+		TileData tileData = this.gc.tileInfo.GetTileData(base.transform.position);
+		if (tileData.dangerousToWalk || tileData.hole)
+		{
+			this.spawned = true;
+			global::UnityEngine.Object.Destroy(base.gameObject);
+			return;
+		}
 		Chunk chunk = base.transform.parent.GetComponent<Chunk>();
 		if (chunk == null)
 		{
@@ -142,16 +149,16 @@ public class SpawnerAgent : Spawner
 		{
 		case "N":
 			text = "N";
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "S":
 			text = "S";
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "E":
 			text = "E";
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "W":
 			text = "W";
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -168,7 +175,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -185,7 +192,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -202,7 +209,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -219,7 +226,7 @@ public class SpawnerAgent : Spawner
 				text = "S";
 				break;
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		case "NE":
 		{
 			int num5 = global::UnityEngine.Random.Range(0, 2);
@@ -238,7 +245,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		}
 		case "NW":
 		{
@@ -258,7 +265,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		}
 		case "SE":
 		{
@@ -278,7 +285,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		}
 		case "SW":
 		{
@@ -298,7 +305,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		}
 		case "NS":
 		{
@@ -318,7 +325,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		}
 		case "EW":
 		{
@@ -338,7 +345,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "E";
 			}
-			goto IL_0B3A;
+			goto IL_0B80;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -359,7 +366,7 @@ public class SpawnerAgent : Spawner
 			text = "N";
 			break;
 		}
-		IL_0B3A:
+		IL_0B80:
 		if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
 		{
 			if (!(text == "N"))

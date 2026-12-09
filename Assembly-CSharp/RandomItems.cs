@@ -226,6 +226,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "MiniFridge", 3);
 		component.CreateRandomElement(randomList, "Shovel", 3);
 		component.CreateRandomElement(randomList, "FriendPhone", 3);
+		component.CreateRandomElement(randomList, "OilContainer", 3);
 		randomList = component.CreateRandomList("Tool3", "Items", "Item");
 		component.CreateRandomElement(randomList, "SafeCrackingTool", 3);
 		component.CreateRandomElement(randomList, "FoodProcessor", 3);
@@ -327,6 +328,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Sword", 3);
 		component.CreateRandomElement(randomList, "BulletproofVest", 3);
 		component.CreateRandomElement(randomList, "HardHat", 3);
+		component.CreateRandomElement(randomList, "GasMask", 3);
 		component.CreateRandomElement(randomList, "BraceletStrength", 3);
 		component.CreateRandomElement(randomList, "HackingTool", 3);
 		component.CreateRandomElement(randomList, "Lockpick", 3);
@@ -371,6 +373,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "CardboardBox", 3);
 		component.CreateRandomElement(randomList, "IdentifyWand", 3);
 		component.CreateRandomElement(randomList, "GhostBlaster", 3);
+		component.CreateRandomElement(randomList, "OilContainer", 3);
 		component.CreateRandomElement(randomList, "GrenadeEMP", 3);
 		component.CreateRandomElement(randomList, "GrenadeDizzy", 3);
 		component.CreateRandomElement(randomList, "HiringVoucher", 3);

@@ -879,7 +879,11 @@ public class QuestSlot : MonoBehaviour
 						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
 						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
 					}
-					if (flag2 && agent.inventory.defaultArmorHead.cantShowHair)
+					if (agent.inventory.defaultArmorHead.cantShowHairAtAll)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+					}
+					else if (flag2 && agent.inventory.defaultArmorHead.cantShowHair)
 					{
 						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
 					}
@@ -978,7 +982,11 @@ public class QuestSlot : MonoBehaviour
 						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
 						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
 					}
-					if (flag3 && agent.inventory.defaultArmorHead.cantShowHair)
+					if (agent.inventory.defaultArmorHead.cantShowHairAtAll)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+					}
+					else if (flag3 && agent.inventory.defaultArmorHead.cantShowHair)
 					{
 						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
 					}
@@ -1013,7 +1021,11 @@ public class QuestSlot : MonoBehaviour
 						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
 						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
 					}
-					if (flag3 && agent.inventory.equippedArmorHead.cantShowHair)
+					if (agent.inventory.equippedArmorHead.cantShowHairAtAll)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+					}
+					else if (flag3 && agent.inventory.equippedArmorHead.cantShowHair)
 					{
 						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
 					}

@@ -120,5 +120,8 @@ public class RandomFloorsWalls
 		component.CreateRandomElement(randomList, "BlueRug", 1);
 		component.CreateRandomElement(randomList, "DarkBlueRug", 1);
 		component.CreateRandomElement(randomList, "RedRug", 1);
+		randomList = component.CreateRandomList("Disposal", "RandomFloorWall", "RandomFloorsWalls");
+		component.CreateRandomElement(randomList, "Hole", 3);
+		component.CreateRandomElement(randomList, "FlamePit", 3);
 	}
 }

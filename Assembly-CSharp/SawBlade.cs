@@ -1,0 +1,775 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using Pathfinding;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class SawBlade : ObjectReal
+{
+	public string movementDirection;
+
+	public bool agentsCanMove;
+
+	[SyncVar]
+	private Vector3 originalPosition;
+
+	private GameObject myBlocker;
+
+	private Vector3 pathingHelperOriginalPos;
+
+	private Vector3 dangerHelperOriginalPos;
+
+	[SyncVar]
+	private Vector3 sawBladeTrackOriginalPos;
+
+	private Transform sawBladeTrack;
+
+	public bool clientCanStartMoving;
+
+	[SyncVar]
+	public float northLimit;
+
+	[SyncVar]
+	public float southLimit;
+
+	[SyncVar]
+	public float eastLimit;
+
+	[SyncVar]
+	public float westLimit;
+
+	private float animationCountdown;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.shiftTowardWalls = true;
+		this.faceAwayFromWalls = true;
+		this.fourDirection = true;
+		base.Networkinteractable = false;
+		this.hazardType = "NoFlee";
+		base.NetworkfireProof = true;
+		base.NetworkhazardDamage = 10;
+		base.NetworkdamageThreshold = 30;
+		this.noInterest = true;
+		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.agentsCanMove = true;
+		if (this.gc.serverPlayer)
+		{
+			this.NetworkoriginalPosition = this.tr.position;
+		}
+		this.movingObject = true;
+		this.movementDirection = "S";
+		this.usingObjectColliderChild = true;
+		this.animates = true;
+		this.objectCollider = this.tr.FindChild("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.sawBladeTrack = this.tr.FindChild("SawBladeTrack").transform;
+		if (this.gc.levelTheme != 1)
+		{
+			base.RemoveMe();
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.NetworkeastLimit = 99999f;
+			this.NetworknorthLimit = 99999f;
+		}
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		float num = 0f;
+		string direction = this.direction;
+		if (direction != null)
+		{
+			if (!(direction == "N"))
+			{
+				if (!(direction == "S"))
+				{
+					if (!(direction == "E"))
+					{
+						if (direction == "W")
+						{
+							num = 90f;
+							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+						}
+					}
+					else
+					{
+						num = 270f;
+						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+					}
+				}
+				else
+				{
+					num = 180f;
+				}
+			}
+			else
+			{
+				num = 0f;
+			}
+		}
+		this.movementDirection = this.direction;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+		bool flag = false;
+		int num2 = 0;
+		Vector2 vector = Vector2.zero;
+		while (!flag && num2 < 100)
+		{
+			num2++;
+			vector = Vector2.zero;
+			if (this.direction == "E")
+			{
+				vector = new Vector2(this.originalPosition.x + (float)num2 * 0.64f, this.originalPosition.y);
+			}
+			else if (this.direction == "W")
+			{
+				vector = new Vector2(this.originalPosition.x - (float)num2 * 0.64f, this.originalPosition.y);
+			}
+			else if (this.direction == "N")
+			{
+				vector = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num2 * 0.64f + 0.08f);
+			}
+			else if (this.direction == "S")
+			{
+				vector = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f);
+			}
+			this.myBlocker = this.gc.tileInfo.IsOverlapping(vector, "Wall");
+			if (this.myBlocker != null)
+			{
+				flag = true;
+			}
+		}
+		if (num2 > 6)
+		{
+			num2 = 6;
+		}
+		if (this.direction == "E")
+		{
+			this.NetworkeastLimit = vector.x;
+			this.NetworkwestLimit = this.originalPosition.x;
+			this.NetworkeastLimit = this.eastLimit - 0.64f;
+		}
+		else if (this.direction == "W")
+		{
+			this.NetworkwestLimit = vector.x;
+			this.NetworkeastLimit = this.originalPosition.x;
+			this.NetworkwestLimit = this.westLimit + 0.64f;
+		}
+		else if (this.direction == "N")
+		{
+			this.NetworknorthLimit = vector.y;
+			this.NetworksouthLimit = this.originalPosition.y;
+			this.NetworknorthLimit = this.northLimit - 0.64f;
+		}
+		else if (this.direction == "S")
+		{
+			this.NetworksouthLimit = vector.y;
+			this.NetworknorthLimit = this.originalPosition.y;
+			this.NetworksouthLimit = this.southLimit + 0.64f;
+		}
+		this.sawBladeTrack.localScale = new Vector3(1f, (float)num2 + 1f, 1f);
+		this.sawBladeTrack.GetComponent<tk2dSprite>().SetSprite("SawBladeTrack");
+		if (this.direction == "N")
+		{
+			this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.64f, this.sawBladeTrack.transform.position.z);
+		}
+		if (this.direction == "S")
+		{
+			this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.64f, this.sawBladeTrack.transform.position.z);
+		}
+		else if (this.direction == "E")
+		{
+			this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
+		}
+		else if (this.direction == "W")
+		{
+			this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.NetworksawBladeTrackOriginalPos = this.sawBladeTrack.position;
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.SetupDanger();
+		}
+	}
+
+	public void SetupDanger()
+	{
+		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
+		this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+		this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+		if (this.direction == "N")
+		{
+			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
+			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.16f);
+		}
+		else if (this.direction == "S")
+		{
+			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.64f);
+			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.32f);
+		}
+		else if (this.direction == "E")
+		{
+			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
+			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+		}
+		else if (this.direction == "W")
+		{
+			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
+			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
+		}
+		if (this.direction == "N" || this.direction == "S")
+		{
+			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, 1.5f);
+			this.objectCollider.size = new Vector2(0.1f, 0.4f);
+			this.objectCollider.offset = new Vector2(0f, -0.04f);
+		}
+		else
+		{
+			danger.GetComponent<BoxCollider2D>().size = new Vector2(1.5f, 3f);
+			this.objectCollider.size = new Vector2(0.1f, 0.4f);
+			this.objectCollider.offset = new Vector2(0.06f, 0f);
+		}
+		this.UpdateDanger();
+		danger.noFlee = true;
+		danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+		danger.GetComponent<GraphUpdateScene>().Apply();
+		this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
+		danger.GetComponent<GraphUpdateScene>().setTag = 0;
+		danger.GetComponent<GraphUpdateScene>().Apply();
+		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
+		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		this.pathingHelperOriginalPos = this.pathingHelper.transform.position;
+		this.dangerHelperOriginalPos = this.dangerHelper.transform.position;
+		danger.tr.position = this.tr.position;
+		this.pathingHelper.tr.position = this.tr.position;
+	}
+
+	public void DangerOff()
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			{
+				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				{
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					component.tempDontMove = false;
+					component.tempRun = false;
+				}
+			}
+			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
+			this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
+			this.dangerHelper.danger.DestroyMe(false);
+		}
+	}
+
+	private void UpdateDanger()
+	{
+		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
+	}
+
+	public bool MustStop(Agent myAgent)
+	{
+		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
+		if (this.direction == "N" || this.direction == "S")
+		{
+			if (this.tr.position.x - myAgent.tr.position.x > 0.5f || this.tr.position.x - myAgent.tr.position.x < -0.5f)
+			{
+				if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x)
+				{
+					return true;
+				}
+				if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x)
+				{
+					return true;
+				}
+			}
+		}
+		else if (this.tr.position.y - myAgent.tr.position.y > 0.5f || this.tr.position.y - myAgent.tr.position.y < -0.5f)
+		{
+			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y)
+			{
+				return true;
+			}
+			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public void ChangePathing()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (this.gc.agentList[i].pathing == 1)
+			{
+				this.gc.agentList[i].pathfindingAI.rePath = true;
+			}
+		}
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "StartMoving")
+			{
+				if (!this.clientCanStartMoving)
+				{
+					this.clientCanStartMoving = true;
+					this.tr.position = this.originalPosition;
+				}
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollide(collidingObject, isTrigger);
+		this.MyCollision(collidingObject);
+	}
+
+	public override void ObjectCollideWall(GameObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollideWall(collidingObject, isTrigger);
+		this.MyCollision(null);
+	}
+
+	public void MyCollision(PlayfieldObject collidingObject)
+	{
+		if (!this.functional)
+		{
+			return;
+		}
+		bool flag = false;
+		if (collidingObject == null)
+		{
+			flag = true;
+		}
+		else if (collidingObject.CompareTag("ObjectReal"))
+		{
+			ObjectReal objectReal = (ObjectReal)collidingObject;
+			if (!objectReal.notRealObject && !objectReal.OnFloor)
+			{
+				flag = true;
+			}
+		}
+		else if (collidingObject.CompareTag("Agent"))
+		{
+			Agent agent = (Agent)collidingObject;
+			if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+			{
+				return;
+			}
+			if (!this.gc.serverPlayer && !agent.localPlayer)
+			{
+				return;
+			}
+			if (!agent.objectAgent && !agent.disappeared)
+			{
+				agent.Damage(this);
+				agent.movement.KnockBack(base.gameObject, 200f, this);
+				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmall");
+			}
+		}
+		else if (collidingObject.CompareTag("Item"))
+		{
+			Item item = (Item)collidingObject;
+			if (!this.gc.serverPlayer)
+			{
+				return;
+			}
+			item.Damage(this);
+			item.movement.KnockBack(base.gameObject, 200f, this);
+			this.gc.audioHandler.Play(item, "BulletHitWall");
+		}
+		if (flag)
+		{
+			if (this.movementDirection == "N")
+			{
+				this.movementDirection = "S";
+			}
+			else if (this.movementDirection == "S")
+			{
+				this.movementDirection = "N";
+			}
+			else if (this.movementDirection == "E")
+			{
+				this.movementDirection = "W";
+			}
+			else if (this.movementDirection == "W")
+			{
+				this.movementDirection = "E";
+			}
+			if ((this.gc.serverPlayer && this.gc.multiplayerMode && this.movementDirection == "N") || this.movementDirection == "E")
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartMoving");
+			}
+		}
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public void AnimationSequence()
+	{
+		if (!this.destroying && this.activeObject && this.spawnedShadow)
+		{
+			this.animationCountdown -= Time.deltaTime;
+			if (this.animationCountdown <= 0f)
+			{
+				string text = string.Empty;
+				if (this.direction == "E" || this.direction == "W")
+				{
+					text = "E";
+				}
+				if (this.spr.CurrentSprite.name == "SawBlade" + text && this.functional)
+				{
+					base.ChangeSprite("SawBlade" + text + "2");
+				}
+				else
+				{
+					base.ChangeSprite("SawBlade" + text);
+				}
+				this.animationCountdown = 0.05f;
+			}
+		}
+	}
+
+	public void ToggleFunctional()
+	{
+		if (this.functional)
+		{
+			this.MakeNonFunctional(null);
+		}
+		else
+		{
+			this.MakeFunctional();
+		}
+	}
+
+	public override void MakeFunctional()
+	{
+		base.MakeFunctional();
+		if (!this.functional)
+		{
+			base.Networkfunctional = true;
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+		}
+	}
+
+	private void Update()
+	{
+		if (!this.gc.serverPlayer && !this.clientCanStartMoving)
+		{
+			return;
+		}
+		if (this.activeObject)
+		{
+			if (this.functional)
+			{
+				Vector2 vector = new Vector2(0f, 0f);
+				string text = this.movementDirection;
+				if (text != null)
+				{
+					if (!(text == "N"))
+					{
+						if (!(text == "S"))
+						{
+							if (!(text == "E"))
+							{
+								if (text == "W")
+								{
+									vector -= Vector2.right;
+									if (this.tr.position.x < this.westLimit)
+									{
+										this.MyCollision(null);
+									}
+								}
+							}
+							else
+							{
+								vector += Vector2.right;
+								if (this.tr.position.x > this.eastLimit)
+								{
+									this.MyCollision(null);
+								}
+							}
+						}
+						else
+						{
+							vector -= Vector2.up;
+							if (this.tr.position.y < this.southLimit)
+							{
+								this.MyCollision(null);
+							}
+						}
+					}
+					else
+					{
+						vector += Vector2.up;
+						if (this.tr.position.y > this.northLimit)
+						{
+							this.MyCollision(null);
+						}
+					}
+				}
+				this.tr.Translate(vector * Time.deltaTime * 3f, Space.World);
+				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+			}
+			this.sawBladeTrack.position = this.sawBladeTrackOriginalPos;
+		}
+		if (this.gc.serverPlayer && !this.destroyed && !this.destroying)
+		{
+			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			{
+				if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				{
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					if (this.MustStop(component))
+					{
+						component.tempDontMove = true;
+					}
+					else
+					{
+						component.tempDontMove = false;
+					}
+				}
+			}
+			this.agentsCanMove = false;
+		}
+		if (!this.destroyed && !this.destroying)
+		{
+			this.AnimationSequence();
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public Vector3 NetworkoriginalPosition
+	{
+		get
+		{
+			return this.originalPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.originalPosition, 1048576U);
+		}
+	}
+
+	public Vector3 NetworksawBladeTrackOriginalPos
+	{
+		get
+		{
+			return this.sawBladeTrackOriginalPos;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.sawBladeTrackOriginalPos, 2097152U);
+		}
+	}
+
+	public float NetworknorthLimit
+	{
+		get
+		{
+			return this.northLimit;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<float>(value, ref this.northLimit, 4194304U);
+		}
+	}
+
+	public float NetworksouthLimit
+	{
+		get
+		{
+			return this.southLimit;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<float>(value, ref this.southLimit, 8388608U);
+		}
+	}
+
+	public float NetworkeastLimit
+	{
+		get
+		{
+			return this.eastLimit;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<float>(value, ref this.eastLimit, 16777216U);
+		}
+	}
+
+	public float NetworkwestLimit
+	{
+		get
+		{
+			return this.westLimit;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<float>(value, ref this.westLimit, 33554432U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.Write(this.originalPosition);
+			writer.Write(this.sawBladeTrackOriginalPos);
+			writer.Write(this.northLimit);
+			writer.Write(this.southLimit);
+			writer.Write(this.eastLimit);
+			writer.Write(this.westLimit);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.originalPosition);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.sawBladeTrackOriginalPos);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.northLimit);
+		}
+		if ((base.syncVarDirtyBits & 8388608U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.southLimit);
+		}
+		if ((base.syncVarDirtyBits & 16777216U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.eastLimit);
+		}
+		if ((base.syncVarDirtyBits & 33554432U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.westLimit);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.originalPosition = reader.ReadVector3();
+			this.sawBladeTrackOriginalPos = reader.ReadVector3();
+			this.northLimit = reader.ReadSingle();
+			this.southLimit = reader.ReadSingle();
+			this.eastLimit = reader.ReadSingle();
+			this.westLimit = reader.ReadSingle();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.originalPosition = reader.ReadVector3();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.sawBladeTrackOriginalPos = reader.ReadVector3();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.northLimit = reader.ReadSingle();
+		}
+		if ((num & 8388608) != 0)
+		{
+			this.southLimit = reader.ReadSingle();
+		}
+		if ((num & 16777216) != 0)
+		{
+			this.eastLimit = reader.ReadSingle();
+		}
+		if ((num & 33554432) != 0)
+		{
+			this.westLimit = reader.ReadSingle();
+		}
+	}
+}

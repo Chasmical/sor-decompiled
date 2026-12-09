@@ -1118,6 +1118,10 @@ public class BrainUpdate : MonoBehaviour
 				{
 					flag5 = false;
 				}
+				if (danger2.dangerType == "Gas" && this.agent.statusEffects.hasStatusEffect("ResistGas"))
+				{
+					flag5 = false;
+				}
 				if (danger2.dangerType == "Fire" && danger2.playfieldObject != null && !this.tileInfo.IsIndoors(danger2.playfieldObject.tr.position))
 				{
 					flag5 = false;
@@ -1601,6 +1605,10 @@ public class BrainUpdate : MonoBehaviour
 				{
 					bool flag14 = true;
 					if (danger4.dangerType == "Fire" && danger4.playfieldObject != null && !this.tileInfo.IsIndoors(danger4.playfieldObject.tr.position))
+					{
+						flag14 = false;
+					}
+					if (danger4.dangerType == "Gas" && this.agent.statusEffects.hasStatusEffect("ResistGas"))
 					{
 						flag14 = false;
 					}

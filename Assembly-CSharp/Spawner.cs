@@ -22,7 +22,13 @@ public class Spawner : MonoBehaviour
 
 	protected tk2dTileMap tilemapFloors4;
 
+	protected tk2dTileMap tilemapLiquid;
+
 	protected tk2dTileMap tilemapShadows;
+
+	protected tk2dTileMap tilemapOutsideW;
+
+	protected tk2dTileMap tilemapOutsideE;
 
 	public GameObject itemPrefab;
 
@@ -101,6 +107,9 @@ public class Spawner : MonoBehaviour
 		this.tilemapFloors2 = this.tileInfo.tilemapFloors2;
 		this.tilemapFloors3 = this.tileInfo.tilemapFloors3;
 		this.tilemapFloors4 = this.tileInfo.tilemapFloors4;
+		this.tilemapLiquid = this.tileInfo.tilemapLiquid;
+		this.tilemapOutsideW = this.tileInfo.tilemapOutsideW;
+		this.tilemapOutsideE = this.tileInfo.tilemapOutsideE;
 		this.tilemapShadows = this.tileInfo.tilemapShadows;
 		this.spawnerID = this.gc.spawnerCount++;
 		this.gc.spawnerDic.Add(this.spawnerID, this);
@@ -324,6 +333,10 @@ public class Spawner : MonoBehaviour
 		else
 		{
 			this.type = base.name;
+		}
+		if (this.gc.levelTheme == 1 && base.name == "HideoutAgent" && base.transform.parent.transform.parent.GetComponent<Chunk>().description == "Hideout")
+		{
+			this.type = "HideoutAgentIndustrial";
 		}
 		if (flag)
 		{

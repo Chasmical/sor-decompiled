@@ -10,7 +10,7 @@ namespace Google2u
 		{
 			"Money", "BaconCheeseburger", "Banana", "Beer", "FirstAidKit", "HamSandwich", "Whiskey", "Cigarettes", "Cocaine", "Flask",
 			"Steroids", "Syringe", "BalletShoes", "BraceletStrength", "BulletproofVest", "CodPiece", "FireproofSuit", "GasMask", "MoodRing", "Note",
-			"Newspaper", "Map", "BananaPeel", "Rag", "Rock", "CigaretteLighter", "Crowbar", "GasCan", "GrapplingHook", "HackingTool",
+			"Newspaper", "Map", "BananaPeel", "Rag", "Rock", "CigaretteLighter", "Crowbar", "OilContainer", "GrapplingHook", "HackingTool",
 			"ItemTeleporter", "Jackhammer", "Key", "KeyCard", "Laptop", "Lockpick", "MagicLamp", "Matches", "MindReaderDevice", "MiniFridge",
 			"RemoteControl", "Rope", "SafeCombination", "SafeCrackingTool", "Saw", "Shovel", "Teleporter", "Translator", "VisionDetector", "VoodooDoll",
 			"Wrench", "ZombieReanimator", "AccuracyMod", "Silencer", "BFG", "FireExtinguisher", "Flamethrower", "FreezeRay", "GuidedMissileLauncher", "LeafBlower",
@@ -49,7 +49,7 @@ namespace Google2u
 			"RoidRage", "UnlockedDoors", "FindMoreGuns", "IncreaseStatEvery2Levels", "LevelFeelingKiller_Desc", "LevelFeelingRiot_Desc", "LevelFeelingHarmAtIntervals_Desc", "LevelFeelingDropBombs_Desc", "LevelFeelingFindBombs_Desc", "LevelFeelingMines_Desc",
 			"LevelFeelingZombies_Desc", "LevelFeelingGiants_Desc", "LevelFeelingWarZone_Desc", "LevelFeelingLockdown_Desc", "LevelFeelingAliens_Desc", "LevelFeelingHaunted_Desc", "LevelFeelingPowerOutage_Desc", "LevelFeelingFumigation_Desc", "LevelFeelingTraps_Desc", "LevelFeelingHitSquads_Desc",
 			"LevelFeelingCrimeWave_Desc", "LevelFeelingEscort_Desc", "TwitchMystery", "InDebt", "InDebt2", "InDebt3", "CanBorrowMoney", "CantInteract", "Nugget", "KnockbackLess2",
-			"KnockWeapons", "DestructionXP", "Fud"
+			"KnockWeapons", "DestructionXP", "Fud", "Electrocuted", "Wet"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -149,7 +149,7 @@ namespace Google2u
 			Rock,
 			CigaretteLighter,
 			Crowbar,
-			GasCan,
+			OilContainer,
 			GrapplingHook,
 			HackingTool,
 			ItemTeleporter,
@@ -534,7 +534,9 @@ namespace Google2u
 			KnockbackLess2,
 			KnockWeapons,
 			DestructionXP,
-			Fud
+			Fud,
+			Electrocuted,
+			Wet
 		}
 	}
 }

@@ -26,6 +26,11 @@ public class FlameGrate : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
+		if (this.gc.levelTheme != 1)
+		{
+			base.RemoveMe();
+		}
+		this.gc.tileInfo.GetTileData(this.tr.position).dangerousToWalk = true;
 	}
 
 	protected override void Start()
@@ -71,7 +76,14 @@ public class FlameGrate : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.fireCycleCoroutine = base.StartCoroutine("FireCycle");
+			if (this.extraVar == 0)
+			{
+				this.fireCycleCoroutine = base.StartCoroutine("FireCycle");
+			}
+			else
+			{
+				this.Operate(null);
+			}
 			Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Normal");
 			danger.noFlee = true;
 		}
@@ -89,6 +101,7 @@ public class FlameGrate : ObjectReal
 	public void Operate(Agent myAgent)
 	{
 		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position);
+		this.myFire.neverGoOut = true;
 	}
 
 	public void StopFire()
@@ -97,6 +110,39 @@ public class FlameGrate : ObjectReal
 		{
 			this.myFire.mustDestroy = true;
 			this.myFire.DestroyMe();
+		}
+	}
+
+	public void ToggleFunctional()
+	{
+		if (this.functional)
+		{
+			this.MakeNonFunctional(null);
+		}
+		else
+		{
+			this.MakeFunctional();
+		}
+	}
+
+	public override void MakeFunctional()
+	{
+		base.MakeFunctional();
+		if (!this.functional)
+		{
+			base.Networkfunctional = true;
+			this.TurnOn();
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			this.TurnOff();
+			this.StopFire();
 		}
 	}
 

@@ -122,6 +122,8 @@ public class Item : PlayfieldObject
 
 	public float timeSinceSpawn;
 
+	public Tube cameFromTube;
+
 	public virtual void UseItem()
 	{
 	}
@@ -312,6 +314,7 @@ public class Item : PlayfieldObject
 			this.destroyedForReal = false;
 			this.rogueVisionSeen = false;
 			this.rogueVisionInvisible = false;
+			this.cameFromTube = null;
 		}
 	}
 
@@ -350,7 +353,7 @@ public class Item : PlayfieldObject
 				}
 				else
 				{
-					this.gc.spawnerMain.SpawnItemSprite(this.invItem, this.itemImageReal);
+					this.gc.spawnerMain.SpawnItemSprite(this.invItem, this.itemImageReal, this);
 				}
 				this.itemImage.transform.localPosition = Vector3.zero;
 				if (this.justSpilled && base.CompareTag("Item"))
@@ -392,6 +395,21 @@ public class Item : PlayfieldObject
 					this.SetCantPickUp(false);
 				}
 			}
+			if (base.CompareTag("Item"))
+			{
+				if (this.invItem.noShadow)
+				{
+					this.shadowTr.GetComponent<MeshRenderer>().enabled = false;
+				}
+				else
+				{
+					this.shadowTr.GetComponent<MeshRenderer>().enabled = true;
+				}
+				if (this.invItem.itemType == "NonItem")
+				{
+					this.SetCantPickUp(true);
+				}
+			}
 		}
 	}
 
@@ -427,7 +445,7 @@ public class Item : PlayfieldObject
 				else
 				{
 					noise = this.gc.spawnerMain.SpawnNoise(this.tr.position, 0f, null, null, this.thrower);
-					if (base.CompareTag("Item") && this.rb.velocity.magnitude > 4f && (!other.collider.CompareTag("AgentItemCollider") || !this.invItem.noSoundOnAgentHit))
+					if (base.CompareTag("Item") && this.rb.velocity.magnitude > 4f && (!other.collider.CompareTag("AgentItemCollider") || !this.invItem.noSoundOnAgentHit) && this.timeSinceSpawn > 0.1f)
 					{
 						this.gc.audioHandler.Play(this, "ItemHitItem");
 					}
@@ -1126,7 +1144,6 @@ public class Item : PlayfieldObject
 
 	public override void DestroyMe()
 	{
-		Debug.Log("DESTROYED " + this);
 		if (this.go.activeSelf)
 		{
 			base.StartCoroutine("DestroyMe2");
@@ -1224,6 +1241,11 @@ public class Item : PlayfieldObject
 		{
 			this.attachedParticleEffect.GetComponent<ParticleSystem>().Stop();
 		}
+		if (this.fire != null && !this.fire.destroying)
+		{
+			this.fire.timeLeft = 0f;
+			this.fire.DestroyMe();
+		}
 	}
 
 	private void SetLightBrightness()
@@ -1311,7 +1333,7 @@ public class Item : PlayfieldObject
 		}
 		this.SetupDestroyStuff(false);
 		this.animator.Play("ItemFall", 0, 0f);
-		this.gc.audioHandler.Play(this, "FallInHole");
+		this.gc.audioHandler.Play(this, "ItemFallInHole");
 	}
 
 	public IEnumerator TemporarilyStopBeforeFalling(Hole myHole)

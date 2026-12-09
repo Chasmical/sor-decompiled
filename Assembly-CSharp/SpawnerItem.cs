@@ -34,7 +34,7 @@ public class SpawnerItem : Spawner
 		invItem.ItemSetup(false);
 		component.invItem = invItem;
 		component.NetworkitemName = itemName;
-		this.gc.spawnerMain.SpawnItemSprite(invItem, component2);
+		this.gc.spawnerMain.SpawnItemSprite(invItem, component2, component);
 		component2.transform.localPosition = Vector3.zero;
 		if (component.invItem.canHaveStartingOwner)
 		{

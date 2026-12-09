@@ -55,6 +55,8 @@ public class RandomAgents
 		component.CreateRandomElement(randomList, "Gangbanger", 3);
 		component.CreateRandomElement(randomList, "GangbangerB", 3);
 		component.CreateRandomElement(randomList, "Thief", 3);
+		randomList = component.CreateRandomList("HideoutAgentIndustrial", "Agents", string.Empty);
+		component.CreateRandomElement(randomList, "Worker", 3);
 		randomList = component.CreateRandomList("Hooligans", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "DrugDealer", 3);
 		component.CreateRandomElement(randomList, "Gangbanger", 3);

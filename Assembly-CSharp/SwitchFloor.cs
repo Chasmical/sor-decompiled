@@ -138,7 +138,11 @@ public class SwitchFloor : ObjectReal
 			this.moveNS = false;
 		}
 		string text;
-		if (this.moveNS)
+		if (this.gc.levelTheme == 1)
+		{
+			text = this.gc.Choose<string>("Crusher", "SawBlade", new string[0]);
+		}
+		else if (this.moveNS)
 		{
 			text = this.gc.Choose<string>("Crusher", "DartTrap", new string[] { "TrapDoor" });
 		}
@@ -168,6 +172,10 @@ public class SwitchFloor : ObjectReal
 		{
 			this.tr.position = new Vector3(this.tr.position.x - (float)global::UnityEngine.Random.Range(0, this.stepCountW) * 0.64f, this.tr.position.y, this.tr.position.z);
 			this.SpawnTrap("E", text);
+		}
+		if (this.gc.levelTheme == 1)
+		{
+			base.RemoveMe();
 		}
 	}
 

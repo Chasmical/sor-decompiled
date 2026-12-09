@@ -274,12 +274,12 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("GrenadeDizzy", 10);
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("GhostBlaster", 1000);
-				this.AddItem("Flamethrower", 1000);
 				this.AddItem("WaterPistol", 0);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("CigaretteLighter", 1);
-				this.AddItem("SafeBuster", 10);
+				this.AddItem("OilContainer", 100);
+				this.AddItem("AmmoStealer", 100);
 			}
 			if (this.agent.isPlayer == 0)
 			{

@@ -153,6 +153,7 @@ public class Melee : PlayfieldObject
 		this.diminutiveScale = new Vector3(1.5f, 1.5f, 1f);
 		this.meleeScale = new Vector3(1.3f, 1.3f, 1f);
 		base.NetworkobjectName = "Melee";
+		this.playfieldObjectType = "Melee";
 	}
 
 	private void Start()
