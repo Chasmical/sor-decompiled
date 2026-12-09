@@ -1068,6 +1068,10 @@ public class ObjectSprite : MonoBehaviour
 					{
 						num2 = 0f;
 					}
+					if (this.agent.ghost && this.agent.usesNewHead && (tk2dSprite.name == "Head" || tk2dSprite.name == "Eyes"))
+					{
+						num2 = 0f;
+					}
 					tk2dSprite.color = new Color(tk2dSprite.color.r, tk2dSprite.color.g, tk2dSprite.color.b, num2);
 				}
 			}

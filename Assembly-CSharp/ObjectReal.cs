@@ -398,17 +398,15 @@ public class ObjectReal : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnShadow());
 		}
-		if (this.OnFloor)
+		this.curTileData.solidObject = true;
+		if (this.OnFloor && (this.curTileData.hole || this.curTileData.conveyorBelt || this.curTileData.water))
 		{
-			if (this.curTileData.hole || this.curTileData.conveyorBelt || this.curTileData.water)
-			{
-				this.RemoveMe();
-			}
-			this.curTileData.solidObject = true;
+			this.RemoveMe();
 		}
 		if (this.notRealObject)
 		{
-			this.curTileData.solidObject = true;
+			this.curTileData.solidObject = false;
+			this.curTileData.notRealObject = true;
 		}
 		if (this.simpleObject && this.gc.serverPlayer)
 		{

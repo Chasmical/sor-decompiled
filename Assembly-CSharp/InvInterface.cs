@@ -2387,6 +2387,7 @@ public class InvInterface : MonoBehaviour
 				{
 					this.cursorHighlight = true;
 					this.cursorHighlightTargetAnywhere = true;
+					this.mainGUI.agent.targetImage.tr.localScale = Vector3.one;
 					if (pressedButton)
 					{
 						Agent agent = (Agent)this.mainGUI.targetObject;
@@ -2408,6 +2409,7 @@ public class InvInterface : MonoBehaviour
 				{
 					this.cursorHighlight = true;
 					this.cursorHighlightTargetAnywhere = true;
+					this.mainGUI.agent.targetImage.tr.localScale = Vector3.one;
 					if (pressedButton)
 					{
 						bool flag = false;
@@ -2455,6 +2457,7 @@ public class InvInterface : MonoBehaviour
 				{
 					this.cursorHighlight = true;
 					this.cursorHighlightTargetAnywhere = true;
+					this.mainGUI.agent.targetImage.tr.localScale = Vector3.one;
 					if (pressedButton)
 					{
 						Agent agent3 = (Agent)this.mainGUI.targetObject;

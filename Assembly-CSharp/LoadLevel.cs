@@ -3409,7 +3409,10 @@ public class LoadLevel : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Couldn't set up quests");
+				if (this.gc.levelType == "Normal")
+				{
+					Debug.LogError("Couldn't set up quests");
+				}
 			}
 			Debug.Log("SETUPMORE4_2");
 			for (int j = 0; j < objectRealList.Count; j++)

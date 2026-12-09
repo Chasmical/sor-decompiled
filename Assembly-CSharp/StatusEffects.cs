@@ -2499,8 +2499,11 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (this.agent.agentName != "Zombie")
 			{
+				this.agent.transforming = true;
+				this.agent.agentHitboxScript.hasSetup = false;
 				this.gc.spawnerMain.TransformAgent(this.agent, "Zombie");
 				this.agent.agentHitboxScript.SetupBodyStrings();
+				this.agent.transforming = false;
 			}
 			if (this.agent.zombified)
 			{

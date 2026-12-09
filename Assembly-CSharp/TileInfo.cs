@@ -2693,7 +2693,7 @@ public class TileInfo : MonoBehaviour
 		{
 			flag = false;
 		}
-		else if (this.IsOverlapping(myPos, "PossibleToWalk"))
+		else if (this.IsOverlapping(myPos, "PossibleToWalk") && !tileData.notRealObject)
 		{
 			flag = false;
 		}
@@ -2891,7 +2891,7 @@ public class TileInfo : MonoBehaviour
 			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
-			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius)))
+			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius)))
 			{
 				flag = true;
 			}
@@ -2935,7 +2935,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			if (!flag)
+			if (!flag && !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius).name.Contains("Border"))
 			{
 				return vector;
 			}
@@ -3003,7 +3003,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			if (notInside && (this.IsIndoors(vector) || tileData.owner == 55))
+			if (notInside && (this.IsIndoors(vector) || tileData.owner == 55 || (tileData.floorMaterial == floorMaterialType.ClearFloor && tileData.owner != 0)))
 			{
 				flag = true;
 			}

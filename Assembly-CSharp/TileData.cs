@@ -16,6 +16,8 @@ public class TileData
 
 	public bool solidObject;
 
+	public bool notRealObject;
+
 	public bool conveyorBelt;
 
 	public bool tracks;

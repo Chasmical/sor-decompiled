@@ -1711,6 +1711,11 @@ public class BrainUpdate : MonoBehaviour
 							num8 = 0f;
 							num9 = 0f;
 						}
+						if (this.gc.lockdown && this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent3.curTileData))
+						{
+							num8 = 0f;
+							num9 = 0f;
+						}
 						if (num8 >= num6 && distance < 21.6f)
 						{
 							if (this.brain.Goals[0].goalCode != goalType.Battle && (relationship.HasLOS(string.Empty) || this.agent.justHitByAgent.agentID == agent3.agentID) && distance < 13.44f)

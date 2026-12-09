@@ -3115,6 +3115,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else
 			{
+				ParticleEffect component = gameObject.GetComponent<ParticleEffect>();
+				component.hasParent = true;
 				gameObject.transform.parent = myParent;
 			}
 			gameObject.transform.localScale = Vector3.one;

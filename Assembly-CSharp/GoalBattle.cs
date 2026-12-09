@@ -57,7 +57,7 @@ public class GoalBattle : Goal
 					flag = true;
 				}
 			}
-			if (this.gc.levelTheme == 4 && this.agent.enforcer && this.agent.curTileData.lockdownZone == this.battlingAgent.curTileData.lockdownZone && (AlarmButton.lockdownTimer < 10f || !this.gc.lockdown))
+			if (this.gc.levelTheme == 4 && this.agent.enforcer && this.agent.curTileData.lockdownZone == this.battlingAgent.curTileData.lockdownZone && !this.agent.curTileData.lockdownWall && !this.agent.curTileData.dangerousToWalk && (AlarmButton.lockdownTimer < 10f || !this.gc.lockdown))
 			{
 				this.agent.CauseLockdown();
 			}

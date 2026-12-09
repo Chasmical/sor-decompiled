@@ -687,42 +687,49 @@ public class CameraScript : MonoBehaviour
 					myAgent.mainGUI.invInterface.cursorTextBackgroundImage2.color = myAgent.mainGUI.invInterface.backgroundColorGreen;
 				}
 				myAgent.target.targetOffset = 1f;
+				bool flag = false;
+				bool flag2 = false;
+				if (myAgent.mainGUI.targetObject != null)
+				{
+					flag = true;
+					if (myAgent.mainGUI.invInterface.cursorHighlightTargetObjects)
+					{
+						myAgent.targetImage.tr.localScale = new Vector3(2f, 2f, 1f);
+					}
+				}
+				else if (myAgent.mainGUI.targetItem != null)
+				{
+					flag2 = true;
+					if (myAgent.mainGUI.invInterface.cursorHighlightTargetObjects)
+					{
+						myAgent.targetImage.tr.localScale = new Vector3(2f, 2f, 1f);
+					}
+				}
 				float num = 100000f;
 				foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
 				{
 					PlayfieldObject value = keyValuePair.Value;
-					bool flag = false;
-					if (myAgent.mainGUI.targetObject != null)
+					bool flag3 = false;
+					if (flag)
 					{
-						if (myAgent.mainGUI.invInterface.cursorHighlightTargetObjects)
-						{
-							myAgent.targetImage.tr.localScale = new Vector3(2f, 2f, 1f);
-						}
 						if (myAgent.mainGUI.targetObject.TargetObject(value, string.Empty))
 						{
-							flag = true;
+							flag3 = true;
 						}
 					}
-					else if (myAgent.mainGUI.targetItem != null)
+					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(value, string.Empty))
 					{
-						if (myAgent.mainGUI.invInterface.cursorHighlightTargetObjects)
-						{
-							myAgent.targetImage.tr.localScale = new Vector3(2f, 2f, 1f);
-						}
-						if (myAgent.mainGUI.targetItem.TargetObject(value, string.Empty))
-						{
-							flag = true;
-						}
+						flag3 = true;
 					}
 					if (myAgent.targetImage == null)
 					{
-						flag = false;
+						flag3 = false;
 					}
 					if (value == null)
 					{
-						flag = false;
+						flag3 = false;
 					}
-					if (flag)
+					if (flag3)
 					{
 						float num2 = Vector2.Distance(myAgent.targetImage.tr.position, value.tr.position);
 						if (num2 < 0.64f && num2 < num)

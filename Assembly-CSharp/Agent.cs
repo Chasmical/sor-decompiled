@@ -2549,6 +2549,7 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.legsColor = new Color32(64, 87, 111, byte.MaxValue);
 				this.inhuman = true;
 				this.usesNewHead = true;
+				this.wontFlee = true;
 			}
 			else if (this.agentName == "Cultist")
 			{
@@ -3491,7 +3492,7 @@ public class Agent : PlayfieldObject
 			{
 				this.gc.sessionData.RetrieveStats(this.isPlayer, null);
 			}
-			else if (this.npcFromPreviousLevel > 0)
+			else if (this.npcFromPreviousLevel > 0 && !this.transforming && !this.possessing)
 			{
 				this.gc.sessionData.RetrieveStats(this.npcFromPreviousLevel, this);
 			}
@@ -4753,7 +4754,7 @@ public class Agent : PlayfieldObject
 		bool flag2 = true;
 		bool flag3 = true;
 		string text2 = string.Empty;
-		if (this.agentName == "Custom" && this.isPlayer == 0)
+		if ((this.agentName == "Custom" || this.agentName == "Playerr") && this.isPlayer == 0)
 		{
 			flag2 = false;
 			flag3 = false;
@@ -4980,7 +4981,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.zombified && otherAgent.zombified) || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
+		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.zombified && otherAgent.zombified) || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || otherAgent.copBotAccosting == this.agentID || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)

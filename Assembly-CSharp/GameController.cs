@@ -2797,6 +2797,15 @@ public class GameController : MonoBehaviour
 		}
 	}
 
+	public static void InitializePS4()
+	{
+		Debug.Log("2 - PS4");
+		if (Application.platform == RuntimePlatform.PS4)
+		{
+			Debug.Log("3 - PS4");
+		}
+	}
+
 	private void LateUpdate()
 	{
 		this.SetTimeScale();

@@ -722,9 +722,12 @@ public class Explosion : PlayfieldObject
 						}
 						else if (this.explosionType == "EMP")
 						{
-							if (agent3.agentName == "Robot")
+							if (agent3.killerRobot || agent3.copBot)
 							{
-								agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+								if (agent3.killerRobot)
+								{
+									agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+								}
 								this.damage = 100;
 								agent3.Damage(this, fromClient);
 							}

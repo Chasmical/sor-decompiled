@@ -1331,7 +1331,7 @@ public class Gun : MonoBehaviour
 			{
 				this.ThrowItem();
 			}
-			if (this.agent.target != null && this.gc.playerControl.keyCheck("Interact", this.agent))
+			if (this.agent.target != null && !this.agent.mainGUI.showingInterface && this.gc.playerControl.keyCheck("Interact", this.agent) && !this.agent.mainGUI.justClosedInventory && !this.agent.worldSpaceGUI.justClosedObjectButtons)
 			{
 				this.TargetObject();
 				this.mainGUI.invInterface.TargetAnywhere(this.agent.target.tr.position, true);

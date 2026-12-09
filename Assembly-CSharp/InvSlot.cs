@@ -2191,7 +2191,14 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			if (this.slotNumber >= 40)
 			{
-				this.itemImage.gameObject.SetActive(true);
+				if (this.characterSelectType == string.Empty)
+				{
+					this.itemImage.gameObject.SetActive(true);
+				}
+				else
+				{
+					this.itemImage.gameObject.SetActive(false);
+				}
 			}
 		}
 		else if (this.slotType == "UseOn")

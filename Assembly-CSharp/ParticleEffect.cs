@@ -15,11 +15,17 @@ public class ParticleEffect : MonoBehaviour
 
 	public Transform attachedToObjectTr;
 
+	public bool hasParent;
+
+	public bool canRotate;
+
 	private void Awake()
 	{
 		this.go = base.gameObject;
 		this.tr = base.transform;
 		this.ps = base.GetComponent<ParticleSystem>();
+		this.canRotate = false;
+		this.hasParent = false;
 	}
 
 	private void OnEnable()
@@ -36,6 +42,10 @@ public class ParticleEffect : MonoBehaviour
 
 	private void Update()
 	{
+		if (this.hasParent && !this.canRotate)
+		{
+			this.tr.rotation = Quaternion.identity;
+		}
 		if (!this.ps.IsAlive())
 		{
 			if (this.hasAttachedToObject)

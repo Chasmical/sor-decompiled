@@ -1072,6 +1072,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("HatesGorilla");
 		unlock6.cancellations.Add("HatesScientist");
 		unlock6.cancellations.Add("Naked");
+		unlock6.cancellations.Add("Likeable");
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.cancellations.Add("Suspicious");
 		unlock6.onlyInCharacterCreation = true;
