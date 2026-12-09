@@ -574,12 +574,12 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.health += healthNum;
 		}
-		if (this.agent.health <= this.agent.healthMax * 0.4f && this.agent.health > 0f && this.agent.isPlayer == 0 && this.agent.CanShakeDown() && this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.hasEmployer))
+		if (this.agent.health <= this.agent.healthMax * 0.4f && this.agent.health > 0f && this.agent.isPlayer == 0 && this.gc.serverPlayer && this.agent.CanShakeDown() && this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.hasEmployer))
 		{
 			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
 				Agent agent2 = this.gc.playerAgentList[k];
-				if (agent2.statusEffects.hasTrait("Shakedowner") || agent2.statusEffects.hasTrait("Shakedowner2"))
+				if ((agent2 == this.agent.justHitByAgent2 || agent2 == this.agent.justHitByAgent2.employer) && (agent2.statusEffects.hasTrait("Shakedowner") || agent2.statusEffects.hasTrait("Shakedowner2")))
 				{
 					this.agent.relationships.SetRel(agent2, "Submissive");
 					this.agent.agentInteractions.BecomeSubmissiveWithAlliesAllInChunk(this.agent, agent2);
@@ -591,7 +591,7 @@ public class StatusEffects : MonoBehaviour
 							num7++;
 						}
 					}
-					agent2.objectMult.AddShakedownPerson(this.agent, num7);
+					agent2.objectMult.AddShakedownPerson(this.agent, num7, true);
 					this.agent.oma.shookDown = true;
 					this.agent.shookDownAgent = agent2;
 					if (num7 >= 3)

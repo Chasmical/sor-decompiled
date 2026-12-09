@@ -3419,6 +3419,10 @@ public class Agent : PlayfieldObject
 					this.inventory.AddItemPlayerStart("BodyguardTether", 0);
 					this.inventory.AddItemPlayerStart("BloodTransfusionKit", 0);
 				}
+				if ((this.statusEffects.hasTrait("Shakedowner") || this.statusEffects.hasTrait("Shakedowner2")) && !this.isDummy && !this.shapeShifter && this.isPlayer != 0)
+				{
+					this.statusEffects.AddStatusEffect("Revenue", false);
+				}
 				foreach (string text2 in this.customCharacterData.items)
 				{
 					this.inventory.AddItemPlayerStart(text2, -1);
@@ -5342,7 +5346,10 @@ public class Agent : PlayfieldObject
 			invItem.ItemSetup(true);
 			if (this.gc.sessionDataBig.curLevelActual == 1 && this.isPlayer != 0)
 			{
-				this.inventory.AddItemPlayerStart("Money", invItem.invItemCount);
+				if (invItem.invItemCount != 0)
+				{
+					this.inventory.AddItemPlayerStart("Money", invItem.invItemCount);
+				}
 			}
 			else
 			{
@@ -6508,15 +6515,19 @@ public class Agent : PlayfieldObject
 
 	public bool CanShakeDown()
 	{
+		if (this.oma.shookDown)
+		{
+			return false;
+		}
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.startingChunk == base.startingChunk && agent.ownerID == this.ownerID && agent.oma.shookDown)
+			if (agent.startingChunk == base.startingChunk && agent.ownerID == this.ownerID && agent.ownerID != 255 && agent.ownerID != 99 && agent.oma.shookDown)
 			{
 				return false;
 			}
 		}
-		return !this.oma.shookDown && this.ownerID != 0 && this.isPlayer == 0 && !this.zombified && !this.dead && (this.agentName == "Shopkeeper" || this.agentName == "Bartender" || (this.agentName == "Clerk" && base.startingChunkRealDescription != "DeportationCenter") || this.agentName == "DrugDealer" || this.agentName == "Athlete" || this.agentName == "Slavemaster" || (base.startingChunkRealDescription == "Mall" && this.hasSpecialInvDatabase));
+		return !this.oma.shookDown && this.ownerID != 0 && this.isPlayer == 0 && !this.zombified && !this.dead && this.prisoner == 0 && (this.agentName == "Shopkeeper" || this.agentName == "Bartender" || (this.agentName == "Clerk" && base.startingChunkRealDescription != "DeportationCenter") || this.agentName == "DrugDealer" || this.agentName == "Athlete" || this.agentName == "Slavemaster" || (base.startingChunkRealDescription == "Mall" && this.hasSpecialInvDatabase));
 	}
 
 	public int CalculateDebt()

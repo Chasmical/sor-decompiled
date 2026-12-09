@@ -2361,7 +2361,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				yield return null;
 			}
-			if (!this.gc.multiplayerMode || this.doingInitialCharacterSelect)
+			if (!this.gc.multiplayerMode || this.doingInitialCharacterSelect || this.gc.levelType == "HomeBase")
 			{
 				Debug.Log("InitialCharacterSelect2");
 				do

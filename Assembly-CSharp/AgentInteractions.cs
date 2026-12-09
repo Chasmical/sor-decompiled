@@ -4647,10 +4647,17 @@ public class AgentInteractions
 				{
 					agent.SayDialogue("ThreatenedShakedown", true);
 				}
-				interactingAgent.objectMult.AddShakedownPerson(agent, num2);
+				if (interactingAgent.localPlayer)
+				{
+					interactingAgent.objectMult.AddShakedownPerson(agent, num2, false);
+					agent.gc.audioHandler.Play(interactingAgent, "Success");
+				}
+				else
+				{
+					interactingAgent.objectMult.AddShakedownPerson(agent, num2, true);
+				}
 				agent.shookDownAgent = interactingAgent;
 				agent.oma.shookDown = true;
-				agent.gc.audioHandler.Play(interactingAgent, "Success");
 				if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.relationships.GetRel(interactingAgent) != "Loyal")
 				{
 					agent.relationships.SetRel(interactingAgent, "Submissive");
@@ -5078,7 +5085,7 @@ public class AgentInteractions
 				for (int j = 0; j < agent.gc.agentList.Count; j++)
 				{
 					Agent agent3 = agent.gc.agentList[j];
-					if (agent3.startingChunk == agent.startingChunk && ((agent3.ownerID == agent.ownerID && agent.ownerID != 0) || agent3.slaveOwners.Count > 0))
+					if (agent3.startingChunk == agent.startingChunk && ((agent3.ownerID == agent.ownerID && agent.ownerID != 0 && agent.ownerID != 99 && agent.ownerID != 255) || agent3.slaveOwners.Count > 0))
 					{
 						if (agent3.relationships.GetRel(agent2) != "Aligned" && agent3.relationships.GetRel(agent2) != "Loyal")
 						{

@@ -6127,7 +6127,14 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Mafia":
-			if (myPlayer.oma.bigQuestObjectCount >= 3)
+			if (this.gc.levelTheme == 2)
+			{
+				if (myPlayer.oma.bigQuestObjectCount >= 2)
+				{
+					return true;
+				}
+			}
+			else if (myPlayer.oma.bigQuestObjectCount >= 3)
 			{
 				return true;
 			}
@@ -6359,6 +6366,20 @@ public class Quests : MonoBehaviour
 		case "Mafia":
 			if (flag)
 			{
+				if (this.gc.levelTheme == 2)
+				{
+					if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] >= 4)
+					{
+						return true;
+					}
+				}
+				else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] >= 6)
+				{
+					return true;
+				}
+			}
+			else if (this.gc.levelTheme == 2)
+			{
 				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] >= 6)
 				{
 					return true;
@@ -6548,12 +6569,12 @@ public class Quests : MonoBehaviour
 		case "Mafia":
 			if (flag)
 			{
-				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 30)
+				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 28)
 				{
 					return true;
 				}
 			}
-			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 45)
+			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 42)
 			{
 				return true;
 			}
@@ -7343,7 +7364,14 @@ public class Quests : MonoBehaviour
 				break;
 			case "Mafia":
 			{
-				agent.bigQuestObjectCountTotalTemp = 3;
+				if (this.gc.levelTheme == 2)
+				{
+					agent.bigQuestObjectCountTotalTemp = 2;
+				}
+				else
+				{
+					agent.bigQuestObjectCountTotalTemp = 3;
+				}
 				agent.bigQuestObjectCountTemp = 0;
 				for (int num45 = 0; num45 < this.gc.agentList.Count; num45++)
 				{

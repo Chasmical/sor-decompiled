@@ -6573,7 +6573,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.agent.oma.superSpecialAbility = isSuperSpecial;
 	}
 
-	public void AddShakedownPerson(Agent shookDownAgent, int shookDownNum)
+	public void AddShakedownPerson(Agent shookDownAgent, int shookDownNum, bool playSound)
 	{
 		if (this.agent.localPlayer)
 		{
@@ -6588,11 +6588,14 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			this.gc.sessionData.revenueAmount[this.agent.isPlayer - 1] += num;
 			this.agent.statusEffects.myStatusEffectDisplay.RefreshStatusEffectText();
-			base.StartCoroutine(this.AddShakedownPerson2());
+			if (playSound)
+			{
+				base.StartCoroutine(this.AddShakedownPerson2());
+			}
 		}
 		else if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			this.CallRpcAddShakedownPerson(shookDownAgent.objectNetID, shookDownNum);
+			this.CallRpcAddShakedownPerson(shookDownAgent.objectNetID, shookDownNum, playSound);
 		}
 	}
 
@@ -6604,15 +6607,15 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcAddShakedownPerson(NetworkInstanceId myAgentID, int shookDownNum)
+	public void RpcAddShakedownPerson(NetworkInstanceId myAgentID, int shookDownNum, bool playSound)
 	{
 		if (!this.gc.serverPlayer && this.agent.localPlayer)
 		{
-			GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
+			GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
 			if (gameObject != null)
 			{
 				Agent component = gameObject.GetComponent<Agent>();
-				this.AddShakedownPerson(component, shookDownNum);
+				this.AddShakedownPerson(component, shookDownNum, playSound);
 			}
 		}
 	}
@@ -21970,7 +21973,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcAddShakedownPerson called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAddShakedownPerson(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).RpcAddShakedownPerson(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcRemoveShakedownPerson(NetworkBehaviour obj, NetworkReader reader)
@@ -24397,7 +24400,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcRemoveStatusEffect");
 	}
 
-	public void CallRpcAddShakedownPerson(NetworkInstanceId myAgentID, int shookDownNum)
+	public void CallRpcAddShakedownPerson(NetworkInstanceId myAgentID, int shookDownNum, bool playSound)
 	{
 		if (!NetworkServer.active)
 		{
@@ -24411,6 +24414,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myAgentID);
 		networkWriter.WritePackedUInt32((uint)shookDownNum);
+		networkWriter.Write(playSound);
 		this.SendRPCInternal(networkWriter, 0, "RpcAddShakedownPerson");
 	}
 
