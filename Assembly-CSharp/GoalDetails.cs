@@ -79,6 +79,54 @@ public class GoalDetails : MonoBehaviour
 		}
 	}
 
+	public void LockpickDoorReal()
+	{
+		if (this.goalTimer2 <= 0f && Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) <= 0.64f)
+		{
+			this.agent.gc.audioHandler.Play(this.agent, "Operating");
+			this.agent.NetworkisOperating = true;
+			this.goalTimer = 2f;
+			this.goalTimer2 = 9999f;
+		}
+		this.gc.spawnerMain.SpawnNoise(this.agent.assignedObject.tr.position, 0.5f, null, null, this.agent);
+		this.gc.OwnCheck(this.agent, this.agent.assignedObject.go, "Operating", 0);
+		if (this.goalTimer <= 0f)
+		{
+			if (this.agent.assignedObject != null)
+			{
+				if (this.agent.assignedObject.objectName == "Door")
+				{
+					Door door = (Door)this.agent.assignedObject;
+					if (door.locked && !door.open)
+					{
+						door.Unlock();
+						door.OpenDoor(this.agent);
+					}
+				}
+				else if (this.agent.assignedObject.objectName == "Window")
+				{
+					Window window = (Window)this.agent.assignedObject;
+					window.FinishWindowCutter(this.agent);
+				}
+				this.agent.NetworkisOperating = false;
+				this.gc.audioHandler.StopOnClients(this.agent, "Operating");
+			}
+			bool flag = true;
+			if (this.agent.employer != null && (this.agent.relationships.GetRel(this.agent.employer) == "Aligned" || this.agent.relationships.GetRel(this.agent.employer) == "Submissive"))
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				this.agent.SetEmployer(null);
+				this.agent.SetTraversable(string.Empty);
+				this.agent.SetFollowing(null);
+			}
+			this.goalTimer = 9999f;
+			this.goalTimer2 = 5f;
+		}
+	}
+
 	public void UpdateGoalDetails()
 	{
 		if (this.goalTimer > 0f)

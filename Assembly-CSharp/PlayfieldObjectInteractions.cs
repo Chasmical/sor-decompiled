@@ -8,7 +8,7 @@ public class PlayfieldObjectInteractions
 		if (playfieldObject.CompareTag("Agent"))
 		{
 			Agent agent = (Agent)playfieldObject;
-			if ((agent.commander.target.targetType == "Attack" || agent.commander.target.targetType == "AllAttack") && otherObject != null)
+			if ((agent.commander.target.targetType == "Attack" || agent.commander.target.targetType == "AllAttack" || agent.commander.target.targetType == "LockpickDoor") && otherObject != null)
 			{
 				if (otherObject.CompareTag("Agent"))
 				{
@@ -58,27 +58,43 @@ public class PlayfieldObjectInteractions
 					{
 						return false;
 					}
-					if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && (objectReal.prisonObject == 0 || objectReal.onPrisonEdge) && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack && !objectReal.meleeCanPass)
+					if (agent.commander.target.targetType == "LockpickDoor")
 					{
-						if (combineType == "Combine")
+						if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && (objectReal.prisonObject == 0 || objectReal.onPrisonEdge) && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null)
 						{
-							if (agent.gc.serverPlayer && objectReal.objectAgent == null)
+							if (combineType == "Combine")
 							{
-								objectReal.SpawnObjectAgent();
+								agent.agentInteractions.LockpickDoor(agent, agent.commander, objectReal);
+								agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
 							}
-							for (int j = 0; j < agent.gc.agentList.Count; j++)
+							return true;
+						}
+						return false;
+					}
+					else
+					{
+						if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && (objectReal.prisonObject == 0 || objectReal.onPrisonEdge) && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack && !objectReal.meleeCanPass)
+						{
+							if (combineType == "Combine")
 							{
-								Agent agent4 = agent.gc.agentList[j];
-								if (((agent4.employer != null && agent4.employer == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.employer) && agent4.CanUnderstandEachOther(agent4.employer, false)) || (agent4.commander != null && agent4.commander == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.commander) && agent4.CanUnderstandEachOther(agent4.commander, false))) && (agent.agentInteractions.allAttack || agent4 == agent))
+								if (agent.gc.serverPlayer && objectReal.objectAgent == null)
 								{
-									agent4.agentInteractions.Attack(agent4, agent.agentInteractions.interactor, objectReal);
-									agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
+									objectReal.SpawnObjectAgent();
+								}
+								for (int j = 0; j < agent.gc.agentList.Count; j++)
+								{
+									Agent agent4 = agent.gc.agentList[j];
+									if (((agent4.employer != null && agent4.employer == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.employer) && agent4.CanUnderstandEachOther(agent4.employer, false)) || (agent4.commander != null && agent4.commander == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.commander) && agent4.CanUnderstandEachOther(agent4.commander, false))) && (agent.agentInteractions.allAttack || agent4 == agent))
+									{
+										agent4.agentInteractions.Attack(agent4, agent.agentInteractions.interactor, objectReal);
+										agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
+									}
 								}
 							}
+							return true;
 						}
-						return true;
+						return false;
 					}
-					return false;
 				}
 			}
 		}

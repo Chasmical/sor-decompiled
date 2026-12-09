@@ -4719,6 +4719,10 @@ public class LoadLevel : MonoBehaviour
 									{
 										agentType2 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[] { "UpperCruster" });
 									}
+									if (this.gc.percentChance(10))
+									{
+										agentType2 = "Thief";
+									}
 								}
 								else if (this.gc.levelTheme == 4)
 								{
@@ -4745,29 +4749,36 @@ public class LoadLevel : MonoBehaviour
 							}
 							Agent myAgent2 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
 							myAgent2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-							if (agentType2 == "UpperCruster" && this.gc.percentChance(20))
+							if (agentType2 == "UpperCruster")
 							{
-								myLocation2 = Vector2.zero;
-								tries31 = 0;
-								do
+								if (this.gc.percentChance(20))
 								{
-									myLocation2 = this.gc.tileInfo.FindLocationNearLocation(myAgent2.tr.position, null, 0.32f, 1.28f, true, true);
-									tries31++;
+									myLocation2 = Vector2.zero;
+									tries31 = 0;
+									do
+									{
+										myLocation2 = this.gc.tileInfo.FindLocationNearLocation(myAgent2.tr.position, null, 0.32f, 1.28f, true, true);
+										tries31++;
+									}
+									while (myLocation2 == Vector2.zero && tries31 < 300);
+									agentType2 = "Slave";
+									Agent agent12 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
+									agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent12.relationships.SetRelInitial(myAgent2, "Submissive");
+									myAgent2.relationships.SetRelInitial(agent12, "Aligned");
+									agent12.slaveOwners.Add(myAgent2);
+									Agent.gangCount++;
+									myAgent2.gang = Agent.gangCount;
+									agent12.gang = Agent.gangCount;
+									agent12.modLeashes = 0;
+									myAgent2.gangMembers.Add(agent12);
+									agent12.gangMembers.Add(myAgent2);
+									agent12.SetDefaultGoal("WanderFar");
 								}
-								while (myLocation2 == Vector2.zero && tries31 < 300);
-								agentType2 = "Slave";
-								Agent agent12 = this.gc.spawnerMain.SpawnAgent(myLocation2, null, agentType2);
-								agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-								agent12.relationships.SetRelInitial(myAgent2, "Submissive");
-								myAgent2.relationships.SetRelInitial(agent12, "Aligned");
-								agent12.slaveOwners.Add(myAgent2);
-								Agent.gangCount++;
-								myAgent2.gang = Agent.gangCount;
-								agent12.gang = Agent.gangCount;
-								agent12.modLeashes = 0;
-								myAgent2.gangMembers.Add(agent12);
-								agent12.gangMembers.Add(myAgent2);
-								agent12.SetDefaultGoal("WanderFar");
+							}
+							else if (agentType2 == "Thief" && this.gc.percentChance(50))
+							{
+								myAgent2.losCheckAtIntervals = true;
 							}
 							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 							{

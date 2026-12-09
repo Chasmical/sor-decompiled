@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class GoalGoGet : Goal
@@ -10,6 +11,7 @@ public class GoalGoGet : Goal
 	public GoalGoGet()
 	{
 		this.goalName = "GoGet";
+		this.goalCode = goalType.GoGet;
 	}
 
 	public override void Activate()
@@ -31,14 +33,16 @@ public class GoalGoGet : Goal
 		this.brain.ReactivateIfFailed(this);
 		if (this.item == null)
 		{
-			if (this.agent.inventory.InvItemList.Contains(this.invItem))
-			{
-				base.SetGoalState("Completed");
-			}
-			else
-			{
-				base.SetGoalState("Failed");
-			}
+			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+		}
+		else if (this.item.fellInHole || !this.item.go.activeSelf)
+		{
+			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+		}
+		if (this.agent.pathing == 1 && Vector2.Distance(this.agent.tr.position, this.item.tr.position) < 0.64f)
+		{
+			this.brain.TerminateSubgoalType(this, "PathToObject");
+			this.brain.RemoveSubgoalType(this, "PathToObject");
 		}
 	}
 
@@ -46,5 +50,6 @@ public class GoalGoGet : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
+		this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 	}
 }

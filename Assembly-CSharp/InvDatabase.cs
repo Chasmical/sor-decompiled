@@ -2528,7 +2528,7 @@ public class InvDatabase : MonoBehaviour
 									flag2 = true;
 								}
 							}
-							else if (invItem2.isArmorHead && invItem2.equipped)
+							else if (invItem2.isArmorHead && invItem2.equipped && invItem2.invItemName != "SlaveHelmet")
 							{
 								if (stealingAgent.isPlayer != 0)
 								{

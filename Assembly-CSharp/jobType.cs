@@ -6,5 +6,6 @@ public enum jobType
 	Follow,
 	GoHere,
 	Ruckus,
-	Attack
+	Attack,
+	LockpickDoor
 }

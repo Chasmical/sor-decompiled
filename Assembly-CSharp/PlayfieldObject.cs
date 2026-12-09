@@ -2065,6 +2065,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.gc.playfieldObjectDic.Remove(this.UID);
 			this.gc.itemDic.Remove(this.playfieldObjectItem.itemID);
 			this.gc.itemList.Remove(this.playfieldObjectItem);
+			this.gc.moneyList.Remove(this.playfieldObjectItem);
 		}
 		else if (this.isWreckage)
 		{
@@ -2094,7 +2095,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!this.isObjectReal)
 			{
-				goto IL_0567;
+				goto IL_057E;
 			}
 		}
 		try
@@ -2105,7 +2106,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0567:
+		IL_057E:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2470,6 +2471,7 @@ public class PlayfieldObject : NetworkBehaviour
 					this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
 					this.gc.agentFixedUpdateList.Remove(agent);
 					this.gc.lastSawAgentList.Remove(agent);
+					this.gc.deadAgentList.Remove(agent);
 					try
 					{
 						this.gc.loadLevel.AIOffsetGroups[agent.myAIOffsetGroup].Remove(agent);
@@ -2503,6 +2505,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.gc.playfieldObjectDic.Remove(this.UID);
 			this.gc.itemDic.Remove(item.itemID);
 			this.gc.itemList.Remove(item);
+			this.gc.moneyList.Remove(item);
 		}
 	}
 
@@ -2534,6 +2537,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.activeBrainAgentList.Remove(agent);
 		this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
 		this.gc.agentFixedUpdateList.Remove(agent);
+		this.gc.deadAgentList.Remove(agent);
 		this.gc.lastSawAgentList.Remove(agent);
 		try
 		{
@@ -3232,6 +3236,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public IEnumerator Operating(Agent myAgent, InvItem item, float timeToUnlock, bool makeNoise, string barType)
 	{
+		Debug.LogError("OPERATING");
 		bool stoppedOperating = false;
 		float originalTimeToUnlock = myAgent.FindOperatingTime(this, timeToUnlock);
 		timeToUnlock = originalTimeToUnlock;

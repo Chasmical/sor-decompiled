@@ -35,5 +35,8 @@ public enum goalType
 	Swim,
 	Hide,
 	FindFire,
-	RobotClean
+	RobotClean,
+	Bite,
+	Cannibalize,
+	GoGet
 }

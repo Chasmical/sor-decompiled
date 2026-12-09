@@ -814,6 +814,7 @@ public class LevelFeelings : MonoBehaviour
 						}
 						Agent agent2 = this.gc.spawnerMain.SpawnAgent(vector, null, agentType, "WarZoneHero", null);
 						agent2.warZoneAgent = true;
+						agent2.losCheckAtIntervals = false;
 						agent2.SetDefaultGoal("WanderFar");
 						agent2.gang = Agent.gangCount;
 						for (int n = 0; n < this.gc.agentList.Count; n++)
@@ -846,6 +847,7 @@ public class LevelFeelings : MonoBehaviour
 					Vector3 vector2 = manhole.curPosition;
 					Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector2, null, agentType, "WarZoneOpponent", null);
 					agent3.warZoneAgent = true;
+					agent3.losCheckAtIntervals = false;
 					agent3.objectMult.Networkrioter = true;
 					agent3.noEnforcerAlert = true;
 					agent3.SetDefaultGoal("WanderFar");

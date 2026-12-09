@@ -493,6 +493,11 @@ public class MeleeHitbox : MonoBehaviour
 								{
 									this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
 									this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
+									if (otherAgent.isPlayer == 0 && otherAgent.movement.HasLOSAgent(this.myMelee.agent))
+									{
+										otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
+										otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
+									}
 								}
 							}
 						}
@@ -551,12 +556,21 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
 							this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
+							if (otherAgent.isPlayer == 0 && otherAgent.movement.HasLOSAgent(this.myMelee.agent))
+							{
+								otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
+								otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
+							}
 						}
 						if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
 						{
 							otherAgent.objectMult.CallCmdTakeItemFromPlayerFail(this.myMelee.agent.objectNetID);
 						}
 					}
+				}
+				if (this.myMelee.agent.isPlayer == 0)
+				{
+					this.myMelee.agent.SetFleeDontMakeNoise();
 				}
 				if (!this.myMelee.agent.superSpecialAbility)
 				{

@@ -599,6 +599,10 @@ public class Item : PlayfieldObject
 				{
 					this.SetCantPickUp(true);
 				}
+				if (this.invItem.invItemName == "Money")
+				{
+					base.StartCoroutine(this.DetermineIfOnMoneyList());
+				}
 				if (!base.RogueVisionCheck())
 				{
 					this.rogueVisionSeen = false;
@@ -616,6 +620,21 @@ public class Item : PlayfieldObject
 				}
 			}
 		}
+	}
+
+	public IEnumerator DetermineIfOnMoneyList()
+	{
+		yield return null;
+		bool canAddToMoneyList = true;
+		if (this.source != null && this.source.isAgent && this.source.playfieldObjectAgent.isPlayer != 0)
+		{
+			canAddToMoneyList = false;
+		}
+		if (canAddToMoneyList)
+		{
+			this.gc.moneyList.Add(this);
+		}
+		yield break;
 	}
 
 	public void SetCanHitOwner()

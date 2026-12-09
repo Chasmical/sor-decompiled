@@ -2040,27 +2040,12 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
-			Vector3 position = this.tr.position;
+			Vector3 vector = this.tr.position;
 			if (this.objectName == "Door")
 			{
-				if (this.direction == "N")
-				{
-					position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
-				}
-				else if (this.direction == "S")
-				{
-					position = new Vector3(this.tr.position.x, this.tr.position.y + 0.4f, this.tr.position.z);
-				}
-				else if (this.direction == "E")
-				{
-					position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
-				}
-				else if (this.direction == "W")
-				{
-					position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
-				}
+				vector = this.FindDoorObjectAgentPos();
 			}
-			this.objectAgent = this.gc.spawnerMain.SpawnAgent(position, this, "ObjectAgent", this);
+			this.objectAgent = this.gc.spawnerMain.SpawnAgent(vector, this, "ObjectAgent", this);
 			this.hasObjectAgent = true;
 		}
 		return this.objectAgent;
@@ -2071,6 +2056,28 @@ public class ObjectReal : PlayfieldObject
 		yield return null;
 		objectAgent.brainUpdate.TurnOffCollision();
 		yield break;
+	}
+
+	public Vector3 FindDoorObjectAgentPos()
+	{
+		Vector3 position = this.tr.position;
+		if (this.direction == "N")
+		{
+			position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
+		}
+		else if (this.direction == "S")
+		{
+			position = new Vector3(this.tr.position.x, this.tr.position.y + 0.4f, this.tr.position.z);
+		}
+		else if (this.direction == "E")
+		{
+			position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+		}
+		else if (this.direction == "W")
+		{
+			position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+		}
+		return position;
 	}
 
 	public void RemoveObjectAgent()

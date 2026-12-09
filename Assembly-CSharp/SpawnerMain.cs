@@ -837,6 +837,22 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.canGoBetweenLevels = true;
 			myAgent.SetDefaultGoal("WanderFar");
 			break;
+		case "SecretShapeshifter":
+		{
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.canGoBetweenLevels = true;
+			myAgent.SetDefaultGoal("WanderFar");
+			myAgent.alwaysRun = true;
+			myAgent.StartCoroutine(myAgent.JustSpawnedNoHitbox());
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "Money";
+			invItem.invItemCount = global::UnityEngine.Random.Range(80, 101);
+			invItem.ItemSetup(false);
+			myAgent.inventory.AddItem(invItem);
+			break;
+		}
 		}
 	}
 

@@ -296,6 +296,10 @@
     <Compile Include="Generator2.cs" />
     <Compile Include="Goal.cs" />
     <Compile Include="GoalBattle.cs" />
+    <Compile Include="GoalBite.cs" />
+    <Compile Include="GoalBiteReal.cs" />
+    <Compile Include="GoalCannibalize.cs" />
+    <Compile Include="GoalCannibalizeReal.cs" />
     <Compile Include="GoalCinematic.cs" />
     <Compile Include="GoalCombatEngage.cs" />
     <Compile Include="GoalCurious.cs" />
@@ -317,6 +321,8 @@
     <Compile Include="GoalInvestigate.cs" />
     <Compile Include="GoalJoke.cs" />
     <Compile Include="GoalListenToJokeNPC.cs" />
+    <Compile Include="GoalLockpickDoor.cs" />
+    <Compile Include="GoalLockpickDoorReal.cs" />
     <Compile Include="GoalNoiseReact.cs" />
     <Compile Include="GoalPathTo.cs" />
     <Compile Include="GoalPathToAgent.cs" />

@@ -164,6 +164,7 @@ public class LevelTransition : MonoBehaviour
 			{
 			}
 			this.gc.itemList.Remove(item);
+			this.gc.moneyList.Remove(item);
 		}
 		this.gc.itemDic.Clear();
 		while (this.gc.wreckageList.Count > 0)
@@ -726,6 +727,20 @@ public class LevelTransition : MonoBehaviour
 				this.gc.mainGUI3.HideStatsScreen();
 				this.gc.mainGUI4.HideStatsScreen();
 			}
+			this.gc.mainGUI.overInterface = false;
+			this.gc.worldSpaceGUI.overInterface = false;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI2.overInterface = false;
+				this.gc.worldSpaceGUI2.overInterface = false;
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI3.overInterface = false;
+				this.gc.mainGUI4.overInterface = false;
+				this.gc.worldSpaceGUI3.overInterface = false;
+				this.gc.worldSpaceGUI4.overInterface = false;
+			}
 			try
 			{
 				this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Armor");
@@ -751,7 +766,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_21B1;
+					goto IL_227C;
 				}
 			}
 			try
@@ -775,7 +790,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_21B1:
+			IL_227C:
 			if (this.gc.fourPlayerMode)
 			{
 				try

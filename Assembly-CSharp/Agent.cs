@@ -294,6 +294,8 @@ public class Agent : PlayfieldObject
 
 	public Agent assignedAgent;
 
+	public ObjectReal assignedObject;
+
 	public Interest interest;
 
 	public PatrolPointInterest patrolPointInterest;
@@ -584,6 +586,12 @@ public class Agent : PlayfieldObject
 
 	public bool superSpecialAbility;
 
+	public bool losCheckAtIntervals;
+
+	public bool fleeDontMakeNoise;
+
+	public int losCheckAtIntervalsTime;
+
 	public int researchedAmount;
 
 	public bool researchedFully;
@@ -634,6 +642,10 @@ public class Agent : PlayfieldObject
 
 	public Agent bitingAgent;
 
+	public Agent bitingTarget;
+
+	public Agent cannibalizingTarget;
+
 	public Agent arrestingAgent;
 
 	public Agent gettingArrestedByAgent;
@@ -645,6 +657,8 @@ public class Agent : PlayfieldObject
 	public Agent listeningToAgentsJoke;
 
 	public Agent listeningToAgentsJokeNPC;
+
+	public Item goGettingTarget;
 
 	public ObjectReal hoistingObject;
 
@@ -729,6 +743,8 @@ public class Agent : PlayfieldObject
 	public int windowClaim;
 
 	public int prisonEscape;
+
+	public List<Agent> losCheckAtIntervalsList = new List<Agent>();
 
 	public List<Agent> slaveOwners = new List<Agent>();
 
@@ -932,6 +948,10 @@ public class Agent : PlayfieldObject
 
 	public goalType defaultGoalCode;
 
+	public string previousDefaultGoal;
+
+	public goalType previousDefaultGoalCode;
+
 	public Noise mostRecentNoise;
 
 	public PlayfieldObject mostRecentCleaningFocus;
@@ -1074,6 +1094,12 @@ public class Agent : PlayfieldObject
 
 	public bool hasStealingFromAgent;
 
+	public bool hasBitingTarget;
+
+	public bool hasCannibalizingTarget;
+
+	public bool hasGoGettingTarget;
+
 	public bool hasFollowing;
 
 	public int followingNum;
@@ -1184,6 +1210,7 @@ public class Agent : PlayfieldObject
 		this.blockedByDoorTime = 0f;
 		this.assignedPos = Vector3.zero;
 		this.assignedAgent = null;
+		this.assignedObject = null;
 		this.interest = null;
 		this.patrolPointInterest = null;
 		this.chosenBed = null;
@@ -1310,6 +1337,9 @@ public class Agent : PlayfieldObject
 		this.isMayor = false;
 		this.dontWalkGang = false;
 		this.superSpecialAbility = false;
+		this.losCheckAtIntervals = false;
+		this.fleeDontMakeNoise = false;
+		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
 		this.researchedFully = true;
 		this.distanceFromMayor = 99f;
@@ -1334,12 +1364,15 @@ public class Agent : PlayfieldObject
 		this.hiddenInObject = null;
 		this.interactingUsingItem = null;
 		this.bitingAgent = null;
+		this.bitingTarget = null;
+		this.cannibalizingTarget = null;
 		this.arrestingAgent = null;
 		this.gettingArrestedByAgent = null;
 		this.stealingFromAgent = null;
 		this.formerPossessor = null;
 		this.listeningToAgentsJoke = null;
 		this.listeningToAgentsJokeNPC = null;
+		this.goGettingTarget = null;
 		this.hoistingObject = null;
 		this.rogueVisionSeenDead = false;
 		this.dontStopForDanger = false;
@@ -1384,6 +1417,7 @@ public class Agent : PlayfieldObject
 		this.curNoiseVol = 0f;
 		this.windowClaim = 0;
 		this.prisonEscape = 0;
+		this.losCheckAtIntervalsList.Clear();
 		this.slaveOwners.Clear();
 		this.formerSlaveOwners.Clear();
 		this.gangMembers.Clear();
@@ -2785,6 +2819,10 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Axe", 0);
 				this.inventory.AddItemPlayerStart("BearTrap", 5);
 				this.cantChallengeToFight = true;
+				if (!this.warZoneAgent)
+				{
+					this.losCheckAtIntervals = true;
+				}
 			}
 			else if (this.agentName == "Caveman")
 			{
@@ -3216,6 +3254,7 @@ public class Agent : PlayfieldObject
 					this.AddDesire("Alcohol");
 					this.inventory.AddItemPlayerStart("Whiskey", 0);
 					this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+					this.losCheckAtIntervals = true;
 				}
 			}
 			else if (this.agentName == "Hologram")
@@ -3744,6 +3783,7 @@ public class Agent : PlayfieldObject
 				this.canChallengeToFight = true;
 				this.inventory.AddItemPlayerStart("Cologne", 1);
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.losCheckAtIntervals = true;
 			}
 			else if (this.agentName == "Werewolf")
 			{
@@ -4328,6 +4368,12 @@ public class Agent : PlayfieldObject
 		this.defaultGoalCode = this.GetGoalCode(myGoal);
 	}
 
+	public void SetPreviousDefaultGoal(string myGoal)
+	{
+		this.previousDefaultGoal = myGoal;
+		this.previousDefaultGoalCode = this.GetGoalCode(myGoal);
+	}
+
 	public goalType GetGoalCode(string myGoal)
 	{
 		switch (myGoal)
@@ -4400,6 +4446,12 @@ public class Agent : PlayfieldObject
 			return goalType.Hide;
 		case "FindFire":
 			return goalType.FindFire;
+		case "Bite":
+			return goalType.Bite;
+		case "Cannibalize":
+			return goalType.Cannibalize;
+		case "GoGet":
+			return goalType.GoGet;
 		}
 		return goalType.None;
 	}
@@ -5605,7 +5657,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(72)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(73)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5678,7 +5730,8 @@ public class Agent : PlayfieldObject
 					{ "ThreatenMayorBadge", 68 },
 					{ "BribeMayorBadge", 69 },
 					{ "ThreatenMayor", 70 },
-					{ "RunForOffice", 71 }
+					{ "RunForOffice", 71 },
+					{ "LockpickDoor", 72 }
 				};
 			}
 			int num;
@@ -5901,6 +5954,9 @@ public class Agent : PlayfieldObject
 					break;
 				case 71:
 					this.agentInteractions.RunForOffice(this, causerAgent);
+					break;
+				case 72:
+					this.agentInteractions.LockpickDoor(this, causerAgent, extraObject);
 					break;
 				}
 			}
@@ -6937,6 +6993,19 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public void SetFleeDontMakeNoise()
+	{
+		base.StartCoroutine(this.SetFleeDontMakeNoise2());
+	}
+
+	private IEnumerator SetFleeDontMakeNoise2()
+	{
+		this.fleeDontMakeNoise = true;
+		yield return new WaitForSeconds(0.2f);
+		this.fleeDontMakeNoise = false;
+		yield break;
+	}
+
 	public IEnumerator JustTeleportedToOtherPlayer()
 	{
 		yield return new WaitForSeconds(0.1f);
@@ -6957,6 +7026,14 @@ public class Agent : PlayfieldObject
 		this.justSpawnedFourPlayer = true;
 		yield return new WaitForSeconds(0.2f);
 		this.justSpawnedFourPlayer = false;
+		yield break;
+	}
+
+	public IEnumerator JustSpawnedNoHitbox()
+	{
+		this.agentHitbox.enabled = false;
+		yield return new WaitForSeconds(0.3f);
+		this.agentHitbox.enabled = true;
 		yield break;
 	}
 
@@ -7471,6 +7548,45 @@ public class Agent : PlayfieldObject
 			this.hasStealingFromAgent = true;
 		}
 		this.stealingFromAgent = myStealingFromAgent;
+	}
+
+	public void SetBitingTarget(Agent myBitingTarget)
+	{
+		if (myBitingTarget == null)
+		{
+			this.hasBitingTarget = false;
+		}
+		else
+		{
+			this.hasBitingTarget = true;
+		}
+		this.bitingTarget = myBitingTarget;
+	}
+
+	public void SetCannibalizingTarget(Agent myCannibalizingTarget)
+	{
+		if (myCannibalizingTarget == null)
+		{
+			this.hasCannibalizingTarget = false;
+		}
+		else
+		{
+			this.hasCannibalizingTarget = true;
+		}
+		this.cannibalizingTarget = myCannibalizingTarget;
+	}
+
+	public void SetGoGettingTarget(Item myGoGettingTarget)
+	{
+		if (myGoGettingTarget == null)
+		{
+			this.hasGoGettingTarget = false;
+		}
+		else
+		{
+			this.hasGoGettingTarget = true;
+		}
+		this.goGettingTarget = myGoGettingTarget;
 	}
 
 	public void SetFollowing(Agent myFollowing)

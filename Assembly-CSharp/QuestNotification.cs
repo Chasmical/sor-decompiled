@@ -741,6 +741,7 @@ public class QuestNotification : MonoBehaviour
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("Ghost", false);
+				this.gc.deadAgentList.Add(this.gc.playerAgentList[i]);
 			}
 			if (this.gc.challenges.Contains("ContinuesMode") && this.gc.serverPlayer)
 			{

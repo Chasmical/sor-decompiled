@@ -2352,6 +2352,33 @@ public class InvInterface : MonoBehaviour
 					}
 				}
 			}
+			if (this.mainGUI.agent.target.targetType == "LockpickDoor")
+			{
+				for (int l = 0; l < this.gc.objectRealList.Count; l++)
+				{
+					ObjectReal objectReal2 = this.gc.objectRealList[l];
+					if (objectReal2.objectName == "Door")
+					{
+						Door door = (Door)objectReal2;
+						if (door.locked)
+						{
+							objectReal2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+							if (this.mainGUI.targetObject.TargetObject(objectReal2, string.Empty))
+							{
+								objectReal2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+							}
+						}
+					}
+					if (objectReal2.objectName == "Window")
+					{
+						objectReal2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+						if (this.mainGUI.targetObject.TargetObject(objectReal2, string.Empty))
+						{
+							objectReal2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+						}
+					}
+				}
+			}
 		}
 	}
 

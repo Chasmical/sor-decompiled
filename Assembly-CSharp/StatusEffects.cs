@@ -1613,6 +1613,13 @@ public class StatusEffects : MonoBehaviour
 				}
 			}
 			this.agent.inventory.UnequipWeapon(false);
+			if (this.agent.isPlayer == 0)
+			{
+				this.gc.deadAgentList.Add(this.agent);
+			}
+			if (!this.gc.percentChance(1) || this.gc.serverPlayer)
+			{
+			}
 		}
 		if (this.agent.resurrect && this.agent.zombified && this.agent.agentName != "Zombie")
 		{
@@ -5516,7 +5523,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.objectMult.SpecialAbility("StopBiting", chosenAgent);
 		}
-		if (this.agent.health >= this.agent.healthMax)
+		if (this.agent.health >= this.agent.healthMax && this.agent.isPlayer != 0)
 		{
 			this.agent.SayDialogue("FullOfBlood");
 		}
@@ -5558,10 +5565,17 @@ public class StatusEffects : MonoBehaviour
 		int myTime = 0;
 		bool foundPositions = false;
 		float maxDist = 0.64f;
+		int numBites = 0;
+		int npcBiteLimit = 6;
+		if (myBitingAgent.isPlayer == 0)
+		{
+			npcBiteLimit = 8;
+		}
 		do
 		{
 			if (myTime == 0 && this.agent.bitingAgent == myBitingAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 			{
+				numBites++;
 				int num = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2 });
 				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 				{
@@ -5617,7 +5631,7 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			if (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && !this.agent.dead && !myBitingAgent.objectMultExtra.finishedLevel && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
+			if (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0) && !this.agent.dead && (this.agent.isPlayer != 0 || numBites <= npcBiteLimit) && !myBitingAgent.objectMultExtra.finishedLevel && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 			{
 				yield return new WaitForSeconds(0.1f);
 			}
@@ -5629,7 +5643,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			myTime--;
 		}
-		while (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && !this.agent.dead && !myBitingAgent.objectMultExtra.finishedLevel && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
+		while (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0) && (!this.agent.dead && (this.agent.isPlayer != 0 || numBites <= npcBiteLimit)) && !myBitingAgent.objectMultExtra.finishedLevel && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
 		if (myBitingAgent.isPlayer > 0)
 		{
 			if (myBitingAgent.localPlayer)
@@ -5768,7 +5782,7 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			if (this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && !this.agent.dead && myBitingAgent.cannibalizedAmount < 7 && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
+			if (this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0) && !this.agent.dead && myBitingAgent.cannibalizedAmount < 7 && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 			{
 				yield return new WaitForSeconds(0.1f);
 			}
@@ -5780,7 +5794,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			myTime--;
 		}
-		while (this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && !this.agent.dead && myBitingAgent.cannibalizedAmount < 7 && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
+		while (this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0) && !this.agent.dead && myBitingAgent.cannibalizedAmount < 7 && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
 		if (myBitingAgent.cannibalizedAmount >= 7)
 		{
 			this.StopCannibalizing(myBitingAgent, true);

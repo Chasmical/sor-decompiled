@@ -1682,7 +1682,7 @@ public class Door : ObjectReal
 							{
 								danger.tr.position = this.startingChunkReal.transform.position;
 							}
-							if (this.gc.percentChance(25) && agent.ownerID == 0)
+							if (this.gc.percentChance(25) && agent.ownerID == 0 && !agent.dead)
 							{
 								agent.SayDialogue("PrisonEscape");
 							}
@@ -1791,7 +1791,7 @@ public class Door : ObjectReal
 				}
 				if (agent != null)
 				{
-					if (Door.playerFreed)
+					if (Door.playerFreed && !myAgent.dead)
 					{
 						myAgent.SayDialogue("Rescue");
 					}
@@ -2176,7 +2176,7 @@ public class Door : ObjectReal
 							}
 						}
 					}
-					else if (agent.prisoner == 0 && this.prisonDoor == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
+					else if (agent.prisoner == 0 && this.prisonDoor == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom" && agent.jobCode != jobType.LockpickDoor)
 					{
 						agent.justKnocked = 0.2f;
 						this.KnockOnDoor(agent);

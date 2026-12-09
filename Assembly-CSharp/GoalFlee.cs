@@ -56,8 +56,11 @@ public class GoalFlee : Goal
 			this.brain.AddSubgoal(this, goalRotate);
 		}
 		this.agent.pathfindingAI.DoMustChangeDirection();
-		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Flee");
-		this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, "Flee", this.fleeingAgent);
+		if (!this.agent.fleeDontMakeNoise)
+		{
+			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Flee");
+			this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, "Flee", this.fleeingAgent);
+		}
 		this.agent.SetTraversable("AttackFlee");
 	}
 

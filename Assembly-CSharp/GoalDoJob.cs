@@ -14,6 +14,8 @@ public class GoalDoJob : Goal
 
 	public Agent assignedAgent;
 
+	public ObjectReal assignedObject;
+
 	public GoalDoJob()
 	{
 		this.goalName = "DoJob";
@@ -41,6 +43,11 @@ public class GoalDoJob : Goal
 		{
 			GoalRuckus goalRuckus = new GoalRuckus();
 			this.brain.AddSubgoal(this, goalRuckus);
+		}
+		else if (this.curJob == "LockpickDoor")
+		{
+			GoalLockpickDoor goalLockpickDoor = new GoalLockpickDoor();
+			this.brain.AddSubgoal(this, goalLockpickDoor);
 		}
 		else if (this.curJob == "GoHere")
 		{

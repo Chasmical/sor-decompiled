@@ -300,6 +300,8 @@ public class GameController : MonoBehaviour
 
 	public List<Agent> lastSawAgentList = new List<Agent>();
 
+	public List<Agent> deadAgentList = new List<Agent>();
+
 	public List<Agent> butlerBotList = new List<Agent>();
 
 	public Dictionary<int, Bullet> bulletDic = new Dictionary<int, Bullet>();
@@ -319,6 +321,8 @@ public class GameController : MonoBehaviour
 	public List<Item> wreckageList = new List<Item>();
 
 	public List<GameObject> wreckageList2 = new List<GameObject>();
+
+	public List<Item> moneyList = new List<Item>();
 
 	public List<PlayfieldObject> objectModifyEnvironmentList = new List<PlayfieldObject>();
 
@@ -3326,7 +3330,7 @@ public class GameController : MonoBehaviour
 			int chunkID = tileData.chunkID;
 			for (int i = 0; i < this.agentList.Count; i++)
 			{
-				if (this.agentList[i] != otherAgent && !this.agentList[i].dead && this.agentList[i].isPlayer == 0)
+				if (this.agentList[i].agentID != otherAgent.agentID && !this.agentList[i].dead && this.agentList[i].isPlayer == 0)
 				{
 					this.agentList[i].relationships.OwnCheckPosition(otherAgent, myPosition, owner, chunkID, strikes);
 				}
@@ -3396,7 +3400,7 @@ public class GameController : MonoBehaviour
 			for (int i = 0; i < this.activeBrainAgentList.Count; i++)
 			{
 				Agent agent = this.activeBrainAgentList[i];
-				if (agent.isPlayer != otherAgent.isPlayer && !agent.dead && agent.isPlayer == 0)
+				if (agent.agentID != otherAgent.agentID && !agent.dead && agent.isPlayer == 0)
 				{
 					agent.relationships.OwnCheck(otherAgent, affectedGameObject, num, ownCheckType, flag, strikes, fire);
 				}

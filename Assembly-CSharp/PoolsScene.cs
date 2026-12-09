@@ -788,6 +788,7 @@ public class PoolsScene : MonoBehaviour
 			this.gc.agentDic.Remove(initialAgentList[j].agentID);
 			this.gc.agentDicWithBackups.Remove(initialAgentList[j].agentID);
 			this.gc.lastSawAgentList.Remove(initialAgentList[j]);
+			this.gc.deadAgentList.Remove(initialAgentList[j]);
 			this.gc.activeBrainAgentList.Remove(initialAgentList[j]);
 			this.gc.activeBrainAgentListIDs.Remove(initialAgentList[j].agentID);
 			this.gc.agentFixedUpdateList.Remove(initialAgentList[j]);
