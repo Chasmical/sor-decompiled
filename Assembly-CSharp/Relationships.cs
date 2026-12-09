@@ -3194,7 +3194,7 @@ public class Relationships : MonoBehaviour
 		if ((otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.isPlayer != 0 || (otherAgent.objectMultAgent._dead && otherAgent.deadTime < 8f) || otherAgent.oma._frozen || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent) && this.agent != otherAgent && (!otherAgent.objectMultAgent._dead || (otherAgent.objectMultAgent._dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f)))
 		{
 			relStatus relTypeCode = myRelationship.relTypeCode;
-			if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Loyal || (relTypeCode == relStatus.Submissive && otherAgent.isPlayer != 0))
+			if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Loyal || (relTypeCode == relStatus.Submissive && otherAgent.isPlayer != 0 && this.agent.enslavedByPlayer))
 			{
 				bool flag = true;
 				if (needsLOSCheck)

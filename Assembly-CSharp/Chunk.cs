@@ -41,6 +41,8 @@ public class Chunk : MonoBehaviour
 
 	public bool chestAdded;
 
+	public bool userCreated;
+
 	public int difficultyLevel;
 
 	public GameObject chunkLeash1;

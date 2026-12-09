@@ -749,6 +749,8 @@ public class Agent : PlayfieldObject
 
 	public Agent shookDownAgent;
 
+	public int shakedownAmount;
+
 	public ObjectReal hiddenInObject;
 
 	public ObjectReal hiddenInBush;
@@ -1899,6 +1901,7 @@ public class Agent : PlayfieldObject
 		this.challengedToFightAgentID = 0;
 		this.challengedToFightAgent = null;
 		this.shookDownAgent = null;
+		this.shakedownAmount = 0;
 		this.hiddenInObject = null;
 		this.hiddenInBush = null;
 		this.interactingUsingItem = null;
@@ -6527,7 +6530,7 @@ public class Agent : PlayfieldObject
 				return false;
 			}
 		}
-		return !this.oma.shookDown && this.ownerID != 0 && this.isPlayer == 0 && !this.zombified && !this.dead && this.prisoner == 0 && (this.agentName == "Shopkeeper" || this.agentName == "Bartender" || (this.agentName == "Clerk" && base.startingChunkRealDescription != "DeportationCenter") || this.agentName == "DrugDealer" || this.agentName == "Athlete" || this.agentName == "Slavemaster" || (base.startingChunkRealDescription == "Mall" && this.hasSpecialInvDatabase));
+		return !this.gc.loadLevel.LevelContainsMayor() && (((!this.oma.shookDown && this.ownerID != 0) || this.agentName == "DrugDealer") && this.isPlayer == 0 && !this.zombified && !this.dead && this.prisoner == 0 && (this.agentName == "Shopkeeper" || this.agentName == "Bartender" || (this.agentName == "Clerk" && base.startingChunkRealDescription != "DeportationCenter") || this.agentName == "DrugDealer" || this.agentName == "Athlete" || this.agentName == "Slavemaster" || (base.startingChunkRealDescription == "Mall" && this.hasSpecialInvDatabase)));
 	}
 
 	public int CalculateDebt()

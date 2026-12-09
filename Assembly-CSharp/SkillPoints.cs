@@ -314,6 +314,12 @@ public class SkillPoints : MonoBehaviour
 			myPoints = 5;
 			dontShowOnUI = true;
 			break;
+		case "ShakedownPoints":
+			myPoints = 100;
+			break;
+		case "ShakedownFailPoints":
+			myPoints = -100;
+			break;
 		case "WonElectionPoints":
 			myPoints = 1000;
 			break;

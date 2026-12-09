@@ -6573,20 +6573,30 @@ public class ObjectMult : ObjectMultPlayfield
 		this.agent.oma.superSpecialAbility = isSuperSpecial;
 	}
 
-	public void AddShakedownPerson(Agent shookDownAgent, int shookDownNum, bool playSound)
+	public int FindShakedownAmount(int shookDownNum)
 	{
+		int num = 10;
+		if (this.agent.statusEffects.hasTrait("Shakedowner2") || (this.agent.agentName == "Mafia" && this.agent.oma.superSpecialAbility))
+		{
+			num = 20;
+		}
+		if (shookDownNum >= 3)
+		{
+			num = (int)((float)num * 0.5f);
+		}
+		return num;
+	}
+
+	public void AddShakedownPerson(Agent shookDownAgent, int shakedownAmount, bool playSound)
+	{
+		if (this.gc.serverPlayer)
+		{
+			shookDownAgent.shakedownAmount = shakedownAmount;
+		}
 		if (this.agent.localPlayer)
 		{
-			int num = 10;
-			if (this.agent.statusEffects.hasTrait("Shakedowner2") || (this.agent.agentName == "Mafia" && this.agent.oma.superSpecialAbility))
-			{
-				num = 20;
-			}
-			if (shookDownNum >= 3)
-			{
-				num = (int)((float)num * 0.5f);
-			}
-			this.gc.sessionData.revenueAmount[this.agent.isPlayer - 1] += num;
+			this.gc.sessionData.revenueAmount[this.agent.isPlayer - 1] += shakedownAmount;
+			this.agent.skillPoints.AddPoints("ShakedownPoints");
 			this.agent.statusEffects.myStatusEffectDisplay.RefreshStatusEffectText();
 			if (playSound)
 			{
@@ -6595,7 +6605,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		else if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			this.CallRpcAddShakedownPerson(shookDownAgent.objectNetID, shookDownNum, playSound);
+			this.CallRpcAddShakedownPerson(shookDownAgent.objectNetID, shakedownAmount, playSound);
 		}
 	}
 
@@ -6620,34 +6630,30 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
-	public void RemoveShakedownPerson(Agent shookDownAgent)
+	public void RemoveShakedownPerson(Agent shookDownAgent, int shakedownAmount)
 	{
 		if (this.agent.localPlayer)
 		{
-			int num = -10;
-			if (this.agent.statusEffects.hasTrait("Shakedowner2") || (this.agent.agentName == "Mafia" && this.agent.oma.superSpecialAbility))
-			{
-				num = -20;
-			}
-			this.agent.gc.sessionData.revenueAmount[this.agent.isPlayer - 1] += num;
+			this.agent.gc.sessionData.revenueAmount[this.agent.isPlayer - 1] -= shakedownAmount;
+			this.agent.skillPoints.AddPoints("ShakedownFailPoints");
 			this.agent.statusEffects.myStatusEffectDisplay.RefreshStatusEffectText();
 		}
 		else if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			this.CallRpcRemoveShakedownPerson(shookDownAgent.objectNetID);
+			this.CallRpcRemoveShakedownPerson(shookDownAgent.objectNetID, shakedownAmount);
 		}
 	}
 
 	[ClientRpc]
-	public void RpcRemoveShakedownPerson(NetworkInstanceId myAgentID)
+	public void RpcRemoveShakedownPerson(NetworkInstanceId myAgentID, int shakedownAmount)
 	{
 		if (!this.gc.serverPlayer && this.agent.localPlayer)
 		{
-			GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
+			GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
 			if (gameObject != null)
 			{
 				Agent component = gameObject.GetComponent<Agent>();
-				this.RemoveShakedownPerson(component);
+				this.RemoveShakedownPerson(component, shakedownAmount);
 			}
 		}
 	}
@@ -21983,7 +21989,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcRemoveShakedownPerson called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcRemoveShakedownPerson(reader.ReadNetworkId());
+		((ObjectMult)obj).RpcRemoveShakedownPerson(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcRpcEnterBox(NetworkBehaviour obj, NetworkReader reader)
@@ -24418,7 +24424,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcAddShakedownPerson");
 	}
 
-	public void CallRpcRemoveShakedownPerson(NetworkInstanceId myAgentID)
+	public void CallRpcRemoveShakedownPerson(NetworkInstanceId myAgentID, int shakedownAmount)
 	{
 		if (!NetworkServer.active)
 		{
@@ -24431,6 +24437,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRemoveShakedownPerson);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myAgentID);
+		networkWriter.WritePackedUInt32((uint)shakedownAmount);
 		this.SendRPCInternal(networkWriter, 0, "RpcRemoveShakedownPerson");
 	}
 

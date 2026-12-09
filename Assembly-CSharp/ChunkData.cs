@@ -13,4 +13,6 @@ public class ChunkData
 	public string functionType;
 
 	public List<SpawnerBasic> spawnerList = new List<SpawnerBasic>();
+
+	public bool userCreated;
 }

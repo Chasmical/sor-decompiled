@@ -27,7 +27,7 @@ public class Timer : MonoBehaviour
 
 	public void UpdateTimer()
 	{
-		if ((this.gc.sessionDataBig.timerOn || this.myTimerOn) && this.gc.levelType == "Normal" && !this.gc.menuGUI.titleScreen && !this.gc.levelTransitioning && !this.gc.finishedLevel && this.gc.loadCompleteReally && !this.gc.loadLevel.restartingGame && !this.gc.loadLevel.switchingLevel)
+		if ((this.gc.sessionDataBig.timerOn || this.myTimerOn) && this.gc.levelType == "Normal" && !this.gc.menuGUI.titleScreen && !this.gc.levelTransitioning && !this.gc.finishedLevel && this.gc.loadCompleteReally && !this.gc.loadLevel.restartingGame && !this.gc.loadLevel.switchingLevel && !this.gc.levelEditing)
 		{
 			float num = this.gc.stats.timeTakenTotal + this.gc.sessionData.timeTakenTotal;
 			int num2 = (int)((num - Mathf.Floor(num)) * 100f);

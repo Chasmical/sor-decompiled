@@ -4567,6 +4567,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		chunkData.shape = this.chunkShape;
 		chunkData.description = this.chunkDescription;
+		chunkData.userCreated = true;
 		chunkData.functionType = string.Empty;
 		int num = 16;
 		int num2 = 16;
@@ -11474,7 +11475,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		list2.Add("Bartender");
 		list2.Add("Bouncer");
 		list2.Add("Businessman");
-		list2.Add("ButlerBot");
 		list2.Add("Cannibal");
 		list2.Add("Clerk");
 		list2.Add("Comedian");
@@ -11599,7 +11599,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		list2.Add("Turntables");
 		list2.Add("Turret");
 		list2.Add("VendorCart");
-		list2.Add("WasteBasket");
 		list2.Add("WaterPump");
 		list2.Add("Well");
 		list2.Add("Window");

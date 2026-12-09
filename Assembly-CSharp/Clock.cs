@@ -68,6 +68,10 @@ public class Clock : MonoBehaviour
 
 	public void StartClock()
 	{
+		if (this.gc.levelEditing)
+		{
+			base.gameObject.SetActive(false);
+		}
 		if (this.serverAgent == null && !this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.FindServerAgent());

@@ -260,7 +260,7 @@ public class ATMMachine : ObjectReal
 		{
 			if (ATMMachine.<>f__switch$map84 == null)
 			{
-				ATMMachine.<>f__switch$map84 = new Dictionary<string, int>(7)
+				ATMMachine.<>f__switch$map84 = new Dictionary<string, int>(8)
 				{
 					{ "PayBackDebt2", 0 },
 					{ "FundResearch2", 1 },
@@ -268,7 +268,8 @@ public class ATMMachine : ObjectReal
 					{ "SpitOutMoney", 3 },
 					{ "DeliverPackageSuccess", 4 },
 					{ "DeliverPackageSuccessBroken", 5 },
-					{ "FindDeliveryAgent", 6 }
+					{ "FindDeliveryAgent", 6 },
+					{ "DidPayCops", 7 }
 				};
 			}
 			int num;
@@ -296,6 +297,9 @@ public class ATMMachine : ObjectReal
 					break;
 				case 6:
 					this.FindDeliveryAgent(causerAgent, true);
+					break;
+				case 7:
+					this.DidPayCops(causerAgent);
 					break;
 				}
 			}
@@ -375,40 +379,56 @@ public class ATMMachine : ObjectReal
 			}
 			if (flag)
 			{
-				if (this.interactingAgent.statusEffects.hasStatusEffect("OweCops1"))
+				this.DidPayCops(this.interactingAgent);
+			}
+		}
+	}
+
+	public void DidPayCops(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			if (causerAgent.statusEffects.hasStatusEffect("OweCops1"))
+			{
+				causerAgent.statusEffects.RemoveStatusEffect("OweCops1", true, false);
+			}
+			else if (causerAgent.statusEffects.hasStatusEffect("OweCops2"))
+			{
+				causerAgent.statusEffects.RemoveStatusEffect("OweCops2", true, false);
+			}
+			base.PlayAnim("MachineOperate", causerAgent);
+			causerAgent.SayDialogue("PaidDebtSelf");
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if ((agent.isPlayer > 0 || (agent.employer != null && agent.employer != this.gc.dummyAgent)) && causerAgent.relationships.GetRel(agent) != "Hateful")
 				{
-					this.interactingAgent.statusEffects.RemoveStatusEffect("OweCops1", true, false);
+					agent.statusEffects.AddStatusEffect("AboveTheLaw");
 				}
-				else if (this.interactingAgent.statusEffects.hasStatusEffect("OweCops2"))
+			}
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				if (this.gc.playerAgentList[j] != causerAgent && this.gc.playerAgentList[j].statusEffects.hasTrait("MustPayCops"))
 				{
-					this.interactingAgent.statusEffects.RemoveStatusEffect("OweCops2", true, false);
-				}
-				base.PlayAnim("MachineOperate", this.interactingAgent);
-				this.interactingAgent.SayDialogue("PaidDebtSelf");
-				for (int i = 0; i < this.gc.agentList.Count; i++)
-				{
-					Agent agent = this.gc.agentList[i];
-					if ((agent.isPlayer > 0 || (agent.employer != null && agent.employer != this.gc.dummyAgent)) && this.interactingAgent.relationships.GetRel(agent) != "Hateful")
-					{
-						agent.statusEffects.AddStatusEffect("AboveTheLaw");
-					}
-				}
-				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
-				{
-					if (this.gc.playerAgentList[j] != this.interactingAgent && this.gc.playerAgentList[j].statusEffects.hasTrait("MustPayCops"))
+					if (!this.gc.playerAgentList[j].statusEffects.hasStatusEffect("AboveTheLaw"))
 					{
 						this.gc.playerAgentList[j].statusEffects.AddStatusEffect("AboveTheLaw");
-						if (this.gc.playerAgentList[j].statusEffects.hasStatusEffect("OweCops1"))
-						{
-							this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("OweCops1", true, false);
-						}
-						else if (this.gc.playerAgentList[j].statusEffects.hasStatusEffect("OweCops2"))
-						{
-							this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("OweCops2", true, false);
-						}
+					}
+					if (this.gc.playerAgentList[j].statusEffects.hasStatusEffect("OweCops1"))
+					{
+						this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("OweCops1", true, false);
+					}
+					else if (this.gc.playerAgentList[j].statusEffects.hasStatusEffect("OweCops2"))
+					{
+						this.gc.playerAgentList[j].statusEffects.RemoveStatusEffect("OweCops2", true, false);
 					}
 				}
 			}
+		}
+		else
+		{
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "DidPayCops");
+			causerAgent.SayDialogue("PaidDebtSelf");
 		}
 	}
 

@@ -45,7 +45,7 @@ public class BasicSpawn : MonoBehaviour
 	{
 		bool flag = false;
 		bool flag2 = true;
-		if (spawnerBasic.spawnChance2 != 0 || spawnerBasic.spawnChance3 != 0)
+		if ((spawnerBasic.spawnChance2 != 0 || spawnerBasic.spawnChance3 != 0) && spawnerBasic.spawnChance == 0)
 		{
 			spawnerBasic.scenarioChunk = "ScenarioDifficulty";
 		}
@@ -187,7 +187,7 @@ public class BasicSpawn : MonoBehaviour
 			}
 			foreach (SpawnerBasic spawnerBasic3 in this.gc.spawnerBasicList)
 			{
-				if (spawnerBasic3.spawnChance2 != 0 || spawnerBasic3.spawnChance3 != 0)
+				if ((spawnerBasic3.spawnChance2 != 0 || spawnerBasic3.spawnChance3 != 0) && spawnerBasic3.spawnChance == 0)
 				{
 					spawnerBasic3.scenarioChunk = "ScenarioDifficulty";
 				}
@@ -403,7 +403,14 @@ public class BasicSpawn : MonoBehaviour
 				{
 					try
 					{
-						text2 = this.rnd.RandomSelect(spawnerBasic.type, "Basic");
+						if (spawnerBasic.type == "Cop2" || spawnerBasic.type == "Guard2")
+						{
+							text2 = spawnerBasic.type;
+						}
+						else
+						{
+							text2 = this.rnd.RandomSelect(spawnerBasic.type, "Basic");
+						}
 					}
 					catch
 					{

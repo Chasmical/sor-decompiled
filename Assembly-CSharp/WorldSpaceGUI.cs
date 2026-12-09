@@ -522,11 +522,20 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public void HideEverything()
 	{
+		bool flag = false;
 		try
 		{
 			this.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
+			if (this.gc.levelTransitioning)
+			{
+				flag = true;
+			}
 		}
 		catch
+		{
+			flag = true;
+		}
+		if (flag)
 		{
 			if (this.openedChest)
 			{

@@ -148,7 +148,7 @@ public class LevelFeelings : MonoBehaviour
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					Agent agent2 = this.gc.playerAgentList[j];
-					if (agent2.agentName == "Cop" || agent2.enforcer)
+					if (agent2.agentName == "Cop" || agent2.enforcer || agent2.statusEffects.hasTrait("MustPayCops"))
 					{
 						flag = false;
 					}
