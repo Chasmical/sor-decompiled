@@ -115,6 +115,8 @@ public class Crusher : ObjectReal
 		this.timeSinceLastPathChange = 0f;
 		this.stepCount = 0;
 		base.StopAllCoroutines();
+		this.dangerHelper.RevertAllVars();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -134,6 +136,8 @@ public class Crusher : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.dangerHelper.RecycleAwake();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -214,7 +218,14 @@ public class Crusher : ObjectReal
 		}
 		if (this.gc.serverPlayer && this.continuous)
 		{
-			this.SetupDanger();
+			try
+			{
+				this.SetupDanger();
+			}
+			catch
+			{
+				Debug.LogError("Couldn't set up danger: " + this);
+			}
 		}
 		base.StartCoroutine(this.GetShadowRenderer());
 		yield break;

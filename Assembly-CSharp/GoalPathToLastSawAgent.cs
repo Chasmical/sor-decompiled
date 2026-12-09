@@ -16,7 +16,7 @@ public class GoalPathToLastSawAgent : Goal
 	public override void Activate()
 	{
 		base.Activate();
-		this.rel = this.agent.relationships.RelList2[this.pathToAgent.agentID];
+		this.rel = this.agent.relationships.GetRelationship(this.pathToAgent);
 		this.agent.SetFinalDestPosition(this.rel.lastSawPosition);
 		this.agent.pathing = 1;
 	}

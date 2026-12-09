@@ -101,7 +101,8 @@ public class Minimap : MonoBehaviour
 			}
 			else
 			{
-				global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker2").gameObject);
+				this.playerMarker2 = base.transform.Find("PlayerMarker2").GetComponent<RectTransform>();
+				this.playerMarker2.gameObject.SetActive(false);
 			}
 		}
 		if (this.gc.multiplayerMode || (!this.gc.sessionData.gotData && !this.gc.debugMode && !this.gc.sessionDataBig.startedGame))
@@ -113,7 +114,8 @@ public class Minimap : MonoBehaviour
 			this.playerMarker3.gameObject.SetActive(false);
 			this.playerMarker4.gameObject.SetActive(false);
 			this.playerMarker5.gameObject.SetActive(false);
-			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker2").gameObject);
+			this.playerMarker2 = base.transform.Find("PlayerMarker2").GetComponent<RectTransform>();
+			this.playerMarker2.gameObject.SetActive(false);
 		}
 		else if (this.gc.fourPlayerMode)
 		{

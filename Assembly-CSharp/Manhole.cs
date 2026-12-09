@@ -33,6 +33,7 @@ public class Manhole : ObjectReal
 		this.hole = null;
 		this.objectSprite.meshRenderer.enabled = true;
 		base.StopAllCoroutines();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -46,6 +47,7 @@ public class Manhole : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()

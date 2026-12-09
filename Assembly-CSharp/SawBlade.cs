@@ -108,6 +108,8 @@ public class SawBlade : ObjectReal
 		this.animateSpriteID2 = 0;
 		this.foundWall = false;
 		this.stepCount = 0;
+		this.dangerHelper.RevertAllVars();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -127,6 +129,8 @@ public class SawBlade : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.dangerHelper.RecycleAwake();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -273,7 +277,14 @@ public class SawBlade : ObjectReal
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.SetupDanger();
+				try
+				{
+					this.SetupDanger();
+				}
+				catch
+				{
+					Debug.LogError("Couldn't set up danger: " + this);
+				}
 			}
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
 			base.StartCoroutine(this.SetAnimationFrames());

@@ -138,7 +138,10 @@ public class Mine : ObjectReal
 		if (this.timeCountdownClock == -1 || this.destroyed)
 		{
 			base.CancelInvoke();
-			this.DestroyMe(this.savedDamagerObject);
+			if (this.gc.loadComplete && !this.gc.levelTransitioning)
+			{
+				this.DestroyMe(this.savedDamagerObject);
+			}
 		}
 	}
 

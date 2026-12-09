@@ -1254,7 +1254,7 @@ public class Combat : NetworkBehaviour
 	public void FleeCombatEngage()
 	{
 		Agent opponent = this.agent.opponent;
-		Relationship relationship = this.agent.relationships.RelList2[opponent.agentID];
+		Relationship relationship = this.agent.relationships.GetRelationship(opponent);
 		float num = Vector2.Distance(this.agent.curPosLateUpdate, opponent.curPosLateUpdate);
 		this.NetworkcanSee = relationship.HasLOS("360");
 		bool flag = false;

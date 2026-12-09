@@ -19,6 +19,7 @@ public class Shelf : ObjectReal
 		base.NetworkdamageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.customShadowLate = true;
 		this.alwaysVisibleRogueVision = true;
 	}
 
@@ -44,11 +45,11 @@ public class Shelf : ObjectReal
 		base.Start();
 		if (this.gc.serverPlayer)
 		{
-			this.SetShelfSprite();
+			base.StartCoroutine(this.SetShelfDelay());
 		}
 		else
 		{
-			base.StartCoroutine(this.SetShelfDelay());
+			base.StartCoroutine(this.SetShelfDelayClient());
 		}
 	}
 
@@ -62,6 +63,16 @@ public class Shelf : ObjectReal
 	}
 
 	private IEnumerator SetShelfDelay()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		this.SetShelfSprite();
+		yield break;
+	}
+
+	private IEnumerator SetShelfDelayClient()
 	{
 		while (!this.gc.loadCompleteEarly)
 		{

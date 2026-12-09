@@ -249,7 +249,6 @@ public class Item : PlayfieldObject
 
 	public void RecycleAwakeClient()
 	{
-		this.UID = this.gc.playfieldObjectCount++;
 		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		this.isItem = true;
 		this.itemCollider.enabled = false;
@@ -274,14 +273,14 @@ public class Item : PlayfieldObject
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_019B;
+				goto IL_017C;
 			}
 		}
 		component.radius = 0.16f;
 		component.offset = new Vector2(0f, 0f);
 		component2.radius = 0.32f;
 		component2.offset = new Vector2(0f, 0f);
-		IL_019B:
+		IL_017C:
 		this.FakeStart();
 	}
 
@@ -1523,20 +1522,21 @@ public class Item : PlayfieldObject
 		this.SetupDestroyStuff(true);
 		this.animator.enabled = false;
 		this.itemImageRealTransform.localPosition = Vector3.zero;
+		base.CancelInvoke();
 		this.StopItemAudio();
 		if (this.stateIndicator != null)
 		{
 			this.stateIndicator.StateIndicatorOff();
 		}
 		this.itemHitbox.transform.localScale = Vector3.one;
-		if (!this.pickingUp && !this.fellInHole && this.gc.serverPlayer && !base.CompareTag("Wreckage") && this.itemName != "FactoryObject" && (this.gc.serverPlayer || this.cantPickUp))
+		if (!this.pickingUp && !this.fellInHole && this.gc.serverPlayer && !this.gc.levelTransitioning && !base.CompareTag("Wreckage") && this.itemName != "FactoryObject" && (this.gc.serverPlayer || this.cantPickUp))
 		{
 			this.objectSprite.Flash();
 			yield return new WaitForSeconds(0.05f);
 			this.objectSprite.flashTime = 0f;
 			this.objectSprite.SetHighlight("Off");
 		}
-		if (this.invItem.questItem && this.gc.serverPlayer)
+		if (this.invItem.questItem && this.gc.serverPlayer && !this.gc.levelTransitioning)
 		{
 			foreach (Quest myQuest in this.gc.quests.mainQuestList)
 			{

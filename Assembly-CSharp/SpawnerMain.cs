@@ -3298,7 +3298,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (!this.gc.loadComplete && danger2 == null)
 			{
-				Debug.LogError("Returning Null Danger 3");
+				Debug.LogError(string.Concat(new object[] { "Returning Null Danger 1: ", playfieldObject, " - ", playfieldObject.hasDanger, " - ", playfieldObject.danger }));
 			}
 			return danger2;
 		}
@@ -3333,13 +3333,13 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (!this.gc.loadComplete)
 			{
-				Debug.LogError("Returning Null Danger 3: " + playfieldObject);
+				Debug.LogError(string.Concat(new object[] { "Returning Null Danger 2: ", playfieldObject, " - ", playfieldObject.hasDanger, " - ", playfieldObject.danger }));
 			}
 			return null;
 		}
 		if (!this.gc.loadComplete)
 		{
-			Debug.LogError("Returning Null Danger 3");
+			Debug.LogError(string.Concat(new object[] { "Returning Null Danger 3: ", playfieldObject, " - ", playfieldObject.hasDanger, " - ", playfieldObject.danger }));
 		}
 		return null;
 	}

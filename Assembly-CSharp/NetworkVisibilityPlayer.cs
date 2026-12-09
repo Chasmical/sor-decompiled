@@ -105,7 +105,6 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						if (networkVisibility2 != null && base.connectionToClient != null)
 						{
 							networkVisibility2.playersObserving.Remove(base.connectionToClient);
-							this.changedObjects.Add(networkVisibility2);
 						}
 					}
 				}
@@ -139,7 +138,6 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						if (networkVisibility4 != null && base.connectionToClient != null && !networkVisibility4.isPlayer)
 						{
 							networkVisibility4.playersObserving.Remove(base.connectionToClient);
-							this.changedObjects.Add(networkVisibility4);
 						}
 					}
 				}
@@ -170,7 +168,6 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						if (networkVisibility6 != null && base.connectionToClient != null)
 						{
 							networkVisibility6.playersObserving.Remove(base.connectionToClient);
-							this.changedObjects.Add(networkVisibility6);
 						}
 					}
 				}
@@ -326,7 +323,6 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 		if (component != null && base.connectionToClient != null)
 		{
 			component.playersObserving.Remove(base.connectionToClient);
-			this.changedObjects.Add(component);
 		}
 	}
 

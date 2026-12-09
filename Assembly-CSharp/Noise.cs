@@ -394,7 +394,7 @@ public class Noise : PlayfieldObject
 				{
 					if (noiseCrime.hasCriminal2)
 					{
-						if ((noiseCrime.victim.relationships.RelList2[noiseCrime.criminal.agentID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelList2[noiseCrime.criminal2.agentID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2)))
+						if ((noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal).HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal)) || (noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal2).HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2)))
 						{
 							if (noiseCrime.strikes == 0)
 							{
@@ -416,7 +416,7 @@ public class Noise : PlayfieldObject
 					}
 					else
 					{
-						if (noiseCrime.victim.relationships.RelList2[noiseCrime.criminal.agentID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal))
+						if (noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal).HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal))
 						{
 							if (noiseCrime.strikes == 0)
 							{

@@ -541,9 +541,9 @@ public class AgentHitbox : MonoBehaviour
 		if (this.gc.serverPlayer || !this.gc.rnd.setupRandomness)
 		{
 		}
-		if (!this.didSetup && this.go.activeSelf && this.agent.go.activeSelf)
+		if (!this.didSetup && this.agent.go.activeSelf)
 		{
-			base.StartCoroutine(this.StartSetup());
+			this.gc.StartCoroutine(this.StartSetup());
 		}
 	}
 
@@ -583,18 +583,18 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else
 		{
-			base.StartCoroutine(this.SetupStringsLate());
+			this.gc.StartCoroutine(this.SetupStringsLate());
 		}
 		if (!this.gc.serverPlayer && this.agent.objectMultExtra.hidden)
 		{
 			this.shadow.GetComponent<MeshRenderer>().enabled = false;
 		}
 		this.SetupBodyStrings();
-		base.StartCoroutine(this.SpawnMaterialsLate());
+		this.gc.StartCoroutine(this.SpawnMaterialsLate());
 		this.SetWBSprites();
 		if (!this.gc.loadComplete)
 		{
-			base.StartCoroutine(this.PreGameAnimSet());
+			this.gc.StartCoroutine(this.PreGameAnimSet());
 		}
 	}
 

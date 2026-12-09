@@ -238,6 +238,8 @@ public class GameController : MonoBehaviour
 
 	public int nonClickableGUICount;
 
+	public int UIDCount;
+
 	public int playfieldObjectCount;
 
 	public int agentCount;
@@ -664,6 +666,8 @@ public class GameController : MonoBehaviour
 
 	public bool levelTransitioning;
 
+	public bool offlineGameStarting;
+
 	public bool mustDoSceneChange;
 
 	public bool didWaitForRealStart;
@@ -1079,6 +1083,7 @@ public class GameController : MonoBehaviour
 		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
 		this.operatingBarNest = GameObject.Find("OperatingBarNest");
 		this.playerIndicatorNest = GameObject.Find("PlayerIndicatorNest");
+		this.UIDCount = 16;
 		this.playfieldObjectCount = 16;
 		this.agentCount = 16;
 		if (this.debugMode)
@@ -1235,7 +1240,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_122A;
+								goto IL_1232;
 							}
 						}
 						try
@@ -1250,7 +1255,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_122A:;
+						IL_1232:;
 					}
 					catch
 					{

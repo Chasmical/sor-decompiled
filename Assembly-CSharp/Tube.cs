@@ -94,6 +94,7 @@ public class Tube : ObjectReal
 		this.conveyorBeltDist = 0f;
 		base.StopAllCoroutines();
 		base.CancelInvoke();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -107,6 +108,7 @@ public class Tube : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -785,7 +787,14 @@ public class Tube : ObjectReal
 
 	public void SwitchOn()
 	{
-		this.SetupDanger();
+		try
+		{
+			this.SetupDanger();
+		}
+		catch
+		{
+			Debug.LogError("Couldn't set up danger: " + this);
+		}
 	}
 
 	public void SpitItem()

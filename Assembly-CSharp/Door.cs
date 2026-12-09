@@ -166,6 +166,7 @@ public class Door : ObjectReal
 		this.interactingImmediate = false;
 		this.graphUpdateScene.setTag = 2;
 		base.StopAllCoroutines();
+		base.CancelInvoke();
 	}
 
 	protected override void Awake()
@@ -201,7 +202,7 @@ public class Door : ObjectReal
 
 	private IEnumerator WaitToStart()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		while (!this.gc.loadCompleteEarly)
 		{
 			yield return null;
 		}

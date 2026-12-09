@@ -145,6 +145,16 @@ public class StatusEffects : MonoBehaviour
 			this.myStatusEffectDisplay = this.gc.nonClickableGUI4.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
 			this.myTraitDisplay = this.gc.nonClickableGUI4.transform.Find("TraitDisplay").GetComponentInChildren<StatusEffectDisplay>();
 		}
+		this.RetrieveStatusEffects();
+	}
+
+	public void RecycleStart()
+	{
+		this.RetrieveStatusEffects();
+	}
+
+	public void RetrieveStatusEffects()
+	{
 		if (this.agent.name.Contains("Playerr"))
 		{
 			Debug.Log(string.Concat(new object[]

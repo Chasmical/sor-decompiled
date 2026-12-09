@@ -57,6 +57,7 @@ public class MineCart : ObjectReal
 		this.pathingHelperOriginalPos = Vector3.zero;
 		this.dangerHelperOriginalPos = Vector3.zero;
 		base.StopAllCoroutines();
+		this.dangerHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -75,6 +76,7 @@ public class MineCart : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.objectCollider.enabled = true;
+		this.dangerHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -87,7 +89,14 @@ public class MineCart : ObjectReal
 		this.movementDirection = this.direction;
 		if (this.gc.serverPlayer)
 		{
-			this.SetupDanger();
+			try
+			{
+				this.SetupDanger();
+			}
+			catch
+			{
+				Debug.LogError("Couldn't set up danger: " + this);
+			}
 		}
 		this.objectCollider.offset = new Vector2(0f, 0.05f);
 		this.objectCollider.size = new Vector2(0.4f, 0.42f);

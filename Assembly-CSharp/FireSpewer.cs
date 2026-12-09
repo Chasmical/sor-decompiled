@@ -116,6 +116,8 @@ public class FireSpewer : ObjectReal
 		this.foundWall = false;
 		this.stepCount = 0;
 		base.StopAllCoroutines();
+		this.dangerHelper.RevertAllVars();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -130,6 +132,8 @@ public class FireSpewer : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.dangerHelper.RecycleAwake();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -410,7 +414,14 @@ public class FireSpewer : ObjectReal
 		base.StartCoroutine(base.SpawnObjectAgentAtStart());
 		if (this.gc.serverPlayer)
 		{
-			this.SetupDanger();
+			try
+			{
+				this.SetupDanger();
+			}
+			catch
+			{
+				Debug.LogError("Couldn't set up danger: " + this);
+			}
 		}
 		yield break;
 	}
@@ -801,7 +812,14 @@ public class FireSpewer : ObjectReal
 
 	public void SwitchOn()
 	{
-		this.SetupDanger();
+		try
+		{
+			this.SetupDanger();
+		}
+		catch
+		{
+			Debug.LogError("Couldn't set up danger: " + this);
+		}
 	}
 
 	public override void SimulateRb(bool isSimulated, bool changeStatus)

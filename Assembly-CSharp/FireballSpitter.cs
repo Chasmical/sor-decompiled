@@ -67,6 +67,8 @@ public class FireballSpitter : ObjectReal
 		this.originalPosition = Vector3.zero;
 		this.myBlocker = null;
 		base.StopAllCoroutines();
+		this.dangerHelper.RevertAllVars();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -81,6 +83,8 @@ public class FireballSpitter : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.dangerHelper.RecycleAwake();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -518,7 +522,14 @@ public class FireballSpitter : ObjectReal
 
 	public void SwitchOn()
 	{
-		this.SetupDanger();
+		try
+		{
+			this.SetupDanger();
+		}
+		catch
+		{
+			Debug.LogError("Couldn't set up danger: " + this);
+		}
 	}
 
 	private IEnumerator SpitFireballsContinuous()

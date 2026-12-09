@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
-using UnityEngine.SceneManagement;
 
 public class PoolsScene : MonoBehaviour
 {
@@ -782,7 +781,7 @@ public class PoolsScene : MonoBehaviour
 			bool flag2 = false;
 			if (this.agentLocalIterator >= this.agentLocalCount)
 			{
-				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 				this.agentLocalListGo.Add(gameObject2);
 				Agent component2 = gameObject2.GetComponent<Agent>();
 				this.agentLocalList.Add(component2);
@@ -793,6 +792,7 @@ public class PoolsScene : MonoBehaviour
 			{
 				gameObject2 = this.agentLocalListGo[this.agentLocalIterator];
 				gameObject2.transform.position = spawnPosition;
+				gameObject2.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 				gameObject2.SetActive(true);
 				Agent agent2 = this.agentLocalList[this.agentLocalIterator];
 				agent2.NetworkagentName = agentName;
@@ -806,7 +806,7 @@ public class PoolsScene : MonoBehaviour
 		bool flag3 = false;
 		if (this.agentIterator >= this.agentCount)
 		{
-			gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+			gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 			this.agentListGo.Add(gameObject3);
 			Agent component3 = gameObject3.GetComponent<Agent>();
 			this.agentList.Add(component3);
@@ -826,6 +826,7 @@ public class PoolsScene : MonoBehaviour
 			{
 				gameObject3 = this.agentListGo[this.agentIterator];
 				gameObject3.transform.position = spawnPosition;
+				gameObject3.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 				gameObject3.SetActive(true);
 				Agent agent4 = this.agentList[this.agentIterator];
 				agent4.NetworkagentName = agentName;
@@ -1109,10 +1110,7 @@ public class PoolsScene : MonoBehaviour
 				break;
 			}
 		}
-		if (this.gc.loadComplete && !this.gc.levelTransitioning)
-		{
-			ObjectPool.RecycleLate(obj);
-		}
+		ObjectPool.RecycleLate(obj);
 		yield break;
 	}
 
@@ -1238,18 +1236,6 @@ public class PoolsScene : MonoBehaviour
 	{
 		ObjectReal component = spawned.GetComponent<ObjectReal>();
 		this.RemoveObjectReal(component);
-	}
-
-	public void SwitchScene()
-	{
-		base.StartCoroutine(this.SwitchScene2());
-	}
-
-	private IEnumerator SwitchScene2()
-	{
-		yield return SceneManager.UnloadSceneAsync("MainGame");
-		yield return SceneManager.LoadSceneAsync("MainGame", LoadSceneMode.Additive);
-		yield break;
 	}
 
 	public delegate GameObject SpawnDelegate(Vector3 position, NetworkHash128 assetId);

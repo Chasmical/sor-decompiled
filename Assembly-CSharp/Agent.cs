@@ -1182,7 +1182,7 @@ public class Agent : PlayfieldObject
 		this.previousWalking = false;
 		this.NetworkinfluenceAngle = 0;
 		this.previousInfluenceAngle = 0;
-		this.specialInvDatabase = null;
+		this.hasSpecialInvDatabase = false;
 		this.health = 100f;
 		this.walking = false;
 		this.NetworkmultWalking = false;
@@ -1666,6 +1666,10 @@ public class Agent : PlayfieldObject
 			{
 				this.agentSecurityBeams.RevertAllVars();
 				this.inventory.RevertAllVars();
+				if (this.specialInvDatabase != null)
+				{
+					this.specialInvDatabase.RevertAllVars();
+				}
 				this.objectSprite.RevertAllVars();
 				this.combat.RevertAllVars();
 				this.agentHitboxScript.RevertAllVars();
@@ -2417,6 +2421,13 @@ public class Agent : PlayfieldObject
 		{
 			this.objectSprite.RecycleStart();
 			this.combat.RecycleStart();
+			this.inventory.RecycleStartAgent();
+			this.statusEffects.RecycleStart();
+			if (this.hasSpecialInvDatabase)
+			{
+				this.specialInvDatabase.agent = this;
+				this.specialInvDatabase.FillSpecialInv();
+			}
 		}
 		yield break;
 	}
@@ -2590,13 +2601,17 @@ public class Agent : PlayfieldObject
 
 	public void SetupAgentStats(string transformationType)
 	{
-		if (!this.agentHitboxScript.didSetup && !this.invisible)
+		if (!this.agentHitboxScript.didSetup && (!this.invisible || !this.gc.serverPlayer))
 		{
 			this.agentHitboxScript.Start2();
 		}
 		if (!this.inventory.createdInventory)
 		{
 			this.inventory.CreateInventory();
+		}
+		if (this.specialInvDatabase != null && !this.specialInvDatabase.createdInventory)
+		{
+			this.specialInvDatabase.CreateInventory();
 		}
 		this.setupStats = true;
 		if (this.agentName != "Custom")

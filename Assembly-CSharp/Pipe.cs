@@ -59,6 +59,8 @@ public class Pipe : ObjectReal
 		this.foundWall = false;
 		this.stepCount = 0;
 		base.StopAllCoroutines();
+		this.dangerHelper.RevertAllVars();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -73,6 +75,8 @@ public class Pipe : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.dangerHelper.RecycleAwake();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -407,7 +411,14 @@ public class Pipe : ObjectReal
 			this.gc.audioHandler.Play(this, "ObjectDestroy");
 			if (this.gc.serverPlayer)
 			{
-				this.SetupDanger();
+				try
+				{
+					this.SetupDanger();
+				}
+				catch
+				{
+					Debug.LogError("Couldn't set up danger: " + this);
+				}
 			}
 			base.StartCoroutine(this.SetupBrokenPipe());
 		}
@@ -569,7 +580,14 @@ public class Pipe : ObjectReal
 
 	public void SwitchOn()
 	{
-		this.SetupDanger();
+		try
+		{
+			this.SetupDanger();
+		}
+		catch
+		{
+			Debug.LogError("Couldn't set up danger: " + this);
+		}
 	}
 
 	public override void ObjectUpdate()

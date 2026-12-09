@@ -28,10 +28,10 @@ public class GoalBattle : Goal
 		base.Activate();
 		bool flag = false;
 		string empty = string.Empty;
-		this.relationship = this.agent.relationships.RelList2[this.battlingAgent.agentID];
+		this.relationship = this.agent.relationships.GetRelationship(this.battlingAgent);
 		if (!flag)
 		{
-			this.agent.relationships.RelList2[this.battlingAgent.agentID].hasLOS360 = true;
+			this.agent.relationships.GetRelationship(this.battlingAgent).hasLOS360 = true;
 			GoalCombatEngage goalCombatEngage = new GoalCombatEngage();
 			goalCombatEngage.battlingAgent = this.battlingAgent;
 			this.brain.AddSubgoal(this, goalCombatEngage);

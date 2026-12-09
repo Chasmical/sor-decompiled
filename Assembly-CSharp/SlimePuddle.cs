@@ -38,6 +38,7 @@ public class SlimePuddle : ObjectReal
 		this.Networkstate = 0;
 		this.myFire = null;
 		base.StopAllCoroutines();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -56,6 +57,7 @@ public class SlimePuddle : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.objectCollider.enabled = true;
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()

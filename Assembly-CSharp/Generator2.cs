@@ -40,6 +40,7 @@ public class Generator2 : ObjectReal
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
 		this.savedDamagerObject = null;
+		base.CancelInvoke();
 	}
 
 	protected override void Awake()
@@ -178,7 +179,7 @@ public class Generator2 : ObjectReal
 				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
 			}
 			this.timeCountdownClock--;
-			if (this.timeCountdownClock == 0 || this.destroyed)
+			if (this.timeCountdownClock == 0 || this.timeCountdownClock == -1 || this.destroyed)
 			{
 				base.CancelInvoke();
 			}

@@ -60,6 +60,8 @@ public class FireHydrant : ObjectReal
 		this.foundWall = false;
 		this.stepCount = 0;
 		base.StopAllCoroutines();
+		this.dangerHelper.RevertAllVars();
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -74,6 +76,8 @@ public class FireHydrant : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.dangerHelper.RecycleAwake();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -116,8 +120,12 @@ public class FireHydrant : ObjectReal
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		while (!this.foundWall && this.stepCount < 8)
+		while (!this.foundWall)
 		{
+			if (this.stepCount >= 8)
+			{
+				break;
+			}
 			this.stepCount++;
 			Vector2 zero = Vector2.zero;
 			if (this.direction == "E")
@@ -158,7 +166,14 @@ public class FireHydrant : ObjectReal
 				this.foundWall = true;
 			}
 		}
-		this.SetupDanger();
+		try
+		{
+			this.SetupDanger();
+		}
+		catch
+		{
+			Debug.LogError("Couldn't set up danger: " + this);
+		}
 	}
 
 	public void SetupDanger()

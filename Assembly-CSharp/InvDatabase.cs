@@ -91,11 +91,11 @@ public class InvDatabase : MonoBehaviour
 
 	public bool filledSpecialInv;
 
-	public bool cycledWeapon;
-
 	public bool dontPlayPickupSound;
 
 	public bool dontPlayPickupSound2;
+
+	public bool cycledWeapon;
 
 	public void RevertAllVars()
 	{
@@ -137,7 +137,9 @@ public class InvDatabase : MonoBehaviour
 		this.createdInventory = false;
 		this.weaponSelectText = null;
 		this.hasPropertyDeed = false;
-		this.isSpecialInventory = false;
+		this.filledSpecialInv = false;
+		this.dontPlayPickupSound = false;
+		this.dontPlayPickupSound2 = false;
 	}
 
 	private void Awake()
@@ -304,34 +306,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (this.agent != null && !base.CompareTag("SpecialInvDatabase"))
 		{
-			if (this.agent.name.Contains("Playerr"))
-			{
-				Debug.Log(string.Concat(new object[]
-				{
-					"RetrieveInventory: ",
-					this.agent,
-					" - ",
-					this.agent.playerColor,
-					" - ",
-					this.agent.isPlayer,
-					" - ",
-					this.gc.sessionData.gotData,
-					" - ",
-					this.gc.sessionData.filled[this.agent.playerColor]
-				}));
-			}
-			if (this.gc.multiplayerMode && this.agent.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this.agent == this.gc.playerAgent)) && this.gc.sessionData.filled[this.agent.playerColor])
-			{
-				this.gc.sessionData.RetrieveInventory(this.agent.playerColor, this.agent);
-			}
-			else if (this.agent.isPlayer > 0 && this.gc.sessionData.gotData && this.agent.localPlayer && (!this.gc.fourPlayerMode || this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1]))
-			{
-				this.gc.sessionData.RetrieveInventory(this.agent.isPlayer, null);
-			}
-			else if (this.agent.npcFromPreviousLevel > 0)
-			{
-				this.gc.sessionData.RetrieveInventory(this.agent.npcFromPreviousLevel, this.agent);
-			}
+			this.RetrieveInventory();
 			this.SetBuffDisplayRef();
 		}
 	}
@@ -339,6 +314,43 @@ public class InvDatabase : MonoBehaviour
 	public void RecycleStart()
 	{
 		this.Start();
+	}
+
+	public void RecycleStartAgent()
+	{
+		this.RetrieveInventory();
+	}
+
+	public void RetrieveInventory()
+	{
+		if (this.agent.name.Contains("Playerr"))
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"RetrieveInventory: ",
+				this.agent,
+				" - ",
+				this.agent.playerColor,
+				" - ",
+				this.agent.isPlayer,
+				" - ",
+				this.gc.sessionData.gotData,
+				" - ",
+				this.gc.sessionData.filled[this.agent.playerColor]
+			}));
+		}
+		if (this.gc.multiplayerMode && this.agent.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this.agent == this.gc.playerAgent)) && this.gc.sessionData.filled[this.agent.playerColor])
+		{
+			this.gc.sessionData.RetrieveInventory(this.agent.playerColor, this.agent);
+		}
+		else if (this.agent.isPlayer > 0 && this.gc.sessionData.gotData && this.agent.localPlayer && (!this.gc.fourPlayerMode || this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1]))
+		{
+			this.gc.sessionData.RetrieveInventory(this.agent.isPlayer, null);
+		}
+		else if (this.agent.npcFromPreviousLevel > 0)
+		{
+			this.gc.sessionData.RetrieveInventory(this.agent.npcFromPreviousLevel, this.agent);
+		}
 	}
 
 	public void SetBuffDisplayRef()

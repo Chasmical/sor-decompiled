@@ -439,7 +439,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 					if (this.gc.agentList[i].copBotAccosting == this.agent.agentID)
 					{
 						this.gc.agentList[i].copBotAccosting = -1;
-						Relationship relationship = this.agent.relationships.RelList2[this.gc.agentList[i].agentID];
+						Relationship relationship = this.agent.relationships.GetRelationship(this.gc.agentList[i]);
 						relationship.annoyedCountdown = 10f;
 						this.gc.agentList[i].objectMult.SetCopBotAccostingOff();
 					}
@@ -600,7 +600,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.agent.relationships.SetRelHate(otherAgent, 5);
 			otherAgent.copBotAccosting = -1;
-			Relationship relationship = this.agent.relationships.RelList2[otherAgent.agentID];
+			Relationship relationship = this.agent.relationships.GetRelationship(otherAgent);
 			relationship.annoyedCountdown = 10f;
 			this.agent.objectMult.SetCopBotAccostingOff();
 			this.agent.doingMugging = -1;
@@ -610,7 +610,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.agent.relationships.SetRelHate(otherAgent, 5);
 			otherAgent.copBotAccosting = -1;
-			Relationship relationship2 = this.agent.relationships.RelList2[otherAgent.agentID];
+			Relationship relationship2 = this.agent.relationships.GetRelationship(otherAgent);
 			relationship2.annoyedCountdown = 10f;
 			this.agent.objectMult.SetCopBotAccostingOff();
 			this.agent.doingMugging = -1;

@@ -59,11 +59,11 @@ public class GoalRobotFollow : Goal
 		}
 		if (this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
 		{
-			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 13.44f && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS("360") && !this.followingAgent.dead)
+			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 13.44f && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360") && !this.followingAgent.dead)
 			{
 				this.agent.gun.StartCoroutine(this.agent.gun.CheckAttackDelay());
 			}
-			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS(string.Empty))
+			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty))
 			{
 				this.agent.movement.PathStop();
 				this.brain.RemoveAllSubgoals(this);
@@ -71,11 +71,11 @@ public class GoalRobotFollow : Goal
 		}
 		else
 		{
-			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 1.28f && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS("360") && !this.followingAgent.dead)
+			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 1.28f && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360") && !this.followingAgent.dead)
 			{
 				this.agent.melee.Attack(this.followingAgent);
 			}
-			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= 0.64f && this.agent.relationships.RelList2[this.followingAgent.agentID].HasLOS(string.Empty))
+			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= 0.64f && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty))
 			{
 				this.agent.movement.PathStop();
 				this.brain.RemoveAllSubgoals(this);

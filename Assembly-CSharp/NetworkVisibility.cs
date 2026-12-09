@@ -30,8 +30,6 @@ public class NetworkVisibility : NetworkBehaviour
 			}
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				this.gc.playerAgentList[i].networkVisibilityPlayer.currentItems.Add(base.GetComponent<Item>());
-				this.gc.playerAgentList[i].networkVisibilityPlayer.currentItemIDs.Add(base.GetComponent<Item>().UID);
 			}
 		}
 	}

@@ -54,6 +54,7 @@ public class FlameGrate : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()

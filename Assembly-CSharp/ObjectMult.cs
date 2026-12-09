@@ -893,6 +893,7 @@ public class ObjectMult : NetworkBehaviour
 		this.previousFellInHole = false;
 		this.previousHealth = 0f;
 		this.previousHidden = false;
+		base.CancelInvoke();
 	}
 
 	private void Awake()

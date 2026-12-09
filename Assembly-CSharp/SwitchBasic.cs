@@ -34,6 +34,7 @@ public class SwitchBasic : ObjectReal
 		this.NetworkcountdownSwitch = false;
 		this.countdownSwitchToggled = false;
 		this.setCountdown = false;
+		base.CancelInvoke();
 	}
 
 	protected override void Awake()
@@ -247,7 +248,7 @@ public class SwitchBasic : ObjectReal
 			{
 				base.CancelInvoke();
 			}
-			if (this.timeCountdownClock == -1)
+			if (this.timeCountdownClock == -1 && this.gc.loadComplete && !this.gc.levelTransitioning)
 			{
 				this.failedUseObject = true;
 				base.Networkinteractable = false;

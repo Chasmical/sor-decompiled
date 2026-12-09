@@ -720,7 +720,7 @@ public sealed class ObjectPool : MonoBehaviour
 		}
 		else if (prefab.CompareTag("Item") || prefab.CompareTag("Fire") || prefab.CompareTag("Gas"))
 		{
-			if (ObjectPool.gc.multiplayerMode)
+			if (ObjectPool.gc.multiplayerMode && !ObjectPool.gc.levelTransitioning)
 			{
 				ObjectPool.gc.poolsScene.RemovePlayfieldObject(obj);
 			}

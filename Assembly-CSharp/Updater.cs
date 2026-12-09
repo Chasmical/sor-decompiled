@@ -48,7 +48,7 @@ public class Updater : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.gc.levelTransitioning)
+		if (this.gc.levelTransitioning || this.gc.offlineGameStarting)
 		{
 			return;
 		}

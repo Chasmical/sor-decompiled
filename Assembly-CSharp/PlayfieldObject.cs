@@ -367,6 +367,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool serverSaysStopOperating;
 
+	public bool hasSpecialInvDatabase;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -391,7 +393,6 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void RevertAllVars()
 	{
-		this.UID = 0;
 		this.curChunk = 0;
 		this.curOwnerTile = 0;
 		this.startingChunkReal = null;
@@ -506,7 +507,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.operatingBarType = string.Empty;
 		this.firstTicks = 0;
 		this.justFinishedOperating = false;
-		this.timeCountdownClock = 0;
+		this.timeCountdownClock = -1;
 		this.tickEndShakes = false;
 		this.hasObjectAgentFire = false;
 		this.hasWallFire = false;
@@ -552,7 +553,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			this.worldSpaceGUI = this.gc.worldSpaceGUI;
 		}
-		this.UID = this.gc.playfieldObjectCount++;
+		this.UID = this.gc.UIDCount++;
 		this.mostRecentUID = this.UID;
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
@@ -604,7 +605,6 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void RecycleAwake()
 	{
-		this.UID = this.gc.playfieldObjectCount++;
 		this.mostRecentUID = this.UID;
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
@@ -1710,15 +1710,19 @@ public class PlayfieldObject : NetworkBehaviour
 	public void SetupSpecialInvDatabase()
 	{
 		bool flag = true;
-		if (this.isAgent && (base.GetComponent<Agent>().isPlayer > 0 || base.GetComponent<Agent>().npcFromPreviousLevel > 0 || (this.gc.loadComplete && (this.gc.serverPlayer || base.GetComponent<Agent>().isPlayer != 0) && this.specialInvDatabase != null)))
+		if (this.isAgent && (base.GetComponent<Agent>().isPlayer > 0 || base.GetComponent<Agent>().npcFromPreviousLevel > 0 || (this.gc.loadComplete && (this.gc.serverPlayer || base.GetComponent<Agent>().isPlayer != 0) && this.hasSpecialInvDatabase)))
 		{
 			flag = false;
 		}
 		if (flag)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.specialInvDatabasePrefab, this.tr);
-			gameObject.transform.position = this.tr.position;
-			this.specialInvDatabase = gameObject.GetComponent<InvDatabase>();
+			this.hasSpecialInvDatabase = true;
+			if (!(this.specialInvDatabase != null))
+			{
+				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.specialInvDatabasePrefab, this.tr);
+				gameObject.transform.position = this.tr.position;
+				this.specialInvDatabase = gameObject.GetComponent<InvDatabase>();
+			}
 		}
 	}
 

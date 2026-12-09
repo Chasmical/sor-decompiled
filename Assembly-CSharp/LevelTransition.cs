@@ -300,26 +300,29 @@ public class LevelTransition : MonoBehaviour
 		this.gc.chestDic.Clear();
 		this.gc.windowList.Clear();
 		this.gc.lockdownWallList.Clear();
-		while (this.gc.itemList.Count > 0)
+		if (this.gc.serverPlayer)
 		{
-			Item item = this.gc.itemList[0];
-			try
+			while (this.gc.itemList.Count > 0)
 			{
-				this.gc.playfieldObjectDic.Remove(item.UID);
+				Item item = this.gc.itemList[0];
+				try
+				{
+					this.gc.playfieldObjectDic.Remove(item.UID);
+				}
+				catch
+				{
+				}
+				try
+				{
+					item.DestroyMe();
+				}
+				catch
+				{
+				}
+				this.gc.itemList.Remove(item);
+				this.gc.moneyList.Remove(item);
+				this.gc.weaponList.Remove(item);
 			}
-			catch
-			{
-			}
-			try
-			{
-				item.DestroyMe();
-			}
-			catch
-			{
-			}
-			this.gc.itemList.Remove(item);
-			this.gc.moneyList.Remove(item);
-			this.gc.weaponList.Remove(item);
 		}
 		this.gc.itemDic.Clear();
 		while (this.gc.wreckageList.Count > 0)
@@ -988,7 +991,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2A50;
+					goto IL_2A60;
 				}
 			}
 			try
@@ -1012,7 +1015,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2A50:
+			IL_2A60:
 			if (this.gc.fourPlayerMode)
 			{
 				try

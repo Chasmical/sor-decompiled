@@ -405,7 +405,7 @@ public class GoalNoiseReact : Goal
 		}
 		if (this.crimeInvestigation > 0 && this.SubGoals.Count > 0 && this.noise.searchAgentSource != null)
 		{
-			Relationship relationship = this.agent.relationships.RelList2[this.noise.searchAgentSource.agentID];
+			Relationship relationship = this.agent.relationships.GetRelationship(this.noise.searchAgentSource);
 			if (this.crimeInvestigation == 1)
 			{
 				Vector3 vector = new Vector3(this.noise.tr.position.x, this.noise.tr.position.y, this.noise.tr.position.z);

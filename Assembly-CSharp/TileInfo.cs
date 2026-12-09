@@ -3145,7 +3145,7 @@ public class TileInfo : MonoBehaviour
 			return this.FindWanderLocation(searcher, false);
 		}
 		searcher.SetFinalDestObject(null);
-		Relationship relationship = searcher.relationships.RelList2[fugitive.agentID];
+		Relationship relationship = searcher.relationships.GetRelationship(fugitive);
 		float lastSawAngle = relationship.lastSawAngle;
 		Vector2 vector = relationship.lastSawPosition;
 		float num = 5.4f;

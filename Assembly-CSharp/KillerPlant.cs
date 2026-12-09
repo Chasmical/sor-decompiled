@@ -54,6 +54,7 @@ public class KillerPlant : ObjectReal
 		base.CancelInvoke();
 		base.StopAllCoroutines();
 		this.plantHeadSprite.SetSprite("KillerPlantHead");
+		this.pathingHelper.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -81,6 +82,7 @@ public class KillerPlant : ObjectReal
 		this.extraSprites.Add(this.objectSprite);
 		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		this.SetVars();
+		this.pathingHelper.RecycleAwake();
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()

@@ -116,7 +116,6 @@ public class Fire : PlayfieldObject
 
 	public void RecycleAwakeClient()
 	{
-		this.UID = this.gc.playfieldObjectCount++;
 		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 	}
 
