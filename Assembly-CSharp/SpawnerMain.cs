@@ -902,7 +902,13 @@ public class SpawnerMain : MonoBehaviour
 			component.attachedToObjectTr = bullet.tr;
 			component.ps.Play();
 			bullet.particleEffectGetsDeattached = true;
-			bullet.lightTemp.fancyLightRenderer.enabled = true;
+			try
+			{
+				bullet.lightTemp.fancyLightRenderer.enabled = true;
+			}
+			catch
+			{
+			}
 		}
 		else if (bulletType == bulletStatus.Water)
 		{
@@ -1126,7 +1132,13 @@ public class SpawnerMain : MonoBehaviour
 				component5.attachedToObjectTr = bullet.tr;
 				component5.ps.Play();
 				bullet.particleEffectGetsDeattached = true;
-				bullet.lightTemp.fancyLightRenderer.enabled = true;
+				try
+				{
+					bullet.lightTemp.fancyLightRenderer.enabled = true;
+				}
+				catch
+				{
+				}
 			}
 			if (agent != null)
 			{
