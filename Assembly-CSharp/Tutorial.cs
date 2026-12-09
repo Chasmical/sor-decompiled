@@ -182,7 +182,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.playerAgent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("ShortStyles", "HairTypes");
 		this.gc.sessionData.hairType[1] = this.gc.playerAgent.agentHitboxScript.hairType;
 		this.gc.playerAgent.agentHitboxScript.hairColorName = this.gc.rnd.RandomSelect("NormalColorsNoGrey", "HairTypes");
-		this.gc.playerAgent.agentHitboxScript.GetHairColorFromString(this.gc.playerAgent.agentHitboxScript.hairColorName);
+		this.gc.playerAgent.agentHitboxScript.GetColorFromString(this.gc.playerAgent.agentHitboxScript.hairColorName, "Hair");
 		this.gc.sessionData.hairColorName[1] = this.gc.playerAgent.agentHitboxScript.hairColorName;
 		this.gc.sessionData.hairColor[1] = this.gc.playerAgent.agentHitboxScript.hairColor;
 		this.gc.playerAgent.agentHitboxScript.canHaveFacialHair = false;
@@ -201,9 +201,9 @@ public class Tutorial : MonoBehaviour
 		this.tutorialAgent.agentHitboxScript.hairColorName = "Orange";
 		this.tutorialAgent.agentHitboxScript.facialHairColorName = "Orange";
 		this.tutorialAgent.agentHitboxScript.skinColorName = "PaleSkin";
-		this.tutorialAgent.agentHitboxScript.GetHairColorFromString("Orange");
+		this.tutorialAgent.agentHitboxScript.GetColorFromString("Orange", "Hair");
 		this.tutorialAgent.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
-		this.tutorialAgent.agentHitboxScript.GetSkinColorFromString("PaleSkin");
+		this.tutorialAgent.agentHitboxScript.GetColorFromString("PaleSkin", "Skin");
 		this.tutorialAgent.playerDir = "X";
 		this.tutorialAgent.agentHitboxScript.UpdateAnim();
 		this.tutorialAgent2.agentHitboxScript.canHaveFacialHair = true;
@@ -214,9 +214,9 @@ public class Tutorial : MonoBehaviour
 		this.tutorialAgent2.agentHitboxScript.hairColorName = "Brown";
 		this.tutorialAgent2.agentHitboxScript.facialHairColorName = "Brown";
 		this.tutorialAgent2.agentHitboxScript.skinColorName = "WhiteSkin";
-		this.tutorialAgent2.agentHitboxScript.GetHairColorFromString("Brown");
+		this.tutorialAgent2.agentHitboxScript.GetColorFromString("Brown", "Hair");
 		this.tutorialAgent2.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
-		this.tutorialAgent2.agentHitboxScript.GetSkinColorFromString("WhiteSkin");
+		this.tutorialAgent2.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
 		this.tutorialAgent2.playerDir = "X";
 		this.tutorialAgent2.agentHitboxScript.UpdateAnim();
 		yield return new WaitForSeconds(0.5f);

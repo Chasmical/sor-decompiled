@@ -3282,9 +3282,9 @@ public class LoadLevel : MonoBehaviour
 						agent.agentHitboxScript.hairColorName = "Brown";
 						agent.agentHitboxScript.facialHairColorName = "Brown";
 						agent.agentHitboxScript.skinColorName = "WhiteSkin";
-						agent.agentHitboxScript.GetHairColorFromString("Brown");
+						agent.agentHitboxScript.GetColorFromString("Brown", "Hair");
 						agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
-						agent.agentHitboxScript.GetSkinColorFromString("WhiteSkin");
+						agent.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
 						agent.playerDir = "X";
 						agent.agentHitboxScript.UpdateAnim();
 					}

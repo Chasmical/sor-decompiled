@@ -1224,60 +1224,122 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.skinColorChoice = this.agent.objectMult.skinColor;
 		}
-		this.GetSkinColorFromString(this.skinColorChoice);
+		this.GetColorFromString(this.skinColorChoice, "Skin");
 		this.skinColorName = this.skinColorChoice;
 		return this.skinColor;
 	}
 
-	public void GetSkinColorFromString(string skinColorChoice)
+	public void GetColorFromString(string colorChoice, string bodyPart)
 	{
-		switch (skinColorChoice)
+		Color32 color = Color.white;
+		switch (colorChoice)
 		{
 		case "WhiteSkin":
-			this.skinColor = AgentHitbox.skinWhite;
+			color = AgentHitbox.skinWhite;
 			break;
 		case "PinkSkin":
-			this.skinColor = AgentHitbox.skinPink;
+			color = AgentHitbox.skinPink;
 			break;
 		case "PaleSkin":
-			this.skinColor = AgentHitbox.skinPale;
+			color = AgentHitbox.skinPale;
 			break;
 		case "SuperPaleSkin":
-			this.skinColor = AgentHitbox.skinSuperPale;
+			color = AgentHitbox.skinSuperPale;
 			break;
 		case "MixedSkin":
-			this.skinColor = AgentHitbox.skinMixed;
+			color = AgentHitbox.skinMixed;
 			break;
 		case "GoldSkin":
-			this.skinColor = AgentHitbox.skinGold;
+			color = AgentHitbox.skinGold;
 			break;
 		case "LightBlackSkin":
-			this.skinColor = AgentHitbox.skinLightBlack;
+			color = AgentHitbox.skinLightBlack;
 			break;
 		case "BlackSkin":
-			this.skinColor = AgentHitbox.skinBlack;
+			color = AgentHitbox.skinBlack;
 			break;
 		case "GorillaSkin":
-			this.skinColor = AgentHitbox.skinGorilla;
+			color = AgentHitbox.skinGorilla;
 			break;
 		case "RobotSkin":
-			this.skinColor = AgentHitbox.skinRobot;
+			color = AgentHitbox.skinRobot;
 			break;
 		case "WerewolfSkin":
-			this.skinColor = AgentHitbox.skinWerewolf;
+			color = AgentHitbox.skinWerewolf;
 			break;
 		case "ZombieSkin1":
-			this.skinColor = AgentHitbox.skinZombie1;
+			color = AgentHitbox.skinZombie1;
 			break;
 		case "ZombieSkin2":
-			this.skinColor = AgentHitbox.skinZombie2;
+			color = AgentHitbox.skinZombie2;
 			break;
 		case "ZombieSkin3":
-			this.skinColor = AgentHitbox.skinZombie3;
+			color = AgentHitbox.skinZombie3;
 			break;
 		case "ZombieSkin4":
-			this.skinColor = AgentHitbox.skinZombie4;
+			color = AgentHitbox.skinZombie4;
 			break;
+		case "White":
+			color = AgentHitbox.white;
+			break;
+		case "Black":
+			color = AgentHitbox.black;
+			break;
+		case "Grey":
+			color = AgentHitbox.grey;
+			break;
+		case "Brown":
+			color = AgentHitbox.brown;
+			break;
+		case "Blonde":
+			color = AgentHitbox.blonde;
+			break;
+		case "Orange":
+			color = AgentHitbox.orange;
+			break;
+		case "Red":
+			color = AgentHitbox.red;
+			break;
+		case "Green":
+			color = AgentHitbox.green;
+			break;
+		case "Blue":
+			color = AgentHitbox.blue;
+			break;
+		case "Purple":
+			color = AgentHitbox.purple;
+			break;
+		case "Pink":
+			color = AgentHitbox.pink;
+			break;
+		}
+		if (bodyPart != null)
+		{
+			if (!(bodyPart == "Skin"))
+			{
+				if (!(bodyPart == "Hair"))
+				{
+					if (!(bodyPart == "Legs"))
+					{
+						if (bodyPart == "Body")
+						{
+							this.bodyColor = color;
+						}
+					}
+					else
+					{
+						this.legsColor = color;
+					}
+				}
+				else
+				{
+					this.hairColor = color;
+				}
+			}
+			else
+			{
+				this.skinColor = color;
+			}
 		}
 	}
 
@@ -1389,7 +1451,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		this.agent.objectMult.NetworkhairColor = text;
 		IL_009E:
-		this.GetHairColorFromString(text);
+		this.GetColorFromString(text, "Hair");
 		this.hairColorName = text;
 		if ((this.skinColorChoice == "BlackSkin" || this.skinColorChoice == "LightBlackSkin") && text != "Grey")
 		{
@@ -1412,86 +1474,6 @@ public class AgentHitbox : MonoBehaviour
 			}
 		}
 		return this.hairColor;
-	}
-
-	public void GetHairColorFromString(string hairColorChoice)
-	{
-		switch (hairColorChoice)
-		{
-		case "White":
-			this.hairColor = AgentHitbox.white;
-			break;
-		case "Black":
-			this.hairColor = AgentHitbox.black;
-			break;
-		case "Grey":
-			this.hairColor = AgentHitbox.grey;
-			break;
-		case "Brown":
-			this.hairColor = AgentHitbox.brown;
-			break;
-		case "Blonde":
-			this.hairColor = AgentHitbox.blonde;
-			break;
-		case "Orange":
-			this.hairColor = AgentHitbox.orange;
-			break;
-		case "Red":
-			this.hairColor = AgentHitbox.red;
-			break;
-		case "Green":
-			this.hairColor = AgentHitbox.green;
-			break;
-		case "Blue":
-			this.hairColor = AgentHitbox.blue;
-			break;
-		case "Purple":
-			this.hairColor = AgentHitbox.purple;
-			break;
-		case "Pink":
-			this.hairColor = AgentHitbox.pink;
-			break;
-		}
-	}
-
-	public void GetLegsColorFromString(string legsColorChoice)
-	{
-		switch (legsColorChoice)
-		{
-		case "White":
-			this.legsColor = AgentHitbox.white;
-			break;
-		case "Black":
-			this.legsColor = AgentHitbox.black;
-			break;
-		case "Grey":
-			this.legsColor = AgentHitbox.grey;
-			break;
-		case "Brown":
-			this.legsColor = AgentHitbox.brown;
-			break;
-		case "Blonde":
-			this.legsColor = AgentHitbox.blonde;
-			break;
-		case "Orange":
-			this.legsColor = AgentHitbox.orange;
-			break;
-		case "Red":
-			this.legsColor = AgentHitbox.red;
-			break;
-		case "Green":
-			this.legsColor = AgentHitbox.green;
-			break;
-		case "Blue":
-			this.legsColor = AgentHitbox.blue;
-			break;
-		case "Purple":
-			this.legsColor = AgentHitbox.purple;
-			break;
-		case "Pink":
-			this.legsColor = AgentHitbox.pink;
-			break;
-		}
 	}
 
 	public void SetCantShowHairUnderHeadPiece()

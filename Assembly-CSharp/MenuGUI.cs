@@ -7297,6 +7297,11 @@ public class MenuGUI : MonoBehaviour
 				this.instructionText.text = string.Empty;
 			}
 		}
+		else if (this.gc.mainGUI.openedCharacterCreation && this.gc.mainGUI.characterCreationScript.selectedSpace == "Attributes")
+		{
+			this.gc.mainGUI.characterCreationScript.detailsTitleAttributes.text = this.gc.nameDB.GetName(type, "Interface");
+			this.gc.mainGUI.characterCreationScript.detailsTextAttributes.text = this.gc.nameDB.GetName(type + "_D", "Interface");
+		}
 	}
 
 	public void MousedOffInstructionText()
@@ -8454,6 +8459,11 @@ public class MenuGUI : MonoBehaviour
 	public void PressedDiscordButton()
 	{
 		Application.OpenURL("http://discord.gg/012u7sRDXlogIFqlb");
+	}
+
+	public void PressedTroubleshootingButton()
+	{
+		Application.OpenURL("https://streetsofrogue.tumblr.com/troubleshooting");
 	}
 
 	public void PressedSteamButton()

@@ -372,7 +372,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public void TriggerInstructions()
 	{
-		this.agent.mainGUI.menuGUI.MousedOverInstructionText(base.name);
+		if (this.agent != null)
+		{
+			this.agent.mainGUI.menuGUI.MousedOverInstructionText(base.name);
+		}
 	}
 
 	private void LateUpdate()

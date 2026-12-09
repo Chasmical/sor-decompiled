@@ -70,6 +70,12 @@ public class CharacterCreation : MonoBehaviour
 
 	public Scrollbar scrollBarDetailsAbilities;
 
+	public GameObject detailsAttributes;
+
+	public Text detailsTitleAttributes;
+
+	public Text detailsTextAttributes;
+
 	public GameObject detailsTraits;
 
 	public Text detailsTitleTraits;
@@ -327,6 +333,9 @@ public class CharacterCreation : MonoBehaviour
 			this.scrollBarDetailsTraits = this.tr.Find("ScrollbarDetails").GetComponent<Scrollbar>();
 			this.controlInstructions = this.tr.Find("ControlInstructions").gameObject;
 		}
+		this.detailsAttributes = this.attributesMenu.Find("Details").gameObject;
+		this.detailsTitleAttributes = this.detailsAttributes.transform.Find("DetailsTitle").GetComponent<Text>();
+		this.detailsTextAttributes = this.detailsAttributes.transform.Find("DetailsText").GetComponent<Text>();
 		this.detailsTraits = this.traitsMenu.Find("Details").gameObject;
 		this.detailsTitleTraits = this.detailsTraits.transform.Find("DetailsTitle").GetComponent<Text>();
 		this.detailsTextTraits = this.detailsTraits.transform.Find("DetailsText").GetComponent<Text>();
@@ -387,8 +396,90 @@ public class CharacterCreation : MonoBehaviour
 			gameObject3.SetActive(false);
 		}
 		this.menuType = "CharacterCreation";
-		this.bodyTypes.Add(string.Empty);
-		this.bodyColors.Add(string.Empty);
+		this.bodyTypes.Add("Assassin");
+		this.bodyTypes.Add("Athlete");
+		this.bodyTypes.Add("Bartender");
+		this.bodyTypes.Add("Bouncer");
+		this.bodyTypes.Add("Businessman");
+		this.bodyTypes.Add("Cannibal");
+		this.bodyTypes.Add("Comedian");
+		this.bodyTypes.Add("Cop");
+		this.bodyTypes.Add("Doctor");
+		this.bodyTypes.Add("DrugDealer");
+		this.bodyTypes.Add("Gangbanger");
+		this.bodyTypes.Add("Generic");
+		this.bodyTypes.Add("Gorilla");
+		this.bodyTypes.Add("Guard");
+		this.bodyTypes.Add("Hacker");
+		this.bodyTypes.Add("Hobo");
+		this.bodyTypes.Add("OfficeDrone");
+		this.bodyTypes.Add("ResistanceLeader");
+		this.bodyTypes.Add("G_Robot");
+		this.bodyTypes.Add("Scientist");
+		this.bodyTypes.Add("ShapeShifter");
+		this.bodyTypes.Add("Shopkeeper");
+		this.bodyTypes.Add("Slave");
+		this.bodyTypes.Add("Slavemaster");
+		this.bodyTypes.Add("Soldier");
+		this.bodyTypes.Add("Thief");
+		this.bodyTypes.Add("Vampire");
+		this.bodyTypes.Add("WerewolfB");
+		this.bodyTypes.Add("Worker");
+		this.bodyTypes.Add("Wrestler");
+		this.bodyTypes.Add("G_Zombie");
+		this.bodyTypes.Add("G_Assassin");
+		this.bodyTypes.Add("G_Athlete");
+		this.bodyTypes.Add("G_Bartender");
+		this.bodyTypes.Add("G_Bouncer");
+		this.bodyTypes.Add("G_Businessman");
+		this.bodyTypes.Add("G_Cannibal");
+		this.bodyTypes.Add("G_Comedian");
+		this.bodyTypes.Add("G_Cop");
+		this.bodyTypes.Add("G_Doctor");
+		this.bodyTypes.Add("G_DrugDealer");
+		this.bodyTypes.Add("G_Gangbanger");
+		this.bodyTypes.Add("G_Generic");
+		this.bodyTypes.Add("G_Gorilla");
+		this.bodyTypes.Add("G_Guard");
+		this.bodyTypes.Add("G_Hacker");
+		this.bodyTypes.Add("G_Hobo");
+		this.bodyTypes.Add("G_OfficeDrone");
+		this.bodyTypes.Add("G_ResistanceLeader");
+		this.bodyTypes.Add("G_Robot");
+		this.bodyTypes.Add("G_Scientist");
+		this.bodyTypes.Add("ShapeShifter");
+		this.bodyTypes.Add("G_Shopkeeper");
+		this.bodyTypes.Add("G_Slave");
+		this.bodyTypes.Add("G_Slavemaster");
+		this.bodyTypes.Add("G_Soldier");
+		this.bodyTypes.Add("G_Thief");
+		this.bodyTypes.Add("G_Vampire");
+		this.bodyTypes.Add("G_WerewolfB");
+		this.bodyTypes.Add("G_Worker");
+		this.bodyTypes.Add("G_Wrestler");
+		this.bodyColors.Add("White");
+		this.bodyColors.Add("Black");
+		this.bodyColors.Add("Grey");
+		this.bodyColors.Add("Brown");
+		this.bodyColors.Add("Blonde");
+		this.bodyColors.Add("Orange");
+		this.bodyColors.Add("Red");
+		this.bodyColors.Add("Green");
+		this.bodyColors.Add("Blue");
+		this.bodyColors.Add("Purple");
+		this.bodyColors.Add("Pink");
+		this.bodyColors.Add("SuperPaleSkin");
+		this.bodyColors.Add("PaleSkin");
+		this.bodyColors.Add("WhiteSkin");
+		this.bodyColors.Add("PinkSkin");
+		this.bodyColors.Add("GoldSkin");
+		this.bodyColors.Add("MixedSkin");
+		this.bodyColors.Add("LightBlackSkin");
+		this.bodyColors.Add("BlackSkin");
+		this.bodyColors.Add("GorillaSkin");
+		this.bodyColors.Add("WerewolfSkin");
+		this.bodyColors.Add("ZombieSkin1");
+		this.bodyColors.Add("ZombieSkin2");
 		this.hairTypes.Add("Afro");
 		this.hairTypes.Add("Bald");
 		this.hairTypes.Add("Balding");
@@ -413,6 +504,12 @@ public class CharacterCreation : MonoBehaviour
 		this.hairTypes.Add("SpikyShort");
 		this.hairTypes.Add("Suave");
 		this.hairTypes.Add("Wave");
+		this.hairTypes.Add("SlavemasterMask");
+		this.hairTypes.Add("AssassinMask");
+		this.hairTypes.Add("Hoodie");
+		this.hairTypes.Add("GorillaHead");
+		this.hairTypes.Add("RobotHead");
+		this.hairTypes.Add("WerewolfHead");
 		this.facialHairTypes.Add("None");
 		this.facialHairTypes.Add("Mustache");
 		this.facialHairTypes.Add("MustacheCircus");
@@ -436,9 +533,33 @@ public class CharacterCreation : MonoBehaviour
 		this.skinColors.Add("MixedSkin");
 		this.skinColors.Add("LightBlackSkin");
 		this.skinColors.Add("BlackSkin");
+		this.skinColors.Add("GorillaSkin");
+		this.skinColors.Add("WerewolfSkin");
 		this.skinColors.Add("ZombieSkin1");
 		this.skinColors.Add("ZombieSkin2");
+		this.legsColors.Add("White");
 		this.legsColors.Add("Black");
+		this.legsColors.Add("Grey");
+		this.legsColors.Add("Brown");
+		this.legsColors.Add("Blonde");
+		this.legsColors.Add("Orange");
+		this.legsColors.Add("Red");
+		this.legsColors.Add("Green");
+		this.legsColors.Add("Blue");
+		this.legsColors.Add("Purple");
+		this.legsColors.Add("Pink");
+		this.legsColors.Add("SuperPaleSkin");
+		this.legsColors.Add("PaleSkin");
+		this.legsColors.Add("WhiteSkin");
+		this.legsColors.Add("PinkSkin");
+		this.legsColors.Add("GoldSkin");
+		this.legsColors.Add("MixedSkin");
+		this.legsColors.Add("LightBlackSkin");
+		this.legsColors.Add("BlackSkin");
+		this.legsColors.Add("GorillaSkin");
+		this.legsColors.Add("WerewolfSkin");
+		this.legsColors.Add("ZombieSkin1");
+		this.legsColors.Add("ZombieSkin2");
 	}
 
 	private IEnumerator JustOpenedYield()
@@ -757,6 +878,7 @@ public class CharacterCreation : MonoBehaviour
 			.text = this.gc.nameDB.GetName("LegsColor", "Interface");
 		this.appearance.Find("Randomize").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("Randomize", "Interface");
+		this.appearance.Find("ImportBodyInstructions").GetComponent<Text>().text = this.gc.nameDB.GetName("ImportBodyText", "Interface");
 		this.bodyTypeText.text = this.bodyType;
 		this.bodyColorText.text = this.bodyColor;
 		this.hairTypeText.text = this.hairType;
@@ -1991,8 +2113,9 @@ public class CharacterCreation : MonoBehaviour
 		this.dummyAgent.SetupAgentStats(string.Empty);
 		this.slotAgent.gameObject.SetActive(true);
 		this.slotAgent.transform.parent.GetComponent<InvSlot>().characterSelectType = text;
-		this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentName + "S");
-		this.dummyAgent.agentHitboxScript.GetSkinColorFromString(this.skinColor);
+		string text2 = this.bodyType;
+		this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
+		this.dummyAgent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
 		Color32 color = this.dummyAgent.agentHitboxScript.skinColor;
 		if (text == "Wrestler" || text == "ShapeShifter")
 		{
@@ -2002,40 +2125,47 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.slotAgent.transform.Find("Body").GetComponent<Image>().color = Color.white;
 		}
+		this.dummyAgent.agentHitboxScript.GetColorFromString(this.bodyColor, "Body");
+		Color32 color2 = this.dummyAgent.agentHitboxScript.bodyColor;
+		this.slotAgent.transform.Find("Body").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.bodyColor;
 		this.slotAgent.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = color;
-		string text2 = this.hairType;
+		string text3 = this.hairType;
 		bool flag = false;
-		Color32 color2 = Color.white;
-		this.dummyAgent.agentHitboxScript.GetHairColorFromString(this.hairColor);
-		Color32 color3 = this.dummyAgent.agentHitboxScript.hairColor;
+		Color32 color3 = Color.white;
+		this.dummyAgent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
+		Color32 color4 = this.dummyAgent.agentHitboxScript.hairColor;
 		this.dummyAgent.agentHitboxScript.facialHairColorName = this.dummyAgent.agentHitboxScript.hairColorName;
 		this.dummyAgent.agentHitboxScript.facialHairColor = this.dummyAgent.agentHitboxScript.hairColor;
 		foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
 		{
-			if (randomElement.rName == text2)
+			if (randomElement.rName == text3)
 			{
-				color2 = AgentHitbox.white;
+				color3 = AgentHitbox.white;
 				flag = true;
 				break;
 			}
 		}
 		if (!flag)
 		{
-			color2 = color3;
+			color3 = color4;
 		}
-		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
-		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color2;
-		Vector2 vector = new Vector2((float)Resources.Load<Texture>(text2 + "S").width, (float)Resources.Load<Texture>(text2 + "S").height);
+		else
+		{
+			color3 = color2;
+		}
+		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text3 + "S");
+		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color3;
+		Vector2 vector = new Vector2((float)Resources.Load<Texture>(text3 + "S").width, (float)Resources.Load<Texture>(text3 + "S").height);
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
-		string text3 = this.facialHair;
-		if (text3 == string.Empty || text3 == "None")
+		string text4 = this.facialHair;
+		if (text4 == string.Empty || text4 == "None")
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 		}
 		else
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
-			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text3 + "S");
+			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text4 + "S");
 		}
 		this.slotAgent.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.facialHairColor;
 		this.slotAgent.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;
@@ -2047,7 +2177,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 		else
 		{
-			this.dummyAgent.agentHitboxScript.GetLegsColorFromString(this.legsColor);
+			this.dummyAgent.agentHitboxScript.GetColorFromString(this.legsColor, "Legs");
 			this.slotAgent.transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
 			this.slotAgent.transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.legsColor;
 		}
@@ -2125,15 +2255,15 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 			{
-				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S_U");
+				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text3 + "S_U");
 			}
 		}
 		this.dummyAgent.agentHitboxScript.SetupFeatures();
 		if (!flag)
 		{
-			this.dummyAgent.agentHitboxScript.GetHairColorFromString(this.hairColor);
-			color2 = this.dummyAgent.agentHitboxScript.hairColor;
-			color3 = color2;
+			this.dummyAgent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
+			color3 = this.dummyAgent.agentHitboxScript.hairColor;
+			color4 = color3;
 		}
 	}
 

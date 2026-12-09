@@ -3229,9 +3229,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map7E == null)
+			if (StatusEffects.<>f__switch$map7C == null)
 			{
-				StatusEffects.<>f__switch$map7E = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map7C = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3261,7 +3261,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map7E.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map7C.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{

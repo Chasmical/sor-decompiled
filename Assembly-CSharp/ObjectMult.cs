@@ -8968,7 +8968,7 @@ public class ObjectMult : NetworkBehaviour
 		case 0:
 			this.NetworkskinColor = setting;
 			this.agent.agentHitboxScript.skinColorName = this.skinColor;
-			this.agent.agentHitboxScript.GetSkinColorFromString(this.skinColor);
+			this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
 			this.agent.playerDir = "X";
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -8976,7 +8976,7 @@ public class ObjectMult : NetworkBehaviour
 			this.NetworkhairColor = setting;
 			this.agent.agentHitboxScript.hairColorName = this.hairColor;
 			this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
-			this.agent.agentHitboxScript.GetHairColorFromString(this.hairColor);
+			this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 			this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
 			this.agent.playerDir = "X";
 			this.agent.agentHitboxScript.UpdateAnim();
@@ -9558,7 +9558,7 @@ public class ObjectMult : NetworkBehaviour
 						if (this.agent.agentHitboxScript.skinColorName != this.skinColor)
 						{
 							this.agent.agentHitboxScript.skinColorName = this.skinColor;
-							this.agent.agentHitboxScript.GetSkinColorFromString(this.skinColor);
+							this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
 							this.agent.playerDir = "X";
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
@@ -9566,7 +9566,7 @@ public class ObjectMult : NetworkBehaviour
 						{
 							this.agent.agentHitboxScript.hairColorName = this.hairColor;
 							this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
-							this.agent.agentHitboxScript.GetHairColorFromString(this.hairColor);
+							this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 							this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
 							this.agent.playerDir = "X";
 							this.agent.agentHitboxScript.UpdateAnim();
