@@ -60,6 +60,7 @@ public class SwitchFloor : ObjectReal
 		this.stepCountW = 0;
 		this.originalPosition = Vector3.zero;
 		this.myTraps = new List<ObjectReal>();
+		base.SetObjectSprite("SwitchFloor");
 		base.StopAllCoroutines();
 	}
 

@@ -346,6 +346,7 @@ public class ObjectReal : PlayfieldObject
 		this.NetworkfireProof = false;
 		this.NetworkstartingObjectSprite = string.Empty;
 		this.NetworktrapSwitch = NetworkInstanceId.Invalid;
+		this.NetworkprisonObject = 0;
 		this.NetworknoLight = false;
 		this.Networkowner = 0;
 		this.NetworkusedObject = false;
@@ -472,6 +473,7 @@ public class ObjectReal : PlayfieldObject
 		this.AgentCollisions = new List<Agent>();
 		this.potentialTraps = new List<ObjectReal>();
 		this.potentialTrapTypes = new List<string>();
+		this.tr.localScale = Vector3.one;
 	}
 
 	protected override void Awake()

@@ -580,9 +580,9 @@ public class BrainUpdate : MonoBehaviour
 									{
 										this.agent.relationships.AddRelHate(agent7, 5);
 									}
+									this.agent.movement.RotateToObjectTr(agent7);
 									if (manhole != null)
 									{
-										this.agent.movement.RotateToObjectTr(agent7);
 										this.agent.jumpDirection = agent7.tr.position - this.tr.position;
 										this.agent.jumpSpeed = 8f;
 										this.agent.pathing = 1;

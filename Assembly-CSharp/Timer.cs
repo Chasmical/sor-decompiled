@@ -16,7 +16,7 @@ public class Timer : MonoBehaviour
 
 	public void UpdateTimer()
 	{
-		if (this.gc.sessionDataBig.timerOn && this.gc.levelType == "Normal" && !this.gc.menuGUI.titleScreen)
+		if (this.gc.sessionDataBig.timerOn && this.gc.levelType == "Normal" && !this.gc.menuGUI.titleScreen && !this.gc.levelTransitioning && !this.gc.finishedLevel && this.gc.loadCompleteReally)
 		{
 			float num = this.gc.stats.timeTaken[1] + this.gc.sessionData.endStats[1].timeTaken;
 			int num2 = (int)((num - Mathf.Floor(num)) * 100f);

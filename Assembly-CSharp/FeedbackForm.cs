@@ -106,7 +106,7 @@ public class FeedbackForm : MonoBehaviour
 					" - ",
 					Application.platform,
 					"\n\n",
-					this.gc.seedString,
+					this.gc.loadLevel.randomSeedLetter,
 					" - Level ",
 					this.gc.sessionDataBig.curLevelEndless,
 					"\n\n",

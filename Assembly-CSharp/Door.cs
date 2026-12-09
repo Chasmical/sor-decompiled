@@ -152,6 +152,7 @@ public class Door : ObjectReal
 		{
 			this.doorHelper2.name = "DoorHelper2";
 		}
+		this.objectHitbox.GetComponent<MeshRenderer>().enabled = true;
 		this.interactingImmediate = false;
 		this.graphUpdateScene.setTag = 2;
 		base.StopAllCoroutines();
@@ -167,6 +168,9 @@ public class Door : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.gc.objectRealList.Add(this.doorHelper);
+		this.gc.objectRealList.Add(this.doorHelper2);
+		this.gc.objectRealListLateUpdate.Add(this.doorHelper2);
 	}
 
 	protected override void Start()

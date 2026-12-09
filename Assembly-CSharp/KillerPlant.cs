@@ -38,7 +38,7 @@ public class KillerPlant : ObjectReal
 		this.dangerousAttackable = true;
 		this.specialDamageSound = "BulletHitAgent";
 		this.needsObjectCollideStay = true;
-		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
+		this.gc.extraObjectSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		base.InvokeRepeating("PlantUpdate", 0.01f, 0.1f);
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 	}
@@ -67,13 +67,15 @@ public class KillerPlant : ObjectReal
 		this.plantHeadAnimator = this.plantHeadContainer.GetComponent<Animator>();
 		this.movement = this.tr.Find("VisionHelper").GetComponent<Movement>();
 		this.extraSprites.Add(this.objectSprite);
-		this.gc.extraObjectSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
+		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		this.SetVars();
 	}
 
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.extraSprites.Add(this.objectSprite);
+		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		this.SetVars();
 	}
 

@@ -2591,11 +2591,11 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (component.objectShadow != null)
 		{
-			global::UnityEngine.Object.Destroy(component.objectShadow);
+			global::UnityEngine.Object.Destroy(component.objectShadow.gameObject);
 		}
 		if (component.objectShadowCustom != null)
 		{
-			global::UnityEngine.Object.Destroy(component.objectShadowCustom);
+			global::UnityEngine.Object.Destroy(component.objectShadowCustom.gameObject);
 		}
 		if (component.pathingHelper != null)
 		{

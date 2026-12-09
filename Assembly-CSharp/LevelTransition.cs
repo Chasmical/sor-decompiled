@@ -192,6 +192,7 @@ public class LevelTransition : MonoBehaviour
 			}
 		}
 		this.gc.floorDecalsList.Clear();
+		this.gc.extraObjectSprites.Clear();
 		while (this.gc.conveyorBeltList.Count > 0)
 		{
 			ConveyorBelt conveyorBelt = this.gc.conveyorBeltList[0];

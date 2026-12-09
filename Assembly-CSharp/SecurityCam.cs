@@ -111,6 +111,7 @@ public class SecurityCam : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.RemoveParticles(false, false);
 		this.opponent = null;
 		this.stage = 0;
 		this.agentsInView = new List<Agent>();
@@ -720,6 +721,10 @@ public class SecurityCam : ObjectReal
 			for (int i = 0; i < this.numBeams; i++)
 			{
 				this.particleSystems[i].Stop();
+				if (this.gc.levelTransitioning)
+				{
+					this.particleSystems[i].gameObject.Recycle();
+				}
 				if (fadeParticles)
 				{
 					base.StartCoroutine(this.RemoveParticlesDelayed(this.particles[i]));

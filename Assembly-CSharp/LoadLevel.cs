@@ -3576,6 +3576,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (flag22)
 				{
+					global::UnityEngine.Random.InitState(this.randomSeedNum);
 					int num82 = (int)((float)global::UnityEngine.Random.Range(20, 30) * this.levelSizeModifier);
 					for (int num83 = 0; num83 < num82; num83++)
 					{

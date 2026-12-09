@@ -277,11 +277,11 @@ public class StatsScreen : MonoBehaviour
 			else if (this.gc.sessionDataBig.curLevelEndless == 14 && this.gc.level5Ready)
 			{
 				this.gc.unlocks.DoUnlock("RandomLevelThemes", "Challenge");
+				this.gc.unlocks.DoUnlock("NoUptown", "Challenge");
 			}
 			else if (this.gc.sessionDataBig.curLevelEndless == 15 && this.gc.level5Ready)
 			{
 				this.gc.unlocks.DoUnlock("CompleteLevel5", "Extra");
-				this.gc.unlocks.DoUnlock("NoUptown", "Challenge");
 			}
 		}
 		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);

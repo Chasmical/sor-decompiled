@@ -72,6 +72,7 @@ public class Window : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.gc.objectRealList.Add(this.windowHelper);
 	}
 
 	protected override void Start()
