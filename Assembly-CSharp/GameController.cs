@@ -945,8 +945,11 @@ public class GameController : MonoBehaviour
 				}
 			}
 		}
-		this.gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(new Callback<GameLobbyJoinRequested_t>.DispatchDelegate(this.OnGameLobbyJoinRequested));
-		this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+		if (this.sessionDataBig.usingSteam)
+		{
+			this.gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(new Callback<GameLobbyJoinRequested_t>.DispatchDelegate(this.OnGameLobbyJoinRequested));
+			this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+		}
 		if (!flag)
 		{
 			this.menuGUI.SetResolutionAspect();

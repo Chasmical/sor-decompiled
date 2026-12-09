@@ -18,8 +18,6 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public int currentNum;
 
-	public bool usingSteam;
-
 	protected Callback<LobbyCreated_t> Callback_lobbyCreated;
 
 	protected Callback<LobbyMatchList_t> Callback_lobbyList;
@@ -117,22 +115,25 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		base.connectionConfig.NetworkDropThreshold = 20;
 		base.connectionConfig.PacketSize = 1400;
 		this.currentCreatedMatchInfo = null;
-		this.usingSteam = true;
+		this.gc.sessionDataBig.usingSteam = true;
 		this.useUnityMatchmaking = true;
-		if (this.gc.freeVersion || this.gc.demoMode || this.gc.debugMode)
+		if (this.gc.freeVersion || this.gc.demoMode || this.gc.debugMode || this.gc.consoleVersion)
 		{
-			this.usingSteam = false;
+			this.gc.sessionDataBig.usingSteam = false;
 			this.useUnityMatchmaking = true;
 		}
-		if (this.usingSteam && SteamManager.Initialized)
+		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			Debug.Log("Steam Initialized");
 		}
-		this.lobbyIDS = new List<CSteamID>();
-		this.Callback_lobbyCreated = Callback<LobbyCreated_t>.Create(new Callback<LobbyCreated_t>.DispatchDelegate(this.OnLobbyCreated));
-		this.Callback_lobbyList = Callback<LobbyMatchList_t>.Create(new Callback<LobbyMatchList_t>.DispatchDelegate(this.OnGetLobbiesList));
-		this.Callback_lobbyEnter = Callback<LobbyEnter_t>.Create(new Callback<LobbyEnter_t>.DispatchDelegate(this.OnLobbyEntered));
-		this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+		if (this.gc.sessionDataBig.usingSteam)
+		{
+			this.lobbyIDS = new List<CSteamID>();
+			this.Callback_lobbyCreated = Callback<LobbyCreated_t>.Create(new Callback<LobbyCreated_t>.DispatchDelegate(this.OnLobbyCreated));
+			this.Callback_lobbyList = Callback<LobbyMatchList_t>.Create(new Callback<LobbyMatchList_t>.DispatchDelegate(this.OnGetLobbiesList));
+			this.Callback_lobbyEnter = Callback<LobbyEnter_t>.Create(new Callback<LobbyEnter_t>.DispatchDelegate(this.OnLobbyEntered));
+			this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+		}
 		this.usingNATTraversal = true;
 		if (!this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
 		{
@@ -341,7 +342,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.networkConnectionList[0] = conn;
 			this.agentList.Add(component);
 			NetworkServer.AddPlayerForConnection(conn, gameObject, playerControllerId);
-			if (this.usingSteam)
+			if (this.gc.sessionDataBig.usingSteam)
 			{
 				SteamMatchmaking.SetLobbyData(this.myLobby, "levelName", this.gc.floorNameNum);
 				if (this.gc.challenges.Count > 0)
@@ -550,7 +551,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", agent, " - ", agent.playerUniqueID, " - ", agent.playerUniqueNum }));
 			agent.objectMult.RetrieveLoadLevelStuff(conn);
-			if (this.usingSteam)
+			if (this.gc.sessionDataBig.usingSteam)
 			{
 				SteamMatchmaking.SetLobbyData(this.myLobby, "curPlayers", string.Empty + this.FindNumPlayers());
 			}
@@ -803,7 +804,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		this.dontDisconnectIDs.Remove(myPlayerUniqueID);
 		this.disconnectingIDs.Remove(myPlayerUniqueID);
-		if (this.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			SteamMatchmaking.SetLobbyData(this.myLobby, "curPlayers", string.Empty + this.FindNumPlayers());
 		}
@@ -951,7 +952,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
-		if (this.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			SteamMatchmaking.LeaveLobby(this.myLobby);
 			this.myLobby = CSteamID.Nil;
@@ -962,7 +963,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public void DestroyNetworkManager(bool managerIsHost)
 	{
 		Debug.Log("DestroyNetworkManager");
-		if (this.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			if (managerIsHost)
 			{
@@ -1112,7 +1113,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public void ListMatches()
 	{
 		Debug.Log("ListMatches");
-		if (this.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			if (SteamManager.Initialized)
 			{
@@ -1186,7 +1187,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				Utility.SetAccessTokenForNetwork(myMatchInfo.networkId, myMatchInfo.accessToken);
 			}
 			this.currentCreatedMatchInfo = myMatchInfo;
-			if (this.usingSteam)
+			if (this.gc.sessionDataBig.usingSteam)
 			{
 				SteamAPICall_t steamAPICall_t = SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypePublic, this.savedMatchSize);
 			}

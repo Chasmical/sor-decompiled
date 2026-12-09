@@ -173,7 +173,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public void PressedJoinMatch()
 	{
-		if (this.gc.networkManagerExtra.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
 		}

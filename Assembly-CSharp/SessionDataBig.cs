@@ -327,6 +327,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public string fakePing;
 
+	public bool usingSteam;
+
 	public SaveCharacterData[] homeBaseCustomCharacter;
 
 	public CSteamID inviteLobby;

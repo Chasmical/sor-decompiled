@@ -740,7 +740,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.DisplayNoNewBuild();
 		}
-		this.gamepadTextInputDismissed = Callback<GamepadTextInputDismissed_t>.Create(new Callback<GamepadTextInputDismissed_t>.DispatchDelegate(this.OnGamepadTextInputDismissed));
+		if (this.gc.sessionDataBig.usingSteam)
+		{
+			this.gamepadTextInputDismissed = Callback<GamepadTextInputDismissed_t>.Create(new Callback<GamepadTextInputDismissed_t>.DispatchDelegate(this.OnGamepadTextInputDismissed));
+		}
 	}
 
 	private IEnumerator StartDemoInitial()
@@ -1300,7 +1303,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void AccessVirtualKeyboard()
 	{
-		if (SteamManager.Initialized)
+		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			string text = string.Empty;
 			uint num = 32U;
@@ -1798,7 +1801,7 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.freeVersion)
 		{
 		}
-		if (GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
+		if (GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.sessionDataBig.usingSteam)
 		{
 			if (SteamManager.Initialized)
 			{
@@ -1882,7 +1885,7 @@ public class MenuGUI : MonoBehaviour
 		transform.Find("VersionNumHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
 		base.StartCoroutine(this.SetGameBrowserHeadingsSize(transform));
 		this.RefreshMatches();
-		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
+		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.sessionDataBig.usingSteam)
 		{
 			if (SteamManager.Initialized)
 			{
@@ -1920,7 +1923,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void RefreshMatches()
 	{
-		if (!this.gc.networkManagerExtra.usingSteam)
+		if (!this.gc.sessionDataBig.usingSteam)
 		{
 			string text = string.Empty;
 			string text2 = this.matchRegion;
@@ -2152,7 +2155,7 @@ public class MenuGUI : MonoBehaviour
 		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchPassword = myPassword;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchIpAddress = myIpAddress;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchPort = myPort;
-		if (this.gc.networkManagerExtra.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			bool flag = false;
 			if (flag)
@@ -4310,7 +4313,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			text3 = string.Empty;
 		}
-		if (!this.gc.networkManagerExtra.usingSteam)
+		if (!this.gc.sessionDataBig.usingSteam)
 		{
 			if (text2.Length > 20)
 			{
@@ -4365,7 +4368,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.ResumeMultGameSetup();
 		}
-		if (this.gc.networkManagerExtra.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			text2 = SteamFriends.GetPersonaName();
 		}
@@ -4379,7 +4382,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.sessionDataBig.passwordProtection = false;
 		}
-		if (!this.gc.networkManagerExtra.usingSteam)
+		if (!this.gc.sessionDataBig.usingSteam)
 		{
 			string text4 = text;
 			text = string.Concat(new string[]
@@ -4405,7 +4408,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.OpenConnecting();
 		}
-		if (this.gc.networkManagerExtra.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			this.gc.networkManagerExtra.CreateMatchSteam(text, text2, this.playerLimitSetting, text3);
 		}
@@ -4633,7 +4636,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentPassword = myMatchPassword;
-		if (!this.gc.networkManagerExtra.usingSteam)
+		if (!this.gc.sessionDataBig.usingSteam)
 		{
 			if (text.Length > 20)
 			{
@@ -4671,7 +4674,7 @@ public class MenuGUI : MonoBehaviour
 			this.OpenNotification();
 			return;
 		}
-		if (this.gc.networkManagerExtra.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			text = SteamFriends.GetPersonaName();
 		}
@@ -4795,7 +4798,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.OpenConnecting();
 		}
-		if (this.gc.networkManagerExtra.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam)
 		{
 			this.gc.networkManagerExtra.JoinMatchSteam(this.myCurrentMatchSteam, myPassword);
 		}
@@ -4890,7 +4893,7 @@ public class MenuGUI : MonoBehaviour
 	public void JoinMatchFailed(string failReason)
 	{
 		Debug.Log("JoinMatchFailed " + failReason);
-		if (this.tryAnotherRegion < 3 && this.gc.networkManagerExtra.usingSteam)
+		if (this.tryAnotherRegion < 3 && this.gc.sessionDataBig.usingSteam)
 		{
 			this.tryAnotherRegion++;
 			string text = string.Empty;

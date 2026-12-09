@@ -6518,7 +6518,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			break;
 		case "/invite":
-			if (this.gc.networkManagerExtra.usingSteam && SteamManager.Initialized)
+			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 			{
 				SteamFriends.ActivateGameOverlay("LobbyInvite");
 			}
@@ -8401,7 +8401,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else if (characterName == "Custom")
 			{
-				string[] array2 = new string[this.agent.statusEffects.TraitList.Count];
+				string[] array2 = new string[this.gc.sessionDataBig.customData1.traits.Count];
 				for (int j = 0; j < this.gc.sessionDataBig.customData1.traits.Count; j++)
 				{
 					array2[j] = this.gc.sessionDataBig.customData1.traits[j];

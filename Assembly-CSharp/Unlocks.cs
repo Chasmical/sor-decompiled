@@ -38,7 +38,7 @@ public class Unlocks : MonoBehaviour
 
 	public void SetAchievement(string achievementName)
 	{
-		if (this.CanDoUnlocks() && SteamManager.Initialized)
+		if (this.CanDoUnlocks() && this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			SteamUserStats.SetAchievement(achievementName);
 			SteamUserStats.StoreStats();
@@ -47,7 +47,7 @@ public class Unlocks : MonoBehaviour
 
 	public void ClearAchievement(string achievementName)
 	{
-		if (SteamManager.Initialized)
+		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			SteamUserStats.ClearAchievement(achievementName);
 			SteamUserStats.StoreStats();
@@ -56,7 +56,7 @@ public class Unlocks : MonoBehaviour
 
 	public void ClearAllAchievements()
 	{
-		if (SteamManager.Initialized)
+		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			SteamUserStats.ClearAchievement("CompleteAnyLevel");
 			SteamUserStats.ClearAchievement("CompleteLevel1");
@@ -1326,7 +1326,7 @@ public class Unlocks : MonoBehaviour
 				break;
 			}
 		}
-		if (SteamManager.Initialized)
+		if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			foreach (Unlock unlock10 in this.gc.sessionDataBig.unlocks)
 			{
