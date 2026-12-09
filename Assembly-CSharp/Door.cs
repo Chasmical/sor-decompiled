@@ -443,6 +443,15 @@ public class Door : ObjectReal
 		}
 	}
 
+	public override void InteractFar(Agent agent)
+	{
+		base.InteractFar(agent);
+		if (!base.isBroken())
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		}
+	}
+
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
@@ -523,7 +532,15 @@ public class Door : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (this.placedDetonatorInitial)
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			if (this.placedDetonatorInitial)
+			{
+				this.buttons.Add("AttemptDisarmDoorDetonator");
+				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
+			}
+		}
+		else if (this.placedDetonatorInitial)
 		{
 			this.buttons.Add("AttemptDisarmDoorDetonator");
 			this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
@@ -601,7 +618,14 @@ public class Door : ObjectReal
 			base.StopInteraction();
 			return;
 		case "AttemptDisarmDoorDetonator":
-			base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "DisarmingDetonator"));
+			if (this.interactingAgent.interactionHelper.interactingFar)
+			{
+				this.AttemptDisarm();
+			}
+			else
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "DisarmingDetonator"));
+			}
 			return;
 		}
 		base.StopInteraction();
@@ -842,6 +866,7 @@ public class Door : ObjectReal
 			this.NetworkhasDetonator = false;
 			this.NetworkplacedDetonatorInitial = false;
 			base.NetworkdamageAccumulates = true;
+			base.Networkhackable = false;
 			base.NetworkdamageThreshold = 30;
 			base.RemoveAttachmentImage();
 			this.noInterest = true;
@@ -1510,6 +1535,11 @@ public class Door : ObjectReal
 					}
 				}
 			}
+			string rel = myAgent.relationships.GetRel(Door.freerAgent);
+			if (rel == "Neutral")
+			{
+				myAgent.relationships.SetRel(Door.freerAgent, "LightAligned");
+			}
 		}
 	}
 
@@ -1560,23 +1590,32 @@ public class Door : ObjectReal
 		return this.locked && (myItem.invItemName == "Lockpick" || myItem.invItemName == "SkeletonKey" || myItem.invItemName == "Crowbar" || myItem.invItemName == "DoorDetonator" || ((myItem.invItemName == "Key" || myItem.invItemName == "KeyCard") && (myItem.chunks.Contains(this.startingChunk) || (myItem.specificSector == this.startingSector && this.startingSector != 0))));
 	}
 
+	public void AttemptDisarm()
+	{
+		if (this.gc.percentChance(this.FindDisarmPercentage()))
+		{
+			this.Disarm();
+			this.OpenDoor(this.operatingAgent);
+			this.operatingAgent.skillPoints.AddPoints("DisarmDetonatorPoints");
+			base.StopInteraction();
+		}
+		else
+		{
+			this.OpenDoor(this.interactingAgent);
+		}
+	}
+
 	public override void FinishedOperating()
 	{
-		if (this.operatingItem == null)
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			base.ShowObjectButtons();
+		}
+		else if (this.operatingItem == null)
 		{
 			if (this.operatingBarType == "DisarmingDetonator")
 			{
-				if (this.gc.percentChance(this.FindDisarmPercentage()))
-				{
-					this.Disarm();
-					this.OpenDoor(this.operatingAgent);
-					this.operatingAgent.skillPoints.AddPoints("DisarmDetonatorPoints");
-					base.StopInteraction();
-				}
-				else
-				{
-					this.OpenDoor(this.interactingAgent);
-				}
+				this.AttemptDisarm();
 			}
 		}
 		else
@@ -1655,6 +1694,7 @@ public class Door : ObjectReal
 		this.Networklocked = true;
 		this.NetworkwasLocked = true;
 		this.noInterest = false;
+		base.Networkhackable = true;
 		this.graphUpdateScene.setTag = 5;
 		this.graphUpdateScene.Apply();
 		this.PlaceDetonator();

@@ -419,7 +419,7 @@ public class Movement : MonoBehaviour
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[l];
-			if ((objectReal.destroyForQuest != null || objectReal.objectAgent != null) && this.agent != null && objectReal != null)
+			if ((objectReal.destroyForQuest != null || objectReal.objectAgent != null || objectReal.aimAtObject) && this.agent != null && objectReal != null)
 			{
 				float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
 				if (num8 < 13.44f)
@@ -517,11 +517,15 @@ public class Movement : MonoBehaviour
 						flag2 = false;
 					}
 				}
-				else if (playfieldObject2.CompareTag("ObjectReal") && text != "Hateful" && playfieldObject2.aimAtAngle < num13)
+				else if (playfieldObject2.CompareTag("ObjectReal"))
 				{
-					num13 = playfieldObject2.aimAtAngle;
-					playfieldObject = playfieldObject2;
-					flag2 = true;
+					ObjectReal objectReal2 = (ObjectReal)playfieldObject2;
+					if ((text != "Hateful" || objectReal2.destroyForQuest != null || objectReal2.objectAgent != null || objectReal2.aimAtObject) && playfieldObject2.aimAtAngle < num13)
+					{
+						num13 = playfieldObject2.aimAtAngle;
+						playfieldObject = playfieldObject2;
+						flag2 = true;
+					}
 				}
 			}
 			return playfieldObject;
@@ -604,6 +608,10 @@ public class Movement : MonoBehaviour
 		if (this.agent.statusEffects.hasTrait("KnockbackLess") && !flag)
 		{
 			return strength / 1.5f;
+		}
+		if (this.agent.statusEffects.hasTrait("KnockbackLess2") && !flag)
+		{
+			return strength / 2f;
 		}
 		return strength;
 	}

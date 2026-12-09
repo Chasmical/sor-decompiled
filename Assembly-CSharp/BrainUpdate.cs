@@ -515,7 +515,7 @@ public class BrainUpdate : MonoBehaviour
 					}
 					if (!(bullet.bulletType == "Fire"))
 					{
-						if ((this.gc.playerAgentList[n].movement.HasLOSObject360(bullet) && !flag3) || flag4)
+						if (((this.gc.playerAgentList[n].movement.HasLOSObject360(bullet) && !flag3) || flag4) && !bullet.fakeDestroyed)
 						{
 							flag3 = true;
 							this.gc.bulletList[m].rogueVisionSeen = true;
@@ -565,11 +565,11 @@ public class BrainUpdate : MonoBehaviour
 					if (this.gc.playerAgentList[num2].localPlayer)
 					{
 						ObjectReal objectReal = this.gc.objectRealList[num];
-						if (this.gc.playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.objectName == "Door" || objectReal.objectName == "Window" || objectReal.objectName == "SwitchFloor" || objectReal.objectName == "Shelf")
+						if (this.gc.playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.objectName == "Door" || objectReal.objectName == "Window" || objectReal.objectName == "SwitchFloor" || objectReal.objectName == "Shelf" || objectReal.objectName == "Bars")
 						{
 							flag5 = true;
 							this.gc.objectRealList[num].rogueVisionSeen = true;
-							if (objectReal.rogueVisionInvisible)
+							if (objectReal.rogueVisionInvisible && !objectReal.objectSpriteNotActive)
 							{
 								objectReal.rogueVisionInvisible = false;
 								objectReal.objectSprite.go.SetActive(true);
@@ -1050,12 +1050,21 @@ public class BrainUpdate : MonoBehaviour
 		if ((this.agent.dangers.Count > 0 || this.brain.Goals[0].goalName == "FleeDanger") && (this.agent.prisoner == 0 || this.agent.ownerID > 0) && !this.agent.sleeping && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 		{
 			num = 0f;
+			bool flag4 = false;
 			if (this.brain.Goals[0].goalName == "FleeDanger")
 			{
 				GoalFleeDanger goalFleeDanger = (GoalFleeDanger)this.brain.Goals[0];
 				if ((goalFleeDanger.dangerType == "Minor" || goalFleeDanger.dangerType == "MajorMinor") && Vector2.Distance(this.agent.tr.position, goalFleeDanger.dangerPos) < 21.6f)
 				{
-					num = 20f;
+					if (goalFleeDanger.dangerType == "MajorMinor" && this.agent.employer != null && this.agent.employer == goalFleeDanger.danger.agent)
+					{
+						num = 0f;
+						flag4 = true;
+					}
+					else
+					{
+						num = 20f;
+					}
 				}
 				if (goalFleeDanger.dangerType == "Prison")
 				{
@@ -1073,20 +1082,20 @@ public class BrainUpdate : MonoBehaviour
 			for (int j = 0; j < this.agent.dangers.Count; j++)
 			{
 				Danger danger2 = this.agent.dangers[j];
-				bool flag4 = false;
+				bool flag5 = false;
 				for (int k = 0; k < this.agent.dangerRels.Count; k++)
 				{
 					DangerRel dangerRel = this.agent.dangerRels[k];
 					if (dangerRel.myDanger == danger2 && dangerRel.seen)
 					{
-						flag4 = true;
+						flag5 = true;
 					}
 				}
-				if (!flag4)
+				if (!flag5)
 				{
 					if (danger2.dangerType == "Prison" || danger2.dangerType == "Gas" || danger2.dangerType == "Fire" || danger2.dangerType == "Targeted")
 					{
-						flag4 = true;
+						flag5 = true;
 					}
 					else if (this.agent.movement.HasLOSPositionNormal(danger2.tr.position))
 					{
@@ -1102,43 +1111,48 @@ public class BrainUpdate : MonoBehaviour
 								dangerRel2.seen = true;
 							}
 						}
-						flag4 = true;
+						flag5 = true;
 					}
 				}
 				if ((danger2.dangerType == "Gas" || danger2.dangerType == "Fire") && (danger2.startingChunk != this.agent.startingChunk || this.agent.employer != null) && !this.tileInfo.IsIndoors(this.agent.tr.position))
 				{
-					flag4 = false;
+					flag5 = false;
 				}
 				if (danger2.dangerType == "Fire" && danger2.playfieldObject != null && !this.tileInfo.IsIndoors(danger2.playfieldObject.tr.position))
 				{
-					flag4 = false;
+					flag5 = false;
 				}
 				if (danger2.noFlee)
 				{
-					flag4 = false;
+					flag5 = false;
 				}
 				if (danger2.dangerType == "Hole")
 				{
-					flag4 = false;
+					flag5 = false;
+				}
+				if (danger2.dangerType == "MajorMinor" && this.agent.employer != null && this.agent.employer == danger2.agent)
+				{
+					num = 0f;
+					flag4 = true;
 				}
 				if (danger2.prison != this.agent.prisoner && danger2.prison != this.agent.prisonEscape && this.agent.ownerID == 0)
 				{
-					flag4 = false;
+					flag5 = false;
 				}
 				if (danger2.dangerType == "Targeted" && !danger2.dangerTargets.Contains(this.agent))
 				{
-					flag4 = false;
+					flag5 = false;
 				}
-				if (flag4)
+				if (flag5)
 				{
 					if ((danger2.dangerType == "Minor" || danger2.dangerType == "ReallyMinor") && danger == null && num == 0f)
 					{
-						bool flag5 = true;
+						bool flag6 = true;
 						if (danger2.agent != null && (danger2.agent.invisible || danger2.agent.ghost))
 						{
-							flag5 = false;
+							flag6 = false;
 						}
-						if (flag5)
+						if (flag6)
 						{
 							danger = danger2;
 						}
@@ -1202,6 +1216,10 @@ public class BrainUpdate : MonoBehaviour
 					}
 				}
 			}
+			if (flag4)
+			{
+				num = 0f;
+			}
 			if (num >= num3)
 			{
 				num3 = num;
@@ -1244,12 +1262,12 @@ public class BrainUpdate : MonoBehaviour
 		for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 		{
 			Agent agent4 = this.gc.playerAgentList[n];
-			bool flag6 = false;
+			bool flag7 = false;
 			if (this.gc.multiplayerMode && this.agent.interactingAgent == agent4 && !agent4.localPlayer)
 			{
-				flag6 = true;
+				flag7 = true;
 			}
-			if (agent4.interactionHelper.interactionObject == this.agent.agentSprite.gameObject || flag6)
+			if (agent4.interactionHelper.interactionObject == this.agent.agentSprite.gameObject || flag7)
 			{
 				if (this.agent.questGiverQuest != null)
 				{
@@ -1328,23 +1346,23 @@ public class BrainUpdate : MonoBehaviour
 			float num16 = 9999f;
 			Noise noise = null;
 			float num17 = 0f;
-			bool flag7 = false;
-			Noise noise2 = null;
 			bool flag8 = false;
+			Noise noise2 = null;
+			bool flag9 = false;
 			if (this.brain.Goals[0].goalName == "NoiseReact")
 			{
 				noise2 = this.agent.mostRecentNoise;
-				flag8 = true;
+				flag9 = true;
 			}
 			else if (this.agent.mostRecentGoal == "NoiseReact" && this.agent.mostRecentNoise.distraction)
 			{
 				noise2 = this.agent.mostRecentNoise;
 			}
-			if (noise2 != null && (noise2.isActiveAndEnabled || flag8))
+			if (noise2 != null && (noise2.isActiveAndEnabled || flag9))
 			{
 				float num18 = this.agent.movement.GetDistance(this.go, noise2.go);
 				float num19 = num18 * 100f * Mathf.Pow(this.agent.curNoiseVol + 1f, 1.5f);
-				bool flag9 = false;
+				bool flag10 = false;
 				for (int num20 = 0; num20 < noise2.noiseCrimes.Count; num20++)
 				{
 					NoiseCrime noiseCrime = noise2.noiseCrimes[num20];
@@ -1353,14 +1371,14 @@ public class BrainUpdate : MonoBehaviour
 						num19 = num18 * 100f * Mathf.Pow(this.agent.curNoiseVol + 1f, 1.5f);
 						num19 *= 200f;
 						num16 = num18;
-						flag9 = true;
+						flag10 = true;
 					}
 				}
 				if (noise2.type == "DoorHelper" || noise2.type == "Alarm")
 				{
 					num19 *= 10f;
 				}
-				if (flag9)
+				if (flag10)
 				{
 					num = 9.5f;
 				}
@@ -1378,48 +1396,48 @@ public class BrainUpdate : MonoBehaviour
 				float num18 = this.agent.movement.GetDistance(this.go, value.go);
 				if (value.agent != this.agent && this.brain.Goals[0].goalName != "Battle" && value.state == 0 && this.agent.following == null)
 				{
-					bool flag10 = true;
+					bool flag11 = true;
 					if (this.agent.pathing == 1)
 					{
 						if ((value.volume == 0f || value.volume == 0.2f || value.volume == 0.5f) && value.type != "BulletHitAgent")
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 						if (this.agent.job == "Follow")
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 						if (this.agent.canWarn != null)
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 					}
 					if (value.agentsHeard.Contains(this.agent))
 					{
-						flag10 = false;
+						flag11 = false;
 					}
 					if ((value.volume == 0f || value.type != "BulletHitAgent") && this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 					{
-						flag10 = false;
+						flag11 = false;
 					}
 					if (value.volume == 0.2f && this.agent.mostRecentGoal != "Guard")
 					{
-						flag10 = false;
+						flag11 = false;
 					}
 					if (value.type == "Trespassing" && this.agent.job == "Follow")
 					{
-						flag10 = false;
+						flag11 = false;
 					}
 					if (value.targetAgent != null && value.targetAgent != this.agent)
 					{
-						flag10 = false;
+						flag11 = false;
 					}
 					if (value.type == "LoudGuy" && value.playfieldObject != null && this.agent.job == "Follow" && value.playfieldObject.playfieldObjectType == "Agent")
 					{
 						Agent agent5 = (Agent)value.playfieldObject;
 						if (agent5.isPlayer > 0)
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 					}
 					if (value.type == "Joke")
@@ -1428,18 +1446,18 @@ public class BrainUpdate : MonoBehaviour
 						TileData tileData3 = this.gc.tileInfo.GetTileData(value.tr.position);
 						if (((tileData2.chunkID != tileData3.chunkID && tileData3.owner != 0) || tileData2.owner != tileData3.owner) && !this.agent.answeringDoor)
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 					}
-					bool flag11 = false;
+					bool flag12 = false;
 					if (value.type == "DoorHelper")
 					{
 						TileData tileData4 = this.gc.tileInfo.GetTileData(this.agent.tr.position);
 						TileData tileData5 = this.gc.tileInfo.GetTileData(value.tr.position);
 						if (tileData4.chunkID != tileData5.chunkID || tileData4.owner != tileData5.owner || value.doorHelperAgent != this.agent)
 						{
-							flag10 = false;
-							flag11 = true;
+							flag11 = false;
+							flag12 = true;
 						}
 					}
 					else if (value.type == "WindowHelper")
@@ -1448,15 +1466,15 @@ public class BrainUpdate : MonoBehaviour
 						TileData tileData7 = this.gc.tileInfo.GetTileData(value.tr.position);
 						if (!this.gc.tileInfo.IsIndoors(this.agent.tr.position) && value.windowHelperAgent != this.agent)
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 						else if ((tileData6.chunkID != tileData7.chunkID || tileData6.owner != tileData7.owner) && value.windowHelperAgent != this.agent)
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 						else if (value.windowHelperAgent != this.agent)
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 						else if (value.windowHelperAgent == this.agent && value.outsideWindowNoise != null)
 						{
@@ -1465,7 +1483,7 @@ public class BrainUpdate : MonoBehaviour
 							float noiseDistance = value.noiseDistance;
 							if (distance2 >= noiseDistance)
 							{
-								flag10 = false;
+								flag11 = false;
 							}
 						}
 					}
@@ -1474,36 +1492,36 @@ public class BrainUpdate : MonoBehaviour
 						TileData tileData8 = this.gc.tileInfo.GetTileData(value.tr.position);
 						if (this.agent.startingChunk != value.playfieldObject.startingChunk || this.agent.ownerID != tileData8.owner || (this.agent.startingSector != 0 && this.agent.startingSector != value.playfieldObject.startingSector))
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 					}
-					if (this.agent.sleeping && value.type != "WindowHelper" && (!(value.type == "DoorHelper") || !flag11) && value.volume < 3f)
+					if (this.agent.sleeping && value.type != "WindowHelper" && (!(value.type == "DoorHelper") || !flag12) && value.volume < 3f)
 					{
 						if (value.tr.position.x < 4999f)
 						{
 							TileData tileData9 = this.gc.tileInfo.GetTileData(value.tr.position);
-							flag10 = tileData9.owner > 0;
+							flag11 = tileData9.owner > 0;
 						}
 						else
 						{
-							flag10 = false;
+							flag11 = false;
 						}
 					}
 					else if (this.agent.sleeping && value.type == "WindowHelper" && value.type2 != "RapOnWindow" && value.volume < 3f)
 					{
-						flag10 = false;
+						flag11 = false;
 					}
-					if (flag10 && (num18 < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange) || (value.bulletMadeNoise && num18 < 10.8f)))
+					if (flag11 && (num18 < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange) || (value.bulletMadeNoise && num18 < 10.8f)))
 					{
 						float num19 = num18 * 100f * Mathf.Pow(value.volume + 1f, 1.5f);
-						bool flag12 = false;
+						bool flag13 = false;
 						for (int num21 = 0; num21 < value.noiseCrimes.Count; num21++)
 						{
 							NoiseCrime noiseCrime2 = value.noiseCrimes[num21];
 							if (noiseCrime2.victim == this.agent && (!this.agent.investigatingCrime || num18 != num16))
 							{
 								num19 *= 10f;
-								flag12 = true;
+								flag13 = true;
 							}
 						}
 						if (value.type == "DoorHelper")
@@ -1532,7 +1550,7 @@ public class BrainUpdate : MonoBehaviour
 						}
 						if (num19 >= num15)
 						{
-							if (flag12)
+							if (flag13)
 							{
 								num = 9.5f;
 							}
@@ -1544,19 +1562,19 @@ public class BrainUpdate : MonoBehaviour
 							num15 = num19;
 							num17 = value.volume;
 						}
-						if (value.type == "WindowHelper" && value.windowHelperAgent == this.agent && !flag7 && this.brain.Goals[0].goalName != "NoiseReact")
+						if (value.type == "WindowHelper" && value.windowHelperAgent == this.agent && !flag8 && this.brain.Goals[0].goalName != "NoiseReact")
 						{
 							num = 9f;
 							noise = value;
 							num15 = 9999999f;
 							num17 = value.volume;
 						}
-						if (value.type == "WindowHelper" && value.windowHelperAgent == this.agent && value.closestWindow != null && !flag7 && this.brain.Goals[0].goalName != "NoiseReact")
+						if (value.type == "WindowHelper" && value.windowHelperAgent == this.agent && value.closestWindow != null && !flag8 && this.brain.Goals[0].goalName != "NoiseReact")
 						{
 							num = 9f;
 							noise = value;
 							num15 = 99999990f;
-							flag7 = true;
+							flag8 = true;
 							num17 = value.volume;
 						}
 					}
@@ -1581,12 +1599,12 @@ public class BrainUpdate : MonoBehaviour
 				Danger danger4 = this.gc.dangerList[num22];
 				if ((danger4.dangerType == "Gas" || danger4.dangerType == "Fire") && danger4.startingChunk == this.agent.startingChunk)
 				{
-					bool flag13 = true;
+					bool flag14 = true;
 					if (danger4.dangerType == "Fire" && danger4.playfieldObject != null && !this.tileInfo.IsIndoors(danger4.playfieldObject.tr.position))
 					{
-						flag13 = false;
+						flag14 = false;
 					}
-					if (flag13)
+					if (flag14)
 					{
 						num = 6f;
 						danger3 = danger4;
@@ -1641,16 +1659,16 @@ public class BrainUpdate : MonoBehaviour
 					for (int num25 = 0; num25 < this.agent.interests.Count; num25++)
 					{
 						Interest interest2 = this.agent.interests[num25];
-						bool flag14 = true;
+						bool flag15 = true;
 						if (interest2.playfieldObject.CompareTag("Agent"))
 						{
 							Agent agent6 = (Agent)interest2.playfieldObject;
 							if (!agent6.dead)
 							{
-								flag14 = false;
+								flag15 = false;
 							}
 						}
-						if (flag14)
+						if (flag15)
 						{
 							float distance3 = this.agent.movement.GetDistance(this.go, interest2.playfieldObject.go);
 							float num26 = 30f * interest2.interestValue / (distance3 * 100f);

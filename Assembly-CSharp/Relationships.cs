@@ -2378,7 +2378,7 @@ public class Relationships : MonoBehaviour
 		if (flag && this.agent.relationships.GetRel(criminal) != "Hateful" && this.agent.relationships.GetRel(victim) != "Hateful")
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(criminal.tr.position);
-			if ((criminal.ownerID != tileData.owner || criminal.startingChunk != tileData.chunkID) && !criminal.enforcer)
+			if (criminal.ownerID != 0 && !criminal.enforcer)
 			{
 				this.agent.relationships.SetRelHate(victim, 5);
 			}

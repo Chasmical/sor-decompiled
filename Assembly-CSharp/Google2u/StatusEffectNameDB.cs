@@ -24,7 +24,7 @@ namespace Google2u
 			"MoreTraitChoices", "FastWhenHealthLow", "MoreDamageWhenHealthLow", "ScareEnemiesEasier", "FollowersExtraHealth", "ChanceToSlowEnemies", "NoStealPenalty", "HardToSeeFromDistance", "ChanceToKnockWeapons", "Scary",
 			"Addict", "DroppedWeapon", "Withdrawal", "FeelingGood", "WerewolfEffect", "Bloodlust", "IncreaseStatEvery2Levels", "InDebt", "InDebt2", "InDebt3",
 			"CanBorrowMoney", "CantInteract", "Hypnotized", "Haterated", "TutorialAbility", "Zombify", "ZombieArmy", "EveryoneHatesZombie", "GoodHealth", "Flatulence",
-			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns"
+			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "KnockbackLess2", "KnockWeapons", "DestructionXP"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -263,7 +263,10 @@ namespace Google2u
 			RoidRage,
 			SteroidWithdrawal,
 			UnlockedDoors,
-			FindMoreGuns
+			FindMoreGuns,
+			KnockbackLess2,
+			KnockWeapons,
+			DestructionXP
 		}
 	}
 }

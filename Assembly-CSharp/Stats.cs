@@ -117,6 +117,17 @@ public class Stats : MonoBehaviour
 			break;
 		case "Destruction":
 			this.destruction[myAgent.isPlayer] += numPoints;
+			if (myAgent.statusEffects.hasTrait("DestructionXP"))
+			{
+				myAgent.skillPoints.AddPoints("DestructionPoints");
+			}
+			break;
+		case "Destruction2":
+			this.destruction[myAgent.isPlayer] += numPoints;
+			if (myAgent.statusEffects.hasTrait("DestructionXP"))
+			{
+				myAgent.skillPoints.AddPoints("DestructionPoints2");
+			}
 			break;
 		case "StoleItems":
 			this.stoleItems[myAgent.isPlayer] += numPoints;

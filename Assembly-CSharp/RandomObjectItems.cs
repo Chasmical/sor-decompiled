@@ -49,7 +49,7 @@ public class RandomObjectItems
 		randomList = component.CreateRandomList("TrashCan3", "Items", "Object");
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3 + 3);
 		randomList = component.CreateRandomList("Lamp1", "Items", "Object");
-		component.CreateRandomElement(randomList, "Empty", 7);
+		component.CreateRandomElement(randomList, "Empty", 8);
 		component.CreateRandomElement(randomList, "ItemTier1", 3);
 		randomList = component.CreateRandomList("Lamp2", "Items", "Object");
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2 + 3);

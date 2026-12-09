@@ -71,7 +71,7 @@ public class Television : ObjectReal
 			if (buttonText == "IncreaseVolume")
 			{
 				this.IncreaseVolume();
-				base.StopInteraction();
+				base.RefreshButtons();
 				return;
 			}
 			if (buttonText == "BlowUpTelevision")

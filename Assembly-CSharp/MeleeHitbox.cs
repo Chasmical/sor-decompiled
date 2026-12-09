@@ -556,7 +556,6 @@ public class MeleeHitbox : MonoBehaviour
 					}
 					else if (this.gc.serverPlayer && this.gc.multiplayerMode)
 					{
-						Debug.Log(string.Concat(new object[] { "RpcMeleeHitObjectFake - ", objectReal2, " - ", objectReal2.objectNetID }));
 						this.myMelee.agent.objectMult.CallRpcMeleeHitObjectFake(objectReal2.objectNetID);
 					}
 				}
@@ -655,6 +654,10 @@ public class MeleeHitbox : MonoBehaviour
 						flag2 = false;
 					}
 					else if (agent2.relationships.GetRel(this.myMelee.agent) == "Aligned" && agent2.statusEffects.hasTrait("DontHitAligned"))
+					{
+						flag2 = false;
+					}
+					if (this.myMelee.agent.employer != null && this.myMelee.agent.relationships.GetRel(agent2) == "Aligned" && this.myMelee.agent.employer.statusEffects.hasTrait("DontHitAligned"))
 					{
 						flag2 = false;
 					}
@@ -909,6 +912,11 @@ public class MeleeHitbox : MonoBehaviour
 						this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.myMelee.agent);
 						this.gc.FreezeFrames(1);
 					}
+					if (!this.myMelee.agent.inhuman && !melee.agent.inhuman)
+					{
+						this.gc.EnforcerAlertAttack(this.myMelee.agent, melee.agent, 7.4f);
+						this.gc.EnforcerAlertAttack(melee.agent, this.myMelee.agent, 7.4f);
+					}
 					this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, Mathf.Clamp((float)this.myMelee.invItem.meleeDamage / 100f + 0.05f, 0f, 0.25f), Mathf.Clamp((float)this.myMelee.invItem.meleeDamage / 132f + 0.05f, 0f, 0.2f));
 					this.myMelee.agent.combat.meleeJustBlockedCooldown = this.myMelee.agent.combat.meleeJustBlockedTimeStart;
 					agent3.combat.meleeJustBlockedCooldown = agent3.combat.meleeJustBlockedTimeStart;
@@ -920,7 +928,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
 					}
-					if (this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") && agent3.inventory.equippedWeapon.invItemName != "Fist" && this.gc.percentChance(15))
+					if ((this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")) && agent3.inventory.equippedWeapon.invItemName != "Fist" && (this.gc.percentChance(15) || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")))
 					{
 						InvItem invItem = agent3.inventory.FindItem(agent3.inventory.equippedWeapon.invItemName);
 						agent3.inventory.DestroyItem(invItem);
@@ -932,7 +940,7 @@ public class MeleeHitbox : MonoBehaviour
 						}
 						agent3.statusEffects.CreateBuffText("DroppedWeapon");
 					}
-					if (agent3.statusEffects.hasTrait("ChanceToKnockWeapons") && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && this.gc.percentChance(15))
+					if ((agent3.statusEffects.hasTrait("ChanceToKnockWeapons") || agent3.statusEffects.hasTrait("KnockWeapons")) && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && (this.gc.percentChance(15) || agent3.statusEffects.hasTrait("KnockWeapons")))
 					{
 						InvItem invItem2 = this.myMelee.agent.inventory.FindItem(this.myMelee.agent.inventory.equippedWeapon.invItemName);
 						this.myMelee.agent.inventory.DestroyItem(invItem2);

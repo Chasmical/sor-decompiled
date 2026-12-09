@@ -101,6 +101,7 @@ public class SecurityCam : ObjectReal
 		}
 		this.rotatingCamera = true;
 		this.electronic = true;
+		this.aimAtObject = true;
 	}
 
 	protected override void Start()
@@ -316,7 +317,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOff");
 			}
-			base.StopInteraction();
+			base.RefreshButtons();
 			return;
 		case "TurnCameraOn":
 			this.MakeFunctional();
@@ -324,7 +325,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOn");
 			}
-			base.StopInteraction();
+			base.RefreshButtons();
 			return;
 		case "CamerasCaptureEveryone":
 			this.Networktargets = "Everyone";
@@ -332,7 +333,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEveryone");
 			}
-			base.StopInteraction();
+			base.RefreshButtons();
 			return;
 		case "CamerasCaptureAllies":
 			this.Networktargets = "Allies";
@@ -340,7 +341,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureAllies");
 			}
-			base.StopInteraction();
+			base.RefreshButtons();
 			return;
 		case "CamerasCaptureEnemies":
 			this.Networktargets = "Enemies";
@@ -348,7 +349,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEnemies");
 			}
-			base.StopInteraction();
+			base.RefreshButtons();
 			return;
 		case "CamerasCaptureOwners":
 			this.Networktargets = "Owners";
@@ -356,7 +357,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureOwners");
 			}
-			base.StopInteraction();
+			base.RefreshButtons();
 			return;
 		case "CamerasCaptureNonOwners":
 			this.Networktargets = "NonOwners";
@@ -364,7 +365,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureNonOwners");
 			}
-			base.StopInteraction();
+			base.RefreshButtons();
 			return;
 		case "AttemptTurnOffSecurityCam":
 			base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "TurningOffSecurityCam"));

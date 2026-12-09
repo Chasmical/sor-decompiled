@@ -438,7 +438,12 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (!multPlayer)
 		{
-			base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+			float num = this.gc.loadLevel.totalAISpeedOffset;
+			if (agentSource != null && agentSource.objectName == "Gravestone")
+			{
+				num = 0f;
+			}
+			base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(num));
 		}
 		component.brain.active = true;
 		this.gc.tileInfo.DirtyWalls(1.5f);
@@ -463,7 +468,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (spawnType != string.Empty && spawnType != null)
 		{
-			this.ActionsAfterAgentSpawn(component, cameFromAgent, spawnType);
+			this.ActionsAfterAgentSpawn(component, agentSource, cameFromAgent, spawnType);
 		}
 		return component;
 	}
@@ -523,7 +528,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 	}
 
-	private void ActionsAfterAgentSpawn(Agent myAgent, Agent cameFromAgent, string spawnType)
+	private void ActionsAfterAgentSpawn(Agent myAgent, PlayfieldObject agentSource, Agent cameFromAgent, string spawnType)
 	{
 		if (spawnType != null)
 		{
@@ -531,27 +536,53 @@ public class SpawnerMain : MonoBehaviour
 			{
 				if (!(spawnType == "FriendPhone"))
 				{
-					if (!(spawnType == "Hologram"))
+					if (!(spawnType == "Gravestone"))
 					{
-						if (spawnType == "Necronomicon")
+						if (!(spawnType == "Hologram"))
+						{
+							if (spawnType == "Necronomicon")
+							{
+								myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+								this.gc.audioHandler.Play(myAgent, "Spawn");
+								myAgent.canGoBetweenLevels = true;
+								for (int i = 0; i < this.gc.agentList.Count; i++)
+								{
+									Agent agent = this.gc.agentList[i];
+									if (agent.opponent == cameFromAgent)
+									{
+										myAgent.relationships.SetRelHate(agent, 5);
+									}
+								}
+							}
+						}
+						else
 						{
 							myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 							this.gc.audioHandler.Play(myAgent, "Spawn");
-							myAgent.canGoBetweenLevels = true;
-							for (int i = 0; i < this.gc.agentList.Count; i++)
-							{
-								Agent agent = this.gc.agentList[i];
-								if (agent.opponent == cameFromAgent)
-								{
-									myAgent.relationships.SetRelHate(agent, 5);
-								}
-							}
 						}
 					}
 					else
 					{
+						Relationships component = myAgent.GetComponent<Relationships>();
+						myAgent.relationships.SetRelHate(cameFromAgent, 5);
 						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 						this.gc.audioHandler.Play(myAgent, "Spawn");
+						myAgent.defaultGoal = "Wander";
+						ObjectReal objectReal = (ObjectReal)agentSource;
+						myAgent.ownerID = objectReal.owner;
+						myAgent.NetworkstartingChunk = objectReal.startingChunk;
+						myAgent.startingChunkReal = objectReal.startingChunkReal;
+						myAgent.NetworkstartingSector = objectReal.startingSector;
+						myAgent.movement.RotateToObject(cameFromAgent);
+						myAgent.modLeashes = 1;
+						foreach (Agent agent2 in this.gc.agentList)
+						{
+							if (agent2.startingChunk == myAgent.startingChunk)
+							{
+								agent2.relationships.SetRelInitial(myAgent, "Aligned");
+								myAgent.relationships.SetRelInitial(agent2, "Aligned");
+							}
+						}
 					}
 				}
 				else
@@ -563,10 +594,10 @@ public class SpawnerMain : MonoBehaviour
 					myAgent.canGoBetweenLevels = true;
 					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
-						Agent agent2 = this.gc.agentList[j];
-						if (agent2.opponent == cameFromAgent)
+						Agent agent3 = this.gc.agentList[j];
+						if (agent3.opponent == cameFromAgent)
 						{
-							myAgent.relationships.SetRelHate(agent2, 5);
+							myAgent.relationships.SetRelHate(agent3, 5);
 						}
 					}
 				}

@@ -33,6 +33,7 @@ public class Refrigerator : ObjectReal
 		{
 			base.Networkinteractable = false;
 		}
+		this.itemObjectStatusEffect = "Frozen";
 	}
 
 	protected override void Start()
@@ -170,7 +171,17 @@ public class Refrigerator : ObjectReal
 		base.ObjectCollideWall(collidingObject, isTrigger);
 		if (this.movingObject)
 		{
-			this.MyCollision(null);
+			TileData tileData = this.gc.tileInfo.GetTileData(collidingObject.transform.position);
+			if (tileData.wallMaterial == "Normal" || tileData.wallMaterial == "Wood")
+			{
+				this.gc.tileInfo.DestroyWallTileAtPosition(collidingObject.transform.position.x, collidingObject.transform.position.y, true, null);
+				this.gc.audioHandler.Play(this, "WallDestroy");
+				this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, this, "Normal", null);
+			}
+			else
+			{
+				this.MyCollision(null);
+			}
 		}
 	}
 
@@ -246,7 +257,7 @@ public class Refrigerator : ObjectReal
 			{
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 200f, this);
-				this.gc.audioHandler.Play(agent, "Punch");
+				this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
 			}
 		}
 	}

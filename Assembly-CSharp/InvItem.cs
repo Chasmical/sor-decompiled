@@ -79,6 +79,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool rapidFire;
 
+	public bool noRefills;
+
 	public string itemType;
 
 	public int specificChunk;
@@ -170,6 +172,8 @@ public class InvItem : IComparable<InvItem>
 	public int shadowOffset;
 
 	public int chanceToWear = 100;
+
+	public int gunKnockback;
 
 	public RandomSelection rnd;
 
@@ -304,6 +308,17 @@ public class InvItem : IComparable<InvItem>
 			this.healthChange = 10;
 			this.shadowOffset = 2;
 			break;
+		case "Fud":
+			this.LoadItemSprite("Fud");
+			this.itemType = "Food";
+			this.Categories.Add("Food");
+			this.hierarchy = 0f;
+			this.itemValue = 5;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.healthChange = 5;
+			this.shadowOffset = 1;
+			break;
 		case "FirstAidKit":
 			this.LoadItemSprite("FirstAidKit");
 			this.itemType = "Consumable";
@@ -408,7 +423,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 50;
+			this.itemValue = 150;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = true;
@@ -488,7 +503,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 100;
+			this.itemValue = 200;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = true;
@@ -861,6 +876,9 @@ public class InvItem : IComparable<InvItem>
 			break;
 		case "Possess":
 			this.LoadItemSprite("Possess");
+			this.lowCountThreshold = 100;
+			this.initCount = 0;
+			this.stackable = true;
 			break;
 		case "Toss":
 			this.LoadItemSprite("Toss");
@@ -874,6 +892,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 10;
 			this.throwDistance = 8;
 			this.shadowOffset = 0;
+			this.specialDamage = true;
 			break;
 		case "TutorialAbility":
 			this.LoadItemSprite("TutorialAbility");
@@ -1012,7 +1031,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
 			this.hierarchy = 0f;
-			this.itemValue = 50;
+			this.itemValue = 100;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = true;
@@ -1860,6 +1879,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 2;
+			this.gunKnockback = 30;
 			break;
 		case "FireExtinguisher":
 			this.LoadItemSprite("FireExtinguisher");
@@ -1890,6 +1910,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 2;
+			this.gunKnockback = 5;
 			break;
 		case "FreezeRay":
 			this.LoadItemSprite("FreezeRay");
@@ -1904,6 +1925,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 2;
+			this.gunKnockback = 15;
 			break;
 		case "GhostBlaster":
 			this.LoadItemSprite("GhostBlaster");
@@ -1937,6 +1959,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("LeafBlower");
 			this.itemType = "WeaponProjectile";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 29f;
@@ -1947,6 +1970,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 3;
+			this.gunKnockback = 10;
 			break;
 		case "MachineGun":
 			this.LoadItemSprite("MachineGun");
@@ -1961,6 +1985,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 2;
+			this.gunKnockback = 15;
 			break;
 		case "Pistol":
 			this.LoadItemSprite("Pistol");
@@ -1988,6 +2013,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 3;
+			this.gunKnockback = 60;
 			break;
 		case "RocketLauncherInf":
 			this.LoadItemSprite("RocketLauncher");
@@ -2016,6 +2042,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 3;
+			this.gunKnockback = 60;
 			break;
 		case "ShrinkRay":
 			this.LoadItemSprite("ShrinkRay");
@@ -2030,6 +2057,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 2;
+			this.gunKnockback = 15;
 			break;
 		case "SniperRifle":
 			this.LoadItemSprite("SniperRifle");
@@ -2049,6 +2077,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("TranquilizerGun");
 			this.itemType = "WeaponProjectile";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
 			this.itemValue = 70;
@@ -2067,14 +2096,15 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 37f;
 			this.itemValue = 30;
 			this.initCount = 0;
-			this.maxAmmo = 12;
-			this.initCountAI = 12;
+			this.maxAmmo = 8;
+			this.initCountAI = 8;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 2;
 			this.weaponToBeLoaded = true;
 			this.cantBeCloned = true;
+			this.noRefills = true;
 			break;
 		case "Axe":
 			this.LoadItemSprite("Axe");
@@ -2358,6 +2388,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("GrenadeEMP");
 			this.itemType = "WeaponThrown";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 32f;
 			this.itemValue = 30;
@@ -2374,6 +2405,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("GrenadeKnocker");
 			this.itemType = "WeaponThrown";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 28f;
 			this.itemValue = 30;
@@ -2390,6 +2422,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("GrenadeDizzy");
 			this.itemType = "WeaponThrown";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 28f;
 			this.itemValue = 30;
@@ -2438,6 +2471,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("ParalyzerTrap");
 			this.itemType = "WeaponThrown";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 35f;
 			this.itemValue = 30;
@@ -2457,15 +2491,17 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Rock");
 			this.itemType = "WeaponThrown";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 40f;
 			this.itemValue = 5;
 			this.initCount = 1;
 			this.rewardCount = 10;
 			this.stackable = true;
-			this.throwDamage = 0;
+			this.throwDamage = 5;
 			this.throwDistance = 8;
 			this.dontAutomaticallySelect = true;
+			this.specialDamage = true;
 			this.shadowOffset = 4;
 			break;
 		case "Shuriken":

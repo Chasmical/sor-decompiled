@@ -128,7 +128,6 @@ public class RandomAgentItems
 		component.CreateRandomElement(randomList, "Science", (10 - component.emptyStandard3) / 2);
 		component.CreateRandomElement(randomList, "Tech", (10 - component.emptyStandard3) / 2);
 		randomList = component.CreateRandomList("DrugDealer1", "Agents", string.Empty);
-		component.CreateRandomElement(randomList, "Empty", 3);
 		component.CreateRandomElement(randomList, "Drugs", 3);
 		randomList = component.CreateRandomList("DrugDealer2", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Drugs", 3);
@@ -257,6 +256,7 @@ public class RandomAgentItems
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
 		component.CreateRandomElement(randomList, "Sex", 10 - component.emptyStandard3);
 		randomList = component.CreateRandomList("OfficeDrone1", "Agents", string.Empty);
+		component.CreateRandomElement(randomList, "Empty", 3);
 		component.CreateRandomElement(randomList, "Alcohol", 3);
 		component.CreateRandomElement(randomList, "Food", 3);
 		randomList = component.CreateRandomList("OfficeDrone2", "Agents", string.Empty);

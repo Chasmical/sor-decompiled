@@ -32,6 +32,10 @@ public class Gravestone : ObjectReal
 			{
 				this.gc.unlocks.DoUnlock("Vampire", "Agent");
 			}
+			if (this.gc.serverPlayer && this.gc.percentChance(20))
+			{
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 0.96f, 1.28f, true, true), this, "Ghost", "Gravestone", this.lastHitByAgent);
+			}
 		}
 		base.DestroyMe(damagerObject);
 	}

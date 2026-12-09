@@ -752,7 +752,7 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					num = 200f;
 				}
-				if (agent2.statusEffects.hasTrait("Backstabber") && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead)
+				if (agent2.statusEffects.hasTrait("Backstabber") && agent.mostRecentGoal != "Battle" && agent.mostRecentGoal != "Flee" && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead)
 				{
 					agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 					if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall"))
@@ -1015,12 +1015,18 @@ public class PlayfieldObject : NetworkBehaviour
 				if (damagerObject.CompareTag("Explosion"))
 				{
 					this.gc.EnforcerAlertAttack(agent2, agent, 10.8f);
-					this.gc.EnforcerAlertAttack(agent, agent2, 10.8f);
+					if (agent2.ownerID != 0)
+					{
+						this.gc.EnforcerAlertAttack(agent, agent2, 10.8f);
+					}
 				}
 				else
 				{
 					this.gc.EnforcerAlertAttack(agent2, agent, 7.4f);
-					this.gc.EnforcerAlertAttack(agent, agent2, 7.4f);
+					if (agent2.ownerID != 0)
+					{
+						this.gc.EnforcerAlertAttack(agent, agent2, 7.4f);
+					}
 				}
 			}
 			agent.damagedAmount = num6;
@@ -2071,45 +2077,45 @@ public class PlayfieldObject : NetworkBehaviour
 		this.go.isStatic = true;
 	}
 
-	public float moneyCostDurabilityAmmo(InvItem myItem, int moneyAmt, float moneyAmtFloat)
+	public float moneyCostDurabilityAmmo(InvItem myItem, int moneyAmt, float moneyAmtFloat, string transactionType)
 	{
-		if (this.objectName != "AmmoDispenser")
+		if (this.objectName != "AmmoDispenser" || this.objectName == "PawnShopMachine" || transactionType == "PortableSellOMatic")
 		{
 			if (myItem.itemType == "WeaponProjectile")
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.maxAmmo;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.4f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.4f;
+					moneyAmtFloat = (float)moneyAmt * 0.3f;
 				}
-				moneyAmtFloat += (float)(myItem.contents.Count * 40);
+				moneyAmtFloat += (float)(myItem.contents.Count * 30);
 			}
 			else if (myItem.itemType == "WeaponMelee")
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / 100f;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.4f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.4f;
+					moneyAmtFloat = (float)moneyAmt * 0.3f;
 				}
-				moneyAmtFloat += (float)(myItem.contents.Count * 40);
+				moneyAmtFloat += (float)(myItem.contents.Count * 30);
 			}
 			else if (myItem.isArmor)
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / 100f;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.4f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.4f;
+					moneyAmtFloat = (float)moneyAmt * 0.3f;
 				}
-				moneyAmtFloat += (float)(myItem.contents.Count * 40);
+				moneyAmtFloat += (float)(myItem.contents.Count * 30);
 			}
 			else if (myItem.isArmorHead)
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / 100f;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.4f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.4f;
+					moneyAmtFloat = (float)moneyAmt * 0.3f;
 				}
-				moneyAmtFloat += (float)(myItem.contents.Count * 40);
+				moneyAmtFloat += (float)(myItem.contents.Count * 30);
 			}
 		}
 		return moneyAmtFloat;
@@ -2123,7 +2129,7 @@ public class PlayfieldObject : NetworkBehaviour
 	public int determineMoneyCost(InvItem myItem, int moneyAmt, string transactionType)
 	{
 		float num = (float)moneyAmt;
-		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num);
+		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
 		return this.determineMoneyCost((int)num, transactionType);
 	}
 
@@ -2181,10 +2187,10 @@ public class PlayfieldObject : NetworkBehaviour
 	public int determineMoneyCostSelling(InvItem myItem, int moneyAmt, string transactionType)
 	{
 		float num = (float)moneyAmt;
-		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num);
+		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
 		if (transactionType == "PortableSellOMatic")
 		{
-			num /= 2f;
+			num /= 2.5f;
 		}
 		else if (this.playfieldObjectType == "Agent")
 		{
@@ -2472,6 +2478,11 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void StopInteraction()
 	{
+		this.StopInteraction(false);
+	}
+
+	public void StopInteraction(bool dontSend)
+	{
 		this.HideChest();
 		this.HideNPCChest();
 		this.HideUseOn();
@@ -2525,7 +2536,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.NetworksomeoneInteracting = false;
 		if (this.interactingAgent != null)
 		{
-			if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase")
+			if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && !dontSend)
 			{
 				Debug.Log("CmdStopInteract " + this);
 				this.interactingAgent.objectMult.CallCmdStopInteract(this.objectNetID);
@@ -2623,7 +2634,7 @@ public class PlayfieldObject : NetworkBehaviour
 					this.gc.FreezeFrames(0);
 				}
 			}
-			if (!this.tickEndDamageFromClient)
+			if (!this.tickEndDamageFromClient && !myAgent.statusEffects.hasTrait("KnockbackLess2"))
 			{
 				myAgent.movement.KnockBackBullet(myTickEndRotation, (float)(myDamage * 10), false, myBullet);
 			}
@@ -2637,7 +2648,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			myAgent.rb.velocity = Vector2.zero;
 			myAgent.rb.angularVelocity = 0f;
-			if (!this.tickEndDamageFromClient)
+			if (!this.tickEndDamageFromClient && !myAgent.statusEffects.hasTrait("KnockbackLess2"))
 			{
 				myAgent.movement.KnockBackBullet(myTickEndRotation, (float)(myDamage * 20), false, myBullet);
 			}
@@ -2665,7 +2676,11 @@ public class PlayfieldObject : NetworkBehaviour
 					Vector3 position = this.tickEndBullet.dirHelper.position;
 					this.tickEndBullet.dirHelper.localPosition = Vector3.zero;
 					int num;
-					if (!agent.justDied)
+					if (agent.statusEffects.hasTrait("KnockbackLess2"))
+					{
+						num = 0;
+					}
+					else if (!agent.justDied)
 					{
 						num = this.tickEndDamage * 10;
 					}

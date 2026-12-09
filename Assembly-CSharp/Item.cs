@@ -817,11 +817,10 @@ public class Item : PlayfieldObject
 				}
 			}
 			break;
-		case "Shuriken":
+		case "Rock":
 			if (damagerObject != null && damagerObject.CompareTag("Agent"))
 			{
 				Agent agent4 = (Agent)damagerObject;
-				this.gc.audioHandler.Play(agent4, "MeleeHitAgentCutSmall");
 				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 				if (agent4.inhuman)
 				{
@@ -830,6 +829,23 @@ public class Item : PlayfieldObject
 				else
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent4.tr.position, this.tr.eulerAngles.z);
+				}
+				this.DestroyMeFromClient();
+			}
+			break;
+		case "Shuriken":
+			if (damagerObject != null && damagerObject.CompareTag("Agent"))
+			{
+				Agent agent5 = (Agent)damagerObject;
+				this.gc.audioHandler.Play(agent5, "MeleeHitAgentCutSmall");
+				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
+				if (agent5.inhuman)
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent5.tr.position, this.tr.eulerAngles.z);
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent5.tr.position, this.tr.eulerAngles.z);
 				}
 				this.DestroyMeFromClient();
 			}
@@ -845,6 +861,22 @@ public class Item : PlayfieldObject
 			{
 				if (this.itemObject != null)
 				{
+					if (damagerObject != null && damagerObject.CompareTag("Agent"))
+					{
+						Agent agent6 = (Agent)damagerObject;
+						if (this.itemObject.itemObjectStatusEffect != string.Empty && this.itemObject.itemObjectStatusEffect != null)
+						{
+							agent6.statusEffects.AddStatusEffect(this.itemObject.itemObjectStatusEffect);
+						}
+						if (this.gc.percentChance(20))
+						{
+							agent6.statusEffects.AddStatusEffect("Dizzy");
+						}
+						else if (this.gc.percentChance(5))
+						{
+							agent6.statusEffects.AddStatusEffect("DizzyB");
+						}
+					}
 					this.itemObject.tr.position = this.tr.position;
 					this.itemObject.DestroyMe(this.owner);
 					this.gc.OwnCheck(this.owner, this.itemObject.go, "Normal", 1);

@@ -2425,7 +2425,7 @@ public class InvInterface : MonoBehaviour
 		if (itemButton.buttonName == "EquipWeapon")
 		{
 			this.database.EquipWeapon(invItem);
-			if (itemButton.slotNum >= this.database.playerInvSlots || (invItem.itemType == "WeaponProjectile" && this.mainGUI.agent.statusEffects.hasTrait("CantUseGuns")) || this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons") || !this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons2"))
+			if (itemButton.slotNum >= this.database.playerInvSlots || (invItem.itemType == "WeaponProjectile" && this.mainGUI.agent.statusEffects.hasTrait("CantUseGuns")) || (this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons") && !invItem.Categories.Contains("NonViolent")) || !this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons2"))
 			{
 			}
 		}

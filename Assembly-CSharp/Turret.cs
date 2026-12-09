@@ -57,6 +57,7 @@ public class Turret : ObjectReal
 			this.spawnChanceSpecial = true;
 		}
 		this.electronic = true;
+		this.aimAtObject = true;
 	}
 
 	protected override void Start()
@@ -197,7 +198,7 @@ public class Turret : ObjectReal
 				{
 					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackEveryone");
 				}
-				base.StopInteraction();
+				base.RefreshButtons();
 				return;
 			}
 			if (buttonText == "TurretAttackAllies")
@@ -211,7 +212,7 @@ public class Turret : ObjectReal
 				{
 					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackAllies");
 				}
-				base.StopInteraction();
+				base.RefreshButtons();
 				return;
 			}
 			if (buttonText == "TurretAttackEnemies")
@@ -225,7 +226,7 @@ public class Turret : ObjectReal
 				{
 					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackEnemies");
 				}
-				base.StopInteraction();
+				base.RefreshButtons();
 				return;
 			}
 			if (buttonText == "TurretAttackOwners")
@@ -239,7 +240,7 @@ public class Turret : ObjectReal
 				{
 					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackOwners");
 				}
-				base.StopInteraction();
+				base.RefreshButtons();
 				return;
 			}
 			if (buttonText == "TurretAttackNonOwners")
@@ -253,7 +254,7 @@ public class Turret : ObjectReal
 				{
 					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackNonOwners");
 				}
-				base.StopInteraction();
+				base.RefreshButtons();
 				return;
 			}
 		}

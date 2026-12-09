@@ -2040,6 +2040,26 @@ public class GameController : MonoBehaviour
 				return 5;
 			}
 		}
+		if (this.sessionDataBig.curLevelEndless <= 3)
+		{
+			return 1;
+		}
+		if (this.sessionDataBig.curLevelEndless >= 4 && this.sessionDataBig.curLevelEndless <= 6)
+		{
+			return 2;
+		}
+		if (this.sessionDataBig.curLevelEndless >= 7 && this.sessionDataBig.curLevelEndless <= 9)
+		{
+			return 3;
+		}
+		if (this.sessionDataBig.curLevelEndless >= 10 && this.sessionDataBig.curLevelEndless <= 12)
+		{
+			return 4;
+		}
+		if (this.sessionDataBig.curLevelEndless >= 13)
+		{
+			return 5;
+		}
 		return 1;
 	}
 

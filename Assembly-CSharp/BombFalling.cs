@@ -76,12 +76,12 @@ public class BombFalling : PlayfieldObject
 
 	private void Update()
 	{
-		if (this.brightness < 140f)
+		if (this.brightness < 220f)
 		{
 			this.brightness += Time.deltaTime * 400f;
-			if (this.brightness > 140f)
+			if (this.brightness > 220f)
 			{
-				this.brightness = 140f;
+				this.brightness = 220f;
 			}
 		}
 		this.lightSprite.Color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)(Mathf.Sin(12f * this.timePassed) * 30f + this.brightness));

@@ -171,7 +171,7 @@ public class AmmoDispenser : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (item.itemType == "WeaponProjectile")
+		if (item.itemType == "WeaponProjectile" && !item.noRefills)
 		{
 			if (combineType == "Combine")
 			{

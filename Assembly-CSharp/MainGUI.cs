@@ -2447,7 +2447,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (((interfaceType == "Inventory" && this.openedInventory) || (interfaceType == "CharacterSheet" && this.openedCharacterSheet) || (interfaceType == "BigImage" && this.openedBigImage) || (interfaceType == "UseOn" && this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus)
 		{
-			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus)
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus && (!this.agent.interactionHelper.interactingFar || this.agent.interactionHelper.interactingCounter))
 			{
 				this.gc.mainTimeScale = 0.2f;
 			}

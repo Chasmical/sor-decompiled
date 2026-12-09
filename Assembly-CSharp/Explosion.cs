@@ -628,6 +628,10 @@ public class Explosion : PlayfieldObject
 					{
 						agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
 					}
+					else if (this.explosionType == "EMP" && agent3.agentName == "Robot")
+					{
+						agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+					}
 					if (this.agent != null && !this.gc.serverPlayer && this.agent.localPlayer && agent3.isPlayer == 0)
 					{
 						this.agent.objectMultPlayfield.TempDisableNetworkTransform(agent3);

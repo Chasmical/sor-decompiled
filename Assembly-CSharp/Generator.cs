@@ -25,6 +25,7 @@ public class Generator : ObjectReal
 		{
 			base.Networkinteractable = false;
 		}
+		this.aimAtObject = true;
 	}
 
 	public override void Interact(Agent agent)

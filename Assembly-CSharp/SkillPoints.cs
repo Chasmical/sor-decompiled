@@ -49,7 +49,14 @@ public class SkillPoints : MonoBehaviour
 
 	public IEnumerator AddPointsLate(string pointsType, int extraNum)
 	{
-		yield return base.StartCoroutine(CoroutineUtil.WaitForRealSeconds(0.3f));
+		if (pointsType == "DestructionPoints" || pointsType == "DestructionPoints2")
+		{
+			yield return null;
+		}
+		else
+		{
+			yield return base.StartCoroutine(CoroutineUtil.WaitForRealSeconds(0.3f));
+		}
 		if (Time.timeScale == 0f && !this.gc.multiplayerMode)
 		{
 			while (Time.timeScale == 0f)
@@ -59,6 +66,7 @@ public class SkillPoints : MonoBehaviour
 			yield return new WaitForSeconds(0.2f);
 		}
 		int myPoints = 0;
+		bool dontShowOnUI = false;
 		switch (pointsType)
 		{
 		case "KillPoints":
@@ -114,7 +122,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			break;
 		case "FindTreasure":
-			myPoints = 200;
+			myPoints = 100;
 			this.gc.stats.AddToStat(this.agent, "TreasuresFound", 1);
 			break;
 		case "FreedSlave":
@@ -160,7 +168,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			break;
 		case "PickpocketPoints":
-			myPoints = 10;
+			myPoints = 15;
 			break;
 		case "LockpickPoints":
 			myPoints = 20;
@@ -185,6 +193,14 @@ public class SkillPoints : MonoBehaviour
 			break;
 		case "RemoveSlaveHelmetPoints":
 			myPoints = 20;
+			break;
+		case "DestructionPoints":
+			myPoints = 1;
+			dontShowOnUI = true;
+			break;
+		case "DestructionPoints2":
+			myPoints = 2;
+			dontShowOnUI = true;
 			break;
 		case "NotAlertedBonus":
 			myPoints = 100;
@@ -393,7 +409,7 @@ public class SkillPoints : MonoBehaviour
 			{
 				this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
 			}
-			if (this.agent.localPlayer)
+			if (this.agent.localPlayer && !dontShowOnUI)
 			{
 				if (this.gc.fourPlayerMode)
 				{
@@ -406,7 +422,7 @@ public class SkillPoints : MonoBehaviour
 				}
 			}
 		}
-		else if (this.agent.localPlayer)
+		else if (this.agent.localPlayer && !dontShowOnUI)
 		{
 			if (this.gc.fourPlayerMode)
 			{

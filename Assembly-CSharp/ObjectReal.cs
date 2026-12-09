@@ -152,6 +152,10 @@ public class ObjectReal : PlayfieldObject
 
 	public bool activeObjectRogueVision;
 
+	public bool aimAtObject;
+
+	public bool objectSpriteNotActive;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -205,6 +209,8 @@ public class ObjectReal : PlayfieldObject
 	public tk2dSprite attachmentImage;
 
 	public LightSprite lightSprite;
+
+	public string itemObjectStatusEffect;
 
 	public string objectType;
 
@@ -782,7 +788,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (!this.notRealObject && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0 && this.lastHitByAgent.localPlayer)
 		{
-			this.gc.stats.AddToStat(this.lastHitByAgent, "Destruction", 1);
+			this.gc.stats.AddToStat(this.lastHitByAgent, "Destruction2", 1);
 		}
 		if (this.attachedParticleEffect != null)
 		{

@@ -19,6 +19,7 @@ public class Toilet : ObjectReal
 		{
 			base.Networkinteractable = false;
 		}
+		this.itemObjectStatusEffect = "Poisoned";
 	}
 
 	public override void Interact(Agent agent)

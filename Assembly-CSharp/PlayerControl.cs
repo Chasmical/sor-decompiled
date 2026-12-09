@@ -1070,7 +1070,7 @@ public class PlayerControl : MonoBehaviour
 				this.rewiredPlayer[3].controllers.maps.SetMapsEnabled(true, ControllerType.Joystick, "Gamepad", "Default");
 			}
 		}
-		else if (this.gc.playerAgent.controllerTypeSpecific != "Keyboard" || this.gc.sessionDataBig.player1Controller != "Keyboard")
+		else if ((this.gc.playerAgent.controllerTypeSpecific != "Keyboard" || this.gc.sessionDataBig.player1Controller != "Keyboard") && !this.gc.debugMode)
 		{
 			this.rewiredPlayer[0].controllers.ClearAllControllers();
 			if (ReInput.controllers.joystickCount > 0)

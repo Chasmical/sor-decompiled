@@ -553,7 +553,6 @@ public class SaveLoad : MonoBehaviour
 		ReInput.players.GetPlayer(1).controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
 		ReInput.players.GetPlayer(1).controllers.maps.LoadDefaultMaps(ControllerType.Keyboard);
 		ReInput.players.GetPlayer(1).controllers.maps.LoadDefaultMaps(ControllerType.Mouse);
-		Debug.Log("HERE");
 		yield break;
 	}
 }

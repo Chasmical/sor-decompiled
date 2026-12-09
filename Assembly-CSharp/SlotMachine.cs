@@ -207,15 +207,19 @@ public class SlotMachine : ObjectReal
 			num += this.advantage;
 			if (this.interactingAgent.inventory.HasItem("FourLeafClover"))
 			{
-				num += 10;
+				num += 8;
 			}
 			if (this.interactingAgent.inventory.HasItem("FiveLeafClover"))
 			{
-				num += 20;
+				num += 16;
 			}
 			if (this.interactingAgent.inventory.HasItem("SixLeafClover"))
 			{
-				num += 30;
+				num += 24;
+			}
+			if (num > 72)
+			{
+				num = 72;
 			}
 			bool flag = this.gc.percentChance(num);
 			if (flag)

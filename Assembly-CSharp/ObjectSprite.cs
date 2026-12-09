@@ -1354,7 +1354,7 @@ public class ObjectSprite : MonoBehaviour
 					}
 					if (base.CompareTag("AgentSprite"))
 					{
-						if (this.agent.brain.active)
+						if (this.agent.brain.active && !this.agent.rogueVisionInvisible)
 						{
 							for (int num2 = 0; num2 < this.agentHitbox.agentSpriteList.Count; num2++)
 							{

@@ -249,7 +249,7 @@ public class BulletHitbox : MonoBehaviour
 		else if (this.myBullet.bulletType == "Normal" || this.myBullet.bulletType == "Shotgun" || this.myBullet.bulletType == "Fire")
 		{
 			agent.Damage(this.myBullet, fromClient);
-			if (!agent.justDied && agent.tickEndDamage == 0 && !fromClient)
+			if (!agent.justDied && agent.tickEndDamage == 0 && !fromClient && !agent.statusEffects.hasTrait("KnockbackLess2"))
 			{
 				agent.movement.KnockBackBullet(this.myBullet.go, 30f, false, this.myBullet);
 			}
@@ -528,6 +528,10 @@ public class BulletHitbox : MonoBehaviour
 						{
 							flag6 = false;
 						}
+						if (this.myBullet.agent.employer != null && this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" && this.myBullet.agent.employer.statusEffects.hasTrait("DontHitAligned"))
+						{
+							flag6 = false;
+						}
 					}
 					if (agent3 != this.myBullet.agent && flag6)
 					{
@@ -692,7 +696,11 @@ public class BulletHitbox : MonoBehaviour
 							Vector3 position = this.myBullet.dirHelper.position;
 							this.myBullet.dirHelper.localPosition = Vector3.zero;
 							int num2 = 30;
-							if (this.myBullet.bulletType == "Shotgun")
+							if (agent3.statusEffects.hasTrait("KnockbackLess2"))
+							{
+								num2 = 0;
+							}
+							else if (this.myBullet.bulletType == "Shotgun")
 							{
 								num2 = 0;
 							}

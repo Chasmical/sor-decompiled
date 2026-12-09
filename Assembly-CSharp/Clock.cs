@@ -62,7 +62,7 @@ public class Clock : MonoBehaviour
 	{
 		if (this.gc.levelFeeling == "HarmAtIntervals")
 		{
-			this.timeLeft = 15.999f;
+			this.timeLeft = 20.999f;
 			this.countingDown = false;
 			this.clockText.text = string.Empty;
 		}
@@ -220,8 +220,8 @@ public class Clock : MonoBehaviour
 				if (this.gc.levelFeeling == "HarmAtIntervals")
 				{
 					this.gc.levelFeelingsScript.HarmAtInterval();
-					this.timeLeft = 15.999f;
-					this.clockText.text = text + ":" + 15;
+					this.timeLeft = 20.999f;
+					this.clockText.text = text + ":" + 20;
 					this.gc.playerAgent.objectMultExtra.NetworkclockTime = (int)this.timeLeft;
 				}
 				else if (this.gc.levelFeeling == "FindBombs")

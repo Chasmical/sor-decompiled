@@ -20,6 +20,7 @@ public class FlamingBarrel : ObjectReal
 		base.NetworkfireProof = true;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.aimAtObject = true;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

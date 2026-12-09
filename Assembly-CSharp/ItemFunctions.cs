@@ -180,7 +180,14 @@ public class ItemFunctions
 			{
 				item.database.SubtractFromItemCount(item, 1);
 				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent);
-				agent.SayDialogue("CigaretteSmoked");
+				if (agent.statusEffects.hasTrait("Addict"))
+				{
+					agent.SayDialogue("DrugsTooWeak");
+				}
+				else
+				{
+					agent.SayDialogue("CigaretteSmoked");
+				}
 				this.UseItemAnim(item, agent);
 			}
 			else
@@ -271,6 +278,19 @@ public class ItemFunctions
 				{
 					Agent agent5 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, agent.agentName, "FriendPhone", agent);
 				}
+				this.UseItemAnim(item, agent);
+			}
+			break;
+		case "Fud":
+			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+			{
+				agent.SayDialogue("OnlyBloodGivesHealth");
+			}
+			else
+			{
+				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
+				item.database.SubtractFromItemCount(item, 1);
+				this.gc.audioHandler.Play(agent, "UseFood");
 				this.UseItemAnim(item, agent);
 			}
 			break;
@@ -652,6 +672,10 @@ public class ItemFunctions
 		{
 			num *= 1.2f;
 		}
+		if (this.gc.challenges.Contains("LowHealth") && (item.Categories.Contains("Health") || item.Categories.Contains("Food") || item.Categories.Contains("Alcohol")))
+		{
+			num /= 2f;
+		}
 		return (int)num;
 	}
 
@@ -954,7 +978,7 @@ public class ItemFunctions
 					}
 					invItem.itemType = "WeaponProjectile";
 					invItem.isWeapon = true;
-					invItem.invItemCount = 12;
+					invItem.invItemCount = 8;
 					if (otherItem.isArmor || otherItem.isArmorHead || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
 					{
 						agent.agentInvDatabase.DestroyItem(otherItem);
@@ -1124,7 +1148,7 @@ public class ItemFunctions
 						agent.agentInvDatabase.SubtractFromItemCount(invItem5, 1);
 					}
 					InvItem invItem6 = new InvItem();
-					invItem6.invItemName = this.gc.rnd.RandomSelect("Food", "Items");
+					invItem6.invItemName = "Fud";
 					invItem6.invItemCount = 1;
 					invItem6.contents.Clear();
 					invItem6.SetupDetails(false);

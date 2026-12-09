@@ -401,6 +401,8 @@ public class Agent : PlayfieldObject
 
 	public float timeSinceSpawn;
 
+	public int bloodTaken;
+
 	public int countdownToInvisible;
 
 	public float timeSinceLastTookDrugs;
@@ -895,6 +897,7 @@ public class Agent : PlayfieldObject
 		this.aboutToCombust = false;
 		this.glowDirty = false;
 		this.currentlySettingUpStats = false;
+		this.bloodTaken = 0;
 		this.countdownToInvisible = 0;
 		this.timeSinceLastTookDrugs = 0f;
 		this.interactingUsingItem = null;
@@ -1678,6 +1681,7 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(2);
 				this.statusEffects.GiveSpecialAbility("Charge");
+				this.statusEffects.AddTrait("DestructionXP");
 				this.statusEffects.AddTrait("NoTechSkill");
 				this.statusEffects.AddTrait("BadTrader");
 				this.statusEffects.AddTrait("Loud");
@@ -1764,7 +1768,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Sex");
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
-				this.inventory.AddItemPlayerStart("Money", 500);
+				this.inventory.AddItemPlayerStart("Money", 300);
 				this.inventory.AddItemPlayerStart("Cocaine", 0);
 			}
 			else if (this.agentName == "Cannibal")
@@ -2067,7 +2071,7 @@ public class Agent : PlayfieldObject
 				this.modToughness = 0;
 				this.modVigilant = 0;
 				this.AddJob("Hack", 5);
-				this.inventory.AddItemPlayerStart("TimeBomb", 3);
+				this.inventory.AddItemPlayerStart("TimeBomb", 2);
 				this.inventory.AddItemPlayerStart("HologramItem", 3);
 				this.inventory.startingHeadPiece = "HackerGlasses";
 				this.agentHitboxScript.legsColor = new Color32(37, 77, 142, byte.MaxValue);
@@ -2382,6 +2386,7 @@ public class Agent : PlayfieldObject
 				this.statusEffects.GiveSpecialAbility("Possess");
 				this.statusEffects.AddTrait("Naked", true);
 				this.statusEffects.AddTrait("Diminutive", true);
+				this.statusEffects.AddTrait("NoFollowers");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;
@@ -2559,7 +2564,8 @@ public class Agent : PlayfieldObject
 				this.statusEffects.AddTrait("CantSpeakEnglish");
 				this.statusEffects.AddTrait("Unlikeable");
 				this.statusEffects.AddTrait("CantUseWeapons2");
-				this.statusEffects.AddTrait("KnockbackLess");
+				this.statusEffects.AddTrait("KnockbackLess2");
+				this.statusEffects.AddTrait("KnockWeapons");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 2;
@@ -5590,7 +5596,7 @@ public class Agent : PlayfieldObject
 	{
 		base.LateUpdate();
 		this.overWall = false;
-		if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.ghost || this.isPlayer == 0) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && this.brainUpdate.collidersEnabled)
+		if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && this.brainUpdate.collidersEnabled)
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 			if (tileData.wallMaterial != string.Empty && !tileData.destroyedWall)
@@ -5605,10 +5611,13 @@ public class Agent : PlayfieldObject
 					if (!flag)
 					{
 						this.overWall = true;
-						this.timeInWall++;
-						if (this.timeInWall >= 5 && this.mostRecentLandPos2 != Vector3.zero)
+						if (!this.ghost)
 						{
-							this.tr.position = this.mostRecentLandPos2;
+							this.timeInWall++;
+							if (this.timeInWall >= 5 && this.mostRecentLandPos2 != Vector3.zero)
+							{
+								this.tr.position = this.mostRecentLandPos2;
+							}
 						}
 					}
 				}

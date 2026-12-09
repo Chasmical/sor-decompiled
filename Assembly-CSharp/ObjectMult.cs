@@ -4161,7 +4161,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
-	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient)
+	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient, bool dontPrevent)
 	{
 		if (this.gc.multiplayerMode && !this.agent.isDummy)
 		{
@@ -4172,18 +4172,18 @@ public class ObjectMult : NetworkBehaviour
 			}
 			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
 			{
-				this.agent.objectMult.CallCmdAddStatusEffect(statusEffectName, networkInstanceId, showText);
+				this.agent.objectMult.CallCmdAddStatusEffect(statusEffectName, networkInstanceId, showText, dontPrevent);
 			}
 			else if (this.gc.serverPlayer)
 			{
-				this.CallRpcAddStatusEffect(statusEffectName, networkInstanceId, showText, cameFromClient);
+				this.CallRpcAddStatusEffect(statusEffectName, networkInstanceId, showText, cameFromClient, dontPrevent);
 				Debug.Log("RpcAddStatusEffect: " + statusEffectName);
 			}
 		}
 	}
 
 	[Command]
-	public void CmdAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	public void CmdAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, bool dontPrevent)
 	{
 		Agent agent = null;
 		if (causingAgentID != NetworkInstanceId.Invalid)
@@ -4197,22 +4197,22 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.lastHitByAgent = agent;
 			}
 		}
-		this.agent.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID);
+		this.agent.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID, dontPrevent);
 	}
 
 	[Command]
-	public void CmdAddStatusEffectNPC(NetworkInstanceId agentID, string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	public void CmdAddStatusEffectNPC(NetworkInstanceId agentID, string statusEffectName, NetworkInstanceId causingAgentID, bool showText, bool dontPrevent)
 	{
 		Agent component = NetworkServer.FindLocalObject(agentID).GetComponent<Agent>();
 		Agent agent = this.agent;
 		component.justHitByAgent = agent;
 		component.justHitByAgent2 = agent;
 		component.lastHitByAgent = agent;
-		component.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID);
+		component.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID, dontPrevent);
 	}
 
 	[ClientRpc]
-	public void RpcAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient)
+	public void RpcAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient, bool dontPrevent)
 	{
 		Agent agent = null;
 		if (cameFromClient != NetworkInstanceId.Invalid)
@@ -4239,7 +4239,7 @@ public class ObjectMult : NetworkBehaviour
 					agent2 = gameObject2.GetComponent<Agent>();
 				}
 			}
-			this.agent.statusEffects.AddStatusEffect(statusEffectName, false, agent2, NetworkInstanceId.Invalid);
+			this.agent.statusEffects.AddStatusEffect(statusEffectName, false, agent2, NetworkInstanceId.Invalid, dontPrevent);
 		}
 	}
 
@@ -9749,7 +9749,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAddStatusEffect called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAddStatusEffect(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdAddStatusEffect(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdAddStatusEffectNPC(NetworkBehaviour obj, NetworkReader reader)
@@ -9759,7 +9759,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAddStatusEffectNPC called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAddStatusEffectNPC(reader.ReadNetworkId(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdAddStatusEffectNPC(reader.ReadNetworkId(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdRemoveStatusEffect(NetworkBehaviour obj, NetworkReader reader)
@@ -11971,7 +11971,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdRetrieveTraits");
 	}
 
-	public void CallCmdAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	public void CallCmdAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, bool dontPrevent)
 	{
 		if (!NetworkClient.active)
 		{
@@ -11980,7 +11980,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAddStatusEffect(statusEffectName, causingAgentID, showText);
+			this.CmdAddStatusEffect(statusEffectName, causingAgentID, showText, dontPrevent);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -11991,10 +11991,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(statusEffectName);
 		networkWriter.Write(causingAgentID);
 		networkWriter.Write(showText);
+		networkWriter.Write(dontPrevent);
 		base.SendCommandInternal(networkWriter, 0, "CmdAddStatusEffect");
 	}
 
-	public void CallCmdAddStatusEffectNPC(NetworkInstanceId agentID, string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	public void CallCmdAddStatusEffectNPC(NetworkInstanceId agentID, string statusEffectName, NetworkInstanceId causingAgentID, bool showText, bool dontPrevent)
 	{
 		if (!NetworkClient.active)
 		{
@@ -12003,7 +12004,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAddStatusEffectNPC(agentID, statusEffectName, causingAgentID, showText);
+			this.CmdAddStatusEffectNPC(agentID, statusEffectName, causingAgentID, showText, dontPrevent);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -12015,6 +12016,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(statusEffectName);
 		networkWriter.Write(causingAgentID);
 		networkWriter.Write(showText);
+		networkWriter.Write(dontPrevent);
 		base.SendCommandInternal(networkWriter, 0, "CmdAddStatusEffectNPC");
 	}
 
@@ -13600,7 +13602,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcAddStatusEffect called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAddStatusEffect(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadNetworkId());
+		((ObjectMult)obj).RpcAddStatusEffect(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadNetworkId(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcRemoveStatusEffect(NetworkBehaviour obj, NetworkReader reader)
@@ -15075,7 +15077,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcRemoveTrait");
 	}
 
-	public void CallRpcAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient)
+	public void CallRpcAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient, bool dontPrevent)
 	{
 		if (!NetworkServer.active)
 		{
@@ -15091,6 +15093,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(causingAgentID);
 		networkWriter.Write(showText);
 		networkWriter.Write(cameFromClient);
+		networkWriter.Write(dontPrevent);
 		this.SendRPCInternal(networkWriter, 0, "RpcAddStatusEffect");
 	}
 

@@ -115,8 +115,13 @@ public class Crusher : ObjectReal
 		this.objectCollider.enabled = false;
 		this.movingObjectItemCollider.enabled = false;
 		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
+		this.objectSpriteNotActive = true;
 		this.objectSprite.go.SetActive(false);
 		this.crusherCoil.gameObject.SetActive(false);
+		if (this.gc.challenges.Contains("LowHealth"))
+		{
+			base.NetworkhazardDamage = 20;
+		}
 	}
 
 	private IEnumerator FindBlockerAfterStart()
@@ -337,6 +342,7 @@ public class Crusher : ObjectReal
 			this.objectCollider.enabled = true;
 			this.movingObjectItemCollider.enabled = true;
 			this.crusherCoil.GetComponent<BoxCollider2D>().enabled = true;
+			this.objectSpriteNotActive = false;
 			this.objectSprite.go.SetActive(true);
 			this.crusherCoil.gameObject.SetActive(true);
 			this.causerAgent = myAgent;
@@ -370,6 +376,7 @@ public class Crusher : ObjectReal
 		this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 		this.dangerHelper.danger.DestroyMe(false);
 		this.myCollisionObjects.Clear();
+		this.objectSpriteNotActive = true;
 		this.objectSprite.go.SetActive(false);
 		this.crusherCoil.gameObject.SetActive(false);
 		this.gc.audioHandler.Fade(this, "PushTrapRetract");

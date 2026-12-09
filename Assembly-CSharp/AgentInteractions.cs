@@ -822,6 +822,8 @@ public class AgentInteractions
 			agent.gc.loadLevel.QuitToMainMenu("OpenOnline");
 			return;
 		case "StartTutorial":
+			agent.gc.challenges.Clear();
+			agent.gc.SetDailyRunText();
 			agent.gc.sessionDataBig.coopMode = false;
 			agent.gc.sessionDataBig.fourPlayerMode = false;
 			agent.gc.sessionDataBig.threePlayer = false;

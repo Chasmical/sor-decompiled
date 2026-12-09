@@ -125,6 +125,8 @@ public class Elevator : ObjectReal
 			}
 			if (buttonText == "StartTutorial")
 			{
+				this.gc.challenges.Clear();
+				this.gc.SetDailyRunText();
 				this.gc.sessionDataBig.coopMode = false;
 				this.gc.sessionDataBig.fourPlayerMode = false;
 				this.gc.sessionDataBig.threePlayer = false;

@@ -1743,7 +1743,7 @@ public class Quests : MonoBehaviour
 				{
 					text = null;
 				}
-				else if ((invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee") && flag)
+				else if ((invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee" || invItem.itemType == "WeaponThrown") && !invItem.Categories.Contains("NonViolent") && flag)
 				{
 					text = null;
 				}
@@ -2394,9 +2394,9 @@ public class Quests : MonoBehaviour
 					agent.relationships.SetRel(this.gc.playerAgentList[k], "Neutral");
 					agent.relationships.SetupRelationshipOriginal(this.gc.playerAgentList[k]);
 					this.gc.playerAgentList[k].relationships.SetRel(agent, "Neutral");
-					if (agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned")
+					if (agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned" && agent.relationships.GetRel(this.gc.playerAgentList[k]) != "LightAligned")
 					{
-						agent.relationships.SetRel(this.gc.playerAgentList[k], "Friendly");
+						agent.relationships.SetRel(this.gc.playerAgentList[k], "LightAligned");
 					}
 				}
 			}

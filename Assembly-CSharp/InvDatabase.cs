@@ -275,10 +275,11 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("GhostBlaster", 1000);
 				this.AddItem("Flamethrower", 1000);
-				this.AddItem("WaterPistol", 10);
+				this.AddItem("WaterPistol", 0);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("CyanidePill", 1);
+				this.AddItem("CigaretteLighter", 1);
+				this.AddItem("SafeBuster", 10);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -720,7 +721,7 @@ public class InvDatabase : MonoBehaviour
 			text2 = "Empty";
 		}
 		text2 = this.SwapWeaponTypes(text2);
-		if (text2 != "Empty")
+		if (text2 != "Empty" && text2 != string.Empty)
 		{
 			InvItem invItem2 = this.AddItem(text2, 1);
 			int num2;
@@ -751,7 +752,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			num = global::UnityEngine.Random.Range(1, this.gc.FindScenarioDifficulty(this.agent));
+			num = this.gc.FindScenarioDifficulty(this.agent);
 		}
 		string text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
 		text = this.SwapWeaponTypes(text);
@@ -822,17 +823,17 @@ public class InvDatabase : MonoBehaviour
 							{
 								if (text2 == "MoneyAmt5")
 								{
-									num = global::UnityEngine.Random.Range(26, 36);
+									num = global::UnityEngine.Random.Range(41, 61);
 								}
 							}
 							else
 							{
-								num = global::UnityEngine.Random.Range(16, 26);
+								num = global::UnityEngine.Random.Range(26, 41);
 							}
 						}
 						else
 						{
-							num = global::UnityEngine.Random.Range(11, 16);
+							num = global::UnityEngine.Random.Range(11, 26);
 						}
 					}
 					else
@@ -954,7 +955,7 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem = new InvItem();
 		invItem.invItemName = originalItem;
 		invItem.SetupDetails(false);
-		if (invItem.itemType == "WeaponProjectile" || (invItem.itemType == "WeaponMelee" && invItem.invItemName != "StealingGlove"))
+		if ((invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee") && invItem.invItemName != "StealingGlove")
 		{
 			return string.Empty;
 		}
@@ -1469,6 +1470,10 @@ public class InvDatabase : MonoBehaviour
 								}
 							}
 						}
+						if (item.autoSortToolbarSlot >= 0 && item.autoSortToolbarSlot <= 4)
+						{
+							this.InvItemList[i].autoSortToolbarSlot = item.autoSortToolbarSlot;
+						}
 						if (this.agent != null)
 						{
 							this.InvItemList[i].invInterface = this.agent.mainGUI.invInterface;
@@ -1485,6 +1490,10 @@ public class InvDatabase : MonoBehaviour
 						for (int m = 0; m < item.sectors.Count; m++)
 						{
 							this.InvItemList[i].sectors.Add(item.sectors[m]);
+						}
+						if (item.autoSortToolbarSlot >= 0 && item.autoSortToolbarSlot <= 4)
+						{
+							this.InvItemList[i].autoSortToolbarSlot = item.autoSortToolbarSlot;
 						}
 						if (this.agent != null)
 						{
@@ -2563,7 +2572,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			item = this.fist;
 		}
-		if ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!(item.invItemName != "Fist") || !(item.itemType != "WeaponThrown") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2")))
+		if ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2")))
 		{
 			if (!item.equipped && item.invItemCount > 0)
 			{
@@ -3262,7 +3271,7 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || newItem.Categories.Contains("NonViolent")) && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))
 			{
 				this.EquipWeapon(newItem);
 			}
@@ -3295,14 +3304,16 @@ public class InvDatabase : MonoBehaviour
 		float num = 0f;
 		float num2 = 0f;
 		bool flag = false;
+		bool flag2 = noGuns;
+		bool flag3 = false;
 		if (this.agent.statusEffects.hasTrait("CantUseGuns"))
 		{
 			noGuns = true;
 		}
-		if (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+		if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
 		{
-			noGuns = true;
-			flag = true;
+			flag2 = true;
+			flag3 = true;
 		}
 		if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
 		{
@@ -3311,12 +3322,12 @@ public class InvDatabase : MonoBehaviour
 		}
 		foreach (InvItem invItem3 in this.InvItemList)
 		{
-			if (invItem3.itemType == "WeaponProjectile" && invItem3.hierarchy > num && !noGuns && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (this.agent.isPlayer <= 0 || !(invItem3.itemType != this.lastEquippedWeaponType)))
+			if (invItem3.itemType == "WeaponProjectile" && invItem3.hierarchy > num && !noGuns && (!flag2 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (this.agent.isPlayer <= 0 || !(invItem3.itemType != this.lastEquippedWeaponType)))
 			{
 				invItem = invItem3;
 				num = invItem3.hierarchy;
 			}
-			if (invItem3.itemType == "WeaponMelee" && invItem3.hierarchy > num2 && !flag && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			if (invItem3.itemType == "WeaponMelee" && invItem3.hierarchy > num2 && !flag && (!flag3 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0))
 			{
 				invItem2 = invItem3;
 				num2 = invItem3.hierarchy;
@@ -3492,14 +3503,14 @@ public class InvDatabase : MonoBehaviour
 		{
 			bool flag2 = false;
 			bool flag3 = false;
+			bool flag4 = flag;
 			if (this.agent.statusEffects.hasTrait("CantUseGuns"))
 			{
 				flag = true;
 			}
 			if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
 			{
-				flag = true;
-				flag2 = true;
+				flag4 = true;
 			}
 			if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
 			{
@@ -3511,7 +3522,7 @@ public class InvDatabase : MonoBehaviour
 				this.weaponList.Add(this.fist);
 				foreach (InvItem invItem in this.InvItemList)
 				{
-					if (invItem.isWeapon && invItem.invItemCount > 0 && (!flag || !(invItem.itemType == "WeaponProjectile")) && (!flag2 || !(invItem.itemType == "WeaponMelee")) && !flag3)
+					if (invItem.isWeapon && invItem.invItemCount > 0 && (!flag || !(invItem.itemType == "WeaponProjectile")) && (!flag4 || invItem.Categories.Contains("NonViolent")) && (!flag2 || !(invItem.itemType == "WeaponMelee")) && !flag3)
 					{
 						this.weaponList.Add(invItem);
 					}

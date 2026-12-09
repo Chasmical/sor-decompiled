@@ -9,9 +9,11 @@ public class RandomOther
 		RandomList randomList = component.CreateRandomList("AgentSecondItemChance", "Others", "Other");
 		component.CreateRandomElement(randomList, "0", 5);
 		component.CreateRandomElement(randomList, "1", 5);
+		component.CreateRandomElement(randomList, "2", 5);
+		component.CreateRandomElement(randomList, "3", 5);
 		randomList = component.CreateRandomList("AgentSecondItemChanceLower", "Others", "Other");
-		component.CreateRandomElement(randomList, "0", 2);
-		component.CreateRandomElement(randomList, "1", 8);
+		component.CreateRandomElement(randomList, "0", 3);
+		component.CreateRandomElement(randomList, "1", 17);
 		randomList = component.CreateRandomList("AgentThirdItemChance", "Others", "Other");
 		component.CreateRandomElement(randomList, "0", 5);
 		component.CreateRandomElement(randomList, "1", 5);
@@ -20,6 +22,8 @@ public class RandomOther
 		randomList = component.CreateRandomList("ObjectSecondItemChance", "Others", "Other");
 		component.CreateRandomElement(randomList, "0", 5);
 		component.CreateRandomElement(randomList, "1", 5);
+		component.CreateRandomElement(randomList, "2", 5);
+		component.CreateRandomElement(randomList, "3", 5);
 		randomList = component.CreateRandomList("ObjectThirdItemChance", "Others", "Other");
 		component.CreateRandomElement(randomList, "0", 5);
 		component.CreateRandomElement(randomList, "1", 5);

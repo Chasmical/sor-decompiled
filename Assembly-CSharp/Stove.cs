@@ -27,6 +27,14 @@ public class Stove : ObjectReal
 		}
 	}
 
+	public override void DestroyMe3()
+	{
+		if (this.gc.serverPlayer || !this.objectBeingThrown)
+		{
+			this.gc.spawnerMain.SpawnFire(this.tossedBy, this.tr.position);
+		}
+	}
+
 	private void UNetVersion()
 	{
 	}

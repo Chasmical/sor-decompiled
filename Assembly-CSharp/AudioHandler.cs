@@ -1364,8 +1364,12 @@ public class AudioHandler : MonoBehaviour
 				text = "UseFood";
 				break;
 			case "BloodSuck":
+			{
 				flag7 = true;
+				Agent agent3 = (Agent)playfieldObject;
+				agent3.bloodTaken += 4;
 				break;
+			}
 			case "BeginCombine":
 				flag = true;
 				flag3 = true;
@@ -1679,26 +1683,26 @@ public class AudioHandler : MonoBehaviour
 			{
 				if (playfieldObject.playfieldObjectType == "Agent")
 				{
-					Agent agent3 = (Agent)playfieldObject;
+					Agent agent4 = (Agent)playfieldObject;
 					if (!this.gc.serverPlayer)
 					{
-						if (agent3.localPlayer && cameFromClient == agent3.objectNetID)
+						if (agent4.localPlayer && cameFromClient == agent4.objectNetID)
 						{
-							Debug.Log(string.Concat(new object[] { "Cmd PlayOnClients: ", text, " - ", agent3, " - ", cameFromClient }));
-							agent3.objectMultPlayfield.CallCmdPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
+							Debug.Log(string.Concat(new object[] { "Cmd PlayOnClients: ", text, " - ", agent4, " - ", cameFromClient }));
+							agent4.objectMultPlayfield.CallCmdPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
 						}
 					}
 					else if (this.gc.serverPlayer)
 					{
-						if (agent3.localPlayer)
+						if (agent4.localPlayer)
 						{
-							Debug.Log(string.Concat(new object[] { "Rpc PlayOnClients (LocalPlayer): ", text, " - ", agent3, " - ", cameFromClient }));
-							agent3.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
+							Debug.Log(string.Concat(new object[] { "Rpc PlayOnClients (LocalPlayer): ", text, " - ", agent4, " - ", cameFromClient }));
+							agent4.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
 						}
 						else
 						{
-							Debug.Log(string.Concat(new object[] { "Rpc PlayOnClients (Non-LocalPlayer): ", text, " - ", agent3, " - ", cameFromClient }));
-							agent3.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
+							Debug.Log(string.Concat(new object[] { "Rpc PlayOnClients (Non-LocalPlayer): ", text, " - ", agent4, " - ", cameFromClient }));
+							agent4.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
 						}
 					}
 				}

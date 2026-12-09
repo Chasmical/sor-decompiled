@@ -48,7 +48,8 @@ namespace Google2u
 			"Scary", "Addict", "Withdrawal", "FeelingGood", "Cyanide", "GoodHealth", "Flatulence", "Wealth", "Wanted", "BigMuscles",
 			"RoidRage", "UnlockedDoors", "FindMoreGuns", "IncreaseStatEvery2Levels", "LevelFeelingKiller_Desc", "LevelFeelingRiot_Desc", "LevelFeelingHarmAtIntervals_Desc", "LevelFeelingDropBombs_Desc", "LevelFeelingFindBombs_Desc", "LevelFeelingMines_Desc",
 			"LevelFeelingZombies_Desc", "LevelFeelingGiants_Desc", "LevelFeelingWarZone_Desc", "LevelFeelingLockdown_Desc", "LevelFeelingAliens_Desc", "LevelFeelingHaunted_Desc", "LevelFeelingPowerOutage_Desc", "LevelFeelingFumigation_Desc", "LevelFeelingTraps_Desc", "LevelFeelingHitSquads_Desc",
-			"LevelFeelingCrimeWave_Desc", "LevelFeelingEscort_Desc", "TwitchMystery", "InDebt", "InDebt2", "InDebt3", "CanBorrowMoney", "CantInteract", "Nugget"
+			"LevelFeelingCrimeWave_Desc", "LevelFeelingEscort_Desc", "TwitchMystery", "InDebt", "InDebt2", "InDebt3", "CanBorrowMoney", "CantInteract", "Nugget", "KnockbackLess2",
+			"KnockWeapons", "DestructionXP", "Fud"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -529,7 +530,11 @@ namespace Google2u
 			InDebt3,
 			CanBorrowMoney,
 			CantInteract,
-			Nugget
+			Nugget,
+			KnockbackLess2,
+			KnockWeapons,
+			DestructionXP,
+			Fud
 		}
 	}
 }

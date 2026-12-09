@@ -198,7 +198,14 @@ public class Hole : PlayfieldObject
 		{
 			myAgent.deathMethod = "FellInHole";
 			myAgent.deathKiller = "Self";
-			myAgent.statusEffects.ChangeHealth(-30f);
+			if (this.gc.challenges.Contains("LowHealth"))
+			{
+				myAgent.statusEffects.ChangeHealth(-15f);
+			}
+			else
+			{
+				myAgent.statusEffects.ChangeHealth(-30f);
+			}
 			myAgent.fakeDead = false;
 			if (myAgent.ghost)
 			{
