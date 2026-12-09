@@ -77,29 +77,28 @@ public class Minimap : MonoBehaviour
 		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 		this.windowColor = new Color(0.375f, 0.375f, 0.375f, 1f);
 		this.originalPosition = base.transform.localPosition;
+		this.SetupPlayerMarkers();
+	}
+
+	public void SetupPlayerMarkers()
+	{
 		if (!this.gc.multiplayerMode)
 		{
 			this.playerMarker = base.transform.Find("PlayerMarker").GetComponent<RectTransform>();
-			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			this.playerMarker2 = base.transform.Find("PlayerMarker2").GetComponent<RectTransform>();
+			this.playerMarker3 = base.transform.Find("PlayerMarker3").GetComponent<RectTransform>();
+			this.playerMarker4 = base.transform.Find("PlayerMarker4").GetComponent<RectTransform>();
+			if (base.name.Contains("Big"))
 			{
-				this.playerMarker2 = base.transform.Find("PlayerMarker2").GetComponent<RectTransform>();
-				if (this.gc.fourPlayerMode)
-				{
-					this.playerMarker3 = base.transform.Find("PlayerMarker3").GetComponent<RectTransform>();
-					this.playerMarker4 = base.transform.Find("PlayerMarker4").GetComponent<RectTransform>();
-					if (base.name.Contains("Big"))
-					{
-						this.playerMarker3.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[2];
-						this.playerMarker4.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[3];
-					}
-					else
-					{
-						this.playerMarker3.GetComponent<Image>().sprite = this.gr.minimapImages[2];
-						this.playerMarker4.GetComponent<Image>().sprite = this.gr.minimapImages[3];
-					}
-				}
+				this.playerMarker3.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[2];
+				this.playerMarker4.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[3];
 			}
 			else
+			{
+				this.playerMarker3.GetComponent<Image>().sprite = this.gr.minimapImages[2];
+				this.playerMarker4.GetComponent<Image>().sprite = this.gr.minimapImages[3];
+			}
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 			{
 				this.playerMarker2 = base.transform.Find("PlayerMarker2").GetComponent<RectTransform>();
 				this.playerMarker2.gameObject.SetActive(false);
@@ -119,13 +118,13 @@ public class Minimap : MonoBehaviour
 		}
 		else if (this.gc.fourPlayerMode)
 		{
-			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker5").gameObject);
+			base.transform.Find("PlayerMarker5").gameObject.SetActive(false);
 		}
 		else
 		{
-			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker3").gameObject);
-			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker4").gameObject);
-			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker5").gameObject);
+			base.transform.Find("PlayerMarker3").gameObject.SetActive(false);
+			base.transform.Find("PlayerMarker4").gameObject.SetActive(false);
+			base.transform.Find("PlayerMarker5").gameObject.SetActive(false);
 		}
 	}
 
@@ -192,7 +191,19 @@ public class Minimap : MonoBehaviour
 		}
 		if (this.gc.levelType == "Normal")
 		{
-			if (this.gc.fourPlayerMode && this.gc.sessionDataBig.threePlayer && this.gc.splitScreenModeFourPlayer == "Split")
+			if (this.gc.menuGUI.titleScreen)
+			{
+				base.transform.localPosition = this.originalPosition;
+				base.transform.localScale = new Vector3(1f, 1f, 1f);
+				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+				{
+					this.gc.mainGUI.openedMinimap = true;
+					this.go.SetActive(true);
+					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
+					this.canvasGroup.alpha = 1f;
+				}
+			}
+			else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.threePlayer && this.gc.splitScreenModeFourPlayer == "Split")
 			{
 				base.transform.localPosition = new Vector3(480f, -270f, this.originalPosition.z);
 				base.transform.localScale = new Vector3(2f, 2f, 1f);
@@ -263,11 +274,26 @@ public class Minimap : MonoBehaviour
 		}
 		else if (this.gc.levelType != "Tutorial")
 		{
-			base.transform.localPosition = new Vector3(0f, this.originalPosition.y, this.originalPosition.z);
-			base.transform.localScale = new Vector3(1f, 1f, 1f);
-			this.gc.mainGUI.openedMinimap = false;
-			this.go.SetActive(false);
-			this.gc.mainGUI.SetInterfaceActive("Minimap", false);
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+			{
+				base.transform.localPosition = this.originalPosition;
+				base.transform.localScale = new Vector3(1f, 1f, 1f);
+				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+				{
+					this.gc.mainGUI.openedMinimap = true;
+					this.go.SetActive(true);
+					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
+					this.canvasGroup.alpha = 1f;
+				}
+			}
+			else
+			{
+				base.transform.localPosition = new Vector3(0f, this.originalPosition.y, this.originalPosition.z);
+				base.transform.localScale = new Vector3(1f, 1f, 1f);
+				this.gc.mainGUI.openedMinimap = false;
+				this.go.SetActive(false);
+				this.gc.mainGUI.SetInterfaceActive("Minimap", false);
+			}
 		}
 		if (this.gc.cinematic)
 		{

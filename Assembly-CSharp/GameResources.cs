@@ -206,6 +206,7 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("SecurityBot", this.objectPrefabList[107]);
 		this.objectPrefabDic.Add("Desk", this.objectPrefabList[108]);
 		this.objectPrefabDic.Add("Podium", this.objectPrefabList[109]);
+		this.objectPrefabDic.Add("AmbientObject", this.objectPrefabList[110]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);
@@ -514,6 +515,7 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("Desk", this.objectList[97]);
 		this.objectDic.Add("Podium", this.objectList[98]);
 		this.objectDic.Add("SwitchBasic2", this.objectList[99]);
+		this.objectDic.Add("AugmentationBooth", this.objectList[100]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);

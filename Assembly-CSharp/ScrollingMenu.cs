@@ -121,6 +121,8 @@ public class ScrollingMenu : MonoBehaviour
 
 	public NuggetSlot nuggetSlot;
 
+	public MoneySlot moneySlot;
+
 	public int minTraits;
 
 	public int minRewards;
@@ -129,9 +131,17 @@ public class ScrollingMenu : MonoBehaviour
 
 	public int activeRewardCount;
 
+	public int upgradeTraitAdjust;
+
+	public int removeTraitAdjust;
+
+	public int changeTraitRandomAdjust;
+
 	private List<Unlock> listUnlocks = new List<Unlock>();
 
 	private List<Unlock> loadoutList = new List<Unlock>();
+
+	public List<Unlock> customTraitList = new List<Unlock>();
 
 	private bool needSave;
 
@@ -204,6 +214,7 @@ public class ScrollingMenu : MonoBehaviour
 		this.instructionText2OriginalPosition = this.instructionText2.transform.localPosition;
 		this.instructionTextImage2OriginalPosition = this.instructionTextImage2.transform.localPosition;
 		this.nuggetSlot = this.tr.Find("NuggetSlot").GetComponent<NuggetSlot>();
+		this.moneySlot = this.tr.Find("MoneySlot").GetComponent<MoneySlot>();
 		this.yOffset = 46f;
 		this.numButtonsOnScreen = 12f;
 		this.canPressButtons = true;
@@ -215,6 +226,9 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		this.minTraits = 12;
 		this.minRewards = 36;
+		this.upgradeTraitAdjust = 100;
+		this.removeTraitAdjust = 100;
+		this.changeTraitRandomAdjust = 50;
 	}
 
 	private IEnumerator JustOpenedYield()
@@ -226,7 +240,7 @@ public class ScrollingMenu : MonoBehaviour
 
 	public bool CanHaveTrait(Unlock myUnlock)
 	{
-		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.agent.statusEffects.hasTrait("KnockWeapons")) && (!(myUnlock.unlockName == "KnockbackLess") || !this.agent.statusEffects.hasTrait("KnockbackLess2")) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "BloodyMess") || this.gc.bloodEnabled) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MafiaAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "BigBullets") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))) && (!(myUnlock.unlockName == "MeleeLastLonger") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "HardToShoot2") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("InfiniteMeleeDurability")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou")) && (!(myUnlock.unlockName == "MafiaAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
+		return !myUnlock.unavailable && (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.agent.statusEffects.hasTrait("KnockWeapons")) && (!(myUnlock.unlockName == "KnockbackLess") || !this.agent.statusEffects.hasTrait("KnockbackLess2")) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "BloodyMess") || this.gc.bloodEnabled) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && ((!(myUnlock.unlockName == "RandomPeopleAligned") && !(myUnlock.unlockName == "RandomPeopleAligned2")) || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MafiaAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "CannibalsNeutral") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "CannibalsNeutral") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && ((!(myUnlock.unlockName == "BigBullets") && !(myUnlock.unlockName == "MoreAmmoInDroppedWeapons") && !(myUnlock.unlockName == "MoreAmmoInDroppedWeapons2") && !(myUnlock.unlockName == "ReloadWeaponsNewLevel") && !(myUnlock.unlockName == "BulletsCauseFire") && !(myUnlock.unlockName == "BulletsPassThroughObjects") && !(myUnlock.unlockName == "BulletsDestroyOtherBullets")) || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))) && ((!(myUnlock.unlockName == "MeleeLastLonger") && !(myUnlock.unlockName == "MeleeHoldDeflectsBullets") && !(myUnlock.unlockName == "MeleeHoldDeflectsBullets2")) || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "HardToShoot2") || !this.gc.challenges.Contains("NoGuns")) && ((!(myUnlock.unlockName == "MeleeDestroysBullets") && !(myUnlock.unlockName == "MeleeDestroysBullets2")) || !this.gc.challenges.Contains("NoGuns")) && ((!(myUnlock.unlockName == "MeleeHoldDeflectsBullets") && !(myUnlock.unlockName == "MeleeHoldDeflectsBullets2")) || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "ReloadWeaponsNewLevel") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BulletsCauseFire") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BulletsPassThroughObjects") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BulletsDestroyOtherBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MoreAmmoInDroppedWeapons") || !this.gc.challenges.Contains("NoGuns")) && ((!(myUnlock.unlockName == "MeleeLastLonger") && !(myUnlock.unlockName == "MeleeLastLonger2")) || !this.gc.challenges.Contains("NoMelee")) && ((!(myUnlock.unlockName == "MeleeLastLonger") && !(myUnlock.unlockName == "MeleeLastLonger2")) || !this.gc.challenges.Contains("InfiniteMeleeDurability")) && ((!(myUnlock.unlockName == "ChanceToKnockWeapons") && !(myUnlock.unlockName == "ChanceToKnockWeapons2")) || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou")) && (!(myUnlock.unlockName == "MafiaAligned") || !this.gc.challenges.Contains("EveryoneHatesYou")) && (!(myUnlock.unlockName == "CannibalsNeutral") || !this.gc.challenges.Contains("EveryoneHatesYou"));
 	}
 
 	public void SortUnlocks(List<Unlock> myUnlockList, string unlockType)
@@ -401,14 +415,16 @@ public class ScrollingMenu : MonoBehaviour
 		case "Challenges":
 			this.titleText.text = this.gc.nameDB.GetName("Challenges", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = (float)(Unlock.challengeCount + 1);
 			this.SortUnlocks(this.gc.sessionDataBig.challengeUnlocks, "Challenge");
-			goto IL_0EC6;
+			goto IL_113A;
 		case "Floors":
 			this.titleText.text = this.gc.nameDB.GetName("Floors", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.floorCount;
-			goto IL_0EC6;
+			goto IL_113A;
 		case "Items":
 			this.titleText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -423,26 +439,29 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.nuggetSlot.gameObject.SetActive(false);
 			}
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.itemCount;
 			this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
-			goto IL_0EC6;
+			goto IL_113A;
 		case "FreeItems":
 			this.titleText.text = this.gc.nameDB.GetName("ItemTeleporter", "Item");
 			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.itemCountFree;
 			this.SortUnlocks(this.gc.sessionDataBig.freeItemUnlocks, "Item");
-			goto IL_0EC6;
+			goto IL_113A;
 		case "CharacterSelect":
 		{
 			this.titleText.text = this.gc.nameDB.GetName("CharacterSelectScrolling", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = (float)this.gc.mainGUI.characterSelectScript.slotAgentTypes.Count;
 			this.scrollBarDetails.gameObject.SetActive(true);
 			this.scrollBarDetails.value = 1f;
 			RectTransform component = this.detailsText.GetComponent<RectTransform>();
 			component.anchoredPosition = new Vector2(0f, this.MinDetailsScroll);
 			this.controlInstructions.SetActive(true);
-			goto IL_0EC6;
+			goto IL_113A;
 		}
 		case "Loadouts":
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -490,6 +509,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.nuggetSlot.gameObject.SetActive(false);
 			}
+			this.moneySlot.gameObject.SetActive(false);
 			if (!this.hasSetupLoadouts)
 			{
 				this.hasSetupLoadouts = true;
@@ -501,7 +521,7 @@ public class ScrollingMenu : MonoBehaviour
 					do
 					{
 						unlock = this.gc.sessionDataBig.itemUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.itemUnlocks.Count)];
-						if (!unlock.unlocked || this.loadoutList.Contains(unlock) || unlock.notActive)
+						if (!unlock.unlocked || this.loadoutList.Contains(unlock) || unlock.notActive || unlock.unavailable)
 						{
 							unlock = null;
 						}
@@ -515,7 +535,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.SortUnlocks(this.loadoutList, "Loadout");
 			this.gc.mainGUI.scrollingMenuScript.loadingLoadouts = false;
 			this.numButtons = 5f;
-			goto IL_0EC6;
+			goto IL_113A;
 		case "TraitUnlocks":
 			this.titleText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -530,9 +550,10 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.nuggetSlot.gameObject.SetActive(false);
 			}
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.traitCount;
 			this.SortUnlocks(this.gc.sessionDataBig.traitUnlocks, "Trait");
-			goto IL_0EC6;
+			goto IL_113A;
 		case "Traits":
 			if (this.gc.coopMode)
 			{
@@ -568,7 +589,12 @@ public class ScrollingMenu : MonoBehaviour
 				this.titleText.text = this.gc.nameDB.GetName("TraitSelection", "Interface");
 			}
 			this.nuggetSlot.gameObject.SetActive(false);
-			if (this.agent.statusEffects.hasTrait("MoreTraitChoices"))
+			this.moneySlot.gameObject.SetActive(false);
+			if (this.agent.statusEffects.hasTrait("MoreTraitChoices2"))
+			{
+				this.numButtons = 7f;
+			}
+			else if (this.agent.statusEffects.hasTrait("MoreTraitChoices"))
 			{
 				this.numButtons = 5f;
 			}
@@ -576,7 +602,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.numButtons = 3f;
 			}
-			goto IL_0EC6;
+			goto IL_113A;
 		case "Rewards":
 			if (this.gc.coopMode)
 			{
@@ -604,21 +630,48 @@ public class ScrollingMenu : MonoBehaviour
 				this.titleText.text = this.gc.nameDB.GetName("RewardSelection", "Interface");
 			}
 			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = 4f;
-			goto IL_0EC6;
+			goto IL_113A;
 		case "Achievements":
 			this.titleText.text = this.gc.nameDB.GetName("Achievements", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.achievementCount;
-			goto IL_0EC6;
+			goto IL_113A;
 		case "LevelFeelings":
 			this.titleText.text = this.gc.nameDB.GetName("LevelFeelings", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
 			this.numButtons = 3f;
-			goto IL_0EC6;
+			goto IL_113A;
+		case "UpgradeTrait":
+			this.titleText.text = this.gc.nameDB.GetName("UpgradeTrait", "Interface");
+			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(true);
+			this.moneySlot.RealStart();
+			this.GetTraitsUpgradeTrait();
+			this.numButtons = (float)this.customTraitList.Count;
+			goto IL_113A;
+		case "RemoveTrait":
+			this.titleText.text = this.gc.nameDB.GetName("RemoveTrait", "Interface");
+			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(true);
+			this.moneySlot.RealStart();
+			this.GetTraitsRemoveTrait();
+			this.numButtons = (float)this.customTraitList.Count;
+			goto IL_113A;
+		case "ChangeTraitRandom":
+			this.titleText.text = this.gc.nameDB.GetName("ChangeTraitRandom", "Interface");
+			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(true);
+			this.moneySlot.RealStart();
+			this.GetTraitsChangeTraitRandom();
+			this.numButtons = (float)this.customTraitList.Count;
+			goto IL_113A;
 		}
 		this.numButtons = 24f;
-		IL_0EC6:
+		IL_113A:
 		if (this.numButtons <= this.numButtonsOnScreen)
 		{
 			this.scrollBar.gameObject.SetActive(false);
@@ -671,9 +724,10 @@ public class ScrollingMenu : MonoBehaviour
 		bool flag = false;
 		base.StartCoroutine(this.MakeButtonsVisible());
 		int num4 = 0;
-		while ((float)num4 < this.numButtons)
+		int num5 = 0;
+		while ((float)num5 < this.numButtons)
 		{
-			GameObject gameObject = this.buttonCache[num4];
+			GameObject gameObject = this.buttonCache[num5];
 			gameObject.SetActive(true);
 			ButtonHelper component3 = gameObject.GetComponent<ButtonHelper>();
 			component3.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -685,10 +739,11 @@ public class ScrollingMenu : MonoBehaviour
 			component3.canvas = this.canvas;
 			component3.hasCanvas = true;
 			component3.myText.resizeTextForBestFit = true;
-			component3.scrollingButtonNum = num4;
+			component3.scrollingButtonNum = num5;
 			component3.agent = this.agent;
 			component3.scrollingButtonUnlock = null;
 			component3.scrollingButtonItem = null;
+			component3.scrollingButtonTrait = null;
 			component3.scrollingButtonAgentName = string.Empty;
 			component3.scrollingButtonLevelFeeling = string.Empty;
 			component3.GetComponent<CanvasGroup>().alpha = 0f;
@@ -698,13 +753,13 @@ public class ScrollingMenu : MonoBehaviour
 			switch (text6)
 			{
 			case "Challenges":
-				this.SetupChallenges(component3, this.listUnlocks[num4]);
+				this.SetupChallenges(component3, this.listUnlocks[num5]);
 				break;
 			case "Floors":
-				component3.scrollingButtonType = this.gc.sessionDataBig.floorUnlocks[num4].unlockName;
-				component3.myText.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.floorUnlocks[num4].unlockName + "Name", "Interface");
-				component3.scrollingButtonUnlock = this.gc.sessionDataBig.floorUnlocks[num4];
-				if (!this.gc.sessionDataBig.floorUnlocks[num4].unlocked)
+				component3.scrollingButtonType = this.gc.sessionDataBig.floorUnlocks[num5].unlockName;
+				component3.myText.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.floorUnlocks[num5].unlockName + "Name", "Interface");
+				component3.scrollingButtonUnlock = this.gc.sessionDataBig.floorUnlocks[num5];
+				if (!this.gc.sessionDataBig.floorUnlocks[num5].unlocked)
 				{
 					component3.scrollingHighlighted3 = true;
 					SpriteState spriteState2 = default(SpriteState);
@@ -714,105 +769,41 @@ public class ScrollingMenu : MonoBehaviour
 				}
 				break;
 			case "Achievements":
-				component3.scrollingButtonType = this.gc.sessionDataBig.achievementUnlocks[num4].unlockName;
-				component3.myText.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.achievementUnlocks[num4].unlockName, "Unlock");
-				component3.scrollingButtonUnlock = this.gc.sessionDataBig.achievementUnlocks[num4];
-				if (!this.gc.sessionDataBig.achievementUnlocks[num4].unlocked)
+				component3.scrollingButtonType = this.gc.sessionDataBig.achievementUnlocks[num5].unlockName;
+				component3.myText.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.achievementUnlocks[num5].unlockName, "Unlock");
+				component3.scrollingButtonUnlock = this.gc.sessionDataBig.achievementUnlocks[num5];
+				if (!this.gc.sessionDataBig.achievementUnlocks[num5].unlocked)
 				{
 					component3.button.interactable = false;
 				}
 				break;
 			case "Items":
-				this.SetupItemUnlocks(component3, this.listUnlocks[num4]);
+				this.SetupItemUnlocks(component3, this.listUnlocks[num5]);
 				break;
 			case "FreeItems":
-				this.SetupFreeItems(component3, this.listUnlocks[num4]);
+				this.SetupFreeItems(component3, this.listUnlocks[num5]);
 				break;
 			case "CharacterSelect":
-				this.SetupCharacterSelect(component3, this.gc.mainGUI.characterSelectScript.slotAgentTypes[num4]);
+				this.SetupCharacterSelect(component3, this.gc.mainGUI.characterSelectScript.slotAgentTypes[num5]);
 				break;
 			case "Loadouts":
-				this.SetupLoadouts(component3, this.listUnlocks[num4]);
+				this.SetupLoadouts(component3, this.listUnlocks[num5]);
 				break;
 			case "TraitUnlocks":
-				this.SetupTraitUnlocks(component3, this.listUnlocks[num4]);
+				this.SetupTraitUnlocks(component3, this.listUnlocks[num5]);
 				break;
 			case "Traits":
 			{
-				Unlock unlock2 = null;
-				int num5 = 0;
+				int num6 = 0;
+				Unlock unlock2 = this.FindTrait(num4);
 				if (!flag)
 				{
 					flag = true;
-					if (this.gc.sessionDataBig.dailyRun)
-					{
-						do
-						{
-							unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
-							num5++;
-						}
-						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !this.CanHaveTrait(unlock2)) && num5 < 500);
-					}
-					else
-					{
-						bool flag2 = false;
-						if (this.gc.sessionDataBig.newTraitQueue.Count > 0)
-						{
-							int j = 0;
-							while (j < this.gc.sessionDataBig.newTraitQueue.Count)
-							{
-								Unlock unlock3 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[j], "Trait");
-								if (!this.agent.statusEffects.hasTrait(unlock3.unlockName) && this.CanHaveTrait(unlock3))
-								{
-									if (unlock3.notActive)
-									{
-										this.gc.sessionDataBig.newTraitQueue.RemoveAt(j);
-										break;
-									}
-									unlock2 = unlock3;
-									this.gc.sessionDataBig.newTraitQueue.RemoveAt(j);
-									flag2 = true;
-									break;
-								}
-								else
-								{
-									j++;
-								}
-							}
-						}
-						if (!flag2)
-						{
-							do
-							{
-								unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
-								num5++;
-							}
-							while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.notActive || !this.CanHaveTrait(unlock2)) && num5 < 500);
-						}
-					}
 				}
-				else if (this.gc.sessionDataBig.dailyRun)
-				{
-					do
-					{
-						unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
-						num5++;
-					}
-					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !this.CanHaveTrait(unlock2)) && num5 < 500);
-				}
-				else
-				{
-					do
-					{
-						unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
-						num5++;
-					}
-					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.notActive || !this.CanHaveTrait(unlock2)) && num5 < 500);
-				}
-				if (num5 == 500)
+				if (num6 == 500 || unlock2 == null)
 				{
 					this.numButtons -= 1f;
-					num4--;
+					num5--;
 					this.buttons.Remove(component3);
 					gameObject.SetActive(false);
 					num3 += this.yOffset;
@@ -839,10 +830,10 @@ public class ScrollingMenu : MonoBehaviour
 				else
 				{
 					this.smallTraitList.Add(unlock2);
-					component3.scrollingButtonType = this.smallTraitList[num4].unlockName;
+					component3.scrollingButtonType = this.smallTraitList[num5].unlockName;
 					this.twitchButtonNum++;
-					this.RefreshButtonText(num4, component3);
-					component3.scrollingButtonUnlock = this.smallTraitList[num4];
+					this.RefreshButtonText(num5, component3);
+					component3.scrollingButtonUnlock = this.smallTraitList[num5];
 				}
 				break;
 			}
@@ -853,7 +844,7 @@ public class ScrollingMenu : MonoBehaviour
 				if (text7 == string.Empty || text7 == null)
 				{
 					this.numButtons -= 1f;
-					num4--;
+					num5--;
 					this.buttons.Remove(component3);
 					gameObject.SetActive(false);
 					num3 += this.yOffset;
@@ -865,10 +856,10 @@ public class ScrollingMenu : MonoBehaviour
 					invItem.SetupDetails(false);
 					invItem.invItemCount = invItem.rewardCount;
 					this.smallRewardList.Add(invItem);
-					component3.scrollingButtonType = this.smallRewardList[num4].invItemName;
+					component3.scrollingButtonType = this.smallRewardList[num5].invItemName;
 					this.twitchButtonNum++;
-					this.RefreshButtonText(num4, component3);
-					component3.scrollingButtonItem = this.smallRewardList[num4];
+					this.RefreshButtonText(num5, component3);
+					component3.scrollingButtonItem = this.smallRewardList[num5];
 				}
 				break;
 			}
@@ -878,7 +869,7 @@ public class ScrollingMenu : MonoBehaviour
 				if (levelFeeling == string.Empty || levelFeeling == null)
 				{
 					this.numButtons -= 1f;
-					num4--;
+					num5--;
 					this.buttons.Remove(component3);
 					gameObject.SetActive(false);
 					num3 += this.yOffset;
@@ -888,23 +879,33 @@ public class ScrollingMenu : MonoBehaviour
 					this.smallLevelFeelingList.Add(levelFeeling);
 					component3.scrollingButtonType = levelFeeling;
 					this.twitchButtonNum++;
-					this.RefreshButtonText(num4, component3);
-					component3.scrollingButtonLevelFeeling = this.smallLevelFeelingList[num4];
+					this.RefreshButtonText(num5, component3);
+					component3.scrollingButtonLevelFeeling = this.smallLevelFeelingList[num5];
 				}
 				break;
 			}
+			case "UpgradeTrait":
+				this.SetupUpgradeTraits(component3, this.customTraitList[num5]);
+				break;
+			case "RemoveTrait":
+				this.SetupRemoveTraits(component3, this.customTraitList[num5]);
+				break;
+			case "ChangeTraitRandom":
+				this.SetupChangeTraitsRandom(component3, this.customTraitList[num5]);
+				break;
 			}
-			IL_1CAF:
+			IL_1C72:
 			num4++;
+			num5++;
 			continue;
-			goto IL_1CAF;
+			goto IL_1C72;
 		}
-		bool flag3 = false;
+		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
 		{
-			flag3 = true;
+			flag2 = true;
 		}
-		if ((((this.menuType == "Traits" && this.gc.sessionDataBig.twitchTraits) || (this.menuType == "Rewards" && this.gc.sessionDataBig.twitchRewards) || (this.menuType == "LevelFeelings" && this.gc.sessionDataBig.twitchLevelFeelings)) && this.gc.sessionDataBig.twitchOn) || flag3)
+		if ((((this.menuType == "Traits" && this.gc.sessionDataBig.twitchTraits) || (this.menuType == "Rewards" && this.gc.sessionDataBig.twitchRewards) || (this.menuType == "LevelFeelings" && this.gc.sessionDataBig.twitchLevelFeelings)) && this.gc.sessionDataBig.twitchOn) || flag2)
 		{
 			this.twitchCountdownOn = true;
 			this.twitchCountdown = 0f;
@@ -931,11 +932,11 @@ public class ScrollingMenu : MonoBehaviour
 		if (this.twitchButtonNum > 0)
 		{
 			this.gc.twitchFunctions.twitchVoteText.text = this.gc.nameDB.GetName("TwitchVote", "Interface") + "<color=yellow> ";
-			for (int k = 0; k < this.twitchButtonNum; k++)
+			for (int j = 0; j < this.twitchButtonNum; j++)
 			{
 				Text twitchVoteText = this.gc.twitchFunctions.twitchVoteText;
-				twitchVoteText.text = twitchVoteText.text + "#" + (k + 1);
-				if (k != this.twitchButtonNum - 1)
+				twitchVoteText.text = twitchVoteText.text + "#" + (j + 1);
+				if (j != this.twitchButtonNum - 1)
 				{
 					Text twitchVoteText2 = this.gc.twitchFunctions.twitchVoteText;
 					twitchVoteText2.text += "</color><color=white>, </color><color=yellow>";
@@ -952,7 +953,26 @@ public class ScrollingMenu : MonoBehaviour
 			text8 += ":  ";
 			if (this.menuType == "Traits")
 			{
-				for (int l = 0; l < this.smallTraitList.Count; l++)
+				for (int k = 0; k < this.smallTraitList.Count; k++)
+				{
+					string text3 = text8;
+					text8 = string.Concat(new object[]
+					{
+						text3,
+						"#",
+						k + 1 + (this.agent.isPlayer - 1) * 5,
+						" - ",
+						this.gc.nameDB.GetName(this.smallTraitList[k].unlockName, "StatusEffect")
+					});
+					if (k != this.smallTraitList.Count - 1)
+					{
+						text8 += " | ";
+					}
+				}
+			}
+			else if (this.menuType == "Rewards")
+			{
+				for (int l = 0; l < this.smallRewardList.Count; l++)
 				{
 					string text3 = text8;
 					text8 = string.Concat(new object[]
@@ -961,17 +981,17 @@ public class ScrollingMenu : MonoBehaviour
 						"#",
 						l + 1 + (this.agent.isPlayer - 1) * 5,
 						" - ",
-						this.gc.nameDB.GetName(this.smallTraitList[l].unlockName, "StatusEffect")
+						this.gc.nameDB.GetName(this.smallRewardList[l].invItemName, "Item")
 					});
-					if (l != this.smallTraitList.Count - 1)
+					if (l != this.smallRewardList.Count - 1)
 					{
 						text8 += " | ";
 					}
 				}
 			}
-			else if (this.menuType == "Rewards")
+			else if (this.menuType == "LevelFeelings")
 			{
-				for (int m = 0; m < this.smallRewardList.Count; m++)
+				for (int m = 0; m < this.smallLevelFeelingList.Count; m++)
 				{
 					string text3 = text8;
 					text8 = string.Concat(new object[]
@@ -980,28 +1000,9 @@ public class ScrollingMenu : MonoBehaviour
 						"#",
 						m + 1 + (this.agent.isPlayer - 1) * 5,
 						" - ",
-						this.gc.nameDB.GetName(this.smallRewardList[m].invItemName, "Item")
+						this.gc.nameDB.GetName("LevelFeeling" + this.smallLevelFeelingList[m] + "_Name", "Interface")
 					});
-					if (m != this.smallRewardList.Count - 1)
-					{
-						text8 += " | ";
-					}
-				}
-			}
-			else if (this.menuType == "LevelFeelings")
-			{
-				for (int n = 0; n < this.smallLevelFeelingList.Count; n++)
-				{
-					string text3 = text8;
-					text8 = string.Concat(new object[]
-					{
-						text3,
-						"#",
-						n + 1 + (this.agent.isPlayer - 1) * 5,
-						" - ",
-						this.gc.nameDB.GetName("LevelFeeling" + this.smallLevelFeelingList[n] + "_Name", "Interface")
-					});
-					if (n != this.smallLevelFeelingList.Count - 1)
+					if (m != this.smallLevelFeelingList.Count - 1)
 					{
 						text8 += " | ";
 					}
@@ -1020,6 +1021,373 @@ public class ScrollingMenu : MonoBehaviour
 			buttonHelper.GetComponent<CanvasGroup>().alpha = 1f;
 		}
 		yield break;
+	}
+
+	public int FindTraitTier()
+	{
+		int num = 1;
+		if (this.gc.sessionData.skillLevel[this.agent.isPlayer] > 12)
+		{
+			num = 5;
+		}
+		else if (this.gc.sessionData.skillLevel[this.agent.isPlayer] > 9)
+		{
+			num = 4;
+		}
+		else if (this.gc.sessionData.skillLevel[this.agent.isPlayer] > 6)
+		{
+			num = 3;
+		}
+		else if (this.gc.sessionData.skillLevel[this.agent.isPlayer] > 3)
+		{
+			num = 2;
+		}
+		num = int.Parse(this.gc.rnd.RandomSelect("TraitTier" + num, "Others"));
+		return this.FindRealTraitCost(num);
+	}
+
+	public int FindRealTraitCost(int traitTier)
+	{
+		int num = 2;
+		switch (traitTier)
+		{
+		case 1:
+			num = 2;
+			break;
+		case 2:
+			num = 3;
+			break;
+		case 3:
+			num = 5;
+			break;
+		case 4:
+			num = 7;
+			break;
+		case 5:
+			num = 10;
+			break;
+		}
+		return num;
+	}
+
+	public Unlock FindTrait(int traitNum)
+	{
+		Unlock unlock = null;
+		int num = 0;
+		int num2 = 0;
+		this.agent.FindCategories();
+		string category = this.agent.category1;
+		string category2 = this.agent.category2;
+		string category3 = this.agent.category3;
+		Debug.Log(string.Concat(new object[]
+		{
+			"CATEGORIES: ",
+			this.agent,
+			" - ",
+			this.agent.category1,
+			" - ",
+			this.agent.category2,
+			" - ",
+			this.agent.category3
+		}));
+		int num3 = this.gc.sessionData.skillLevel[this.agent.isPlayer];
+		bool flag = true;
+		if (num3 % 3 == 0)
+		{
+			flag = true;
+		}
+		if (flag)
+		{
+			List<string> list = new List<string>();
+			if (this.agent.accuracyStatMod < 3 && !this.gc.challenges.Contains("NoGuns") && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))
+			{
+				list.Add("AccuracyTrait");
+			}
+			if (this.agent.strengthStatMod < 3)
+			{
+				list.Add("StrengthTrait");
+			}
+			if (this.agent.enduranceStatMod < 3)
+			{
+				list.Add("EnduranceTrait");
+			}
+			if (this.agent.speedStatMod < 3)
+			{
+				list.Add("SpeedTrait");
+			}
+			Debug.Log("TRAITNUM: " + traitNum);
+			if (traitNum == 0)
+			{
+				if (this.agent.specialAbility != string.Empty && this.agent.specialAbility != null)
+				{
+					string specialAbility = this.agent.specialAbility;
+					List<Unlock> list2 = new List<Unlock>();
+					do
+					{
+						list2.Clear();
+						int num4 = this.FindTraitTier();
+						for (int i = 0; i < this.gc.sessionDataBig.unlocks.Count; i++)
+						{
+							Unlock unlock2 = this.gc.sessionDataBig.unlocks[i];
+							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num4 && unlock2.specialAbilities[0] == specialAbility)
+							{
+								list2.Add(unlock2);
+							}
+							if (unlock2.leadingTraits.Count > 0 && unlock2.cost3 == num4)
+							{
+								for (int j = 0; j < unlock2.leadingTraits.Count; j++)
+								{
+									string text = unlock2.leadingTraits[j];
+									if (this.agent.statusEffects.hasTrait(text))
+									{
+										list2.Add(unlock2);
+									}
+								}
+							}
+						}
+						num2++;
+					}
+					while (num2 < 500 && list2.Count == 0);
+					if (list2.Count == 0)
+					{
+						num2 = 0;
+						do
+						{
+							list2.Clear();
+							int num5 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+							if (num2 > 10)
+							{
+								num5 = this.FindTraitTier();
+							}
+							for (int k = 0; k < this.gc.sessionDataBig.traitUnlocks.Count; k++)
+							{
+								Unlock unlock3 = this.gc.sessionDataBig.traitUnlocks[k];
+								if (unlock3.specialAbilities.Count == 0 && unlock3.cost3 <= num5 && (unlock3.categories.Contains(category) || unlock3.categories.Contains(category2) || unlock3.categories.Contains(category3)))
+								{
+									list2.Add(unlock3);
+								}
+							}
+							num2++;
+						}
+						while (num2 < 500 && list2.Count == 0);
+					}
+					if (list2.Count > 0)
+					{
+						do
+						{
+							unlock = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+							num++;
+						}
+						while (!this.TraitOK(unlock) && num < 500);
+					}
+					Debug.Log("1: " + unlock);
+				}
+				else
+				{
+					List<Unlock> list3 = new List<Unlock>();
+					do
+					{
+						list3.Clear();
+						int num6 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+						if (num2 > 10)
+						{
+							num6 = this.FindTraitTier();
+						}
+						for (int l = 0; l < this.gc.sessionDataBig.traitUnlocks.Count; l++)
+						{
+							Unlock unlock4 = this.gc.sessionDataBig.traitUnlocks[l];
+							if (unlock4.specialAbilities.Count == 0 && unlock4.cost3 == num6 && (unlock4.categories.Contains(category) || unlock4.categories.Contains(category2) || unlock4.categories.Contains(category3)))
+							{
+								list3.Add(unlock4);
+							}
+						}
+						num2++;
+					}
+					while (num2 < 500 && list3.Count == 0);
+					do
+					{
+						unlock = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+						num++;
+					}
+					while (!this.TraitOK(unlock) && num < 500);
+					Debug.Log("2: " + unlock);
+				}
+			}
+			else if (traitNum == 1 && list.Count > 0)
+			{
+				string text2 = list[global::UnityEngine.Random.Range(0, list.Count)];
+				for (int m = 0; m < this.gc.sessionDataBig.unlocks.Count; m++)
+				{
+					Unlock unlock5 = this.gc.sessionDataBig.unlocks[m];
+					if (unlock5.unlockName == text2)
+					{
+						unlock = unlock5;
+						break;
+					}
+				}
+				Debug.Log("3: " + unlock);
+			}
+			else
+			{
+				List<Unlock> list4 = new List<Unlock>();
+				do
+				{
+					list4.Clear();
+					int num7 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+					if (num2 > 10)
+					{
+						num7 = this.FindTraitTier();
+					}
+					for (int n = 0; n < this.gc.sessionDataBig.traitUnlocks.Count; n++)
+					{
+						Unlock unlock6 = this.gc.sessionDataBig.traitUnlocks[n];
+						if (unlock6.specialAbilities.Count == 0 && unlock6.cost3 == num7)
+						{
+							list4.Add(unlock6);
+						}
+					}
+					num2++;
+				}
+				while (num2 < 500 && list4.Count == 0);
+				if (list4.Count > 0)
+				{
+					do
+					{
+						unlock = list4[global::UnityEngine.Random.Range(0, list4.Count)];
+						num++;
+					}
+					while (!this.TraitOK(unlock) && num < 500);
+				}
+				Debug.Log("4: " + unlock);
+			}
+		}
+		else
+		{
+			List<Unlock> list5 = new List<Unlock>();
+			if (traitNum == 0)
+			{
+				do
+				{
+					list5.Clear();
+					int num4 = this.FindTraitTier();
+					for (int num8 = 0; num8 < this.gc.sessionDataBig.traitUnlocks.Count; num8++)
+					{
+						Unlock unlock7 = this.gc.sessionDataBig.traitUnlocks[num8];
+						if (unlock7.specialAbilities.Count == 0 && unlock7.cost3 == num4 && (unlock7.categories.Contains(category) || unlock7.categories.Contains(category2)))
+						{
+							list5.Add(unlock7);
+						}
+					}
+					num2++;
+				}
+				while (num2 < 500 && list5.Count == 0);
+				if (list5.Count > 0)
+				{
+					do
+					{
+						unlock = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+						num++;
+					}
+					while (!this.TraitOK(unlock) && num < 500);
+				}
+				Debug.Log("5: " + unlock);
+			}
+			else if (traitNum == 1)
+			{
+				do
+				{
+					list5.Clear();
+					int num4 = this.FindTraitTier();
+					for (int num9 = 0; num9 < this.gc.sessionDataBig.traitUnlocks.Count; num9++)
+					{
+						Unlock unlock8 = this.gc.sessionDataBig.traitUnlocks[num9];
+						if (unlock8.specialAbilities.Count == 0 && unlock8.cost3 == num4 && (unlock8.categories.Contains(category) || unlock8.categories.Contains(category2) || unlock8.categories.Contains(category3)))
+						{
+							list5.Add(unlock8);
+						}
+					}
+					num2++;
+				}
+				while (num2 < 500 && list5.Count == 0);
+				if (list5.Count > 0)
+				{
+					do
+					{
+						unlock = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+						num++;
+					}
+					while (!this.TraitOK(unlock) && num < 500);
+				}
+				Debug.Log("6: " + unlock);
+			}
+			else
+			{
+				bool flag2 = false;
+				if (this.gc.sessionDataBig.newTraitQueue.Count > 0)
+				{
+					int num10 = 0;
+					while (num10 < this.gc.sessionDataBig.newTraitQueue.Count)
+					{
+						Unlock unlock9 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[num10], "Trait");
+						if (!this.agent.statusEffects.hasTrait(unlock9.unlockName) && this.CanHaveTrait(unlock9))
+						{
+							if (unlock9.notActive)
+							{
+								this.gc.sessionDataBig.newTraitQueue.RemoveAt(num10);
+								break;
+							}
+							unlock = unlock9;
+							this.gc.sessionDataBig.newTraitQueue.RemoveAt(num10);
+							flag2 = true;
+							break;
+						}
+						else
+						{
+							num10++;
+						}
+					}
+					Debug.Log("7: " + unlock);
+				}
+				if (!flag2)
+				{
+					do
+					{
+						list5.Clear();
+						int num4 = this.FindTraitTier();
+						for (int num11 = 0; num11 < this.gc.sessionDataBig.traitUnlocks.Count; num11++)
+						{
+							Unlock unlock10 = this.gc.sessionDataBig.traitUnlocks[num11];
+							if (unlock10.specialAbilities.Count == 0 && unlock10.cost3 == num4 && !unlock10.categories.Contains(category) && !unlock10.categories.Contains(category2) && !unlock10.categories.Contains(category3))
+							{
+								list5.Add(unlock10);
+							}
+						}
+						num2++;
+					}
+					while (num2 < 500 && list5.Count == 0);
+					if (list5.Count > 0)
+					{
+						do
+						{
+							unlock = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+							num++;
+						}
+						while (!this.TraitOK(unlock) && num < 500);
+					}
+					Debug.Log("8: " + unlock);
+				}
+			}
+		}
+		return unlock;
+	}
+
+	public bool TraitOK(Unlock myTrait)
+	{
+		if (this.gc.sessionDataBig.dailyRun)
+		{
+			return !this.smallTraitList.Contains(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && this.CanHaveTrait(myTrait);
+		}
+		return !this.smallTraitList.Contains(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && (myTrait.unlocked || myTrait.unavailable) && !myTrait.notActive && (this.CanHaveTrait(myTrait) || myTrait.unavailable);
 	}
 
 	public void SetupChallenges(ButtonHelper myButtonHelper, Unlock myUnlock)
@@ -1320,6 +1688,105 @@ public class ScrollingMenu : MonoBehaviour
 		myButtonHelper.scrollingButtonUnlock = myUnlock;
 	}
 
+	public void GetTraitsUpgradeTrait()
+	{
+		this.customTraitList.Clear();
+		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		{
+			Trait trait = this.agent.statusEffects.TraitList[i];
+			for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
+			{
+				Unlock unlock = this.gc.sessionDataBig.unlocks[j];
+				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && unlock.upgrade != string.Empty && unlock.upgrade != null)
+				{
+					this.customTraitList.Add(unlock);
+				}
+			}
+		}
+	}
+
+	public void GetTraitsRemoveTrait()
+	{
+		this.customTraitList.Clear();
+		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		{
+			Trait trait = this.agent.statusEffects.TraitList[i];
+			for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
+			{
+				Unlock unlock = this.gc.sessionDataBig.unlocks[j];
+				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && unlock.cost3 < 0 && !unlock.cantLose)
+				{
+					this.customTraitList.Add(unlock);
+				}
+			}
+		}
+	}
+
+	public void GetTraitsChangeTraitRandom()
+	{
+		this.customTraitList.Clear();
+		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		{
+			Trait trait = this.agent.statusEffects.TraitList[i];
+			for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
+			{
+				Unlock unlock = this.gc.sessionDataBig.unlocks[j];
+				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && !unlock.cantSwap)
+				{
+					this.customTraitList.Add(unlock);
+				}
+			}
+		}
+	}
+
+	public void SetupUpgradeTraits(ButtonHelper myButtonHelper, Unlock myUnlock)
+	{
+		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		int num = Mathf.Abs(myUnlock.cost3 * this.upgradeTraitAdjust);
+		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + num;
+		myButtonHelper.scrollingHighlighted = false;
+		myButtonHelper.scrollingHighlighted2 = false;
+		myButtonHelper.scrollingHighlighted3 = false;
+		myButtonHelper.scrollingHighlighted4 = false;
+		SpriteState spriteState = default(SpriteState);
+		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
+		myButtonHelper.button.spriteState = spriteState;
+		myButtonHelper.button.interactable = true;
+		myButtonHelper.scrollingButtonUnlock = myUnlock;
+	}
+
+	public void SetupRemoveTraits(ButtonHelper myButtonHelper, Unlock myUnlock)
+	{
+		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		int num = Mathf.Abs(myUnlock.cost3 * this.removeTraitAdjust);
+		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + num;
+		myButtonHelper.scrollingHighlighted = false;
+		myButtonHelper.scrollingHighlighted2 = false;
+		myButtonHelper.scrollingHighlighted3 = false;
+		myButtonHelper.scrollingHighlighted4 = false;
+		SpriteState spriteState = default(SpriteState);
+		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
+		myButtonHelper.button.spriteState = spriteState;
+		myButtonHelper.button.interactable = true;
+		myButtonHelper.scrollingButtonUnlock = myUnlock;
+	}
+
+	public void SetupChangeTraitsRandom(ButtonHelper myButtonHelper, Unlock myUnlock)
+	{
+		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		int num = Mathf.Abs(myUnlock.cost3 * this.changeTraitRandomAdjust);
+		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + num;
+		myButtonHelper.scrollingHighlighted = false;
+		myButtonHelper.scrollingHighlighted2 = false;
+		myButtonHelper.scrollingHighlighted3 = false;
+		myButtonHelper.scrollingHighlighted4 = false;
+		SpriteState spriteState = default(SpriteState);
+		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
+		myButtonHelper.button.spriteState = spriteState;
+		myButtonHelper.button.interactable = true;
+		myButtonHelper.scrollingButtonUnlock = myUnlock;
+	}
+
 	public void CloseScrollingMenu()
 	{
 		if (this.gc.loadComplete && !this.gc.twitchFunctions.justStartedNewVote)
@@ -1374,6 +1841,15 @@ public class ScrollingMenu : MonoBehaviour
 			break;
 		case "LevelFeelings":
 			this.instructionTextMain.text = this.gc.nameDB.GetName("LevelFeelingsInstr", "Interface");
+			break;
+		case "UpgradeTrait":
+			this.instructionTextMain.text = this.gc.nameDB.GetName("UpgradeTraitInstr", "Interface");
+			break;
+		case "RemoveTrait":
+			this.instructionTextMain.text = this.gc.nameDB.GetName("RemoveTraitInstr", "Interface");
+			break;
+		case "ChangeTraitRandom":
+			this.instructionTextMain.text = this.gc.nameDB.GetName("ChangeTraitRandomInstr", "Interface");
 			break;
 		}
 		if (this.agent.controllerType == "Keyboard")
@@ -1446,7 +1922,7 @@ public class ScrollingMenu : MonoBehaviour
 				this.instructionTextImage5.gameObject.SetActive(false);
 			}
 		}
-		if (this.menuType == "Traits" || this.menuType == "Floors")
+		if (this.menuType == "Traits" || this.menuType == "Floors" || this.menuType == "UpgradeTrait" || this.menuType == "RemoveTrait" || this.menuType == "ChangeTraitRandom")
 		{
 			this.instructionTextImage3.gameObject.SetActive(false);
 			this.instructionTextImage4.gameObject.SetActive(false);
@@ -1807,7 +2283,30 @@ public class ScrollingMenu : MonoBehaviour
 				}
 				if (this.agent == this.gc.playerAgent)
 				{
-					this.gc.playerAgent.statusEffects.AddTrait(myButton.scrollingButtonType);
+					if (myButton.scrollingButtonType == "EnduranceTrait")
+					{
+						this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Endurance", "Interface") + " +1");
+					}
+					else if (myButton.scrollingButtonType == "SpeedTrait")
+					{
+						this.agent.SetSpeed(this.agent.speedStatMod + 1);
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Speed", "Interface") + " +1");
+					}
+					else if (myButton.scrollingButtonType == "StrengthTrait")
+					{
+						this.agent.SetStrength(this.agent.strengthStatMod + 1);
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Strength", "Interface") + " +1");
+					}
+					else if (myButton.scrollingButtonType == "AccuracyTrait")
+					{
+						this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Accuracy", "Interface") + " +1");
+					}
+					else
+					{
+						this.gc.playerAgent.statusEffects.AddTrait(myButton.scrollingButtonType);
+					}
 					this.agent.addedEndLevelTrait = true;
 					this.gc.playerAgent.skillPoints.levelsGained--;
 					this.gc.sessionData.levelsGained[this.gc.playerAgent.isPlayer]--;
@@ -1852,7 +2351,30 @@ public class ScrollingMenu : MonoBehaviour
 						Agent agent = this.gc.playerAgentList[i];
 						if (agent == this.agent)
 						{
-							agent.statusEffects.AddTrait(myButton.scrollingButtonType);
+							if (myButton.scrollingButtonType == "EnduranceTrait")
+							{
+								this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Endurance", "Interface") + " +1");
+							}
+							else if (myButton.scrollingButtonType == "SpeedTrait")
+							{
+								this.agent.SetSpeed(this.agent.speedStatMod + 1);
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Speed", "Interface") + " +1");
+							}
+							else if (myButton.scrollingButtonType == "StrengthTrait")
+							{
+								this.agent.SetStrength(this.agent.strengthStatMod + 1);
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Strength", "Interface") + " +1");
+							}
+							else if (myButton.scrollingButtonType == "AccuracyTrait")
+							{
+								this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Accuracy", "Interface") + " +1");
+							}
+							else
+							{
+								agent.statusEffects.AddTrait(myButton.scrollingButtonType);
+							}
 							agent.addedEndLevelTrait = true;
 							agent.skillPoints.levelsGained--;
 							this.gc.sessionData.levelsGained[agent.isPlayer]--;
@@ -2174,8 +2696,80 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		else if (!(this.menuType == "Achievements"))
 		{
-			if (this.menuType == "Loadout")
+			if (!(this.menuType == "Loadout"))
 			{
+				if (this.menuType == "UpgradeTrait")
+				{
+					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(myButton.scrollingButtonUnlock.cost3 * this.upgradeTraitAdjust)))
+					{
+						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
+						this.agent.statusEffects.AddTrait(myButton.scrollingButtonUnlock.upgrade);
+						Debug.Log("UpgradeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + myButton.scrollingButtonUnlock.upgrade);
+						this.gc.audioHandler.Play(this.agent, "AddTrait");
+						this.agent.mainGUI.HideScrollingMenuPersonal();
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				else if (this.menuType == "RemoveTrait")
+				{
+					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(myButton.scrollingButtonUnlock.cost3 * this.removeTraitAdjust)))
+					{
+						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
+						Debug.Log("RemoveTrait: " + myButton.scrollingButtonUnlock.unlockName);
+						this.agent.mainGUI.HideScrollingMenuPersonal();
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				else if (this.menuType == "ChangeTraitRandom")
+				{
+					List<Unlock> list = new List<Unlock>();
+					if (myButton.scrollingButtonUnlock.isUpgrade)
+					{
+						for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
+						{
+							Unlock unlock2 = this.gc.sessionDataBig.unlocks[j];
+							if (unlock2.isUpgrade && myButton.scrollingButtonUnlock.isUpgrade && !this.agent.statusEffects.hasTrait(unlock2.unlockName))
+							{
+								list.Add(unlock2);
+							}
+						}
+					}
+					else
+					{
+						for (int k = 0; k < this.gc.sessionDataBig.traitUnlocksCharacterCreation.Count; k++)
+						{
+							Unlock unlock3 = this.gc.sessionDataBig.traitUnlocksCharacterCreation[k];
+							if (unlock3.cost3 == myButton.scrollingButtonUnlock.cost3 && !this.agent.statusEffects.hasTrait(unlock3.unlockName))
+							{
+								list.Add(unlock3);
+							}
+						}
+					}
+					if (list.Count == 0)
+					{
+						this.agent.SayDialogue("CantChangeTraitRandomEquivalent");
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+					else if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(myButton.scrollingButtonUnlock.cost3 * this.changeTraitRandomAdjust)))
+					{
+						Unlock unlock4 = list[global::UnityEngine.Random.Range(0, list.Count)];
+						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
+						this.agent.statusEffects.AddTrait(unlock4.unlockName);
+						Debug.Log("ChangeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + unlock4.unlockName);
+						this.gc.audioHandler.Play(this.agent, "AddTrait");
+						this.agent.mainGUI.HideScrollingMenuPersonal();
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
 			}
 		}
 	}
@@ -2227,6 +2821,12 @@ public class ScrollingMenu : MonoBehaviour
 			this.detailsText.text = myButton.scrollingButtonItem.invItemDescription;
 			this.detailsImage.gameObject.SetActive(true);
 			this.detailsImage.sprite = this.gr.itemDic[myButton.scrollingButtonItem.invItemName];
+		}
+		else if (myButton.scrollingButtonTrait != null)
+		{
+			this.detailsTitle.text = this.gc.nameDB.GetName(myButton.scrollingButtonTrait.traitName, "StatusEffect");
+			this.detailsText.text = this.gc.nameDB.GetName(myButton.scrollingButtonTrait.traitName, "Description");
+			this.detailsImage.gameObject.SetActive(false);
 		}
 		else
 		{
@@ -2411,7 +3011,24 @@ public class ScrollingMenu : MonoBehaviour
 	{
 		if (this.menuType == "Traits")
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect");
+			bool flag = false;
+			if (this.smallTraitList[buttonNum] != null)
+			{
+				if (this.smallTraitList[buttonNum].specialAbilities.Count > 0)
+				{
+					flag = true;
+					myButtonHelper.myText.text = "<color=yellow>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+				}
+				else if (this.smallTraitList[buttonNum].unlockName == "EnduranceTrait" || this.smallTraitList[buttonNum].unlockName == "StrengthTrait" || this.smallTraitList[buttonNum].unlockName == "AccuracyTrait" || this.smallTraitList[buttonNum].unlockName == "SpeedTrait")
+				{
+					flag = true;
+					myButtonHelper.myText.text = "<color=cyan>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+				}
+			}
+			if (!flag)
+			{
+				myButtonHelper.myText.text = this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect");
+			}
 			if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && (this.gc.sessionDataBig.twitchTraits || this.gc.twitchMode))
 			{
 				int num = this.gc.twitchFunctions.voteCount[buttonNum];

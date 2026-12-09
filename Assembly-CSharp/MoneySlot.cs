@@ -6,6 +6,8 @@ public class MoneySlot : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameObject go;
+
 	public InvItem item;
 
 	public Agent agent;
@@ -23,6 +25,7 @@ public class MoneySlot : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.go = base.gameObject;
 		this.itemImage = base.gameObject.transform.GetChild(0).GetComponent<Image>();
 		this.moneyText = base.gameObject.transform.GetChild(1).GetComponent<Text>();
 		this.previousMoneyCount = 99999;
@@ -34,12 +37,19 @@ public class MoneySlot : MonoBehaviour
 
 	public void RealStart()
 	{
-		try
+		if (base.transform.parent.GetComponent<ScrollingMenu>() != null)
 		{
-			this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+			this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
 		}
-		catch
+		else
 		{
+			try
+			{
+				this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+			}
+			catch
+			{
+			}
 		}
 		this.database = this.agent.GetComponent<InvDatabase>();
 		this.invInterface = this.agent.mainGUI.invInterface;

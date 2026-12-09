@@ -107,7 +107,7 @@ public class Fader : MonoBehaviour
 		}
 	}
 
-	private IEnumerator RecentlyFadedOut()
+	public IEnumerator RecentlyFadedOut()
 	{
 		this.recentlyFadedOut = true;
 		yield return new WaitForSeconds(2f);

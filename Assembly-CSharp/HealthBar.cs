@@ -144,6 +144,7 @@ public class HealthBar : MonoBehaviour
 		if (!this.gc.fourPlayerMode)
 		{
 			this.healthBarStaticImage.sprite = this.healthBarRedSprite;
+			this.healthBarDynamicImage.sprite = this.healthBarYellowSprite;
 			this.healthBarDynamic2Image.sprite = this.healthBarOrangeSprite;
 		}
 		else if (this.agent.isPlayer == 1)

@@ -51,17 +51,33 @@ public class Unlock : IComparable<Unlock>
 
 	public bool notActive;
 
+	public bool unavailable;
+
+	public bool isUpgrade;
+
+	public bool cantSwap;
+
+	public bool cantLose;
+
 	public int progressCount;
 
 	public List<string> progressList = new List<string>();
 
 	public List<string> agents = new List<string>();
 
+	public List<string> categories = new List<string>();
+
+	public List<string> specialAbilities = new List<string>();
+
+	public List<string> leadingTraits = new List<string>();
+
 	public List<string> prerequisites = new List<string>();
 
 	public List<string> cancellations = new List<string>();
 
 	public List<string> recommendations = new List<string>();
+
+	public string upgrade;
 
 	public int cost;
 

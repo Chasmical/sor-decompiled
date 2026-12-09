@@ -574,28 +574,29 @@ public class CharacterCreation : MonoBehaviour
 		this.yOffset = 46f;
 		this.numButtonsOnScreen = 16f;
 		this.canPressButtons = true;
-		for (int i = 0; i < 100; i++)
+		int num = 130;
+		for (int i = 0; i < num; i++)
 		{
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentLoad.transform);
 			this.buttonCacheLoad.Add(gameObject);
 			gameObject.SetActive(false);
 			gameObject.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
 		}
-		for (int j = 0; j < 100; j++)
+		for (int j = 0; j < num; j++)
 		{
 			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentTraits.transform);
 			this.buttonCacheTraits.Add(gameObject2);
 			gameObject2.SetActive(false);
 			gameObject2.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
 		}
-		for (int k = 0; k < 100; k++)
+		for (int k = 0; k < num; k++)
 		{
 			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentItems.transform);
 			this.buttonCacheItems.Add(gameObject3);
 			gameObject3.SetActive(false);
 			gameObject3.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
 		}
-		for (int l = 0; l < 100; l++)
+		for (int l = 0; l < num; l++)
 		{
 			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentAbilities.transform);
 			this.buttonCacheAbilities.Add(gameObject4);
@@ -1725,6 +1726,7 @@ public class CharacterCreation : MonoBehaviour
 			component5.agent = this.agent;
 			component5.scrollingButtonUnlock = null;
 			component5.scrollingButtonItem = null;
+			component5.scrollingButtonTrait = null;
 			component5.scrollingButtonAgentName = string.Empty;
 			component5.scrollingButtonLevelFeeling = string.Empty;
 			component5.GetComponent<CanvasGroup>().alpha = 0f;
@@ -1750,6 +1752,7 @@ public class CharacterCreation : MonoBehaviour
 			component6.agent = this.agent;
 			component6.scrollingButtonUnlock = null;
 			component6.scrollingButtonItem = null;
+			component6.scrollingButtonTrait = null;
 			component6.scrollingButtonAgentName = string.Empty;
 			component6.scrollingButtonLevelFeeling = string.Empty;
 			component6.GetComponent<CanvasGroup>().alpha = 0f;
@@ -1775,6 +1778,7 @@ public class CharacterCreation : MonoBehaviour
 			component7.agent = this.agent;
 			component7.scrollingButtonUnlock = null;
 			component7.scrollingButtonItem = null;
+			component7.scrollingButtonTrait = null;
 			component7.scrollingButtonAgentName = string.Empty;
 			component7.scrollingButtonLevelFeeling = string.Empty;
 			component7.GetComponent<CanvasGroup>().alpha = 0f;
@@ -4387,6 +4391,7 @@ public class CharacterCreation : MonoBehaviour
 			component2.agent = this.agent;
 			component2.scrollingButtonUnlock = null;
 			component2.scrollingButtonItem = null;
+			component2.scrollingButtonTrait = null;
 			component2.scrollingButtonAgentName = string.Empty;
 			component2.scrollingButtonLevelFeeling = string.Empty;
 			component2.GetComponent<CanvasGroup>().alpha = 0f;
@@ -4492,6 +4497,7 @@ public class CharacterCreation : MonoBehaviour
 			component2.agent = this.agent;
 			component2.scrollingButtonUnlock = null;
 			component2.scrollingButtonItem = null;
+			component2.scrollingButtonTrait = null;
 			component2.scrollingButtonAgentName = string.Empty;
 			component2.scrollingButtonLevelFeeling = string.Empty;
 			component2.GetComponent<CanvasGroup>().alpha = 0f;

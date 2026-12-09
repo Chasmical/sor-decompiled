@@ -1892,6 +1892,30 @@ public class PlayerControl : MonoBehaviour
 		}
 	}
 
+	public void SetCanPressAllButtons()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			this.cantPressGameplayButtonsDead[i] = 0;
+			this.cantPressGameplayButtonsFrozen[i] = 0;
+			this.cantPressGameplayButtonsEnraged[i] = 0;
+			this.cantPressGameplayButtonsDizzy[i] = 0;
+			this.cantPressGameplayButtonsDizzyB[i] = 0;
+			this.cantPressGameplayButtonsElectrocuted[i] = 0;
+			this.cantPressGameplayButtonsBite[i] = 0;
+			this.cantPressGameplayButtonsTeleport[i] = 0;
+			this.cantPressGameplayButtonsTrip[i] = 0;
+			this.cantPressGameplayButtonsJump[i] = 0;
+			this.cantPressGameplayButtonsFellInHole[i] = 0;
+			this.cantPressGameplayButtonsCharge[i] = 0;
+			this.cantPressGameplayButtonsCinematics[i] = 0;
+			this.cantPressGameplayButtonsChatlog[i] = 0;
+			this.cantPressGameplayButtonsAttract[i] = 0;
+			this.cantPressGameplayButtonsP[i] = 0;
+			this.cantPressGameplayButtonsPB[i] = 0;
+		}
+	}
+
 	private void Update()
 	{
 		if (this.gc.levelTransitioning)

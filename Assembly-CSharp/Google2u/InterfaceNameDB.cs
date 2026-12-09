@@ -135,7 +135,8 @@ namespace Google2u
 			"PurgeStatusEffects", "RescueMarker4", "FailTimeUp", "OfferOfficeDrone", "SpitOutMoney", "CantEndGame", "SwitchCountdownStart", "CantTeleportBigQuestSlave", "RunForOffice", "GetElectionResults",
 			"MayorGiveHat", "AskMayorHat", "HackElection", "Floor6Name", "PlayMayorEvidence", "SuperSpecialAbility", "SuperSpecialAbilityAllcaps", "ConsoleDevelopment", "CEO", "COO",
 			"CTO", "CreativeDirector", "PublicRelationsDirector", "DirectorOfMarketing", "Producer", "AssistantProducer", "QualityAssurance", "SpecialThanks", "StatsElectionFloor", "StatsElectionMain",
-			"ElectionBribe", "ElectabilityBonus", "PressInteractConsoleTextInstr", "WonElectionPoints", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
+			"ElectionBribe", "ElectabilityBonus", "PressInteractConsoleTextInstr", "WonElectionPoints", "UpgradeTrait", "UpgradeTraitInstr", "RemoveTrait", "RemoveTraitInstr", "ChangeTraitRandom", "ChangeTraitRandomInstr",
+			"WrongPassword", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1482,6 +1483,13 @@ namespace Google2u
 			ElectabilityBonus,
 			PressInteractConsoleTextInstr,
 			WonElectionPoints,
+			UpgradeTrait,
+			UpgradeTraitInstr,
+			RemoveTrait,
+			RemoveTraitInstr,
+			ChangeTraitRandom,
+			ChangeTraitRandomInstr,
+			WrongPassword,
 			yyuyuyuyu,
 			bvbnbb,
 			aartrrsdrf,

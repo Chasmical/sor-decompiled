@@ -57,6 +57,7 @@ public class Computer : ObjectReal
 			base.StartCoroutine(this.DetermineIfCanPoison());
 		}
 		this.hasUpdate = true;
+		this.ambientAudio = "ComputerAmbience";
 	}
 
 	public override void RevertAllVars()
@@ -93,6 +94,20 @@ public class Computer : ObjectReal
 	{
 		base.Start();
 		base.StartCoroutine(this.SetAnimationFrames());
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		if (this.functional)
+		{
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
+		}
+		yield break;
 	}
 
 	private IEnumerator SetAnimationFrames()
@@ -710,10 +725,7 @@ public class Computer : ObjectReal
 		{
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 			this.gc.quests.AddBigQuestPoints(causerAgent, "InstallMalware");
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Play(this, "InstallMalware");
-			}
+			this.gc.audioHandler.Play(this, "InstallMalware");
 			bool flag = false;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
@@ -782,9 +794,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map56 == null)
+			if (Computer.<>f__switch$map57 == null)
 			{
-				Computer.<>f__switch$map56 = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map57 = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -803,7 +815,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map56.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map57.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

@@ -60,6 +60,7 @@ public class StatusEffectDisplay : MonoBehaviour
 		this.realStarted = true;
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		this.statusEffects = this.agent.GetComponent<StatusEffects>();
+		base.gameObject.SetActive(true);
 		this.SetupPosition();
 		base.StartCoroutine(this.Start2());
 	}
@@ -109,6 +110,10 @@ public class StatusEffectDisplay : MonoBehaviour
 					this.tr.localPosition = new Vector2(this.realOriginalPosition.x, this.realOriginalPosition.y - 30f);
 				}
 			}
+		}
+		else
+		{
+			this.tr.localPosition = this.realOriginalPosition;
 		}
 		if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 		{

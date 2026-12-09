@@ -11,6 +11,7 @@ public class AirConditioner : ObjectReal
 		base.NetworkdamageThreshold = 30;
 		this.customShadow = true;
 		this.breakForAthleteQuest = true;
+		this.ambientAudio = "AirFiltrationAmbience";
 	}
 
 	public override void RevertAllVars()
@@ -34,6 +35,7 @@ public class AirConditioner : ObjectReal
 	{
 		base.Start();
 		base.StartCoroutine(base.RemoveIfNextToObject());
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
 	}
 
 	public override void Interact(Agent agent)

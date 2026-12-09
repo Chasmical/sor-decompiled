@@ -662,7 +662,7 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent7 = this.agent.losCheckAtIntervalsList[num5];
 											Relationship relationship = this.agent.relationships.GetRelationship(agent7);
-											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.prisoner == agent7.prisoner && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID))
+											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && !agent7.statusEffects.hasTrait("HonorAmongThieves2") && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.prisoner == agent7.prisoner && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID))
 											{
 												this.agent.SetDefaultGoal("Steal");
 												this.agent.SetStealingFromAgent(agent7);
@@ -756,7 +756,7 @@ public class BrainUpdate : MonoBehaviour
 						if (this.agent.agentID != agent11.agentID && !agent11.dead && !agent11.ghost && !agent11.invisible && this.agent.prisoner == agent11.prisoner)
 						{
 							Relationship relationship3 = this.agent.relationships.GetRelationship(agent11);
-							if (agent11.isPlayer != 0 && Vector2.Distance(agent11.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent11) && (!(this.agent.agentName == "Thief") || !agent11.statusEffects.hasTrait("HonorAmongThieves")) && (!(this.agent.agentName == "Cannibal") || relationship3.relTypeCode == relStatus.Hostile) && relationship3.relTypeCode != relStatus.Aligned && relationship3.relTypeCode != relStatus.Loyal && relationship3.relTypeCode != relStatus.Friendly)
+							if (agent11.isPlayer != 0 && Vector2.Distance(agent11.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent11) && (!(this.agent.agentName == "Thief") || !agent11.statusEffects.hasTrait("HonorAmongThieves")) && (!(this.agent.agentName == "Thief") || !agent11.statusEffects.hasTrait("HonorAmongThieves2")) && (!(this.agent.agentName == "Cannibal") || relationship3.relTypeCode == relStatus.Hostile) && relationship3.relTypeCode != relStatus.Aligned && relationship3.relTypeCode != relStatus.Loyal && relationship3.relTypeCode != relStatus.Friendly)
 							{
 								Manhole manhole = (Manhole)this.agent.hiddenInObject;
 								this.agent.statusEffects.BecomeNotHidden();

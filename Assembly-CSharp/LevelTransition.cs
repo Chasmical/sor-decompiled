@@ -97,6 +97,8 @@ public class LevelTransition : MonoBehaviour
 				}
 			}
 		}
+		this.gc.dangerListNoCollider.Clear();
+		this.gc.dangerList.Clear();
 		while (this.gc.firesList.Count > 0)
 		{
 			Fire fire = this.gc.firesList[0];
@@ -1059,7 +1061,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2CA4;
+					goto IL_2CC4;
 				}
 			}
 			try
@@ -1083,7 +1085,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2CA4:
+			IL_2CC4:
 			if (this.gc.fourPlayerMode)
 			{
 				try
@@ -1213,6 +1215,11 @@ public class LevelTransition : MonoBehaviour
 		this.gc.rnd.setupRandomness = false;
 		this.gc.rnd.randomListTable = new Dictionary<string, RandomList>();
 		this.gc.rnd.randomListTableStatic = new Dictionary<string, RandomList>();
+		if (this.gc.menuGUI.titleScreen)
+		{
+			this.gc.cameraScript.ChangeLayersBack();
+			this.gc.cameraScript.ChangeInterfaceSizes();
+		}
 		this.gc.playerAgent = null;
 		this.gc.playerAgent2 = null;
 		this.gc.playerAgent3 = null;

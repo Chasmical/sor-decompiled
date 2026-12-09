@@ -461,6 +461,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Cocaine");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Movement");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -474,6 +475,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Cocktail");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 40;
 			this.initCount = 1;
@@ -499,6 +501,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Cologne");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 100;
 			this.initCount = 1;
@@ -512,6 +515,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("CritterUpper");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Melee");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -525,6 +529,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("CyanidePill");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Stealth");
 			this.hierarchy = 0f;
 			this.itemValue = 150;
 			this.initCount = 1;
@@ -539,6 +544,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("ElectroPill");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Melee");
 			this.hierarchy = 0f;
 			this.itemValue = 60;
 			this.initCount = 1;
@@ -591,6 +597,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("RagePoison");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Stealth");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -605,6 +612,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("ResurrectionShampoo");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Defense");
 			this.hierarchy = 0f;
 			this.itemValue = 200;
 			this.initCount = 1;
@@ -633,6 +641,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Steroids");
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
+			this.Categories.Add("Melee");
 			this.hierarchy = 0f;
 			this.itemValue = 40;
 			this.initCount = 1;
@@ -704,6 +713,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("BraceletStrength");
 			this.itemType = "Wearable";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("Melee");
 			this.isArmor = true;
 			this.hierarchy = 10f;
 			this.itemValue = 70;
@@ -1185,6 +1195,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
 			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1200,6 +1211,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
 			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1213,6 +1225,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("ArmorDurabilityDoubler");
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
+			this.Categories.Add("Defense");
 			this.hierarchy = 0f;
 			this.itemValue = 100;
 			this.initCount = 1;
@@ -1238,6 +1251,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
 			this.hierarchy = 0f;
 			this.itemValue = 40;
 			this.initCount = 1;
@@ -1266,6 +1280,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
 			this.specialDamage = true;
 			this.hierarchy = 0f;
 			this.itemValue = 30;
@@ -1281,6 +1296,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1324,6 +1340,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("CubeOfLampey");
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
+			this.Categories.Add("Trade");
 			this.hierarchy = 0f;
 			this.itemValue = 150;
 			this.stackable = false;
@@ -1350,6 +1367,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("DrinkMixer");
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 100;
 			this.initCount = 1;
@@ -1401,6 +1419,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("PortableSellOMatic");
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
+			this.Categories.Add("Trade");
 			this.hierarchy = 0f;
 			this.itemValue = 100;
 			this.initCount = 1;
@@ -1439,6 +1458,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("FreeItemVoucher");
 			this.itemType = "Tool";
 			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Trade");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1452,6 +1472,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("HiringVoucher");
 			this.itemType = "Tool";
 			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Trade");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1466,6 +1487,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1492,6 +1514,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
 			this.canBeUsedOnComputer = true;
 			this.hierarchy = 0f;
 			this.itemValue = 30;
@@ -1507,6 +1530,8 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 40;
 			this.initCount = 1;
@@ -1521,6 +1546,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
 			this.hierarchy = 0f;
 			this.itemValue = 40;
 			this.initCount = 1;
@@ -1535,6 +1561,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
 			this.hierarchy = 0f;
 			this.itemValue = 30;
 			this.initCount = 1;
@@ -1549,6 +1576,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 30;
 			this.initCount = 1;
@@ -1563,6 +1591,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1628,6 +1657,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("SkeletonKey");
 			this.itemType = "Tool";
 			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Stealth");
 			this.canBeUsedOnDoor = true;
 			this.hierarchy = 0f;
 			this.itemValue = 150;
@@ -1653,6 +1683,8 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("KillProfiter");
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
+			this.Categories.Add("Melee");
+			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
 			this.itemValue = 100;
 			this.initCount = 1;
@@ -1667,6 +1699,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
 			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
 			this.itemValue = 100;
 			this.initCount = 1;
@@ -1680,6 +1713,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("KillProfiterHealth");
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
+			this.Categories.Add("Defense");
 			this.hierarchy = 0f;
 			this.itemValue = 70;
 			this.initCount = 1;
@@ -1708,6 +1742,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Stealth");
 			this.canBeUsedOnDoor = true;
 			this.hierarchy = 0f;
 			this.itemValue = 20;
@@ -1744,6 +1779,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
 			this.Categories.Add("MeleeAccessory");
+			this.Categories.Add("Melee");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1768,6 +1804,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Food");
 			this.Categories.Add("Passive");
+			this.Categories.Add("Defense");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.stackable = false;
@@ -1779,6 +1816,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Weird");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Social");
 			this.itemValue = 40;
 			this.initCount = 1;
 			this.rewardCount = 2;
@@ -1803,6 +1841,8 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Passive");
+			this.Categories.Add("Movement");
+			this.Categories.Add("Defense");
 			this.hierarchy = 0f;
 			this.itemValue = 20;
 			this.initCount = 1;
@@ -1836,6 +1876,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Stealth");
 			this.canBeUsedOnSafe = true;
 			this.hierarchy = 0f;
 			this.itemValue = 30;
@@ -1866,6 +1907,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Stealth");
 			this.canBeUsedOnSafe = true;
 			this.hierarchy = 0f;
 			this.itemValue = 200;
@@ -1922,6 +1964,8 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1963,6 +2007,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Passive");
+			this.Categories.Add("Social");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.stackable = false;
@@ -1995,6 +2040,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
 			this.hierarchy = 0f;
 			this.itemValue = 40;
 			this.initCount = 1;
@@ -2024,6 +2070,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.Categories.Add("Stealth");
 			this.canBeUsedOnWindow = true;
 			this.hierarchy = 0f;
 			this.itemValue = 30;
@@ -2063,6 +2110,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Weapons");
 			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.stackable = true;
@@ -2074,6 +2122,8 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Weapons");
 			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Stealth");
+			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.stackable = true;

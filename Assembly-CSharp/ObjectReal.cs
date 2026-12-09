@@ -1508,7 +1508,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void SetObjectSprite(string newSprite)
 	{
-		if (!this.destroyed && !this.destroying)
+		if (!this.destroyed && !this.destroying && this.spr != null)
 		{
 			this.spr.SetSprite(newSprite);
 			this.NetworkstartingObjectSprite = newSprite;

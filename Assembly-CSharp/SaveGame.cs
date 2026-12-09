@@ -939,6 +939,16 @@ public class SaveGame : MonoBehaviour
 					catch
 					{
 					}
+					try
+					{
+						saveGameData.setInitialCategories = this.gc.sessionData.setInitialCategories;
+						saveGameData.category1 = this.gc.sessionData.category1;
+						saveGameData.category2 = this.gc.sessionData.category2;
+						saveGameData.category3 = this.gc.sessionData.category3;
+					}
+					catch
+					{
+					}
 					saveGameData.drankAlcoholicBeverages = this.gc.sessionData.drankAlcoholicBeverages;
 					saveGameData.usedOnlyFists = this.gc.sessionData.usedOnlyFists;
 					saveGameData.bigQuest = this.gc.sessionData.bigQuest;
@@ -1305,6 +1315,16 @@ public class SaveGame : MonoBehaviour
 				catch
 				{
 				}
+				try
+				{
+					this.gc.sessionData.setInitialCategories = saveGameData.setInitialCategories;
+					this.gc.sessionData.category1 = saveGameData.category1;
+					this.gc.sessionData.category2 = saveGameData.category2;
+					this.gc.sessionData.category3 = saveGameData.category3;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.drankAlcoholicBeverages = saveGameData.drankAlcoholicBeverages;
 				this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
 				this.gc.sessionData.bigQuest = saveGameData.bigQuest;
@@ -1638,6 +1658,16 @@ public class SaveGame : MonoBehaviour
 					try
 					{
 						this.gc.sessionData.electionBribedMob = saveGameData.electionBribedMob;
+					}
+					catch
+					{
+					}
+					try
+					{
+						this.gc.sessionData.setInitialCategories = saveGameData.setInitialCategories;
+						this.gc.sessionData.category1 = saveGameData.category1;
+						this.gc.sessionData.category2 = saveGameData.category2;
+						this.gc.sessionData.category3 = saveGameData.category3;
 					}
 					catch
 					{

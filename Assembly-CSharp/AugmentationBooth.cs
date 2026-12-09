@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
@@ -17,10 +16,10 @@ public class AugmentationBooth : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
-		this.buttonsHaveTooltips = true;
+		base.NetworkdamageThreshold = 30;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.electronic = true;
 	}
 
 	public override void RevertAllVars()
@@ -46,7 +45,6 @@ public class AugmentationBooth : ObjectReal
 	{
 		base.Start();
 		base.MinimapDisplay();
-		this.FindAugmentations();
 	}
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
@@ -59,72 +57,30 @@ public class AugmentationBooth : ObjectReal
 		}
 	}
 
-	public void FindAugmentations()
-	{
-		this.potentialTraitList.Add("Likeable");
-		this.potentialTraitList.Add("MoreFollowers");
-		this.potentialTraitList.Add("GoodTrader");
-		this.potentialTraitList.Add("KnockbackLess");
-		this.potentialTraitList.Add("MedicalProfessional");
-		this.potentialTraitList.Add("IdentifyScience");
-		this.potentialTraitList.Add("RegenerateHealthWhenLow");
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-		{
-			foreach (Trait trait in this.gc.playerAgentList[i].statusEffects.TraitList)
-			{
-				if (this.potentialTraitList.Contains(trait.traitName))
-				{
-					this.potentialTraitList.Remove(trait.traitName);
-				}
-			}
-		}
-		if (this.potentialTraitList.Count > 0)
-		{
-			string text = this.potentialTraitList[global::UnityEngine.Random.Range(0, this.potentialTraitList.Count)];
-			this.finalTraitList.Add(text);
-			this.potentialTraitList.Remove(text);
-		}
-		if (this.potentialTraitList.Count > 0)
-		{
-			string text2 = this.potentialTraitList[global::UnityEngine.Random.Range(0, this.potentialTraitList.Count)];
-			this.finalTraitList.Add(text2);
-			this.potentialTraitList.Remove(text2);
-		}
-		if (this.potentialTraitList.Count > 0)
-		{
-			string text3 = this.potentialTraitList[global::UnityEngine.Random.Range(0, this.potentialTraitList.Count)];
-			this.finalTraitList.Add(text3);
-			this.potentialTraitList.Remove(text3);
-		}
-		if (this.finalTraitList.Count == 0)
-		{
-			base.Networkfunctional = false;
-		}
-	}
-
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
 		if (!base.isBroken())
 		{
-			if (this.interactingAgent.inventory.HasItem("AugmentationCanister"))
-			{
-				base.ShowObjectButtons();
-			}
-			else
-			{
-				this.interactingAgent.SayDialogue("AugmentationBoothNoCanister");
-				base.StopInteraction();
-			}
+			base.ShowObjectButtons();
 		}
 	}
 
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		foreach (string text in this.finalTraitList)
+		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add(text);
+			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				this.buttons.Add("HackExplode");
+			}
+		}
+		else
+		{
+			this.buttons.Add("UpgradeTrait");
+			this.buttons.Add("RemoveTrait");
+			this.buttons.Add("ChangeTraitRandom");
 		}
 	}
 
@@ -163,29 +119,55 @@ public class AugmentationBooth : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "Done")
+		if (buttonText != null)
 		{
-			base.StopInteraction();
-		}
-		else
-		{
-			if (this.interactingAgent.inventory.HasItem("AugmentationCanister"))
+			if (buttonText == "UpgradeTrait")
 			{
-				this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("AugmentationCanister"), 1);
-				this.interactingAgent.statusEffects.AddTrait(buttonText);
-				this.interactingAgent.SayDialogue("AugmentationBoothSuccess");
-				this.finalTraitList.Remove(buttonText);
-				if (this.finalTraitList.Count == 0)
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsUpgradeTrait();
+				if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
 				{
-					base.Networkfunctional = false;
+					this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("UpgradeTrait", null);
 				}
+				else
+				{
+					this.interactingAgent.SayDialogue("CantUpgradeTrait");
+					base.StopInteraction();
+				}
+				return;
 			}
-			else
+			if (buttonText == "RemoveTrait")
 			{
-				this.interactingAgent.SayDialogue("AugmentationBoothNoCanister");
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsRemoveTrait();
+				if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
+				{
+					this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("RemoveTrait", null);
+				}
+				else
+				{
+					this.interactingAgent.SayDialogue("CantRemoveTrait");
+					base.StopInteraction();
+				}
+				return;
 			}
-			base.StopInteraction();
+			if (buttonText == "ChangeTraitRandom")
+			{
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsChangeTraitRandom();
+				if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
+				{
+					this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("ChangeTraitRandom", null);
+				}
+				else
+				{
+					this.interactingAgent.SayDialogue("CantChangeTraitRandom");
+					base.StopInteraction();
+				}
+				return;
+			}
 		}
+		base.StopInteraction();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

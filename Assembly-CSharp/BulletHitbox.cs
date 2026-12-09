@@ -1075,14 +1075,7 @@ public class BulletHitbox : MonoBehaviour
 								}
 								if (!this.myBullet.fakeDestroyed)
 								{
-									if (this.gc.audioHandler.newCraig)
-									{
-										this.gc.audioHandler.Play(agent3, "WaterPistolHitAgent");
-									}
-									else
-									{
-										this.gc.audioHandler.Play(agent3, "TranquilizerHitAgent");
-									}
+									this.gc.audioHandler.Play(agent3, "WaterPistolHitAgent");
 								}
 							}
 							else if (this.myBullet.bulletType == bulletStatus.LeafBlower)
@@ -1121,17 +1114,21 @@ public class BulletHitbox : MonoBehaviour
 							{
 								if (!this.myBullet.doingFakeHit && !fromClient)
 								{
-									if (agent3.statusEffects.hasTrait("MeleeHoldDeflectsBullets") && agent3.movement.HasLOSPositionNormal(this.myBullet.tr.position))
+									if (agent3.statusEffects.hasTrait("MeleeHoldDeflectsBullets") && agent3.inventory.equippedWeapon != agent3.inventory.fist && agent3.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee)
 									{
-										flag11 = true;
-										this.gc.spawnerMain.SpawnParticleEffect("BulletHit", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
-										if (agent3.inventory.equippedWeapon.hitSoundType == "Cut")
+										agent3.inventory.DepleteMelee(5);
+										if (agent3.movement.HasLOSPositionNormal(this.myBullet.tr.position))
 										{
-											this.gc.audioHandler.Play(agent3, "MeleeHitMeleeBlade");
-										}
-										else
-										{
-											this.gc.audioHandler.Play(agent3, "MeleeHitMelee");
+											flag11 = true;
+											this.gc.spawnerMain.SpawnParticleEffect("BulletHit", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
+											if (agent3.inventory.equippedWeapon.hitSoundType == "Cut")
+											{
+												this.gc.audioHandler.Play(agent3, "MeleeHitMeleeBlade");
+											}
+											else
+											{
+												this.gc.audioHandler.Play(agent3, "MeleeHitMelee");
+											}
 										}
 									}
 									if (!flag11)

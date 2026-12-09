@@ -241,6 +241,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.agent.objectNetID, "SecurityBeamSpawnParticles");
 			}
+			if (!removingFirst)
+			{
+				this.agent.StartCoroutine(this.agent.WaitToStartAmbientAudio());
+			}
 			for (int i = 0; i < this.numBeams; i++)
 			{
 				GameObject gameObject = null;
@@ -292,6 +296,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 	{
 		if (this.particles.Count > 0)
 		{
+			this.gc.audioHandler.StopSoundsOnDeath(this.agent);
 			if (this.gc.serverPlayer && !spawningDirectlyAfter)
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.agent.objectNetID, "SecurityBeamRemoveParticles");
@@ -593,7 +598,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if (myAgent.copBotAccosting != this.agent.agentID || this.agent.doingMugging == -1)
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "HighVolume");
-			if (!this.gc.cinematic && this.gc.audioHandler.newCraig)
+			if (!this.gc.cinematic)
 			{
 				this.gc.audioHandler.Play(myAgent, "CopBotDetect");
 			}

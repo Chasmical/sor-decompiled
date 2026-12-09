@@ -1157,27 +1157,13 @@ public class Gun : MonoBehaviour
 				{
 					num2 *= this.gc.SFXVolume / 100f;
 				}
-				if (this.gc.audioHandler.newCraig)
+				if (this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunEnd"))
 				{
-					if (this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunEnd"))
-					{
-						this.gc.audioHandler.Stop(this.agent, "ResearchGunEnd");
-					}
-					if (!this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunFire") && !this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunLoop"))
-					{
-						this.gc.audioHandler.Play(this.agent, "ResearchGunFire");
-					}
+					this.gc.audioHandler.Stop(this.agent, "ResearchGunEnd");
 				}
-				else
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunFire") && !this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunLoop"))
 				{
-					if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
-					{
-						this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
-					}
-					if (!this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerLoop"))
-					{
-						this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
-					}
+					this.gc.audioHandler.Play(this.agent, "ResearchGunFire");
 				}
 				this.agent.StartCoroutine(this.agent.StartedFire(bullet7));
 				this.gc.alienFX.FireGun(this.agent);

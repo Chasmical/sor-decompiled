@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using Google2u;
+using Light2D;
 using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -161,6 +162,8 @@ public class GameController : MonoBehaviour
 	public XboxFunctions xboxFunctionsPrefab;
 
 	public PS4Functions ps4FunctionsPrefab;
+
+	public Movie moviePrefab;
 
 	public Font munroFont;
 
@@ -696,6 +699,8 @@ public class GameController : MonoBehaviour
 
 	public bool justEndedLockdown;
 
+	public string xID;
+
 	public GameObject edgeColliders;
 
 	public bool stopThreeDSounds;
@@ -707,6 +712,8 @@ public class GameController : MonoBehaviour
 	public bool mustDoSceneChange;
 
 	public bool didWaitForRealStart;
+
+	public bool didSetD;
 
 	public bool spawnedDummyAndBackupAgents;
 
@@ -1019,10 +1026,9 @@ public class GameController : MonoBehaviour
 		this.alienFX = this.scriptObject.GetComponent<AlienFX>();
 		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
 		this.analyticsFunctions = this.scriptObject.GetComponent<AnalyticsFunctions>();
-		this.movie = GameObject.Find("Movie").GetComponent<Movie>();
-		if (this.consoleVersion || !this.demoMode)
+		if (this.demoMode)
 		{
-			GameObject.Find("MovieCamera").gameObject.SetActive(false);
+			this.movie = global::UnityEngine.Object.Instantiate<Movie>(this.moviePrefab).GetComponent<Movie>();
 		}
 		this.levelFeelingsScript = this.scriptObject.GetComponent<LevelFeelings>();
 		this.twitchFunctions = this.scriptObject.GetComponent<TwitchFunctions>();
@@ -1291,7 +1297,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_147B;
+								goto IL_145C;
 							}
 						}
 						try
@@ -1306,7 +1312,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_147B:;
+						IL_145C:;
 					}
 					catch
 					{
@@ -1348,6 +1354,9 @@ public class GameController : MonoBehaviour
 			this.saveGame.IsValid(true, false);
 			this.saveGame.IsValid(true, true);
 		}
+		this.loadLevel.StopAllCoroutines();
+		this.mainGUI.doingInitialCharacterSelect = false;
+		this.mainGUI.justClosedCharacterSelect = false;
 		this.mainGUI.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
 		this.chatLog.ResetChatlog();
 		this.playerControl.analogNewsUpdating1 = false;
@@ -1355,8 +1364,29 @@ public class GameController : MonoBehaviour
 		this.playerControl.analogNewsUpdating3 = false;
 		this.playerControl.analogNewsUpdating4 = false;
 		this.mainGUI.toolbar.SetActive(true);
-		this.mainGUI2.toolbar.SetActive(true);
+		if (this.mainGUI2.toolbar != null)
+		{
+			this.mainGUI2.toolbar.SetActive(true);
+		}
+		this.minimap.playerMarker2.gameObject.SetActive(false);
+		this.minimap.playerMarker3.gameObject.SetActive(false);
+		this.minimap.playerMarker4.gameObject.SetActive(false);
+		this.minimapBig.playerMarker2.gameObject.SetActive(false);
+		this.minimapBig.playerMarker3.gameObject.SetActive(false);
+		this.minimapBig.playerMarker4.gameObject.SetActive(false);
+		this.splitScreen = false;
+		this.cameraScript.originalHealthBarPos1 = Vector3.zero;
 		this.cameraScript.originalBuffDisplayPos1 = Vector3.zero;
+		this.cameraScript.gameObject.SetActive(true);
+		this.cameraScriptS1.gameObject.SetActive(false);
+		this.cameraScriptS2.gameObject.SetActive(false);
+		this.cameraScriptS3.gameObject.SetActive(false);
+		this.cameraScriptS4.gameObject.SetActive(false);
+		this.cameraScript.dividerImage.enabled = false;
+		this.cameraScript.dividerImage2.enabled = false;
+		this.cameraScript.player4Blocker.enabled = false;
+		this.cameraScript.GetComponent<LightingSystem>().enabled = false;
+		this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 		try
 		{
 			this.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 1f;
@@ -1427,6 +1457,9 @@ public class GameController : MonoBehaviour
 		this.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = false;
 		base.StartCoroutine(this.WaitForRealStart());
 		this.RealStart();
+		this.menuGUI.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
+		this.menuGUI.transform.Find("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
+		this.menuGUI.StopAllCoroutines();
 	}
 
 	private IEnumerator Awake2()
@@ -2222,6 +2255,8 @@ public class GameController : MonoBehaviour
 				this.basicPatrolPoint.GetInfo();
 			}
 			this.minimap.SetMinimapPosition();
+			this.minimap.SetupPlayerMarkers();
+			this.minimapBig.SetupPlayerMarkers();
 		}
 		else
 		{
@@ -2440,6 +2475,14 @@ public class GameController : MonoBehaviour
 				this.playerAgent3.mainGUI.statsScreenScript.SetFourPlayerVals();
 				this.playerAgent4.mainGUI.statsScreenScript.SetFourPlayerVals();
 			}
+			else
+			{
+				this.playerAgent.mainGUI.statsScreenScript.SetNormalVals();
+				if (this.coopMode)
+				{
+					this.playerAgent2.mainGUI.statsScreenScript.SetNormalVals();
+				}
+			}
 			this.mainGUI.questSheetScript.StartRealB();
 			this.stats.RealStart();
 			for (int i = 0; i < this.mainGUI.invInterface.Slots.Count; i++)
@@ -2469,6 +2512,8 @@ public class GameController : MonoBehaviour
 				}
 			}
 			this.minimap.SetMinimapPosition();
+			this.minimap.SetupPlayerMarkers();
+			this.minimapBig.SetupPlayerMarkers();
 		}
 		if (!this.agentPools || !this.spawnedDummyAndBackupAgents)
 		{
@@ -4015,6 +4060,23 @@ public class GameController : MonoBehaviour
 			{
 				Cursor.lockState = CursorLockMode.None;
 			}
+		}
+	}
+
+	private void SetD()
+	{
+		if (!this.consoleVersion)
+		{
+			this.didSetD = true;
+			Debug.Log("DidSetD");
+		}
+	}
+
+	public void SetDTest()
+	{
+		if (!this.consoleVersion)
+		{
+			this.networkManagerExtra.SetDRunningTest();
 		}
 	}
 

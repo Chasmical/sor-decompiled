@@ -135,7 +135,7 @@ public class Turntables : ObjectReal
 		{
 			return null;
 		}
-		if (agent.movement.HasLOSAgent360(this.interactingAgent))
+		if (agent.movement.HasLOSAgent360(this.interactingAgent) && !agent.dead && !agent.zombified)
 		{
 			return agent;
 		}
@@ -275,13 +275,10 @@ public class Turntables : ObjectReal
 		}
 		else
 		{
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Play(this, "SpinRecord");
-			}
 			this.agentsSpun.Add(this.interactingAgent);
 			if (this.gc.percentChance(this.FindSpinRecordsPercentage(true)))
 			{
+				this.gc.audioHandler.Play(this, "SpinRecordSuccess");
 				bool flag = false;
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
@@ -306,6 +303,7 @@ public class Turntables : ObjectReal
 			}
 			else
 			{
+				this.gc.audioHandler.Play(this, "SpinRecordFail");
 				if (this.gc.percentChance(50))
 				{
 					this.PlayBadMusic();

@@ -3492,6 +3492,7 @@ public class Quests : MonoBehaviour
 							if (this.gc.playerAgentList[num5].inventory.HasItem(quest.questTargetName1))
 							{
 								flag4 = false;
+								quest.triggerPoint = 0;
 							}
 						}
 						if (flag4 && this.gc.multiplayerMode && quest.lostItemBuffer < 3f)
@@ -3502,10 +3503,13 @@ public class Quests : MonoBehaviour
 							{
 								flag4 = true;
 							}
+							else
+							{
+								quest.triggerPoint = 0;
+							}
 						}
 						if (flag4)
 						{
-							Debug.LogError("FAIL 1");
 							this.SetQuestProgress(quest, "Failed", "FailLostItem");
 							this.StartFailedCoroutine(quest);
 						}
@@ -4692,7 +4696,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_357A:
+			IL_3583:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -4725,7 +4729,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_357A;
+			goto IL_3583;
 		}
 	}
 
@@ -7448,6 +7452,14 @@ public class Quests : MonoBehaviour
 									num = 2;
 								}
 							}
+							else if (myAgent.statusEffects.hasTrait("NoArrestXPLoss"))
+							{
+								num = 0;
+							}
+							else if (myAgent.statusEffects.hasTrait("LessArrestXPLoss"))
+							{
+								num = 0;
+							}
 							else
 							{
 								num = -1;
@@ -7457,6 +7469,14 @@ public class Quests : MonoBehaviour
 						{
 							num = 1;
 						}
+					}
+					else if (myAgent.statusEffects.hasTrait("NoArrestXPLoss"))
+					{
+						num = 0;
+					}
+					else if (myAgent.statusEffects.hasTrait("LessArrestXPLoss"))
+					{
+						num = -1;
 					}
 					else
 					{

@@ -209,10 +209,7 @@ public class SatelliteDish : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Play(this, "SatelliteAdjust");
-			}
+			this.gc.audioHandler.Play(this, "SatelliteAdjust");
 			this.NetworkadjustedSatellite = true;
 			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
@@ -265,10 +262,7 @@ public class SatelliteDish : ObjectReal
 				}
 			}
 			this.Networkbroadcasted = true;
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Play(this, "SatelliteBroadcast");
-			}
+			this.gc.audioHandler.Play(this, "SatelliteBroadcast");
 		}
 		else
 		{
@@ -316,6 +310,7 @@ public class SatelliteDish : ObjectReal
 				}
 			}
 			this.NetworkbroadcastedHappy = true;
+			this.gc.audioHandler.Play(this, "SatelliteBroadcast");
 		}
 		else
 		{

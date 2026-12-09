@@ -1508,7 +1508,7 @@ public class Relationships : MonoBehaviour
 				return;
 			}
 		}
-		if (this.agent.agentName == "Bartender" && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "Bartender" && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
@@ -1643,15 +1643,15 @@ public class Relationships : MonoBehaviour
 			this.SetRelInitial(otherAgent, "Aligned");
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
-		if ((this.agent.agentName == "Shopkeeper" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
+		if ((this.agent.agentName == "Shopkeeper" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.agentName == "OfficeDrone" && this.agent.ownerID != 0 && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "OfficeDrone" && this.agent.ownerID != 0 && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.agentName == "Clerk" && this.agent.ownerID != otherAgent.ownerID && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && this.agent.startingChunkRealDescription != "DeportationCenter" && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "Clerk" && this.agent.ownerID != otherAgent.ownerID && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && this.agent.startingChunkRealDescription != "DeportationCenter" && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
@@ -1859,7 +1859,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			if (otherAgent.agentName == "Cannibal" && !this.gc.challenges.Contains("CannibalsDontAttack") && !this.agent.statusEffects.hasTrait("CannibalsNeutral") && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
+			if (otherAgent.agentName == "Cannibal" && !this.gc.challenges.Contains("CannibalsDontAttack") && !this.agent.statusEffects.hasTrait("CannibalsNeutral") && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1867,7 +1867,7 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 		}
-		if ((this.agent.agentName == "ShapeShifter" || this.agent.agentName == "Alien" || this.agent.statusEffects.hasTrait("Naked")) && otherAgent.enforcer && !this.agent.statusEffects.hasTrait("Likeable") && !this.agent.transforming && (this.agent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+		if ((this.agent.agentName == "ShapeShifter" || this.agent.agentName == "Alien" || this.agent.statusEffects.hasTrait("Naked")) && otherAgent.enforcer && !this.agent.statusEffects.hasTrait("Likeable") && !this.agent.statusEffects.hasTrait("Likeable2") && !this.agent.transforming && (this.agent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetRelInitial(otherAgent, "Hateful");
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1934,9 +1934,9 @@ public class Relationships : MonoBehaviour
 		{
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
-		if (this.GetRel(otherAgent) == "Neutral" && (this.agent.objectMult.modProtectsProperty != 1 || this.agent.dontLeavePost) && otherAgent.statusEffects.hasTrait("Likeable") && !this.agent.inhuman)
+		if (this.GetRel(otherAgent) == "Neutral" && (this.agent.objectMult.modProtectsProperty != 1 || this.agent.dontLeavePost) && (otherAgent.statusEffects.hasTrait("Likeable") || otherAgent.statusEffects.hasTrait("Likeable2")) && !this.agent.inhuman)
 		{
-			if (otherAgent.agentName == "Bartender" && (otherAgent.objectMultExtraVars.superSpecialAbility || otherAgent.statusEffects.hasTrait("Charismatic2")))
+			if ((otherAgent.agentName == "Bartender" && otherAgent.objectMultExtraVars.superSpecialAbility) || otherAgent.statusEffects.hasTrait("Likeable2"))
 			{
 				this.SetRelInitial(otherAgent, "Loyal");
 			}
@@ -1968,10 +1968,15 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 		}
-		if (this.agent.statusEffects.hasTrait("RandomPeopleAligned") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned)
+		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned)
 		{
 			otherAgent.choseRandomAligned = true;
-			if (this.gc.percentChance(10) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.agentName != "ButlerBot" && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			int num = 10;
+			if (this.agent.statusEffects.hasTrait("RandomPeopleAligned2"))
+			{
+				num = 20;
+			}
+			if (this.gc.percentChance(num) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.agentName != "ButlerBot" && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");

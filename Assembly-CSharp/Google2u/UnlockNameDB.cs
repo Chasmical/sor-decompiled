@@ -34,16 +34,16 @@ namespace Google2u
 			"D2_GangbangerB_BQ", "Assassin_BQ", "D_Assassin_BQ", "D2_Assassin_BQ", "Scientist_BQ", "D_Scientist_BQ", "D2_Scientist_BQ", "BQC_Hobo", "BQC_Shopkeeper", "BQC_Gangbanger",
 			"BQC_GangbangerB", "BQC_Zombie", "BQC_Cop", "BQC_Doctor", "BQC_Businessman", "BQC_ShapeShifter", "BQC_Hacker", "BQC_Werewolf", "BQC_Bartender", "BQC_Gorilla",
 			"BQC_Thief", "BQC_Wrestler", "BQC_Athlete", "BQC_Comedian", "BQC_Slavemaster", "BQC_Soldier", "BQC_Cannibal", "BQC_Vampire", "BQC_Assassin", "BQC_Scientist",
-			"ZombiesWelcome", "D_ZombiesWelcome", "SupercopsReplaceCops", "D_SupercopsReplaceCops", "NoGangbangers", "D_NoGangbangers", "NoGangbangersB", "D_NoGangbangersB", "MoneyRewards", "D_MoneyRewards",
-			"GorillaTown", "D_GorillaTown", "ManyWerewolf", "D_ManyWerewolf", "MeleeCombatLegal", "D_MeleeCombatLegal", "WallsEasilySmashed", "D_WallsEasilySmashed", "HighCost", "D_HighCost",
-			"AssassinsEveryLevel", "D_AssassinsEveryLevel", "DoctorsMoreImportant", "D_DoctorsMoreImportant", "RandomItemsEveryLevel", "D_RandomItemsEveryLevel", "BigKnockbackForAll", "D_BigKnockbackForAll", "NoCowards", "D_NoCowards",
-			"FiresStartRandomly", "D_FiresStartRandomly", "ThiefNoSteal", "D_ThiefNoSteal", "CannibalsDontAttack", "D_CannibalsDontAttack", "SuperSpecialCharacters", "D_SuperSpecialCharacters", "UnlockedAllMutators", "D_UnlockedAllMutators",
-			"UnlockedAllTraits", "D_UnlockedAllTraits", "UnlockedAllItems", "D_UnlockedAllItems", "KilledKillerRobot", "D_KilledKillerRobot", "FoundAlien", "D_FoundAlien", "RefrigeratorRun", "D_RefrigeratorRun",
-			"KillVampireAsWerewolf", "D_KillVampireAsWerewolf", "FallOffLevelEdge", "D_FallOffLevelEdge", "CreateCustomCharacter", "D_CreateCustomCharacter", "PutResurrectionInWater", "D_PutResurrectionInWater", "HaveFourStatusEffects", "D_HaveFourStatusEffects",
-			"EnslaveSlavemaster", "D_EnslaveSlavemaster", "WinArenaFight", "D_WinArenaFight", "KillEveryoneInLevel", "D_KillEveryoneInLevel", "AskNPCLeaveLevel", "D_AskNPCLeaveLevel", "ElectrocuteInWater", "D_ElectrocuteInWater",
-			"KillWithGravestone", "D_KillWithGravestone", "GiveCyanideCocktail", "D_GiveCyanideCocktail", "NonOverpoweredCharacters", "CompleteLevel6", "D_CompleteLevel6", "WinElection", "D_WinElection", "KillMayor",
-			"D_KillMayor", "NonViolentWin", "D_NonViolentWin", "BadEnding", "D_BadEnding", "CompleteAnyBigQuest", "D_CompleteAnyBigQuest", "NoCops_Chinese", "D_NoCops_Chinese", "D_Cannibal_BQ_Chinese",
-			"D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "dgfdggfdg", "gvrrte", "yuuu"
+			"BQC_WerewolfB", "ZombiesWelcome", "D_ZombiesWelcome", "SupercopsReplaceCops", "D_SupercopsReplaceCops", "NoGangbangers", "D_NoGangbangers", "NoGangbangersB", "D_NoGangbangersB", "MoneyRewards",
+			"D_MoneyRewards", "GorillaTown", "D_GorillaTown", "ManyWerewolf", "D_ManyWerewolf", "MeleeCombatLegal", "D_MeleeCombatLegal", "WallsEasilySmashed", "D_WallsEasilySmashed", "HighCost",
+			"D_HighCost", "AssassinsEveryLevel", "D_AssassinsEveryLevel", "DoctorsMoreImportant", "D_DoctorsMoreImportant", "RandomItemsEveryLevel", "D_RandomItemsEveryLevel", "BigKnockbackForAll", "D_BigKnockbackForAll", "NoCowards",
+			"D_NoCowards", "FiresStartRandomly", "D_FiresStartRandomly", "ThiefNoSteal", "D_ThiefNoSteal", "CannibalsDontAttack", "D_CannibalsDontAttack", "SuperSpecialCharacters", "D_SuperSpecialCharacters", "UnlockedAllMutators",
+			"D_UnlockedAllMutators", "UnlockedAllTraits", "D_UnlockedAllTraits", "UnlockedAllItems", "D_UnlockedAllItems", "KilledKillerRobot", "D_KilledKillerRobot", "FoundAlien", "D_FoundAlien", "RefrigeratorRun",
+			"D_RefrigeratorRun", "KillVampireAsWerewolf", "D_KillVampireAsWerewolf", "FallOffLevelEdge", "D_FallOffLevelEdge", "CreateCustomCharacter", "D_CreateCustomCharacter", "PutResurrectionInWater", "D_PutResurrectionInWater", "HaveFourStatusEffects",
+			"D_HaveFourStatusEffects", "EnslaveSlavemaster", "D_EnslaveSlavemaster", "WinArenaFight", "D_WinArenaFight", "KillEveryoneInLevel", "D_KillEveryoneInLevel", "AskNPCLeaveLevel", "D_AskNPCLeaveLevel", "ElectrocuteInWater",
+			"D_ElectrocuteInWater", "KillWithGravestone", "D_KillWithGravestone", "GiveCyanideCocktail", "D_GiveCyanideCocktail", "NonOverpoweredCharacters", "CompleteLevel6", "D_CompleteLevel6", "WinElection", "D_WinElection",
+			"KillMayor", "D_KillMayor", "NonViolentWin", "D_NonViolentWin", "BadEnding", "D_BadEnding", "CompleteAnyBigQuest", "D_CompleteAnyBigQuest", "NoCops_Chinese", "D_NoCops_Chinese",
+			"D_Cannibal_BQ_Chinese", "D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "dgfdggfdg", "gvrrte", "yuuu"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -376,6 +376,7 @@ namespace Google2u
 			BQC_Vampire,
 			BQC_Assassin,
 			BQC_Scientist,
+			BQC_WerewolfB,
 			ZombiesWelcome,
 			D_ZombiesWelcome,
 			SupercopsReplaceCops,

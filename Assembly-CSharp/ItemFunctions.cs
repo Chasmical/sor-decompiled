@@ -59,7 +59,7 @@ public class ItemFunctions
 			{
 				int num2 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num2);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num2);
 				}
@@ -89,7 +89,7 @@ public class ItemFunctions
 			{
 				int num3 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num3);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num3);
 				}
@@ -116,7 +116,7 @@ public class ItemFunctions
 			{
 				int num4 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num4);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num4);
 				}
@@ -353,7 +353,7 @@ public class ItemFunctions
 			{
 				int num8 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num8);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num8);
 				}
@@ -399,7 +399,7 @@ public class ItemFunctions
 			{
 				int num9 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num9);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num9);
 				}
@@ -425,7 +425,7 @@ public class ItemFunctions
 			{
 				int num10 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num10);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num10);
 				}
@@ -507,7 +507,7 @@ public class ItemFunctions
 			{
 				int num11 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num11);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num11);
 				}
@@ -600,10 +600,7 @@ public class ItemFunctions
 						Agent agent8 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(objectReal.curPosition, agent, 1.28f, 2.56f, true, false), agent, "Zombie", "Necronomicon", agent);
 					}
 					this.UseItemAnim(item, agent);
-					if (this.gc.audioHandler.newCraig)
-					{
-						this.gc.audioHandler.Play(agent, "UseNecronomicon");
-					}
+					this.gc.audioHandler.Play(agent, "UseNecronomicon");
 				}
 				else
 				{
@@ -890,7 +887,14 @@ public class ItemFunctions
 				agent.Teleport(new Vector3(position.x, position.y, agent.tr.position.z), false, true);
 				agent.rb.velocity = Vector2.zero;
 				bool flag6 = true;
-				if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(agent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+				if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
+				{
+					if (this.gc.percentChance(agent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
+					{
+						flag6 = false;
+					}
+				}
+				else if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(agent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
 				{
 					flag6 = false;
 				}
@@ -955,7 +959,7 @@ public class ItemFunctions
 			{
 				int num17 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num17);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num17);
 				}
@@ -991,7 +995,11 @@ public class ItemFunctions
 		{
 			if (invItemName == "Banana")
 			{
-				if (agent.statusEffects.hasTrait("BananaLover"))
+				if (agent.statusEffects.hasTrait("BananaLover2"))
+				{
+					num *= 4f;
+				}
+				else if (agent.statusEffects.hasTrait("BananaLover"))
 				{
 					num *= 2f;
 				}
@@ -1022,7 +1030,14 @@ public class ItemFunctions
 				Agent agent2 = this.gc.agentList[i];
 				if (agent2.employer == agent)
 				{
-					agent2.statusEffects.ChangeHealth((float)(healthNum / 2));
+					if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+					{
+						agent2.statusEffects.ChangeHealth((float)healthNum);
+					}
+					else
+					{
+						agent2.statusEffects.ChangeHealth((float)(healthNum / 2));
+					}
 				}
 			}
 		}

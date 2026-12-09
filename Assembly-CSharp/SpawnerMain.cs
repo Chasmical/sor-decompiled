@@ -1146,7 +1146,10 @@ public class SpawnerMain : MonoBehaviour
 			}
 			vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -0.3f);
 		}
-		component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+		if (component.transform.childCount != 0)
+		{
+			component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+		}
 		this.gc.tileInfo.DirtyWalls(1.5f);
 		if (component.objectCollider != null)
 		{

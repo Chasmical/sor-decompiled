@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -31,6 +32,7 @@ public class Generator2 : ObjectReal
 		}
 		this.aimAtObject = true;
 		this.hasUpdate = true;
+		this.ambientAudio = "GeneratorAmbience";
 	}
 
 	public override void RevertAllVars()
@@ -62,6 +64,20 @@ public class Generator2 : ObjectReal
 		base.SpawnParticleEffect("SmokePuffs", vector);
 		this.animateSpriteID = this.spr.GetSpriteIdByName("Generator2");
 		this.animateSpriteID2 = this.spr.GetSpriteIdByName("Generator2B");
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		if (this.functional)
+		{
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -228,6 +244,7 @@ public class Generator2 : ObjectReal
 		main.duration = 0.2f;
 		component.Play();
 		base.PlayAnim("MachineGoingToExplode", this.gc.playerAgent);
+		this.gc.audioHandler.Play(this, "GeneratorHiss");
 		this.animator.speed = 1.5f;
 		base.RemoveObjectAgent();
 		base.NetworkcantMakeFollowersAttack = true;

@@ -232,14 +232,7 @@ public class AlarmButton : ObjectReal
 				}
 				else
 				{
-					if (this.gc.audioHandler.newCraig)
-					{
-						this.gc.audioHandler.Play(this, "AlarmButton");
-					}
-					else
-					{
-						this.gc.audioHandler.Play(this, "ClickButton");
-					}
+					this.gc.audioHandler.Play(this, "AlarmButton");
 					this.SpawnEnforcer(causerAgent, criminal);
 					this.NetworknumSpawns = this.numSpawns + 1;
 					if (this.numSpawns >= 8)
@@ -256,14 +249,7 @@ public class AlarmButton : ObjectReal
 				}
 				if (!this.destroyed || this.destroying)
 				{
-					if (this.gc.audioHandler.newCraig)
-					{
-						this.gc.audioHandler.Play(this, "AlarmButton");
-					}
-					else
-					{
-						this.gc.audioHandler.Play(this, "ClickButton");
-					}
+					this.gc.audioHandler.Play(this, "AlarmButton");
 				}
 				if (this.functional)
 				{
@@ -386,6 +372,10 @@ public class AlarmButton : ObjectReal
 					}
 				}
 			}
+			if (!this.gc.lockdown)
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
+			}
 			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze" && this.gc.levelFeeling != "Riot")
 			{
 				for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
@@ -393,10 +383,6 @@ public class AlarmButton : ObjectReal
 					LockdownWall lockdownWall = this.gc.lockdownWallList[j];
 					lockdownWall.SetWallUpAnim();
 				}
-			}
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
 			}
 			if (this.gc.serverPlayer)
 			{
@@ -496,6 +482,10 @@ public class AlarmButton : ObjectReal
 					}
 				}
 			}
+			if (this.gc.lockdown)
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallDown");
+			}
 			for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
 			{
 				LockdownWall lockdownWall = this.gc.lockdownWallList[j];
@@ -503,10 +493,6 @@ public class AlarmButton : ObjectReal
 				{
 					lockdownWall.SetWallDownAnim();
 				}
-			}
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallDown");
 			}
 			for (int k = 0; k < this.gc.objectRealListWithDestroyed.Count; k++)
 			{
@@ -566,6 +552,7 @@ public class AlarmButton : ObjectReal
 	{
 		if (this.gc.serverPlayer && !this.hackExploding)
 		{
+			this.gc.audioHandler.Play(this, "AlarmButton");
 			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
 			this.DoLockdown();
 		}

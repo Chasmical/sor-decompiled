@@ -32,6 +32,7 @@ public class Generator : ObjectReal
 		}
 		this.aimAtObject = true;
 		this.hasUpdate = true;
+		this.ambientAudio = "GeneratorAmbience";
 	}
 
 	public override void RevertAllVars()
@@ -61,6 +62,20 @@ public class Generator : ObjectReal
 		base.Start();
 		this.animateSpriteID = this.spr.GetSpriteIdByName("Generator");
 		this.animateSpriteID2 = this.spr.GetSpriteIdByName("GeneratorB");
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		if (this.functional)
+		{
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -225,6 +240,7 @@ public class Generator : ObjectReal
 		Vector3 particlePosition = new Vector3(this.tr.position.x, this.tr.position.y + 0.36f, this.tr.position.z);
 		base.SpawnParticleEffect("Smoke", particlePosition);
 		base.PlayAnim("MachineGoingToExplode", this.gc.playerAgent);
+		this.gc.audioHandler.Play(this, "GeneratorHiss");
 		base.RemoveObjectAgent();
 		base.NetworkcantMakeFollowersAttack = true;
 		yield return new WaitForSeconds(3f);

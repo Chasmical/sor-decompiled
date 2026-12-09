@@ -256,7 +256,14 @@ public class Safe : ObjectReal
 				else
 				{
 					bool flag = true;
-					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
+					{
+						if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
+						{
+							flag = false;
+						}
+					}
+					else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
 					{
 						flag = false;
 					}

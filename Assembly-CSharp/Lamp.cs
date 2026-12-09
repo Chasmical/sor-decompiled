@@ -17,6 +17,7 @@ public class Lamp : ObjectReal
 		this.electronic = true;
 		this.specialDestroySoundAddition = "LampDestroy";
 		this.breakForAthleteQuest = true;
+		this.ambientAudio = "LampPostAmbience";
 	}
 
 	public override void RevertAllVars()
@@ -54,6 +55,7 @@ public class Lamp : ObjectReal
 			{
 				LightTemp lightTemp = this.gc.spawnerMain.SpawnLightTemp(base.transform.position, this, "Lamp");
 				lightTemp.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, lightTemp.transform.position.z);
+				base.StartCoroutine(base.WaitToStartAmbientAudio());
 			}
 		}
 	}

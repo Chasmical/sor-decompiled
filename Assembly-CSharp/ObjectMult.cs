@@ -7481,9 +7481,30 @@ public class ObjectMult : NetworkBehaviour
 			agent.clientQuitting = true;
 			if (isBanned)
 			{
+				for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
+				{
+					if (this.gc.networkManagerExtra.agentListSolid[j] == agent)
+					{
+						try
+						{
+							if (!this.gc.sessionDataBig.banList.Contains(this.gc.networkManagerExtra.networkConnectionList[j].address))
+							{
+								this.gc.sessionDataBig.banList.Add(this.gc.networkManagerExtra.networkConnectionList[j].address);
+							}
+							break;
+						}
+						catch
+						{
+						}
+					}
+				}
 				if (!this.gc.sessionDataBig.banList.Contains(agent.playerUniqueID))
 				{
 					this.gc.sessionDataBig.banList.Add(agent.playerUniqueID);
+				}
+				if (!this.gc.sessionDataBig.banList2.Contains(agent.steamID))
+				{
+					this.gc.sessionDataBig.banList2.Add(agent.steamID);
 				}
 				agent.clientBeingBanned = true;
 			}
@@ -7491,11 +7512,11 @@ public class ObjectMult : NetworkBehaviour
 			{
 				agent.clientBeingKicked = true;
 			}
-			for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
+			for (int k = 0; k < this.gc.networkManagerExtra.agentListSolid.Count; k++)
 			{
-				if (this.gc.networkManagerExtra.agentListSolid[j] == agent)
+				if (this.gc.networkManagerExtra.agentListSolid[k] == agent)
 				{
-					this.gc.networkManagerExtra.DisconnectReal(j);
+					this.gc.networkManagerExtra.DisconnectReal(k);
 					break;
 				}
 			}
@@ -7522,6 +7543,10 @@ public class ObjectMult : NetworkBehaviour
 				if (!this.gc.sessionDataBig.banList.Contains(agent.playerUniqueID))
 				{
 					this.gc.sessionDataBig.banList.Add(agent.playerUniqueID);
+				}
+				if (!this.gc.sessionDataBig.banList2.Contains(agent.steamID))
+				{
+					this.gc.sessionDataBig.banList2.Add(agent.steamID);
 				}
 				agent.clientBeingBanned = true;
 			}

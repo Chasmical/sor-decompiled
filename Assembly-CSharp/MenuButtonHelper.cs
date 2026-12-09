@@ -70,6 +70,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public InvItem scrollingButtonItem;
 
+	public Trait scrollingButtonTrait;
+
 	public string scrollingButtonAgentName;
 
 	public string scrollingButtonLevelFeeling;

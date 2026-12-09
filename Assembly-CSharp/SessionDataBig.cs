@@ -407,6 +407,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<string> banList;
 
+	public List<ulong> banList2;
+
 	private void Awake()
 	{
 		if (SessionDataBig.sessionDataBig != this && SessionDataBig.sessionDataBig != null)

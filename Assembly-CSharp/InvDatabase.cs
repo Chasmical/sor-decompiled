@@ -1702,7 +1702,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void PlayPickupSound(PlayfieldObject myObject, InvItem myItem)
 	{
-		if (this.gc.audioHandler.newCraig && myItem.invItemName == "Money")
+		if (myItem.invItemName == "Money" && this.gc.audioHandler.newCraig)
 		{
 			this.gc.audioHandler.Play(myObject, "TakeMoney");
 		}
@@ -2873,7 +2873,11 @@ public class InvDatabase : MonoBehaviour
 		if (invItem.invItemName != "Fist" && invItem.invItemName != "ChloroformHankie" && invItem.invItemName != "StealingGlove" && invItem.invItemName != "Handcuffs" && !this.agent.melee.depletedDuringThisAttack && invItem.itemType == "WeaponMelee" && invItem.invItemCount != 0)
 		{
 			float num = (float)amount;
-			if (this.agent.statusEffects.hasTrait("MeleeLastLonger"))
+			if (this.agent.statusEffects.hasTrait("MeleeLastLonger2"))
+			{
+				num *= 0.3f;
+			}
+			else if (this.agent.statusEffects.hasTrait("MeleeLastLonger"))
 			{
 				num *= 0.6f;
 			}

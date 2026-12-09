@@ -1143,9 +1143,16 @@ public class PlayfieldObject : NetworkBehaviour
 					num *= 2f;
 				}
 			}
-			if (agent2.inventory.equippedWeapon.invItemName == "Fist" && agent2.statusEffects.hasTrait("StrongFists"))
+			if (agent2.inventory.equippedWeapon.invItemName == "Fist")
 			{
-				num *= 1.4f;
+				if (agent2.statusEffects.hasTrait("StrongFists2"))
+				{
+					num *= 1.8f;
+				}
+				else if (agent2.statusEffects.hasTrait("StrongFists"))
+				{
+					num *= 1.4f;
+				}
 			}
 			if (!flag8 && flag6)
 			{
@@ -1224,7 +1231,11 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					num /= 1.2f;
 				}
-				if (agent.statusEffects.hasTrait("ResistBulletsTrait"))
+				if (agent.statusEffects.hasTrait("ResistBulletsTrait2"))
+				{
+					num /= 2f;
+				}
+				else if (agent.statusEffects.hasTrait("ResistBulletsTrait"))
 				{
 					num /= 1.5f;
 				}
@@ -1362,21 +1373,40 @@ public class PlayfieldObject : NetworkBehaviour
 						num *= 2f;
 						agent.critted = true;
 					}
-					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies"))
+					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies2"))
 					{
-						int num9 = this.DetermineLuck(8, "ChanceToSlowEnemies", true);
+						int num9 = agent2.DetermineLuck(20, "ChanceToSlowEnemies", true);
 						if (this.gc.percentChance(num9))
 						{
 							agent.statusEffects.AddStatusEffect("Slow");
 						}
 					}
+					else if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies"))
+					{
+						int num10 = agent2.DetermineLuck(8, "ChanceToSlowEnemies", true);
+						if (this.gc.percentChance(num10))
+						{
+							agent.statusEffects.AddStatusEffect("Slow");
+						}
+					}
 				}
-				if (agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage"))
+				if (agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage2"))
 				{
 					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
 						Agent agent4 = this.gc.agentList[j];
 						if (agent4.hasEmployer && agent4.employer == agent2)
+						{
+							num *= 1.4f;
+						}
+					}
+				}
+				else if (agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage"))
+				{
+					for (int k = 0; k < this.gc.agentList.Count; k++)
+					{
+						Agent agent5 = this.gc.agentList[k];
+						if (agent5.hasEmployer && agent5.employer == agent2)
 						{
 							num *= 1.2f;
 						}
@@ -1415,12 +1445,23 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.inventory.DepleteArmor("Head", (int)(num * 2f));
 				}
 			}
-			if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer"))
+			if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer2"))
 			{
-				for (int k = 0; k < this.gc.agentList.Count; k++)
+				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
-					Agent agent5 = this.gc.agentList[k];
-					if (agent5.hasEmployer && agent5.employer == agent)
+					Agent agent6 = this.gc.agentList[l];
+					if (agent6.hasEmployer && agent6.employer == agent)
+					{
+						num /= 1.4f;
+					}
+				}
+			}
+			else if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer"))
+			{
+				for (int m = 0; m < this.gc.agentList.Count; m++)
+				{
+					Agent agent7 = this.gc.agentList[m];
+					if (agent7.hasEmployer && agent7.employer == agent)
 					{
 						num /= 1.2f;
 					}
@@ -1435,14 +1476,14 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num = 200f;
 		}
-		int num10 = Mathf.Clamp((int)num, 1, 1000);
+		int num11 = Mathf.Clamp((int)num, 1, 1000);
 		if (damagerObject.isItem && text == "Throw" && num == 0f)
 		{
-			num10 = 0;
+			num11 = 0;
 		}
 		if (flag2 && flag && !testOnly)
 		{
-			if ((float)num10 < agent.health)
+			if ((float)num11 < agent.health)
 			{
 				bool flag10 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
@@ -1461,33 +1502,33 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion)
 					{
-						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num10, 5, 200));
+						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num11, 5, 200));
 					}
 					if (flag10)
 					{
 						List<Agent> agentList2 = this.gc.agentList;
-						for (int l = 0; l < agentList2.Count; l++)
+						for (int n = 0; n < agentList2.Count; n++)
 						{
-							Agent agent6 = agentList2[l];
-							if ((agent6.brain.active || agent6.isPlayer > 0) && agent.agentID != agent6.agentID && !agent6.dead && !agent6.ghost && agent.prisoner == agent6.prisoner && Vector2.Distance(agent.curPosition, agent6.curPosition) < agent6.LOSRange / agent.hardToSeeFromDistance)
+							Agent agent8 = agentList2[n];
+							if ((agent8.brain.active || agent8.isPlayer > 0) && agent.agentID != agent8.agentID && !agent8.dead && !agent8.ghost && agent.prisoner == agent8.prisoner && Vector2.Distance(agent.curPosition, agent8.curPosition) < agent8.LOSRange / agent.hardToSeeFromDistance)
 							{
-								relStatus relCode3 = agent.relationships.GetRelCode(agent6);
+								relStatus relCode3 = agent.relationships.GetRelCode(agent8);
 								if (relCode3 != relStatus.Aligned)
 								{
 									if (relCode3 != relStatus.Loyal)
 									{
-										goto IL_1B60;
+										goto IL_1CF0;
 									}
 								}
 								try
 								{
-									agent6.relationships.AlignmentCheck(agent);
+									agent8.relationships.AlignmentCheck(agent);
 								}
 								catch
 								{
 								}
 							}
-							IL_1B60:;
+							IL_1CF0:;
 						}
 					}
 				}
@@ -1526,7 +1567,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			agent.damagedAmount = num10;
+			agent.damagedAmount = num11;
 			if (agent.agentName == "Slave")
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
@@ -1543,7 +1584,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (!testOnly)
 				{
 					objectReal.lastHitByAgent = agent2;
-					objectReal.damagedAmount = num10;
+					objectReal.damagedAmount = num11;
 					if (objectReal.useForQuest != null || objectReal.destroyForQuest != null)
 					{
 						this.gc.OwnCheck(agent2, objectReal.gameObject, "Normal", 0);
@@ -1551,20 +1592,20 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (!agent2.objectAgent && agent2.agentSpriteTransform.localScale.x > 1f)
 				{
-					num10 = 99;
+					num11 = 99;
 				}
 			}
 			else if (!testOnly)
 			{
 				objectReal.lastHitByAgent = null;
-				objectReal.damagedAmount = num10;
+				objectReal.damagedAmount = num11;
 			}
 		}
 		if (!flag5 || flag3 || fromClient)
 		{
-			return num10;
+			return num11;
 		}
-		this.tickEndDamage += num10;
+		this.tickEndDamage += num11;
 		this.tickEndObject = damagerObject;
 		this.tickEndRotation = damagerObject.tr.rotation;
 		if (fromClient)
@@ -3146,7 +3187,15 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num = 0f;
 			}
-			if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
+			if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves2") && this.playfieldObjectAgent.agentName == "Thief")
+			{
+				num *= 0.3f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+			{
+				num *= 0.3f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
 			{
 				num *= 0.65f;
 			}
@@ -3170,11 +3219,6 @@ public class PlayfieldObject : NetworkBehaviour
 				num *= 2.5f;
 			}
 			flag2 = true;
-			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
-			{
-				num = 1f;
-				flag2 = false;
-			}
 			break;
 		case "ArtOfTheDealSale":
 			num *= 2f;
@@ -3182,7 +3226,15 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num = 0f;
 			}
-			if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
+			if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves2") && this.playfieldObjectAgent.agentName == "Thief")
+			{
+				num *= 0.3f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+			{
+				num *= 0.3f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
 			{
 				num *= 0.65f;
 			}
@@ -3206,11 +3258,6 @@ public class PlayfieldObject : NetworkBehaviour
 				num *= 2.5f;
 			}
 			flag2 = true;
-			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
-			{
-				num = 1f;
-				flag2 = false;
-			}
 			break;
 		case "LoadoutMachine":
 			if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
@@ -3539,6 +3586,20 @@ public class PlayfieldObject : NetworkBehaviour
 				num5 = 4f;
 				num6 = 4f;
 				break;
+			case "ChanceAttacksDoZeroDamage":
+				num2 = 15f;
+				num3 = 4f;
+				num4 = 10f;
+				num5 = 4f;
+				num6 = 4f;
+				break;
+			case "AttacksDamageAttacker":
+				num2 = 30f;
+				num3 = 10f;
+				num4 = 20f;
+				num5 = 10f;
+				num6 = 10f;
+				break;
 			case "GunAim":
 				num2 = 25f;
 				num3 = 25f;
@@ -3621,6 +3682,13 @@ public class PlayfieldObject : NetworkBehaviour
 				num3 = 15f;
 				num4 = 20f;
 				num5 = 10f;
+				num6 = 10f;
+				break;
+			case "FreeShopItem2":
+				num2 = 25f;
+				num3 = 30f;
+				num4 = 25f;
+				num5 = 20f;
 				num6 = 10f;
 				break;
 			case "ThiefToolsMayNotSubtract":
@@ -4074,7 +4142,14 @@ public class PlayfieldObject : NetworkBehaviour
 				this.gc.audioHandler.Play(this.interactingAgent, "CantDo");
 				return false;
 			}
-			this.gc.audioHandler.Play(this.mainGUI.agent, "BuyItem");
+			if (this.objectName == "ATMMachine")
+			{
+				this.gc.audioHandler.Play(this.mainGUI.agent, "ATMDeposit");
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this.mainGUI.agent, "BuyItem");
+			}
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.money, moneyAmt);
 			if (countTowardStats)
 			{
@@ -4263,6 +4338,17 @@ public class PlayfieldObject : NetworkBehaviour
 			if (this.interactingAgent.localPlayer)
 			{
 				this.interactingAgent.worldSpaceGUI.HideObjectNameDisplay();
+				if (this.gc.levelType != "HomeBase")
+				{
+					if (this.interactingAgent.mainGUI.openedScrollingMenu)
+					{
+						this.interactingAgent.mainGUI.HideScrollingMenu();
+					}
+					else if (this.interactingAgent.mainGUI.openedScrollingMenuPersonal)
+					{
+						this.interactingAgent.mainGUI.HideScrollingMenuPersonal();
+					}
+				}
 			}
 			this.interactingAgent.interactionHelper.boxCollider2D.size = new Vector2(0.98f, 0.98f);
 			if (this.interactingAgent.interactionHelper.interactingFar)

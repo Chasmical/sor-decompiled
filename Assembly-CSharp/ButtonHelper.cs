@@ -60,6 +60,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public InvItem scrollingButtonItem;
 
+	public Trait scrollingButtonTrait;
+
 	public string scrollingButtonAgentName;
 
 	public string scrollingButtonLevelFeeling;
@@ -194,7 +196,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		{
 			this.worldSpaceGUI = base.transform.parent.GetComponentInParent<WorldSpaceGUI>();
 		}
-		if (this.worldSpaceGUI == null && (this.gc.coopMode || this.gc.fourPlayerMode))
+		if (this.worldSpaceGUI == null)
 		{
 			string name = base.transform.parent.transform.parent.transform.parent.transform.parent.name;
 			if (name == "WorldSpaceGUIP1")

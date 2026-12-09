@@ -908,17 +908,10 @@ public class Explosion : PlayfieldObject
 						}
 						if (this.explosionType == "Normal")
 						{
-							if (this.gc.audioHandler.newCraig)
+							this.gc.audioHandler.Play(this, "WallDestroy");
+							if (hitObject.name.Contains("Glass"))
 							{
 								this.gc.audioHandler.Play(this, "WallDestroyGlass");
-							}
-							else
-							{
-								this.gc.audioHandler.Play(this, "WallDestroy");
-								if (hitObject.name.Contains("Glass"))
-								{
-									this.gc.audioHandler.Play(this, "WindowDamage");
-								}
 							}
 							this.playedSound = true;
 						}

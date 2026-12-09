@@ -94,9 +94,16 @@ public class WallDestroyDetector : MonoBehaviour
 	public void SetBreakModifier(float magnitude)
 	{
 		this.breakSpeedModifier = 0;
-		if (magnitude > 9f && this.agent.knockedByObject != null && this.agent.lastHitByAgent != null && this.agent.knockedByObject.isAgent && this.agent.lastHitByAgent.isPlayer > 0 && this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls"))
+		if (magnitude > 9f && this.agent.knockedByObject != null && this.agent.lastHitByAgent != null && this.agent.knockedByObject.isAgent && this.agent.lastHitByAgent.isPlayer > 0)
 		{
-			this.breakSpeedModifier = 8;
+			if (this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls2"))
+			{
+				this.breakSpeedModifier = 2;
+			}
+			else if (this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls"))
+			{
+				this.breakSpeedModifier = 8;
+			}
 		}
 	}
 
@@ -158,17 +165,10 @@ public class WallDestroyDetector : MonoBehaviour
 							GameObject gameObject = other.gameObject;
 							Door.freerAgent = this.agent.lastHitByAgent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, true, this.agent.lastHitByAgent);
-							if (this.gc.audioHandler.newCraig)
+							this.gc.audioHandler.Play(this.agent, "WallDestroy");
+							if (tileData.wallMaterial == wallMaterialType.Glass)
 							{
 								this.gc.audioHandler.Play(this.agent, "WallDestroyGlass");
-							}
-							else
-							{
-								this.gc.audioHandler.Play(this.agent, "WallDestroy");
-								if (tileData.wallMaterial == wallMaterialType.Glass)
-								{
-									this.gc.audioHandler.Play(this.agent, "WindowDamage");
-								}
 							}
 							gameObject.layer = 1;
 							other.GetComponent<GraphUpdateScene>().Apply();

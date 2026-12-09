@@ -33,6 +33,7 @@ public class CloneMachine : ObjectReal
 	{
 		base.RevertAllVars();
 		this.NetworkitemsCloned = 0;
+		this.Networkhacked = false;
 	}
 
 	protected override void Awake()

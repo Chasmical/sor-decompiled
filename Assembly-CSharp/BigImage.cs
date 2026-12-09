@@ -20,21 +20,46 @@ public class BigImage : MonoBehaviour
 
 	private Image panelEdges;
 
+	private Vector2 backgroundImageSize;
+
+	private Vector2 panelEdgesSize;
+
+	private Vector2 backgroundImagePos;
+
+	private Vector2 textPos;
+
+	private Vector2 textPivot;
+
+	private Vector2 panelEdgesPos;
+
+	private Vector2 originalPos;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.myImage = base.transform.Find("Image").GetComponent<Image>();
 		this.myText.text = string.Empty;
+		this.backgroundImage = base.transform.Find("Background").GetComponent<Image>();
+		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
+		this.backgroundImageSize = this.backgroundImage.GetComponent<RectTransform>().sizeDelta;
+		this.panelEdgesSize = this.panelEdges.GetComponent<RectTransform>().sizeDelta;
+		this.backgroundImagePos = this.backgroundImage.GetComponent<RectTransform>().localPosition;
+		this.textPos = this.myText.transform.localPosition;
+		this.textPivot = this.myText.GetComponent<RectTransform>().pivot;
+		this.backgroundImagePos = this.backgroundImage.rectTransform.localPosition;
+		this.panelEdgesPos = this.panelEdges.rectTransform.localPosition;
+		this.originalPos = base.transform.localPosition;
 	}
 
 	public void RealStart()
 	{
 		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
-		this.backgroundImage = base.transform.Find("Background").GetComponent<Image>();
-		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
 		if (this.gc.fourPlayerMode)
 		{
+			base.transform.Find("ScrollViewBigImage").gameObject.SetActive(true);
+			base.transform.Find("ScrollbarBigImage").gameObject.SetActive(true);
+			this.myText.text = string.Empty;
 			this.myText = base.transform.Find("ScrollViewBigImage").transform.Find("DetailsText").GetComponent<Text>();
 			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = new Vector2(this.backgroundImage.GetComponent<RectTransform>().sizeDelta.x, 504f);
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(this.panelEdges.GetComponent<RectTransform>().sizeDelta.x, 504f);
@@ -55,6 +80,16 @@ public class BigImage : MonoBehaviour
 		{
 			base.transform.Find("ScrollViewBigImage").gameObject.SetActive(false);
 			base.transform.Find("ScrollbarBigImage").gameObject.SetActive(false);
+			this.myText.text = string.Empty;
+			this.myText = base.transform.Find("Text").GetComponent<Text>();
+			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = this.backgroundImageSize;
+			this.panelEdges.GetComponent<RectTransform>().sizeDelta = this.panelEdgesSize;
+			this.backgroundImage.GetComponent<RectTransform>().localPosition = this.backgroundImagePos;
+			this.myText.transform.localPosition = this.textPos;
+			this.myText.GetComponent<RectTransform>().pivot = this.textPivot;
+			this.backgroundImage.rectTransform.localPosition = this.backgroundImagePos;
+			this.panelEdges.rectTransform.localPosition = this.panelEdgesPos;
+			base.transform.localPosition = this.originalPos;
 		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{

@@ -143,6 +143,14 @@ public class SessionData : MonoBehaviour
 
 	public bool[] electionBribedMob;
 
+	public bool[] setInitialCategories;
+
+	public string[] category1;
+
+	public string[] category2;
+
+	public string[] category3;
+
 	public int[] drankAlcoholicBeverages;
 
 	public int[] usedOnlyFists;
@@ -321,6 +329,10 @@ public class SessionData : MonoBehaviour
 				this.electionScore[j] = -5;
 			}
 			this.electionBribedMob = new bool[30];
+			this.setInitialCategories = new bool[30];
+			this.category1 = new string[30];
+			this.category2 = new string[30];
+			this.category3 = new string[30];
 			this.drankAlcoholicBeverages = new int[30];
 			this.usedOnlyFists = new int[30];
 			this.bigQuest = new string[30];
@@ -589,6 +601,16 @@ public class SessionData : MonoBehaviour
 		catch
 		{
 		}
+		try
+		{
+			this.setInitialCategories[playerNum] = agent.setInitialCategories;
+			this.category1[playerNum] = agent.category1;
+			this.category2[playerNum] = agent.category2;
+			this.category3[playerNum] = agent.category3;
+		}
+		catch
+		{
+		}
 		this.modMeleeSkill[playerNum] = agent.modMeleeSkill;
 		this.modGunSkill[playerNum] = agent.modGunSkill;
 		this.modToughness[playerNum] = agent.modToughness;
@@ -803,6 +825,16 @@ public class SessionData : MonoBehaviour
 			myAgent.modGunSkill = this.modGunSkill[playerNum];
 			myAgent.modToughness = this.modToughness[playerNum];
 			myAgent.modVigilant = this.modVigilant[playerNum];
+			try
+			{
+				myAgent.setInitialCategories = this.setInitialCategories[playerNum];
+				myAgent.category1 = this.category1[playerNum];
+				myAgent.category2 = this.category2[playerNum];
+				myAgent.category3 = this.category3[playerNum];
+			}
+			catch
+			{
+			}
 		}
 		else if (myAgent.health > myAgent.healthMax)
 		{
@@ -1245,13 +1277,21 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart") && (myAgent.localPlayer || myAgent.isPlayer == 0))
+			if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart2") && (myAgent.localPlayer || myAgent.isPlayer == 0))
 			{
 				InvItem invItem16 = new InvItem();
 				invItem16.invItemName = "Money";
-				invItem16.invItemCount = 40;
+				invItem16.invItemCount = 80;
 				invItem16.ItemSetup(true);
 				myAgent.inventory.AddItem(invItem16);
+			}
+			else if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart") && (myAgent.localPlayer || myAgent.isPlayer == 0))
+			{
+				InvItem invItem17 = new InvItem();
+				invItem17.invItemName = "Money";
+				invItem17.invItemCount = 40;
+				invItem17.ItemSetup(true);
+				myAgent.inventory.AddItem(invItem17);
 			}
 		}
 		catch
@@ -1792,6 +1832,16 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.electionBribedMob[i] = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.setInitialCategories[i] = false;
+			this.category1[i] = string.Empty;
+			this.category2[i] = string.Empty;
+			this.category3[i] = string.Empty;
 		}
 		catch
 		{

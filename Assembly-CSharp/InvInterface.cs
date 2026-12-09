@@ -272,6 +272,8 @@ public class InvInterface : MonoBehaviour
 
 	public bool transparentInventory;
 
+	public bool gotOriginalTooltipPositions;
+
 	public static string hatefulName;
 
 	public static string annoyedName;
@@ -454,6 +456,34 @@ public class InvInterface : MonoBehaviour
 		this.tooltipText2[1] = this.tooltipWorldSpace.transform.GetChild(3).GetComponent<Text>();
 		this.tooltipText3[1] = this.tooltipWorldSpace.transform.GetChild(4).GetComponent<Text>();
 		this.tooltipText4[1] = this.tooltipWorldSpace.transform.GetChild(5).GetComponent<Text>();
+		this.tooltipButtonImage[0] = this.tooltip.transform.Find("ItemActionImage").GetComponent<Image>();
+		this.tooltipButtonImage[1] = this.tooltipWorldSpace.transform.Find("ItemActionImage").GetComponent<Image>();
+		this.tooltipText2[0].rectTransform.pivot = new Vector2(0f, 1f);
+		this.tooltipText3[0].rectTransform.pivot = new Vector2(0f, 1f);
+		this.tooltipText4[0].rectTransform.pivot = new Vector2(0f, 1f);
+		this.tooltipText2[1].rectTransform.pivot = new Vector2(0f, 1f);
+		this.tooltipText3[1].rectTransform.pivot = new Vector2(0f, 1f);
+		this.tooltipText4[1].rectTransform.pivot = new Vector2(0f, 1f);
+		this.tooltipText2[0].alignment = TextAnchor.MiddleCenter;
+		this.tooltipText3[0].alignment = TextAnchor.MiddleCenter;
+		this.tooltipText4[0].alignment = TextAnchor.MiddleCenter;
+		this.tooltipText2[1].alignment = TextAnchor.MiddleCenter;
+		this.tooltipText3[1].alignment = TextAnchor.MiddleCenter;
+		this.tooltipText4[1].alignment = TextAnchor.MiddleCenter;
+		this.tooltipText2[0].rectTransform.sizeDelta = new Vector2(450f, 48f);
+		this.tooltipText3[0].rectTransform.sizeDelta = new Vector2(450f, 48f);
+		this.tooltipText4[0].rectTransform.sizeDelta = new Vector2(450f, 48f);
+		this.tooltipText2[1].rectTransform.sizeDelta = new Vector2(450f, 48f);
+		this.tooltipText3[1].rectTransform.sizeDelta = new Vector2(450f, 48f);
+		this.tooltipText4[1].rectTransform.sizeDelta = new Vector2(450f, 48f);
+		this.tooltipText2[0].rectTransform.anchoredPosition = new Vector2(-115f, -128f);
+		this.tooltipText3[0].rectTransform.anchoredPosition = new Vector2(-115f, -158f);
+		this.tooltipText4[0].rectTransform.anchoredPosition = new Vector2(-115f, -188f);
+		this.tooltipText2[1].rectTransform.anchoredPosition = new Vector2(-115f, -128f);
+		this.tooltipText3[1].rectTransform.anchoredPosition = new Vector2(-115f, -158f);
+		this.tooltipText4[1].rectTransform.anchoredPosition = new Vector2(-115f, -188f);
+		this.tooltipButtonImage[0].rectTransform.anchoredPosition = new Vector2(-115f, -138f);
+		this.tooltipButtonImage[1].rectTransform.anchoredPosition = new Vector2(-115f, -138f);
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			this.tooltipText1[0].resizeTextForBestFit = false;
@@ -490,7 +520,6 @@ public class InvInterface : MonoBehaviour
 		this.instructionTextImage2 = this.instructionText.Find("InstructionTextImage2").GetComponent<Image>();
 		this.instructionTextImage3 = this.instructionText.Find("InstructionTextImage3").GetComponent<Image>();
 		this.instructionTextImage4 = this.instructionText.Find("InstructionTextImage4").GetComponent<Image>();
-		this.tooltipButtonImage[0] = this.tooltip.transform.Find("ItemActionImage").GetComponent<Image>();
 		this.tooltipButtonImage2[0] = this.tooltip.transform.Find("ItemActionImage2").GetComponent<Image>();
 		this.tooltipButtonImage3[0] = this.tooltip.transform.Find("ItemActionImage3").GetComponent<Image>();
 		this.tooltipButtonImageCanvas[0] = this.tooltipButtonImage[0].GetComponent<Canvas>();
@@ -499,7 +528,6 @@ public class InvInterface : MonoBehaviour
 		this.tooltipButtonImageGo[0] = this.tooltipButtonImage[0].gameObject;
 		this.tooltipButtonImage2Go[0] = this.tooltipButtonImage2[0].gameObject;
 		this.tooltipButtonImage3Go[0] = this.tooltipButtonImage3[0].gameObject;
-		this.tooltipButtonImage[1] = this.tooltipWorldSpace.transform.Find("ItemActionImage").GetComponent<Image>();
 		this.tooltipButtonImage2[1] = this.tooltipWorldSpace.transform.Find("ItemActionImage2").GetComponent<Image>();
 		this.tooltipButtonImage3[1] = this.tooltipWorldSpace.transform.Find("ItemActionImage3").GetComponent<Image>();
 		this.tooltipButtonImageCanvas[1] = this.tooltipButtonImage[1].GetComponent<Canvas>();

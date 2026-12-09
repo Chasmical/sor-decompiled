@@ -28,11 +28,12 @@ public class ObjectMouseBox : MonoBehaviour
 
 	private IEnumerator WaitToSetup()
 	{
-		while (this.objectReal == null && !this.gc.loadCompleteReally)
+		do
 		{
-			this.objectReal = base.transform.parent.GetComponent<ObjectReal>();
 			yield return null;
+			this.objectReal = base.transform.parent.GetComponent<ObjectReal>();
 		}
+		while (this.objectReal == null && !this.gc.loadCompleteReally);
 		if (this.objectReal != null)
 		{
 			this.objectSprite = this.objectReal.objectSprite;

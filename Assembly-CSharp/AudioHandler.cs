@@ -382,6 +382,53 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("Intro_Hit", this.audioClipRealList[295]);
 			this.audioClipDic.Add("Intro_Whoosh", this.audioClipRealList[296]);
 			this.audioClipDic.Add("TitleScreenLogo", this.audioClipRealList[297]);
+			this.audioClipDic.Add("ResearchGunFire", this.audioClipRealList[298]);
+			this.audioClipDic.Add("ResearchGunLoop", this.audioClipRealList[299]);
+			this.audioClipDic.Add("ResearchGunEnd", this.audioClipRealList[300]);
+			this.audioClipDic.Add("InstallMalware", this.audioClipRealList[301]);
+			this.audioClipDic.Add("AlarmButton", this.audioClipRealList[302]);
+			this.audioClipDic.Add("CopBotDetect", this.audioClipRealList[303]);
+			this.audioClipDic.Add("ToiletPurge", this.audioClipRealList[304]);
+			this.audioClipDic.Add("UseNecronomicon", this.audioClipRealList[305]);
+			this.audioClipDic.Add("Grill", this.audioClipRealList[306]);
+			this.audioClipDic.Add("QuestCompleteBig", this.audioClipRealList[307]);
+			this.audioClipDic.Add("ButlerBotClean", this.audioClipRealList[308]);
+			this.audioClipDic.Add("StatusEffectShift", this.audioClipRealList[309]);
+			this.audioClipDic.Add("WaterPistolHitAgent", this.audioClipRealList[310]);
+			this.audioClipDic.Add("TakeMoney", this.audioClipRealList[311]);
+			this.audioClipDic.Add("SatelliteAdjust", this.audioClipRealList[312]);
+			this.audioClipDic.Add("SatelliteBroadcast", this.audioClipRealList[313]);
+			this.audioClipDic.Add("LockdownWallUp", this.audioClipRealList[314]);
+			this.audioClipDic.Add("LockdownWallDown", this.audioClipRealList[315]);
+			this.audioClipDic.Add("SpinRecordSuccess", this.audioClipRealList[316]);
+			this.audioClipDic.Add("SpinRecordFail", this.audioClipRealList[317]);
+			this.audioClipDic.Add("ToiletTeleportIn", this.audioClipRealList[318]);
+			this.audioClipDic.Add("ToiletTeleportOut", this.audioClipRealList[319]);
+			this.audioClipDic.Add("ATMDeposit", this.audioClipRealList[320]);
+			this.audioClipDic.Add("Rimshot", this.audioClipRealList[321]);
+			this.audioClipDic.Add("SlideWhistle", this.audioClipRealList[322]);
+			this.audioClipDic.Add("ManholeOpen", this.audioClipRealList[323]);
+			this.audioClipDic.Add("GrillOperate", this.audioClipRealList[324]);
+			this.audioClipDic.Add("LampPostAmbience", this.audioClipRealList[325]);
+			this.audioClipDic.Add("ComputerAmbience", this.audioClipRealList[326]);
+			this.audioClipDic.Add("GeneratorAmbience", this.audioClipRealList[327]);
+			this.audioClipDic.Add("MakeOffering", this.audioClipRealList[328]);
+			this.audioClipDic.Add("PowerBox", this.audioClipRealList[329]);
+			this.audioClipDic.Add("GraveyardAmbience", this.audioClipRealList[330]);
+			this.audioClipDic.Add("SpaAmbience", this.audioClipRealList[331]);
+			this.audioClipDic.Add("CavernAmbience", this.audioClipRealList[332]);
+			this.audioClipDic.Add("ParkAmbience", this.audioClipRealList[333]);
+			this.audioClipDic.Add("MovieScreen", this.audioClipRealList[334]);
+			this.audioClipDic.Add("AirFiltrationAmbience", this.audioClipRealList[335]);
+			this.audioClipDic.Add("WallDestroyGlass", this.audioClipRealList[336]);
+			this.audioClipDic.Add("WallDestroyGlass1", this.audioClipRealList[337]);
+			this.audioClipDic.Add("WallDestroyGlass2", this.audioClipRealList[338]);
+			this.audioClipDic.Add("WallDestroyGlass3", this.audioClipRealList[339]);
+			this.audioClipDic.Add("SpitMeat", this.audioClipRealList[340]);
+			this.audioClipDic.Add("CopBotCam", this.audioClipRealList[341]);
+			this.audioClipDic.Add("GeneratorHiss", this.audioClipRealList[342]);
+			this.audioClipDic.Add("Success", this.audioClipRealList[343]);
+			this.audioClipDic.Add("ClubMusic", this.audioClipRealList[344]);
 		}
 		else
 		{
@@ -675,10 +722,12 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("ResearchGunLoop"));
 			base.StartCoroutine(this.LoadFile("ResearchGunEnd"));
 			base.StartCoroutine(this.LoadFile("InstallMalware"));
-			base.StartCoroutine(this.LoadFile("SpinRecord"));
+			base.StartCoroutine(this.LoadFile("SpinRecordSuccess"));
+			base.StartCoroutine(this.LoadFile("SpinRecordFail"));
 			base.StartCoroutine(this.LoadFile("AlarmButton"));
 			base.StartCoroutine(this.LoadFile("CopBotDetect"));
-			base.StartCoroutine(this.LoadFile("ToiletTeleport"));
+			base.StartCoroutine(this.LoadFile("ToiletTeleportIn"));
+			base.StartCoroutine(this.LoadFile("ToiletTeleportOut"));
 			base.StartCoroutine(this.LoadFile("ToiletPurge"));
 			base.StartCoroutine(this.LoadFile("UseNecronomicon"));
 			base.StartCoroutine(this.LoadFile("Grill"));
@@ -692,14 +741,37 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("ClubMusic"));
 			base.StartCoroutine(this.LoadFile("BadMusic1"));
 			base.StartCoroutine(this.LoadFile("BadMusic2"));
-			base.StartCoroutine(this.LoadFile("WallDestroyGlass"));
 			base.StartCoroutine(this.LoadFile("TakeMoney"));
-			base.StartCoroutine(this.LoadFile("Success"));
 			base.StartCoroutine(this.LoadFile("SatelliteAdjust"));
 			base.StartCoroutine(this.LoadFile("SatelliteBroadcast"));
 			base.StartCoroutine(this.LoadFile("MovieScreen"));
 			base.StartCoroutine(this.LoadFile("Rimshot"));
 			base.StartCoroutine(this.LoadFile("SlideWhistle"));
+			base.StartCoroutine(this.LoadFile("ThrowMoneyInWell"));
+			base.StartCoroutine(this.LoadFile("ATMDeposit"));
+			base.StartCoroutine(this.LoadFile("Rimshot"));
+			base.StartCoroutine(this.LoadFile("SlideWhistle"));
+			base.StartCoroutine(this.LoadFile("ManholeOpen"));
+			base.StartCoroutine(this.LoadFile("GrillOperate"));
+			base.StartCoroutine(this.LoadFile("LampPostAmbience"));
+			base.StartCoroutine(this.LoadFile("ComputerAmbience"));
+			base.StartCoroutine(this.LoadFile("GeneratorAmbience"));
+			base.StartCoroutine(this.LoadFile("MakeOffering"));
+			base.StartCoroutine(this.LoadFile("GraveyardAmbience"));
+			base.StartCoroutine(this.LoadFile("SpaAmbience"));
+			base.StartCoroutine(this.LoadFile("CavernAmbience"));
+			base.StartCoroutine(this.LoadFile("ParkAmbience"));
+			base.StartCoroutine(this.LoadFile("MovieScreen"));
+			base.StartCoroutine(this.LoadFile("AirFiltrationAmbience"));
+			base.StartCoroutine(this.LoadFile("WallDestroyGlass"));
+			base.StartCoroutine(this.LoadFile("WallDestroyGlass1"));
+			base.StartCoroutine(this.LoadFile("WallDestroyGlass2"));
+			base.StartCoroutine(this.LoadFile("WallDestroyGlass3"));
+			base.StartCoroutine(this.LoadFile("SpitMeat"));
+			base.StartCoroutine(this.LoadFile("CopBotCam"));
+			base.StartCoroutine(this.LoadFile("GeneratorHiss"));
+			base.StartCoroutine(this.LoadFile("Success"));
+			base.StartCoroutine(this.LoadFile("ClubMusic"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1465,11 +1537,6 @@ public class AudioHandler : MonoBehaviour
 			case "ClickButton":
 				flag8 = true;
 				break;
-			case "ClubMusic":
-				flag6 = true;
-				num4 = 18;
-				flag7 = true;
-				break;
 			case "ConveyorBelt":
 				flag6 = true;
 				num4 = 18;
@@ -1487,16 +1554,126 @@ public class AudioHandler : MonoBehaviour
 			case "FireHydrantBreak":
 				flag8 = true;
 				break;
+			case "AirFiltrationAmbience":
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "CavernAmbience":
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "CavernAmbience_Long":
+				text = "CavernAmbience";
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "CavernAmbience_Huge":
+				text = "CavernAmbience";
+				flag6 = true;
+				num4 = 20;
+				break;
+			case "CopBotCam":
+				flag6 = true;
+				num4 = 16;
+				flag7 = true;
+				break;
 			case "FlamingBarrelCrackle":
 				flag6 = true;
 				num4 = 12;
 				flag7 = true;
+				break;
+			case "GraveyardAmbience":
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "GraveyardAmbience_Long":
+				text = "GraveyardAmbience";
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "GraveyardAmbience_Huge":
+				text = "GraveyardAmbience";
+				flag6 = true;
+				num4 = 20;
+				break;
+			case "GrillOperate":
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "LampPostAmbience":
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "ClubMusic":
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "ClubMusic_Long":
+				text = "ClubMusic";
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "ClubMusic_Huge":
+				text = "ClubMusic";
+				flag6 = true;
+				num4 = 20;
+				break;
+			case "ComputerAmbience":
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "PowerBox":
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "GeneratorAmbience":
+				flag6 = true;
+				num4 = 12;
+				flag7 = true;
+				break;
+			case "GeneratorHiss":
+				flag6 = true;
+				num4 = 16;
+				flag7 = true;
+				break;
+			case "ParkAmbience":
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "ParkAmbience_Long":
+				text = "ParkAmbience";
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "ParkAmbience_Huge":
+				text = "ParkAmbience";
+				flag6 = true;
+				num4 = 20;
 				break;
 			case "SawBladeRun":
 				num2 = 0.7f;
 				flag6 = true;
 				num4 = 12;
 				flag7 = true;
+				break;
+			case "SpaAmbience":
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "SpaAmbience_Long":
+				text = "SpaAmbience";
+				flag6 = true;
+				num4 = 16;
+				break;
+			case "SpaAmbience_Huge":
+				text = "SpaAmbience";
+				flag6 = true;
+				num4 = 20;
 				break;
 			case "FloorTrap":
 				flag8 = true;
@@ -1513,11 +1690,6 @@ public class AudioHandler : MonoBehaviour
 				flag6 = true;
 				num4 = 12;
 				break;
-			case "PowerBox":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
 			case "HighVolume":
 				flag8 = true;
 				break;
@@ -1530,6 +1702,10 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "KillerPlantSnap":
 				text = this.gc.Choose<string>("KillerPlantSnap", "KillerPlantSnap2", new string[0]);
+				break;
+			case "MakeOffering":
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "MineCart":
 				num2 = 0.6f;
@@ -1578,8 +1754,17 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				flag8 = true;
 				break;
-			case "SpinRecord":
+			case "SpinRecordSuccess":
 				flag4 = true;
+				flag8 = true;
+				break;
+			case "SpinRecordFail":
+				flag4 = true;
+				flag8 = true;
+				break;
+			case "SpitMeat":
+				num2 = 0.5f;
+				num4 = 16;
 				flag8 = true;
 				break;
 			case "TripLaser":
@@ -1594,7 +1779,10 @@ public class AudioHandler : MonoBehaviour
 				num3 = 0.35f;
 				flag8 = true;
 				break;
-			case "ToiletTeleport":
+			case "ToiletTeleportIn":
+				flag8 = true;
+				break;
+			case "ToiletTeleportOut":
 				flag8 = true;
 				break;
 			case "ToiletPurge":
@@ -1877,18 +2065,18 @@ public class AudioHandler : MonoBehaviour
 				num4 = 100;
 				break;
 			case "ExplodeBreakWallGlass":
-				text = "WallDestroyGlass";
+				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
 				break;
 			case "ExplodeBreakWallGlassBig":
-				text = "WallDestroyGlass";
+				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
 				num4 = 35;
 				break;
 			case "ExplodeBreakWallGlassHuge":
-				text = "WallDestroyGlass";
+				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
 				num4 = 60;
 				break;
 			case "ExplodeBreakWallGlassRidiculous":
-				text = "WallDestroyGlass";
+				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
 				num4 = 100;
 				break;
 			case "ExplodeEMP":
@@ -1898,6 +2086,9 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				break;
 			case "IceBreak":
+				flag2 = true;
+				break;
+			case "ManholeOpen":
 				flag2 = true;
 				break;
 			case "AmmoOut":
@@ -2058,10 +2249,11 @@ public class AudioHandler : MonoBehaviour
 				num3 = 0.1f;
 				break;
 			case "WallDestroyGlass":
+				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
 				num3 = 0.1f;
 				break;
 			case "WallDestroyGlassOnClients":
-				text = "WallDestroyGlass";
+				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
 				flag8 = true;
 				num3 = 0.1f;
 				break;
@@ -2142,7 +2334,7 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				break;
 			case "TakeMoney":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+				num = global::UnityEngine.Random.Range(0.9f, 1f);
 				flag2 = true;
 				flag4 = true;
 				break;
@@ -2217,6 +2409,11 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				flag4 = true;
 				break;
+			case "ATMDeposit":
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
+				break;
 			case "BuyItem":
 				flag2 = true;
 				flag4 = true;
@@ -2240,6 +2437,11 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "SellItem":
 				text = "BuyItem";
+				flag2 = true;
+				flag4 = true;
+				flag8 = true;
+				break;
+			case "ThrowMoneyInWell":
 				flag2 = true;
 				flag4 = true;
 				flag8 = true;

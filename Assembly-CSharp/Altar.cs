@@ -147,6 +147,7 @@ public class Altar : ObjectReal
 			this.LightningStrike(agent);
 			agent.statusEffects.ChangeHealth(-20f);
 			this.NetworkofferingsMade = this.offeringsMade + 1;
+			this.gc.audioHandler.Play(this, "MakeOffering");
 		}
 		else
 		{

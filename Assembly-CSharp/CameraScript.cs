@@ -243,6 +243,16 @@ public class CameraScript : MonoBehaviour
 				this.actualCamera.CameraSettings.rect = rect;
 				this.worldSpaceCamera.CameraSettings.rect = rect;
 			}
+			else
+			{
+				Rect rect2 = this.actualCamera.CameraSettings.rect;
+				rect2.x = 0f;
+				rect2.y = 0f;
+				rect2.width = 0.495f;
+				rect2.height = 1f;
+				this.actualCamera.CameraSettings.rect = rect2;
+				this.worldSpaceCamera.CameraSettings.rect = rect2;
+			}
 		}
 		else if (base.name == "CameraS2" && (this.gc.coopMode || this.gc.fourPlayerMode))
 		{
@@ -270,13 +280,23 @@ public class CameraScript : MonoBehaviour
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
 			if (this.gc.fourPlayerMode)
 			{
-				Rect rect2 = this.actualCamera.CameraSettings.rect;
-				rect2.x = 0.505f;
-				rect2.y = 0.505f;
-				rect2.width = 0.495f;
-				rect2.height = 0.495f;
-				this.actualCamera.CameraSettings.rect = rect2;
-				this.worldSpaceCamera.CameraSettings.rect = rect2;
+				Rect rect3 = this.actualCamera.CameraSettings.rect;
+				rect3.x = 0.505f;
+				rect3.y = 0.505f;
+				rect3.width = 0.495f;
+				rect3.height = 0.495f;
+				this.actualCamera.CameraSettings.rect = rect3;
+				this.worldSpaceCamera.CameraSettings.rect = rect3;
+			}
+			else
+			{
+				Rect rect4 = this.actualCamera.CameraSettings.rect;
+				rect4.x = 0.505f;
+				rect4.y = 0f;
+				rect4.width = 0.495f;
+				rect4.height = 1f;
+				this.actualCamera.CameraSettings.rect = rect4;
+				this.worldSpaceCamera.CameraSettings.rect = rect4;
 			}
 		}
 		else if (base.name == "CameraS3" && this.gc.fourPlayerMode)
@@ -303,13 +323,13 @@ public class CameraScript : MonoBehaviour
 			}
 			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target3").transform;
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
-			Rect rect3 = this.actualCamera.CameraSettings.rect;
-			rect3.x = 0f;
-			rect3.y = 0f;
-			rect3.width = 0.495f;
-			rect3.height = 0.495f;
-			this.actualCamera.CameraSettings.rect = rect3;
-			this.worldSpaceCamera.CameraSettings.rect = rect3;
+			Rect rect5 = this.actualCamera.CameraSettings.rect;
+			rect5.x = 0f;
+			rect5.y = 0f;
+			rect5.width = 0.495f;
+			rect5.height = 0.495f;
+			this.actualCamera.CameraSettings.rect = rect5;
+			this.worldSpaceCamera.CameraSettings.rect = rect5;
 		}
 		else if (base.name == "CameraS4" && this.gc.fourPlayerMode)
 		{
@@ -335,13 +355,13 @@ public class CameraScript : MonoBehaviour
 			}
 			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target4").transform;
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
-			Rect rect4 = this.actualCamera.CameraSettings.rect;
-			rect4.x = 0.505f;
-			rect4.y = 0f;
-			rect4.width = 0.495f;
-			rect4.height = 0.495f;
-			this.actualCamera.CameraSettings.rect = rect4;
-			this.worldSpaceCamera.CameraSettings.rect = rect4;
+			Rect rect6 = this.actualCamera.CameraSettings.rect;
+			rect6.x = 0.505f;
+			rect6.y = 0f;
+			rect6.width = 0.495f;
+			rect6.height = 0.495f;
+			this.actualCamera.CameraSettings.rect = rect6;
+			this.worldSpaceCamera.CameraSettings.rect = rect6;
 		}
 		this.cameraHelperMovement = this.cameraHelper.GetComponent<Movement>();
 		this.lightingSystem = base.GetComponent<LightingSystem>();
@@ -423,7 +443,7 @@ public class CameraScript : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.fourPlayerMode && this.gc.splitScreen)
+		if (this.gc.fourPlayerMode && this.gc.splitScreen && !this.gc.menuGUI.titleScreen)
 		{
 			Vector3 vector = new Vector3(0.8f, 0.8f, 1f);
 			Vector3 vector2 = new Vector3(0.9f, 0.9f, 1f);
@@ -598,36 +618,7 @@ public class CameraScript : MonoBehaviour
 			}
 			else
 			{
-				RectTransform[] array6 = this.gc.worldSpaceGUIP1Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform5 in array6)
-				{
-					rectTransform5.gameObject.layer = 5;
-				}
-				array6 = this.gc.worldSpaceGUIP2Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform6 in array6)
-				{
-					rectTransform6.gameObject.layer = 5;
-				}
-				array6 = this.gc.worldSpaceGUIP3Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform7 in array6)
-				{
-					rectTransform7.gameObject.layer = 5;
-				}
-				array6 = this.gc.worldSpaceGUIP4Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform8 in array6)
-				{
-					rectTransform8.gameObject.layer = 5;
-				}
-				this.gc.playerAgent.targetImage.spr.gameObject.layer = 5;
-				this.gc.playerAgent2.targetImage.spr.gameObject.layer = 5;
-				if (this.gc.fourPlayerMode)
-				{
-					this.gc.playerAgent3.targetImage.spr.gameObject.layer = 5;
-					if (!this.gc.sessionDataBig.threePlayer)
-					{
-						this.gc.playerAgent4.targetImage.spr.gameObject.layer = 5;
-					}
-				}
+				this.ChangeLayersBack();
 			}
 		}
 		if (doChangeInterfaceSizes)
@@ -635,6 +626,43 @@ public class CameraScript : MonoBehaviour
 			this.gc.cameraScript.ChangeInterfaceSizes();
 		}
 		yield break;
+	}
+
+	public void ChangeLayersBack()
+	{
+		RectTransform[] array = this.gc.worldSpaceGUIP1Tr.GetComponentsInChildren<RectTransform>(true);
+		foreach (RectTransform rectTransform in array)
+		{
+			rectTransform.gameObject.layer = 5;
+		}
+		array = this.gc.worldSpaceGUIP2Tr.GetComponentsInChildren<RectTransform>(true);
+		foreach (RectTransform rectTransform2 in array)
+		{
+			rectTransform2.gameObject.layer = 5;
+		}
+		array = this.gc.worldSpaceGUIP3Tr.GetComponentsInChildren<RectTransform>(true);
+		foreach (RectTransform rectTransform3 in array)
+		{
+			rectTransform3.gameObject.layer = 5;
+		}
+		array = this.gc.worldSpaceGUIP4Tr.GetComponentsInChildren<RectTransform>(true);
+		foreach (RectTransform rectTransform4 in array)
+		{
+			rectTransform4.gameObject.layer = 5;
+		}
+		this.gc.playerAgent.targetImage.spr.gameObject.layer = 5;
+		if (this.gc.coopMode)
+		{
+			this.gc.playerAgent2.targetImage.spr.gameObject.layer = 5;
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			this.gc.playerAgent3.targetImage.spr.gameObject.layer = 5;
+			if (!this.gc.sessionDataBig.threePlayer)
+			{
+				this.gc.playerAgent4.targetImage.spr.gameObject.layer = 5;
+			}
+		}
 	}
 
 	private void Start()

@@ -724,10 +724,7 @@ public class QuestNotification : MonoBehaviour
 				});
 				this.gc.mainGUI.ShowBigMessage(text2, string.Empty, string.Empty, null);
 				this.showedBigQuestCompleteMessage = true;
-				if (this.gc.audioHandler.newCraig)
-				{
-					this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
-				}
+				this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
 			}
 		}
 		else
@@ -845,11 +842,11 @@ public class QuestNotification : MonoBehaviour
 			this.extraTextGamepad.gameObject.SetActive(false);
 			this.gc.audioHandler.PauseAllSounds();
 			this.animator.Play("MissionComplete1", 0, 0f);
-			if (unlockType != "BigQuest" || !this.gc.audioHandler.newCraig)
+			if (unlockType != "BigQuest")
 			{
 				this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
 			}
-			else if (this.gc.audioHandler.newCraig)
+			else
 			{
 				this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
 			}

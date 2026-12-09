@@ -151,6 +151,7 @@ public class Manhole : ObjectReal
 			this.objectSprite.meshRenderer.enabled = false;
 			this.Networkopened = true;
 			base.SetSDangerousToWalk(true);
+			this.gc.audioHandler.Play(this, "ManholeOpen");
 		}
 	}
 

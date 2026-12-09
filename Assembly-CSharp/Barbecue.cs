@@ -14,7 +14,7 @@ public class Barbecue : ObjectReal
 		this.fireDoesntDamage = true;
 		this.canStartFireInObject = true;
 		this.customShadow = true;
-		this.ambientAudio = "FlamingBarrelCrackle";
+		this.ambientAudio = "GrillOperate";
 	}
 
 	public override void RevertAllVars()
@@ -40,7 +40,7 @@ public class Barbecue : ObjectReal
 		base.Start();
 		if (!this.objectMultObject.hasParticleEffect)
 		{
-			this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
+			this.gc.audioHandler.Stop(this, "GrillOperate");
 		}
 		else
 		{
@@ -170,10 +170,7 @@ public class Barbecue : ObjectReal
 		invItem2.invItemCount = invItemCount;
 		this.interactingAgent.inventory.AddItem(invItem2);
 		invItem2.ShowPickingUpText(this.interactingAgent);
-		if (this.gc.audioHandler.newCraig)
-		{
-			this.gc.audioHandler.Play(this, "Grill");
-		}
+		this.gc.audioHandler.Play(this, "Grill");
 	}
 
 	public void CreateFireParticles()
@@ -212,7 +209,7 @@ public class Barbecue : ObjectReal
 	public override void StopFireParticles()
 	{
 		base.StopFireParticles();
-		this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
+		this.gc.audioHandler.Stop(this, "GrillOperate");
 		if (this.lightTemp != null)
 		{
 			this.lightTemp.RecycleMe();

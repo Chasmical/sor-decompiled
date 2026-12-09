@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Light2D;
 using Pathfinding;
+using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
@@ -95,6 +96,8 @@ public class Agent : PlayfieldObject
 	public byte influenceAngle;
 
 	public byte previousInfluenceAngle;
+
+	public ulong steamID;
 
 	public float health = 100f;
 
@@ -626,6 +629,8 @@ public class Agent : PlayfieldObject
 
 	public bool justHypnotized;
 
+	public bool toiletTeleporting;
+
 	public int stunLocked;
 
 	public int losCheckAtIntervalsTime;
@@ -637,6 +642,14 @@ public class Agent : PlayfieldObject
 	public float distanceFromMayor = 99f;
 
 	public bool hasLosMayor;
+
+	public bool setInitialCategories;
+
+	public string category1;
+
+	public string category2;
+
+	public string category3;
 
 	public int gaveBlood;
 
@@ -1008,6 +1021,8 @@ public class Agent : PlayfieldObject
 
 	public List<int> nearbyChunks = new List<int>();
 
+	public List<string> agentCategories = new List<string>();
+
 	public int startingAngle;
 
 	public string defaultGoal;
@@ -1191,6 +1206,8 @@ public class Agent : PlayfieldObject
 	public List<InvItem> prevItemList4 = new List<InvItem>();
 
 	private static int kCmdCmdTellServerMyIdentity = -904340797;
+
+	private static int kTargetRpcTargetGetOut;
 
 	public new void RevertAllVars()
 	{
@@ -1428,6 +1445,7 @@ public class Agent : PlayfieldObject
 		this.defaultSwimming = false;
 		this.currentlyCannibalizing = false;
 		this.justHypnotized = false;
+		this.toiletTeleporting = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -1435,6 +1453,10 @@ public class Agent : PlayfieldObject
 		this.availableBackupAgent = true;
 		this.distanceFromMayor = 99f;
 		this.hasLosMayor = false;
+		this.setInitialCategories = false;
+		this.category1 = string.Empty;
+		this.category2 = string.Empty;
+		this.category3 = string.Empty;
 		this.gaveBlood = 0;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
@@ -1935,7 +1957,14 @@ public class Agent : PlayfieldObject
 		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		this.NetworkplayerUniqueID = this.MakeUniqueIdentity();
 		this.NetworkplayerUniqueNum = int.Parse(this.objectNetID.ToString());
-		this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum);
+		if (this.gc.sessionDataBig.usingSteam)
+		{
+			this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
+		}
+		else
+		{
+			this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, 0UL);
+		}
 	}
 
 	private void SetIdentity()
@@ -1960,14 +1989,66 @@ public class Agent : PlayfieldObject
 	}
 
 	[Command]
-	private void CmdTellServerMyIdentity(string myName, int myNum)
+	private void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
 	{
+		Debug.Log("CmdTellServerMyIdentity " + this);
 		this.NetworkplayerUniqueID = myName;
 		this.NetworkplayerUniqueNum = myNum;
-		if (this.gc.sessionDataBig.banList.Contains(this.playerUniqueID))
+		this.steamID = other;
+		bool flag = true;
+		if (this != this.gc.playerAgent)
 		{
-			this.gc.playerAgent.objectMult.KickPlayer(this.playerUniqueID, true);
+			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && myX != this.gc.networkManagerExtra.savedMatchPassword)
+			{
+				base.connectionToClient.Disconnect();
+				flag = false;
+			}
+			else if (this.gc.sessionDataBig.banList.Contains(this.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.steamID))
+			{
+				base.connectionToClient.Disconnect();
+				flag = false;
+			}
 		}
+		if (flag)
+		{
+			for (int i = 0; i < this.gc.networkManagerExtra.networkConnectionList.Count; i++)
+			{
+				if (this.gc.networkManagerExtra.networkConnectionList[i] == base.connectionToClient)
+				{
+					this.gc.networkManagerExtra.verifiedList[i] = true;
+					Debug.Log("Player verified: " + this);
+					break;
+				}
+			}
+		}
+	}
+
+	private IEnumerator KickLate(bool doBan)
+	{
+		yield return new WaitForSeconds(1f);
+		this.gc.playerAgent.objectMult.KickPlayer(this.playerUniqueID, doBan);
+		yield break;
+	}
+
+	[TargetRpc]
+	public void TargetGetOut(NetworkConnection targetConnection, bool doBan)
+	{
+		Debug.LogError("GET OUT");
+		base.StartCoroutine(this.GetOut2(doBan));
+	}
+
+	private IEnumerator GetOut2(bool doBan)
+	{
+		yield return new WaitForSeconds(5f);
+		if (doBan)
+		{
+			this.gc.loadLevel.QuitToMainMenu("Kicked");
+		}
+		else
+		{
+			this.gc.loadLevel.QuitToMainMenu("WrongPassword");
+		}
+		yield break;
 	}
 
 	private void Start()
@@ -2916,6 +2997,11 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("QuickEscapeTeleporter", 0);
 				this.cantChallengeToFight = true;
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Stealth");
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Movement");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Athlete")
 			{
@@ -2939,6 +3025,11 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Steroids", 0);
 				this.canChallengeToFight = true;
 				this.agentHitboxScript.legsColor = new Color32(135, 135, 135, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Movement");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Bartender")
 			{
@@ -2963,6 +3054,11 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Haterator", 3);
 				base.SetupSpecialInvDatabase();
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Trade");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Bouncer")
 			{
@@ -3016,6 +3112,11 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Money", 300);
 				this.inventory.AddItemPlayerStart("Cocaine", 0);
 				this.inventory.AddItemPlayerStart("CigaretteLighter", 0);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Trade");
+				this.agentCategories.Add("Guns");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "ButlerBot")
 			{
@@ -3066,6 +3167,11 @@ public class Agent : PlayfieldObject
 				{
 					this.losCheckAtIntervals = true;
 				}
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Movement");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Caveman")
 			{
@@ -3136,6 +3242,11 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Whiskey", 0);
 				this.inventory.AddItemPlayerStart("Cigarettes", 0);
 				this.agentHitboxScript.legsColor = new Color32(27, 76, 133, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Stealth");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Cop")
 			{
@@ -3174,6 +3285,11 @@ public class Agent : PlayfieldObject
 				{
 					this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
 				}
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Cop2")
 			{
@@ -3213,6 +3329,11 @@ public class Agent : PlayfieldObject
 				{
 					this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
 				}
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "CopBot")
 			{
@@ -3239,6 +3360,7 @@ public class Agent : PlayfieldObject
 				this.usesNewHead = true;
 				this.wontFlee = true;
 				this.cantChallengeToFight = true;
+				this.ambientAudio = "CopBotCam";
 			}
 			else if (this.agentName == "Cultist")
 			{
@@ -3279,6 +3401,11 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("HearingBlocker", 3);
 				this.inventory.startingHeadPiece = "DoctorHeadLamp";
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Stealth");
+				this.agentCategories.Add("Social");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "DrugDealer")
 			{
@@ -3356,6 +3483,11 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "HatBlue";
 				this.canChallengeToFight = true;
 				this.agentHitboxScript.legsColor = new Color32(23, 57, 103, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Melee");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "GangbangerB")
 			{
@@ -3380,6 +3512,11 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "HatRed";
 				this.canChallengeToFight = true;
 				this.agentHitboxScript.legsColor = new Color32(103, 23, 23, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Melee");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Ghost")
 			{
@@ -3429,6 +3566,11 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.legsColor = new Color32(56, 56, 56, byte.MaxValue);
 				this.usesNewHead = true;
 				this.cantCannibalize = true;
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Guard")
 			{
@@ -3474,6 +3616,11 @@ public class Agent : PlayfieldObject
 				}
 				this.inventory.startingHeadPiece = "HackerGlasses";
 				this.agentHitboxScript.legsColor = new Color32(37, 77, 142, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Stealth");
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Movement");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Hobo")
 			{
@@ -3834,6 +3981,11 @@ public class Agent : PlayfieldObject
 					this.inventory.AddItemPlayerStart("Steroids", 3);
 				}
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Stealth");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "ShapeShifter")
 			{
@@ -3889,6 +4041,11 @@ public class Agent : PlayfieldObject
 					this.SetDefaultGoal(this.gc.Choose<string>("Guard", "CuriousObject", new string[0]));
 				}
 				this.agentHitboxScript.legsColor = new Color32(66, 58, 24, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Trade");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Social");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Slave")
 			{
@@ -3941,6 +4098,11 @@ public class Agent : PlayfieldObject
 					}
 				}
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Guns");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Soldier")
 			{
@@ -3992,6 +4154,11 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("KillProfiterAmmo", 1);
 				base.SetupSpecialInvDatabase();
 				this.agentHitboxScript.legsColor = new Color32(42, 66, 38, byte.MaxValue);
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Thief")
 			{
@@ -4026,6 +4193,11 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "ThiefHat";
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
 				base.SetupSpecialInvDatabase();
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Stealth");
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Movement");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "UpperCruster")
 			{
@@ -4074,6 +4246,11 @@ public class Agent : PlayfieldObject
 				{
 					this.losCheckAtIntervals = true;
 				}
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Stealth");
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Werewolf")
 			{
@@ -4096,6 +4273,11 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.legsColor = new Color32(56, 56, 56, byte.MaxValue);
 				this.usesNewHead = false;
 				this.originalWerewolf = true;
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Stealth");
+				this.agentCategories.Add("Trade");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "WerewolfB")
 			{
@@ -4205,15 +4387,30 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Steroids", 0);
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
 				this.shirtless = true;
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Social");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Zombie")
 			{
 				bool flag2 = false;
+				bool flag3 = false;
+				bool flag4 = false;
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					if (this.gc.playerAgentList[i].agentName == "Zombie" && (this.gc.playerAgentList[i].objectMultExtraVars.superSpecialAbility || this.gc.playerAgentList[i].statusEffects.hasTrait("ZombiesStronger")))
+					if (this.gc.playerAgentList[i].agentName == "Zombie" && this.gc.playerAgentList[i].objectMultExtraVars.superSpecialAbility)
 					{
 						flag2 = true;
+					}
+					if (this.gc.playerAgentList[i].statusEffects.hasTrait("ZombiesStronger"))
+					{
+						flag3 = true;
+					}
+					if (this.gc.playerAgentList[i].statusEffects.hasTrait("ZombiesFaster"))
+					{
+						flag4 = true;
 					}
 				}
 				if (this.gc.multiplayerMode && this.gc.serverPlayer)
@@ -4222,7 +4419,7 @@ public class Agent : PlayfieldObject
 					{
 						try
 						{
-							if (this.gc.networkManagerExtra.nextCharacter[j] == "Zombie" && (this.gc.networkManagerExtra.nextCharacterSuperSpecial[j] || this.gc.playerAgentList[j].statusEffects.hasTrait("ZombiesFaster")))
+							if (this.gc.networkManagerExtra.nextCharacter[j] == "Zombie" && this.gc.networkManagerExtra.nextCharacterSuperSpecial[j])
 							{
 								flag2 = true;
 							}
@@ -4245,10 +4442,24 @@ public class Agent : PlayfieldObject
 				}
 				else
 				{
-					this.SetStrength(2);
+					if (flag3)
+					{
+						this.SetStrength(3);
+					}
+					else
+					{
+						this.SetStrength(2);
+					}
 					this.SetEndurance(0);
 					this.SetAccuracy(0);
-					this.SetSpeed(0);
+					if (flag4)
+					{
+						this.SetSpeed(2);
+					}
+					else
+					{
+						this.SetSpeed(0);
+					}
 				}
 				this.statusEffects.GiveSpecialAbility("ZombieSpit");
 				this.statusEffects.AddTrait("Zombify");
@@ -4280,6 +4491,11 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
 				this.cantChallengeToFight = true;
 				this.zombified = true;
+				this.agentCategories.Clear();
+				this.agentCategories.Add("Social");
+				this.agentCategories.Add("Melee");
+				this.agentCategories.Add("Defense");
+				this.setInitialCategories = true;
 			}
 			else
 			{
@@ -4288,6 +4504,23 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(0);
 			}
+		}
+		if (this.transforming || this.possessing || this.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			this.setInitialCategories = false;
+		}
+		else if (this.setInitialCategories)
+		{
+			try
+			{
+				this.category1 = this.agentCategories[0];
+				this.category2 = this.agentCategories[1];
+				this.category3 = this.agentCategories[2];
+			}
+			catch
+			{
+			}
+			this.agentCategories.Clear();
 		}
 		if (this.gc.testAddTrait != string.Empty && this.isPlayer != 0)
 		{
@@ -4396,13 +4629,13 @@ public class Agent : PlayfieldObject
 				{
 					for (int k = 0; k < this.gc.sessionDataBig.loadouts1.Count; k++)
 					{
-						bool flag3 = true;
+						bool flag5 = true;
 						InvItem invItem3 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts1[k]);
 						if (invItem3 != null && invItem3.CantDrop(this))
 						{
-							flag3 = false;
+							flag5 = false;
 						}
-						if (flag3)
+						if (flag5)
 						{
 							if (invItem3 != null)
 							{
@@ -4424,13 +4657,13 @@ public class Agent : PlayfieldObject
 				{
 					for (int m = 0; m < this.gc.sessionDataBig.loadouts2.Count; m++)
 					{
-						bool flag4 = true;
+						bool flag6 = true;
 						InvItem invItem4 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts2[m]);
 						if (invItem4 != null && invItem4.CantDrop(this))
 						{
-							flag4 = false;
+							flag6 = false;
 						}
-						if (flag4)
+						if (flag6)
 						{
 							if (invItem4 != null)
 							{
@@ -4454,13 +4687,13 @@ public class Agent : PlayfieldObject
 					{
 						for (int num = 0; num < this.gc.sessionDataBig.loadouts3.Count; num++)
 						{
-							bool flag5 = true;
+							bool flag7 = true;
 							InvItem invItem5 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts3[num]);
 							if (invItem5 != null && invItem5.CantDrop(this))
 							{
-								flag5 = false;
+								flag7 = false;
 							}
-							if (flag5)
+							if (flag7)
 							{
 								if (invItem5 != null)
 								{
@@ -4482,13 +4715,13 @@ public class Agent : PlayfieldObject
 					{
 						for (int num3 = 0; num3 < this.gc.sessionDataBig.loadouts4.Count; num3++)
 						{
-							bool flag6 = true;
+							bool flag8 = true;
 							InvItem invItem6 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts4[num3]);
 							if (invItem6 != null && invItem6.CantDrop(this))
 							{
-								flag6 = false;
+								flag8 = false;
 							}
-							if (flag6)
+							if (flag8)
 							{
 								if (invItem6 != null)
 								{
@@ -4524,15 +4757,15 @@ public class Agent : PlayfieldObject
 		}
 		if (this.defaultGoal == "Patrol")
 		{
-			bool flag7 = true;
+			bool flag9 = true;
 			for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 			{
 				if (this.gc.agentList[num5].startingChunk == this.startingChunk && this.gc.agentList[num5].patrolNum > 0 && this.gc.agentList[num5].patrolNum == this.patrolNum && this.gc.agentList[num5].defaultGoal == "Patrol" && this.gc.agentList[num5] != this)
 				{
-					flag7 = false;
+					flag9 = false;
 				}
 			}
-			if (this.gc.percentChance(50) && flag7)
+			if (this.gc.percentChance(50) && flag9)
 			{
 				this.reversePatrol = true;
 			}
@@ -4882,6 +5115,207 @@ public class Agent : PlayfieldObject
 			return goalType.GetElectionResults;
 		}
 		return goalType.None;
+	}
+
+	public void FindCategories()
+	{
+		if (!this.setInitialCategories)
+		{
+			List<string> list = new List<string>();
+			for (int i = 0; i < this.statusEffects.TraitList.Count; i++)
+			{
+				Trait trait = this.statusEffects.TraitList[i];
+				Unlock unlock = this.gc.unlocks.GetUnlock(trait.traitName, "Trait");
+				if (unlock != null)
+				{
+					for (int j = 0; j < unlock.categories.Count; j++)
+					{
+						list.Add(unlock.categories[j]);
+					}
+				}
+			}
+			if (this.speedStatMod == 2)
+			{
+				list.Add("Movement");
+			}
+			else if (this.speedStatMod == 3)
+			{
+				list.Add("Movement");
+				list.Add("Movement");
+			}
+			if (this.strengthStatMod == 2)
+			{
+				list.Add("Melee");
+			}
+			else if (this.strengthStatMod == 3)
+			{
+				list.Add("Melee");
+				list.Add("Melee");
+			}
+			if (this.accuracyStatMod == 2)
+			{
+				list.Add("Guns");
+			}
+			else if (this.accuracyStatMod == 3)
+			{
+				list.Add("Guns");
+				list.Add("Guns");
+			}
+			if (this.enduranceStatMod == 2)
+			{
+				list.Add("Defense");
+			}
+			else if (this.enduranceStatMod == 3)
+			{
+				list.Add("Defense");
+				list.Add("Defense");
+			}
+			string text = this.specialAbility;
+			switch (text)
+			{
+			case "InvisibleLimitedItem":
+				list.Add("Stealth");
+				break;
+			case "Charge":
+				list.Add("Melee");
+				break;
+			case "Cannibalize":
+				list.Add("Defense");
+				break;
+			case "Joke":
+				list.Add("Social");
+				break;
+			case "Handcuffs":
+				list.Add("Social");
+				break;
+			case "ChloroformHankie":
+				list.Add("Stealth");
+				break;
+			case "Lunge":
+				list.Add("Melee");
+				break;
+			case "Laptop":
+				list.Add("Stealth");
+				break;
+			case "Possess":
+				list.Add("Social");
+				break;
+			case "Enslave":
+				list.Add("Social");
+				break;
+			case "StealingGlove":
+				list.Add("Stealth");
+				list.Add("Trade");
+				break;
+			case "Bite":
+				list.Add("Defense");
+				break;
+			case "WerewolfTransform":
+				list.Add("Melee");
+				break;
+			case "WerewolfLunge":
+				list.Add("Melee");
+				break;
+			case "Toss":
+				list.Add("Melee");
+				break;
+			case "ZombieSpit":
+				list.Add("Social");
+				break;
+			}
+			List<string> list2 = new List<string>();
+			List<int> list3 = new List<int>();
+			list2.Add(string.Empty);
+			list2.Add(string.Empty);
+			list2.Add(string.Empty);
+			list3.Add(0);
+			list3.Add(0);
+			list3.Add(0);
+			for (int k = 0; k < 7; k++)
+			{
+				int num2 = 0;
+				string text2 = string.Empty;
+				switch (k)
+				{
+				case 0:
+					text2 = "Melee";
+					break;
+				case 1:
+					text2 = "Guns";
+					break;
+				case 2:
+					text2 = "Defense";
+					break;
+				case 3:
+					text2 = "Movement";
+					break;
+				case 4:
+					text2 = "Trade";
+					break;
+				case 5:
+					text2 = "Social";
+					break;
+				case 6:
+					text2 = "Stealth";
+					break;
+				}
+				for (int l = 0; l < list.Count; l++)
+				{
+					if (list[l] == text2)
+					{
+						num2++;
+					}
+				}
+				if (num2 > list3[0])
+				{
+					list2[2] = list2[1];
+					list3[2] = list3[1];
+					list2[1] = list2[0];
+					list3[1] = list3[0];
+					list2[0] = text2;
+					list3[0] = num2;
+				}
+				else if (num2 > list3[1])
+				{
+					list2[2] = list2[1];
+					list3[2] = list3[1];
+					list2[1] = text2;
+					list3[1] = num2;
+				}
+				else if (num2 > list3[2])
+				{
+					list2[2] = text2;
+					list3[2] = num2;
+				}
+			}
+			Debug.LogError(string.Concat(new object[]
+			{
+				this,
+				" - ",
+				list2[0],
+				" - ",
+				list3[0]
+			}));
+			Debug.LogError(string.Concat(new object[]
+			{
+				this,
+				" - ",
+				list2[1],
+				" - ",
+				list3[1]
+			}));
+			Debug.LogError(string.Concat(new object[]
+			{
+				this,
+				" - ",
+				list2[2],
+				" - ",
+				list3[2]
+			}));
+			this.category1 = list2[0];
+			this.category2 = list2[1];
+			this.category3 = list2[2];
+		}
 	}
 
 	public void AddDesire(string desireName)
@@ -6128,9 +6562,9 @@ public class Agent : PlayfieldObject
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Agent.<>f__switch$map10 == null)
+			if (Agent.<>f__switch$map11 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(81)
+				Agent.<>f__switch$map11 = new Dictionary<string, int>(81)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -6216,7 +6650,7 @@ public class Agent : PlayfieldObject
 				};
 			}
 			int num;
-			if (Agent.<>f__switch$map10.TryGetValue(myAction, out num))
+			if (Agent.<>f__switch$map11.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -6513,7 +6947,10 @@ public class Agent : PlayfieldObject
 		{
 			if (immediate)
 			{
-				this.gc.audioHandler.Play(this, "Spawn");
+				if (!this.toiletTeleporting)
+				{
+					this.gc.audioHandler.Play(this, "Spawn");
+				}
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
 				this.tr.position = pos;
 				this.rb.velocity = Vector2.zero;
@@ -6583,7 +7020,10 @@ public class Agent : PlayfieldObject
 			this.objectMult.TeleportEffects(pos);
 		}
 		this.Say(string.Empty);
-		this.gc.audioHandler.Play(this, "Spawn");
+		if (!this.toiletTeleporting)
+		{
+			this.gc.audioHandler.Play(this, "Spawn");
+		}
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", pos, 0f);
 		this.rb.velocity = Vector2.zero;
 		this.movement.StopChargingForward();
@@ -6658,7 +7098,15 @@ public class Agent : PlayfieldObject
 		{
 			this.objectMult.TeleportReturnEffects(pos);
 		}
-		this.gc.audioHandler.Play(this, "Spawn");
+		if (this.toiletTeleporting)
+		{
+			this.gc.audioHandler.Play(this, "ToiletTeleportOut");
+			this.toiletTeleporting = false;
+		}
+		else
+		{
+			this.gc.audioHandler.Play(this, "Spawn");
+		}
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", pos, 0f);
 		if (this.stateIndicator != null)
 		{
@@ -6759,6 +7207,7 @@ public class Agent : PlayfieldObject
 			this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.isPlayer - 1);
 			this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.isPlayer - 1);
 			this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("DizzyB", 0, this.isPlayer - 1);
 			this.gc.playerControl.SetCantPressGameplayButtons("All", 0, this.isPlayer - 1);
 		}
 		this.teleporting = false;
@@ -7617,11 +8066,8 @@ public class Agent : PlayfieldObject
 			this.gc.audioHandler.Fade(this, "LeafBlowerLoop");
 			this.gc.audioHandler.Fade(this, "FireExtinguisherFire");
 			this.gc.audioHandler.Fade(this, "FireExtinguisherLoop");
-			if (this.gc.audioHandler.newCraig)
-			{
-				this.gc.audioHandler.Fade(this, "ResearchGunFire");
-				this.gc.audioHandler.Fade(this, "ResearchGunLoop");
-			}
+			this.gc.audioHandler.Fade(this, "ResearchGunFire");
+			this.gc.audioHandler.Fade(this, "ResearchGunLoop");
 		}
 		yield break;
 	}
@@ -9726,6 +10172,8 @@ public class Agent : PlayfieldObject
 	static Agent()
 	{
 		NetworkBehaviour.RegisterCommandDelegate(typeof(Agent), Agent.kCmdCmdTellServerMyIdentity, new NetworkBehaviour.CmdDelegate(Agent.InvokeCmdCmdTellServerMyIdentity));
+		Agent.kTargetRpcTargetGetOut = 1838067876;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(Agent), Agent.kTargetRpcTargetGetOut, new NetworkBehaviour.CmdDelegate(Agent.InvokeRpcTargetGetOut));
 		NetworkCRC.RegisterBehaviour("Agent", 0);
 	}
 
@@ -10000,10 +10448,10 @@ public class Agent : PlayfieldObject
 			Debug.LogError("Command CmdTellServerMyIdentity called on client.");
 			return;
 		}
-		((Agent)obj).CmdTellServerMyIdentity(reader.ReadString(), (int)reader.ReadPackedUInt32());
+		((Agent)obj).CmdTellServerMyIdentity(reader.ReadString(), (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadPackedUInt64());
 	}
 
-	public void CallCmdTellServerMyIdentity(string myName, int myNum)
+	public void CallCmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
 	{
 		if (!NetworkClient.active)
 		{
@@ -10012,7 +10460,7 @@ public class Agent : PlayfieldObject
 		}
 		if (base.isServer)
 		{
-			this.CmdTellServerMyIdentity(myName, myNum);
+			this.CmdTellServerMyIdentity(myName, myNum, myX, other);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -10022,7 +10470,40 @@ public class Agent : PlayfieldObject
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myName);
 		networkWriter.WritePackedUInt32((uint)myNum);
+		networkWriter.Write(myX);
+		networkWriter.WritePackedUInt64(other);
 		base.SendCommandInternal(networkWriter, 0, "CmdTellServerMyIdentity");
+	}
+
+	protected static void InvokeRpcTargetGetOut(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetGetOut called on server.");
+			return;
+		}
+		((Agent)obj).TargetGetOut(ClientScene.readyConnection, reader.ReadBoolean());
+	}
+
+	public void CallTargetGetOut(NetworkConnection targetConnection, bool doBan)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetGetOut called on client.");
+			return;
+		}
+		if (targetConnection is ULocalConnectionToServer)
+		{
+			Debug.LogError("TargetRPC Function TargetGetOut called on connection to server");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)Agent.kTargetRpcTargetGetOut);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(doBan);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetGetOut");
 	}
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)

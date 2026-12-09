@@ -639,6 +639,10 @@ public class Updater : MonoBehaviour
 					agent.inventory.buffDisplay.LateUpdateBuffDisplay();
 					agent.inventory.buffDisplay.weaponSlot.LateUpdateEquippedItemSlot();
 					agent.inventory.buffDisplay.moneySlot.LateUpdateMoneySlot();
+					if (agent.mainGUI.openedScrollingMenuPersonal && agent.mainGUI.scrollingMenuPersonalScript.moneySlot.go.activeSelf)
+					{
+						agent.mainGUI.scrollingMenuPersonalScript.moneySlot.LateUpdateMoneySlot();
+					}
 					int count = agent.inventory.buffDisplay.myArmors.Count;
 					if (count > 0)
 					{

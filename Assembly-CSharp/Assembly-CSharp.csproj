@@ -141,6 +141,7 @@
     <Compile Include="AlarmButton.cs" />
     <Compile Include="AlienFX.cs" />
     <Compile Include="Altar.cs" />
+    <Compile Include="AmbientObject.cs" />
     <Compile Include="AmmoDispenser.cs" />
     <Compile Include="AnalyticsFunctions.cs" />
     <Compile Include="AnimatedLogo.cs" />

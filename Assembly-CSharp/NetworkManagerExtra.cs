@@ -60,6 +60,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public List<float> timeSinceLastPing = new List<float>();
 
+	public List<bool> verifiedList = new List<bool>();
+
 	public List<string> disconnectingIDs = new List<string>();
 
 	public List<string> dontDisconnectIDs = new List<string>();
@@ -155,11 +157,13 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.gc.networkManagerExtra = this;
 			this.colorsAvailable.Clear();
 			this.agentListSolid.Clear();
+			this.verifiedList.Clear();
 			for (int i = 0; i < 4; i++)
 			{
 				this.colorsAvailable.Add(true);
 				this.networkConnectionList.Add(null);
 				this.agentListSolid.Add(null);
+				this.verifiedList.Add(false);
 				this.playerControllerIDList.Add(-1);
 				this.timeSinceLastPing.Add(-1f);
 				this.nextCharacter.Add(string.Empty);
@@ -409,6 +413,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.playerControllerIDList[0] = playerControllerId;
 			this.agentList.Add(myAgent);
 			this.agentListSolid[0] = myAgent;
+			this.verifiedList[0] = true;
 			NetworkServer.AddPlayerForConnection(conn, player, playerControllerId);
 			if (!myAgent.startedLocalPlayer)
 			{
@@ -699,6 +704,10 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 			}
 			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", myAgent, " - ", myAgent.playerUniqueID, " - ", myAgent.playerUniqueNum, " - ", myAgent.UID }));
+			while (!this.verifiedList[myPlayerColor - 1])
+			{
+				yield return null;
+			}
 			myAgent.objectMult.RetrieveLoadLevelStuff(conn);
 			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
@@ -1048,6 +1057,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					this.colorsAvailable[1] = true;
 					this.networkConnectionList[1] = null;
 					this.agentListSolid[1] = null;
+					this.verifiedList[1] = false;
 					Debug.Log("Player " + 1 + " = null");
 					this.playerControllerIDList[1] = -1;
 					this.timeSinceLastPing[1] = -1f;
@@ -1058,6 +1068,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					this.colorsAvailable[2] = true;
 					this.networkConnectionList[2] = null;
 					this.agentListSolid[2] = null;
+					this.verifiedList[2] = false;
 					Debug.Log("Player " + 2 + " = null");
 					this.playerControllerIDList[2] = -1;
 					this.timeSinceLastPing[2] = -1f;
@@ -1068,6 +1079,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					this.colorsAvailable[3] = true;
 					this.networkConnectionList[3] = null;
 					this.agentListSolid[3] = null;
+					this.verifiedList[3] = false;
 					Debug.Log("Player " + 3 + " = null");
 					this.playerControllerIDList[3] = -1;
 					this.timeSinceLastPing[3] = -1f;
@@ -1076,8 +1088,13 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				return;
 			}
 			Debug.Log(string.Concat(new object[] { agent.playerUniqueID, " - ", agent.playerColor, " - Disconnected" }));
+			if (this.networkConnectionList[i] != null)
+			{
+				this.networkConnectionList[i].Disconnect();
+			}
 			this.networkConnectionList[i] = null;
 			this.agentListSolid[i] = null;
+			this.verifiedList[i] = false;
 			Debug.Log("Player " + i + " = null");
 			this.playerControllerIDList[i] = -1;
 			this.timeSinceLastPing[i] = -1f;
@@ -1106,6 +1123,15 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			catch
 			{
 				Debug.LogError("agentListSolid error: " + i);
+			}
+			try
+			{
+				this.verifiedList[i] = false;
+				Debug.Log("verifiedList " + i + " = false");
+			}
+			catch
+			{
+				Debug.LogError("verifiedList error: " + i);
 			}
 			try
 			{
@@ -1403,6 +1429,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.savedHostPlayerName = hostPlayerName;
 		this.savedMatchPassword = matchPassword;
 		this.savedMatchSize = matchSize;
+		matchPassword = string.Empty;
 		this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, 0);
 	}
 
@@ -1415,7 +1442,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.gc.consoleFunctions.StartHost(matchName, matchSize, matchPassword);
 	}
 
-	public void JoinMatch(MatchInfoSnapshot match, string myPassword)
+	public void JoinMatch(MatchInfoSnapshot match, string xID)
 	{
 		if (this.usingNATTraversal)
 		{
@@ -1423,7 +1450,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.SetupNewNatHelper();
 			this.gc.mainTimeScale = this.gc.selectedTimeScale;
 			this.gc.multiplayerMode = true;
-			this.StartClientAll(match, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0);
+			this.StartClientAll(match, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), xID, 0, 0);
 		}
 		else
 		{
@@ -1431,20 +1458,23 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 			}
-			this.matchMaker.JoinMatch(match.networkId, myPassword, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
+			this.matchMaker.JoinMatch(match.networkId, xID, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
 		}
 	}
 
-	public void JoinMatchSteam(CSteamID matchSteam, string myPassword)
+	public void JoinMatchSteam(CSteamID matchSteam, string xID)
 	{
 		Debug.Log("JoinMatchSteam");
 		ulong num = ulong.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "matchID"));
 		NetworkID networkID = (NetworkID)Convert.ToUInt64(num);
 		Debug.Log("MATCHID: " + networkID);
+		this.gc.SetDTest();
 		ulong num2 = (ulong)long.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "guid"));
 		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "publicIP");
 		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "internalIP");
-		this.StartClientAll(lobbyData, lobbyData2, 0, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0);
+		this.gc.xID = xID;
+		xID = string.Empty;
+		this.StartClientAll(lobbyData, lobbyData2, 0, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), xID, 0, 0);
 	}
 
 	public void JoinMatchConsole(int matchConsoleID, string myPassword)
@@ -1599,7 +1629,18 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.SetLobbyData("version", this.gc.version);
 		this.SetLobbyData("curPlayers", "1");
 		this.SetLobbyData("maxPlayers", this.savedMatchSize.ToString());
-		this.SetLobbyData("password", this.savedMatchPassword);
+		if (this.gc.consoleVersion)
+		{
+			this.SetLobbyData("password", this.savedMatchPassword);
+		}
+		else if (this.savedMatchPassword != string.Empty && this.savedMatchPassword != null)
+		{
+			this.SetLobbyData("password", "x");
+		}
+		else
+		{
+			this.SetLobbyData("password", this.savedMatchPassword);
+		}
 		this.SetLobbyData("levelName", this.gc.floorNameNum);
 		if (this.gc.challenges.Count > 0)
 		{
@@ -1630,6 +1671,20 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.SetLobbyData("guid", this.natHelper.guid.ToString());
 		this.SetLobbyData("publicIP", this.externalIP);
 		this.SetLobbyData("internalIP", this.hostInternalIP);
+	}
+
+	public void SetDRunningTest()
+	{
+		base.StartCoroutine(this.SetDRunningTest2());
+	}
+
+	private IEnumerator SetDRunningTest2()
+	{
+		while (this.gc.didSetD)
+		{
+		}
+		yield return null;
+		yield break;
 	}
 
 	public new void OnMatchList(bool success, string extendedInfo, List<MatchInfoSnapshot> matches)

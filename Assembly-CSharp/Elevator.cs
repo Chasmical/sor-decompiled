@@ -87,7 +87,7 @@ public class Elevator : ObjectReal
 				base.StopInteraction();
 			}
 		}
-		else if (this.gc.sessionDataBig.curLevel == 0)
+		else if (this.gc.levelType == "HomeBase")
 		{
 			if (this.extraVar == 1)
 			{

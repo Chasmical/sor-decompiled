@@ -31,10 +31,7 @@ public class PowerBox : ObjectReal
 		this.noStrikesIfHit = true;
 		this.noStrikesIfDestroyed = true;
 		this.breakForAthleteQuest = true;
-		if (this.gc.audioHandler.newCraig)
-		{
-			this.ambientAudio = "PowerBox";
-		}
+		this.ambientAudio = "PowerBox";
 	}
 
 	public override void RevertAllVars()
@@ -72,7 +69,7 @@ public class PowerBox : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.functional && this.gc.audioHandler.newCraig)
+		if (this.functional)
 		{
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}

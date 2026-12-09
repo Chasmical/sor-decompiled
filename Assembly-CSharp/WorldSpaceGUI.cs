@@ -107,6 +107,8 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	private bool didSetStartingInfo;
 
+	private bool didSetStartingInfoPositions;
+
 	private bool dontPlayCloseSound;
 
 	public Transform worldSpaceGUIScalerTR;
@@ -347,6 +349,10 @@ public class WorldSpaceGUI : MonoBehaviour
 				this.objectNameDisplayPanelEdgesImage.color = new Color32(byte.MaxValue, 206, 77, byte.MaxValue);
 				this.objectNameDisplayBackgroundImage.color = new Color32(64, 49, 0, 192);
 			}
+			this.agent.mainGUI.transform.Find("2Player").Find("Chest").gameObject.SetActive(true);
+			this.agent.mainGUI.transform.Find("2Player").Find("NPCChest").gameObject.SetActive(true);
+			this.agent.mainGUI.transform.Find("2Player").Find("UseOn").gameObject.SetActive(false);
+			this.agent.mainGUI.transform.Find("2Player").Find("ObjectButtons").gameObject.SetActive(false);
 		}
 		else
 		{
@@ -727,7 +733,7 @@ public class WorldSpaceGUI : MonoBehaviour
 				Vector3 localPosition11 = component11.rectTransform.localPosition;
 				Vector3 localPosition12 = component12.rectTransform.localPosition;
 				Vector3 localPosition13 = component13.rectTransform.localPosition;
-				if (!this.didSetStartingInfo)
+				if (!this.didSetStartingInfo && !this.didSetStartingInfoPositions)
 				{
 					component.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition.y, localPosition.z);
 					component2.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition2.y, localPosition2.z);
@@ -742,6 +748,28 @@ public class WorldSpaceGUI : MonoBehaviour
 					component11.rectTransform.localPosition = new Vector3(localPosition.x + 60f, localPosition11.y, localPosition11.z);
 					component12.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition12.y, localPosition10.z);
 					component13.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition13.y, localPosition10.z);
+					this.gc.worldSpaceGUI.didSetStartingInfoPositions = true;
+					try
+					{
+						this.gc.worldSpaceGUI2.didSetStartingInfoPositions = true;
+					}
+					catch
+					{
+					}
+					try
+					{
+						this.gc.worldSpaceGUI3.didSetStartingInfoPositions = true;
+					}
+					catch
+					{
+					}
+					try
+					{
+						this.gc.worldSpaceGUI4.didSetStartingInfoPositions = true;
+					}
+					catch
+					{
+					}
 				}
 				if (this.gc.demoMode)
 				{
@@ -1094,7 +1122,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			bool flag = true;
 			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 			{
-				if ((this.gc.soundHelperList[i].clipName == "DoorKnock" || this.gc.soundHelperList[i].clipName == "AgentOK" || this.gc.soundHelperList[i].clipName == "AgentJoin" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "ShowInterface" || this.gc.soundHelperList[i].clipName == "RapOnWindow" || this.gc.soundHelperList[i].clipName == "SelectItem" || this.gc.soundHelperList[i].clipName == "Operating" || this.gc.soundHelperList[i].clipName == "AgentRevive" || this.gc.soundHelperList[i].clipName == "SecurityShutdown" || this.gc.soundHelperList[i].clipName == "Heal" || this.gc.soundHelperList[i].clipName == "BeginCombine" || this.gc.soundHelperList[i].clipName == "HighVolume" || this.gc.soundHelperList[i].clipName == "SellItem" || this.gc.soundHelperList[i].clipName == "TakeMoney") && this.gc.soundHelperList[i].clipTicks == 0)
+				if ((this.gc.soundHelperList[i].clipName == "DoorKnock" || this.gc.soundHelperList[i].clipName == "AgentOK" || this.gc.soundHelperList[i].clipName == "AgentJoin" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "ShowInterface" || this.gc.soundHelperList[i].clipName == "RapOnWindow" || this.gc.soundHelperList[i].clipName == "SelectItem" || this.gc.soundHelperList[i].clipName == "Operating" || this.gc.soundHelperList[i].clipName == "AgentRevive" || this.gc.soundHelperList[i].clipName == "SecurityShutdown" || this.gc.soundHelperList[i].clipName == "Heal" || this.gc.soundHelperList[i].clipName == "BeginCombine" || this.gc.soundHelperList[i].clipName == "HighVolume" || this.gc.soundHelperList[i].clipName == "SellItem" || this.gc.soundHelperList[i].clipName == "TakeMoney" || this.gc.soundHelperList[i].clipName == "ToiletPurge" || this.gc.soundHelperList[i].clipName == "InstallMalware" || this.gc.soundHelperList[i].clipName == "SatelliteBroadcast" || this.gc.soundHelperList[i].clipName == "SatelliteAdjust" || this.gc.soundHelperList[i].clipName == "ToiletTeleportIn" || this.gc.soundHelperList[i].clipName == "SpinRecordSuccess" || this.gc.soundHelperList[i].clipName == "SpinRecordFail" || this.gc.soundHelperList[i].clipName == "ATMDeposit" || this.gc.soundHelperList[i].clipName == "ThrowMoneyInWell") && this.gc.soundHelperList[i].clipTicks == 0)
 				{
 					flag = false;
 				}

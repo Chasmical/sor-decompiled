@@ -880,9 +880,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map59 == null)
+			if (Door.<>f__switch$map5A == null)
 			{
-				Door.<>f__switch$map59 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map5A = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -898,7 +898,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map59.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map5A.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -2003,7 +2003,14 @@ public class Door : ObjectReal
 				else
 				{
 					bool flag = true;
-					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
+					{
+						if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
+						{
+							flag = false;
+						}
+					}
+					else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
 					{
 						flag = false;
 					}

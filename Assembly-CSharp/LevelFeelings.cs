@@ -1008,14 +1008,7 @@ public class LevelFeelings : MonoBehaviour
 		float myAlpha = 0f;
 		byte myAlpha2 = 0;
 		byte myAlpha3 = 0;
-		if (this.gc.audioHandler.newCraig)
-		{
-			this.gc.audioHandler.Play(this.gc.playerAgent, "StatusEffectShift");
-		}
-		else
-		{
-			this.gc.audioHandler.Play(this.gc.playerAgent, "RadiationBlast");
-		}
+		this.gc.audioHandler.Play(this.gc.playerAgent, "StatusEffectShift");
 		int part2 = 0;
 		do
 		{

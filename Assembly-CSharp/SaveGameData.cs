@@ -136,6 +136,14 @@ public class SaveGameData
 
 	public bool[] electionBribedMob;
 
+	public bool[] setInitialCategories;
+
+	public string[] category1;
+
+	public string[] category2;
+
+	public string[] category3;
+
 	public int[] drankAlcoholicBeverages;
 
 	public int[] usedOnlyFists;

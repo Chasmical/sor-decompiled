@@ -851,6 +851,7 @@ public class Tube : ObjectReal
 		Item item = this.gc.spawnerMain.SpawnItem(zero, invItem);
 		item.movement.KnockBackBullet(this.go, 60f * this.conveyorBeltDist, false, this);
 		item.cameFromTube = this;
+		this.gc.audioHandler.Play(this, "SpitMeat");
 	}
 
 	public override void ObjectUpdate()

@@ -105,6 +105,8 @@ public class StatsScreen : MonoBehaviour
 
 	public bool wasShowingStats;
 
+	public bool didSetNormalVals;
+
 	public bool didSetFourPlayerVals;
 
 	private float MinScroll = 177f;
@@ -112,6 +114,16 @@ public class StatsScreen : MonoBehaviour
 	private float MaxScroll;
 
 	private float ScrollSpeed;
+
+	private Vector2 instructionTextOP;
+
+	private Vector2 backgroundImageOS;
+
+	private Vector2 backgroundImageOP;
+
+	private Vector2 panelEdgesOS;
+
+	private Vector2 panelEdgesOP;
 
 	private void Awake()
 	{
@@ -140,6 +152,11 @@ public class StatsScreen : MonoBehaviour
 		this.scrollRect = base.transform.Find("ScrollViewStatsScreen").GetComponent<ScrollRect>();
 		this.firstTimeNormal = true;
 		this.firstTimeDeath = true;
+		this.instructionTextOP = this.instructionText.rectTransform.localPosition;
+		this.backgroundImageOP = this.backgroundImage.GetComponent<RectTransform>().localPosition;
+		this.panelEdgesOP = this.panelEdges.GetComponent<RectTransform>().localPosition;
+		this.backgroundImageOS = this.backgroundImage.GetComponent<RectTransform>().sizeDelta;
+		this.panelEdgesOS = this.panelEdges.GetComponent<RectTransform>().sizeDelta;
 	}
 
 	private void Start()
@@ -155,15 +172,78 @@ public class StatsScreen : MonoBehaviour
 		}
 	}
 
+	public void SetNormalVals()
+	{
+		if (!this.gc.fourPlayerMode && !this.didSetNormalVals)
+		{
+			this.didSetNormalVals = true;
+			this.didSetFourPlayerVals = false;
+			this.top.text = string.Empty;
+			this.killed.text = string.Empty;
+			this.knockedOut.text = string.Empty;
+			this.innocentsKilled.text = string.Empty;
+			this.angered.text = string.Empty;
+			this.damageTaken.text = string.Empty;
+			this.timeTaken.text = string.Empty;
+			this.destruction.text = string.Empty;
+			this.stoleItems.text = string.Empty;
+			this.floorNum.text = string.Empty;
+			this.totalDeaths.text = string.Empty;
+			this.deathMethod.text = string.Empty;
+			this.deathKiller.text = string.Empty;
+			this.electionScoreFloor.text = string.Empty;
+			this.electionScoreMain.text = string.Empty;
+			this.top = this.tr.Find("StatTop").GetComponent<Text>();
+			this.canvas = base.GetComponent<Canvas>();
+			this.killed = this.tr.Find("StatKilled").GetComponent<Text>();
+			this.knockedOut = this.tr.Find("StatKnockedOut").GetComponent<Text>();
+			this.innocentsKilled = this.tr.Find("StatInnocentsKilled").GetComponent<Text>();
+			this.angered = this.tr.Find("StatAngered").GetComponent<Text>();
+			this.damageTaken = this.tr.Find("StatDamageTaken").GetComponent<Text>();
+			this.timeTaken = this.tr.Find("StatTimeTaken").GetComponent<Text>();
+			this.destruction = this.tr.Find("StatDestruction").GetComponent<Text>();
+			this.stoleItems = this.tr.Find("StatStoleItems").GetComponent<Text>();
+			this.floorNum = this.tr.Find("StatFloorNum").GetComponent<Text>();
+			this.totalDeaths = this.tr.Find("StatTotalDeaths").GetComponent<Text>();
+			this.deathMethod = this.tr.Find("StatDeathMethod").GetComponent<Text>();
+			this.deathKiller = this.tr.Find("StatDeathKiller").GetComponent<Text>();
+			this.electionScoreFloor = this.tr.Find("StatElectionScoreFloor").GetComponent<Text>();
+			this.electionScoreMain = this.tr.Find("StatElectionScoreMain").GetComponent<Text>();
+			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = this.backgroundImageOS;
+			this.panelEdges.GetComponent<RectTransform>().sizeDelta = this.panelEdgesOS;
+			this.backgroundImage.GetComponent<RectTransform>().localPosition = this.backgroundImageOP;
+			this.panelEdges.GetComponent<RectTransform>().localPosition = this.panelEdgesOP;
+			this.instructionText.rectTransform.localPosition = this.instructionTextOP;
+		}
+	}
+
 	public void SetFourPlayerVals()
 	{
 		if (this.gc.fourPlayerMode && !this.didSetFourPlayerVals)
 		{
+			this.didSetNormalVals = false;
 			this.didSetFourPlayerVals = true;
+			this.myScrollbar.gameObject.SetActive(true);
+			this.scrollRect.gameObject.SetActive(true);
 			Transform transform = this.tr.Find("ScrollViewStatsScreen").transform.Find("Content").transform;
 			this.ContentRef = transform.GetComponent<RectTransform>();
 			this.TransRef = this.myScrollbar.GetComponent<RectTransform>();
 			this.ScrollSpeed = 100f;
+			this.top.text = string.Empty;
+			this.killed.text = string.Empty;
+			this.knockedOut.text = string.Empty;
+			this.innocentsKilled.text = string.Empty;
+			this.angered.text = string.Empty;
+			this.damageTaken.text = string.Empty;
+			this.timeTaken.text = string.Empty;
+			this.destruction.text = string.Empty;
+			this.stoleItems.text = string.Empty;
+			this.floorNum.text = string.Empty;
+			this.totalDeaths.text = string.Empty;
+			this.deathMethod.text = string.Empty;
+			this.deathKiller.text = string.Empty;
+			this.electionScoreFloor.text = string.Empty;
+			this.electionScoreMain.text = string.Empty;
 			this.top = transform.transform.Find("StatTop").GetComponent<Text>();
 			this.killed = transform.transform.Find("StatKilled").GetComponent<Text>();
 			this.knockedOut = transform.transform.Find("StatKnockedOut").GetComponent<Text>();
@@ -183,7 +263,7 @@ public class StatsScreen : MonoBehaviour
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(376f, 432f);
 			this.backgroundImage.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
 			this.panelEdges.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
-			this.instructionText.rectTransform.localPosition = new Vector2(this.instructionText.rectTransform.localPosition.x, -80f);
+			this.instructionText.rectTransform.localPosition = new Vector2(this.instructionTextOP.x, -80f);
 		}
 	}
 
@@ -695,8 +775,14 @@ public class StatsScreen : MonoBehaviour
 		}
 		else if (this.myScrollbar != null)
 		{
-			global::UnityEngine.Object.Destroy(this.myScrollbar.gameObject);
-			this.myScrollbar = null;
+			this.myScrollbar.gameObject.SetActive(false);
+			this.scrollRect.gameObject.SetActive(false);
+			this.instructionTextFourPlayer = base.transform.Find("InstructionTextFourPlayer").gameObject;
+			this.instructionText1FourPlayer = base.transform.Find("InstructionTextFourPlayer").transform.Find("InstructionText1").GetComponent<Text>();
+			this.instructionTextImage1FourPlayer = base.transform.Find("InstructionTextFourPlayer").transform.Find("InstructionTextImage1").GetComponent<Image>();
+			this.instructionTextFourPlayer.SetActive(false);
+			this.instructionText1FourPlayer.gameObject.SetActive(false);
+			this.instructionTextImage1FourPlayer.gameObject.SetActive(false);
 		}
 		string text = Mathf.Floor(this.gc.stats.timeTaken[isPlayer] / 60f).ToString("00");
 		string text2 = Mathf.Floor(this.gc.stats.timeTaken[isPlayer] % 60f).ToString("00");

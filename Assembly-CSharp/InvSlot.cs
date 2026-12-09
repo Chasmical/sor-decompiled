@@ -1549,9 +1549,9 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						flag = true;
 					}
 					bool flag2 = false;
-					if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem"))
+					if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem2"))
 					{
-						int num2 = this.agent.DetermineLuck(25, "FreeShopItem", true);
+						int num2 = this.agent.DetermineLuck(50, "FreeShopItem2", true);
 						if (this.gc.percentChance(num2))
 						{
 							InvItem invItem = new InvItem();
@@ -1559,6 +1559,19 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							invItem.invItemCount = num;
 							invItem.ItemSetup(true);
 							this.agent.inventory.AddItem(invItem);
+							flag2 = true;
+						}
+					}
+					else if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem"))
+					{
+						int num3 = this.agent.DetermineLuck(25, "FreeShopItem", true);
+						if (this.gc.percentChance(num3))
+						{
+							InvItem invItem2 = new InvItem();
+							invItem2.invItemName = "Money";
+							invItem2.invItemCount = num;
+							invItem2.ItemSetup(true);
+							this.agent.inventory.AddItem(invItem2);
 							flag2 = true;
 						}
 					}
@@ -1574,8 +1587,8 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					bool flag3 = this.MoveFromChestToInventory();
 					if (this.agent.usingVoucher)
 					{
-						InvItem invItem2 = this.agent.inventory.FindItem("FreeItemVoucher");
-						this.agent.inventory.SubtractFromItemCount(invItem2, 1);
+						InvItem invItem3 = this.agent.inventory.FindItem("FreeItemVoucher");
+						this.agent.inventory.SubtractFromItemCount(invItem3, 1);
 						if (!this.agent.inventory.HasItem("FreeItemVoucher"))
 						{
 							this.agent.usingVoucher = false;

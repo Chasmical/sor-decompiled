@@ -805,7 +805,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public IEnumerator ClosingMenu()
 	{
 		yield return new WaitForSeconds(0.1f);
-		this.menuGUI.onMenu = false;
+		if (!this.menuGUI.titleScreen)
+		{
+			this.menuGUI.onMenu = false;
+		}
 		yield break;
 	}
 
@@ -1058,7 +1061,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowToolbar()
 	{
-		Debug.LogError("SHOWTOOLBAR " + this);
 		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(true);
 		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(true);
 		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(true);
@@ -2267,7 +2269,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public void ShowScrollingMenuPersonal(string type, PlayfieldObject otherObject)
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
-		this.HideEverything();
+		if (type == "UpgradeTrait" || type == "RemoveTrait" || type == "ChangeTraitRandom")
+		{
+			this.agent.worldSpaceGUI.HideObjectButtons();
+		}
+		else
+		{
+			this.HideEverything();
+		}
 		this.scrollingMenuPersonal.GetComponent<Canvas>().enabled = true;
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
@@ -2309,6 +2318,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			catch
 			{
 			}
+		}
+		if (this.agent.interactionHelper.interactionObjectReal != null)
+		{
+			this.agent.interactionHelper.interactionObjectReal.StopInteraction();
 		}
 		if (this.gc.coopMode)
 		{

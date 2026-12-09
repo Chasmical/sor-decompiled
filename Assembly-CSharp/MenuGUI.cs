@@ -271,7 +271,7 @@ public class MenuGUI : MonoBehaviour
 
 	private bool forNow;
 
-	private bool awoken;
+	public bool awoken;
 
 	public bool blockSelect;
 
@@ -529,9 +529,15 @@ public class MenuGUI : MonoBehaviour
 			this.soundtrackButton.transform.localPosition = new Vector2(657f, -200f);
 			this.copyrightText.transform.localPosition = new Vector2(928f, this.copyrightText.transform.localPosition.y);
 			this.tinyBuildLogo.transform.localPosition = new Vector2(634f, -362f);
-			this.latestDevlogButton = this.devlogCTA.transform.Find("LatestDevlogButton").gameObject;
-			this.devlogCTA.transform.localPosition = new Vector2(-1312f, -157f);
-			this.latestDevlogButton.transform.SetParent(this.followButtons.transform);
+			try
+			{
+				this.latestDevlogButton = this.devlogCTA.transform.Find("LatestDevlogButton").gameObject;
+				this.devlogCTA.transform.localPosition = new Vector2(-1312f, -157f);
+				this.latestDevlogButton.transform.SetParent(this.followButtons.transform);
+			}
+			catch
+			{
+			}
 			if (!this.titleScreen)
 			{
 				this.nuggetSlot.SetActive(true);
@@ -1307,6 +1313,8 @@ public class MenuGUI : MonoBehaviour
 				this.resumeGame.GetComponent<Button>().interactable = false;
 				Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
 				this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 0.5f);
+				this.startNewGame.GetComponent<Button>().interactable = true;
+				this.startNewGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
 			}
 			else
 			{
@@ -1572,6 +1580,14 @@ public class MenuGUI : MonoBehaviour
 					this.OpenMultiplayerLAN();
 				}
 				this.notificationType = "Kicked";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "WrongPassword")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerJoin();
+				this.notificationType = "WrongPassword";
 				this.OpenNotification();
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "Banned")
@@ -5799,7 +5815,11 @@ public class MenuGUI : MonoBehaviour
 	{
 		string text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
 		this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
-		if (text == this.myCurrentPassword)
+		if (!this.gc.consoleVersion)
+		{
+			this.PressedJoinMatch2(text);
+		}
+		else if (text == this.myCurrentPassword)
 		{
 			this.PressedJoinMatch2(text);
 		}

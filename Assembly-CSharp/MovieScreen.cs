@@ -46,10 +46,7 @@ public class MovieScreen : ObjectReal
 		this.doAnimate = true;
 		this.isMovieScreen = true;
 		this.powerBoxShutDown = true;
-		if (this.gc.audioHandler.newCraig)
-		{
-			this.ambientAudio = "MovieScreen";
-		}
+		this.ambientAudio = "MovieScreen";
 	}
 
 	public override void RevertAllVars()
@@ -85,10 +82,6 @@ public class MovieScreen : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.gc.audioHandler.newCraig)
-		{
-			base.StartCoroutine(base.WaitToStartAmbientAudio());
-		}
 		if (this.gc.serverPlayer)
 		{
 			this.SetMovieScreenSprite();
@@ -113,6 +106,7 @@ public class MovieScreen : ObjectReal
 		if (firstScreen)
 		{
 			this.isFirstAnimator = true;
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
 		yield break;
 	}

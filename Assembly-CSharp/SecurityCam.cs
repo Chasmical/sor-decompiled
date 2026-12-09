@@ -472,9 +472,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map5D == null)
+			if (SecurityCam.<>f__switch$map5E == null)
 			{
-				SecurityCam.<>f__switch$map5D = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map5E = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -490,7 +490,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map5D.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map5E.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1099,7 +1099,7 @@ public class SecurityCam : ObjectReal
 					if (flag)
 					{
 						float num = Vector2.Distance(agent.tr.position, this.tr.position);
-						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent) && agent.curOwnerTile == this.owner && !agent.statusEffects.hasTrait("InvisibleToCameras"))
+						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent) && agent.curOwnerTile == this.owner && agent.curTileData.chunkID == this.startingChunk && !agent.statusEffects.hasTrait("InvisibleToCameras"))
 						{
 							this.agentsInView.Add(agent);
 						}
