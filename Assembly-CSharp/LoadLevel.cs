@@ -10625,13 +10625,20 @@ public class LoadLevel : MonoBehaviour
 	public void QuitToMainMenu(string quitReason)
 	{
 		Debug.Log("QuitToMainMenu");
-		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial" && this.gc.loadComplete)
+		this.quittingToMainMenu = true;
+		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial" && this.gc.loadComplete && !this.gc.gettingInvitedToGame)
 		{
-			this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
-			this.gc.saveGame.Save();
+			try
+			{
+				this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
+				this.gc.saveGame.Save();
+			}
+			catch
+			{
+				Debug.LogError("Error storing data during QuitToMainMenu: " + this.gc.playerAgent);
+			}
 		}
 		this.restartingGame = true;
-		this.quittingToMainMenu = true;
 		this.QuitToMainMenuClearStuff();
 		this.ResetStatics();
 		this.gc.sessionDataBig.newCharacter = string.Empty;
@@ -10646,12 +10653,24 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.finishedTutorial = true;
 			this.gc.unlocks.SaveUnlockData();
 		}
-		base.StartCoroutine(this.QuitToMainMenu2());
-		this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
-		this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
-		this.gc.audioHandler.StopAllSounds();
-		this.gc.audioHandler.MusicStop();
-		this.gc.alienFX.ReturnToNormal();
+		try
+		{
+			base.StartCoroutine(this.QuitToMainMenu2());
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
+			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
+			this.gc.audioHandler.StopAllSounds();
+			this.gc.audioHandler.MusicStop();
+			this.gc.alienFX.ReturnToNormal();
+		}
+		catch
+		{
+		}
 		if (this.gc.sessionDataBig.loadoutNuggetsSpent > 0)
 		{
 			this.gc.sessionDataBig.nuggets += this.gc.sessionDataBig.loadoutNuggetsSpent;

@@ -2476,75 +2476,82 @@ public class PlayfieldObject : NetworkBehaviour
 		if (this.isObjectReal)
 		{
 			ObjectReal objectReal = this.playfieldObjectReal;
-			if (this.gc.objectPools && !objectReal.dontRecycleOrDestroy && !objectReal.mustDestroyNotRecycle)
+			if (objectReal != null)
 			{
-				try
+				if (this.gc.objectPools && !objectReal.dontRecycleOrDestroy && !objectReal.mustDestroyNotRecycle)
 				{
-					ObjectRealPool objectRealPool = this.gc.poolsScene.objectRealPoolDic[objectReal.objectName];
-					if (objectRealPool.objectRealList.Contains(objectReal))
+					try
 					{
-						objectRealPool.objectGoList.Remove(base.gameObject);
-						objectRealPool.objectRealList.Remove(objectReal);
-						if (objectRealPool.objectCount > 0)
+						ObjectRealPool objectRealPool = this.gc.poolsScene.objectRealPoolDic[objectReal.objectName];
+						if (objectRealPool.objectRealList.Contains(objectReal))
 						{
-							objectRealPool.objectCount--;
+							objectRealPool.objectGoList.Remove(base.gameObject);
+							objectRealPool.objectRealList.Remove(objectReal);
+							if (objectRealPool.objectCount > 0)
+							{
+								objectRealPool.objectCount--;
+							}
+							if (objectRealPool.objectIterator > 0)
+							{
+								objectRealPool.objectIterator--;
+							}
 						}
-						if (objectRealPool.objectIterator > 0)
+					}
+					catch
+					{
+					}
+				}
+				this.gc.playfieldObjectDic.Remove(objectReal.UID);
+				this.gc.objectRealList.Remove(objectReal);
+				this.gc.objectRealListActive.Remove(objectReal);
+				this.gc.objectRealListAnimator.Remove(objectReal);
+				this.gc.objectRealListAnimatedSprite.Remove(objectReal);
+				this.gc.objectRealListUpdate.Remove(objectReal);
+				this.gc.quests.RemoveObjectFromQuestLists(objectReal);
+				if (this.playfieldObjectReal.extraSprites.Count > 0)
+				{
+					for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
+					{
+						if (this.playfieldObjectReal.extraSprites[i] != this.playfieldObjectReal.objectSprite)
 						{
-							objectRealPool.objectIterator--;
+							this.gc.extraObjectSprites.Remove(this.playfieldObjectReal.extraSprites[i]);
 						}
 					}
 				}
-				catch
+				if (this.spr != null && this.spr.CurrentSprite.name == "Clear" && !objectReal.questChest && !objectReal.destroyableForQuest && !objectReal.importantToClient)
 				{
+					this.gc.objectRealListWithDestroyed.Remove(objectReal);
 				}
-			}
-			this.gc.playfieldObjectDic.Remove(objectReal.UID);
-			this.gc.objectRealList.Remove(objectReal);
-			this.gc.objectRealListActive.Remove(objectReal);
-			this.gc.objectRealListAnimator.Remove(objectReal);
-			this.gc.objectRealListAnimatedSprite.Remove(objectReal);
-			this.gc.objectRealListUpdate.Remove(objectReal);
-			this.gc.quests.RemoveObjectFromQuestLists(objectReal);
-			if (this.playfieldObjectReal.extraSprites.Count > 0)
-			{
-				for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
+				if (!objectReal.destroyed && !objectReal.destroying)
 				{
-					if (this.playfieldObjectReal.extraSprites[i] != this.playfieldObjectReal.objectSprite)
+					this.gc.audioHandler.StopObjectSounds(this);
+				}
+				QuestMarker componentInChildren = this.tr.GetComponentInChildren<QuestMarker>();
+				if (componentInChildren != null && !this.gc.serverPlayer)
+				{
+					try
 					{
-						this.gc.extraObjectSprites.Remove(this.playfieldObjectReal.extraSprites[i]);
+						componentInChildren.transform.SetParent(this.gc.questMarkerNest.transform);
+					}
+					catch
+					{
 					}
 				}
-			}
-			if (this.spr != null && this.spr.CurrentSprite.name == "Clear" && !objectReal.questChest && !objectReal.destroyableForQuest && !objectReal.importantToClient)
-			{
-				this.gc.objectRealListWithDestroyed.Remove(objectReal);
-			}
-			if (!objectReal.destroyed && !objectReal.destroying)
-			{
-				this.gc.audioHandler.StopObjectSounds(this);
-			}
-			QuestMarker componentInChildren = this.tr.GetComponentInChildren<QuestMarker>();
-			if (componentInChildren != null && !this.gc.serverPlayer)
-			{
-				try
+				if (objectReal.attachedParticleEffect != null)
 				{
-					componentInChildren.transform.SetParent(this.gc.questMarkerNest.transform);
-				}
-				catch
-				{
+					ParticleSystem component = objectReal.attachedParticleEffect.GetComponent<ParticleSystem>();
+					component.emission.enabled = false;
 				}
 			}
-			if (objectReal.attachedParticleEffect != null)
+			else
 			{
-				ParticleSystem component = objectReal.attachedParticleEffect.GetComponent<ParticleSystem>();
-				component.emission.enabled = false;
+				Debug.LogError("Error while removing objectReal, objectReal is null");
 			}
 		}
 		else if (this.isAgent)
 		{
 			Agent agent = this.playfieldObjectAgent;
-			if (this.gc.agentPools && this.gc.poolsScene.agentList.Contains(agent))
+			if (this.gc.agentPools && this.gc.poolsScene != null && this.gc.poolsScene.agentList != null && this.gc.poolsScene.agentList.Contains(agent))
 			{
 				this.gc.poolsScene.agentListGo.Remove(base.gameObject);
 				this.gc.poolsScene.agentList.Remove(agent);
@@ -2559,116 +2566,166 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			if (this.gc.multiplayerMode && (agent.isPlayer != 0 || !this.gc.serverPlayer))
 			{
-				if (this.gc.serverPlayer && agent.isPlayer != 0)
+				if (agent != null)
 				{
-					agent.statusEffects.StopInteractionsDead();
-				}
-				if (!this.gc.serverPlayer || agent.localPlayer || agent.isPlayer != 0)
-				{
-				}
-				if (this.gc.serverPlayer && !agent.localPlayer && agent.playerUniqueID != string.Empty && agent.playerUniqueID != null && !this.gc.loadLevel.switchingLevel && !this.gc.loadLevel.restartingGame)
-				{
-					if (agent.clientBeingKicked)
+					if (this.gc.serverPlayer && agent.isPlayer != 0)
 					{
-						this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", agent.playerUniqueID, agent.playerColor + string.Empty);
+						agent.statusEffects.StopInteractionsDead();
 					}
-					else if (agent.clientBeingBanned)
+					if (!this.gc.serverPlayer || agent.localPlayer || agent.isPlayer != 0)
 					{
-						this.gc.playerAgent.objectMult.SendChatAnnouncement("BannedPlayer2", agent.playerUniqueID, agent.playerColor + string.Empty);
 					}
-					else
+					if (this.gc.serverPlayer && !agent.localPlayer && agent.playerUniqueID != string.Empty && agent.playerUniqueID != null && !this.gc.loadLevel.switchingLevel && !this.gc.loadLevel.restartingGame)
 					{
+						if (agent.clientBeingKicked)
+						{
+							this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", agent.playerUniqueID, agent.playerColor + string.Empty);
+						}
+						else if (agent.clientBeingBanned)
+						{
+							this.gc.playerAgent.objectMult.SendChatAnnouncement("BannedPlayer2", agent.playerUniqueID, agent.playerColor + string.Empty);
+						}
+						else
+						{
+							try
+							{
+								if (this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1])
+								{
+									this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
+								}
+							}
+							catch
+							{
+							}
+						}
+					}
+					if (agent.isPlayer != 0)
+					{
+						this.gc.playerAgentList.Remove(agent);
 						try
 						{
-							if (this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1])
-							{
-								this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
-							}
+							this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(agent);
 						}
 						catch
 						{
 						}
 					}
-				}
-				if (agent.isPlayer != 0)
-				{
-					this.gc.playerAgentList.Remove(agent);
 					try
 					{
-						this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(agent);
+						this.gc.minimap.SetPlayerMarkerInactive(agent.playerColor);
+						this.gc.minimapBig.SetPlayerMarkerInactive(agent.playerColor);
 					}
 					catch
 					{
-					}
-				}
-				this.gc.minimap.SetPlayerMarkerInactive(agent.playerColor);
-				this.gc.minimapBig.SetPlayerMarkerInactive(agent.playerColor);
-				this.DestroyAgentExtras();
-				for (int j = 0; j < this.gc.agentList.Count; j++)
-				{
-					Agent agent2 = this.gc.agentList[j];
-					if (agent2 != agent)
-					{
-						for (int k = 0; k < agent2.relationships.RelList.Count; k++)
+						Debug.LogError(string.Concat(new object[]
 						{
-							Relationship relationship = agent2.relationships.RelList[k];
-							if (relationship.agent == agent)
+							"Agent OnDestroy minimap error: ",
+							agent,
+							" - ",
+							this.gc.minimap,
+							" - ",
+							this.gc.minimapBig
+						}));
+					}
+					this.DestroyAgentExtras();
+					try
+					{
+						for (int j = 0; j < this.gc.agentList.Count; j++)
+						{
+							Agent agent2 = this.gc.agentList[j];
+							if (agent2 != agent && agent2 != null)
 							{
-								agent2.relationships.RelList.Remove(relationship);
-								agent2.relationships.hateList.Remove(agent);
-								agent2.relationships.alignedList.Remove(agent);
-								agent2.relationships.loyalList.Remove(agent);
-								agent2.relationships.alignedLoyalList.Remove(agent);
-								break;
+								for (int k = 0; k < agent2.relationships.RelList.Count; k++)
+								{
+									Relationship relationship = agent2.relationships.RelList[k];
+									if (relationship.agent == agent)
+									{
+										agent2.relationships.RelList.Remove(relationship);
+										agent2.relationships.hateList.Remove(agent);
+										agent2.relationships.alignedList.Remove(agent);
+										agent2.relationships.loyalList.Remove(agent);
+										agent2.relationships.alignedLoyalList.Remove(agent);
+										break;
+									}
+								}
 							}
 						}
 					}
-				}
-				if (!this.gc.serverPlayer)
-				{
-					this.gc.playfieldObjectDic.Remove(agent.UID);
-					this.gc.agentDic.Remove(agent.agentID);
-					this.gc.agentList.Remove(agent);
-					this.gc.activeBrainAgentList.Remove(agent);
-					this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
-					this.gc.agentFixedUpdateList.Remove(agent);
-					this.gc.lastSawAgentList.Remove(agent);
-					this.gc.deadAgentList.Remove(agent);
-					try
-					{
-						this.gc.loadLevel.AIOffsetGroups[agent.myAIOffsetGroup].Remove(agent);
-					}
 					catch
 					{
+						Debug.LogError("Agent OnDestroy relationship error: " + agent);
 					}
-					this.gc.audioHandler.StopObjectSounds(this);
-					QuestMarker componentInChildren2 = this.tr.GetComponentInChildren<QuestMarker>();
-					if (componentInChildren2 != null)
+					if (!this.gc.serverPlayer)
 					{
 						try
 						{
-							componentInChildren2.transform.SetParent(this.gc.questMarkerNest.transform);
+							this.gc.playfieldObjectDic.Remove(agent.UID);
+							this.gc.agentDic.Remove(agent.agentID);
+							this.gc.agentList.Remove(agent);
+							this.gc.activeBrainAgentList.Remove(agent);
+							this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
+							this.gc.agentFixedUpdateList.Remove(agent);
+							this.gc.lastSawAgentList.Remove(agent);
+							this.gc.deadAgentList.Remove(agent);
+							try
+							{
+								this.gc.loadLevel.AIOffsetGroups[agent.myAIOffsetGroup].Remove(agent);
+							}
+							catch
+							{
+							}
+							this.gc.audioHandler.StopObjectSounds(this);
+							QuestMarker componentInChildren2 = this.tr.GetComponentInChildren<QuestMarker>();
+							if (componentInChildren2 != null)
+							{
+								try
+								{
+									componentInChildren2.transform.SetParent(this.gc.questMarkerNest.transform);
+								}
+								catch
+								{
+								}
+							}
 						}
 						catch
 						{
+							Debug.LogError("Agent OnDestroy removal error: " + agent);
 						}
 					}
+				}
+				else
+				{
+					Debug.LogError("Error while removing agent, agent is null");
 				}
 			}
 		}
 		else if (this.isItem)
 		{
 			Item item = this.playfieldObjectItem;
-			item.StopItemAudio();
-			if (item.stateIndicator != null)
+			if (item != null)
 			{
-				item.stateIndicator.StateIndicatorOff();
+				item.StopItemAudio();
+				if (item.stateIndicator != null)
+				{
+					item.stateIndicator.StateIndicatorOff();
+				}
+				this.gc.playfieldObjectDic.Remove(this.UID);
+				try
+				{
+					this.gc.itemDic.Remove(item.itemID);
+				}
+				catch
+				{
+					Debug.LogError("Error removing itemID: " + item);
+				}
+				this.gc.itemList.Remove(item);
+				this.gc.moneyList.Remove(item);
+				this.gc.weaponList.Remove(item);
 			}
-			this.gc.playfieldObjectDic.Remove(this.UID);
-			this.gc.itemDic.Remove(item.itemID);
-			this.gc.itemList.Remove(item);
-			this.gc.moneyList.Remove(item);
-			this.gc.weaponList.Remove(item);
+			else
+			{
+				Debug.LogError("Error while removing item, item is null");
+			}
 		}
 	}
 

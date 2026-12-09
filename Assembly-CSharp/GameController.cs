@@ -717,6 +717,8 @@ public class GameController : MonoBehaviour
 
 	public bool spawnedDummyAndBackupAgents;
 
+	public bool gettingInvitedToGame;
+
 	public GameObject agentsNest;
 
 	public GameObject itemsNest;
@@ -3349,12 +3351,14 @@ public class GameController : MonoBehaviour
 	{
 		if (this.inviteLobby != CSteamID.Nil)
 		{
+			this.gettingInvitedToGame = true;
 			this.sessionDataBig.inviteLobby = this.inviteLobby;
 			string lobbyData = SteamMatchmaking.GetLobbyData(this.sessionDataBig.inviteLobby, "password");
 			string lobbyData2 = SteamMatchmaking.GetLobbyData(this.sessionDataBig.inviteLobby, "version");
 			Debug.Log("Pass: " + lobbyData);
 			Debug.Log("Version: " + lobbyData2);
 			this.loadLevel.QuitToMainMenu("InvitedToMatch");
+			this.gettingInvitedToGame = false;
 		}
 	}
 

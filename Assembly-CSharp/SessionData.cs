@@ -409,6 +409,10 @@ public class SessionData : MonoBehaviour
 				}
 			}
 		}
+		if (!gameController.serverPlayer && gameController.loadLevel.quittingToMainMenu)
+		{
+			agent = gameController.playerAgent;
+		}
 		if (agent == null)
 		{
 			agent = npcAgent;
@@ -421,6 +425,7 @@ public class SessionData : MonoBehaviour
 		}
 		if (playerNum <= 5)
 		{
+			Debug.Log(string.Concat(new object[] { "Store MyAgent: ", agent, " - ", playerNum }));
 			this.gotData = true;
 			this.randomSeedLetter = gameController.loadLevel.randomSeedLetter;
 			this.randomSeedNum = gameController.loadLevel.randomSeedNum;
@@ -465,25 +470,32 @@ public class SessionData : MonoBehaviour
 				num = 21;
 			}
 			int num2 = 0;
-			for (int k = 0; k < gameController.agentList.Count; k++)
+			try
 			{
-				Agent agent2 = gameController.agentList[k];
-				bool flag = false;
-				if ((agent2.dead && !agent2.fakeDead) || agent2.health <= 0f)
+				for (int k = 0; k < gameController.agentList.Count; k++)
 				{
-					flag = true;
-				}
-				if (agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel")))
-				{
-					agent2.canGoBetweenLevels = true;
-					gameController.sessionData.Store(num, agent2, isLevelEnd);
-					num2++;
-					num++;
-					if (num2 == 5)
+					Agent agent2 = gameController.agentList[k];
+					bool flag = false;
+					if ((agent2.dead && !agent2.fakeDead) || agent2.health <= 0f)
 					{
-						break;
+						flag = true;
+					}
+					if (agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel")))
+					{
+						agent2.canGoBetweenLevels = true;
+						gameController.sessionData.Store(num, agent2, isLevelEnd);
+						num2++;
+						num++;
+						if (num2 == 5)
+						{
+							break;
+						}
 					}
 				}
+			}
+			catch
+			{
+				Debug.LogError("Error storing agent employees: " + agent);
 			}
 		}
 		this.filled[playerNum] = true;

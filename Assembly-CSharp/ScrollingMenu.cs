@@ -227,8 +227,8 @@ public class ScrollingMenu : MonoBehaviour
 		this.minTraits = 12;
 		this.minRewards = 36;
 		this.upgradeTraitAdjust = 100;
-		this.removeTraitAdjust = 100;
-		this.changeTraitRandomAdjust = 50;
+		this.removeTraitAdjust = 150;
+		this.changeTraitRandomAdjust = 75;
 	}
 
 	private IEnumerator JustOpenedYield()

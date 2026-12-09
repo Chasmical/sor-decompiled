@@ -158,7 +158,7 @@ public class SatelliteDish : ObjectReal
 				}
 				else
 				{
-					this.AdjustSatellite(this.interactingAgent);
+					this.AdjustSatellite(causerAgent);
 				}
 			}
 			else

@@ -983,8 +983,8 @@ public class LevelFeelings : MonoBehaviour
 							flag = true;
 							text = this.gc.Choose<string>("Slow", "Fast", new string[]
 							{
-								"Strength", "Weak", "Accurate", "RegenerateHealth", "IncreaseAllStats", "DecreaseAllStats", "Confused", "Giant", "AlwaysCrit", "Invincible",
-								"Invisible", "Resurrection", "Dizzy", "ElectroTouch", "KillerThrower"
+								"Strength", "Weak", "Accurate", "RegenerateHealth", "Confused", "Giant", "AlwaysCrit", "Invincible", "Invisible", "Resurrection",
+								"Dizzy", "ElectroTouch", "KillerThrower"
 							});
 							if ((agent.shapeShifter || agent.originalWerewolf) && (text == "IncreaseAllStats" || text == "DecreaseAllStats"))
 							{

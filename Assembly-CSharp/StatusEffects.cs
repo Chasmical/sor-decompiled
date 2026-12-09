@@ -6248,109 +6248,142 @@ public class StatusEffects : MonoBehaviour
 		Agent myBitingAgent = this.agent.bitingAgent;
 		Vector3 agentPosition = Vector3.zero;
 		Vector3 myBitingAgentPosition = Vector3.zero;
-		myBitingAgent.agentHitboxScript.MustRefresh();
-		myBitingAgent.agentHitboxScript.UpdateAnim();
-		myBitingAgent.pathing = 0;
-		myBitingAgent.movement.PathStop();
-		if (myBitingAgent.isPlayer > 0)
-		{
-			if (myBitingAgent.localPlayer)
-			{
-				myBitingAgent.mainGUI.HideEverything();
-				myBitingAgent.worldSpaceGUI.HideEverything();
-				myBitingAgent.mainGUI.invInterface.HideTarget();
-				this.gc.playerControl.SetCantPressGameplayButtons("Bite", 1, myBitingAgent.isPlayer - 1);
-			}
-			else
-			{
-				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(true, "Bite");
-			}
-		}
 		int myTime = 0;
 		bool foundPositions = false;
 		float maxDist = 0.64f;
 		int numBites = 0;
 		int npcBiteLimit = 6;
-		if (myBitingAgent.isPlayer == 0)
+		try
 		{
-			npcBiteLimit = 8;
-		}
-		do
-		{
-			if (myTime == 0 && this.agent.bitingAgent == myBitingAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
+			myBitingAgent.agentHitboxScript.MustRefresh();
+			myBitingAgent.agentHitboxScript.UpdateAnim();
+			myBitingAgent.pathing = 0;
+			myBitingAgent.movement.PathStop();
+			if (myBitingAgent.isPlayer > 0)
 			{
-				numBites++;
-				int num = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2 });
-				if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("BiteGainMoreHealth"))
+				if (myBitingAgent.localPlayer)
 				{
-					num = this.gc.Choose<int>(2, 2, new int[] { 3, 3, 4 });
-				}
-				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
-				{
-					this.agent.objectMult.CallRpcChangeHealthFromServer(num);
+					myBitingAgent.mainGUI.HideEverything();
+					myBitingAgent.worldSpaceGUI.HideEverything();
+					myBitingAgent.mainGUI.invInterface.HideTarget();
+					this.gc.playerControl.SetCantPressGameplayButtons("Bite", 1, myBitingAgent.isPlayer - 1);
 				}
 				else
 				{
-					this.ChangeHealth((float)num);
+					myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(true, "Bite");
 				}
-				myBitingAgent.lastHitByAgent = this.agent;
-				myBitingAgent.justHitByAgent2 = this.agent;
-				myBitingAgent.deathMethod = "Bite";
-				myBitingAgent.deathKiller = this.agent.agentName;
-				if (this.gc.serverPlayer && myBitingAgent.isPlayer != 0 && !myBitingAgent.localPlayer)
+			}
+			if (myBitingAgent.isPlayer == 0)
+			{
+				npcBiteLimit = 8;
+			}
+		}
+		catch
+		{
+			if (this.agent.isPlayer == 0)
+			{
+				Debug.LogError("Error in NPC Bite 1: " + this.agent);
+				if (this.agent.defaultGoalCode == goalType.Bite)
 				{
-					myBitingAgent.objectMult.CallRpcChangeHealthFromServer(-3);
+					this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 				}
-				else
+			}
+		}
+		for (;;)
+		{
+			try
+			{
+				if (myTime == 0 && this.agent.bitingAgent == myBitingAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 				{
-					myBitingAgent.statusEffects.ChangeHealth(-3f);
-					if (this.agent.zombified && myBitingAgent.isPlayer == 0)
+					numBites++;
+					int num = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2 });
+					if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("BiteGainMoreHealth"))
 					{
-						myBitingAgent.zombieWhenDead = true;
+						num = this.gc.Choose<int>(2, 2, new int[] { 3, 3, 4 });
 					}
-				}
-				this.gc.audioHandler.Play(myBitingAgent, "BloodSuck");
-				myBitingAgent.SpawnParticleEffect("BloodHit", myBitingAgent.tr.position, this.agent.tr.eulerAngles.z + 90f);
-				if (this.gc.serverPlayer)
-				{
-					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, myBitingAgent, "Normal", myBitingAgent);
-				}
-				if (!this.hasTrait("BiteNoAnnoy"))
-				{
-					this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 7.4f);
-				}
-				if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("BiteFaster"))
-				{
-					myTime = 2;
-				}
-				else
-				{
-					myTime = 3;
-				}
-				if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("BiteNoAnnoy"))
-				{
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{
-						Agent agent = this.gc.agentList[i];
-						if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified && !agent.objectMultExtra.hidden && (!this.agent.aboveTheLaw || !agent.enforcer || myBitingAgent.enforcer) && !agent.sawBiteList.Contains(myBitingAgent) && !agent.statusEffects.hasSpecialAbility("Bite"))
+						this.agent.objectMult.CallRpcChangeHealthFromServer(num);
+					}
+					else
+					{
+						this.ChangeHealth((float)num);
+					}
+					myBitingAgent.lastHitByAgent = this.agent;
+					myBitingAgent.justHitByAgent2 = this.agent;
+					myBitingAgent.deathMethod = "Bite";
+					myBitingAgent.deathKiller = this.agent.agentName;
+					if (this.gc.serverPlayer && myBitingAgent.isPlayer != 0 && !myBitingAgent.localPlayer)
+					{
+						myBitingAgent.objectMult.CallRpcChangeHealthFromServer(-3);
+					}
+					else
+					{
+						myBitingAgent.statusEffects.ChangeHealth(-3f);
+						if (this.agent.zombified && myBitingAgent.isPlayer == 0)
 						{
-							string rel = agent.relationships.GetRel(this.agent);
-							if (rel == "Neutral" || rel == "Friendly")
+							myBitingAgent.zombieWhenDead = true;
+						}
+					}
+					this.gc.audioHandler.Play(myBitingAgent, "BloodSuck");
+					myBitingAgent.SpawnParticleEffect("BloodHit", myBitingAgent.tr.position, this.agent.tr.eulerAngles.z + 90f);
+					if (this.gc.serverPlayer)
+					{
+						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, myBitingAgent, "Normal", myBitingAgent);
+					}
+					if (!this.hasTrait("BiteNoAnnoy"))
+					{
+						this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 7.4f);
+					}
+					if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("BiteFaster"))
+					{
+						myTime = 2;
+					}
+					else
+					{
+						myTime = 3;
+					}
+					if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("BiteNoAnnoy"))
+					{
+						for (int i = 0; i < this.gc.agentList.Count; i++)
+						{
+							Agent agent = this.gc.agentList[i];
+							if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified && !agent.objectMultExtra.hidden && (!this.agent.aboveTheLaw || !agent.enforcer || myBitingAgent.enforcer) && !agent.sawBiteList.Contains(myBitingAgent) && !agent.statusEffects.hasSpecialAbility("Bite"))
 							{
-								if (agent.relationships.GetRelationship(this.agent).hasLOS)
+								string rel = agent.relationships.GetRel(this.agent);
+								if (rel == "Neutral" || rel == "Friendly")
+								{
+									if (agent.relationships.GetRelationship(this.agent).hasLOS)
+									{
+										agent.sawBiteList.Add(myBitingAgent);
+										agent.relationships.SetStrikes(this.agent, 2);
+									}
+								}
+								else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 								{
 									agent.sawBiteList.Add(myBitingAgent);
-									agent.relationships.SetStrikes(this.agent, 2);
+									agent.relationships.SetRelHate(this.agent, 5);
 								}
-							}
-							else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
-							{
-								agent.sawBiteList.Add(myBitingAgent);
-								agent.relationships.SetRelHate(this.agent, 5);
 							}
 						}
 					}
 				}
+			}
+			catch
+			{
+				if (this.agent.isPlayer == 0)
+				{
+					Debug.LogError("Error in NPC Bite 2: " + this.agent);
+					if (this.agent.defaultGoalCode == goalType.Bite)
+					{
+						this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+					}
+				}
+				goto IL_0C46;
+			}
+			if (!(myBitingAgent != null))
+			{
+				break;
 			}
 			if (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0 || this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("BiteFullHealth")) && !this.agent.dead && (this.agent.isPlayer != 0 || numBites <= npcBiteLimit) && !myBitingAgent.objectMultExtra.finishedLevel && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 			{
@@ -6363,8 +6396,21 @@ public class StatusEffects : MonoBehaviour
 				foundPositions = true;
 			}
 			myTime--;
+			if (myBitingAgent.health <= 0f || !(this.agent.bitingAgent == myBitingAgent) || (this.agent.health >= this.agent.healthMax && this.agent.isPlayer != 0 && !this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("BiteFullHealth")) || (this.agent.dead || (this.agent.isPlayer == 0 && numBites > npcBiteLimit)) || myBitingAgent.objectMultExtra.finishedLevel || Vector2.Distance(this.agent.tr.position, agentPosition) >= maxDist || Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) >= maxDist)
+			{
+				goto IL_0C46;
+			}
 		}
-		while (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0 || this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("BiteFullHealth")) && (!this.agent.dead && (this.agent.isPlayer != 0 || numBites <= npcBiteLimit)) && !myBitingAgent.objectMultExtra.finishedLevel && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
+		yield return new WaitForSeconds(0.1f);
+		if (this.agent.isPlayer == 0)
+		{
+			Debug.LogError("Error in NPC Bite 3: " + this.agent);
+			if (this.agent.defaultGoalCode == goalType.Bite)
+			{
+				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+			}
+		}
+		IL_0C46:
 		if (myBitingAgent.isPlayer > 0)
 		{
 			if (myBitingAgent.localPlayer)
@@ -6454,72 +6500,91 @@ public class StatusEffects : MonoBehaviour
 		int myTime = 0;
 		bool foundPositions = false;
 		float maxDist = 0.64f;
-		do
+		for (;;)
 		{
-			if (myTime == 0 && this.agent.bitingAgent == myBitingAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
+			try
 			{
-				int num = 2;
-				if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("CannibalizeMoreHealth"))
+				if (myTime == 0 && this.agent.bitingAgent == myBitingAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 				{
-					num = 4;
-				}
-				if (myBitingAgent.burnt)
-				{
-					num = 4;
+					int num = 2;
 					if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("CannibalizeMoreHealth"))
 					{
-						num = 6;
+						num = 4;
 					}
-				}
-				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
-				{
-					this.agent.objectMult.CallRpcChangeHealthFromServer(num);
-				}
-				else
-				{
-					this.ChangeHealth((float)num);
-				}
-				myBitingAgent.lastHitByAgent = this.agent;
-				myBitingAgent.justHitByAgent2 = this.agent;
-				this.gc.audioHandler.Play(myBitingAgent, "BiteCannibal");
-				myBitingAgent.SpawnParticleEffect("BloodHit", myBitingAgent.tr.position, this.agent.tr.eulerAngles.z + 90f);
-				if (this.gc.serverPlayer)
-				{
-					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 0f, myBitingAgent, "Normal", myBitingAgent);
-				}
-				this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 1.28f);
-				if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("CannibalizeFaster"))
-				{
-					myTime = 2;
-				}
-				else
-				{
-					myTime = 3;
-				}
-				if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("CannibalizeNoAnnoy"))
-				{
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					if (myBitingAgent.burnt)
 					{
-						Agent agent = this.gc.agentList[i];
-						if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified && !agent.objectMultExtra.hidden && (!this.agent.aboveTheLaw || !agent.enforcer || myBitingAgent.enforcer) && !agent.sawBiteList.Contains(myBitingAgent))
+						num = 4;
+						if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("CannibalizeMoreHealth"))
 						{
-							string rel = agent.relationships.GetRel(this.agent);
-							if (rel == "Neutral" || rel == "Friendly")
+							num = 6;
+						}
+					}
+					if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+					{
+						this.agent.objectMult.CallRpcChangeHealthFromServer(num);
+					}
+					else
+					{
+						this.ChangeHealth((float)num);
+					}
+					myBitingAgent.lastHitByAgent = this.agent;
+					myBitingAgent.justHitByAgent2 = this.agent;
+					this.gc.audioHandler.Play(myBitingAgent, "BiteCannibal");
+					myBitingAgent.SpawnParticleEffect("BloodHit", myBitingAgent.tr.position, this.agent.tr.eulerAngles.z + 90f);
+					if (this.gc.serverPlayer)
+					{
+						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 0f, myBitingAgent, "Normal", myBitingAgent);
+					}
+					this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 1.28f);
+					if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("CannibalizeFaster"))
+					{
+						myTime = 2;
+					}
+					else
+					{
+						myTime = 3;
+					}
+					if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("CannibalizeNoAnnoy"))
+					{
+						for (int i = 0; i < this.gc.agentList.Count; i++)
+						{
+							Agent agent = this.gc.agentList[i];
+							if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified && !agent.objectMultExtra.hidden && (!this.agent.aboveTheLaw || !agent.enforcer || myBitingAgent.enforcer) && !agent.sawBiteList.Contains(myBitingAgent))
 							{
-								if (agent.relationships.GetRelationship(this.agent).hasLOS)
+								string rel = agent.relationships.GetRel(this.agent);
+								if (rel == "Neutral" || rel == "Friendly")
+								{
+									if (agent.relationships.GetRelationship(this.agent).hasLOS)
+									{
+										agent.sawBiteList.Add(myBitingAgent);
+										agent.relationships.SetStrikes(this.agent, 2);
+									}
+								}
+								else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 								{
 									agent.sawBiteList.Add(myBitingAgent);
-									agent.relationships.SetStrikes(this.agent, 2);
+									agent.relationships.SetRelHate(this.agent, 5);
 								}
-							}
-							else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
-							{
-								agent.sawBiteList.Add(myBitingAgent);
-								agent.relationships.SetRelHate(this.agent, 5);
 							}
 						}
 					}
 				}
+			}
+			catch
+			{
+				if (this.agent.isPlayer == 0)
+				{
+					Debug.LogError("Error in NPC Cannibalize: " + this.agent);
+					if (this.agent.defaultGoalCode == goalType.Cannibalize)
+					{
+						this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+					}
+				}
+				goto IL_08E0;
+			}
+			if (!(this.agent.bitingAgent != null))
+			{
+				break;
 			}
 			if (this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0) && !this.agent.dead && myBitingAgent.cannibalizedAmount < 7 && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 			{
@@ -6532,8 +6597,18 @@ public class StatusEffects : MonoBehaviour
 				foundPositions = true;
 			}
 			myTime--;
+			if (!(this.agent.bitingAgent == myBitingAgent) || (this.agent.health >= this.agent.healthMax && this.agent.isPlayer != 0) || this.agent.dead || myBitingAgent.cannibalizedAmount >= 7 || Vector2.Distance(this.agent.tr.position, agentPosition) >= maxDist || Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) >= maxDist)
+			{
+				goto IL_08E0;
+			}
 		}
-		while (this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0) && !this.agent.dead && myBitingAgent.cannibalizedAmount < 7 && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
+		yield return new WaitForSeconds(0.1f);
+		Debug.LogError("Error in NPC Cannibalize 2: " + this.agent);
+		if (this.agent.defaultGoalCode == goalType.Cannibalize)
+		{
+			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+		}
+		IL_08E0:
 		if (myBitingAgent.cannibalizedAmount >= 7)
 		{
 			this.StopCannibalizing(myBitingAgent, true);

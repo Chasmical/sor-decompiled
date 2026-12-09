@@ -1161,6 +1161,7 @@ public class LevelTransition : MonoBehaviour
 			this.gc.mainGUI.questNotification.AnimationCompleted();
 			this.gc.mainGUI.questNotification.StopAllCoroutines();
 			this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
+			this.gc.mainGUI.questNotification.setContinues = -99;
 			this.gc.mainGUI.fader2.GetComponent<Animator>().enabled = false;
 			this.gc.mainGUI.fader2.GetComponent<CanvasGroup>().alpha = 0f;
 			this.gc.mainGUI.fader2.GetComponent<Image>().color = new Color32(0, 0, 0, byte.MaxValue);

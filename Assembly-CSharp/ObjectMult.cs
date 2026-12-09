@@ -790,6 +790,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcSuicide;
 
+	private static int kCmdCmdGetContinues;
+
+	private static int kRpcRpcGiveContinues;
+
 	private static int kRpcRpcFadeOut;
 
 	private static int kRpcRpcNextLevel;
@@ -4091,6 +4095,10 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdAddItemsPlayerStart(string[] itemArray, int[] itemNetIDArray)
 	{
+		if (!this.agent.inventory.createdInventory)
+		{
+			this.agent.inventory.CreateInventory();
+		}
 		for (int i = 0; i < itemArray.Length; i++)
 		{
 			if (itemArray[i] != string.Empty && itemArray[i] != null)
@@ -10312,6 +10320,28 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	[Command]
+	public void CmdGetContinues()
+	{
+		base.StartCoroutine(this.GetContinuesCoroutine());
+	}
+
+	private IEnumerator GetContinuesCoroutine()
+	{
+		while (this.gc.mainGUI.questNotification.setContinues == -99)
+		{
+			yield return null;
+		}
+		this.CallRpcGiveContinues(this.gc.mainGUI.questNotification.setContinues);
+		yield break;
+	}
+
+	[ClientRpc]
+	public void RpcGiveContinues(int setContinues)
+	{
+		this.gc.mainGUI.questNotification.setContinues = setContinues;
+	}
+
 	[ClientRpc]
 	public void RpcFadeOut()
 	{
@@ -13507,6 +13537,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).CmdDemoOver();
+	}
+
+	protected static void InvokeCmdCmdGetContinues(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdGetContinues called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdGetContinues();
 	}
 
 	protected static void InvokeCmdCmdQuitToMainMenu(NetworkBehaviour obj, NetworkReader reader)
@@ -16846,6 +16886,26 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdDemoOver");
 	}
 
+	public void CallCmdGetContinues()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdGetContinues called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdGetContinues();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdGetContinues);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdGetContinues");
+	}
+
 	public void CallCmdQuitToMainMenu()
 	{
 		if (!NetworkClient.active)
@@ -18380,6 +18440,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcSuicide(reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcGiveContinues(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcGiveContinues called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcGiveContinues((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcRpcFadeOut(NetworkBehaviour obj, NetworkReader reader)
@@ -20808,6 +20878,22 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcSuicide");
 	}
 
+	public void CallRpcGiveContinues(int setContinues)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcGiveContinues called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcGiveContinues);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)setContinues);
+		this.SendRPCInternal(networkWriter, 0, "RpcGiveContinues");
+	}
+
 	public void CallRpcFadeOut()
 	{
 		if (!NetworkServer.active)
@@ -21575,6 +21661,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSwitchCameraForNetworkVisibility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSwitchCameraForNetworkVisibility));
 		ObjectMult.kCmdCmdDemoOver = 2079585766;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDemoOver, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDemoOver));
+		ObjectMult.kCmdCmdGetContinues = -1959793915;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdGetContinues, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdGetContinues));
 		ObjectMult.kCmdCmdQuitToMainMenu = -1309703343;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdQuitToMainMenu, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdQuitToMainMenu));
 		ObjectMult.kCmdCmdExitLevel = -2126309801;
@@ -21857,6 +21945,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAllDead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAllDead));
 		ObjectMult.kRpcRpcSuicide = -715449559;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSuicide, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSuicide));
+		ObjectMult.kRpcRpcGiveContinues = -260286122;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcGiveContinues, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcGiveContinues));
 		ObjectMult.kRpcRpcFadeOut = 54738989;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFadeOut, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFadeOut));
 		ObjectMult.kRpcRpcNextLevel = -1132466548;

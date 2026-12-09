@@ -1866,7 +1866,6 @@ public class SpawnerMain : MonoBehaviour
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients, int fireNetID, bool oilFire, bool neverGoOut)
 	{
-		Debug.LogError("SPAWNFIRE");
 		if (!this.gc.serverPlayer && !spawnOnClients)
 		{
 			Agent agent = this.FindSourceAgent(sourceObject);

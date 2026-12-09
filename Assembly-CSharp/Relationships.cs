@@ -967,46 +967,53 @@ public class Relationships : MonoBehaviour
 
 	public void CopyImportantStats(Agent otherAgent, bool changeHealth)
 	{
-		this.agent.ownerID = otherAgent.ownerID;
-		this.agent.prisonEscape = otherAgent.prisonEscape;
-		this.agent.NetworkstartingChunk = otherAgent.startingChunk;
-		this.agent.startingChunkReal = otherAgent.startingChunkReal;
-		this.agent.hasStartingChunkReal = otherAgent.hasStartingChunkReal;
-		this.agent.NetworkstartingChunkRealDescription = otherAgent.startingChunkRealDescription;
-		this.agent.NetworkstartingSector = otherAgent.startingSector;
-		this.agent.NetworkstartingPosition = otherAgent.startingPosition;
-		this.agent.startingAngle = otherAgent.startingAngle;
-		this.agent.spawnedInChunk = otherAgent.spawnedInChunk;
-		this.agent.defaultGoal = otherAgent.defaultGoal;
-		this.agent.defaultGoalCode = otherAgent.defaultGoalCode;
-		this.agent.patrolNum = otherAgent.patrolNum;
-		this.agent.totalPatrolPoints = otherAgent.totalPatrolPoints;
-		this.agent.interests = otherAgent.interests;
-		this.agent.patrolPointInterests = otherAgent.patrolPointInterests;
-		this.agent.curPatrolPoint = otherAgent.curPatrolPoint;
-		this.agent.startingDir = otherAgent.startingDir;
-		this.agent.sitAndListenToJoke = otherAgent.sitAndListenToJoke;
-		this.agent.objectMult.NetworkmustBeGuilty = otherAgent.objectMult.mustBeGuilty;
-		this.agent.objectMult.NetworkmustBeInnocent = otherAgent.objectMult.mustBeInnocent;
-		this.agent.objectMult.Networkrioter = otherAgent.objectMult.rioter;
-		this.agent.swimWaterID = otherAgent.swimWaterID;
-		this.agent.strengthStatMod = otherAgent.strengthStatMod;
-		this.agent.speedStatMod = otherAgent.speedStatMod;
-		this.agent.enduranceStatMod = otherAgent.enduranceStatMod;
-		this.agent.accuracyStatMod = otherAgent.accuracyStatMod;
-		this.agent.SetStrength(this.agent.strengthStatMod);
-		this.agent.SetSpeed(this.agent.speedStatMod);
-		this.agent.SetEndurance(this.agent.enduranceStatMod);
-		this.agent.SetAccuracy(this.agent.accuracyStatMod);
-		this.CopyLooks(otherAgent);
-		this.agent.agentHitboxScript.hasSetup = true;
-		if (changeHealth)
+		try
 		{
-			this.agent.health = otherAgent.health;
-			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			this.agent.ownerID = otherAgent.ownerID;
+			this.agent.prisonEscape = otherAgent.prisonEscape;
+			this.agent.NetworkstartingChunk = otherAgent.startingChunk;
+			this.agent.startingChunkReal = otherAgent.startingChunkReal;
+			this.agent.hasStartingChunkReal = otherAgent.hasStartingChunkReal;
+			this.agent.NetworkstartingChunkRealDescription = otherAgent.startingChunkRealDescription;
+			this.agent.NetworkstartingSector = otherAgent.startingSector;
+			this.agent.NetworkstartingPosition = otherAgent.startingPosition;
+			this.agent.startingAngle = otherAgent.startingAngle;
+			this.agent.spawnedInChunk = otherAgent.spawnedInChunk;
+			this.agent.defaultGoal = otherAgent.defaultGoal;
+			this.agent.defaultGoalCode = otherAgent.defaultGoalCode;
+			this.agent.patrolNum = otherAgent.patrolNum;
+			this.agent.totalPatrolPoints = otherAgent.totalPatrolPoints;
+			this.agent.interests = otherAgent.interests;
+			this.agent.patrolPointInterests = otherAgent.patrolPointInterests;
+			this.agent.curPatrolPoint = otherAgent.curPatrolPoint;
+			this.agent.startingDir = otherAgent.startingDir;
+			this.agent.sitAndListenToJoke = otherAgent.sitAndListenToJoke;
+			this.agent.objectMult.NetworkmustBeGuilty = otherAgent.objectMult.mustBeGuilty;
+			this.agent.objectMult.NetworkmustBeInnocent = otherAgent.objectMult.mustBeInnocent;
+			this.agent.objectMult.Networkrioter = otherAgent.objectMult.rioter;
+			this.agent.swimWaterID = otherAgent.swimWaterID;
+			this.agent.strengthStatMod = otherAgent.strengthStatMod;
+			this.agent.speedStatMod = otherAgent.speedStatMod;
+			this.agent.enduranceStatMod = otherAgent.enduranceStatMod;
+			this.agent.accuracyStatMod = otherAgent.accuracyStatMod;
+			this.agent.SetStrength(this.agent.strengthStatMod);
+			this.agent.SetSpeed(this.agent.speedStatMod);
+			this.agent.SetEndurance(this.agent.enduranceStatMod);
+			this.agent.SetAccuracy(this.agent.accuracyStatMod);
+			this.CopyLooks(otherAgent);
+			this.agent.agentHitboxScript.hasSetup = true;
+			if (changeHealth)
 			{
-				this.agent.healthBar.StartChange();
+				this.agent.health = otherAgent.health;
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.agent.healthBar.StartChange();
+				}
 			}
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "CopyImportantStats Error: ", this.agent, " - ", otherAgent }));
 		}
 	}
 
@@ -1960,7 +1967,7 @@ public class Relationships : MonoBehaviour
 		if (this.agent.objectMult.rioter && otherAgent.isPlayer != 0)
 		{
 			string rel3 = this.agent.relationships.GetRel(otherAgent);
-			if (otherAgent != this.agent && (rel3 == "Neutral" || rel3 == "Annoyed" || rel3 == "Friendly") && this.agent.agentName != "Slave" && (!otherAgent.statusEffects.hasStatusEffect("GenericAgentsAligned") || !(this.agent.agentName == "Hobo")) && (!otherAgent.statusEffects.hasStatusEffect("MafiaAligned") || !(this.agent.agentName == "Mafia")))
+			if (otherAgent != this.agent && (rel3 == "Neutral" || rel3 == "Annoyed" || rel3 == "Friendly") && this.agent.agentName != "Slave" && (!otherAgent.statusEffects.hasTrait("GenericAgentsAligned") || !(this.agent.agentName == "Hobo")) && (!otherAgent.statusEffects.hasTrait("MafiaAligned") || !(this.agent.agentName == "Mafia")) && (!otherAgent.statusEffects.hasTrait("CannibalsNeutral") || !(this.agent.agentName == "Cannibal")))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -2151,7 +2158,7 @@ public class Relationships : MonoBehaviour
 				myRel.saidStrike1 = true;
 				if (this.gc.loadComplete && this.agent.isPlayer == 0 && !otherAgent.justSpawned && !this.agent.justSpawned && !this.agent.objectAgent && !otherAgent.settingRelsLate && !this.agent.justHypnotized && this.agent.mostRecentGoalCode != goalType.Battle)
 				{
-					if (!this.agent.SomeoneSaying("Strike1") && !this.agent.currentlySettingUpStats && !otherAgent.currentlySettingUpStats && !this.resettingAllRelationships)
+					if (!this.agent.SomeoneSaying("Strike1") && !this.agent.currentlySettingUpStats && !otherAgent.currentlySettingUpStats && !this.resettingAllRelationships && this.gc.serverPlayer)
 					{
 						this.agent.SayDialogue("Strike1");
 						this.gc.audioHandler.Play(this.agent, "AgentAnnoyed");
@@ -2181,7 +2188,7 @@ public class Relationships : MonoBehaviour
 					myRel.saidStrike2 = true;
 					if (this.agent.isPlayer == 0 && !otherAgent.justSpawned && !this.agent.justSpawned && !this.agent.objectAgent && !otherAgent.settingRelsLate && !this.agent.justHypnotized && this.agent.mostRecentGoalCode != goalType.Battle)
 					{
-						if (!this.agent.SomeoneSaying("Strike2") && !this.agent.SomeoneSaying("Strike2Owner") && !this.agent.SomeoneSaying("AnnoyedGetOut") && !this.agent.currentlySettingUpStats && !otherAgent.currentlySettingUpStats && !this.resettingAllRelationships && !this.agent.objectMultExtra.hidden)
+						if (!this.agent.SomeoneSaying("Strike2") && !this.agent.SomeoneSaying("Strike2Owner") && !this.agent.SomeoneSaying("AnnoyedGetOut") && !this.agent.currentlySettingUpStats && !otherAgent.currentlySettingUpStats && !this.resettingAllRelationships && !this.agent.objectMultExtra.hidden && this.gc.serverPlayer)
 						{
 							if (this.agent.ownerID > 0 && !this.agent.hasFled)
 							{

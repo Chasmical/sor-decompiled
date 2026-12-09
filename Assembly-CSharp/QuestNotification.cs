@@ -73,6 +73,8 @@ public class QuestNotification : MonoBehaviour
 
 	public bool showingSoon;
 
+	public int setContinues;
+
 	public GameObject blocker;
 
 	public CanvasGroup canvasGroup;
@@ -143,6 +145,7 @@ public class QuestNotification : MonoBehaviour
 		this.extraTextGamepadImage1Position = this.extraTextGamepadImage1.transform.localPosition;
 		this.extraTextGamepadImage2Position = this.extraTextGamepadImage2.transform.localPosition;
 		this.rewardText.text = this.gc.nameDB.GetName("Reward", "Interface");
+		this.setContinues = -99;
 		base.gameObject.SetActive(false);
 	}
 
@@ -899,6 +902,7 @@ public class QuestNotification : MonoBehaviour
 						this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 					}
 				}
+				this.setContinues = this.continues;
 			}
 			else
 			{
@@ -906,14 +910,12 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (this.gc.challenges.Contains("ContinuesMode") && !this.gc.serverPlayer)
 			{
-				if (this.gc.sessionDataBig.curLevelEndless <= 1)
+				this.gc.playerAgent.objectMult.CallCmdGetContinues();
+				while (this.setContinues == -99)
 				{
-					this.continues = -1;
+					yield return null;
 				}
-				else
-				{
-					this.continues = this.gc.playerAgent.objectMultExtraVars.continues - 1;
-				}
+				this.continues = this.setContinues;
 			}
 			if (this.gc.menuGUI.demoOver)
 			{

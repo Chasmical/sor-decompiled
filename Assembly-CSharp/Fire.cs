@@ -526,6 +526,7 @@ public class Fire : PlayfieldObject
 		if (this.particles != null)
 		{
 			this.particles.GetComponent<ParticleSystem>().Stop();
+			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 		}
 		bool flag = false;
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
@@ -560,6 +561,7 @@ public class Fire : PlayfieldObject
 
 	private IEnumerator ParticlesFaded()
 	{
+		this.destroyNow = true;
 		if (!this.destroyNow)
 		{
 			if (!this.gc.levelTransitioning)

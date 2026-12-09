@@ -1251,15 +1251,9 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Defense");
 		unlock6.isUpgrade = true;
 		unlock5.unavailable = true;
-		unlock5 = new Unlock("MeleeDestroysWalls", "Trait", false, num4, 0, num14);
+		unlock5 = new Unlock("MeleeDestroysWalls", "Trait", false, num5, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
-		unlock6.upgrade = "MeleeDestroysWalls2";
-		unlock5 = new Unlock("MeleeDestroysWalls2", "Trait", false, 0, 0, num15);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.categories.Add("Melee");
-		unlock6.isUpgrade = true;
-		unlock5.unavailable = true;
 		unlock5 = new Unlock("HardToShoot", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
@@ -1707,6 +1701,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Bite");
 		unlock6.cancellations.Add("BloodRestoresHealth");
 		unlock6.cancellations.Add("BloodyMess");
+		unlock6.cancellations.Add("BananaLover");
 		unlock6.recommendations.Add("Cannibalize");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Negative");
@@ -1752,6 +1747,8 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("BananaLover", "Trait", false, 0, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Gorilla");
+		unlock6.cancellations.Add("BloodRestoresHealth");
+		unlock6.cancellations.Add("CannibalizeRestoresHealth");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Trade");
@@ -1799,6 +1796,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Vampire");
 		unlock6.cancellations.Add("Cannibalize");
 		unlock6.cancellations.Add("CannibalizeRestoresHealth");
+		unlock6.cancellations.Add("BananaLover");
 		unlock6.recommendations.Add("Bite");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Negative");
