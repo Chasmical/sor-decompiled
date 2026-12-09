@@ -8861,7 +8861,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					component.isOn = false;
 					component.interactable = true;
 				}
-				this.gc.steamGog.CopyWorkshopItems();
 			}
 		}
 		else

@@ -1455,6 +1455,10 @@ public class GameController : MonoBehaviour
 			this.saveLoad.LoadTechSettings(false);
 			this.saveLoad.LoadSettings(false);
 			this.doLoadUnlockData = true;
+			if (this.sessionDataBig.usingSteamReal)
+			{
+				this.steamGog.CopyWorkshopItems();
+			}
 		}
 		else if (!this.sessionDataBig.loaded && this.debugMode)
 		{

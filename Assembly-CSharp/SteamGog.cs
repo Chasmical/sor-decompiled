@@ -576,14 +576,14 @@ public class SteamGog : MonoBehaviour
 
 	public void CopyWorkshopItems()
 	{
-		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteamReal)
 		{
 			try
 			{
 				uint numSubscribedItems = SteamUGC.GetNumSubscribedItems();
 				PublishedFileId_t[] array = new PublishedFileId_t[numSubscribedItems];
 				SteamUGC.GetSubscribedItems(array, numSubscribedItems);
-				Debug.LogError("Got Workshop Items: " + numSubscribedItems);
+				Debug.Log("Got Workshop Items: " + numSubscribedItems);
 				string text = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
@@ -591,12 +591,18 @@ public class SteamGog : MonoBehaviour
 				}
 				foreach (PublishedFileId_t publishedFileId_t in array)
 				{
-					Debug.LogError(publishedFileId_t.m_PublishedFileId + " - " + SteamUGC.GetItemState(publishedFileId_t));
+					Debug.Log(string.Concat(new object[]
+					{
+						"Workshop File Info: ",
+						publishedFileId_t.m_PublishedFileId,
+						" - ",
+						SteamUGC.GetItemState(publishedFileId_t)
+					}));
 					ulong num;
 					string text2;
 					uint num2;
 					SteamUGC.GetItemInstallInfo(publishedFileId_t, out num, out text2, 1024U, out num2);
-					Debug.LogError(string.Concat(new object[] { num, " - ", text2, " - ", num2 }));
+					Debug.Log(string.Concat(new object[] { "Workshop File Info 2: ", num, " - ", text2, " - ", num2 }));
 					DirectoryInfo directoryInfo = new DirectoryInfo(text2);
 					FileInfo[] files = directoryInfo.GetFiles();
 					if (files.Length > 0)
@@ -664,12 +670,12 @@ public class SteamGog : MonoBehaviour
 								if (!flag)
 								{
 									File.Copy(text2 + "/" + fileInfo2.Name, text5 + fileInfo2.Name, true);
-									Debug.LogError(string.Concat(new string[] { "Copied ", text2, "/", fileInfo2.Name, " to ", text5, fileInfo2.Name }));
-									Debug.LogError(File.GetLastWriteTime(text2 + "/" + fileInfo2.Name) + " - " + File.GetLastWriteTime(text5 + fileInfo2.Name));
+									Debug.Log(string.Concat(new string[] { "Copied ", text2, "/", fileInfo2.Name, " to ", text5, fileInfo2.Name }));
+									Debug.Log(File.GetLastWriteTime(text2 + "/" + fileInfo2.Name) + " - " + File.GetLastWriteTime(text5 + fileInfo2.Name));
 								}
 								else
 								{
-									Debug.LogError(string.Concat(new string[] { "Files Match: ", text2, "/", fileInfo2.Name, " and ", text5, fileInfo2.Name }));
+									Debug.Log(string.Concat(new string[] { "Files Match: ", text2, "/", fileInfo2.Name, " and ", text5, fileInfo2.Name }));
 								}
 							}
 						}
@@ -686,6 +692,6 @@ public class SteamGog : MonoBehaviour
 
 	private void OnItemInstalled(ItemInstalled_t pCallback)
 	{
-		Debug.LogError(string.Concat(new object[] { "OnItemInstalled: ", pCallback.m_unAppID, " - ", pCallback.m_nPublishedFileId }));
+		Debug.Log(string.Concat(new object[] { "OnItemInstalled: ", pCallback.m_unAppID, " - ", pCallback.m_nPublishedFileId }));
 	}
 }

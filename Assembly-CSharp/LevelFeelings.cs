@@ -289,7 +289,14 @@ public class LevelFeelings : MonoBehaviour
 			{
 				if (this.gc.customLevel)
 				{
-					this.gc.levelFeeling = this.gc.loadLevel.customLevel.levelDisaster;
+					if (this.gc.loadLevel.customLevel.levelDisaster == "None")
+					{
+						this.gc.levelFeeling = string.Empty;
+					}
+					else
+					{
+						this.gc.levelFeeling = this.gc.loadLevel.customLevel.levelDisaster;
+					}
 				}
 				else if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
 				{

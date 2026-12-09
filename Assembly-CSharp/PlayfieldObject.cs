@@ -4424,10 +4424,10 @@ public class PlayfieldObject : MonoBehaviour
 			num = (float)(40 + num3 * 5);
 			break;
 		case "PayCops1":
-			num = (float)(10 + num3 * 20);
+			num = (float)(10 + num3 * 25);
 			break;
 		case "PayCops2":
-			num = (float)(10 + num3 * 20);
+			num = (float)(10 + num3 * 25);
 			break;
 		case "BribeDeportation":
 			num = (float)(50 + num3 * 5);

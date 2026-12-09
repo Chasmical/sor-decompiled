@@ -190,7 +190,6 @@ public class Quests : MonoBehaviour
 									{
 										text3 = chunk.specificQuest;
 									}
-									Debug.LogError("Q: " + this.chosenChunk.description + " - " + chunk.specificQuest);
 									break;
 								}
 							}
@@ -1068,10 +1067,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_268F:
+					IL_2669:
 					num++;
 					continue;
-					goto IL_268F;
+					goto IL_2669;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
