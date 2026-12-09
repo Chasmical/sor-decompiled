@@ -39,15 +39,11 @@ public class GoalBite : Goal
 		{
 			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 		}
-		if (this.agent.pathing == 1)
+		if (this.agent.pathing == 1 && Vector2.Distance(this.agent.tr.position, this.bitingTarget.tr.position) <= 0.8f && this.agent.movement.HasLOSPositionNormal(this.bitingTarget.tr.position))
 		{
-			float num = Vector2.Distance(this.agent.tr.position, this.bitingTarget.tr.position);
-			if (num <= 0.8f && this.agent.movement.HasLOSPositionNormal(this.bitingTarget.tr.position))
-			{
-				this.brain.TerminateSubgoalType(this, "PathToAgent");
-				this.brain.RemoveSubgoalType(this, "PathToAgent");
-				this.agent.movement.RotateToAgent(this.bitingTarget);
-			}
+			this.brain.TerminateSubgoalType(this, "PathToAgent");
+			this.brain.RemoveSubgoalType(this, "PathToAgent");
+			this.agent.movement.RotateToAgent(this.bitingTarget);
 		}
 	}
 

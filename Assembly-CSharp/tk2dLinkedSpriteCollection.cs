@@ -3,7 +3,7 @@
 [Serializable]
 public class tk2dLinkedSpriteCollection
 {
-	public string name = string.Empty;
+	public string name = "";
 
 	public tk2dSpriteCollection spriteCollection;
 }

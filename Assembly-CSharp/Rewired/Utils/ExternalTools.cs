@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using Rewired.Internal;
 using Rewired.Utils.Interfaces;
 using UnityEngine;
@@ -32,7 +31,6 @@ namespace Rewired.Utils
 			return false;
 		}
 
-		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Action<uint, bool> XboxOneInput_OnGamepadStateChange;
 
 		public int XboxOneInput_GetUserIdForGamepad(uint id)

@@ -57,8 +57,9 @@ public class BuffDisplay : MonoBehaviour
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 			{
 				base.transform.localPosition = new Vector2(base.transform.localPosition.x, base.transform.localPosition.y + 48f);
+				return;
 			}
-			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+			if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 			{
 				base.transform.localPosition = new Vector2(base.transform.localPosition.x, base.transform.localPosition.y - 48f);
 			}
@@ -96,7 +97,7 @@ public class BuffDisplay : MonoBehaviour
 			gameObject.transform.SetParent(base.transform);
 			gameObject.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
 			this.specialAbilitySlot.itemImage.enabled = false;
-			this.specialAbilitySlot.countText.text = string.Empty;
+			this.specialAbilitySlot.countText.text = "";
 			this.slotsFilled++;
 			this.myBuffs.Add(gameObject);
 		}
@@ -131,11 +132,9 @@ public class BuffDisplay : MonoBehaviour
 		if (!this.gc.loadComplete)
 		{
 			base.StartCoroutine(this.AddArmorWait(armorType));
+			return;
 		}
-		else
-		{
-			this.AddArmor2(armorType);
-		}
+		this.AddArmor2(armorType);
 	}
 
 	public IEnumerator AddArmorWait(string armorType)
@@ -149,21 +148,18 @@ public class BuffDisplay : MonoBehaviour
 	{
 		Vector2 vector = new Vector2(100f, 100f);
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
-		if (armorType != null)
+		if (!(armorType == "Armor"))
 		{
-			if (!(armorType == "Armor"))
+			if (armorType == "ArmorHead")
 			{
-				if (armorType == "ArmorHead")
-				{
-					gameObject.name = "ArmorHeadSlot";
-					this.myArmorHeadSlot = gameObject;
-				}
+				gameObject.name = "ArmorHeadSlot";
+				this.myArmorHeadSlot = gameObject;
 			}
-			else
-			{
-				gameObject.name = "ArmorSlot";
-				this.myArmorSlot = gameObject;
-			}
+		}
+		else
+		{
+			gameObject.name = "ArmorSlot";
+			this.myArmorSlot = gameObject;
 		}
 		this.myArmors.Add(gameObject.GetComponent<EquippedItemSlot>());
 		gameObject.transform.SetParent(base.transform);
@@ -174,26 +170,23 @@ public class BuffDisplay : MonoBehaviour
 
 	public void RemoveArmor(string armorType)
 	{
-		if (armorType != null)
+		if (!(armorType == "Armor"))
 		{
-			if (!(armorType == "Armor"))
+			if (armorType == "ArmorHead")
 			{
-				if (armorType == "ArmorHead")
+				if (this.myArmorHeadSlot != null)
 				{
-					if (this.myArmorHeadSlot != null)
-					{
-						this.myBuffs.Remove(this.myArmorHeadSlot);
-						this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
-						global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
-					}
+					this.myBuffs.Remove(this.myArmorHeadSlot);
+					this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
+					global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
 				}
 			}
-			else if (this.myArmorSlot != null)
-			{
-				this.myBuffs.Remove(this.myArmorSlot);
-				this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());
-				global::UnityEngine.Object.Destroy(this.myArmorSlot);
-			}
+		}
+		else if (this.myArmorSlot != null)
+		{
+			this.myBuffs.Remove(this.myArmorSlot);
+			this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());
+			global::UnityEngine.Object.Destroy(this.myArmorSlot);
 		}
 		this.slotsFilled++;
 	}
@@ -242,18 +235,17 @@ public class BuffDisplay : MonoBehaviour
 		{
 			for (int i = 0; i < this.myBuffs.Count; i++)
 			{
-				GameObject gameObject = this.myBuffs[i];
-				gameObject.transform.localPosition = new Vector2(num + (float)num3 * 80f, num2 + (float)num4 * 80f);
+				this.myBuffs[i].transform.localPosition = new Vector2(num + (float)num3 * 80f, num2 + (float)num4 * 80f);
 				num3++;
 			}
+			return;
 		}
-		else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
+		if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 		{
 			num3 = -1;
 			for (int j = 0; j < this.myBuffs.Count; j++)
 			{
-				GameObject gameObject = this.myBuffs[j];
-				gameObject.transform.localPosition = new Vector2(num + (float)num3 * 80f, num2 + (float)num4 * 80f);
+				this.myBuffs[j].transform.localPosition = new Vector2(num + (float)num3 * 80f, num2 + (float)num4 * 80f);
 				num3--;
 			}
 		}

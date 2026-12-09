@@ -84,11 +84,6 @@ namespace Rewired
 
 		public const int elementId_dPad = 25;
 
-		public GamepadTemplate(object payload)
-			: base(payload)
-		{
-		}
-
 		IControllerTemplateButton IGamepadTemplate.actionBottomRow1
 		{
 			get
@@ -319,6 +314,11 @@ namespace Rewired
 			{
 				return base.GetElement<IControllerTemplateDPad>(25);
 			}
+		}
+
+		public GamepadTemplate(object payload)
+			: base(payload)
+		{
 		}
 	}
 }

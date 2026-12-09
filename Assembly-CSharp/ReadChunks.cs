@@ -24,54 +24,33 @@ public class ReadChunks : MonoBehaviour
 	public void ReadChunk(Chunk myChunk)
 	{
 		ChunkData chunkData = new ChunkData();
-		IEnumerator enumerator = myChunk.transform.GetEnumerator();
-		try
+		foreach (object obj in myChunk.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.gameObject.activeSelf)
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.gameObject.activeSelf)
+				if (transform.GetComponent<Scenario>())
 				{
-					if (transform.GetComponent<Scenario>())
+					using (IEnumerator enumerator2 = transform.transform.GetEnumerator())
 					{
-						IEnumerator enumerator2 = transform.transform.GetEnumerator();
-						try
+						while (enumerator2.MoveNext())
 						{
-							while (enumerator2.MoveNext())
+							object obj2 = enumerator2.Current;
+							Transform transform2 = (Transform)obj2;
+							if (transform2.GetComponent<Spawner>() && transform2.gameObject.activeSelf)
 							{
-								object obj2 = enumerator2.Current;
-								Transform transform2 = (Transform)obj2;
-								if (transform2.GetComponent<Spawner>() && transform2.gameObject.activeSelf)
-								{
-									SpawnerBasic spawnerBasic = this.ReadChild(myChunk, chunkData, transform2);
-									spawnerBasic.scenarioChunk = transform.GetComponent<Scenario>().scenarioChunk;
-									spawnerBasic.scenarioChoice = transform.name;
-								}
+								SpawnerBasic spawnerBasic = this.ReadChild(myChunk, chunkData, transform2);
+								spawnerBasic.scenarioChunk = transform.GetComponent<Scenario>().scenarioChunk;
+								spawnerBasic.scenarioChoice = transform.name;
 							}
 						}
-						finally
-						{
-							IDisposable disposable;
-							if ((disposable = enumerator2 as IDisposable) != null)
-							{
-								disposable.Dispose();
-							}
-						}
-					}
-					else if (transform.GetComponent<Spawner>())
-					{
-						this.ReadChild(myChunk, chunkData, transform);
+						continue;
 					}
 				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable2;
-			if ((disposable2 = enumerator as IDisposable) != null)
-			{
-				disposable2.Dispose();
+				if (transform.GetComponent<Spawner>())
+				{
+					this.ReadChild(myChunk, chunkData, transform);
+				}
 			}
 		}
 		this.SaveChunkInPrefab(myChunk, chunkData);
@@ -236,16 +215,15 @@ public class ReadChunks : MonoBehaviour
 
 	public void SaveAllChunksInPrefab()
 	{
-		ChunkLoad component = GameObject.Find("ChunkLoad").GetComponent<ChunkLoad>();
-		foreach (GameObject gameObject in component.chunkList)
+		foreach (GameObject gameObject in GameObject.Find("ChunkLoad").GetComponent<ChunkLoad>().chunkList)
 		{
 			GameObject gameObject2 = GameObject.Find(gameObject.name);
 			if (gameObject2 != null)
 			{
-				Chunk component2 = gameObject2.GetComponent<Chunk>();
-				if (component2 != null)
+				Chunk component = gameObject2.GetComponent<Chunk>();
+				if (component != null)
 				{
-					this.ReadChunk(component2);
+					this.ReadChunk(component);
 				}
 			}
 		}
@@ -258,7 +236,6 @@ public class ReadChunks : MonoBehaviour
 		newSpawner.spawnerID = originalSpawner.spawnerID;
 		newSpawner.type = originalSpawner.type;
 		newSpawner.startingChunk = originalSpawner.startingChunk;
-		newSpawner.startingChunkReal = originalSpawner.startingChunkReal;
 		newSpawner.oneOfEachChunk = originalSpawner.oneOfEachChunk;
 		newSpawner.oneOfEachScene = originalSpawner.oneOfEachScene;
 		newSpawner.allOrNothingChunk = originalSpawner.allOrNothingChunk;
@@ -333,16 +310,10 @@ public class ReadChunks : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		Debug.LogError(string.Concat(new object[]
-		{
-			"HERE1 ",
-			text,
-			"/Chunks/ - ",
-			this.gc.serverPlayer
-		}));
+		Debug.LogError("HERE1 " + text + "/Chunks/ - " + this.gc.serverPlayer.ToString());
 		if (!Directory.Exists(text + "/Chunks/"))
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Chunks/");
+			Directory.CreateDirectory(text + "/Chunks/");
 		}
 		if (!Directory.Exists(text + "/Chunks/"))
 		{
@@ -353,30 +324,25 @@ public class ReadChunks : MonoBehaviour
 		data.shape = myChunk.shape;
 		data.description = myChunk.description;
 		data.functionType = myChunk.functionType;
-		if (!this.gc.switchVersion)
+		if (!this.gc.switchVersion && !this.gc.xboxVersion)
 		{
-			if (!this.gc.xboxVersion)
+			if (this.gc.usingUWP)
 			{
-				if (this.gc.usingUWP)
-				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(text + "/Chunks/" + myChunk.name + ".dat");
-					binaryFormatter.Serialize(fileStream, data);
-					fileStream.Close();
-				}
-				else
-				{
-					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
-					FileStream fileStream2 = File.Create(text + "/Chunks/Temp.dat");
-					if (!File.Exists(text + "/Chunks/" + myChunk.name + ".dat"))
-					{
-						File.Create(text + "/Chunks/" + myChunk.name + ".dat");
-					}
-					binaryFormatter2.Serialize(fileStream2, data);
-					fileStream2.Close();
-					File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + myChunk.name + ".dat", text + "/Chunks/Backup" + myChunk.name + ".dat");
-				}
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(text + "/Chunks/" + myChunk.name + ".dat");
+				binaryFormatter.Serialize(fileStream, data);
+				fileStream.Close();
+				return;
 			}
+			BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+			FileStream fileStream2 = File.Create(text + "/Chunks/Temp.dat");
+			if (!File.Exists(text + "/Chunks/" + myChunk.name + ".dat"))
+			{
+				File.Create(text + "/Chunks/" + myChunk.name + ".dat");
+			}
+			binaryFormatter2.Serialize(fileStream2, data);
+			fileStream2.Close();
+			File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + myChunk.name + ".dat", text + "/Chunks/Backup" + myChunk.name + ".dat");
 		}
 	}
 
@@ -389,11 +355,9 @@ public class ReadChunks : MonoBehaviour
 		}
 		if (!Directory.Exists(text + "/Chunks/"))
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Chunks/");
+			Directory.CreateDirectory(text + "/Chunks/");
 		}
-		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Chunks/");
-		FileInfo[] files = directoryInfo2.GetFiles();
-		foreach (FileInfo fileInfo in files)
+		foreach (FileInfo fileInfo in new DirectoryInfo(text + "/Chunks/").GetFiles())
 		{
 			Debug.Log(fileInfo.Name);
 			this.LoadChunk(false, fileInfo.Name);
@@ -443,7 +407,7 @@ public class ReadChunks : MonoBehaviour
 					catch
 					{
 					}
-					this.gc.unlocks.CopyToCorrupted(myFileName, myFileName + ".dat", string.Empty);
+					this.gc.unlocks.CopyToCorrupted(myFileName, myFileName + ".dat", "");
 					this.LoadChunk(true, myFileName);
 				}
 				else
@@ -459,7 +423,7 @@ public class ReadChunks : MonoBehaviour
 					catch
 					{
 					}
-					this.gc.unlocks.CopyToCorrupted(myFileName, "Backup" + myFileName + ".dat", string.Empty);
+					this.gc.unlocks.CopyToCorrupted(myFileName, "Backup" + myFileName + ".dat", "");
 				}
 			}
 		}

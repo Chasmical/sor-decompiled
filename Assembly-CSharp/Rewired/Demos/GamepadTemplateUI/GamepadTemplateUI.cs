@@ -276,6 +276,7 @@ namespace Rewired.Demos.GamepadTemplateUI
 					if (actionElementMap != null)
 					{
 						uiElement.SetLabel(actionElementMap.actionDescriptiveName, AxisRange.Negative);
+						return;
 					}
 				}
 				else
@@ -284,25 +285,26 @@ namespace Rewired.Demos.GamepadTemplateUI
 					if (actionElementMap != null)
 					{
 						uiElement.SetLabel(actionElementMap.actionDescriptiveName, AxisRange.Full);
+						return;
 					}
-					else
+					ControllerElementTarget controllerElementTarget = new ControllerElementTarget(controllerTemplateAxisSource.fullTarget)
 					{
-						actionElementMap = controllerMap.GetFirstElementMapWithElementTarget(new ControllerElementTarget(controllerTemplateAxisSource.fullTarget)
-						{
-							axisRange = AxisRange.Positive
-						}, action.id, true);
-						if (actionElementMap != null)
-						{
-							uiElement.SetLabel(actionElementMap.actionDescriptiveName, AxisRange.Positive);
-						}
-						actionElementMap = controllerMap.GetFirstElementMapWithElementTarget(new ControllerElementTarget(controllerTemplateAxisSource.fullTarget)
-						{
-							axisRange = AxisRange.Negative
-						}, action.id, true);
-						if (actionElementMap != null)
-						{
-							uiElement.SetLabel(actionElementMap.actionDescriptiveName, AxisRange.Negative);
-						}
+						axisRange = AxisRange.Positive
+					};
+					actionElementMap = controllerMap.GetFirstElementMapWithElementTarget(controllerElementTarget, action.id, true);
+					if (actionElementMap != null)
+					{
+						uiElement.SetLabel(actionElementMap.actionDescriptiveName, AxisRange.Positive);
+					}
+					controllerElementTarget = new ControllerElementTarget(controllerTemplateAxisSource.fullTarget)
+					{
+						axisRange = AxisRange.Negative
+					};
+					actionElementMap = controllerMap.GetFirstElementMapWithElementTarget(controllerElementTarget, action.id, true);
+					if (actionElementMap != null)
+					{
+						uiElement.SetLabel(actionElementMap.actionDescriptiveName, AxisRange.Negative);
+						return;
 					}
 				}
 			}
@@ -349,6 +351,26 @@ namespace Rewired.Demos.GamepadTemplateUI
 
 			private int _yAxisElementId = -1;
 
+			public Vector2 position
+			{
+				get
+				{
+					if (!(this._transform != null))
+					{
+						return Vector2.zero;
+					}
+					return this._transform.anchoredPosition - this._origPosition;
+				}
+				set
+				{
+					if (this._transform == null)
+					{
+						return;
+					}
+					this._transform.anchoredPosition = this._origPosition + value;
+				}
+			}
+
 			public Stick(RectTransform transform, int xAxisElementId, int yAxisElementId)
 			{
 				if (transform == null)
@@ -359,22 +381,6 @@ namespace Rewired.Demos.GamepadTemplateUI
 				this._origPosition = this._transform.anchoredPosition;
 				this._xAxisElementId = xAxisElementId;
 				this._yAxisElementId = yAxisElementId;
-			}
-
-			public Vector2 position
-			{
-				get
-				{
-					return (!(this._transform != null)) ? Vector2.zero : (this._transform.anchoredPosition - this._origPosition);
-				}
-				set
-				{
-					if (this._transform == null)
-					{
-						return;
-					}
-					this._transform.anchoredPosition = this._origPosition + value;
-				}
 			}
 
 			public void Reset()

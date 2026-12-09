@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class NonClickableGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
+public class NonClickableGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler
 {
 	private GameController gc;
 
@@ -16,22 +16,28 @@ public class NonClickableGUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
 	{
 		this.gc = GameController.gameController;
 		this.go = base.gameObject;
-		this.nonClickableGUIID = this.gc.nonClickableGUICount++;
+		GameController gameController = this.gc;
+		int nonClickableGUICount = gameController.nonClickableGUICount;
+		gameController.nonClickableGUICount = nonClickableGUICount + 1;
+		this.nonClickableGUIID = nonClickableGUICount;
 		if (this.gc.coopMode)
 		{
 			if (this.nonClickableGUIID == 0)
 			{
 				this.agent = this.gc.playerAgent2;
+				return;
 			}
-			else if (this.nonClickableGUIID == 1)
+			if (this.nonClickableGUIID == 1)
 			{
 				this.agent = this.gc.playerAgent;
+				return;
 			}
-			else if (this.nonClickableGUIID == 2)
+			if (this.nonClickableGUIID == 2)
 			{
 				this.agent = this.gc.playerAgent3;
+				return;
 			}
-			else if (this.nonClickableGUIID == 3)
+			if (this.nonClickableGUIID == 3)
 			{
 				this.agent = this.gc.playerAgent4;
 			}

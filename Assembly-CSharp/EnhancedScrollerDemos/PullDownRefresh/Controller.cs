@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace EnhancedScrollerDemos.PullDownRefresh
 {
-	public class Controller : MonoBehaviour, IEnhancedScrollerDelegate, IBeginDragHandler, IEndDragHandler, IEventSystemHandler
+	public class Controller : MonoBehaviour, IEnhancedScrollerDelegate, IBeginDragHandler, IEventSystemHandler, IEndDragHandler
 	{
 		private SmallList<Data> _data;
 
@@ -52,7 +52,11 @@ namespace EnhancedScrollerDemos.PullDownRefresh
 
 		public float GetCellViewSize(EnhancedScroller scroller, int dataIndex)
 		{
-			return (dataIndex % 2 != 0) ? 100f : 30f;
+			if (dataIndex % 2 != 0)
+			{
+				return 100f;
+			}
+			return 30f;
 		}
 
 		public EnhancedScrollerCellView GetCellView(EnhancedScroller scroller, int dataIndex, int cellIndex)

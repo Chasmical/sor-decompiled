@@ -88,35 +88,32 @@ public class ConveyorBelt : PlayfieldObject
 			}
 		}
 		string text = this.direction;
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
+					if (text == "W")
 					{
-						if (text == "W")
-						{
-							this.moveDir = Vector2.left.normalized;
-						}
-					}
-					else
-					{
-						this.moveDir = Vector2.right.normalized;
-						this.reverseDir = true;
+						this.moveDir = Vector2.left.normalized;
 					}
 				}
 				else
 				{
-					this.moveDir = Vector2.down.normalized;
+					this.moveDir = Vector2.right.normalized;
 					this.reverseDir = true;
 				}
 			}
 			else
 			{
-				this.moveDir = Vector2.up.normalized;
+				this.moveDir = Vector2.down.normalized;
+				this.reverseDir = true;
 			}
+		}
+		else
+		{
+			this.moveDir = Vector2.up.normalized;
 		}
 		this.myForce = this.moveDir * this.beltSpeed;
 		for (int j = 0; j < this.imageList.Count; j++)
@@ -168,8 +165,9 @@ public class ConveyorBelt : PlayfieldObject
 		if (other.CompareTag("Item"))
 		{
 			this.ItemMove(other.GetComponent<Item>());
+			return;
 		}
-		else if (other.CompareTag("Agent"))
+		if (other.CompareTag("Agent"))
 		{
 			this.AgentMove(other.GetComponent<Agent>());
 		}
@@ -193,6 +191,7 @@ public class ConveyorBelt : PlayfieldObject
 				}
 				component.overHole = true;
 				this.itemsOnBelt.Add(component);
+				return;
 			}
 			else if (myObject.CompareTag("Agent"))
 			{
@@ -216,54 +215,52 @@ public class ConveyorBelt : PlayfieldObject
 
 	public void ExitRange(GameObject myObject)
 	{
-		if (myObject.CompareTag("Item"))
+		if (!myObject.CompareTag("Item"))
 		{
-			Item component = myObject.GetComponent<Item>();
-			this.itemsOnBelt.Remove(component);
-			component.overHole = false;
-			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+			if (myObject.CompareTag("Agent"))
 			{
-				return;
+				Agent component = myObject.GetComponent<Agent>();
+				this.agentsOnBelt.Remove(component);
+				component.SetOverHole(false);
+				component.SetTempRun(false, 0f);
 			}
-			Vector2 vector = new Vector2(0f, 0f);
-			string text = this.direction;
-			if (text != null)
+			return;
+		}
+		Item component2 = myObject.GetComponent<Item>();
+		this.itemsOnBelt.Remove(component2);
+		component2.overHole = false;
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+		{
+			return;
+		}
+		Vector2 vector = new Vector2(0f, 0f);
+		string text = this.direction;
+		if (!(text == "N"))
+		{
+			if (!(text == "S"))
 			{
-				if (!(text == "N"))
+				if (!(text == "E"))
 				{
-					if (!(text == "S"))
+					if (text == "W")
 					{
-						if (!(text == "E"))
-						{
-							if (text == "W")
-							{
-								vector = Vector2.left;
-							}
-						}
-						else
-						{
-							vector = Vector2.right;
-						}
-					}
-					else
-					{
-						vector = Vector2.down;
+						vector = Vector2.left;
 					}
 				}
 				else
 				{
-					vector = Vector2.up;
+					vector = Vector2.right;
 				}
 			}
-			component.rb.AddForce(vector.normalized * this.beltSpeed * 24f);
+			else
+			{
+				vector = Vector2.down;
+			}
 		}
-		else if (myObject.CompareTag("Agent"))
+		else
 		{
-			Agent component2 = myObject.GetComponent<Agent>();
-			this.agentsOnBelt.Remove(component2);
-			component2.SetOverHole(false);
-			component2.SetTempRun(false, 0f);
+			vector = Vector2.up;
 		}
+		component2.rb.AddForce(vector.normalized * this.beltSpeed * 24f);
 	}
 
 	public void AgentMove(Agent myAgent)

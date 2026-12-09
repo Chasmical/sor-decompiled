@@ -19,7 +19,7 @@ namespace Rewired.UI.ControlMapper
 		public void SetEnabledState(bool newState)
 		{
 			this.currentState = newState;
-			UIImageHelper.State state = ((!newState) ? this.disabledState : this.enabledState);
+			UIImageHelper.State state = (newState ? this.enabledState : this.disabledState);
 			if (state == null)
 			{
 				return;
@@ -45,7 +45,7 @@ namespace Rewired.UI.ControlMapper
 
 		public void Refresh()
 		{
-			UIImageHelper.State state = ((!this.currentState) ? this.disabledState : this.enabledState);
+			UIImageHelper.State state = (this.currentState ? this.enabledState : this.disabledState);
 			Image component = base.gameObject.GetComponent<Image>();
 			if (component == null)
 			{

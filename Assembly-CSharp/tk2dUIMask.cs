@@ -154,8 +154,9 @@ public class tk2dUIMask : MonoBehaviour
 			Bounds bounds = this.ThisMeshFilter.sharedMesh.bounds;
 			this.ThisBoxCollider.center = new Vector3(bounds.center.x, bounds.center.y, -this.depth);
 			this.ThisBoxCollider.size = new Vector3(bounds.size.x, bounds.size.y, 0.0002f);
+			return;
 		}
-		else if (this.ThisBoxCollider != null)
+		if (this.ThisBoxCollider != null)
 		{
 			global::UnityEngine.Object.Destroy(this.ThisBoxCollider);
 		}
@@ -197,7 +198,7 @@ public class tk2dUIMask : MonoBehaviour
 		}
 		vector2 = Vector3.Scale(vector2, vector) * -1f;
 		Vector3 vector3 = vector + dMax - dMin;
-		Vector3 vector4 = new Vector3((!Mathf.Approximately(vector.x, 0f)) ? (vector2.x * vector3.x / vector.x) : 0f, (!Mathf.Approximately(vector.y, 0f)) ? (vector2.y * vector3.y / vector.y) : 0f);
+		Vector3 vector4 = new Vector3(Mathf.Approximately(vector.x, 0f) ? 0f : (vector2.x * vector3.x / vector.x), Mathf.Approximately(vector.y, 0f) ? 0f : (vector2.y * vector3.y / vector.y));
 		Vector3 vector5 = vector2 + dMin - vector4;
 		vector5.z = 0f;
 		base.transform.position = base.transform.TransformPoint(vector5);

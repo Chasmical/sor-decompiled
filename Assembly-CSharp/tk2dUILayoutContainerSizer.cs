@@ -21,7 +21,7 @@ public class tk2dUILayoutContainerSizer : tk2dUILayoutContainer
 		}
 		float num = this.bMax.x - this.bMin.x - 2f * this.margin.x;
 		float num2 = this.bMax.y - this.bMin.y - 2f * this.margin.y;
-		float num3 = ((!this.horizontal) ? num2 : num) - this.spacing * (float)(count - 1);
+		float num3 = (this.horizontal ? num : num2) - this.spacing * (float)(count - 1);
 		float num4 = 1f;
 		float num5 = num3;
 		float num6 = 0f;
@@ -31,7 +31,7 @@ public class tk2dUILayoutContainerSizer : tk2dUILayoutContainer
 			tk2dUILayoutItem tk2dUILayoutItem = this.layoutItems[i];
 			if (tk2dUILayoutItem.fixedSize)
 			{
-				array[i] = ((!this.horizontal) ? (tk2dUILayoutItem.layout.bMax.y - tk2dUILayoutItem.layout.bMin.y) : (tk2dUILayoutItem.layout.bMax.x - tk2dUILayoutItem.layout.bMin.x));
+				array[i] = (this.horizontal ? (tk2dUILayoutItem.layout.bMax.x - tk2dUILayoutItem.layout.bMin.x) : (tk2dUILayoutItem.layout.bMax.y - tk2dUILayoutItem.layout.bMin.y));
 				num5 -= array[i];
 			}
 			else if (tk2dUILayoutItem.fillPercentage > 0f)

@@ -22,25 +22,22 @@ namespace tk2dRuntime.TileMap
 						{
 							int num3 = k * layer.divX;
 							SpriteChunk chunk = layer.GetChunk(k, j);
-							if (!flag || chunk.Dirty)
+							if ((!flag || chunk.Dirty) && !chunk.IsEmpty)
 							{
-								if (!chunk.IsEmpty)
+								if (tileMap.data.usePolygonColliders)
 								{
-									if (tileMap.data.usePolygonColliders)
+									ColliderBuilder2D.BuildPolygonCollidersForChunk(tileMap, chunk, num3, num2);
+								}
+								else
+								{
+									ColliderBuilder2D.BuildForChunk(tileMap, chunk, num3, num2);
+								}
+								PhysicsMaterial2D physicsMaterial2D = tileMap.data.Layers[i].physicsMaterial2D;
+								foreach (EdgeCollider2D edgeCollider2D in chunk.edgeColliders)
+								{
+									if (edgeCollider2D != null)
 									{
-										ColliderBuilder2D.BuildPolygonCollidersForChunk(tileMap, chunk, num3, num2);
-									}
-									else
-									{
-										ColliderBuilder2D.BuildForChunk(tileMap, chunk, num3, num2);
-									}
-									PhysicsMaterial2D physicsMaterial2D = tileMap.data.Layers[i].physicsMaterial2D;
-									foreach (EdgeCollider2D edgeCollider2D in chunk.edgeColliders)
-									{
-										if (edgeCollider2D != null)
-										{
-											edgeCollider2D.sharedMaterial = physicsMaterial2D;
-										}
+										edgeCollider2D.sharedMaterial = physicsMaterial2D;
 									}
 								}
 							}
@@ -53,17 +50,17 @@ namespace tk2dRuntime.TileMap
 		public static void BuildPolygonCollidersForChunk(tk2dTileMap tileMap, SpriteChunk chunk, int baseX, int baseY)
 		{
 			EdgeCollider2D[] components = chunk.gameObject.GetComponents<EdgeCollider2D>();
-			foreach (EdgeCollider2D edgeCollider2D in components)
+			for (int i = 0; i < components.Length; i++)
 			{
-				tk2dUtil.DestroyImmediate(edgeCollider2D);
+				tk2dUtil.DestroyImmediate(components[i]);
 			}
 			chunk.edgeColliders.Clear();
 			PolygonCollider2D[] components2 = chunk.gameObject.GetComponents<PolygonCollider2D>();
-			foreach (PolygonCollider2D polygonCollider2D in components2)
+			for (int i = 0; i < components2.Length; i++)
 			{
-				tk2dUtil.DestroyImmediate(polygonCollider2D);
+				tk2dUtil.DestroyImmediate(components2[i]);
 			}
-			Vector2[] array3 = new Vector2[4];
+			Vector2[] array = new Vector2[4];
 			List<List<Vector2>> list = new List<List<Vector2>>();
 			int num = tileMap.SpriteCollectionInst.spriteDefinitions.Length;
 			Vector2 vector = new Vector3(tileMap.data.tileSize.x, tileMap.data.tileSize.y);
@@ -73,96 +70,93 @@ namespace tk2dRuntime.TileMap
 			tileMap.data.GetTileOffset(out num2, out num3);
 			List<Vector2> list2 = new List<Vector2>();
 			int[] spriteIds = chunk.spriteIds;
-			for (int k = 0; k < tileMap.partitionSizeY; k++)
+			for (int j = 0; j < tileMap.partitionSizeY; j++)
 			{
-				float num4 = (float)((baseY + k) & 1) * num2;
-				for (int l = 0; l < tileMap.partitionSizeX; l++)
+				float num4 = (float)((baseY + j) & 1) * num2;
+				for (int k = 0; k < tileMap.partitionSizeX; k++)
 				{
-					int num5 = spriteIds[k * tileMap.partitionSizeX + l];
+					int num5 = spriteIds[j * tileMap.partitionSizeX + k];
 					int tileFromRawTile = BuilderUtil.GetTileFromRawTile(num5);
-					Vector2 vector2 = new Vector2(vector.x * ((float)l + num4), vector.y * (float)k);
-					if (tileFromRawTile >= 0 && tileFromRawTile < num)
+					Vector2 vector2 = new Vector2(vector.x * ((float)k + num4), vector.y * (float)j);
+					if (tileFromRawTile >= 0 && tileFromRawTile < num && !tilePrefabs[tileFromRawTile])
 					{
-						if (!tilePrefabs[tileFromRawTile])
+						bool flag = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipX);
+						bool flag2 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipY);
+						bool flag3 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.Rot90);
+						bool flag4 = false;
+						if (flag)
 						{
-							bool flag = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipX);
-							bool flag2 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipY);
-							bool flag3 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.Rot90);
-							bool flag4 = false;
-							if (flag)
+							flag4 = !flag4;
+						}
+						if (flag2)
+						{
+							flag4 = !flag4;
+						}
+						tk2dSpriteDefinition tk2dSpriteDefinition = tileMap.SpriteCollectionInst.spriteDefinitions[tileFromRawTile];
+						if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Box)
+						{
+							Vector3 vector3 = tk2dSpriteDefinition.colliderVertices[0];
+							Vector3 vector4 = tk2dSpriteDefinition.colliderVertices[1];
+							Vector3 vector5 = vector3 - vector4;
+							Vector3 vector6 = vector3 + vector4;
+							array[0] = new Vector2(vector5.x, vector5.y);
+							array[1] = new Vector2(vector6.x, vector5.y);
+							array[2] = new Vector2(vector6.x, vector6.y);
+							array[3] = new Vector2(vector5.x, vector6.y);
+							List<Vector2> list3 = new List<Vector2>();
+							int num6 = (flag4 ? 3 : 0);
+							int num7 = (flag4 ? (-1) : 4);
+							int num8 = (flag4 ? (-1) : 1);
+							for (int num9 = num6; num9 != num7; num9 += num8)
 							{
-								flag4 = !flag4;
+								list3.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, array[num9], flag, flag2, flag3) + vector2);
 							}
-							if (flag2)
+							list.Add(list3);
+						}
+						else if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Mesh)
+						{
+							list2.Clear();
+							List<Vector2> list4 = new List<Vector2>();
+							foreach (tk2dCollider2DData tk2dCollider2DData in tk2dSpriteDefinition.polygonCollider2D)
 							{
-								flag4 = !flag4;
-							}
-							tk2dSpriteDefinition tk2dSpriteDefinition = tileMap.SpriteCollectionInst.spriteDefinitions[tileFromRawTile];
-							if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Box)
-							{
-								Vector3 vector3 = tk2dSpriteDefinition.colliderVertices[0];
-								Vector3 vector4 = tk2dSpriteDefinition.colliderVertices[1];
-								Vector3 vector5 = vector3 - vector4;
-								Vector3 vector6 = vector3 + vector4;
-								array3[0] = new Vector2(vector5.x, vector5.y);
-								array3[1] = new Vector2(vector6.x, vector5.y);
-								array3[2] = new Vector2(vector6.x, vector6.y);
-								array3[3] = new Vector2(vector5.x, vector6.y);
-								List<Vector2> list3 = new List<Vector2>();
-								int num6 = ((!flag4) ? 0 : 3);
-								int num7 = ((!flag4) ? 4 : (-1));
-								int num8 = ((!flag4) ? 1 : (-1));
-								for (int num9 = num6; num9 != num7; num9 += num8)
+								foreach (Vector2 vector7 in tk2dCollider2DData.points)
 								{
-									list3.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, array3[num9], flag, flag2, flag3) + vector2);
+									list2.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, vector7, flag, flag2, flag3) + vector2);
 								}
-								list.Add(list3);
-							}
-							else if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Mesh)
-							{
-								list2.Clear();
-								List<Vector2> list4 = new List<Vector2>();
-								foreach (tk2dCollider2DData tk2dCollider2DData in tk2dSpriteDefinition.polygonCollider2D)
+								int num10 = tk2dCollider2DData.points.Length;
+								if (flag4)
 								{
-									foreach (Vector2 vector7 in tk2dCollider2DData.points)
+									for (int m = list2.Count - 1; m >= 0; m--)
 									{
-										list2.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, vector7, flag, flag2, flag3) + vector2);
-									}
-									int num10 = tk2dCollider2DData.points.Length;
-									if (flag4)
-									{
-										for (int num11 = list2.Count - 1; num11 >= 0; num11--)
-										{
-											list4.Add(list2[num11]);
-										}
-									}
-									else
-									{
-										for (int num12 = 0; num12 < num10; num12++)
-										{
-											list4.Add(list2[num12]);
-										}
+										list4.Add(list2[m]);
 									}
 								}
-								list.Add(list4);
+								else
+								{
+									for (int n = 0; n < num10; n++)
+									{
+										list4.Add(list2[n]);
+									}
+								}
 							}
+							list.Add(list4);
 						}
 					}
 				}
 			}
-			int num13 = 64;
-			int num14 = 0;
-			int num16;
-			for (int num15 = list.Count; num15 > 0; num15 -= num16)
+			int num11 = 64;
+			int num12 = 0;
+			int num14;
+			for (int num13 = list.Count; num13 > 0; num13 -= num14)
 			{
-				num16 = Mathf.Min(num13, num15);
-				PolygonCollider2D polygonCollider2D3 = chunk.gameObject.AddComponent<PolygonCollider2D>();
-				polygonCollider2D3.pathCount = num16;
-				for (int num17 = 0; num17 < num16; num17++)
+				num14 = Mathf.Min(num11, num13);
+				PolygonCollider2D polygonCollider2D2 = chunk.gameObject.AddComponent<PolygonCollider2D>();
+				polygonCollider2D2.pathCount = num14;
+				for (int num15 = 0; num15 < num14; num15++)
 				{
-					polygonCollider2D3.SetPath(num17, list[num14 + num17].ToArray());
+					polygonCollider2D2.SetPath(num15, list[num12 + num15].ToArray());
 				}
-				num14 += num16;
+				num12 += num14;
 			}
 		}
 
@@ -184,9 +178,9 @@ namespace tk2dRuntime.TileMap
 				chunk.meshCollider = null;
 			}
 			PolygonCollider2D[] components = chunk.gameObject.GetComponents<PolygonCollider2D>();
-			foreach (PolygonCollider2D polygonCollider2D in components)
+			for (int i = 0; i < components.Length; i++)
 			{
-				tk2dUtil.DestroyImmediate(polygonCollider2D);
+				tk2dUtil.DestroyImmediate(components[i]);
 			}
 			if (list.Count == 0)
 			{
@@ -198,37 +192,35 @@ namespace tk2dRuntime.TileMap
 					}
 				}
 				chunk.edgeColliders.Clear();
+				return;
 			}
-			else
+			int count = list.Count;
+			for (int k = count; k < chunk.edgeColliders.Count; k++)
 			{
-				int count = list.Count;
-				for (int k = count; k < chunk.edgeColliders.Count; k++)
+				if (chunk.edgeColliders[k] != null)
 				{
-					if (chunk.edgeColliders[k] != null)
-					{
-						tk2dUtil.DestroyImmediate(chunk.edgeColliders[k]);
-					}
+					tk2dUtil.DestroyImmediate(chunk.edgeColliders[k]);
 				}
-				int num = chunk.edgeColliders.Count - count;
-				if (num > 0)
+			}
+			int num = chunk.edgeColliders.Count - count;
+			if (num > 0)
+			{
+				chunk.edgeColliders.RemoveRange(chunk.edgeColliders.Count - num, num);
+			}
+			for (int l = 0; l < chunk.edgeColliders.Count; l++)
+			{
+				if (chunk.edgeColliders[l] == null)
 				{
-					chunk.edgeColliders.RemoveRange(chunk.edgeColliders.Count - num, num);
+					chunk.edgeColliders[l] = tk2dUtil.AddComponent<EdgeCollider2D>(chunk.gameObject);
 				}
-				for (int l = 0; l < chunk.edgeColliders.Count; l++)
-				{
-					if (chunk.edgeColliders[l] == null)
-					{
-						chunk.edgeColliders[l] = tk2dUtil.AddComponent<EdgeCollider2D>(chunk.gameObject);
-					}
-				}
-				while (chunk.edgeColliders.Count < count)
-				{
-					chunk.edgeColliders.Add(tk2dUtil.AddComponent<EdgeCollider2D>(chunk.gameObject));
-				}
-				for (int m = 0; m < count; m++)
-				{
-					chunk.edgeColliders[m].points = list[m];
-				}
+			}
+			while (chunk.edgeColliders.Count < count)
+			{
+				chunk.edgeColliders.Add(tk2dUtil.AddComponent<EdgeCollider2D>(chunk.gameObject));
+			}
+			for (int m = 0; m < count; m++)
+			{
+				chunk.edgeColliders[m].points = list[m];
 			}
 		}
 
@@ -254,94 +246,91 @@ namespace tk2dRuntime.TileMap
 					int num5 = spriteIds[i * tileMap.partitionSizeX + j];
 					int tileFromRawTile = BuilderUtil.GetTileFromRawTile(num5);
 					Vector2 vector2 = new Vector2(vector.x * ((float)j + num4), vector.y * (float)i);
-					if (tileFromRawTile >= 0 && tileFromRawTile < num)
+					if (tileFromRawTile >= 0 && tileFromRawTile < num && !tilePrefabs[tileFromRawTile])
 					{
-						if (!tilePrefabs[tileFromRawTile])
+						bool flag = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipX);
+						bool flag2 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipY);
+						bool flag3 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.Rot90);
+						bool flag4 = false;
+						if (flag)
 						{
-							bool flag = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipX);
-							bool flag2 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipY);
-							bool flag3 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.Rot90);
-							bool flag4 = false;
-							if (flag)
+							flag4 = !flag4;
+						}
+						if (flag2)
+						{
+							flag4 = !flag4;
+						}
+						tk2dSpriteDefinition tk2dSpriteDefinition = tileMap.SpriteCollectionInst.spriteDefinitions[tileFromRawTile];
+						int num6 = list.Count;
+						if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Box)
+						{
+							Vector3 vector3 = tk2dSpriteDefinition.colliderVertices[0];
+							Vector3 vector4 = tk2dSpriteDefinition.colliderVertices[1];
+							Vector3 vector5 = vector3 - vector4;
+							Vector3 vector6 = vector3 + vector4;
+							array[0] = new Vector2(vector5.x, vector5.y);
+							array[1] = new Vector2(vector6.x, vector5.y);
+							array[2] = new Vector2(vector6.x, vector6.y);
+							array[3] = new Vector2(vector5.x, vector6.y);
+							for (int k = 0; k < 4; k++)
 							{
-								flag4 = !flag4;
+								list.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, array[k], flag, flag2, flag3) + vector2);
 							}
-							if (flag2)
+							int[] array4 = (flag4 ? array3 : array2);
+							for (int l = 0; l < 8; l++)
 							{
-								flag4 = !flag4;
+								list2.Add(num6 + array4[l]);
 							}
-							tk2dSpriteDefinition tk2dSpriteDefinition = tileMap.SpriteCollectionInst.spriteDefinitions[tileFromRawTile];
-							int num6 = list.Count;
-							if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Box)
+						}
+						else if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Mesh)
+						{
+							foreach (tk2dCollider2DData tk2dCollider2DData in tk2dSpriteDefinition.edgeCollider2D)
 							{
-								Vector3 vector3 = tk2dSpriteDefinition.colliderVertices[0];
-								Vector3 vector4 = tk2dSpriteDefinition.colliderVertices[1];
-								Vector3 vector5 = vector3 - vector4;
-								Vector3 vector6 = vector3 + vector4;
-								array[0] = new Vector2(vector5.x, vector5.y);
-								array[1] = new Vector2(vector6.x, vector5.y);
-								array[2] = new Vector2(vector6.x, vector6.y);
-								array[3] = new Vector2(vector5.x, vector6.y);
-								for (int k = 0; k < 4; k++)
+								num6 = list.Count;
+								foreach (Vector2 vector7 in tk2dCollider2DData.points)
 								{
-									list.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, array[k], flag, flag2, flag3) + vector2);
+									list.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, vector7, flag, flag2, flag3) + vector2);
 								}
-								int[] array4 = ((!flag4) ? array2 : array3);
-								for (int l = 0; l < 8; l++)
+								int num7 = tk2dCollider2DData.points.Length;
+								if (flag4)
 								{
-									list2.Add(num6 + array4[l]);
-								}
-							}
-							else if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Mesh)
-							{
-								foreach (tk2dCollider2DData tk2dCollider2DData in tk2dSpriteDefinition.edgeCollider2D)
-								{
-									num6 = list.Count;
-									foreach (Vector2 vector7 in tk2dCollider2DData.points)
+									for (int num8 = num7 - 1; num8 > 0; num8--)
 									{
-										list.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, vector7, flag, flag2, flag3) + vector2);
-									}
-									int num7 = tk2dCollider2DData.points.Length;
-									if (flag4)
-									{
-										for (int num8 = num7 - 1; num8 > 0; num8--)
-										{
-											list2.Add(num6 + num8);
-											list2.Add(num6 + num8 - 1);
-										}
-									}
-									else
-									{
-										for (int num9 = 0; num9 < num7 - 1; num9++)
-										{
-											list2.Add(num6 + num9);
-											list2.Add(num6 + num9 + 1);
-										}
+										list2.Add(num6 + num8);
+										list2.Add(num6 + num8 - 1);
 									}
 								}
-								foreach (tk2dCollider2DData tk2dCollider2DData2 in tk2dSpriteDefinition.polygonCollider2D)
+								else
 								{
-									num6 = list.Count;
-									foreach (Vector2 vector8 in tk2dCollider2DData2.points)
+									for (int num9 = 0; num9 < num7 - 1; num9++)
 									{
-										list.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, vector8, flag, flag2, flag3) + vector2);
+										list2.Add(num6 + num9);
+										list2.Add(num6 + num9 + 1);
 									}
-									int num12 = tk2dCollider2DData2.points.Length;
-									if (flag4)
+								}
+							}
+							foreach (tk2dCollider2DData tk2dCollider2DData2 in tk2dSpriteDefinition.polygonCollider2D)
+							{
+								num6 = list.Count;
+								foreach (Vector2 vector8 in tk2dCollider2DData2.points)
+								{
+									list.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, vector8, flag, flag2, flag3) + vector2);
+								}
+								int num10 = tk2dCollider2DData2.points.Length;
+								if (flag4)
+								{
+									for (int num11 = num10; num11 > 0; num11--)
 									{
-										for (int num13 = num12; num13 > 0; num13--)
-										{
-											list2.Add(num6 + num13 % num12);
-											list2.Add(num6 + num13 - 1);
-										}
+										list2.Add(num6 + num11 % num10);
+										list2.Add(num6 + num11 - 1);
 									}
-									else
+								}
+								else
+								{
+									for (int num12 = 0; num12 < num10; num12++)
 									{
-										for (int num14 = 0; num14 < num12; num14++)
-										{
-											list2.Add(num6 + num14);
-											list2.Add(num6 + (num14 + 1) % num12);
-										}
+										list2.Add(num6 + num12);
+										list2.Add(num6 + (num12 + 1) % num10);
 									}
 								}
 							}
@@ -459,7 +448,7 @@ namespace tk2dRuntime.TileMap
 			List<Vector2> list2 = new List<Vector2>();
 			List<int> list3 = new List<int>();
 			Vector2 vector = Vector2.zero;
-			Vector2 vector2 = Vector2.zero;
+			Vector2 zero = Vector2.zero;
 			bool[] array = new bool[indices.Length / 2];
 			bool flag = true;
 			while (flag)
@@ -483,14 +472,14 @@ namespace tk2dRuntime.TileMap
 								if (num3 == num2)
 								{
 									int num4 = indices[j * 2 + 1];
-									vector2 = (verts[num4] - verts[num3]).normalized;
-									if (Vector2.Dot(vector2, vector) > 0.999f)
+									Vector2 normalized = (verts[num4] - verts[num3]).normalized;
+									if (Vector2.Dot(normalized, vector) > 0.999f)
 									{
 										list3.RemoveAt(list3.Count - 1);
 									}
 									list3.Add(num4);
 									array[j] = true;
-									vector = vector2;
+									vector = normalized;
 									j = i;
 									num2 = num4;
 								}

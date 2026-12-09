@@ -131,7 +131,10 @@ public class Noise : PlayfieldObject
 		this.gc = GameController.gameController;
 		if (!this.gc.activePooling)
 		{
-			this.noiseID = this.gc.noiseCount++;
+			GameController gc = this.gc;
+			int noiseCount = gc.noiseCount;
+			gc.noiseCount = noiseCount + 1;
+			this.noiseID = noiseCount;
 			this.gc.noiseDic.Add(this.noiseID, this);
 			this.gc.noiseList.Add(this);
 		}
@@ -139,8 +142,8 @@ public class Noise : PlayfieldObject
 		this.timeLeft = 1.1f;
 		this.initialPause = this.standardInitialPause;
 		this.volume = 1f;
-		this.type = string.Empty;
-		this.type2 = string.Empty;
+		this.type = "";
+		this.type2 = "";
 		this.distraction = false;
 		this.state = 0;
 		this.closestWindow = null;
@@ -177,7 +180,10 @@ public class Noise : PlayfieldObject
 	public override void FakeSetActive()
 	{
 		base.FakeSetActive();
-		this.noiseID = this.gc.noiseCount++;
+		GameController gc = this.gc;
+		int noiseCount = gc.noiseCount;
+		gc.noiseCount = noiseCount + 1;
+		this.noiseID = noiseCount;
 		this.gc.noiseDic.Add(this.noiseID, this);
 		this.gc.noiseList.Add(this);
 		this.DoEnable();
@@ -304,9 +310,9 @@ public class Noise : PlayfieldObject
 						WindowHelper windowHelper = this.windowHelpers[j];
 						if (windowHelper.window != this.closestWindow && windowHelper.window.prisonObject == 0 && this.gc.serverPlayer)
 						{
-							Noise noise = this.gc.spawnerMain.SpawnNoise(windowHelper.tr.position, this.volume, windowHelper, "WindowHelper");
-							noise.outsideWindowNoise = this;
-							noise.outsideWindowNoisePos = this.tr.position;
+							Noise noise2 = this.gc.spawnerMain.SpawnNoise(windowHelper.tr.position, this.volume, windowHelper, "WindowHelper");
+							noise2.outsideWindowNoise = this;
+							noise2.outsideWindowNoisePos = this.tr.position;
 						}
 					}
 				}
@@ -315,8 +321,7 @@ public class Noise : PlayfieldObject
 		if (this.type == "DoorHelper")
 		{
 			float num4 = 100000f;
-			DoorHelper doorHelper = (DoorHelper)this.playfieldObject;
-			Door door = doorHelper.door;
+			Door door = ((DoorHelper)this.playfieldObject).door;
 			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
 			for (int k = 0; k < activeBrainAgentList.Count; k++)
 			{
@@ -409,7 +414,7 @@ public class Noise : PlayfieldObject
 				{
 					if (noiseCrime.hasCriminal2)
 					{
-						if ((noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal).HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal) && !noiseCrime.criminal.invisible) || (noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal2).HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2) && !noiseCrime.criminal2.invisible))
+						if ((noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal).HasLOS("") && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal) && !noiseCrime.criminal.invisible) || (noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal2).HasLOS("") && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2) && !noiseCrime.criminal2.invisible))
 						{
 							if (noiseCrime.strikes == 0)
 							{
@@ -437,36 +442,35 @@ public class Noise : PlayfieldObject
 							if (this.noiseCrimes.Count == 0)
 							{
 								this.stopInvoke = true;
+								break;
 							}
 							break;
 						}
 					}
-					else
+					else if (noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal).HasLOS("") && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal) && !noiseCrime.criminal.invisible)
 					{
-						if (noiseCrime.victim.relationships.GetRelationship(noiseCrime.criminal).HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal) && !noiseCrime.criminal.invisible)
+						if (noiseCrime.strikes == 0)
 						{
-							if (noiseCrime.strikes == 0)
-							{
-								noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
-							}
-							else if (noiseCrime.strikes > 0)
-							{
-								noiseCrime.victim.relationships.AddStrikes(noiseCrime.criminal, noiseCrime.strikes);
-							}
-							this.noiseCrimes.Remove(noiseCrime);
-							if (this.noiseCrimes.Count == 0)
-							{
-								this.stopInvoke = true;
-							}
+							noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
+						}
+						else if (noiseCrime.strikes > 0)
+						{
+							noiseCrime.victim.relationships.AddStrikes(noiseCrime.criminal, noiseCrime.strikes);
+						}
+						this.noiseCrimes.Remove(noiseCrime);
+						if (this.noiseCrimes.Count == 0)
+						{
+							this.stopInvoke = true;
 							break;
 						}
-						if (noiseCrime.victim.dead || noiseCrime.victim.tr == null)
+						break;
+					}
+					else if (noiseCrime.victim.dead || noiseCrime.victim.tr == null)
+					{
+						this.noiseCrimes.Remove(noiseCrime);
+						if (this.noiseCrimes.Count == 0)
 						{
-							this.noiseCrimes.Remove(noiseCrime);
-							if (this.noiseCrimes.Count == 0)
-							{
-								this.stopInvoke = true;
-							}
+							this.stopInvoke = true;
 						}
 					}
 				}
@@ -500,8 +504,7 @@ public class Noise : PlayfieldObject
 				{
 					if (noiseCrime.victim.brain.Goals[0].goalCode == goalType.NoiseReact)
 					{
-						GoalNoiseReact goalNoiseReact = (GoalNoiseReact)noiseCrime.victim.brain.Goals[0];
-						if (goalNoiseReact.noise == this)
+						if (((GoalNoiseReact)noiseCrime.victim.brain.Goals[0]).noise == this)
 						{
 							this.timeLeft = 1f;
 							flag = true;

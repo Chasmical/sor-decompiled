@@ -560,9 +560,9 @@ public class ObjectReal : PlayfieldObject
 		this.streamingChunkObjectID = 0;
 		this.chestID = 0;
 		this.streamingModified = false;
-		if (this.direction != string.Empty)
+		if (this.direction != "")
 		{
-			this.direction = string.Empty;
+			this.direction = "";
 		}
 		if (this.startingBoxColliderSize != Vector2.zero)
 		{
@@ -612,9 +612,9 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.fireProof = false;
 		}
-		if (this.startingObjectSprite != string.Empty)
+		if (this.startingObjectSprite != "")
 		{
-			this.startingObjectSprite = string.Empty;
+			this.startingObjectSprite = "";
 		}
 		if (this.trapSwitch != NetworkInstanceId.Invalid)
 		{
@@ -682,15 +682,15 @@ public class ObjectReal : PlayfieldObject
 		this.animates = false;
 		this.maxCount = 999999;
 		this.startedFlashing = false;
-		this.chestType = string.Empty;
+		this.chestType = "";
 		this.lookedInChest = false;
 		this.noBrokenSprite = false;
 		this.noDestroySound = false;
 		this.noDamageSound = false;
 		this.noDamageNoise = false;
-		this.specialDestroySound = string.Empty;
-		this.specialDamageSound = string.Empty;
-		this.specialDestroySoundAddition = string.Empty;
+		this.specialDestroySound = "";
+		this.specialDamageSound = "";
+		this.specialDestroySoundAddition = "";
 		this.allowedToSteal = false;
 		this.attachedToWall = false;
 		this.pickUppable = false;
@@ -749,17 +749,17 @@ public class ObjectReal : PlayfieldObject
 		this.hasObjectAgent = false;
 		this.activeObject = false;
 		this.myParticleSystem = null;
-		this.itemObjectStatusEffect = string.Empty;
+		this.itemObjectStatusEffect = "";
 		this.agentHiding = null;
 		this.fireAgent = null;
 		this.curTileData = null;
-		this.objectType = string.Empty;
-		this.colliderSize = string.Empty;
+		this.objectType = "";
+		this.colliderSize = "";
 		if (!this.gc.streamingWorld)
 		{
-			this.objectRealRealName = string.Empty;
+			this.objectRealRealName = "";
 		}
-		this.objectRealRealName2 = string.Empty;
+		this.objectRealRealName2 = "";
 		this.extraSprites.Clear();
 		this.mult_ID = 0;
 		this.go.layer = this.originalLayer;
@@ -806,7 +806,10 @@ public class ObjectReal : PlayfieldObject
 	protected override void Awake()
 	{
 		base.Awake();
-		this.objectRealID = this.gc.objectRealCount++;
+		GameController gc = this.gc;
+		int objectRealCount = gc.objectRealCount;
+		gc.objectRealCount = objectRealCount + 1;
+		this.objectRealID = objectRealCount;
 		if (!this.gc.loadLevel.settingUpInitialStreamingObjects)
 		{
 			this.gc.objectRealList.Add(this);
@@ -860,7 +863,10 @@ public class ObjectReal : PlayfieldObject
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
-		this.objectRealID = this.gc.objectRealCount++;
+		GameController gc = this.gc;
+		int objectRealCount = gc.objectRealCount;
+		gc.objectRealCount = objectRealCount + 1;
+		this.objectRealID = objectRealCount;
 		this.gc.objectRealList.Add(this);
 		this.gc.objectRealListWithDestroyed.Add(this);
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
@@ -943,11 +949,14 @@ public class ObjectReal : PlayfieldObject
 		this.objectInvDatabase = base.GetComponent<InvDatabase>();
 		if (this.objectInvDatabase != null)
 		{
-			this.chestID = this.gc.chestCount++;
+			GameController gc = this.gc;
+			int chestCount = gc.chestCount;
+			gc.chestCount = chestCount + 1;
+			this.chestID = chestCount;
 			this.gc.chestDic.Add(this.chestID, this);
 			this.gc.chestList.Add(this);
 		}
-		if (!this.gc.streamingWorld || this.objectRealRealName == string.Empty)
+		if (!this.gc.streamingWorld || this.objectRealRealName == "")
 		{
 			this.objectRealRealName = this.gc.nameDB.GetName(base.objectName, "Object");
 			this.description = this.gc.nameDB.GetName(base.objectName, "Description");
@@ -1013,7 +1022,7 @@ public class ObjectReal : PlayfieldObject
 			{
 				base.StartCoroutine(this.DestroyObjectExtrasLate());
 			}
-			if (this.startingObjectSprite != string.Empty && this.startingObjectSprite != null && !this.destroyed && !this.simpleObject)
+			if (this.startingObjectSprite != "" && this.startingObjectSprite != null && !this.destroyed && !this.simpleObject)
 			{
 				this.SetObjectSprite(this.startingObjectSprite);
 			}
@@ -1037,6 +1046,10 @@ public class ObjectReal : PlayfieldObject
 			{
 				this.graphUpdateScene.Apply();
 			}
+		}
+		else if (this.gc.streamingWorld && this.destroyed)
+		{
+			base.StartCoroutine(this.DestroyObjectExtrasLate());
 		}
 		this.curPosition = this.tr.position;
 		base.SpawnNewMapMarker();
@@ -1065,6 +1078,13 @@ public class ObjectReal : PlayfieldObject
 	public IEnumerator DestroyObjectExtrasLate()
 	{
 		yield return null;
+		if (this.gc.streamingWorld)
+		{
+			while (this.gc.streamingWorldController.spawningScatteredObjects)
+			{
+				yield return null;
+			}
+		}
 		base.DestroyObjectExtras();
 		yield break;
 	}
@@ -1106,6 +1126,7 @@ public class ObjectReal : PlayfieldObject
 				this.ObjectCollide(component, isTrigger);
 				this.AgentCollisions.Add(component);
 				base.StartCoroutine(this.AgentCollisionTimer(component));
+				return;
 			}
 		}
 		else if (collider2D.CompareTag("ItemImage"))
@@ -1116,14 +1137,16 @@ public class ObjectReal : PlayfieldObject
 			}
 			Item component2 = collider2D.transform.parent.GetComponent<Item>();
 			this.ObjectCollide(component2, isTrigger);
+			return;
 		}
 		else if (this.movingObject)
 		{
 			if (collider2D.CompareTag("Wall"))
 			{
 				this.ObjectCollideWall(collider2D.gameObject, isTrigger);
+				return;
 			}
-			else if (collider2D.CompareTag("ObjectRealSprite"))
+			if (collider2D.CompareTag("ObjectRealSprite"))
 			{
 				ObjectReal objectReal;
 				if (collider2D.name.Contains("ExtraSprite"))
@@ -1237,53 +1260,41 @@ public class ObjectReal : PlayfieldObject
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (myAction != null)
+		if (myAction == "MakeNonFunctional")
 		{
-			if (!(myAction == "MakeNonFunctional"))
-			{
-				if (!(myAction == "MakeFunctional"))
-				{
-					if (!(myAction == "LaptopHack"))
-					{
-						if (!(myAction == "HackingToolHack"))
-						{
-							if (!(myAction == "HackExplode"))
-							{
-								if (myAction == "CollectPart")
-								{
-									this.CollectPart();
-								}
-							}
-							else
-							{
-								this.HackExplode(causerAgent);
-								this.noMoreObjectActions = true;
-							}
-						}
-						else
-						{
-							this.HackingToolHack(causerAgent);
-							this.noMoreObjectActions = true;
-						}
-					}
-					else
-					{
-						this.LaptopHack(causerAgent);
-						this.noMoreObjectActions = true;
-					}
-				}
-				else
-				{
-					this.MakeFunctional();
-					this.noMoreObjectActions = true;
-				}
-			}
-			else
-			{
-				this.MakeNonFunctional(null);
-				this.noMoreObjectActions = true;
-			}
+			this.MakeNonFunctional(null);
+			this.noMoreObjectActions = true;
+			return;
 		}
+		if (myAction == "MakeFunctional")
+		{
+			this.MakeFunctional();
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (myAction == "LaptopHack")
+		{
+			this.LaptopHack(causerAgent);
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (myAction == "HackingToolHack")
+		{
+			this.HackingToolHack(causerAgent);
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (myAction == "HackExplode")
+		{
+			this.HackExplode(causerAgent);
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (!(myAction == "CollectPart"))
+		{
+			return;
+		}
+		this.CollectPart();
 	}
 
 	public void LaptopHack(Agent agent)
@@ -1303,6 +1314,7 @@ public class ObjectReal : PlayfieldObject
 					this.SpawnParticleEffect("Hack", this.tr.position);
 					this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 					this.gc.OwnCheck(agent, this.go, "Normal", 0);
+					return;
 				}
 			}
 		}
@@ -1319,6 +1331,7 @@ public class ObjectReal : PlayfieldObject
 			if (!agent.statusEffects.hasTrait("OperateSecretly"))
 			{
 				base.StartCoroutine(this.HackOwnCheck());
+				return;
 			}
 		}
 		else
@@ -1334,12 +1347,10 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.MakeNonFunctional(this.interactingAgent);
 			this.gc.spawnerMain.SpawnStatusText(this.interactingAgent, "ItemPickup", "ShipPart", "Interface");
+			return;
 		}
-		else
-		{
-			base.functional = false;
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CollectPart");
-		}
+		base.functional = false;
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CollectPart");
 	}
 
 	public virtual bool CollectedPart()
@@ -1404,6 +1415,7 @@ public class ObjectReal : PlayfieldObject
 					if (num >= this.damageThreshold && !this.dontDestroyImmediateOnClient && !this.cantBeDestroyed)
 					{
 						this.DestroyMe();
+						return;
 					}
 				}
 			}
@@ -1538,7 +1550,7 @@ public class ObjectReal : PlayfieldObject
 			{
 			}
 		}
-		if (this.specialDestroySound != string.Empty && this.specialDestroySound != null)
+		if (this.specialDestroySound != "" && this.specialDestroySound != null)
 		{
 			this.gc.audioHandler.Play(this, this.specialDestroySound);
 		}
@@ -1546,7 +1558,7 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.gc.audioHandler.Play(this, "ObjectDestroy");
 		}
-		if (this.specialDestroySoundAddition != string.Empty && this.specialDestroySoundAddition != null)
+		if (this.specialDestroySoundAddition != "" && this.specialDestroySoundAddition != null)
 		{
 			this.gc.audioHandler.Play(this, this.specialDestroySoundAddition);
 		}
@@ -1596,8 +1608,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			else if (base.objectName == "SwitchBasic")
 			{
-				SwitchBasic switchBasic = (SwitchBasic)this;
-				if (switchBasic.countdownSwitch)
+				if (((SwitchBasic)this).countdownSwitch)
 				{
 					text = "SwitchBasic2";
 				}
@@ -1608,8 +1619,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			else if (base.objectName == "Turret")
 			{
-				Turret turret = (Turret)this;
-				if (turret.superTurret)
+				if (((Turret)this).superTurret)
 				{
 					text = "Turret2";
 				}
@@ -1634,10 +1644,10 @@ public class ObjectReal : PlayfieldObject
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
 			this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyedSmoke", this.tr.position, 0f);
 		}
-		bool didAddToStat = false;
+		bool flag = false;
 		if (!this.notRealObject && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0 && this.gc.serverPlayer)
 		{
-			didAddToStat = true;
+			flag = true;
 			if (this.lastHitByAgent.localPlayer)
 			{
 				this.gc.stats.AddToStat(this.lastHitByAgent, "Destruction2", 1);
@@ -1647,7 +1657,7 @@ public class ObjectReal : PlayfieldObject
 				this.lastHitByAgent.objectMult.CallRpcAddToStatInt("Destruction2", 1);
 			}
 		}
-		if (!didAddToStat && !this.notRealObject && this.fireAgent != null && this.fireAgent.isPlayer > 0 && this.gc.serverPlayer)
+		if (!flag && !this.notRealObject && this.fireAgent != null && this.fireAgent.isPlayer > 0 && this.gc.serverPlayer)
 		{
 			if (this.fireAgent.localPlayer)
 			{
@@ -1660,8 +1670,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.attachedParticleEffect != null)
 		{
-			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
-			component.emission.enabled = false;
+			this.attachedParticleEffect.GetComponent<ParticleSystem>().emission.enabled = false;
 			if (!this.destroying && !this.destroyed)
 			{
 				this.ora.hasParticleEffect = false;
@@ -1734,13 +1743,11 @@ public class ObjectReal : PlayfieldObject
 			}
 			if (otherObject.objectName == "SwitchFloor" && (type == "SwitchFloors" || type == null))
 			{
-				SwitchFloor switchFloor = (SwitchFloor)otherObject;
-				switchFloor.SwitchOn(myAgent);
+				((SwitchFloor)otherObject).SwitchOn(myAgent);
 			}
 			if (otherObject.objectName == "GasVent" && (type == "GasVents" || type == null))
 			{
-				GasVent gasVent = (GasVent)otherObject;
-				gasVent.Operate(myAgent);
+				((GasVent)otherObject).Operate(myAgent);
 			}
 			if (otherObject.objectName == "TrapDoor" && (type == "TrapDoors" || type == null))
 			{
@@ -1897,8 +1904,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			if (otherObject.objectName == "Safe" && (type == "Safes" || type == null))
 			{
-				Safe safe = (Safe)otherObject;
-				safe.UnlockSafe();
+				((Safe)otherObject).UnlockSafe();
 			}
 		}
 		yield break;
@@ -1988,13 +1994,11 @@ public class ObjectReal : PlayfieldObject
 				this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
 				this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.litShader;
 				this.objectSprite.meshRenderer.material.shader = this.gc.litShader;
+				return;
 			}
-			else
-			{
-				this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
-				this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.normalShader;
-				this.objectSprite.meshRenderer.material.shader = this.gc.normalShader;
-			}
+			this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
+			this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.normalShader;
+			this.objectSprite.meshRenderer.material.shader = this.gc.normalShader;
 		}
 	}
 
@@ -2029,13 +2033,10 @@ public class ObjectReal : PlayfieldObject
 
 	public void PlayObjectSpriteEffect(string effectType)
 	{
-		if (effectType != null)
+		if (effectType == "FlashingRepeatedly")
 		{
-			if (effectType == "FlashingRepeatedly")
-			{
-				this.startedFlashing = true;
-				this.objectSprite.flashingRepeatedly = true;
-			}
+			this.startedFlashing = true;
+			this.objectSprite.flashingRepeatedly = true;
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
@@ -2066,21 +2067,19 @@ public class ObjectReal : PlayfieldObject
 
 	public void ChangeObjectRealName(string realName1)
 	{
-		this.ChangeObjectRealName(realName1, string.Empty);
+		this.ChangeObjectRealName(realName1, "");
 	}
 
 	public void ChangeObjectRealName(string realName1, string realName2)
 	{
-		if (realName2 == string.Empty)
+		if (realName2 == "")
 		{
 			this.objectRealRealName = realName1;
 			this.objectRealRealName2 = realName1;
+			return;
 		}
-		else
-		{
-			this.objectRealRealName = realName1 + " " + realName2;
-			this.objectRealRealName2 = realName1 + "\n" + realName2;
-		}
+		this.objectRealRealName = realName1 + " " + realName2;
+		this.objectRealRealName2 = realName1 + "\n" + realName2;
 	}
 
 	public IEnumerator FindTraps()
@@ -2143,8 +2142,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (base.objectName == "LaserEmitter")
 		{
-			LaserEmitter laserEmitter = (LaserEmitter)this;
-			laserEmitter.SetupAfterLoadComplete();
+			((LaserEmitter)this).SetupAfterLoadComplete();
 		}
 		yield break;
 	}
@@ -2199,7 +2197,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void ShiftTowardWalls()
 	{
-		this.ShiftTowardWalls(string.Empty);
+		this.ShiftTowardWalls("");
 	}
 
 	public void ShiftTowardWalls(string myDir)
@@ -2224,7 +2222,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			try
 			{
-				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).wallMaterial != wallMaterialType.None && (myDir == "" || myDir == "S"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
 				}
@@ -2234,7 +2232,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			try
 			{
-				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).wallMaterial != wallMaterialType.None && (myDir == "" || myDir == "N"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
 				}
@@ -2244,7 +2242,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			try
 			{
-				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (myDir == "" || myDir == "E"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 				}
@@ -2254,7 +2252,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			try
 			{
-				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).wallMaterial != wallMaterialType.None && (myDir == "" || myDir == "W"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 				}
@@ -2297,7 +2295,7 @@ public class ObjectReal : PlayfieldObject
 			{
 				num = (int)((this.tr.position.x + 0.32f) / 0.64f);
 				num2 = (int)((this.tr.position.y + 0.32f) / 0.64f);
-				TileData[,] tileArray = this.gc.tileInfo.GetTileArray(num, num2);
+				this.gc.tileInfo.GetTileArray(num, num2);
 				streamingTilemaps = this.gc.tileInfo.curStreamingTileArray.streamingTileMaps;
 				this.gc.tileInfo.tilemapWalls = streamingTilemaps.tilemapWalls;
 			}
@@ -2426,6 +2424,7 @@ public class ObjectReal : PlayfieldObject
 							this.objectShadow.transform.parent = this.spr.transform;
 						}
 						this.gc.streamingWorldController.shadowIterator++;
+						this.objectShadow.color = new Color32(0, 0, 0, 48);
 					}
 					else
 					{
@@ -2460,7 +2459,7 @@ public class ObjectReal : PlayfieldObject
 				material.shader = this.gc.litShader;
 				this.objectShadow.GetComponent<Renderer>().sharedMaterial = material;
 				this.objectShadowMaterial = material;
-				if (!this.gc.serverPlayer)
+				if (!this.gc.serverPlayer || this.gc.streamingWorld)
 				{
 					this.objectShadow.SetSprite(this.spr.GetSpriteIdByName("Clear"));
 				}
@@ -2520,7 +2519,7 @@ public class ObjectReal : PlayfieldObject
 				material2.shader = this.gc.litShader;
 				this.objectShadowCustom.GetComponent<Renderer>().sharedMaterial = material2;
 				this.objectShadowCustomMaterial = material2;
-				if (!this.gc.serverPlayer)
+				if (!this.gc.serverPlayer || this.gc.streamingWorld)
 				{
 					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName("Clear"));
 				}
@@ -2530,7 +2529,7 @@ public class ObjectReal : PlayfieldObject
 				}
 				else if (this.animates)
 				{
-					string text = string.Empty;
+					string text = "";
 					if (this.direction != "S" && this.fourDirection)
 					{
 						text = this.direction;
@@ -2575,40 +2574,36 @@ public class ObjectReal : PlayfieldObject
 	{
 		foreach (Quest quest in this.gc.quests.mainQuestList)
 		{
-			if ((quest.chunkTarget != base.startingChunk || !(quest.questType != "Retrieve") || !(quest.questType != "RetrieveDontKill") || !(quest.questType != "FindBombs")) && quest.chunkQuestGiver != base.startingChunk)
+			if ((quest.chunkTarget == base.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == base.startingChunk || quest.chunkQuestEnder == base.startingChunk)
 			{
-				if (quest.chunkQuestEnder != base.startingChunk)
+				try
 				{
-					continue;
+					Debug.Log(string.Concat(new object[]
+					{
+						"FillChestAfterQuestAssigned: ",
+						this,
+						" - ",
+						this.objectInvDatabase.InvItemList[0].invItemName
+					}));
 				}
-			}
-			try
-			{
-				Debug.Log(string.Concat(new object[]
+				catch
 				{
-					"FillChestAfterQuestAssigned: ",
-					this,
-					" - ",
-					this.objectInvDatabase.InvItemList[0].invItemName
-				}));
-			}
-			catch
-			{
-			}
-			this.objectInvDatabase.ClearInventory(false);
-			this.objectInvDatabase.FillChest(true);
-			try
-			{
-				Debug.Log(string.Concat(new object[]
+				}
+				this.objectInvDatabase.ClearInventory(false);
+				this.objectInvDatabase.FillChest(true);
+				try
 				{
-					"FillChestAfterQuestAssigned2: ",
-					this,
-					" - ",
-					this.objectInvDatabase.InvItemList[0].invItemName
-				}));
-			}
-			catch
-			{
+					Debug.Log(string.Concat(new object[]
+					{
+						"FillChestAfterQuestAssigned2: ",
+						this,
+						" - ",
+						this.objectInvDatabase.InvItemList[0].invItemName
+					}));
+				}
+				catch
+				{
+				}
 			}
 		}
 	}
@@ -2629,21 +2624,17 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.graphUpdateScene.Apply();
 		}
-		if (this.gc.objectPools)
-		{
-			if (!this.gc.multiplayerMode)
-			{
-				base.gameObject.SetActive(false);
-			}
-			else
-			{
-				global::UnityEngine.Object.Destroy(base.gameObject);
-			}
-		}
-		else
+		if (!this.gc.objectPools)
 		{
 			global::UnityEngine.Object.Destroy(base.gameObject);
+			return;
 		}
+		if (!this.gc.multiplayerMode)
+		{
+			base.gameObject.SetActive(false);
+			return;
+		}
+		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
 	public void RemoveMeLight()
@@ -2709,21 +2700,26 @@ public class ObjectReal : PlayfieldObject
 			}
 			while (!this.gc.loadComplete);
 		}
-		foreach (Quest quest in this.gc.quests.mainQuestList)
+		using (List<Quest>.Enumerator enumerator = this.gc.quests.mainQuestList.GetEnumerator())
 		{
-			if ((quest.chunkTarget == base.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == base.startingChunk || quest.chunkQuestEnder == base.startingChunk)
+			while (enumerator.MoveNext())
 			{
-				for (int i = 0; i < this.gc.agentList.Count; i++)
+				Quest quest = enumerator.Current;
+				if ((quest.chunkTarget == base.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == base.startingChunk || quest.chunkQuestEnder == base.startingChunk)
 				{
-					Agent agent = this.gc.agentList[i];
-					if (agent.startingChunk == base.startingChunk && agent.inventory.HasItem("SafeCombination"))
+					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
-						InvItem invItem = agent.inventory.FindItem("SafeCombination");
-						agent.inventory.DestroyItem(invItem);
+						Agent agent = this.gc.agentList[i];
+						if (agent.startingChunk == base.startingChunk && agent.inventory.HasItem("SafeCombination"))
+						{
+							InvItem invItem = agent.inventory.FindItem("SafeCombination");
+							agent.inventory.DestroyItem(invItem);
+						}
 					}
+					this.RemoveMe();
 				}
-				this.RemoveMe();
 			}
+			yield break;
 		}
 		yield break;
 	}
@@ -2793,28 +2789,28 @@ public class ObjectReal : PlayfieldObject
 			}
 			while (!this.gc.loadComplete);
 		}
-		bool doRemove = false;
+		bool flag = false;
 		if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y + 0.32f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y - 0.32f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, 0f)))
 		{
-			doRemove = true;
+			flag = true;
 		}
 		else if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y + 0.32f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y - 0.32f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, 0f)))
 		{
-			doRemove = true;
+			flag = true;
 		}
 		else if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.32f, this.tr.position.y + 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.32f, this.tr.position.y + 0.64f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y + 0.88f, 0f)))
 		{
-			doRemove = true;
+			flag = true;
 		}
 		else if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.32f, this.tr.position.y - 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.32f, this.tr.position.y - 0.64f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y - 0.88f, 0f)))
 		{
-			doRemove = true;
+			flag = true;
 		}
 		if (this.startingChunkReal != null && this.gc.tileInfo.IsIndoors(this.tr.position) && this.startingChunkReal.userCreated)
 		{
-			doRemove = false;
+			flag = false;
 		}
-		if (doRemove)
+		if (flag)
 		{
 			this.RemoveMe();
 		}
@@ -2941,8 +2937,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.attachedParticleEffect != null)
 		{
-			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
-			component.emission.enabled = false;
+			this.attachedParticleEffect.GetComponent<ParticleSystem>().emission.enabled = false;
 			this.ora.hasParticleEffect = false;
 		}
 	}
@@ -2995,11 +2990,10 @@ public class ObjectReal : PlayfieldObject
 				if (vector.x > position.x)
 				{
 					myAgent.agentHelperTr.position = new Vector3(position.x + 3f, position.y);
+					return;
 				}
-				else
-				{
-					myAgent.agentHelperTr.position = new Vector3(position.x - 3f, position.y);
-				}
+				myAgent.agentHelperTr.position = new Vector3(position.x - 3f, position.y);
+				return;
 			}
 			else
 			{
@@ -3008,11 +3002,10 @@ public class ObjectReal : PlayfieldObject
 				if (z > 90f && z < 270f)
 				{
 					myAgent.agentHelperTr.position = new Vector3(position2.x - 3f, position2.y);
+					return;
 				}
-				else
-				{
-					myAgent.agentHelperTr.position = new Vector3(position2.x + 3f, position2.y);
-				}
+				myAgent.agentHelperTr.position = new Vector3(position2.x + 3f, position2.y);
+				return;
 			}
 		}
 		else if (myAgent.pathfindingAI.path != null)
@@ -3030,11 +3023,10 @@ public class ObjectReal : PlayfieldObject
 			if (vector2.y > position3.y)
 			{
 				myAgent.agentHelperTr.position = new Vector3(position3.x, position3.y + 3f);
+				return;
 			}
-			else
-			{
-				myAgent.agentHelperTr.position = new Vector3(position3.x, position3.y - 3f);
-			}
+			myAgent.agentHelperTr.position = new Vector3(position3.x, position3.y - 3f);
+			return;
 		}
 		else
 		{
@@ -3043,11 +3035,10 @@ public class ObjectReal : PlayfieldObject
 			if (z2 > 0f && z2 < 180f)
 			{
 				myAgent.agentHelperTr.position = new Vector3(position4.x, position4.y + 3f);
+				return;
 			}
-			else
-			{
-				myAgent.agentHelperTr.position = new Vector3(position4.x, position4.y - 3f);
-			}
+			myAgent.agentHelperTr.position = new Vector3(position4.x, position4.y - 3f);
+			return;
 		}
 	}
 
@@ -3094,8 +3085,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			else if (damagerObject.playfieldObjectType == "Explosion")
 			{
-				Explosion explosion = (Explosion)damagerObject;
-				Agent agent3 = explosion.agent;
+				Agent agent3 = ((Explosion)damagerObject).agent;
 				if (agent3 != null && agent3.isPlayer > 0 && !agent3.localPlayer)
 				{
 					return true;
@@ -3237,12 +3227,14 @@ public class ObjectReal : PlayfieldObject
 				Door door = (Door)this;
 				door.doorDetonatorAgent = causerAgent;
 				door.DoorDetonatorExplode();
+				return;
 			}
-			else if (base.objectName == "Generator" || base.objectName == "Generator2" || base.objectName == "Mine")
+			if (base.objectName == "Generator" || base.objectName == "Generator2" || base.objectName == "Mine")
 			{
 				this.DestroyMe(causerAgent);
+				return;
 			}
-			else if (!this.spawnedExplosion)
+			if (!this.spawnedExplosion)
 			{
 				this.spawnedExplosion = true;
 				if (!this.objectSprite.go.activeSelf)
@@ -3255,8 +3247,8 @@ public class ObjectReal : PlayfieldObject
 				{
 					flag = true;
 				}
-				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(causerAgent, this.tr.position, "Hack", false, -1, false, flag);
-				explosion.realSource = this;
+				this.gc.spawnerMain.SpawnExplosion(causerAgent, this.tr.position, "Hack", false, -1, false, flag).realSource = this;
+				return;
 			}
 		}
 		else
@@ -3273,27 +3265,23 @@ public class ObjectReal : PlayfieldObject
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "HackExplode")
 		{
-			if (!(buttonText == "HackExplode"))
-			{
-				if (buttonText == "CollectPart")
-				{
-					base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
-					if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly") && base.functional)
-					{
-						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
-						this.gc.audioHandler.Play(this, "Hack");
-						this.SpawnParticleEffect("Hack", this.tr.position);
-						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-						this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
-					}
-				}
-			}
-			else
-			{
-				this.HackExplode(this.interactingAgent);
-			}
+			this.HackExplode(this.interactingAgent);
+			return;
+		}
+		if (!(buttonText == "CollectPart"))
+		{
+			return;
+		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
+		if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly") && base.functional)
+		{
+			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
+			this.gc.audioHandler.Play(this, "Hack");
+			this.SpawnParticleEffect("Hack", this.tr.position);
+			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
 		}
 	}
 
@@ -3302,11 +3290,9 @@ public class ObjectReal : PlayfieldObject
 		if ((agent.agentName == "Hacker" && agent.oma.superSpecialAbility) || agent.statusEffects.hasTrait("HackImmediate"))
 		{
 			base.ShowObjectButtons();
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
-		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
 	}
 
 	public void ShowCollectAlienPartButton()
@@ -3334,13 +3320,10 @@ public class ObjectReal : PlayfieldObject
 		if (!this.interactingAgent.interactionHelper.interactingFar)
 		{
 			string operatingBarType = this.operatingBarType;
-			if (operatingBarType != null)
+			if (operatingBarType == "Collecting")
 			{
-				if (operatingBarType == "Collecting")
-				{
-					this.CollectPart();
-					base.StopInteraction();
-				}
+				this.CollectPart();
+				base.StopInteraction();
 			}
 		}
 	}
@@ -3355,11 +3338,26 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void SaveWorldData(WorldDataObject worldData, int elementPosition)
 	{
+		worldData.objectNameList[elementPosition] = base.objectName;
+		worldData.destroyedList[elementPosition] = this.destroying;
+		worldData.disappearedList[elementPosition] = this.notInOriginalLocation;
+		worldData.functionalList[elementPosition] = base.functional;
+		worldData.playerAddedList[elementPosition] = this.playerAdded;
+		worldData.damageTotalList[elementPosition] = (int)this.damageTotal;
 	}
 
 	public virtual void LoadWorldData(WorldDataObject worldData, int elementPosition)
 	{
 		this.streamingModified = true;
+		this.notInOriginalLocation = worldData.disappearedList[elementPosition];
+		if (worldData.destroyedList[elementPosition])
+		{
+			this.destroyed = true;
+			this.destroying = true;
+		}
+		base.functional = worldData.functionalList[elementPosition];
+		this.playerAdded = worldData.playerAddedList[elementPosition];
+		this.damageTotal = (float)worldData.damageTotalList[elementPosition];
 	}
 
 	public void SetLightBrightness()

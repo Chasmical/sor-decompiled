@@ -78,8 +78,12 @@ public class GoalWanderFar : Goal
 							flag3 = true;
 						}
 						num++;
+						if (flag3)
+						{
+							break;
+						}
 					}
-					while (!flag3 && num < 10);
+					while (num < 10);
 				}
 				else
 				{

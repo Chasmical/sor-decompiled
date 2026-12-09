@@ -12,11 +12,6 @@ namespace Rewired
 
 		public const int elementId_slide = 2;
 
-		public FlightPedalsTemplate(object payload)
-			: base(payload)
-		{
-		}
-
 		IControllerTemplateAxis IFlightPedalsTemplate.leftPedal
 		{
 			get
@@ -39,6 +34,11 @@ namespace Rewired
 			{
 				return base.GetElement<IControllerTemplateAxis>(2);
 			}
+		}
+
+		public FlightPedalsTemplate(object payload)
+			: base(payload)
+		{
 		}
 	}
 }

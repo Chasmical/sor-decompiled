@@ -7,7 +7,7 @@ namespace Rewired.Demos
 {
 	[AddComponentMenu("")]
 	[RequireComponent(typeof(Image))]
-	public class TouchJoystickExample : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler, IEventSystemHandler
+	public class TouchJoystickExample : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, IPointerUpHandler, IDragHandler
 	{
 		public bool allowMouseControl = true;
 

@@ -21,9 +21,7 @@ public class Test1 : MonoBehaviour
 		{
 			for (int i = 0; i < 10000; i++)
 			{
-				if (!this.gc.playerAgent.oma.frozen)
-				{
-				}
+				bool frozen = this.gc.playerAgent.oma.frozen;
 			}
 			yield return null;
 		}
@@ -34,9 +32,7 @@ public class Test1 : MonoBehaviour
 	{
 		for (int i = 0; i < 10000; i++)
 		{
-			if (!this.gc.playerAgent.frozen)
-			{
-			}
+			bool frozen = this.gc.playerAgent.frozen;
 		}
 	}
 }

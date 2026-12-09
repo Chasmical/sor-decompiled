@@ -101,7 +101,7 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 	{
 		saveParams.userId = 0;
 		saveParams.titleId = null;
-		saveParams.dirName = string.Empty;
+		saveParams.dirName = "";
 		saveParams.fileName = "unitySaveData";
 	}
 
@@ -117,7 +117,7 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 		{
 			savedGameSlotParams.dirName = "autoSaveData";
 			savedGameSlotParams.title = "PS4 AutoSaveData";
-			savedGameSlotParams.newTitle = string.Empty;
+			savedGameSlotParams.newTitle = "";
 			savedGameSlotParams.subTitle = "Autosave file";
 			savedGameSlotParams.detail = "The autosave file for the Save Game test project ";
 			savedGameSlotParams.iconPath = this.GetIconPath();
@@ -136,8 +136,7 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 				savedGameSlotParams.dirName = "SAVEDATA" + text;
 				savedGameSlotParams.searchPath = "SAVEDATA%%";
 				OnScreenLog.Add(string.Concat(new string[] { "Checking if ", savedGameSlotParams.title, " ( ", savedGameSlotParams.dirName, " ) exists." }));
-				uint num = Sony.PS4.SavedGame.SaveLoad.Exists(savedGameSlotParams);
-				if (num != 0U)
+				if (Sony.PS4.SavedGame.SaveLoad.Exists(savedGameSlotParams) != 0U)
 				{
 					flag = true;
 				}
@@ -161,21 +160,20 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 		uint num = Sony.PS4.SavedGame.SaveLoad.Exists(savedGameSlotParams);
 		if (num == 0U)
 		{
-			OnScreenLog.Add(string.Format("autoSaveData DOES exist", new object[0]));
+			OnScreenLog.Add(string.Format("autoSaveData DOES exist", Array.Empty<object>()));
+			return;
 		}
-		else if (num == 2157903880U)
+		if (num == 2157903880U)
 		{
-			OnScreenLog.Add(string.Format("autoSaveData DOES NOT exist", new object[0]));
+			OnScreenLog.Add(string.Format("autoSaveData DOES NOT exist", Array.Empty<object>()));
+			return;
 		}
-		else
-		{
-			OnScreenLog.Add(string.Format("autoSaveData Exists returned 0x{0:X} ", num));
-		}
+		OnScreenLog.Add(string.Format("autoSaveData Exists returned 0x{0:X} ", num));
 	}
 
 	private string GetIconPath()
 	{
-		string text = string.Empty;
+		string text = "";
 		if (string.IsNullOrEmpty(text))
 		{
 			text = "/app0/";
@@ -200,15 +198,14 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 			DateTime dateTime = new DateTime((long)(saveGameSlotDetails.time * (ulong)num));
 			OnScreenLog.Add(string.Format("time of savedata {0} ", dateTime.ToString()));
 			this.savedataIcon = saveGameSlotDetails.icon;
+			return;
 		}
-		else if (details == 2157903880U)
+		if (details == 2157903880U)
 		{
-			OnScreenLog.Add(string.Format("SaveData DOES NOT exist", new object[0]));
+			OnScreenLog.Add(string.Format("SaveData DOES NOT exist", Array.Empty<object>()));
+			return;
 		}
-		else
-		{
-			OnScreenLog.Add(string.Format("SaveData Exists returned 0x{0:X} ", details));
-		}
+		OnScreenLog.Add(string.Format("SaveData Exists returned 0x{0:X} ", details));
 	}
 
 	private void MenuLoad(bool useDialogs)
@@ -239,8 +236,7 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 
 	private void OnGUI()
 	{
-		MenuLayout menu = this.menuStack.GetMenu();
-		menu.GetOwner().Process(this.menuStack);
+		this.menuStack.GetMenu().GetOwner().Process(this.menuStack);
 		this.ShowDialogState();
 		if (this.savedataIcon != null)
 		{
@@ -254,9 +250,9 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 		style.fontSize = 16;
 		style.alignment = TextAnchor.UpperLeft;
 		style.wordWrap = false;
-		string text = ((!Sony.PS4.SavedGame.SaveLoad.IsDialogOpen) ? "Dlg Closed" : "Dlg Open");
+		string text = (Sony.PS4.SavedGame.SaveLoad.IsDialogOpen ? "Dlg Open" : "Dlg Closed");
 		GUI.Label(new Rect((float)(Screen.width - 100), 0f, (float)(Screen.width - 1), style.lineHeight * 2f), text, style);
-		text = ((!Sony.PS4.SavedGame.SaveLoad.IsBusy) ? "Not Busy" : "Busy");
+		text = (Sony.PS4.SavedGame.SaveLoad.IsBusy ? "Busy" : "Not Busy");
 		GUI.Label(new Rect((float)(Screen.width - 100), style.lineHeight * 2f, (float)(Screen.width - 1), style.lineHeight * 2f), text, style);
 	}
 
@@ -295,11 +291,9 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 			gameData.ReadFromBuffer(loadedGame);
 			OnScreenLog.Add(" level: " + gameData.level);
 			OnScreenLog.Add(" score: " + gameData.score);
+			return;
 		}
-		else
-		{
-			OnScreenLog.Add(" ERROR: No data");
-		}
+		OnScreenLog.Add(" ERROR: No data");
 	}
 
 	private void OnSavedGameCanceled(Messages.PluginMessage msg)
@@ -348,8 +342,7 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 
 		public void ReadFromBuffer(byte[] buffer)
 		{
-			MemoryStream memoryStream = new MemoryStream(buffer);
-			BinaryReader binaryReader = new BinaryReader(memoryStream);
+			BinaryReader binaryReader = new BinaryReader(new MemoryStream(buffer));
 			this.level = binaryReader.ReadInt32();
 			this.score = binaryReader.ReadInt32();
 			binaryReader.Close();

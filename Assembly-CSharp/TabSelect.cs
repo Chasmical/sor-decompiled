@@ -16,8 +16,7 @@ public class TabSelect : MonoBehaviour
 	{
 		if (Input.GetKeyDown(KeyCode.Tab) && this.eventSystem.currentSelectedGameObject)
 		{
-			Selectable component = this.eventSystem.currentSelectedGameObject.GetComponent<Selectable>();
-			Selectable selectable = component.FindSelectableOnDown();
+			Selectable selectable = this.eventSystem.currentSelectedGameObject.GetComponent<Selectable>().FindSelectableOnDown();
 			if (selectable)
 			{
 				this.eventSystem.SetSelectedGameObject(selectable.gameObject);

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIDropDownItem")]
@@ -25,7 +24,6 @@ public class tk2dUIDropDownItem : tk2dUIBaseItemControl
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIDropDownItem> OnItemSelected;
 
 	public string LabelText

@@ -653,14 +653,8 @@ public class Cinematics : MonoBehaviour
 		this.playedResistanceLeaderIntro = true;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
-			string objectName = objectReal.objectName;
-			if (objectName != null)
-			{
-				if (!(objectName == "Elevator"))
-				{
-				}
-			}
+			string objectName = this.gc.objectRealList[i].objectName;
+			objectName == "Elevator";
 		}
 		this.gc.mainGUI.HideDialogueBox();
 		this.gc.cinematics.EndCinematic();
@@ -709,31 +703,26 @@ public class Cinematics : MonoBehaviour
 	{
 		base.StopAllCoroutines();
 		string text = this.currentCinematic;
-		if (text != null)
+		if (text == "TestCinematic")
 		{
-			if (text == "TestCinematic")
+			Agent agent = null;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				Agent agent = null;
-				for (int i = 0; i < this.gc.agentList.Count; i++)
+				Agent agent2 = this.gc.agentList[i];
+				if (agent2.agentName == "Doctor")
 				{
-					Agent agent2 = this.gc.agentList[i];
-					if (agent2.agentName == "Doctor")
-					{
-						agent = agent2;
-					}
-					if (agent2.agentName == "Scientist")
-					{
-					}
-					agent2.movement.PathStop();
-					if (agent2.talkText != null)
-					{
-						agent2.talkText.DestroyMe();
-					}
+					agent = agent2;
 				}
-				agent.tr.position = new Vector3(15.85f, 5.03f, agent.tr.position.z);
-				agent.movement.RotateToObject(this.gc.playerAgent.gameObject);
-				agent.tripped = false;
+				agent2.agentName == "Scientist";
+				agent2.movement.PathStop();
+				if (agent2.talkText != null)
+				{
+					agent2.talkText.DestroyMe();
+				}
 			}
+			agent.tr.position = new Vector3(15.85f, 5.03f, agent.tr.position.z);
+			agent.movement.RotateToObject(this.gc.playerAgent.gameObject);
+			agent.tripped = false;
 		}
 		this.gc.mainGUI.HideDialogueBox();
 		this.gc.cameraScript.containerTr.position = new Vector3(this.gc.playerAgent.transform.position.x, this.gc.playerAgent.transform.position.y, this.gc.cameraScript.containerTr.position.z);
@@ -757,11 +746,13 @@ public class Cinematics : MonoBehaviour
 					if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryK") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryJ"))
 					{
 						this.CinematicFade();
+						return;
 					}
 				}
 				else if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryK") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryJ"))
 				{
 					this.CinematicFade();
+					return;
 				}
 			}
 			else if (this.cinematicPlayer == this.gc.playerAgent2)
@@ -769,6 +760,7 @@ public class Cinematics : MonoBehaviour
 				if (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("InventoryJ"))
 				{
 					this.CinematicFade();
+					return;
 				}
 			}
 			else if (this.cinematicPlayer == this.gc.playerAgent3)
@@ -776,6 +768,7 @@ public class Cinematics : MonoBehaviour
 				if (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("InventoryJ"))
 				{
 					this.CinematicFade();
+					return;
 				}
 			}
 			else if (this.cinematicPlayer == this.gc.playerAgent4 && this.gc.playerControl.rewiredPlayer[3].GetButtonDown("InventoryJ"))

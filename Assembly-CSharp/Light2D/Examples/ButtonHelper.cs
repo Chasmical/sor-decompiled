@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 
 namespace Light2D.Examples
 {
-	public class ButtonHelper : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IEventSystemHandler
+	public class ButtonHelper : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, IPointerUpHandler
 	{
 		public bool IsPressed { get; private set; }
 

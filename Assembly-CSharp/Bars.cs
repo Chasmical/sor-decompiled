@@ -80,17 +80,16 @@ public class Bars : ObjectReal
 				yield return null;
 			}
 		}
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = wallSideType.Bars;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallSide = wallSideType.Bars;
 		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.Bars;
-		GameObject otherObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "Bars");
-		bool justRemoved = false;
-		if (otherObject != null && otherObject != base.gameObject)
+		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "Bars");
+		bool flag = false;
+		if (gameObject != null && gameObject != base.gameObject)
 		{
-			justRemoved = true;
+			flag = true;
 			base.RemoveMe();
 		}
-		if (!justRemoved)
+		if (!flag)
 		{
 			if (base.direction != "E" && base.direction != "W")
 			{
@@ -116,9 +115,7 @@ public class Bars : ObjectReal
 				}
 				else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Bars"))
 				{
-					if (this.objectCollider.offset != new Vector2(0f, 0.02f))
-					{
-					}
+					this.objectCollider.offset != new Vector2(0f, 0.02f);
 					this.objectCollider.offset = new Vector2(0f, 0.02f);
 					if (this.objectCollider.size != new Vector2(0.64f, 0.2f))
 					{
@@ -228,10 +225,10 @@ public class Bars : ObjectReal
 		bool counterAgentSpawned = false;
 		do
 		{
-			GameObject counterAgentGo = ClientScene.FindLocalObject(this.counterAgentID);
-			if (counterAgentGo != null)
+			GameObject gameObject = ClientScene.FindLocalObject(this.counterAgentID);
+			if (gameObject != null)
 			{
-				this.counterAgent = counterAgentGo.GetComponent<Agent>();
+				this.counterAgent = gameObject.GetComponent<Agent>();
 				counterAgentSpawned = true;
 			}
 			yield return new WaitForSeconds(0.1f);
@@ -245,22 +242,21 @@ public class Bars : ObjectReal
 		base.Interact(agent);
 		if (this.counterAgent != null)
 		{
-			if (Vector2.Distance(this.tr.position, this.counterAgent.tr.position) < 0.84f)
+			if (Vector2.Distance(this.tr.position, this.counterAgent.tr.position) >= 0.84f)
 			{
 				base.StopInteraction();
-				Agent counterAgent = this.counterAgent;
-				if (agent.interactionHelper.CanInteractWithAgent(counterAgent))
-				{
-					agent.interactionHelper.interactionObject = counterAgent.objectSprite.gameObject;
-					agent.interactionHelper.interactingFar = true;
-					agent.interactionHelper.interactingCounter = true;
-					agent.interactionHelper.clientInteracting = true;
-					counterAgent.Interact(agent);
-				}
+				return;
 			}
-			else
+			base.StopInteraction();
+			Agent counterAgent = this.counterAgent;
+			if (agent.interactionHelper.CanInteractWithAgent(counterAgent))
 			{
-				base.StopInteraction();
+				agent.interactionHelper.interactionObject = counterAgent.objectSprite.gameObject;
+				agent.interactionHelper.interactingFar = true;
+				agent.interactionHelper.interactingCounter = true;
+				agent.interactionHelper.clientInteracting = true;
+				counterAgent.Interact(agent);
+				return;
 			}
 		}
 		else

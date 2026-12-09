@@ -31,9 +31,9 @@ public class tk2dDemoCameraController : MonoBehaviour
 		float time = 0.5f;
 		for (float t = 0f; t < time; t += Time.deltaTime)
 		{
-			float nt = Mathf.Clamp01(t / time);
-			nt = Mathf.SmoothStep(0f, 1f, nt);
-			this.listItems.localPosition = Vector3.Lerp(from, to, nt);
+			float num = Mathf.Clamp01(t / time);
+			num = Mathf.SmoothStep(0f, 1f, num);
+			this.listItems.localPosition = Vector3.Lerp(from, to, num);
 			yield return 0;
 		}
 		this.listItems.localPosition = to;
@@ -55,9 +55,10 @@ public class tk2dDemoCameraController : MonoBehaviour
 			}
 			this.listAtTop = !this.listAtTop;
 		}
-		foreach (Transform transform in this.rotatingObjects)
+		Transform[] array = this.rotatingObjects;
+		for (int i = 0; i < array.Length; i++)
 		{
-			transform.Rotate(global::UnityEngine.Random.insideUnitSphere, Time.deltaTime * 360f);
+			array[i].Rotate(global::UnityEngine.Random.insideUnitSphere, Time.deltaTime * 360f);
 		}
 	}
 }

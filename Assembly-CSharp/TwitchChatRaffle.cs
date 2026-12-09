@@ -32,11 +32,9 @@ public class TwitchChatRaffle : MonoBehaviour
 		if (!string.IsNullOrEmpty(this._raffleChannelName))
 		{
 			TwitchChatClient.singleton.JoinChannel(this._raffleChannelName);
+			return;
 		}
-		else
-		{
-			Debug.LogWarning("No channel name entered for raffle! Enter a channel name and restart the scene.", this);
-		}
+		Debug.LogWarning("No channel name entered for raffle! Enter a channel name and restart the scene.", this);
 	}
 
 	private void OnDestroy()
@@ -61,20 +59,18 @@ public class TwitchChatRaffle : MonoBehaviour
 				this._output.text = "No winner!";
 			}
 			this._buttonLabel.text = "Start raffle!";
+			return;
 		}
-		else
-		{
-			this._isRaffleStarted = true;
-			this._raffleEntrants.Clear();
-			this._buttonLabel.text = "Pick winner!";
-		}
+		this._isRaffleStarted = true;
+		this._raffleEntrants.Clear();
+		this._buttonLabel.text = "Pick winner!";
 	}
 
 	private void Update()
 	{
 		if (this._isRaffleStarted)
 		{
-			this._output.text = string.Empty + this._raffleEntrants.Count + " entrants!";
+			this._output.text = this._raffleEntrants.Count + " entrants!";
 		}
 	}
 

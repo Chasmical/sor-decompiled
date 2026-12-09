@@ -48,7 +48,7 @@ public class CreditsList : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.myImage = base.transform.Find("Image").GetComponent<Image>();
-		this.myText.text = string.Empty;
+		this.myText.text = "";
 		this.textTr = this.myText.transform;
 		this.initialTextPos = this.myText.transform.localPosition.y;
 		this.creditsCanvas = base.GetComponent<Canvas>();
@@ -118,16 +118,16 @@ public class CreditsList : MonoBehaviour
 			this.instructionText1.rectTransform.localPosition = new Vector3(0f, localPosition2.y, localPosition2.z);
 			this.instructionTextImage1.gameObject.SetActive(true);
 		}
-		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
+		if (!(this.gc.sessionDataBig.gameLanguage == "schinese"))
 		{
+			bool specialCharacterSizeFitting = this.gc.sessionDataBig.specialCharacterSizeFitting;
 		}
 		this.myText.text = this.GetCreditsList();
 	}
 
 	public string GetCreditsList()
 	{
-		string text = string.Empty;
-		text = "<color=cyan>- STREETS OF ROGUE -</color>";
+		string text = "<color=cyan>- STREETS OF ROGUE -</color>";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>";
 		text += "\nMatt Dabrowski";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>";
@@ -187,9 +187,7 @@ public class CreditsList : MonoBehaviour
 		text += "\nRyan Meyer";
 		text += "\nThomas O'Connor";
 		bool flag = false;
-		if (this.gc.consoleVersion)
-		{
-		}
+		bool consoleVersion = this.gc.consoleVersion;
 		if (!this.gc.consoleVersion || this.gc.sessionDataBig.gameLanguage == "english" || flag)
 		{
 			text = text + "\n\n\n<color=lime>- " + this.gc.nameDB.GetName("SpecialThanks", "Interface") + " -</color>";
@@ -223,8 +221,8 @@ public class CreditsList : MonoBehaviour
 		RectTransform myRectTransform = this.textTr.GetComponent<RectTransform>();
 		while (this.rollingCredits)
 		{
-			float newY = this.textTr.localPosition.y + this.textSpeed * Time.deltaTime;
-			this.textTr.localPosition = new Vector3(this.textTr.localPosition.x, newY, this.textTr.localPosition.z);
+			float num = this.textTr.localPosition.y + this.textSpeed * Time.deltaTime;
+			this.textTr.localPosition = new Vector3(this.textTr.localPosition.x, num, this.textTr.localPosition.z);
 			if ((myRectTransform.localPosition.y - myRectTransform.sizeDelta.y / 2f > 540f && this.gc.ending.endingState > 0) || !this.gc.loadComplete || this.gc.levelTransitioning)
 			{
 				this.rollingCredits = false;
@@ -264,41 +262,40 @@ public class CreditsList : MonoBehaviour
 		{
 			this.gc.mainGUI.ShowCreditsList();
 		}
-		if (this.rollingCredits)
+		if (!this.rollingCredits)
 		{
-			if (this.creditsCanvasGroup.alpha < 1f)
+			if (this.gc.mainGUI.openedCreditsList && this.creditsCanvasGroup.alpha > 0f)
 			{
-				this.creditsCanvasGroup.alpha += Time.deltaTime;
-				if (this.creditsCanvasGroup.alpha >= 1f)
+				if (this.gc.loadComplete && !this.gc.levelTransitioning)
 				{
-					this.creditsCanvasGroup.alpha = 1f;
+					this.creditsCanvasGroup.alpha -= Time.deltaTime;
+				}
+				else
+				{
+					this.creditsCanvasGroup.alpha = 0f;
+				}
+				if (this.creditsCanvasGroup.alpha <= 0f)
+				{
+					this.creditsCanvasGroup.alpha = 0f;
+					this.gc.mainGUI.openedCreditsList = false;
+					this.creditsCanvas.enabled = false;
 				}
 			}
-			if ((this.gc.playerControl.rewiredPlayer[0].GetButton("InteractK") || this.gc.playerControl.rewiredPlayer[0].GetButton("InteractJ") || this.gc.playerControl.rewiredPlayer[0].GetButton("ExtraInfo")) && !this.gc.menuGUI.onMenu && !this.gc.chatLog.chatting)
-			{
-				this.textSpeed = 360f;
-			}
-			else
-			{
-				this.textSpeed = 60f;
-			}
+			return;
 		}
-		else if (this.gc.mainGUI.openedCreditsList && this.creditsCanvasGroup.alpha > 0f)
+		if (this.creditsCanvasGroup.alpha < 1f)
 		{
-			if (this.gc.loadComplete && !this.gc.levelTransitioning)
+			this.creditsCanvasGroup.alpha += Time.deltaTime;
+			if (this.creditsCanvasGroup.alpha >= 1f)
 			{
-				this.creditsCanvasGroup.alpha -= Time.deltaTime;
-			}
-			else
-			{
-				this.creditsCanvasGroup.alpha = 0f;
-			}
-			if (this.creditsCanvasGroup.alpha <= 0f)
-			{
-				this.creditsCanvasGroup.alpha = 0f;
-				this.gc.mainGUI.openedCreditsList = false;
-				this.creditsCanvas.enabled = false;
+				this.creditsCanvasGroup.alpha = 1f;
 			}
 		}
+		if ((this.gc.playerControl.rewiredPlayer[0].GetButton("InteractK") || this.gc.playerControl.rewiredPlayer[0].GetButton("InteractJ") || this.gc.playerControl.rewiredPlayer[0].GetButton("ExtraInfo")) && !this.gc.menuGUI.onMenu && !this.gc.chatLog.chatting)
+		{
+			this.textSpeed = 360f;
+			return;
+		}
+		this.textSpeed = 60f;
 	}
 }

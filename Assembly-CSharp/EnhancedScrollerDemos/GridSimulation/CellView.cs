@@ -12,7 +12,7 @@ namespace EnhancedScrollerDemos.GridSimulation
 		{
 			for (int i = 0; i < this.rowCellViews.Length; i++)
 			{
-				this.rowCellViews[i].SetData((startingIndex + i >= data.Count) ? null : data[startingIndex + i]);
+				this.rowCellViews[i].SetData((startingIndex + i < data.Count) ? data[startingIndex + i] : null);
 			}
 		}
 	}

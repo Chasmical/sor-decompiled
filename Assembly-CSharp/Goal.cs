@@ -43,33 +43,25 @@ public class Goal
 	{
 		this.goalState = myGoalState;
 		string text = this.goalState;
-		if (text != null)
+		if (text == "Inactive")
 		{
-			if (!(text == "Inactive"))
-			{
-				if (!(text == "Active"))
-				{
-					if (!(text == "Completed"))
-					{
-						if (text == "Failed")
-						{
-							this.goalStateCode = goalStatus.Failed;
-						}
-					}
-					else
-					{
-						this.goalStateCode = goalStatus.Completed;
-					}
-				}
-				else
-				{
-					this.goalStateCode = goalStatus.Active;
-				}
-			}
-			else
-			{
-				this.goalStateCode = goalStatus.Inactive;
-			}
+			this.goalStateCode = goalStatus.Inactive;
+			return;
 		}
+		if (text == "Active")
+		{
+			this.goalStateCode = goalStatus.Active;
+			return;
+		}
+		if (text == "Completed")
+		{
+			this.goalStateCode = goalStatus.Completed;
+			return;
+		}
+		if (!(text == "Failed"))
+		{
+			return;
+		}
+		this.goalStateCode = goalStatus.Failed;
 	}
 }

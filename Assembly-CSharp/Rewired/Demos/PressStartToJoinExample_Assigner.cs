@@ -70,7 +70,9 @@ namespace Rewired.Demos
 
 		private int GetNextGamePlayerId()
 		{
-			return this.gamePlayerIdCounter++;
+			int num = this.gamePlayerIdCounter;
+			this.gamePlayerIdCounter = num + 1;
+			return num;
 		}
 
 		private class PlayerMap

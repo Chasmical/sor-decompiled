@@ -325,95 +325,529 @@ public class QuestSlot : MonoBehaviour
 				this.optionalText.text = this.gc.nameDB.GetName("Optional", "Interface");
 			}
 			string questType = this.quest.questType;
-			switch (questType)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(questType);
+			if (num <= 1230354862U)
 			{
-			case "Kill":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Kill", "Interface") + ":";
-				this.questInstructionItem1.item = null;
-				this.SetupSlotAgent(0);
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
+				if (num <= 740927535U)
 				{
-					this.questInstructionItem1Go.SetActive(true);
+					if (num <= 321077238U)
+					{
+						if (num != 24605961U)
+						{
+							if (num == 321077238U)
+							{
+								if (questType == "DestroyAndRetrieve")
+								{
+									this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
+									this.questInstruction2.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+									this.questImage1.sprite = this.quest.targetObjectSprite;
+									this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+									this.questInstructionItem1.slotObjectType = "Object";
+									this.questInstructionItem2.slotObject = null;
+									this.questInstructionItem1.item = null;
+									this.questInstructionItem2.item = this.quest.targetItem;
+									this.questInstruction1.enabled = true;
+									this.questInstruction2.enabled = true;
+									this.questInstruction3.enabled = false;
+									this.questImage1.enabled = true;
+									this.questImage2.enabled = false;
+									this.questImage3.enabled = false;
+									if (!this.questInstructionItem1Go.activeSelf)
+									{
+										this.questInstructionItem1Go.SetActive(true);
+									}
+									if (!this.questInstructionItem2Go.activeSelf)
+									{
+										this.questInstructionItem2Go.SetActive(true);
+									}
+								}
+							}
+						}
+						else if (questType == "PlantItem")
+						{
+							this.questInstruction1.text = this.gc.nameDB.GetName("PlantItem", "Interface") + ":";
+							this.questInstruction2.text = this.gc.nameDB.GetName("In", "Interface") + ":";
+							this.questInstructionItem1.item = this.quest.startingItem1;
+							this.questInstructionItem1.slotObjectType = "Item";
+							this.questInstructionItem1.slotObject = null;
+							this.questImage2.sprite = this.quest.targetObjectSprite;
+							this.questInstructionItem2.slotObject = (ObjectReal)this.quest.questTarget1;
+							this.questInstructionItem2.slotObjectType = "Object";
+							this.questInstructionItem2.item = null;
+							this.questInstruction1.enabled = true;
+							this.questInstruction2.enabled = true;
+							this.questInstruction3.enabled = false;
+							this.questImage1.enabled = false;
+							this.questImage2.enabled = true;
+							this.questImage3.enabled = false;
+							if (!this.questInstructionItem1Go.activeSelf)
+							{
+								this.questInstructionItem1Go.SetActive(true);
+							}
+							if (!this.questInstructionItem2Go.activeSelf)
+							{
+								this.questInstructionItem2Go.SetActive(true);
+							}
+						}
+					}
+					else if (num != 637477804U)
+					{
+						if (num != 737074361U)
+						{
+							if (num == 740927535U)
+							{
+								if (questType == "UseAll")
+								{
+									this.questInstruction1.text = this.gc.nameDB.GetName("UseAll", "Interface") + ":";
+									this.questImage1.sprite = this.quest.targetObjectSprite;
+									this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+									this.questInstructionItem1.slotObjectType = "Object";
+									this.questInstructionItem2.slotObject = null;
+									this.questInstructionItem1.item = null;
+									this.questInstruction1.enabled = true;
+									this.questInstruction2.enabled = false;
+									this.questInstruction3.enabled = false;
+									this.questImage1.enabled = true;
+									this.questImage2.enabled = false;
+									this.questImage3.enabled = false;
+									if (!this.questInstructionItem1Go.activeSelf)
+									{
+										this.questInstructionItem1Go.SetActive(true);
+									}
+									if (this.questInstructionItem2Go.activeSelf)
+									{
+										this.questInstructionItem2Go.SetActive(false);
+									}
+								}
+							}
+						}
+						else if (questType == "Kill")
+						{
+							this.questInstruction1.text = this.gc.nameDB.GetName("Kill", "Interface") + ":";
+							this.questInstructionItem1.item = null;
+							this.SetupSlotAgent(0);
+							this.questInstruction1.enabled = true;
+							this.questInstruction2.enabled = false;
+							this.questInstruction3.enabled = false;
+							this.questImage1.enabled = false;
+							this.questImage2.enabled = false;
+							this.questImage3.enabled = false;
+							if (!this.questInstructionItem1Go.activeSelf)
+							{
+								this.questInstructionItem1Go.SetActive(true);
+							}
+							if (this.questInstructionItem2Go.activeSelf)
+							{
+								this.questInstructionItem2Go.SetActive(false);
+							}
+							this.questInstructionItem1.slotObject = null;
+							this.questInstructionItem2.slotObject = null;
+						}
+					}
+					else if (questType == "Rescue")
+					{
+						this.questInstruction1.text = this.gc.nameDB.GetName("Rescue", "Interface") + ":";
+						this.questInstructionItem1.item = null;
+						this.SetupSlotAgent(0);
+						this.questInstruction1.enabled = true;
+						this.questInstruction2.enabled = false;
+						this.questInstruction3.enabled = false;
+						this.questImage1.enabled = false;
+						this.questImage2.enabled = false;
+						this.questImage3.enabled = false;
+						if (!this.questInstructionItem1Go.activeSelf)
+						{
+							this.questInstructionItem1Go.SetActive(true);
+						}
+						if (this.questInstructionItem2Go.activeSelf)
+						{
+							this.questInstructionItem2Go.SetActive(false);
+						}
+						this.questInstructionItem1.slotObject = null;
+						this.questInstructionItem2.slotObject = null;
+					}
 				}
-				if (this.questInstructionItem2Go.activeSelf)
+				else if (num <= 778721476U)
 				{
-					this.questInstructionItem2Go.SetActive(false);
+					if (num != 748805737U)
+					{
+						if (num == 778721476U)
+						{
+							if (questType == "DestroyAll")
+							{
+								this.questInstruction1.text = this.gc.nameDB.GetName("DestroyAll", "Interface") + ":";
+								this.questImage1.sprite = this.quest.targetObjectSprite;
+								this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+								this.questInstructionItem1.slotObjectType = "Object";
+								this.questInstructionItem2.slotObject = null;
+								this.questInstructionItem1.item = null;
+								this.questInstruction1.enabled = true;
+								this.questInstruction2.enabled = false;
+								this.questInstruction3.enabled = false;
+								this.questImage1.enabled = true;
+								this.questImage2.enabled = false;
+								this.questImage3.enabled = false;
+								if (!this.questInstructionItem1Go.activeSelf)
+								{
+									this.questInstructionItem1Go.SetActive(true);
+								}
+								if (this.questInstructionItem2Go.activeSelf)
+								{
+									this.questInstructionItem2Go.SetActive(false);
+								}
+							}
+						}
+					}
+					else if (questType == "Retrieve")
+					{
+						this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+						this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
+						this.questInstructionItem1.item = this.quest.targetItem;
+						this.questImage2.sprite = this.quest.targetObjectSprite;
+						this.questInstructionItem1.slotObject = null;
+						this.questInstructionItem2.slotObject = (ObjectReal)this.quest.questTarget1;
+						this.questInstructionItem2.slotObjectType = "Object";
+						this.questInstructionItem2.item = null;
+						this.questInstruction1.enabled = true;
+						this.questInstruction2.enabled = true;
+						this.questInstruction3.enabled = false;
+						this.questImage1.enabled = false;
+						this.questImage2.enabled = true;
+						this.questImage3.enabled = false;
+						if (!this.questInstructionItem1Go.activeSelf)
+						{
+							this.questInstructionItem1Go.SetActive(true);
+						}
+						if (!this.questInstructionItem2Go.activeSelf)
+						{
+							this.questInstructionItem2Go.SetActive(true);
+						}
+					}
 				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "KillAll":
-				this.questInstruction1.text = this.gc.nameDB.GetName("KillAll", "Interface");
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (this.questInstructionItem1Go.activeSelf)
+				else if (num != 915147270U)
 				{
-					this.questInstructionItem1Go.SetActive(false);
+					if (num != 1172247267U)
+					{
+						if (num == 1230354862U)
+						{
+							if (questType == "Deliver")
+							{
+								this.questInstruction1.text = this.gc.nameDB.GetName("Deliver", "Interface") + ":";
+								this.questInstruction2.text = this.gc.nameDB.GetName("To", "Interface") + ":";
+								this.questInstructionItem1.item = this.quest.targetItem;
+								this.SetupSlotAgent(1);
+								this.questInstruction1.enabled = true;
+								this.questInstruction2.enabled = true;
+								this.questInstruction3.enabled = false;
+								this.questImage1.enabled = false;
+								this.questImage2.enabled = false;
+								this.questImage3.enabled = false;
+								if (!this.questInstructionItem1Go.activeSelf)
+								{
+									this.questInstructionItem1Go.SetActive(true);
+								}
+								if (!this.questInstructionItem2Go.activeSelf)
+								{
+									this.questInstructionItem2Go.SetActive(true);
+								}
+								this.questInstructionItem1.slotObject = null;
+								this.questInstructionItem2.slotObject = null;
+							}
+						}
+					}
+					else if (questType == "RoughUp")
+					{
+						this.questInstruction1.text = this.gc.nameDB.GetName("RoughUp", "Interface") + ":";
+						this.questInstructionItem1.item = null;
+						this.SetupSlotAgent(0);
+						this.questInstruction1.enabled = true;
+						this.questInstruction2.enabled = false;
+						this.questInstruction3.enabled = false;
+						this.questImage1.enabled = false;
+						this.questImage2.enabled = false;
+						this.questImage3.enabled = false;
+						if (!this.questInstructionItem1Go.activeSelf)
+						{
+							this.questInstructionItem1Go.SetActive(true);
+						}
+						if (this.questInstructionItem2Go.activeSelf)
+						{
+							this.questInstructionItem2Go.SetActive(false);
+						}
+						this.questInstructionItem1.slotObject = null;
+						this.questInstructionItem2.slotObject = null;
+					}
 				}
-				if (this.questInstructionItem2Go.activeSelf)
+				else if (questType == "RetrieveDontKill")
 				{
-					this.questInstructionItem2Go.SetActive(false);
+					this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+					this.questInstruction2.text = this.gc.nameDB.GetName("DontKill", "Interface");
+					this.questInstructionItem1.item = this.quest.targetItem;
+					this.questInstruction1.enabled = true;
+					this.questInstruction2.enabled = true;
+					this.questInstruction3.enabled = false;
+					this.questImage1.enabled = false;
+					this.questImage2.enabled = false;
+					this.questImage3.enabled = false;
+					if (!this.questInstructionItem1Go.activeSelf)
+					{
+						this.questInstructionItem1Go.SetActive(true);
+					}
+					if (this.questInstructionItem2Go.activeSelf)
+					{
+						this.questInstructionItem2Go.SetActive(false);
+					}
+					this.questInstructionItem1.slotObject = null;
+					this.questInstructionItem2.slotObject = null;
 				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "Retrieve":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
-				this.questInstructionItem1.item = this.quest.targetItem;
-				this.questImage2.sprite = this.quest.targetObjectSprite;
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = (ObjectReal)this.quest.questTarget1;
-				this.questInstructionItem2.slotObjectType = "Object";
-				this.questInstructionItem2.item = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = true;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
+			}
+			else if (num <= 2624426747U)
+			{
+				if (num <= 1593263083U)
 				{
-					this.questInstructionItem1Go.SetActive(true);
+					if (num != 1299621093U)
+					{
+						if (num == 1593263083U)
+						{
+							if (questType == "MayorQuest")
+							{
+								this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+								this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
+								this.questRewards.text = this.gc.nameDB.GetName("GiveSpeech", "Interface") + ":";
+								this.questInstructionItem1.item = this.quest.targetItem;
+								this.questInstructionItem1.slotObjectType = "Item";
+								this.questInstructionItem1.slotObject = null;
+								this.questInstructionItem2.slotObject = null;
+								this.SetupSlotAgent(1);
+								this.questImage3.sprite = this.gr.objectDic["Podium"];
+								this.questInstructionItem2.item = null;
+								this.questInstruction1.enabled = true;
+								this.questInstruction2.enabled = true;
+								this.questInstruction3.enabled = false;
+								this.questImage1.enabled = false;
+								this.questImage2.enabled = false;
+								this.questImage3.enabled = true;
+								if (!this.questInstructionItem1Go.activeSelf)
+								{
+									this.questInstructionItem1Go.SetActive(true);
+								}
+								if (!this.questInstructionItem2Go.activeSelf)
+								{
+									this.questInstructionItem2Go.SetActive(true);
+								}
+							}
+						}
+					}
+					else if (questType == "Destroy")
+					{
+						this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
+						this.questImage1.sprite = this.quest.targetObjectSprite;
+						this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+						this.questInstructionItem1.slotObjectType = "Object";
+						this.questInstructionItem2.slotObject = null;
+						this.questInstructionItem1.item = null;
+						this.questInstruction1.enabled = true;
+						this.questInstruction2.enabled = false;
+						this.questInstruction3.enabled = false;
+						this.questImage1.enabled = true;
+						this.questImage2.enabled = false;
+						this.questImage3.enabled = false;
+						if (!this.questInstructionItem1Go.activeSelf)
+						{
+							this.questInstructionItem1Go.SetActive(true);
+						}
+						if (this.questInstructionItem2Go.activeSelf)
+						{
+							this.questInstructionItem2Go.SetActive(false);
+						}
+					}
 				}
-				if (!this.questInstructionItem2Go.activeSelf)
+				else if (num != 1758578471U)
 				{
-					this.questInstructionItem2Go.SetActive(true);
+					if (num != 1968442976U)
+					{
+						if (num == 2624426747U)
+						{
+							if (questType == "GiveStatusEffect")
+							{
+								this.questInstruction1.text = this.gc.nameDB.GetName("GiveStatusEffect", "Interface") + ":";
+								this.questInstruction2.text = this.gc.nameDB.GetName("With", "Interface") + ": \n\n\n" + this.gc.nameDB.GetName(this.quest.questTargetName1 + "_B", "StatusEffect");
+								this.questInstructionItem1.item = null;
+								this.SetupSlotAgent(0);
+								this.questInstructionItem2.item = this.quest.startingItem1;
+								this.questInstructionItem2.slotObjectType = "Item";
+								this.questInstructionItem1.slotObject = null;
+								this.questInstructionItem2.slotObject = null;
+								this.questInstruction1.enabled = true;
+								this.questInstruction2.enabled = true;
+								this.questInstruction3.enabled = false;
+								this.questImage1.enabled = false;
+								this.questImage2.enabled = false;
+								this.questImage3.enabled = false;
+								if (!this.questInstructionItem1Go.activeSelf)
+								{
+									this.questInstructionItem1Go.SetActive(true);
+								}
+								if (!this.questInstructionItem2Go.activeSelf)
+								{
+									this.questInstructionItem2Go.SetActive(true);
+								}
+							}
+						}
+					}
+					else if (questType == "KillAll")
+					{
+						this.questInstruction1.text = this.gc.nameDB.GetName("KillAll", "Interface");
+						this.questInstruction1.enabled = true;
+						this.questInstruction2.enabled = false;
+						this.questInstruction3.enabled = false;
+						this.questImage1.enabled = false;
+						this.questImage2.enabled = false;
+						this.questImage3.enabled = false;
+						if (this.questInstructionItem1Go.activeSelf)
+						{
+							this.questInstructionItem1Go.SetActive(false);
+						}
+						if (this.questInstructionItem2Go.activeSelf)
+						{
+							this.questInstructionItem2Go.SetActive(false);
+						}
+						this.questInstructionItem1.slotObject = null;
+						this.questInstructionItem2.slotObject = null;
+					}
 				}
-				break;
-			case "Deliver":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Deliver", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("To", "Interface") + ":";
-				this.questInstructionItem1.item = this.quest.targetItem;
-				this.SetupSlotAgent(1);
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
+				else if (questType == "FindBombs")
 				{
-					this.questInstructionItem1Go.SetActive(true);
+					this.questInstruction1.text = this.gc.nameDB.GetName("FindBombs", "Interface") + ":";
+					this.questInstructionItem1.item = this.quest.targetItem;
+					this.questInstruction1.enabled = true;
+					this.questInstruction2.enabled = false;
+					this.questInstruction3.enabled = false;
+					this.questImage1.enabled = false;
+					this.questImage2.enabled = false;
+					this.questImage3.enabled = false;
+					if (!this.questInstructionItem1Go.activeSelf)
+					{
+						this.questInstructionItem1Go.SetActive(true);
+					}
+					if (this.questInstructionItem2Go.activeSelf)
+					{
+						this.questInstructionItem2Go.SetActive(false);
+					}
+					this.questInstructionItem1.slotObject = null;
+					this.questInstructionItem2.slotObject = null;
 				}
-				if (!this.questInstructionItem2Go.activeSelf)
+			}
+			else if (num <= 3558474965U)
+			{
+				if (num != 3145842578U)
 				{
-					this.questInstructionItem2Go.SetActive(true);
+					if (num == 3558474965U)
+					{
+						if (questType == "Escort")
+						{
+							this.questInstruction1.text = this.gc.nameDB.GetName("Escort", "Interface") + ":";
+							this.questInstruction2.text = this.gc.nameDB.GetName("To", "Interface") + ":";
+							this.questInstructionItem1.item = null;
+							this.questInstructionItem2.item = null;
+							this.SetupSlotAgent(0);
+							this.SetupSlotAgent(1);
+							this.questInstruction1.enabled = true;
+							this.questInstruction2.enabled = true;
+							this.questInstruction3.enabled = false;
+							this.questImage1.enabled = false;
+							this.questImage2.enabled = false;
+							this.questImage3.enabled = false;
+							if (!this.questInstructionItem1Go.activeSelf)
+							{
+								this.questInstructionItem1Go.SetActive(true);
+							}
+							if (!this.questInstructionItem2Go.activeSelf)
+							{
+								this.questInstructionItem2Go.SetActive(true);
+							}
+							this.questInstructionItem1.slotObject = null;
+							this.questInstructionItem2.slotObject = null;
+						}
+					}
 				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "KillAndRetrieve":
+				else if (questType == "FreeSlave")
+				{
+					this.questInstruction1.text = this.gc.nameDB.GetName("FreeSlave", "Interface") + ":";
+					this.questInstructionItem1.item = null;
+					this.SetupSlotAgent(0);
+					this.questInstruction1.enabled = true;
+					this.questInstruction2.enabled = false;
+					this.questInstruction3.enabled = false;
+					this.questImage1.enabled = false;
+					this.questImage2.enabled = false;
+					this.questImage3.enabled = false;
+					if (!this.questInstructionItem1Go.activeSelf)
+					{
+						this.questInstructionItem1Go.SetActive(true);
+					}
+					if (this.questInstructionItem2Go.activeSelf)
+					{
+						this.questInstructionItem2Go.SetActive(false);
+					}
+					this.questInstructionItem1.slotObject = null;
+					this.questInstructionItem2.slotObject = null;
+				}
+			}
+			else if (num != 3858897898U)
+			{
+				if (num != 3859108611U)
+				{
+					if (num == 3907636557U)
+					{
+						if (questType == "PrisonBreak")
+						{
+							this.questInstruction1.text = this.gc.nameDB.GetName("PrisonBreak", "Interface");
+							this.questInstruction1.enabled = true;
+							this.questInstruction2.enabled = false;
+							this.questInstruction3.enabled = false;
+							this.questImage1.enabled = false;
+							this.questImage2.enabled = false;
+							this.questImage3.enabled = false;
+							if (this.questInstructionItem1Go.activeSelf)
+							{
+								this.questInstructionItem1Go.SetActive(false);
+							}
+							if (this.questInstructionItem2Go.activeSelf)
+							{
+								this.questInstructionItem2Go.SetActive(false);
+							}
+							this.questInstructionItem1.slotObject = null;
+							this.questInstructionItem2.slotObject = null;
+						}
+					}
+				}
+				else if (questType == "UseObject")
+				{
+					this.questInstruction1.text = this.gc.nameDB.GetName("UseObject", "Interface") + ":";
+					this.questImage1.sprite = this.quest.targetObjectSprite;
+					this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+					this.questInstructionItem1.slotObjectType = "Object";
+					this.questInstructionItem2.slotObject = null;
+					this.questInstructionItem1.item = null;
+					this.questInstruction1.enabled = true;
+					this.questInstruction2.enabled = false;
+					this.questInstruction3.enabled = false;
+					this.questImage1.enabled = true;
+					this.questImage2.enabled = false;
+					this.questImage3.enabled = false;
+					if (!this.questInstructionItem1Go.activeSelf)
+					{
+						this.questInstructionItem1Go.SetActive(true);
+					}
+					if (this.questInstructionItem2Go.activeSelf)
+					{
+						this.questInstructionItem2Go.SetActive(false);
+					}
+				}
+			}
+			else if (questType == "KillAndRetrieve")
+			{
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
 				this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
 				this.questInstructionItem1.item = this.quest.targetItem;
@@ -436,341 +870,6 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(true);
 				}
-				break;
-			case "RetrieveDontKill":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("DontKill", "Interface");
-				this.questInstructionItem1.item = this.quest.targetItem;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "Destroy":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
-				this.questImage1.sprite = this.quest.targetObjectSprite;
-				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
-				this.questInstructionItem1.slotObjectType = "Object";
-				this.questInstructionItem2.slotObject = null;
-				this.questInstructionItem1.item = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = true;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				break;
-			case "DestroyAll":
-				this.questInstruction1.text = this.gc.nameDB.GetName("DestroyAll", "Interface") + ":";
-				this.questImage1.sprite = this.quest.targetObjectSprite;
-				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
-				this.questInstructionItem1.slotObjectType = "Object";
-				this.questInstructionItem2.slotObject = null;
-				this.questInstructionItem1.item = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = true;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				break;
-			case "DestroyAndRetrieve":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
-				this.questImage1.sprite = this.quest.targetObjectSprite;
-				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
-				this.questInstructionItem1.slotObjectType = "Object";
-				this.questInstructionItem2.slotObject = null;
-				this.questInstructionItem1.item = null;
-				this.questInstructionItem2.item = this.quest.targetItem;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = true;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (!this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(true);
-				}
-				break;
-			case "UseObject":
-				this.questInstruction1.text = this.gc.nameDB.GetName("UseObject", "Interface") + ":";
-				this.questImage1.sprite = this.quest.targetObjectSprite;
-				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
-				this.questInstructionItem1.slotObjectType = "Object";
-				this.questInstructionItem2.slotObject = null;
-				this.questInstructionItem1.item = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = true;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				break;
-			case "UseAll":
-				this.questInstruction1.text = this.gc.nameDB.GetName("UseAll", "Interface") + ":";
-				this.questImage1.sprite = this.quest.targetObjectSprite;
-				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
-				this.questInstructionItem1.slotObjectType = "Object";
-				this.questInstructionItem2.slotObject = null;
-				this.questInstructionItem1.item = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = true;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				break;
-			case "FreeSlave":
-				this.questInstruction1.text = this.gc.nameDB.GetName("FreeSlave", "Interface") + ":";
-				this.questInstructionItem1.item = null;
-				this.SetupSlotAgent(0);
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "Rescue":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Rescue", "Interface") + ":";
-				this.questInstructionItem1.item = null;
-				this.SetupSlotAgent(0);
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "Escort":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Escort", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("To", "Interface") + ":";
-				this.questInstructionItem1.item = null;
-				this.questInstructionItem2.item = null;
-				this.SetupSlotAgent(0);
-				this.SetupSlotAgent(1);
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (!this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(true);
-				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "RoughUp":
-				this.questInstruction1.text = this.gc.nameDB.GetName("RoughUp", "Interface") + ":";
-				this.questInstructionItem1.item = null;
-				this.SetupSlotAgent(0);
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "GiveStatusEffect":
-				this.questInstruction1.text = this.gc.nameDB.GetName("GiveStatusEffect", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("With", "Interface") + ": \n\n\n" + this.gc.nameDB.GetName(this.quest.questTargetName1 + "_B", "StatusEffect");
-				this.questInstructionItem1.item = null;
-				this.SetupSlotAgent(0);
-				this.questInstructionItem2.item = this.quest.startingItem1;
-				this.questInstructionItem2.slotObjectType = "Item";
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (!this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(true);
-				}
-				break;
-			case "PlantItem":
-				this.questInstruction1.text = this.gc.nameDB.GetName("PlantItem", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("In", "Interface") + ":";
-				this.questInstructionItem1.item = this.quest.startingItem1;
-				this.questInstructionItem1.slotObjectType = "Item";
-				this.questInstructionItem1.slotObject = null;
-				this.questImage2.sprite = this.quest.targetObjectSprite;
-				this.questInstructionItem2.slotObject = (ObjectReal)this.quest.questTarget1;
-				this.questInstructionItem2.slotObjectType = "Object";
-				this.questInstructionItem2.item = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = true;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (!this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(true);
-				}
-				break;
-			case "PrisonBreak":
-				this.questInstruction1.text = this.gc.nameDB.GetName("PrisonBreak", "Interface");
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(false);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "FindBombs":
-				this.questInstruction1.text = this.gc.nameDB.GetName("FindBombs", "Interface") + ":";
-				this.questInstructionItem1.item = this.quest.targetItem;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = false;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = false;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(false);
-				}
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				break;
-			case "MayorQuest":
-				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
-				this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
-				this.questRewards.text = this.gc.nameDB.GetName("GiveSpeech", "Interface") + ":";
-				this.questInstructionItem1.item = this.quest.targetItem;
-				this.questInstructionItem1.slotObjectType = "Item";
-				this.questInstructionItem1.slotObject = null;
-				this.questInstructionItem2.slotObject = null;
-				this.SetupSlotAgent(1);
-				this.questImage3.sprite = this.gr.objectDic["Podium"];
-				this.questInstructionItem2.item = null;
-				this.questInstruction1.enabled = true;
-				this.questInstruction2.enabled = true;
-				this.questInstruction3.enabled = false;
-				this.questImage1.enabled = false;
-				this.questImage2.enabled = false;
-				this.questImage3.enabled = true;
-				if (!this.questInstructionItem1Go.activeSelf)
-				{
-					this.questInstructionItem1Go.SetActive(true);
-				}
-				if (!this.questInstructionItem2Go.activeSelf)
-				{
-					this.questInstructionItem2Go.SetActive(true);
-				}
-				break;
 			}
 			if (this.questImage1.sprite != null)
 			{
@@ -845,15 +944,9 @@ public class QuestSlot : MonoBehaviour
 				}
 				else
 				{
-					string empty = string.Empty;
-					if (this.questSheet.openedByPlayer.isPlayer != 2)
+					if (this.questSheet.openedByPlayer.isPlayer != 2 && this.questSheet.openedByPlayer.isPlayer != 3)
 					{
-						if (this.questSheet.openedByPlayer.isPlayer != 3)
-						{
-							if (this.questSheet.openedByPlayer.isPlayer == 4)
-							{
-							}
-						}
+						int isPlayer = this.questSheet.openedByPlayer.isPlayer;
 					}
 					if (!this.questActionButtonImage.gameObject.activeSelf)
 					{
@@ -880,7 +973,7 @@ public class QuestSlot : MonoBehaviour
 			{
 				if (this.quest == this.questSheet.questSlot[3].quest)
 				{
-					this.questStatus.text = string.Empty;
+					this.questStatus.text = "";
 				}
 				else
 				{
@@ -915,7 +1008,7 @@ public class QuestSlot : MonoBehaviour
 			{
 				if (this.quest == this.questSheet.questSlot[3].quest && this.questSheet.otherAgent != null)
 				{
-					this.questStatus.text = string.Empty;
+					this.questStatus.text = "";
 				}
 				else
 				{
@@ -958,12 +1051,13 @@ public class QuestSlot : MonoBehaviour
 			{
 				Text text = this.buttonText;
 				text.text += " <color=yellow>(E)</color>";
+				return;
 			}
 		}
 		else
 		{
 			this.questTitle.text = this.gc.nameDB.GetName("NoQuests", "Interface");
-			this.optionalText.text = string.Empty;
+			this.optionalText.text = "";
 			this.questBackground.enabled = false;
 			this.panelEdges.enabled = false;
 			this.questColorIndicator.enabled = false;
@@ -1022,53 +1116,59 @@ public class QuestSlot : MonoBehaviour
 			else if (n == 1)
 			{
 				string questType = this.quest.questType;
-				if (questType != null)
+				if (!(questType == "Deliver"))
 				{
-					if (questType == "Deliver")
+					if (!(questType == "Escort"))
 					{
-						agent = this.quest.questEnder;
+						if (!(questType == "GiveStatusEffect"))
+						{
+							if (!(questType == "KillAndRetrieve"))
+							{
+								if (!(questType == "MayorQuest"))
+								{
+									this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget2;
+									this.questInstructionItem2.slotObjectType = "Agent";
+									agent = (Agent)this.quest.questTarget2;
+								}
+								else
+								{
+									this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+									this.questInstructionItem2.slotObjectType = "Agent";
+									agent = (Agent)this.quest.questTarget1;
+								}
+							}
+							else
+							{
+								this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+								this.questInstructionItem2.slotObjectType = "Agent";
+								agent = (Agent)this.quest.questTarget1;
+							}
+						}
+						else
+						{
+							this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+							this.questInstructionItem2.slotObjectType = "Agent";
+							agent = (Agent)this.quest.questTarget1;
+						}
+					}
+					else
+					{
 						this.questInstructionItem2.slotAgent = this.quest.questEnder;
 						this.questInstructionItem2.slotObjectType = "Agent";
-						goto IL_0236;
-					}
-					if (questType == "Escort")
-					{
-						this.questInstructionItem2.slotAgent = this.quest.questEnder;
-						this.questInstructionItem2.slotObjectType = "Agent";
 						agent = this.quest.questEnder;
-						goto IL_0236;
-					}
-					if (questType == "GiveStatusEffect")
-					{
-						this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
-						this.questInstructionItem2.slotObjectType = "Agent";
-						agent = (Agent)this.quest.questTarget1;
-						goto IL_0236;
-					}
-					if (questType == "KillAndRetrieve")
-					{
-						this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
-						this.questInstructionItem2.slotObjectType = "Agent";
-						agent = (Agent)this.quest.questTarget1;
-						goto IL_0236;
-					}
-					if (questType == "MayorQuest")
-					{
-						this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
-						this.questInstructionItem2.slotObjectType = "Agent";
-						agent = (Agent)this.quest.questTarget1;
-						goto IL_0236;
 					}
 				}
-				this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget2;
-				this.questInstructionItem2.slotObjectType = "Agent";
-				agent = (Agent)this.quest.questTarget2;
+				else
+				{
+					agent = this.quest.questEnder;
+					this.questInstructionItem2.slotAgent = this.quest.questEnder;
+					this.questInstructionItem2.slotObjectType = "Agent";
+				}
 			}
-			IL_0236:
 			bool flag = true;
 			if (!flag)
 			{
-				agent.SetupAgentStats(string.Empty);
+				agent.SetupAgentStats("");
 				if (!this.slotAgent[n].gameObject.activeSelf)
 				{
 					this.slotAgent[n].gameObject.SetActive(true);
@@ -1098,7 +1198,7 @@ public class QuestSlot : MonoBehaviour
 				Vector2 vector = new Vector2(this.gr.hairDic[text + "S"].bounds.size.x * 100f, this.gr.hairDic[text + "S"].bounds.size.y * 100f);
 				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 				string text2 = agent.agentHitboxScript.chooseFacialHairType(agent.agentName);
-				if (text2 == string.Empty || text2 == "None")
+				if (text2 == "" || text2 == "None")
 				{
 					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 				}
@@ -1122,12 +1222,15 @@ public class QuestSlot : MonoBehaviour
 				}
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
 				bool flag2 = false;
-				foreach (RandomElement randomElement in agent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+				using (List<RandomElement>.Enumerator enumerator = agent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList.GetEnumerator())
 				{
-					if (randomElement.rName == agent.agentHitboxScript.hairType)
+					while (enumerator.MoveNext())
 					{
-						flag2 = true;
-						break;
+						if (enumerator.Current.rName == agent.agentHitboxScript.hairType)
+						{
+							flag2 = true;
+							break;
+						}
 					}
 				}
 				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
@@ -1205,7 +1308,7 @@ public class QuestSlot : MonoBehaviour
 				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = agent.agentHitboxScript.hairColor;
 				Vector2 vector2 = new Vector2(this.gr.hairDic[agent.agentHitboxScript.hairType + "S"].bounds.size.x * 100f, this.gr.hairDic[agent.agentHitboxScript.hairType + "S"].bounds.size.y * 100f);
 				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
-				if (agent.agentHitboxScript.facialHairType == string.Empty || agent.agentHitboxScript.facialHairType == "None")
+				if (agent.agentHitboxScript.facialHairType == "" || agent.agentHitboxScript.facialHairType == "None")
 				{
 					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 				}
@@ -1229,12 +1332,15 @@ public class QuestSlot : MonoBehaviour
 				}
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
 				bool flag3 = false;
-				foreach (RandomElement randomElement2 in agent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+				using (List<RandomElement>.Enumerator enumerator = agent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList.GetEnumerator())
 				{
-					if (randomElement2.rName == agent.agentHitboxScript.hairType)
+					while (enumerator.MoveNext())
 					{
-						flag3 = true;
-						break;
+						if (enumerator.Current.rName == agent.agentHitboxScript.hairType)
+						{
+							flag3 = true;
+							break;
+						}
 					}
 				}
 				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
@@ -1331,12 +1437,12 @@ public class QuestSlot : MonoBehaviour
 		this.slotAgent[0].gameObject.SetActive(false);
 		this.questInstructionItem1.slotAgent = null;
 		this.questInstructionItem1.slotObject = null;
-		this.questInstructionItem1.slotObjectType = string.Empty;
+		this.questInstructionItem1.slotObjectType = "";
 		this.setSlotAgent[1] = false;
 		this.slotAgent[1].gameObject.SetActive(false);
 		this.questInstructionItem2.slotAgent = null;
 		this.questInstructionItem1.slotObject = null;
-		this.questInstructionItem2.slotObjectType = string.Empty;
+		this.questInstructionItem2.slotObjectType = "";
 		InvItem invItem = new InvItem();
 		this.questInstructionItem1.item = invItem;
 		this.questInstructionItem2.item = invItem;
@@ -1346,38 +1452,30 @@ public class QuestSlot : MonoBehaviour
 	{
 		this.invInterface.ShowCursorText("Test");
 		Vector3 vector = new Vector3(300f, 300f, 0f);
-		if (type != null)
+		if (type == "StartingItem1")
 		{
-			if (!(type == "StartingItem1"))
-			{
-				if (!(type == "StartingItem2"))
-				{
-					if (!(type == "Reward1"))
-					{
-						if (type == "Reward2")
-						{
-							this.invInterface.ShowTooltip(vector, this.questReward2);
-							this.invInterface.ShowCursorText(this.quest.reward2.invItemName);
-						}
-					}
-					else
-					{
-						this.invInterface.ShowTooltip(vector, this.questReward1);
-						this.invInterface.ShowCursorText(this.quest.reward1.invItemName);
-					}
-				}
-				else
-				{
-					this.invInterface.ShowTooltip(vector, this.questStartingItem2);
-					this.invInterface.ShowCursorText(this.quest.startingItem2.invItemName);
-				}
-			}
-			else
-			{
-				this.invInterface.ShowTooltip(vector, this.questStartingItem1);
-				this.invInterface.ShowCursorText(this.quest.startingItem1.invItemName);
-			}
+			this.invInterface.ShowTooltip(vector, this.questStartingItem1);
+			this.invInterface.ShowCursorText(this.quest.startingItem1.invItemName);
+			return;
 		}
+		if (type == "StartingItem2")
+		{
+			this.invInterface.ShowTooltip(vector, this.questStartingItem2);
+			this.invInterface.ShowCursorText(this.quest.startingItem2.invItemName);
+			return;
+		}
+		if (type == "Reward1")
+		{
+			this.invInterface.ShowTooltip(vector, this.questReward1);
+			this.invInterface.ShowCursorText(this.quest.reward1.invItemName);
+			return;
+		}
+		if (!(type == "Reward2"))
+		{
+			return;
+		}
+		this.invInterface.ShowTooltip(vector, this.questReward2);
+		this.invInterface.ShowCursorText(this.quest.reward2.invItemName);
 	}
 
 	public void MousedOff()
@@ -1392,43 +1490,40 @@ public class QuestSlot : MonoBehaviour
 			return;
 		}
 		string text = this.quest.questStatus;
-		if (text != null)
+		if (!(text == "NotAccepted"))
 		{
-			if (!(text == "NotAccepted"))
+			if (!(text == "Accepted"))
 			{
-				if (!(text == "Accepted"))
+				if (!(text == "Completed"))
 				{
-					if (!(text == "Completed"))
+					if (text == "Failed")
 					{
-						if (text == "Failed")
-						{
-							this.quests.RemoveQuest(this.quest.player, this.quest);
-							this.HideSlotAgent();
-						}
+						this.quests.RemoveQuest(this.quest.player, this.quest);
+						this.HideSlotAgent();
+					}
+				}
+				else
+				{
+					if (!this.gc.serverPlayer)
+					{
+						this.questSheet.lastOpenedByPlayer.objectMult.CompleteQuest();
+						this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
 					}
 					else
 					{
-						if (!this.gc.serverPlayer)
-						{
-							this.questSheet.lastOpenedByPlayer.objectMult.CompleteQuest();
-							this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
-						}
-						else
-						{
-							this.quests.CompleteQuest(this.quest.player, this.quest);
-						}
-						this.gc.audioHandler.Play(this.gc.playerAgent, "OpenMenu");
+						this.quests.CompleteQuest(this.quest.player, this.quest);
 					}
+					this.gc.audioHandler.Play(this.gc.playerAgent, "OpenMenu");
 				}
 			}
-			else
+		}
+		else
+		{
+			this.quests.AddQuest(this.questSheet.lastOpenedByPlayer, this.quest);
+			this.questSheet.lastOpenedByPlayer.objectMult.AcceptQuest();
+			if (this.questSheet.lastOpenedByPlayer != null)
 			{
-				this.quests.AddQuest(this.questSheet.lastOpenedByPlayer, this.quest);
-				this.questSheet.lastOpenedByPlayer.objectMult.AcceptQuest();
-				if (this.questSheet.lastOpenedByPlayer != null)
-				{
-					this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
-				}
+				this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
 			}
 		}
 		if (this.questSheet.lastOpenedByPlayer.controllerType != "Keyboard" || (this.questSheet.lastOpenedByPlayer.controllerType == "Keyboard" && this.gc.playerControl.keyCheck(buttonType.Interact, this.questSheet.lastOpenedByPlayer)))

@@ -54,8 +54,8 @@ namespace UnityStandardAssets.ImageEffects
 				Graphics.Blit(source, destination);
 				return;
 			}
-			int num = ((this.resolution != BloomOptimized.Resolution.Low) ? 2 : 4);
-			float num2 = ((this.resolution != BloomOptimized.Resolution.Low) ? 1f : 0.5f);
+			int num = ((this.resolution == BloomOptimized.Resolution.Low) ? 4 : 2);
+			float num2 = ((this.resolution == BloomOptimized.Resolution.Low) ? 0.5f : 1f);
 			this.fastBloomMaterial.SetVector("_Parameter", new Vector4(this.blurSize * num2, 0f, this.threshold, this.intensity));
 			source.filterMode = FilterMode.Bilinear;
 			int num3 = source.width / num;
@@ -63,7 +63,7 @@ namespace UnityStandardAssets.ImageEffects
 			RenderTexture renderTexture = RenderTexture.GetTemporary(num3, num4, 0, source.format);
 			renderTexture.filterMode = FilterMode.Bilinear;
 			Graphics.Blit(source, renderTexture, this.fastBloomMaterial, 1);
-			int num5 = ((this.blurType != BloomOptimized.BlurType.Standard) ? 2 : 0);
+			int num5 = ((this.blurType == BloomOptimized.BlurType.Standard) ? 0 : 2);
 			for (int i = 0; i < this.blurIterations; i++)
 			{
 				this.fastBloomMaterial.SetVector("_Parameter", new Vector4(this.blurSize * num2 + (float)i * 1f, 0f, this.threshold, this.intensity));

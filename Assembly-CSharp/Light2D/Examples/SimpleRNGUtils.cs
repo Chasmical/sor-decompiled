@@ -12,8 +12,7 @@ namespace Light2D.Examples
 			foreach (T t2 in enumerable)
 			{
 				int num2 = weightFunc(t2);
-				int num3 = rand.Range(0, num + num2);
-				if (num3 >= num)
+				if (rand.Range(0, num + num2) >= num)
 				{
 					t = t2;
 				}

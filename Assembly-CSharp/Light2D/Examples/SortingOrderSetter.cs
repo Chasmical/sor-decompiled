@@ -25,9 +25,10 @@ namespace Light2D.Examples
 
 		public void Set()
 		{
-			foreach (Renderer renderer in base.GetComponentsInChildren<Renderer>())
+			Renderer[] componentsInChildren = base.GetComponentsInChildren<Renderer>();
+			for (int i = 0; i < componentsInChildren.Length; i++)
 			{
-				renderer.sortingOrder = this.SortingOrder;
+				componentsInChildren[i].sortingOrder = this.SortingOrder;
 			}
 		}
 	}

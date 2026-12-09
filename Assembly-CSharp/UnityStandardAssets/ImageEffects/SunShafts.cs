@@ -85,7 +85,7 @@ namespace UnityStandardAssets.ImageEffects
 			this.sunShaftsMaterial.SetVector("_SunThreshold", this.sunThreshold);
 			if (!this.useDepthTexture)
 			{
-				RenderTextureFormat renderTextureFormat = ((!base.GetComponent<Camera>().allowHDR) ? RenderTextureFormat.Default : RenderTextureFormat.DefaultHDR);
+				RenderTextureFormat renderTextureFormat = (base.GetComponent<Camera>().allowHDR ? RenderTextureFormat.DefaultHDR : RenderTextureFormat.Default);
 				RenderTexture temporary = RenderTexture.GetTemporary(source.width, source.height, 0, renderTextureFormat);
 				RenderTexture.active = temporary;
 				GL.ClearWithSkybox(false, base.GetComponent<Camera>());
@@ -124,7 +124,7 @@ namespace UnityStandardAssets.ImageEffects
 				this.sunShaftsMaterial.SetVector("_SunColor", Vector4.zero);
 			}
 			this.sunShaftsMaterial.SetTexture("_ColorBuffer", renderTexture);
-			Graphics.Blit(source, destination, this.sunShaftsMaterial, (this.screenBlendMode != SunShafts.ShaftsScreenBlendMode.Screen) ? 4 : 0);
+			Graphics.Blit(source, destination, this.sunShaftsMaterial, (this.screenBlendMode == SunShafts.ShaftsScreenBlendMode.Screen) ? 0 : 4);
 			RenderTexture.ReleaseTemporary(renderTexture);
 		}
 

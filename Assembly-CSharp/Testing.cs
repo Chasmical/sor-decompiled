@@ -39,8 +39,7 @@ public class Testing : MonoBehaviour
 
 	private void Start()
 	{
-		InitParams initParams = new InitParams(this.clientID, this.clientSecret);
-		GalaxyInstance.Init(initParams);
+		GalaxyInstance.Init(new InitParams(this.clientID, this.clientSecret));
 		this.authListener = new Testing.AuthenticationListener();
 		this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse));
 		SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
@@ -49,7 +48,7 @@ public class Testing : MonoBehaviour
 
 	private void OnEncryptedAppTicketResponse(EncryptedAppTicketResponse_t pCallback, bool bIOFailure)
 	{
-		string personaName = SteamFriends.GetPersonaName();
+		SteamFriends.GetPersonaName();
 		byte[] array = new byte[1024];
 		if (pCallback.m_eResult != EResult.k_EResultOK)
 		{
@@ -64,7 +63,7 @@ public class Testing : MonoBehaviour
 		Debug.LogError(string.Concat(new object[]
 		{
 			"RESPONSE: ",
-			GalaxyInstance.User().IsLoggedOn(),
+			GalaxyInstance.User().IsLoggedOn().ToString(),
 			" -  - ",
 			pCallback.m_eResult,
 			" - ",
@@ -77,7 +76,8 @@ public class Testing : MonoBehaviour
 	{
 		Debug.Log("Initializing Galaxy SDK...");
 		bool isSignedIn = false;
-		for (int i = 1; i <= 50; i++)
+		int num;
+		for (int i = 1; i <= 50; i = num + 1)
 		{
 			if (Testing.Instance.GalaxyFullyInitialized)
 			{
@@ -94,6 +94,7 @@ public class Testing : MonoBehaviour
 				break;
 			}
 			yield return new WaitForSeconds(0.1f);
+			num = i;
 		}
 		if (!isSignedIn)
 		{
@@ -114,7 +115,7 @@ public class Testing : MonoBehaviour
 			flag = GalaxyInstance.User().SignedIn();
 			if (!silent)
 			{
-				Debug.Log("User SignedIn: " + flag);
+				Debug.Log("User SignedIn: " + flag.ToString());
 			}
 		}
 		catch (GalaxyInstance.Error error)

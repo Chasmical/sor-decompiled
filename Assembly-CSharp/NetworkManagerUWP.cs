@@ -80,11 +80,11 @@ public class NetworkManagerUWP : NetworkManager
 		base.connectionConfig.PacketSize = 1400;
 		this.currentCreatedMatchInfo = null;
 		this.gc.sessionDataBig.usingSteam = true;
-		if (this.gc.freeVersion || this.gc.demoMode || this.gc.debugMode || this.gc.consoleVersion || this.gc.usingUWP || this.gc.usingUWPFake)
+		if (this.gc.freeVersion || this.gc.demoMode || this.gc.debugMode || this.gc.consoleVersion || this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 		{
 			this.gc.sessionDataBig.usingSteam = false;
 		}
-		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUWP && this.gc.steamGog.Initialized())
+		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUWP && !this.gc.usingGDK && this.gc.steamGog.Initialized())
 		{
 			if (this.gc.usingGog)
 			{
@@ -96,17 +96,13 @@ public class NetworkManagerUWP : NetworkManager
 			}
 		}
 		this.nmB.usingNATTraversal = true;
-		if (this.gc.usingUWP)
-		{
-			this.nmB.usingNATTraversal = false;
-		}
 		if (!this.nmB.usingNATTraversal && !this.gc.consoleVersion && this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
 		bool flag = false;
 		Debug.Log("NetworkManager: Awake (First)");
-		if (!this.gc.debugMode && !this.gc.usingUWP && !this.gc.usingUNetMatchmaking)
+		if (!this.gc.debugMode && !this.gc.usingUWP && !this.gc.usingGDK && !this.gc.usingUNetMatchmaking)
 		{
 			base.GetComponent<NetworkManagerHUD>().showGUI = false;
 		}
@@ -132,12 +128,12 @@ public class NetworkManagerUWP : NetworkManager
 				this.nmB.verifiedList.Add(false);
 				this.nmB.playerControllerIDList.Add(-1);
 				this.nmB.timeSinceLastPing.Add(-1f);
-				this.nmB.nextCharacter.Add(string.Empty);
-				this.nmB.currentCharacter.Add(string.Empty);
+				this.nmB.nextCharacter.Add("");
+				this.nmB.currentCharacter.Add("");
 				this.nmB.nextCharacterSuperSpecial.Add(false);
 			}
-			this.nmB.nextCharacter[0] = string.Empty;
-			this.nmB.currentCharacter[0] = string.Empty;
+			this.nmB.nextCharacter[0] = "";
+			this.nmB.currentCharacter[0] = "";
 			this.nmB.nextCharacterSuperSpecial[0] = false;
 		}
 		else if (NetworkManagerUWP.networkManagerUWP != this)
@@ -152,8 +148,9 @@ public class NetworkManagerUWP : NetworkManager
 			if (this.gc.consoleVersion)
 			{
 				this.gc.consoleFunctions.InitializeMultiplayer();
+				return;
 			}
-			else if (this.gc.sessionDataBig.usingSteam)
+			if (this.gc.sessionDataBig.usingSteam)
 			{
 				this.lobbyIDS = new List<ulong>();
 			}
@@ -284,6 +281,7 @@ public class NetworkManagerUWP : NetworkManager
 			{
 				this.myCoroutineList.Add(coroutine);
 				this.myCoroutineNames.Add("OnServerAddPlayer2");
+				return;
 			}
 		}
 		else
@@ -326,7 +324,7 @@ public class NetworkManagerUWP : NetworkManager
 		{
 			Debug.Log("conn: " + this.nmB.networkConnectionList[i]);
 		}
-		bool foundPreviousConnection = false;
+		bool flag = false;
 		for (int j = 0; j < this.nmB.networkConnectionList.Count; j++)
 		{
 			if (conn == this.nmB.networkConnectionList[j])
@@ -337,7 +335,7 @@ public class NetworkManagerUWP : NetworkManager
 					this.playerNum = j + 2;
 				}
 				Debug.Log("PLAYER NUM CHOSEN: " + this.playerNum);
-				foundPreviousConnection = true;
+				flag = true;
 				break;
 			}
 		}
@@ -352,7 +350,7 @@ public class NetworkManagerUWP : NetworkManager
 			}
 			yield return null;
 			Debug.LogError("FIXING CLIENT");
-			foundPreviousConnection = false;
+			flag = false;
 			for (int k = 0; k < this.nmB.networkConnectionList.Count; k++)
 			{
 				if (conn == this.nmB.networkConnectionList[k])
@@ -363,7 +361,7 @@ public class NetworkManagerUWP : NetworkManager
 						this.playerNum = k + 2;
 					}
 					Debug.Log("PLAYER NUM CHOSEN: " + this.playerNum);
-					foundPreviousConnection = true;
+					flag = true;
 					break;
 				}
 			}
@@ -371,12 +369,12 @@ public class NetworkManagerUWP : NetworkManager
 		if (this.playerNum == 0)
 		{
 			GameObject player = null;
-			bool usingOldPlayer = false;
+			bool flag2 = false;
 			if (this.nmB.agentListSolid[0] != null)
 			{
 				player = this.nmB.agentListSolid[0].gameObject;
 				Agent component = player.GetComponent<Agent>();
-				usingOldPlayer = true;
+				flag2 = true;
 				component.transform.position = new Vector3(7f, 1f, 0f);
 				player.SetActive(true);
 				component.RecycleAwake();
@@ -404,7 +402,7 @@ public class NetworkManagerUWP : NetworkManager
 			this.nmB.agentList.Add(myAgent);
 			this.nmB.agentListSolid[0] = myAgent;
 			this.nmB.verifiedList[0] = true;
-			if (!usingOldPlayer)
+			if (!flag2)
 			{
 				NetworkServer.AddPlayerForConnection(conn, player, playerControllerId);
 			}
@@ -413,7 +411,7 @@ public class NetworkManagerUWP : NetworkManager
 				myAgent.objectMultAgent.OnStartLocalPlayer();
 				myAgent.objectMultAgent.CallRpcDoOnStartHost();
 			}
-			if (!myAgent.startedLocalPlayer && !usingOldPlayer)
+			if (!myAgent.startedLocalPlayer && !flag2)
 			{
 				if (this.addingPlayersNewLevel)
 				{
@@ -433,9 +431,7 @@ public class NetworkManagerUWP : NetworkManager
 				}
 			}
 			this.gc.findFloorName();
-			if (this.gc.usingUNetMatchmaking)
-			{
-			}
+			bool usingUNetMatchmaking = this.gc.usingUNetMatchmaking;
 			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
 				this.SetLobbyData("levelName", this.gc.floorNameNum);
@@ -445,7 +441,7 @@ public class NetworkManagerUWP : NetworkManager
 				}
 				else
 				{
-					this.SetLobbyData("mutator1", string.Empty);
+					this.SetLobbyData("mutator1", "");
 				}
 				if (this.gc.challenges.Count > 1)
 				{
@@ -453,7 +449,7 @@ public class NetworkManagerUWP : NetworkManager
 				}
 				else
 				{
-					this.SetLobbyData("mutator2", string.Empty);
+					this.SetLobbyData("mutator2", "");
 				}
 				if (this.gc.challenges.Count > 2)
 				{
@@ -461,13 +457,15 @@ public class NetworkManagerUWP : NetworkManager
 				}
 				else
 				{
-					this.SetLobbyData("mutator3", string.Empty);
+					this.SetLobbyData("mutator3", "");
 				}
 			}
+			player = null;
+			myAgent = null;
 		}
 		else if (this.gc.multiplayerMode)
 		{
-			this.OnServerAddPlayer3_2(conn, playerControllerId, foundPreviousConnection, this.playerNum, verifyPlayer);
+			this.OnServerAddPlayer3_2(conn, playerControllerId, flag, this.playerNum, verifyPlayer);
 		}
 		yield break;
 	}
@@ -481,7 +479,17 @@ public class NetworkManagerUWP : NetworkManager
 
 	private IEnumerator WaitUntilLoadComplete(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum, bool verifyPlayer)
 	{
-		Debug.Log(string.Concat(new object[] { "Network WaitUntilLoadComplete: ", conn, " - ", playerControllerId, " - ", foundPreviousConnection, " - ", myPlayerNum }));
+		Debug.Log(string.Concat(new object[]
+		{
+			"Network WaitUntilLoadComplete: ",
+			conn,
+			" - ",
+			playerControllerId,
+			" - ",
+			foundPreviousConnection.ToString(),
+			" - ",
+			myPlayerNum
+		}));
 		while (!this.gc.loadCompleteEarly || this.gc.playerAgent == null)
 		{
 			yield return null;
@@ -495,7 +503,7 @@ public class NetworkManagerUWP : NetworkManager
 		{
 			startingPosition = new Vector3(this.gc.playerAgent.tr.position.x + 1f, this.gc.playerAgent.tr.position.y, 0f);
 		}
-		if (this.gc.staticChunk == string.Empty)
+		if (this.gc.staticChunk == "")
 		{
 			if (this.gc.levelType == "HomeBase")
 			{
@@ -546,26 +554,36 @@ public class NetworkManagerUWP : NetworkManager
 				break;
 			}
 		}
-		Debug.Log(string.Concat(new object[] { "Network WaitUntilLoadComplete2: ", conn, " - ", playerControllerId, " - ", foundPreviousConnection, " - ", myPlayerNum }));
+		Debug.Log(string.Concat(new object[]
+		{
+			"Network WaitUntilLoadComplete2: ",
+			conn,
+			" - ",
+			playerControllerId,
+			" - ",
+			foundPreviousConnection.ToString(),
+			" - ",
+			myPlayerNum
+		}));
 		if (conn != null)
 		{
-			string agentType = string.Empty;
-			bool superSpecial = false;
-			if (foundPreviousConnection && this.nmB.nextCharacter[myPlayerNum - 2] != string.Empty && this.nmB.nextCharacter[myPlayerNum - 2] != null)
+			string agentType = "";
+			bool startingPointFound = false;
+			if (foundPreviousConnection && this.nmB.nextCharacter[myPlayerNum - 2] != "" && this.nmB.nextCharacter[myPlayerNum - 2] != null)
 			{
 				agentType = this.nmB.nextCharacter[myPlayerNum - 2];
-				superSpecial = this.nmB.nextCharacterSuperSpecial[myPlayerNum - 2];
+				startingPointFound = this.nmB.nextCharacterSuperSpecial[myPlayerNum - 2];
 			}
 			else
 			{
-				agentType = string.Empty;
+				agentType = "";
 				if (this.currentNum == 2)
 				{
-					agentType = string.Empty;
+					agentType = "";
 				}
 				else if (this.currentNum == 3)
 				{
-					agentType = string.Empty;
+					agentType = "";
 				}
 			}
 			if (this.currentNum < 4)
@@ -647,135 +665,150 @@ public class NetworkManagerUWP : NetworkManager
 					}
 				}
 			}
-			bool usingOldPlayer = false;
+			bool flag2 = false;
 			if (this.nmB.agentListSolid[myPlayerColor - 1] != null)
 			{
-				usingOldPlayer = true;
+				flag2 = true;
 			}
-			Agent myAgent = this.gc.spawnerMain.SpawnAgent(startingPosition, agentType, myPlayerColor, superSpecial);
-			this.gc.AddMultPlayerDetails(myAgent.gameObject, myAgent.playerColor + 1);
-			Debug.Log(string.Concat(new object[] { "IsPlayer (Client): ", myAgent, " - ", myAgent.isPlayer, " - ", myPlayerColor, " - ", myAgent.UID }));
-			this.nmB.agentList.Add(myAgent);
-			this.nmB.agentListSolid[myPlayerColor - 1] = myAgent;
-			Relationships rel = myAgent.GetComponent<Relationships>();
+			Agent agent = this.gc.spawnerMain.SpawnAgent(startingPosition, agentType, myPlayerColor, startingPointFound);
+			this.gc.AddMultPlayerDetails(agent.gameObject, agent.playerColor + 1);
+			Debug.Log(string.Concat(new object[] { "IsPlayer (Client): ", agent, " - ", agent.isPlayer, " - ", myPlayerColor, " - ", agent.UID }));
+			this.nmB.agentList.Add(agent);
+			this.nmB.agentListSolid[myPlayerColor - 1] = agent;
+			Relationships component = agent.GetComponent<Relationships>();
 			for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 			{
-				Agent agent = this.gc.playerAgentList[l];
-				if (myAgent != agent)
+				Agent agent2 = this.gc.playerAgentList[l];
+				if (agent != agent2)
 				{
-					rel.SetupRelationshipOriginal(agent);
-					agent.relationships.SetupRelationshipOriginal(myAgent);
+					component.SetupRelationshipOriginal(agent2);
+					agent2.relationships.SetupRelationshipOriginal(agent);
 				}
 			}
-			ObjectMultExtra myObjectMultExtra = myAgent.GetComponent<ObjectMultExtra>();
-			ObjectMultExtraVars myObjectMultExtraVars = myAgent.GetComponent<ObjectMultExtraVars>();
-			ObjectMultAgent oma = myAgent.GetComponent<ObjectMultAgent>();
-			oma.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
-			oma.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
-			oma.clientDifficulty = this.gc.loadLevel.clientDifficulty;
-			oma.curLevel = this.gc.sessionDataBig.curLevel;
+			agent.GetComponent<ObjectMultExtra>();
+			agent.GetComponent<ObjectMultExtraVars>();
+			ObjectMultAgent component2 = agent.GetComponent<ObjectMultAgent>();
+			component2.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
+			component2.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
+			component2.clientDifficulty = this.gc.loadLevel.clientDifficulty;
+			component2.curLevel = this.gc.sessionDataBig.curLevel;
 			Debug.Log("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
-			oma.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
-			oma.levelFeeling = oma.convertLevelFeelingToInt(this.gc.levelFeeling);
-			oma.hasTracks = this.gc.loadLevel.hasTracks;
-			oma.levelType = oma.convertLevelTypeToInt(this.gc.levelType);
-			oma.NetworkserverVersion = this.gc.version;
-			if (this.gc.usingUNetMatchmaking)
+			component2.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+			component2.levelFeeling = component2.convertLevelFeelingToInt(this.gc.levelFeeling);
+			component2.hasTracks = this.gc.loadLevel.hasTracks;
+			component2.levelType = component2.convertLevelTypeToInt(this.gc.levelType);
+			component2.NetworkserverVersion = this.gc.version;
+			if (this.gc.customCampaign)
 			{
-				ObjectMultAgent objectMultAgent = oma;
-				objectMultAgent.NetworkserverVersion = objectMultAgent.serverVersion + "#Cpk#";
-				if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
+				if (this.gc.usingUNetMatchmaking)
 				{
-					ObjectMultAgent objectMultAgent2 = oma;
-					objectMultAgent2.NetworkserverVersion = objectMultAgent2.serverVersion + "Y#";
+					ObjectMultAgent objectMultAgent = component2;
+					objectMultAgent.NetworkserverVersion = string.Concat(new object[]
+					{
+						objectMultAgent.serverVersion,
+						"#Cmp#",
+						this.gc.loadLevel.customCampaign.campaignName,
+						"#",
+						this.gc.loadLevel.customCampaign.versionNum
+					});
 				}
 				else
 				{
-					ObjectMultAgent objectMultAgent3 = oma;
-					objectMultAgent3.NetworkserverVersion = objectMultAgent3.serverVersion + "N#";
-				}
-				for (int m = 0; m < this.gc.loadLevel.chunkPacks.Count; m++)
-				{
-					ChunkPackData chunkPackData = this.gc.loadLevel.chunkPacks[m];
-					if (m != 0)
+					ObjectMultAgent objectMultAgent = component2;
+					objectMultAgent.NetworkserverVersion = string.Concat(new object[]
 					{
-						ObjectMultAgent objectMultAgent4 = oma;
-						objectMultAgent4.NetworkserverVersion = objectMultAgent4.serverVersion + "#";
-					}
-					ObjectMultAgent objectMultAgent5 = oma;
-					string text = objectMultAgent5.serverVersion;
-					objectMultAgent5.NetworkserverVersion = string.Concat(new object[] { text, chunkPackData.chunkPackName, "#", chunkPackData.versionNum });
+						objectMultAgent.serverVersion,
+						"^Cmp^",
+						this.gc.loadLevel.customCampaign.campaignName,
+						"^",
+						this.gc.loadLevel.customCampaign.versionNum
+					});
 				}
-			}
-			else if (this.gc.customCampaign)
-			{
-				ObjectMultAgent objectMultAgent6 = oma;
-				string text = objectMultAgent6.serverVersion;
-				objectMultAgent6.NetworkserverVersion = string.Concat(new object[]
-				{
-					text,
-					"^Cmp^",
-					this.gc.loadLevel.customCampaign.campaignName,
-					"^",
-					this.gc.loadLevel.customCampaign.versionNum
-				});
 			}
 			else if (this.gc.sessionDataBig.useCustomLevelChunks)
 			{
-				ObjectMultAgent objectMultAgent7 = oma;
-				objectMultAgent7.NetworkserverVersion = objectMultAgent7.serverVersion + "^Cpk^";
-				if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
+				if (this.gc.usingUNetMatchmaking)
 				{
-					ObjectMultAgent objectMultAgent8 = oma;
-					objectMultAgent8.NetworkserverVersion = objectMultAgent8.serverVersion + "Y^";
+					ObjectMultAgent objectMultAgent2 = component2;
+					objectMultAgent2.NetworkserverVersion = objectMultAgent2.serverVersion + "#Cpk#";
+					if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
+					{
+						ObjectMultAgent objectMultAgent3 = component2;
+						objectMultAgent3.NetworkserverVersion = objectMultAgent3.serverVersion + "Y#";
+					}
+					else
+					{
+						ObjectMultAgent objectMultAgent4 = component2;
+						objectMultAgent4.NetworkserverVersion = objectMultAgent4.serverVersion + "N#";
+					}
+					for (int m = 0; m < this.gc.loadLevel.chunkPacks.Count; m++)
+					{
+						ChunkPackData chunkPackData = this.gc.loadLevel.chunkPacks[m];
+						if (m != 0)
+						{
+							ObjectMultAgent objectMultAgent5 = component2;
+							objectMultAgent5.NetworkserverVersion = objectMultAgent5.serverVersion + "#";
+						}
+						ObjectMultAgent objectMultAgent = component2;
+						objectMultAgent.NetworkserverVersion = string.Concat(new object[] { objectMultAgent.serverVersion, chunkPackData.chunkPackName, "#", chunkPackData.versionNum });
+					}
 				}
 				else
 				{
-					ObjectMultAgent objectMultAgent9 = oma;
-					objectMultAgent9.NetworkserverVersion = objectMultAgent9.serverVersion + "N^";
-				}
-				for (int n = 0; n < this.gc.loadLevel.chunkPacks.Count; n++)
-				{
-					ChunkPackData chunkPackData2 = this.gc.loadLevel.chunkPacks[n];
-					if (n != 0)
+					ObjectMultAgent objectMultAgent6 = component2;
+					objectMultAgent6.NetworkserverVersion = objectMultAgent6.serverVersion + "^Cpk^";
+					if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
 					{
-						ObjectMultAgent objectMultAgent10 = oma;
-						objectMultAgent10.NetworkserverVersion = objectMultAgent10.serverVersion + "^";
+						ObjectMultAgent objectMultAgent7 = component2;
+						objectMultAgent7.NetworkserverVersion = objectMultAgent7.serverVersion + "Y^";
 					}
-					ObjectMultAgent objectMultAgent11 = oma;
-					string text = objectMultAgent11.serverVersion;
-					objectMultAgent11.NetworkserverVersion = string.Concat(new object[] { text, chunkPackData2.chunkPackName, "^", chunkPackData2.versionNum });
+					else
+					{
+						ObjectMultAgent objectMultAgent8 = component2;
+						objectMultAgent8.NetworkserverVersion = objectMultAgent8.serverVersion + "N^";
+					}
+					for (int n = 0; n < this.gc.loadLevel.chunkPacks.Count; n++)
+					{
+						ChunkPackData chunkPackData2 = this.gc.loadLevel.chunkPacks[n];
+						if (n != 0)
+						{
+							ObjectMultAgent objectMultAgent9 = component2;
+							objectMultAgent9.NetworkserverVersion = objectMultAgent9.serverVersion + "^";
+						}
+						ObjectMultAgent objectMultAgent = component2;
+						objectMultAgent.NetworkserverVersion = string.Concat(new object[] { objectMultAgent.serverVersion, chunkPackData2.chunkPackName, "^", chunkPackData2.versionNum });
+					}
 				}
 			}
-			oma.pvp = this.gc.sessionDataBig.pvp;
-			oma.notReadyToEnterLevel = true;
-			oma.levelTheme = this.gc.levelTheme;
-			oma.NetworkgameCode = this.gc.sessionData.gameCode;
-			oma.continues = this.gc.sessionData.continues;
+			component2.pvp = this.gc.sessionDataBig.pvp;
+			component2.notReadyToEnterLevel = true;
+			component2.levelTheme = this.gc.levelTheme;
+			component2.NetworkgameCode = this.gc.sessionData.gameCode;
+			component2.continues = this.gc.sessionData.continues;
 			if (this.gc.challenges.Contains("QuickGame"))
 			{
-				oma.quickGame = true;
+				component2.quickGame = true;
 			}
 			if (this.FindNumPlayers() > 4)
 			{
-				oma.serverInitiallyFull = true;
+				component2.serverInitiallyFull = true;
 			}
-			myAgent.SetInvisible(true);
-			myAgent.statusEffects.Disappear(true);
-			if (!usingOldPlayer)
+			agent.SetInvisible(true);
+			agent.statusEffects.Disappear(true);
+			if (!flag2)
 			{
-				NetworkServer.AddPlayerForConnection(conn, myAgent.gameObject, playerControllerId);
+				NetworkServer.AddPlayerForConnection(conn, agent.gameObject, playerControllerId);
 			}
 			else
 			{
-				myAgent.objectMultAgent.currentObjects.Clear();
-				myAgent.objectMultAgent.currentObjectIDs.Clear();
-				myAgent.objectMultAgent.currentAgents.Clear();
-				myAgent.objectMultAgent.currentAgentIDs.Clear();
-				myAgent.objectMultAgent.currentItems.Clear();
-				myAgent.objectMultAgent.currentItemIDs.Clear();
+				agent.objectMultAgent.currentObjects.Clear();
+				agent.objectMultAgent.currentObjectIDs.Clear();
+				agent.objectMultAgent.currentAgents.Clear();
+				agent.objectMultAgent.currentAgentIDs.Clear();
+				agent.objectMultAgent.currentItems.Clear();
+				agent.objectMultAgent.currentItemIDs.Clear();
 				this.gc.playerAgent.objectMultAgent.RefreshAll();
-				myAgent.objectMult.CallRpcDoOnStartClient(startingPosition);
+				agent.objectMult.CallRpcDoOnStartClient(startingPosition);
 			}
 			Debug.Log(string.Concat(new object[]
 			{
@@ -786,14 +819,14 @@ public class NetworkManagerUWP : NetworkManager
 				" - ",
 				this.nmB.networkConnectionList.Count
 			}));
-			List<NetworkConnection> clearConnections = new List<NetworkConnection>();
+			List<NetworkConnection> list2 = new List<NetworkConnection>();
 			try
 			{
 				for (int num2 = 0; num2 < NetworkServer.connections.Count; num2++)
 				{
 					if (!this.nmB.networkConnectionList.Contains(NetworkServer.connections[num2]))
 					{
-						clearConnections.Add(NetworkServer.connections[num2]);
+						list2.Add(NetworkServer.connections[num2]);
 					}
 				}
 			}
@@ -801,11 +834,11 @@ public class NetworkManagerUWP : NetworkManager
 			{
 				Debug.LogError("ClearConnection List Error:");
 			}
-			for (int num3 = 0; num3 < clearConnections.Count; num3++)
+			for (int num3 = 0; num3 < list2.Count; num3++)
 			{
 				try
 				{
-					Debug.LogError("ClearConnection Disconnect: " + clearConnections[num3].hostId);
+					Debug.LogError("ClearConnection Disconnect: " + list2[num3].hostId);
 				}
 				catch
 				{
@@ -814,13 +847,14 @@ public class NetworkManagerUWP : NetworkManager
 			}
 			if (verifyPlayer)
 			{
-				myAgent.dontRetrieveSessionData = true;
+				agent.dontRetrieveSessionData = true;
 			}
 			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
-				this.SetLobbyData("curPlayers", string.Empty + this.FindNumPlayers());
+				this.SetLobbyData("curPlayers", string.Concat(this.FindNumPlayers()));
 			}
-			myAgent.objectMult.CheckTimeSinceLastPing();
+			agent.objectMult.CheckTimeSinceLastPing();
+			agentType = null;
 		}
 		yield break;
 	}
@@ -829,7 +863,7 @@ public class NetworkManagerUWP : NetworkManager
 	{
 		Debug.Log("WaitForClientsToExitLevel");
 		this.nmB.waitingForClientsToExitLevel = true;
-		Coroutine coroutine = base.StartCoroutine(this.WaitForClientsToExitLevel2());
+		base.StartCoroutine(this.WaitForClientsToExitLevel2());
 	}
 
 	private IEnumerator WaitForClientsToExitLevel2()
@@ -881,11 +915,9 @@ public class NetworkManagerUWP : NetworkManager
 		if (this.gc.noSceneChanges && this.gc.awakenedObjects && !this.gc.mustDoSceneChange)
 		{
 			this.gc.levelTransition.ChangeLevel();
+			return;
 		}
-		else
-		{
-			this.ServerChangeScene("MainGame");
-		}
+		this.ServerChangeScene("MainGame");
 	}
 
 	public override void OnServerSceneChanged(string sceneName)
@@ -919,12 +951,15 @@ public class NetworkManagerUWP : NetworkManager
 			ClientScene.Ready(conn);
 			bool flag = ClientScene.localPlayers.Count == 0;
 			bool flag2 = false;
-			foreach (PlayerController playerController in ClientScene.localPlayers)
+			using (List<PlayerController>.Enumerator enumerator = ClientScene.localPlayers.GetEnumerator())
 			{
-				if (playerController.gameObject != null)
+				while (enumerator.MoveNext())
 				{
-					flag2 = true;
-					break;
+					if (enumerator.Current.gameObject != null)
+					{
+						flag2 = true;
+						break;
+					}
 				}
 			}
 			if (!flag2)
@@ -942,15 +977,14 @@ public class NetworkManagerUWP : NetworkManager
 	public override void OnServerDisconnect(NetworkConnection conn)
 	{
 		Debug.Log("OnServerDisconnect: " + conn);
-		bool flag = true;
-		if (flag)
+		if (true)
 		{
 			Debug.Log(string.Concat(new object[]
 			{
 				"Start Disconnect: ",
 				conn,
 				" - ",
-				conn.ToString().Contains("channel count: 0")
+				conn.ToString().Contains("channel count: 0").ToString()
 			}));
 			base.OnServerDisconnect(conn);
 			Coroutine coroutine = base.StartCoroutine(this.DisconnectWait(conn));
@@ -964,7 +998,7 @@ public class NetworkManagerUWP : NetworkManager
 	{
 		Debug.Log("DisconnectWait");
 		Agent disconnectingAgent = null;
-		string myPlayerUniqueID = string.Empty;
+		string myPlayerUniqueID = "";
 		for (int i = 0; i < this.nmB.networkConnectionList.Count; i++)
 		{
 			if (conn == this.nmB.networkConnectionList[i])
@@ -974,17 +1008,14 @@ public class NetworkManagerUWP : NetworkManager
 					for (int j = 0; j < this.nmB.agentList.Count; j++)
 					{
 						Agent agent = this.nmB.agentList[j];
-						if (!(agent == this.gc.playerAgent))
+						if (!(agent == this.gc.playerAgent) && agent.playerColor == i + 1 && agent != this.gc.playerAgent)
 						{
-							if (agent.playerColor == i + 1 && agent != this.gc.playerAgent)
+							disconnectingAgent = agent;
+							this.gc.playerAgent.objectMult.CallRpcDisconnectNotify(disconnectingAgent.playerUniqueID);
+							myPlayerUniqueID = disconnectingAgent.playerUniqueID;
+							if (!this.nmB.disconnectingIDs.Contains(myPlayerUniqueID))
 							{
-								disconnectingAgent = agent;
-								this.gc.playerAgent.objectMult.CallRpcDisconnectNotify(disconnectingAgent.playerUniqueID);
-								myPlayerUniqueID = disconnectingAgent.playerUniqueID;
-								if (!this.nmB.disconnectingIDs.Contains(myPlayerUniqueID))
-								{
-									this.nmB.disconnectingIDs.Add(myPlayerUniqueID);
-								}
+								this.nmB.disconnectingIDs.Add(myPlayerUniqueID);
 							}
 						}
 					}
@@ -1021,17 +1052,14 @@ public class NetworkManagerUWP : NetworkManager
 							for (int l = 0; l < this.nmB.agentList.Count; l++)
 							{
 								Agent agent2 = this.nmB.agentList[l];
-								if (!(agent2 == this.gc.playerAgent))
+								if (!(agent2 == this.gc.playerAgent) && agent2.playerColor == k + 1 && agent2 != this.gc.playerAgent)
 								{
-									if (agent2.playerColor == k + 1 && agent2 != this.gc.playerAgent)
+									disconnectingAgent = agent2;
+									this.gc.playerAgent.objectMult.CallRpcDisconnectNotify2(disconnectingAgent.playerUniqueID);
+									myPlayerUniqueID = disconnectingAgent.playerUniqueID;
+									if (!this.nmB.disconnectingIDs.Contains(myPlayerUniqueID))
 									{
-										disconnectingAgent = agent2;
-										this.gc.playerAgent.objectMult.CallRpcDisconnectNotify2(disconnectingAgent.playerUniqueID);
-										myPlayerUniqueID = disconnectingAgent.playerUniqueID;
-										if (!this.nmB.disconnectingIDs.Contains(myPlayerUniqueID))
-										{
-											this.nmB.disconnectingIDs.Add(myPlayerUniqueID);
-										}
+										this.nmB.disconnectingIDs.Add(myPlayerUniqueID);
 									}
 								}
 							}
@@ -1050,8 +1078,7 @@ public class NetworkManagerUWP : NetworkManager
 			waitTime += Time.deltaTime;
 		}
 		Debug.Log("Disconnecting Agent (Wait Time Over): " + disconnectingAgent);
-		bool doReconnectMethod = false;
-		if (doReconnectMethod)
+		if (false)
 		{
 			this.gc.playerAgent.objectMult.CallRpcSuccessfulReconnect(myPlayerUniqueID, 1);
 		}
@@ -1092,13 +1119,21 @@ public class NetworkManagerUWP : NetworkManager
 					}
 				}
 			}
-			Debug.Log(string.Concat(new object[] { "Disconnect: ", myPlayerUniqueID, " - ", flag, " - ", flag2 }));
+			Debug.Log(string.Concat(new string[]
+			{
+				"Disconnect: ",
+				myPlayerUniqueID,
+				" - ",
+				flag.ToString(),
+				" - ",
+				flag2.ToString()
+			}));
 		}
 		this.nmB.dontDisconnectIDs.Remove(myPlayerUniqueID);
 		this.nmB.disconnectingIDs.Remove(myPlayerUniqueID);
 		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 		{
-			this.SetLobbyData("curPlayers", string.Empty + this.FindNumPlayers());
+			this.SetLobbyData("curPlayers", string.Concat(this.FindNumPlayers()));
 		}
 		yield break;
 	}
@@ -1110,7 +1145,7 @@ public class NetworkManagerUWP : NetworkManager
 			if (this.nmB.networkConnectionList[i] == myNetworkConnection)
 			{
 				this.DisconnectReal(i);
-				break;
+				return;
 			}
 		}
 	}
@@ -1132,7 +1167,7 @@ public class NetworkManagerUWP : NetworkManager
 					" - ",
 					agent.isPlayer,
 					" - ",
-					agent.localPlayer
+					agent.localPlayer.ToString()
 				}));
 				List<int> list = new List<int>();
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
@@ -1175,9 +1210,7 @@ public class NetworkManagerUWP : NetworkManager
 				return;
 			}
 			Debug.Log(string.Concat(new object[] { agent.playerUniqueID, " - ", agent.playerColor, " - Disconnected" }));
-			if (this.nmB.networkConnectionList[i] != null)
-			{
-			}
+			NetworkConnection networkConnection = this.nmB.networkConnectionList[i];
 			this.nmB.networkConnectionList[i] = null;
 			this.nmB.agentListSolid[i] = null;
 			this.nmB.verifiedList[i] = false;
@@ -1288,10 +1321,10 @@ public class NetworkManagerUWP : NetworkManager
 	private IEnumerator ExceedCheckLate()
 	{
 		yield return null;
-		bool doesExceed = this.gc.unlocks.CharactersExceed();
-		if (doesExceed != this.gc.sessionData.charactersExceed)
+		bool flag = this.gc.unlocks.CharactersExceed();
+		if (flag != this.gc.sessionData.charactersExceed)
 		{
-			this.gc.playerAgent.objectMult.CallRpcCharactersExceed(doesExceed);
+			this.gc.playerAgent.objectMult.CallRpcCharactersExceed(flag);
 		}
 		yield break;
 	}
@@ -1309,21 +1342,17 @@ public class NetworkManagerUWP : NetworkManager
 		if (this.gc.debugMode)
 		{
 			Debug.LogError("DISCONNECTED FROM SERVER");
+			return;
 		}
-		else
+		Debug.Log("DISCONNECTED FROM SERVER");
+		if (!this.gc.menuGUI.titleScreen)
 		{
-			Debug.Log("DISCONNECTED FROM SERVER");
-			if (!this.gc.menuGUI.titleScreen)
+			if (this.nmB.clientVerified)
 			{
-				if (this.nmB.clientVerified)
-				{
-					this.gc.loadLevel.QuitToMainMenu("Disconnected");
-				}
-				else
-				{
-					this.gc.loadLevel.QuitToMainMenu("WrongPassword");
-				}
+				this.gc.loadLevel.QuitToMainMenu("Disconnected");
+				return;
 			}
+			this.gc.loadLevel.QuitToMainMenu("WrongPassword");
 		}
 	}
 
@@ -1532,16 +1561,14 @@ public class NetworkManagerUWP : NetworkManager
 			{
 				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 			}
-			this.matchMaker.CreateMatch(matchName, (uint)matchSize, true, matchPassword, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+			this.matchMaker.CreateMatch(matchName, (uint)matchSize, true, matchPassword, "", "", 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+			return;
 		}
-		else
+		if (this.matchMaker == null && !this.gc.debugMode)
 		{
-			if (this.matchMaker == null && !this.gc.debugMode)
-			{
-				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
-			}
-			this.matchMaker.CreateMatch(matchName, (uint)matchSize, true, matchPassword, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
+		this.matchMaker.CreateMatch(matchName, (uint)matchSize, true, matchPassword, "", "", 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 	}
 
 	public void CreateMatchSteam(string matchName, string hostPlayerName, int matchSize, string matchPassword)
@@ -1550,12 +1577,12 @@ public class NetworkManagerUWP : NetworkManager
 		this.nmB.savedHostPlayerName = hostPlayerName;
 		this.nmB.savedMatchPassword = matchPassword;
 		this.nmB.savedMatchSize = matchSize;
-		matchPassword = string.Empty;
+		matchPassword = "";
 		if (this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
-		this.matchMaker.CreateMatch(matchName, (uint)matchSize, true, matchPassword, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+		this.matchMaker.CreateMatch(matchName, (uint)matchSize, true, matchPassword, "", "", 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 	}
 
 	public void CreateMatchConsole(string matchName, string hostPlayerName, int matchSize, string matchPassword)
@@ -1580,46 +1607,42 @@ public class NetworkManagerUWP : NetworkManager
 			{
 				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 			}
-			this.matchMaker.JoinMatch(match.networkId, xID, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
+			this.matchMaker.JoinMatch(match.networkId, xID, "", "", 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
+			return;
 		}
-		else
+		if (this.matchMaker == null && !this.gc.debugMode)
 		{
-			if (this.matchMaker == null && !this.gc.debugMode)
-			{
-				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
-			}
-			this.matchMaker.JoinMatch(match.networkId, xID, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
+			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
+		this.matchMaker.JoinMatch(match.networkId, xID, "", "", 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
 	}
 
 	public void JoinMatchSteam(ulong matchSteam, string xID)
 	{
 		Debug.Log("JoinMatchSteam");
-		ulong num = ulong.Parse(this.gc.steamGog.GetLobbyData(matchSteam, "matchID"));
-		NetworkID networkID = (NetworkID)Convert.ToUInt64(num);
+		NetworkID networkID = (NetworkID)Convert.ToUInt64(ulong.Parse(this.gc.steamGog.GetLobbyData(matchSteam, "matchID")));
 		Debug.Log("MATCHID: " + networkID);
 		this.gc.SetDTest();
-		ulong num2 = (ulong)long.Parse(this.gc.steamGog.GetLobbyData(matchSteam, "guid"));
-		string lobbyData = this.gc.steamGog.GetLobbyData(matchSteam, "publicIP");
-		string lobbyData2 = this.gc.steamGog.GetLobbyData(matchSteam, "internalIP");
+		long.Parse(this.gc.steamGog.GetLobbyData(matchSteam, "guid"));
+		this.gc.steamGog.GetLobbyData(matchSteam, "publicIP");
+		this.gc.steamGog.GetLobbyData(matchSteam, "internalIP");
 		this.gc.xID = xID;
-		xID = string.Empty;
+		xID = "";
 		if (this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
-		this.matchMaker.JoinMatch(networkID, xID, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
+		this.matchMaker.JoinMatch(networkID, xID, "", "", 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
 	}
 
 	public void JoinMatchConsole(int matchConsoleID, string myPassword)
 	{
 		Debug.Log("JoinMatchSteam");
-		ulong num = ulong.Parse(this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "matchID"));
-		NetworkID networkID = (NetworkID)Convert.ToUInt64(num);
-		ulong num2 = (ulong)long.Parse(this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "guid"));
-		string lobbyData = this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "publicIP");
-		string lobbyData2 = this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "internalIP");
-		this.gc.consoleFunctions.StartClient(string.Empty, string.Empty, 0UL, networkID, string.Empty, string.Empty, myPassword);
+		NetworkID networkID = (NetworkID)Convert.ToUInt64(ulong.Parse(this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "matchID")));
+		long.Parse(this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "guid"));
+		this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "publicIP");
+		this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "internalIP");
+		this.gc.consoleFunctions.StartClient("", "", 0UL, networkID, "", "", myPassword);
 	}
 
 	public void ListMatches()
@@ -1628,8 +1651,9 @@ public class NetworkManagerUWP : NetworkManager
 		if (this.gc.consoleVersion)
 		{
 			this.gc.consoleFunctions.RequestLobbyList(this.gc.sessionDataBig.regionSetting);
+			return;
 		}
-		else if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUWP && !this.gc.usingUNetMatchmaking)
+		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUWP && !this.gc.usingGDK && !this.gc.usingUNetMatchmaking)
 		{
 			if (this.gc.steamGog.Initialized())
 			{
@@ -1649,21 +1673,22 @@ public class NetworkManagerUWP : NetworkManager
 					}
 				}
 				this.gc.steamGog.RequestLobbyList();
+				return;
 			}
-			else
-			{
-				this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("NotLoggedIntoSteam", "Interface");
-			}
-		}
-		else if (base.GetComponent<NetworkMatch>() != null)
-		{
-			base.GetComponent<NetworkMatch>().ListMatches(0, 500, this.gc.menuGUI.multFilterSpecificTitle, false, 0, 0, new NetworkMatch.DataResponseDelegate<List<MatchInfoSnapshot>>(this.OnMatchList));
+			this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("NotLoggedIntoSteam", "Interface");
+			return;
 		}
 		else
 		{
+			if (base.GetComponent<NetworkMatch>() != null)
+			{
+				base.GetComponent<NetworkMatch>().ListMatches(0, 500, this.gc.menuGUI.multFilterSpecificTitle, false, 0, 0, new NetworkMatch.DataResponseDelegate<List<MatchInfoSnapshot>>(this.OnMatchList));
+				return;
+			}
 			Coroutine coroutine = base.StartCoroutine(this.ListMatchesAfterTicks());
 			this.myCoroutineList.Add(coroutine);
 			this.myCoroutineNames.Add("ListMatchesAfterTicks");
+			return;
 		}
 	}
 
@@ -1674,7 +1699,7 @@ public class NetworkManagerUWP : NetworkManager
 		{
 			yield return null;
 		}
-		base.GetComponent<NetworkMatch>().ListMatches(0, 100, string.Empty, false, 0, 0, new NetworkMatch.DataResponseDelegate<List<MatchInfoSnapshot>>(this.OnMatchList));
+		base.GetComponent<NetworkMatch>().ListMatches(0, 100, "", false, 0, 0, new NetworkMatch.DataResponseDelegate<List<MatchInfoSnapshot>>(this.OnMatchList));
 		yield break;
 	}
 
@@ -1721,6 +1746,7 @@ public class NetworkManagerUWP : NetworkManager
 			if (!this.nmB.usingNATTraversal && !this.gc.consoleVersion)
 			{
 				this.StartHost(myMatchInfo);
+				return;
 			}
 		}
 		else
@@ -1735,8 +1761,9 @@ public class NetworkManagerUWP : NetworkManager
 		if (this.gc.consoleVersion)
 		{
 			this.gc.consoleFunctions.SetLobbyData(myKey, myVal);
+			return;
 		}
-		else if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
+		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
 		{
 			this.gc.steamGog.SetLobbyData(this.nmB.myLobby, myKey, myVal);
 		}
@@ -1776,7 +1803,7 @@ public class NetworkManagerUWP : NetworkManager
 		{
 			this.SetLobbyData("password", this.nmB.savedMatchPassword);
 		}
-		else if (this.nmB.savedMatchPassword != string.Empty && this.nmB.savedMatchPassword != null)
+		else if (this.nmB.savedMatchPassword != "" && this.nmB.savedMatchPassword != null)
 		{
 			this.SetLobbyData("password", "x");
 		}
@@ -1791,7 +1818,7 @@ public class NetworkManagerUWP : NetworkManager
 		}
 		else
 		{
-			this.SetLobbyData("mutator1", string.Empty);
+			this.SetLobbyData("mutator1", "");
 		}
 		if (this.gc.challenges.Count > 1)
 		{
@@ -1799,7 +1826,7 @@ public class NetworkManagerUWP : NetworkManager
 		}
 		else
 		{
-			this.SetLobbyData("mutator2", string.Empty);
+			this.SetLobbyData("mutator2", "");
 		}
 		if (this.gc.challenges.Count > 2)
 		{
@@ -1807,7 +1834,7 @@ public class NetworkManagerUWP : NetworkManager
 		}
 		else
 		{
-			this.SetLobbyData("mutator3", string.Empty);
+			this.SetLobbyData("mutator3", "");
 		}
 		if (this.gc.usingUNetMatchmaking)
 		{
@@ -1839,8 +1866,7 @@ public class NetworkManagerUWP : NetworkManager
 					{
 						text += "#";
 					}
-					string text2 = text;
-					text = string.Concat(new object[] { text2, chunkPackData.chunkPackName, "#", chunkPackData.versionNum });
+					text = string.Concat(new object[] { text, chunkPackData.chunkPackName, "#", chunkPackData.versionNum });
 				}
 				this.SetLobbyData("customContent", text);
 			}
@@ -1857,26 +1883,25 @@ public class NetworkManagerUWP : NetworkManager
 		}
 		else if (this.gc.sessionDataBig.useCustomLevelChunks)
 		{
-			string text3 = "Cpk^";
+			string text2 = "Cpk^";
 			if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
 			{
-				text3 += "Y^";
+				text2 += "Y^";
 			}
 			else
 			{
-				text3 += "N^";
+				text2 += "N^";
 			}
 			for (int j = 0; j < this.gc.loadLevel.chunkPacks.Count; j++)
 			{
 				ChunkPackData chunkPackData2 = this.gc.loadLevel.chunkPacks[j];
 				if (j != 0)
 				{
-					text3 += "^";
+					text2 += "^";
 				}
-				string text2 = text3;
-				text3 = string.Concat(new object[] { text2, chunkPackData2.chunkPackName, "^", chunkPackData2.versionNum });
+				text2 = string.Concat(new object[] { text2, chunkPackData2.chunkPackName, "^", chunkPackData2.versionNum });
 			}
-			this.SetLobbyData("customContent", text3);
+			this.SetLobbyData("customContent", text2);
 		}
 		this.SetLobbyData("matchID", this.currentCreatedMatchInfo.networkId.ToString());
 	}
@@ -1903,8 +1928,7 @@ public class NetworkManagerUWP : NetworkManager
 			List<MatchInfoSnapshot> list = new List<MatchInfoSnapshot>();
 			for (int i = 0; i < matches.Count; i++)
 			{
-				string[] array = matches[i].name.Split(new char[] { '^' });
-				if (array.Length < 2)
+				if (matches[i].name.Split(new char[] { '^' }).Length < 2)
 				{
 					list.Add(matches[i]);
 				}
@@ -1914,8 +1938,9 @@ public class NetworkManagerUWP : NetworkManager
 				matches.Remove(list[j]);
 			}
 			this.gc.menuGUI.ListMatches(matches);
+			return;
 		}
-		else if (!success)
+		if (!success)
 		{
 			Debug.LogError("List match failed: " + extendedInfo);
 			this.gc.menuGUI.ListMatchesFailed(extendedInfo);
@@ -1931,18 +1956,16 @@ public class NetworkManagerUWP : NetworkManager
 		if (result.m_nLobbiesMatching == 0U)
 		{
 			this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+			return;
 		}
-		else
+		this.gc.menuGUI.gameBrowserMessage.text = "";
+		int num = 0;
+		while ((long)num < (long)((ulong)result.m_nLobbiesMatching))
 		{
-			this.gc.menuGUI.gameBrowserMessage.text = string.Empty;
-			int num = 0;
-			while ((long)num < (long)((ulong)result.m_nLobbiesMatching))
-			{
-				ulong lobbyByIndex = this.gc.steamGog.GetLobbyByIndex(num);
-				this.lobbyIDS.Add(lobbyByIndex);
-				this.gc.steamGog.RequestLobbyData(lobbyByIndex);
-				num++;
-			}
+			ulong lobbyByIndex = this.gc.steamGog.GetLobbyByIndex(num);
+			this.lobbyIDS.Add(lobbyByIndex);
+			this.gc.steamGog.RequestLobbyData(lobbyByIndex);
+			num++;
 		}
 	}
 
@@ -1955,18 +1978,16 @@ public class NetworkManagerUWP : NetworkManager
 		if (myCount == 0U)
 		{
 			this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+			return;
 		}
-		else
+		this.gc.menuGUI.gameBrowserMessage.text = "";
+		int num = 0;
+		while ((long)num < (long)((ulong)myCount))
 		{
-			this.gc.menuGUI.gameBrowserMessage.text = string.Empty;
-			int num = 0;
-			while ((long)num < (long)((ulong)myCount))
-			{
-				ulong lobbyByIndex = this.gc.steamGog.GetLobbyByIndex(num);
-				this.lobbyIDS.Add(lobbyByIndex);
-				this.gc.steamGog.RequestLobbyData(lobbyByIndex);
-				num++;
-			}
+			ulong lobbyByIndex = this.gc.steamGog.GetLobbyByIndex(num);
+			this.lobbyIDS.Add(lobbyByIndex);
+			this.gc.steamGog.RequestLobbyData(lobbyByIndex);
+			num++;
 		}
 	}
 
@@ -1974,7 +1995,7 @@ public class NetworkManagerUWP : NetworkManager
 	{
 		for (int i = 0; i < this.lobbyIDS.Count; i++)
 		{
-			if (this.lobbyIDS[i] == result.m_ulSteamIDLobby && !this.matchesSteam.Contains(this.lobbyIDS[i]) && this.gc.steamGog.GetLobbyData(this.lobbyIDS[i], "version") != string.Empty)
+			if (this.lobbyIDS[i] == result.m_ulSteamIDLobby && !this.matchesSteam.Contains(this.lobbyIDS[i]) && this.gc.steamGog.GetLobbyData(this.lobbyIDS[i], "version") != "")
 			{
 				this.matchesSteam.Add(this.lobbyIDS[i]);
 				this.gc.menuGUI.ListIndividualMatchSteam(this.lobbyIDS[i], this.matchesSteam.Count - 1);
@@ -1986,7 +2007,7 @@ public class NetworkManagerUWP : NetworkManager
 	{
 		for (int i = 0; i < this.lobbyIDS.Count; i++)
 		{
-			if (this.lobbyIDS[i] == id && !this.matchesSteam.Contains(this.lobbyIDS[i]) && this.gc.steamGog.GetLobbyData(this.lobbyIDS[i], "version") != string.Empty)
+			if (this.lobbyIDS[i] == id && !this.matchesSteam.Contains(this.lobbyIDS[i]) && this.gc.steamGog.GetLobbyData(this.lobbyIDS[i], "version") != "")
 			{
 				this.matchesSteam.Add(this.lobbyIDS[i]);
 				this.gc.menuGUI.ListIndividualMatchSteam(this.lobbyIDS[i], this.matchesSteam.Count - 1);
@@ -2011,12 +2032,12 @@ public class NetworkManagerUWP : NetworkManager
 			if (!this.nmB.usingNATTraversal && !this.gc.consoleVersion)
 			{
 				Utility.SetAccessTokenForNetwork(myMatchInfo.networkId, myMatchInfo.accessToken);
-				NetworkClient networkClient = new NetworkClient();
-				networkClient.RegisterHandler(32, new NetworkMessageDelegate(this.OnConnected));
+				new NetworkClient().RegisterHandler(32, new NetworkMessageDelegate(this.OnConnected));
 				this.gc.menuGUI.checkForInternetConnectCoroutine = this.gc.menuGUI.StartCoroutine(this.gc.menuGUI.CheckForInternetConnect());
 				this.myCoroutineList.Add(this.gc.menuGUI.checkForInternetConnectCoroutine);
 				this.myCoroutineNames.Add("CheckForInternetConnect");
 				base.StartClient(myMatchInfo);
+				return;
 			}
 		}
 		else
@@ -2033,11 +2054,9 @@ public class NetworkManagerUWP : NetworkManager
 		if (result.m_EChatRoomEnterResponse == 1U)
 		{
 			Debug.Log("Lobby joined!");
+			return;
 		}
-		else
-		{
-			Debug.Log("Failed to join lobby.");
-		}
+		Debug.Log("Failed to join lobby.");
 	}
 
 	public void OnLobbyEnteredGog(ulong id)
@@ -2055,11 +2074,9 @@ public class NetworkManagerUWP : NetworkManager
 		if (success)
 		{
 			Debug.Log("Destroy match succeeded");
+			return;
 		}
-		else
-		{
-			Debug.LogError("Destroy match failed " + extendedInfo);
-		}
+		Debug.LogError("Destroy match failed " + extendedInfo);
 	}
 
 	public void OnConnected(NetworkMessage msg)

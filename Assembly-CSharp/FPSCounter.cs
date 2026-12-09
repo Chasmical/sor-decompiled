@@ -32,7 +32,7 @@ public class FPSCounter : MonoBehaviour
 		}
 		if (!this.gc.showFPS)
 		{
-			this.myText.text = string.Empty;
+			this.myText.text = "";
 		}
 	}
 
@@ -49,7 +49,7 @@ public class FPSCounter : MonoBehaviour
 		this.myFPS = (int)this.fps;
 		if (this.gc.showFPS)
 		{
-			this.myText.text = this.myFPS + string.Empty;
+			this.myText.text = string.Concat(this.myFPS);
 		}
 	}
 }

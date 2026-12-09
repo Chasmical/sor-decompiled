@@ -9,8 +9,7 @@ namespace UnityStandardAssets.Effects
 
 		private void Start()
 		{
-			ParticleSystem[] componentsInChildren = base.GetComponentsInChildren<ParticleSystem>();
-			foreach (ParticleSystem particleSystem in componentsInChildren)
+			foreach (ParticleSystem particleSystem in base.GetComponentsInChildren<ParticleSystem>())
 			{
 				ParticleSystem.MainModule main = particleSystem.main;
 				main.startSize.curveMultiplier = this.multiplier;

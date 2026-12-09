@@ -31,7 +31,7 @@ namespace Light2D.Examples
 		{
 			if (Input.GetKeyDown(KeyCode.F1))
 			{
-				Time.timeScale = (float)(((double)Time.timeScale <= 0.5) ? 1 : 0);
+				Time.timeScale = (float)(((double)Time.timeScale > 0.5) ? 0 : 1);
 			}
 			if (Input.GetKeyDown(KeyCode.R))
 			{
@@ -70,13 +70,15 @@ namespace Light2D.Examples
 			this.ControlledSpacecraft.ReverseRightEngine.ForcePercent = -vector.y + vector.x * 2f;
 			if (Input.GetKeyDown(KeyCode.Space))
 			{
-				this.ControlledSpacecraft.ReleaseLandingGear ^= true;
+				Spacecraft controlledSpacecraft = this.ControlledSpacecraft;
+				controlledSpacecraft.ReleaseLandingGear = !controlledSpacecraft.ReleaseLandingGear;
 			}
 		}
 
 		public void LegsClick()
 		{
-			this.ControlledSpacecraft.ReleaseLandingGear ^= true;
+			Spacecraft controlledSpacecraft = this.ControlledSpacecraft;
+			controlledSpacecraft.ReleaseLandingGear = !controlledSpacecraft.ReleaseLandingGear;
 		}
 
 		public void FlareClick()

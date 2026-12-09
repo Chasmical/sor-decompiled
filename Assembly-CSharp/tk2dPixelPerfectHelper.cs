@@ -59,13 +59,11 @@ public class tk2dPixelPerfectHelper : MonoBehaviour
 		{
 			this.scaleK = num * this.cam.orthographicSize / this.collectionOrthoSize;
 			this.scaleD = 0f;
+			return;
 		}
-		else
-		{
-			float num2 = num * Mathf.Tan(0.017453292f * this.cam.fieldOfView * 0.5f) / this.collectionOrthoSize;
-			this.scaleK = num2 * -this.cam.transform.position.z;
-			this.scaleD = num2;
-		}
+		float num2 = num * Mathf.Tan(0.017453292f * this.cam.fieldOfView * 0.5f) / this.collectionOrthoSize;
+		this.scaleK = num2 * -this.cam.transform.position.z;
+		this.scaleD = num2;
 	}
 
 	public static float CalculateScaleForPerspectiveCamera(float fov, float zdist)

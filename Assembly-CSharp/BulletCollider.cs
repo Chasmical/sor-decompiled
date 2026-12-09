@@ -48,25 +48,19 @@ public class BulletCollider : MonoBehaviour
 				flag = objectReal.blocksView;
 				if (objectReal.objectName == "Door")
 				{
-					Door door = (Door)objectReal;
-					flag = !door.open;
+					flag = !((Door)objectReal).open;
 				}
 				else if (objectReal.objectName == "Window")
 				{
-					Window window = (Window)objectReal;
-					flag = !window.broken;
+					flag = !((Window)objectReal).broken;
 				}
 			}
 			if (flag)
 			{
 				this.myBullet.BulletHitEffect(other.gameObject);
-				if (this.myBullet.bulletType == bulletStatus.Fire)
+				if (this.myBullet.bulletType == bulletStatus.Fire && (this.gc.tileInfo.GetTileData(other.transform.position).wallMaterial == wallMaterialType.Wood || this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire")))
 				{
-					TileData tileData = this.gc.tileInfo.GetTileData(other.transform.position);
-					if (tileData.wallMaterial == wallMaterialType.Wood || this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
-					{
-						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
-					}
+					this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
 				}
 				this.myBullet.DestroyMe();
 			}

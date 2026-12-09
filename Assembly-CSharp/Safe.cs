@@ -51,11 +51,9 @@ public class Safe : ObjectReal
 		if (this.streamingModified || !this.locked || !base.hackable)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -96,12 +94,10 @@ public class Safe : ObjectReal
 		if (this.locked)
 		{
 			base.ShowObjectButtons();
+			return;
 		}
-		else
-		{
-			base.ShowChest();
-			base.TreasureBonus(this.interactingAgent);
-		}
+		base.ShowChest();
+		base.TreasureBonus(this.interactingAgent);
 	}
 
 	public override void InteractFar(Agent agent)
@@ -129,85 +125,77 @@ public class Safe : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("HackSafe");
+			return;
 		}
-		else
+		bool flag = false;
+		foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
 		{
-			bool flag = false;
-			foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
+			if (invItem.invItemName == "SafeCombination" && invItem.chunks.Contains(base.startingChunk))
 			{
-				if (invItem.invItemName == "SafeCombination" && invItem.chunks.Contains(base.startingChunk))
-				{
-					this.buttons.Add("UseSafeCombination");
-					this.buttonsExtra.Add(string.Empty);
-					flag = true;
-				}
-			}
-			if (!flag && this.interactingAgent.inventory.HasItem("SafeCrackingTool"))
-			{
-				this.buttons.Add("UseSafeCrackingTool");
-				this.buttonsExtra.Add(string.Empty);
+				this.buttons.Add("UseSafeCombination");
+				this.buttonsExtra.Add("");
 				flag = true;
 			}
-			if (!flag && this.interactingAgent.inventory.HasItem("SafeBuster"))
-			{
-				this.buttons.Add("UseSafeBuster");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("SafeBuster").invItemCount + ")");
-				flag = true;
-			}
-			if (!flag && this.locked)
-			{
-				this.interactingAgent.SayDialogue("CantOpenSafe");
-			}
+		}
+		if (!flag && this.interactingAgent.inventory.HasItem("SafeCrackingTool"))
+		{
+			this.buttons.Add("UseSafeCrackingTool");
+			this.buttonsExtra.Add("");
+			flag = true;
+		}
+		if (!flag && this.interactingAgent.inventory.HasItem("SafeBuster"))
+		{
+			this.buttons.Add("UseSafeBuster");
+			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("SafeBuster").invItemCount + ")");
+			flag = true;
+		}
+		if (!flag && this.locked)
+		{
+			this.interactingAgent.SayDialogue("CantOpenSafe");
 		}
 	}
 
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		if (buttonText == "Unlock")
 		{
-			if (buttonText == "Unlock")
-			{
-				base.ShowUseOn("Unlock");
-				return;
-			}
-			if (buttonText == "UseSafeCombination")
-			{
-				this.UnlockSafe();
-				base.ShowChest();
-				base.TreasureBonus(this.interactingAgent);
-				return;
-			}
-			if (buttonText == "UseSafeCrackingTool")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("SafeCrackingTool"), 2f, true, "Unlocking"));
-				return;
-			}
-			if (buttonText == "UseSafeBuster")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("SafeBuster"), 2f, true, "Unlocking"));
-				return;
-			}
-			if (buttonText == "HackSafe")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.UnlockSafe();
-				base.StopInteraction();
-				return;
-			}
+			base.ShowUseOn("Unlock");
+			return;
 		}
+		if (buttonText == "UseSafeCombination")
+		{
+			this.UnlockSafe();
+			base.ShowChest();
+			base.TreasureBonus(this.interactingAgent);
+			return;
+		}
+		if (buttonText == "UseSafeCrackingTool")
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("SafeCrackingTool"), 2f, true, "Unlocking"));
+			return;
+		}
+		if (buttonText == "UseSafeBuster")
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("SafeBuster"), 2f, true, "Unlocking"));
+			return;
+		}
+		if (!(buttonText == "HackSafe"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.UnlockSafe();
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "Unlock")
 		{
-			if (myAction == "Unlock")
-			{
-				this.UnlockSafe();
-			}
+			this.UnlockSafe();
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -275,47 +263,41 @@ public class Safe : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			base.ShowObjectButtons();
+			return;
 		}
-		else
+		string invItemName = this.operatingItem.invItemName;
+		if (invItemName == "SafeBuster")
 		{
-			string invItemName = this.operatingItem.invItemName;
-			if (invItemName != null)
+			bool flag = true;
+			if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
 			{
-				if (!(invItemName == "SafeBuster"))
+				if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
 				{
-					if (invItemName == "SafeCrackingTool")
-					{
-						this.UnlockSafe();
-						base.ShowChest();
-						base.TreasureBonus(this.interactingAgent);
-						this.operatingAgent.skillPoints.AddPoints("UnlockSafePoints");
-					}
-				}
-				else
-				{
-					bool flag = true;
-					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
-					{
-						if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
-						{
-							flag = false;
-						}
-					}
-					else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
-					{
-						flag = false;
-					}
-					if (flag)
-					{
-						this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
-					}
-					this.UnlockSafe();
-					base.ShowChest();
-					base.TreasureBonus(this.interactingAgent);
-					this.operatingAgent.skillPoints.AddPoints("UnlockSafePoints");
+					flag = false;
 				}
 			}
+			else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+			}
+			this.UnlockSafe();
+			base.ShowChest();
+			base.TreasureBonus(this.interactingAgent);
+			this.operatingAgent.skillPoints.AddPoints("UnlockSafePoints");
+			return;
 		}
+		if (!(invItemName == "SafeCrackingTool"))
+		{
+			return;
+		}
+		this.UnlockSafe();
+		base.ShowChest();
+		base.TreasureBonus(this.interactingAgent);
+		this.operatingAgent.skillPoints.AddPoints("UnlockSafePoints");
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

@@ -45,11 +45,9 @@ public class SlimeBarrel : ObjectReal
 		if (this.streamingModified || this.showingSlimePuddle)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -86,8 +84,9 @@ public class SlimeBarrel : ObjectReal
 			base.objectName = "SlimeBarrel";
 			base.RemoveMe();
 		}
-		else if (this.wasSwitch)
+		else
 		{
+			bool wasSwitch = this.wasSwitch;
 		}
 		base.StartCoroutine(this.WaitToStart());
 	}
@@ -162,12 +161,9 @@ public class SlimeBarrel : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "SpawnSlimePuddle")
 		{
-			if (myAction == "SpawnSlimePuddle")
-			{
-				this.SpawnSlimePuddle2();
-			}
+			this.SpawnSlimePuddle2();
 		}
 		this.noMoreObjectActions = false;
 	}

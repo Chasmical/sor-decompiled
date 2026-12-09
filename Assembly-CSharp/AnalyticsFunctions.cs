@@ -32,7 +32,7 @@ public class AnalyticsFunctions : MonoBehaviour
 					int num = 0;
 					foreach (InvItem invItem in agent.inventory.InvItemList)
 					{
-						if (invItem.invItemName != null && invItem.invItemName != string.Empty)
+						if (invItem.invItemName != null && invItem.invItemName != "")
 						{
 							num++;
 						}
@@ -189,7 +189,7 @@ public class AnalyticsFunctions : MonoBehaviour
 					}
 					else if (dataType == "EndLevel")
 					{
-						string text = string.Empty;
+						string text = "";
 						if (agent.addedEndLevelTrait)
 						{
 							text = agent.statusEffects.TraitList[agent.statusEffects.TraitList.Count - 1].traitName;

@@ -124,7 +124,7 @@ namespace UnityStandardAssets.ImageEffects
 			this.m_SSAOMaterial.SetVector("_NoiseScale", new Vector3((float)renderTexture.width / (float)num3, (float)renderTexture.height / (float)num4, 0f));
 			this.m_SSAOMaterial.SetVector("_Params", new Vector4(this.m_Radius, this.m_MinZ, 1f / this.m_OcclusionAttenuation, this.m_OcclusionIntensity));
 			bool flag = this.m_Blur > 0;
-			Graphics.Blit((!flag) ? source : null, renderTexture, this.m_SSAOMaterial, (int)this.m_SampleCount);
+			Graphics.Blit(flag ? null : source, renderTexture, this.m_SSAOMaterial, (int)this.m_SampleCount);
 			if (flag)
 			{
 				RenderTexture temporary = RenderTexture.GetTemporary(source.width, source.height, 0);

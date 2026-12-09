@@ -149,11 +149,9 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 		{
 			this.curPos = -4;
 			this.tr.localPosition = new Vector3(this.GetCorrectXPos(), 1.48f, 0f);
+			return;
 		}
-		else
-		{
-			this.curPos++;
-		}
+		this.curPos++;
 	}
 
 	public void SelectDown()
@@ -173,11 +171,9 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 		{
 			this.curPos = 4;
 			this.tr.localPosition = new Vector3(this.GetCorrectXPos(), 1.48f, 0f);
+			return;
 		}
-		else
-		{
-			this.curPos--;
-		}
+		this.curPos--;
 	}
 
 	public void SlowTime()
@@ -255,13 +251,13 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 			{
 				if (this.item.noCountText)
 				{
-					this.myText.text = string.Empty;
+					this.myText.text = "";
 				}
 				else if (this.item.rechargeAmount > 0)
 				{
 					if (this.item.invItemCount == this.item.rechargeAmount)
 					{
-						this.myText.text = string.Empty + (this.item.rechargeAmount - 1);
+						this.myText.text = string.Concat(this.item.rechargeAmount - 1);
 						this.myText.color = Color.red;
 					}
 					else if (this.item.invItemCount != 1)
@@ -271,7 +267,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 					}
 					else
 					{
-						this.myText.text = string.Empty;
+						this.myText.text = "";
 					}
 				}
 				else

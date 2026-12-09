@@ -9,31 +9,29 @@ public class SpawnerBasic
 
 	public int spawnerID;
 
-	public string type = string.Empty;
+	public string type = "";
 
 	public bool levelEditorSpawner;
 
 	public int startingChunk;
 
-	public Chunk startingChunkReal;
-
 	public int oneOfEachChunk;
 
-	public string oneOfEachScene = string.Empty;
+	public string oneOfEachScene = "";
 
 	public int allOrNothingChunk;
 
-	public string allOrNothingScene = string.Empty;
+	public string allOrNothingScene = "";
 
 	public int multipleInChunk;
 
-	public string multipleInScene = string.Empty;
+	public string multipleInScene = "";
 
-	public string scenarioChunk = string.Empty;
+	public string scenarioChunk = "";
 
-	public string scenarioChoice = string.Empty;
+	public string scenarioChoice = "";
 
-	public string scenarioScene = string.Empty;
+	public string scenarioScene = "";
 
 	public int scenarioYes;
 
@@ -43,7 +41,7 @@ public class SpawnerBasic
 
 	public int allOrNothingYes2;
 
-	public string mustSpawn = string.Empty;
+	public string mustSpawn = "";
 
 	public bool skipRotations;
 

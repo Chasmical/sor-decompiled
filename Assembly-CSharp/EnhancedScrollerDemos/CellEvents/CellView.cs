@@ -19,7 +19,7 @@ namespace EnhancedScrollerDemos.CellEvents
 		public void SetData(Data data)
 		{
 			this._data = data;
-			this.someTextText.text = ((this._data.hour != 0) ? string.Format("{0} 'o clock", this._data.hour.ToString()) : "Midnight");
+			this.someTextText.text = ((this._data.hour == 0) ? "Midnight" : string.Format("{0} 'o clock", this._data.hour.ToString()));
 		}
 
 		public void CellButtonText_OnClick(string value)

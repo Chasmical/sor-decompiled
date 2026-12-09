@@ -33,10 +33,12 @@ public class GoalPathToObject : Goal
 			if (Vector2.Distance(this.agent.tr.position, this.pathToObject.tr.position) <= 0.96f)
 			{
 				base.SetGoalState("Completed");
+				return;
 			}
-			else if (this.agent.pathing == 2)
+			if (this.agent.pathing == 2)
 			{
 				base.SetGoalState("Failed");
+				return;
 			}
 		}
 		else

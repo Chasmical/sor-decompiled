@@ -158,19 +158,16 @@ public class Laser : ObjectReal
 	{
 		do
 		{
-			GameObject myGo = null;
-			myGo = null;
-			myGo = ClientScene.FindLocalObject(this.laserEmitterID);
-			if (myGo != null)
+			GameObject gameObject = ClientScene.FindLocalObject(this.laserEmitterID);
+			if (gameObject != null)
 			{
-				this.laserEmitter = myGo.GetComponent<LaserEmitter>();
+				this.laserEmitter = gameObject.GetComponent<LaserEmitter>();
 				this.laserEmitter.laser = this;
 			}
-			myGo = null;
-			myGo = ClientScene.FindLocalObject(this.laserEmitter2ID);
-			if (myGo != null)
+			gameObject = ClientScene.FindLocalObject(this.laserEmitter2ID);
+			if (gameObject != null)
 			{
-				this.laserEmitter2 = myGo.GetComponent<LaserEmitter>();
+				this.laserEmitter2 = gameObject.GetComponent<LaserEmitter>();
 				this.laserEmitter2.laser = this;
 			}
 			yield return new WaitForSeconds(0.1f);
@@ -209,9 +206,7 @@ public class Laser : ObjectReal
 			this.objectHitbox.size = new Vector2(1f, 0.16f);
 			this.objectHitbox.offset = new Vector2(0f, 0f);
 		}
-		if (this.laserEmitter.securityType == "Noise")
-		{
-		}
+		this.laserEmitter.securityType == "Noise";
 		yield break;
 	}
 
@@ -281,8 +276,7 @@ public class Laser : ObjectReal
 			ObjectReal objectReal = this.gc.objectRealList[i];
 			if (objectReal.objectName == "EventTriggerFloor" && objectReal.startingChunk == base.startingChunk)
 			{
-				EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
-				eventTriggerFloor.functional = false;
+				((EventTriggerFloor)objectReal).functional = false;
 			}
 		}
 		base.DestroyMe();
@@ -308,6 +302,7 @@ public class Laser : ObjectReal
 			if (!component.ghost && !component.objectAgent && !component.hologram && !component.statusEffects.hasTrait("IgnoreLasers") && !component.statusEffects.hasTrait("DontTriggerFloorHazards"))
 			{
 				this.laserEmitter.TripLaser(component, false);
+				return;
 			}
 		}
 		else if (other.CompareTag("Item"))
@@ -326,18 +321,19 @@ public class Laser : ObjectReal
 					{
 						this.laserEmitter.TripLaser(component2.owner, true);
 					}
+					goto IL_0155;
 				}
 				catch
 				{
+					goto IL_0155;
 				}
 			}
-			else
-			{
-				this.laserEmitter.TripLaser(other.GetComponent<Item>().owner, true);
-			}
+			this.laserEmitter.TripLaser(other.GetComponent<Item>().owner, true);
+			IL_0155:
 			if (this.gc.levelType == "Tutorial")
 			{
 				this.gc.tutorial.ThrowItemAtTarget();
+				return;
 			}
 		}
 		else if (other.CompareTag("MeleeHitbox"))

@@ -76,51 +76,50 @@ public class WaterPump : ObjectReal
 				yield return null;
 			}
 		}
-		bool removing = false;
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
+		bool flag = false;
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
+			flag = true;
 		}
-		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f)).waterReal != null && !removing && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
+		if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f)).waterReal != null && !flag && this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f)).waterReal.effectContents.Count > 0)
 		{
 			base.RemoveMe();
-			removing = true;
 		}
 		yield break;
 	}
@@ -169,12 +168,10 @@ public class WaterPump : ObjectReal
 			if (flag)
 			{
 				base.ShowObjectButtons();
+				return;
 			}
-			else
-			{
-				this.interactingAgent.SayDialogue("CantUseAirConditioner");
-				base.StopInteraction();
-			}
+			this.interactingAgent.SayDialogue("CantUseAirConditioner");
+			base.StopInteraction();
 		}
 	}
 
@@ -187,13 +184,10 @@ public class WaterPump : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "InsertItem")
 		{
-			if (buttonText == "InsertItem")
-			{
-				base.ShowUseOn("InsertItem");
-				return;
-			}
+			base.ShowUseOn("InsertItem");
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -205,7 +199,7 @@ public class WaterPump : ObjectReal
 		{
 			InvItem invItem = new InvItem();
 			invItem.invItemName = myAction;
-			if (extraString != string.Empty && extraString != null)
+			if (extraString != "" && extraString != null)
 			{
 				invItem.contents.Add(extraString);
 			}

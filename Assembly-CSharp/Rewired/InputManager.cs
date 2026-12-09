@@ -17,8 +17,14 @@ namespace Rewired
 			this.platform = Platform.Unknown;
 			this.webplayerPlatform = WebplayerPlatform.None;
 			this.isEditor = false;
-			string text = SystemInfo.deviceName ?? string.Empty;
-			string text2 = SystemInfo.deviceModel ?? string.Empty;
+			if (SystemInfo.deviceName == null)
+			{
+				string empty = string.Empty;
+			}
+			if (SystemInfo.deviceModel == null)
+			{
+				string empty2 = string.Empty;
+			}
 			this.platform = Platform.Windows;
 		}
 

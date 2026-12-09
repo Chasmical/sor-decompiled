@@ -167,14 +167,16 @@ public class Combat : MonoBehaviour
 			this.meleeJustHitTimeStart = 0.5f;
 			this.meleeJustHitCloseTimeStart = 0.5f;
 			this.meleeJustBlockedTimeStart = 1f;
+			return;
 		}
-		else if (this.agent.modMeleeSkill == 1)
+		if (this.agent.modMeleeSkill == 1)
 		{
 			this.meleeJustHitTimeStart = 0.5f;
 			this.meleeJustHitCloseTimeStart = 0.3f;
 			this.meleeJustBlockedTimeStart = 0.8f;
+			return;
 		}
-		else if (this.agent.modMeleeSkill == 2)
+		if (this.agent.modMeleeSkill == 2)
 		{
 			this.meleeJustHitTimeStart = 0.5f;
 			this.meleeJustHitCloseTimeStart = 0.3f;
@@ -394,8 +396,9 @@ public class Combat : MonoBehaviour
 			if (this.agent.inCombat && this.agent.opponent)
 			{
 				this.CombatEngage();
+				return;
 			}
-			else if (this.agent.inFleeCombat && !this.agent.opponent.killerRobot)
+			if (this.agent.inFleeCombat && !this.agent.opponent.killerRobot)
 			{
 				this.FleeCombatEngage();
 			}
@@ -421,7 +424,7 @@ public class Combat : MonoBehaviour
 			this.agent.movement.PathStop();
 			this.agent.pathing = 0;
 			this.inMeleeRange = true;
-			if (relationship.HasLOS(string.Empty))
+			if (relationship.HasLOS(""))
 			{
 				this.agent.movement.RotateToObject(this.agent.opponent.go);
 			}
@@ -429,7 +432,7 @@ public class Combat : MonoBehaviour
 		}
 		if (this.gc.serverPlayer || this.agent.clientOutOfControl)
 		{
-			if (relationship.HasLOS(string.Empty))
+			if (relationship.HasLOS(""))
 			{
 				if (!this.agent.oma.combatCanSee)
 				{
@@ -591,12 +594,13 @@ public class Combat : MonoBehaviour
 			}
 		}
 		bool flag3 = false;
-		if (invItem.weaponCode == weaponType.WeaponMelee && this.agent.oma.combatCanSee)
+		if (invItem.weaponCode == weaponType.WeaponMelee && this.agent.oma.combatCanSee && !this.agent.dead)
 		{
 			if (this.gc.weaponList.Count > 0 && invItem.invItemName == "Fist" && !this.agent.ghost && !this.agent.zombified && this.gc.levelType != "Tutorial" && !this.agent.dontPickUpWeapons && !this.agent.killerRobot)
 			{
 				List<Item> weaponList = this.gc.weaponList;
-				for (int j = 0; j < weaponList.Count; j++)
+				int j = 0;
+				while (j < weaponList.Count)
 				{
 					Item item = weaponList[j];
 					if (!item.fellInHole && (item.invItem.weaponCode != weaponType.WeaponProjectile || this.agent.challengedToFight == 0) && (item.invItem.weaponCode != weaponType.WeaponThrown || opponent.isPlayer == 0 || (opponent.localPlayer && this.gc.serverPlayer)) && this.agent.curPosX - 3f < item.curPosition.x && this.agent.curPosX + 3f > item.curPosition.x && this.agent.curPosY - 3f < item.curPosition.y && this.agent.curPosY + 3f > item.curPosition.y && this.agent.movement.HasLOSObject360(item) && this.agent.inventory.DetermineIfCanUseWeapon(item.invItem) && this.agent.inventory.hasEmptySlot())
@@ -616,18 +620,21 @@ public class Combat : MonoBehaviour
 						this.hasAvoidDanger = false;
 						this.hasMoveAwayFromAgent = false;
 						this.hasMoveAwayFromInCombatAgent = false;
-						if (Vector2.Distance(this.agent.curPosition, item.curPosition) < 0.64f)
+						if (Vector2.Distance(this.agent.curPosition, item.curPosition) >= 0.64f)
 						{
-							if (this.gc.serverPlayer)
-							{
-								item.Interact(this.agent);
-							}
-							else
-							{
-								this.gc.playerAgent.objectMult.CallCmdNPCPickUp(this.agent.objectNetID, item.objectNetID);
-							}
+							break;
 						}
+						if (this.gc.serverPlayer)
+						{
+							item.Interact(this.agent);
+							break;
+						}
+						this.gc.playerAgent.objectMult.CallCmdNPCPickUp(this.agent.objectNetID, item.objectNetID);
 						break;
+					}
+					else
+					{
+						j++;
 					}
 				}
 			}
@@ -747,7 +754,7 @@ public class Combat : MonoBehaviour
 					this.avoidDanger = danger;
 					if (this.hasAvoidDanger && this.strafe == 0)
 					{
-						this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
+						this.strafe = this.gc.Choose<int>(1, 2, Array.Empty<int>());
 					}
 				}
 				else
@@ -816,7 +823,7 @@ public class Combat : MonoBehaviour
 				}
 				if (flag6 && this.strafe == 0)
 				{
-					this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
+					this.strafe = this.gc.Choose<int>(1, 2, Array.Empty<int>());
 				}
 				if ((opponent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile || opponent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown || opponent.objectAgent) && this.avoidDanger == null)
 				{
@@ -897,7 +904,7 @@ public class Combat : MonoBehaviour
 					}
 					if (num10 == 1)
 					{
-						this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
+						this.strafe = this.gc.Choose<int>(1, 2, Array.Empty<int>());
 					}
 				}
 				if (!opponent.dead && opponent.mostRecentGoalCode == goalType.Flee)
@@ -1146,7 +1153,7 @@ public class Combat : MonoBehaviour
 					this.avoidDanger = danger3;
 					if (flag12 && this.strafe == 0)
 					{
-						this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
+						this.strafe = this.gc.Choose<int>(1, 2, Array.Empty<int>());
 					}
 				}
 				else
@@ -1258,7 +1265,7 @@ public class Combat : MonoBehaviour
 							flag13 = true;
 							if (this.strafe == 0)
 							{
-								this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
+								this.strafe = this.gc.Choose<int>(1, 2, Array.Empty<int>());
 							}
 						}
 					}
@@ -1294,7 +1301,7 @@ public class Combat : MonoBehaviour
 						}
 						if (num10 == 1)
 						{
-							this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
+							this.strafe = this.gc.Choose<int>(1, 2, Array.Empty<int>());
 						}
 					}
 					this.CollideCheck();
@@ -1304,11 +1311,9 @@ public class Combat : MonoBehaviour
 		if (!this.canChangeDirection)
 		{
 			this.canChangeDirection = true;
+			return;
 		}
-		else
-		{
-			this.canChangeDirection = false;
-		}
+		this.canChangeDirection = false;
 	}
 
 	public void FleeCombatEngage()
@@ -1424,6 +1429,7 @@ public class Combat : MonoBehaviour
 								this.agent.gun.CheckAttack(false);
 							}
 							this.SetPersonalCooldown();
+							return;
 						}
 					}
 				}
@@ -1523,6 +1529,7 @@ public class Combat : MonoBehaviour
 			if (!rel.sawProjectileWeapon)
 			{
 				rel.sawProjectileWeapon = true;
+				return;
 			}
 		}
 		else
@@ -1544,27 +1551,35 @@ public class Combat : MonoBehaviour
 			if (this.agent.modGunSkill == 0)
 			{
 				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+				return;
 			}
-			else if (this.agent.modGunSkill == 1)
+			if (this.agent.modGunSkill == 1)
 			{
 				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+				return;
 			}
-			else if (this.agent.modGunSkill == 2)
+			if (this.agent.modGunSkill == 2)
 			{
 				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+				return;
 			}
 		}
-		else if (this.agent.modGunSkill == 0)
+		else
 		{
-			this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
-		}
-		else if (this.agent.modGunSkill == 1)
-		{
-			this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
-		}
-		else if (this.agent.modGunSkill == 2)
-		{
-			this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
+			if (this.agent.modGunSkill == 0)
+			{
+				this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
+				return;
+			}
+			if (this.agent.modGunSkill == 1)
+			{
+				this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
+				return;
+			}
+			if (this.agent.modGunSkill == 2)
+			{
+				this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
+			}
 		}
 	}
 
@@ -1578,33 +1593,42 @@ public class Combat : MonoBehaviour
 		if (invItem.weaponCode == weaponType.WeaponThrown)
 		{
 			this.personalCooldown = 1f;
+			return;
 		}
-		else if (invItem.invItemName == "RocketLauncher")
+		if (invItem.invItemName == "RocketLauncher")
 		{
 			if (this.agent.modGunSkill == 0)
 			{
 				this.personalCooldown = 1.5f;
+				return;
 			}
-			else if (this.agent.modGunSkill == 1)
+			if (this.agent.modGunSkill == 1)
 			{
 				this.personalCooldown = 1.2f;
+				return;
 			}
-			else if (this.agent.modGunSkill == 2)
+			if (this.agent.modGunSkill == 2)
 			{
 				this.personalCooldown = 0.8f;
+				return;
 			}
 		}
-		else if (this.agent.modGunSkill == 0)
+		else
 		{
-			this.personalCooldown = 0.5f;
-		}
-		else if (this.agent.modGunSkill == 1)
-		{
-			this.personalCooldown = 0.3f;
-		}
-		else if (this.agent.modGunSkill == 2)
-		{
-			this.personalCooldown = 0.2f;
+			if (this.agent.modGunSkill == 0)
+			{
+				this.personalCooldown = 0.5f;
+				return;
+			}
+			if (this.agent.modGunSkill == 1)
+			{
+				this.personalCooldown = 0.3f;
+				return;
+			}
+			if (this.agent.modGunSkill == 2)
+			{
+				this.personalCooldown = 0.2f;
+			}
 		}
 	}
 
@@ -1635,6 +1659,7 @@ public class Combat : MonoBehaviour
 			if (this.gc.tileInfo.IsOverlappingBattlingAgent(position3))
 			{
 				this.advanceRetreat = 0;
+				return;
 			}
 		}
 		else if (this.advanceRetreat == 1)
@@ -1644,7 +1669,7 @@ public class Combat : MonoBehaviour
 			if (this.gc.tileInfo.IsOverlappingBattlingAgent(position4))
 			{
 				this.advanceRetreat = 0;
-				this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
+				this.strafe = this.gc.Choose<int>(1, 2, Array.Empty<int>());
 			}
 		}
 	}
@@ -1718,12 +1743,11 @@ public class Combat : MonoBehaviour
 					this.specialAttackTime -= Time.deltaTime;
 					this.specialAttackTime2 += Time.deltaTime;
 					this.agent.melee.AttackSpecial(this.agent.opponent);
+					return;
 				}
-				else
-				{
-					this.agent.statusEffects.ReleasedSpecialAbility();
-					this.specialAttackTime = 0f;
-				}
+				this.agent.statusEffects.ReleasedSpecialAbility();
+				this.specialAttackTime = 0f;
+				return;
 			}
 			else
 			{
@@ -1743,39 +1767,33 @@ public class Combat : MonoBehaviour
 		{
 			this.agent.agentHitboxScript.shadowTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.32f * this.agent.agentSpriteTransform.localScale.x, this.agent.agentHitboxScript.shadowTr.position.z);
 			this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.3f * this.agent.agentSpriteTransform.localScale.x, this.agent.playerIdentifierTr.position.z);
+			return;
 		}
-		else
+		if (this.agent.agentHitboxScript.shadowTr.localPosition.y != -0.32f)
 		{
-			if (this.agent.agentHitboxScript.shadowTr.localPosition.y != -0.32f)
-			{
-				this.agent.agentHitboxScript.shadowTr.localPosition = new Vector3(0f, -0.32f, 0f);
-			}
-			if (this.agent.underWater)
-			{
-				if (this.agent.agentSpriteTransform.localScale.x > 1f)
-				{
-					this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f * this.agent.agentSpriteTransform.localScale.x, this.agent.playerIdentifierTr.position.z);
-				}
-				else
-				{
-					this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f, this.agent.playerIdentifierTr.position.z);
-				}
-			}
-			else
-			{
-				try
-				{
-					if (this.agent.playerIdentifierTr.localPosition.y != -0.3f)
-					{
-						this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
-					}
-				}
-				catch
-				{
-					Debug.LogError("ddsadsa " + this.agent);
-				}
-			}
+			this.agent.agentHitboxScript.shadowTr.localPosition = new Vector3(0f, -0.32f, 0f);
 		}
+		if (!this.agent.underWater)
+		{
+			try
+			{
+				if (this.agent.playerIdentifierTr.localPosition.y != -0.3f)
+				{
+					this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
+				}
+			}
+			catch
+			{
+				Debug.LogError("ddsadsa " + this.agent);
+			}
+			return;
+		}
+		if (this.agent.agentSpriteTransform.localScale.x > 1f)
+		{
+			this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f * this.agent.agentSpriteTransform.localScale.x, this.agent.playerIdentifierTr.position.z);
+			return;
+		}
+		this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f, this.agent.playerIdentifierTr.position.z);
 	}
 
 	public void FixedUpdateCombat()
@@ -1862,12 +1880,14 @@ public class Combat : MonoBehaviour
 			if (this.hasAvoidDanger)
 			{
 				this.agent.movement.RotateToAgent(this.agent.opponent);
+				return;
 			}
-			else if (this.hasMoveAwayFromAgent)
+			if (this.hasMoveAwayFromAgent)
 			{
 				this.agent.movement.RotateToAgent(this.agent.opponent);
+				return;
 			}
-			else if (this.hasMoveAwayFromInCombatAgent)
+			if (this.hasMoveAwayFromInCombatAgent)
 			{
 				this.agent.movement.RotateToAgent(this.agent.opponent);
 			}

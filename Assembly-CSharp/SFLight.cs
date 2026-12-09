@@ -160,7 +160,11 @@ public class SFLight : MonoBehaviour
 
 	private static Rect QuadrantCull(Rect cull, Matrix4x4 mvp, Rect r)
 	{
-		return (!SFRenderer._FastCull(mvp, r)) ? cull : SFLight.Union(cull, r);
+		if (!SFRenderer._FastCull(mvp, r))
+		{
+			return cull;
+		}
+		return SFLight.Union(cull, r);
 	}
 
 	public Rect _CullBounds
@@ -214,7 +218,7 @@ public class SFLight : MonoBehaviour
 			if ((polys[i].shadowLayers & this.shadowLayers) != 0)
 			{
 				SFPolygon sfpolygon = polys[i];
-				num += sfpolygon.verts.Length - ((!sfpolygon.looped) ? 1 : 0);
+				num += sfpolygon.verts.Length - (sfpolygon.looped ? 0 : 1);
 			}
 		}
 		SFLight.VertexArray vertexArray = this.GetVertexArray(num);
@@ -258,7 +262,7 @@ public class SFLight : MonoBehaviour
 				for (int k = num4; k < verts2.Length; k++)
 				{
 					Vector2 vector3 = SFLight.Transform(matrix4x2, verts2[k]);
-					Vector4 vector4 = ((!flag) ? new Vector4(vector2.x, vector2.y, vector3.x, vector3.y) : new Vector4(vector3.x, vector3.y, vector2.x, vector2.y));
+					Vector4 vector4 = (flag ? new Vector4(vector3.x, vector3.y, vector2.x, vector2.y) : new Vector4(vector2.x, vector2.y, vector3.x, vector3.y));
 					verts[num2 * 4] = vector;
 					tangents[num2 * 4] = vector4;
 					uvs[num2 * 4] = new Vector2(0f, 0f);

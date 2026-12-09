@@ -96,11 +96,9 @@ public class PowerBox : ObjectReal
 			{
 				this.interactingAgent.SayDialogue("CantUseTech");
 				base.StopInteraction();
+				return;
 			}
-			else
-			{
-				base.ShowObjectButtons();
-			}
+			base.ShowObjectButtons();
 		}
 	}
 
@@ -131,6 +129,7 @@ public class PowerBox : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else
@@ -142,32 +141,26 @@ public class PowerBox : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "ShutDownPowerBox")
 		{
-			if (buttonText == "ShutDownPowerBox")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "ShuttingDown"));
-				return;
-			}
-			if (buttonText == "HackPowerBox")
-			{
-				this.ShutDown();
-				base.StopInteraction();
-				return;
-			}
+			base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "ShuttingDown"));
+			return;
 		}
+		if (!(buttonText == "HackPowerBox"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.ShutDown();
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "ShutDown")
 		{
-			if (myAction == "ShutDown")
-			{
-				this.ShutDown();
-			}
+			this.ShutDown();
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -177,8 +170,9 @@ public class PowerBox : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			base.ShowObjectButtons();
+			return;
 		}
-		else if (this.operatingBarType == "ShuttingDown")
+		if (this.operatingBarType == "ShuttingDown")
 		{
 			if (this.gc.serverPlayer)
 			{
@@ -218,15 +212,8 @@ public class PowerBox : ObjectReal
 				for (int j = 0; j < objectRealList.Count; j++)
 				{
 					ObjectReal objectReal = objectRealList[j];
-					if (objectReal.startingChunk == this.chunksAffected[i] && objectReal.functional)
+					if (objectReal.startingChunk == this.chunksAffected[i] && objectReal.functional && (objectReal.electronic || objectReal.powerBoxShutDown))
 					{
-						if (!objectReal.electronic)
-						{
-							if (!objectReal.powerBoxShutDown)
-							{
-								goto IL_02C2;
-							}
-						}
 						try
 						{
 							objectReal.MakeNonFunctional(null);
@@ -235,7 +222,6 @@ public class PowerBox : ObjectReal
 						{
 						}
 					}
-					IL_02C2:
 					if (objectReal.objectName == "GasVent" && objectReal.startingChunk == this.chunksAffected[i])
 					{
 						GasVent gasVent = (GasVent)objectReal;

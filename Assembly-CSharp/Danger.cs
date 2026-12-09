@@ -134,9 +134,9 @@ public class Danger : MonoBehaviour
 		{
 			this.dangerCollider.enabled = true;
 		}
-		this.dangerType = string.Empty;
+		this.dangerType = "";
 		this.dangerTypeCode = dangerStatus.None;
-		this.dangerSize = string.Empty;
+		this.dangerSize = "";
 		this.dangerSizeCode = dangerSizeType.None;
 		this.noFlee = false;
 		this.avoidInCombat = true;
@@ -219,6 +219,7 @@ public class Danger : MonoBehaviour
 				if (this.dangerType == "SawBlade")
 				{
 					agent.SetTempRun(true, 1.2f);
+					return;
 				}
 			}
 		}
@@ -264,6 +265,7 @@ public class Danger : MonoBehaviour
 			if (this.dangerType == "SawBlade")
 			{
 				agent.SetTempDontMove(false);
+				return;
 			}
 		}
 		else if (other.CompareTag("ObjectReal"))

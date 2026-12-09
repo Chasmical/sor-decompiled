@@ -83,23 +83,23 @@ public class InterfaceTarget : MonoBehaviour
 		}
 		while (canContinue)
 		{
-			float vectorX = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
-			float vectorY = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
-			float myDeadZone = 0.18f;
+			float num = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
+			float num2 = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
+			float num3 = 0.18f;
 			if (this.gc.switchVersion)
 			{
-				myDeadZone = 0.22f;
+				num3 = 0.22f;
 			}
-			if (Mathf.Abs(vectorX) < myDeadZone)
+			if (Mathf.Abs(num) < num3)
 			{
-				vectorX = 0f;
+				num = 0f;
 			}
-			if (Mathf.Abs(vectorY) < myDeadZone)
+			if (Mathf.Abs(num2) < num3)
 			{
-				vectorY = 0f;
+				num2 = 0f;
 			}
-			Vector2 stickInput = new Vector2(vectorX, vectorY);
-			this.tr.localPosition = this.tr.localPosition + new Vector3(stickInput.x * 23f, stickInput.y * 23f, 0f);
+			Vector2 vector = new Vector2(num, num2);
+			this.tr.localPosition = this.tr.localPosition + new Vector3(vector.x * 23f, vector.y * 23f, 0f);
 			if (this.tr.localPosition.x > 960f)
 			{
 				this.tr.localPosition = new Vector3(960f, this.tr.localPosition.y, this.tr.localPosition.z);
@@ -136,22 +136,22 @@ public class InterfaceTarget : MonoBehaviour
 					canContinue = true;
 				}
 			}
-			Collider2D[] myCollider = Physics2D.OverlapCircleAll(this.tr.position, 8f);
-			this.myText.text = string.Empty;
-			this.myText2.text = string.Empty;
-			bool showingTooltip = false;
-			bool showingCursorText = false;
+			Collider2D[] array = Physics2D.OverlapCircleAll(this.tr.position, 8f);
+			this.myText.text = "";
+			this.myText2.text = "";
+			bool flag = false;
+			bool flag2 = false;
 			this.myImage.sprite = InterfaceTarget.normalSprite;
-			if (myCollider.Length > 0 && canContinue)
+			if (array.Length != 0 && canContinue)
 			{
 				Collider2D collider2D = null;
-				float num = 100000f;
-				for (int i = 0; i < myCollider.Length; i++)
+				float num4 = 100000f;
+				for (int i = 0; i < array.Length; i++)
 				{
-					if (Vector2.Distance(this.tr.position, myCollider[i].transform.position) < num && (myCollider[i].tag == "QuestMarkerSmall" || myCollider[i].tag == "QuestInvSlot"))
+					if (Vector2.Distance(this.tr.position, array[i].transform.position) < num4 && (array[i].tag == "QuestMarkerSmall" || array[i].tag == "QuestInvSlot"))
 					{
-						collider2D = myCollider[i];
-						num = Vector2.Distance(this.tr.position, myCollider[i].transform.position);
+						collider2D = array[i];
+						num4 = Vector2.Distance(this.tr.position, array[i].transform.position);
 					}
 				}
 				if (collider2D != null)
@@ -161,15 +161,15 @@ public class InterfaceTarget : MonoBehaviour
 						QuestMarkerSmall component = collider2D.GetComponent<QuestMarkerSmall>();
 						if (component.minimapBig)
 						{
-							bool flag = true;
+							bool flag3 = true;
 							if (component.questMarker != null && component.myImage.color == component.questMarker.invis)
 							{
-								flag = false;
+								flag3 = false;
 							}
-							if (flag)
+							if (flag3)
 							{
 								this.gc.mainGUI.invInterface.ShowCursorText(component.markerName);
-								showingCursorText = true;
+								flag2 = true;
 								component.highlighted = true;
 								if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
 								{
@@ -186,7 +186,7 @@ public class InterfaceTarget : MonoBehaviour
 									{
 										this.myImage.sprite = InterfaceTarget.negativeSprite;
 										this.gc.mainGUI.invInterface.ShowCursorText(component.markerName, text);
-										showingCursorText = true;
+										flag2 = true;
 										if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
 										{
 											this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
@@ -208,34 +208,34 @@ public class InterfaceTarget : MonoBehaviour
 					else if (collider2D.tag == "QuestInvSlot")
 					{
 						InvSlot component2 = collider2D.GetComponent<InvSlot>();
-						bool flag2 = false;
-						if (component2.item != null && component2.item.invItemName != string.Empty)
+						bool flag4 = false;
+						if (component2.item != null && component2.item.invItemName != "")
 						{
 							this.mainGUI.invInterface.ShowTooltip(this.tr.position, component2);
 							this.mainGUI.invInterface.TooltipUpdate();
-							showingTooltip = true;
+							flag = true;
 						}
-						if (!flag2)
+						if (!flag4)
 						{
 							if (component2.slotAgent != null)
 							{
 								component2.invInterface.ShowCursorText(component2.slotAgent.agentRealName);
-								showingCursorText = true;
+								flag2 = true;
 							}
 							else if (component2.slotObject != null)
 							{
 								component2.invInterface.ShowCursorText(component2.slotObject.objectRealRealName);
-								showingCursorText = true;
+								flag2 = true;
 							}
 						}
 					}
 				}
 			}
-			if (!showingTooltip && this.mainGUI.invInterface.tooltipCanvas.enabled)
+			if (!flag && this.mainGUI.invInterface.tooltipCanvas.enabled)
 			{
 				this.mainGUI.invInterface.HideTooltip();
 			}
-			if (!showingCursorText && this.mainGUI.invInterface.cursorTextCanvas.enabled)
+			if (!flag2 && this.mainGUI.invInterface.cursorTextCanvas.enabled)
 			{
 				this.mainGUI.invInterface.HideCursorText();
 			}

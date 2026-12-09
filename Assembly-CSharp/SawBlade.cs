@@ -111,7 +111,7 @@ public class SawBlade : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.movementDirection = string.Empty;
+		this.movementDirection = "";
 		this.agentsCanMove = false;
 		if (this.originalPosition != Vector3.zero)
 		{
@@ -211,63 +211,60 @@ public class SawBlade : ObjectReal
 		{
 			this.originalPosition = this.tr.position;
 		}
-		float myDir = 0f;
+		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							myDir = 90f;
-							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-						}
-					}
-					else
-					{
-						myDir = 270f;
+						num = 90f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					myDir = 180f;
+					num = 270f;
+					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 			}
 			else
 			{
-				myDir = 0f;
+				num = 180f;
 			}
 		}
+		else
+		{
+			num = 0f;
+		}
 		this.movementDirection = base.direction;
-		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		Vector2 pos = Vector2.zero;
+		Vector2 vector = Vector2.zero;
 		while (!this.foundWall && this.stepCount < 100)
 		{
 			this.stepCount++;
-			pos = Vector2.zero;
+			vector = Vector2.zero;
 			if (base.direction == "E")
 			{
-				pos = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
+				vector = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (base.direction == "W")
 			{
-				pos = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
+				vector = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (base.direction == "N")
 			{
-				pos = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
+				vector = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
 			else if (base.direction == "S")
 			{
-				pos = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
+				vector = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
-			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(pos);
+			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(vector);
 			if (this.myBlocker != null)
 			{
 				this.foundWall = true;
@@ -279,25 +276,25 @@ public class SawBlade : ObjectReal
 		}
 		if (base.direction == "E")
 		{
-			this.limit1 = pos.x;
+			this.limit1 = vector.x;
 			this.limit2 = this.originalPosition.x;
 			this.limit1 -= 0.64f;
 		}
 		else if (base.direction == "W")
 		{
-			this.limit2 = pos.x;
+			this.limit2 = vector.x;
 			this.limit1 = this.originalPosition.x;
 			this.limit2 += 0.64f;
 		}
 		else if (base.direction == "N")
 		{
-			this.limit1 = pos.y;
+			this.limit1 = vector.y;
 			this.limit2 = this.originalPosition.y;
 			this.limit1 -= 0.64f;
 		}
 		else if (base.direction == "S")
 		{
-			this.limit2 = pos.y;
+			this.limit2 = vector.y;
 			this.limit1 = this.originalPosition.y;
 			this.limit2 += 0.64f;
 		}
@@ -349,17 +346,17 @@ public class SawBlade : ObjectReal
 
 	private IEnumerator SetAnimationFrames()
 	{
-		while (base.direction == string.Empty)
+		while (base.direction == "")
 		{
 			yield return null;
 		}
-		string dir = string.Empty;
+		string text = "";
 		if (base.direction == "E" || base.direction == "W")
 		{
-			dir = "E";
+			text = "E";
 		}
-		this.animateSpriteID = this.spr.GetSpriteIdByName("SawBlade" + dir);
-		this.animateSpriteID2 = this.spr.GetSpriteIdByName("SawBlade" + dir + "2");
+		this.animateSpriteID = this.spr.GetSpriteIdByName("SawBlade" + text);
+		this.animateSpriteID2 = this.spr.GetSpriteIdByName("SawBlade" + text + "2");
 		yield break;
 	}
 
@@ -431,8 +428,7 @@ public class SawBlade : ObjectReal
 				GameObject gameObject = colliderList[i];
 				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
-					agent.SetTempDontMove(false);
+					gameObject.GetComponent<ObjectSprite>().agent.SetTempDontMove(false);
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
@@ -505,16 +501,10 @@ public class SawBlade : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "StartMoving" && !this.clientCanStartMoving)
 		{
-			if (myAction == "StartMoving")
-			{
-				if (!this.clientCanStartMoving)
-				{
-					this.clientCanStartMoving = true;
-					this.tr.position = this.originalPosition;
-				}
-			}
+			this.clientCanStartMoving = true;
+			this.tr.position = this.originalPosition;
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -645,11 +635,9 @@ public class SawBlade : ObjectReal
 		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
+			return;
 		}
-		else
-		{
-			this.MakeFunctional();
-		}
+		this.MakeFunctional();
 	}
 
 	public override void MakeFunctional()
@@ -690,12 +678,10 @@ public class SawBlade : ObjectReal
 		if (this.activeObject && !this.destroying && !base.destroyed)
 		{
 			this.objectSprite.rb.simulated = true;
+			return;
 		}
-		else
-		{
-			this.objectSprite.rb.simulated = false;
-			this.objectSprite.rb.Sleep();
-		}
+		this.objectSprite.rb.simulated = false;
+		this.objectSprite.rb.Sleep();
 	}
 
 	public override void ObjectUpdate()
@@ -718,53 +704,50 @@ public class SawBlade : ObjectReal
 				}
 				Vector3 position = this.tr.position;
 				string text = this.movementDirection;
-				if (text != null)
+				if (!(text == "N"))
 				{
-					if (!(text == "N"))
+					if (!(text == "S"))
 					{
-						if (!(text == "S"))
+						if (!(text == "E"))
 						{
-							if (!(text == "E"))
+							if (text == "W")
 							{
-								if (text == "W")
-								{
-									if (position.x < this.limit2)
-									{
-										this.MyCollision(null);
-									}
-									float num = position.x - Time.deltaTime * 3f;
-									this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
-								}
-							}
-							else
-							{
-								if (position.x > this.limit1)
+								if (position.x < this.limit2)
 								{
 									this.MyCollision(null);
 								}
-								float num = position.x + Time.deltaTime * 3f;
+								float num = position.x - Time.deltaTime * 3f;
 								this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 							}
 						}
 						else
 						{
-							if (position.y < this.limit2)
+							if (position.x > this.limit1)
 							{
 								this.MyCollision(null);
 							}
-							float num = position.y - Time.deltaTime * 3f;
-							this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
+							float num = position.x + Time.deltaTime * 3f;
+							this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 						}
 					}
 					else
 					{
-						if (position.y > this.limit1)
+						if (position.y < this.limit2)
 						{
 							this.MyCollision(null);
 						}
-						float num = position.y + Time.deltaTime * 3f;
+						float num = position.y - Time.deltaTime * 3f;
 						this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 					}
+				}
+				else
+				{
+					if (position.y > this.limit1)
+					{
+						this.MyCollision(null);
+					}
+					float num = position.y + Time.deltaTime * 3f;
+					this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 				}
 			}
 			this.sawBladeTrack.position = new Vector3(this.sawBladeTrackOriginalPos.x, this.sawBladeTrackOriginalPos.y, -2f + this.sawBladeTrackOriginalPos.y * 100f / 100000f);

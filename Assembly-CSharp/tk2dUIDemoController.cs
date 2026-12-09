@@ -66,16 +66,20 @@ public class tk2dUIDemoController : tk2dUIBaseDemoController
 
 	private IEnumerator MoveProgressBar()
 	{
-		while (this.currWindow == this.window2 && this.progressBar.Value < 1f)
+		while (this.currWindow == this.window2)
 		{
+			if (this.progressBar.Value >= 1f)
+			{
+				break;
+			}
 			this.progressBar.Value = this.timeSincePageStart / 2f;
 			yield return null;
 			this.timeSincePageStart += tk2dUITime.deltaTime;
 		}
 		while (this.currWindow == this.window2)
 		{
-			float smoothTime = 0.5f;
-			this.progressBar.Value = Mathf.SmoothDamp(this.progressBar.Value, this.slider.Value, ref this.progressBarChaseVelocity, smoothTime, float.PositiveInfinity, tk2dUITime.deltaTime);
+			float num = 0.5f;
+			this.progressBar.Value = Mathf.SmoothDamp(this.progressBar.Value, this.slider.Value, ref this.progressBarChaseVelocity, num, float.PositiveInfinity, tk2dUITime.deltaTime);
 			yield return 0;
 		}
 		yield break;

@@ -83,9 +83,9 @@ public class ProTip : MonoBehaviour
 		}
 		this.protipOnScreen = true;
 		this.SetupProtips();
-		if ((this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode && !this.gc.levelEditing && !this.gc.wasLevelEditing)
+		if ((this.gc.sessionDataBig.generatingFloorText == "" || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 		{
-			if (this.gc.sessionDataBig.gameLanguage != string.Empty && this.gc.sessionDataBig.gameLanguage != null && this.gc.sessionDataBig.generatingFloorText == string.Empty && this.gc.consoleVersion)
+			if (this.gc.sessionDataBig.gameLanguage != "" && this.gc.sessionDataBig.gameLanguage != null && this.gc.sessionDataBig.generatingFloorText == "" && this.gc.consoleVersion)
 			{
 				this.myText.text = this.gc.nameDB.GetName("Loading", "Interface");
 			}
@@ -98,7 +98,7 @@ public class ProTip : MonoBehaviour
 		{
 			base.gameObject.SetActive(true);
 			this.myText.text = this.gc.sessionDataBig.generatingFloorText;
-			if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null))
+			if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != "" && this.gc.sessionDataBig.proTipText != null))
 			{
 				this.loadTotal = 8f;
 				this.loadAmount = 1f;
@@ -124,8 +124,7 @@ public class ProTip : MonoBehaviour
 			for (int i = 1; i < 1000; i++)
 			{
 				string text = "Protip_Early_" + i;
-				string name = this.gc.nameDB.GetName(text, "Dialogue");
-				if (!name.Contains("E_") && (!this.gc.consoleVersion || !(text == "Protip_Early_4")))
+				if (!this.gc.nameDB.GetName(text, "Dialogue").Contains("E_") && (!this.gc.consoleVersion || !(text == "Protip_Early_4")))
 				{
 					this.proTips.Add(text);
 				}
@@ -136,8 +135,7 @@ public class ProTip : MonoBehaviour
 			for (int j = 1; j < 1000; j++)
 			{
 				string text2 = "Protip_" + j;
-				string name2 = this.gc.nameDB.GetName(text2, "Dialogue");
-				if (!name2.Contains("E_") && (!this.gc.consoleVersion || (!(text2 == "Protip_4") && !(text2 == "Protip_31"))))
+				if (!this.gc.nameDB.GetName(text2, "Dialogue").Contains("E_") && (!this.gc.consoleVersion || (!(text2 == "Protip_4") && !(text2 == "Protip_31"))))
 				{
 					this.proTips.Add(text2);
 				}
@@ -148,13 +146,13 @@ public class ProTip : MonoBehaviour
 	public void ClearProTip()
 	{
 		base.gameObject.SetActive(false);
-		this.gc.sessionDataBig.proTipText = string.Empty;
+		this.gc.sessionDataBig.proTipText = "";
 		this.protipEscText.gameObject.SetActive(false);
 		this.protipEscTextJ.gameObject.SetActive(false);
 		this.protipEscImage.gameObject.SetActive(false);
 		this.protipOnScreen = false;
-		this.gc.sessionDataBig.generatingFloorText = string.Empty;
-		this.gc.sessionDataBig.proTipText = string.Empty;
+		this.gc.sessionDataBig.generatingFloorText = "";
+		this.gc.sessionDataBig.proTipText = "";
 	}
 
 	public void SetProTipEscText()
@@ -162,11 +160,9 @@ public class ProTip : MonoBehaviour
 		if (this.gc.sessionDataBig.player1Controller == "Keyboard")
 		{
 			this.gc.sessionDataBig.proTipEscText = this.gc.nameDB.GetName("Esc", "Interface") + " - " + this.gc.nameDB.GetName("Menu", "Interface");
+			return;
 		}
-		else
-		{
-			this.gc.sessionDataBig.proTipEscText = this.gc.nameDB.GetName("Menu", "Interface");
-		}
+		this.gc.sessionDataBig.proTipEscText = this.gc.nameDB.GetName("Menu", "Interface");
 	}
 
 	public void SetupEscText()
@@ -175,16 +171,14 @@ public class ProTip : MonoBehaviour
 		{
 			this.protipEscText.text = this.gc.sessionDataBig.proTipEscText;
 			this.protipEscText.gameObject.SetActive(true);
+			return;
 		}
-		else
+		this.protipEscTextJ.text = this.gc.sessionDataBig.proTipEscText;
+		this.protipEscTextJ.gameObject.SetActive(true);
+		if (!this.gc.debugMode)
 		{
-			this.protipEscTextJ.text = this.gc.sessionDataBig.proTipEscText;
-			this.protipEscTextJ.gameObject.SetActive(true);
-			if (!this.gc.debugMode)
-			{
-				this.protipEscImage.sprite = this.gc.playerControl.buttonBack;
-				this.protipEscImage.gameObject.SetActive(true);
-			}
+			this.protipEscImage.sprite = this.gc.playerControl.buttonBack;
+			this.protipEscImage.gameObject.SetActive(true);
 		}
 	}
 
@@ -194,7 +188,7 @@ public class ProTip : MonoBehaviour
 		{
 			base.StopCoroutine(this.waitingForHostCoroutine);
 		}
-		if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null) || this.gc.levelEditing || this.gc.wasLevelEditing)
+		if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != "" && this.gc.sessionDataBig.proTipText != null) || this.gc.levelEditing || this.gc.wasLevelEditing)
 		{
 			this.loadAmount += 1f;
 			this.myText.text = this.gc.sessionDataBig.generatingFloorText;
@@ -205,7 +199,7 @@ public class ProTip : MonoBehaviour
 			}
 			if (this.gc.levelEditing || this.gc.wasLevelEditing)
 			{
-				this.myText.text = string.Empty;
+				this.myText.text = "";
 			}
 			if (this.loadTotal == 0f)
 			{
@@ -214,18 +208,18 @@ public class ProTip : MonoBehaviour
 			if ((int)(this.loadAmount / this.loadTotal * 100f) > 100 && !this.gc.loadLevel.waitingForCompletedRebuildChangedObjectsOverTime)
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
+				return;
 			}
-			else if (this.loadAmount <= 2f && (!this.gc.serverPlayer || this.startingClient) && this.gc.multiplayerMode)
+			if (this.loadAmount <= 2f && (!this.gc.serverPlayer || this.startingClient) && this.gc.multiplayerMode)
 			{
 				if (this.startingClient)
 				{
 					this.waitingForHostCoroutine = base.StartCoroutine(this.WaitingForHost(true));
 					this.startingClient = false;
+					return;
 				}
-				else
-				{
-					this.waitingForHostCoroutine = base.StartCoroutine(this.WaitingForHost(false));
-				}
+				this.waitingForHostCoroutine = base.StartCoroutine(this.WaitingForHost(false));
+				return;
 			}
 			else if (!this.noPercentage)
 			{
@@ -242,19 +236,18 @@ public class ProTip : MonoBehaviour
 				else
 				{
 					Text text4 = this.myText;
-					string text5 = text4.text;
 					text4.text = string.Concat(new object[]
 					{
-						text5,
+						text4.text,
 						"\n",
 						(int)(this.loadAmount / this.loadTotal * 100f),
 						"%"
 					});
 				}
-				if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
+				if (this.gc.sessionDataBig.proTipText != "" && this.gc.sessionDataBig.proTipText != null)
 				{
-					Text text6 = this.myText;
-					text6.text = text6.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+					Text text5 = this.myText;
+					text5.text = text5.text + "\n\n" + this.gc.sessionDataBig.proTipText;
 				}
 			}
 		}
@@ -267,7 +260,7 @@ public class ProTip : MonoBehaviour
 		{
 			if (isInitial)
 			{
-				this.myText.text = string.Empty;
+				this.myText.text = "";
 				Text text = this.myText;
 				text.text = text.text + "\n" + this.gc.nameDB.GetName("WaitingForHost", "Interface");
 			}
@@ -291,12 +284,13 @@ public class ProTip : MonoBehaviour
 			{
 				this.gc.sessionDataBig.generatingFloorText = this.gc.nameDB.GetName("Loading", "Interface");
 			}
-			else if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
+			else if (this.gc.sessionDataBig.proTipText != "" && this.gc.sessionDataBig.proTipText != null)
 			{
 				Text text5 = this.myText;
 				text5.text = text5.text + "\n\n" + this.gc.sessionDataBig.proTipText;
 			}
-			numDots++;
+			int num = numDots;
+			numDots = num + 1;
 			if (numDots == 4)
 			{
 				numDots = 1;
@@ -386,27 +380,27 @@ public class ProTip : MonoBehaviour
 					text = this.gc.nameDB.GetName("GeneratingHome", "Interface");
 					this.noPercentage = true;
 				}
-				text2 = string.Empty;
+				text2 = "";
 			}
 			else if (this.gc.sessionDataBig.nextLevelType == "Attract")
 			{
 				text = "Get Psyched!";
-				text2 = string.Empty;
+				text2 = "";
 			}
 			else if (this.gc.sessionDataBig.nextLevelType == "Tutorial")
 			{
 				text = this.gc.nameDB.GetName("Loading", "Interface");
-				text2 = string.Empty;
+				text2 = "";
 			}
 			else if (this.gc.loadLevel.quittingToMainMenu)
 			{
 				text = this.gc.nameDB.GetName("Loading", "Interface");
-				text2 = string.Empty;
+				text2 = "";
 			}
 			else if (!this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
 			{
-				text = string.Empty;
-				text2 = string.Empty;
+				text = "";
+				text2 = "";
 			}
 			else
 			{
@@ -486,7 +480,7 @@ public class ProTip : MonoBehaviour
 		}
 		catch
 		{
-			this.myText.text = string.Empty;
+			this.myText.text = "";
 			Debug.LogError("SetActualText Error");
 		}
 	}

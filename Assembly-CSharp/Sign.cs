@@ -57,7 +57,7 @@ public class Sign : ObjectReal
 	{
 		base.RevertAllVars();
 		this.signLocation = 0;
-		this.signTextOnline = string.Empty;
+		this.signTextOnline = "";
 	}
 
 	protected override void Awake()
@@ -93,7 +93,7 @@ public class Sign : ObjectReal
 			{
 				this.signLocation = 1;
 			}
-			if (this.isUserCreated && this.extraVarString != string.Empty)
+			if (this.isUserCreated && this.extraVarString != "")
 			{
 				this.signTextOnline = this.extraVarString;
 			}
@@ -107,13 +107,13 @@ public class Sign : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		string text = string.Empty;
+		string text = "";
 		bool flag = this.gc.challenges.Contains("QuickGame");
-		if (this.isUserCreated && this.extraVarString != string.Empty)
+		if (this.isUserCreated && this.extraVarString != "")
 		{
 			text = this.extraVarString;
 		}
-		else if (!this.gc.serverPlayer && this.signTextOnline != string.Empty)
+		else if (!this.gc.serverPlayer && this.signTextOnline != "")
 		{
 			text = this.signTextOnline;
 		}
@@ -212,7 +212,7 @@ public class Sign : ObjectReal
 				this.gc.nameDB.GetName("Sign_InvestMoney3", "Dialogue")
 			});
 		}
-		base.ShowBigImage(text, string.Empty, null);
+		base.ShowBigImage(text, "", null);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

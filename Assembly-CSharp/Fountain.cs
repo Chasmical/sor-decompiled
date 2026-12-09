@@ -66,11 +66,9 @@ public class Fountain : ObjectReal
 			this.interactingAgent.SayDialogue("CantTossAnotherCoin");
 			this.gc.audioHandler.Play(this, "CantDo");
 			base.StopInteraction();
+			return;
 		}
-		else
-		{
-			base.ShowObjectButtons();
-		}
+		base.ShowObjectButtons();
 	}
 
 	public override void DetermineButtons()
@@ -83,19 +81,16 @@ public class Fountain : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "TossCoin")
 		{
-			if (buttonText == "TossCoin")
+			if (base.moneySuccess(buttonPrice))
 			{
-				if (base.moneySuccess(buttonPrice))
-				{
-					Debug.Log("Tossed Coin");
-					this.tossedAgents.Add(this.interactingAgent);
-					this.objectInvDatabase.AddItem("Money", 1);
-				}
-				base.StopInteraction();
-				return;
+				Debug.Log("Tossed Coin");
+				this.tossedAgents.Add(this.interactingAgent);
+				this.objectInvDatabase.AddItem("Money", 1);
 			}
+			base.StopInteraction();
+			return;
 		}
 		base.StopInteraction();
 	}

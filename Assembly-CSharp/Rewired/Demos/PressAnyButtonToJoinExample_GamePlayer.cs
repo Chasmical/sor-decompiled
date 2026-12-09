@@ -25,7 +25,11 @@ namespace Rewired.Demos
 		{
 			get
 			{
-				return (!ReInput.isReady) ? null : ReInput.players.GetPlayer(this.playerId);
+				if (!ReInput.isReady)
+				{
+					return null;
+				}
+				return ReInput.players.GetPlayer(this.playerId);
 			}
 		}
 
@@ -63,8 +67,7 @@ namespace Rewired.Demos
 			}
 			if (this.fire)
 			{
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.bulletPrefab, base.transform.position + base.transform.right, base.transform.rotation);
-				gameObject.GetComponent<Rigidbody>().AddForce(base.transform.right * this.bulletSpeed, ForceMode.VelocityChange);
+				global::UnityEngine.Object.Instantiate<GameObject>(this.bulletPrefab, base.transform.position + base.transform.right, base.transform.rotation).GetComponent<Rigidbody>().AddForce(base.transform.right * this.bulletSpeed, ForceMode.VelocityChange);
 			}
 		}
 	}

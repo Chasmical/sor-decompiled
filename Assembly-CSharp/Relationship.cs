@@ -96,10 +96,10 @@ public class Relationship
 	{
 		this.agent = null;
 		this.thisAgent = null;
-		this.relType = string.Empty;
-		this.initialRelType = string.Empty;
-		this.relBeforeRage = string.Empty;
-		this.relBeforeRageOtherAgent = string.Empty;
+		this.relType = "";
+		this.initialRelType = "";
+		this.relBeforeRage = "";
+		this.relBeforeRageOtherAgent = "";
 		this.relTypeCode = relStatus.Neutral;
 		this.initialRelTypeCode = relStatus.Neutral;
 		this.relBeforeRageCode = relStatus.Neutral;
@@ -195,20 +195,14 @@ public class Relationship
 	{
 		if (LOStype == "360")
 		{
-			if (this.checkedLOS360)
-			{
-				return this.hasLOS360;
-			}
+			bool flag = this.checkedLOS360;
 			return this.hasLOS360;
 		}
-		else
+		if (this.checkedLOS)
 		{
-			if (this.checkedLOS)
-			{
-				return this.hasLOS;
-			}
-			return this.hasLOS360;
+			return this.hasLOS;
 		}
+		return this.hasLOS360;
 	}
 
 	public void SetRelType(string myRelType)
@@ -223,9 +217,174 @@ public class Relationship
 			this.relType = myRelType;
 		}
 		string text = this.relType;
-		switch (text)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+		if (num <= 1010043477U)
 		{
-		case "Neutral":
+			if (num != 349383493U)
+			{
+				if (num != 496911006U)
+				{
+					if (num != 1010043477U)
+					{
+						return;
+					}
+					if (!(text == "Annoyed"))
+					{
+						return;
+					}
+					this.relTypeCode = relStatus.Annoyed;
+					if (relStatus == relStatus.Aligned)
+					{
+						this.thisAgent.relationships.alignedList.Remove(this.agent);
+					}
+					if (relStatus == relStatus.Loyal)
+					{
+						this.thisAgent.relationships.loyalList.Remove(this.agent);
+					}
+					if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
+					{
+						this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
+					}
+					if (relStatus == relStatus.Hostile)
+					{
+						this.thisAgent.relationships.hateList.Remove(this.agent);
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "Friendly"))
+					{
+						return;
+					}
+					this.relTypeCode = relStatus.Friendly;
+					if (relStatus == relStatus.Aligned)
+					{
+						this.thisAgent.relationships.alignedList.Remove(this.agent);
+					}
+					if (relStatus == relStatus.Loyal)
+					{
+						this.thisAgent.relationships.loyalList.Remove(this.agent);
+					}
+					if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
+					{
+						this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
+					}
+					if (relStatus == relStatus.Hostile)
+					{
+						this.thisAgent.relationships.hateList.Remove(this.agent);
+						return;
+					}
+				}
+			}
+			else
+			{
+				if (!(text == "Submissive"))
+				{
+					return;
+				}
+				this.relTypeCode = relStatus.Submissive;
+				if (relStatus == relStatus.Aligned)
+				{
+					this.thisAgent.relationships.alignedList.Remove(this.agent);
+				}
+				if (relStatus == relStatus.Loyal)
+				{
+					this.thisAgent.relationships.loyalList.Remove(this.agent);
+				}
+				if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
+				{
+					this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
+				}
+				if (relStatus == relStatus.Hostile)
+				{
+					this.thisAgent.relationships.hateList.Remove(this.agent);
+				}
+			}
+		}
+		else if (num <= 2585414354U)
+		{
+			if (num != 1601273208U)
+			{
+				if (num != 2585414354U)
+				{
+					return;
+				}
+				if (!(text == "Loyal"))
+				{
+					return;
+				}
+				this.relTypeCode = relStatus.Loyal;
+				this.thisAgent.relationships.alignedList.Remove(this.agent);
+				if (!this.thisAgent.relationships.loyalList.Contains(this.agent))
+				{
+					this.thisAgent.relationships.loyalList.Add(this.agent);
+					this.thisAgent.relationships.alignedLoyalList.Add(this.agent);
+				}
+				if (relStatus == relStatus.Hostile)
+				{
+					this.thisAgent.relationships.hateList.Remove(this.agent);
+					return;
+				}
+			}
+			else
+			{
+				if (!(text == "Hateful"))
+				{
+					return;
+				}
+				this.relTypeCode = relStatus.Hostile;
+				if (relStatus == relStatus.Aligned)
+				{
+					this.thisAgent.relationships.alignedList.Remove(this.agent);
+				}
+				if (relStatus == relStatus.Loyal)
+				{
+					this.thisAgent.relationships.loyalList.Remove(this.agent);
+				}
+				if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
+				{
+					this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
+				}
+				if (!this.thisAgent.relationships.hateList.Contains(this.agent))
+				{
+					this.thisAgent.relationships.hateList.Add(this.agent);
+					return;
+				}
+			}
+		}
+		else if (num != 3912435576U)
+		{
+			if (num != 4158382975U)
+			{
+				return;
+			}
+			if (!(text == "Aligned"))
+			{
+				return;
+			}
+			this.relTypeCode = relStatus.Aligned;
+			if (!this.thisAgent.relationships.alignedList.Contains(this.agent))
+			{
+				this.thisAgent.relationships.alignedList.Add(this.agent);
+				this.thisAgent.relationships.alignedLoyalList.Add(this.agent);
+			}
+			if (relStatus == relStatus.Loyal)
+			{
+				this.thisAgent.relationships.loyalList.Remove(this.agent);
+			}
+			if (relStatus == relStatus.Hostile)
+			{
+				this.thisAgent.relationships.hateList.Remove(this.agent);
+				return;
+			}
+		}
+		else
+		{
+			if (!(text == "Neutral"))
+			{
+				return;
+			}
 			this.relTypeCode = relStatus.Neutral;
 			if (relStatus == relStatus.Aligned)
 			{
@@ -242,113 +401,8 @@ public class Relationship
 			if (relStatus == relStatus.Hostile)
 			{
 				this.thisAgent.relationships.hateList.Remove(this.agent);
+				return;
 			}
-			break;
-		case "Aligned":
-			this.relTypeCode = relStatus.Aligned;
-			if (!this.thisAgent.relationships.alignedList.Contains(this.agent))
-			{
-				this.thisAgent.relationships.alignedList.Add(this.agent);
-				this.thisAgent.relationships.alignedLoyalList.Add(this.agent);
-			}
-			if (relStatus == relStatus.Loyal)
-			{
-				this.thisAgent.relationships.loyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Hostile)
-			{
-				this.thisAgent.relationships.hateList.Remove(this.agent);
-			}
-			break;
-		case "Loyal":
-			this.relTypeCode = relStatus.Loyal;
-			this.thisAgent.relationships.alignedList.Remove(this.agent);
-			if (!this.thisAgent.relationships.loyalList.Contains(this.agent))
-			{
-				this.thisAgent.relationships.loyalList.Add(this.agent);
-				this.thisAgent.relationships.alignedLoyalList.Add(this.agent);
-			}
-			if (relStatus == relStatus.Hostile)
-			{
-				this.thisAgent.relationships.hateList.Remove(this.agent);
-			}
-			break;
-		case "Friendly":
-			this.relTypeCode = relStatus.Friendly;
-			if (relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal)
-			{
-				this.thisAgent.relationships.loyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Hostile)
-			{
-				this.thisAgent.relationships.hateList.Remove(this.agent);
-			}
-			break;
-		case "Annoyed":
-			this.relTypeCode = relStatus.Annoyed;
-			if (relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal)
-			{
-				this.thisAgent.relationships.loyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Hostile)
-			{
-				this.thisAgent.relationships.hateList.Remove(this.agent);
-			}
-			break;
-		case "Hateful":
-			this.relTypeCode = relStatus.Hostile;
-			if (relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal)
-			{
-				this.thisAgent.relationships.loyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
-			}
-			if (!this.thisAgent.relationships.hateList.Contains(this.agent))
-			{
-				this.thisAgent.relationships.hateList.Add(this.agent);
-			}
-			break;
-		case "Submissive":
-			this.relTypeCode = relStatus.Submissive;
-			if (relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal)
-			{
-				this.thisAgent.relationships.loyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Loyal || relStatus == relStatus.Aligned)
-			{
-				this.thisAgent.relationships.alignedLoyalList.Remove(this.agent);
-			}
-			if (relStatus == relStatus.Hostile)
-			{
-				this.thisAgent.relationships.hateList.Remove(this.agent);
-			}
-			break;
 		}
 	}
 
@@ -363,43 +417,103 @@ public class Relationship
 			this.initialRelType = myRelType;
 		}
 		string text = this.initialRelType;
-		switch (text)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+		if (num <= 1010043477U)
 		{
-		case "Neutral":
-			this.initialRelTypeCode = relStatus.Neutral;
-			break;
-		case "Aligned":
+			if (num != 349383493U)
+			{
+				if (num != 496911006U)
+				{
+					if (num != 1010043477U)
+					{
+						return;
+					}
+					if (!(text == "Annoyed"))
+					{
+						return;
+					}
+					this.initialRelTypeCode = relStatus.Annoyed;
+					return;
+				}
+				else
+				{
+					if (!(text == "Friendly"))
+					{
+						return;
+					}
+					this.initialRelTypeCode = relStatus.Friendly;
+					return;
+				}
+			}
+			else
+			{
+				if (!(text == "Submissive"))
+				{
+					return;
+				}
+				this.initialRelTypeCode = relStatus.Submissive;
+			}
+		}
+		else if (num <= 2585414354U)
+		{
+			if (num != 1601273208U)
+			{
+				if (num != 2585414354U)
+				{
+					return;
+				}
+				if (!(text == "Loyal"))
+				{
+					return;
+				}
+				this.initialRelTypeCode = relStatus.Loyal;
+				if (!this.thisAgent.relationships.loyalList.Contains(this.agent))
+				{
+					this.thisAgent.relationships.loyalList.Add(this.agent);
+					this.thisAgent.relationships.alignedLoyalList.Add(this.agent);
+					return;
+				}
+			}
+			else
+			{
+				if (!(text == "Hateful"))
+				{
+					return;
+				}
+				this.initialRelTypeCode = relStatus.Hostile;
+				if (!this.thisAgent.relationships.hateList.Contains(this.agent))
+				{
+					this.thisAgent.relationships.hateList.Add(this.agent);
+					return;
+				}
+			}
+		}
+		else if (num != 3912435576U)
+		{
+			if (num != 4158382975U)
+			{
+				return;
+			}
+			if (!(text == "Aligned"))
+			{
+				return;
+			}
 			this.initialRelTypeCode = relStatus.Aligned;
 			if (!this.thisAgent.relationships.alignedList.Contains(this.agent))
 			{
 				this.thisAgent.relationships.alignedList.Add(this.agent);
 				this.thisAgent.relationships.alignedLoyalList.Add(this.agent);
+				return;
 			}
-			break;
-		case "Loyal":
-			this.initialRelTypeCode = relStatus.Loyal;
-			if (!this.thisAgent.relationships.loyalList.Contains(this.agent))
+		}
+		else
+		{
+			if (!(text == "Neutral"))
 			{
-				this.thisAgent.relationships.loyalList.Add(this.agent);
-				this.thisAgent.relationships.alignedLoyalList.Add(this.agent);
+				return;
 			}
-			break;
-		case "Friendly":
-			this.initialRelTypeCode = relStatus.Friendly;
-			break;
-		case "Annoyed":
-			this.initialRelTypeCode = relStatus.Annoyed;
-			break;
-		case "Hateful":
-			this.initialRelTypeCode = relStatus.Hostile;
-			if (!this.thisAgent.relationships.hateList.Contains(this.agent))
-			{
-				this.thisAgent.relationships.hateList.Add(this.agent);
-			}
-			break;
-		case "Submissive":
-			this.initialRelTypeCode = relStatus.Submissive;
-			break;
+			this.initialRelTypeCode = relStatus.Neutral;
+			return;
 		}
 	}
 }

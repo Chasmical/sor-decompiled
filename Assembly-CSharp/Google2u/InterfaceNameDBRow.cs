@@ -91,51 +91,85 @@ namespace Google2u
 		public string GetStringData(string colID)
 		{
 			string text = string.Empty;
-			switch (colID)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(colID);
+			if (num <= 1553631954U)
 			{
-			case "_English":
-				text = this._English.ToString();
-				break;
-			case "_Translation":
-				text = this._Translation.ToString();
-				break;
-			case "_Spanish":
+				if (num <= 1185672177U)
+				{
+					if (num != 651586358U)
+					{
+						if (num == 1185672177U)
+						{
+							if (colID == "_Translation")
+							{
+								text = this._Translation.ToString();
+							}
+						}
+					}
+					else if (colID == "_English")
+					{
+						text = this._English.ToString();
+					}
+				}
+				else if (num != 1221185703U)
+				{
+					if (num == 1553631954U)
+					{
+						if (colID == "_Korean")
+						{
+							text = this._Korean.ToString();
+						}
+					}
+				}
+				else if (colID == "_Russian")
+				{
+					text = this._Russian.ToString();
+				}
+			}
+			else if (num <= 2364358369U)
+			{
+				if (num != 1860843988U)
+				{
+					if (num == 2364358369U)
+					{
+						if (colID == "_Chinese")
+						{
+							text = this._Chinese.ToString();
+						}
+					}
+				}
+				else if (colID == "_Brazilian")
+				{
+					text = this._Brazilian.ToString();
+				}
+			}
+			else if (num != 3171159862U)
+			{
+				if (num != 3224045244U)
+				{
+					if (num == 3327163542U)
+					{
+						if (colID == "_French")
+						{
+							text = this._French.ToString();
+						}
+					}
+				}
+				else if (colID == "_German")
+				{
+					text = this._German.ToString();
+				}
+			}
+			else if (colID == "_Spanish")
+			{
 				text = this._Spanish.ToString();
-				break;
-			case "_Chinese":
-				text = this._Chinese.ToString();
-				break;
-			case "_German":
-				text = this._German.ToString();
-				break;
-			case "_Brazilian":
-				text = this._Brazilian.ToString();
-				break;
-			case "_French":
-				text = this._French.ToString();
-				break;
-			case "_Russian":
-				text = this._Russian.ToString();
-				break;
-			case "_Korean":
-				text = this._Korean.ToString();
-				break;
 			}
 			return text;
 		}
 
 		public override string ToString()
 		{
-			string text = string.Empty;
-			text = text + "{_English : " + this._English.ToString() + "} ";
-			text = text + "{_Translation : " + this._Translation.ToString() + "} ";
-			text = text + "{_Spanish : " + this._Spanish.ToString() + "} ";
-			text = text + "{_Chinese : " + this._Chinese.ToString() + "} ";
-			text = text + "{_German : " + this._German.ToString() + "} ";
-			text = text + "{_Brazilian : " + this._Brazilian.ToString() + "} ";
-			text = text + "{_French : " + this._French.ToString() + "} ";
-			text = text + "{_Russian : " + this._Russian.ToString() + "} ";
-			return text + "{_Korean : " + this._Korean.ToString() + "} ";
+			return string.Empty + "{_English : " + this._English.ToString() + "} " + "{_Translation : " + this._Translation.ToString() + "} " + "{_Spanish : " + this._Spanish.ToString() + "} " + "{_Chinese : " + this._Chinese.ToString() + "} " + "{_German : " + this._German.ToString() + "} " + "{_Brazilian : " + this._Brazilian.ToString() + "} " + "{_French : " + this._French.ToString() + "} " + "{_Russian : " + this._Russian.ToString() + "} " + "{_Korean : " + this._Korean.ToString() + "} ";
 		}
 	}
 }

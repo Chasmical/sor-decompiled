@@ -84,11 +84,9 @@ public class BridgeObject : ObjectReal
 				this.mySprite.SetSprite("B_Bridge");
 			}
 			this.hasDir = true;
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(this.StartInASec());
-		}
+		base.StartCoroutine(this.StartInASec());
 	}
 
 	private IEnumerator StartInASec()

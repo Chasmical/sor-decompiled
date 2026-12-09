@@ -98,7 +98,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				source.wrapMode = TextureWrapMode.Clamp;
 			}
-			Graphics.Blit((!flag) ? source : renderTexture, destination, this.m_ChromAberrationMaterial, (this.mode != VignetteAndChromaticAberration.AberrationMode.Advanced) ? 1 : 2);
+			Graphics.Blit(flag ? renderTexture : source, destination, this.m_ChromAberrationMaterial, (this.mode == VignetteAndChromaticAberration.AberrationMode.Advanced) ? 2 : 1);
 			RenderTexture.ReleaseTemporary(renderTexture);
 			RenderTexture.ReleaseTemporary(renderTexture2);
 		}

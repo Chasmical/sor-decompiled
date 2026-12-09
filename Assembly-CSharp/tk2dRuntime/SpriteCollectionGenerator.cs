@@ -25,8 +25,7 @@ namespace tk2dRuntime
 
 		public static tk2dSpriteCollectionData CreateFromTexture(GameObject parentObject, Texture texture, tk2dSpriteCollectionSize size, Vector2 textureDimensions, string[] names, Rect[] regions, Rect[] trimRects, Vector2[] anchors, bool[] rotated)
 		{
-			GameObject gameObject = ((!(parentObject != null)) ? new GameObject("SpriteCollection") : parentObject);
-			tk2dSpriteCollectionData tk2dSpriteCollectionData = gameObject.AddComponent<tk2dSpriteCollectionData>();
+			tk2dSpriteCollectionData tk2dSpriteCollectionData = ((parentObject != null) ? parentObject : new GameObject("SpriteCollection")).AddComponent<tk2dSpriteCollectionData>();
 			tk2dSpriteCollectionData.Transient = true;
 			tk2dSpriteCollectionData.version = 3;
 			tk2dSpriteCollectionData.invOrthoSize = 1f / size.OrthoSize;
@@ -58,9 +57,10 @@ namespace tk2dRuntime
 				}
 				tk2dSpriteCollectionData.spriteDefinitions[i] = SpriteCollectionGenerator.CreateDefinitionForRegionInTexture(names[i], textureDimensions, num, regions[i], rect, anchors[i], flag);
 			}
-			foreach (tk2dSpriteDefinition tk2dSpriteDefinition in tk2dSpriteCollectionData.spriteDefinitions)
+			tk2dSpriteDefinition[] spriteDefinitions = tk2dSpriteCollectionData.spriteDefinitions;
+			for (int j = 0; j < spriteDefinitions.Length; j++)
 			{
-				tk2dSpriteDefinition.material = tk2dSpriteCollectionData.material;
+				spriteDefinitions[j].material = tk2dSpriteCollectionData.material;
 			}
 			return tk2dSpriteCollectionData;
 		}
@@ -72,7 +72,7 @@ namespace tk2dRuntime
 			float x = textureDimensions.x;
 			float y = textureDimensions.y;
 			tk2dSpriteDefinition tk2dSpriteDefinition = new tk2dSpriteDefinition();
-			tk2dSpriteDefinition.flipped = ((!rotated) ? tk2dSpriteDefinition.FlipMode.None : tk2dSpriteDefinition.FlipMode.TPackerCW);
+			tk2dSpriteDefinition.flipped = (rotated ? tk2dSpriteDefinition.FlipMode.TPackerCW : tk2dSpriteDefinition.FlipMode.None);
 			tk2dSpriteDefinition.extractRegion = false;
 			tk2dSpriteDefinition.name = name;
 			tk2dSpriteDefinition.colliderType = tk2dSpriteDefinition.ColliderType.Unset;
@@ -153,7 +153,7 @@ namespace tk2dRuntime
 			TextReader textReader = new StringReader(texturePackerFileContents);
 			bool flag = false;
 			bool flag2 = false;
-			string text = string.Empty;
+			string text = "";
 			Rect rect = default(Rect);
 			Rect rect2 = default(Rect);
 			Vector2 zero = Vector2.zero;
@@ -174,9 +174,21 @@ namespace tk2dRuntime
 								break;
 							case 'o':
 							{
-								string[] array = text2.Split(new char[0]);
+								string[] array = text2.Split(Array.Empty<char>());
 								rect2.Set((float)int.Parse(array[1]), (float)int.Parse(array[2]), (float)int.Parse(array[3]), (float)int.Parse(array[4]));
 								flag2 = true;
+								break;
+							}
+							case 'p':
+							case 'q':
+								break;
+							case 'r':
+								flag = int.Parse(text2.Substring(2)) == 1;
+								break;
+							case 's':
+							{
+								string[] array2 = text2.Split(Array.Empty<char>());
+								rect.Set((float)int.Parse(array2[1]), (float)int.Parse(array2[2]), (float)int.Parse(array2[3]), (float)int.Parse(array2[4]));
 								break;
 							}
 							default:
@@ -199,43 +211,37 @@ namespace tk2dRuntime
 									list3.Add(rect2);
 									zero2.Set((float)((int)(rect2.width / 2f)), (float)((int)(rect2.height / 2f)));
 									list4.Add(zero2);
-									text = string.Empty;
+									text = "";
 									flag2 = false;
 									flag = false;
 								}
 								break;
-							case 'r':
-								flag = int.Parse(text2.Substring(2)) == 1;
-								break;
-							case 's':
-							{
-								string[] array2 = text2.Split(new char[0]);
-								rect.Set((float)int.Parse(array2[1]), (float)int.Parse(array2[2]), (float)int.Parse(array2[3]), (float)int.Parse(array2[4]));
-								break;
-							}
 							}
 						}
 					}
-					else if (c != 'h')
+					else if (c <= 'i')
 					{
-						if (c != 'i')
+						if (c != 'h')
 						{
-							if (c != 'w')
+							if (c != 'i')
 							{
-								if (c == '~')
-								{
-									num++;
-								}
 							}
-							else
-							{
-								zero.x = (float)int.Parse(text2.Substring(2));
-							}
+						}
+						else
+						{
+							zero.y = (float)int.Parse(text2.Substring(2));
+						}
+					}
+					else if (c != 'w')
+					{
+						if (c == '~')
+						{
+							num++;
 						}
 					}
 					else
 					{
-						zero.y = (float)int.Parse(text2.Substring(2));
+						zero.x = (float)int.Parse(text2.Substring(2));
 					}
 				}
 			}

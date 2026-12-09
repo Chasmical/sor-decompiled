@@ -16,11 +16,12 @@ namespace tk2dRuntime.TileMap
 			Vector3 tileSize = tileMap.data.tileSize;
 			int num = tileMap.SpriteCollectionInst.spriteDefinitions.Length;
 			global::UnityEngine.Object[] tilePrefabs = tileMap.data.tilePrefabs;
+			global::UnityEngine.Object[] array = tilePrefabs;
 			tk2dSpriteDefinition firstValidDefinition = tileMap.SpriteCollectionInst.FirstValidDefinition;
-			bool flag = firstValidDefinition != null && firstValidDefinition.normals != null && firstValidDefinition.normals.Length > 0;
+			bool flag = firstValidDefinition != null && firstValidDefinition.normals != null && firstValidDefinition.normals.Length != 0;
 			bool generateUv = tileMap.data.generateUv2;
 			tk2dTileMapData.ColorMode colorMode = tileMap.data.colorMode;
-			Color32 color = ((!useColor || tileMap.ColorChannel == null) ? Color.white : tileMap.ColorChannel.clearColor);
+			Color32 color = ((useColor && tileMap.ColorChannel != null) ? tileMap.ColorChannel.clearColor : Color.white);
 			if (colorChunk == null || colorChunk.colors.Length == 0)
 			{
 				useColor = false;
@@ -35,10 +36,10 @@ namespace tk2dRuntime.TileMap
 			float num8 = 0f;
 			float num9 = 0f;
 			tileMap.data.GetTileOffset(out num8, out num9);
-			List<int>[] array = new List<int>[tileMap.SpriteCollectionInst.materials.Length];
-			for (int i = 0; i < array.Length; i++)
+			List<int>[] array2 = new List<int>[tileMap.SpriteCollectionInst.materials.Length];
+			for (int i = 0; i < array2.Length; i++)
 			{
-				array[i] = new List<int>();
+				array2[i] = new List<int>();
 			}
 			int num10 = tileMap.partitionSizeX + 1;
 			for (int num11 = num5; num11 != num6; num11 += num7)
@@ -52,71 +53,67 @@ namespace tk2dRuntime.TileMap
 					bool flag3 = BuilderUtil.IsRawTileFlagSet(num14, tk2dTileFlags.FlipY);
 					bool flag4 = BuilderUtil.IsRawTileFlagSet(num14, tk2dTileFlags.Rot90);
 					Vector3 vector = new Vector3(tileSize.x * ((float)num13 + num12), tileSize.y * (float)num11, 0f);
-					if (tileFromRawTile >= 0 && tileFromRawTile < num)
+					if (tileFromRawTile >= 0 && tileFromRawTile < num && (!skipPrefabs || !array[tileFromRawTile]))
 					{
-						if (!skipPrefabs || !tilePrefabs[tileFromRawTile])
+						tk2dSpriteDefinition tk2dSpriteDefinition = tileMap.SpriteCollectionInst.spriteDefinitions[tileFromRawTile];
+						int count = list.Count;
+						for (int j = 0; j < tk2dSpriteDefinition.positions.Length; j++)
 						{
-							tk2dSpriteDefinition tk2dSpriteDefinition = tileMap.SpriteCollectionInst.spriteDefinitions[tileFromRawTile];
-							int count = list.Count;
-							for (int j = 0; j < tk2dSpriteDefinition.positions.Length; j++)
+							Vector3 vector2 = BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, tk2dSpriteDefinition.positions[j], flag2, flag3, flag4);
+							if (useColor && colorChunk != null)
 							{
-								Vector3 vector2 = BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, tk2dSpriteDefinition.positions[j], flag2, flag3, flag4);
-								if (useColor && colorChunk != null)
+								Color color2 = colorChunk.colors[num11 * num10 + num13];
+								Color color3 = colorChunk.colors[num11 * num10 + num13 + 1];
+								Color color4 = colorChunk.colors[(num11 + 1) * num10 + num13];
+								Color color5 = colorChunk.colors[(num11 + 1) * num10 + (num13 + 1)];
+								if (colorMode != tk2dTileMapData.ColorMode.Interpolate)
 								{
-									Color color2 = colorChunk.colors[num11 * num10 + num13];
-									Color color3 = colorChunk.colors[num11 * num10 + num13 + 1];
-									Color color4 = colorChunk.colors[(num11 + 1) * num10 + num13];
-									Color color5 = colorChunk.colors[(num11 + 1) * num10 + (num13 + 1)];
-									if (colorMode != tk2dTileMapData.ColorMode.Interpolate)
+									if (colorMode == tk2dTileMapData.ColorMode.Solid)
 									{
-										if (colorMode == tk2dTileMapData.ColorMode.Solid)
-										{
-											list2.Add(color2);
-										}
-									}
-									else
-									{
-										Vector3 vector3 = vector2 - tk2dSpriteDefinition.untrimmedBoundsData[0];
-										Vector3 vector4 = vector3 + tileMap.data.tileSize * 0.5f;
-										float num15 = Mathf.Clamp01(vector4.x / tileMap.data.tileSize.x);
-										float num16 = Mathf.Clamp01(vector4.y / tileMap.data.tileSize.y);
-										Color color6 = Color.Lerp(Color.Lerp(color2, color3, num15), Color.Lerp(color4, color5, num15), num16);
-										list2.Add(color6);
+										list2.Add(color2);
 									}
 								}
 								else
 								{
-									list2.Add(color);
+									Vector3 vector3 = vector2 - tk2dSpriteDefinition.untrimmedBoundsData[0] + tileMap.data.tileSize * 0.5f;
+									float num15 = Mathf.Clamp01(vector3.x / tileMap.data.tileSize.x);
+									float num16 = Mathf.Clamp01(vector3.y / tileMap.data.tileSize.y);
+									Color color6 = Color.Lerp(Color.Lerp(color2, color3, num15), Color.Lerp(color4, color5, num15), num16);
+									list2.Add(color6);
 								}
-								if (generateUv)
+							}
+							else
+							{
+								list2.Add(color);
+							}
+							if (generateUv)
+							{
+								if (tk2dSpriteDefinition.normalizedUvs.Length == 0)
 								{
-									if (tk2dSpriteDefinition.normalizedUvs.Length == 0)
-									{
-										list4.Add(Vector2.zero);
-									}
-									else
-									{
-										list4.Add(tk2dSpriteDefinition.normalizedUvs[j]);
-									}
+									list4.Add(Vector2.zero);
 								}
-								list.Add(vector + vector2);
-								list3.Add(tk2dSpriteDefinition.uvs[j]);
+								else
+								{
+									list4.Add(tk2dSpriteDefinition.normalizedUvs[j]);
+								}
 							}
-							bool flag5 = false;
-							if (flag2)
-							{
-								flag5 = !flag5;
-							}
-							if (flag3)
-							{
-								flag5 = !flag5;
-							}
-							List<int> list5 = array[tk2dSpriteDefinition.materialId];
-							for (int k = 0; k < tk2dSpriteDefinition.indices.Length; k++)
-							{
-								int num17 = ((!flag5) ? k : (tk2dSpriteDefinition.indices.Length - 1 - k));
-								list5.Add(count + tk2dSpriteDefinition.indices[num17]);
-							}
+							list.Add(vector + vector2);
+							list3.Add(tk2dSpriteDefinition.uvs[j]);
+						}
+						bool flag5 = false;
+						if (flag2)
+						{
+							flag5 = !flag5;
+						}
+						if (flag3)
+						{
+							flag5 = !flag5;
+						}
+						List<int> list5 = array2[tk2dSpriteDefinition.materialId];
+						for (int k = 0; k < tk2dSpriteDefinition.indices.Length; k++)
+						{
+							int num17 = (flag5 ? (tk2dSpriteDefinition.indices.Length - 1 - k) : k);
+							list5.Add(count + tk2dSpriteDefinition.indices[num17]);
 						}
 					}
 				}
@@ -136,9 +133,10 @@ namespace tk2dRuntime.TileMap
 			List<Material> list6 = new List<Material>();
 			int num18 = 0;
 			int num19 = 0;
-			foreach (List<int> list7 in array)
+			List<int>[] array3 = array2;
+			for (int l = 0; l < array3.Length; l++)
 			{
-				if (list7.Count > 0)
+				if (array3[l].Count > 0)
 				{
 					list6.Add(tileMap.SpriteCollectionInst.materialInsts[num18]);
 					num19++;
@@ -150,11 +148,11 @@ namespace tk2dRuntime.TileMap
 				chunk.mesh.subMeshCount = num19;
 				chunk.gameObject.GetComponent<Renderer>().materials = list6.ToArray();
 				int num20 = 0;
-				foreach (List<int> list8 in array)
+				foreach (List<int> list7 in array2)
 				{
-					if (list8.Count > 0)
+					if (list7.Count > 0)
 					{
-						chunk.mesh.SetTriangles(list8.ToArray(), num20);
+						chunk.mesh.SetTriangles(list7.ToArray(), num20);
 						num20++;
 					}
 				}
@@ -164,8 +162,7 @@ namespace tk2dRuntime.TileMap
 			{
 				chunk.mesh.RecalculateNormals();
 			}
-			MeshFilter component = chunk.gameObject.GetComponent<MeshFilter>();
-			component.sharedMesh = chunk.mesh;
+			chunk.gameObject.GetComponent<MeshFilter>().sharedMesh = chunk.mesh;
 		}
 
 		public static void Build(tk2dTileMap tileMap, bool editMode, bool forceBuild)

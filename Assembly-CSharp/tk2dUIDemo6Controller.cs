@@ -124,8 +124,12 @@ public class tk2dUIDemo6Controller : tk2dUIBaseDemoController
 			}
 		}
 		int num4 = Mathf.Min(num2 + this.maxVisibleItems, this.allItems.Count);
-		while (this.firstCachedItem >= 0 && this.firstCachedItem < num2)
+		while (this.firstCachedItem >= 0)
 		{
+			if (this.firstCachedItem >= num2)
+			{
+				break;
+			}
 			this.firstCachedItem++;
 			base.DoSetActive(this.cachedContentItems[0], false);
 			this.unusedContentItems.Add(this.cachedContentItems[0]);
@@ -157,26 +161,24 @@ public class tk2dUIDemo6Controller : tk2dUIBaseDemoController
 				this.CustomizeListObject(transform, j);
 				base.DoSetActive(transform, true);
 			}
+			return;
 		}
-		else
+		while (this.firstCachedItem > num2)
 		{
-			while (this.firstCachedItem > num2)
-			{
-				this.firstCachedItem--;
-				Transform transform2 = this.unusedContentItems[0];
-				this.unusedContentItems.RemoveAt(0);
-				this.cachedContentItems.Insert(0, transform2);
-				this.CustomizeListObject(transform2, this.firstCachedItem);
-				base.DoSetActive(transform2, true);
-			}
-			while (this.firstCachedItem + this.cachedContentItems.Count < num4)
-			{
-				Transform transform3 = this.unusedContentItems[0];
-				this.unusedContentItems.RemoveAt(0);
-				this.CustomizeListObject(transform3, this.firstCachedItem + this.cachedContentItems.Count);
-				this.cachedContentItems.Add(transform3);
-				base.DoSetActive(transform3, true);
-			}
+			this.firstCachedItem--;
+			Transform transform2 = this.unusedContentItems[0];
+			this.unusedContentItems.RemoveAt(0);
+			this.cachedContentItems.Insert(0, transform2);
+			this.CustomizeListObject(transform2, this.firstCachedItem);
+			base.DoSetActive(transform2, true);
+		}
+		while (this.firstCachedItem + this.cachedContentItems.Count < num4)
+		{
+			Transform transform3 = this.unusedContentItems[0];
+			this.unusedContentItems.RemoveAt(0);
+			this.CustomizeListObject(transform3, this.firstCachedItem + this.cachedContentItems.Count);
+			this.cachedContentItems.Add(transform3);
+			base.DoSetActive(transform3, true);
 		}
 	}
 
@@ -194,7 +196,7 @@ public class tk2dUIDemo6Controller : tk2dUIBaseDemoController
 
 	private class ItemDef
 	{
-		public string name = string.Empty;
+		public string name = "";
 
 		public int score = 10;
 

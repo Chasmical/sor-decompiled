@@ -275,6 +275,8 @@ public class ObjectMultAgent : ObjectMult
 
 	private static int kCmdCmdTellServerMyIdentity = -332533900;
 
+	private static int kRpcRpcSetSteamID;
+
 	private static int kTargetRpcTargetVerify;
 
 	private static int kTargetRpcTargetGetOut;
@@ -314,9 +316,9 @@ public class ObjectMultAgent : ObjectMult
 			" - ",
 			this.agent.playerUniqueID,
 			" - ",
-			base.isServer,
+			base.isServer.ToString(),
 			" - ",
-			this.agent.localPlayer,
+			this.agent.localPlayer.ToString(),
 			" - ",
 			this.agent.playerColor
 		}));
@@ -327,11 +329,9 @@ public class ObjectMultAgent : ObjectMult
 				this.gc.saveGame.LoadClient3();
 			}
 			this.agent.skillBar.RealStartB();
+			return;
 		}
-		else
-		{
-			this.gc.loadedClientData = true;
-		}
+		this.gc.loadedClientData = true;
 	}
 
 	[Client]
@@ -347,21 +347,21 @@ public class ObjectMultAgent : ObjectMult
 		this.agent.playerUniqueIDLocal = this.agent.playerUniqueID;
 		this.agent.playerUniqueNum = int.Parse(this.agent.objectNetID.ToString());
 		Debug.Log("Client: CmdTellServerMyIdentity");
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam || this.gc.usingGDK)
 		{
 			try
 			{
 				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, this.gc.steamGog.GetID());
+				goto IL_0130;
 			}
 			catch
 			{
 				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL);
+				goto IL_0130;
 			}
 		}
-		else
-		{
-			this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL);
-		}
+		this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL);
+		IL_0130:
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryVerifyCheck(this.agent));
@@ -373,16 +373,14 @@ public class ObjectMultAgent : ObjectMult
 		if (!base.isLocalPlayer)
 		{
 			base.name = this.agent.playerUniqueID;
+			return;
 		}
-		else
-		{
-			base.name = "Playerr";
-		}
+		base.name = "Playerr";
 	}
 
 	private string MakeUniqueIdentity()
 	{
-		if (this.gc.sessionDataBig.multPlayerName != string.Empty && this.gc.sessionDataBig.multPlayerName != null)
+		if (this.gc.sessionDataBig.multPlayerName != "" && this.gc.sessionDataBig.multPlayerName != null)
 		{
 			return this.gc.sessionDataBig.multPlayerName;
 		}
@@ -392,7 +390,7 @@ public class ObjectMultAgent : ObjectMult
 	[Command]
 	public void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
 	{
-		Debug.Log("CmdTellServerMyIdentity " + this.agent);
+		Debug.Log(string.Concat(new object[] { "CmdTellServerMyIdentity ", this.agent, " - ", myName, " - ", myNum, " - ", other }));
 		this.agent.playerUniqueID = myName;
 		this.agent.playerUniqueIDLocal = myName;
 		this.agent.playerUniqueNum = myNum;
@@ -400,7 +398,7 @@ public class ObjectMultAgent : ObjectMult
 		bool flag = true;
 		if (this.agent != this.gc.playerAgent)
 		{
-			if (this.gc.networkManagerB.savedMatchPassword != string.Empty && this.gc.networkManagerB.savedMatchPassword != null && this.gc.networkManagerB.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
+			if (this.gc.networkManagerB.savedMatchPassword != "" && this.gc.networkManagerB.savedMatchPassword != null && this.gc.networkManagerB.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
@@ -452,6 +450,23 @@ public class ObjectMultAgent : ObjectMult
 					break;
 				}
 			}
+		}
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			if (this.gc.playerAgentList[j].steamID != 0UL)
+			{
+				this.gc.playerAgentList[j].objectMultAgent.CallRpcSetSteamID(this.gc.playerAgentList[j].steamID);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetSteamID(ulong other)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			Debug.Log(string.Concat(new object[] { "Set Multiplayer ID: ", this, " - ", other }));
+			this.agent.steamID = other;
 		}
 	}
 
@@ -629,12 +644,6 @@ public class ObjectMultAgent : ObjectMult
 				this.currentItemIDs = list6;
 				base.StartCoroutine("RebuildChangedObjectsOverTime");
 			}
-			try
-			{
-			}
-			catch
-			{
-			}
 			this.visUpdateTime = Time.time * 1000f;
 		}
 	}
@@ -772,76 +781,292 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertColorToInt(string myColor)
 	{
-		switch (myColor)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+		if (num <= 2344092557U)
 		{
-
-			return 0;
-		case "PinkSkin":
-			return 1;
-		case "PaleSkin":
-			return 2;
-		case "SuperPaleSkin":
-			return 3;
-		case "MixedSkin":
-			return 4;
-		case "GoldSkin":
-			return 5;
-		case "LightBlackSkin":
-			return 6;
-		case "BlackSkin":
-			return 7;
-		case "GorillaSkin":
-			return 8;
-		case "RobotSkin":
-			return 9;
-		case "CopBotSkin":
-			return 10;
-		case "ButlerBotSkin":
-			return 11;
-		case "AlienSkin":
-			return 12;
-		case "WerewolfSkin":
-			return 13;
-		case "ZombieSkin1":
-			return 14;
-		case "ZombieSkin2":
-			return 15;
-		case "ZombieSkin3":
-			return 16;
-		case "ZombieSkin4":
-			return 17;
-		case "White":
-			return 18;
-		case "Black":
-			return 19;
-		case "Grey":
-			return 20;
-		case "Brown":
-			return 21;
-		case "Blonde":
-			return 22;
-		case "Orange":
-			return 23;
-		case "Red":
-			return 24;
-		case "Green":
-			return 25;
-		case "Blue":
-			return 26;
-		case "Purple":
-			return 27;
-		case "Pink":
-			return 28;
-		case "Yellow":
-			return 29;
-		case "WhiteSkin":
+			if (num <= 1859367309U)
+			{
+				if (num <= 851310790U)
+				{
+					if (num <= 655783576U)
+					{
+						if (num != 45660623U)
+						{
+							if (num == 655783576U)
+							{
+								if (myColor == "GorillaSkin")
+								{
+									return 8;
+								}
+							}
+						}
+						else if (myColor == "Brown")
+						{
+							return 21;
+						}
+					}
+					else if (num != 721696580U)
+					{
+						if (num == 851310790U)
+						{
+							if (myColor == "Grey")
+							{
+								return 20;
+							}
+						}
+					}
+					else if (myColor == "Black")
+					{
+						return 19;
+					}
+				}
+				else if (num <= 1769400016U)
+				{
+					if (num != 1055669224U)
+					{
+						if (num == 1769400016U)
+						{
+							if (myColor == "PinkSkin")
+							{
+								return 1;
+							}
+						}
+					}
+					else if (myColor == "PaleSkin")
+					{
+						return 2;
+					}
+				}
+				else if (num != 1827351814U)
+				{
+					if (num == 1859367309U)
+					{
+						if (myColor == "ButlerBotSkin")
+						{
+							return 11;
+						}
+					}
+				}
+				else if (myColor == "White")
+				{
+					return 18;
+				}
+			}
+			else if (num <= 2091880013U)
+			{
+				if (num <= 1920678155U)
+				{
+					if (num != 1897638649U)
+					{
+						if (num == 1920678155U)
+						{
+							if (myColor == "Orange")
+							{
+								return 23;
+							}
+						}
+					}
+					else if (myColor == "Blonde")
+					{
+						return 22;
+					}
+				}
+				else if (num != 2086290502U)
+				{
+					if (num == 2091880013U)
+					{
+						if (myColor == "WerewolfSkin")
+						{
+							return 13;
+						}
+					}
+				}
+				else if (myColor == "ZombieSkin4")
+				{
+					return 17;
+				}
+			}
+			else if (num <= 2136623359U)
+			{
+				if (num != 2119845740U)
+				{
+					if (num == 2136623359U)
+					{
+						if (myColor == "ZombieSkin3")
+						{
+							return 16;
+						}
+					}
+				}
+				else if (myColor == "ZombieSkin2")
+				{
+					return 15;
+				}
+			}
+			else if (num != 2166136261U)
+			{
+				if (num != 2170178597U)
+				{
+					if (num == 2344092557U)
+					{
+						if (myColor == "Pink")
+						{
+							return 28;
+						}
+					}
+				}
+				else if (myColor == "ZombieSkin1")
+				{
+					return 14;
+				}
+			}
+			else if (myColor != null)
+			{
+				if (myColor.Length == 0)
+				{
+					return 0;
+				}
+			}
+		}
+		else if (num <= 3080402321U)
+		{
+			if (num <= 3041473597U)
+			{
+				if (num <= 2840840028U)
+				{
+					if (num != 2743015548U)
+					{
+						if (num == 2840840028U)
+						{
+							if (myColor == "Green")
+							{
+								return 25;
+							}
+						}
+					}
+					else if (myColor == "Red")
+					{
+						return 24;
+					}
+				}
+				else if (num != 3030100443U)
+				{
+					if (num == 3041473597U)
+					{
+						if (myColor == "AlienSkin")
+						{
+							return 12;
+						}
+					}
+				}
+				else if (myColor == "CopBotSkin")
+				{
+					return 10;
+				}
+			}
+			else if (num <= 3072329842U)
+			{
+				if (num != 3062020639U)
+				{
+					if (num == 3072329842U)
+					{
+						if (myColor == "GoldSkin")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (myColor == "Purple")
+				{
+					return 27;
+				}
+			}
+			else if (num != 3080343741U)
+			{
+				if (num == 3080402321U)
+				{
+					if (myColor == "MixedSkin")
+					{
+						return 4;
+					}
+				}
+			}
+			else if (myColor == "SuperPaleSkin")
+			{
+				return 3;
+			}
+		}
+		else if (num <= 3713311123U)
+		{
+			if (num <= 3654151273U)
+			{
+				if (num != 3269103069U)
+				{
+					if (num == 3654151273U)
+					{
+						if (myColor == "Yellow")
+						{
+							return 29;
+						}
+					}
+				}
+				else if (myColor == "MechSkin")
+				{
+					return 33;
+				}
+			}
+			else if (num != 3708558887U)
+			{
+				if (num == 3713311123U)
+				{
+					if (myColor == "LightBlackSkin")
+					{
+						return 6;
+					}
+				}
+			}
+			else if (myColor == "X")
+			{
+				return 31;
+			}
+		}
+		else if (num <= 3923582957U)
+		{
+			if (num != 3868773078U)
+			{
+				if (num == 3923582957U)
+				{
+					if (myColor == "Blue")
+					{
+						return 26;
+					}
+				}
+			}
+			else if (myColor == "RobotSkin")
+			{
+				return 9;
+			}
+		}
+		else if (num != 3990898019U)
+		{
+			if (num != 4009631243U)
+			{
+				if (num == 4072484357U)
+				{
+					if (myColor == "BlackSkin")
+					{
+						return 7;
+					}
+				}
+			}
+			else if (myColor == "RobotPlayerSkin")
+			{
+				return 32;
+			}
+		}
+		else if (myColor == "WhiteSkin")
+		{
 			return 30;
-		case "X":
-			return 31;
-		case "RobotPlayerSkin":
-			return 32;
-		case "MechSkin":
-			return 33;
 		}
 		return 0;
 	}
@@ -851,7 +1076,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myColor)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "PinkSkin";
 		case 2:
@@ -919,88 +1144,319 @@ public class ObjectMultAgent : ObjectMult
 		case 33:
 			return "MechSkin";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertHairTypeToInt(string myType)
 	{
-		switch (myType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+		if (num <= 1910690632U)
 		{
-
-			return 0;
-		case "Afro":
-			return 1;
-		case "Bald":
-			return 2;
-		case "Balding":
-			return 3;
-		case "BangsLong":
-			return 4;
-		case "BangsMedium":
-			return 5;
-		case "Curtains":
-			return 6;
-		case "Cutoff":
-			return 7;
-		case "FlatLong":
-			return 8;
-		case "Leia":
-			return 9;
-		case "HoboBeard":
-			return 10;
-		case "MessyLong":
-			return 11;
-		case "Military":
-			return 12;
-		case "Mohawk":
-			return 13;
-		case "Normal":
-			return 14;
-		case "NormalHigh":
-			return 15;
-		case "Pompadour":
+			if (num <= 810547195U)
+			{
+				if (num <= 218066241U)
+				{
+					if (num <= 45920094U)
+					{
+						if (num != 2881694U)
+						{
+							if (num == 45920094U)
+							{
+								if (myType == "BangsLong")
+								{
+									return 4;
+								}
+							}
+						}
+						else if (myType == "ButlerBotHead")
+						{
+							return 32;
+						}
+					}
+					else if (num != 214514339U)
+					{
+						if (num == 218066241U)
+						{
+							if (myType == "Suave")
+							{
+								return 23;
+							}
+						}
+					}
+					else if (myType == "GorillaHead")
+					{
+						return 28;
+					}
+				}
+				else if (num <= 671606740U)
+				{
+					if (num != 260489172U)
+					{
+						if (num == 671606740U)
+						{
+							if (myType == "AssassinMask")
+							{
+								return 27;
+							}
+						}
+					}
+					else if (myType == "FlatLong")
+					{
+						return 8;
+					}
+				}
+				else if (num != 681580982U)
+				{
+					if (num != 748080372U)
+					{
+						if (num == 810547195U)
+						{
+							if (myType == "None")
+							{
+								return 35;
+							}
+						}
+					}
+					else if (myType == "Wave")
+					{
+						return 24;
+					}
+				}
+				else if (myType == "Military")
+				{
+					return 12;
+				}
+			}
+			else if (num <= 1199174097U)
+			{
+				if (num <= 1011228113U)
+				{
+					if (num != 922030435U)
+					{
+						if (num == 1011228113U)
+						{
+							if (myType == "Spiky")
+							{
+								return 21;
+							}
+						}
+					}
+					else if (myType == "Sidewinder")
+					{
+						return 20;
+					}
+				}
+				else if (num != 1196351158U)
+				{
+					if (num == 1199174097U)
+					{
+						if (myType == "PuffyShort")
+						{
+							return 19;
+						}
+					}
+				}
+				else if (myType == "SlavemasterMask")
+				{
+					return 26;
+				}
+			}
+			else if (num <= 1381153148U)
+			{
+				if (num != 1346730186U)
+				{
+					if (num == 1381153148U)
+					{
+						if (myType == "Mohawk")
+						{
+							return 13;
+						}
+					}
+				}
+				else if (myType == "NormalHigh")
+				{
+					return 15;
+				}
+			}
+			else if (num != 1490954098U)
+			{
+				if (num != 1747333957U)
+				{
+					if (num == 1910690632U)
+					{
+						if (myType == "CopBotHead")
+						{
+							return 33;
+						}
+					}
+				}
+				else if (myType == "RobotHead")
+				{
+					return 29;
+				}
+			}
+			else if (myType == "Normal")
+			{
+				return 14;
+			}
+		}
+		else if (num <= 3185011468U)
+		{
+			if (num <= 2470631870U)
+			{
+				if (num <= 2222636279U)
+				{
+					if (num != 2166136261U)
+					{
+						if (num == 2222636279U)
+						{
+							if (myType == "PuffyLong")
+							{
+								return 18;
+							}
+						}
+					}
+					else if (myType != null)
+					{
+						if (myType.Length == 0)
+						{
+							return 0;
+						}
+					}
+				}
+				else if (num != 2440564721U)
+				{
+					if (num == 2470631870U)
+					{
+						if (myType == "Curtains")
+						{
+							return 6;
+						}
+					}
+				}
+				else if (myType == "Afro")
+				{
+					return 1;
+				}
+			}
+			else if (num <= 2551345343U)
+			{
+				if (num != 2473603308U)
+				{
+					if (num == 2551345343U)
+					{
+						if (myType == "BangsMedium")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (myType == "Bald")
+				{
+					return 2;
+				}
+			}
+			else if (num != 2942410728U)
+			{
+				if (num != 3071950201U)
+				{
+					if (num == 3185011468U)
+					{
+						if (myType == "Balding")
+						{
+							return 3;
+						}
+					}
+				}
+				else if (myType == "SpikyShort")
+				{
+					return 22;
+				}
+			}
+			else if (myType == "Leia")
+			{
+				return 9;
+			}
+		}
+		else if (num <= 4015815790U)
+		{
+			if (num <= 3677384175U)
+			{
+				if (num != 3569569777U)
+				{
+					if (num == 3677384175U)
+					{
+						if (myType == "HoboBeard")
+						{
+							return 10;
+						}
+					}
+				}
+				else if (myType == "Hoodie")
+				{
+					return 25;
+				}
+			}
+			else if (num != 3719658560U)
+			{
+				if (num != 3909386412U)
+				{
+					if (num == 4015815790U)
+					{
+						if (myType == "AlienHead")
+						{
+							return 34;
+						}
+					}
+				}
+				else if (myType == "HologramHead")
+				{
+					return 30;
+				}
+			}
+			else if (myType == "Cutoff")
+			{
+				return 7;
+			}
+		}
+		else if (num <= 4052904778U)
+		{
+			if (num != 4035992024U)
+			{
+				if (num == 4052904778U)
+				{
+					if (myType == "MessyLong")
+					{
+						return 11;
+					}
+				}
+			}
+			else if (myType == "RobotPlayerHead")
+			{
+				return 36;
+			}
+		}
+		else if (num != 4055169558U)
+		{
+			if (num != 4106007390U)
+			{
+				if (num == 4288360759U)
+				{
+					if (myType == "Ponytail")
+					{
+						return 17;
+					}
+				}
+			}
+			else if (myType == "WerewolfHead")
+			{
+				return 31;
+			}
+		}
+		else if (myType == "Pompadour")
+		{
 			return 16;
-		case "Ponytail":
-			return 17;
-		case "PuffyLong":
-			return 18;
-		case "PuffyShort":
-			return 19;
-		case "Sidewinder":
-			return 20;
-		case "Spiky":
-			return 21;
-		case "SpikyShort":
-			return 22;
-		case "Suave":
-			return 23;
-		case "Wave":
-			return 24;
-		case "Hoodie":
-			return 25;
-		case "SlavemasterMask":
-			return 26;
-		case "AssassinMask":
-			return 27;
-		case "GorillaHead":
-			return 28;
-		case "RobotHead":
-			return 29;
-		case "HologramHead":
-			return 30;
-		case "WerewolfHead":
-			return 31;
-		case "ButlerBotHead":
-			return 32;
-		case "CopBotHead":
-			return 33;
-		case "AlienHead":
-			return 34;
-		case "None":
-			return 35;
-		case "RobotPlayerHead":
-			return 36;
 		}
 		return 0;
 	}
@@ -1010,7 +1466,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myType)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "Afro";
 		case 2:
@@ -1090,30 +1546,27 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertFacialHairTypeToInt(string myType)
 	{
-		if (myType != null)
+		if (myType == "None")
 		{
-			if (myType == "None")
-			{
-				return 0;
-			}
-			if (myType == "Mustache")
-			{
-				return 1;
-			}
-			if (myType == "MustacheCircus")
-			{
-				return 2;
-			}
-			if (myType == "MustacheRedneck")
-			{
-				return 3;
-			}
-			if (myType == "Beard")
-			{
-				return 4;
-			}
+			return 0;
 		}
-		return 0;
+		if (myType == "Mustache")
+		{
+			return 1;
+		}
+		if (myType == "MustacheCircus")
+		{
+			return 2;
+		}
+		if (myType == "MustacheRedneck")
+		{
+			return 3;
+		}
+		if (!(myType == "Beard"))
+		{
+			return 0;
+		}
+		return 4;
 	}
 
 	public string convertIntToFacialHairType(int myType)
@@ -1137,34 +1590,31 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertQuestStatusToInt(string status)
 	{
-		if (status != null)
+		if (status != null && status.Length == 0)
 		{
-			if (status == string.Empty)
-			{
-				return 0;
-			}
-			if (status == "NotAccepted")
-			{
-				return 1;
-			}
-			if (status == "Accepted")
-			{
-				return 2;
-			}
-			if (status == "Failed")
-			{
-				return 3;
-			}
-			if (status == "Done")
-			{
-				return 4;
-			}
-			if (status == "Completed")
-			{
-				return 5;
-			}
+			return 0;
 		}
-		return 0;
+		if (status == "NotAccepted")
+		{
+			return 1;
+		}
+		if (status == "Accepted")
+		{
+			return 2;
+		}
+		if (status == "Failed")
+		{
+			return 3;
+		}
+		if (status == "Done")
+		{
+			return 4;
+		}
+		if (!(status == "Completed"))
+		{
+			return 0;
+		}
+		return 5;
 	}
 
 	public string convertIntToQuestStatus(int status)
@@ -1172,7 +1622,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (status)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "NotAccepted";
 		case 2:
@@ -1184,27 +1634,69 @@ public class ObjectMultAgent : ObjectMult
 		case 5:
 			return "Completed";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertEyesTypeToInt(string myColor)
 	{
-		switch (myColor)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+		if (num <= 2166136261U)
 		{
-
-			return 0;
-		case "Eyes":
-			return 1;
-		case "EyesWide":
-			return 2;
-		case "EyesNarrow":
-			return 3;
-		case "EyesCannibal":
-			return 4;
-		case "EyesZombie":
-			return 5;
-		case "EyesDead":
+			if (num != 1481387412U)
+			{
+				if (num != 1503483753U)
+				{
+					if (num == 2166136261U)
+					{
+						if (myColor != null)
+						{
+							if (myColor.Length == 0)
+							{
+								return 0;
+							}
+						}
+					}
+				}
+				else if (myColor == "EyesCannibal")
+				{
+					return 4;
+				}
+			}
+			else if (myColor == "EyesWide")
+			{
+				return 2;
+			}
+		}
+		else if (num <= 3342558140U)
+		{
+			if (num != 2865582955U)
+			{
+				if (num == 3342558140U)
+				{
+					if (myColor == "EyesNarrow")
+					{
+						return 3;
+					}
+				}
+			}
+			else if (myColor == "Eyes")
+			{
+				return 1;
+			}
+		}
+		else if (num != 3554551101U)
+		{
+			if (num == 4065758777U)
+			{
+				if (myColor == "EyesZombie")
+				{
+					return 5;
+				}
+			}
+		}
+		else if (myColor == "EyesDead")
+		{
 			return 6;
 		}
 		return 0;
@@ -1215,7 +1707,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myColor)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "Eyes";
 		case 2:
@@ -1229,38 +1721,108 @@ public class ObjectMultAgent : ObjectMult
 		case 6:
 			return "EyesDead";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertMayorTurnoverToInt(string myColor)
 	{
-		switch (myColor)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+		if (num <= 2113176473U)
 		{
-
-			return 0;
-		case "StoleHat":
-			return 1;
-		case "Dead":
-			return 2;
-		case "Arrested":
-			return 3;
-		case "KnockedOut":
-			return 4;
-		case "Zombified":
-			return 5;
-		case "DeadWithResurrect":
-			return 6;
-		case "WonElection":
-			return 7;
-		case "ThreatenedMayor":
-			return 8;
-		case "AskedForHat":
+			if (num <= 775589497U)
+			{
+				if (num != 273252225U)
+				{
+					if (num != 482366791U)
+					{
+						if (num == 775589497U)
+						{
+							if (myColor == "StoleHat")
+							{
+								return 1;
+							}
+						}
+					}
+					else if (myColor == "Dead")
+					{
+						return 2;
+					}
+				}
+				else if (myColor == "ThreatenedMayor")
+				{
+					return 8;
+				}
+			}
+			else if (num != 1231239266U)
+			{
+				if (num != 2027294136U)
+				{
+					if (num == 2113176473U)
+					{
+						if (myColor == "Arrested")
+						{
+							return 3;
+						}
+					}
+				}
+				else if (myColor == "Zombified")
+				{
+					return 5;
+				}
+			}
+			else if (myColor == "DeadWithResurrect")
+			{
+				return 6;
+			}
+		}
+		else if (num <= 2663160151U)
+		{
+			if (num != 2166136261U)
+			{
+				if (num != 2488895426U)
+				{
+					if (num == 2663160151U)
+					{
+						if (myColor == "BoughtHat")
+						{
+							return 10;
+						}
+					}
+				}
+				else if (myColor == "KnockedOut")
+				{
+					return 4;
+				}
+			}
+			else if (myColor != null)
+			{
+				if (myColor.Length == 0)
+				{
+					return 0;
+				}
+			}
+		}
+		else if (num != 2972945247U)
+		{
+			if (num != 3386175456U)
+			{
+				if (num == 4183465247U)
+				{
+					if (myColor == "Enslaved")
+					{
+						return 11;
+					}
+				}
+			}
+			else if (myColor == "WonElection")
+			{
+				return 7;
+			}
+		}
+		else if (myColor == "AskedForHat")
+		{
 			return 9;
-		case "BoughtHat":
-			return 10;
-		case "Enslaved":
-			return 11;
 		}
 		return 0;
 	}
@@ -1270,7 +1832,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myColor)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "StoleHat";
 		case 2:
@@ -1294,40 +1856,37 @@ public class ObjectMultAgent : ObjectMult
 		case 11:
 			return "Enslaved";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertSecurityTypeToInt(string myType)
 	{
-		if (myType != null)
+		if (myType != null && myType.Length == 0)
 		{
-			if (myType == string.Empty)
-			{
-				return 0;
-			}
-			if (myType == "Normal")
-			{
-				return 1;
-			}
-			if (myType == "ID")
-			{
-				return 2;
-			}
-			if (myType == "Weapons")
-			{
-				return 3;
-			}
-			if (myType == "Laptop")
-			{
-				return 4;
-			}
-			if (myType == "MayorTrigger")
-			{
-				return 5;
-			}
+			return 0;
 		}
-		return 0;
+		if (myType == "Normal")
+		{
+			return 1;
+		}
+		if (myType == "ID")
+		{
+			return 2;
+		}
+		if (myType == "Weapons")
+		{
+			return 3;
+		}
+		if (myType == "Laptop")
+		{
+			return 4;
+		}
+		if (!(myType == "MayorTrigger"))
+		{
+			return 0;
+		}
+		return 5;
 	}
 
 	public string convertIntToSecurityType(int myType)
@@ -1335,7 +1894,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myType)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "Normal";
 		case 2:
@@ -1347,36 +1906,33 @@ public class ObjectMultAgent : ObjectMult
 		case 5:
 			return "MayorTrigger";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertLevelTypeToInt(string myType)
 	{
-		if (myType != null)
+		if (myType != null && myType.Length == 0)
 		{
-			if (myType == string.Empty)
-			{
-				return 0;
-			}
-			if (myType == "Normal")
-			{
-				return 1;
-			}
-			if (myType == "HomeBase")
-			{
-				return 2;
-			}
-			if (myType == "Tutorial")
-			{
-				return 3;
-			}
-			if (myType == "Attract")
-			{
-				return 4;
-			}
+			return 0;
 		}
-		return 0;
+		if (myType == "Normal")
+		{
+			return 1;
+		}
+		if (myType == "HomeBase")
+		{
+			return 2;
+		}
+		if (myType == "Tutorial")
+		{
+			return 3;
+		}
+		if (!(myType == "Attract"))
+		{
+			return 0;
+		}
+		return 4;
 	}
 
 	public string convertIntToLevelType(int myType)
@@ -1384,7 +1940,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myType)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "Normal";
 		case 2:
@@ -1394,38 +1950,108 @@ public class ObjectMultAgent : ObjectMult
 		case 4:
 			return "Attract";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertLevelFeelingToInt(string myFeeling)
 	{
-		switch (myFeeling)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myFeeling);
+		if (num <= 1758578471U)
 		{
-
-			return 0;
-		case "Riot":
-			return 1;
-		case "Killer":
-			return 2;
-		case "HarmAtIntervals":
-			return 3;
-		case "DropBombs":
-			return 4;
-		case "FindBombs":
-			return 5;
-		case "Zombies":
-			return 6;
-		case "Ooze":
+			if (num <= 659772966U)
+			{
+				if (num != 233907666U)
+				{
+					if (num != 252685982U)
+					{
+						if (num == 659772966U)
+						{
+							if (myFeeling == "Bounty")
+							{
+								return 9;
+							}
+						}
+					}
+					else if (myFeeling == "StatusEffectChange")
+					{
+						return 11;
+					}
+				}
+				else if (myFeeling == "Killer")
+				{
+					return 2;
+				}
+			}
+			else if (num != 1311259748U)
+			{
+				if (num != 1658784058U)
+				{
+					if (num == 1758578471U)
+					{
+						if (myFeeling == "FindBombs")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (myFeeling == "Lockdown")
+				{
+					return 10;
+				}
+			}
+			else if (myFeeling == "Zombies")
+			{
+				return 6;
+			}
+		}
+		else if (num <= 2372821917U)
+		{
+			if (num != 1988723855U)
+			{
+				if (num != 2166136261U)
+				{
+					if (num == 2372821917U)
+					{
+						if (myFeeling == "DropBombs")
+						{
+							return 4;
+						}
+					}
+				}
+				else if (myFeeling != null)
+				{
+					if (myFeeling.Length == 0)
+					{
+						return 0;
+					}
+				}
+			}
+			else if (myFeeling == "Riot")
+			{
+				return 1;
+			}
+		}
+		else if (num != 2762380474U)
+		{
+			if (num != 3268034183U)
+			{
+				if (num == 3598340588U)
+				{
+					if (myFeeling == "HarmAtIntervals")
+					{
+						return 3;
+					}
+				}
+			}
+			else if (myFeeling == "WarZone")
+			{
+				return 8;
+			}
+		}
+		else if (myFeeling == "Ooze")
+		{
 			return 7;
-		case "WarZone":
-			return 8;
-		case "Bounty":
-			return 9;
-		case "Lockdown":
-			return 10;
-		case "StatusEffectChange":
-			return 11;
 		}
 		return 0;
 	}
@@ -1435,7 +2061,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myFeeling)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "Riot";
 		case 2:
@@ -1459,48 +2085,155 @@ public class ObjectMultAgent : ObjectMult
 		case 11:
 			return "StatusEffectChange";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertArmorHeadToInt(string myArmor)
 	{
-		switch (myArmor)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
+		if (num <= 2166136261U)
 		{
-
-			return 0;
-		case "CopHat":
-			return 1;
-		case "Cop2Hat":
-			return 2;
-		case "DoctorHeadLamp":
+			if (num <= 849300266U)
+			{
+				if (num <= 436851568U)
+				{
+					if (num != 72888551U)
+					{
+						if (num == 436851568U)
+						{
+							if (myArmor == "SoldierHelmet")
+							{
+								return 14;
+							}
+						}
+					}
+					else if (myArmor == "Sunglasses")
+					{
+						return 15;
+					}
+				}
+				else if (num != 574889604U)
+				{
+					if (num == 849300266U)
+					{
+						if (myArmor == "GasMask")
+						{
+							return 6;
+						}
+					}
+				}
+				else if (myArmor == "MayorHat")
+				{
+					return 12;
+				}
+			}
+			else if (num <= 1681508420U)
+			{
+				if (num != 971298057U)
+				{
+					if (num == 1681508420U)
+					{
+						if (myArmor == "Fedora")
+						{
+							return 4;
+						}
+					}
+				}
+				else if (myArmor == "HardHat")
+				{
+					return 8;
+				}
+			}
+			else if (num != 2124422114U)
+			{
+				if (num == 2166136261U)
+				{
+					if (myArmor != null)
+					{
+						if (myArmor.Length == 0)
+						{
+							return 0;
+						}
+					}
+				}
+			}
+			else if (myArmor == "Cop2Hat")
+			{
+				return 2;
+			}
+		}
+		else if (num <= 2828311116U)
+		{
+			if (num <= 2721012369U)
+			{
+				if (num != 2309156678U)
+				{
+					if (num == 2721012369U)
+					{
+						if (myArmor == "HatRed")
+						{
+							return 10;
+						}
+					}
+				}
+				else if (myArmor == "Headphones")
+				{
+					return 11;
+				}
+			}
+			else if (num != 2776971666U)
+			{
+				if (num == 2828311116U)
+				{
+					if (myArmor == "ThiefHat")
+					{
+						return 16;
+					}
+				}
+			}
+			else if (myArmor == "CopHat")
+			{
+				return 1;
+			}
+		}
+		else if (num <= 3871876529U)
+		{
+			if (num != 3523006162U)
+			{
+				if (num == 3871876529U)
+				{
+					if (myArmor == "HackerGlasses")
+					{
+						return 7;
+					}
+				}
+			}
+			else if (myArmor == "HatBlue")
+			{
+				return 9;
+			}
+		}
+		else if (num != 4020828622U)
+		{
+			if (num != 4056824405U)
+			{
+				if (num == 4093727948U)
+				{
+					if (myArmor == "FireHelmet")
+					{
+						return 5;
+					}
+				}
+			}
+			else if (myArmor == "SlaveHelmet")
+			{
+				return 13;
+			}
+		}
+		else if (myArmor == "DoctorHeadLamp")
+		{
 			return 3;
-		case "Fedora":
-			return 4;
-		case "FireHelmet":
-			return 5;
-		case "GasMask":
-			return 6;
-		case "HackerGlasses":
-			return 7;
-		case "HardHat":
-			return 8;
-		case "HatBlue":
-			return 9;
-		case "HatRed":
-			return 10;
-		case "Headphones":
-			return 11;
-		case "MayorHat":
-			return 12;
-		case "SlaveHelmet":
-			return 13;
-		case "SoldierHelmet":
-			return 14;
-		case "Sunglasses":
-			return 15;
-		case "ThiefHat":
-			return 16;
 		}
 		return 0;
 	}
@@ -1510,7 +2243,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myArmor)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "CopHat";
 		case 2:
@@ -1544,28 +2277,70 @@ public class ObjectMultAgent : ObjectMult
 		case 16:
 			return "ThiefHat";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertArmorToInt(string myArmor)
 	{
-		switch (myArmor)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
+		if (num <= 587132852U)
 		{
-
-			return 0;
-		case "BraceletStrength":
-			return 1;
-		case "BulletproofVest":
-			return 2;
-		case "CodPiece":
-			return 3;
-		case "FireproofSuit":
-			return 4;
-		case "MayorBadge":
+			if (num != 65411720U)
+			{
+				if (num != 154522027U)
+				{
+					if (num == 587132852U)
+					{
+						if (myArmor == "MoodRing")
+						{
+							return 6;
+						}
+					}
+				}
+				else if (myArmor == "BulletproofVest")
+				{
+					return 2;
+				}
+			}
+			else if (myArmor == "BraceletStrength")
+			{
+				return 1;
+			}
+		}
+		else if (num <= 2166136261U)
+		{
+			if (num != 790870769U)
+			{
+				if (num == 2166136261U)
+				{
+					if (myArmor != null)
+					{
+						if (myArmor.Length == 0)
+						{
+							return 0;
+						}
+					}
+				}
+			}
+			else if (myArmor == "CodPiece")
+			{
+				return 3;
+			}
+		}
+		else if (num != 3057370298U)
+		{
+			if (num == 3590182600U)
+			{
+				if (myArmor == "FireproofSuit")
+				{
+					return 4;
+				}
+			}
+		}
+		else if (myArmor == "MayorBadge")
+		{
 			return 5;
-		case "MoodRing":
-			return 6;
 		}
 		return 0;
 	}
@@ -1575,7 +2350,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myArmor)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "BraceletStrength";
 		case 2:
@@ -1589,62 +2364,204 @@ public class ObjectMultAgent : ObjectMult
 		case 6:
 			return "MoodRing";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
 	public int convertSpecialAbilityToInt(string myAbility)
 	{
-		switch (myAbility)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myAbility);
+		if (num <= 2056724609U)
 		{
-
-			return 0;
-		case "Bite":
-			return 1;
-		case "Cannibalize":
-			return 2;
-		case "Charge":
-			return 3;
-		case "ChloroformHankie":
-			return 4;
-		case "Enslave":
-			return 5;
-		case "Handcuffs":
-			return 6;
-		case "InvisibleLimitedItem":
-			return 7;
-		case "Joke":
-			return 8;
-		case "Laptop":
-			return 9;
-		case "Lunge":
-			return 10;
-		case "Possess":
-			return 11;
-		case "StealingGlove":
-			return 12;
-		case "WaterCannon":
-			return 13;
-		case "Toss":
-			return 14;
-		case "TutorialAbility":
-			return 15;
-		case "WerewolfTransform":
-			return 16;
-		case "WerewolfLunge":
+			if (num <= 687721318U)
+			{
+				if (num <= 459617651U)
+				{
+					if (num != 213595888U)
+					{
+						if (num != 375072429U)
+						{
+							if (num == 459617651U)
+							{
+								if (myAbility == "TutorialAbility")
+								{
+									return 15;
+								}
+							}
+						}
+						else if (myAbility == "WaterCannon")
+						{
+							return 13;
+						}
+					}
+					else if (myAbility == "ChloroformHankie")
+					{
+						return 4;
+					}
+				}
+				else if (num != 498879471U)
+				{
+					if (num != 545708802U)
+					{
+						if (num == 687721318U)
+						{
+							if (myAbility == "Joke")
+							{
+								return 8;
+							}
+						}
+					}
+					else if (myAbility == "MindControl")
+					{
+						return 21;
+					}
+				}
+				else if (myAbility == "Bite")
+				{
+					return 1;
+				}
+			}
+			else if (num <= 1624700090U)
+			{
+				if (num != 897408417U)
+				{
+					if (num != 1183256710U)
+					{
+						if (num == 1624700090U)
+						{
+							if (myAbility == "Stomp")
+							{
+								return 22;
+							}
+						}
+					}
+					else if (myAbility == "LaserGun")
+					{
+						return 23;
+					}
+				}
+				else if (myAbility == "Enslave")
+				{
+					return 5;
+				}
+			}
+			else if (num != 1741773036U)
+			{
+				if (num != 1933255657U)
+				{
+					if (num == 2056724609U)
+					{
+						if (myAbility == "ZombieSpit")
+						{
+							return 18;
+						}
+					}
+				}
+				else if (myAbility == "Handcuffs")
+				{
+					return 6;
+				}
+			}
+			else if (myAbility == "Lunge")
+			{
+				return 10;
+			}
+		}
+		else if (num <= 3200209426U)
+		{
+			if (num <= 2288292173U)
+			{
+				if (num != 2061591163U)
+				{
+					if (num != 2166136261U)
+					{
+						if (num == 2288292173U)
+						{
+							if (myAbility == "Laptop")
+							{
+								return 9;
+							}
+						}
+					}
+					else if (myAbility != null)
+					{
+						if (myAbility.Length == 0)
+						{
+							return 0;
+						}
+					}
+				}
+				else if (myAbility == "Cannibalize")
+				{
+					return 2;
+				}
+			}
+			else if (num != 2391385820U)
+			{
+				if (num != 2703190414U)
+				{
+					if (num == 3200209426U)
+					{
+						if (myAbility == "Toss")
+						{
+							return 14;
+						}
+					}
+				}
+				else if (myAbility == "PowerSap")
+				{
+					return 19;
+				}
+			}
+			else if (myAbility == "ProtectiveShell")
+			{
+				return 20;
+			}
+		}
+		else if (num <= 3474116847U)
+		{
+			if (num != 3293489385U)
+			{
+				if (num != 3329130761U)
+				{
+					if (num == 3474116847U)
+					{
+						if (myAbility == "Possess")
+						{
+							return 11;
+						}
+					}
+				}
+				else if (myAbility == "StealingGlove")
+				{
+					return 12;
+				}
+			}
+			else if (myAbility == "InvisibleLimitedItem")
+			{
+				return 7;
+			}
+		}
+		else if (num != 3863828683U)
+		{
+			if (num != 3985696913U)
+			{
+				if (num == 4245105032U)
+				{
+					if (myAbility == "WerewolfTransform")
+					{
+						return 16;
+					}
+				}
+			}
+			else if (myAbility == "Charge")
+			{
+				return 3;
+			}
+		}
+		else if (myAbility == "WerewolfLunge")
+		{
 			return 17;
-		case "ZombieSpit":
-			return 18;
-		case "PowerSap":
-			return 19;
-		case "ProtectiveShell":
-			return 20;
-		case "MindControl":
-			return 21;
-		case "Stomp":
-			return 22;
-		case "LaserGun":
-			return 23;
 		}
 		return 0;
 	}
@@ -1654,7 +2571,7 @@ public class ObjectMultAgent : ObjectMult
 		switch (myAbility)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "Bite";
 		case 2:
@@ -1702,7 +2619,7 @@ public class ObjectMultAgent : ObjectMult
 		case 23:
 			return "LaserGun";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
@@ -1710,8 +2627,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._functional = (this.boolsPack2 & 1U) != 0U;
-			return (this.boolsPack2 & 1U) != 0U;
+			this._functional = (this.boolsPack2 & 1U) > 0U;
+			return (this.boolsPack2 & 1U) > 0U;
 		}
 		set
 		{
@@ -1724,8 +2641,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hackable = ((this.boolsPack2 >> 1) & 1U) != 0U;
-			return ((this.boolsPack2 >> 1) & 1U) != 0U;
+			this._hackable = ((this.boolsPack2 >> 1) & 1U) > 0U;
+			return ((this.boolsPack2 >> 1) & 1U) > 0U;
 		}
 		set
 		{
@@ -1738,8 +2655,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._interactable = ((this.boolsPack2 >> 2) & 1U) != 0U;
-			return ((this.boolsPack2 >> 2) & 1U) != 0U;
+			this._interactable = ((this.boolsPack2 >> 2) & 1U) > 0U;
+			return ((this.boolsPack2 >> 2) & 1U) > 0U;
 		}
 		set
 		{
@@ -1752,8 +2669,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._someoneInteracting = ((this.boolsPack2 >> 3) & 1U) != 0U;
-			return ((this.boolsPack2 >> 3) & 1U) != 0U;
+			this._someoneInteracting = ((this.boolsPack2 >> 3) & 1U) > 0U;
+			return ((this.boolsPack2 >> 3) & 1U) > 0U;
 		}
 		set
 		{
@@ -1766,8 +2683,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._noHighlighting = ((this.boolsPack2 >> 4) & 1U) != 0U;
-			return ((this.boolsPack2 >> 4) & 1U) != 0U;
+			this._noHighlighting = ((this.boolsPack2 >> 4) & 1U) > 0U;
+			return ((this.boolsPack2 >> 4) & 1U) > 0U;
 		}
 		set
 		{
@@ -1840,8 +2757,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._frozen;
 			}
-			this._frozen = (this.boolsPack & 1U) != 0U;
-			return (this.boolsPack & 1U) != 0U;
+			this._frozen = (this.boolsPack & 1U) > 0U;
+			return (this.boolsPack & 1U) > 0U;
 		}
 		set
 		{
@@ -1857,8 +2774,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._mindControlled = ((this.boolsPack >> 1) & 1U) != 0U;
-			return ((this.boolsPack >> 1) & 1U) != 0U;
+			this._mindControlled = ((this.boolsPack >> 1) & 1U) > 0U;
+			return ((this.boolsPack >> 1) & 1U) > 0U;
 		}
 		set
 		{
@@ -1871,8 +2788,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._burnt = ((this.boolsPack >> 2) & 1U) != 0U;
-			return ((this.boolsPack >> 2) & 1U) != 0U;
+			this._burnt = ((this.boolsPack >> 2) & 1U) > 0U;
+			return ((this.boolsPack >> 2) & 1U) > 0U;
 		}
 		set
 		{
@@ -1889,8 +2806,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._shrunk;
 			}
-			this._shrunk = ((this.boolsPack >> 3) & 1U) != 0U;
-			return ((this.boolsPack >> 3) & 1U) != 0U;
+			this._shrunk = ((this.boolsPack >> 3) & 1U) > 0U;
+			return ((this.boolsPack >> 3) & 1U) > 0U;
 		}
 		set
 		{
@@ -1906,8 +2823,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hasMayorBadge = ((this.boolsPack >> 4) & 1U) != 0U;
-			return ((this.boolsPack >> 4) & 1U) != 0U;
+			this._hasMayorBadge = ((this.boolsPack >> 4) & 1U) > 0U;
+			return ((this.boolsPack >> 4) & 1U) > 0U;
 		}
 		set
 		{
@@ -1920,8 +2837,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._dancing = ((this.boolsPack >> 5) & 1U) != 0U;
-			return ((this.boolsPack >> 5) & 1U) != 0U;
+			this._dancing = ((this.boolsPack >> 5) & 1U) > 0U;
+			return ((this.boolsPack >> 5) & 1U) > 0U;
 		}
 		set
 		{
@@ -1934,8 +2851,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._arrested = ((this.boolsPack >> 6) & 1U) != 0U;
-			return ((this.boolsPack >> 6) & 1U) != 0U;
+			this._arrested = ((this.boolsPack >> 6) & 1U) > 0U;
+			return ((this.boolsPack >> 6) & 1U) > 0U;
 		}
 		set
 		{
@@ -1952,8 +2869,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._disappeared;
 			}
-			this._disappeared = ((this.boolsPack >> 7) & 1U) != 0U;
-			return ((this.boolsPack >> 7) & 1U) != 0U;
+			this._disappeared = ((this.boolsPack >> 7) & 1U) > 0U;
+			return ((this.boolsPack >> 7) & 1U) > 0U;
 		}
 		set
 		{
@@ -1973,8 +2890,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._underWater;
 			}
-			this._underWater = ((this.boolsPack >> 8) & 1U) != 0U;
-			return ((this.boolsPack >> 8) & 1U) != 0U;
+			this._underWater = ((this.boolsPack >> 8) & 1U) > 0U;
+			return ((this.boolsPack >> 8) & 1U) > 0U;
 		}
 		set
 		{
@@ -1990,8 +2907,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._sleeping = ((this.boolsPack >> 9) & 1U) != 0U;
-			return ((this.boolsPack >> 9) & 1U) != 0U;
+			this._sleeping = ((this.boolsPack >> 9) & 1U) > 0U;
+			return ((this.boolsPack >> 9) & 1U) > 0U;
 		}
 		set
 		{
@@ -2008,8 +2925,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._knockedOut;
 			}
-			this._knockedOut = ((this.boolsPack >> 10) & 1U) != 0U;
-			return ((this.boolsPack >> 10) & 1U) != 0U;
+			this._knockedOut = ((this.boolsPack >> 10) & 1U) > 0U;
+			return ((this.boolsPack >> 10) & 1U) > 0U;
 		}
 		set
 		{
@@ -2025,8 +2942,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._multWalking = ((this.boolsPack >> 11) & 1U) != 0U;
-			return ((this.boolsPack >> 11) & 1U) != 0U;
+			this._multWalking = ((this.boolsPack >> 11) & 1U) > 0U;
+			return ((this.boolsPack >> 11) & 1U) > 0U;
 		}
 		set
 		{
@@ -2043,8 +2960,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._dead;
 			}
-			this._dead = ((this.boolsPack >> 12) & 1U) != 0U;
-			return ((this.boolsPack >> 12) & 1U) != 0U;
+			this._dead = ((this.boolsPack >> 12) & 1U) > 0U;
+			return ((this.boolsPack >> 12) & 1U) > 0U;
 		}
 		set
 		{
@@ -2064,8 +2981,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._isOperating;
 			}
-			this._isOperating = ((this.boolsPack >> 13) & 1U) != 0U;
-			return ((this.boolsPack >> 13) & 1U) != 0U;
+			this._isOperating = ((this.boolsPack >> 13) & 1U) > 0U;
+			return ((this.boolsPack >> 13) & 1U) > 0U;
 		}
 		set
 		{
@@ -2085,8 +3002,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._tripped;
 			}
-			this._tripped = ((this.boolsPack >> 14) & 1U) != 0U;
-			return ((this.boolsPack >> 14) & 1U) != 0U;
+			this._tripped = ((this.boolsPack >> 14) & 1U) > 0U;
+			return ((this.boolsPack >> 14) & 1U) > 0U;
 		}
 		set
 		{
@@ -2106,8 +3023,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._fellInHole;
 			}
-			this._fellInHole = ((this.boolsPack >> 15) & 1U) != 0U;
-			return ((this.boolsPack >> 15) & 1U) != 0U;
+			this._fellInHole = ((this.boolsPack >> 15) & 1U) > 0U;
+			return ((this.boolsPack >> 15) & 1U) > 0U;
 		}
 		set
 		{
@@ -2123,8 +3040,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hasKey = ((this.boolsPack >> 16) & 1U) != 0U;
-			return ((this.boolsPack >> 16) & 1U) != 0U;
+			this._hasKey = ((this.boolsPack >> 16) & 1U) > 0U;
+			return ((this.boolsPack >> 16) & 1U) > 0U;
 		}
 		set
 		{
@@ -2137,8 +3054,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hasSafeCombination = ((this.boolsPack >> 17) & 1U) != 0U;
-			return ((this.boolsPack >> 17) & 1U) != 0U;
+			this._hasSafeCombination = ((this.boolsPack >> 17) & 1U) > 0U;
+			return ((this.boolsPack >> 17) & 1U) > 0U;
 		}
 		set
 		{
@@ -2151,8 +3068,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hasQuestItem = ((this.boolsPack >> 18) & 1U) != 0U;
-			return ((this.boolsPack >> 18) & 1U) != 0U;
+			this._hasQuestItem = ((this.boolsPack >> 18) & 1U) > 0U;
+			return ((this.boolsPack >> 18) & 1U) > 0U;
 		}
 		set
 		{
@@ -2165,8 +3082,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hasAttacked = ((this.boolsPack >> 19) & 1U) != 0U;
-			return ((this.boolsPack >> 19) & 1U) != 0U;
+			this._hasAttacked = ((this.boolsPack >> 19) & 1U) > 0U;
+			return ((this.boolsPack >> 19) & 1U) > 0U;
 		}
 		set
 		{
@@ -2179,8 +3096,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._rescuingForQuest = ((this.boolsPack >> 20) & 1U) != 0U;
-			return ((this.boolsPack >> 20) & 1U) != 0U;
+			this._rescuingForQuest = ((this.boolsPack >> 20) & 1U) > 0U;
+			return ((this.boolsPack >> 20) & 1U) > 0U;
 		}
 		set
 		{
@@ -2193,8 +3110,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._mustBeGuilty = ((this.boolsPack >> 21) & 1U) != 0U;
-			return ((this.boolsPack >> 21) & 1U) != 0U;
+			this._mustBeGuilty = ((this.boolsPack >> 21) & 1U) > 0U;
+			return ((this.boolsPack >> 21) & 1U) > 0U;
 		}
 		set
 		{
@@ -2207,8 +3124,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._mustBeInnocent = ((this.boolsPack >> 22) & 1U) != 0U;
-			return ((this.boolsPack >> 22) & 1U) != 0U;
+			this._mustBeInnocent = ((this.boolsPack >> 22) & 1U) > 0U;
+			return ((this.boolsPack >> 22) & 1U) > 0U;
 		}
 		set
 		{
@@ -2221,8 +3138,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._rioter = ((this.boolsPack >> 23) & 1U) != 0U;
-			return ((this.boolsPack >> 23) & 1U) != 0U;
+			this._rioter = ((this.boolsPack >> 23) & 1U) > 0U;
+			return ((this.boolsPack >> 23) & 1U) > 0U;
 		}
 		set
 		{
@@ -2235,8 +3152,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._effectsOnSpawn = ((this.boolsPack >> 24) & 1U) != 0U;
-			return ((this.boolsPack >> 24) & 1U) != 0U;
+			this._effectsOnSpawn = ((this.boolsPack >> 24) & 1U) > 0U;
+			return ((this.boolsPack >> 24) & 1U) > 0U;
 		}
 		set
 		{
@@ -2253,8 +3170,8 @@ public class ObjectMultAgent : ObjectMult
 			{
 				return this._hidden;
 			}
-			this._hidden = ((this.boolsPack >> 25) & 1U) != 0U;
-			return ((this.boolsPack >> 25) & 1U) != 0U;
+			this._hidden = ((this.boolsPack >> 25) & 1U) > 0U;
+			return ((this.boolsPack >> 25) & 1U) > 0U;
 		}
 		set
 		{
@@ -2270,8 +3187,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._didAsk = ((this.boolsPack >> 26) & 1U) != 0U;
-			return ((this.boolsPack >> 26) & 1U) != 0U;
+			this._didAsk = ((this.boolsPack >> 26) & 1U) > 0U;
+			return ((this.boolsPack >> 26) & 1U) > 0U;
 		}
 		set
 		{
@@ -2284,8 +3201,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._superSpecialAbility = ((this.boolsPack >> 27) & 1U) != 0U;
-			return ((this.boolsPack >> 27) & 1U) != 0U;
+			this._superSpecialAbility = ((this.boolsPack >> 27) & 1U) > 0U;
+			return ((this.boolsPack >> 27) & 1U) > 0U;
 		}
 		set
 		{
@@ -2298,8 +3215,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._diminutive = ((this.boolsPack >> 28) & 1U) != 0U;
-			return ((this.boolsPack >> 28) & 1U) != 0U;
+			this._diminutive = ((this.boolsPack >> 28) & 1U) > 0U;
+			return ((this.boolsPack >> 28) & 1U) > 0U;
 		}
 		set
 		{
@@ -2312,8 +3229,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._shirtless = ((this.boolsPack >> 29) & 1U) != 0U;
-			return ((this.boolsPack >> 29) & 1U) != 0U;
+			this._shirtless = ((this.boolsPack >> 29) & 1U) > 0U;
+			return ((this.boolsPack >> 29) & 1U) > 0U;
 		}
 		set
 		{
@@ -2326,8 +3243,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._pantsless = ((this.boolsPack >> 30) & 1U) != 0U;
-			return ((this.boolsPack >> 30) & 1U) != 0U;
+			this._pantsless = ((this.boolsPack >> 30) & 1U) > 0U;
+			return ((this.boolsPack >> 30) & 1U) > 0U;
 		}
 		set
 		{
@@ -2340,8 +3257,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._beamsEnabled = ((this.boolsPack >> 31) & 1U) != 0U;
-			return ((this.boolsPack >> 31) & 1U) != 0U;
+			this._beamsEnabled = ((this.boolsPack >> 31) & 1U) > 0U;
+			return ((this.boolsPack >> 31) & 1U) > 0U;
 		}
 		set
 		{
@@ -2354,8 +3271,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._assassinTargetExtra = ((this.boolsPack2 >> 5) & 1U) != 0U;
-			return ((this.boolsPack2 >> 5) & 1U) != 0U;
+			this._assassinTargetExtra = ((this.boolsPack2 >> 5) & 1U) > 0U;
+			return ((this.boolsPack2 >> 5) & 1U) > 0U;
 		}
 		set
 		{
@@ -2368,8 +3285,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._offeredOfficeDrone = ((this.boolsPack2 >> 6) & 1U) != 0U;
-			return ((this.boolsPack2 >> 6) & 1U) != 0U;
+			this._offeredOfficeDrone = ((this.boolsPack2 >> 6) & 1U) > 0U;
+			return ((this.boolsPack2 >> 6) & 1U) > 0U;
 		}
 		set
 		{
@@ -2382,8 +3299,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._cantDoMoreTasks = ((this.boolsPack2 >> 7) & 1U) != 0U;
-			return ((this.boolsPack2 >> 7) & 1U) != 0U;
+			this._cantDoMoreTasks = ((this.boolsPack2 >> 7) & 1U) > 0U;
+			return ((this.boolsPack2 >> 7) & 1U) > 0U;
 		}
 		set
 		{
@@ -2396,8 +3313,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hasTracks = ((this.boolsPack2 >> 8) & 1U) != 0U;
-			return ((this.boolsPack2 >> 8) & 1U) != 0U;
+			this._hasTracks = ((this.boolsPack2 >> 8) & 1U) > 0U;
+			return ((this.boolsPack2 >> 8) & 1U) > 0U;
 		}
 		set
 		{
@@ -2410,8 +3327,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._quickGame = ((this.boolsPack2 >> 9) & 1U) != 0U;
-			return ((this.boolsPack2 >> 9) & 1U) != 0U;
+			this._quickGame = ((this.boolsPack2 >> 9) & 1U) > 0U;
+			return ((this.boolsPack2 >> 9) & 1U) > 0U;
 		}
 		set
 		{
@@ -2424,8 +3341,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._pvp = ((this.boolsPack2 >> 10) & 1U) != 0U;
-			return ((this.boolsPack2 >> 10) & 1U) != 0U;
+			this._pvp = ((this.boolsPack2 >> 10) & 1U) > 0U;
+			return ((this.boolsPack2 >> 10) & 1U) > 0U;
 		}
 		set
 		{
@@ -2438,8 +3355,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._serverInitiallyFull = ((this.boolsPack2 >> 11) & 1U) != 0U;
-			return ((this.boolsPack2 >> 11) & 1U) != 0U;
+			this._serverInitiallyFull = ((this.boolsPack2 >> 11) & 1U) > 0U;
+			return ((this.boolsPack2 >> 11) & 1U) > 0U;
 		}
 		set
 		{
@@ -2452,8 +3369,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._notReadyToEnterLevel = ((this.boolsPack2 >> 12) & 1U) != 0U;
-			return ((this.boolsPack2 >> 12) & 1U) != 0U;
+			this._notReadyToEnterLevel = ((this.boolsPack2 >> 12) & 1U) > 0U;
+			return ((this.boolsPack2 >> 12) & 1U) > 0U;
 		}
 		set
 		{
@@ -2466,8 +3383,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._finishedLevel = ((this.boolsPack2 >> 13) & 1U) != 0U;
-			return ((this.boolsPack2 >> 13) & 1U) != 0U;
+			this._finishedLevel = ((this.boolsPack2 >> 13) & 1U) > 0U;
+			return ((this.boolsPack2 >> 13) & 1U) > 0U;
 		}
 		set
 		{
@@ -2480,8 +3397,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._hostPlayer = ((this.boolsPack2 >> 14) & 1U) != 0U;
-			return ((this.boolsPack2 >> 14) & 1U) != 0U;
+			this._hostPlayer = ((this.boolsPack2 >> 14) & 1U) > 0U;
+			return ((this.boolsPack2 >> 14) & 1U) > 0U;
 		}
 		set
 		{
@@ -2494,8 +3411,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._combatInGunRange = ((this.boolsPack2 >> 15) & 1U) != 0U;
-			return ((this.boolsPack2 >> 15) & 1U) != 0U;
+			this._combatInGunRange = ((this.boolsPack2 >> 15) & 1U) > 0U;
+			return ((this.boolsPack2 >> 15) & 1U) > 0U;
 		}
 		set
 		{
@@ -2508,8 +3425,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._combatCanSee = ((this.boolsPack2 >> 16) & 1U) != 0U;
-			return ((this.boolsPack2 >> 16) & 1U) != 0U;
+			this._combatCanSee = ((this.boolsPack2 >> 16) & 1U) > 0U;
+			return ((this.boolsPack2 >> 16) & 1U) > 0U;
 		}
 		set
 		{
@@ -2522,8 +3439,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._combatTookDrugs = ((this.boolsPack2 >> 17) & 1U) != 0U;
-			return ((this.boolsPack2 >> 17) & 1U) != 0U;
+			this._combatTookDrugs = ((this.boolsPack2 >> 17) & 1U) > 0U;
+			return ((this.boolsPack2 >> 17) & 1U) > 0U;
 		}
 		set
 		{
@@ -2536,8 +3453,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._secretWerewolf = ((this.boolsPack2 >> 18) & 1U) != 0U;
-			return ((this.boolsPack2 >> 18) & 1U) != 0U;
+			this._secretWerewolf = ((this.boolsPack2 >> 18) & 1U) > 0U;
+			return ((this.boolsPack2 >> 18) & 1U) > 0U;
 		}
 		set
 		{
@@ -2550,8 +3467,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._assassinTarget = ((this.boolsPack2 >> 19) & 1U) != 0U;
-			return ((this.boolsPack2 >> 19) & 1U) != 0U;
+			this._assassinTarget = ((this.boolsPack2 >> 19) & 1U) > 0U;
+			return ((this.boolsPack2 >> 19) & 1U) > 0U;
 		}
 		set
 		{
@@ -2564,8 +3481,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._ghost = ((this.boolsPack2 >> 20) & 1U) != 0U;
-			return ((this.boolsPack2 >> 20) & 1U) != 0U;
+			this._ghost = ((this.boolsPack2 >> 20) & 1U) > 0U;
+			return ((this.boolsPack2 >> 20) & 1U) > 0U;
 		}
 		set
 		{
@@ -2578,8 +3495,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._offeredDrink = ((this.boolsPack2 >> 21) & 1U) != 0U;
-			return ((this.boolsPack2 >> 21) & 1U) != 0U;
+			this._offeredDrink = ((this.boolsPack2 >> 21) & 1U) > 0U;
+			return ((this.boolsPack2 >> 21) & 1U) > 0U;
 		}
 		set
 		{
@@ -2592,8 +3509,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._defaultSwimming = ((this.boolsPack2 >> 22) & 1U) != 0U;
-			return ((this.boolsPack2 >> 22) & 1U) != 0U;
+			this._defaultSwimming = ((this.boolsPack2 >> 22) & 1U) > 0U;
+			return ((this.boolsPack2 >> 22) & 1U) > 0U;
 		}
 		set
 		{
@@ -2606,8 +3523,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._networkTransformOff = ((this.boolsPack2 >> 23) & 1U) != 0U;
-			return ((this.boolsPack2 >> 23) & 1U) != 0U;
+			this._networkTransformOff = ((this.boolsPack2 >> 23) & 1U) > 0U;
+			return ((this.boolsPack2 >> 23) & 1U) > 0U;
 		}
 		set
 		{
@@ -2620,8 +3537,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this._secretShapeShifter = ((this.boolsPack2 >> 24) & 1U) != 0U;
-			return ((this.boolsPack2 >> 24) & 1U) != 0U;
+			this._secretShapeShifter = ((this.boolsPack2 >> 24) & 1U) > 0U;
+			return ((this.boolsPack2 >> 24) & 1U) > 0U;
 		}
 		set
 		{
@@ -2634,8 +3551,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this.explosiveStimulatorRunning = ((this.boolsPack2 >> 25) & 1U) != 0U;
-			return ((this.boolsPack2 >> 25) & 1U) != 0U;
+			this.explosiveStimulatorRunning = ((this.boolsPack2 >> 25) & 1U) > 0U;
+			return ((this.boolsPack2 >> 25) & 1U) > 0U;
 		}
 		set
 		{
@@ -2648,8 +3565,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this.emptyInventoryPickpocket = ((this.boolsPack2 >> 26) & 1U) != 0U;
-			return ((this.boolsPack2 >> 26) & 1U) != 0U;
+			this.emptyInventoryPickpocket = ((this.boolsPack2 >> 26) & 1U) > 0U;
+			return ((this.boolsPack2 >> 26) & 1U) > 0U;
 		}
 		set
 		{
@@ -2662,8 +3579,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this.shookDown = ((this.boolsPack2 >> 27) & 1U) != 0U;
-			return ((this.boolsPack2 >> 27) & 1U) != 0U;
+			this.shookDown = ((this.boolsPack2 >> 27) & 1U) > 0U;
+			return ((this.boolsPack2 >> 27) & 1U) > 0U;
 		}
 		set
 		{
@@ -2676,8 +3593,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this.bodyGuarded = ((this.boolsPack2 >> 28) & 1U) != 0U;
-			return ((this.boolsPack2 >> 28) & 1U) != 0U;
+			this.bodyGuarded = ((this.boolsPack2 >> 28) & 1U) > 0U;
+			return ((this.boolsPack2 >> 28) & 1U) > 0U;
 		}
 		set
 		{
@@ -2690,8 +3607,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this.hasCourierPackage = ((this.boolsPack2 >> 29) & 1U) != 0U;
-			return ((this.boolsPack2 >> 29) & 1U) != 0U;
+			this.hasCourierPackage = ((this.boolsPack2 >> 29) & 1U) > 0U;
+			return ((this.boolsPack2 >> 29) & 1U) > 0U;
 		}
 		set
 		{
@@ -2704,8 +3621,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this.previouslyHadCourierPackage = ((this.boolsPack2 >> 30) & 1U) != 0U;
-			return ((this.boolsPack2 >> 30) & 1U) != 0U;
+			this.previouslyHadCourierPackage = ((this.boolsPack2 >> 30) & 1U) > 0U;
+			return ((this.boolsPack2 >> 30) & 1U) > 0U;
 		}
 		set
 		{
@@ -2718,8 +3635,8 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			this.guardTarget = ((this.boolsPack2 >> 31) & 1U) != 0U;
-			return ((this.boolsPack2 >> 31) & 1U) != 0U;
+			this.guardTarget = ((this.boolsPack2 >> 31) & 1U) > 0U;
+			return ((this.boolsPack2 >> 31) & 1U) > 0U;
 		}
 		set
 		{
@@ -3347,6 +4264,8 @@ public class ObjectMultAgent : ObjectMult
 	static ObjectMultAgent()
 	{
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kCmdCmdTellServerMyIdentity, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeCmdCmdTellServerMyIdentity));
+		ObjectMultAgent.kRpcRpcSetSteamID = -1172227339;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kRpcRpcSetSteamID, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcRpcSetSteamID));
 		ObjectMultAgent.kTargetRpcTargetVerify = -91104844;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kTargetRpcTargetVerify, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcTargetVerify));
 		ObjectMultAgent.kTargetRpcTargetGetOut = -520507053;
@@ -3394,6 +4313,16 @@ public class ObjectMultAgent : ObjectMult
 		base.SendCommandInternal(networkWriter, 0, "CmdTellServerMyIdentity");
 	}
 
+	protected static void InvokeRpcRpcSetSteamID(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetSteamID called on server.");
+			return;
+		}
+		((ObjectMultAgent)obj).RpcSetSteamID(reader.ReadPackedUInt64());
+	}
+
 	protected static void InvokeRpcTargetVerify(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -3422,6 +4351,22 @@ public class ObjectMultAgent : ObjectMult
 			return;
 		}
 		((ObjectMultAgent)obj).TargetCompletedRebuildChangedObjectsOverTime(ClientScene.readyConnection);
+	}
+
+	public void CallRpcSetSteamID(ulong other)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetSteamID called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kRpcRpcSetSteamID);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt64(other);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetSteamID");
 	}
 
 	public void CallTargetVerify(NetworkConnection targetConnection)
@@ -3495,5 +4440,10 @@ public class ObjectMultAgent : ObjectMult
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
+	}
+
+	public override void PreStartClient()
+	{
+		base.PreStartClient();
 	}
 }

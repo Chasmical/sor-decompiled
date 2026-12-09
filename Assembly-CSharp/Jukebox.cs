@@ -82,14 +82,12 @@ public class Jukebox : ObjectReal
 		{
 			agent.SayDialogue("JukeboxAlreadyPlaying");
 			this.gc.audioHandler.Play(this, "CantDo");
+			return;
 		}
-		else
+		base.InteractFar(agent);
+		if (!base.isBroken() && !this.tempNoOperating)
 		{
-			base.InteractFar(agent);
-			if (!base.isBroken() && !this.tempNoOperating)
-			{
-				base.HackObject(agent);
-			}
+			base.HackObject(agent);
 		}
 	}
 
@@ -110,6 +108,7 @@ public class Jukebox : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else
@@ -122,39 +121,38 @@ public class Jukebox : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (!(buttonText == "JukeboxPlay"))
 		{
-			if (buttonText == "JukeboxPlay")
+			if (!(buttonText == "HackJukebox"))
 			{
-				if (this.jukeboxPlaying)
-				{
-					this.interactingAgent.SayDialogue("JukeboxAlreadyPlaying");
-					this.gc.audioHandler.Play(this, "CantDo");
-					base.StopInteraction();
-				}
-				else
-				{
-					if (base.moneySuccess(buttonPrice))
-					{
-						this.JukeboxPlay(false);
-					}
-					base.StopInteraction();
-				}
+				base.StopInteraction();
 				return;
 			}
-			if (buttonText == "HackJukebox")
-			{
-				this.HackJukebox();
-				return;
-			}
+			this.HackJukebox();
+			return;
 		}
-		base.StopInteraction();
+		else
+		{
+			if (this.jukeboxPlaying)
+			{
+				this.interactingAgent.SayDialogue("JukeboxAlreadyPlaying");
+				this.gc.audioHandler.Play(this, "CantDo");
+				base.StopInteraction();
+				return;
+			}
+			if (base.moneySuccess(buttonPrice))
+			{
+				this.JukeboxPlay(false);
+			}
+			base.StopInteraction();
+			return;
+		}
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "JukeboxPlay"))
 			{
@@ -220,30 +218,31 @@ public class Jukebox : ObjectReal
 			if (!isHacked)
 			{
 				base.StartCoroutine(this.PlayingNoise());
+				return;
 			}
-			else
+			this.jukeboxDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic2", "ChunkSize");
+			this.jukeboxDanger.tr.position = this.startingChunkReal.transform.position;
+			this.jukeboxDanger.curPosition = this.jukeboxDanger.tr.position;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				this.jukeboxDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic2", "ChunkSize");
-				this.jukeboxDanger.tr.position = this.startingChunkReal.transform.position;
-				this.jukeboxDanger.curPosition = this.jukeboxDanger.tr.position;
-				for (int i = 0; i < this.gc.agentList.Count; i++)
+				Agent agent = this.gc.agentList[i];
+				if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.prisoner == 0 && agent.isPlayer == 0)
 				{
-					Agent agent = this.gc.agentList[i];
-					if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.prisoner == 0 && agent.isPlayer == 0)
-					{
-						int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-						agent.SayDialogue("HateMusic_" + num, true);
-					}
+					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+					agent.SayDialogue("HateMusic_" + num, true);
 				}
 			}
-		}
-		else if (isHacked)
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "JukeboxHack");
+			return;
 		}
 		else
 		{
+			if (isHacked)
+			{
+				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "JukeboxHack");
+				return;
+			}
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "JukeboxPlay");
+			return;
 		}
 	}
 
@@ -278,8 +277,7 @@ public class Jukebox : ObjectReal
 			jukeboxTimer -= Time.deltaTime;
 			if (jukeboxTimer <= 0f)
 			{
-				Noise noise = this.gc.spawnerMain.SpawnNoise(this.tr.position, 3f, this, null);
-				noise.distraction = true;
+				this.gc.spawnerMain.SpawnNoise(this.tr.position, 3f, this, null).distraction = true;
 				jukeboxTimer = 1f;
 			}
 			yield return null;

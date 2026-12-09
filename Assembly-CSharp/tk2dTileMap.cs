@@ -8,7 +8,7 @@ using UnityEngine;
 [ExecuteInEditMode]
 public class tk2dTileMap : MonoBehaviour, ISpriteCollectionForceBuild
 {
-	public string editorDataGUID = string.Empty;
+	public string editorDataGUID = "";
 
 	public tk2dTileMapData data;
 
@@ -89,24 +89,31 @@ public class tk2dTileMap : MonoBehaviour, ISpriteCollectionForceBuild
 			if ((Application.isPlaying && this._inEditMode) || !flag)
 			{
 				this.EndEditMode();
+				return;
 			}
-			else if (this.spriteCollection != null && this.data != null && this.renderData == null)
+			if (this.spriteCollection != null && this.data != null && this.renderData == null)
+			{
+				this.Build(tk2dTileMap.BuildFlags.ForceBuild);
+				return;
+			}
+		}
+		else
+		{
+			if (this._inEditMode)
+			{
+				Debug.LogError("Tilemap " + base.name + " is still in edit mode. Please fix.Building overhead will be significant.");
+				this.EndEditMode();
+				return;
+			}
+			if (!flag)
+			{
+				this.Build(tk2dTileMap.BuildFlags.ForceBuild);
+				return;
+			}
+			if (this.spriteCollection != null && this.data != null && this.renderData == null)
 			{
 				this.Build(tk2dTileMap.BuildFlags.ForceBuild);
 			}
-		}
-		else if (this._inEditMode)
-		{
-			Debug.LogError("Tilemap " + base.name + " is still in edit mode. Please fix.Building overhead will be significant.");
-			this.EndEditMode();
-		}
-		else if (!flag)
-		{
-			this.Build(tk2dTileMap.BuildFlags.ForceBuild);
-		}
-		else if (this.spriteCollection != null && this.data != null && this.renderData == null)
-		{
-			this.Build(tk2dTileMap.BuildFlags.ForceBuild);
 		}
 	}
 
@@ -114,9 +121,10 @@ public class tk2dTileMap : MonoBehaviour, ISpriteCollectionForceBuild
 	{
 		if (this.layers != null)
 		{
-			foreach (Layer layer in this.layers)
+			Layer[] array = this.layers;
+			for (int i = 0; i < array.Length; i++)
 			{
-				layer.DestroyGameData(this);
+				array[i].DestroyGameData(this);
 			}
 		}
 		if (this.renderData != null)
@@ -190,7 +198,7 @@ public class tk2dTileMap : MonoBehaviour, ISpriteCollectionForceBuild
 			{
 				this.SpriteCollectionInst.InitMaterialIds();
 			}
-			bool flag = (buildFlags & tk2dTileMap.BuildFlags.ForceBuild) != tk2dTileMap.BuildFlags.Default;
+			bool flag = (buildFlags & tk2dTileMap.BuildFlags.ForceBuild) > tk2dTileMap.BuildFlags.Default;
 			if (this.SpriteCollectionInst && this.SpriteCollectionInst.buildKey != this.spriteCollectionKey)
 			{
 				flag = true;
@@ -226,9 +234,10 @@ public class tk2dTileMap : MonoBehaviour, ISpriteCollectionForceBuild
 				}
 				BuilderUtil.SpawnPrefabs(this, flag);
 			}
-			foreach (Layer layer2 in this.layers)
+			Layer[] array = this.layers;
+			for (int j = 0; j < array.Length; j++)
 			{
-				layer2.ClearDirtyFlag();
+				array[j].ClearDirtyFlag();
 			}
 			if (this.colorChannel != null)
 			{
@@ -316,7 +325,7 @@ public class tk2dTileMap : MonoBehaviour, ISpriteCollectionForceBuild
 			Vector3 vector = new Vector3((float)x * this.data.tileSize.x + this.data.tileOrigin.x, (float)y * this.data.tileSize.y + this.data.tileOrigin.y, 0f);
 			return base.transform.localToWorldMatrix.MultiplyPoint(vector);
 		}
-		Vector3 vector2 = new Vector3(((float)x + (((y & 1) != 0) ? 0.5f : 0f)) * this.data.tileSize.x + this.data.tileOrigin.x, (float)y * this.data.tileSize.y + this.data.tileOrigin.y, 0f);
+		Vector3 vector2 = new Vector3(((float)x + (((y & 1) == 0) ? 0f : 0.5f)) * this.data.tileSize.x + this.data.tileOrigin.x, (float)y * this.data.tileSize.y + this.data.tileOrigin.y, 0f);
 		return base.transform.localToWorldMatrix.MultiplyPoint(vector2);
 	}
 

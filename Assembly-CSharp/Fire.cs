@@ -272,17 +272,20 @@ public class Fire : PlayfieldObject
 		if (this.burningObject.CompareTag("Agent"))
 		{
 			this.burningObjectAgent = true;
+			return;
 		}
-		else if (this.burningObject.CompareTag("Item"))
+		if (this.burningObject.CompareTag("Item"))
 		{
 			this.burningObjectItem = true;
 			this.gc.audioHandler.Play(this, "ObjectOnFire");
+			return;
 		}
-		else if (this.burningObject.CompareTag("ObjectReal"))
+		if (this.burningObject.CompareTag("ObjectReal"))
 		{
 			this.burningObjectObjectReal = true;
+			return;
 		}
-		else if (this.burningObject.CompareTag("Wall"))
+		if (this.burningObject.CompareTag("Wall"))
 		{
 			this.burningObjectWall = true;
 		}
@@ -756,8 +759,7 @@ public class Fire : PlayfieldObject
 						Fire.AgentCollisions.Add(component);
 						if (this.objectReal != null && this.objectReal.objectName == "Door")
 						{
-							Door door = (Door)this.objectReal;
-							door.OpenDoor(component);
+							((Door)this.objectReal).OpenDoor(component);
 						}
 						this.gc.StartCoroutine(this.gc.FireAgentCollisionTimer(component));
 						this.AddTimesDamaged(component, 1);
@@ -769,8 +771,9 @@ public class Fire : PlayfieldObject
 				Debug.LogError("Fire OnTriggerEnter Error in Agent 2: " + component);
 			}
 		}
-		if (!other.CompareTag("ObjectRealSprite") || !this.destroying)
+		if (other.CompareTag("ObjectRealSprite"))
 		{
+			bool destroying = this.destroying;
 		}
 		if (other.CompareTag("ItemImage") && !this.destroying)
 		{
@@ -781,7 +784,7 @@ public class Fire : PlayfieldObject
 				{
 					if (component2.invItem.canCatchFire && !component2.destroying && component2.fire == null)
 					{
-						Fire fire = this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
+						this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
 						component2.StartCoroutine(component2.DestroyInSecond());
 					}
 					else if (component2.invItem.canCatchFire && !component2.destroying && component2.fire != this)
@@ -805,6 +808,7 @@ public class Fire : PlayfieldObject
 			if (this.timesDamaged >= 2 && !this.neverGoOut)
 			{
 				this.DestroyMe();
+				return;
 			}
 		}
 		else
@@ -832,99 +836,105 @@ public class Fire : PlayfieldObject
 					}
 				}
 			}
-			if (this.timeLeft > 0f)
+			if (this.timeLeft <= 0f)
 			{
-				if (this.burningObjectAgent && this.hasObjectAgent)
+				goto IL_0460;
+			}
+			if (this.burningObjectAgent && this.hasObjectAgent)
+			{
+				try
 				{
-					try
-					{
-						this.objectAgent.tr.position = this.tr.position;
-					}
-					catch
-					{
-					}
+					this.objectAgent.tr.position = this.tr.position;
 				}
-				this.timeLeft -= Time.deltaTime;
-				this.timeToOilSpread -= Time.deltaTime;
-				if (this.timeLeft <= 5f && !this.fireHasSpread && this.canSpread)
+				catch
 				{
-					try
-					{
-						if (this.generation < 6 && this.gc.serverPlayer)
-						{
-							base.StartCoroutine(this.FireSpread());
-						}
-						this.fireHasSpread = true;
-					}
-					catch
-					{
-						Debug.LogError(string.Concat(new object[] { "Fire Spread Error 1: ", this, " - ", this.UID }));
-					}
-				}
-				if (this.timeLeft <= 5f && this.neverGoOut)
-				{
-					this.timeLeft = 10f;
-				}
-				if (this.timeLeft <= 5f && this.oilFireTime > 0)
-				{
-					this.oilFireTime--;
-					this.timeLeft = 10f;
-				}
-				if (this.timeLeft <= 0f && !this.destroying)
-				{
-					try
-					{
-						this.DestroyMe();
-					}
-					catch
-					{
-						Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 2: ", this, " - ", this.UID }));
-						if (this.particles != null)
-						{
-							this.particles.GetComponent<ParticleSystem>().Stop();
-							this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
-						}
-						this.gc.firesList.Remove(this);
-						global::UnityEngine.Object.Destroy(base.gameObject);
-						return;
-					}
-				}
-				else if (this.timeToOilSpread <= 0f && !this.hasSpreadOil)
-				{
-					try
-					{
-						this.timeToOilSpread = this.timeToOilSpreadBase;
-						this.FireSpreadOil();
-						this.hasSpreadOil = true;
-					}
-					catch
-					{
-						Debug.LogError(string.Concat(new object[] { "Fire Spread Error 2: ", this, " - ", this.UID }));
-						if (this.particles != null)
-						{
-							this.particles.GetComponent<ParticleSystem>().Stop();
-							this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
-						}
-						this.gc.firesList.Remove(this);
-						global::UnityEngine.Object.Destroy(base.gameObject);
-						return;
-					}
 				}
 			}
+			this.timeLeft -= Time.deltaTime;
+			this.timeToOilSpread -= Time.deltaTime;
+			if (this.timeLeft <= 5f && !this.fireHasSpread && this.canSpread)
+			{
+				try
+				{
+					if (this.generation < 6 && this.gc.serverPlayer)
+					{
+						base.StartCoroutine(this.FireSpread());
+					}
+					this.fireHasSpread = true;
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[] { "Fire Spread Error 1: ", this, " - ", this.UID }));
+				}
+			}
+			if (this.timeLeft <= 5f && this.neverGoOut)
+			{
+				this.timeLeft = 10f;
+			}
+			if (this.timeLeft <= 5f && this.oilFireTime > 0)
+			{
+				this.oilFireTime--;
+				this.timeLeft = 10f;
+			}
+			if (this.timeLeft <= 0f && !this.destroying)
+			{
+				try
+				{
+					this.DestroyMe();
+					goto IL_0460;
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 2: ", this, " - ", this.UID }));
+					if (this.particles != null)
+					{
+						this.particles.GetComponent<ParticleSystem>().Stop();
+						this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+					}
+					this.gc.firesList.Remove(this);
+					global::UnityEngine.Object.Destroy(base.gameObject);
+					return;
+				}
+			}
+			if (this.timeToOilSpread > 0f || this.hasSpreadOil)
+			{
+				goto IL_0460;
+			}
+			try
+			{
+				this.timeToOilSpread = this.timeToOilSpreadBase;
+				this.FireSpreadOil();
+				this.hasSpreadOil = true;
+				goto IL_0460;
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[] { "Fire Spread Error 2: ", this, " - ", this.UID }));
+				if (this.particles != null)
+				{
+					this.particles.GetComponent<ParticleSystem>().Stop();
+					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+				}
+				this.gc.firesList.Remove(this);
+				global::UnityEngine.Object.Destroy(base.gameObject);
+				return;
+			}
 		}
-		else if (!this.clientDestroyed && this.destroying)
+		if (!this.clientDestroyed && this.destroying)
 		{
 			try
 			{
 				this.clientDestroyed = true;
 				this.DestroyMe();
+				goto IL_0460;
 			}
 			catch
 			{
 				Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 3: ", this, " - ", this.UID }));
+				goto IL_0460;
 			}
 		}
-		else if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)
+		if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)
 		{
 			try
 			{
@@ -942,6 +952,7 @@ public class Fire : PlayfieldObject
 				Debug.LogError(string.Concat(new object[] { "Fire Transform Error: ", this, " - ", this.burningObject }));
 			}
 		}
+		IL_0460:
 		if (this.tr.eulerAngles != Vector3.zero)
 		{
 			this.tr.eulerAngles = Vector3.zero;

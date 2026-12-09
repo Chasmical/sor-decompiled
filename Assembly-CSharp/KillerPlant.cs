@@ -142,12 +142,9 @@ public class KillerPlant : ObjectReal
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		Debug.Log(extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "Snap")
 		{
-			if (myAction == "Snap")
-			{
-				this.Snap(extraObject, false);
-			}
+			this.Snap(extraObject, false);
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -271,12 +268,10 @@ public class KillerPlant : ObjectReal
 		if (this.activeObject && !this.destroying && !base.destroyed)
 		{
 			this.plantHeadRb.simulated = true;
+			return;
 		}
-		else
-		{
-			this.plantHeadRb.simulated = false;
-			this.plantHeadRb.Sleep();
-		}
+		this.plantHeadRb.simulated = false;
+		this.plantHeadRb.Sleep();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -285,8 +280,9 @@ public class KillerPlant : ObjectReal
 		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
+			return;
 		}
-		else if (this.snapping && !base.destroyed && !this.destroying)
+		if (this.snapping && !base.destroyed && !this.destroying)
 		{
 			this.plantHeadSprite.SetSprite("KillerPlantHeadBite");
 			this.plantHeadAnimator.speed = 2f;

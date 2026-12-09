@@ -342,11 +342,6 @@ namespace Rewired
 
 		public const int elementId_throttleHat4 = 184;
 
-		public HOTASTemplate(object payload)
-			: base(payload)
-		{
-		}
-
 		IControllerTemplateButton IHOTASTemplate.stickTrigger
 		{
 			get
@@ -1049,6 +1044,11 @@ namespace Rewired
 			{
 				return base.GetElement<IControllerTemplateHat>(184);
 			}
+		}
+
+		public HOTASTemplate(object payload)
+			: base(payload)
+		{
 		}
 	}
 }

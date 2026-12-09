@@ -8,14 +8,16 @@ public class DetectLeaks : MonoBehaviour
 	{
 		global::UnityEngine.Object[] array = global::UnityEngine.Object.FindObjectsOfType(typeof(global::UnityEngine.Object));
 		Dictionary<string, int> dictionary = new Dictionary<string, int>();
-		foreach (global::UnityEngine.Object @object in array)
+		global::UnityEngine.Object[] array2 = array;
+		for (int i = 0; i < array2.Length; i++)
 		{
-			string text = @object.GetType().ToString();
+			string text = array2[i].GetType().ToString();
 			if (dictionary.ContainsKey(text))
 			{
-				Dictionary<string, int> dictionary2;
-				string text2;
-				(dictionary2 = dictionary)[text2 = text] = dictionary2[text2] + 1;
+				Dictionary<string, int> dictionary2 = dictionary;
+				string text2 = text;
+				int num = dictionary2[text2];
+				dictionary2[text2] = num + 1;
 			}
 			else
 			{
@@ -26,7 +28,7 @@ public class DetectLeaks : MonoBehaviour
 		list.Sort((KeyValuePair<string, int> firstPair, KeyValuePair<string, int> nextPair) => nextPair.Value.CompareTo(firstPair.Value));
 		foreach (KeyValuePair<string, int> keyValuePair in list)
 		{
-			GUILayout.Label(keyValuePair.Key + ": " + keyValuePair.Value, new GUILayoutOption[0]);
+			GUILayout.Label(keyValuePair.Key + ": " + keyValuePair.Value, Array.Empty<GUILayoutOption>());
 		}
 	}
 }

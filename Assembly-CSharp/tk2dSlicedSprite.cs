@@ -167,10 +167,10 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 	protected void SetGeometry(Vector3[] vertices, Vector2[] uvs)
 	{
 		tk2dSpriteDefinition currentSprite = base.CurrentSprite;
-		float num = ((!(this.boxCollider != null)) ? 0f : this.boxCollider.center.z);
-		float num2 = ((!(this.boxCollider != null)) ? 0.5f : (this.boxCollider.size.z * 0.5f));
+		float num = ((this.boxCollider != null) ? this.boxCollider.center.z : 0f);
+		float num2 = ((this.boxCollider != null) ? (this.boxCollider.size.z * 0.5f) : 0.5f);
 		tk2dSpriteGeomGen.SetSlicedSpriteGeom(this.meshVertices, this.meshUvs, 0, out this.boundsCenter, out this.boundsExtents, currentSprite, this._scale, this.dimensions, new Vector2(this.borderLeft, this.borderBottom), new Vector2(this.borderRight, this.borderTop), this.anchor, num, num2);
-		if (this.meshNormals.Length > 0 || this.meshTangents.Length > 0)
+		if (this.meshNormals.Length != 0 || this.meshTangents.Length != 0)
 		{
 			tk2dSpriteGeomGen.SetSpriteVertexNormals(this.meshVertices, this.meshVertices[0], this.meshVertices[15], currentSprite.normals, currentSprite.tangents, this.meshNormals, this.meshTangents);
 		}
@@ -185,15 +185,14 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 
 	private void SetIndices()
 	{
-		int num = ((!this._borderOnly) ? 54 : 48);
+		int num = (this._borderOnly ? 48 : 54);
 		this.meshIndices = new int[num];
 		tk2dSpriteGeomGen.SetSlicedSpriteIndices(this.meshIndices, 0, 0, base.CurrentSprite, this._borderOnly);
 	}
 
 	private bool NearEnough(float value, float compValue, float scale)
 	{
-		float num = Mathf.Abs(value - compValue);
-		return Mathf.Abs(num / scale) < 0.01f;
+		return Mathf.Abs(Mathf.Abs(value - compValue) / scale) < 0.01f;
 	}
 
 	private void PermanentUpgradeLegacyMode()
@@ -264,11 +263,11 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 		this.meshColors = new Color32[16];
 		this.meshNormals = new Vector3[0];
 		this.meshTangents = new Vector4[0];
-		if (currentSprite.normals != null && currentSprite.normals.Length > 0)
+		if (currentSprite.normals != null && currentSprite.normals.Length != 0)
 		{
 			this.meshNormals = new Vector3[16];
 		}
-		if (currentSprite.tangents != null && currentSprite.tangents.Length > 0)
+		if (currentSprite.tangents != null && currentSprite.tangents.Length != 0)
 		{
 			this.meshTangents = new Vector4[16];
 		}
@@ -327,12 +326,10 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 		if (this.meshColors == null || this.meshColors.Length == 0)
 		{
 			this.Build();
+			return;
 		}
-		else
-		{
-			this.SetColors(this.meshColors);
-			this.mesh.colors32 = this.meshColors;
-		}
+		this.SetColors(this.meshColors);
+		this.mesh.colors32 = this.meshColors;
 	}
 
 	protected void UpdateGeometryImpl()
@@ -340,18 +337,16 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 		if (this.meshVertices == null || this.meshVertices.Length == 0)
 		{
 			this.Build();
+			return;
 		}
-		else
-		{
-			this.SetGeometry(this.meshVertices, this.meshUvs);
-			this.mesh.vertices = this.meshVertices;
-			this.mesh.uv = this.meshUvs;
-			this.mesh.normals = this.meshNormals;
-			this.mesh.tangents = this.meshTangents;
-			this.mesh.RecalculateBounds();
-			this.mesh.bounds = tk2dBaseSprite.AdjustedMeshBounds(this.mesh.bounds, this.renderLayer);
-			this.UpdateCollider();
-		}
+		this.SetGeometry(this.meshVertices, this.meshUvs);
+		this.mesh.vertices = this.meshVertices;
+		this.mesh.uv = this.meshUvs;
+		this.mesh.normals = this.meshNormals;
+		this.mesh.tangents = this.meshTangents;
+		this.mesh.RecalculateBounds();
+		this.mesh.bounds = tk2dBaseSprite.AdjustedMeshBounds(this.mesh.bounds, this.renderLayer);
+		this.UpdateCollider();
 	}
 
 	protected override void UpdateCollider()
@@ -364,6 +359,7 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 				{
 					this.boxCollider.size = 2f * this.boundsExtents;
 					this.boxCollider.center = this.boundsCenter;
+					return;
 				}
 			}
 			else if (base.CurrentSprite.physicsEngine == tk2dSpriteDefinition.PhysicsEngine.Physics2D && this.boxCollider2D != null)
@@ -444,7 +440,7 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 			dMin.y = 0f;
 			vector4.y = this._scale.y;
 		}
-		Vector2 vector5 = new Vector3((!Mathf.Approximately(this._scale.x, 0f)) ? (vector4.x / this._scale.x) : 0f, (!Mathf.Approximately(this._scale.y, 0f)) ? (vector4.y / this._scale.y) : 0f);
+		Vector2 vector5 = new Vector3(Mathf.Approximately(this._scale.x, 0f) ? 0f : (vector4.x / this._scale.x), Mathf.Approximately(this._scale.y, 0f) ? 0f : (vector4.y / this._scale.y));
 		Vector3 vector6 = new Vector3(vector3.x * vector5.x, vector3.y * vector5.y);
 		Vector3 vector7 = dMin + vector3 - vector6;
 		vector7.z = 0f;

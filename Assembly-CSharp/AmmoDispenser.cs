@@ -81,11 +81,9 @@ public class AmmoDispenser : ObjectReal
 		if (this.streamingModified || this.hacked != 0 || !base.hackable)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -123,7 +121,7 @@ public class AmmoDispenser : ObjectReal
 
 	private IEnumerator SetAnimationFrames()
 	{
-		while (base.direction == string.Empty)
+		while (base.direction == "")
 		{
 			yield return null;
 		}
@@ -153,12 +151,10 @@ public class AmmoDispenser : ObjectReal
 			if (flag || this.interactingAgent.mechFilled || (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor()))
 			{
 				base.ShowObjectButtons();
+				return;
 			}
-			else
-			{
-				this.interactingAgent.SayDialogue("CantUseAmmoDispenser");
-				base.StopInteraction();
-			}
+			this.interactingAgent.SayDialogue("CantUseAmmoDispenser");
+			base.StopInteraction();
 		}
 	}
 
@@ -202,6 +198,7 @@ public class AmmoDispenser : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else
@@ -235,39 +232,33 @@ public class AmmoDispenser : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "RefillGun")
 		{
-			if (buttonText == "RefillGun")
-			{
-				base.ShowUseOn("RefillGun");
-				return;
-			}
-			if (buttonText == "GiveMechOil")
-			{
-				this.GiveMechOil();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "ReduceAmmoPrices")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.ReduceAmmoPrices(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			base.ShowUseOn("RefillGun");
+			return;
 		}
+		if (buttonText == "GiveMechOil")
+		{
+			this.GiveMechOil();
+			base.StopInteraction();
+			return;
+		}
+		if (!(buttonText == "ReduceAmmoPrices"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.ReduceAmmoPrices(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "ReduceAmmoPrices")
 		{
-			if (myAction == "ReduceAmmoPrices")
-			{
-				this.ReduceAmmoPrices(causerAgent);
-			}
+			this.ReduceAmmoPrices(causerAgent);
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -280,6 +271,7 @@ public class AmmoDispenser : ObjectReal
 			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.hackable = false;
+				return;
 			}
 		}
 		else
@@ -295,22 +287,22 @@ public class AmmoDispenser : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("AmmoDispenserEquip");
 			base.StopInteraction();
+			return;
 		}
-		else if (equippedWeapon.invItemCount == equippedWeapon.maxAmmo)
+		if (equippedWeapon.invItemCount == equippedWeapon.maxAmmo)
 		{
 			this.interactingAgent.SayDialogue("AmmoDispenserFull");
 			base.StopInteraction();
+			return;
 		}
-		else if (!base.moneySuccess(buttonPrice))
+		if (!base.moneySuccess(buttonPrice))
 		{
 			base.StopInteraction();
+			return;
 		}
-		else
-		{
-			equippedWeapon.invItemCount = equippedWeapon.maxAmmo;
-			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
-			base.StopInteraction();
-		}
+		equippedWeapon.invItemCount = equippedWeapon.maxAmmo;
+		this.interactingAgent.SayDialogue("AmmoDispenserFilled");
+		base.StopInteraction();
 	}
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
@@ -383,8 +375,9 @@ public class AmmoDispenser : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("AmmoDispenserFull");
 			this.gc.audioHandler.Play(this, "CantDo");
+			return;
 		}
-		else if (this.interactingAgent.inventory.money.invItemCount < num3 && this.interactingAgent.inventory.money.invItemCount >= num5)
+		if (this.interactingAgent.inventory.money.invItemCount < num3 && this.interactingAgent.inventory.money.invItemCount >= num5)
 		{
 			float num6 = (float)this.interactingAgent.inventory.money.invItemCount / (float)num4;
 			this.interactingAgent.statusEffects.ChangeHealth((float)((int)(num6 * (float)invItem.initCount)));
@@ -392,8 +385,9 @@ public class AmmoDispenser : ObjectReal
 			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
 			base.PlayAnim("MachineOperate", this.interactingAgent);
 			this.gc.audioHandler.Play(this.interactingAgent, "OilChangeHealth");
+			return;
 		}
-		else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num2), "AmmoDispenser"), 0, 9999)))
+		if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num2), "AmmoDispenser"), 0, 9999)))
 		{
 			this.interactingAgent.statusEffects.ChangeHealth(this.interactingAgent.healthMax);
 			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
@@ -408,9 +402,7 @@ public class AmmoDispenser : ObjectReal
 		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-		}
-		else if (damageAmount >= 15f)
-		{
+			return;
 		}
 	}
 

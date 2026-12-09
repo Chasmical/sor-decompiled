@@ -17,8 +17,7 @@ public class MailUtils : MonoBehaviour
 
 	public static string getMD5(string input)
 	{
-		MD5 md = MD5.Create();
-		return MailUtils.GetMd5Hash(md, input);
+		return MailUtils.GetMd5Hash(MD5.Create(), input);
 	}
 
 	private static string GetMd5Hash(MD5 md5Hash, string input)

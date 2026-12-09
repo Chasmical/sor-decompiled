@@ -28,12 +28,10 @@ public class MoonMan : MonoBehaviour
 			}
 			vector.z = 0f;
 			base.GetComponent<Rigidbody2D>().AddForce(vector * 90f);
+			return;
 		}
-		else
-		{
-			Vector2 vector2 = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
-			base.GetComponent<Rigidbody2D>().AddForce(vector2 * this._force + Vector2.up * -0.6f);
-		}
+		Vector2 vector2 = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+		base.GetComponent<Rigidbody2D>().AddForce(vector2 * this._force + Vector2.up * -0.6f);
 	}
 
 	private void LateUpdate()

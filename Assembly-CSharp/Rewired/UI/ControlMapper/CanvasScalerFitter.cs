@@ -52,13 +52,10 @@ namespace Rewired.UI.ControlMapper
 			for (int i = 0; i < this.breakPoints.Length; i++)
 			{
 				float num4 = Mathf.Abs(num - this.breakPoints[i].screenAspectRatio);
-				if (num4 <= this.breakPoints[i].screenAspectRatio || MathTools.IsNear(this.breakPoints[i].screenAspectRatio, 0.01f))
+				if ((num4 <= this.breakPoints[i].screenAspectRatio || MathTools.IsNear(this.breakPoints[i].screenAspectRatio, 0.01f)) && num4 < num2)
 				{
-					if (num4 < num2)
-					{
-						num2 = num4;
-						num3 = i;
-					}
+					num2 = num4;
+					num3 = i;
 				}
 			}
 			this.canvasScaler.referenceResolution = this.breakPoints[num3].referenceResolution;

@@ -78,12 +78,9 @@ public class Mine : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "SetOff")
 		{
-			if (myAction == "SetOff")
-			{
-				this.SetOff();
-			}
+			this.SetOff();
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -122,12 +119,10 @@ public class Mine : ObjectReal
 			this.timer = 3f;
 			this.timeCountdownClock = (int)this.timer;
 			base.InvokeRepeating("Countdown", 0.01f, 0.5f);
+			return;
 		}
-		else
-		{
-			this.setOff = true;
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "SetOff");
-		}
+		this.setOff = true;
+		this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "SetOff");
 	}
 
 	public override void ObjectCollideStay(PlayfieldObject collidingObject, bool isTrigger)
@@ -150,7 +145,7 @@ public class Mine : ObjectReal
 
 	public void Countdown()
 	{
-		string text = this.timeCountdownClock + string.Empty;
+		string text = string.Concat(this.timeCountdownClock);
 		if (this.timeCountdownClock > 0)
 		{
 			this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
@@ -171,9 +166,7 @@ public class Mine : ObjectReal
 		if (this.timer > 0f)
 		{
 			this.timer -= Time.deltaTime;
-			if (this.timer <= 0f)
-			{
-			}
+			float timer = this.timer;
 		}
 	}
 }

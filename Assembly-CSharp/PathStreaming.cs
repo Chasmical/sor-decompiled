@@ -30,6 +30,7 @@ public class PathStreaming : MonoBehaviour
 			if ((!this.gc.fourPlayerMode || this.gc.sessionDataBig.threePlayer) && !this.gc.multiplayerMode)
 			{
 				AstarPath.active.data.RemoveGraph(AstarPath.active.graphs[3]);
+				return;
 			}
 		}
 		else
@@ -80,29 +81,31 @@ public class PathStreaming : MonoBehaviour
 	private IEnumerator UpdateGraphCoroutine(int graphNum, Vector3 newPos)
 	{
 		GridGraph myGraph = (GridGraph)AstarPath.active.graphs[graphNum];
-		Vector3 dir = this.PointToGraphSpace(newPos, myGraph) - this.PointToGraphSpace(myGraph.center, myGraph);
-		dir.x = Mathf.Round(dir.x);
-		dir.z = Mathf.Round(dir.z);
-		dir.y = 0f;
-		if (dir == Vector3.zero)
+		Vector3 vector = this.PointToGraphSpace(newPos, myGraph) - this.PointToGraphSpace(myGraph.center, myGraph);
+		vector.x = Mathf.Round(vector.x);
+		vector.z = Mathf.Round(vector.z);
+		vector.y = 0f;
+		if (vector == Vector3.zero)
 		{
 			yield break;
 		}
-		Int2 offset = new Int2(-Mathf.RoundToInt(dir.x), -Mathf.RoundToInt(dir.z));
-		myGraph.center += myGraph.transform.TransformVector(dir);
+		Int2 offset = new Int2(-Mathf.RoundToInt(vector.x), -Mathf.RoundToInt(vector.z));
+		myGraph.center += myGraph.transform.TransformVector(vector);
 		myGraph.UpdateTransform();
 		int width = myGraph.width;
 		int depth = myGraph.depth;
 		int layers = myGraph.LayerCount;
-		LayerGridGraph layeredGraph = myGraph as LayerGridGraph;
+		LayerGridGraph layerGridGraph = myGraph as LayerGridGraph;
 		GridNodeBase[] nodes;
-		if (layeredGraph != null)
+		if (layerGridGraph != null)
 		{
-			nodes = layeredGraph.nodes;
+			GridNodeBase[] array = layerGridGraph.nodes;
+			nodes = array;
 		}
 		else
 		{
-			nodes = myGraph.nodes;
+			GridNodeBase[] array = myGraph.nodes;
+			nodes = array;
 		}
 		if (this.buffer == null || this.buffer.Length != width * depth)
 		{
@@ -113,9 +116,9 @@ public class PathStreaming : MonoBehaviour
 			IntRect recalculateRect = new IntRect(0, 0, offset.x, offset.y);
 			if (recalculateRect.xmin > recalculateRect.xmax)
 			{
-				int xmax3 = recalculateRect.xmax;
+				int xmax = recalculateRect.xmax;
 				recalculateRect.xmax = width + recalculateRect.xmin;
-				recalculateRect.xmin = width + xmax3;
+				recalculateRect.xmin = width + xmax;
 			}
 			if (recalculateRect.ymin > recalculateRect.ymax)
 			{
@@ -125,7 +128,8 @@ public class PathStreaming : MonoBehaviour
 			}
 			IntRect connectionRect = recalculateRect.Expand(1);
 			connectionRect = IntRect.Intersection(connectionRect, new IntRect(0, 0, width, depth));
-			for (int i = 0; i < layers; i++)
+			int num7;
+			for (int i = 0; i < layers; i = num7 + 1)
 			{
 				int layerOffset = i * width * depth;
 				for (int j = 0; j < depth; j++)
@@ -173,102 +177,110 @@ public class PathStreaming : MonoBehaviour
 					}
 				}
 				yield return null;
+				num7 = i;
 			}
 			int yieldEvery = 1000;
-			int approxNumNodesToUpdate = Mathf.Max(Mathf.Abs(offset.x), Mathf.Abs(offset.y)) * Mathf.Max(width, depth);
-			yieldEvery = Mathf.Max(yieldEvery, approxNumNodesToUpdate / 10);
+			int num8 = Mathf.Max(Mathf.Abs(offset.x), Mathf.Abs(offset.y)) * Mathf.Max(width, depth);
+			yieldEvery = Mathf.Max(yieldEvery, num8 / 10);
 			int counter = 0;
-			for (int z = 0; z < depth; z++)
+			for (int i = 0; i < depth; i = num7 + 1)
 			{
-				int xmin;
-				int xmax;
-				if (z >= recalculateRect.ymin && z < recalculateRect.ymax)
+				int num9;
+				int num10;
+				if (i >= recalculateRect.ymin && i < recalculateRect.ymax)
 				{
-					xmin = 0;
-					xmax = width;
+					num9 = 0;
+					num10 = width;
 				}
 				else
 				{
-					xmin = recalculateRect.xmin;
-					xmax = recalculateRect.xmax;
+					num9 = recalculateRect.xmin;
+					num10 = recalculateRect.xmax;
 				}
-				for (int num7 = xmin; num7 < xmax; num7++)
+				for (int num11 = num9; num11 < num10; num11++)
 				{
-					myGraph.RecalculateCell(num7, z, false, false);
+					myGraph.RecalculateCell(num11, i, false, false);
 				}
-				counter += xmax - xmin;
+				counter += num10 - num9;
 				if (counter > yieldEvery)
 				{
 					counter = 0;
 					yield return null;
 				}
+				num7 = i;
 			}
-			for (int z2 = 0; z2 < depth; z2++)
+			for (int i = 0; i < depth; i = num7 + 1)
 			{
-				int xmin2;
-				int xmax2;
-				if (z2 >= connectionRect.ymin && z2 < connectionRect.ymax)
+				int num12;
+				int num13;
+				if (i >= connectionRect.ymin && i < connectionRect.ymax)
 				{
-					xmin2 = 0;
-					xmax2 = width;
+					num12 = 0;
+					num13 = width;
 				}
 				else
 				{
-					xmin2 = connectionRect.xmin;
-					xmax2 = connectionRect.xmax;
+					num12 = connectionRect.xmin;
+					num13 = connectionRect.xmax;
 				}
-				for (int num8 = xmin2; num8 < xmax2; num8++)
+				for (int num14 = num12; num14 < num13; num14++)
 				{
-					myGraph.CalculateConnections(num8, z2);
+					myGraph.CalculateConnections(num14, i);
 				}
-				counter += xmax2 - xmin2;
+				counter += num13 - num12;
 				if (counter > yieldEvery)
 				{
 					counter = 0;
 					yield return null;
 				}
+				num7 = i;
 			}
 			yield return null;
-			for (int num9 = 0; num9 < depth; num9++)
+			for (int num15 = 0; num15 < depth; num15++)
 			{
-				for (int num10 = 0; num10 < width; num10++)
+				for (int num16 = 0; num16 < width; num16++)
 				{
-					if (num10 == 0 || num9 == 0 || num10 == width - 1 || num9 == depth - 1)
+					if (num16 == 0 || num15 == 0 || num16 == width - 1 || num15 == depth - 1)
 					{
-						myGraph.CalculateConnections(num10, num9);
+						myGraph.CalculateConnections(num16, num15);
 					}
 				}
 			}
+			recalculateRect = default(IntRect);
+			connectionRect = default(IntRect);
 		}
 		else
 		{
-			int yieldEvery2 = Mathf.Max(depth * width / 20, 1000);
-			int counter2 = 0;
-			for (int z3 = 0; z3 < depth; z3++)
+			int counter = Mathf.Max(depth * width / 20, 1000);
+			int yieldEvery = 0;
+			int num7;
+			for (int i = 0; i < depth; i = num7 + 1)
 			{
-				for (int num11 = 0; num11 < width; num11++)
+				for (int num17 = 0; num17 < width; num17++)
 				{
-					myGraph.RecalculateCell(num11, z3, true, true);
+					myGraph.RecalculateCell(num17, i, true, true);
 				}
-				counter2 += width;
-				if (counter2 > yieldEvery2)
+				yieldEvery += width;
+				if (yieldEvery > counter)
 				{
-					counter2 = 0;
+					yieldEvery = 0;
 					yield return null;
 				}
+				num7 = i;
 			}
-			for (int z4 = 0; z4 < depth; z4++)
+			for (int i = 0; i < depth; i = num7 + 1)
 			{
-				for (int num12 = 0; num12 < width; num12++)
+				for (int num18 = 0; num18 < width; num18++)
 				{
-					myGraph.CalculateConnections(num12, z4);
+					myGraph.CalculateConnections(num18, i);
 				}
-				counter2 += width;
-				if (counter2 > yieldEvery2)
+				yieldEvery += width;
+				if (yieldEvery > counter)
 				{
-					counter2 = 0;
+					yieldEvery = 0;
 					yield return null;
 				}
+				num7 = i;
 			}
 		}
 		yield break;

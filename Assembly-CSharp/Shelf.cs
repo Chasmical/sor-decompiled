@@ -48,11 +48,9 @@ public class Shelf : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.SetShelfDelay());
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(this.SetShelfDelayClient());
-		}
+		base.StartCoroutine(this.SetShelfDelayClient());
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

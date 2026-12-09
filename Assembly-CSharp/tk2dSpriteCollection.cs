@@ -115,7 +115,7 @@ public class tk2dSpriteCollection : MonoBehaviour
 
 	public int version;
 
-	public string assetName = string.Empty;
+	public string assetName = "";
 
 	public List<tk2dLinkedSpriteCollection> linkedSpriteCollections = new List<tk2dLinkedSpriteCollection>();
 
@@ -198,7 +198,7 @@ public class tk2dSpriteCollection : MonoBehaviour
 	[Serializable]
 	public class AttachPointTestSprite
 	{
-		public string attachPointName = string.Empty;
+		public string attachPointName = "";
 
 		public tk2dSpriteCollectionData spriteCollection;
 

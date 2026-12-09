@@ -188,13 +188,11 @@ public class PathfindingAI : MonoBehaviour
 			this.path = p;
 			this.pathNull = false;
 			this.currentWaypoint = 0;
+			return;
 		}
-		else
-		{
-			this.pathNull = true;
-			this.agent.pathing = 2;
-			this.agent.movement.PathStop();
-		}
+		this.pathNull = true;
+		this.agent.pathing = 2;
+		this.agent.movement.PathStop();
 	}
 
 	public void UpdateTargetPosition()
@@ -261,7 +259,7 @@ public class PathfindingAI : MonoBehaviour
 		{
 			float num = Mathf.Atan2(this.dir.y, this.dir.x) * 57.29578f;
 			this.previousRot_z = num;
-			Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+			Quaternion.Euler(0f, 0f, num);
 			if (!this.agent.turning && !this.agent.oma.mindControlled)
 			{
 				this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num, Time.deltaTime * 10f);
@@ -319,8 +317,7 @@ public class PathfindingAI : MonoBehaviour
 		List<Vector3> vectorPath = this.path.vectorPath;
 		while (this.currentWaypoint < vectorPath.Count - 1)
 		{
-			float num = this.XYSqrMagnitude(vectorPath[this.currentWaypoint], this.myPosition);
-			if (num < this.waypointDist)
+			if (this.XYSqrMagnitude(vectorPath[this.currentWaypoint], this.myPosition) < this.waypointDist)
 			{
 				this.lastFoundWaypointPosition = this.myPosition;
 				this.lastFoundWaypointTime = Time.time;
@@ -332,7 +329,7 @@ public class PathfindingAI : MonoBehaviour
 				{
 					this.agent.walking = false;
 				}
-				IL_02D4:
+				IL_026C:
 				if (this.agent.jumped)
 				{
 					this.lastAddForce = this.agent.jumpDirection * this.agent.jumpSpeed;
@@ -415,7 +412,8 @@ public class PathfindingAI : MonoBehaviour
 		if (!this.agent.dizzy && !this.agent.oma.mindControlled && this.agent.walking)
 		{
 			this.agent.walking = false;
+			goto IL_026C;
 		}
-		goto IL_02D4;
+		goto IL_026C;
 	}
 }

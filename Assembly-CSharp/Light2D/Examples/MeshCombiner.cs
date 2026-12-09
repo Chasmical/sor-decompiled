@@ -22,7 +22,7 @@ namespace Light2D.Examples
 		private IEnumerator Combine()
 		{
 			yield return null;
-			List<IGrouping<MeshCombiner.GroupKey, Renderer>> groups = (from r in base.GetComponentsInChildren<Renderer>()
+			List<IGrouping<MeshCombiner.GroupKey, Renderer>> list = (from r in base.GetComponentsInChildren<Renderer>()
 				where r.GetComponent<MeshRenderer>() != null && r.GetComponent<MeshFilter>() != null && r.GetComponent<MeshFilter>().sharedMesh != null
 				group r by new MeshCombiner.GroupKey
 				{
@@ -30,12 +30,12 @@ namespace Light2D.Examples
 					SortingOrder = r.sortingOrder,
 					Layer = r.gameObject.layer
 				}).ToList<IGrouping<MeshCombiner.GroupKey, Renderer>>();
-			List<Vector3> vertices = new List<Vector3>(1024);
-			List<int> triangles = new List<int>(1024);
-			List<Vector2> uv0 = new List<Vector2>(1024);
-			List<Vector2> uv = new List<Vector2>(1024);
-			List<Color> colors = new List<Color>(1024);
-			foreach (IGrouping<MeshCombiner.GroupKey, Renderer> grouping in groups)
+			List<Vector3> list2 = new List<Vector3>(1024);
+			List<int> list3 = new List<int>(1024);
+			List<Vector2> list4 = new List<Vector2>(1024);
+			List<Vector2> list5 = new List<Vector2>(1024);
+			List<Color> list6 = new List<Color>(1024);
+			foreach (IGrouping<MeshCombiner.GroupKey, Renderer> grouping in list)
 			{
 				GameObject gameObject = new GameObject("Combined Mesh");
 				gameObject.transform.parent = base.transform;
@@ -50,38 +50,38 @@ namespace Light2D.Examples
 				bool flag = mesh.uv != null && mesh.uv.Length != 0;
 				bool flag2 = mesh.uv2 != null && mesh.uv2.Length != 0;
 				bool flag3 = mesh.colors != null && mesh.colors.Length != 0;
-				vertices.Clear();
-				triangles.Clear();
+				list2.Clear();
+				list3.Clear();
 				if (flag)
 				{
-					uv0.Clear();
+					list4.Clear();
 				}
 				if (flag2)
 				{
-					uv.Clear();
+					list5.Clear();
 				}
 				if (flag3)
 				{
-					colors.Clear();
+					list6.Clear();
 				}
 				foreach (Renderer renderer in grouping)
 				{
 					MeshFilter filter = renderer.GetComponent<MeshFilter>();
 					Mesh mesh2 = filter.mesh;
-					int startVertexIndex = vertices.Count;
-					vertices.AddRange(mesh2.vertices.Select<Vector3, Vector3>((Vector3 v) => filter.transform.TransformPoint(v)));
-					triangles.AddRange(mesh2.triangles.Select<int, int>((int t) => t + startVertexIndex).ToList<int>());
+					int startVertexIndex = list2.Count;
+					list2.AddRange(mesh2.vertices.Select<Vector3, Vector3>((Vector3 v) => filter.transform.TransformPoint(v)));
+					list3.AddRange(mesh2.triangles.Select<int, int>((int t) => t + startVertexIndex).ToList<int>());
 					if (flag)
 					{
-						uv0.AddRange(mesh2.uv);
+						list4.AddRange(mesh2.uv);
 					}
 					if (flag2)
 					{
-						uv.AddRange(mesh2.uv2);
+						list5.AddRange(mesh2.uv2);
 					}
 					if (flag3)
 					{
-						colors.AddRange(mesh2.colors);
+						list6.AddRange(mesh2.colors);
 					}
 					global::UnityEngine.Object.Destroy(renderer);
 					global::UnityEngine.Object.Destroy(filter);
@@ -91,23 +91,20 @@ namespace Light2D.Examples
 						global::UnityEngine.Object.Destroy(component);
 					}
 				}
-				MeshFilter meshFilter = gameObject.AddComponent<MeshFilter>();
-				Mesh mesh3 = new Mesh();
-				meshFilter.mesh = mesh3;
-				Mesh mesh4 = mesh3;
-				mesh4.vertices = vertices.ToArray();
-				mesh4.triangles = triangles.ToArray();
+				Mesh mesh3 = (gameObject.AddComponent<MeshFilter>().mesh = new Mesh());
+				mesh3.vertices = list2.ToArray();
+				mesh3.triangles = list3.ToArray();
 				if (flag)
 				{
-					mesh4.uv = uv0.ToArray();
+					mesh3.uv = list4.ToArray();
 				}
 				if (flag2)
 				{
-					mesh4.uv2 = uv.ToArray();
+					mesh3.uv2 = list5.ToArray();
 				}
 				if (flag3)
 				{
-					mesh4.colors = colors.ToArray();
+					mesh3.colors = list6.ToArray();
 				}
 			}
 			this._isDone = true;
@@ -139,14 +136,12 @@ namespace Light2D.Examples
 
 			public override bool Equals(object obj)
 			{
-				return !object.ReferenceEquals(null, obj) && obj is MeshCombiner.GroupKey && this.Equals((MeshCombiner.GroupKey)obj);
+				return obj != null && obj is MeshCombiner.GroupKey && this.Equals((MeshCombiner.GroupKey)obj);
 			}
 
 			public override int GetHashCode()
 			{
-				int num = ((!(this.Material != null)) ? 0 : this.Material.GetHashCode());
-				num = (num * 397) ^ this.SortingOrder;
-				return (num * 397) ^ this.Layer;
+				return (((((this.Material != null) ? this.Material.GetHashCode() : 0) * 397) ^ this.SortingOrder) * 397) ^ this.Layer;
 			}
 
 			public static bool operator ==(MeshCombiner.GroupKey left, MeshCombiner.GroupKey right)
@@ -168,9 +163,7 @@ namespace Light2D.Examples
 
 				public int GetHashCode(MeshCombiner.GroupKey obj)
 				{
-					int num = ((!(obj.Material != null)) ? 0 : obj.Material.GetHashCode());
-					num = (num * 397) ^ obj.SortingOrder;
-					return (num * 397) ^ obj.Layer;
+					return (((((obj.Material != null) ? obj.Material.GetHashCode() : 0) * 397) ^ obj.SortingOrder) * 397) ^ obj.Layer;
 				}
 			}
 		}

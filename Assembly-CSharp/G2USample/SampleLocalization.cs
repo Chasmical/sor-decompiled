@@ -15,6 +15,14 @@ namespace G2USample
 
 		public List<SampleLocalizationRow> Rows = new List<SampleLocalizationRow>();
 
+		public static SampleLocalization Instance
+		{
+			get
+			{
+				return SampleLocalization.NestedSampleLocalization.instance;
+			}
+		}
+
 		private SampleLocalization()
 		{
 			this.Rows.Add(new SampleLocalizationRow("STR_MINE_DMG_0", "Ouch", "¡Ay", "Aie"));
@@ -35,14 +43,6 @@ namespace G2USample
 			this.Rows.Add(new SampleLocalizationRow("STR_FRENCH", "French", "Francés", "Français"));
 			this.Rows.Add(new SampleLocalizationRow("STR_SELFDESTRUCT", "Self-Destruct", "Auto Destrucción", "Self-Destruct"));
 			this.Rows.Add(new SampleLocalizationRow("STR_LASER", "Laser", "Láser", "Laser"));
-		}
-
-		public static SampleLocalization Instance
-		{
-			get
-			{
-				return SampleLocalization.NestedSampleLocalization.instance;
-			}
 		}
 
 		public IGoogle2uRow GetGenRow(string in_RowString)

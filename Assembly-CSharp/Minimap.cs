@@ -127,20 +127,20 @@ public class Minimap : MonoBehaviour
 				{
 					this.playerMarker3.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[1];
 					this.playerMarker4.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[2];
+					return;
 				}
-				else
-				{
-					this.playerMarker3.GetComponent<Image>().sprite = this.gr.minimapImages[1];
-					this.playerMarker4.GetComponent<Image>().sprite = this.gr.minimapImages[2];
-				}
+				this.playerMarker3.GetComponent<Image>().sprite = this.gr.minimapImages[1];
+				this.playerMarker4.GetComponent<Image>().sprite = this.gr.minimapImages[2];
+				return;
 			}
-		}
-		else if (this.gc.fourPlayerMode)
-		{
-			base.transform.Find("PlayerMarker5").gameObject.SetActive(false);
 		}
 		else
 		{
+			if (this.gc.fourPlayerMode)
+			{
+				base.transform.Find("PlayerMarker5").gameObject.SetActive(false);
+				return;
+			}
 			base.transform.Find("PlayerMarker3").gameObject.SetActive(false);
 			base.transform.Find("PlayerMarker4").gameObject.SetActive(false);
 			base.transform.Find("PlayerMarker5").gameObject.SetActive(false);
@@ -190,6 +190,7 @@ public class Minimap : MonoBehaviour
 				this.playerMarker3.localScale = new Vector3(num, num, 1f);
 				this.playerMarker4.localScale = new Vector3(num, num, 1f);
 				this.playerMarker5.localScale = new Vector3(num, num, 1f);
+				return;
 			}
 		}
 		else
@@ -339,6 +340,7 @@ public class Minimap : MonoBehaviour
 			if (this.playerMarker != null)
 			{
 				this.playerMarker.gameObject.SetActive(false);
+				return;
 			}
 			break;
 		case 2:
@@ -346,6 +348,7 @@ public class Minimap : MonoBehaviour
 			if (this.playerMarker2 != null)
 			{
 				this.playerMarker2.gameObject.SetActive(false);
+				return;
 			}
 			break;
 		case 3:
@@ -353,6 +356,7 @@ public class Minimap : MonoBehaviour
 			if (this.playerMarker3 != null)
 			{
 				this.playerMarker3.gameObject.SetActive(false);
+				return;
 			}
 			break;
 		case 4:
@@ -362,6 +366,8 @@ public class Minimap : MonoBehaviour
 				this.playerMarker4.gameObject.SetActive(false);
 			}
 			break;
+		default:
+			return;
 		}
 	}
 
@@ -377,22 +383,24 @@ public class Minimap : MonoBehaviour
 			this.playerMarkerAgent = myAgent;
 			this.playerMarker.gameObject.SetActive(true);
 			this.playerMarker.GetComponent<QuestMarkerSmall>().NetworkmarkerName = myAgent.playerUniqueID;
-			break;
+			return;
 		case 2:
 			this.playerMarker3Agent = myAgent;
 			this.playerMarker3.gameObject.SetActive(true);
 			this.playerMarker3.GetComponent<QuestMarkerSmall>().NetworkmarkerName = myAgent.playerUniqueID;
-			break;
+			return;
 		case 3:
 			this.playerMarker4Agent = myAgent;
 			this.playerMarker4.gameObject.SetActive(true);
 			this.playerMarker4.GetComponent<QuestMarkerSmall>().NetworkmarkerName = myAgent.playerUniqueID;
-			break;
+			return;
 		case 4:
 			this.playerMarker5Agent = myAgent;
 			this.playerMarker5.gameObject.SetActive(true);
 			this.playerMarker5.GetComponent<QuestMarkerSmall>().NetworkmarkerName = myAgent.playerUniqueID;
-			break;
+			return;
+		default:
+			return;
 		}
 	}
 
@@ -405,6 +413,7 @@ public class Minimap : MonoBehaviour
 			if (this.playerMarker != null)
 			{
 				this.playerMarker.gameObject.SetActive(false);
+				return;
 			}
 			break;
 		case 2:
@@ -412,6 +421,7 @@ public class Minimap : MonoBehaviour
 			if (this.playerMarker3 != null)
 			{
 				this.playerMarker3.gameObject.SetActive(false);
+				return;
 			}
 			break;
 		case 3:
@@ -419,6 +429,7 @@ public class Minimap : MonoBehaviour
 			if (this.playerMarker4 != null)
 			{
 				this.playerMarker4.gameObject.SetActive(false);
+				return;
 			}
 			break;
 		case 4:
@@ -428,6 +439,8 @@ public class Minimap : MonoBehaviour
 				this.playerMarker5.gameObject.SetActive(false);
 			}
 			break;
+		default:
+			return;
 		}
 	}
 
@@ -535,13 +548,14 @@ public class Minimap : MonoBehaviour
 		int myNum = 0;
 		while (this.gc.startingPoint == null)
 		{
-			myNum++;
+			int num = myNum;
+			myNum = num + 1;
 			yield return null;
 		}
-		float markerOffset = 1.5f;
-		float markerOffsetBig = 5f;
-		this.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * markerOffset, this.gc.startingPoint.tr.position.y / 0.64f * markerOffset);
-		this.minimapBig.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * markerOffsetBig, this.gc.startingPoint.tr.position.y / 0.64f * markerOffsetBig);
+		float num2 = 1.5f;
+		float num3 = 5f;
+		this.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * num2, this.gc.startingPoint.tr.position.y / 0.64f * num2);
+		this.minimapBig.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * num3, this.gc.startingPoint.tr.position.y / 0.64f * num3);
 		if (!this.startingChunk.gameObject.activeSelf)
 		{
 			this.startingChunk.gameObject.SetActive(true);
@@ -555,13 +569,14 @@ public class Minimap : MonoBehaviour
 		int myNum = 0;
 		while (this.gc.exitPoint == null)
 		{
-			myNum++;
+			int num = myNum;
+			myNum = num + 1;
 			yield return null;
 		}
-		float markerOffset = 1.5f;
-		float markerOffsetBig = 5f;
-		this.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * markerOffset, this.gc.exitPoint.tr.position.y / 0.64f * markerOffset);
-		this.minimapBig.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * markerOffsetBig, this.gc.exitPoint.tr.position.y / 0.64f * markerOffsetBig);
+		float num2 = 1.5f;
+		float num3 = 5f;
+		this.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * num2, this.gc.exitPoint.tr.position.y / 0.64f * num2);
+		this.minimapBig.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * num3, this.gc.exitPoint.tr.position.y / 0.64f * num3);
 		if (!this.endingChunk.gameObject.activeSelf && this.gc.levelType != "Tutorial")
 		{
 			this.endingChunk.gameObject.SetActive(true);

@@ -63,7 +63,7 @@ public class Pipe : ObjectReal
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastPipeFire = 0f;
 		this.timeSinceLastPathChange = 0f;
-		this.movementDirection = string.Empty;
+		this.movementDirection = "";
 		this.originalPosition = Vector3.zero;
 		this.myBlocker = null;
 		this.foundWall = false;
@@ -81,11 +81,9 @@ public class Pipe : ObjectReal
 		if (this.streamingModified || this.state != 0)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -152,39 +150,36 @@ public class Pipe : ObjectReal
 			}
 		}
 		this.originalPosition = this.tr.position;
-		float myDir = 0f;
+		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							myDir = 90f;
-							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-						}
-					}
-					else
-					{
-						myDir = 270f;
+						num = 90f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					myDir = 180f;
+					num = 270f;
+					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 			}
 			else
 			{
-				myDir = 0f;
+				num = 180f;
 			}
 		}
-		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
+		else
+		{
+			num = 0f;
+		}
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 		while (!this.foundWall && this.stepCount < 100)
 		{
@@ -276,6 +271,7 @@ public class Pipe : ObjectReal
 				}
 				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
 				this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+				return;
 			}
 		}
 		else
@@ -347,33 +343,30 @@ public class Pipe : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							this.movementDirection = "S";
-						}
-					}
-					else
-					{
-						this.movementDirection = "N";
+						this.movementDirection = "S";
 					}
 				}
 				else
 				{
-					this.movementDirection = "W";
+					this.movementDirection = "N";
 				}
 			}
 			else
 			{
-				this.movementDirection = "E";
+				this.movementDirection = "W";
 			}
+		}
+		else
+		{
+			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 	}
@@ -418,10 +411,7 @@ public class Pipe : ObjectReal
 		}
 		else if (collidingObject.CompareTag("Agent"))
 		{
-			Agent agent = (Agent)collidingObject;
-			if (!agent.objectAgent)
-			{
-			}
+			bool objectAgent = ((Agent)collidingObject).objectAgent;
 		}
 		if (flag)
 		{
@@ -451,17 +441,16 @@ public class Pipe : ObjectReal
 		{
 			this.objectCollider.size = new Vector2(0.32f, 0.28f);
 			this.objectCollider.offset = new Vector2(0f, 0f);
+			return;
 		}
-		else if (this.movementDirection == "S")
+		if (this.movementDirection == "S")
 		{
 			this.objectCollider.size = new Vector2(0.32f, 0.64f);
 			this.objectCollider.offset = new Vector2(0f, 0f);
+			return;
 		}
-		else
-		{
-			this.objectCollider.size = new Vector2(0.64f, 0.24f);
-			this.objectCollider.offset = new Vector2(0f, 0f);
-		}
+		this.objectCollider.size = new Vector2(0.64f, 0.24f);
+		this.objectCollider.offset = new Vector2(0f, 0f);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -596,11 +585,9 @@ public class Pipe : ObjectReal
 		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
+			return;
 		}
-		else
-		{
-			this.MakeFunctional();
-		}
+		this.MakeFunctional();
 	}
 
 	public override void MakeFunctional()
@@ -668,33 +655,30 @@ public class Pipe : ObjectReal
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fire, this);
 				float num = 0f;
 				string direction = base.direction;
-				if (direction != null)
+				if (!(direction == "N"))
 				{
-					if (!(direction == "N"))
+					if (!(direction == "S"))
 					{
-						if (!(direction == "S"))
+						if (!(direction == "E"))
 						{
-							if (!(direction == "E"))
+							if (direction == "W")
 							{
-								if (direction == "W")
-								{
-									num = 90f;
-								}
-							}
-							else
-							{
-								num = 270f;
+								num = 90f;
 							}
 						}
 						else
 						{
-							num = 180f;
+							num = 270f;
 						}
 					}
 					else
 					{
-						num = 0f;
+						num = 180f;
 					}
+				}
+				else
+				{
+					num = 0f;
 				}
 				bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 				this.gc.audioHandler.Play(this, "FireSpewerFire");

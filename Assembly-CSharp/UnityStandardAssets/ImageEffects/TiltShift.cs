@@ -42,7 +42,7 @@ namespace UnityStandardAssets.ImageEffects
 				Graphics.Blit(source, destination);
 				return;
 			}
-			this.tiltShiftMaterial.SetFloat("_BlurSize", (this.maxBlurSize >= 0f) ? this.maxBlurSize : 0f);
+			this.tiltShiftMaterial.SetFloat("_BlurSize", (this.maxBlurSize < 0f) ? 0f : this.maxBlurSize);
 			this.tiltShiftMaterial.SetFloat("_BlurArea", this.blurArea);
 			source.filterMode = FilterMode.Bilinear;
 			RenderTexture renderTexture = destination;
@@ -53,7 +53,7 @@ namespace UnityStandardAssets.ImageEffects
 			}
 			int num = (int)this.quality;
 			num *= 2;
-			Graphics.Blit(source, renderTexture, this.tiltShiftMaterial, (this.mode != TiltShift.TiltShiftMode.TiltShiftMode) ? (num + 1) : num);
+			Graphics.Blit(source, renderTexture, this.tiltShiftMaterial, (this.mode == TiltShift.TiltShiftMode.TiltShiftMode) ? num : (num + 1));
 			if (this.downsample > 0)
 			{
 				this.tiltShiftMaterial.SetTexture("_Blurred", renderTexture);

@@ -29,8 +29,7 @@ public class OverHoleProtector : MonoBehaviour
 	{
 		if (this.gc.loadComplete && myObject.CompareTag("Agent"))
 		{
-			Agent component = myObject.GetComponent<Agent>();
-			component.SetOverHole(true);
+			myObject.GetComponent<Agent>().SetOverHole(true);
 		}
 	}
 

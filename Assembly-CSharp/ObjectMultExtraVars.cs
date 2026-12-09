@@ -5,14 +5,14 @@ public class ObjectMultExtraVars : ObjectMultExtra
 {
 	public new void RevertAllVars()
 	{
-		this.oma.NetworkgameCode = string.Empty;
+		this.oma.NetworkgameCode = "";
 		this.oma.levelTheme = -1;
 		this.oma.NetworkbigQuestObjectCount = 0;
 		this.oma.bigQuestObjectCountTotal = 0;
-		this.oma.NetworkbigQuestTarget1 = string.Empty;
-		this.oma.NetworkbigQuestTarget2 = string.Empty;
+		this.oma.NetworkbigQuestTarget1 = "";
+		this.oma.NetworkbigQuestTarget2 = "";
 		this.oma.continues = 0;
-		this.oma.NetworkoriginalName = string.Empty;
+		this.oma.NetworkoriginalName = "";
 		this.oma.hasMayorBadge = false;
 		this.oma.secretWerewolf = false;
 		this.oma.assassinTarget = false;
@@ -46,5 +46,10 @@ public class ObjectMultExtraVars : ObjectMultExtra
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
+	}
+
+	public override void PreStartClient()
+	{
+		base.PreStartClient();
 	}
 }

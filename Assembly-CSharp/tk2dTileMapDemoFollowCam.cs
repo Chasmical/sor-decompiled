@@ -29,8 +29,7 @@ public class tk2dTileMapDemoFollowCam : MonoBehaviour
 		Rigidbody component = this.target.GetComponent<Rigidbody>();
 		if (component != null && this.cam != null)
 		{
-			float magnitude = component.velocity.magnitude;
-			float num = Mathf.Clamp01((magnitude - this.minZoomSpeed) / (this.maxZoomSpeed - this.minZoomSpeed));
+			float num = Mathf.Clamp01((component.velocity.magnitude - this.minZoomSpeed) / (this.maxZoomSpeed - this.minZoomSpeed));
 			float num2 = Mathf.Lerp(1f, this.maxZoomFactor, num);
 			this.cam.ZoomFactor = Mathf.MoveTowards(this.cam.ZoomFactor, num2, 0.2f * Time.deltaTime);
 		}

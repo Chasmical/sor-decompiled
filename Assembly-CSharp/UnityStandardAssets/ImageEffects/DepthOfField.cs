@@ -147,12 +147,10 @@ namespace UnityStandardAssets.ImageEffects
 				fromTo.MarkRestoreExpected();
 				Graphics.Blit(fromTo, fromTo, this.dofHdrMaterial, 13);
 				RenderTexture.ReleaseTemporary(renderTexture);
+				return;
 			}
-			else
-			{
-				fromTo.MarkRestoreExpected();
-				Graphics.Blit(fromTo, fromTo, this.dofHdrMaterial, 0);
-			}
+			fromTo.MarkRestoreExpected();
+			Graphics.Blit(fromTo, fromTo, this.dofHdrMaterial, 0);
 		}
 
 		private void OnRenderImage(RenderTexture source, RenderTexture destination)
@@ -172,7 +170,7 @@ namespace UnityStandardAssets.ImageEffects
 			}
 			this.focalSize = Mathf.Clamp(this.focalSize, 0f, 2f);
 			this.internalBlurWidth = Mathf.Max(this.maxBlurSize, 0f);
-			this.focalDistance01 = ((!this.focalTransform) ? this.FocalDistance01(this.focalLength) : (base.GetComponent<Camera>().WorldToViewportPoint(this.focalTransform.position).z / base.GetComponent<Camera>().farClipPlane));
+			this.focalDistance01 = (this.focalTransform ? (base.GetComponent<Camera>().WorldToViewportPoint(this.focalTransform.position).z / base.GetComponent<Camera>().farClipPlane) : this.FocalDistance01(this.focalLength));
 			this.dofHdrMaterial.SetVector("_CurveParams", new Vector4(1f, this.focalSize, this.aperture / 10f, this.focalDistance01));
 			RenderTexture renderTexture = null;
 			RenderTexture renderTexture2 = null;
@@ -186,7 +184,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				if (this.highResolution)
 				{
-					this.internalBlurWidth = ((this.internalBlurWidth >= 0.1f) ? this.internalBlurWidth : 0.1f);
+					this.internalBlurWidth = ((this.internalBlurWidth < 0.1f) ? 0.1f : this.internalBlurWidth);
 					num = this.internalBlurWidth * this.foregroundOverlap;
 					renderTexture = RenderTexture.GetTemporary(source.width, source.height, 0, source.format);
 					RenderTexture temporary = RenderTexture.GetTemporary(source.width, source.height, 0, source.format);
@@ -205,7 +203,7 @@ namespace UnityStandardAssets.ImageEffects
 					this.dx11bokehMaterial.SetTexture("_BlurredColor", renderTexture3);
 					this.dx11bokehMaterial.SetFloat("_SpawnHeuristic", this.dx11SpawnHeuristic);
 					this.dx11bokehMaterial.SetVector("_BokehParams", new Vector4(this.dx11BokehScale, this.dx11BokehIntensity, Mathf.Clamp(this.dx11BokehThreshold, 0.005f, 4f), this.internalBlurWidth));
-					this.dx11bokehMaterial.SetTexture("_FgCocMask", (!this.nearBlur) ? null : renderTexture4);
+					this.dx11bokehMaterial.SetTexture("_FgCocMask", this.nearBlur ? renderTexture4 : null);
 					Graphics.SetRandomWriteTarget(1, this.cbPoints);
 					Graphics.Blit(source, renderTexture, this.dx11bokehMaterial, 0);
 					Graphics.ClearRandomWriteTargets();
@@ -228,7 +226,7 @@ namespace UnityStandardAssets.ImageEffects
 					this.dx11bokehMaterial.SetTexture("_MainTex", this.dx11BokehTexture);
 					this.dx11bokehMaterial.SetVector("_Screen", new Vector3(1f / (1f * (float)source.width), 1f / (1f * (float)source.height), this.internalBlurWidth));
 					this.dx11bokehMaterial.SetPass(2);
-					Graphics.DrawProceduralIndirect(MeshTopology.Points, this.cbDrawArgs, 0);
+					Graphics.DrawProceduralIndirectNow(MeshTopology.Points, this.cbDrawArgs, 0);
 					Graphics.Blit(temporary, destination);
 					RenderTexture.ReleaseTemporary(temporary);
 					RenderTexture.ReleaseTemporary(renderTexture3);
@@ -282,7 +280,7 @@ namespace UnityStandardAssets.ImageEffects
 					this.dx11bokehMaterial.SetTexture("_MainTex", this.dx11BokehTexture);
 					this.dx11bokehMaterial.SetVector("_Screen", new Vector3(1f / (1f * (float)renderTexture2.width), 1f / (1f * (float)renderTexture2.height), this.internalBlurWidth));
 					this.dx11bokehMaterial.SetPass(1);
-					Graphics.DrawProceduralIndirect(MeshTopology.Points, this.cbDrawArgs, 0);
+					Graphics.DrawProceduralIndirectNow(MeshTopology.Points, this.cbDrawArgs, 0);
 					this.dofHdrMaterial.SetTexture("_LowRez", renderTexture2);
 					this.dofHdrMaterial.SetTexture("_FgOverlap", renderTexture5);
 					this.dofHdrMaterial.SetVector("_Offsets", 1f * (float)source.width / (1f * (float)renderTexture2.width) * this.internalBlurWidth * Vector4.one);
@@ -303,7 +301,7 @@ namespace UnityStandardAssets.ImageEffects
 				this.WriteCoc(source, true);
 				renderTexture = RenderTexture.GetTemporary(source.width >> 1, source.height >> 1, 0, source.format);
 				renderTexture2 = RenderTexture.GetTemporary(source.width >> 1, source.height >> 1, 0, source.format);
-				int num2 = ((this.blurSampleCount != DepthOfField.BlurSampleCount.High && this.blurSampleCount != DepthOfField.BlurSampleCount.Medium) ? 11 : 17);
+				int num2 = ((this.blurSampleCount == DepthOfField.BlurSampleCount.High || this.blurSampleCount == DepthOfField.BlurSampleCount.Medium) ? 17 : 11);
 				if (this.highResolution)
 				{
 					this.dofHdrMaterial.SetVector("_Offsets", new Vector4(0f, this.internalBlurWidth, 0.025f, this.internalBlurWidth));
@@ -317,7 +315,7 @@ namespace UnityStandardAssets.ImageEffects
 					this.dofHdrMaterial.SetTexture("_LowRez", renderTexture2);
 					this.dofHdrMaterial.SetTexture("_FgOverlap", null);
 					this.dofHdrMaterial.SetVector("_Offsets", Vector4.one * (1f * (float)source.width / (1f * (float)renderTexture2.width)) * this.internalBlurWidth);
-					Graphics.Blit(source, destination, this.dofHdrMaterial, (this.blurSampleCount != DepthOfField.BlurSampleCount.High) ? 12 : 18);
+					Graphics.Blit(source, destination, this.dofHdrMaterial, (this.blurSampleCount == DepthOfField.BlurSampleCount.High) ? 18 : 12);
 				}
 			}
 			if (renderTexture)

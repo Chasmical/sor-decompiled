@@ -694,7 +694,7 @@ public class MenuGUI : MonoBehaviour
 			this.copyrightText.transform.localPosition = new Vector2(928f, this.copyrightText.transform.localPosition.y);
 			this.tinyBuildLogo.transform.localPosition = new Vector2(634f, -362f);
 		}
-		if (this.gc.usingUWP || this.gc.usingUWPFake)
+		if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 		{
 			this.followButtons.transform.Find("Forums").gameObject.SetActive(false);
 			this.followButtons.transform.Find("TwitterButton").transform.localPosition = new Vector2(0.1087799f, -6f);
@@ -712,19 +712,19 @@ public class MenuGUI : MonoBehaviour
 		this.mainInstructionTextImage1 = this.mainInstructionText.Find("InstructionTextImage1").GetComponent<Image>();
 		this.mainInstructionTextImage2 = this.mainInstructionText.Find("InstructionTextImage2").GetComponent<Image>();
 		this.mainInstructionTextImage3 = this.mainInstructionText.Find("InstructionTextImage3").GetComponent<Image>();
-		if (this.gc.sessionDataBig.player1Controller != string.Empty)
+		if (this.gc.sessionDataBig.player1Controller != "")
 		{
 			this.player1Controller = this.gc.sessionDataBig.player1Controller;
 		}
-		if (this.gc.sessionDataBig.player2Controller != string.Empty)
+		if (this.gc.sessionDataBig.player2Controller != "")
 		{
 			this.player2Controller = this.gc.sessionDataBig.player2Controller;
 		}
-		if (this.gc.sessionDataBig.lightingType != string.Empty)
+		if (this.gc.sessionDataBig.lightingType != "")
 		{
 			this.lightingType = this.gc.sessionDataBig.lightingType;
 		}
-		if (this.gc.sessionDataBig.fontSelection != string.Empty)
+		if (this.gc.sessionDataBig.fontSelection != "")
 		{
 			this.fontSelection = this.gc.sessionDataBig.fontSelection;
 		}
@@ -748,25 +748,12 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (this.titleScreen)
 				{
-					IEnumerator enumerator = base.transform.GetEnumerator();
-					try
+					foreach (object obj in base.transform)
 					{
-						while (enumerator.MoveNext())
+						Transform transform = (Transform)obj;
+						if (transform.GetComponent<MenuButtonHelper>())
 						{
-							object obj = enumerator.Current;
-							Transform transform = (Transform)obj;
-							if (transform.GetComponent<MenuButtonHelper>())
-							{
-								transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 35f);
-							}
-						}
-					}
-					finally
-					{
-						IDisposable disposable;
-						if ((disposable = enumerator as IDisposable) != null)
-						{
-							disposable.Dispose();
+							transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 35f);
 						}
 					}
 					base.transform.Find("Quit").transform.localPosition = new Vector2(base.transform.Find("Quit").transform.localPosition.x, base.transform.Find("Quit").transform.localPosition.y + 70f);
@@ -777,25 +764,12 @@ public class MenuGUI : MonoBehaviour
 				}
 				else
 				{
-					IEnumerator enumerator2 = base.transform.GetEnumerator();
-					try
+					foreach (object obj2 in base.transform)
 					{
-						while (enumerator2.MoveNext())
+						Transform transform2 = (Transform)obj2;
+						if (transform2.GetComponent<MenuButtonHelper>())
 						{
-							object obj2 = enumerator2.Current;
-							Transform transform2 = (Transform)obj2;
-							if (transform2.GetComponent<MenuButtonHelper>())
-							{
-								transform2.transform.localPosition = new Vector2(transform2.transform.localPosition.x, transform2.transform.localPosition.y - 35f);
-							}
-						}
-					}
-					finally
-					{
-						IDisposable disposable2;
-						if ((disposable2 = enumerator2 as IDisposable) != null)
-						{
-							disposable2.Dispose();
+							transform2.transform.localPosition = new Vector2(transform2.transform.localPosition.x, transform2.transform.localPosition.y - 35f);
 						}
 					}
 					base.transform.Find("Quit").transform.localPosition = new Vector2(base.transform.Find("Quit").transform.localPosition.x, base.transform.Find("Quit").transform.localPosition.y + 70f);
@@ -812,25 +786,12 @@ public class MenuGUI : MonoBehaviour
 				this.settingsContent.transform.Find("TwitchButton").gameObject.SetActive(false);
 				this.settingsContent.transform.Find("LanguagesButton").gameObject.SetActive(false);
 				this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition = new Vector2(this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.x, this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.y + 160f);
-				IEnumerator enumerator3 = this.settingsContent.transform.GetEnumerator();
-				try
+				foreach (object obj3 in this.settingsContent.transform)
 				{
-					while (enumerator3.MoveNext())
+					Transform transform3 = (Transform)obj3;
+					if (transform3.GetComponent<MenuButtonHelper>())
 					{
-						object obj3 = enumerator3.Current;
-						Transform transform3 = (Transform)obj3;
-						if (transform3.GetComponent<MenuButtonHelper>())
-						{
-							transform3.transform.localPosition = new Vector2(transform3.transform.localPosition.x, transform3.transform.localPosition.y - 80f);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable3;
-					if ((disposable3 = enumerator3 as IDisposable) != null)
-					{
-						disposable3.Dispose();
+						transform3.transform.localPosition = new Vector2(transform3.transform.localPosition.x, transform3.transform.localPosition.y - 80f);
 					}
 				}
 			}
@@ -838,29 +799,16 @@ public class MenuGUI : MonoBehaviour
 			if (!this.gc.consoleVersion)
 			{
 				bool flag = false;
-				IEnumerator enumerator4 = this.settingsGameplayContent.transform.GetEnumerator();
-				try
+				foreach (object obj4 in this.settingsGameplayContent.transform)
 				{
-					while (enumerator4.MoveNext())
+					Transform transform4 = (Transform)obj4;
+					if (transform4.name == "AlienFXButton" || transform4.name == "ProfanityFilterButton")
 					{
-						object obj4 = enumerator4.Current;
-						Transform transform4 = (Transform)obj4;
-						if (transform4.name == "AlienFXButton" || transform4.name == "ProfanityFilterButton")
-						{
-							flag = true;
-						}
-						if (transform4.GetComponent<MenuButtonHelper>() && flag)
-						{
-							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 80f);
-						}
+						flag = true;
 					}
-				}
-				finally
-				{
-					IDisposable disposable4;
-					if ((disposable4 = enumerator4 as IDisposable) != null)
+					if (transform4.GetComponent<MenuButtonHelper>() && flag)
 					{
-						disposable4.Dispose();
+						transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 80f);
 					}
 				}
 			}
@@ -884,25 +832,12 @@ public class MenuGUI : MonoBehaviour
 			base.transform.Find("Quit").gameObject.SetActive(false);
 			if (this.gc.xboxVersion)
 			{
-				IEnumerator enumerator5 = base.transform.GetEnumerator();
-				try
+				foreach (object obj5 in base.transform)
 				{
-					while (enumerator5.MoveNext())
+					Transform transform5 = (Transform)obj5;
+					if (transform5.GetComponent<MenuButtonHelper>())
 					{
-						object obj5 = enumerator5.Current;
-						Transform transform5 = (Transform)obj5;
-						if (transform5.GetComponent<MenuButtonHelper>())
-						{
-							transform5.transform.localPosition = new Vector2(transform5.transform.localPosition.x, transform5.transform.localPosition.y - 35f);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable5;
-					if ((disposable5 = enumerator5 as IDisposable) != null)
-					{
-						disposable5.Dispose();
+						transform5.transform.localPosition = new Vector2(transform5.transform.localPosition.x, transform5.transform.localPosition.y - 35f);
 					}
 				}
 				base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
@@ -912,25 +847,12 @@ public class MenuGUI : MonoBehaviour
 			}
 			else
 			{
-				IEnumerator enumerator6 = base.transform.GetEnumerator();
-				try
+				foreach (object obj6 in base.transform)
 				{
-					while (enumerator6.MoveNext())
+					Transform transform6 = (Transform)obj6;
+					if (transform6.GetComponent<MenuButtonHelper>())
 					{
-						object obj6 = enumerator6.Current;
-						Transform transform6 = (Transform)obj6;
-						if (transform6.GetComponent<MenuButtonHelper>())
-						{
-							transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y - 70f);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable6;
-					if ((disposable6 = enumerator6 as IDisposable) != null)
-					{
-						disposable6.Dispose();
+						transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y - 70f);
 					}
 				}
 				base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
@@ -950,32 +872,19 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition = new Vector2(this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.x, this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.y + 160f);
 			}
-			IEnumerator enumerator7 = this.settingsContent.transform.GetEnumerator();
-			try
+			foreach (object obj7 in this.settingsContent.transform)
 			{
-				while (enumerator7.MoveNext())
+				Transform transform7 = (Transform)obj7;
+				if (transform7.GetComponent<MenuButtonHelper>())
 				{
-					object obj7 = enumerator7.Current;
-					Transform transform7 = (Transform)obj7;
-					if (transform7.GetComponent<MenuButtonHelper>())
+					if (this.gc.chineseVersion)
 					{
-						if (this.gc.chineseVersion)
-						{
-							transform7.transform.localPosition = new Vector2(transform7.transform.localPosition.x, transform7.transform.localPosition.y - 120f);
-						}
-						else
-						{
-							transform7.transform.localPosition = new Vector2(transform7.transform.localPosition.x, transform7.transform.localPosition.y - 80f);
-						}
+						transform7.transform.localPosition = new Vector2(transform7.transform.localPosition.x, transform7.transform.localPosition.y - 120f);
 					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable7;
-				if ((disposable7 = enumerator7 as IDisposable) != null)
-				{
-					disposable7.Dispose();
+					else
+					{
+						transform7.transform.localPosition = new Vector2(transform7.transform.localPosition.x, transform7.transform.localPosition.y - 80f);
+					}
 				}
 			}
 			this.settingsGameplayContent.transform.Find("AlienFXButton").gameObject.SetActive(false);
@@ -987,47 +896,34 @@ public class MenuGUI : MonoBehaviour
 			}
 			bool flag2 = false;
 			bool flag3 = false;
-			IEnumerator enumerator8 = this.settingsGameplayContent.transform.GetEnumerator();
-			try
+			foreach (object obj8 in this.settingsGameplayContent.transform)
 			{
-				while (enumerator8.MoveNext())
+				Transform transform8 = (Transform)obj8;
+				if (transform8.name == "FontSelectionButton")
 				{
-					object obj8 = enumerator8.Current;
-					Transform transform8 = (Transform)obj8;
-					if (transform8.name == "FontSelectionButton")
+					flag2 = true;
+				}
+				if (transform8.GetComponent<MenuButtonHelper>() && flag2)
+				{
+					if (this.gc.chineseVersion)
 					{
-						flag2 = true;
+						transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 240f);
 					}
-					if (transform8.GetComponent<MenuButtonHelper>() && flag2)
+					else
 					{
-						if (this.gc.chineseVersion)
-						{
-							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 240f);
-						}
-						else
-						{
-							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 160f);
-						}
-					}
-					if (this.gc.switchVersion)
-					{
-						if (transform8.name == "ResetDefaultsButtonGameplay")
-						{
-							flag3 = true;
-						}
-						if (transform8.GetComponent<MenuButtonHelper>() && flag3)
-						{
-							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 240f);
-						}
+						transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 160f);
 					}
 				}
-			}
-			finally
-			{
-				IDisposable disposable8;
-				if ((disposable8 = enumerator8 as IDisposable) != null)
+				if (this.gc.switchVersion)
 				{
-					disposable8.Dispose();
+					if (transform8.name == "ResetDefaultsButtonGameplay")
+					{
+						flag3 = true;
+					}
+					if (transform8.GetComponent<MenuButtonHelper>() && flag3)
+					{
+						transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 240f);
+					}
 				}
 			}
 			this.multiplayerMenuContent.transform.Find("MultiplayerLANButton").gameObject.SetActive(false);
@@ -1047,80 +943,67 @@ public class MenuGUI : MonoBehaviour
 			this.controlSetupContent.transform.Find("ButtonImagesG3Button").gameObject.SetActive(false);
 			this.controlSetupContent.transform.Find("ButtonImagesG4Button").gameObject.SetActive(false);
 			int num = 0;
-			IEnumerator enumerator9 = this.controlSetupContent.transform.GetEnumerator();
-			try
+			foreach (object obj9 in this.controlSetupContent.transform)
 			{
-				while (enumerator9.MoveNext())
+				Transform transform10 = (Transform)obj9;
+				if (transform10.GetComponent<MenuButtonHelper>())
 				{
-					object obj9 = enumerator9.Current;
-					Transform transform10 = (Transform)obj9;
-					if (transform10.GetComponent<MenuButtonHelper>())
+					if (transform10.name == "ControlSetup3Button")
 					{
-						if (transform10.name == "ControlSetup3Button")
-						{
-							num = 0;
-						}
-						else if (transform10.name == "TrackpadModeButton")
-						{
-							num = 1;
-						}
-						else if (transform10.name == "CameraSpeedG1Button")
-						{
-							num = 2;
-						}
-						else if (transform10.name == "CameraSpeedG2Button")
-						{
-							num = 3;
-						}
-						else if (transform10.name == "CameraSpeedG3Button")
-						{
-							num = 4;
-						}
-						else if (transform10.name == "CameraSpeedG4Button")
-						{
-							num = 5;
-						}
-						else if (transform10.name == "ResetDefaultsButtonControlSetup")
-						{
-							num = 6;
-						}
-						if (num == 0)
-						{
-							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 160f);
-						}
-						else if (num == 1)
-						{
-							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 240f);
-						}
-						else if (num == 2)
-						{
-							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 320f);
-						}
-						else if (num == 3)
-						{
-							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 400f);
-						}
-						else if (num == 4)
-						{
-							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 480f);
-						}
-						else if (num == 5)
-						{
-							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 560f);
-						}
-						else if (num == 6)
-						{
-							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 640f);
-						}
+						num = 0;
 					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable9;
-				if ((disposable9 = enumerator9 as IDisposable) != null)
-				{
-					disposable9.Dispose();
+					else if (transform10.name == "TrackpadModeButton")
+					{
+						num = 1;
+					}
+					else if (transform10.name == "CameraSpeedG1Button")
+					{
+						num = 2;
+					}
+					else if (transform10.name == "CameraSpeedG2Button")
+					{
+						num = 3;
+					}
+					else if (transform10.name == "CameraSpeedG3Button")
+					{
+						num = 4;
+					}
+					else if (transform10.name == "CameraSpeedG4Button")
+					{
+						num = 5;
+					}
+					else if (transform10.name == "ResetDefaultsButtonControlSetup")
+					{
+						num = 6;
+					}
+					if (num == 0)
+					{
+						transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 160f);
+					}
+					else if (num == 1)
+					{
+						transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 240f);
+					}
+					else if (num == 2)
+					{
+						transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 320f);
+					}
+					else if (num == 3)
+					{
+						transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 400f);
+					}
+					else if (num == 4)
+					{
+						transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 480f);
+					}
+					else if (num == 5)
+					{
+						transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 560f);
+					}
+					else if (num == 6)
+					{
+						transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 640f);
+					}
 				}
 			}
 			this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").gameObject.SetActive(false);
@@ -1141,76 +1024,63 @@ public class MenuGUI : MonoBehaviour
 			this.controlSetupContent.transform.Find("ButtonImagesG3Button").gameObject.SetActive(false);
 			this.controlSetupContent.transform.Find("ButtonImagesG4Button").gameObject.SetActive(false);
 			int num2 = 0;
-			IEnumerator enumerator10 = this.controlSetupContent.transform.GetEnumerator();
-			try
+			foreach (object obj10 in this.controlSetupContent.transform)
 			{
-				while (enumerator10.MoveNext())
+				Transform transform11 = (Transform)obj10;
+				if (transform11.GetComponent<MenuButtonHelper>())
 				{
-					object obj10 = enumerator10.Current;
-					Transform transform11 = (Transform)obj10;
-					if (transform11.GetComponent<MenuButtonHelper>())
+					if (transform11.name == "CameraSpeedKeyboardButton")
 					{
-						if (transform11.name == "CameraSpeedKeyboardButton")
-						{
-							num2 = 1;
-						}
-						else if (transform11.name == "CameraSpeedG2Button")
-						{
-							num2 = 2;
-						}
-						else if (transform11.name == "CameraSpeedG3Button")
-						{
-							num2 = 3;
-						}
-						else if (transform11.name == "CameraSpeedG4Button")
-						{
-							num2 = 4;
-						}
-						else if (transform11.name == "ResetDefaultsButtonControlSetup")
-						{
-							num2 = 5;
-						}
-						if (num2 == 0)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y);
-						}
-						else if (num2 == 1)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 80f);
-						}
-						else if (num2 == 2)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 160f);
-						}
-						else if (num2 == 3)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 240f);
-						}
-						else if (num2 == 4)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 320f);
-						}
-						else if (num2 == 5)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 400f);
-						}
-						else if (num2 == 6)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 480f);
-						}
-						if (num2 > 0)
-						{
-							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y - 160f);
-						}
+						num2 = 1;
 					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable10;
-				if ((disposable10 = enumerator10 as IDisposable) != null)
-				{
-					disposable10.Dispose();
+					else if (transform11.name == "CameraSpeedG2Button")
+					{
+						num2 = 2;
+					}
+					else if (transform11.name == "CameraSpeedG3Button")
+					{
+						num2 = 3;
+					}
+					else if (transform11.name == "CameraSpeedG4Button")
+					{
+						num2 = 4;
+					}
+					else if (transform11.name == "ResetDefaultsButtonControlSetup")
+					{
+						num2 = 5;
+					}
+					if (num2 == 0)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y);
+					}
+					else if (num2 == 1)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 80f);
+					}
+					else if (num2 == 2)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 160f);
+					}
+					else if (num2 == 3)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 240f);
+					}
+					else if (num2 == 4)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 320f);
+					}
+					else if (num2 == 5)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 400f);
+					}
+					else if (num2 == 6)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 480f);
+					}
+					if (num2 > 0)
+					{
+						transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y - 160f);
+					}
 				}
 			}
 			Transform transform12 = this.controlSetupContent.transform.Find("ButtonImagesG1Button").transform;
@@ -1267,7 +1137,7 @@ public class MenuGUI : MonoBehaviour
 		this.settingsGameplay.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
 		this.settingsLanguages.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Languages", "Interface") + " -";
 		this.settingsTwitch.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
-		if (this.gc.sessionDataBig.gameLanguage != "english" && this.gc.sessionDataBig.gameLanguage != string.Empty)
+		if (this.gc.sessionDataBig.gameLanguage != "english" && this.gc.sessionDataBig.gameLanguage != "")
 		{
 			this.creditsTitle2.GetComponent<Text>().font = this.gc.russianFont;
 			this.creditsTitle3.GetComponent<Text>().font = this.gc.russianFont;
@@ -1275,60 +1145,62 @@ public class MenuGUI : MonoBehaviour
 			this.creditsTitle5.GetComponent<Text>().font = this.gc.russianFont;
 			this.creditsTitle6.GetComponent<Text>().font = this.gc.russianFont;
 		}
-		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
+		if (!(this.gc.sessionDataBig.gameLanguage == "schinese") && !(this.gc.sessionDataBig.gameLanguage == "koreana") && !this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
-			this.creditsTitle2.GetComponent<Text>().font = this.gc.aansaFont;
-			this.creditsTitle3.GetComponent<Text>().font = this.gc.aansaFont;
-			this.creditsTitle4.GetComponent<Text>().font = this.gc.aansaFont;
-			this.creditsTitle5.GetComponent<Text>().font = this.gc.aansaFont;
-			this.creditsTitle6.GetComponent<Text>().font = this.gc.aansaFont;
-			this.creditsTitle2.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -40f);
-			this.creditsTitle3.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -160f);
-			this.creditsTitle4.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -280f);
-			this.creditsTitle5.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -400f);
-			if (this.gc.chineseVersion)
+			if (!this.gc.demoMode)
 			{
-				if (this.gc.consoleVersion)
-				{
-					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
-					this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
-					this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
-					this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
-					this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
-				}
-				else
-				{
-					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
-					this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
-					this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
-					this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
-					this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
-				}
-			}
-			else if (this.gc.consoleVersion)
-			{
-				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
 				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
 			}
-			else
-			{
-				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
-				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
-			}
+			return;
 		}
-		else if (!this.gc.demoMode)
+		this.creditsTitle2.GetComponent<Text>().font = this.gc.aansaFont;
+		this.creditsTitle3.GetComponent<Text>().font = this.gc.aansaFont;
+		this.creditsTitle4.GetComponent<Text>().font = this.gc.aansaFont;
+		this.creditsTitle5.GetComponent<Text>().font = this.gc.aansaFont;
+		this.creditsTitle6.GetComponent<Text>().font = this.gc.aansaFont;
+		this.creditsTitle2.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -40f);
+		this.creditsTitle3.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -160f);
+		this.creditsTitle4.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -280f);
+		this.creditsTitle5.transform.localPosition = new Vector2(this.creditsTitle2.transform.localPosition.x, -400f);
+		if (this.gc.chineseVersion)
 		{
-			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-			this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
+			if (this.gc.consoleVersion)
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
+				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
+				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+				return;
+			}
+			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
+			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+			this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
 			this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+			return;
+		}
+		else
+		{
+			if (this.gc.consoleVersion)
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
+				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+				return;
+			}
+			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+			this.creditsTitle5.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\n\nPlayEveryWare";
+			this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
+			return;
 		}
 	}
 
@@ -1342,7 +1214,7 @@ public class MenuGUI : MonoBehaviour
 
 	private void Start()
 	{
-		if (!this.gc.demoMode && this.gc.freeVersion && this.gc.sessionDataBig.checkedNewBuildBeta == string.Empty && !this.gc.consoleVersion)
+		if (!this.gc.demoMode && this.gc.freeVersion && this.gc.sessionDataBig.checkedNewBuildBeta == "" && !this.gc.consoleVersion)
 		{
 			base.StartCoroutine(this.GetNewBuildBeta());
 		}
@@ -1350,15 +1222,15 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.DisplayNoNewBuildBeta();
 		}
-		else if (this.gc.sessionDataBig.checkedNewBuildBeta != string.Empty)
+		else if (this.gc.sessionDataBig.checkedNewBuildBeta != "")
 		{
 			this.DisplayNewBuildBeta();
 		}
-		if (!this.gc.demoMode && !this.gc.freeVersion && this.gc.sessionDataBig.latestDevlog == string.Empty && !this.gc.consoleVersion && !this.gc.usingUWP && !this.gc.usingUWPFake)
+		if (!this.gc.demoMode && !this.gc.freeVersion && this.gc.sessionDataBig.latestDevlog == "" && !this.gc.consoleVersion && !this.gc.usingUWP && !this.gc.usingUWPFake && !this.gc.usingGDK)
 		{
 			base.StartCoroutine(this.GetLatestDevlog());
 		}
-		else if (this.gc.sessionDataBig.latestDevlog != string.Empty)
+		else if (this.gc.sessionDataBig.latestDevlog != "")
 		{
 			this.DisplayLatestDevlog();
 		}
@@ -1366,7 +1238,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.DisplayNoNewBuild();
 		}
-		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUWP)
+		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUWP && !this.gc.usingGDK)
 		{
 			this.gamepadTextInputDismissed = Callback<GamepadTextInputDismissed_t>.Create(new Callback<GamepadTextInputDismissed_t>.DispatchDelegate(this.OnGamepadTextInputDismissed));
 		}
@@ -1384,7 +1256,7 @@ public class MenuGUI : MonoBehaviour
 		Text ctaText = this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>();
 		ctaText.text = "Checking for new versions...";
 		WWW www = new WWW("http://streetsofrogue.com/currentBuild.html");
-		WWW wwwBeta = new WWW("http://streetsofrogue.com/currentBuildBeta.html");
+		new WWW("http://streetsofrogue.com/currentBuildBeta.html");
 		yield return www;
 		if (!string.IsNullOrEmpty(www.error))
 		{
@@ -1437,16 +1309,15 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (this.gc.freeVersion)
 		{
-			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = string.Empty;
+			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "";
+			return;
 		}
-		else if (!this.gc.betaBranch)
+		if (!this.gc.betaBranch)
 		{
 			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "Your version is up-to-date";
+			return;
 		}
-		else
-		{
-			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "No new stable versions available";
-		}
+		this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "No new stable versions available";
 	}
 
 	public void DisplayNewBuild()
@@ -1484,12 +1355,12 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (www.text.Contains("*"))
 		{
-			string text = string.Empty;
+			string text = "";
 			foreach (char c in www.text)
 			{
 				if (c != '*')
 				{
-					text += c;
+					text += c.ToString();
 				}
 			}
 			this.gc.sessionDataBig.latestDevlog = text;
@@ -1515,29 +1386,27 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.mainInstructionText1.text = this.gc.nameDB.GetName("MainMenuInstr1", "Interface");
 			this.mainInstructionText2.text = this.gc.nameDB.GetName("MainMenuInstr2", "Interface");
-			this.mainInstructionText3.text = string.Empty;
+			this.mainInstructionText3.text = "";
 			this.mainInstructionTextImage1.gameObject.SetActive(false);
 			this.mainInstructionTextImage2.gameObject.SetActive(false);
 			this.mainInstructionTextImage3.gameObject.SetActive(false);
 			this.mainInstructionText.gameObject.SetActive(false);
+			return;
 		}
-		else
-		{
-			this.mainInstructionText.gameObject.SetActive(true);
-			this.mainInstructionText1.text = this.gc.nameDB.GetName("MainMenuInstr3", "Interface");
-			this.mainInstructionText2.text = this.gc.nameDB.GetName("MainMenuInstr4", "Interface");
-			this.mainInstructionText3.text = this.gc.nameDB.GetName("MainMenuInstr5", "Interface");
-			Vector3 localPosition = this.mainInstructionText1.rectTransform.localPosition;
-			Vector3 localPosition2 = this.mainInstructionText2.rectTransform.localPosition;
-			Vector3 localPosition3 = this.mainInstructionText3.rectTransform.localPosition;
-			this.mainInstructionText1.rectTransform.localPosition = new Vector3(-100f, localPosition.y, localPosition.z);
-			this.mainInstructionText2.rectTransform.localPosition = new Vector3(-100f, localPosition2.y, localPosition2.z);
-			this.mainInstructionText3.rectTransform.localPosition = new Vector3(-100f, localPosition3.y, localPosition3.z);
-			this.mainInstructionTextImage1.gameObject.SetActive(true);
-			this.mainInstructionTextImage2.gameObject.SetActive(true);
-			this.mainInstructionText3.enabled = false;
-			this.mainInstructionTextImage3.enabled = false;
-		}
+		this.mainInstructionText.gameObject.SetActive(true);
+		this.mainInstructionText1.text = this.gc.nameDB.GetName("MainMenuInstr3", "Interface");
+		this.mainInstructionText2.text = this.gc.nameDB.GetName("MainMenuInstr4", "Interface");
+		this.mainInstructionText3.text = this.gc.nameDB.GetName("MainMenuInstr5", "Interface");
+		Vector3 localPosition = this.mainInstructionText1.rectTransform.localPosition;
+		Vector3 localPosition2 = this.mainInstructionText2.rectTransform.localPosition;
+		Vector3 localPosition3 = this.mainInstructionText3.rectTransform.localPosition;
+		this.mainInstructionText1.rectTransform.localPosition = new Vector3(-100f, localPosition.y, localPosition.z);
+		this.mainInstructionText2.rectTransform.localPosition = new Vector3(-100f, localPosition2.y, localPosition2.z);
+		this.mainInstructionText3.rectTransform.localPosition = new Vector3(-100f, localPosition3.y, localPosition3.z);
+		this.mainInstructionTextImage1.gameObject.SetActive(true);
+		this.mainInstructionTextImage2.gameObject.SetActive(true);
+		this.mainInstructionText3.enabled = false;
+		this.mainInstructionTextImage3.enabled = false;
 	}
 
 	public void OpenMainMenu()
@@ -1714,7 +1583,7 @@ public class MenuGUI : MonoBehaviour
 		this.startNewGame.GetComponent<MenuButtonHelper>().SetupText();
 		this.SetInstructionText();
 		this.gc.proTip.SetProTipEscText();
-		string text = string.Empty;
+		string text = "";
 		try
 		{
 			if (ReInput.controllers.joystickCount > 0)
@@ -1744,7 +1613,7 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (this.gc.xboxVersion)
 				{
-					if (this.gc.consoleFunctions.GetUserName() == string.Empty)
+					if (this.gc.consoleFunctions.GetUserName() == "")
 					{
 						this.onFirstUserSelect = true;
 						this.OpenFirstUserSelect();
@@ -1770,7 +1639,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.OpenFirstSaveNotification();
 			}
-			else if (text != string.Empty)
+			else if (text != "")
 			{
 				this.OpenFirstControllerSelect();
 			}
@@ -1800,7 +1669,7 @@ public class MenuGUI : MonoBehaviour
 				this.nuggetSlot.GetComponent<NuggetSlot>().UpdateNuggetText();
 			}
 		}
-		if (this.gc.sessionDataBig.quitToMainMenuReason != string.Empty && this.gc.sessionDataBig.quitToMainMenuReason != null)
+		if (this.gc.sessionDataBig.quitToMainMenuReason != "" && this.gc.sessionDataBig.quitToMainMenuReason != null)
 		{
 			if (this.gc.sessionDataBig.quitToMainMenuReason == "CancelFromCharacterSelect")
 			{
@@ -2048,7 +1917,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			if (!this.gc.loadLevel.quittingToMainMenu)
 			{
-				this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
+				this.gc.sessionDataBig.quitToMainMenuReason = "";
 			}
 		}
 		if (this.titleScreen && !this.gc.demoMode)
@@ -2109,20 +1978,20 @@ public class MenuGUI : MonoBehaviour
 				string text = this.gc.sessionDataBig.inviteLobby.ToString();
 				for (int i = 0; i < this.matchHelpers.Count; i++)
 				{
-					string name = this.matchHelpers[i].myMatch.name;
-					if (name.Contains(text))
+					if (this.matchHelpers[i].myMatch.name.Contains(text))
 					{
 						canConnect = true;
 						break;
 					}
 				}
 			}
-			else if (this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password") != string.Empty)
+			else if (this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password") != "")
 			{
 				canConnect = true;
 			}
 			yield return new WaitForSeconds(0.1f);
-			numTries++;
+			int num = numTries;
+			numTries = num + 1;
 		}
 		if (canConnect)
 		{
@@ -2134,8 +2003,7 @@ public class MenuGUI : MonoBehaviour
 				string text5 = this.gc.sessionDataBig.inviteLobby.ToString();
 				for (int j = 0; j < this.matchHelpers.Count; j++)
 				{
-					string name2 = this.matchHelpers[j].myMatch.name;
-					if (name2.Contains(text5))
+					if (this.matchHelpers[j].myMatch.name.Contains(text5))
 					{
 						text2 = this.matchHelpers[j].myMatchPassword;
 						text3 = this.matchHelpers[j].myMatchVersionNum;
@@ -2224,18 +2092,16 @@ public class MenuGUI : MonoBehaviour
 			if (!this.gc.multiplayerMode && !this.gc.levelEditing)
 			{
 				this.gc.audioHandler.UnPauseAllSounds();
+				return;
 			}
-			else
+			if (!this.gc.cinematic)
 			{
-				if (!this.gc.cinematic)
-				{
-					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
-					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
-					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
-					this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
-				}
-				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.JustOpenedClosedMenuYield(false));
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
 			}
+			this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.JustOpenedClosedMenuYield(false));
 		}
 	}
 
@@ -2243,68 +2109,144 @@ public class MenuGUI : MonoBehaviour
 	{
 		yield return null;
 		this.creditsSize = creditsTextFake.GetComponent<RectTransform>().sizeDelta.y;
-		Text creditsText = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
+		Text component = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
 		this.creditsMenuContent.GetComponent<RectTransform>().sizeDelta = creditsTextFake.GetComponent<RectTransform>().sizeDelta / 2f;
-		creditsText.rectTransform.localPosition = new Vector2(0f, creditsTextFake.GetComponent<RectTransform>().sizeDelta.y / 4f);
+		component.rectTransform.localPosition = new Vector2(0f, creditsTextFake.GetComponent<RectTransform>().sizeDelta.y / 4f);
 		creditsTextFake.enabled = false;
 		yield break;
 	}
 
 	public void AccessVirtualKeyboard()
 	{
-		string text = string.Empty;
+		string text = "";
 		uint num = 32U;
 		if ((this.gc.sessionDataBig.usingSteam && !this.gc.usingGog) || this.gc.consoleVersion)
 		{
 			string text2 = this.virtualKeyboardType;
-			switch (text2)
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num2 <= 2249787657U)
 			{
-			case "HostNameButton":
+				if (num2 <= 1000499801U)
+				{
+					if (num2 != 903452078U)
+					{
+						if (num2 != 971800864U)
+						{
+							if (num2 == 1000499801U)
+							{
+								if (text2 == "HostPlayerNameButton")
+								{
+									text = GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text;
+								}
+							}
+						}
+						else if (text2 == "ClientPlayerNameButton")
+						{
+							text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+						}
+					}
+					else if (text2 == "SetSeed")
+					{
+						text = this.gc.mainGUI.setSeedScript.setSeedInputField.text;
+					}
+				}
+				else if (num2 <= 1814357638U)
+				{
+					if (num2 != 1414124761U)
+					{
+						if (num2 == 1814357638U)
+						{
+							if (text2 == "LANPlayerNameButton")
+							{
+								text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
+							}
+						}
+					}
+					else if (text2 == "LANHostPortButton")
+					{
+						text = GameObject.Find("LANHostPortField").GetComponent<InputField>().text;
+					}
+				}
+				else if (num2 != 1903248944U)
+				{
+					if (num2 == 2249787657U)
+					{
+						if (text2 == "TwitchChannelButton")
+						{
+							text = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
+						}
+					}
+				}
+				else if (text2 == "EnterPassword")
+				{
+					text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
+				}
+			}
+			else if (num2 <= 2837665157U)
+			{
+				if (num2 <= 2532811085U)
+				{
+					if (num2 != 2421891546U)
+					{
+						if (num2 == 2532811085U)
+						{
+							if (text2 == "TwitchOAuthButton")
+							{
+								text = GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text;
+							}
+						}
+					}
+					else if (text2 == "CharacterDescription")
+					{
+						text = GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text;
+					}
+				}
+				else if (num2 != 2578947817U)
+				{
+					if (num2 == 2837665157U)
+					{
+						if (text2 == "TwitchNameButton")
+						{
+							text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
+						}
+					}
+				}
+				else if (text2 == "LANClientAddressButton")
+				{
+					text = GameObject.Find("LANClientAddressField").GetComponent<InputField>().text;
+				}
+			}
+			else if (num2 <= 3480861574U)
+			{
+				if (num2 != 3075642492U)
+				{
+					if (num2 == 3480861574U)
+					{
+						if (text2 == "HostPasswordButton")
+						{
+							text = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
+						}
+					}
+				}
+				else if (text2 == "LANClientPortButton")
+				{
+					text = GameObject.Find("LANClientPortField").GetComponent<InputField>().text;
+				}
+			}
+			else if (num2 != 4213885000U)
+			{
+				if (num2 == 4236958739U)
+				{
+					if (text2 == "CharacterName")
+					{
+						text = GameObject.Find("CharacterNameField").GetComponent<InputField>().text;
+					}
+				}
+			}
+			else if (text2 == "HostNameButton")
+			{
 				text = GameObject.Find("HostNameField").GetComponent<InputField>().text;
 				num = 12U;
-				break;
-			case "HostPlayerNameButton":
-				text = GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text;
-				break;
-			case "HostPasswordButton":
-				text = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
-				break;
-			case "ClientPlayerNameButton":
-				text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
-				break;
-			case "LANPlayerNameButton":
-				text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
-				break;
-			case "LANHostPortButton":
-				text = GameObject.Find("LANHostPortField").GetComponent<InputField>().text;
-				break;
-			case "LANClientAddressButton":
-				text = GameObject.Find("LANClientAddressField").GetComponent<InputField>().text;
-				break;
-			case "LANClientPortButton":
-				text = GameObject.Find("LANClientPortField").GetComponent<InputField>().text;
-				break;
-			case "TwitchNameButton":
-				text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
-				break;
-			case "TwitchChannelButton":
-				text = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
-				break;
-			case "TwitchOAuthButton":
-				text = GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text;
-				break;
-			case "EnterPassword":
-				text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
-				break;
-			case "CharacterName":
-				text = GameObject.Find("CharacterNameField").GetComponent<InputField>().text;
-				break;
-			case "CharacterDescription":
-				text = GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text;
-				break;
-			case "SetSeed":
-				text = this.gc.mainGUI.setSeedScript.setSeedInputField.text;
-				break;
 			}
 		}
 		bool flag = false;
@@ -2312,12 +2254,9 @@ public class MenuGUI : MonoBehaviour
 		{
 			flag = this.gc.consoleFunctions.AccessVirtualKeyboard(this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
 		}
-		else if (!this.gc.usingUWP)
+		else if (!this.gc.usingUWP && !this.gc.usingGDK && this.gc.sessionDataBig.usingSteam && !this.gc.usingGog && !this.gc.usingUWP && !this.gc.usingGDK && SteamManager.Initialized)
 		{
-			if (this.gc.sessionDataBig.usingSteam && !this.gc.usingGog && !this.gc.usingUWP && SteamManager.Initialized)
-			{
-				flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
-			}
+			flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
 		}
 		if (flag)
 		{
@@ -2328,14 +2267,14 @@ public class MenuGUI : MonoBehaviour
 	private void OnGamepadTextInputDismissed(GamepadTextInputDismissed_t pCallback)
 	{
 		bool flag = false;
-		string empty = string.Empty;
+		string text = "";
 		if (pCallback.m_bSubmitted)
 		{
-			uint enteredGamepadTextLength = SteamUtils.GetEnteredGamepadTextLength();
-			bool enteredGamepadTextInput = SteamUtils.GetEnteredGamepadTextInput(out empty, 32U);
+			SteamUtils.GetEnteredGamepadTextLength();
+			SteamUtils.GetEnteredGamepadTextInput(out text, 32U);
 			flag = true;
 		}
-		this.DismissVirtualKeyboard(flag, empty);
+		this.DismissVirtualKeyboard(flag, text);
 	}
 
 	public void DismissVirtualKeyboard(bool submitted, string returnedText)
@@ -2343,59 +2282,118 @@ public class MenuGUI : MonoBehaviour
 		if (submitted)
 		{
 			string text = this.virtualKeyboardType;
-			switch (text)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1903248944U)
 			{
-			case "HostNameButton":
-				GameObject.Find("HostNameField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "HostPlayerNameButton":
-				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "HostPasswordButton":
+				if (num <= 1000499801U)
+				{
+					if (num != 903452078U)
+					{
+						if (num != 971800864U)
+						{
+							if (num == 1000499801U)
+							{
+								if (text == "HostPlayerNameButton")
+								{
+									GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = returnedText;
+								}
+							}
+						}
+						else if (text == "ClientPlayerNameButton")
+						{
+							this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = returnedText;
+						}
+					}
+					else if (text == "SetSeed")
+					{
+						this.gc.mainGUI.setSeedScript.setSeedInputField.text = returnedText;
+					}
+				}
+				else if (num != 1414124761U)
+				{
+					if (num != 1814357638U)
+					{
+						if (num == 1903248944U)
+						{
+							if (text == "EnterPassword")
+							{
+								GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = returnedText;
+								this.PressedSubmitPasswordButtonA();
+							}
+						}
+					}
+					else if (text == "LANPlayerNameButton")
+					{
+						GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = returnedText;
+					}
+				}
+				else if (text == "LANHostPortButton")
+				{
+					GameObject.Find("LANHostPortField").GetComponent<InputField>().text = returnedText;
+				}
+			}
+			else if (num <= 2578947817U)
+			{
+				if (num != 2249787657U)
+				{
+					if (num != 2532811085U)
+					{
+						if (num == 2578947817U)
+						{
+							if (text == "LANClientAddressButton")
+							{
+								GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = returnedText;
+							}
+						}
+					}
+					else if (text == "TwitchOAuthButton")
+					{
+						GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = returnedText;
+					}
+				}
+				else if (text == "TwitchChannelButton")
+				{
+					GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = returnedText;
+				}
+			}
+			else if (num <= 3075642492U)
+			{
+				if (num != 2837665157U)
+				{
+					if (num == 3075642492U)
+					{
+						if (text == "LANClientPortButton")
+						{
+							GameObject.Find("LANClientPortField").GetComponent<InputField>().text = returnedText;
+						}
+					}
+				}
+				else if (text == "TwitchNameButton")
+				{
+					GameObject.Find("TwitchNameField").GetComponent<InputField>().text = returnedText;
+				}
+			}
+			else if (num != 3480861574U)
+			{
+				if (num == 4213885000U)
+				{
+					if (text == "HostNameButton")
+					{
+						GameObject.Find("HostNameField").GetComponent<InputField>().text = returnedText;
+					}
+				}
+			}
+			else if (text == "HostPasswordButton")
+			{
 				GameObject.Find("HostPasswordField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "ClientPlayerNameButton":
-				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "LANPlayerNameButton":
-				GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "LANHostPortButton":
-				GameObject.Find("LANHostPortField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "LANClientAddressButton":
-				GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "LANClientPortButton":
-				GameObject.Find("LANClientPortField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "TwitchNameButton":
-				GameObject.Find("TwitchNameField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "TwitchChannelButton":
-				GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "TwitchOAuthButton":
-				GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = returnedText;
-				break;
-			case "EnterPassword":
-				GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = returnedText;
-				this.PressedSubmitPasswordButtonA();
-				break;
-			case "SetSeed":
-				this.gc.mainGUI.setSeedScript.setSeedInputField.text = returnedText;
-				break;
 			}
 		}
 		else
 		{
-			string text2 = this.virtualKeyboardType;
-			if (text2 != null)
+			string text = this.virtualKeyboardType;
+			if (text == "EnterPassword")
 			{
-				if (text2 == "EnterPassword")
-				{
-					this.ClosePasswordEntry();
-				}
+				this.ClosePasswordEntry();
 			}
 		}
 		this.gc.StartCoroutine(this.StopAccessingVirtualKeyboard());
@@ -2410,20 +2408,7 @@ public class MenuGUI : MonoBehaviour
 
 	private void SetSplitScreen(bool startingGame)
 	{
-		if (startingGame)
-		{
-			if (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f)
-			{
-				this.gc.splitScreenMode = "Full";
-				this.gc.splitScreenModeFourPlayer = "Full";
-			}
-			else
-			{
-				this.gc.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
-				this.gc.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
-			}
-		}
-		else
+		if (!startingGame)
 		{
 			if (this.gc.splitScreen)
 			{
@@ -2443,7 +2428,16 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.cameraScript.gameObject.SetActive(false);
 			}
+			return;
 		}
+		if (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f)
+		{
+			this.gc.splitScreenMode = "Full";
+			this.gc.splitScreenModeFourPlayer = "Full";
+			return;
+		}
+		this.gc.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+		this.gc.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
 	}
 
 	public void OpenReadThis()
@@ -2453,50 +2447,34 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.player1Controller = "Gamepad";
 			this.gc.sessionDataBig.player2Controller = "Gamepad";
 			this.PressedStartGame(2);
+			return;
 		}
-		else if (!this.gc.freeVersion)
+		if (!this.gc.freeVersion)
 		{
 			this.OpenCreditsMenu();
+			return;
 		}
-		else
+		this.readThis.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.readThis.transform.Find("ReadThisCloseButton").GetComponent<Selectable>();
+		if (this.gc.freeVersion)
 		{
-			this.readThis.SetActive(true);
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.readThis.transform.Find("ReadThisCloseButton").GetComponent<Selectable>();
-			if (this.gc.freeVersion)
-			{
-				this.readThis.transform.Find("FreeText").gameObject.SetActive(true);
-			}
-			else
-			{
-				this.readThis.transform.Find("SteamText").gameObject.SetActive(true);
-			}
+			this.readThis.transform.Find("FreeText").gameObject.SetActive(true);
+			return;
 		}
+		this.readThis.transform.Find("SteamText").gameObject.SetActive(true);
 	}
 
 	public void CloseReadThis()
 	{
 		this.readThis.SetActive(false);
 		this.yesNoScreen.gameObject.SetActive(false);
-		IEnumerator enumerator = this.characterSelect.transform.GetEnumerator();
-		try
+		foreach (object obj in this.characterSelect.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>();
@@ -2520,7 +2498,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.gameStartMenu.SetActive(true);
 		this.instructionText = this.gameStartMenu.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.gameStartMenuContent.transform.Find("QuickStartButton").GetComponent<Selectable>();
 	}
@@ -2530,25 +2508,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.gameStartMenu != null)
 		{
 			this.gameStartMenu.SetActive(false);
-			IEnumerator enumerator = this.gameStartMenuContent.transform.GetEnumerator();
-			try
+			foreach (object obj in this.gameStartMenuContent.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 		}
@@ -2586,28 +2551,27 @@ public class MenuGUI : MonoBehaviour
 			list.Add(this.gc.unlocks.GetUnlock("TimeLimitQuestsGiveMoreTime", "Challenge"));
 		}
 		int num = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2 });
-		string text = string.Empty;
-		string text2 = string.Empty;
-		string empty = string.Empty;
+		string text = "";
+		string text2 = "";
 		int num2 = 0;
+		string unlockName;
 		do
 		{
-			Unlock unlock = list[global::UnityEngine.Random.Range(0, list.Count)];
-			text = unlock.unlockName;
+			unlockName = list[global::UnityEngine.Random.Range(0, list.Count)].unlockName;
 			num2++;
 		}
-		while (this.gc.challenges.Contains(text) && num2 < 100);
+		while (this.gc.challenges.Contains(unlockName) && num2 < 100);
 		num2 = 0;
 		if (num > 1)
 		{
-			Unlock unlock2;
+			Unlock unlock;
 			do
 			{
-				unlock2 = list[global::UnityEngine.Random.Range(0, list.Count)];
-				text2 = unlock2.unlockName;
+				unlock = list[global::UnityEngine.Random.Range(0, list.Count)];
+				text = unlock.unlockName;
 				num2++;
 			}
-			while ((text2 == text || unlock2.cancellations.Contains(text) || this.gc.challenges.Contains(text2)) && num2 < 100);
+			while ((text == unlockName || unlock.cancellations.Contains(unlockName) || this.gc.challenges.Contains(text)) && num2 < 100);
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -2632,14 +2596,14 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 			while (flag);
-			this.gc.challenges.Add(text);
-			if (text2 != string.Empty && text2 != null)
+			this.gc.challenges.Add(unlockName);
+			if (text != "" && text != null)
+			{
+				this.gc.challenges.Add(text);
+			}
+			if (text2 != "" && text2 != null)
 			{
 				this.gc.challenges.Add(text2);
-			}
-			if (empty != string.Empty && empty != null)
-			{
-				this.gc.challenges.Add(empty);
 			}
 			this.gc.sessionDataBig.challenges = this.gc.challenges;
 			this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
@@ -2653,7 +2617,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.dailyRunScreenContent.transform.Find("StartDailyRunButton").GetComponent<Selectable>();
 		this.instructionText = this.dailyRunScreen.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.dailyRunDate = DateTime.UtcNow.ToUniversalTime().ToString("yyyy-MM-dd");
 		this.dailyRunSeed = this.dailyRunDate;
 		global::UnityEngine.Random.InitState(this.dailyRunSeed.GetHashCode());
@@ -2668,9 +2632,9 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		this.dailyRunMutatorCount = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2, 3 });
-		this.dailyRunMutator = string.Empty;
-		this.dailyRunMutator2 = string.Empty;
-		this.dailyRunMutator3 = string.Empty;
+		this.dailyRunMutator = "";
+		this.dailyRunMutator2 = "";
+		this.dailyRunMutator3 = "";
 		Unlock unlock = null;
 		Unlock unlock2 = null;
 		Unlock unlock3 = list[global::UnityEngine.Random.Range(0, list.Count)];
@@ -2711,10 +2675,9 @@ public class MenuGUI : MonoBehaviour
 		if (unlock != null)
 		{
 			Text text = component2;
-			string text2 = text.text;
 			text.text = string.Concat(new string[]
 			{
-				text2,
+				text.text,
 				"\n<color=yellow>",
 				this.gc.nameDB.GetName(this.dailyRunMutator2, "Unlock"),
 				"</color>: ",
@@ -2723,11 +2686,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (unlock2 != null)
 		{
-			Text text3 = component2;
-			string text2 = text3.text;
-			text3.text = string.Concat(new string[]
+			Text text = component2;
+			text.text = string.Concat(new string[]
 			{
-				text2,
+				text.text,
 				"\n<color=yellow>",
 				this.gc.nameDB.GetName(this.dailyRunMutator3, "Unlock"),
 				"</color>: ",
@@ -2742,17 +2704,17 @@ public class MenuGUI : MonoBehaviour
 		Text dailyRunClockText = this.dailyRunScreenContent.transform.Find("DailyRunClockText").GetComponent<Text>();
 		do
 		{
-			string hoursLeft = (23 - DateTime.UtcNow.ToUniversalTime().Hour).ToString("00");
-			string minutesLeft = (59 - DateTime.UtcNow.ToUniversalTime().Minute).ToString("00");
-			string secondsLeft = (59 - DateTime.UtcNow.ToUniversalTime().Second).ToString("00");
-			dailyRunClockText.text = string.Concat(new string[] { myText, hoursLeft, ":", minutesLeft, ":", secondsLeft, "</color>" });
+			string text = (23 - DateTime.UtcNow.ToUniversalTime().Hour).ToString("00");
+			string text2 = (59 - DateTime.UtcNow.ToUniversalTime().Minute).ToString("00");
+			string text3 = (59 - DateTime.UtcNow.ToUniversalTime().Second).ToString("00");
+			dailyRunClockText.text = string.Concat(new string[] { myText, text, ":", text2, ":", text3, "</color>" });
 			if (this.dailyRunDate != DateTime.UtcNow.ToUniversalTime().ToString("yyyy-MM-dd"))
 			{
 				this.RestartDailyRun();
 			}
 			yield return null;
 		}
-		while (this.dailyRunSeed != string.Empty);
+		while (this.dailyRunSeed != "");
 		yield break;
 	}
 
@@ -2766,25 +2728,12 @@ public class MenuGUI : MonoBehaviour
 	public void CloseDailyRunScreen()
 	{
 		this.dailyRunScreen.SetActive(false);
-		IEnumerator enumerator = this.dailyRunScreenContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.dailyRunScreenContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		if (this.gameStartMenuContent != null)
@@ -2798,11 +2747,10 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.creditsMenu.SetActive(true);
 		this.instructionText = this.creditsMenu.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		Text component = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
 		component.text = GameObject.Find("CreditsList").GetComponent<CreditsList>().GetCreditsList();
-		Text text = component;
-		text.text += "\n";
+		component.text += "\n";
 		this.curNumChoices = 20f;
 		this.curScrollBar = this.creditsMenu.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
@@ -2813,9 +2761,9 @@ public class MenuGUI : MonoBehaviour
 	private IEnumerator OpenCreditsMenu2()
 	{
 		yield return new WaitForEndOfFrame();
-		Text creditsText = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
-		this.creditsMenuContent.GetComponent<RectTransform>().sizeDelta = creditsText.GetComponent<RectTransform>().sizeDelta / 2f;
-		creditsText.rectTransform.localPosition = new Vector2(0f, creditsText.GetComponent<RectTransform>().sizeDelta.y / 4f);
+		Text component = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
+		this.creditsMenuContent.GetComponent<RectTransform>().sizeDelta = component.GetComponent<RectTransform>().sizeDelta / 2f;
+		component.rectTransform.localPosition = new Vector2(0f, component.GetComponent<RectTransform>().sizeDelta.y / 4f);
 		this.curScrollBar = this.creditsMenu.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		yield return null;
@@ -2846,10 +2794,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.customContentMenu.SetActive(true);
 		this.instructionText = this.customContentMenu.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.customContentMenuContent.transform.Find("LoadCampaignButton").GetComponent<Selectable>();
-		if (this.gc.usingUWP || this.gc.usingUWPFake)
+		if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK || this.gc.usingGDK)
 		{
 			this.customContentMenu.transform.Find("WorkshopButtonButton").gameObject.SetActive(false);
 		}
@@ -2860,25 +2808,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.customContentMenu != null)
 		{
 			this.customContentMenu.SetActive(false);
-			IEnumerator enumerator = this.customContentMenuContent.transform.GetEnumerator();
-			try
+			foreach (object obj in this.customContentMenuContent.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 		}
@@ -2888,6 +2823,7 @@ public class MenuGUI : MonoBehaviour
 			if (this.multiplayerMenuContent != null)
 			{
 				this.curSelected = this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<Selectable>();
+				return;
 			}
 		}
 		else if (this.gameStartMenuContent != null)
@@ -2910,7 +2846,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.campaignMenu.SetActive(true);
 		this.instructionText = this.campaignMenu.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.campaignHelpers.Clear();
 		for (int i = 0; i < this.matchesGo.Count; i++)
@@ -2935,7 +2871,7 @@ public class MenuGUI : MonoBehaviour
 			gameObject.name = "CampaignListing" + j;
 			if (fullCampaignFileList[j].Contains("_xxD"))
 			{
-				fullCampaignFileList[j] = fullCampaignFileList[j].Replace("_xxD", string.Empty);
+				fullCampaignFileList[j] = fullCampaignFileList[j].Replace("_xxD", "");
 				gameObject.GetComponent<MenuButtonHelper>().downloadsDir = true;
 			}
 			else
@@ -2947,7 +2883,7 @@ public class MenuGUI : MonoBehaviour
 			this.campaignHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
 			component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60 + 10));
 		}
-		if (this.gc.usingUWP || this.gc.usingUWPFake)
+		if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 		{
 			this.campaignMenu.transform.Find("CampaignMenuInstructions").GetComponent<Text>().text = this.gc.nameDB.GetName("CampaignMenuInstructions", "Interface") + " " + text + "/Campaigns/";
 		}
@@ -2965,7 +2901,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (fullCampaignFileList.Count > 0)
 		{
-			this.campaignBrowser.transform.Find("CampaignBrowserMessage").GetComponent<Text>().text = string.Empty;
+			this.campaignBrowser.transform.Find("CampaignBrowserMessage").GetComponent<Text>().text = "";
 			this.curSelected = this.campaignHelpers[0].GetComponent<Selectable>();
 		}
 		else
@@ -2981,25 +2917,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.campaignMenu != null)
 		{
 			this.campaignMenu.SetActive(false);
-			IEnumerator enumerator = this.campaignMenuContent.transform.GetEnumerator();
-			try
+			foreach (object obj in this.campaignMenuContent.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 		}
@@ -3015,7 +2938,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.chunkPackMenu.SetActive(true);
 		this.instructionText = this.chunkPackMenu.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.chunkPackHelpers.Clear();
 		for (int i = 0; i < this.matchesGo.Count; i++)
@@ -3041,7 +2964,7 @@ public class MenuGUI : MonoBehaviour
 			gameObject.GetComponent<MenuButtonHelper>().isChunkPack = true;
 			if (fullChunkPackFileList[j].Contains("_xxD"))
 			{
-				fullChunkPackFileList[j] = fullChunkPackFileList[j].Replace("_xxD", string.Empty);
+				fullChunkPackFileList[j] = fullChunkPackFileList[j].Replace("_xxD", "");
 				gameObject.GetComponent<MenuButtonHelper>().downloadsDir = true;
 			}
 			else
@@ -3065,7 +2988,7 @@ public class MenuGUI : MonoBehaviour
 			this.chunkPackMenuContent.transform.Find("ChunkPackModeButton").localPosition = new Vector2(0f, 0f);
 			this.chunkPackMenuContent.transform.Find("GoBackChunkPackMenu").localPosition = new Vector2(0f, -50f);
 		}
-		if (this.gc.usingUWP || this.gc.usingUWPFake)
+		if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 		{
 			this.chunkPackMenu.transform.Find("ChunkPackMenuInstructions").GetComponent<Text>().text = this.gc.nameDB.GetName("ChunkPackMenuInstructions", "Interface") + " " + text + "/ChunkPacks/";
 		}
@@ -3083,7 +3006,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (fullChunkPackFileList.Count > 0)
 		{
-			this.chunkPackBrowser.transform.Find("ChunkPackBrowserMessage").GetComponent<Text>().text = string.Empty;
+			this.chunkPackBrowser.transform.Find("ChunkPackBrowserMessage").GetComponent<Text>().text = "";
 			this.curSelected = this.chunkPackHelpers[0].GetComponent<Selectable>();
 		}
 		else
@@ -3104,25 +3027,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.chunkPackMenu != null)
 		{
 			this.chunkPackMenu.SetActive(false);
-			IEnumerator enumerator = this.chunkPackMenuContent.transform.GetEnumerator();
-			try
+			foreach (object obj in this.chunkPackMenuContent.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 		}
@@ -3153,9 +3063,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		if (!Directory.Exists(string.Concat(new string[] { text2, text, "/", fileName, "/" })))
-		{
-		}
+		Directory.Exists(string.Concat(new string[] { text2, text, "/", fileName, "/" }));
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
 		FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, "/", fileName, "/", fileName, ".dat" }), FileMode.Open);
 		CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
@@ -3175,9 +3083,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		if (!Directory.Exists(string.Concat(new string[] { text2, text, "/", fileName, "/" })))
-		{
-		}
+		Directory.Exists(string.Concat(new string[] { text2, text, "/", fileName, "/" }));
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
 		FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, "/", fileName, "/", fileName, ".dat" }), FileMode.Open);
 		ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
@@ -3194,14 +3100,13 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (!Directory.Exists(text + "/Campaigns/"))
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Campaigns/");
+			Directory.CreateDirectory(text + "/Campaigns/");
 		}
 		if (!Directory.Exists(text + "/CampaignDownloads/"))
 		{
-			DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/CampaignDownloads/");
+			Directory.CreateDirectory(text + "/CampaignDownloads/");
 		}
-		DirectoryInfo directoryInfo3 = new DirectoryInfo(text + "/Campaigns/");
-		DirectoryInfo[] array = directoryInfo3.GetDirectories();
+		DirectoryInfo[] array = new DirectoryInfo(text + "/Campaigns/").GetDirectories();
 		int num = array.Length;
 		List<string> list = new List<string>();
 		for (int i = 0; i < num; i++)
@@ -3219,8 +3124,7 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		directoryInfo3 = new DirectoryInfo(text + "/CampaignDownloads/");
-		array = directoryInfo3.GetDirectories();
+		array = new DirectoryInfo(text + "/CampaignDownloads/").GetDirectories();
 		num = array.Length;
 		for (int j = 0; j < num; j++)
 		{
@@ -3249,14 +3153,13 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (!Directory.Exists(text + "/ChunkPacks/"))
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/ChunkPacks/");
+			Directory.CreateDirectory(text + "/ChunkPacks/");
 		}
 		if (!Directory.Exists(text + "/ChunkPackDownloads/"))
 		{
-			DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/ChunkPackDownloads/");
+			Directory.CreateDirectory(text + "/ChunkPackDownloads/");
 		}
-		DirectoryInfo directoryInfo3 = new DirectoryInfo(text + "/ChunkPacks/");
-		DirectoryInfo[] array = directoryInfo3.GetDirectories();
+		DirectoryInfo[] array = new DirectoryInfo(text + "/ChunkPacks/").GetDirectories();
 		int num = array.Length;
 		List<string> list = new List<string>();
 		for (int i = 0; i < num; i++)
@@ -3274,8 +3177,7 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		directoryInfo3 = new DirectoryInfo(text + "/ChunkPackDownloads/");
-		array = directoryInfo3.GetDirectories();
+		array = new DirectoryInfo(text + "/ChunkPackDownloads/").GetDirectories();
 		num = array.Length;
 		for (int j = 0; j < num; j++)
 		{
@@ -3303,8 +3205,9 @@ public class MenuGUI : MonoBehaviour
 			{
 				base.transform.Find("MultCustomContentText").GetComponent<Text>().text = this.gc.nameDB.GetName("MultCustomCampaign", "Interface") + ":\n" + this.gc.sessionDataBig.multCampaignData.campaignName;
 				this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("RemoveCustomContent", "Interface");
+				return;
 			}
-			else if (this.gc.sessionDataBig.multChunkPackData != null)
+			if (this.gc.sessionDataBig.multChunkPackData != null)
 			{
 				if (this.gc.sessionDataBig.multChunkPackData.Count > 0)
 				{
@@ -3319,16 +3222,15 @@ public class MenuGUI : MonoBehaviour
 					}
 					base.transform.Find("MultCustomContentText").GetComponent<Text>().text = text;
 					this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("RemoveCustomContent", "Interface");
+					return;
 				}
-				else
-				{
-					base.transform.Find("MultCustomContentText").GetComponent<Text>().text = string.Empty;
-					this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("MultCustomContentMenuButton", "Interface");
-				}
+				base.transform.Find("MultCustomContentText").GetComponent<Text>().text = "";
+				this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("MultCustomContentMenuButton", "Interface");
+				return;
 			}
 			else
 			{
-				base.transform.Find("MultCustomContentText").GetComponent<Text>().text = string.Empty;
+				base.transform.Find("MultCustomContentText").GetComponent<Text>().text = "";
 				this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("MultCustomContentMenuButton", "Interface");
 			}
 		}
@@ -3338,7 +3240,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.multiplayerMenu.SetActive(true);
 		this.instructionText = this.multiplayerMenu.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerHostButton").GetComponent<Selectable>();
 		this.SetMultCustomContentText();
@@ -3349,25 +3251,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.multiplayerMenu != null)
 		{
 			this.multiplayerMenu.SetActive(false);
-			IEnumerator enumerator = this.multiplayerMenuContent.transform.GetEnumerator();
-			try
+			foreach (object obj in this.multiplayerMenuContent.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 		}
@@ -3375,7 +3264,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = this.gameStartMenuContent.transform.Find("MultiplayerMenuButton").GetComponent<Selectable>();
 		}
-		base.transform.Find("MultCustomContentText").GetComponent<Text>().text = string.Empty;
+		base.transform.Find("MultCustomContentText").GetComponent<Text>().text = "";
 	}
 
 	private IEnumerator FindExternalIP()
@@ -3392,41 +3281,41 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenMultiplayerHost()
 	{
-		if (this.gc.sessionDataBig.externalIP == string.Empty || this.gc.sessionDataBig.externalIP == null || this.gc.sessionDataBig.externalIP == "UNASSIGNED_SYSTEM_ADDRESS")
+		if (this.gc.sessionDataBig.externalIP == "" || this.gc.sessionDataBig.externalIP == null || this.gc.sessionDataBig.externalIP == "UNASSIGNED_SYSTEM_ADDRESS")
 		{
 			base.StartCoroutine(this.FindExternalIP());
 		}
 		this.multiplayerHost.SetActive(true);
 		this.instructionText = this.multiplayerHost.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
-		if (this.gc.sessionDataBig.multGameTitle == string.Empty || this.gc.sessionDataBig.multGameTitle == null)
+		this.instructionText.text = "";
+		if (this.gc.sessionDataBig.multGameTitle == "" || this.gc.sessionDataBig.multGameTitle == null)
 		{
-			GameObject.Find("HostNameField").GetComponent<InputField>().text = string.Empty;
+			GameObject.Find("HostNameField").GetComponent<InputField>().text = "";
 		}
 		else
 		{
 			GameObject.Find("HostNameField").GetComponent<InputField>().text = this.gc.sessionDataBig.multGameTitle;
 		}
 		GameObject.Find("HostNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNamePlaceholder", "Interface");
-		if (this.gc.sessionDataBig.multPlayerName == string.Empty || this.gc.sessionDataBig.multPlayerName == null)
+		if (this.gc.sessionDataBig.multPlayerName == "" || this.gc.sessionDataBig.multPlayerName == null)
 		{
-			GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = string.Empty;
+			GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = "";
 		}
-		else
+		else if (!this.gc.sessionDataBig.usingSteam && !this.gc.usingUWP && !this.gc.usingUWPFake && !this.gc.usingGDK)
 		{
 			GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = this.gc.sessionDataBig.multPlayerName;
 		}
 		GameObject.Find("HostPlayerNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPlayerNamePlaceholder", "Interface");
-		if (this.gc.sessionDataBig.multPassword == string.Empty || this.gc.sessionDataBig.multPassword == null)
+		if (this.gc.sessionDataBig.multPassword == "" || this.gc.sessionDataBig.multPassword == null)
 		{
-			GameObject.Find("HostPasswordField").GetComponent<InputField>().text = string.Empty;
+			GameObject.Find("HostPasswordField").GetComponent<InputField>().text = "";
 		}
 		else
 		{
 			GameObject.Find("HostPasswordField").GetComponent<InputField>().text = this.gc.sessionDataBig.multPassword;
 		}
 		GameObject.Find("HostPasswordField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPasswordPlaceholder", "Interface");
-		if (GameObject.Find("HostNameField").GetComponent<InputField>().text == string.Empty)
+		if (GameObject.Find("HostNameField").GetComponent<InputField>().text == "")
 		{
 			GameObject.Find("HostNameField").GetComponent<InputField>().text = "Game " + global::UnityEngine.Random.Range(0, 1000);
 		}
@@ -3450,11 +3339,9 @@ public class MenuGUI : MonoBehaviour
 			this.levelSettingHost = "ResumeSavedGame";
 		}
 		this.SetLevelTextHost();
-		if (this.gc.freeVersion)
-		{
-		}
+		bool freeVersion = this.gc.freeVersion;
 		this.SetMultCustomContentText();
-		if (GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text == string.Empty)
+		if (GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text == "")
 		{
 			if (this.gc.consoleVersion)
 			{
@@ -3480,19 +3367,19 @@ public class MenuGUI : MonoBehaviour
 					this.OpenNotification();
 				}
 				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().interactable = false;
+				return;
 			}
-			else if (this.gc.usingUWP || this.gc.usingUWPFake)
+			if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 			{
 				if (this.gc.steamGog.LoggedOn())
 				{
 					GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = this.gc.steamGog.GetPersonaName();
+					return;
 				}
-				else
-				{
-					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-					this.notificationType = "NotLoggedIntoUWP";
-					this.OpenNotification();
-				}
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "NotLoggedIntoUWP";
+				this.OpenNotification();
+				return;
 			}
 			else if (this.gc.sessionDataBig.usingSteam)
 			{
@@ -3521,25 +3408,12 @@ public class MenuGUI : MonoBehaviour
 	public void CloseMultiplayerHost()
 	{
 		this.multiplayerHost.SetActive(false);
-		IEnumerator enumerator = this.multiplayerHostContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.multiplayerHostContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerHostButton").GetComponent<Selectable>();
@@ -3548,32 +3422,28 @@ public class MenuGUI : MonoBehaviour
 	public void AddMultFilterSpecific()
 	{
 		string text = this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
-		if (!this.gc.usingUWP && !this.gc.usingUNetMatchmaking)
-		{
-			if (this.multFilterSpecificIsHost)
-			{
-				this.gc.steamGog.AddRequestLobbyListStringFilter("hostName", text);
-			}
-			else
-			{
-				this.gc.steamGog.AddRequestLobbyListStringFilter("name", text);
-			}
-		}
-		else
+		if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 		{
 			this.multFilterSpecificTitle = text;
+			return;
 		}
+		if (this.multFilterSpecificIsHost)
+		{
+			this.gc.steamGog.AddRequestLobbyListStringFilter("hostName", text);
+			return;
+		}
+		this.gc.steamGog.AddRequestLobbyListStringFilter("name", text);
 	}
 
 	public void PressedIncreaseMultFilterSpecific()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		bool flag = false;
-		if (this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text != string.Empty)
+		if (this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text != "")
 		{
 			flag = true;
 		}
-		this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = string.Empty;
+		this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = "";
 		if (!this.multFilterSpecificIsHost)
 		{
 			this.multFilterSpecificIsHost = true;
@@ -3597,25 +3467,27 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.multiplayerJoin.SetActive(true);
 		this.instructionText = this.multiplayerJoin.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		if (this.gc.freeVersion)
 		{
 			this.SetRegionText();
 			this.multiplayerJoinContent.transform.Find("FilterButton").gameObject.SetActive(false);
 		}
-		else if (this.gc.usingGalaxy && !this.gc.usingUWP && !this.gc.usingUNetMatchmaking)
-		{
-			this.multFilter = this.gc.sessionDataBig.multFilter;
-			try
-			{
-				this.SetFilterText();
-			}
-			catch
-			{
-			}
-		}
 		else
 		{
+			if (this.gc.usingGalaxy && !this.gc.usingUWP && !this.gc.usingGDK && !this.gc.usingUNetMatchmaking)
+			{
+				this.multFilter = this.gc.sessionDataBig.multFilter;
+				try
+				{
+					this.SetFilterText();
+					goto IL_01F7;
+				}
+				catch
+				{
+					goto IL_01F7;
+				}
+			}
 			this.multFilter = this.gc.sessionDataBig.multFilter;
 			try
 			{
@@ -3625,13 +3497,13 @@ public class MenuGUI : MonoBehaviour
 			{
 			}
 			this.matchRegion = this.gc.sessionDataBig.regionSetting;
-			if ((this.gc.usingUWP || this.gc.usingUNetMatchmaking) && (this.matchRegion == "Far" || this.matchRegion == "Close" || this.matchRegion == "Worldwide"))
+			if ((this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking) && (this.matchRegion == "Far" || this.matchRegion == "Close" || this.matchRegion == "Worldwide"))
 			{
 				this.matchRegion = "ClosestRegion";
 			}
-			if (this.matchRegion == string.Empty || this.matchRegion == null)
+			if (this.matchRegion == "" || this.matchRegion == null)
 			{
-				if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
+				if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 				{
 					this.matchRegion = "ClosestRegion";
 					this.gc.sessionDataBig.regionSetting = "ClosestRegion";
@@ -3644,6 +3516,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			this.SetRegionText();
 		}
+		IL_01F7:
 		this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("ClientPlayerNamePlaceholder", "Interface");
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		if (this.gc.freeVersion)
@@ -3659,12 +3532,12 @@ public class MenuGUI : MonoBehaviour
 			rectTransform = this.multiplayerJoinContent.transform.Find("RefreshGamesButton").GetComponent<RectTransform>();
 			rectTransform.localPosition = new Vector3(rectTransform.localPosition.x, 120f, rectTransform.localPosition.z);
 		}
-		else if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
+		else if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 		{
 			this.curSelected = this.multiplayerJoinContent.transform.Find("RegionButton").GetComponent<Selectable>();
 			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").gameObject.SetActive(true);
 			this.multFilterSpecificIsHost = false;
-			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = string.Empty;
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = "";
 			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").Find("Placeholder").GetComponent<Text>()
 				.text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
 			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").Find("Button").gameObject.SetActive(false);
@@ -3689,7 +3562,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<Selectable>();
 			this.multFilterSpecificIsHost = false;
-			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = string.Empty;
+			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = "";
 			this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").Find("Placeholder").GetComponent<Text>()
 				.text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
 			Vector3 localPosition = this.multiplayerJoinContent.transform.Find("FilterButton").transform.localPosition;
@@ -3721,9 +3594,9 @@ public class MenuGUI : MonoBehaviour
 		base.StartCoroutine(this.SetGameBrowserHeadingsSize(transform2));
 		this.RefreshMatches();
 		this.SetMultCustomContentText();
-		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUWPFake))
+		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == "" && (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK))
 		{
-			if (this.gc.usingUWP || this.gc.usingUWPFake)
+			if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 			{
 				if (this.gc.steamGog.LoggedOn())
 				{
@@ -3760,20 +3633,20 @@ public class MenuGUI : MonoBehaviour
 	private IEnumerator SetGameBrowserHeadingsSize(Transform gameBrowserHeadings)
 	{
 		yield return null;
-		RectTransform myRect = gameBrowserHeadings.Find("PasswordProtectedHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.Find("NumPlayersHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.Find("GameNameHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.Find("HostNameHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.Find("LevelNameHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.Find("MutatorsHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.Find("VersionNumHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		RectTransform rectTransform = gameBrowserHeadings.Find("PasswordProtectedHeading").GetComponent<RectTransform>();
+		rectTransform.sizeDelta = new Vector2(rectTransform.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, rectTransform.sizeDelta.y);
+		rectTransform = gameBrowserHeadings.Find("NumPlayersHeading").GetComponent<RectTransform>();
+		rectTransform.sizeDelta = new Vector2(rectTransform.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, rectTransform.sizeDelta.y);
+		rectTransform = gameBrowserHeadings.Find("GameNameHeading").GetComponent<RectTransform>();
+		rectTransform.sizeDelta = new Vector2(rectTransform.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, rectTransform.sizeDelta.y);
+		rectTransform = gameBrowserHeadings.Find("HostNameHeading").GetComponent<RectTransform>();
+		rectTransform.sizeDelta = new Vector2(rectTransform.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, rectTransform.sizeDelta.y);
+		rectTransform = gameBrowserHeadings.Find("LevelNameHeading").GetComponent<RectTransform>();
+		rectTransform.sizeDelta = new Vector2(rectTransform.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, rectTransform.sizeDelta.y);
+		rectTransform = gameBrowserHeadings.Find("MutatorsHeading").GetComponent<RectTransform>();
+		rectTransform.sizeDelta = new Vector2(rectTransform.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, rectTransform.sizeDelta.y);
+		rectTransform = gameBrowserHeadings.Find("VersionNumHeading").GetComponent<RectTransform>();
+		rectTransform.sizeDelta = new Vector2(rectTransform.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, rectTransform.sizeDelta.y);
 		yield break;
 	}
 
@@ -3781,42 +3654,39 @@ public class MenuGUI : MonoBehaviour
 	{
 		if ((!this.gc.sessionDataBig.usingSteam || this.gc.usingUNetMatchmaking) && !this.gc.consoleVersion)
 		{
-			string text = string.Empty;
+			string text = "";
 			string text2 = this.matchRegion;
-			if (text2 != null)
+			if (!(text2 == "ClosestRegion"))
 			{
-				if (!(text2 == "ClosestRegion"))
+				if (!(text2 == "US"))
 				{
-					if (!(text2 == "US"))
+					if (!(text2 == "EU"))
 					{
-						if (!(text2 == "EU"))
+						if (text2 == "AP")
 						{
-							if (text2 == "AP")
-							{
-								text = "ap1-mm.unet.unity3d.com";
-							}
-						}
-						else
-						{
-							text = "eu1-mm.unet.unity3d.com";
+							text = "ap1-mm.unet.unity3d.com";
 						}
 					}
 					else
 					{
-						text = "us1-mm.unet.unity3d.com";
+						text = "eu1-mm.unet.unity3d.com";
 					}
 				}
 				else
 				{
-					text = "mm.unet.unity3d.com";
+					text = "us1-mm.unet.unity3d.com";
 				}
+			}
+			else
+			{
+				text = "mm.unet.unity3d.com";
 			}
 			Debug.Log("REGION: " + this.matchRegion + " - " + text);
 			if (text != "mm.unet.unity3d.com" && text != "us1-mm.unet.unity3d.com" && text != "eu1-mm.unet.unity3d.com" && text != "ap1-mm.unet.unity3d.com")
 			{
 				text = "mm.unet.unity3d.com";
 			}
-			this.gc.networkManagerExtra.SetMatchHost(text, this.gc.networkManagerExtra.matchPort, true);
+			this.gc.networkManagerUWP.SetMatchHost(text, this.gc.networkManagerUWP.matchPort, true);
 		}
 		this.gameBrowserMessage.text = this.gc.nameDB.GetName("SearchingForGames", "Interface");
 		for (int i = 0; i < this.matchesGo.Count; i++)
@@ -3828,74 +3698,68 @@ public class MenuGUI : MonoBehaviour
 		if (!false)
 		{
 			this.gc.networkManagerB.ListMatches();
+			return;
 		}
-		else
+		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
+		for (int j = 0; j < 40; j++)
 		{
-			RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
-			for (int j = 0; j < 40; j++)
-			{
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f), this.gameBrowserContent.transform);
-				gameObject.GetComponent<RectTransform>().localScale = Vector3.one;
-				gameObject.GetComponent<RectTransform>().anchorMax = new Vector2(0.5f, 1f);
-				gameObject.GetComponent<RectTransform>().anchorMin = new Vector2(0.5f, 1f);
-				gameObject.GetComponent<RectTransform>().localPosition = new Vector2(-20f, (float)(j * -60 + this.matchListingYOffset));
-				gameObject.name = "GameListing" + j;
-				this.matchesGo.Add(gameObject);
-				this.matchHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
-				component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60 + 10));
-			}
-			base.StartCoroutine(this.SetGameListingScrolling(true));
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f), this.gameBrowserContent.transform);
+			gameObject.GetComponent<RectTransform>().localScale = Vector3.one;
+			gameObject.GetComponent<RectTransform>().anchorMax = new Vector2(0.5f, 1f);
+			gameObject.GetComponent<RectTransform>().anchorMin = new Vector2(0.5f, 1f);
+			gameObject.GetComponent<RectTransform>().localPosition = new Vector2(-20f, (float)(j * -60 + this.matchListingYOffset));
+			gameObject.name = "GameListing" + j;
+			this.matchesGo.Add(gameObject);
+			this.matchHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
+			component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60 + 10));
 		}
+		base.StartCoroutine(this.SetGameListingScrolling(true));
 	}
 
 	public void ListMatches(List<MatchInfoSnapshot> matches)
 	{
 		Debug.Log("Listing Matches...");
-		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
+		this.gameBrowserContent.GetComponent<RectTransform>();
 		if (matches.Count == 0 || matches == null)
 		{
 			this.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+			return;
 		}
-		else
+		this.gameBrowserMessage.text = "";
+		for (int i = 0; i < matches.Count; i++)
 		{
-			this.gameBrowserMessage.text = string.Empty;
-			for (int i = 0; i < matches.Count; i++)
-			{
-				this.ListIndividualMatchUnet(matches[i], i);
-			}
-			try
-			{
-				base.StartCoroutine(this.SetGameListingScrolling(true));
-			}
-			catch
-			{
-				Debug.LogError("Error doing list scrolling");
-			}
+			this.ListIndividualMatchUnet(matches[i], i);
+		}
+		try
+		{
+			base.StartCoroutine(this.SetGameListingScrolling(true));
+		}
+		catch
+		{
+			Debug.LogError("Error doing list scrolling");
 		}
 	}
 
 	public void ListMatchesSteam(List<ulong> matchesSteam)
 	{
 		Debug.Log("Listing Matches (Steam)...");
-		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
+		this.gameBrowserContent.GetComponent<RectTransform>();
 		if (matchesSteam.Count == 0 || matchesSteam == null)
 		{
 			this.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+			return;
 		}
-		else
+		this.gameBrowserMessage.text = "";
+		for (int i = 0; i < matchesSteam.Count; i++)
 		{
-			this.gameBrowserMessage.text = string.Empty;
-			for (int i = 0; i < matchesSteam.Count; i++)
-			{
-			}
-			try
-			{
-				base.StartCoroutine(this.SetGameListingScrolling(true));
-			}
-			catch
-			{
-				Debug.LogError("Error doing list scrolling");
-			}
+		}
+		try
+		{
+			base.StartCoroutine(this.SetGameListingScrolling(true));
+		}
+		catch
+		{
+			Debug.LogError("Error doing list scrolling");
 		}
 	}
 
@@ -3909,16 +3773,16 @@ public class MenuGUI : MonoBehaviour
 		gameObject.transform.Find("GameName").transform.localPosition = new Vector3(-80f, 0f, 0f);
 		gameObject.transform.Find("HostName").transform.localPosition = new Vector3(260f, 0f, 0f);
 		gameObject.transform.Find("GameName").GetComponent<RectTransform>().sizeDelta = new Vector2(600f, 80f);
-		string text = string.Empty;
-		string text2 = string.Empty;
-		string text3 = string.Empty;
-		string text4 = string.Empty;
+		string text = "";
+		string text2 = "";
+		string text3 = "";
+		string text4 = "";
 		string text5 = myMatch.currentSize.ToString();
 		string text6 = myMatch.maxSize.ToString();
-		string text7 = string.Empty;
-		string text8 = string.Empty;
-		string text9 = string.Empty;
-		string text10 = string.Empty;
+		string text7 = "";
+		string text8 = "";
+		string text9 = "";
+		string text10 = "";
 		try
 		{
 			string[] array = myMatch.name.Split(new char[] { '^' });
@@ -3935,18 +3799,18 @@ public class MenuGUI : MonoBehaviour
 			{
 				text7 = this.gc.nameDB.GetName("Home", "Interface");
 			}
-			else if (text7 == string.Empty)
+			else if (text7 == "")
 			{
 				text7 = "-";
 			}
 			text8 = "-";
-			if (array[6] != string.Empty)
+			if (array[6] != "")
 			{
 				text8 = this.gc.unlocks.GetChallengeName(array[5]);
-				if (array[7] != string.Empty)
+				if (array[7] != "")
 				{
 					text8 = text8 + ", " + this.gc.unlocks.GetChallengeName(array[6]);
-					if (array[8] != string.Empty)
+					if (array[8] != "")
 					{
 						text8 += "...";
 					}
@@ -3957,7 +3821,7 @@ public class MenuGUI : MonoBehaviour
 		catch
 		{
 		}
-		this.ListIndividualMatch(gameObject, i, string.Empty, text, text2, text4, text5, text6, text7, text8, text9, text10, text3);
+		this.ListIndividualMatch(gameObject, i, "", text, text2, text4, text5, text6, text7, text8, text9, text10, text3);
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -3980,8 +3844,7 @@ public class MenuGUI : MonoBehaviour
 		string lobbyData6 = this.gc.steamGog.GetLobbyData(myMatch, "maxPlayers");
 		string text = this.gc.steamGog.GetLobbyData(myMatch, "levelName");
 		string lobbyData7 = this.gc.steamGog.GetLobbyData(myMatch, "customContent");
-		bool flag = false;
-		if (flag)
+		if (false)
 		{
 			Debug.Log(this.gc.steamGog.GetLobbyData(myMatch, "ping"));
 		}
@@ -3990,19 +3853,19 @@ public class MenuGUI : MonoBehaviour
 			text = this.gc.nameDB.GetName("Home", "Interface");
 		}
 		string text2 = "-";
-		if (this.gc.steamGog.GetLobbyData(myMatch, "mutator1") != string.Empty)
+		if (this.gc.steamGog.GetLobbyData(myMatch, "mutator1") != "")
 		{
 			text2 = this.gc.unlocks.GetChallengeName(this.gc.steamGog.GetLobbyData(myMatch, "mutator1"));
-			if (this.gc.steamGog.GetLobbyData(myMatch, "mutator2") != string.Empty)
+			if (this.gc.steamGog.GetLobbyData(myMatch, "mutator2") != "")
 			{
 				text2 = text2 + ", " + this.gc.unlocks.GetChallengeName(this.gc.steamGog.GetLobbyData(myMatch, "mutator2"));
-				if (this.gc.steamGog.GetLobbyData(myMatch, "mutator3") != string.Empty)
+				if (this.gc.steamGog.GetLobbyData(myMatch, "mutator3") != "")
 				{
 					text2 += "...";
 				}
 			}
 		}
-		string text3 = string.Empty;
+		string text3;
 		if (this.gc.usingGalaxy && !this.gc.usingUNetMatchmaking)
 		{
 			text3 = this.gc.steamGog.GetPingWith(myMatch).ToString();
@@ -4038,20 +3901,20 @@ public class MenuGUI : MonoBehaviour
 			text = this.gc.nameDB.GetName("Home", "Interface");
 		}
 		string text2 = "-";
-		if (this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator1") != string.Empty)
+		if (this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator1") != "")
 		{
 			text2 = this.gc.unlocks.GetChallengeName(this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator1"));
-			if (this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator2") != string.Empty)
+			if (this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator2") != "")
 			{
 				text2 = text2 + ", " + this.gc.unlocks.GetChallengeName(this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator2"));
-				if (this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator3") != string.Empty)
+				if (this.gc.consoleFunctions.GetLobbyData(myMatchID, "mutator3") != "")
 				{
 					text2 += "...";
 				}
 			}
 		}
 		string lobbyData7 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "version");
-		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7, string.Empty);
+		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7, "");
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -4064,7 +3927,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myPort, string myGameName, string myHostName, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum, string myCustomContent)
 	{
-		this.ListIndividualMatch(gameListingInstance, i, myPort, myGameName, myHostName, myPassword, myCurrentSize, myMaxSize, myLevelName, myMutators, myVersionNum, myCustomContent, string.Empty);
+		this.ListIndividualMatch(gameListingInstance, i, myPort, myGameName, myHostName, myPassword, myCurrentSize, myMaxSize, myLevelName, myMutators, myVersionNum, myCustomContent, "");
 	}
 
 	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myPort, string myGameName, string myHostName, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum, string myCustomContent, string myLobbyID)
@@ -4087,7 +3950,7 @@ public class MenuGUI : MonoBehaviour
 		Text component7 = gameListingInstance.transform.Find("LevelName").GetComponent<Text>();
 		Text component8 = gameListingInstance.transform.Find("MutatorName").GetComponent<Text>();
 		Text component9 = gameListingInstance.transform.Find("VersionNum").GetComponent<Text>();
-		if (myPassword != string.Empty)
+		if (myPassword != "")
 		{
 			component3.text = this.gc.nameDB.GetName("YesButton", "Interface");
 		}
@@ -4114,10 +3977,9 @@ public class MenuGUI : MonoBehaviour
 		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchPort = myPort;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myCustomContent = myCustomContent;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myLobbyID = myLobbyID;
-		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion || this.gc.usingUWP || this.gc.usingUNetMatchmaking)
+		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 		{
-			bool flag = false;
-			if (flag)
+			if (false)
 			{
 				gameListingInstance.GetComponent<MenuButtonHelper>().FindMatchPing();
 			}
@@ -4170,25 +4032,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.multiplayerJoin != null)
 		{
 			this.multiplayerJoin.SetActive(false);
-			IEnumerator enumerator = this.multiplayerJoinContent.transform.GetEnumerator();
-			try
+			foreach (object obj in this.multiplayerJoinContent.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 		}
@@ -4202,10 +4051,10 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.multiplayerLAN.SetActive(true);
 		this.instructionText = this.multiplayerLAN.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		GameObject.Find("LANHostText").GetComponent<Text>().text = this.gc.nameDB.GetName("LANHostText", "Interface");
 		GameObject.Find("LANJoinText").GetComponent<Text>().text = this.gc.nameDB.GetName("LANJoinText", "Interface");
-		if (this.gc.sessionDataBig.multHostPort == string.Empty || this.gc.sessionDataBig.multHostPort == null)
+		if (this.gc.sessionDataBig.multHostPort == "" || this.gc.sessionDataBig.multHostPort == null)
 		{
 			GameObject.Find("LANHostPortField").GetComponent<InputField>().text = "7777";
 		}
@@ -4213,7 +4062,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			GameObject.Find("LANHostPortField").GetComponent<InputField>().text = this.gc.sessionDataBig.multHostPort;
 		}
-		if (this.gc.sessionDataBig.multClientPort == string.Empty || this.gc.sessionDataBig.multClientPort == null)
+		if (this.gc.sessionDataBig.multClientPort == "" || this.gc.sessionDataBig.multClientPort == null)
 		{
 			GameObject.Find("LANClientPortField").GetComponent<InputField>().text = "7777";
 		}
@@ -4222,9 +4071,9 @@ public class MenuGUI : MonoBehaviour
 			GameObject.Find("LANClientPortField").GetComponent<InputField>().text = this.gc.sessionDataBig.multClientPort;
 		}
 		GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = this.gc.saveLoad.FindIPAddress();
-		if (this.gc.sessionDataBig.multLANPlayerName == string.Empty || this.gc.sessionDataBig.multLANPlayerName == null)
+		if (this.gc.sessionDataBig.multLANPlayerName == "" || this.gc.sessionDataBig.multLANPlayerName == null)
 		{
-			GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = string.Empty;
+			GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = "";
 		}
 		else
 		{
@@ -4242,34 +4091,19 @@ public class MenuGUI : MonoBehaviour
 			this.levelSettingLAN = "ResumeSavedGame";
 		}
 		this.SetLevelTextLAN();
-		if (this.gc.freeVersion)
-		{
-		}
+		bool freeVersion = this.gc.freeVersion;
 		this.SetMultCustomContentText();
 	}
 
 	public void CloseMultiplayerLAN()
 	{
 		this.multiplayerLAN.SetActive(false);
-		IEnumerator enumerator = this.multiplayerLANContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.multiplayerLANContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerLANButton").GetComponent<Selectable>();
@@ -4279,7 +4113,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.multiplayerSettings.SetActive(true);
 		this.instructionText = this.multiplayerSettings.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.multiplayerSettingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 	}
@@ -4287,25 +4121,12 @@ public class MenuGUI : MonoBehaviour
 	public void CloseMultiplayerSettings()
 	{
 		this.multiplayerSettings.SetActive(false);
-		IEnumerator enumerator = this.multiplayerSettingsContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.multiplayerSettingsContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerSettingsButton").GetComponent<Selectable>();
@@ -4318,49 +4139,32 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.player1Controller = "Gamepad";
 			this.gc.sessionDataBig.player2Controller = "Gamepad";
 			this.PressedStartGame(2);
+			return;
 		}
-		else
-		{
-			this.settings.SetActive(true);
-			this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
-			this.instructionText.text = string.Empty;
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
-		}
+		this.settings.SetActive(true);
+		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
+		this.instructionText.text = "";
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 	}
 
 	public void CloseSettings()
 	{
 		this.settings.SetActive(false);
-		IEnumerator enumerator = this.settingsContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.settingsContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		if (this.titleScreen)
 		{
 			this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
+			return;
 		}
-		else
-		{
-			this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>();
-		}
+		this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>();
 	}
 
 	public void OpenSettingsGraphics()
@@ -4369,7 +4173,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.settingsGraphicsContent.transform.Find("ResolutionButton").GetComponent<Selectable>();
 		this.instructionText = this.settingsGraphics.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curNumChoices = 9f;
 		this.settingsGraphicsContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.settingsGraphics.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -4407,25 +4211,12 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		this.settingsGraphics.SetActive(false);
-		IEnumerator enumerator = this.settingsGraphicsContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.settingsGraphicsContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.settingsContent.transform.Find("GraphicsButton").GetComponent<Selectable>();
@@ -4435,8 +4226,9 @@ public class MenuGUI : MonoBehaviour
 			if (this.closingAllMenus)
 			{
 				this.lightingType = this.startingLightingType;
+				return;
 			}
-			else if (this.titleScreen)
+			if (this.titleScreen)
 			{
 				this.gc.loadLevel.QuitToMainMenu("ChangeLightingType");
 			}
@@ -4569,7 +4361,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.settingsAudioContent.transform.Find("MusicVolumeButton").GetComponent<Selectable>();
 		this.instructionText = this.settingsAudio.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curNumChoices = 4f;
 		this.curScrollBar = this.settingsAudio.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
@@ -4589,25 +4381,12 @@ public class MenuGUI : MonoBehaviour
 			this.gc.saveLoad.SaveTechSettings();
 		}
 		this.settingsAudio.SetActive(false);
-		IEnumerator enumerator = this.settingsAudioContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.settingsAudioContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.settingsContent.transform.Find("AudioButton").GetComponent<Selectable>();
@@ -4640,7 +4419,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.settingsGameplayContent.transform.Find("ScreenShakeButton").GetComponent<Selectable>();
 		this.instructionText = this.settingsGameplay.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		if (this.gc.consoleVersion)
 		{
 			if (this.gc.chineseVersion)
@@ -4709,52 +4488,39 @@ public class MenuGUI : MonoBehaviour
 			this.gc.saveLoad.SaveTechSettings();
 		}
 		this.settingsGameplay.SetActive(false);
-		IEnumerator enumerator = this.settingsGameplayContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.settingsGameplayContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
-		if (this.saveSlotSetting != this.startingSaveSlotSetting)
+		if (this.saveSlotSetting == this.startingSaveSlotSetting)
 		{
-			if (this.closingAllMenus)
+			if (this.fontSelection != this.startingFontSelection)
 			{
-				this.saveSlotSetting = this.startingSaveSlotSetting;
+				if (this.closingAllMenus)
+				{
+					this.fontSelection = this.startingFontSelection;
+					return;
+				}
+				if (this.titleScreen)
+				{
+					this.gc.loadLevel.QuitToMainMenu("ChangeFontSelection");
+				}
 			}
-			else
-			{
-				this.yesNoType = "SaveSlotWarning";
-				this.OpenYesNoScreen();
-			}
+			return;
 		}
-		else if (this.fontSelection != this.startingFontSelection)
+		if (this.closingAllMenus)
 		{
-			if (this.closingAllMenus)
-			{
-				this.fontSelection = this.startingFontSelection;
-			}
-			else if (this.titleScreen)
-			{
-				this.gc.loadLevel.QuitToMainMenu("ChangeFontSelection");
-			}
+			this.saveSlotSetting = this.startingSaveSlotSetting;
+			return;
 		}
+		this.yesNoType = "SaveSlotWarning";
+		this.OpenYesNoScreen();
 	}
 
 	public void ResetDefaultsGameplay()
@@ -4834,7 +4600,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.settingsLanguagesContent.transform.Find("EnglishButton").GetComponent<Selectable>();
 		this.instructionText = this.settingsLanguages.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		if (this.gc.consoleVersion)
 		{
 			this.curNumChoices = 9f;
@@ -4858,25 +4624,12 @@ public class MenuGUI : MonoBehaviour
 			this.gc.saveLoad.SaveTechSettings();
 		}
 		this.settingsLanguages.SetActive(false);
-		IEnumerator enumerator = this.settingsLanguagesContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.settingsLanguagesContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.settingsContent.transform.Find("LanguagesButton").GetComponent<Selectable>();
@@ -4893,20 +4646,20 @@ public class MenuGUI : MonoBehaviour
 		GameObject.Find("TwitchNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
 		GameObject.Find("TwitchChannelField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
 		GameObject.Find("TwitchOAuthField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchOAuth", "Interface");
-		if (this.gc.sessionDataBig.twitchName != string.Empty)
+		if (this.gc.sessionDataBig.twitchName != "")
 		{
 			GameObject.Find("TwitchNameField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchName;
 		}
-		if (this.gc.sessionDataBig.twitchChannel != string.Empty)
+		if (this.gc.sessionDataBig.twitchChannel != "")
 		{
 			GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchChannel;
 		}
-		if (this.gc.sessionDataBig.twitchOAuth != string.Empty)
+		if (this.gc.sessionDataBig.twitchOAuth != "")
 		{
 			GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchOAuth;
 		}
 		this.settingsTwitchContent.transform.Find("ResetDefaultsButtonTwitch").transform.Find("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("OfflineOnly", "Interface") + ")";
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.curNumChoices = 10f;
 		this.curScrollBar = this.settingsTwitch.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
@@ -4927,7 +4680,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.twitchName = text;
 		this.gc.sessionDataBig.twitchChannel = text2;
 		this.gc.sessionDataBig.twitchOAuth = text3;
-		if (this.gc.sessionDataBig.twitchOn && text != string.Empty && text2 != string.Empty && text3 != string.Empty)
+		if (this.gc.sessionDataBig.twitchOn && text != "" && text2 != "" && text3 != "")
 		{
 			this.gc.twitchFunctions.SignIn(text, text2, text3);
 		}
@@ -4937,25 +4690,12 @@ public class MenuGUI : MonoBehaviour
 			this.gc.saveLoad.SaveTechSettings();
 		}
 		this.settingsTwitch.SetActive(false);
-		IEnumerator enumerator = this.settingsTwitchContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.settingsTwitchContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.settingsContent.transform.Find("TwitchButton").GetComponent<Selectable>();
@@ -4966,9 +4706,9 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.sessionDataBig.twitchOn = false;
 		this.SetTwitchOnText();
-		this.gc.sessionDataBig.twitchName = string.Empty;
-		this.gc.sessionDataBig.twitchChannel = string.Empty;
-		this.gc.sessionDataBig.twitchOAuth = string.Empty;
+		this.gc.sessionDataBig.twitchName = "";
+		this.gc.sessionDataBig.twitchChannel = "";
+		this.gc.sessionDataBig.twitchOAuth = "";
 		this.gc.sessionDataBig.twitchVoteDuration = 30;
 		this.SetTwitchVoteDurationText();
 		this.gc.sessionDataBig.twitchTraits = true;
@@ -5005,7 +4745,7 @@ public class MenuGUI : MonoBehaviour
 		this.controlSetupContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.controlSetup.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 		this.SetTrackpadModeText();
 		this.SetCameraSpeedKeyboardText();
 		this.SetCameraSpeedG1Text();
@@ -5035,7 +4775,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.controlSetup.transform.Find("ControllerTypeButton").GetComponent<Selectable>();
 		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
-		this.instructionText.text = string.Empty;
+		this.instructionText.text = "";
 	}
 
 	public void OpenControlSetup2()
@@ -5045,8 +4785,7 @@ public class MenuGUI : MonoBehaviour
 		if (!this.translatedControlMapper)
 		{
 			this.translatedControlMapper = true;
-			Text[] componentsInChildren = this.controlMapper.GetComponentsInChildren<Text>(true);
-			foreach (Text text in componentsInChildren)
+			foreach (Text text in this.controlMapper.GetComponentsInChildren<Text>(true))
 			{
 				if (text.name.Contains("InputGridLabel"))
 				{
@@ -5070,8 +4809,7 @@ public class MenuGUI : MonoBehaviour
 		if (!this.translatedControlMapper2)
 		{
 			this.translatedControlMapper2 = true;
-			Text[] componentsInChildren = this.controlMapper2.GetComponentsInChildren<Text>(true);
-			foreach (Text text in componentsInChildren)
+			foreach (Text text in this.controlMapper2.GetComponentsInChildren<Text>(true))
 			{
 				if (text.name.Contains("InputGridLabel"))
 				{
@@ -5112,25 +4850,12 @@ public class MenuGUI : MonoBehaviour
 		this.gc.saveLoad.SaveSettings();
 		this.gc.saveLoad.SaveTechSettings();
 		this.controlSetup.SetActive(false);
-		IEnumerator enumerator = this.controlSetupContent.transform.GetEnumerator();
-		try
+		foreach (object obj in this.controlSetupContent.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.settingsContent.transform.Find("ControlSetupButton").GetComponent<Selectable>();
@@ -5139,8 +4864,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.enteredGamepadBindingsScreen && this.titleScreen)
 		{
 			this.gc.loadLevel.QuitToMainMenu("ChangeButtonImages");
+			return;
 		}
-		else if (this.buttonImagesG1Setting != this.startingButtonImagesG1Setting || this.buttonImagesG2Setting != this.startingButtonImagesG2Setting || this.buttonImagesG3Setting != this.startingButtonImagesG3Setting || this.buttonImagesG4Setting != this.startingButtonImagesG4Setting)
+		if (this.buttonImagesG1Setting != this.startingButtonImagesG1Setting || this.buttonImagesG2Setting != this.startingButtonImagesG2Setting || this.buttonImagesG3Setting != this.startingButtonImagesG3Setting || this.buttonImagesG4Setting != this.startingButtonImagesG4Setting)
 		{
 			if (this.closingAllMenus)
 			{
@@ -5148,8 +4874,9 @@ public class MenuGUI : MonoBehaviour
 				this.buttonImagesG2Setting = this.startingButtonImagesG2Setting;
 				this.buttonImagesG3Setting = this.startingButtonImagesG3Setting;
 				this.buttonImagesG4Setting = this.startingButtonImagesG4Setting;
+				return;
 			}
-			else if (this.titleScreen && this.gc.playerAgent.controllerType != "Keyboard")
+			if (this.titleScreen && this.gc.playerAgent.controllerType != "Keyboard")
 			{
 				this.gc.loadLevel.QuitToMainMenu("ChangeButtonImages");
 			}
@@ -5228,12 +4955,10 @@ public class MenuGUI : MonoBehaviour
 		if (this.firstGraphicsSelect.activeSelf)
 		{
 			this.curSelected = this.firstGraphicsSelect.transform.Find("ControlBindings").GetComponent<Selectable>();
+			return;
 		}
-		else
-		{
-			this.curSelected = this.controlSetupContent.transform.Find("ControlSetup2Button").GetComponent<Selectable>();
-			this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
-		}
+		this.curSelected = this.controlSetupContent.transform.Find("ControlSetup2Button").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void CloseControlSetup3()
@@ -5243,12 +4968,10 @@ public class MenuGUI : MonoBehaviour
 		if (this.firstGraphicsSelect.activeSelf)
 		{
 			this.curSelected = this.firstGraphicsSelect.transform.Find("ControlBindings").GetComponent<Selectable>();
+			return;
 		}
-		else
-		{
-			this.curSelected = this.controlSetupContent.transform.Find("ControlSetup3Button").GetComponent<Selectable>();
-			this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
-		}
+		this.curSelected = this.controlSetupContent.transform.Find("ControlSetup3Button").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void OpenCharSelect(string menuType)
@@ -5316,25 +5039,12 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.characterSelect.SetActive(false);
 		this.yesNoScreen.gameObject.SetActive(false);
-		IEnumerator enumerator = this.characterSelect.transform.GetEnumerator();
-		try
+		foreach (object obj in this.characterSelect.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.previousCurSelected;
@@ -5386,25 +5096,12 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gameTypeSelect.SetActive(false);
 		this.yesNoScreen.gameObject.SetActive(false);
-		IEnumerator enumerator = this.gameTypeSelect.transform.GetEnumerator();
-		try
+		foreach (object obj in this.gameTypeSelect.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.previousCurSelected2;
@@ -5413,7 +5110,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curChunkPackData.Clear();
 		}
-		this.gameTypeChunkPacks = string.Empty;
+		this.gameTypeChunkPacks = "";
 	}
 
 	public void OpenFeedbackForm()
@@ -5427,7 +5124,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.feedbackForm.gameObject.SetActive(true);
 		}
-		if (this.gc.usingUWP || this.gc.usingUWPFake)
+		if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 		{
 			this.feedbackForm.transform.Find("FeedbackForumButton").gameObject.SetActive(false);
 			this.feedbackForm.transform.Find("FeedbackInfoButton2").gameObject.SetActive(false);
@@ -5442,11 +5139,9 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.feedbackForm.gameObject.SetActive(false);
 			base.transform.Find("FeedbackFree").gameObject.SetActive(false);
+			return;
 		}
-		else
-		{
-			this.feedbackForm.gameObject.SetActive(false);
-		}
+		this.feedbackForm.gameObject.SetActive(false);
 	}
 
 	public void OpenYesNoScreen()
@@ -5467,25 +5162,12 @@ public class MenuGUI : MonoBehaviour
 	public void CloseYesNoScreen()
 	{
 		this.yesNoScreen.gameObject.SetActive(false);
-		IEnumerator enumerator = this.yesNoScreen.transform.GetEnumerator();
-		try
+		foreach (object obj in this.yesNoScreen.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		if (this.yesNoType == "EndGame")
@@ -5549,7 +5231,7 @@ public class MenuGUI : MonoBehaviour
 		else if (this.yesNoType == "ResolutionRevert")
 		{
 			base.StopCoroutine(this.resolutionRevertCountdownCoroutine);
-			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = string.Empty;
+			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = "";
 			if (!this.dontRevertResolution)
 			{
 				this.SetResolution(1024, 768, false);
@@ -5581,12 +5263,12 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 		}
-		this.yesNoType = string.Empty;
+		this.yesNoType = "";
 	}
 
 	public void OpenNotification()
 	{
-		this.OpenNotification(string.Empty);
+		this.OpenNotification("");
 	}
 
 	public void OpenNotification(string extraVar)
@@ -5604,11 +5286,11 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.notification.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface");
 		}
-		else if (this.notificationType == "DifferentVersions" && extraVar != string.Empty)
+		else if (this.notificationType == "DifferentVersions" && extraVar != "")
 		{
 			this.notification.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.notificationType, "Interface") + " (" + extraVar + ")";
 		}
-		else if (this.notificationType == "DifferentCustomContent" && extraVar != string.Empty)
+		else if (this.notificationType == "DifferentCustomContent" && extraVar != "")
 		{
 			this.notification.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.notificationType, "Interface") + " (" + extraVar + ")";
 		}
@@ -5622,25 +5304,12 @@ public class MenuGUI : MonoBehaviour
 	public void CloseNotification()
 	{
 		this.notification.gameObject.SetActive(false);
-		IEnumerator enumerator = this.notification.transform.GetEnumerator();
-		try
+		foreach (object obj in this.notification.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		if (this.notificationType == "CantChangeControls")
@@ -5723,7 +5392,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = this.previousCurSelected;
 		}
-		this.notificationType = string.Empty;
+		this.notificationType = "";
 	}
 
 	public void OpenPasswordEntry()
@@ -5742,29 +5411,16 @@ public class MenuGUI : MonoBehaviour
 	public void ClosePasswordEntry()
 	{
 		this.passwordEntry.gameObject.SetActive(false);
-		IEnumerator enumerator = this.notification.transform.GetEnumerator();
-		try
+		foreach (object obj in this.notification.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.previousCurSelected;
-		this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
+		this.gc.sessionDataBig.quitToMainMenuReason = "";
 	}
 
 	public void OpenMultBetaNotification()
@@ -5778,25 +5434,12 @@ public class MenuGUI : MonoBehaviour
 	public void CloseMultBetaNotification()
 	{
 		this.multBetaNotification.gameObject.SetActive(false);
-		IEnumerator enumerator = this.notification.transform.GetEnumerator();
-		try
+		foreach (object obj in this.notification.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.curSelected = this.previousCurSelected;
@@ -5824,25 +5467,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.connecting != null)
 		{
 			this.connecting.gameObject.SetActive(false);
-			IEnumerator enumerator = this.connecting.transform.GetEnumerator();
-			try
+			foreach (object obj in this.connecting.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 		}
@@ -5861,25 +5491,12 @@ public class MenuGUI : MonoBehaviour
 	public void CloseTwitchSignIn()
 	{
 		this.twitchSignIn.gameObject.SetActive(false);
-		IEnumerator enumerator = this.notification.transform.GetEnumerator();
-		try
+		foreach (object obj in this.notification.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.OpenReadThis();
@@ -5896,25 +5513,12 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.firstSaveNotification.gameObject.SetActive(false);
-		IEnumerator enumerator = this.firstControllerSelect.transform.GetEnumerator();
-		try
+		foreach (object obj in this.firstControllerSelect.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.OpenFirstControllerSelect();
@@ -5936,25 +5540,12 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.firstControllerSelect.gameObject.SetActive(false);
-		IEnumerator enumerator = this.firstControllerSelect.transform.GetEnumerator();
-		try
+		foreach (object obj in this.firstControllerSelect.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.gc.proTip.SetProTipEscText();
@@ -6034,8 +5625,9 @@ public class MenuGUI : MonoBehaviour
 		int countdownNumber = 10;
 		while (countdownNumber > 0)
 		{
-			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = string.Empty + countdownNumber;
-			countdownNumber--;
+			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = string.Concat(countdownNumber);
+			int num = countdownNumber;
+			countdownNumber = num - 1;
 			yield return new WaitForSeconds(1f);
 		}
 		this.PressedNoButton();
@@ -6052,25 +5644,12 @@ public class MenuGUI : MonoBehaviour
 		}
 		yield return null;
 		this.firstGraphicsSelect.gameObject.SetActive(false);
-		IEnumerator enumerator = this.firstGraphicsSelect.transform.GetEnumerator();
-		try
+		foreach (object obj in this.firstGraphicsSelect.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.FirstStartStuff();
@@ -6116,22 +5695,21 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.freeVersion)
 		{
 			this.OpenReadThis();
+			return;
 		}
-		else if (!this.gc.sessionDataBig.finishedTutorial)
+		if (!this.gc.sessionDataBig.finishedTutorial)
 		{
 			this.charSelectType = "Tutorial";
 			this.PressedStartGame(1);
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(this.JustCreatedTechSettingsReload());
-		}
+		base.StartCoroutine(this.JustCreatedTechSettingsReload());
 	}
 
 	public void ChangedUser()
 	{
 		string userName = this.gc.consoleFunctions.GetUserName();
-		if ((userName == string.Empty && !this.changingUserMidGame) || userName == this.previousUserName)
+		if ((userName == "" && !this.changingUserMidGame) || userName == this.previousUserName)
 		{
 			if (this.changingUserMidGame)
 			{
@@ -6180,25 +5758,12 @@ public class MenuGUI : MonoBehaviour
 	{
 		yield return null;
 		this.firstLanguageSelect.gameObject.SetActive(false);
-		IEnumerator enumerator = this.firstLanguageSelect.transform.GetEnumerator();
-		try
+		foreach (object obj in this.firstLanguageSelect.transform)
 		{
-			while (enumerator.MoveNext())
+			Transform transform = (Transform)obj;
+			if (transform.GetComponent<MenuButtonHelper>())
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				if (transform.GetComponent<MenuButtonHelper>())
-				{
-					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			}
 		}
 		this.OpenFirstControllerSelect();
@@ -6326,12 +5891,14 @@ public class MenuGUI : MonoBehaviour
 							{
 								this.PressedFirstControllerSelectGamepad();
 							}
+							goto IL_0827;
 						}
 						catch
 						{
+							goto IL_0827;
 						}
 					}
-					else if (Input.GetKeyDown("joystick 1 button 0"))
+					if (Input.GetKeyDown("joystick 1 button 0"))
 					{
 						this.PressedFirstControllerSelectGamepad();
 					}
@@ -6399,6 +5966,7 @@ public class MenuGUI : MonoBehaviour
 						this.gc.SetTimeScaleZero();
 					}
 				}
+				IL_0827:
 				this.gc.mainGUI.CheckMouseOver();
 				this.controlMapperJustClosed2 = false;
 			}
@@ -6586,16 +6154,15 @@ public class MenuGUI : MonoBehaviour
 		if (this.titleScreen)
 		{
 			this.OpenReadThis();
+			return;
 		}
-		else if (this.gc.demoMode)
+		if (this.gc.demoMode)
 		{
 			this.gc.sessionDataBig.player1Controller = "Gamepad";
 			this.PressedRestartDemo();
+			return;
 		}
-		else
-		{
-			this.OpenSettings();
-		}
+		this.OpenSettings();
 	}
 
 	public void PressedFeedbackInfo()
@@ -6627,11 +6194,9 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 			this.OpenCharSelect("HomeBase");
+			return;
 		}
-		else
-		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 	}
 
 	public void PressedDailyRunScreen()
@@ -6640,11 +6205,9 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 			this.OpenDailyRunScreen();
+			return;
 		}
-		else
-		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 	}
 
 	public void PressedCreditsMenu()
@@ -6659,24 +6222,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		}
-		if (!this.gc.freeVersion && this.gc.allowLevelEditor)
-		{
-			if (this.multiplayerMenu.activeSelf && (this.gc.sessionDataBig.multCampaignData != null || this.gc.sessionDataBig.multChunkPackData != null))
-			{
-				this.gc.sessionDataBig.multCampaignData = null;
-				this.gc.sessionDataBig.multChunkPackData = null;
-				this.chunkPackModeMult = false;
-				this.SetMultCustomContentText();
-			}
-			else
-			{
-				this.OpenCustomContentMenu();
-			}
-		}
-		else
+		if (this.gc.freeVersion || !this.gc.allowLevelEditor)
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
 		}
+		if (this.multiplayerMenu.activeSelf && (this.gc.sessionDataBig.multCampaignData != null || this.gc.sessionDataBig.multChunkPackData != null))
+		{
+			this.gc.sessionDataBig.multCampaignData = null;
+			this.gc.sessionDataBig.multChunkPackData = null;
+			this.chunkPackModeMult = false;
+			this.SetMultCustomContentText();
+			return;
+		}
+		this.OpenCustomContentMenu();
 	}
 
 	public void PressedMultiplayerMenu()
@@ -6688,11 +6247,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.betaBranch || !this.gc.freeVersion)
 		{
 			this.OpenMultiplayerMenu();
+			return;
 		}
-		else
-		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 	}
 
 	public void PressedMultiplayerHost()
@@ -6737,23 +6294,19 @@ public class MenuGUI : MonoBehaviour
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 			this.notificationType = "RequiresCharacterDLC";
 			this.OpenNotification();
+			return;
 		}
-		else
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.customContentFromMultiplayer)
 		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-			if (this.customContentFromMultiplayer)
-			{
-				this.gc.sessionDataBig.multChunkPackData = null;
-				this.gc.sessionDataBig.multCampaignData = myCampaign;
-				this.SetMultCustomContentText();
-				this.CloseCampaignMenu();
-				this.CloseCustomContentMenu();
-			}
-			else
-			{
-				this.OpenCharSelect("QuickStart", myCampaign);
-			}
+			this.gc.sessionDataBig.multChunkPackData = null;
+			this.gc.sessionDataBig.multCampaignData = myCampaign;
+			this.SetMultCustomContentText();
+			this.CloseCampaignMenu();
+			this.CloseCustomContentMenu();
+			return;
 		}
+		this.OpenCharSelect("QuickStart", myCampaign);
 	}
 
 	public void PressedLoadChunkPack()
@@ -6765,8 +6318,7 @@ public class MenuGUI : MonoBehaviour
 	public void PressedLoadChunkPackReal(ChunkPackData myChunkPack)
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-		List<ChunkPackData> list = new List<ChunkPackData>();
-		list.Add(myChunkPack);
+		new List<ChunkPackData>().Add(myChunkPack);
 		if (this.customContentFromMultiplayer)
 		{
 			bool flag = false;
@@ -6801,24 +6353,22 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 			this.SetMultCustomContentText();
+			return;
 		}
-		else
+		bool flag2 = false;
+		for (int k = 0; k < this.selectedChunkPacksReal.Count; k++)
 		{
-			bool flag2 = false;
-			for (int k = 0; k < this.selectedChunkPacksReal.Count; k++)
+			if (this.selectedChunkPacksReal[k].chunkPackName == myChunkPack.chunkPackName && this.selectedChunkPacksReal[k].versionNum == myChunkPack.versionNum)
 			{
-				if (this.selectedChunkPacksReal[k].chunkPackName == myChunkPack.chunkPackName && this.selectedChunkPacksReal[k].versionNum == myChunkPack.versionNum)
-				{
-					flag2 = true;
-					this.selectedChunkPacks.Remove(this.selectedChunkPacksReal[k].chunkPackName);
-					this.selectedChunkPacksReal.Remove(this.selectedChunkPacksReal[k]);
-				}
+				flag2 = true;
+				this.selectedChunkPacks.Remove(this.selectedChunkPacksReal[k].chunkPackName);
+				this.selectedChunkPacksReal.Remove(this.selectedChunkPacksReal[k]);
 			}
-			if (!flag2)
-			{
-				this.selectedChunkPacks.Add(myChunkPack.chunkPackName);
-				this.selectedChunkPacksReal.Add(myChunkPack);
-			}
+		}
+		if (!flag2)
+		{
+			this.selectedChunkPacks.Add(myChunkPack.chunkPackName);
+			this.selectedChunkPacksReal.Add(myChunkPack);
 		}
 	}
 
@@ -6846,31 +6396,30 @@ public class MenuGUI : MonoBehaviour
 		if (this.titleScreen)
 		{
 			this.OpenSettings();
+			return;
 		}
-		else if (this.gc.demoMode)
+		if (this.gc.demoMode)
 		{
 			this.PressedPlayerLeave();
+			return;
+		}
+		if (this.gc.demoMode || this.gc.levelEditing || this.gc.wasLevelEditing)
+		{
+			this.yesNoType = "QuitToMainMenuDemo";
+		}
+		else if (this.gc.levelType == "Tutorial")
+		{
+			this.yesNoType = "QuitToMainMenuTutorial";
+		}
+		else if (!this.gc.serverPlayer)
+		{
+			this.yesNoType = "QuitToMainMenuClient";
 		}
 		else
 		{
-			if (this.gc.demoMode || this.gc.levelEditing || this.gc.wasLevelEditing)
-			{
-				this.yesNoType = "QuitToMainMenuDemo";
-			}
-			else if (this.gc.levelType == "Tutorial")
-			{
-				this.yesNoType = "QuitToMainMenuTutorial";
-			}
-			else if (!this.gc.serverPlayer)
-			{
-				this.yesNoType = "QuitToMainMenuClient";
-			}
-			else
-			{
-				this.yesNoType = "QuitToMainMenu";
-			}
-			this.OpenYesNoScreen();
+			this.yesNoType = "QuitToMainMenu";
 		}
+		this.OpenYesNoScreen();
 	}
 
 	public void PressedSettingsGraphics()
@@ -6927,11 +6476,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
 			this.OpenControlSetup2();
+			return;
 		}
-		else
-		{
-			this.OpenControlSetup3();
-		}
+		this.OpenControlSetup3();
 	}
 
 	public void PressedReturnToGame()
@@ -6940,11 +6487,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.titleScreen && this.canResumeSavedGame)
 		{
 			this.RestoreGame();
+			return;
 		}
-		else
-		{
-			this.CloseMainMenu();
-		}
+		this.CloseMainMenu();
 	}
 
 	public void PressedFirstControllerSelectKeyboard()
@@ -6993,16 +6538,19 @@ public class MenuGUI : MonoBehaviour
 		if (this.titleScreen)
 		{
 			this.PressedGameStartMenu();
+			return;
 		}
-		else if (this.gc.demoMode)
+		if (this.gc.demoMode)
 		{
 			this.PressedReturnToGame();
+			return;
 		}
-		else if (this.gc.levelType == "HomeBase")
+		if (this.gc.levelType == "HomeBase")
 		{
 			this.CloseMainMenu();
+			return;
 		}
-		else if (this.gc.levelType == "Tutorial")
+		if (this.gc.levelType == "Tutorial")
 		{
 			if (!this.gc.sessionDataBig.finishedTutorial)
 			{
@@ -7011,20 +6559,23 @@ public class MenuGUI : MonoBehaviour
 			}
 			this.yesNoType = "SkipTutorialPrompt";
 			this.OpenYesNoScreen();
+			return;
 		}
-		else if (this.gc.cinematic && this.gc.cinematics.currentCinematic == "Ending")
+		if (this.gc.cinematic && this.gc.cinematics.currentCinematic == "Ending")
 		{
 			this.yesNoType = "SkipEndingPrompt";
 			this.OpenYesNoScreen();
+			return;
 		}
-		else if (!this.endedGame)
+		if (!this.endedGame)
 		{
 			if (this.gc.wasLevelEditing)
 			{
 				this.CloseMainMenu();
 				this.gc.levelEditor.ReturnToLevelEditor();
+				return;
 			}
-			else if (!this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver && !this.gc.finishedLevel && !this.gc.levelEditing)
+			if (!this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver && !this.gc.finishedLevel && !this.gc.levelEditing)
 			{
 				this.yesNoType = "EndGame";
 				this.OpenYesNoScreen();
@@ -7053,28 +6604,26 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.player1Controller = "Keyboard";
 			this.gc.sessionDataBig.player2Controller = "Gamepad";
 			this.PressedStartGame(2);
+			return;
+		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.titleScreen)
+		{
+			this.yesNoType = "QuitGameNoSave";
+		}
+		else if (this.gc.demoMode || this.gc.levelEditing || this.gc.wasLevelEditing)
+		{
+			this.yesNoType = "QuitGameDemo";
+		}
+		else if (!this.gc.serverPlayer)
+		{
+			this.yesNoType = "QuitGameClient";
 		}
 		else
 		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-			if (this.titleScreen)
-			{
-				this.yesNoType = "QuitGameNoSave";
-			}
-			else if (this.gc.demoMode || this.gc.levelEditing || this.gc.wasLevelEditing)
-			{
-				this.yesNoType = "QuitGameDemo";
-			}
-			else if (!this.gc.serverPlayer)
-			{
-				this.yesNoType = "QuitGameClient";
-			}
-			else
-			{
-				this.yesNoType = "QuitGame";
-			}
-			this.OpenYesNoScreen();
+			this.yesNoType = "QuitGame";
 		}
+		this.OpenYesNoScreen();
 	}
 
 	public void PressedStartDailyRun()
@@ -7086,12 +6635,12 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.dailyRunInitialCharacter = this.dailyRunCharacter;
 		this.gc.challenges.Add(this.dailyRunMutator);
 		this.gc.originalChallenges.Add(this.dailyRunMutator);
-		if (this.dailyRunMutator2 != string.Empty && this.dailyRunMutator2 != null)
+		if (this.dailyRunMutator2 != "" && this.dailyRunMutator2 != null)
 		{
 			this.gc.challenges.Add(this.dailyRunMutator2);
 			this.gc.originalChallenges.Add(this.dailyRunMutator2);
 		}
-		if (this.dailyRunMutator3 != string.Empty && this.dailyRunMutator3 != null)
+		if (this.dailyRunMutator3 != "" && this.dailyRunMutator3 != null)
 		{
 			this.gc.challenges.Add(this.dailyRunMutator3);
 			this.gc.originalChallenges.Add(this.dailyRunMutator3);
@@ -7124,7 +6673,7 @@ public class MenuGUI : MonoBehaviour
 		string text3 = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
 		if (text3 == null)
 		{
-			text3 = string.Empty;
+			text3 = "";
 		}
 		if (!this.gc.sessionDataBig.usingSteam && !this.gc.consoleVersion && !this.gc.usingUNetMatchmaking)
 		{
@@ -7197,14 +6746,19 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.restoringGame = true;
 			this.gc.saveGame.Load(false, true);
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
-			this.gc.sessionDataBig.generatingFloorText = string.Empty;
-			if (this.gc.consoleVersion || this.gc.usingUWP)
+			this.gc.sessionDataBig.generatingFloorText = "";
+			if (!this.gc.consoleVersion && !this.gc.usingUWP)
 			{
-				while (!this.gc.saveGame.loadedGame)
+				if (!this.gc.usingGDK)
 				{
-					yield return null;
+					goto IL_0142;
 				}
 			}
+			while (!this.gc.saveGame.loadedGame)
+			{
+				yield return null;
+			}
+			IL_0142:
 			this.gc.saveGame.loadedGame = false;
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.gc.sessionDataBig.nextLevelType = "Normal";
@@ -7215,16 +6769,17 @@ public class MenuGUI : MonoBehaviour
 		{
 			myHostPlayerName = this.gc.consoleFunctions.GetUserName();
 		}
-		else if (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUWPFake)
+		else if (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 		{
 			myHostPlayerName = this.gc.steamGog.GetPersonaName();
-			if (this.gc.usingUWP || this.gc.usingUWPFake)
+			if (!this.gc.usingUWP && !this.gc.usingUWPFake)
 			{
+				bool usingGDK = this.gc.usingGDK;
 			}
 		}
 		this.gc.sessionDataBig.multPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multGameType = "Internet";
-		if (myHostPassword != string.Empty && myHostPassword != null)
+		if (myHostPassword != "" && myHostPassword != null)
 		{
 			this.gc.sessionDataBig.passwordProtection = true;
 		}
@@ -7232,14 +6787,13 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.sessionDataBig.passwordProtection = false;
 		}
-		string myHostNameOriginal = myHostName;
+		string text = myHostName;
 		this.gc.networkManagerB.myLobby = (ulong)((long)global::UnityEngine.Random.Range(0, 9999999));
-		if ((!this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUNetMatchmaking) && !this.gc.consoleVersion)
+		if ((!this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking) && !this.gc.consoleVersion)
 		{
-			string text = myHostName;
 			myHostName = string.Concat(new object[]
 			{
-				text,
+				myHostName,
 				"^",
 				myHostPlayerName,
 				"^",
@@ -7288,10 +6842,9 @@ public class MenuGUI : MonoBehaviour
 			}
 			if (flag)
 			{
-				text = myHostName;
 				myHostName = string.Concat(new object[]
 				{
-					text,
+					myHostName,
 					"Cmp#",
 					this.gc.sessionDataBig.multCampaignData.campaignName,
 					"#",
@@ -7317,37 +6870,35 @@ public class MenuGUI : MonoBehaviour
 					{
 						text2 += "#";
 					}
-					text = text2;
-					text2 = string.Concat(new object[] { text, chunkPackData.chunkPackName, "#", chunkPackData.versionNum });
+					text2 = string.Concat(new object[] { text2, chunkPackData.chunkPackName, "#", chunkPackData.versionNum });
 				}
 				myHostName = myHostName + text2 + "#";
 			}
 		}
 		this.gc.sessionDataBig.multInternetLevelSetting = this.levelSettingHost;
-		if (myHostNameOriginal.Contains("Game "))
+		if (text.Contains("Game "))
 		{
-			this.gc.sessionDataBig.multGameTitle = string.Empty;
+			this.gc.sessionDataBig.multGameTitle = "";
 		}
 		else
 		{
-			this.gc.sessionDataBig.multGameTitle = myHostNameOriginal;
+			this.gc.sessionDataBig.multGameTitle = text;
 		}
 		this.gc.sessionDataBig.multPassword = myHostPassword;
 		this.gc.sessionDataBig.multPlayerLimit = this.playerLimitSetting;
 		this.gc.saveLoad.SaveSettings();
 		this.startingGame = true;
 		this.gc.multiplayerMode = true;
-		if (this.gc.consoleVersion)
+		if (!this.gc.consoleVersion)
 		{
-			this.gc.networkManagerExtra.CreateMatchConsole(myHostName, myHostPlayerName, this.playerLimitSetting, myHostPassword);
-		}
-		else if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
-		{
-			this.gc.networkManagerB.CreateMatchSteam(myHostName, myHostPlayerName, this.playerLimitSetting, myHostPassword);
-		}
-		else
-		{
-			this.gc.networkManagerB.CreateMatch(myHostName, myHostPlayerName, this.playerLimitSetting, myHostPassword);
+			if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
+			{
+				this.gc.networkManagerB.CreateMatchSteam(myHostName, myHostPlayerName, this.playerLimitSetting, myHostPassword);
+			}
+			else
+			{
+				this.gc.networkManagerB.CreateMatch(myHostName, myHostPlayerName, this.playerLimitSetting, myHostPassword);
+			}
 		}
 		yield break;
 	}
@@ -7399,7 +6950,7 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.logoAnimationOn)
 		{
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
-			this.gc.sessionDataBig.generatingFloorText = string.Empty;
+			this.gc.sessionDataBig.generatingFloorText = "";
 			if (this.fadeInCoroutine != null)
 			{
 				base.StopCoroutine(this.fadeInCoroutine);
@@ -7428,14 +6979,19 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.restoringGame = true;
 			this.gc.saveGame.Load(false, true);
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
-			this.gc.sessionDataBig.generatingFloorText = string.Empty;
-			if (this.gc.consoleVersion || this.gc.usingUWP)
+			this.gc.sessionDataBig.generatingFloorText = "";
+			if (!this.gc.consoleVersion && !this.gc.usingUWP)
 			{
-				while (!this.gc.saveGame.loadedGame)
+				if (!this.gc.usingGDK)
 				{
-					yield return null;
+					goto IL_01FA;
 				}
 			}
+			while (!this.gc.saveGame.loadedGame)
+			{
+				yield return null;
+			}
+			IL_01FA:
 			this.gc.saveGame.loadedGame = false;
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.gc.sessionDataBig.nextLevelType = "Normal";
@@ -7445,7 +7001,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.multPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multGameType = "LAN";
 		this.gc.sessionDataBig.passwordProtection = true;
-		this.gc.networkManagerExtra.networkPort = int.Parse(myHostPort);
+		this.gc.networkManagerUWP.networkPort = int.Parse(myHostPort);
 		this.gc.sessionDataBig.multLANPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multLANLevelSetting = this.levelSettingLAN;
 		this.gc.sessionDataBig.multHostPort = myHostPort;
@@ -7537,8 +7093,8 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (!this.gc.sessionDataBig.restoringGame)
 		{
-			this.gc.sessionDataBig.newCharacter = string.Empty;
-			this.gc.sessionDataBig.newCharacter2 = string.Empty;
+			this.gc.sessionDataBig.newCharacter = "";
+			this.gc.sessionDataBig.newCharacter2 = "";
 			this.gc.sessionDataBig.customData1 = null;
 			this.gc.sessionDataBig.customData2 = null;
 			this.gc.sessionDataBig.customData3 = null;
@@ -7546,7 +7102,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		for (int i = 0; i < this.gc.networkManagerB.nextCharacter.Count; i++)
 		{
-			this.gc.networkManagerB.nextCharacter[i] = string.Empty;
+			this.gc.networkManagerB.nextCharacter[i] = "";
 		}
 		for (int j = 0; j < this.gc.networkManagerB.nextCharacterSuperSpecial.Count; j++)
 		{
@@ -7572,12 +7128,12 @@ public class MenuGUI : MonoBehaviour
 				}
 				flag = true;
 			}
-			else if (this.gc.sessionDataBig.multCampaignData.character == "None" || this.gc.sessionDataBig.multCampaignData.character == string.Empty || this.gc.sessionDataBig.multCampaignData.character == null || this.gc.sessionDataBig.multCampaignData.character == "PlayerChooses")
+			else if (this.gc.sessionDataBig.multCampaignData.character == "None" || this.gc.sessionDataBig.multCampaignData.character == "" || this.gc.sessionDataBig.multCampaignData.character == null || this.gc.sessionDataBig.multCampaignData.character == "PlayerChooses")
 			{
 				if (!this.gc.sessionDataBig.restoringGame)
 				{
-					this.gc.sessionDataBig.newCharacter = string.Empty;
-					this.gc.networkManagerB.nextCharacter[0] = string.Empty;
+					this.gc.sessionDataBig.newCharacter = "";
+					this.gc.networkManagerB.nextCharacter[0] = "";
 				}
 				flag = false;
 			}
@@ -7675,7 +7231,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.coopMode = this.coopMode;
 		this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
 		Debug.Log("STARTING MATCH ");
-		this.gc.networkManagerExtra.gameObject.SetActive(true);
+		this.gc.networkManagerUWP.gameObject.SetActive(true);
 		this.gc.sessionDataBig.startedFirstGame = true;
 		base.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
 		base.transform.Find("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
@@ -7705,12 +7261,42 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatchUnet(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion, string myCustomContent, string myLobbyID)
 	{
+		if (this.gc.usingGDK)
+		{
+			base.StartCoroutine(this.PressedJoinMatchUnet2(myMatch, myMatchPassword, myMatchVersion, myCustomContent, myLobbyID));
+			return;
+		}
+		this.PressedJoinMatchUnet3(myMatch, myMatchPassword, myMatchVersion, myCustomContent, myLobbyID);
+	}
+
+	private IEnumerator PressedJoinMatchUnet2(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion, string myCustomContent, string myLobbyID)
+	{
+		this.gc.gdkFunctions.CheckMultiplayerPrivilege();
+		while (this.gc.gdkFunctions.gettingMultiplayerPrivilege)
+		{
+			yield return null;
+		}
+		if (!this.gc.gdkFunctions.hasMultiplayerPrivilege)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "JoinXboxLiveMultiplayerBlocked";
+			this.OpenNotification();
+		}
+		else
+		{
+			this.PressedJoinMatchUnet3(myMatch, myMatchPassword, myMatchVersion, myCustomContent, myLobbyID);
+		}
+		yield break;
+	}
+
+	public void PressedJoinMatchUnet3(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion, string myCustomContent, string myLobbyID)
+	{
 		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentMatch = myMatch;
 		this.myCurrentLobbyID = myLobbyID;
 		if (!myMatch.isPrivate)
 		{
-			myMatchPassword = string.Empty;
+			myMatchPassword = "";
 		}
 		this.previousCurSelected = this.curSelected;
 		this.PressedJoinMatch(myMatchPassword, myMatchVersion, myCustomContent);
@@ -7729,7 +7315,7 @@ public class MenuGUI : MonoBehaviour
 		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentMatchConsole = myMatch;
 		this.previousCurSelected = this.curSelected;
-		this.PressedJoinMatch(myMatchPassword, myMatchVersion, string.Empty);
+		this.PressedJoinMatch(myMatchPassword, myMatchVersion, "");
 	}
 
 	public void PressedJoinMatch(string myMatchPassword, string myMatchVersion, string myCustomContent)
@@ -7767,11 +7353,11 @@ public class MenuGUI : MonoBehaviour
 			this.OpenNotification(myMatchVersion);
 			return;
 		}
-		if (myCustomContent != string.Empty && myCustomContent != null)
+		if (myCustomContent != "" && myCustomContent != null)
 		{
-			string text2 = string.Empty;
-			string text3 = string.Empty;
-			string text4 = string.Empty;
+			string text2 = "";
+			string text3 = "";
+			string text4 = "";
 			string[] array = myCustomContent.Split(new char[] { '^' });
 			if (this.gc.usingUNetMatchmaking)
 			{
@@ -7792,7 +7378,7 @@ public class MenuGUI : MonoBehaviour
 			catch
 			{
 			}
-			if (text3 != string.Empty)
+			if (text3 != "")
 			{
 				if (text2 == "Cmp")
 				{
@@ -7802,7 +7388,7 @@ public class MenuGUI : MonoBehaviour
 					{
 						if (fullCampaignFileList[i].Contains("_xxD"))
 						{
-							fullCampaignFileList[i] = fullCampaignFileList[i].Replace("_xxD", string.Empty);
+							fullCampaignFileList[i] = fullCampaignFileList[i].Replace("_xxD", "");
 						}
 						if (text3 == fullCampaignFileList[i])
 						{
@@ -7850,8 +7436,8 @@ public class MenuGUI : MonoBehaviour
 					}
 					List<string> fullChunkPackFileList = this.gc.menuGUI.GetFullChunkPackFileList();
 					bool flag2 = true;
-					string text5 = string.Empty;
-					string text6 = string.Empty;
+					string text5 = "";
+					string text6 = "";
 					for (int k = 0; k < list.Count; k++)
 					{
 						bool flag3 = false;
@@ -7859,7 +7445,7 @@ public class MenuGUI : MonoBehaviour
 						{
 							if (fullChunkPackFileList[l].Contains("_xxD"))
 							{
-								fullChunkPackFileList[l] = fullChunkPackFileList[l].Replace("_xxD", string.Empty);
+								fullChunkPackFileList[l] = fullChunkPackFileList[l].Replace("_xxD", "");
 							}
 							if (list[k] == fullChunkPackFileList[l])
 							{
@@ -7882,7 +7468,6 @@ public class MenuGUI : MonoBehaviour
 						this.OpenNotification(text5 + " v" + text6);
 						return;
 					}
-					Debug.LogError("CHECK2: " + flag2);
 				}
 			}
 		}
@@ -7891,47 +7476,45 @@ public class MenuGUI : MonoBehaviour
 		{
 			text = this.gc.consoleFunctions.GetUserName();
 		}
-		else if (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUWPFake)
+		else if (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK)
 		{
 			text = this.gc.steamGog.GetPersonaName();
-			if (this.gc.usingUWP || this.gc.usingUWPFake)
+			if (!this.gc.usingUWP && !this.gc.usingUWPFake)
 			{
+				bool usingGDK = this.gc.usingGDK;
 			}
 		}
 		this.gc.sessionDataBig.multPlayerName = text;
 		this.gc.sessionDataBig.multGameType = "Internet";
-		if (myMatchPassword != string.Empty)
+		if (myMatchPassword != "")
 		{
 			this.gc.sessionDataBig.passwordProtection = true;
 			this.OpenPasswordEntry();
+			return;
 		}
-		else
-		{
-			this.gc.sessionDataBig.passwordProtection = false;
-			this.PressedJoinMatch2(string.Empty);
-		}
+		this.gc.sessionDataBig.passwordProtection = false;
+		this.PressedJoinMatch2("");
 	}
 
 	public void PressedSubmitPasswordButtonA()
 	{
 		string text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
 		this.myRealPassword = text;
-		this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
+		this.gc.sessionDataBig.quitToMainMenuReason = "";
 		if (!this.gc.consoleVersion)
 		{
 			this.PressedJoinMatch2(text);
+			return;
 		}
-		else if (text == this.myCurrentPassword)
+		if (text == this.myCurrentPassword)
 		{
 			this.PressedJoinMatch2(text);
+			return;
 		}
-		else
-		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-			this.ClosePasswordEntry();
-			this.notificationType = "PasswordIncorrect";
-			this.OpenNotification();
-		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+		this.ClosePasswordEntry();
+		this.notificationType = "PasswordIncorrect";
+		this.OpenNotification();
 	}
 
 	public void PressedStartLANClientButton()
@@ -7971,8 +7554,8 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.multPlayerName = text;
 		this.gc.sessionDataBig.multGameType = "LAN";
 		this.gc.sessionDataBig.passwordProtection = true;
-		this.gc.networkManagerExtra.networkAddress = text3;
-		this.gc.networkManagerExtra.networkPort = int.Parse(text2);
+		this.gc.networkManagerUWP.networkAddress = text3;
+		this.gc.networkManagerUWP.networkPort = int.Parse(text2);
 		this.gc.sessionDataBig.multLANPlayerName = text;
 		this.gc.sessionDataBig.multIPAddress = text3;
 		this.gc.sessionDataBig.multClientPort = text2;
@@ -8029,20 +7612,17 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.OpenConnecting();
 		}
-		if (this.gc.consoleVersion)
+		if (!this.gc.consoleVersion)
 		{
-			this.gc.networkManagerExtra.JoinMatchConsole(this.myCurrentMatchConsole, this.myRealPassword);
-		}
-		else if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
-		{
-			this.gc.networkManagerB.JoinMatchSteam(this.myCurrentMatchSteam, this.myRealPassword);
-		}
-		else
-		{
+			if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
+			{
+				this.gc.networkManagerB.JoinMatchSteam(this.myCurrentMatchSteam, this.myRealPassword);
+				return;
+			}
 			this.gc.networkManagerB.myLobby = ulong.Parse(this.myCurrentLobbyID);
 			if (this.myRealPassword == null)
 			{
-				this.myRealPassword = string.Empty;
+				this.myRealPassword = "";
 			}
 			this.gc.networkManagerB.JoinMatch(this.myCurrentMatch, this.myRealPassword);
 		}
@@ -8112,15 +7692,15 @@ public class MenuGUI : MonoBehaviour
 		this.gc.SetControllersAndLighting();
 		this.gc.sessionDataBig.coopMode = this.coopMode;
 		this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
-		this.gc.sessionDataBig.newCharacter = string.Empty;
-		this.gc.sessionDataBig.newCharacter2 = string.Empty;
+		this.gc.sessionDataBig.newCharacter = "";
+		this.gc.sessionDataBig.newCharacter2 = "";
 		this.gc.sessionDataBig.customData1 = null;
 		this.gc.sessionDataBig.customData2 = null;
 		this.gc.sessionDataBig.customData3 = null;
 		this.gc.sessionDataBig.customData4 = null;
 		for (int i = 0; i < this.gc.networkManagerB.nextCharacter.Count; i++)
 		{
-			this.gc.networkManagerB.nextCharacter[i] = string.Empty;
+			this.gc.networkManagerB.nextCharacter[i] = "";
 		}
 		for (int j = 0; j < this.gc.networkManagerB.nextCharacterSuperSpecial.Count; j++)
 		{
@@ -8138,7 +7718,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			Debug.Log("JOINING MATCH " + this.myCurrentMatch.name);
 		}
-		this.gc.networkManagerExtra.gameObject.SetActive(true);
+		this.gc.networkManagerUWP.gameObject.SetActive(true);
 		this.gc.sessionDataBig.startedFirstGame = true;
 		this.gc.serverPlayer = false;
 		base.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
@@ -8154,10 +7734,10 @@ public class MenuGUI : MonoBehaviour
 	public void JoinMatchFailed(string failReason)
 	{
 		Debug.Log("JoinMatchFailed " + failReason);
-		if (this.tryAnotherRegion < 3 && (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUNetMatchmaking || this.gc.consoleVersion))
+		if (this.tryAnotherRegion < 3 && (this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking || this.gc.consoleVersion))
 		{
 			this.tryAnotherRegion++;
-			string text = string.Empty;
+			string text = "";
 			if (this.tryAnotherRegion == 1)
 			{
 				text = "us1-mm.unet.unity3d.com";
@@ -8171,25 +7751,19 @@ public class MenuGUI : MonoBehaviour
 				text = "ap1-mm.unet.unity3d.com";
 			}
 			Debug.Log("Retrying connect on " + text);
-			if (!this.gc.usingUWP)
-			{
-				this.gc.networkManagerExtra.SetMatchHost(text, this.gc.networkManagerExtra.matchPort, true);
-			}
-			else
+			if (this.gc.usingUWP || this.gc.usingGDK)
 			{
 				this.gc.networkManagerUWP.SetMatchHost(text, this.gc.networkManagerUWP.matchPort, true);
 			}
-			if (this.gc.consoleVersion)
+			if (!this.gc.consoleVersion)
 			{
-				this.gc.networkManagerExtra.JoinMatchConsole(this.myCurrentMatchConsole, this.myRealPassword);
-			}
-			else if (this.gc.usingUNetMatchmaking)
-			{
-				this.gc.networkManagerB.JoinMatch(this.myCurrentMatch, this.myRealPassword);
-			}
-			else
-			{
+				if (this.gc.usingUNetMatchmaking)
+				{
+					this.gc.networkManagerB.JoinMatch(this.myCurrentMatch, this.myRealPassword);
+					return;
+				}
 				this.gc.networkManagerB.JoinMatchSteam(this.myCurrentMatchSteam, this.myRealPassword);
+				return;
 			}
 		}
 		else
@@ -8218,13 +7792,10 @@ public class MenuGUI : MonoBehaviour
 			}
 			this.gc.multiplayerMode = false;
 			this.startingGame = false;
-			this.gc.networkManagerExtra.natHelper.StopAllCoroutines();
-			this.gc.networkManagerExtra.natHelper.StopListeningForPunchthrough();
-			this.gc.networkManagerExtra.natHelper.stopPortForwarding();
-			this.gc.networkManagerExtra.natHelper.StopPunchingThrough();
 			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultHost");
+			return;
 		}
-		else if (this.currentConnectingType == "Client")
+		if (this.currentConnectingType == "Client")
 		{
 			this.gc.networkManagerB.StopClient();
 			if (this.checkForLANConnectCoroutine != null)
@@ -8235,18 +7806,12 @@ public class MenuGUI : MonoBehaviour
 			{
 				base.StopCoroutine(this.checkForInternetConnectCoroutine);
 			}
-			this.gc.networkManagerExtra.natHelper.StopAllCoroutines();
-			this.gc.networkManagerExtra.natHelper.StopListeningForPunchthrough();
-			this.gc.networkManagerExtra.natHelper.stopPortForwarding();
-			this.gc.networkManagerExtra.natHelper.StopPunchingThrough();
 			if (this.gc.sessionDataBig.multGameType == "LAN")
 			{
 				this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultLAN");
+				return;
 			}
-			else
-			{
-				this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
-			}
+			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
 		}
 	}
 
@@ -8259,69 +7824,57 @@ public class MenuGUI : MonoBehaviour
 	public void SetRegionText()
 	{
 		Text component = this.multiplayerJoinContent.transform.Find("RegionButton").transform.Find("Text2").GetComponent<Text>();
-		if (this.gc.freeVersion || this.gc.usingUWP || this.gc.usingUNetMatchmaking)
+		if (this.gc.freeVersion || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 		{
 			string text = this.matchRegion;
-			if (text != null)
+			if (text == "ClosestRegion")
 			{
-				if (!(text == "ClosestRegion"))
-				{
-					if (!(text == "US"))
-					{
-						if (!(text == "EU"))
-						{
-							if (text == "AP")
-							{
-								component.text = "AP";
-							}
-						}
-						else
-						{
-							component.text = "EU";
-						}
-					}
-					else
-					{
-						component.text = "US";
-					}
-				}
-				else
-				{
-					component.text = this.gc.nameDB.GetName("ClosestRegion", "Interface");
-				}
+				component.text = this.gc.nameDB.GetName("ClosestRegion", "Interface");
+				return;
 			}
+			if (text == "US")
+			{
+				component.text = "US";
+				return;
+			}
+			if (text == "EU")
+			{
+				component.text = "EU";
+				return;
+			}
+			if (!(text == "AP"))
+			{
+				return;
+			}
+			component.text = "AP";
+			return;
 		}
 		else
 		{
-			string text2 = this.matchRegion;
-			if (text2 != null)
+			string text = this.matchRegion;
+			if (text == "Far")
 			{
-				if (!(text2 == "Far"))
-				{
-					if (!(text2 == "Worldwide"))
-					{
-						if (text2 == "Close")
-						{
-							component.text = this.gc.nameDB.GetName("RegionClose", "Interface");
-						}
-					}
-					else
-					{
-						component.text = this.gc.nameDB.GetName("RegionWorldwide", "Interface");
-					}
-				}
-				else
-				{
-					component.text = this.gc.nameDB.GetName("RegionFar", "Interface");
-				}
+				component.text = this.gc.nameDB.GetName("RegionFar", "Interface");
+				return;
 			}
+			if (text == "Worldwide")
+			{
+				component.text = this.gc.nameDB.GetName("RegionWorldwide", "Interface");
+				return;
+			}
+			if (!(text == "Close"))
+			{
+				return;
+			}
+			component.text = this.gc.nameDB.GetName("RegionClose", "Interface");
+			return;
 		}
 	}
 
 	public void PressedIncreaseRegion()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-		if (this.gc.freeVersion || this.gc.usingUWP || this.gc.usingUNetMatchmaking)
+		if (this.gc.freeVersion || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 		{
 			if (this.matchRegion == "ClosestRegion")
 			{
@@ -8360,7 +7913,7 @@ public class MenuGUI : MonoBehaviour
 	public void PressedDecreaseRegion()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-		if (this.gc.freeVersion || this.gc.usingUWP || this.gc.usingUNetMatchmaking)
+		if (this.gc.freeVersion || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 		{
 			if (this.matchRegion == "ClosestRegion")
 			{
@@ -8399,7 +7952,7 @@ public class MenuGUI : MonoBehaviour
 	public void SetFilterText()
 	{
 		Text component = this.multiplayerJoinContent.transform.Find("FilterButton").transform.Find("Text2").GetComponent<Text>();
-		if (this.multFilter == string.Empty || this.multFilter == null)
+		if (this.multFilter == "" || this.multFilter == null)
 		{
 			this.multFilter = "None";
 		}
@@ -8468,7 +8021,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.prevMultFilter = this.multFilter;
 		this.justFilteredReverse = false;
-		if (this.multFilter == "None" || this.multFilter == string.Empty || this.multFilter == null)
+		if (this.multFilter == "None" || this.multFilter == "" || this.multFilter == null)
 		{
 			this.multFilter = "PasswordProtected";
 		}
@@ -8526,7 +8079,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.prevMultFilter = this.multFilter;
 		this.justFilteredReverse = false;
-		if (this.multFilter == "None" || this.multFilter == string.Empty || this.multFilter == null)
+		if (this.multFilter == "None" || this.multFilter == "" || this.multFilter == null)
 		{
 			this.multFilter = "VersionNum";
 		}
@@ -8600,20 +8153,17 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.musicOn = false;
 			this.gc.musicPlayer.Stop();
 			base.transform.Find("MusicSetting").GetComponentInChildren<Text>().text = "Music: Off";
+			return;
 		}
-		else
-		{
-			this.gc.musicOn = true;
-			this.gc.sessionDataBig.musicOn = true;
-			this.gc.audioHandler.MusicPlay();
-			base.transform.Find("MusicSetting").GetComponentInChildren<Text>().text = "Music: On";
-		}
+		this.gc.musicOn = true;
+		this.gc.sessionDataBig.musicOn = true;
+		this.gc.audioHandler.MusicPlay();
+		base.transform.Find("MusicSetting").GetComponentInChildren<Text>().text = "Music: On";
 	}
 
 	public void SetPlayerLimitText()
 	{
-		Text component = this.multiplayerHostContent.transform.Find("PlayerLimitButton").transform.Find("Text2").GetComponent<Text>();
-		component.text = string.Empty + this.playerLimitSetting;
+		this.multiplayerHostContent.transform.Find("PlayerLimitButton").transform.Find("Text2").GetComponent<Text>().text = string.Concat(this.playerLimitSetting);
 	}
 
 	public void PressedIncreasePlayerLimit()
@@ -8643,31 +8193,35 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.sessionDataBig.multCampaignData != null)
 			{
 				myText.text = "1";
+				return;
 			}
-			else
-			{
-				myText.text = "1-1";
-			}
-		}
-		else if (mySetting == "Floor2")
-		{
-			myText.text = "2-1";
-		}
-		else if (mySetting == "Floor3")
-		{
-			myText.text = "3-1";
-		}
-		else if (mySetting == "Floor4")
-		{
-			myText.text = "4-1";
-		}
-		else if (mySetting == "Floor5")
-		{
-			myText.text = "5-1";
+			myText.text = "1-1";
+			return;
 		}
 		else
 		{
+			if (mySetting == "Floor2")
+			{
+				myText.text = "2-1";
+				return;
+			}
+			if (mySetting == "Floor3")
+			{
+				myText.text = "3-1";
+				return;
+			}
+			if (mySetting == "Floor4")
+			{
+				myText.text = "4-1";
+				return;
+			}
+			if (mySetting == "Floor5")
+			{
+				myText.text = "5-1";
+				return;
+			}
 			myText.text = this.gc.nameDB.GetName(mySetting, "Interface");
+			return;
 		}
 	}
 
@@ -9067,11 +8621,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.fullScreen)
 		{
 			text.text = this.gc.nameDB.GetName("On", "Interface");
+			return;
 		}
-		else
-		{
-			text.text = this.gc.nameDB.GetName("Off", "Interface");
-		}
+		text.text = this.gc.nameDB.GetName("Off", "Interface");
 	}
 
 	public void PressedIncreaseFullScreen()
@@ -9090,8 +8642,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetMusicVolText()
 	{
-		Text component = this.settingsAudioContent.transform.Find("MusicVolumeButton").transform.Find("Text2").GetComponent<Text>();
-		component.text = string.Empty + this.musicVol;
+		this.settingsAudioContent.transform.Find("MusicVolumeButton").transform.Find("Text2").GetComponent<Text>().text = string.Concat(this.musicVol);
 	}
 
 	public void PressedIncreaseMusicVolume()
@@ -9122,8 +8673,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetSFXVolText()
 	{
-		Text component = this.settingsAudioContent.transform.Find("SFXVolumeButton").transform.Find("Text2").GetComponent<Text>();
-		component.text = string.Empty + this.SFXVol;
+		this.settingsAudioContent.transform.Find("SFXVolumeButton").transform.Find("Text2").GetComponent<Text>().text = string.Concat(this.SFXVol);
 	}
 
 	public void PressedIncreaseSFXVolume()
@@ -9156,16 +8706,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsAudioContent.transform.Find("SoundWhenUnfocusedButton").transform.Find("Text2").GetComponent<Text>();
 		bool soundWhenUnfocused = this.gc.soundWhenUnfocused;
-		if (!soundWhenUnfocused)
+		if (soundWhenUnfocused)
 		{
-			if (!soundWhenUnfocused)
+			if (soundWhenUnfocused)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -9190,15 +8741,14 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.screenShakeDisabled)
 		{
 			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			return;
 		}
-		else if (this.gc.screenShakeHalved)
+		if (this.gc.screenShakeHalved)
 		{
 			component.text = this.gc.nameDB.GetName("Low", "Interface");
+			return;
 		}
-		else
-		{
-			component.text = this.gc.nameDB.GetName("High", "Interface");
-		}
+		component.text = this.gc.nameDB.GetName("High", "Interface");
 	}
 
 	public void PressedIncreaseScreenShake()
@@ -9251,16 +8801,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("BloodButton").transform.Find("Text2").GetComponent<Text>();
 		bool bloodEnabled = this.gc.bloodEnabled;
-		if (!bloodEnabled)
+		if (bloodEnabled)
 		{
-			if (!bloodEnabled)
+			if (bloodEnabled)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -9298,16 +8849,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("AlienFXButton").transform.Find("Text2").GetComponent<Text>();
 		bool alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled;
-		if (!alienFXEnabled)
+		if (alienFXEnabled)
 		{
-			if (!alienFXEnabled)
+			if (alienFXEnabled)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -9345,21 +8897,18 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("FontSelectionButton").transform.Find("Text2").GetComponent<Text>();
 		string text = this.gc.sessionDataBig.fontSelection;
-		if (text != null)
+		if (text == "NormalFont")
 		{
-			if (text == "NormalFont")
-			{
-				component.text = this.gc.nameDB.GetName("NormalFont", "Interface");
-				return;
-			}
-			if (text == "AlternateFont")
-			{
-				component.text = this.gc.nameDB.GetName("AlternateFont", "Interface");
-				return;
-			}
+			component.text = this.gc.nameDB.GetName("NormalFont", "Interface");
+			return;
 		}
-		component.text = this.gc.nameDB.GetName("NormalFont", "Interface");
-		this.gc.sessionDataBig.fontSelection = "NormalFont";
+		if (!(text == "AlternateFont"))
+		{
+			component.text = this.gc.nameDB.GetName("NormalFont", "Interface");
+			this.gc.sessionDataBig.fontSelection = "NormalFont";
+			return;
+		}
+		component.text = this.gc.nameDB.GetName("AlternateFont", "Interface");
 	}
 
 	public void PressedIncreaseFontSelection()
@@ -9369,20 +8918,18 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.notificationType = "CantChangeFontSelection";
 			this.OpenNotification();
+			return;
+		}
+		if (this.gc.sessionDataBig.fontSelection == "NormalFont")
+		{
+			this.gc.sessionDataBig.fontSelection = "AlternateFont";
 		}
 		else
 		{
-			if (this.gc.sessionDataBig.fontSelection == "NormalFont")
-			{
-				this.gc.sessionDataBig.fontSelection = "AlternateFont";
-			}
-			else
-			{
-				this.gc.sessionDataBig.fontSelection = "NormalFont";
-			}
-			this.fontSelection = this.gc.sessionDataBig.fontSelection;
-			this.SetFontSelectionText();
+			this.gc.sessionDataBig.fontSelection = "NormalFont";
 		}
+		this.fontSelection = this.gc.sessionDataBig.fontSelection;
+		this.SetFontSelectionText();
 	}
 
 	public void PressedDecreaseFontSelection()
@@ -9392,36 +8939,35 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.notificationType = "CantChangeFontSelection";
 			this.OpenNotification();
+			return;
+		}
+		if (this.gc.sessionDataBig.fontSelection == "NormalFont")
+		{
+			this.gc.sessionDataBig.fontSelection = "AlternateFont";
 		}
 		else
 		{
-			if (this.gc.sessionDataBig.fontSelection == "NormalFont")
-			{
-				this.gc.sessionDataBig.fontSelection = "AlternateFont";
-			}
-			else
-			{
-				this.gc.sessionDataBig.fontSelection = "NormalFont";
-			}
-			this.fontSelection = this.gc.sessionDataBig.fontSelection;
-			this.SetFontSelectionText();
+			this.gc.sessionDataBig.fontSelection = "NormalFont";
 		}
+		this.fontSelection = this.gc.sessionDataBig.fontSelection;
+		this.SetFontSelectionText();
 	}
 
 	public void SetEndLevelTimerText()
 	{
 		Text component = this.settingsGameplayContent.transform.Find("EndLevelTimerButton").transform.Find("Text2").GetComponent<Text>();
 		bool endLevelTimer = this.gc.sessionDataBig.endLevelTimer;
-		if (!endLevelTimer)
+		if (endLevelTimer)
 		{
-			if (!endLevelTimer)
+			if (endLevelTimer)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -9443,31 +8989,25 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("CoopCameraButton").transform.Find("Text2").GetComponent<Text>();
 		string splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
-		if (splitScreenMode != null)
+		if (splitScreenMode == "FullAndSplit")
 		{
-			if (!(splitScreenMode == "FullAndSplit"))
-			{
-				if (!(splitScreenMode == "Full"))
-				{
-					if (splitScreenMode == "Split")
-					{
-						component.text = this.gc.nameDB.GetName("Split", "Interface");
-						if (this.gc.coopMode)
-						{
-							this.gc.cameraContainerS1.transform.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, -10f);
-							this.gc.cameraContainerS2.transform.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, -10f);
-						}
-					}
-				}
-				else
-				{
-					component.text = this.gc.nameDB.GetName("Full", "Interface");
-				}
-			}
-			else
-			{
-				component.text = this.gc.nameDB.GetName("FullAndSplit", "Interface");
-			}
+			component.text = this.gc.nameDB.GetName("FullAndSplit", "Interface");
+			return;
+		}
+		if (splitScreenMode == "Full")
+		{
+			component.text = this.gc.nameDB.GetName("Full", "Interface");
+			return;
+		}
+		if (!(splitScreenMode == "Split"))
+		{
+			return;
+		}
+		component.text = this.gc.nameDB.GetName("Split", "Interface");
+		if (this.gc.coopMode)
+		{
+			this.gc.cameraContainerS1.transform.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, -10f);
+			this.gc.cameraContainerS2.transform.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, -10f);
 		}
 	}
 
@@ -9513,28 +9053,24 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("FourPlayerCameraButton").transform.Find("Text2").GetComponent<Text>();
 		string splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
-		if (splitScreenModeFourPlayer != null)
+		if (splitScreenModeFourPlayer == "Full")
 		{
-			if (!(splitScreenModeFourPlayer == "Full"))
+			component.text = this.gc.nameDB.GetName("Full", "Interface");
+			return;
+		}
+		if (!(splitScreenModeFourPlayer == "Split"))
+		{
+			return;
+		}
+		component.text = this.gc.nameDB.GetName("Split", "Interface");
+		if (this.gc.fourPlayerMode)
+		{
+			this.gc.cameraContainerS1.transform.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, -10f);
+			this.gc.cameraContainerS2.transform.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, -10f);
+			this.gc.cameraContainerS3.transform.position = new Vector3(this.gc.playerAgent3.tr.position.x, this.gc.playerAgent3.tr.position.y, -10f);
+			if (!this.gc.sessionDataBig.threePlayer)
 			{
-				if (splitScreenModeFourPlayer == "Split")
-				{
-					component.text = this.gc.nameDB.GetName("Split", "Interface");
-					if (this.gc.fourPlayerMode)
-					{
-						this.gc.cameraContainerS1.transform.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, -10f);
-						this.gc.cameraContainerS2.transform.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, -10f);
-						this.gc.cameraContainerS3.transform.position = new Vector3(this.gc.playerAgent3.tr.position.x, this.gc.playerAgent3.tr.position.y, -10f);
-						if (!this.gc.sessionDataBig.threePlayer)
-						{
-							this.gc.cameraContainerS4.transform.position = new Vector3(this.gc.playerAgent4.tr.position.x, this.gc.playerAgent4.tr.position.y, -10f);
-						}
-					}
-				}
-			}
-			else
-			{
-				component.text = this.gc.nameDB.GetName("Full", "Interface");
+				this.gc.cameraContainerS4.transform.position = new Vector3(this.gc.playerAgent4.tr.position.x, this.gc.playerAgent4.tr.position.y, -10f);
 			}
 		}
 	}
@@ -9573,16 +9109,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("FreezeFrameButton").transform.Find("Text2").GetComponent<Text>();
 		bool freezeFramesDisabled = this.gc.freezeFramesDisabled;
-		if (!freezeFramesDisabled)
+		if (freezeFramesDisabled)
 		{
-			if (!freezeFramesDisabled)
+			if (freezeFramesDisabled)
 			{
-				component.text = this.gc.nameDB.GetName("On", "Interface");
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			component.text = this.gc.nameDB.GetName("On", "Interface");
 		}
 	}
 
@@ -9620,16 +9157,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("DamageNumbersButton").transform.Find("Text2").GetComponent<Text>();
 		bool damageNumbersDisabled = this.gc.damageNumbersDisabled;
-		if (!damageNumbersDisabled)
+		if (damageNumbersDisabled)
 		{
-			if (!damageNumbersDisabled)
+			if (damageNumbersDisabled)
 			{
-				component.text = this.gc.nameDB.GetName("On", "Interface");
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			component.text = this.gc.nameDB.GetName("On", "Interface");
 		}
 	}
 
@@ -9667,72 +9205,73 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("ObjectGlowButton").transform.Find("Text2").GetComponent<Text>();
 		bool objectGlowDisabled = this.gc.objectGlowDisabled;
-		if (!objectGlowDisabled)
+		if (objectGlowDisabled)
 		{
-			if (!objectGlowDisabled)
+			if (objectGlowDisabled)
 			{
-				component.text = this.gc.nameDB.GetName("On", "Interface");
-				for (int i = 0; i < this.gc.itemList.Count; i++)
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				this.gc.playerAgent.checkUseWithItemsAgain = true;
+				if (this.gc.loadComplete)
 				{
-					if (!this.gc.itemList[i].cantPickUp)
+					for (int i = 0; i < this.gc.objectRealList.Count; i++)
 					{
-						this.gc.itemList[i].objectSprite.useWithItemB[0] = true;
-						this.gc.itemList[i].objectSprite.useWithItemB[1] = true;
-						this.gc.itemList[i].objectSprite.useWithItemB[2] = true;
-						this.gc.itemList[i].objectSprite.useWithItemB[3] = true;
+						if (this.gc.objectRealList[i].objectSprite != null && !this.gc.objectRealList[i].destroyed)
+						{
+							this.gc.objectRealList[i].objectSprite.useWithItem[0] = false;
+							this.gc.objectRealList[i].objectSprite.useWithItemB[0] = false;
+							this.gc.objectRealList[i].objectSprite.useWithItem[1] = false;
+							this.gc.objectRealList[i].objectSprite.useWithItemB[1] = false;
+							this.gc.objectRealList[i].objectSprite.useWithItem[2] = false;
+							this.gc.objectRealList[i].objectSprite.useWithItemB[2] = false;
+							this.gc.objectRealList[i].objectSprite.useWithItem[3] = false;
+							this.gc.objectRealList[i].objectSprite.useWithItemB[3] = false;
+							if (this.gc.objectRealList[i].objectSprite.curShader[0] == "UseWithItem" || this.gc.objectRealList[i].objectSprite.curShader[0] == "UseWithItemB")
+							{
+								this.gc.objectRealList[i].objectSprite.curShader[0] = "Off";
+								this.gc.objectRealList[i].objectSprite.RefreshRenderer();
+							}
+							if (this.gc.objectRealList[i].objectSprite.curShader[1] == "UseWithItem" || this.gc.objectRealList[i].objectSprite.curShader[1] == "UseWithItemB")
+							{
+								this.gc.objectRealList[i].objectSprite.curShader[1] = "Off";
+								this.gc.objectRealList[i].objectSprite.RefreshRenderer();
+							}
+							if (this.gc.objectRealList[i].objectSprite.curShader[2] == "UseWithItem" || this.gc.objectRealList[i].objectSprite.curShader[2] == "UseWithItemB")
+							{
+								this.gc.objectRealList[i].objectSprite.curShader[2] = "Off";
+								this.gc.objectRealList[i].objectSprite.RefreshRenderer();
+							}
+							if (this.gc.objectRealList[i].objectSprite.curShader[3] == "UseWithItem" || this.gc.objectRealList[i].objectSprite.curShader[3] == "UseWithItemB")
+							{
+								this.gc.objectRealList[i].objectSprite.curShader[3] = "Off";
+								this.gc.objectRealList[i].objectSprite.RefreshRenderer();
+							}
+						}
 					}
 				}
+				for (int j = 0; j < this.gc.itemList.Count; j++)
+				{
+					this.gc.itemList[j].objectSprite.useWithItemB[0] = false;
+					this.gc.itemList[j].objectSprite.useWithItemB[1] = false;
+					this.gc.itemList[j].objectSprite.useWithItemB[2] = false;
+					this.gc.itemList[j].objectSprite.useWithItemB[3] = false;
+					this.gc.itemList[j].objectSprite.curShader[0] = "Off";
+					this.gc.itemList[j].objectSprite.RefreshRenderer();
+				}
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("Off", "Interface");
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
-			if (this.gc.loadComplete)
-			{
-				for (int j = 0; j < this.gc.objectRealList.Count; j++)
-				{
-					if (this.gc.objectRealList[j].objectSprite != null && !this.gc.objectRealList[j].destroyed)
-					{
-						this.gc.objectRealList[j].objectSprite.useWithItem[0] = false;
-						this.gc.objectRealList[j].objectSprite.useWithItemB[0] = false;
-						this.gc.objectRealList[j].objectSprite.useWithItem[1] = false;
-						this.gc.objectRealList[j].objectSprite.useWithItemB[1] = false;
-						this.gc.objectRealList[j].objectSprite.useWithItem[2] = false;
-						this.gc.objectRealList[j].objectSprite.useWithItemB[2] = false;
-						this.gc.objectRealList[j].objectSprite.useWithItem[3] = false;
-						this.gc.objectRealList[j].objectSprite.useWithItemB[3] = false;
-						if (this.gc.objectRealList[j].objectSprite.curShader[0] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[0] == "UseWithItemB")
-						{
-							this.gc.objectRealList[j].objectSprite.curShader[0] = "Off";
-							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
-						}
-						if (this.gc.objectRealList[j].objectSprite.curShader[1] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[1] == "UseWithItemB")
-						{
-							this.gc.objectRealList[j].objectSprite.curShader[1] = "Off";
-							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
-						}
-						if (this.gc.objectRealList[j].objectSprite.curShader[2] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[2] == "UseWithItemB")
-						{
-							this.gc.objectRealList[j].objectSprite.curShader[2] = "Off";
-							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
-						}
-						if (this.gc.objectRealList[j].objectSprite.curShader[3] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[3] == "UseWithItemB")
-						{
-							this.gc.objectRealList[j].objectSprite.curShader[3] = "Off";
-							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
-						}
-					}
-				}
-			}
+			component.text = this.gc.nameDB.GetName("On", "Interface");
 			for (int k = 0; k < this.gc.itemList.Count; k++)
 			{
-				this.gc.itemList[k].objectSprite.useWithItemB[0] = false;
-				this.gc.itemList[k].objectSprite.useWithItemB[1] = false;
-				this.gc.itemList[k].objectSprite.useWithItemB[2] = false;
-				this.gc.itemList[k].objectSprite.useWithItemB[3] = false;
-				this.gc.itemList[k].objectSprite.curShader[0] = "Off";
-				this.gc.itemList[k].objectSprite.RefreshRenderer();
+				if (!this.gc.itemList[k].cantPickUp)
+				{
+					this.gc.itemList[k].objectSprite.useWithItemB[0] = true;
+					this.gc.itemList[k].objectSprite.useWithItemB[1] = true;
+					this.gc.itemList[k].objectSprite.useWithItemB[2] = true;
+					this.gc.itemList[k].objectSprite.useWithItemB[3] = true;
+				}
 			}
 		}
 	}
@@ -9771,30 +9310,29 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("MinimapButton").transform.Find("Text2").GetComponent<Text>();
 		string minimapSetting = this.gc.sessionDataBig.minimapSetting;
-		if (minimapSetting != null)
+		if (!(minimapSetting == "AlwaysOn"))
 		{
-			if (!(minimapSetting == "AlwaysOn"))
+			if (!(minimapSetting == "Off"))
 			{
-				if (minimapSetting == "Off")
-				{
-					component.text = this.gc.nameDB.GetName("Off", "Interface");
-					if (this.gc.loadComplete)
-					{
-						this.gc.mainGUI.openedMinimap = false;
-						this.gc.minimap.go.SetActive(false);
-						this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.HideInterfaceAnim("Minimap"));
-					}
-				}
+				return;
 			}
-			else
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			if (this.gc.loadComplete)
 			{
-				component.text = this.gc.nameDB.GetName("On", "Interface");
-				if (this.gc.loadComplete && !this.gc.coopMode && !this.gc.fourPlayerMode)
-				{
-					this.gc.mainGUI.openedMinimap = true;
-					this.gc.minimap.go.SetActive(true);
-					this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.ShowInterfaceAnim("Minimap"));
-				}
+				this.gc.mainGUI.openedMinimap = false;
+				this.gc.minimap.go.SetActive(false);
+				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.HideInterfaceAnim("Minimap"));
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+			if (this.gc.loadComplete && !this.gc.coopMode && !this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI.openedMinimap = true;
+				this.gc.minimap.go.SetActive(true);
+				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.ShowInterfaceAnim("Minimap"));
+				return;
 			}
 		}
 	}
@@ -9831,18 +9369,19 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("AutoSortInventoryButton").transform.Find("Text2").GetComponent<Text>();
 		bool autoSortInventory = this.gc.autoSortInventory;
-		if (!autoSortInventory)
+		if (autoSortInventory)
 		{
-			if (!autoSortInventory)
+			if (autoSortInventory)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
-				InvSlot.autoSort = false;
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				InvSlot.autoSort = true;
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
-			InvSlot.autoSort = true;
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			InvSlot.autoSort = false;
 		}
 	}
 
@@ -9853,20 +9392,18 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.notificationType = "CantChangeAutoSort";
 			this.OpenNotification();
+			return;
+		}
+		if (this.gc.autoSortInventory)
+		{
+			this.gc.autoSortInventory = false;
 		}
 		else
 		{
-			if (this.gc.autoSortInventory)
-			{
-				this.gc.autoSortInventory = false;
-			}
-			else
-			{
-				this.gc.autoSortInventory = true;
-			}
-			this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
-			this.SetAutoSortInventoryText();
+			this.gc.autoSortInventory = true;
 		}
+		this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
+		this.SetAutoSortInventoryText();
 	}
 
 	public void PressedDecreaseAutoSortInventory()
@@ -9875,41 +9412,35 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.notificationType = "CantChangeAutoSort";
 			this.OpenNotification();
+			return;
+		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.autoSortInventory)
+		{
+			this.gc.autoSortInventory = false;
 		}
 		else
 		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-			if (this.gc.autoSortInventory)
-			{
-				this.gc.autoSortInventory = false;
-			}
-			else
-			{
-				this.gc.autoSortInventory = true;
-			}
-			this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
-			this.SetAutoSortInventoryText();
+			this.gc.autoSortInventory = true;
 		}
+		this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
+		this.SetAutoSortInventoryText();
 	}
 
 	public void SetAutoAimText()
 	{
 		Text component = this.settingsGameplayContent.transform.Find("AutoAimButton").transform.Find("Text2").GetComponent<Text>();
 		string autoAim = this.gc.sessionDataBig.autoAim;
-		if (autoAim != null)
+		if (autoAim == "On")
 		{
-			if (!(autoAim == "On"))
-			{
-				if (autoAim == "Off")
-				{
-					component.text = this.gc.nameDB.GetName("Off", "Interface");
-				}
-			}
-			else
-			{
-				component.text = this.gc.nameDB.GetName("On", "Interface");
-			}
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+			return;
 		}
+		if (!(autoAim == "Off"))
+		{
+			return;
+		}
+		component.text = this.gc.nameDB.GetName("Off", "Interface");
 	}
 
 	public void PressedIncreaseAutoAim()
@@ -9930,16 +9461,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("AutoEquipWeaponsButton").transform.Find("Text2").GetComponent<Text>();
 		bool autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons;
-		if (!autoEquipWeapons)
+		if (autoEquipWeapons)
 		{
-			if (!autoEquipWeapons)
+			if (autoEquipWeapons)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -9961,16 +9493,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("PvpButton").transform.Find("Text2").GetComponent<Text>();
 		bool pvp = this.gc.sessionDataBig.pvp;
-		if (!pvp)
+		if (pvp)
 		{
-			if (!pvp)
+			if (pvp)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -9992,7 +9525,7 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
 				Text component = this.settingsGameplayContent.transform.Find("PvpButton").transform.Find("Text2").GetComponent<Text>();
-				this.gc.playerAgent.objectMult.SendChatAnnouncement("ChangedPVPMode", component.text, string.Empty);
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("ChangedPVPMode", component.text, "");
 			}
 		}
 	}
@@ -10001,16 +9534,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("SlowMotionMenus1PButton").transform.Find("Text2").GetComponent<Text>();
 		bool slowMotionMenus = this.gc.sessionDataBig.slowMotionMenus;
-		if (!slowMotionMenus)
+		if (slowMotionMenus)
 		{
-			if (!slowMotionMenus)
+			if (slowMotionMenus)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -10032,16 +9566,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("SlowMotionCinematic1PButton").transform.Find("Text2").GetComponent<Text>();
 		bool slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic;
-		if (!slowMotionCinematic)
+		if (slowMotionCinematic)
 		{
-			if (!slowMotionCinematic)
+			if (slowMotionCinematic)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -10061,8 +9596,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetSaveSlotText()
 	{
-		Text component = this.settingsGameplayContent.transform.Find("ChangeSaveSlotButton").transform.Find("Text2").GetComponent<Text>();
-		component.text = string.Empty + this.saveSlotSetting;
+		this.settingsGameplayContent.transform.Find("ChangeSaveSlotButton").transform.Find("Text2").GetComponent<Text>().text = string.Concat(this.saveSlotSetting);
 	}
 
 	public void PressedIncreaseSaveSlot()
@@ -10079,12 +9613,10 @@ public class MenuGUI : MonoBehaviour
 				this.saveSlotSetting = 1;
 			}
 			this.SetSaveSlotText();
+			return;
 		}
-		else
-		{
-			this.notificationType = "SaveSlotCantChange";
-			this.OpenNotification();
-		}
+		this.notificationType = "SaveSlotCantChange";
+		this.OpenNotification();
 	}
 
 	public void PressedDecreaseSaveSlot()
@@ -10101,28 +9633,27 @@ public class MenuGUI : MonoBehaviour
 				this.saveSlotSetting = 5;
 			}
 			this.SetSaveSlotText();
+			return;
 		}
-		else
-		{
-			this.notificationType = "SaveSlotCantChange";
-			this.OpenNotification();
-		}
+		this.notificationType = "SaveSlotCantChange";
+		this.OpenNotification();
 	}
 
 	public void SetShowPlayerIdentifierText()
 	{
 		Text component = this.settingsGameplayContent.transform.Find("ShowPlayerIdentifierButton").transform.Find("Text2").GetComponent<Text>();
 		bool showPlayerIdentifier = this.gc.sessionDataBig.showPlayerIdentifier;
-		if (!showPlayerIdentifier)
+		if (showPlayerIdentifier)
 		{
-			if (!showPlayerIdentifier)
+			if (showPlayerIdentifier)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -10134,8 +9665,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.showPlayerIdentifier = false;
 			if (!this.titleScreen && !this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
 			{
-				tk2dSprite component = this.gc.playerAgent.playerIdentifier.GetComponent<tk2dSprite>();
-				component.gameObject.SetActive(false);
+				this.gc.playerAgent.playerIdentifier.GetComponent<tk2dSprite>().gameObject.SetActive(false);
 			}
 		}
 		else
@@ -10143,9 +9673,9 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.showPlayerIdentifier = true;
 			if (!this.titleScreen && !this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
 			{
-				tk2dSprite component2 = this.gc.playerAgent.playerIdentifier.GetComponent<tk2dSprite>();
-				component2.gameObject.SetActive(true);
-				component2.SetSprite(component2.GetSpriteIdByName("PlayerIdentifier1"));
+				tk2dSprite component = this.gc.playerAgent.playerIdentifier.GetComponent<tk2dSprite>();
+				component.gameObject.SetActive(true);
+				component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier1"));
 			}
 		}
 		this.SetShowPlayerIdentifierText();
@@ -10155,17 +9685,16 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("ShowNPCIdentifierButton").transform.Find("Text2").GetComponent<Text>();
 		bool noShowNPCIdentifier = this.gc.sessionDataBig.noShowNPCIdentifier;
-		if (noShowNPCIdentifier)
-		{
-			if (noShowNPCIdentifier)
-			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
-			}
-		}
-		else
+		if (!noShowNPCIdentifier)
 		{
 			component.text = this.gc.nameDB.GetName("On", "Interface");
+			return;
 		}
+		if (!noShowNPCIdentifier)
+		{
+			return;
+		}
+		component.text = this.gc.nameDB.GetName("Off", "Interface");
 	}
 
 	public void PressedIncreaseShowNPCIdentifier()
@@ -10204,16 +9733,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("TimerOnButton").transform.Find("Text2").GetComponent<Text>();
 		bool timerOn = this.gc.sessionDataBig.timerOn;
-		if (!timerOn)
+		if (timerOn)
 		{
-			if (!timerOn)
+			if (timerOn)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -10225,7 +9755,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.timerOn = false;
 			if (this.gc.levelType == "Normal" && !this.titleScreen)
 			{
-				this.gc.timer.myText.text = string.Empty;
+				this.gc.timer.myText.text = "";
 			}
 		}
 		else
@@ -10239,16 +9769,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGameplayContent.transform.Find("ProfanityFilterButton").transform.Find("Text2").GetComponent<Text>();
 		bool profanityFilter = this.gc.sessionDataBig.profanityFilter;
-		if (!profanityFilter)
+		if (profanityFilter)
 		{
-			if (!profanityFilter)
+			if (profanityFilter)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -10270,26 +9801,23 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGraphicsContent.transform.Find("LightingButton").transform.Find("Text2").GetComponent<Text>();
 		string text = this.lightingType;
-		if (text != null)
+		if (!(text == "Full"))
 		{
-			if (!(text == "Full"))
+			if (!(text == "Med"))
 			{
-				if (!(text == "Med"))
+				if (text == "None")
 				{
-					if (text == "None")
-					{
-						component.text = this.gc.nameDB.GetName("None", "Interface");
-					}
-				}
-				else
-				{
-					component.text = this.gc.nameDB.GetName("Medium", "Interface");
+					component.text = this.gc.nameDB.GetName("None", "Interface");
 				}
 			}
 			else
 			{
-				component.text = this.gc.nameDB.GetName("Full", "Interface");
+				component.text = this.gc.nameDB.GetName("Medium", "Interface");
 			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Full", "Interface");
 		}
 		this.gc.sessionDataBig.lightingType = this.lightingType;
 	}
@@ -10334,16 +9862,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsGraphicsContent.transform.Find("VSyncButton").transform.Find("Text2").GetComponent<Text>();
 		int vSyncCount = QualitySettings.vSyncCount;
-		if (vSyncCount != 1)
+		if (vSyncCount != 0)
 		{
-			if (vSyncCount == 0)
+			if (vSyncCount == 1)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -10369,11 +9898,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.softwareCursor)
 		{
 			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			return;
 		}
-		else
-		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
-		}
+		component.text = this.gc.nameDB.GetName("On", "Interface");
 	}
 
 	public void PressedIncreaseSoftwareCursor()
@@ -10381,21 +9908,19 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.usingUWP)
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.sessionDataBig.softwareCursor)
+		{
+			this.gc.sessionDataBig.softwareCursor = false;
 		}
 		else
 		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-			if (this.gc.sessionDataBig.softwareCursor)
-			{
-				this.gc.sessionDataBig.softwareCursor = false;
-			}
-			else
-			{
-				this.gc.sessionDataBig.softwareCursor = true;
-			}
-			this.SetSoftwareCursorText();
-			this.gc.mouseCursorSet.SetupCursors();
+			this.gc.sessionDataBig.softwareCursor = true;
 		}
+		this.SetSoftwareCursorText();
+		this.gc.mouseCursorSet.SetupCursors();
 	}
 
 	public void SetMonitorNumText()
@@ -10405,7 +9930,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			text = this.firstGraphicsSelect.transform.Find("MonitorNumButton").transform.Find("Text2").GetComponent<Text>();
 		}
-		text.text = string.Empty + (this.gc.sessionDataBig.monitorNum + 1);
+		text.text = string.Concat(this.gc.sessionDataBig.monitorNum + 1);
 	}
 
 	public void PressedIncreaseMonitorNum()
@@ -10467,19 +9992,20 @@ public class MenuGUI : MonoBehaviour
 			if (this.chunkPackModeMult)
 			{
 				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
-			else
-			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
-			}
-		}
-		else if (this.chunkPackMode)
-		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			return;
 		}
 		else
 		{
+			if (this.chunkPackMode)
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
+			}
 			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			return;
 		}
 	}
 
@@ -10514,11 +10040,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.trackpadMode)
 		{
 			component.text = this.gc.nameDB.GetName("On", "Interface");
+			return;
 		}
-		else
-		{
-			component.text = this.gc.nameDB.GetName("Off", "Interface");
-		}
+		component.text = this.gc.nameDB.GetName("Off", "Interface");
 	}
 
 	public void PressedIncreaseTrackpadMode()
@@ -10541,16 +10065,19 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.1f)
+		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.1f)
 		{
 			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.025f)
+		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.025f)
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0f)
+		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0f)
 		{
 			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
 		}
@@ -10606,16 +10133,19 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.1f)
+		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.1f)
 		{
 			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.025f)
+		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.025f)
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0f)
+		if (this.gc.sessionDataBig.cameraSpeedG1 == 0f)
 		{
 			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
 		}
@@ -10671,16 +10201,19 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.1f)
+		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.1f)
 		{
 			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.025f)
+		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.025f)
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0f)
+		if (this.gc.sessionDataBig.cameraSpeedG2 == 0f)
 		{
 			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
 		}
@@ -10736,16 +10269,19 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.1f)
+		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.1f)
 		{
 			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.025f)
+		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.025f)
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0f)
+		if (this.gc.sessionDataBig.cameraSpeedG3 == 0f)
 		{
 			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
 		}
@@ -10801,16 +10337,19 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.1f)
+		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.1f)
 		{
 			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.025f)
+		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.025f)
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0f)
+		if (this.gc.sessionDataBig.cameraSpeedG4 == 0f)
 		{
 			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
 		}
@@ -10866,12 +10405,14 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.vibrationG1 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG1 == 50)
+		if (this.gc.sessionDataBig.vibrationG1 == 50)
 		{
 			component.text = this.gc.nameDB.GetName("Low", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG1 == 0)
+		if (this.gc.sessionDataBig.vibrationG1 == 0)
 		{
 			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
@@ -10911,12 +10452,14 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.vibrationG2 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG2 == 50)
+		if (this.gc.sessionDataBig.vibrationG2 == 50)
 		{
 			component.text = this.gc.nameDB.GetName("Low", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG2 == 0)
+		if (this.gc.sessionDataBig.vibrationG2 == 0)
 		{
 			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
@@ -10956,12 +10499,14 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.vibrationG3 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG3 == 50)
+		if (this.gc.sessionDataBig.vibrationG3 == 50)
 		{
 			component.text = this.gc.nameDB.GetName("Low", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG3 == 0)
+		if (this.gc.sessionDataBig.vibrationG3 == 0)
 		{
 			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
@@ -11001,12 +10546,14 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.sessionDataBig.vibrationG4 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG4 == 50)
+		if (this.gc.sessionDataBig.vibrationG4 == 50)
 		{
 			component.text = this.gc.nameDB.GetName("Low", "Interface");
+			return;
 		}
-		else if (this.gc.sessionDataBig.vibrationG4 == 0)
+		if (this.gc.sessionDataBig.vibrationG4 == 0)
 		{
 			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
@@ -11044,47 +10591,44 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.controlSetupContent.transform.Find("ButtonImagesG1Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG1;
-		if (buttonImagesG != null)
+		if (!(buttonImagesG == "Recommended"))
 		{
-			if (!(buttonImagesG == "Recommended"))
+			if (!(buttonImagesG == "Xbox"))
 			{
-				if (!(buttonImagesG == "Xbox"))
+				if (!(buttonImagesG == "Xbox360"))
 				{
-					if (!(buttonImagesG == "Xbox360"))
+					if (!(buttonImagesG == "XboxOne"))
 					{
-						if (!(buttonImagesG == "XboxOne"))
+						if (!(buttonImagesG == "PlayStation"))
 						{
-							if (!(buttonImagesG == "PlayStation"))
+							if (buttonImagesG == "NintendoSwitch")
 							{
-								if (buttonImagesG == "NintendoSwitch")
-								{
-									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
-								}
-							}
-							else
-							{
-								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+								component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
 							}
 						}
 						else
 						{
-							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+							component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
 						}
 					}
 					else
 					{
-						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
+						component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
 					}
 				}
 				else
 				{
-					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+					component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 				}
 			}
 			else
 			{
-				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+				component.text = this.gc.nameDB.GetName("Xbox", "Interface");
 			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 		}
 		this.buttonImagesG1Setting = this.gc.sessionDataBig.buttonImagesG1;
 	}
@@ -11153,47 +10697,44 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.controlSetupContent.transform.Find("ButtonImagesG2Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG2;
-		if (buttonImagesG != null)
+		if (!(buttonImagesG == "Recommended"))
 		{
-			if (!(buttonImagesG == "Recommended"))
+			if (!(buttonImagesG == "Xbox"))
 			{
-				if (!(buttonImagesG == "Xbox"))
+				if (!(buttonImagesG == "Xbox360"))
 				{
-					if (!(buttonImagesG == "Xbox360"))
+					if (!(buttonImagesG == "XboxOne"))
 					{
-						if (!(buttonImagesG == "XboxOne"))
+						if (!(buttonImagesG == "PlayStation"))
 						{
-							if (!(buttonImagesG == "PlayStation"))
+							if (buttonImagesG == "NintendoSwitch")
 							{
-								if (buttonImagesG == "NintendoSwitch")
-								{
-									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
-								}
-							}
-							else
-							{
-								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+								component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
 							}
 						}
 						else
 						{
-							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+							component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
 						}
 					}
 					else
 					{
-						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
+						component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
 					}
 				}
 				else
 				{
-					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+					component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 				}
 			}
 			else
 			{
-				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+				component.text = this.gc.nameDB.GetName("Xbox", "Interface");
 			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 		}
 		this.buttonImagesG2Setting = this.gc.sessionDataBig.buttonImagesG2;
 	}
@@ -11262,47 +10803,44 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.controlSetupContent.transform.Find("ButtonImagesG3Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG3;
-		if (buttonImagesG != null)
+		if (!(buttonImagesG == "Recommended"))
 		{
-			if (!(buttonImagesG == "Recommended"))
+			if (!(buttonImagesG == "Xbox"))
 			{
-				if (!(buttonImagesG == "Xbox"))
+				if (!(buttonImagesG == "Xbox360"))
 				{
-					if (!(buttonImagesG == "Xbox360"))
+					if (!(buttonImagesG == "XboxOne"))
 					{
-						if (!(buttonImagesG == "XboxOne"))
+						if (!(buttonImagesG == "PlayStation"))
 						{
-							if (!(buttonImagesG == "PlayStation"))
+							if (buttonImagesG == "NintendoSwitch")
 							{
-								if (buttonImagesG == "NintendoSwitch")
-								{
-									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
-								}
-							}
-							else
-							{
-								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+								component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
 							}
 						}
 						else
 						{
-							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+							component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
 						}
 					}
 					else
 					{
-						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
+						component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
 					}
 				}
 				else
 				{
-					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+					component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 				}
 			}
 			else
 			{
-				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+				component.text = this.gc.nameDB.GetName("Xbox", "Interface");
 			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 		}
 		this.buttonImagesG3Setting = this.gc.sessionDataBig.buttonImagesG3;
 	}
@@ -11371,47 +10909,44 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.controlSetupContent.transform.Find("ButtonImagesG4Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG4;
-		if (buttonImagesG != null)
+		if (!(buttonImagesG == "Recommended"))
 		{
-			if (!(buttonImagesG == "Recommended"))
+			if (!(buttonImagesG == "Xbox"))
 			{
-				if (!(buttonImagesG == "Xbox"))
+				if (!(buttonImagesG == "Xbox360"))
 				{
-					if (!(buttonImagesG == "Xbox360"))
+					if (!(buttonImagesG == "XboxOne"))
 					{
-						if (!(buttonImagesG == "XboxOne"))
+						if (!(buttonImagesG == "PlayStation"))
 						{
-							if (!(buttonImagesG == "PlayStation"))
+							if (buttonImagesG == "NintendoSwitch")
 							{
-								if (buttonImagesG == "NintendoSwitch")
-								{
-									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
-								}
-							}
-							else
-							{
-								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+								component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
 							}
 						}
 						else
 						{
-							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+							component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
 						}
 					}
 					else
 					{
-						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
+						component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
 					}
 				}
 				else
 				{
-					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+					component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 				}
 			}
 			else
 			{
-				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+				component.text = this.gc.nameDB.GetName("Xbox", "Interface");
 			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 		}
 		this.buttonImagesG4Setting = this.gc.sessionDataBig.buttonImagesG4;
 	}
@@ -11483,13 +11018,11 @@ public class MenuGUI : MonoBehaviour
 		if (this.titleScreen)
 		{
 			this.gc.loadLevel.QuitToMainMenu("ChangedLanguage");
+			return;
 		}
-		else
-		{
-			this.notificationType = "TakesEffectNextLevel";
-			this.OpenNotification();
-			this.gc.saveLoad.SaveSettings();
-		}
+		this.notificationType = "TakesEffectNextLevel";
+		this.OpenNotification();
+		this.gc.saveLoad.SaveSettings();
 	}
 
 	public void PressedIncreaseFanTranslationsOn()
@@ -11538,18 +11071,18 @@ public class MenuGUI : MonoBehaviour
 	public IEnumerator SetFanTranslationsOnText2()
 	{
 		yield return null;
-		Text myText = this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").transform.Find("Text2").GetComponent<Text>();
+		Text component = this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").transform.Find("Text2").GetComponent<Text>();
 		bool fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn;
-		if (!fanTranslationsOn)
+		if (fanTranslationsOn)
 		{
-			if (!fanTranslationsOn)
+			if (fanTranslationsOn)
 			{
-				myText.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
 			}
 		}
 		else
 		{
-			myText.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 		this.SetupMenuText();
 		base.BroadcastMessage("ChangeLanguage");
@@ -11584,16 +11117,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsTwitchContent.transform.Find("TwitchOnButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchOn = this.gc.sessionDataBig.twitchOn;
-		if (!twitchOn)
+		if (twitchOn)
 		{
-			if (!twitchOn)
+			if (twitchOn)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -11624,8 +11158,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetTwitchVoteDurationText()
 	{
-		Text component = this.settingsTwitchContent.transform.Find("TwitchVoteDurationButton").transform.Find("Text2").GetComponent<Text>();
-		component.text = string.Empty + this.gc.sessionDataBig.twitchVoteDuration;
+		this.settingsTwitchContent.transform.Find("TwitchVoteDurationButton").transform.Find("Text2").GetComponent<Text>().text = string.Concat(this.gc.sessionDataBig.twitchVoteDuration);
 	}
 
 	public void PressedIncreaseTwitchTraits()
@@ -11646,16 +11179,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsTwitchContent.transform.Find("TwitchTraitsButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchTraits = this.gc.sessionDataBig.twitchTraits;
-		if (!twitchTraits)
+		if (twitchTraits)
 		{
-			if (!twitchTraits)
+			if (twitchTraits)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -11677,16 +11211,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsTwitchContent.transform.Find("TwitchLevelFeelingsButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings;
-		if (!twitchLevelFeelings)
+		if (twitchLevelFeelings)
 		{
-			if (!twitchLevelFeelings)
+			if (twitchLevelFeelings)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -11708,16 +11243,17 @@ public class MenuGUI : MonoBehaviour
 	{
 		Text component = this.settingsTwitchContent.transform.Find("TwitchRewardsButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchRewards = this.gc.sessionDataBig.twitchRewards;
-		if (!twitchRewards)
+		if (twitchRewards)
 		{
-			if (!twitchRewards)
+			if (twitchRewards)
 			{
-				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				return;
 			}
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("On", "Interface");
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
 		}
 	}
 
@@ -11729,6 +11265,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.mainGUI.characterCreationScript.detailsTitleAttributes.text = this.gc.nameDB.GetName(type, "Interface");
 				this.gc.mainGUI.characterCreationScript.detailsTextAttributes.text = this.gc.nameDB.GetName(type + "_D", "Interface");
+				return;
 			}
 		}
 		else if (this.instructionText)
@@ -11743,7 +11280,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			if (this.instructionText.text.Contains("E_"))
 			{
-				this.instructionText.text = string.Empty;
+				this.instructionText.text = "";
 			}
 		}
 	}
@@ -11752,7 +11289,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (this.instructionText != null)
 		{
-			this.instructionText.text = string.Empty;
+			this.instructionText.text = "";
 			if (this.instructionText && this.curSelected)
 			{
 				if (this.gc.playerAgent.controllerType != "Keyboard")
@@ -11768,7 +11305,7 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (this.instructionText.text.Contains("E_"))
 				{
-					this.instructionText.text = string.Empty;
+					this.instructionText.text = "";
 				}
 			}
 		}
@@ -11781,34 +11318,32 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.notificationType = "CantChangeControlsSpecific";
 			this.OpenNotification();
+			return;
 		}
-		else
+		string text = "";
+		if (this.playerNum == 2)
 		{
-			string text = string.Empty;
-			if (this.playerNum == 2)
-			{
-				text = "2";
-			}
-			this.changingKey = true;
-			this.screenBlocker.SetActive(true);
-			if (this.playerNum == 1 && this.player1Controller == "Keyboard")
-			{
-				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeKey", "Interface");
-			}
-			else if (this.playerNum == 2 && this.player1Controller == "Keyboard")
-			{
-				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
-			}
-			else if (this.playerNum == 1)
-			{
-				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
-			}
-			else if (this.playerNum == 2)
-			{
-				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton2", "Interface");
-			}
-			cInput.ChangeKey(keyName + text);
+			text = "2";
 		}
+		this.changingKey = true;
+		this.screenBlocker.SetActive(true);
+		if (this.playerNum == 1 && this.player1Controller == "Keyboard")
+		{
+			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeKey", "Interface");
+		}
+		else if (this.playerNum == 2 && this.player1Controller == "Keyboard")
+		{
+			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+		}
+		else if (this.playerNum == 1)
+		{
+			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+		}
+		else if (this.playerNum == 2)
+		{
+			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton2", "Interface");
+		}
+		cInput.ChangeKey(keyName + text);
 	}
 
 	private void OnEnable()
@@ -11823,146 +11358,373 @@ public class MenuGUI : MonoBehaviour
 
 	public string FixText(string myText)
 	{
-		switch (myText)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myText);
+		if (num <= 1966458442U)
 		{
-		case "Mouse0":
-			myText = "Left Mouse";
-			break;
-		case "Mouse1":
-			myText = "Right Mouse";
-			break;
-		case "Alpha1":
-			myText = "1";
-			break;
-		case "Alpha2":
-			myText = "2";
-			break;
-		case "Alpha3":
-			myText = "3";
-			break;
-		case "Alpha4":
-			myText = "4";
-			break;
-		case "Alpha5":
-			myText = "5";
-			break;
-		case "Alpha6":
-			myText = "6";
-			break;
-		case "Alpha7":
-			myText = "7";
-			break;
-		case "Alpha8":
-			myText = "8";
-			break;
-		case "Alpha9":
-			myText = "9";
-			break;
-		case "Alpha0":
-			myText = "0";
-			break;
-		case "Left Shoulder":
-			myText = "LB";
-			break;
-		case "Right Shoulder":
-			myText = "RB";
-			break;
-		case "Joy1 Axis 10+":
-			myText = "RT";
-			break;
-		case "Joy1 Axis 9+":
-			myText = "LT";
-			break;
-		case "Joystick1Button1":
-			myText = "B";
-			break;
-		case "Joystick1Button0":
-			myText = "A";
-			break;
-		case "Joystick1Button2":
-			myText = "X";
-			break;
-		case "Joystick1Button3":
-			myText = "Y";
-			break;
-		case "Joystick1Button6":
-			myText = "Back";
-			break;
-		case "Joystick1Button7":
+			if (num <= 873720002U)
+			{
+				if (num <= 233757719U)
+				{
+					if (num <= 30068993U)
+					{
+						if (num != 13291374U)
+						{
+							if (num == 30068993U)
+							{
+								if (myText == "Joystick1Button9")
+								{
+									myText = "Right Stick";
+								}
+							}
+						}
+						else if (myText == "Joystick1Button8")
+						{
+							myText = "Left Stick";
+						}
+					}
+					else if (num != 89819852U)
+					{
+						if (num != 200202481U)
+						{
+							if (num == 233757719U)
+							{
+								if (myText == "Joy2 Axis 6-")
+								{
+									myText = "D-Pad Left";
+								}
+							}
+						}
+						else if (myText == "Joy2 Axis 6+")
+						{
+							myText = "D-Pad Right";
+						}
+					}
+					else if (myText == "Joy2 Axis 10+")
+					{
+						myText = "RT";
+					}
+				}
+				else if (num <= 809700120U)
+				{
+					if (num != 721726075U)
+					{
+						if (num != 737233384U)
+						{
+							if (num == 809700120U)
+							{
+								if (myText == "Left Shoulder")
+								{
+									myText = "LB";
+								}
+							}
+						}
+						else if (myText == "Joy2 Axis 7+")
+						{
+							myText = "D-Pad Up";
+						}
+					}
+					else if (myText == "Right Shoulder")
+					{
+						myText = "RB";
+					}
+				}
+				else if (num != 837899098U)
+				{
+					if (num != 865830204U)
+					{
+						if (num == 873720002U)
+						{
+							if (myText == "Joy2 Axis 9+")
+							{
+								myText = "LT";
+							}
+						}
+					}
+					else if (myText == "Mouse0")
+					{
+						myText = "Left Mouse";
+					}
+				}
+				else if (myText == "Joy2 Axis 7-")
+				{
+					myText = "D-Pad Down";
+				}
+			}
+			else if (num <= 1798682252U)
+			{
+				if (num <= 1748349395U)
+				{
+					if (num != 882607823U)
+					{
+						if (num != 1731571776U)
+						{
+							if (num == 1748349395U)
+							{
+								if (myText == "Joystick2Button6")
+								{
+									myText = "Back";
+								}
+							}
+						}
+						else if (myText == "Joystick2Button7")
+						{
+							myText = "Start";
+						}
+					}
+					else if (myText == "Mouse1")
+					{
+						myText = "Right Mouse";
+					}
+				}
+				else if (num != 1765127014U)
+				{
+					if (num != 1781904633U)
+					{
+						if (num == 1798682252U)
+						{
+							if (myText == "Joystick2Button3")
+							{
+								myText = "Y";
+							}
+						}
+					}
+					else if (myText == "Joystick2Button4")
+					{
+						myText = "LB";
+					}
+				}
+				else if (myText == "Joystick2Button5")
+				{
+					myText = "RB";
+				}
+			}
+			else if (num <= 1849015109U)
+			{
+				if (num != 1815459871U)
+				{
+					if (num != 1832237490U)
+					{
+						if (num == 1849015109U)
+						{
+							if (myText == "Joystick2Button0")
+							{
+								myText = "A";
+							}
+						}
+					}
+					else if (myText == "Joystick2Button1")
+					{
+						myText = "B";
+					}
+				}
+				else if (myText == "Joystick2Button2")
+				{
+					myText = "X";
+				}
+			}
+			else if (num != 1854466456U)
+			{
+				if (num != 1955132170U)
+				{
+					if (num == 1966458442U)
+					{
+						if (myText == "Joystick2Button9")
+						{
+							myText = "Right Stick";
+						}
+					}
+				}
+				else if (myText == "Joy1 Axis 6-")
+				{
+					myText = "D-Pad Left";
+				}
+			}
+			else if (myText == "Joy1 Axis 6+")
+			{
+				myText = "D-Pad Right";
+			}
+		}
+		else if (num <= 2802596148U)
+		{
+			if (num <= 2634819958U)
+			{
+				if (num <= 2391203169U)
+				{
+					if (num != 1983236061U)
+					{
+						if (num == 2391203169U)
+						{
+							if (myText == "Joy1 Axis 7+")
+							{
+								myText = "D-Pad Up";
+							}
+						}
+					}
+					else if (myText == "Joystick2Button8")
+					{
+						myText = "Left Stick";
+					}
+				}
+				else if (num != 2393468835U)
+				{
+					if (num != 2424758407U)
+					{
+						if (num == 2634819958U)
+						{
+							if (myText == "Alpha9")
+							{
+								myText = "9";
+							}
+						}
+					}
+					else if (myText == "Joy1 Axis 7-")
+					{
+						myText = "D-Pad Down";
+					}
+				}
+				else if (myText == "Joy1 Axis 9+")
+				{
+					myText = "LT";
+				}
+			}
+			else if (num <= 2752263291U)
+			{
+				if (num != 2651597577U)
+				{
+					if (num != 2735485672U)
+					{
+						if (num == 2752263291U)
+						{
+							if (myText == "Alpha2")
+							{
+								myText = "2";
+							}
+						}
+					}
+					else if (myText == "Alpha3")
+					{
+						myText = "3";
+					}
+				}
+				else if (myText == "Alpha8")
+				{
+					myText = "8";
+				}
+			}
+			else if (num != 2769040910U)
+			{
+				if (num != 2785818529U)
+				{
+					if (num == 2802596148U)
+					{
+						if (myText == "Alpha7")
+						{
+							myText = "7";
+						}
+					}
+				}
+				else if (myText == "Alpha0")
+				{
+					myText = "0";
+				}
+			}
+			else if (myText == "Alpha1")
+			{
+				myText = "1";
+			}
+		}
+		else if (num <= 4157260099U)
+		{
+			if (num <= 2852929005U)
+			{
+				if (num != 2819373767U)
+				{
+					if (num != 2836151386U)
+					{
+						if (num == 2852929005U)
+						{
+							if (myText == "Alpha4")
+							{
+								myText = "4";
+							}
+						}
+					}
+					else if (myText == "Alpha5")
+					{
+						myText = "5";
+					}
+				}
+				else if (myText == "Alpha6")
+				{
+					myText = "6";
+				}
+			}
+			else if (num != 3720540199U)
+			{
+				if (num != 4140482480U)
+				{
+					if (num == 4157260099U)
+					{
+						if (myText == "Joystick1Button3")
+						{
+							myText = "Y";
+						}
+					}
+				}
+				else if (myText == "Joystick1Button2")
+				{
+					myText = "X";
+				}
+			}
+			else if (myText == "Joy1 Axis 10+")
+			{
+				myText = "RT";
+			}
+		}
+		else if (num <= 4207592956U)
+		{
+			if (num != 4174037718U)
+			{
+				if (num != 4190815337U)
+				{
+					if (num == 4207592956U)
+					{
+						if (myText == "Joystick1Button6")
+						{
+							myText = "Back";
+						}
+					}
+				}
+				else if (myText == "Joystick1Button1")
+				{
+					myText = "B";
+				}
+			}
+			else if (myText == "Joystick1Button0")
+			{
+				myText = "A";
+			}
+		}
+		else if (num != 4224370575U)
+		{
+			if (num != 4241148194U)
+			{
+				if (num == 4257925813U)
+				{
+					if (myText == "Joystick1Button5")
+					{
+						myText = "RB";
+					}
+				}
+			}
+			else if (myText == "Joystick1Button4")
+			{
+				myText = "LB";
+			}
+		}
+		else if (myText == "Joystick1Button7")
+		{
 			myText = "Start";
-			break;
-		case "Joystick1Button4":
-			myText = "LB";
-			break;
-		case "Joystick1Button5":
-			myText = "RB";
-			break;
-		case "Joystick1Button8":
-			myText = "Left Stick";
-			break;
-		case "Joystick1Button9":
-			myText = "Right Stick";
-			break;
-		case "Joy1 Axis 7+":
-			myText = "D-Pad Up";
-			break;
-		case "Joy1 Axis 7-":
-			myText = "D-Pad Down";
-			break;
-		case "Joy1 Axis 6-":
-			myText = "D-Pad Left";
-			break;
-		case "Joy1 Axis 6+":
-			myText = "D-Pad Right";
-			break;
-		case "Joy2 Axis 10+":
-			myText = "RT";
-			break;
-		case "Joy2 Axis 9+":
-			myText = "LT";
-			break;
-		case "Joystick2Button1":
-			myText = "B";
-			break;
-		case "Joystick2Button0":
-			myText = "A";
-			break;
-		case "Joystick2Button2":
-			myText = "X";
-			break;
-		case "Joystick2Button3":
-			myText = "Y";
-			break;
-		case "Joystick2Button6":
-			myText = "Back";
-			break;
-		case "Joystick2Button7":
-			myText = "Start";
-			break;
-		case "Joystick2Button4":
-			myText = "LB";
-			break;
-		case "Joystick2Button5":
-			myText = "RB";
-			break;
-		case "Joystick2Button8":
-			myText = "Left Stick";
-			break;
-		case "Joystick2Button9":
-			myText = "Right Stick";
-			break;
-		case "Joy2 Axis 7+":
-			myText = "D-Pad Up";
-			break;
-		case "Joy2 Axis 7-":
-			myText = "D-Pad Down";
-			break;
-		case "Joy2 Axis 6-":
-			myText = "D-Pad Left";
-			break;
-		case "Joy2 Axis 6+":
-			myText = "D-Pad Right";
-			break;
 		}
 		return myText;
 	}
@@ -11970,180 +11732,701 @@ public class MenuGUI : MonoBehaviour
 	public Sprite GetButtonSprite(string myText)
 	{
 		this.gc = GameController.gameController;
-		switch (myText)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myText);
+		if (num <= 1952455559U)
 		{
-		case "Joy1 Axis 10+":
-			return this.gc.playerControl.buttonRT;
-		case "Right Stick Y":
-			return this.gc.playerControl.buttonRT;
-		case "Right Trigger +":
-			return this.gc.playerControl.buttonRT;
-		case "Joy1 Axis 9+":
-			return this.gc.playerControl.buttonLT;
-		case "Right Stick X":
-			return this.gc.playerControl.buttonLT;
-		case "Left Trigger +":
-			return this.gc.playerControl.buttonLT;
-		case "Left Trigger":
-			return this.gc.playerControl.buttonLT;
-		case "L2 button":
-			return this.gc.playerControl.buttonLT;
-		case "ZL":
-			return this.gc.playerControl.buttonLT;
-		case "ZL button":
-			return this.gc.playerControl.buttonLT;
-		case "Right Trigger":
-			return this.gc.playerControl.buttonRT;
-		case "R2 button":
-			return this.gc.playerControl.buttonRT;
-		case "ZR":
-			return this.gc.playerControl.buttonRT;
-		case "ZR button":
-			return this.gc.playerControl.buttonRT;
-		case "Joystick1Button1":
-			return this.gc.playerControl.buttonB;
-		case "B":
-			return this.gc.playerControl.buttonB;
-		case "circle button":
-			return this.gc.playerControl.buttonB;
-		case "Joystick1Button0":
-			return this.gc.playerControl.buttonA;
-		case "A":
-			return this.gc.playerControl.buttonA;
-		case "cross button":
-			return this.gc.playerControl.buttonA;
-		case "Joystick1Button2":
-			return this.gc.playerControl.buttonX;
-		case "X":
-			return this.gc.playerControl.buttonX;
-		case "square button":
-			return this.gc.playerControl.buttonX;
-		case "Joystick1Button3":
-			return this.gc.playerControl.buttonY;
-		case "Y":
-			return this.gc.playerControl.buttonY;
-		case "triangle button":
-			return this.gc.playerControl.buttonY;
-		case "Joystick1Button6":
-			return this.gc.playerControl.buttonBack;
-		case "Back":
-			return this.gc.playerControl.buttonBack;
-		case "Back button":
-			return this.gc.playerControl.buttonBack;
-		case "back":
-			return this.gc.playerControl.buttonBack;
-		case "back button":
-			return this.gc.playerControl.buttonBack;
-		case "View":
-			return this.gc.playerControl.buttonBack;
-		case "View button":
-			return this.gc.playerControl.buttonBack;
-		case "view":
-			return this.gc.playerControl.buttonBack;
-		case "view button":
-			return this.gc.playerControl.buttonBack;
-		case "minus":
-			return this.gc.playerControl.buttonBack;
-		case "Minus":
-			return this.gc.playerControl.buttonBack;
-		case "minus button":
-			return this.gc.playerControl.buttonBack;
-		case "Minus button":
-			return this.gc.playerControl.buttonBack;
-		case "touch pad button":
-			return this.gc.playerControl.buttonBack;
-		case "Joystick1Button7":
-			return this.gc.playerControl.buttonStart;
-		case "options button":
-			return this.gc.playerControl.buttonStart;
-		case "plus":
-			return this.gc.playerControl.buttonStart;
-		case "Plus":
-			return this.gc.playerControl.buttonStart;
-		case "plus button":
-			return this.gc.playerControl.buttonStart;
-		case "Plus button":
-			return this.gc.playerControl.buttonStart;
-		case "Start":
-			return this.gc.playerControl.buttonStart;
-		case "Start button":
-			return this.gc.playerControl.buttonStart;
-		case "start":
-			return this.gc.playerControl.buttonStart;
-		case "start button":
-			return this.gc.playerControl.buttonStart;
-		case "Menu":
-			return this.gc.playerControl.buttonStart;
-		case "Menu button":
-			return this.gc.playerControl.buttonStart;
-		case "menu":
-			return this.gc.playerControl.buttonStart;
-		case "menu button":
-			return this.gc.playerControl.buttonStart;
-		case "Joystick1Button4":
-			return this.gc.playerControl.buttonLB;
-		case "Left Shoulder":
-			return this.gc.playerControl.buttonLB;
-		case "L1 button":
-			return this.gc.playerControl.buttonLB;
-		case "L":
-			return this.gc.playerControl.buttonLB;
-		case "L button":
-			return this.gc.playerControl.buttonLB;
-		case "Joystick1Button5":
+			if (num <= 975611470U)
+			{
+				if (num <= 212546706U)
+				{
+					if (num <= 92962743U)
+					{
+						if (num <= 13291374U)
+						{
+							if (num != 12978010U)
+							{
+								if (num == 13291374U)
+								{
+									if (myText == "Joystick1Button8")
+									{
+										return this.gc.playerControl.buttonAnalogL;
+									}
+								}
+							}
+							else if (myText == "Menu")
+							{
+								return this.gc.playerControl.buttonStart;
+							}
+						}
+						else if (num != 30068993U)
+						{
+							if (num != 89819852U)
+							{
+								if (num == 92962743U)
+								{
+									if (myText == "touch pad button")
+									{
+										return this.gc.playerControl.buttonBack;
+									}
+								}
+							}
+							else if (myText == "Joy2 Axis 10+")
+							{
+								return this.gc.playerControl.buttonRT;
+							}
+						}
+						else if (myText == "Joystick1Button9")
+						{
+							return this.gc.playerControl.buttonAnalogR;
+						}
+					}
+					else if (num <= 182978943U)
+					{
+						if (num != 157827993U)
+						{
+							if (num == 182978943U)
+							{
+								if (myText == "Start")
+								{
+									return this.gc.playerControl.buttonStart;
+								}
+							}
+						}
+						else if (myText == "start button")
+						{
+							return this.gc.playerControl.buttonStart;
+						}
+					}
+					else if (num != 187429308U)
+					{
+						if (num != 200202481U)
+						{
+							if (num == 212546706U)
+							{
+								if (myText == "L1 button")
+								{
+									return this.gc.playerControl.buttonLB;
+								}
+							}
+						}
+						else if (myText == "Joy2 Axis 6+")
+						{
+							return this.gc.playerControl.buttonDPad;
+						}
+					}
+					else if (myText == "view button")
+					{
+						return this.gc.playerControl.buttonBack;
+					}
+				}
+				else if (num <= 721726075U)
+				{
+					if (num <= 541598376U)
+					{
+						if (num != 233757719U)
+						{
+							if (num == 541598376U)
+							{
+								if (myText == "Right Trigger +")
+								{
+									return this.gc.playerControl.buttonRT;
+								}
+							}
+						}
+						else if (myText == "Joy2 Axis 6-")
+						{
+							return this.gc.playerControl.buttonDPad;
+						}
+					}
+					else if (num != 555218067U)
+					{
+						if (num != 606090953U)
+						{
+							if (num == 721726075U)
+							{
+								if (myText == "Right Shoulder")
+								{
+									return this.gc.playerControl.buttonRB;
+								}
+							}
+						}
+						else if (myText == "Minus button")
+						{
+							return this.gc.playerControl.buttonBack;
+						}
+					}
+					else if (myText == "ZL")
+					{
+						return this.gc.playerControl.buttonLT;
+					}
+				}
+				else if (num <= 809700120U)
+				{
+					if (num != 730684821U)
+					{
+						if (num != 737233384U)
+						{
+							if (num == 809700120U)
+							{
+								if (myText == "Left Shoulder")
+								{
+									return this.gc.playerControl.buttonLB;
+								}
+							}
+						}
+						else if (myText == "Joy2 Axis 7+")
+						{
+							return this.gc.playerControl.buttonDPad;
+						}
+					}
+					else if (myText == "Plus")
+					{
+						return this.gc.playerControl.buttonStart;
+					}
+				}
+				else if (num != 837899098U)
+				{
+					if (num != 873720002U)
+					{
+						if (num == 975611470U)
+						{
+							if (myText == "menu button")
+							{
+								return this.gc.playerControl.buttonStart;
+							}
+						}
+					}
+					else if (myText == "Joy2 Axis 9+")
+					{
+						return this.gc.playerControl.buttonLT;
+					}
+				}
+				else if (myText == "Joy2 Axis 7-")
+				{
+					return this.gc.playerControl.buttonDPad;
+				}
+			}
+			else if (num <= 1707603225U)
+			{
+				if (num <= 1395240954U)
+				{
+					if (num <= 1058546637U)
+					{
+						if (num != 1040376710U)
+						{
+							if (num == 1058546637U)
+							{
+								if (myText == "ZR")
+								{
+									return this.gc.playerControl.buttonRT;
+								}
+							}
+						}
+						else if (myText == "Back button")
+						{
+							return this.gc.playerControl.buttonBack;
+						}
+					}
+					else if (num != 1187421356U)
+					{
+						if (num != 1318709614U)
+						{
+							if (num == 1395240954U)
+							{
+								if (myText == "square button")
+								{
+									return this.gc.playerControl.buttonX;
+								}
+							}
+						}
+						else if (myText == "Menu button")
+						{
+							return this.gc.playerControl.buttonStart;
+						}
+					}
+					else if (myText == "Left Trigger")
+					{
+						return this.gc.playerControl.buttonLT;
+					}
+				}
+				else if (num <= 1649127391U)
+				{
+					if (num != 1538531746U)
+					{
+						if (num != 1582017048U)
+						{
+							if (num == 1649127391U)
+							{
+								if (myText == "plus button")
+								{
+									return this.gc.playerControl.buttonStart;
+								}
+							}
+						}
+						else if (myText == "View")
+						{
+							return this.gc.playerControl.buttonBack;
+						}
+					}
+					else if (myText == "back")
+					{
+						return this.gc.playerControl.buttonBack;
+					}
+				}
+				else if (num != 1690825606U)
+				{
+					if (num != 1697318111U)
+					{
+						if (num == 1707603225U)
+						{
+							if (myText == "Right Stick X")
+							{
+								return this.gc.playerControl.buttonLT;
+							}
+						}
+					}
+					else if (myText == "start")
+					{
+						return this.gc.playerControl.buttonStart;
+					}
+				}
+				else if (myText == "Right Stick Y")
+				{
+					return this.gc.playerControl.buttonRT;
+				}
+			}
+			else if (num <= 1798682252U)
+			{
+				if (num <= 1748349395U)
+				{
+					if (num != 1731571776U)
+					{
+						if (num == 1748349395U)
+						{
+							if (myText == "Joystick2Button6")
+							{
+								return this.gc.playerControl.buttonBack;
+							}
+						}
+					}
+					else if (myText == "Joystick2Button7")
+					{
+						return this.gc.playerControl.buttonStart;
+					}
+				}
+				else if (num != 1765127014U)
+				{
+					if (num != 1781904633U)
+					{
+						if (num == 1798682252U)
+						{
+							if (myText == "Joystick2Button3")
+							{
+								return this.gc.playerControl.buttonY;
+							}
+						}
+					}
+					else if (myText == "Joystick2Button4")
+					{
+						return this.gc.playerControl.buttonLB;
+					}
+				}
+				else if (myText == "Joystick2Button5")
+				{
+					return this.gc.playerControl.buttonRB;
+				}
+			}
+			else if (num <= 1849015109U)
+			{
+				if (num != 1815459871U)
+				{
+					if (num != 1832237490U)
+					{
+						if (num == 1849015109U)
+						{
+							if (myText == "Joystick2Button0")
+							{
+								return this.gc.playerControl.buttonA;
+							}
+						}
+					}
+					else if (myText == "Joystick2Button1")
+					{
+						return this.gc.playerControl.buttonB;
+					}
+				}
+				else if (myText == "Joystick2Button2")
+				{
+					return this.gc.playerControl.buttonX;
+				}
+			}
+			else if (num != 1854466456U)
+			{
+				if (num != 1895938415U)
+				{
+					if (num == 1952455559U)
+					{
+						if (myText == "ZR button")
+						{
+							return this.gc.playerControl.buttonRT;
+						}
+					}
+				}
+				else if (myText == "triangle button")
+				{
+					return this.gc.playerControl.buttonY;
+				}
+			}
+			else if (myText == "Joy1 Axis 6+")
+			{
+				return this.gc.playerControl.buttonDPad;
+			}
+		}
+		else if (num <= 3358936469U)
+		{
+			if (num <= 2424758407U)
+			{
+				if (num <= 2129980089U)
+				{
+					if (num <= 1966458442U)
+					{
+						if (num != 1955132170U)
+						{
+							if (num == 1966458442U)
+							{
+								if (myText == "Joystick2Button9")
+								{
+									return this.gc.playerControl.buttonAnalogR;
+								}
+							}
+						}
+						else if (myText == "Joy1 Axis 6-")
+						{
+							return this.gc.playerControl.buttonDPad;
+						}
+					}
+					else if (num != 1983236061U)
+					{
+						if (num != 2066131493U)
+						{
+							if (num == 2129980089U)
+							{
+								if (myText == "Start button")
+								{
+									return this.gc.playerControl.buttonStart;
+								}
+							}
+						}
+						else if (myText == "L button")
+						{
+							return this.gc.playerControl.buttonLB;
+						}
+					}
+					else if (myText == "Joystick2Button8")
+					{
+						return this.gc.playerControl.buttonAnalogL;
+					}
+				}
+				else if (num <= 2265245141U)
+				{
+					if (num != 2222795484U)
+					{
+						if (num == 2265245141U)
+						{
+							if (myText == "cross button")
+							{
+								return this.gc.playerControl.buttonA;
+							}
+						}
+					}
+					else if (myText == "View button")
+					{
+						return this.gc.playerControl.buttonBack;
+					}
+				}
+				else if (num != 2391203169U)
+				{
+					if (num != 2393468835U)
+					{
+						if (num == 2424758407U)
+						{
+							if (myText == "Joy1 Axis 7-")
+							{
+								return this.gc.playerControl.buttonDPad;
+							}
+						}
+					}
+					else if (myText == "Joy1 Axis 9+")
+					{
+						return this.gc.playerControl.buttonLT;
+					}
+				}
+				else if (myText == "Joy1 Axis 7+")
+				{
+					return this.gc.playerControl.buttonDPad;
+				}
+			}
+			else if (num <= 2670716128U)
+			{
+				if (num <= 2581912890U)
+				{
+					if (num != 2463952051U)
+					{
+						if (num == 2581912890U)
+						{
+							if (myText == "menu")
+							{
+								return this.gc.playerControl.buttonStart;
+							}
+						}
+					}
+					else if (myText == "circle button")
+					{
+						return this.gc.playerControl.buttonB;
+					}
+				}
+				else if (num != 2586365021U)
+				{
+					if (num != 2663315615U)
+					{
+						if (num == 2670716128U)
+						{
+							if (myText == "R1 button")
+							{
+								return this.gc.playerControl.buttonRB;
+							}
+						}
+					}
+					else if (myText == "R button")
+					{
+						return this.gc.playerControl.buttonRB;
+					}
+				}
+				else if (myText == "Left Trigger +")
+				{
+					return this.gc.playerControl.buttonLT;
+				}
+			}
+			else if (num <= 3289118412U)
+			{
+				if (num != 2862628385U)
+				{
+					if (num != 3264564162U)
+					{
+						if (num == 3289118412U)
+						{
+							if (myText == "A")
+							{
+								return this.gc.playerControl.buttonA;
+							}
+						}
+					}
+					else if (myText == "Back")
+					{
+						return this.gc.playerControl.buttonBack;
+					}
+				}
+				else if (myText == "Right Trigger")
+				{
+					return this.gc.playerControl.buttonRT;
+				}
+			}
+			else if (num != 3299722869U)
+			{
+				if (num != 3339451269U)
+				{
+					if (num == 3358936469U)
+					{
+						if (myText == "L2 button")
+						{
+							return this.gc.playerControl.buttonLT;
+						}
+					}
+				}
+				else if (myText == "B")
+				{
+					return this.gc.playerControl.buttonB;
+				}
+			}
+			else if (myText == "plus")
+			{
+				return this.gc.playerControl.buttonStart;
+			}
+		}
+		else if (num <= 4157260099U)
+		{
+			if (num <= 3691781268U)
+			{
+				if (num <= 3388260431U)
+				{
+					if (num != 3373006507U)
+					{
+						if (num == 3388260431U)
+						{
+							if (myText == "Minus")
+							{
+								return this.gc.playerControl.buttonBack;
+							}
+						}
+					}
+					else if (myText == "L")
+					{
+						return this.gc.playerControl.buttonLB;
+					}
+				}
+				else if (num != 3607893173U)
+				{
+					if (num != 3685020920U)
+					{
+						if (num == 3691781268U)
+						{
+							if (myText == "Y")
+							{
+								return this.gc.playerControl.buttonY;
+							}
+						}
+					}
+					else if (myText == "view")
+					{
+						return this.gc.playerControl.buttonBack;
+					}
+				}
+				else if (myText == "R")
+				{
+					return this.gc.playerControl.buttonRB;
+				}
+			}
+			else if (num <= 3720540199U)
+			{
+				if (num != 3705287951U)
+				{
+					if (num != 3708558887U)
+					{
+						if (num == 3720540199U)
+						{
+							if (myText == "Joy1 Axis 10+")
+							{
+								return this.gc.playerControl.buttonRT;
+							}
+						}
+					}
+					else if (myText == "X")
+					{
+						return this.gc.playerControl.buttonX;
+					}
+				}
+				else if (myText == "options button")
+				{
+					return this.gc.playerControl.buttonStart;
+				}
+			}
+			else if (num != 4116737373U)
+			{
+				if (num != 4140482480U)
+				{
+					if (num == 4157260099U)
+					{
+						if (myText == "Joystick1Button3")
+						{
+							return this.gc.playerControl.buttonY;
+						}
+					}
+				}
+				else if (myText == "Joystick1Button2")
+				{
+					return this.gc.playerControl.buttonX;
+				}
+			}
+			else if (myText == "ZL button")
+			{
+				return this.gc.playerControl.buttonLT;
+			}
+		}
+		else if (num <= 4203760486U)
+		{
+			if (num <= 4174037718U)
+			{
+				if (num != 4160372143U)
+				{
+					if (num == 4174037718U)
+					{
+						if (myText == "Joystick1Button0")
+						{
+							return this.gc.playerControl.buttonA;
+						}
+					}
+				}
+				else if (myText == "minus")
+				{
+					return this.gc.playerControl.buttonBack;
+				}
+			}
+			else if (num != 4176984431U)
+			{
+				if (num != 4190815337U)
+				{
+					if (num == 4203760486U)
+					{
+						if (myText == "back button")
+						{
+							return this.gc.playerControl.buttonBack;
+						}
+					}
+				}
+				else if (myText == "Joystick1Button1")
+				{
+					return this.gc.playerControl.buttonB;
+				}
+			}
+			else if (myText == "R2 button")
+			{
+				return this.gc.playerControl.buttonRT;
+			}
+		}
+		else if (num <= 4241148194U)
+		{
+			if (num != 4207592956U)
+			{
+				if (num != 4224370575U)
+				{
+					if (num == 4241148194U)
+					{
+						if (myText == "Joystick1Button4")
+						{
+							return this.gc.playerControl.buttonLB;
+						}
+					}
+				}
+				else if (myText == "Joystick1Button7")
+				{
+					return this.gc.playerControl.buttonStart;
+				}
+			}
+			else if (myText == "Joystick1Button6")
+			{
+				return this.gc.playerControl.buttonBack;
+			}
+		}
+		else if (num != 4257925813U)
+		{
+			if (num != 4274641961U)
+			{
+				if (num == 4275368959U)
+				{
+					if (myText == "Plus button")
+					{
+						return this.gc.playerControl.buttonStart;
+					}
+				}
+			}
+			else if (myText == "minus button")
+			{
+				return this.gc.playerControl.buttonBack;
+			}
+		}
+		else if (myText == "Joystick1Button5")
+		{
 			return this.gc.playerControl.buttonRB;
-		case "Right Shoulder":
-			return this.gc.playerControl.buttonRB;
-		case "R1 button":
-			return this.gc.playerControl.buttonRB;
-		case "R":
-			return this.gc.playerControl.buttonRB;
-		case "R button":
-			return this.gc.playerControl.buttonRB;
-		case "Joystick1Button8":
-			return this.gc.playerControl.buttonAnalogL;
-		case "Joystick1Button9":
-			return this.gc.playerControl.buttonAnalogR;
-		case "Joy1 Axis 7+":
-			return this.gc.playerControl.buttonDPad;
-		case "Joy1 Axis 7-":
-			return this.gc.playerControl.buttonDPad;
-		case "Joy1 Axis 6-":
-			return this.gc.playerControl.buttonDPad;
-		case "Joy1 Axis 6+":
-			return this.gc.playerControl.buttonDPad;
-		case "Joy2 Axis 10+":
-			return this.gc.playerControl.buttonRT;
-		case "Joy2 Axis 9+":
-			return this.gc.playerControl.buttonLT;
-		case "Joystick2Button1":
-			return this.gc.playerControl.buttonB;
-		case "Joystick2Button0":
-			return this.gc.playerControl.buttonA;
-		case "Joystick2Button2":
-			return this.gc.playerControl.buttonX;
-		case "Joystick2Button3":
-			return this.gc.playerControl.buttonY;
-		case "Joystick2Button6":
-			return this.gc.playerControl.buttonBack;
-		case "Joystick2Button7":
-			return this.gc.playerControl.buttonStart;
-		case "Joystick2Button4":
-			return this.gc.playerControl.buttonLB;
-		case "Joystick2Button5":
-			return this.gc.playerControl.buttonRB;
-		case "Joystick2Button8":
-			return this.gc.playerControl.buttonAnalogL;
-		case "Joystick2Button9":
-			return this.gc.playerControl.buttonAnalogR;
-		case "Joy2 Axis 7+":
-			return this.gc.playerControl.buttonDPad;
-		case "Joy2 Axis 7-":
-			return this.gc.playerControl.buttonDPad;
-		case "Joy2 Axis 6-":
-			return this.gc.playerControl.buttonDPad;
-		case "Joy2 Axis 6+":
-			return this.gc.playerControl.buttonDPad;
 		}
 		return this.gc.playerControl.buttonClear;
 	}
@@ -12176,9 +12459,9 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (transform.gameObject.activeSelf)
 		{
-			ControllerMap controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Keyboard, 0, "Keyboard");
+			ControllerMap firstMapInCategory = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Keyboard, 0, "Keyboard");
 			List<string> list = new List<string>();
-			foreach (ActionElementMap actionElementMap in controllerMap.AllMaps)
+			foreach (ActionElementMap actionElementMap in firstMapInCategory.AllMaps)
 			{
 				list.Add(actionElementMap.elementIdentifierName);
 			}
@@ -12196,9 +12479,9 @@ public class MenuGUI : MonoBehaviour
 			transform.Find("KeyItem3").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[6]);
 			transform.Find("KeyItem4").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[7]);
 			transform.Find("KeyItem5").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[8]);
-			controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Mouse, 0, 0);
+			ControllerMap firstMapInCategory2 = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Mouse, 0, 0);
 			list.Clear();
-			foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
+			foreach (ActionElementMap actionElementMap2 in firstMapInCategory2.AllMaps)
 			{
 				list.Add(actionElementMap2.elementIdentifierName);
 			}
@@ -12209,9 +12492,9 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.playerNum == 1)
 		{
-			ControllerMap firstMapInCategory = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 0, 0);
+			ControllerMap firstMapInCategory3 = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 0, 0);
 			List<string> list2 = new List<string>();
-			foreach (ActionElementMap actionElementMap3 in firstMapInCategory.AllMaps)
+			foreach (ActionElementMap actionElementMap3 in firstMapInCategory3.AllMaps)
 			{
 				list2.Add(actionElementMap3.elementIdentifierName);
 			}
@@ -12233,9 +12516,9 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			ControllerMap firstMapInCategory2 = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 1, 0);
+			ControllerMap firstMapInCategory4 = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 1, 0);
 			List<string> list3 = new List<string>();
-			foreach (ActionElementMap actionElementMap4 in firstMapInCategory2.AllMaps)
+			foreach (ActionElementMap actionElementMap4 in firstMapInCategory4.AllMaps)
 			{
 				list3.Add(actionElementMap4.elementIdentifierName);
 			}
@@ -12291,20 +12574,17 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetPlayerNumText()
 	{
-		Text component = this.controlSetup.transform.Find("PlayerNumButton").transform.Find("Text2").GetComponent<Text>();
-		component.text = string.Empty + this.playerNum;
+		this.controlSetup.transform.Find("PlayerNumButton").transform.Find("Text2").GetComponent<Text>().text = string.Concat(this.playerNum);
 		GameObject gameObject = this.controlSetup.transform.Find("ControllerTypeButton").transform.Find("Button").gameObject;
 		GameObject gameObject2 = this.controlSetup.transform.Find("ControllerTypeButton").transform.Find("Button2").gameObject;
 		if (this.playerNum == 1)
 		{
 			gameObject.SetActive(true);
 			gameObject2.SetActive(true);
+			return;
 		}
-		else
-		{
-			gameObject.SetActive(false);
-			gameObject2.SetActive(false);
-		}
+		gameObject.SetActive(false);
+		gameObject2.SetActive(false);
 	}
 
 	public void PressedIncreasePlayerNum()
@@ -12329,11 +12609,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.playerNum == 1)
 		{
 			component.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.player1Controller, "Interface");
+			return;
 		}
-		else
-		{
-			component.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.player2Controller, "Interface");
-		}
+		component.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.player2Controller, "Interface");
 	}
 
 	public void PressedIncreaseControllerType()
@@ -12345,20 +12623,7 @@ public class MenuGUI : MonoBehaviour
 	public void IncreaseControllerType()
 	{
 		Debug.Log("INCREASE");
-		if ((this.gc.sessionDataBig.startedGame || this.gc.levelEditing) && !this.justChangedControllerType)
-		{
-			if (this.gc.levelType == "HomeBase" && !this.gc.multiplayerMode)
-			{
-				this.notificationType = "CantChangeControls";
-				this.OpenNotification();
-			}
-			else
-			{
-				this.notificationType = "CantChangeControls";
-				this.OpenNotification();
-			}
-		}
-		else
+		if ((!this.gc.sessionDataBig.startedGame && !this.gc.levelEditing) || this.justChangedControllerType)
 		{
 			if (this.playerNum == 1)
 			{
@@ -12385,25 +12650,12 @@ public class MenuGUI : MonoBehaviour
 					this.gc.playerControl.ChangeKeys(2, "Xbox", false);
 				}
 			}
-			IEnumerator enumerator = this.controlSetup.transform.GetEnumerator();
-			try
+			foreach (object obj in this.controlSetup.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 				}
 			}
 			if (this.player1Controller == "Keyboard")
@@ -12436,13 +12688,22 @@ public class MenuGUI : MonoBehaviour
 			{
 				base.StartCoroutine(this.ChangeControllerTypeReload());
 			}
+			return;
 		}
+		if (this.gc.levelType == "HomeBase" && !this.gc.multiplayerMode)
+		{
+			this.notificationType = "CantChangeControls";
+			this.OpenNotification();
+			return;
+		}
+		this.notificationType = "CantChangeControls";
+		this.OpenNotification();
 	}
 
 	private IEnumerator JustCreatedTechSettingsReload()
 	{
 		yield return null;
-		this.gc.loadLevel.QuitToMainMenu(string.Empty);
+		this.gc.loadLevel.QuitToMainMenu("");
 		yield break;
 	}
 
@@ -12509,11 +12770,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.player2Controller == "None")
 		{
 			this.characterSelectText2.text = this.gc.nameDB.GetName("None", "Interface");
+			return;
 		}
-		else
-		{
-			this.characterSelectText2.text = this.newCharacter2;
-		}
+		this.characterSelectText2.text = this.newCharacter2;
 	}
 
 	public void PressedLightingSelect()
@@ -12562,75 +12821,76 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.yesNoType = "CantDoSplitScreen";
 			this.OpenYesNoScreen();
+			return;
 		}
-		else if (numPlayers >= 3 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split" && !this.okWithNoSplitScreen)
+		if (numPlayers >= 3 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split" && !this.okWithNoSplitScreen)
 		{
 			this.yesNoType = "CantDoSplitScreen";
 			this.OpenYesNoScreen();
+			return;
+		}
+		if (numPlayers == 1)
+		{
+			this.coopMode = false;
+			this.fourPlayerMode = false;
+		}
+		else if (numPlayers == 2)
+		{
+			this.coopMode = true;
+			this.fourPlayerMode = false;
+		}
+		else if (numPlayers > 2)
+		{
+			this.coopMode = false;
+			this.fourPlayerMode = true;
+		}
+		if (this.gc.demoMode)
+		{
+			if (this.gc.sessionDataBig.startedGame)
+			{
+				this.gc.sessionDataBig.coopMode = this.coopMode;
+				this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
+			}
+			else
+			{
+				this.gc.sessionDataBig.coopMode = false;
+				this.gc.sessionDataBig.fourPlayerMode = false;
+				this.gc.sessionDataBig.threePlayer = false;
+				this.gc.sessionDataBig.player1Controller = "Keyboard";
+			}
+			this.gc.sessionDataBig.fourPlayerMode = true;
+			this.gc.sessionDataBig.player1Controller = "Gamepad";
+			this.gc.sessionDataBig.startedGame = true;
+			this.gc.sessionDataBig.nextLevelType = "HomeBase";
+			base.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
+			base.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
+			if (this.gc.sessionData != null)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+			}
+			this.gc.sessionDataBig.curLevel = 0;
+			Debug.Log("CURLEVEL_4: " + this.gc.sessionDataBig.curLevel);
+			this.gc.sessionDataBig.curLevelEndless = 0;
+			this.gc.sessionDataBig.curLevelActual = 0;
+			if (!this.gc.sessionDataBig.passedAttract)
+			{
+				this.gc.sessionDataBig.player1Controller = "Gamepad";
+				this.gc.sessionDataBig.player2Controller = "Gamepad";
+				this.gc.sessionDataBig.nextLevelType = "Attract";
+				this.gc.sessionDataBig.passedAttract = true;
+			}
+			this.gc.mainGUI.proTip = this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>();
+			if (this.gc.levelType == "Attract")
+			{
+				this.gc.loadLevel.RestartGame(1);
+				return;
+			}
+			this.gc.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
+			return;
 		}
 		else
 		{
-			if (numPlayers == 1)
-			{
-				this.coopMode = false;
-				this.fourPlayerMode = false;
-			}
-			else if (numPlayers == 2)
-			{
-				this.coopMode = true;
-				this.fourPlayerMode = false;
-			}
-			else if (numPlayers > 2)
-			{
-				this.coopMode = false;
-				this.fourPlayerMode = true;
-			}
-			if (this.gc.demoMode)
-			{
-				if (this.gc.sessionDataBig.startedGame)
-				{
-					this.gc.sessionDataBig.coopMode = this.coopMode;
-					this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
-				}
-				else
-				{
-					this.gc.sessionDataBig.coopMode = false;
-					this.gc.sessionDataBig.fourPlayerMode = false;
-					this.gc.sessionDataBig.threePlayer = false;
-					this.gc.sessionDataBig.player1Controller = "Keyboard";
-				}
-				this.gc.sessionDataBig.fourPlayerMode = true;
-				this.gc.sessionDataBig.player1Controller = "Gamepad";
-				this.gc.sessionDataBig.startedGame = true;
-				this.gc.sessionDataBig.nextLevelType = "HomeBase";
-				base.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
-				base.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
-				if (this.gc.sessionData != null)
-				{
-					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
-				}
-				this.gc.sessionDataBig.curLevel = 0;
-				Debug.Log("CURLEVEL_4: " + this.gc.sessionDataBig.curLevel);
-				this.gc.sessionDataBig.curLevelEndless = 0;
-				this.gc.sessionDataBig.curLevelActual = 0;
-				if (!this.gc.sessionDataBig.passedAttract)
-				{
-					this.gc.sessionDataBig.player1Controller = "Gamepad";
-					this.gc.sessionDataBig.player2Controller = "Gamepad";
-					this.gc.sessionDataBig.nextLevelType = "Attract";
-					this.gc.sessionDataBig.passedAttract = true;
-				}
-				this.gc.mainGUI.proTip = this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>();
-				if (this.gc.levelType == "Attract")
-				{
-					this.gc.loadLevel.RestartGame(1);
-				}
-				else
-				{
-					this.gc.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
-				}
-			}
-			else if (this.gc.debugMode && !this.gc.sessionDataBig.startedGame && !this.coopMode && !this.fourPlayerMode && this.player1Controller == "Keyboard")
+			if (this.gc.debugMode && !this.gc.sessionDataBig.startedGame && !this.coopMode && !this.fourPlayerMode && this.player1Controller == "Keyboard")
 			{
 				this.gc.playerControl.pressedMenu[0] = true;
 				this.gc.sessionDataBig.startedGame = true;
@@ -12639,73 +12899,68 @@ public class MenuGUI : MonoBehaviour
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent, this.newCharacter);
 				this.CloseCharSelect();
 				this.CloseMainMenu();
+				return;
+			}
+			this.gc.sessionDataBig.startedGame = true;
+			this.gc.sessionDataBig.coopMode = this.coopMode;
+			this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
+			if (numPlayers == 3)
+			{
+				this.gc.sessionDataBig.threePlayer = true;
+			}
+			if (this.gc.sessionDataBig.dailyRun)
+			{
+				this.gc.sessionDataBig.nextLevelType = "Normal";
+				this.gc.sessionDataBig.curLevel = 1;
+				Debug.Log("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
+				this.gc.sessionDataBig.curLevelEndless = 1;
+				this.gc.sessionDataBig.curLevelActual = 1;
 			}
 			else
 			{
-				this.gc.sessionDataBig.startedGame = true;
-				this.gc.sessionDataBig.coopMode = this.coopMode;
-				this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
-				if (numPlayers == 3)
+				this.gc.sessionDataBig.nextLevelType = "HomeBase";
+				if (this.charSelectType == "Tutorial")
 				{
-					this.gc.sessionDataBig.threePlayer = true;
+					this.gc.sessionDataBig.mustSelectCharacter = false;
+					this.gc.sessionDataBig.nextLevelType = "Tutorial";
 				}
-				if (this.gc.sessionDataBig.dailyRun)
+				else if (this.charSelectType.Contains("HomeBase"))
 				{
-					this.gc.sessionDataBig.nextLevelType = "Normal";
-					this.gc.sessionDataBig.curLevel = 1;
-					Debug.Log("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
-					this.gc.sessionDataBig.curLevelEndless = 1;
-					this.gc.sessionDataBig.curLevelActual = 1;
+					this.gc.sessionDataBig.mustSelectCharacter = false;
 				}
 				else
 				{
-					this.gc.sessionDataBig.nextLevelType = "HomeBase";
-					if (this.charSelectType == "Tutorial")
-					{
-						this.gc.sessionDataBig.mustSelectCharacter = false;
-						this.gc.sessionDataBig.nextLevelType = "Tutorial";
-					}
-					else if (this.charSelectType.Contains("HomeBase"))
-					{
-						this.gc.sessionDataBig.mustSelectCharacter = false;
-					}
-					else
-					{
-						this.gc.sessionDataBig.mustSelectCharacter = true;
-					}
-					this.gc.sessionDataBig.newCharacter = "Hobo";
-					this.gc.sessionDataBig.newCharacter2 = "Soldier";
-					this.gc.sessionDataBig.newCharacter3 = "Gangbanger";
-					this.gc.sessionDataBig.newCharacter4 = "Thief";
+					this.gc.sessionDataBig.mustSelectCharacter = true;
 				}
-				this.gc.sessionDataBig.player2Controller = "Gamepad";
-				this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
-				this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
-				if (this.gc.sessionData != null)
-				{
-					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
-				}
-				this.gc.sessionDataBig.generatingFloorText = string.Empty;
-				this.gc.sessionDataBig.ResetCharacterLooks();
-				this.gc.saveGame.Invalidate(false);
-				if (NetworkManagerExtra.networkManagerExtra != null)
-				{
-					global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
-					NetworkManagerExtra.networkManagerExtra = null;
-					if (this.gc.sessionDataBig.dailyRun)
-					{
-						this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
-					}
-					else
-					{
-						this.gc.loadLevel.LoadScene("BetweenLevels");
-					}
-				}
-				else
-				{
-					this.gc.loadLevel.LoadScene("BetweenLevels");
-				}
+				this.gc.sessionDataBig.newCharacter = "Hobo";
+				this.gc.sessionDataBig.newCharacter2 = "Soldier";
+				this.gc.sessionDataBig.newCharacter3 = "Gangbanger";
+				this.gc.sessionDataBig.newCharacter4 = "Thief";
 			}
+			this.gc.sessionDataBig.player2Controller = "Gamepad";
+			this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
+			if (this.gc.sessionData != null)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+			}
+			this.gc.sessionDataBig.generatingFloorText = "";
+			this.gc.sessionDataBig.ResetCharacterLooks();
+			this.gc.saveGame.Invalidate(false);
+			if (!(NetworkManagerUWP.networkManagerUWP != null))
+			{
+				this.gc.loadLevel.LoadScene("BetweenLevels");
+				return;
+			}
+			global::UnityEngine.Object.Destroy(NetworkManagerUWP.networkManagerUWP.gameObject);
+			NetworkManagerUWP.networkManagerUWP = null;
+			if (this.gc.sessionDataBig.dailyRun)
+			{
+				this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
+				return;
+			}
+			this.gc.loadLevel.LoadScene("BetweenLevels");
+			return;
 		}
 	}
 
@@ -12720,28 +12975,33 @@ public class MenuGUI : MonoBehaviour
 		this.gc.saveGame.Load(false, false);
 		this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
 		this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
-		this.gc.sessionDataBig.generatingFloorText = string.Empty;
+		this.gc.sessionDataBig.generatingFloorText = "";
 		base.StartCoroutine(this.RestoreGame2());
 	}
 
 	private IEnumerator RestoreGame2()
 	{
-		if (this.gc.consoleVersion || this.gc.usingUWP)
+		if (!this.gc.consoleVersion && !this.gc.usingUWP)
 		{
-			while (!this.gc.saveGame.loadedGame)
+			if (!this.gc.usingGDK)
 			{
-				yield return null;
+				goto IL_0070;
 			}
 		}
+		while (!this.gc.saveGame.loadedGame)
+		{
+			yield return null;
+		}
+		IL_0070:
 		this.gc.saveGame.loadedGame = false;
 		this.gc.sessionDataBig.nextLevelType = "Normal";
 		this.gc.sessionData.gotData = true;
 		this.gc.loadLevel.IncreaseLevel();
 		this.gc.sessionDataBig.startedGame = true;
-		if (NetworkManagerExtra.networkManagerExtra != null)
+		if (NetworkManagerUWP.networkManagerUWP != null)
 		{
-			global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
-			NetworkManagerExtra.networkManagerExtra = null;
+			global::UnityEngine.Object.Destroy(NetworkManagerUWP.networkManagerUWP.gameObject);
+			NetworkManagerUWP.networkManagerUWP = null;
 		}
 		this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
 		yield break;
@@ -12781,7 +13041,7 @@ public class MenuGUI : MonoBehaviour
 				this.fourPlayerMode = true;
 			}
 			bool usingCustomCampaignCharacters = false;
-			bool cantUseCustomCampaignCharacter = false;
+			bool flag = false;
 			if (this.curCampaignData != null)
 			{
 				this.gc.customLevel = true;
@@ -12793,10 +13053,10 @@ public class MenuGUI : MonoBehaviour
 					this.gc.sessionDataBig.customData1 = this.curCampaignData.customCharacterData;
 					usingCustomCampaignCharacters = true;
 				}
-				else if (this.curCampaignData.character == "None" || this.curCampaignData.character == string.Empty || this.curCampaignData.character == null || this.curCampaignData.character == "PlayerChooses")
+				else if (this.curCampaignData.character == "None" || this.curCampaignData.character == "" || this.curCampaignData.character == null || this.curCampaignData.character == "PlayerChooses")
 				{
-					this.gc.sessionDataBig.newCharacter = string.Empty;
-					cantUseCustomCampaignCharacter = true;
+					this.gc.sessionDataBig.newCharacter = "";
+					flag = true;
 					usingCustomCampaignCharacters = false;
 				}
 				else
@@ -12806,17 +13066,17 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (this.coopMode || this.fourPlayerMode)
 				{
-					if (this.curCampaignData.customCharacterData2 != null && !cantUseCustomCampaignCharacter)
+					if (this.curCampaignData.customCharacterData2 != null && !flag)
 					{
 						this.gc.sessionDataBig.newCharacter2 = "Custom";
 						this.gc.sessionDataBig.customData2 = this.curCampaignData.customCharacterData2;
 						usingCustomCampaignCharacters = true;
 					}
-					else if (this.curCampaignData.character2 == "None" || this.curCampaignData.character2 == string.Empty || this.curCampaignData.character2 == null || this.curCampaignData.character2 == "PlayerChooses" || cantUseCustomCampaignCharacter)
+					else if (this.curCampaignData.character2 == "None" || this.curCampaignData.character2 == "" || this.curCampaignData.character2 == null || this.curCampaignData.character2 == "PlayerChooses" || flag)
 					{
-						this.gc.sessionDataBig.newCharacter = string.Empty;
-						this.gc.sessionDataBig.newCharacter2 = string.Empty;
-						cantUseCustomCampaignCharacter = true;
+						this.gc.sessionDataBig.newCharacter = "";
+						this.gc.sessionDataBig.newCharacter2 = "";
+						flag = true;
 						usingCustomCampaignCharacters = false;
 					}
 					else
@@ -12827,18 +13087,18 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (this.fourPlayerMode)
 				{
-					if (this.curCampaignData.customCharacterData3 != null && !cantUseCustomCampaignCharacter)
+					if (this.curCampaignData.customCharacterData3 != null && !flag)
 					{
 						this.gc.sessionDataBig.newCharacter3 = "Custom";
 						this.gc.sessionDataBig.customData3 = this.curCampaignData.customCharacterData3;
 						usingCustomCampaignCharacters = true;
 					}
-					else if (this.curCampaignData.character3 == "None" || this.curCampaignData.character3 == string.Empty || this.curCampaignData.character3 == null || this.curCampaignData.character3 == "PlayerChooses" || cantUseCustomCampaignCharacter)
+					else if (this.curCampaignData.character3 == "None" || this.curCampaignData.character3 == "" || this.curCampaignData.character3 == null || this.curCampaignData.character3 == "PlayerChooses" || flag)
 					{
-						this.gc.sessionDataBig.newCharacter = string.Empty;
-						this.gc.sessionDataBig.newCharacter2 = string.Empty;
-						this.gc.sessionDataBig.newCharacter3 = string.Empty;
-						cantUseCustomCampaignCharacter = true;
+						this.gc.sessionDataBig.newCharacter = "";
+						this.gc.sessionDataBig.newCharacter2 = "";
+						this.gc.sessionDataBig.newCharacter3 = "";
+						flag = true;
 						usingCustomCampaignCharacters = false;
 					}
 					else
@@ -12848,19 +13108,18 @@ public class MenuGUI : MonoBehaviour
 					}
 					if (numPlayers > 3)
 					{
-						if (this.curCampaignData.customCharacterData4 != null && !cantUseCustomCampaignCharacter)
+						if (this.curCampaignData.customCharacterData4 != null && !flag)
 						{
 							this.gc.sessionDataBig.newCharacter4 = "Custom";
 							this.gc.sessionDataBig.customData4 = this.curCampaignData.customCharacterData4;
 							usingCustomCampaignCharacters = true;
 						}
-						else if (this.curCampaignData.character4 == "None" || this.curCampaignData.character4 == string.Empty || this.curCampaignData.character4 == null || this.curCampaignData.character4 == "PlayerChooses" || cantUseCustomCampaignCharacter)
+						else if (this.curCampaignData.character4 == "None" || this.curCampaignData.character4 == "" || this.curCampaignData.character4 == null || this.curCampaignData.character4 == "PlayerChooses" || flag)
 						{
-							this.gc.sessionDataBig.newCharacter = string.Empty;
-							this.gc.sessionDataBig.newCharacter2 = string.Empty;
-							this.gc.sessionDataBig.newCharacter3 = string.Empty;
-							this.gc.sessionDataBig.newCharacter4 = string.Empty;
-							cantUseCustomCampaignCharacter = true;
+							this.gc.sessionDataBig.newCharacter = "";
+							this.gc.sessionDataBig.newCharacter2 = "";
+							this.gc.sessionDataBig.newCharacter3 = "";
+							this.gc.sessionDataBig.newCharacter4 = "";
 							usingCustomCampaignCharacters = false;
 						}
 						else
@@ -12892,7 +13151,7 @@ public class MenuGUI : MonoBehaviour
 				}
 				this.curCampaignData = null;
 			}
-			if (this.charSelectType != string.Empty && this.charSelectType != null && this.charSelectType.Contains("CustomChunks"))
+			if (this.charSelectType != "" && this.charSelectType != null && this.charSelectType.Contains("CustomChunks"))
 			{
 				this.gc.sessionDataBig.useCustomLevelChunks = true;
 				if (this.chunkPackMode)
@@ -12910,8 +13169,8 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
 			if (!this.gc.sessionDataBig.restoringGame && !this.gc.sessionDataBig.dailyRun && !usingCustomCampaignCharacters)
 			{
-				this.gc.sessionDataBig.newCharacter = string.Empty;
-				this.gc.sessionDataBig.newCharacter2 = string.Empty;
+				this.gc.sessionDataBig.newCharacter = "";
+				this.gc.sessionDataBig.newCharacter2 = "";
 				this.gc.sessionDataBig.customData1 = null;
 				this.gc.sessionDataBig.customData2 = null;
 				this.gc.sessionDataBig.customData3 = null;
@@ -12952,13 +13211,18 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.sessionDataBig.restoringGame = true;
 				this.gc.saveGame.Load(false, false);
-				if (this.gc.consoleVersion || this.gc.usingUWP)
+				if (!this.gc.consoleVersion && !this.gc.usingUWP)
 				{
-					while (!this.gc.saveGame.loadedGame)
+					if (!this.gc.usingGDK)
 					{
-						yield return null;
+						goto IL_0A4D;
 					}
 				}
+				while (!this.gc.saveGame.loadedGame)
+				{
+					yield return null;
+				}
+				IL_0A4D:
 				this.gc.saveGame.loadedGame = false;
 				if (this.gc.sessionDataBig.useCustomLevelChunks)
 				{
@@ -13008,7 +13272,7 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.gc.sessionDataBig.mustSelectCharacter = false;
 					this.gc.sessionDataBig.nextLevelType = "Tutorial";
-					this.gc.proTip.myText.text = string.Empty;
+					this.gc.proTip.myText.text = "";
 				}
 				else if (this.charSelectType.Contains("HomeBase"))
 				{
@@ -13025,14 +13289,14 @@ public class MenuGUI : MonoBehaviour
 				this.gc.sessionDataBig.newCharacter3 = "Gangbanger";
 				this.gc.sessionDataBig.newCharacter4 = "Thief";
 				this.gc.saveGame.Invalidate(false);
-				this.gc.sessionDataBig.generatingFloorText = string.Empty;
+				this.gc.sessionDataBig.generatingFloorText = "";
 			}
 			this.gc.sessionDataBig.player2Controller = "Gamepad";
 			this.gc.sessionDataBig.ResetCharacterLooks();
-			if (NetworkManagerExtra.networkManagerExtra != null)
+			if (NetworkManagerUWP.networkManagerUWP != null)
 			{
-				global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
-				NetworkManagerExtra.networkManagerExtra = null;
+				global::UnityEngine.Object.Destroy(NetworkManagerUWP.networkManagerUWP.gameObject);
+				NetworkManagerUWP.networkManagerUWP = null;
 			}
 			this.gc.saveLoad.SaveSettings();
 			if (this.gc.sessionDataBig.dailyRun)
@@ -13078,8 +13342,8 @@ public class MenuGUI : MonoBehaviour
 			Debug.Log("25%");
 			this.gc.proTip.IncreaseLoadAmount();
 			this.resumeGame.GetComponent<Button>().interactable = true;
-			Color myColor = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
-			this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(myColor.r, myColor.g, myColor.b, 1f);
+			Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
+			this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
 			this.resumeGame.SetActive(true);
 			this.gc.SetControllersAndLighting();
 			Debug.Log("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
@@ -13098,9 +13362,10 @@ public class MenuGUI : MonoBehaviour
 				this.SetSplitScreen(true);
 			}
 			this.gc.offlineGameStarting = true;
-			GameObject player = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
-			this.gc.CreateMultPlayerAgent(player, 1);
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+			this.gc.CreateMultPlayerAgent(gameObject, 1);
 			this.gc.StartCoroutine(this.PressedStartOfflineButton2());
+			blackScreenCanvasGroup = null;
 		}
 		yield break;
 	}
@@ -13335,15 +13600,14 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.player1Controller = "Keyboard";
 			this.gc.sessionDataBig.player2Controller = "Gamepad";
 			this.PressedStartGame(1);
+			return;
 		}
-		else if (this.titleScreen && this.gc.xboxVersion)
+		if (this.titleScreen && this.gc.xboxVersion)
 		{
 			this.ChangeUser();
+			return;
 		}
-		else
-		{
-			this.OpenFeedbackForm();
-		}
+		this.OpenFeedbackForm();
 	}
 
 	public void PressedCloseFeedbackButton()
@@ -13369,7 +13633,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		string text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
 		string text2 = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
-		if (text != string.Empty && text2 != string.Empty)
+		if (text != "" && text2 != "")
 		{
 			this.CloseTwitchSignIn();
 		}
@@ -13383,18 +13647,22 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.DoDelete();
+				return;
 			}
-			else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+			if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.DoSave();
+				return;
 			}
-			else if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
+			if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.DoClearCharacter();
+				return;
 			}
-			else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+			if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.CloseFromCancelPrompt();
+				return;
 			}
 		}
 		else if (this.yesNoType == "EndGame")
@@ -13404,148 +13672,164 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.notificationType = "CantEndGame";
 				this.OpenNotification();
+				return;
 			}
-			else
+			this.CloseMainMenu();
+			this.endedGame = true;
+			this.gc.playerAgent.Suicide();
+			return;
+		}
+		else
+		{
+			if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo" || this.yesNoType == "QuitGameNoSave" || this.yesNoType == "QuitGameClient")
 			{
+				base.StartCoroutine(this.QuitGame());
+				return;
+			}
+			if (this.yesNoType == "RestartDemo")
+			{
+				this.gc.loadLevel.RestartGame(201);
+				this.CloseYesNoScreen();
 				this.CloseMainMenu();
-				this.endedGame = true;
-				this.gc.playerAgent.Suicide();
+				return;
 			}
-		}
-		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo" || this.yesNoType == "QuitGameNoSave" || this.yesNoType == "QuitGameClient")
-		{
-			base.StartCoroutine(this.QuitGame());
-		}
-		else if (this.yesNoType == "RestartDemo")
-		{
-			this.gc.loadLevel.RestartGame(201);
-			this.CloseYesNoScreen();
-			this.CloseMainMenu();
-		}
-		else if (this.yesNoType == "ResolutionRevert")
-		{
-			base.StopCoroutine(this.resolutionRevertCountdownCoroutine);
-			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = string.Empty;
-			this.dontRevertResolution = true;
-			this.CloseYesNoScreen();
-			base.StartCoroutine(this.CloseFirstGraphicsSelect2());
-		}
-		else if (this.yesNoType == "PlayerLeave")
-		{
-			if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ"))
+			if (this.yesNoType == "ResolutionRevert")
 			{
-				this.gc.playerAgent.mainGUI.arcadeGUIScript.TimedOut();
+				base.StopCoroutine(this.resolutionRevertCountdownCoroutine);
+				this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = "";
+				this.dontRevertResolution = true;
+				this.CloseYesNoScreen();
+				base.StartCoroutine(this.CloseFirstGraphicsSelect2());
+				return;
 			}
-			else if (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ"))
+			if (this.yesNoType == "PlayerLeave")
 			{
-				this.gc.playerAgent2.mainGUI.arcadeGUIScript.TimedOut();
+				if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ"))
+				{
+					this.gc.playerAgent.mainGUI.arcadeGUIScript.TimedOut();
+				}
+				else if (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ"))
+				{
+					this.gc.playerAgent2.mainGUI.arcadeGUIScript.TimedOut();
+				}
+				else if (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ"))
+				{
+					this.gc.playerAgent3.mainGUI.arcadeGUIScript.TimedOut();
+				}
+				else if (this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ"))
+				{
+					this.gc.playerAgent4.mainGUI.arcadeGUIScript.TimedOut();
+				}
+				this.CloseYesNoScreen();
+				this.CloseMainMenu();
+				return;
 			}
-			else if (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ"))
+			if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo" || this.yesNoType == "QuitToMainMenuTutorial" || this.yesNoType == "QuitToMainMenuClient")
 			{
-				this.gc.playerAgent3.mainGUI.arcadeGUIScript.TimedOut();
+				this.gc.loadLevel.QuitToMainMenu();
+				return;
 			}
-			else if (this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ"))
+			if (this.yesNoType == "SkipTutorialPrompt")
 			{
-				this.gc.playerAgent4.mainGUI.arcadeGUIScript.TimedOut();
+				this.CloseYesNoScreen();
+				this.CloseMainMenu();
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
+				if (this.gc.playerAgent.controllerType == "Keyboard")
+				{
+					this.gc.SetCursorVisible(true);
+				}
+				this.gc.loadLevel.RestartGame(0);
+				return;
 			}
-			this.CloseYesNoScreen();
-			this.CloseMainMenu();
-		}
-		else if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo" || this.yesNoType == "QuitToMainMenuTutorial" || this.yesNoType == "QuitToMainMenuClient")
-		{
-			this.gc.loadLevel.QuitToMainMenu();
-		}
-		else if (this.yesNoType == "SkipTutorialPrompt")
-		{
-			this.CloseYesNoScreen();
-			this.CloseMainMenu();
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
-			if (this.gc.playerAgent.controllerType == "Keyboard")
+			if (this.yesNoType == "SkipEndingPrompt")
 			{
-				this.gc.SetCursorVisible(true);
+				this.CloseYesNoScreen();
+				this.CloseMainMenu();
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
+				this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
+				if (this.gc.playerAgent.controllerType == "Keyboard")
+				{
+					this.gc.SetCursorVisible(true);
+				}
+				this.gc.loadLevel.RestartGame(0);
+				return;
 			}
-			this.gc.loadLevel.RestartGame(0);
-		}
-		else if (this.yesNoType == "SkipEndingPrompt")
-		{
-			this.CloseYesNoScreen();
-			this.CloseMainMenu();
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
-			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
-			if (this.gc.playerAgent.controllerType == "Keyboard")
+			if (this.yesNoType == "ControllerTypeWarning")
 			{
-				this.gc.SetCursorVisible(true);
+				this.IncreaseControllerType();
+				this.CloseYesNoScreen();
+				return;
 			}
-			this.gc.loadLevel.RestartGame(0);
-		}
-		else if (this.yesNoType == "ControllerTypeWarning")
-		{
-			this.IncreaseControllerType();
-			this.CloseYesNoScreen();
-		}
-		else if (this.yesNoType == "ResetControlsWarning")
-		{
-			this.ResetControls();
-			this.CloseYesNoScreen();
-		}
-		else if (this.yesNoType == "ChangeControlsWarning")
-		{
-			if (this.gc.playerAgent.controllerType == "Keyboard")
+			if (this.yesNoType == "ResetControlsWarning")
 			{
-				this.gc.loadLevel.switchLevelMessage = "SwitchedToGamepad";
+				this.ResetControls();
+				this.CloseYesNoScreen();
+				return;
 			}
-			else
+			if (this.yesNoType == "ChangeControlsWarning")
 			{
-				this.gc.loadLevel.switchLevelMessage = "SwitchedToKeyboard";
-			}
-			this.justChangedControllerType = true;
-			this.IncreaseControllerType();
-			this.gc.saveLoad.SaveTechSettings();
-			this.CloseYesNoScreen();
-			this.CloseMainMenu();
-			this.gc.loadLevel.RestartGame(0);
-		}
-		else if (this.yesNoType == "CantDoSplitScreen")
-		{
-			this.okWithNoSplitScreen = true;
-			this.gc.sessionDataBig.splitScreenMode = "Full";
-			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
-			this.PressedStartGame(2);
-		}
-		else if (this.yesNoType == "DeleteSaveDataWarning")
-		{
-			this.CloseYesNoScreen();
-			this.yesNoType = "DeleteSaveDataWarning2";
-			this.OpenYesNoScreen();
-		}
-		else if (this.yesNoType == "DeleteSaveDataWarning2")
-		{
-			this.gc.unlocks.DeleteUnlockData();
-		}
-		else if (this.yesNoType == "SaveSlotWarning")
-		{
-			this.gc.sessionDataBig.saveSlot = this.saveSlotSetting;
-			if (!this.gc.debugMode)
-			{
+				if (this.gc.playerAgent.controllerType == "Keyboard")
+				{
+					this.gc.loadLevel.switchLevelMessage = "SwitchedToGamepad";
+				}
+				else
+				{
+					this.gc.loadLevel.switchLevelMessage = "SwitchedToKeyboard";
+				}
+				this.justChangedControllerType = true;
+				this.IncreaseControllerType();
 				this.gc.saveLoad.SaveTechSettings();
+				this.CloseYesNoScreen();
+				this.CloseMainMenu();
+				this.gc.loadLevel.RestartGame(0);
+				return;
 			}
-			this.gc.unlocks.ResetStaticVars();
-			this.gc.sessionDataBig.loaded = false;
-			SessionDataBig.sessionDataBig = null;
-			global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);
-			global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
-			this.gc.loadLevel.QuitToMainMenu("ChangeSaveSlot");
-		}
-		else if (this.yesNoType == "UserNotFound")
-		{
-			this.CloseYesNoScreen();
-			this.NoUserSelected();
-			this.changingUserMidGame = false;
+			if (this.yesNoType == "CantDoSplitScreen")
+			{
+				this.okWithNoSplitScreen = true;
+				this.gc.sessionDataBig.splitScreenMode = "Full";
+				this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
+				this.PressedStartGame(2);
+				return;
+			}
+			if (this.yesNoType == "DeleteSaveDataWarning")
+			{
+				this.CloseYesNoScreen();
+				this.yesNoType = "DeleteSaveDataWarning2";
+				this.OpenYesNoScreen();
+				return;
+			}
+			if (this.yesNoType == "DeleteSaveDataWarning2")
+			{
+				this.gc.unlocks.DeleteUnlockData();
+				return;
+			}
+			if (this.yesNoType == "SaveSlotWarning")
+			{
+				this.gc.sessionDataBig.saveSlot = this.saveSlotSetting;
+				if (!this.gc.debugMode)
+				{
+					this.gc.saveLoad.SaveTechSettings();
+				}
+				this.gc.unlocks.ResetStaticVars();
+				this.gc.sessionDataBig.loaded = false;
+				SessionDataBig.sessionDataBig = null;
+				global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+				this.gc.loadLevel.QuitToMainMenu("ChangeSaveSlot");
+				return;
+			}
+			if (this.yesNoType == "UserNotFound")
+			{
+				this.CloseYesNoScreen();
+				this.NoUserSelected();
+				this.changingUserMidGame = false;
+			}
 		}
 	}
 
@@ -13557,30 +13841,36 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.CloseDeletePrompt();
+				return;
 			}
-			else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+			if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.CloseSavePrompt();
+				return;
 			}
-			else if (this.gc.mainGUI.characterCreationScript.workshopSubmitPrompt.gameObject.activeSelf)
+			if (this.gc.mainGUI.characterCreationScript.workshopSubmitPrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.CloseWorkshopSubmitPrompt();
+				return;
 			}
-			else if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
+			if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.CloseClearCharacterPrompt();
+				return;
 			}
-			else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+			if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.CloseCancelPrompt();
+				return;
 			}
-		}
-		else if (this.yesNoType == "UserNotFound")
-		{
-			this.ChangeUser();
 		}
 		else
 		{
+			if (this.yesNoType == "UserNotFound")
+			{
+				this.ChangeUser();
+				return;
+			}
 			this.CloseYesNoScreen();
 		}
 	}
@@ -13591,11 +13881,9 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.mainGUI.openedCharacterCreation)
 		{
 			this.gc.mainGUI.characterCreationScript.CloseNotification();
+			return;
 		}
-		else
-		{
-			this.CloseNotification();
-		}
+		this.CloseNotification();
 	}
 
 	public void PressedNoThanksButton()
@@ -13809,6 +14097,10 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
 				}
+				if (this.curScrollBar.value < 0f)
+				{
+					this.curScrollBar.value = 0f;
+				}
 			}
 			else if (Input.GetAxis("Mouse ScrollWheel") > 0f)
 			{
@@ -13819,6 +14111,10 @@ public class MenuGUI : MonoBehaviour
 				else
 				{
 					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
+				}
+				if (this.curScrollBar.value > 1f)
+				{
+					this.curScrollBar.value = 1f;
 				}
 			}
 		}
@@ -13965,8 +14261,8 @@ public class MenuGUI : MonoBehaviour
 
 	public void SelectDown()
 	{
-		string text = string.Empty;
-		string text2 = string.Empty;
+		string text = "";
+		string text2 = "";
 		if (this.curSelected.name != "DoneButtonCreditsMenu")
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
@@ -14066,982 +14362,1889 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		string name = this.curSelected.name;
-		switch (name)
+		uint num13 = <PrivateImplementationDetails>.ComputeStringHash(name);
+		if (num13 <= 2129296824U)
 		{
-		case "ResumeGame":
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver || this.gc.finishedLevel || this.gc.levelEditing)
+			if (num13 <= 970930779U)
 			{
-				text = "SettingsButton";
-			}
-			else
-			{
-				text = "StartNewGame";
-			}
-			text2 = "Home";
-			break;
-		case "StartNewGame":
-			text = "SettingsButton";
-			text2 = "Home";
-			break;
-		case "SettingsButton":
-			if (this.gc.chineseVersion)
-			{
-				text = "ReadThisButton";
-			}
-			else
-			{
-				text = "ReadThisButton";
-			}
-			text2 = "Home";
-			break;
-		case "ReadThisButton":
-			if (this.gc.chineseVersion)
-			{
-				text = "Quit";
-			}
-			else if (this.gc.consoleVersion)
-			{
-				if (this.titleScreen && this.gc.xboxVersion)
+				if (num13 <= 552047016U)
 				{
-					text = "GiveFeedback";
+					if (num13 <= 275344288U)
+					{
+						if (num13 <= 174817312U)
+						{
+							if (num13 <= 97641758U)
+							{
+								if (num13 != 14086032U)
+								{
+									if (num13 == 97641758U)
+									{
+										if (name == "TrackpadModeButton")
+										{
+											text = "ButtonImagesG1Button";
+											text2 = "ControlSetup";
+										}
+									}
+								}
+								else if (name == "ChunkPackModeButton")
+								{
+									text = "GoBackChunkPackMenu";
+									text2 = "ChunkPackListings";
+								}
+							}
+							else if (num13 != 104815668U)
+							{
+								if (num13 != 108336954U)
+								{
+									if (num13 == 174817312U)
+									{
+										if (name == "Speed")
+										{
+											text = "Strength";
+											text2 = "CharacterCreationAttributes";
+										}
+									}
+								}
+								else if (name == "SoftwareCursorButton")
+								{
+									text = "BorderlessWindowButton";
+									text2 = "Graphics";
+								}
+							}
+							else if (name == "PlayerNumButton")
+							{
+								text = "ControllerTypeButton";
+								text2 = "ControlSetup";
+							}
+						}
+						else if (num13 <= 211358184U)
+						{
+							if (num13 != 198460128U)
+							{
+								if (num13 != 200234906U)
+								{
+									if (num13 == 211358184U)
+									{
+										if (name == "ChangeSaveSlotButton")
+										{
+											text = "DeleteSaveDataButton";
+											text2 = "Gameplay";
+										}
+									}
+								}
+								else if (name == "StartHostMatchButton")
+								{
+									text = "GoBackButtonMultiplayerHost";
+									text2 = "MultiplayerHost";
+								}
+							}
+							else if (name == "KeySelectDown")
+							{
+								text = "KeySelectLeft";
+								text2 = "Gamepad";
+							}
+						}
+						else if (num13 != 230025659U)
+						{
+							if (num13 != 256883013U)
+							{
+								if (num13 == 275344288U)
+								{
+									if (name == "GoBackButtonMultiplayerJoin")
+									{
+										if (this.gc.freeVersion)
+										{
+											text = "ClientPlayerNameButton";
+										}
+										else if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+										{
+											text = "RegionButton";
+										}
+										else if (this.gc.switchVersion || this.forNow)
+										{
+											text = "FilterButton";
+										}
+										else if (this.gc.usingGalaxy)
+										{
+											text = "FilterButton";
+										}
+										else
+										{
+											text = "RegionButton";
+										}
+										text2 = "MultiplayerJoin";
+									}
+								}
+							}
+							else if (name == "PvpButton")
+							{
+								text = "EndLevelTimerButton";
+								text2 = "Gameplay";
+							}
+						}
+						else if (name == "HomeBaseButton")
+						{
+							text = "MultiplayerMenuButton";
+							text2 = "GameStartMenu";
+						}
+					}
+					else if (num13 <= 416569228U)
+					{
+						if (num13 <= 289142241U)
+						{
+							if (num13 != 282896777U)
+							{
+								if (num13 == 289142241U)
+								{
+									if (name == "ResetDefaultsButtonTwitch")
+									{
+										text = "DoneButtonTwitch";
+										text2 = "Twitch";
+									}
+								}
+							}
+							else if (name == "GoBackCampaignMenu")
+							{
+								text = "CampaignBrowserTop";
+								text2 = "CampaignListings";
+							}
+						}
+						else if (num13 != 331057638U)
+						{
+							if (num13 != 341805292U)
+							{
+								if (num13 == 416569228U)
+								{
+									if (name == "LevelLANButton")
+									{
+										text = "StartLANHostButton";
+										text2 = "MultiplayerLAN";
+									}
+								}
+							}
+							else if (name == "CameraSpeedKeyboardButton")
+							{
+								text = "CameraSpeedG1Button";
+								text2 = "ControlSetup";
+							}
+						}
+						else if (name == "DamageNumbersButton")
+						{
+							text = "ObjectGlowButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (num13 <= 485187839U)
+					{
+						if (num13 != 426317958U)
+						{
+							if (num13 != 431456459U)
+							{
+								if (num13 == 485187839U)
+								{
+									if (name == "LoadCampaignButton")
+									{
+										text = "LoadChunkPackButton";
+										text2 = "CustomContentMenu";
+									}
+								}
+							}
+							else if (name == "CameraSpeedG3Button")
+							{
+								text = "VibrationG3Button";
+								text2 = "ControlSetup";
+							}
+						}
+						else if (name == "MultiplayerLANButton")
+						{
+							text = "MultCustomContentMenuButton";
+							text2 = "MultiplayerMenu";
+						}
+					}
+					else if (num13 != 518515303U)
+					{
+						if (num13 != 537642977U)
+						{
+							if (num13 == 552047016U)
+							{
+								if (name == "KeyAttack")
+								{
+									text = "KeyCancel";
+									text2 = "Gamepad";
+								}
+							}
+						}
+						else if (name == "StartButton4")
+						{
+							text = "StartBackButton";
+							text2 = "CharacterSelect";
+						}
+					}
+					else if (name == "ObjectGlowButton")
+					{
+						text = "ShowPlayerIdentifierButton";
+						text2 = "Gameplay";
+					}
 				}
-				else if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+				else if (num13 <= 760492055U)
 				{
-					text = "StartNewGame";
+					if (num13 <= 652791872U)
+					{
+						if (num13 <= 554420596U)
+						{
+							if (num13 != 553448567U)
+							{
+								if (num13 == 554420596U)
+								{
+									if (name == "StartButton3")
+									{
+										text = "StartButton4";
+										text2 = "CharacterSelect";
+									}
+								}
+							}
+							else if (name == "LevelHostButton")
+							{
+								text = "StartHostMatchButton";
+								text2 = "MultiplayerHost";
+							}
+						}
+						else if (num13 != 571198215U)
+						{
+							if (num13 != 575292758U)
+							{
+								if (num13 == 652791872U)
+								{
+									if (name == "ButtonImagesG4Button")
+									{
+										text = "ResetDefaultsButtonControlSetup";
+										text2 = "ControlSetup";
+									}
+								}
+							}
+							else if (name == "MultiplayerSettingsButton")
+							{
+								text = "GoBackButtonMultiplayerMenu";
+								text2 = "MultiplayerMenu";
+							}
+						}
+						else if (name == "StartButton2")
+						{
+							if (this.gc.freeVersion)
+							{
+								text = "StartBackButton";
+							}
+							else
+							{
+								text = "StartButton3";
+							}
+							text2 = "CharacterSelect";
+						}
+					}
+					else if (num13 <= 717852999U)
+					{
+						if (num13 != 666998846U)
+						{
+							if (num13 != 716395086U)
+							{
+								if (num13 == 717852999U)
+								{
+									if (name == "MonitorNumButton")
+									{
+										if (this.firstGraphicsSelect.activeSelf)
+										{
+											text = "DoneButtonGraphics";
+											text2 = "FirstGraphics";
+										}
+										else
+										{
+											text = "LightingButton";
+											text2 = "Graphics";
+										}
+									}
+								}
+							}
+							else if (name == "KeySelectRight")
+							{
+								text = "KeySelectNext";
+								text2 = "Gamepad";
+							}
+						}
+						else if (name == "ButtonImagesG2Button")
+						{
+							text = "CameraSpeedG3Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (num13 != 724431748U)
+					{
+						if (num13 != 745975525U)
+						{
+							if (num13 == 760492055U)
+							{
+								if (name == "BloodButton")
+								{
+									if (this.gc.consoleVersion)
+									{
+										text = "FontSelectionButton";
+									}
+									else
+									{
+										text = "ProfanityFilterButton";
+									}
+									text2 = "Gameplay";
+								}
+							}
+						}
+						else if (name == "StartLANClientButton")
+						{
+							text = "GoBackButtonMultiplayerLAN";
+							text2 = "MultiplayerLAN";
+						}
+					}
+					else if (name == "QuickStartButton")
+					{
+						text = "HomeBaseButton";
+						text2 = "GameStartMenu";
+					}
 				}
-				else
+				else if (num13 <= 865888232U)
 				{
-					text = "ResumeGame";
+					if (num13 <= 808211682U)
+					{
+						if (num13 != 781531799U)
+						{
+							if (num13 != 805508236U)
+							{
+								if (num13 == 808211682U)
+								{
+									if (name == "ShowPlayerIdentifierButton")
+									{
+										text = "ShowNPCIdentifierButton";
+										text2 = "Gameplay";
+									}
+								}
+							}
+							else if (name == "FullScreenButton")
+							{
+								text = "MonitorNumButton";
+								if (this.firstGraphicsSelect.activeSelf)
+								{
+									text2 = "FirstGraphics";
+								}
+								else
+								{
+									text2 = "Graphics";
+								}
+							}
+						}
+						else if (name == "GoBackButtonMultiplayerMenu")
+						{
+							text = "MultiplayerHostButton";
+							text2 = "MultiplayerMenu";
+						}
+					}
+					else if (num13 != 818053421U)
+					{
+						if (num13 != 828885775U)
+						{
+							if (num13 == 865888232U)
+							{
+								if (name == "DoneButtonGraphics")
+								{
+									if (this.firstGraphicsSelect.activeSelf)
+									{
+										text = "ControlBindingsButton";
+										text2 = "FirstGraphics";
+									}
+									else
+									{
+										text = "ResolutionButton";
+										text2 = "Graphics";
+										this.curScrollBar.value = 1f;
+									}
+								}
+							}
+						}
+						else if (name == "SkinColor")
+						{
+							text = "LegsColor";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (name == "StartButtonGameType")
+					{
+						text = "StartButtonGameType2";
+						text2 = "GameTypeSelect";
+					}
+				}
+				else if (num13 <= 903242110U)
+				{
+					if (num13 != 866762279U)
+					{
+						if (num13 != 867792711U)
+						{
+							if (num13 == 903242110U)
+							{
+								if (name == "MultCustomContentMenuButton")
+								{
+									text = "GoBackButtonMultiplayerMenu";
+									text2 = "MultiplayerMenu";
+								}
+							}
+						}
+						else if (name == "RefreshGamesButton")
+						{
+							text = "GameBrowserTop";
+							text2 = "MultiplayerJoin";
+						}
+					}
+					else if (name == "KeyStats")
+					{
+						text = "DoneButtonControlSetup";
+						text2 = "ControlSetup";
+					}
+				}
+				else if (num13 != 904627170U)
+				{
+					if (num13 != 968434477U)
+					{
+						if (num13 == 970930779U)
+						{
+							if (name == "DoneButtonControlSetup")
+							{
+								if (this.gc.consoleVersion)
+								{
+									text = "ControlSetup3Button";
+								}
+								else
+								{
+									text = "ControllerTypeButton";
+								}
+								text2 = "ControlSetup";
+								this.curScrollBar.value = 1f;
+							}
+						}
+					}
+					else if (name == "KeySelectNext")
+					{
+						text = "KeySelectPrev";
+						text2 = "Gamepad";
+					}
+				}
+				else if (name == "VibrationG4Button")
+				{
+					text = "ResetDefaultsButtonControlSetup";
+					text2 = "ControlSetup";
 				}
 			}
-			else if (this.gc.demoMode)
+			else if (num13 <= 1414124761U)
 			{
-				text = "StartNewGame";
-			}
-			else
-			{
-				text = "GiveFeedback";
-			}
-			text2 = "Home";
-			break;
-		case "GiveFeedback":
-			if (this.gc.consoleVersion)
-			{
-				if (this.titleScreen && this.gc.xboxVersion)
+				if (num13 <= 1123236197U)
 				{
-					if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+					if (num13 <= 998067293U)
+					{
+						if (num13 <= 975451603U)
+						{
+							if (num13 != 971800864U)
+							{
+								if (num13 == 975451603U)
+								{
+									if (name == "ButtonImagesG1Button")
+									{
+										text = "CameraSpeedKeyboardButton";
+										text2 = "ControlSetup";
+									}
+								}
+							}
+							else if (name == "ClientPlayerNameButton")
+							{
+								if (this.gc.freeVersion)
+								{
+									text = "RegionButton";
+								}
+								else
+								{
+									text = "FilterButton";
+								}
+								text2 = "MultiplayerJoin";
+							}
+						}
+						else if (num13 != 977956807U)
+						{
+							if (num13 != 981788974U)
+							{
+								if (num13 == 998067293U)
+								{
+									if (name == "LightingButton")
+									{
+										text = "VSyncButton";
+										text2 = "Graphics";
+									}
+								}
+							}
+							else if (name == "GoBackButtonDailyRun")
+							{
+								text = "StartDailyRunButton";
+								text2 = "DailyRun";
+							}
+						}
+						else if (name == "DailyRunButton")
+						{
+							if (this.gc.consoleVersion || this.gc.demoMode)
+							{
+								text = "GoBackButtonGameStartMenu";
+							}
+							else
+							{
+								text = "CustomContentMenuButton";
+							}
+							text2 = "GameStartMenu";
+						}
+					}
+					else if (num13 <= 1008259114U)
+					{
+						if (num13 != 1000499801U)
+						{
+							if (num13 != 1007895491U)
+							{
+								if (num13 == 1008259114U)
+								{
+									if (name == "EyesColor")
+									{
+										text = "StartingHeadPiece";
+										text2 = "CharacterCreationAppearance";
+									}
+								}
+							}
+							else if (name == "ControlSetupButton")
+							{
+								if (this.gc.consoleVersion)
+								{
+									text = "AudioButton";
+								}
+								else
+								{
+									text = "GraphicsButton";
+								}
+								text2 = "Settings";
+							}
+						}
+						else if (name == "HostPlayerNameButton")
+						{
+							text = "HostPasswordButton";
+							text2 = "MultiplayerHost";
+						}
+					}
+					else if (num13 != 1074483388U)
+					{
+						if (num13 != 1088421257U)
+						{
+							if (num13 == 1123236197U)
+							{
+								if (name == "ButtonImagesG3Button")
+								{
+									text = "CameraSpeedG4Button";
+									text2 = "ControlSetup";
+								}
+							}
+						}
+						else if (name == "ProfanityFilterButton")
+						{
+							text = "AlienFXButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "SettingsButton")
+					{
+						if (this.gc.chineseVersion)
+						{
+							text = "ReadThisButton";
+						}
+						else
+						{
+							text = "ReadThisButton";
+						}
+						text2 = "Home";
+					}
+				}
+				else if (num13 <= 1186588721U)
+				{
+					if (num13 <= 1137421274U)
+					{
+						if (num13 != 1124194435U)
+						{
+							if (num13 == 1137421274U)
+							{
+								if (name == "TwitchRewardsButton")
+								{
+									text = "ResetDefaultsButtonTwitch";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "AutoAimButton")
+						{
+							text = "AutoSortInventoryButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (num13 != 1147545235U)
+					{
+						if (num13 != 1150364007U)
+						{
+							if (num13 == 1186588721U)
+							{
+								if (name == "FrenchButton")
+								{
+									text = "KoreanButton";
+									text2 = "Languages";
+								}
+							}
+						}
+						else if (name == "AutoEquipWeaponsButton")
+						{
+							text = "PvpButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "GoBackButtonMultiplayerLAN")
+					{
+						text = "LANPlayerNameButton";
+						text2 = "MultiplayerLAN";
+					}
+				}
+				else if (num13 <= 1341463199U)
+				{
+					if (num13 != 1262802929U)
+					{
+						if (num13 != 1297289354U)
+						{
+							if (num13 == 1341463199U)
+							{
+								if (name == "ResolutionButton")
+								{
+									text = "FullScreenButton";
+									if (this.firstGraphicsSelect.activeSelf)
+									{
+										text2 = "FirstGraphics";
+									}
+									else
+									{
+										text2 = "Graphics";
+									}
+								}
+							}
+						}
+						else if (name == "CameraSpeedG4Button")
+						{
+							text = "VibrationG4Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (name == "KeyUseHealth")
+					{
+						text = "KeyInventory";
+						text2 = "Gamepad";
+					}
+				}
+				else if (num13 != 1375049447U)
+				{
+					if (num13 != 1396878979U)
+					{
+						if (num13 == 1414124761U)
+						{
+							if (name == "LANHostPortButton")
+							{
+								text = "LevelLANButton";
+								text2 = "MultiplayerLAN";
+							}
+						}
+					}
+					else if (name == "TimerOnButton")
+					{
+						text = "MinimapButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (name == "StartChunkPackGame")
+				{
+					text = "ChunkPackModeButton";
+					text2 = "ChunkPackListings";
+				}
+			}
+			else if (num13 <= 1685348939U)
+			{
+				if (num13 <= 1547478332U)
+				{
+					if (num13 <= 1474587545U)
+					{
+						if (num13 != 1447535157U)
+						{
+							if (num13 == 1474587545U)
+							{
+								if (name == "KeySelectUp")
+								{
+									text = "KeySelectDown";
+									text2 = "Gamepad";
+								}
+							}
+						}
+						else if (name == "KeySelectLeft")
+						{
+							text = "KeySelectRight";
+							text2 = "Gamepad";
+						}
+					}
+					else if (num13 != 1496202877U)
+					{
+						if (num13 != 1502851619U)
+						{
+							if (num13 == 1547478332U)
+							{
+								if (name == "GraphicsButton")
+								{
+									text = "AudioButton";
+									text2 = "Settings";
+								}
+							}
+						}
+						else if (name == "EnglishButton")
+						{
+							text = "ChineseButton";
+							text2 = "Languages";
+						}
+					}
+					else if (name == "ControllerTypeButton")
+					{
+						text = "ControlSetup2Button";
+						text2 = "ControlSetup";
+					}
+				}
+				else if (num13 <= 1600691649U)
+				{
+					if (num13 != 1566879930U)
+					{
+						if (num13 != 1582156543U)
+						{
+							if (num13 == 1600691649U)
+							{
+								if (name == "KeySelectPrev")
+								{
+									text = "KeyMenuJ";
+									text2 = "Gamepad";
+								}
+							}
+						}
+						else if (name == "FourPlayerCameraButton")
+						{
+							text = "DamageNumbersButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "AlienFXButton")
+					{
+						text = "FontSelectionButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 != 1651908196U)
+				{
+					if (num13 != 1658594425U)
+					{
+						if (num13 == 1685348939U)
+						{
+							if (name == "TwitchOnButton")
+							{
+								text = "TwitchNameButton";
+								text2 = "Twitch";
+							}
+						}
+					}
+					else if (name == "TwitchLevelFeelingsButton")
+					{
+						text = "TwitchRewardsButton";
+						text2 = "Twitch";
+					}
+				}
+				else if (name == "LevelEditorButton")
+				{
+					text = "GoBackButtonCustomContentMenu";
+					text2 = "CustomContentMenu";
+				}
+			}
+			else if (num13 <= 1911918438U)
+			{
+				if (num13 <= 1805754489U)
+				{
+					if (num13 != 1764697546U)
+					{
+						if (num13 != 1775436520U)
+						{
+							if (num13 == 1805754489U)
+							{
+								if (name == "DoneButtonAudio")
+								{
+									text = "MusicVolumeButton";
+									text2 = "Audio";
+								}
+							}
+						}
+						else if (name == "ResumeGame")
+						{
+							if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver || this.gc.finishedLevel || this.gc.levelEditing)
+							{
+								text = "SettingsButton";
+							}
+							else
+							{
+								text = "StartNewGame";
+							}
+							text2 = "Home";
+						}
+					}
+					else if (name == "AutoSortInventoryButton")
+					{
+						text = "AutoEquipWeaponsButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 != 1814357638U)
+				{
+					if (num13 != 1827041476U)
+					{
+						if (num13 == 1911918438U)
+						{
+							if (name == "RussianButton")
+							{
+								text = "FrenchButton";
+								text2 = "Languages";
+							}
+						}
+					}
+					else if (name == "Accuracy")
+					{
+						text = "Endurance";
+						text2 = "CharacterCreationAttributes";
+					}
+				}
+				else if (name == "LANPlayerNameButton")
+				{
+					text = "LANHostPortButton";
+					text2 = "MultiplayerLAN";
+				}
+			}
+			else if (num13 <= 2000630823U)
+			{
+				if (num13 != 1953463430U)
+				{
+					if (num13 != 1992677588U)
+					{
+						if (num13 == 2000630823U)
+						{
+							if (name == "FilterButton")
+							{
+								if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+								{
+									text = "RefreshGamesButton";
+								}
+								else if (this.gc.usingGalaxy)
+								{
+									text = "MultFilterSpecific";
+								}
+								else
+								{
+									text = "RefreshGamesButton";
+								}
+								text2 = "MultiplayerJoin";
+							}
+						}
+					}
+					else if (name == "CustomContentMenuButton")
+					{
+						text = "GoBackButtonGameStartMenu";
+						text2 = "GameStartMenu";
+					}
+				}
+				else if (name == "VSyncButton")
+				{
+					text = "SoftwareCursorButton";
+					text2 = "Graphics";
+				}
+			}
+			else if (num13 != 2099745109U)
+			{
+				if (num13 != 2122534206U)
+				{
+					if (num13 == 2129296824U)
+					{
+						if (name == "ResetDefaultsButtonControlSetup")
+						{
+							text = "DoneButtonControlSetup";
+							text2 = "ControlSetup";
+						}
+					}
+				}
+				else if (name == "FontSelectionButton")
+				{
+					text = "CoopCameraButton";
+					text2 = "Gameplay";
+				}
+			}
+			else if (name == "DoneButtonGameplay")
+			{
+				text = "ScreenShakeButton";
+				text2 = "Gameplay";
+				this.curScrollBar.value = 1f;
+			}
+		}
+		else if (num13 <= 3248520825U)
+		{
+			if (num13 <= 2754621195U)
+			{
+				if (num13 <= 2532811085U)
+				{
+					if (num13 <= 2353891288U)
+					{
+						if (num13 <= 2250338118U)
+						{
+							if (num13 != 2249787657U)
+							{
+								if (num13 == 2250338118U)
+								{
+									if (name == "Endurance")
+									{
+										text = "Speed";
+										text2 = "CharacterCreationAttributes";
+									}
+								}
+							}
+							else if (name == "TwitchChannelButton")
+							{
+								text = "TwitchOAuthButton";
+								text2 = "Twitch";
+							}
+						}
+						else if (num13 != 2303352797U)
+						{
+							if (num13 != 2317191019U)
+							{
+								if (num13 == 2353891288U)
+								{
+									if (name == "MultiplayerMenuButton")
+									{
+										text = "DailyRunButton";
+										text2 = "GameStartMenu";
+									}
+								}
+							}
+							else if (name == "FanTranslationsOnButton")
+							{
+								text = "DoneButtonLanguages";
+								text2 = "Languages";
+							}
+						}
+						else if (name == "BodyType")
+						{
+							text = "BodyColor";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (num13 <= 2444304211U)
+					{
+						if (num13 != 2421891546U)
+						{
+							if (num13 != 2432929642U)
+							{
+								if (num13 == 2444304211U)
+								{
+									if (name == "LegsColor")
+									{
+										text = "EyesType";
+										text2 = "CharacterCreationAppearance";
+									}
+								}
+							}
+							else if (name == "DoneButtonCreditsMenu")
+							{
+								this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
+							}
+						}
+						else if (name == "CharacterDescription")
+						{
+							text = "CharacterName";
+							text2 = "CharacterCreationBasicDetails";
+						}
+					}
+					else if (num13 != 2450603808U)
+					{
+						if (num13 != 2488327516U)
+						{
+							if (num13 == 2532811085U)
+							{
+								if (name == "TwitchOAuthButton")
+								{
+									text = "TwitchVoteDurationButton";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "Randomize")
+						{
+							text = "BodyType";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (name == "MinimapButton")
+					{
+						text = "AutoAimButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 <= 2608180732U)
+				{
+					if (num13 <= 2578947817U)
+					{
+						if (num13 != 2558937757U)
+						{
+							if (num13 == 2578947817U)
+							{
+								if (name == "LANClientAddressButton")
+								{
+									text = "LANClientPortButton";
+									text2 = "MultiplayerLAN";
+								}
+							}
+						}
+						else if (name == "CameraSpeedG1Button")
+						{
+							text = "VibrationG1Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (num13 != 2582955467U)
+					{
+						if (num13 != 2599024391U)
+						{
+							if (num13 == 2608180732U)
+							{
+								if (name == "ChineseButton")
+								{
+									text = "GermanButton";
+									text2 = "Languages";
+								}
+							}
+						}
+						else if (name == "KeyQuests")
+						{
+							text = "KeyStats";
+							text2 = "Gamepad";
+						}
+					}
+					else if (name == "DailyRunLeaderboardsButton")
+					{
+						text = "GoBackButtonDailyRun";
+						text2 = "DailyRun";
+					}
+				}
+				else if (num13 <= 2680989747U)
+				{
+					if (num13 != 2609036161U)
+					{
+						if (num13 != 2632266888U)
+						{
+							if (num13 == 2680989747U)
+							{
+								if (name == "MultiplayerJoinButton")
+								{
+									if (this.gc.consoleVersion)
+									{
+										text = "GoBackButtonMultiplayerMenu";
+									}
+									else
+									{
+										text = "MultiplayerLANButton";
+									}
+									text2 = "MultiplayerMenu";
+								}
+							}
+						}
+						else if (name == "BodyColor")
+						{
+							text = "HairType";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (name == "GameplayButton")
+					{
+						text = "ControlSetupButton";
+						text2 = "Settings";
+					}
+				}
+				else if (num13 != 2725489893U)
+				{
+					if (num13 != 2727662140U)
+					{
+						if (num13 == 2754621195U)
+						{
+							if (name == "KeyMenuJ")
+							{
+								text = "DoneButtonControlSetup";
+								text2 = "ControlSetup";
+							}
+						}
+					}
+					else if (name == "HairColor")
+					{
+						text = "FacialHair";
+						text2 = "CharacterCreationAppearance";
+					}
+				}
+				else if (name == "StartDailyRunButton")
+				{
+					text = "GoBackButtonDailyRun";
+					text2 = "DailyRun";
+				}
+			}
+			else if (num13 <= 3075642492U)
+			{
+				if (num13 <= 2837665157U)
+				{
+					if (num13 <= 2790108671U)
+					{
+						if (num13 != 2787958500U)
+						{
+							if (num13 == 2790108671U)
+							{
+								if (name == "TwitchTraitsButton")
+								{
+									text = "TwitchLevelFeelingsButton";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "CameraSpeedG2Button")
+						{
+							text = "VibrationG2Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (num13 != 2810198358U)
+					{
+						if (num13 != 2815892364U)
+						{
+							if (num13 == 2837665157U)
+							{
+								if (name == "TwitchNameButton")
+								{
+									text = "TwitchChannelButton";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "StartBackButton")
+						{
+							text = "StartButton";
+							text2 = "CharacterSelect";
+						}
+					}
+					else if (name == "StartBackButtonGameType")
+					{
+						text = "StartButtonGameType";
+						text2 = "GameTypeSelect";
+					}
+				}
+				else if (num13 <= 2981884079U)
+				{
+					if (num13 != 2844366159U)
+					{
+						if (num13 != 2912455995U)
+						{
+							if (num13 == 2981884079U)
+							{
+								if (name == "StartingHeadPiece")
+								{
+									text = "Randomize";
+									text2 = "CharacterCreationAppearance";
+								}
+							}
+						}
+						else if (name == "SlowMotionMenus1PButton")
+						{
+							text = "SlowMotionCinematic1PButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "DeleteSaveDataButton")
+					{
+						text = "ResetDefaultsButtonGameplay";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 != 3070309326U)
+				{
+					if (num13 != 3074110617U)
+					{
+						if (num13 == 3075642492U)
+						{
+							if (name == "LANClientPortButton")
+							{
+								text = "StartLANClientButton";
+								text2 = "MultiplayerLAN";
+							}
+						}
+					}
+					else if (name == "ResumeHostMatchButton")
+					{
+						text = "GoBackButtonMultiplayerHost";
+						text2 = "MultiplayerHost";
+					}
+				}
+				else if (name == "KeyCancel")
+				{
+					text = "KeyInteract";
+					text2 = "Gamepad";
+				}
+			}
+			else if (num13 <= 3165801320U)
+			{
+				if (num13 <= 3134539590U)
+				{
+					if (num13 != 3077685259U)
+					{
+						if (num13 != 3114318773U)
+						{
+							if (num13 == 3134539590U)
+							{
+								if (name == "MusicVolumeButton")
+								{
+									text = "SFXVolumeButton";
+									text2 = "Audio";
+								}
+							}
+						}
+						else if (name == "VibrationG1Button")
+						{
+							text = "CameraSpeedG2Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (name == "GoBackChunkPackMenu")
+					{
+						text = "ChunkPackBrowserTop";
+						text2 = "ChunkPackListings";
+					}
+				}
+				else if (num13 != 3135588882U)
+				{
+					if (num13 != 3143236859U)
+					{
+						if (num13 == 3165801320U)
+						{
+							if (name == "DoneButtonSettings")
+							{
+								text = "GameplayButton";
+								text2 = "Settings";
+							}
+						}
+					}
+					else if (name == "FreezeFrameButton")
+					{
+						if (this.gc.chineseVersion)
+						{
+							text = "ProfanityFilterButton";
+						}
+						else
+						{
+							text = "BloodButton";
+						}
+						text2 = "Gameplay";
+					}
+				}
+				else if (name == "TwitchButton")
+				{
+					text = "LanguagesButton";
+					text2 = "Settings";
+				}
+			}
+			else if (num13 <= 3224708076U)
+			{
+				if (num13 != 3168857208U)
+				{
+					if (num13 != 3202019202U)
+					{
+						if (num13 == 3224708076U)
+						{
+							if (name == "LanguagesButton")
+							{
+								text = "DoneButtonSettings";
+								text2 = "Settings";
+							}
+						}
+					}
+					else if (name == "ResetDefaultsButtonGameplay")
+					{
+						text = "DoneButtonGameplay";
+						text2 = "Gameplay";
+					}
+				}
+				else if (name == "DoneButtonLanguages")
+				{
+					text = "EnglishButton";
+					text2 = "Languages";
+					this.curScrollBar.value = 1f;
+				}
+			}
+			else if (num13 != 3233988611U)
+			{
+				if (num13 != 3247783859U)
+				{
+					if (num13 == 3248520825U)
+					{
+						if (name == "FacialHair")
+						{
+							text = "SkinColor";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+				}
+				else if (name == "GiveFeedback")
+				{
+					if (this.gc.consoleVersion)
+					{
+						if (this.titleScreen && this.gc.xboxVersion)
+						{
+							if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+							{
+								text = "StartNewGame";
+							}
+							else
+							{
+								text = "ResumeGame";
+							}
+						}
+						else if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+						{
+							text = "StartNewGame";
+						}
+						else
+						{
+							text = "ResumeGame";
+						}
+					}
+					else
+					{
+						text = "Quit";
+					}
+					text2 = "Home";
+				}
+			}
+			else if (name == "SpanishButton")
+			{
+				text = "BrazilianButton";
+				text2 = "Languages";
+			}
+		}
+		else if (num13 <= 3712809021U)
+		{
+			if (num13 <= 3480861574U)
+			{
+				if (num13 <= 3368502698U)
+				{
+					if (num13 <= 3297344824U)
+					{
+						if (num13 != 3272233628U)
+						{
+							if (num13 == 3297344824U)
+							{
+								if (name == "KeyInventory")
+								{
+									text = "KeyQuests";
+									text2 = "Gamepad";
+								}
+							}
+						}
+						else if (name == "ResetDefaultsButtonAudio")
+						{
+							text = "DoneButtonAudio";
+							text2 = "Audio";
+						}
+					}
+					else if (num13 != 3350451030U)
+					{
+						if (num13 != 3355756801U)
+						{
+							if (num13 == 3368502698U)
+							{
+								if (name == "DoneButtonTwitch")
+								{
+									text = "TwitchOnButton";
+									text2 = "Twitch";
+									this.curScrollBar.value = 1f;
+								}
+							}
+						}
+						else if (name == "MultiplayerHostButton")
+						{
+							text = "MultiplayerJoinButton";
+							text2 = "MultiplayerMenu";
+						}
+					}
+					else if (name == "Quit")
+					{
+						if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+						{
+							text = "StartNewGame";
+						}
+						else
+						{
+							text = "ResumeGame";
+						}
+						text2 = "Home";
+					}
+				}
+				else if (num13 <= 3434380876U)
+				{
+					if (num13 != 3387553777U)
+					{
+						if (num13 != 3421893605U)
+						{
+							if (num13 == 3434380876U)
+							{
+								if (name == "ShowNPCIdentifierButton")
+								{
+									text = "TimerOnButton";
+									text2 = "Gameplay";
+								}
+							}
+						}
+						else if (name == "ScreenShakeButton")
+						{
+							text = "FreezeFrameButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "HairType")
+					{
+						text = "HairColor";
+						text2 = "CharacterCreationAppearance";
+					}
+				}
+				else if (num13 != 3435605269U)
+				{
+					if (num13 != 3456502248U)
+					{
+						if (num13 == 3480861574U)
+						{
+							if (name == "HostPasswordButton")
+							{
+								text = "PlayerLimitButton";
+								text2 = "MultiplayerHost";
+							}
+						}
+					}
+					else if (name == "StartLANHostButton")
+					{
+						text = "LANClientAddressButton";
+						text2 = "MultiplayerLAN";
+					}
+				}
+				else if (name == "ReadThisButton")
+				{
+					if (this.gc.chineseVersion)
+					{
+						text = "Quit";
+					}
+					else if (this.gc.consoleVersion)
+					{
+						if (this.titleScreen && this.gc.xboxVersion)
+						{
+							text = "GiveFeedback";
+						}
+						else if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+						{
+							text = "StartNewGame";
+						}
+						else
+						{
+							text = "ResumeGame";
+						}
+					}
+					else if (this.gc.demoMode)
 					{
 						text = "StartNewGame";
 					}
 					else
 					{
-						text = "ResumeGame";
+						text = "GiveFeedback";
+					}
+					text2 = "Home";
+				}
+			}
+			else if (num13 <= 3614746196U)
+			{
+				if (num13 <= 3538461367U)
+				{
+					if (num13 != 3492281833U)
+					{
+						if (num13 == 3538461367U)
+						{
+							if (name == "LoadChunkPackButton")
+							{
+								text = "LevelEditorButton";
+								text2 = "CustomContentMenu";
+							}
+						}
+					}
+					else if (name == "BrazilianButton")
+					{
+						text = "RussianButton";
+						text2 = "Languages";
 					}
 				}
-				else if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+				else if (num13 != 3569845686U)
 				{
-					text = "StartNewGame";
+					if (num13 != 3596873279U)
+					{
+						if (num13 == 3614746196U)
+						{
+							if (name == "SoundWhenUnfocusedButton")
+							{
+								text = "ResetDefaultsButtonAudio";
+								text2 = "Audio";
+							}
+						}
+					}
+					else if (name == "ResumeLANHostButton")
+					{
+						text = "LANClientAddressButton";
+						text2 = "MultiplayerLAN";
+					}
+				}
+				else if (name == "BorderlessWindowButton")
+				{
+					text = "ResetDefaultsButtonGraphics";
+					text2 = "Graphics";
+				}
+			}
+			else if (num13 <= 3695194284U)
+			{
+				if (num13 != 3646114723U)
+				{
+					if (num13 != 3662480336U)
+					{
+						if (num13 == 3695194284U)
+						{
+							if (name == "ControlSetup3Button")
+							{
+								if (this.gc.consoleVersion)
+								{
+									text = "CameraSpeedG1Button";
+								}
+								else
+								{
+									text = "TrackpadModeButton";
+								}
+								text2 = "ControlSetup";
+							}
+						}
+					}
+					else if (name == "Strength")
+					{
+						text = "Accuracy";
+						text2 = "CharacterCreationAttributes";
+					}
+				}
+				else if (name == "VibrationG3Button")
+				{
+					text = "CameraSpeedG4Button";
+					text2 = "ControlSetup";
+				}
+			}
+			else if (num13 != 3702818845U)
+			{
+				if (num13 != 3708622878U)
+				{
+					if (num13 == 3712809021U)
+					{
+						if (name == "EndLevelTimerButton")
+						{
+							text = "SlowMotionMenus1PButton";
+							text2 = "Gameplay";
+						}
+					}
+				}
+				else if (name == "SFXVolumeButton")
+				{
+					if (this.gc.consoleVersion)
+					{
+						text = "ResetDefaultsButtonAudio";
+					}
+					else
+					{
+						text = "SoundWhenUnfocusedButton";
+					}
+					text2 = "Audio";
+				}
+			}
+			else if (name == "MultFilterSpecific")
+			{
+				if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+				{
+					text = "FilterButton";
 				}
 				else
 				{
-					text = "ResumeGame";
+					text = "RefreshGamesButton";
+				}
+				text2 = "MultiplayerJoin";
+			}
+		}
+		else if (num13 <= 4089097703U)
+		{
+			if (num13 <= 3844944978U)
+			{
+				if (num13 <= 3778102221U)
+				{
+					if (num13 != 3718440122U)
+					{
+						if (num13 == 3778102221U)
+						{
+							if (name == "StartButtonGameType2")
+							{
+								text = "StartBackButtonGameType";
+								text2 = "GameTypeSelect";
+							}
+						}
+					}
+					else if (name == "TwitchVoteDurationButton")
+					{
+						text = "TwitchTraitsButton";
+						text2 = "Twitch";
+					}
+				}
+				else if (num13 != 3801575625U)
+				{
+					if (num13 != 3843694468U)
+					{
+						if (num13 == 3844944978U)
+						{
+							if (name == "KeyInteract")
+							{
+								text = "KeyUseHealth";
+								text2 = "Gamepad";
+							}
+						}
+					}
+					else if (name == "ControlBindingsButton")
+					{
+						text = "ResolutionButton";
+						text2 = "FirstGraphics";
+					}
+				}
+				else if (name == "RegionButton")
+				{
+					if (this.gc.freeVersion)
+					{
+						text = "RefreshGamesButton";
+					}
+					else if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+					{
+						text = "MultFilterSpecific";
+					}
+					else
+					{
+						text = "FilterButton";
+					}
+					text2 = "MultiplayerJoin";
 				}
 			}
-			else
+			else if (num13 <= 3931490575U)
 			{
-				text = "Quit";
+				if (num13 != 3912850003U)
+				{
+					if (num13 != 3928422421U)
+					{
+						if (num13 == 3931490575U)
+						{
+							if (name == "StartButton")
+							{
+								text = "StartButton2";
+								text2 = "CharacterSelect";
+							}
+						}
+					}
+					else if (name == "StartNewGame")
+					{
+						text = "SettingsButton";
+						text2 = "Home";
+					}
+				}
+				else if (name == "ControlSetup2Button")
+				{
+					text = "ControlSetup3Button";
+					text2 = "ControlSetup";
+				}
 			}
-			text2 = "Home";
-			break;
-		case "Quit":
-			if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+			else if (num13 != 4030737619U)
 			{
-				text = "StartNewGame";
+				if (num13 != 4054151883U)
+				{
+					if (num13 == 4089097703U)
+					{
+						if (name == "CoopCameraButton")
+						{
+							text = "FourPlayerCameraButton";
+							text2 = "Gameplay";
+						}
+					}
+				}
+				else if (name == "PlayerLimitButton")
+				{
+					text = "LevelHostButton";
+					text2 = "MultiplayerHost";
+				}
 			}
-			else
+			else if (name == "EyesType")
 			{
-				text = "ResumeGame";
+				text = "EyesColor";
+				text2 = "CharacterCreationAppearance";
 			}
-			text2 = "Home";
-			break;
-		case "QuickStartButton":
-			text = "HomeBaseButton";
-			text2 = "GameStartMenu";
-			break;
-		case "HomeBaseButton":
-			text = "MultiplayerMenuButton";
-			text2 = "GameStartMenu";
-			break;
-		case "MultiplayerMenuButton":
-			text = "DailyRunButton";
-			text2 = "GameStartMenu";
-			break;
-		case "DailyRunButton":
-			if (this.gc.consoleVersion || this.gc.demoMode)
+		}
+		else if (num13 <= 4181910110U)
+		{
+			if (num13 <= 4144230517U)
 			{
-				text = "GoBackButtonGameStartMenu";
+				if (num13 != 4110731914U)
+				{
+					if (num13 != 4142599165U)
+					{
+						if (num13 == 4144230517U)
+						{
+							if (name == "KoreanButton")
+							{
+								if (this.gc.consoleVersion)
+								{
+									text = "DoneButtonLanguages";
+								}
+								else
+								{
+									text = "FanTranslationsOnButton";
+								}
+								text2 = "Languages";
+							}
+						}
+					}
+					else if (name == "GoBackButtonGameStartMenu")
+					{
+						text = "QuickStartButton";
+						text2 = "GameStartMenu";
+					}
+				}
+				else if (name == "ResetControlsButton")
+				{
+					if (this.gc.playerAgent.controllerType == "Gamepad")
+					{
+						text = "KeyAttack";
+						text2 = "Gamepad";
+					}
+				}
 			}
-			else
+			else if (num13 != 4160062012U)
 			{
-				text = "CustomContentMenuButton";
+				if (num13 != 4174049762U)
+				{
+					if (num13 == 4181910110U)
+					{
+						if (name == "SlowMotionCinematic1PButton")
+						{
+							if (this.gc.switchVersion)
+							{
+								text = "ResetDefaultsButtonGameplay";
+							}
+							else
+							{
+								text = "ChangeSaveSlotButton";
+							}
+							text2 = "Gameplay";
+						}
+					}
+				}
+				else if (name == "GoBackButtonMultiplayerHost")
+				{
+					text = "HostNameButton";
+					text2 = "MultiplayerHost";
+				}
 			}
-			text2 = "GameStartMenu";
-			break;
-		case "CustomContentMenuButton":
-			text = "GoBackButtonGameStartMenu";
-			text2 = "GameStartMenu";
-			break;
-		case "StartDailyRunButton":
-			text = "GoBackButtonDailyRun";
-			text2 = "DailyRun";
-			break;
-		case "DailyRunLeaderboardsButton":
-			text = "GoBackButtonDailyRun";
-			text2 = "DailyRun";
-			break;
-		case "GoBackButtonDailyRun":
-			text = "StartDailyRunButton";
-			text2 = "DailyRun";
-			break;
-		case "GoBackButtonGameStartMenu":
-			text = "QuickStartButton";
-			text2 = "GameStartMenu";
-			break;
-		case "MultiplayerHostButton":
-			text = "MultiplayerJoinButton";
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultiplayerJoinButton":
-			if (this.gc.consoleVersion)
+			else if (name == "VibrationG2Button")
 			{
-				text = "GoBackButtonMultiplayerMenu";
+				text = "CameraSpeedG3Button";
+				text2 = "ControlSetup";
 			}
-			else
+		}
+		else if (num13 <= 4213885000U)
+		{
+			if (num13 != 4188644743U)
 			{
-				text = "MultiplayerLANButton";
+				if (num13 != 4208722331U)
+				{
+					if (num13 == 4213885000U)
+					{
+						if (name == "HostNameButton")
+						{
+							text = "HostPlayerNameButton";
+							text2 = "MultiplayerHost";
+						}
+					}
+				}
+				else if (name == "GermanButton")
+				{
+					text = "SpanishButton";
+					text2 = "Languages";
+				}
 			}
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultiplayerLANButton":
-			text = "MultCustomContentMenuButton";
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultiplayerSettingsButton":
-			text = "GoBackButtonMultiplayerMenu";
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultCustomContentMenuButton":
-			text = "GoBackButtonMultiplayerMenu";
-			text2 = "MultiplayerMenu";
-			break;
-		case "GoBackButtonMultiplayerMenu":
-			text = "MultiplayerHostButton";
-			text2 = "MultiplayerMenu";
-			break;
-		case "HostNameButton":
-			text = "HostPlayerNameButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "HostPlayerNameButton":
-			text = "HostPasswordButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "HostPasswordButton":
-			text = "PlayerLimitButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "PlayerLimitButton":
-			text = "LevelHostButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "LevelHostButton":
-			text = "StartHostMatchButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "StartHostMatchButton":
-			text = "GoBackButtonMultiplayerHost";
-			text2 = "MultiplayerHost";
-			break;
-		case "ResumeHostMatchButton":
-			text = "GoBackButtonMultiplayerHost";
-			text2 = "MultiplayerHost";
-			break;
-		case "GoBackButtonMultiplayerHost":
-			text = "HostNameButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "RegionButton":
-			if (this.gc.freeVersion)
-			{
-				text = "RefreshGamesButton";
-			}
-			else if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "MultFilterSpecific";
-			}
-			else
-			{
-				text = "FilterButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "ClientPlayerNameButton":
-			if (this.gc.freeVersion)
-			{
-				text = "RegionButton";
-			}
-			else
-			{
-				text = "FilterButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "FilterButton":
-			if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "RefreshGamesButton";
-			}
-			else if (this.gc.usingGalaxy)
-			{
-				text = "MultFilterSpecific";
-			}
-			else
-			{
-				text = "RefreshGamesButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "MultFilterSpecific":
-			if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "FilterButton";
-			}
-			else
-			{
-				text = "RefreshGamesButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "RefreshGamesButton":
-			text = "GameBrowserTop";
-			text2 = "MultiplayerJoin";
-			break;
-		case "GoBackButtonMultiplayerJoin":
-			if (this.gc.freeVersion)
-			{
-				text = "ClientPlayerNameButton";
-			}
-			else if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "RegionButton";
-			}
-			else if (this.gc.switchVersion || this.forNow)
-			{
-				text = "FilterButton";
-			}
-			else if (this.gc.usingGalaxy)
-			{
-				text = "FilterButton";
-			}
-			else
-			{
-				text = "RegionButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "LANPlayerNameButton":
-			text = "LANHostPortButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LANHostPortButton":
-			text = "LevelLANButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LevelLANButton":
-			text = "StartLANHostButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "StartLANHostButton":
-			text = "LANClientAddressButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "ResumeLANHostButton":
-			text = "LANClientAddressButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LANClientAddressButton":
-			text = "LANClientPortButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LANClientPortButton":
-			text = "StartLANClientButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "StartLANClientButton":
-			text = "GoBackButtonMultiplayerLAN";
-			text2 = "MultiplayerLAN";
-			break;
-		case "GoBackButtonMultiplayerLAN":
-			text = "LANPlayerNameButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "GameplayButton":
-			text = "ControlSetupButton";
-			text2 = "Settings";
-			break;
-		case "ControlSetupButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "AudioButton";
-			}
-			else
-			{
-				text = "GraphicsButton";
-			}
-			text2 = "Settings";
-			break;
-		case "GraphicsButton":
-			text = "AudioButton";
-			text2 = "Settings";
-			break;
-		case "AudioButton":
-			if (this.gc.chineseVersion)
-			{
-				text = "DoneButtonSettings";
-			}
-			else if (this.gc.consoleVersion)
-			{
-				text = "LanguagesButton";
-			}
-			else
-			{
-				text = "TwitchButton";
-			}
-			text2 = "Settings";
-			break;
-		case "TwitchButton":
-			text = "LanguagesButton";
-			text2 = "Settings";
-			break;
-		case "LanguagesButton":
-			text = "DoneButtonSettings";
-			text2 = "Settings";
-			break;
-		case "DoneButtonSettings":
-			text = "GameplayButton";
-			text2 = "Settings";
-			break;
-		case "ControlBindingsButton":
-			text = "ResolutionButton";
-			text2 = "FirstGraphics";
-			break;
-		case "ResolutionButton":
-			text = "FullScreenButton";
-			if (this.firstGraphicsSelect.activeSelf)
-			{
-				text2 = "FirstGraphics";
-			}
-			else
-			{
-				text2 = "Graphics";
-			}
-			break;
-		case "FullScreenButton":
-			text = "MonitorNumButton";
-			if (this.firstGraphicsSelect.activeSelf)
-			{
-				text2 = "FirstGraphics";
-			}
-			else
-			{
-				text2 = "Graphics";
-			}
-			break;
-		case "MonitorNumButton":
-			if (this.firstGraphicsSelect.activeSelf)
+			else if (name == "ResetDefaultsButtonGraphics")
 			{
 				text = "DoneButtonGraphics";
-				text2 = "FirstGraphics";
-			}
-			else
-			{
-				text = "LightingButton";
 				text2 = "Graphics";
 			}
-			break;
-		case "LightingButton":
-			text = "VSyncButton";
-			text2 = "Graphics";
-			break;
-		case "VSyncButton":
-			text = "SoftwareCursorButton";
-			text2 = "Graphics";
-			break;
-		case "SoftwareCursorButton":
-			text = "BorderlessWindowButton";
-			text2 = "Graphics";
-			break;
-		case "BorderlessWindowButton":
-			text = "ResetDefaultsButtonGraphics";
-			text2 = "Graphics";
-			break;
-		case "ResetDefaultsButtonGraphics":
-			text = "DoneButtonGraphics";
-			text2 = "Graphics";
-			break;
-		case "DoneButtonGraphics":
-			if (this.firstGraphicsSelect.activeSelf)
+		}
+		else if (num13 != 4229168275U)
+		{
+			if (num13 != 4236958739U)
 			{
-				text = "ControlBindingsButton";
-				text2 = "FirstGraphics";
+				if (num13 == 4262354061U)
+				{
+					if (name == "AudioButton")
+					{
+						if (this.gc.chineseVersion)
+						{
+							text = "DoneButtonSettings";
+						}
+						else if (this.gc.consoleVersion)
+						{
+							text = "LanguagesButton";
+						}
+						else
+						{
+							text = "TwitchButton";
+						}
+						text2 = "Settings";
+					}
+				}
 			}
-			else
+			else if (name == "CharacterName")
 			{
-				text = "ResolutionButton";
-				text2 = "Graphics";
-				this.curScrollBar.value = 1f;
+				text = "CharacterDescription";
+				text2 = "CharacterCreationBasicDetails";
 			}
-			break;
-		case "MusicVolumeButton":
-			text = "SFXVolumeButton";
-			text2 = "Audio";
-			break;
-		case "SFXVolumeButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "ResetDefaultsButtonAudio";
-			}
-			else
-			{
-				text = "SoundWhenUnfocusedButton";
-			}
-			text2 = "Audio";
-			break;
-		case "SoundWhenUnfocusedButton":
-			text = "ResetDefaultsButtonAudio";
-			text2 = "Audio";
-			break;
-		case "ResetDefaultsButtonAudio":
-			text = "DoneButtonAudio";
-			text2 = "Audio";
-			break;
-		case "DoneButtonAudio":
-			text = "MusicVolumeButton";
-			text2 = "Audio";
-			break;
-		case "ScreenShakeButton":
-			text = "FreezeFrameButton";
-			text2 = "Gameplay";
-			break;
-		case "FreezeFrameButton":
-			if (this.gc.chineseVersion)
-			{
-				text = "ProfanityFilterButton";
-			}
-			else
-			{
-				text = "BloodButton";
-			}
-			text2 = "Gameplay";
-			break;
-		case "BloodButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "FontSelectionButton";
-			}
-			else
-			{
-				text = "ProfanityFilterButton";
-			}
-			text2 = "Gameplay";
-			break;
-		case "ProfanityFilterButton":
-			text = "AlienFXButton";
-			text2 = "Gameplay";
-			break;
-		case "AlienFXButton":
-			text = "FontSelectionButton";
-			text2 = "Gameplay";
-			break;
-		case "FontSelectionButton":
-			text = "CoopCameraButton";
-			text2 = "Gameplay";
-			break;
-		case "CoopCameraButton":
-			text = "FourPlayerCameraButton";
-			text2 = "Gameplay";
-			break;
-		case "FourPlayerCameraButton":
-			text = "DamageNumbersButton";
-			text2 = "Gameplay";
-			break;
-		case "DamageNumbersButton":
-			text = "ObjectGlowButton";
-			text2 = "Gameplay";
-			break;
-		case "ObjectGlowButton":
-			text = "ShowPlayerIdentifierButton";
-			text2 = "Gameplay";
-			break;
-		case "ShowPlayerIdentifierButton":
-			text = "ShowNPCIdentifierButton";
-			text2 = "Gameplay";
-			break;
-		case "ShowNPCIdentifierButton":
-			text = "TimerOnButton";
-			text2 = "Gameplay";
-			break;
-		case "TimerOnButton":
-			text = "MinimapButton";
-			text2 = "Gameplay";
-			break;
-		case "MinimapButton":
-			text = "AutoAimButton";
-			text2 = "Gameplay";
-			break;
-		case "AutoAimButton":
-			text = "AutoSortInventoryButton";
-			text2 = "Gameplay";
-			break;
-		case "AutoSortInventoryButton":
-			text = "AutoEquipWeaponsButton";
-			text2 = "Gameplay";
-			break;
-		case "AutoEquipWeaponsButton":
-			text = "PvpButton";
-			text2 = "Gameplay";
-			break;
-		case "PvpButton":
-			text = "EndLevelTimerButton";
-			text2 = "Gameplay";
-			break;
-		case "EndLevelTimerButton":
-			text = "SlowMotionMenus1PButton";
-			text2 = "Gameplay";
-			break;
-		case "SlowMotionMenus1PButton":
-			text = "SlowMotionCinematic1PButton";
-			text2 = "Gameplay";
-			break;
-		case "SlowMotionCinematic1PButton":
-			if (this.gc.switchVersion)
-			{
-				text = "ResetDefaultsButtonGameplay";
-			}
-			else
-			{
-				text = "ChangeSaveSlotButton";
-			}
-			text2 = "Gameplay";
-			break;
-		case "ChangeSaveSlotButton":
-			text = "DeleteSaveDataButton";
-			text2 = "Gameplay";
-			break;
-		case "DeleteSaveDataButton":
-			text = "ResetDefaultsButtonGameplay";
-			text2 = "Gameplay";
-			break;
-		case "ResetDefaultsButtonGameplay":
-			text = "DoneButtonGameplay";
-			text2 = "Gameplay";
-			break;
-		case "DoneButtonGameplay":
-			text = "ScreenShakeButton";
-			text2 = "Gameplay";
-			this.curScrollBar.value = 1f;
-			break;
-		case "PlayerNumButton":
-			text = "ControllerTypeButton";
-			text2 = "ControlSetup";
-			break;
-		case "ControllerTypeButton":
-			text = "ControlSetup2Button";
-			text2 = "ControlSetup";
-			break;
-		case "ControlSetup2Button":
-			text = "ControlSetup3Button";
-			text2 = "ControlSetup";
-			break;
-		case "ControlSetup3Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "CameraSpeedG1Button";
-			}
-			else
-			{
-				text = "TrackpadModeButton";
-			}
-			text2 = "ControlSetup";
-			break;
-		case "TrackpadModeButton":
-			text = "ButtonImagesG1Button";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG1Button":
-			text = "CameraSpeedKeyboardButton";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedKeyboardButton":
-			text = "CameraSpeedG1Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG1Button":
-			text = "VibrationG1Button";
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG1Button":
-			text = "CameraSpeedG2Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG2Button":
-			text = "VibrationG2Button";
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG2Button":
-			text = "CameraSpeedG3Button";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG2Button":
-			text = "CameraSpeedG3Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG3Button":
-			text = "VibrationG3Button";
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG3Button":
-			text = "CameraSpeedG4Button";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG3Button":
-			text = "CameraSpeedG4Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG4Button":
-			text = "VibrationG4Button";
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG4Button":
-			text = "ResetDefaultsButtonControlSetup";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG4Button":
-			text = "ResetDefaultsButtonControlSetup";
-			text2 = "ControlSetup";
-			break;
-		case "ResetDefaultsButtonControlSetup":
-			text = "DoneButtonControlSetup";
-			text2 = "ControlSetup";
-			break;
-		case "DoneButtonControlSetup":
-			if (this.gc.consoleVersion)
-			{
-				text = "ControlSetup3Button";
-			}
-			else
-			{
-				text = "ControllerTypeButton";
-			}
-			text2 = "ControlSetup";
-			this.curScrollBar.value = 1f;
-			break;
-		case "ResetControlsButton":
-			if (this.gc.playerAgent.controllerType == "Gamepad")
-			{
-				text = "KeyAttack";
-				text2 = "Gamepad";
-			}
-			break;
-		case "KeyAttack":
-			text = "KeyCancel";
-			text2 = "Gamepad";
-			break;
-		case "KeyCancel":
-			text = "KeyInteract";
-			text2 = "Gamepad";
-			break;
-		case "KeyInteract":
-			text = "KeyUseHealth";
-			text2 = "Gamepad";
-			break;
-		case "KeyUseHealth":
-			text = "KeyInventory";
-			text2 = "Gamepad";
-			break;
-		case "KeyInventory":
-			text = "KeyQuests";
-			text2 = "Gamepad";
-			break;
-		case "KeyQuests":
-			text = "KeyStats";
-			text2 = "Gamepad";
-			break;
-		case "KeyStats":
-			text = "DoneButtonControlSetup";
-			text2 = "ControlSetup";
-			break;
-		case "KeySelectUp":
-			text = "KeySelectDown";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectDown":
-			text = "KeySelectLeft";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectLeft":
-			text = "KeySelectRight";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectRight":
-			text = "KeySelectNext";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectNext":
-			text = "KeySelectPrev";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectPrev":
-			text = "KeyMenuJ";
-			text2 = "Gamepad";
-			break;
-		case "KeyMenuJ":
-			text = "DoneButtonControlSetup";
-			text2 = "ControlSetup";
-			break;
-		case "EnglishButton":
-			text = "ChineseButton";
-			text2 = "Languages";
-			break;
-		case "ChineseButton":
-			text = "GermanButton";
-			text2 = "Languages";
-			break;
-		case "GermanButton":
-			text = "SpanishButton";
-			text2 = "Languages";
-			break;
-		case "SpanishButton":
-			text = "BrazilianButton";
-			text2 = "Languages";
-			break;
-		case "BrazilianButton":
-			text = "RussianButton";
-			text2 = "Languages";
-			break;
-		case "RussianButton":
-			text = "FrenchButton";
-			text2 = "Languages";
-			break;
-		case "FrenchButton":
-			text = "KoreanButton";
-			text2 = "Languages";
-			break;
-		case "KoreanButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "DoneButtonLanguages";
-			}
-			else
-			{
-				text = "FanTranslationsOnButton";
-			}
-			text2 = "Languages";
-			break;
-		case "FanTranslationsOnButton":
-			text = "DoneButtonLanguages";
-			text2 = "Languages";
-			break;
-		case "DoneButtonLanguages":
-			text = "EnglishButton";
-			text2 = "Languages";
-			this.curScrollBar.value = 1f;
-			break;
-		case "TwitchOnButton":
-			text = "TwitchNameButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchNameButton":
-			text = "TwitchChannelButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchChannelButton":
-			text = "TwitchOAuthButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchOAuthButton":
-			text = "TwitchVoteDurationButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchVoteDurationButton":
-			text = "TwitchTraitsButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchTraitsButton":
-			text = "TwitchLevelFeelingsButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchLevelFeelingsButton":
-			text = "TwitchRewardsButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchRewardsButton":
-			text = "ResetDefaultsButtonTwitch";
-			text2 = "Twitch";
-			break;
-		case "ResetDefaultsButtonTwitch":
-			text = "DoneButtonTwitch";
-			text2 = "Twitch";
-			break;
-		case "DoneButtonTwitch":
-			text = "TwitchOnButton";
-			text2 = "Twitch";
-			this.curScrollBar.value = 1f;
-			break;
-		case "StartButton":
-			text = "StartButton2";
-			text2 = "CharacterSelect";
-			break;
-		case "StartButton2":
-			if (this.gc.freeVersion)
-			{
-				text = "StartBackButton";
-			}
-			else
-			{
-				text = "StartButton3";
-			}
-			text2 = "CharacterSelect";
-			break;
-		case "StartButton3":
-			text = "StartButton4";
-			text2 = "CharacterSelect";
-			break;
-		case "StartButton4":
-			text = "StartBackButton";
-			text2 = "CharacterSelect";
-			break;
-		case "StartBackButton":
-			text = "StartButton";
-			text2 = "CharacterSelect";
-			break;
-		case "StartButtonGameType":
-			text = "StartButtonGameType2";
-			text2 = "GameTypeSelect";
-			break;
-		case "StartButtonGameType2":
-			text = "StartBackButtonGameType";
-			text2 = "GameTypeSelect";
-			break;
-		case "StartBackButtonGameType":
-			text = "StartButtonGameType";
-			text2 = "GameTypeSelect";
-			break;
-		case "BodyType":
-			text = "BodyColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "BodyColor":
-			text = "HairType";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "HairType":
-			text = "HairColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "HairColor":
-			text = "FacialHair";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "FacialHair":
-			text = "SkinColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "SkinColor":
-			text = "LegsColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "LegsColor":
-			text = "EyesType";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "EyesType":
-			text = "EyesColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "EyesColor":
-			text = "StartingHeadPiece";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "StartingHeadPiece":
-			text = "Randomize";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "Randomize":
-			text = "BodyType";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "Endurance":
-			text = "Speed";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Speed":
-			text = "Strength";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Strength":
-			text = "Accuracy";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Accuracy":
-			text = "Endurance";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "CharacterName":
-			text = "CharacterDescription";
-			text2 = "CharacterCreationBasicDetails";
-			break;
-		case "CharacterDescription":
-			text = "CharacterName";
-			text2 = "CharacterCreationBasicDetails";
-			break;
-		case "DoneButtonCreditsMenu":
-			this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
-			break;
-		case "LoadCampaignButton":
-			text = "LoadChunkPackButton";
-			text2 = "CustomContentMenu";
-			break;
-		case "LoadChunkPackButton":
-			text = "LevelEditorButton";
-			text2 = "CustomContentMenu";
-			break;
-		case "LevelEditorButton":
-			text = "GoBackButtonCustomContentMenu";
-			text2 = "CustomContentMenu";
-			break;
-		case "GoBackButtonCustomContentMenu":
+		}
+		else if (name == "GoBackButtonCustomContentMenu")
+		{
 			text = "LoadCampaignButton";
 			text2 = "CustomContentMenu";
-			break;
-		case "GoBackCampaignMenu":
-			text = "CampaignBrowserTop";
-			text2 = "CampaignListings";
-			break;
-		case "StartChunkPackGame":
-			text = "ChunkPackModeButton";
-			text2 = "ChunkPackListings";
-			break;
-		case "ChunkPackModeButton":
-			text = "GoBackChunkPackMenu";
-			text2 = "ChunkPackListings";
-			break;
-		case "GoBackChunkPackMenu":
-			text = "ChunkPackBrowserTop";
-			text2 = "ChunkPackListings";
-			break;
 		}
-		if (text != string.Empty)
+		if (text != "")
 		{
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			if (text == "GameBrowserTop")
@@ -15226,8 +16429,8 @@ public class MenuGUI : MonoBehaviour
 
 	public void SelectUp()
 	{
-		string text = string.Empty;
-		string text2 = string.Empty;
+		string text = "";
+		string text2 = "";
 		if (this.curSelected.name != "DoneButtonCreditsMenu")
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
@@ -15320,999 +16523,1906 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		string name = this.curSelected.name;
-		switch (name)
+		uint num13 = <PrivateImplementationDetails>.ComputeStringHash(name);
+		if (num13 <= 2129296824U)
 		{
-		case "ResumeGame":
-			if (this.gc.consoleVersion)
+			if (num13 <= 970930779U)
 			{
-				if (this.titleScreen && this.gc.xboxVersion)
+				if (num13 <= 552047016U)
 				{
-					text = "GiveFeedback";
-				}
-				else
-				{
-					text = "ReadThisButton";
-				}
-			}
-			else
-			{
-				text = "Quit";
-			}
-			text2 = "Home";
-			break;
-		case "StartNewGame":
-			if (this.titleScreen && !this.canResumeSavedGame)
-			{
-				if (this.gc.consoleVersion)
-				{
-					if (this.titleScreen && this.gc.xboxVersion)
+					if (num13 <= 275344288U)
 					{
-						text = "GiveFeedback";
+						if (num13 <= 174817312U)
+						{
+							if (num13 <= 97641758U)
+							{
+								if (num13 != 14086032U)
+								{
+									if (num13 == 97641758U)
+									{
+										if (name == "TrackpadModeButton")
+										{
+											text = "ControlSetup3Button";
+											text2 = "ControlSetup";
+										}
+									}
+								}
+								else if (name == "ChunkPackModeButton")
+								{
+									if (this.customContentFromMultiplayer)
+									{
+										text = "ChunkPackBrowserBottom";
+									}
+									else
+									{
+										text = "StartChunkPackGame";
+									}
+									text2 = "ChunkPackListings";
+								}
+							}
+							else if (num13 != 104815668U)
+							{
+								if (num13 != 108336954U)
+								{
+									if (num13 == 174817312U)
+									{
+										if (name == "Speed")
+										{
+											text = "Endurance";
+											text2 = "CharacterCreationAttributes";
+										}
+									}
+								}
+								else if (name == "SoftwareCursorButton")
+								{
+									text = "VSyncButton";
+									text2 = "Graphics";
+								}
+							}
+							else if (name == "PlayerNumButton")
+							{
+								if (this.gc.playerAgent.controllerType == "Gamepad")
+								{
+									text = "DoneButtonControlSetup";
+									text2 = "ControlSetup";
+								}
+							}
+						}
+						else if (num13 <= 211358184U)
+						{
+							if (num13 != 198460128U)
+							{
+								if (num13 != 200234906U)
+								{
+									if (num13 == 211358184U)
+									{
+										if (name == "ChangeSaveSlotButton")
+										{
+											text = "SlowMotionCinematic1PButton";
+											text2 = "Gameplay";
+										}
+									}
+								}
+								else if (name == "StartHostMatchButton")
+								{
+									text = "LevelHostButton";
+									text2 = "MultiplayerHost";
+								}
+							}
+							else if (name == "KeySelectDown")
+							{
+								text = "KeySelectUp";
+								text2 = "Gamepad";
+							}
+						}
+						else if (num13 != 230025659U)
+						{
+							if (num13 != 256883013U)
+							{
+								if (num13 == 275344288U)
+								{
+									if (name == "GoBackButtonMultiplayerJoin")
+									{
+										text = "GameBrowserBottom";
+										text2 = "MultiplayerJoin";
+									}
+								}
+							}
+							else if (name == "PvpButton")
+							{
+								text = "AutoEquipWeaponsButton";
+								text2 = "Gameplay";
+							}
+						}
+						else if (name == "HomeBaseButton")
+						{
+							text = "QuickStartButton";
+							text2 = "GameStartMenu";
+						}
+					}
+					else if (num13 <= 416569228U)
+					{
+						if (num13 <= 289142241U)
+						{
+							if (num13 != 282896777U)
+							{
+								if (num13 == 289142241U)
+								{
+									if (name == "ResetDefaultsButtonTwitch")
+									{
+										text = "TwitchRewardsButton";
+										text2 = "Twitch";
+									}
+								}
+							}
+							else if (name == "GoBackCampaignMenu")
+							{
+								text = "CampaignBrowserBottom";
+								text2 = "CampaignListings";
+							}
+						}
+						else if (num13 != 331057638U)
+						{
+							if (num13 != 341805292U)
+							{
+								if (num13 == 416569228U)
+								{
+									if (name == "LevelLANButton")
+									{
+										text = "LANHostPortButton";
+										text2 = "MultiplayerLAN";
+									}
+								}
+							}
+							else if (name == "CameraSpeedKeyboardButton")
+							{
+								text = "ButtonImagesG1Button";
+								text2 = "ControlSetup";
+							}
+						}
+						else if (name == "DamageNumbersButton")
+						{
+							text = "FourPlayerCameraButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (num13 <= 485187839U)
+					{
+						if (num13 != 426317958U)
+						{
+							if (num13 != 431456459U)
+							{
+								if (num13 == 485187839U)
+								{
+									if (name == "LoadCampaignButton")
+									{
+										text = "GoBackButtonCustomContentMenu";
+										text2 = "CustomContentMenu";
+									}
+								}
+							}
+							else if (name == "CameraSpeedG3Button")
+							{
+								text = "VibrationG2Button";
+								text2 = "ControlSetup";
+							}
+						}
+						else if (name == "MultiplayerLANButton")
+						{
+							text = "MultiplayerJoinButton";
+							text2 = "MultiplayerMenu";
+						}
+					}
+					else if (num13 != 518515303U)
+					{
+						if (num13 != 537642977U)
+						{
+							if (num13 == 552047016U)
+							{
+								if (name == "KeyAttack")
+								{
+									text = "ResetControlsButton";
+									text2 = "ControlSetup";
+								}
+							}
+						}
+						else if (name == "StartButton4")
+						{
+							text = "StartButton3";
+							text2 = "CharacterSelect";
+						}
+					}
+					else if (name == "ObjectGlowButton")
+					{
+						text = "DamageNumbersButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 <= 760492055U)
+				{
+					if (num13 <= 652791872U)
+					{
+						if (num13 <= 554420596U)
+						{
+							if (num13 != 553448567U)
+							{
+								if (num13 == 554420596U)
+								{
+									if (name == "StartButton3")
+									{
+										text = "StartButton2";
+										text2 = "CharacterSelect";
+									}
+								}
+							}
+							else if (name == "LevelHostButton")
+							{
+								text = "PlayerLimitButton";
+								text2 = "MultiplayerHost";
+							}
+						}
+						else if (num13 != 571198215U)
+						{
+							if (num13 != 575292758U)
+							{
+								if (num13 == 652791872U)
+								{
+									if (name == "ButtonImagesG4Button")
+									{
+										text = "VibrationG4Button";
+										text2 = "ControlSetup";
+									}
+								}
+							}
+							else if (name == "MultiplayerSettingsButton")
+							{
+								text = "MultiplayerLANButton";
+								text2 = "MultiplayerMenu";
+							}
+						}
+						else if (name == "StartButton2")
+						{
+							text = "StartButton";
+							text2 = "CharacterSelect";
+						}
+					}
+					else if (num13 <= 717852999U)
+					{
+						if (num13 != 666998846U)
+						{
+							if (num13 != 716395086U)
+							{
+								if (num13 == 717852999U)
+								{
+									if (name == "MonitorNumButton")
+									{
+										text = "FullScreenButton";
+										if (this.firstGraphicsSelect.activeSelf)
+										{
+											text2 = "FirstGraphics";
+										}
+										else
+										{
+											text2 = "Graphics";
+										}
+									}
+								}
+							}
+							else if (name == "KeySelectRight")
+							{
+								text = "KeySelectLeft";
+								text2 = "Gamepad";
+							}
+						}
+						else if (name == "ButtonImagesG2Button")
+						{
+							text = "VibrationG2Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (num13 != 724431748U)
+					{
+						if (num13 != 745975525U)
+						{
+							if (num13 == 760492055U)
+							{
+								if (name == "BloodButton")
+								{
+									text = "FreezeFrameButton";
+									text2 = "Gameplay";
+								}
+							}
+						}
+						else if (name == "StartLANClientButton")
+						{
+							text = "LANClientPortButton";
+							text2 = "MultiplayerLAN";
+						}
+					}
+					else if (name == "QuickStartButton")
+					{
+						text = "GoBackButtonGameStartMenu";
+						text2 = "GameStartMenu";
+					}
+				}
+				else if (num13 <= 865888232U)
+				{
+					if (num13 <= 808211682U)
+					{
+						if (num13 != 781531799U)
+						{
+							if (num13 != 805508236U)
+							{
+								if (num13 == 808211682U)
+								{
+									if (name == "ShowPlayerIdentifierButton")
+									{
+										text = "ObjectGlowButton";
+										text2 = "Gameplay";
+									}
+								}
+							}
+							else if (name == "FullScreenButton")
+							{
+								text = "ResolutionButton";
+								if (this.firstGraphicsSelect.activeSelf)
+								{
+									text2 = "FirstGraphics";
+								}
+								else
+								{
+									text2 = "Graphics";
+								}
+							}
+						}
+						else if (name == "GoBackButtonMultiplayerMenu")
+						{
+							if (this.gc.consoleVersion)
+							{
+								text = "MultiplayerJoinButton";
+							}
+							else
+							{
+								text = "MultCustomContentMenuButton";
+							}
+							text2 = "MultiplayerMenu";
+						}
+					}
+					else if (num13 != 818053421U)
+					{
+						if (num13 != 828885775U)
+						{
+							if (num13 == 865888232U)
+							{
+								if (name == "DoneButtonGraphics")
+								{
+									if (this.firstGraphicsSelect.activeSelf)
+									{
+										text2 = "FirstGraphics";
+										text = "MonitorNumButton";
+									}
+									else
+									{
+										text = "ResetDefaultsButtonGraphics";
+										text2 = "Graphics";
+									}
+								}
+							}
+						}
+						else if (name == "SkinColor")
+						{
+							text = "FacialHair";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (name == "StartButtonGameType")
+					{
+						text = "StartBackButtonGameType";
+						text2 = "GameTypeSelect";
+					}
+				}
+				else if (num13 <= 903242110U)
+				{
+					if (num13 != 866762279U)
+					{
+						if (num13 != 867792711U)
+						{
+							if (num13 == 903242110U)
+							{
+								if (name == "MultCustomContentMenuButton")
+								{
+									text = "MultiplayerLANButton";
+									text2 = "MultiplayerMenu";
+								}
+							}
+						}
+						else if (name == "RefreshGamesButton")
+						{
+							if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+							{
+								text = "FilterButton";
+							}
+							else if (this.gc.usingGalaxy)
+							{
+								text = "MultFilterSpecific";
+							}
+							else
+							{
+								text = "FilterButton";
+							}
+							text2 = "MultiplayerJoin";
+						}
+					}
+					else if (name == "KeyStats")
+					{
+						text = "KeyQuests";
+						text2 = "Gamepad";
+					}
+				}
+				else if (num13 != 904627170U)
+				{
+					if (num13 != 968434477U)
+					{
+						if (num13 == 970930779U)
+						{
+							if (name == "DoneButtonControlSetup")
+							{
+								text = "ResetDefaultsButtonControlSetup";
+								text2 = "ControlSetup";
+							}
+						}
+					}
+					else if (name == "KeySelectNext")
+					{
+						text = "KeySelectRight";
+						text2 = "Gamepad";
+					}
+				}
+				else if (name == "VibrationG4Button")
+				{
+					text = "CameraSpeedG4Button";
+					text2 = "ControlSetup";
+				}
+			}
+			else if (num13 <= 1414124761U)
+			{
+				if (num13 <= 1123236197U)
+				{
+					if (num13 <= 998067293U)
+					{
+						if (num13 <= 975451603U)
+						{
+							if (num13 != 971800864U)
+							{
+								if (num13 == 975451603U)
+								{
+									if (name == "ButtonImagesG1Button")
+									{
+										text = "TrackpadModeButton";
+										text2 = "ControlSetup";
+									}
+								}
+							}
+							else if (name == "ClientPlayerNameButton")
+							{
+								text = "GoBackButtonMultiplayerJoin";
+								text2 = "MultiplayerJoin";
+							}
+						}
+						else if (num13 != 977956807U)
+						{
+							if (num13 != 981788974U)
+							{
+								if (num13 == 998067293U)
+								{
+									if (name == "LightingButton")
+									{
+										text = "MonitorNumButton";
+										text2 = "Graphics";
+									}
+								}
+							}
+							else if (name == "GoBackButtonDailyRun")
+							{
+								text = "StartDailyRunButton";
+								text2 = "DailyRun";
+							}
+						}
+						else if (name == "DailyRunButton")
+						{
+							text = "MultiplayerMenuButton";
+							text2 = "GameStartMenu";
+						}
+					}
+					else if (num13 <= 1008259114U)
+					{
+						if (num13 != 1000499801U)
+						{
+							if (num13 != 1007895491U)
+							{
+								if (num13 == 1008259114U)
+								{
+									if (name == "EyesColor")
+									{
+										text = "EyesType";
+										text2 = "CharacterCreationAppearance";
+									}
+								}
+							}
+							else if (name == "ControlSetupButton")
+							{
+								text = "GameplayButton";
+								text2 = "Settings";
+							}
+						}
+						else if (name == "HostPlayerNameButton")
+						{
+							text = "HostNameButton";
+							text2 = "MultiplayerHost";
+						}
+					}
+					else if (num13 != 1074483388U)
+					{
+						if (num13 != 1088421257U)
+						{
+							if (num13 == 1123236197U)
+							{
+								if (name == "ButtonImagesG3Button")
+								{
+									text = "VibrationG3Button";
+									text2 = "ControlSetup";
+								}
+							}
+						}
+						else if (name == "ProfanityFilterButton")
+						{
+							if (this.gc.chineseVersion)
+							{
+								text = "FreezeFrameButton";
+							}
+							else
+							{
+								text = "BloodButton";
+							}
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "SettingsButton")
+					{
+						if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver || this.gc.finishedLevel || this.gc.levelEditing)
+						{
+							text = "ResumeGame";
+						}
+						else
+						{
+							text = "StartNewGame";
+						}
+						text2 = "Home";
+					}
+				}
+				else if (num13 <= 1186588721U)
+				{
+					if (num13 <= 1137421274U)
+					{
+						if (num13 != 1124194435U)
+						{
+							if (num13 == 1137421274U)
+							{
+								if (name == "TwitchRewardsButton")
+								{
+									text = "TwitchLevelFeelingsButton";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "AutoAimButton")
+						{
+							text = "MinimapButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (num13 != 1147545235U)
+					{
+						if (num13 != 1150364007U)
+						{
+							if (num13 == 1186588721U)
+							{
+								if (name == "FrenchButton")
+								{
+									text = "RussianButton";
+									text2 = "Languages";
+								}
+							}
+						}
+						else if (name == "AutoEquipWeaponsButton")
+						{
+							text = "AutoSortInventoryButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "GoBackButtonMultiplayerLAN")
+					{
+						text = "StartLANClientButton";
+						text2 = "MultiplayerLAN";
+					}
+				}
+				else if (num13 <= 1341463199U)
+				{
+					if (num13 != 1262802929U)
+					{
+						if (num13 != 1297289354U)
+						{
+							if (num13 == 1341463199U)
+							{
+								if (name == "ResolutionButton")
+								{
+									if (this.firstGraphicsSelect.activeSelf)
+									{
+										text = "ControlBindingsButton";
+										text2 = "FirstGraphics";
+									}
+									else
+									{
+										text = "DoneButtonGraphics";
+										text2 = "Graphics";
+										this.curScrollBar.value = 0f;
+									}
+								}
+							}
+						}
+						else if (name == "CameraSpeedG4Button")
+						{
+							text = "VibrationG3Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (name == "KeyUseHealth")
+					{
+						text = "KeyInteract";
+						text2 = "Gamepad";
+					}
+				}
+				else if (num13 != 1375049447U)
+				{
+					if (num13 != 1396878979U)
+					{
+						if (num13 == 1414124761U)
+						{
+							if (name == "LANHostPortButton")
+							{
+								text = "LANPlayerNameButton";
+								text2 = "MultiplayerLAN";
+							}
+						}
+					}
+					else if (name == "TimerOnButton")
+					{
+						text = "ShowNPCIdentifierButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (name == "StartChunkPackGame")
+				{
+					if (this.chunkPackHelpers.Count == 0)
+					{
+						text = "GoBackChunkPackMenu";
 					}
 					else
 					{
-						text = "ReadThisButton";
+						text = "ChunkPackBrowserBottom";
+					}
+					text2 = "ChunkPackListings";
+				}
+			}
+			else if (num13 <= 1685348939U)
+			{
+				if (num13 <= 1547478332U)
+				{
+					if (num13 <= 1474587545U)
+					{
+						if (num13 != 1447535157U)
+						{
+							if (num13 == 1474587545U)
+							{
+								if (name == "KeySelectUp")
+								{
+									text = "ResetControlsButton";
+									text2 = "ControlSetup";
+								}
+							}
+						}
+						else if (name == "KeySelectLeft")
+						{
+							text = "KeySelectDown";
+							text2 = "Gamepad";
+						}
+					}
+					else if (num13 != 1496202877U)
+					{
+						if (num13 != 1502851619U)
+						{
+							if (num13 == 1547478332U)
+							{
+								if (name == "GraphicsButton")
+								{
+									text = "ControlSetupButton";
+									text2 = "Settings";
+								}
+							}
+						}
+						else if (name == "EnglishButton")
+						{
+							text = "DoneButtonLanguages";
+							text2 = "Languages";
+							this.curScrollBar.value = 0f;
+						}
+					}
+					else if (name == "ControllerTypeButton")
+					{
+						text = "DoneButtonControlSetup";
+						text2 = "ControlSetup";
+						this.curScrollBar.value = 0f;
 					}
 				}
+				else if (num13 <= 1600691649U)
+				{
+					if (num13 != 1566879930U)
+					{
+						if (num13 != 1582156543U)
+						{
+							if (num13 == 1600691649U)
+							{
+								if (name == "KeySelectPrev")
+								{
+									text = "KeySelectNext";
+									text2 = "Gamepad";
+								}
+							}
+						}
+						else if (name == "FourPlayerCameraButton")
+						{
+							text = "CoopCameraButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "AlienFXButton")
+					{
+						text = "ProfanityFilterButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 != 1651908196U)
+				{
+					if (num13 != 1658594425U)
+					{
+						if (num13 == 1685348939U)
+						{
+							if (name == "TwitchOnButton")
+							{
+								text = "DoneButtonTwitch";
+								text2 = "Twitch";
+								this.curScrollBar.value = 0f;
+							}
+						}
+					}
+					else if (name == "TwitchLevelFeelingsButton")
+					{
+						text = "TwitchTraitsButton";
+						text2 = "Twitch";
+					}
+				}
+				else if (name == "LevelEditorButton")
+				{
+					text = "LoadChunkPackButton";
+					text2 = "CustomContentMenu";
+				}
+			}
+			else if (num13 <= 1911918438U)
+			{
+				if (num13 <= 1805754489U)
+				{
+					if (num13 != 1764697546U)
+					{
+						if (num13 != 1775436520U)
+						{
+							if (num13 == 1805754489U)
+							{
+								if (name == "DoneButtonAudio")
+								{
+									text = "ResetDefaultsButtonAudio";
+									text2 = "Audio";
+								}
+							}
+						}
+						else if (name == "ResumeGame")
+						{
+							if (this.gc.consoleVersion)
+							{
+								if (this.titleScreen && this.gc.xboxVersion)
+								{
+									text = "GiveFeedback";
+								}
+								else
+								{
+									text = "ReadThisButton";
+								}
+							}
+							else
+							{
+								text = "Quit";
+							}
+							text2 = "Home";
+						}
+					}
+					else if (name == "AutoSortInventoryButton")
+					{
+						text = "AutoAimButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 != 1814357638U)
+				{
+					if (num13 != 1827041476U)
+					{
+						if (num13 == 1911918438U)
+						{
+							if (name == "RussianButton")
+							{
+								text = "BrazilianButton";
+								text2 = "Languages";
+							}
+						}
+					}
+					else if (name == "Accuracy")
+					{
+						text = "Strength";
+						text2 = "CharacterCreationAttributes";
+					}
+				}
+				else if (name == "LANPlayerNameButton")
+				{
+					text = "GoBackButtonMultiplayerLAN";
+					text2 = "MultiplayerLAN";
+				}
+			}
+			else if (num13 <= 2000630823U)
+			{
+				if (num13 != 1953463430U)
+				{
+					if (num13 != 1992677588U)
+					{
+						if (num13 == 2000630823U)
+						{
+							if (name == "FilterButton")
+							{
+								if (this.gc.freeVersion)
+								{
+									text = "ClientPlayerNameButton";
+								}
+								else if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+								{
+									text = "MultFilterSpecific";
+								}
+								else if (this.gc.switchVersion || this.forNow)
+								{
+									text = "GoBackButtonMultiplayerJoin";
+								}
+								else if (this.gc.usingGalaxy)
+								{
+									text = "GoBackButtonMultiplayerJoin";
+								}
+								else
+								{
+									text = "RegionButton";
+								}
+								text2 = "MultiplayerJoin";
+							}
+						}
+					}
+					else if (name == "CustomContentMenuButton")
+					{
+						text = "DailyRunButton";
+						text2 = "GameStartMenu";
+					}
+				}
+				else if (name == "VSyncButton")
+				{
+					text = "LightingButton";
+					text2 = "Graphics";
+				}
+			}
+			else if (num13 != 2099745109U)
+			{
+				if (num13 != 2122534206U)
+				{
+					if (num13 == 2129296824U)
+					{
+						if (name == "ResetDefaultsButtonControlSetup")
+						{
+							text = "VibrationG4Button";
+							text2 = "ControlSetup";
+						}
+					}
+				}
+				else if (name == "FontSelectionButton")
+				{
+					if (this.gc.chineseVersion)
+					{
+						if (this.gc.consoleVersion)
+						{
+							text = "FreezeFrameButton";
+						}
+						else
+						{
+							text = "AlienFXButton";
+						}
+					}
+					else if (this.gc.consoleVersion)
+					{
+						text = "BloodButton";
+					}
+					else
+					{
+						text = "AlienFXButton";
+					}
+					text2 = "Gameplay";
+				}
+			}
+			else if (name == "DoneButtonGameplay")
+			{
+				text = "ResetDefaultsButtonGameplay";
+				text2 = "Gameplay";
+			}
+		}
+		else if (num13 <= 3248520825U)
+		{
+			if (num13 <= 2754621195U)
+			{
+				if (num13 <= 2532811085U)
+				{
+					if (num13 <= 2353891288U)
+					{
+						if (num13 <= 2250338118U)
+						{
+							if (num13 != 2249787657U)
+							{
+								if (num13 == 2250338118U)
+								{
+									if (name == "Endurance")
+									{
+										text = "Accuracy";
+										text2 = "CharacterCreationAttributes";
+									}
+								}
+							}
+							else if (name == "TwitchChannelButton")
+							{
+								text = "TwitchNameButton";
+								text2 = "Twitch";
+							}
+						}
+						else if (num13 != 2303352797U)
+						{
+							if (num13 != 2317191019U)
+							{
+								if (num13 == 2353891288U)
+								{
+									if (name == "MultiplayerMenuButton")
+									{
+										text = "HomeBaseButton";
+										text2 = "GameStartMenu";
+									}
+								}
+							}
+							else if (name == "FanTranslationsOnButton")
+							{
+								text = "KoreanButton";
+								text2 = "Languages";
+							}
+						}
+						else if (name == "BodyType")
+						{
+							text = "Randomize";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (num13 <= 2444304211U)
+					{
+						if (num13 != 2421891546U)
+						{
+							if (num13 != 2432929642U)
+							{
+								if (num13 == 2444304211U)
+								{
+									if (name == "LegsColor")
+									{
+										text = "SkinColor";
+										text2 = "CharacterCreationAppearance";
+									}
+								}
+							}
+							else if (name == "DoneButtonCreditsMenu")
+							{
+								this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
+							}
+						}
+						else if (name == "CharacterDescription")
+						{
+							text = "CharacterName";
+							text2 = "CharacterCreationBasicDetails";
+						}
+					}
+					else if (num13 != 2450603808U)
+					{
+						if (num13 != 2488327516U)
+						{
+							if (num13 == 2532811085U)
+							{
+								if (name == "TwitchOAuthButton")
+								{
+									text = "TwitchChannelButton";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "Randomize")
+						{
+							text = "StartingHeadPiece";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (name == "MinimapButton")
+					{
+						text = "TimerOnButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 <= 2608180732U)
+				{
+					if (num13 <= 2578947817U)
+					{
+						if (num13 != 2558937757U)
+						{
+							if (num13 == 2578947817U)
+							{
+								if (name == "LANClientAddressButton")
+								{
+									text = "StartLANHostButton";
+									text2 = "MultiplayerLAN";
+								}
+							}
+						}
+						else if (name == "CameraSpeedG1Button")
+						{
+							if (this.gc.consoleVersion)
+							{
+								text = "ControlSetup3Button";
+							}
+							else
+							{
+								text = "CameraSpeedKeyboardButton";
+							}
+							text2 = "ControlSetup";
+						}
+					}
+					else if (num13 != 2582955467U)
+					{
+						if (num13 != 2599024391U)
+						{
+							if (num13 == 2608180732U)
+							{
+								if (name == "ChineseButton")
+								{
+									text = "EnglishButton";
+									text2 = "Languages";
+								}
+							}
+						}
+						else if (name == "KeyQuests")
+						{
+							text = "KeyInventory";
+							text2 = "Gamepad";
+						}
+					}
+					else if (name == "DailyRunLeaderboardsButton")
+					{
+						text = "StartDailyRunButton";
+						text2 = "DailyRun";
+					}
+				}
+				else if (num13 <= 2680989747U)
+				{
+					if (num13 != 2609036161U)
+					{
+						if (num13 != 2632266888U)
+						{
+							if (num13 == 2680989747U)
+							{
+								if (name == "MultiplayerJoinButton")
+								{
+									text = "MultiplayerHostButton";
+									text2 = "MultiplayerMenu";
+								}
+							}
+						}
+						else if (name == "BodyColor")
+						{
+							text = "BodyType";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+					else if (name == "GameplayButton")
+					{
+						text = "DoneButtonSettings";
+						text2 = "Settings";
+					}
+				}
+				else if (num13 != 2725489893U)
+				{
+					if (num13 != 2727662140U)
+					{
+						if (num13 == 2754621195U)
+						{
+							if (name == "KeyMenuJ")
+							{
+								text = "KeySelectPrev";
+								text2 = "Gamepad";
+							}
+						}
+					}
+					else if (name == "HairColor")
+					{
+						text = "HairType";
+						text2 = "CharacterCreationAppearance";
+					}
+				}
+				else if (name == "StartDailyRunButton")
+				{
+					text = "GoBackButtonDailyRun";
+					text2 = "DailyRun";
+				}
+			}
+			else if (num13 <= 3075642492U)
+			{
+				if (num13 <= 2837665157U)
+				{
+					if (num13 <= 2790108671U)
+					{
+						if (num13 != 2787958500U)
+						{
+							if (num13 == 2790108671U)
+							{
+								if (name == "TwitchTraitsButton")
+								{
+									text = "TwitchVoteDurationButton";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "CameraSpeedG2Button")
+						{
+							text = "VibrationG1Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (num13 != 2810198358U)
+					{
+						if (num13 != 2815892364U)
+						{
+							if (num13 == 2837665157U)
+							{
+								if (name == "TwitchNameButton")
+								{
+									text = "TwitchOnButton";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "StartBackButton")
+						{
+							if (this.gc.freeVersion)
+							{
+								text = "StartButton2";
+							}
+							else
+							{
+								text = "StartButton4";
+							}
+							text2 = "CharacterSelect";
+						}
+					}
+					else if (name == "StartBackButtonGameType")
+					{
+						text = "StartButtonGameType2";
+						text2 = "GameTypeSelect";
+					}
+				}
+				else if (num13 <= 2981884079U)
+				{
+					if (num13 != 2844366159U)
+					{
+						if (num13 != 2912455995U)
+						{
+							if (num13 == 2981884079U)
+							{
+								if (name == "StartingHeadPiece")
+								{
+									text = "EyesColor";
+									text2 = "CharacterCreationAppearance";
+								}
+							}
+						}
+						else if (name == "SlowMotionMenus1PButton")
+						{
+							text = "EndLevelTimerButton";
+							text2 = "Gameplay";
+						}
+					}
+					else if (name == "DeleteSaveDataButton")
+					{
+						text = "ChangeSaveSlotButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (num13 != 3070309326U)
+				{
+					if (num13 != 3074110617U)
+					{
+						if (num13 == 3075642492U)
+						{
+							if (name == "LANClientPortButton")
+							{
+								text = "LANClientAddressButton";
+								text2 = "MultiplayerLAN";
+							}
+						}
+					}
+					else if (name == "ResumeHostMatchButton")
+					{
+						text = "StartHostMatchButton";
+						text2 = "MultiplayerHost";
+					}
+				}
+				else if (name == "KeyCancel")
+				{
+					text = "KeyAttack";
+					text2 = "Gamepad";
+				}
+			}
+			else if (num13 <= 3165801320U)
+			{
+				if (num13 <= 3134539590U)
+				{
+					if (num13 != 3077685259U)
+					{
+						if (num13 != 3114318773U)
+						{
+							if (num13 == 3134539590U)
+							{
+								if (name == "MusicVolumeButton")
+								{
+									text = "DoneButtonAudio";
+									text2 = "Audio";
+								}
+							}
+						}
+						else if (name == "VibrationG1Button")
+						{
+							text = "CameraSpeedG1Button";
+							text2 = "ControlSetup";
+						}
+					}
+					else if (name == "GoBackChunkPackMenu")
+					{
+						if (this.customContentFromMultiplayer)
+						{
+							text = "ChunkPackModeButton";
+						}
+						else
+						{
+							text = "ChunkPackModeButton";
+						}
+						text2 = "ChunkPackListings";
+					}
+				}
+				else if (num13 != 3135588882U)
+				{
+					if (num13 != 3143236859U)
+					{
+						if (num13 == 3165801320U)
+						{
+							if (name == "DoneButtonSettings")
+							{
+								if (this.gc.chineseVersion)
+								{
+									text = "AudioButton";
+								}
+								else
+								{
+									text = "LanguagesButton";
+								}
+								text2 = "Settings";
+							}
+						}
+					}
+					else if (name == "FreezeFrameButton")
+					{
+						text = "ScreenShakeButton";
+						text2 = "Gameplay";
+					}
+				}
+				else if (name == "TwitchButton")
+				{
+					text = "AudioButton";
+					text2 = "Settings";
+				}
+			}
+			else if (num13 <= 3224708076U)
+			{
+				if (num13 != 3168857208U)
+				{
+					if (num13 != 3202019202U)
+					{
+						if (num13 == 3224708076U)
+						{
+							if (name == "LanguagesButton")
+							{
+								if (this.gc.consoleVersion)
+								{
+									text = "AudioButton";
+								}
+								else
+								{
+									text = "TwitchButton";
+								}
+								text2 = "Settings";
+							}
+						}
+					}
+					else if (name == "ResetDefaultsButtonGameplay")
+					{
+						if (this.gc.switchVersion)
+						{
+							text = "SlowMotionCinematic1PButton";
+						}
+						else
+						{
+							text = "DeleteSaveDataButton";
+						}
+						text2 = "Gameplay";
+					}
+				}
+				else if (name == "DoneButtonLanguages")
+				{
+					if (this.gc.consoleVersion)
+					{
+						text = "KoreanButton";
+					}
+					else
+					{
+						text = "FanTranslationsOnButton";
+					}
+					text2 = "Languages";
+				}
+			}
+			else if (num13 != 3233988611U)
+			{
+				if (num13 != 3247783859U)
+				{
+					if (num13 == 3248520825U)
+					{
+						if (name == "FacialHair")
+						{
+							text = "HairColor";
+							text2 = "CharacterCreationAppearance";
+						}
+					}
+				}
+				else if (name == "GiveFeedback")
+				{
+					text = "ReadThisButton";
+					text2 = "Home";
+				}
+			}
+			else if (name == "SpanishButton")
+			{
+				text = "GermanButton";
+				text2 = "Languages";
+			}
+		}
+		else if (num13 <= 3712809021U)
+		{
+			if (num13 <= 3480861574U)
+			{
+				if (num13 <= 3368502698U)
+				{
+					if (num13 <= 3297344824U)
+					{
+						if (num13 != 3272233628U)
+						{
+							if (num13 == 3297344824U)
+							{
+								if (name == "KeyInventory")
+								{
+									text = "KeyUseHealth";
+									text2 = "Gamepad";
+								}
+							}
+						}
+						else if (name == "ResetDefaultsButtonAudio")
+						{
+							if (this.gc.consoleVersion)
+							{
+								text = "SFXVolumeButton";
+							}
+							else
+							{
+								text = "SoundWhenUnfocusedButton";
+							}
+							text2 = "Audio";
+						}
+					}
+					else if (num13 != 3350451030U)
+					{
+						if (num13 != 3355756801U)
+						{
+							if (num13 == 3368502698U)
+							{
+								if (name == "DoneButtonTwitch")
+								{
+									text = "ResetDefaultsButtonTwitch";
+									text2 = "Twitch";
+								}
+							}
+						}
+						else if (name == "MultiplayerHostButton")
+						{
+							text = "GoBackButtonMultiplayerMenu";
+							text2 = "MultiplayerMenu";
+						}
+					}
+					else if (name == "Quit")
+					{
+						if (this.gc.chineseVersion)
+						{
+							text = "ReadThisButton";
+						}
+						else if (this.gc.consoleVersion)
+						{
+							text = "ReadThisButton";
+						}
+						else
+						{
+							text = "GiveFeedback";
+						}
+						text2 = "Home";
+					}
+				}
+				else if (num13 <= 3434380876U)
+				{
+					if (num13 != 3387553777U)
+					{
+						if (num13 != 3421893605U)
+						{
+							if (num13 == 3434380876U)
+							{
+								if (name == "ShowNPCIdentifierButton")
+								{
+									text = "ShowPlayerIdentifierButton";
+									text2 = "Gameplay";
+								}
+							}
+						}
+						else if (name == "ScreenShakeButton")
+						{
+							text = "DoneButtonGameplay";
+							text2 = "Gameplay";
+							this.curScrollBar.value = 0f;
+						}
+					}
+					else if (name == "HairType")
+					{
+						text = "BodyColor";
+						text2 = "CharacterCreationAppearance";
+					}
+				}
+				else if (num13 != 3435605269U)
+				{
+					if (num13 != 3456502248U)
+					{
+						if (num13 == 3480861574U)
+						{
+							if (name == "HostPasswordButton")
+							{
+								text = "HostPlayerNameButton";
+								text2 = "MultiplayerHost";
+							}
+						}
+					}
+					else if (name == "StartLANHostButton")
+					{
+						text = "LevelLANButton";
+						text2 = "MultiplayerLAN";
+					}
+				}
+				else if (name == "ReadThisButton")
+				{
+					text = "SettingsButton";
+					text2 = "Home";
+				}
+			}
+			else if (num13 <= 3614746196U)
+			{
+				if (num13 <= 3538461367U)
+				{
+					if (num13 != 3492281833U)
+					{
+						if (num13 == 3538461367U)
+						{
+							if (name == "LoadChunkPackButton")
+							{
+								text = "LoadCampaignButton";
+								text2 = "CustomContentMenu";
+							}
+						}
+					}
+					else if (name == "BrazilianButton")
+					{
+						text = "SpanishButton";
+						text2 = "Languages";
+					}
+				}
+				else if (num13 != 3569845686U)
+				{
+					if (num13 != 3596873279U)
+					{
+						if (num13 == 3614746196U)
+						{
+							if (name == "SoundWhenUnfocusedButton")
+							{
+								text = "SFXVolumeButton";
+								text2 = "Audio";
+							}
+						}
+					}
+					else if (name == "ResumeLANHostButton")
+					{
+						text = "StartLANHostButton";
+						text2 = "MultiplayerLAN";
+					}
+				}
+				else if (name == "BorderlessWindowButton")
+				{
+					text = "SoftwareCursorButton";
+					text2 = "Graphics";
+				}
+			}
+			else if (num13 <= 3695194284U)
+			{
+				if (num13 != 3646114723U)
+				{
+					if (num13 != 3662480336U)
+					{
+						if (num13 == 3695194284U)
+						{
+							if (name == "ControlSetup3Button")
+							{
+								if (this.gc.consoleVersion)
+								{
+									text = "DoneButtonControlSetup";
+								}
+								else
+								{
+									text = "ControlSetup2Button";
+								}
+								text2 = "ControlSetup";
+								if (this.gc.consoleVersion)
+								{
+									this.curScrollBar.value = 0f;
+								}
+							}
+						}
+					}
+					else if (name == "Strength")
+					{
+						text = "Speed";
+						text2 = "CharacterCreationAttributes";
+					}
+				}
+				else if (name == "VibrationG3Button")
+				{
+					text = "CameraSpeedG3Button";
+					text2 = "ControlSetup";
+				}
+			}
+			else if (num13 != 3702818845U)
+			{
+				if (num13 != 3708622878U)
+				{
+					if (num13 == 3712809021U)
+					{
+						if (name == "EndLevelTimerButton")
+						{
+							text = "PvpButton";
+							text2 = "Gameplay";
+						}
+					}
+				}
+				else if (name == "SFXVolumeButton")
+				{
+					text = "MusicVolumeButton";
+					text2 = "Audio";
+				}
+			}
+			else if (name == "MultFilterSpecific")
+			{
+				if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+				{
+					text = "RegionButton";
+				}
 				else
 				{
-					text = "Quit";
+					text = "FilterButton";
 				}
+				text2 = "MultiplayerJoin";
 			}
-			else if (this.gc.demoMode)
+		}
+		else if (num13 <= 4089097703U)
+		{
+			if (num13 <= 3844944978U)
 			{
-				text = "ReadThisButton";
-			}
-			else
-			{
-				text = "ResumeGame";
-			}
-			text2 = "Home";
-			break;
-		case "SettingsButton":
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver || this.gc.finishedLevel || this.gc.levelEditing)
-			{
-				text = "ResumeGame";
-			}
-			else
-			{
-				text = "StartNewGame";
-			}
-			text2 = "Home";
-			break;
-		case "ReadThisButton":
-			text = "SettingsButton";
-			text2 = "Home";
-			break;
-		case "GiveFeedback":
-			text = "ReadThisButton";
-			text2 = "Home";
-			break;
-		case "Quit":
-			if (this.gc.chineseVersion)
-			{
-				text = "ReadThisButton";
-			}
-			else if (this.gc.consoleVersion)
-			{
-				text = "ReadThisButton";
-			}
-			else
-			{
-				text = "GiveFeedback";
-			}
-			text2 = "Home";
-			break;
-		case "QuickStartButton":
-			text = "GoBackButtonGameStartMenu";
-			text2 = "GameStartMenu";
-			break;
-		case "HomeBaseButton":
-			text = "QuickStartButton";
-			text2 = "GameStartMenu";
-			break;
-		case "MultiplayerMenuButton":
-			text = "HomeBaseButton";
-			text2 = "GameStartMenu";
-			break;
-		case "DailyRunButton":
-			text = "MultiplayerMenuButton";
-			text2 = "GameStartMenu";
-			break;
-		case "CustomContentMenuButton":
-			text = "DailyRunButton";
-			text2 = "GameStartMenu";
-			break;
-		case "GoBackButtonGameStartMenu":
-			if (this.gc.consoleVersion || this.gc.demoMode)
-			{
-				text = "DailyRunButton";
-			}
-			else
-			{
-				text = "CustomContentMenuButton";
-			}
-			text2 = "GameStartMenu";
-			break;
-		case "StartDailyRunButton":
-			text = "GoBackButtonDailyRun";
-			text2 = "DailyRun";
-			break;
-		case "DailyRunLeaderboardsButton":
-			text = "StartDailyRunButton";
-			text2 = "DailyRun";
-			break;
-		case "GoBackButtonDailyRun":
-			text = "StartDailyRunButton";
-			text2 = "DailyRun";
-			break;
-		case "MultiplayerHostButton":
-			text = "GoBackButtonMultiplayerMenu";
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultiplayerJoinButton":
-			text = "MultiplayerHostButton";
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultiplayerLANButton":
-			text = "MultiplayerJoinButton";
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultiplayerSettingsButton":
-			text = "MultiplayerLANButton";
-			text2 = "MultiplayerMenu";
-			break;
-		case "MultCustomContentMenuButton":
-			text = "MultiplayerLANButton";
-			text2 = "MultiplayerMenu";
-			break;
-		case "GoBackButtonMultiplayerMenu":
-			if (this.gc.consoleVersion)
-			{
-				text = "MultiplayerJoinButton";
-			}
-			else
-			{
-				text = "MultCustomContentMenuButton";
-			}
-			text2 = "MultiplayerMenu";
-			break;
-		case "HostNameButton":
-			text = "GoBackButtonMultiplayerHost";
-			text2 = "MultiplayerHost";
-			break;
-		case "HostPlayerNameButton":
-			text = "HostNameButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "HostPasswordButton":
-			text = "HostPlayerNameButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "PlayerLimitButton":
-			text = "HostPasswordButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "LevelHostButton":
-			text = "PlayerLimitButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "StartHostMatchButton":
-			text = "LevelHostButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "ResumeHostMatchButton":
-			text = "StartHostMatchButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "GoBackButtonMultiplayerHost":
-			text = "StartHostMatchButton";
-			text2 = "MultiplayerHost";
-			break;
-		case "RegionButton":
-			if (this.gc.freeVersion)
-			{
-				text = "GoBackButtonMultiplayerJoin";
-			}
-			else if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "GoBackButtonMultiplayerJoin";
-			}
-			else
-			{
-				text = "GoBackButtonMultiplayerJoin";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "ClientPlayerNameButton":
-			text = "GoBackButtonMultiplayerJoin";
-			text2 = "MultiplayerJoin";
-			break;
-		case "FilterButton":
-			if (this.gc.freeVersion)
-			{
-				text = "ClientPlayerNameButton";
-			}
-			else if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "MultFilterSpecific";
-			}
-			else if (this.gc.switchVersion || this.forNow)
-			{
-				text = "GoBackButtonMultiplayerJoin";
-			}
-			else if (this.gc.usingGalaxy)
-			{
-				text = "GoBackButtonMultiplayerJoin";
-			}
-			else
-			{
-				text = "RegionButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "MultFilterSpecific":
-			if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "RegionButton";
-			}
-			else
-			{
-				text = "FilterButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "RefreshGamesButton":
-			if (this.gc.usingUWP || this.gc.usingUNetMatchmaking)
-			{
-				text = "FilterButton";
-			}
-			else if (this.gc.usingGalaxy)
-			{
-				text = "MultFilterSpecific";
-			}
-			else
-			{
-				text = "FilterButton";
-			}
-			text2 = "MultiplayerJoin";
-			break;
-		case "GoBackButtonMultiplayerJoin":
-			text = "GameBrowserBottom";
-			text2 = "MultiplayerJoin";
-			break;
-		case "LANPlayerNameButton":
-			text = "GoBackButtonMultiplayerLAN";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LANHostPortButton":
-			text = "LANPlayerNameButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LevelLANButton":
-			text = "LANHostPortButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "StartLANHostButton":
-			text = "LevelLANButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "ResumeLANHostButton":
-			text = "StartLANHostButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LANClientAddressButton":
-			text = "StartLANHostButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "LANClientPortButton":
-			text = "LANClientAddressButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "StartLANClientButton":
-			text = "LANClientPortButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "GoBackButtonMultiplayerLAN":
-			text = "StartLANClientButton";
-			text2 = "MultiplayerLAN";
-			break;
-		case "GameplayButton":
-			text = "DoneButtonSettings";
-			text2 = "Settings";
-			break;
-		case "ControlSetupButton":
-			text = "GameplayButton";
-			text2 = "Settings";
-			break;
-		case "GraphicsButton":
-			text = "ControlSetupButton";
-			text2 = "Settings";
-			break;
-		case "AudioButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "ControlSetupButton";
-			}
-			else
-			{
-				text = "GraphicsButton";
-			}
-			text2 = "Settings";
-			break;
-		case "TwitchButton":
-			text = "AudioButton";
-			text2 = "Settings";
-			break;
-		case "LanguagesButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "AudioButton";
-			}
-			else
-			{
-				text = "TwitchButton";
-			}
-			text2 = "Settings";
-			break;
-		case "DoneButtonSettings":
-			if (this.gc.chineseVersion)
-			{
-				text = "AudioButton";
-			}
-			else
-			{
-				text = "LanguagesButton";
-			}
-			text2 = "Settings";
-			break;
-		case "ControlBindingsButton":
-			text = "DoneButtonGraphics";
-			text2 = "FirstGraphics";
-			break;
-		case "ResolutionButton":
-			if (this.firstGraphicsSelect.activeSelf)
-			{
-				text = "ControlBindingsButton";
-				text2 = "FirstGraphics";
-			}
-			else
-			{
-				text = "DoneButtonGraphics";
-				text2 = "Graphics";
-				this.curScrollBar.value = 0f;
-			}
-			break;
-		case "FullScreenButton":
-			text = "ResolutionButton";
-			if (this.firstGraphicsSelect.activeSelf)
-			{
-				text2 = "FirstGraphics";
-			}
-			else
-			{
-				text2 = "Graphics";
-			}
-			break;
-		case "MonitorNumButton":
-			text = "FullScreenButton";
-			if (this.firstGraphicsSelect.activeSelf)
-			{
-				text2 = "FirstGraphics";
-			}
-			else
-			{
-				text2 = "Graphics";
-			}
-			break;
-		case "LightingButton":
-			text = "MonitorNumButton";
-			text2 = "Graphics";
-			break;
-		case "VSyncButton":
-			text = "LightingButton";
-			text2 = "Graphics";
-			break;
-		case "SoftwareCursorButton":
-			text = "VSyncButton";
-			text2 = "Graphics";
-			break;
-		case "BorderlessWindowButton":
-			text = "SoftwareCursorButton";
-			text2 = "Graphics";
-			break;
-		case "ResetDefaultsButtonGraphics":
-			text = "BorderlessWindowButton";
-			text2 = "Graphics";
-			break;
-		case "DoneButtonGraphics":
-			if (this.firstGraphicsSelect.activeSelf)
-			{
-				text2 = "FirstGraphics";
-				text = "MonitorNumButton";
-			}
-			else
-			{
-				text = "ResetDefaultsButtonGraphics";
-				text2 = "Graphics";
-			}
-			break;
-		case "MusicVolumeButton":
-			text = "DoneButtonAudio";
-			text2 = "Audio";
-			break;
-		case "SFXVolumeButton":
-			text = "MusicVolumeButton";
-			text2 = "Audio";
-			break;
-		case "SoundWhenUnfocusedButton":
-			text = "SFXVolumeButton";
-			text2 = "Audio";
-			break;
-		case "ResetDefaultsButtonAudio":
-			if (this.gc.consoleVersion)
-			{
-				text = "SFXVolumeButton";
-			}
-			else
-			{
-				text = "SoundWhenUnfocusedButton";
-			}
-			text2 = "Audio";
-			break;
-		case "DoneButtonAudio":
-			text = "ResetDefaultsButtonAudio";
-			text2 = "Audio";
-			break;
-		case "ScreenShakeButton":
-			text = "DoneButtonGameplay";
-			text2 = "Gameplay";
-			this.curScrollBar.value = 0f;
-			break;
-		case "FreezeFrameButton":
-			text = "ScreenShakeButton";
-			text2 = "Gameplay";
-			break;
-		case "BloodButton":
-			text = "FreezeFrameButton";
-			text2 = "Gameplay";
-			break;
-		case "ProfanityFilterButton":
-			if (this.gc.chineseVersion)
-			{
-				text = "FreezeFrameButton";
-			}
-			else
-			{
-				text = "BloodButton";
-			}
-			text2 = "Gameplay";
-			break;
-		case "AlienFXButton":
-			text = "ProfanityFilterButton";
-			text2 = "Gameplay";
-			break;
-		case "FontSelectionButton":
-			if (this.gc.chineseVersion)
-			{
-				if (this.gc.consoleVersion)
+				if (num13 <= 3778102221U)
 				{
-					text = "FreezeFrameButton";
+					if (num13 != 3718440122U)
+					{
+						if (num13 == 3778102221U)
+						{
+							if (name == "StartButtonGameType2")
+							{
+								text = "StartButtonGameType";
+								text2 = "GameTypeSelect";
+							}
+						}
+					}
+					else if (name == "TwitchVoteDurationButton")
+					{
+						text = "TwitchOAuthButton";
+						text2 = "Twitch";
+					}
 				}
-				else
+				else if (num13 != 3801575625U)
 				{
-					text = "AlienFXButton";
+					if (num13 != 3843694468U)
+					{
+						if (num13 == 3844944978U)
+						{
+							if (name == "KeyInteract")
+							{
+								text = "KeyCancel";
+								text2 = "Gamepad";
+							}
+						}
+					}
+					else if (name == "ControlBindingsButton")
+					{
+						text = "DoneButtonGraphics";
+						text2 = "FirstGraphics";
+					}
+				}
+				else if (name == "RegionButton")
+				{
+					if (this.gc.freeVersion)
+					{
+						text = "GoBackButtonMultiplayerJoin";
+					}
+					else if (this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
+					{
+						text = "GoBackButtonMultiplayerJoin";
+					}
+					else
+					{
+						text = "GoBackButtonMultiplayerJoin";
+					}
+					text2 = "MultiplayerJoin";
 				}
 			}
-			else if (this.gc.consoleVersion)
+			else if (num13 <= 3931490575U)
 			{
-				text = "BloodButton";
+				if (num13 != 3912850003U)
+				{
+					if (num13 != 3928422421U)
+					{
+						if (num13 == 3931490575U)
+						{
+							if (name == "StartButton")
+							{
+								text = "StartBackButton";
+								text2 = "CharacterSelect";
+							}
+						}
+					}
+					else if (name == "StartNewGame")
+					{
+						if (this.titleScreen && !this.canResumeSavedGame)
+						{
+							if (this.gc.consoleVersion)
+							{
+								if (this.titleScreen && this.gc.xboxVersion)
+								{
+									text = "GiveFeedback";
+								}
+								else
+								{
+									text = "ReadThisButton";
+								}
+							}
+							else
+							{
+								text = "Quit";
+							}
+						}
+						else if (this.gc.demoMode)
+						{
+							text = "ReadThisButton";
+						}
+						else
+						{
+							text = "ResumeGame";
+						}
+						text2 = "Home";
+					}
+				}
+				else if (name == "ControlSetup2Button")
+				{
+					text = "ControllerTypeButton";
+					text2 = "ControlSetup";
+				}
 			}
-			else
+			else if (num13 != 4030737619U)
 			{
-				text = "AlienFXButton";
+				if (num13 != 4054151883U)
+				{
+					if (num13 == 4089097703U)
+					{
+						if (name == "CoopCameraButton")
+						{
+							text = "FontSelectionButton";
+							text2 = "Gameplay";
+						}
+					}
+				}
+				else if (name == "PlayerLimitButton")
+				{
+					text = "HostPasswordButton";
+					text2 = "MultiplayerHost";
+				}
 			}
-			text2 = "Gameplay";
-			break;
-		case "CoopCameraButton":
-			text = "FontSelectionButton";
-			text2 = "Gameplay";
-			break;
-		case "FourPlayerCameraButton":
-			text = "CoopCameraButton";
-			text2 = "Gameplay";
-			break;
-		case "DamageNumbersButton":
-			text = "FourPlayerCameraButton";
-			text2 = "Gameplay";
-			break;
-		case "ObjectGlowButton":
-			text = "DamageNumbersButton";
-			text2 = "Gameplay";
-			break;
-		case "ShowPlayerIdentifierButton":
-			text = "ObjectGlowButton";
-			text2 = "Gameplay";
-			break;
-		case "ShowNPCIdentifierButton":
-			text = "ShowPlayerIdentifierButton";
-			text2 = "Gameplay";
-			break;
-		case "TimerOnButton":
-			text = "ShowNPCIdentifierButton";
-			text2 = "Gameplay";
-			break;
-		case "MinimapButton":
-			text = "TimerOnButton";
-			text2 = "Gameplay";
-			break;
-		case "AutoAimButton":
-			text = "MinimapButton";
-			text2 = "Gameplay";
-			break;
-		case "AutoSortInventoryButton":
-			text = "AutoAimButton";
-			text2 = "Gameplay";
-			break;
-		case "AutoEquipWeaponsButton":
-			text = "AutoSortInventoryButton";
-			text2 = "Gameplay";
-			break;
-		case "PvpButton":
-			text = "AutoEquipWeaponsButton";
-			text2 = "Gameplay";
-			break;
-		case "EndLevelTimerButton":
-			text = "PvpButton";
-			text2 = "Gameplay";
-			break;
-		case "SlowMotionMenus1PButton":
-			text = "EndLevelTimerButton";
-			text2 = "Gameplay";
-			break;
-		case "SlowMotionCinematic1PButton":
-			text = "SlowMotionMenus1PButton";
-			text2 = "Gameplay";
-			break;
-		case "ChangeSaveSlotButton":
-			text = "SlowMotionCinematic1PButton";
-			text2 = "Gameplay";
-			break;
-		case "DeleteSaveDataButton":
-			text = "ChangeSaveSlotButton";
-			text2 = "Gameplay";
-			break;
-		case "ResetDefaultsButtonGameplay":
-			if (this.gc.switchVersion)
+			else if (name == "EyesType")
 			{
-				text = "SlowMotionCinematic1PButton";
+				text = "LegsColor";
+				text2 = "CharacterCreationAppearance";
 			}
-			else
+		}
+		else if (num13 <= 4181910110U)
+		{
+			if (num13 <= 4144230517U)
 			{
-				text = "DeleteSaveDataButton";
+				if (num13 != 4110731914U)
+				{
+					if (num13 != 4142599165U)
+					{
+						if (num13 == 4144230517U)
+						{
+							if (name == "KoreanButton")
+							{
+								text = "FrenchButton";
+								text2 = "Languages";
+							}
+						}
+					}
+					else if (name == "GoBackButtonGameStartMenu")
+					{
+						if (this.gc.consoleVersion || this.gc.demoMode)
+						{
+							text = "DailyRunButton";
+						}
+						else
+						{
+							text = "CustomContentMenuButton";
+						}
+						text2 = "GameStartMenu";
+					}
+				}
+				else if (name == "ResetControlsButton")
+				{
+					text = "ControllerTypeButton";
+					text2 = "ControlSetup";
+				}
 			}
-			text2 = "Gameplay";
-			break;
-		case "DoneButtonGameplay":
-			text = "ResetDefaultsButtonGameplay";
-			text2 = "Gameplay";
-			break;
-		case "PlayerNumButton":
-			if (this.gc.playerAgent.controllerType == "Gamepad")
+			else if (num13 != 4160062012U)
 			{
-				text = "DoneButtonControlSetup";
+				if (num13 != 4174049762U)
+				{
+					if (num13 == 4181910110U)
+					{
+						if (name == "SlowMotionCinematic1PButton")
+						{
+							text = "SlowMotionMenus1PButton";
+							text2 = "Gameplay";
+						}
+					}
+				}
+				else if (name == "GoBackButtonMultiplayerHost")
+				{
+					text = "StartHostMatchButton";
+					text2 = "MultiplayerHost";
+				}
+			}
+			else if (name == "VibrationG2Button")
+			{
+				text = "CameraSpeedG2Button";
 				text2 = "ControlSetup";
 			}
-			break;
-		case "ControllerTypeButton":
-			text = "DoneButtonControlSetup";
-			text2 = "ControlSetup";
-			this.curScrollBar.value = 0f;
-			break;
-		case "ControlSetup2Button":
-			text = "ControllerTypeButton";
-			text2 = "ControlSetup";
-			break;
-		case "ControlSetup3Button":
-			if (this.gc.consoleVersion)
+		}
+		else if (num13 <= 4213885000U)
+		{
+			if (num13 != 4188644743U)
 			{
-				text = "DoneButtonControlSetup";
+				if (num13 != 4208722331U)
+				{
+					if (num13 == 4213885000U)
+					{
+						if (name == "HostNameButton")
+						{
+							text = "GoBackButtonMultiplayerHost";
+							text2 = "MultiplayerHost";
+						}
+					}
+				}
+				else if (name == "GermanButton")
+				{
+					text = "ChineseButton";
+					text2 = "Languages";
+				}
 			}
-			else
+			else if (name == "ResetDefaultsButtonGraphics")
 			{
-				text = "ControlSetup2Button";
+				text = "BorderlessWindowButton";
+				text2 = "Graphics";
 			}
-			text2 = "ControlSetup";
-			if (this.gc.consoleVersion)
+		}
+		else if (num13 != 4229168275U)
+		{
+			if (num13 != 4236958739U)
 			{
-				this.curScrollBar.value = 0f;
+				if (num13 == 4262354061U)
+				{
+					if (name == "AudioButton")
+					{
+						if (this.gc.consoleVersion)
+						{
+							text = "ControlSetupButton";
+						}
+						else
+						{
+							text = "GraphicsButton";
+						}
+						text2 = "Settings";
+					}
+				}
 			}
-			break;
-		case "TrackpadModeButton":
-			text = "ControlSetup3Button";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG1Button":
-			text = "TrackpadModeButton";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedKeyboardButton":
-			text = "ButtonImagesG1Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG1Button":
-			if (this.gc.consoleVersion)
+			else if (name == "CharacterName")
 			{
-				text = "ControlSetup3Button";
+				text = "CharacterDescription";
+				text2 = "CharacterCreationBasicDetails";
 			}
-			else
-			{
-				text = "CameraSpeedKeyboardButton";
-			}
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG1Button":
-			text = "CameraSpeedG1Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG2Button":
-			text = "VibrationG1Button";
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG2Button":
-			text = "CameraSpeedG2Button";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG2Button":
-			text = "VibrationG2Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG3Button":
-			text = "VibrationG2Button";
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG3Button":
-			text = "CameraSpeedG3Button";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG3Button":
-			text = "VibrationG3Button";
-			text2 = "ControlSetup";
-			break;
-		case "CameraSpeedG4Button":
-			text = "VibrationG3Button";
-			text2 = "ControlSetup";
-			break;
-		case "VibrationG4Button":
-			text = "CameraSpeedG4Button";
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG4Button":
-			text = "VibrationG4Button";
-			text2 = "ControlSetup";
-			break;
-		case "ResetDefaultsButtonControlSetup":
-			text = "VibrationG4Button";
-			text2 = "ControlSetup";
-			break;
-		case "DoneButtonControlSetup":
-			text = "ResetDefaultsButtonControlSetup";
-			text2 = "ControlSetup";
-			break;
-		case "ResetControlsButton":
-			text = "ControllerTypeButton";
-			text2 = "ControlSetup";
-			break;
-		case "KeyAttack":
-			text = "ResetControlsButton";
-			text2 = "ControlSetup";
-			break;
-		case "KeyCancel":
-			text = "KeyAttack";
-			text2 = "Gamepad";
-			break;
-		case "KeyInteract":
-			text = "KeyCancel";
-			text2 = "Gamepad";
-			break;
-		case "KeyUseHealth":
-			text = "KeyInteract";
-			text2 = "Gamepad";
-			break;
-		case "KeyInventory":
-			text = "KeyUseHealth";
-			text2 = "Gamepad";
-			break;
-		case "KeyQuests":
-			text = "KeyInventory";
-			text2 = "Gamepad";
-			break;
-		case "KeyStats":
-			text = "KeyQuests";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectUp":
-			text = "ResetControlsButton";
-			text2 = "ControlSetup";
-			break;
-		case "KeySelectDown":
-			text = "KeySelectUp";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectLeft":
-			text = "KeySelectDown";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectRight":
-			text = "KeySelectLeft";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectNext":
-			text = "KeySelectRight";
-			text2 = "Gamepad";
-			break;
-		case "KeySelectPrev":
-			text = "KeySelectNext";
-			text2 = "Gamepad";
-			break;
-		case "KeyMenuJ":
-			text = "KeySelectPrev";
-			text2 = "Gamepad";
-			break;
-		case "EnglishButton":
-			text = "DoneButtonLanguages";
-			text2 = "Languages";
-			this.curScrollBar.value = 0f;
-			break;
-		case "ChineseButton":
-			text = "EnglishButton";
-			text2 = "Languages";
-			break;
-		case "GermanButton":
-			text = "ChineseButton";
-			text2 = "Languages";
-			break;
-		case "SpanishButton":
-			text = "GermanButton";
-			text2 = "Languages";
-			break;
-		case "BrazilianButton":
-			text = "SpanishButton";
-			text2 = "Languages";
-			break;
-		case "RussianButton":
-			text = "BrazilianButton";
-			text2 = "Languages";
-			break;
-		case "FrenchButton":
-			text = "RussianButton";
-			text2 = "Languages";
-			break;
-		case "KoreanButton":
-			text = "FrenchButton";
-			text2 = "Languages";
-			break;
-		case "FanTranslationsOnButton":
-			text = "KoreanButton";
-			text2 = "Languages";
-			break;
-		case "DoneButtonLanguages":
-			if (this.gc.consoleVersion)
-			{
-				text = "KoreanButton";
-			}
-			else
-			{
-				text = "FanTranslationsOnButton";
-			}
-			text2 = "Languages";
-			break;
-		case "TwitchOnButton":
-			text = "DoneButtonTwitch";
-			text2 = "Twitch";
-			this.curScrollBar.value = 0f;
-			break;
-		case "TwitchNameButton":
-			text = "TwitchOnButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchChannelButton":
-			text = "TwitchNameButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchOAuthButton":
-			text = "TwitchChannelButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchVoteDurationButton":
-			text = "TwitchOAuthButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchTraitsButton":
-			text = "TwitchVoteDurationButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchLevelFeelingsButton":
-			text = "TwitchTraitsButton";
-			text2 = "Twitch";
-			break;
-		case "TwitchRewardsButton":
-			text = "TwitchLevelFeelingsButton";
-			text2 = "Twitch";
-			break;
-		case "ResetDefaultsButtonTwitch":
-			text = "TwitchRewardsButton";
-			text2 = "Twitch";
-			break;
-		case "DoneButtonTwitch":
-			text = "ResetDefaultsButtonTwitch";
-			text2 = "Twitch";
-			break;
-		case "StartButton":
-			text = "StartBackButton";
-			text2 = "CharacterSelect";
-			break;
-		case "StartButton2":
-			text = "StartButton";
-			text2 = "CharacterSelect";
-			break;
-		case "StartButton3":
-			text = "StartButton2";
-			text2 = "CharacterSelect";
-			break;
-		case "StartButton4":
-			text = "StartButton3";
-			text2 = "CharacterSelect";
-			break;
-		case "StartBackButton":
-			if (this.gc.freeVersion)
-			{
-				text = "StartButton2";
-			}
-			else
-			{
-				text = "StartButton4";
-			}
-			text2 = "CharacterSelect";
-			break;
-		case "StartButtonGameType":
-			text = "StartBackButtonGameType";
-			text2 = "GameTypeSelect";
-			break;
-		case "StartButtonGameType2":
-			text = "StartButtonGameType";
-			text2 = "GameTypeSelect";
-			break;
-		case "StartBackButtonGameType":
-			text = "StartButtonGameType2";
-			text2 = "GameTypeSelect";
-			break;
-		case "BodyType":
-			text = "Randomize";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "BodyColor":
-			text = "BodyType";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "HairType":
-			text = "BodyColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "HairColor":
-			text = "HairType";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "FacialHair":
-			text = "HairColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "SkinColor":
-			text = "FacialHair";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "LegsColor":
-			text = "SkinColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "EyesType":
-			text = "LegsColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "EyesColor":
-			text = "EyesType";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "StartingHeadPiece":
-			text = "EyesColor";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "Randomize":
-			text = "StartingHeadPiece";
-			text2 = "CharacterCreationAppearance";
-			break;
-		case "Endurance":
-			text = "Accuracy";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Speed":
-			text = "Endurance";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Strength":
-			text = "Speed";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "Accuracy":
-			text = "Strength";
-			text2 = "CharacterCreationAttributes";
-			break;
-		case "CharacterName":
-			text = "CharacterDescription";
-			text2 = "CharacterCreationBasicDetails";
-			break;
-		case "CharacterDescription":
-			text = "CharacterName";
-			text2 = "CharacterCreationBasicDetails";
-			break;
-		case "DoneButtonCreditsMenu":
-			this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
-			break;
-		case "LoadCampaignButton":
-			text = "GoBackButtonCustomContentMenu";
-			text2 = "CustomContentMenu";
-			break;
-		case "LoadChunkPackButton":
-			text = "LoadCampaignButton";
-			text2 = "CustomContentMenu";
-			break;
-		case "LevelEditorButton":
-			text = "LoadChunkPackButton";
-			text2 = "CustomContentMenu";
-			break;
-		case "GoBackButtonCustomContentMenu":
+		}
+		else if (name == "GoBackButtonCustomContentMenu")
+		{
 			text = "LevelEditorButton";
 			text2 = "CustomContentMenu";
-			break;
-		case "GoBackCampaignMenu":
-			text = "CampaignBrowserBottom";
-			text2 = "CampaignListings";
-			break;
-		case "StartChunkPackGame":
-			if (this.chunkPackHelpers.Count == 0)
-			{
-				text = "GoBackChunkPackMenu";
-			}
-			else
-			{
-				text = "ChunkPackBrowserBottom";
-			}
-			text2 = "ChunkPackListings";
-			break;
-		case "ChunkPackModeButton":
-			if (this.customContentFromMultiplayer)
-			{
-				text = "ChunkPackBrowserBottom";
-			}
-			else
-			{
-				text = "StartChunkPackGame";
-			}
-			text2 = "ChunkPackListings";
-			break;
-		case "GoBackChunkPackMenu":
-			if (this.customContentFromMultiplayer)
-			{
-				text = "ChunkPackModeButton";
-			}
-			else
-			{
-				text = "ChunkPackModeButton";
-			}
-			text2 = "ChunkPackListings";
-			break;
 		}
-		if (text != string.Empty)
+		if (text != "")
 		{
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			if (text == "GameBrowserBottom")
@@ -16498,584 +18608,2130 @@ public class MenuGUI : MonoBehaviour
 	public void SelectLeft()
 	{
 		string name = this.curSelected.name;
-		switch (name)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+		if (num <= 1582156543U)
 		{
-		case "LevelHostButton":
-			this.PressedDecreaseLevelHost();
-			break;
-		case "LevelLANButton":
-			this.PressedDecreaseLevelLAN();
-			break;
-		case "PlayerLimitButton":
-			this.PressedDecreasePlayerLimit();
-			break;
-		case "FilterButton":
-			this.PressedDecreaseFilter();
-			break;
-		case "MultFilterSpecific":
-			if (!this.gc.usingUWP && !this.gc.usingUNetMatchmaking)
+			if (num <= 805508236U)
 			{
-				this.PressedIncreaseMultFilterSpecific();
+				if (num <= 341805292U)
+				{
+					if (num <= 174817312U)
+					{
+						if (num <= 97641758U)
+						{
+							if (num != 14086032U)
+							{
+								if (num != 97641758U)
+								{
+									return;
+								}
+								if (!(name == "TrackpadModeButton"))
+								{
+									return;
+								}
+								this.PressedIncreaseTrackpadMode();
+								return;
+							}
+							else
+							{
+								if (!(name == "ChunkPackModeButton"))
+								{
+									return;
+								}
+								this.PressedIncreaseChunkPackMode();
+								return;
+							}
+						}
+						else if (num != 104815668U)
+						{
+							if (num != 108336954U)
+							{
+								if (num != 174817312U)
+								{
+									return;
+								}
+								if (!(name == "Speed"))
+								{
+									return;
+								}
+								this.gc.mainGUI.characterCreationScript.DecreaseStat("Speed");
+							}
+							else
+							{
+								if (!(name == "SoftwareCursorButton"))
+								{
+									return;
+								}
+								this.PressedIncreaseSoftwareCursor();
+								return;
+							}
+						}
+						else
+						{
+							if (!(name == "PlayerNumButton"))
+							{
+								return;
+							}
+							this.PressedIncreasePlayerNum();
+							this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+							return;
+						}
+					}
+					else if (num <= 211358184U)
+					{
+						if (num != 198460128U)
+						{
+							if (num != 211358184U)
+							{
+								return;
+							}
+							if (!(name == "ChangeSaveSlotButton"))
+							{
+								return;
+							}
+							this.PressedDecreaseSaveSlot();
+							return;
+						}
+						else
+						{
+							if (!(name == "KeySelectDown"))
+							{
+								return;
+							}
+							this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+							this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyCancel").GetComponent<Selectable>();
+							return;
+						}
+					}
+					else if (num != 256883013U)
+					{
+						if (num != 331057638U)
+						{
+							if (num != 341805292U)
+							{
+								return;
+							}
+							if (!(name == "CameraSpeedKeyboardButton"))
+							{
+								return;
+							}
+							this.PressedDecreaseCameraSpeedKeyboard();
+							return;
+						}
+						else
+						{
+							if (!(name == "DamageNumbersButton"))
+							{
+								return;
+							}
+							this.PressedDecreaseDamageNumbers();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "PvpButton"))
+						{
+							return;
+						}
+						this.PressedIncreasePvp();
+						return;
+					}
+				}
+				else if (num <= 652791872U)
+				{
+					if (num <= 431456459U)
+					{
+						if (num != 416569228U)
+						{
+							if (num != 431456459U)
+							{
+								return;
+							}
+							if (!(name == "CameraSpeedG3Button"))
+							{
+								return;
+							}
+							this.PressedDecreaseCameraSpeedG3();
+							return;
+						}
+						else
+						{
+							if (!(name == "LevelLANButton"))
+							{
+								return;
+							}
+							this.PressedDecreaseLevelLAN();
+							return;
+						}
+					}
+					else if (num != 518515303U)
+					{
+						if (num != 553448567U)
+						{
+							if (num != 652791872U)
+							{
+								return;
+							}
+							if (!(name == "ButtonImagesG4Button"))
+							{
+								return;
+							}
+							this.PressedDecreaseButtonImagesG4();
+							return;
+						}
+						else
+						{
+							if (!(name == "LevelHostButton"))
+							{
+								return;
+							}
+							this.PressedDecreaseLevelHost();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "ObjectGlowButton"))
+						{
+							return;
+						}
+						this.PressedDecreaseObjectGlow();
+						return;
+					}
+				}
+				else if (num <= 716395086U)
+				{
+					if (num != 666998846U)
+					{
+						if (num != 716395086U)
+						{
+							return;
+						}
+						if (!(name == "KeySelectRight"))
+						{
+							return;
+						}
+						this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+						this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyUseHealth").GetComponent<Selectable>();
+						return;
+					}
+					else
+					{
+						if (!(name == "ButtonImagesG2Button"))
+						{
+							return;
+						}
+						this.PressedDecreaseButtonImagesG2();
+						return;
+					}
+				}
+				else if (num != 717852999U)
+				{
+					if (num != 760492055U)
+					{
+						if (num != 805508236U)
+						{
+							return;
+						}
+						if (!(name == "FullScreenButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseFullScreen();
+						return;
+					}
+					else
+					{
+						if (!(name == "BloodButton"))
+						{
+							return;
+						}
+						this.PressedDecreaseBloodType();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "MonitorNumButton"))
+					{
+						return;
+					}
+					this.PressedDecreaseMonitorNum();
+					return;
+				}
 			}
-			break;
-		case "RegionButton":
-			this.PressedDecreaseRegion();
-			break;
-		case "ResolutionButton":
-			this.PressedDecreaseResolution();
-			break;
-		case "FullScreenButton":
-			this.PressedIncreaseFullScreen();
-			break;
-		case "MonitorNumButton":
-			this.PressedDecreaseMonitorNum();
-			break;
-		case "LightingButton":
-			this.PressedDecreaseLightingType();
-			break;
-		case "VSyncButton":
-			this.PressedIncreaseVSync();
-			break;
-		case "SoftwareCursorButton":
-			this.PressedIncreaseSoftwareCursor();
-			break;
-		case "MusicVolumeButton":
-			this.PressedDecreaseMusicVolume();
-			break;
-		case "SFXVolumeButton":
-			this.PressedDecreaseSFXVolume();
-			break;
-		case "SoundWhenUnfocusedButton":
-			this.PressedIncreaseSoundWhenUnfocused();
-			break;
-		case "ScreenShakeButton":
-			this.PressedDecreaseScreenShake();
-			break;
-		case "FreezeFrameButton":
-			this.PressedDecreaseFreezeFrames();
-			break;
-		case "BloodButton":
-			this.PressedDecreaseBloodType();
-			break;
-		case "AlienFXButton":
-			this.PressedDecreaseAlienFX();
-			break;
-		case "FontSelectionButton":
-			this.PressedDecreaseFontSelection();
-			break;
-		case "EndLevelTimerButton":
-			this.PressedIncreaseEndLevelTimer();
-			break;
-		case "CoopCameraButton":
-			this.PressedDecrease2PlayerCamera();
-			break;
-		case "FourPlayerCameraButton":
-			this.PressedDecrease4PlayerCamera();
-			break;
-		case "DamageNumbersButton":
-			this.PressedDecreaseDamageNumbers();
-			break;
-		case "ObjectGlowButton":
-			this.PressedDecreaseObjectGlow();
-			break;
-		case "ShowPlayerIdentifierButton":
-			this.PressedIncreaseShowPlayerIdentifier();
-			break;
-		case "ShowNPCIdentifierButton":
-			this.PressedIncreaseShowNPCIdentifier();
-			break;
-		case "TimerOnButton":
-			this.PressedIncreaseTimerOn();
-			break;
-		case "ProfanityFilterButton":
-			this.PressedIncreaseProfanityFilter();
-			break;
-		case "MinimapButton":
-			this.PressedDecreaseMinimap();
-			break;
-		case "AutoAimButton":
-			this.PressedIncreaseAutoAim();
-			break;
-		case "AutoSortInventoryButton":
-			this.PressedDecreaseAutoSortInventory();
-			break;
-		case "AutoEquipWeaponsButton":
-			this.PressedIncreaseAutoEquipWeapons();
-			break;
-		case "PvpButton":
-			this.PressedIncreasePvp();
-			break;
-		case "SlowMotionMenus1PButton":
-			this.PressedIncreaseSlowMotionMenus();
-			break;
-		case "SlowMotionCinematic1PButton":
-			this.PressedIncreaseSlowMotionCinematic();
-			break;
-		case "ChangeSaveSlotButton":
-			this.PressedDecreaseSaveSlot();
-			break;
-		case "NoButton":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			if (this.gc.mainGUI.openedCharacterCreation)
+			else if (num <= 1124194435U)
 			{
-				if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+				if (num <= 975451603U)
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.deletePrompt.Find("YesButton").GetComponent<Selectable>();
+					if (num <= 828885775U)
+					{
+						if (num != 808211682U)
+						{
+							if (num != 828885775U)
+							{
+								return;
+							}
+							if (!(name == "SkinColor"))
+							{
+								return;
+							}
+							this.gc.mainGUI.characterCreationScript.DecreaseAppearance("SkinColor");
+							return;
+						}
+						else
+						{
+							if (!(name == "ShowPlayerIdentifierButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseShowPlayerIdentifier();
+							return;
+						}
+					}
+					else if (num != 904627170U)
+					{
+						if (num != 968434477U)
+						{
+							if (num != 975451603U)
+							{
+								return;
+							}
+							if (!(name == "ButtonImagesG1Button"))
+							{
+								return;
+							}
+							this.PressedDecreaseButtonImagesG1();
+							return;
+						}
+						else
+						{
+							if (!(name == "KeySelectNext"))
+							{
+								return;
+							}
+							this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+							this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyInventory").GetComponent<Selectable>();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "VibrationG4Button"))
+						{
+							return;
+						}
+						this.PressedDecreaseVibrationG4();
+						return;
+					}
 				}
-				else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+				else if (num <= 1008259114U)
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.savePrompt.Find("YesButton").GetComponent<Selectable>();
+					if (num != 998067293U)
+					{
+						if (num != 1008259114U)
+						{
+							return;
+						}
+						if (!(name == "EyesColor"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseAppearance("EyesColor");
+						return;
+					}
+					else
+					{
+						if (!(name == "LightingButton"))
+						{
+							return;
+						}
+						this.PressedDecreaseLightingType();
+						return;
+					}
 				}
-				else if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
+				else if (num != 1088421257U)
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.Find("YesButton").GetComponent<Selectable>();
+					if (num != 1123236197U)
+					{
+						if (num != 1124194435U)
+						{
+							return;
+						}
+						if (!(name == "AutoAimButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseAutoAim();
+						return;
+					}
+					else
+					{
+						if (!(name == "ButtonImagesG3Button"))
+						{
+							return;
+						}
+						this.PressedDecreaseButtonImagesG3();
+						return;
+					}
 				}
-				else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+				else
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.cancelPrompt.Find("YesButton").GetComponent<Selectable>();
+					if (!(name == "ProfanityFilterButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseProfanityFilter();
+					return;
+				}
+			}
+			else if (num <= 1341463199U)
+			{
+				if (num <= 1150364007U)
+				{
+					if (num != 1137421274U)
+					{
+						if (num != 1150364007U)
+						{
+							return;
+						}
+						if (!(name == "AutoEquipWeaponsButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseAutoEquipWeapons();
+						return;
+					}
+					else
+					{
+						if (!(name == "TwitchRewardsButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseTwitchRewards();
+						return;
+					}
+				}
+				else if (num != 1198330850U)
+				{
+					if (num != 1297289354U)
+					{
+						if (num != 1341463199U)
+						{
+							return;
+						}
+						if (!(name == "ResolutionButton"))
+						{
+							return;
+						}
+						this.PressedDecreaseResolution();
+						return;
+					}
+					else
+					{
+						if (!(name == "CameraSpeedG4Button"))
+						{
+							return;
+						}
+						this.PressedDecreaseCameraSpeedG4();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "NoButton"))
+					{
+						return;
+					}
+					this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					if (this.gc.mainGUI.openedCharacterCreation)
+					{
+						if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.deletePrompt.Find("YesButton").GetComponent<Selectable>();
+						}
+						else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.savePrompt.Find("YesButton").GetComponent<Selectable>();
+						}
+						else if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.Find("YesButton").GetComponent<Selectable>();
+						}
+						else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.cancelPrompt.Find("YesButton").GetComponent<Selectable>();
+						}
+					}
+					else
+					{
+						this.curSelected = this.yesNoScreen.transform.Find("YesButton").GetComponent<Selectable>();
+					}
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+					return;
+				}
+			}
+			else if (num <= 1474587545U)
+			{
+				if (num != 1396878979U)
+				{
+					if (num != 1447535157U)
+					{
+						if (num != 1474587545U)
+						{
+							return;
+						}
+						if (!(name == "KeySelectUp"))
+						{
+							return;
+						}
+						this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+						this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyAttack").GetComponent<Selectable>();
+						return;
+					}
+					else
+					{
+						if (!(name == "KeySelectLeft"))
+						{
+							return;
+						}
+						this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+						this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyInteract").GetComponent<Selectable>();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "TimerOnButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseTimerOn();
+					return;
+				}
+			}
+			else if (num != 1496202877U)
+			{
+				if (num != 1566879930U)
+				{
+					if (num != 1582156543U)
+					{
+						return;
+					}
+					if (!(name == "FourPlayerCameraButton"))
+					{
+						return;
+					}
+					this.PressedDecrease4PlayerCamera();
+					return;
+				}
+				else
+				{
+					if (!(name == "AlienFXButton"))
+					{
+						return;
+					}
+					this.PressedDecreaseAlienFX();
+					return;
 				}
 			}
 			else
 			{
-				this.curSelected = this.yesNoScreen.transform.Find("YesButton").GetComponent<Selectable>();
+				if (!(name == "ControllerTypeButton"))
+				{
+					return;
+				}
+				this.PressedIncreaseControllerType();
+				return;
 			}
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-			break;
-		case "PlayerNumButton":
-			this.PressedIncreasePlayerNum();
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-			break;
-		case "ControllerTypeButton":
-			this.PressedIncreaseControllerType();
-			break;
-		case "TrackpadModeButton":
-			this.PressedIncreaseTrackpadMode();
-			break;
-		case "ChunkPackModeButton":
-			this.PressedIncreaseChunkPackMode();
-			break;
-		case "CameraSpeedKeyboardButton":
-			this.PressedDecreaseCameraSpeedKeyboard();
-			break;
-		case "CameraSpeedG1Button":
-			this.PressedDecreaseCameraSpeedG1();
-			break;
-		case "CameraSpeedG2Button":
-			this.PressedDecreaseCameraSpeedG2();
-			break;
-		case "CameraSpeedG3Button":
-			this.PressedDecreaseCameraSpeedG3();
-			break;
-		case "CameraSpeedG4Button":
-			this.PressedDecreaseCameraSpeedG4();
-			break;
-		case "VibrationG1Button":
-			this.PressedDecreaseVibrationG1();
-			break;
-		case "VibrationG2Button":
-			this.PressedDecreaseVibrationG2();
-			break;
-		case "VibrationG3Button":
-			this.PressedDecreaseVibrationG3();
-			break;
-		case "VibrationG4Button":
-			this.PressedDecreaseVibrationG4();
-			break;
-		case "ButtonImagesG1Button":
-			this.PressedDecreaseButtonImagesG1();
-			break;
-		case "ButtonImagesG2Button":
-			this.PressedDecreaseButtonImagesG2();
-			break;
-		case "ButtonImagesG3Button":
-			this.PressedDecreaseButtonImagesG3();
-			break;
-		case "ButtonImagesG4Button":
-			this.PressedDecreaseButtonImagesG4();
-			break;
-		case "TwitchOnButton":
-			this.PressedIncreaseTwitchOn();
-			break;
-		case "TwitchVoteDurationButton":
-			this.PressedDecreaseTwitchVoteDuration();
-			break;
-		case "TwitchTraitsButton":
-			this.PressedIncreaseTwitchTraits();
-			break;
-		case "TwitchLevelFeelingsButton":
-			this.PressedIncreaseTwitchLevelFeelings();
-			break;
-		case "TwitchRewardsButton":
-			this.PressedIncreaseTwitchRewards();
-			break;
-		case "FanTranslationsOnButton":
-			this.PressedIncreaseFanTranslationsOn();
-			break;
-		case "KeySelectUp":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyAttack").GetComponent<Selectable>();
-			break;
-		case "KeySelectDown":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyCancel").GetComponent<Selectable>();
-			break;
-		case "KeySelectLeft":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyInteract").GetComponent<Selectable>();
-			break;
-		case "KeySelectRight":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyUseHealth").GetComponent<Selectable>();
-			break;
-		case "KeySelectNext":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyInventory").GetComponent<Selectable>();
-			break;
-		case "KeySelectPrev":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyQuests").GetComponent<Selectable>();
-			break;
-		case "KeyMenuJ":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyStats").GetComponent<Selectable>();
-			break;
-		case "BodyType":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("BodyType");
-			break;
-		case "BodyColor":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("BodyColor");
-			break;
-		case "HairType":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("HairType");
-			break;
-		case "HairColor":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("HairColor");
-			break;
-		case "FacialHair":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("FacialHair");
-			break;
-		case "SkinColor":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("SkinColor");
-			break;
-		case "LegsColor":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("LegsColor");
-			break;
-		case "EyesType":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("EyesType");
-			break;
-		case "EyesColor":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("EyesColor");
-			break;
-		case "StartingHeadPiece":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("StartingHeadPiece");
-			break;
-		case "Randomize":
-			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("Randomize");
-			break;
-		case "Endurance":
-			this.gc.mainGUI.characterCreationScript.DecreaseStat("Endurance");
-			break;
-		case "Strength":
-			this.gc.mainGUI.characterCreationScript.DecreaseStat("Strength");
-			break;
-		case "Accuracy":
-			this.gc.mainGUI.characterCreationScript.DecreaseStat("Accuracy");
-			break;
-		case "Speed":
-			this.gc.mainGUI.characterCreationScript.DecreaseStat("Speed");
-			break;
+		}
+		else if (num <= 2912455995U)
+		{
+			if (num <= 2303352797U)
+			{
+				if (num <= 1827041476U)
+				{
+					if (num <= 1658594425U)
+					{
+						if (num != 1600691649U)
+						{
+							if (num != 1658594425U)
+							{
+								return;
+							}
+							if (!(name == "TwitchLevelFeelingsButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseTwitchLevelFeelings();
+							return;
+						}
+						else
+						{
+							if (!(name == "KeySelectPrev"))
+							{
+								return;
+							}
+							this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+							this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyQuests").GetComponent<Selectable>();
+							return;
+						}
+					}
+					else if (num != 1685348939U)
+					{
+						if (num != 1764697546U)
+						{
+							if (num != 1827041476U)
+							{
+								return;
+							}
+							if (!(name == "Accuracy"))
+							{
+								return;
+							}
+							this.gc.mainGUI.characterCreationScript.DecreaseStat("Accuracy");
+							return;
+						}
+						else
+						{
+							if (!(name == "AutoSortInventoryButton"))
+							{
+								return;
+							}
+							this.PressedDecreaseAutoSortInventory();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "TwitchOnButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseTwitchOn();
+						return;
+					}
+				}
+				else if (num <= 2000630823U)
+				{
+					if (num != 1953463430U)
+					{
+						if (num != 2000630823U)
+						{
+							return;
+						}
+						if (!(name == "FilterButton"))
+						{
+							return;
+						}
+						this.PressedDecreaseFilter();
+						return;
+					}
+					else
+					{
+						if (!(name == "VSyncButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseVSync();
+						return;
+					}
+				}
+				else if (num != 2122534206U)
+				{
+					if (num != 2250338118U)
+					{
+						if (num != 2303352797U)
+						{
+							return;
+						}
+						if (!(name == "BodyType"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseAppearance("BodyType");
+						return;
+					}
+					else
+					{
+						if (!(name == "Endurance"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseStat("Endurance");
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "FontSelectionButton"))
+					{
+						return;
+					}
+					this.PressedDecreaseFontSelection();
+					return;
+				}
+			}
+			else if (num <= 2558937757U)
+			{
+				if (num <= 2444304211U)
+				{
+					if (num != 2317191019U)
+					{
+						if (num != 2444304211U)
+						{
+							return;
+						}
+						if (!(name == "LegsColor"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseAppearance("LegsColor");
+						return;
+					}
+					else
+					{
+						if (!(name == "FanTranslationsOnButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseFanTranslationsOn();
+						return;
+					}
+				}
+				else if (num != 2450603808U)
+				{
+					if (num != 2488327516U)
+					{
+						if (num != 2558937757U)
+						{
+							return;
+						}
+						if (!(name == "CameraSpeedG1Button"))
+						{
+							return;
+						}
+						this.PressedDecreaseCameraSpeedG1();
+						return;
+					}
+					else
+					{
+						if (!(name == "Randomize"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseAppearance("Randomize");
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "MinimapButton"))
+					{
+						return;
+					}
+					this.PressedDecreaseMinimap();
+					return;
+				}
+			}
+			else if (num <= 2754621195U)
+			{
+				if (num != 2632266888U)
+				{
+					if (num != 2727662140U)
+					{
+						if (num != 2754621195U)
+						{
+							return;
+						}
+						if (!(name == "KeyMenuJ"))
+						{
+							return;
+						}
+						this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+						this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyStats").GetComponent<Selectable>();
+						return;
+					}
+					else
+					{
+						if (!(name == "HairColor"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseAppearance("HairColor");
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "BodyColor"))
+					{
+						return;
+					}
+					this.gc.mainGUI.characterCreationScript.DecreaseAppearance("BodyColor");
+					return;
+				}
+			}
+			else if (num != 2787958500U)
+			{
+				if (num != 2790108671U)
+				{
+					if (num != 2912455995U)
+					{
+						return;
+					}
+					if (!(name == "SlowMotionMenus1PButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseSlowMotionMenus();
+					return;
+				}
+				else
+				{
+					if (!(name == "TwitchTraitsButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseTwitchTraits();
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "CameraSpeedG2Button"))
+				{
+					return;
+				}
+				this.PressedDecreaseCameraSpeedG2();
+				return;
+			}
+		}
+		else if (num <= 3646114723U)
+		{
+			if (num <= 3248520825U)
+			{
+				if (num <= 3114318773U)
+				{
+					if (num != 2981884079U)
+					{
+						if (num != 3114318773U)
+						{
+							return;
+						}
+						if (!(name == "VibrationG1Button"))
+						{
+							return;
+						}
+						this.PressedDecreaseVibrationG1();
+						return;
+					}
+					else
+					{
+						if (!(name == "StartingHeadPiece"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseAppearance("StartingHeadPiece");
+						return;
+					}
+				}
+				else if (num != 3134539590U)
+				{
+					if (num != 3143236859U)
+					{
+						if (num != 3248520825U)
+						{
+							return;
+						}
+						if (!(name == "FacialHair"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.DecreaseAppearance("FacialHair");
+						return;
+					}
+					else
+					{
+						if (!(name == "FreezeFrameButton"))
+						{
+							return;
+						}
+						this.PressedDecreaseFreezeFrames();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "MusicVolumeButton"))
+					{
+						return;
+					}
+					this.PressedDecreaseMusicVolume();
+					return;
+				}
+			}
+			else if (num <= 3421893605U)
+			{
+				if (num != 3387553777U)
+				{
+					if (num != 3421893605U)
+					{
+						return;
+					}
+					if (!(name == "ScreenShakeButton"))
+					{
+						return;
+					}
+					this.PressedDecreaseScreenShake();
+					return;
+				}
+				else
+				{
+					if (!(name == "HairType"))
+					{
+						return;
+					}
+					this.gc.mainGUI.characterCreationScript.DecreaseAppearance("HairType");
+					return;
+				}
+			}
+			else if (num != 3434380876U)
+			{
+				if (num != 3614746196U)
+				{
+					if (num != 3646114723U)
+					{
+						return;
+					}
+					if (!(name == "VibrationG3Button"))
+					{
+						return;
+					}
+					this.PressedDecreaseVibrationG3();
+					return;
+				}
+				else
+				{
+					if (!(name == "SoundWhenUnfocusedButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseSoundWhenUnfocused();
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "ShowNPCIdentifierButton"))
+				{
+					return;
+				}
+				this.PressedIncreaseShowNPCIdentifier();
+				return;
+			}
+		}
+		else if (num <= 3718440122U)
+		{
+			if (num <= 3702818845U)
+			{
+				if (num != 3662480336U)
+				{
+					if (num != 3702818845U)
+					{
+						return;
+					}
+					if (!(name == "MultFilterSpecific"))
+					{
+						return;
+					}
+					if (!this.gc.usingUWP && !this.gc.usingGDK && !this.gc.usingUNetMatchmaking)
+					{
+						this.PressedIncreaseMultFilterSpecific();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "Strength"))
+					{
+						return;
+					}
+					this.gc.mainGUI.characterCreationScript.DecreaseStat("Strength");
+					return;
+				}
+			}
+			else if (num != 3708622878U)
+			{
+				if (num != 3712809021U)
+				{
+					if (num != 3718440122U)
+					{
+						return;
+					}
+					if (!(name == "TwitchVoteDurationButton"))
+					{
+						return;
+					}
+					this.PressedDecreaseTwitchVoteDuration();
+					return;
+				}
+				else
+				{
+					if (!(name == "EndLevelTimerButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseEndLevelTimer();
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "SFXVolumeButton"))
+				{
+					return;
+				}
+				this.PressedDecreaseSFXVolume();
+				return;
+			}
+		}
+		else if (num <= 4054151883U)
+		{
+			if (num != 3801575625U)
+			{
+				if (num != 4030737619U)
+				{
+					if (num != 4054151883U)
+					{
+						return;
+					}
+					if (!(name == "PlayerLimitButton"))
+					{
+						return;
+					}
+					this.PressedDecreasePlayerLimit();
+					return;
+				}
+				else
+				{
+					if (!(name == "EyesType"))
+					{
+						return;
+					}
+					this.gc.mainGUI.characterCreationScript.DecreaseAppearance("EyesType");
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "RegionButton"))
+				{
+					return;
+				}
+				this.PressedDecreaseRegion();
+				return;
+			}
+		}
+		else if (num != 4089097703U)
+		{
+			if (num != 4160062012U)
+			{
+				if (num != 4181910110U)
+				{
+					return;
+				}
+				if (!(name == "SlowMotionCinematic1PButton"))
+				{
+					return;
+				}
+				this.PressedIncreaseSlowMotionCinematic();
+				return;
+			}
+			else
+			{
+				if (!(name == "VibrationG2Button"))
+				{
+					return;
+				}
+				this.PressedDecreaseVibrationG2();
+				return;
+			}
+		}
+		else
+		{
+			if (!(name == "CoopCameraButton"))
+			{
+				return;
+			}
+			this.PressedDecrease2PlayerCamera();
+			return;
 		}
 	}
 
 	public void SelectRight()
 	{
 		string name = this.curSelected.name;
-		switch (name)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+		if (num <= 1732638372U)
 		{
-		case "LevelHostButton":
-			this.PressedIncreaseLevelHost();
-			break;
-		case "LevelLANButton":
-			this.PressedIncreaseLevelLAN();
-			break;
-		case "PlayerLimitButton":
-			this.PressedIncreasePlayerLimit();
-			break;
-		case "FilterButton":
-			this.PressedIncreaseFilter();
-			break;
-		case "MultFilterSpecific":
-			if (!this.gc.usingUWP && !this.gc.usingUNetMatchmaking)
+			if (num <= 808211682U)
 			{
-				this.PressedIncreaseMultFilterSpecific();
+				if (num <= 416569228U)
+				{
+					if (num <= 174817312U)
+					{
+						if (num <= 97641758U)
+						{
+							if (num != 14086032U)
+							{
+								if (num != 97641758U)
+								{
+									return;
+								}
+								if (!(name == "TrackpadModeButton"))
+								{
+									return;
+								}
+								this.PressedIncreaseTrackpadMode();
+								return;
+							}
+							else
+							{
+								if (!(name == "ChunkPackModeButton"))
+								{
+									return;
+								}
+								this.PressedIncreaseChunkPackMode();
+								return;
+							}
+						}
+						else if (num != 104815668U)
+						{
+							if (num != 108336954U)
+							{
+								if (num != 174817312U)
+								{
+									return;
+								}
+								if (!(name == "Speed"))
+								{
+									return;
+								}
+								this.gc.mainGUI.characterCreationScript.IncreaseStat("Speed");
+							}
+							else
+							{
+								if (!(name == "SoftwareCursorButton"))
+								{
+									return;
+								}
+								this.PressedIncreaseSoftwareCursor();
+								return;
+							}
+						}
+						else
+						{
+							if (!(name == "PlayerNumButton"))
+							{
+								return;
+							}
+							this.PressedIncreasePlayerNum();
+							this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+							return;
+						}
+					}
+					else if (num <= 256883013U)
+					{
+						if (num != 211358184U)
+						{
+							if (num != 256883013U)
+							{
+								return;
+							}
+							if (!(name == "PvpButton"))
+							{
+								return;
+							}
+							this.PressedIncreasePvp();
+							return;
+						}
+						else
+						{
+							if (!(name == "ChangeSaveSlotButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseSaveSlot();
+							return;
+						}
+					}
+					else if (num != 331057638U)
+					{
+						if (num != 341805292U)
+						{
+							if (num != 416569228U)
+							{
+								return;
+							}
+							if (!(name == "LevelLANButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseLevelLAN();
+							return;
+						}
+						else
+						{
+							if (!(name == "CameraSpeedKeyboardButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseCameraSpeedKeyboard();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "DamageNumbersButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseDamageNumbers();
+						return;
+					}
+				}
+				else if (num <= 652791872U)
+				{
+					if (num <= 518515303U)
+					{
+						if (num != 431456459U)
+						{
+							if (num != 518515303U)
+							{
+								return;
+							}
+							if (!(name == "ObjectGlowButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseObjectGlow();
+							return;
+						}
+						else
+						{
+							if (!(name == "CameraSpeedG3Button"))
+							{
+								return;
+							}
+							this.PressedIncreaseCameraSpeedG3();
+							return;
+						}
+					}
+					else if (num != 552047016U)
+					{
+						if (num != 553448567U)
+						{
+							if (num != 652791872U)
+							{
+								return;
+							}
+							if (!(name == "ButtonImagesG4Button"))
+							{
+								return;
+							}
+							this.PressedIncreaseButtonImagesG4();
+							return;
+						}
+						else
+						{
+							if (!(name == "LevelHostButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseLevelHost();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "KeyAttack"))
+						{
+							return;
+						}
+						this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+						this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectUp").GetComponent<Selectable>();
+						return;
+					}
+				}
+				else if (num <= 717852999U)
+				{
+					if (num != 666998846U)
+					{
+						if (num != 717852999U)
+						{
+							return;
+						}
+						if (!(name == "MonitorNumButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseMonitorNum();
+						return;
+					}
+					else
+					{
+						if (!(name == "ButtonImagesG2Button"))
+						{
+							return;
+						}
+						this.PressedIncreaseButtonImagesG2();
+						return;
+					}
+				}
+				else if (num != 760492055U)
+				{
+					if (num != 805508236U)
+					{
+						if (num != 808211682U)
+						{
+							return;
+						}
+						if (!(name == "ShowPlayerIdentifierButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseShowPlayerIdentifier();
+						return;
+					}
+					else
+					{
+						if (!(name == "FullScreenButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseFullScreen();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "BloodButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseBloodType();
+					return;
+				}
 			}
-			break;
-		case "RegionButton":
-			this.PressedIncreaseRegion();
-			break;
-		case "ResolutionButton":
-			this.PressedIncreaseResolution();
-			break;
-		case "FullScreenButton":
-			this.PressedIncreaseFullScreen();
-			break;
-		case "MonitorNumButton":
-			this.PressedIncreaseMonitorNum();
-			break;
-		case "LightingButton":
-			this.PressedIncreaseLightingType();
-			break;
-		case "VSyncButton":
-			this.PressedIncreaseVSync();
-			break;
-		case "SoftwareCursorButton":
-			this.PressedIncreaseSoftwareCursor();
-			break;
-		case "MusicVolumeButton":
-			this.PressedIncreaseMusicVolume();
-			break;
-		case "SFXVolumeButton":
-			this.PressedIncreaseSFXVolume();
-			break;
-		case "SoundWhenUnfocusedButton":
-			this.PressedIncreaseSoundWhenUnfocused();
-			break;
-		case "ScreenShakeButton":
-			this.PressedIncreaseScreenShake();
-			break;
-		case "FreezeFrameButton":
-			this.PressedIncreaseFreezeFrame();
-			break;
-		case "BloodButton":
-			this.PressedIncreaseBloodType();
-			break;
-		case "AlienFXButton":
-			this.PressedIncreaseAlienFX();
-			break;
-		case "FontSelectionButton":
-			this.PressedIncreaseFontSelection();
-			break;
-		case "EndLevelTimerButton":
-			this.PressedIncreaseEndLevelTimer();
-			break;
-		case "CoopCameraButton":
-			this.PressedIncrease2PlayerCamera();
-			break;
-		case "FourPlayerCameraButton":
-			this.PressedIncrease4PlayerCamera();
-			break;
-		case "DamageNumbersButton":
-			this.PressedIncreaseDamageNumbers();
-			break;
-		case "ObjectGlowButton":
-			this.PressedIncreaseObjectGlow();
-			break;
-		case "ShowPlayerIdentifierButton":
-			this.PressedIncreaseShowPlayerIdentifier();
-			break;
-		case "ShowNPCIdentifierButton":
-			this.PressedIncreaseShowNPCIdentifier();
-			break;
-		case "TimerOnButton":
-			this.PressedIncreaseTimerOn();
-			break;
-		case "ProfanityFilterButton":
-			this.PressedIncreaseProfanityFilter();
-			break;
-		case "MinimapButton":
-			this.PressedIncreaseMinimap();
-			break;
-		case "AutoAimButton":
-			this.PressedIncreaseAutoAim();
-			break;
-		case "AutoSortInventoryButton":
-			this.PressedIncreaseAutoSortInventory();
-			break;
-		case "AutoEquipWeaponsButton":
-			this.PressedIncreaseAutoEquipWeapons();
-			break;
-		case "PvpButton":
-			this.PressedIncreasePvp();
-			break;
-		case "SlowMotionMenus1PButton":
-			this.PressedIncreaseSlowMotionMenus();
-			break;
-		case "SlowMotionCinematic1PButton":
-			this.PressedIncreaseSlowMotionCinematic();
-			break;
-		case "ChangeSaveSlotButton":
-			this.PressedIncreaseSaveSlot();
-			break;
-		case "YesButton":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			if (this.gc.mainGUI.openedCharacterCreation)
+			else if (num <= 1137421274U)
 			{
-				if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+				if (num <= 998067293U)
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.deletePrompt.Find("NoButton").GetComponent<Selectable>();
+					if (num <= 866762279U)
+					{
+						if (num != 828885775U)
+						{
+							if (num != 866762279U)
+							{
+								return;
+							}
+							if (!(name == "KeyStats"))
+							{
+								return;
+							}
+							this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+							this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyMenuJ").GetComponent<Selectable>();
+							return;
+						}
+						else
+						{
+							if (!(name == "SkinColor"))
+							{
+								return;
+							}
+							this.gc.mainGUI.characterCreationScript.IncreaseAppearance("SkinColor");
+							return;
+						}
+					}
+					else if (num != 904627170U)
+					{
+						if (num != 975451603U)
+						{
+							if (num != 998067293U)
+							{
+								return;
+							}
+							if (!(name == "LightingButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseLightingType();
+							return;
+						}
+						else
+						{
+							if (!(name == "ButtonImagesG1Button"))
+							{
+								return;
+							}
+							this.PressedIncreaseButtonImagesG1();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "VibrationG4Button"))
+						{
+							return;
+						}
+						this.PressedIncreaseVibrationG4();
+						return;
+					}
 				}
-				else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+				else if (num <= 1088421257U)
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.savePrompt.Find("NoButton").GetComponent<Selectable>();
+					if (num != 1008259114U)
+					{
+						if (num != 1088421257U)
+						{
+							return;
+						}
+						if (!(name == "ProfanityFilterButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseProfanityFilter();
+						return;
+					}
+					else
+					{
+						if (!(name == "EyesColor"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseAppearance("EyesColor");
+						return;
+					}
 				}
-				else if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
+				else if (num != 1123236197U)
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.Find("NoButton").GetComponent<Selectable>();
+					if (num != 1124194435U)
+					{
+						if (num != 1137421274U)
+						{
+							return;
+						}
+						if (!(name == "TwitchRewardsButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseTwitchRewards();
+						return;
+					}
+					else
+					{
+						if (!(name == "AutoAimButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseAutoAim();
+						return;
+					}
 				}
-				else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+				else
 				{
-					this.curSelected = this.gc.mainGUI.characterCreationScript.cancelPrompt.Find("NoButton").GetComponent<Selectable>();
+					if (!(name == "ButtonImagesG3Button"))
+					{
+						return;
+					}
+					this.PressedIncreaseButtonImagesG3();
+					return;
+				}
+			}
+			else if (num <= 1396878979U)
+			{
+				if (num <= 1262802929U)
+				{
+					if (num != 1150364007U)
+					{
+						if (num != 1262802929U)
+						{
+							return;
+						}
+						if (!(name == "KeyUseHealth"))
+						{
+							return;
+						}
+						this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+						this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectRight").GetComponent<Selectable>();
+						return;
+					}
+					else
+					{
+						if (!(name == "AutoEquipWeaponsButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseAutoEquipWeapons();
+						return;
+					}
+				}
+				else if (num != 1297289354U)
+				{
+					if (num != 1341463199U)
+					{
+						if (num != 1396878979U)
+						{
+							return;
+						}
+						if (!(name == "TimerOnButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseTimerOn();
+						return;
+					}
+					else
+					{
+						if (!(name == "ResolutionButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseResolution();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "CameraSpeedG4Button"))
+					{
+						return;
+					}
+					this.PressedIncreaseCameraSpeedG4();
+					return;
+				}
+			}
+			else if (num <= 1582156543U)
+			{
+				if (num != 1496202877U)
+				{
+					if (num != 1566879930U)
+					{
+						if (num != 1582156543U)
+						{
+							return;
+						}
+						if (!(name == "FourPlayerCameraButton"))
+						{
+							return;
+						}
+						this.PressedIncrease4PlayerCamera();
+						return;
+					}
+					else
+					{
+						if (!(name == "AlienFXButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseAlienFX();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "ControllerTypeButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseControllerType();
+					return;
+				}
+			}
+			else if (num != 1658594425U)
+			{
+				if (num != 1685348939U)
+				{
+					if (num != 1732638372U)
+					{
+						return;
+					}
+					if (!(name == "YesButton"))
+					{
+						return;
+					}
+					this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					if (this.gc.mainGUI.openedCharacterCreation)
+					{
+						if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.deletePrompt.Find("NoButton").GetComponent<Selectable>();
+						}
+						else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.savePrompt.Find("NoButton").GetComponent<Selectable>();
+						}
+						else if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.Find("NoButton").GetComponent<Selectable>();
+						}
+						else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+						{
+							this.curSelected = this.gc.mainGUI.characterCreationScript.cancelPrompt.Find("NoButton").GetComponent<Selectable>();
+						}
+					}
+					else
+					{
+						this.curSelected = this.yesNoScreen.transform.Find("NoButton").GetComponent<Selectable>();
+					}
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+					return;
+				}
+				else
+				{
+					if (!(name == "TwitchOnButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseTwitchOn();
+					return;
 				}
 			}
 			else
 			{
-				this.curSelected = this.yesNoScreen.transform.Find("NoButton").GetComponent<Selectable>();
+				if (!(name == "TwitchLevelFeelingsButton"))
+				{
+					return;
+				}
+				this.PressedIncreaseTwitchLevelFeelings();
+				return;
 			}
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-			break;
-		case "PlayerNumButton":
-			this.PressedIncreasePlayerNum();
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-			break;
-		case "ControllerTypeButton":
-			this.PressedIncreaseControllerType();
-			break;
-		case "TrackpadModeButton":
-			this.PressedIncreaseTrackpadMode();
-			break;
-		case "ChunkPackModeButton":
-			this.PressedIncreaseChunkPackMode();
-			break;
-		case "CameraSpeedKeyboardButton":
-			this.PressedIncreaseCameraSpeedKeyboard();
-			break;
-		case "CameraSpeedG1Button":
-			this.PressedIncreaseCameraSpeedG1();
-			break;
-		case "CameraSpeedG2Button":
-			this.PressedIncreaseCameraSpeedG2();
-			break;
-		case "CameraSpeedG3Button":
-			this.PressedIncreaseCameraSpeedG3();
-			break;
-		case "CameraSpeedG4Button":
-			this.PressedIncreaseCameraSpeedG4();
-			break;
-		case "VibrationG1Button":
-			this.PressedIncreaseVibrationG1();
-			break;
-		case "VibrationG2Button":
-			this.PressedIncreaseVibrationG2();
-			break;
-		case "VibrationG3Button":
-			this.PressedIncreaseVibrationG3();
-			break;
-		case "VibrationG4Button":
-			this.PressedIncreaseVibrationG4();
-			break;
-		case "ButtonImagesG1Button":
-			this.PressedIncreaseButtonImagesG1();
-			break;
-		case "ButtonImagesG2Button":
-			this.PressedIncreaseButtonImagesG2();
-			break;
-		case "ButtonImagesG3Button":
-			this.PressedIncreaseButtonImagesG3();
-			break;
-		case "ButtonImagesG4Button":
-			this.PressedIncreaseButtonImagesG4();
-			break;
-		case "TwitchOnButton":
-			this.PressedIncreaseTwitchOn();
-			break;
-		case "TwitchVoteDurationButton":
-			this.PressedIncreaseTwitchVoteDuration();
-			break;
-		case "TwitchTraitsButton":
-			this.PressedIncreaseTwitchTraits();
-			break;
-		case "TwitchLevelFeelingsButton":
-			this.PressedIncreaseTwitchLevelFeelings();
-			break;
-		case "TwitchRewardsButton":
-			this.PressedIncreaseTwitchRewards();
-			break;
-		case "FanTranslationsOnButton":
-			this.PressedIncreaseFanTranslationsOn();
-			break;
-		case "KeyAttack":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectUp").GetComponent<Selectable>();
-			break;
-		case "KeyCancel":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectDown").GetComponent<Selectable>();
-			break;
-		case "KeyInteract":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectLeft").GetComponent<Selectable>();
-			break;
-		case "KeyUseHealth":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectRight").GetComponent<Selectable>();
-			break;
-		case "KeyInventory":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectNext").GetComponent<Selectable>();
-			break;
-		case "KeyQuests":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectPrev").GetComponent<Selectable>();
-			break;
-		case "KeyStats":
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyMenuJ").GetComponent<Selectable>();
-			break;
-		case "BodyType":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("BodyType");
-			break;
-		case "BodyColor":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("BodyColor");
-			break;
-		case "HairType":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("HairType");
-			break;
-		case "HairColor":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("HairColor");
-			break;
-		case "FacialHair":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("FacialHair");
-			break;
-		case "SkinColor":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("SkinColor");
-			break;
-		case "LegsColor":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("LegsColor");
-			break;
-		case "EyesType":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("EyesType");
-			break;
-		case "EyesColor":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("EyesColor");
-			break;
-		case "StartingHeadPiece":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("StartingHeadPiece");
-			break;
-		case "Randomize":
-			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("Randomize");
-			break;
-		case "Endurance":
-			this.gc.mainGUI.characterCreationScript.IncreaseStat("Endurance");
-			break;
-		case "Strength":
-			this.gc.mainGUI.characterCreationScript.IncreaseStat("Strength");
-			break;
-		case "Accuracy":
-			this.gc.mainGUI.characterCreationScript.IncreaseStat("Accuracy");
-			break;
-		case "Speed":
-			this.gc.mainGUI.characterCreationScript.IncreaseStat("Speed");
-			break;
+		}
+		else if (num <= 3114318773U)
+		{
+			if (num <= 2450603808U)
+			{
+				if (num <= 2122534206U)
+				{
+					if (num <= 1827041476U)
+					{
+						if (num != 1764697546U)
+						{
+							if (num != 1827041476U)
+							{
+								return;
+							}
+							if (!(name == "Accuracy"))
+							{
+								return;
+							}
+							this.gc.mainGUI.characterCreationScript.IncreaseStat("Accuracy");
+							return;
+						}
+						else
+						{
+							if (!(name == "AutoSortInventoryButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseAutoSortInventory();
+							return;
+						}
+					}
+					else if (num != 1953463430U)
+					{
+						if (num != 2000630823U)
+						{
+							if (num != 2122534206U)
+							{
+								return;
+							}
+							if (!(name == "FontSelectionButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseFontSelection();
+							return;
+						}
+						else
+						{
+							if (!(name == "FilterButton"))
+							{
+								return;
+							}
+							this.PressedIncreaseFilter();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "VSyncButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseVSync();
+						return;
+					}
+				}
+				else if (num <= 2303352797U)
+				{
+					if (num != 2250338118U)
+					{
+						if (num != 2303352797U)
+						{
+							return;
+						}
+						if (!(name == "BodyType"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseAppearance("BodyType");
+						return;
+					}
+					else
+					{
+						if (!(name == "Endurance"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseStat("Endurance");
+						return;
+					}
+				}
+				else if (num != 2317191019U)
+				{
+					if (num != 2444304211U)
+					{
+						if (num != 2450603808U)
+						{
+							return;
+						}
+						if (!(name == "MinimapButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseMinimap();
+						return;
+					}
+					else
+					{
+						if (!(name == "LegsColor"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseAppearance("LegsColor");
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "FanTranslationsOnButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseFanTranslationsOn();
+					return;
+				}
+			}
+			else if (num <= 2727662140U)
+			{
+				if (num <= 2558937757U)
+				{
+					if (num != 2488327516U)
+					{
+						if (num != 2558937757U)
+						{
+							return;
+						}
+						if (!(name == "CameraSpeedG1Button"))
+						{
+							return;
+						}
+						this.PressedIncreaseCameraSpeedG1();
+						return;
+					}
+					else
+					{
+						if (!(name == "Randomize"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseAppearance("Randomize");
+						return;
+					}
+				}
+				else if (num != 2599024391U)
+				{
+					if (num != 2632266888U)
+					{
+						if (num != 2727662140U)
+						{
+							return;
+						}
+						if (!(name == "HairColor"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseAppearance("HairColor");
+						return;
+					}
+					else
+					{
+						if (!(name == "BodyColor"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseAppearance("BodyColor");
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "KeyQuests"))
+					{
+						return;
+					}
+					this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectPrev").GetComponent<Selectable>();
+					return;
+				}
+			}
+			else if (num <= 2912455995U)
+			{
+				if (num != 2787958500U)
+				{
+					if (num != 2790108671U)
+					{
+						if (num != 2912455995U)
+						{
+							return;
+						}
+						if (!(name == "SlowMotionMenus1PButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseSlowMotionMenus();
+						return;
+					}
+					else
+					{
+						if (!(name == "TwitchTraitsButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseTwitchTraits();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "CameraSpeedG2Button"))
+					{
+						return;
+					}
+					this.PressedIncreaseCameraSpeedG2();
+					return;
+				}
+			}
+			else if (num != 2981884079U)
+			{
+				if (num != 3070309326U)
+				{
+					if (num != 3114318773U)
+					{
+						return;
+					}
+					if (!(name == "VibrationG1Button"))
+					{
+						return;
+					}
+					this.PressedIncreaseVibrationG1();
+					return;
+				}
+				else
+				{
+					if (!(name == "KeyCancel"))
+					{
+						return;
+					}
+					this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectDown").GetComponent<Selectable>();
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "StartingHeadPiece"))
+				{
+					return;
+				}
+				this.gc.mainGUI.characterCreationScript.IncreaseAppearance("StartingHeadPiece");
+				return;
+			}
+		}
+		else if (num <= 3662480336U)
+		{
+			if (num <= 3387553777U)
+			{
+				if (num <= 3143236859U)
+				{
+					if (num != 3134539590U)
+					{
+						if (num != 3143236859U)
+						{
+							return;
+						}
+						if (!(name == "FreezeFrameButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseFreezeFrame();
+						return;
+					}
+					else
+					{
+						if (!(name == "MusicVolumeButton"))
+						{
+							return;
+						}
+						this.PressedIncreaseMusicVolume();
+						return;
+					}
+				}
+				else if (num != 3248520825U)
+				{
+					if (num != 3297344824U)
+					{
+						if (num != 3387553777U)
+						{
+							return;
+						}
+						if (!(name == "HairType"))
+						{
+							return;
+						}
+						this.gc.mainGUI.characterCreationScript.IncreaseAppearance("HairType");
+						return;
+					}
+					else
+					{
+						if (!(name == "KeyInventory"))
+						{
+							return;
+						}
+						this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+						this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectNext").GetComponent<Selectable>();
+						return;
+					}
+				}
+				else
+				{
+					if (!(name == "FacialHair"))
+					{
+						return;
+					}
+					this.gc.mainGUI.characterCreationScript.IncreaseAppearance("FacialHair");
+					return;
+				}
+			}
+			else if (num <= 3434380876U)
+			{
+				if (num != 3421893605U)
+				{
+					if (num != 3434380876U)
+					{
+						return;
+					}
+					if (!(name == "ShowNPCIdentifierButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseShowNPCIdentifier();
+					return;
+				}
+				else
+				{
+					if (!(name == "ScreenShakeButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseScreenShake();
+					return;
+				}
+			}
+			else if (num != 3614746196U)
+			{
+				if (num != 3646114723U)
+				{
+					if (num != 3662480336U)
+					{
+						return;
+					}
+					if (!(name == "Strength"))
+					{
+						return;
+					}
+					this.gc.mainGUI.characterCreationScript.IncreaseStat("Strength");
+					return;
+				}
+				else
+				{
+					if (!(name == "VibrationG3Button"))
+					{
+						return;
+					}
+					this.PressedIncreaseVibrationG3();
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "SoundWhenUnfocusedButton"))
+				{
+					return;
+				}
+				this.PressedIncreaseSoundWhenUnfocused();
+				return;
+			}
+		}
+		else if (num <= 3801575625U)
+		{
+			if (num <= 3708622878U)
+			{
+				if (num != 3702818845U)
+				{
+					if (num != 3708622878U)
+					{
+						return;
+					}
+					if (!(name == "SFXVolumeButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseSFXVolume();
+					return;
+				}
+				else
+				{
+					if (!(name == "MultFilterSpecific"))
+					{
+						return;
+					}
+					if (!this.gc.usingUWP && !this.gc.usingGDK && !this.gc.usingUNetMatchmaking)
+					{
+						this.PressedIncreaseMultFilterSpecific();
+						return;
+					}
+				}
+			}
+			else if (num != 3712809021U)
+			{
+				if (num != 3718440122U)
+				{
+					if (num != 3801575625U)
+					{
+						return;
+					}
+					if (!(name == "RegionButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseRegion();
+					return;
+				}
+				else
+				{
+					if (!(name == "TwitchVoteDurationButton"))
+					{
+						return;
+					}
+					this.PressedIncreaseTwitchVoteDuration();
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "EndLevelTimerButton"))
+				{
+					return;
+				}
+				this.PressedIncreaseEndLevelTimer();
+				return;
+			}
+		}
+		else if (num <= 4054151883U)
+		{
+			if (num != 3844944978U)
+			{
+				if (num != 4030737619U)
+				{
+					if (num != 4054151883U)
+					{
+						return;
+					}
+					if (!(name == "PlayerLimitButton"))
+					{
+						return;
+					}
+					this.PressedIncreasePlayerLimit();
+					return;
+				}
+				else
+				{
+					if (!(name == "EyesType"))
+					{
+						return;
+					}
+					this.gc.mainGUI.characterCreationScript.IncreaseAppearance("EyesType");
+					return;
+				}
+			}
+			else
+			{
+				if (!(name == "KeyInteract"))
+				{
+					return;
+				}
+				this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectLeft").GetComponent<Selectable>();
+				return;
+			}
+		}
+		else if (num != 4089097703U)
+		{
+			if (num != 4160062012U)
+			{
+				if (num != 4181910110U)
+				{
+					return;
+				}
+				if (!(name == "SlowMotionCinematic1PButton"))
+				{
+					return;
+				}
+				this.PressedIncreaseSlowMotionCinematic();
+				return;
+			}
+			else
+			{
+				if (!(name == "VibrationG2Button"))
+				{
+					return;
+				}
+				this.PressedIncreaseVibrationG2();
+				return;
+			}
+		}
+		else
+		{
+			if (!(name == "CoopCameraButton"))
+			{
+				return;
+			}
+			this.PressedIncrease2PlayerCamera();
+			return;
 		}
 	}
 
@@ -17101,383 +20757,1478 @@ public class MenuGUI : MonoBehaviour
 			return;
 		}
 		string name = this.curSelected.name;
-		switch (name)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+		if (num <= 2421891546U)
 		{
-		case "ResumeGame":
-			this.PressedReturnToGame();
-			break;
-		case "StartNewGame":
-			this.PressedRestartGame();
-			break;
-		case "SettingsButton":
-			this.PressedSettings();
-			break;
-		case "ReadThisButton":
-			this.PressedReadThis();
-			break;
-		case "GiveFeedback":
-			this.PressedFeedbackButton();
-			break;
-		case "Quit":
-			this.PressedQuitGame();
-			break;
-		case "DailyRunButton":
-			this.PressedDailyRunScreen();
-			break;
-		case "StartDailyRunButton":
-			this.PressedStartDailyRun();
-			break;
-		case "DailyRunLeaderboardsButton":
-			this.PressedDailyRunLeaderboards();
-			break;
-		case "MultiplayerMenuButton":
-			this.PressedMultiplayerMenu();
-			break;
-		case "MultiplayerHostButton":
-			this.PressedMultiplayerHost();
-			break;
-		case "MultiplayerJoinButton":
-			this.PressedMultiplayerJoin();
-			break;
-		case "MultiplayerLANButton":
-			this.PressedMultiplayerLAN();
-			break;
-		case "MultCustomContentMenuButton":
-			this.PressedCustomContentMenu();
-			break;
-		case "MultiplayerSettingsButton":
-			this.PressedMultiplayerSettings();
-			break;
-		case "StartHostMatchButton":
-			this.PressedStartHostMatch();
-			break;
-		case "ResumeHostMatchButton":
-			this.PressedResumeHostMatch();
-			break;
-		case "RefreshGamesButton":
-			this.PressedRefreshMatches();
-			break;
-		case "StartLANHostButton":
-			this.PressedStartLANHostButton();
-			break;
-		case "ResumeLANHostButton":
-			this.PressedResumeLANHostButton();
-			break;
-		case "StartLANClientButton":
-			this.PressedStartLANClientButton();
-			break;
-		case "ControlBindingsButton":
-			this.PressedControlBindings();
-			break;
-		case "ControlSetupButton":
-			this.PressedControlSetup();
-			break;
-		case "ControlSetup2Button":
-			this.PressedControlSetup2();
-			break;
-		case "ControlSetup3Button":
-			this.PressedControlSetup3();
-			break;
-		case "GraphicsButton":
-			this.PressedSettingsGraphics();
-			break;
-		case "AudioButton":
-			this.PressedSettingsAudio();
-			break;
-		case "GameplayButton":
-			this.PressedSettingsGameplay();
-			break;
-		case "LanguagesButton":
-			this.PressedSettingsLanguages();
-			break;
-		case "TwitchButton":
-			this.PressedSettingsTwitch();
-			break;
-		case "NoButton":
-			this.PressedNoButton();
-			break;
-		case "YesButton":
-			this.PressedYesButton();
-			break;
-		case "OKButton":
-			this.PressedOKButton();
-			break;
-		case "NoThanksButton":
-			this.PressedNoThanksButton();
-			break;
-		case "SubmitPasswordButton":
-			this.PressedSubmitPasswordButtonA();
-			break;
-		case "CancelConnectingButton":
-			this.PressedCancelConnectingButton();
-			break;
-		case "KeyAttack":
-			this.PressedChangeKey("Attack");
-			break;
-		case "KeyCancel":
-			this.PressedChangeKey("Cancel");
-			break;
-		case "KeyInteract":
-			this.PressedChangeKey("Interact");
-			break;
-		case "KeyUseHealth":
-			this.PressedChangeKey("UseHealth");
-			break;
-		case "KeyInventory":
-			this.PressedChangeKey("Inventory");
-			break;
-		case "KeyQuests":
-			this.PressedChangeKey("Quests");
-			break;
-		case "KeyStats":
-			this.PressedChangeKey("Stats");
-			break;
-		case "KeySelectUp":
-			this.PressedChangeKey("SelectUp");
-			break;
-		case "KeySelectDown":
-			this.PressedChangeKey("SelectDown");
-			break;
-		case "KeySelectLeft":
-			this.PressedChangeKey("SelectLeft");
-			break;
-		case "KeySelectRight":
-			this.PressedChangeKey("SelectRight");
-			break;
-		case "KeySelectNext":
-			this.PressedChangeKey("SelectNext");
-			break;
-		case "KeySelectPrev":
-			this.PressedChangeKey("SelectPrev");
-			break;
-		case "KeyMenuJ":
-			this.PressedChangeKey("MenuJ");
-			break;
-		case "ResetControlsButton":
-			this.PressedResetControls();
-			break;
-		case "DeleteSaveDataButton":
-			this.PressedDeleteSaveData();
-			break;
-		case "ResetDefaultsButtonGraphics":
-			this.PressedResetDefaultsGraphics();
-			break;
-		case "ResetDefaultsButtonAudio":
-			this.PressedResetDefaultsAudio();
-			break;
-		case "ResetDefaultsButtonGameplay":
-			this.PressedResetDefaultsGameplay();
-			break;
-		case "ResetDefaultsButtonControlSetup":
-			this.PressedResetDefaultsControlSetup();
-			break;
-		case "ResetDefaultsButtonTwitch":
-			this.PressedResetDefaultsTwitch();
-			break;
-		case "GoBackButtonGameStartMenu":
-			this.PressedCloseGameStartMenu();
-			break;
-		case "GoBackButtonDailyRun":
-			this.PressedCloseDailyRunScreen();
-			break;
-		case "GoBackButtonMultiplayerMenu":
-			this.PressedCloseMultiplayerMenu();
-			break;
-		case "GoBackButtonMultiplayerHost":
-			this.PressedCloseMultiplayerHost();
-			break;
-		case "GoBackButtonMultiplayerJoin":
-			this.PressedCloseMultiplayerJoin();
-			break;
-		case "GoBackButtonMultiplayerLAN":
-			this.PressedCloseMultiplayerLAN();
-			break;
-		case "GoBackButtonMultiplayerSettings":
-			this.PressedCloseMultiplayerSettings();
-			break;
-		case "DoneButtonCreditsMenu":
-			this.PressedCloseCreditsMenu();
-			break;
-		case "DoneButtonSettings":
-			this.PressedCloseSettings();
-			break;
-		case "DoneButtonGraphics":
-			if (this.firstGraphicsSelect.activeSelf)
+			if (num <= 981788974U)
 			{
-				this.CloseFirstGraphicsSelect();
-			}
-			else
-			{
-				this.PressedCloseSettingsGraphics();
-			}
-			break;
-		case "DoneButtonAudio":
-			this.PressedCloseSettingsAudio();
-			break;
-		case "DoneButtonGameplay":
-			this.PressedCloseSettingsGameplay();
-			break;
-		case "DoneButtonControlSetup":
-			this.PressedCloseControlSetup();
-			break;
-		case "DoneButtonLanguages":
-			this.PressedCloseSettingsLanguages();
-			break;
-		case "DoneButtonTwitch":
-			this.PressedCloseSettingsTwitch();
-			break;
-		case "HomeBaseButton":
-			this.PressedHomeBase();
-			break;
-		case "QuickStartButton":
-			this.OpenCharSelect("QuickStart");
-			break;
-		case "TwoPlayerStartButton":
-			this.PressedStartGame(2);
-			break;
-		case "StartButton":
-			this.PressedStartGame(1);
-			break;
-		case "StartButton2":
-			this.PressedStartGame(2);
-			break;
-		case "StartButton3":
-			this.PressedStartGame(3);
-			break;
-		case "StartButton4":
-			this.PressedStartGame(4);
-			break;
-		case "StartBackButton":
-			this.PressedCloseCharSelect();
-			break;
-		case "StartButtonGameType":
-			this.PressedGameTypeQuick();
-			break;
-		case "StartButtonGameType2":
-			this.PressedGameTypeHomeBase();
-			break;
-		case "StartBackButtonGameType":
-			this.PressedCloseGameTypeSelect();
-			break;
-		case "ReadThisCloseButton":
-			this.CloseReadThis();
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
-			break;
-		case "HostNameButton":
-			this.virtualKeyboardType = "HostNameButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "HostPasswordButton":
-			this.virtualKeyboardType = "HostPasswordButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "MultFilterSpecific":
-			this.virtualKeyboardType = "MultFilterSpecific";
-			this.AccessVirtualKeyboard();
-			break;
-		case "LANPlayerNameButton":
-			this.virtualKeyboardType = "LANPlayerNameButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "LANHostPortButton":
-			this.virtualKeyboardType = "LANHostPortButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "LANClientAddressButton":
-			this.virtualKeyboardType = "LANClientAddressButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "LANClientPortButton":
-			this.virtualKeyboardType = "LANClientPortButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "TwitchNameButton":
-			this.virtualKeyboardType = "TwitchNameButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "TwitchChannelButton":
-			this.virtualKeyboardType = "TwitchChannelButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "TwitchOAuthButton":
-			this.virtualKeyboardType = "TwitchOAuthButton";
-			this.AccessVirtualKeyboard();
-			break;
-		case "EnglishButton":
-			this.PressedChangeLanguage("english");
-			break;
-		case "ChineseButton":
-			this.PressedChangeLanguage("schinese");
-			break;
-		case "GermanButton":
-			this.PressedChangeLanguage("german");
-			break;
-		case "SpanishButton":
-			this.PressedChangeLanguage("spanish");
-			break;
-		case "BrazilianButton":
-			this.PressedChangeLanguage("brazilian");
-			break;
-		case "RussianButton":
-			this.PressedChangeLanguage("russian");
-			break;
-		case "FrenchButton":
-			this.PressedChangeLanguage("french");
-			break;
-		case "KoreanButton":
-			this.PressedChangeLanguage("koreana");
-			break;
-		case "Randomize":
-			if (this.gc.playerAgent.controllerType == "Gamepad")
-			{
-				if (!this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ"))
+				if (num <= 571198215U)
 				{
-					this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+					if (num <= 289142241U)
+					{
+						if (num <= 230025659U)
+						{
+							if (num != 198460128U)
+							{
+								if (num != 200234906U)
+								{
+									if (num != 230025659U)
+									{
+										return;
+									}
+									if (!(name == "HomeBaseButton"))
+									{
+										return;
+									}
+									this.PressedHomeBase();
+									return;
+								}
+								else
+								{
+									if (!(name == "StartHostMatchButton"))
+									{
+										return;
+									}
+									this.PressedStartHostMatch();
+									return;
+								}
+							}
+							else
+							{
+								if (!(name == "KeySelectDown"))
+								{
+									return;
+								}
+								this.PressedChangeKey("SelectDown");
+								return;
+							}
+						}
+						else if (num <= 275344288U)
+						{
+							if (num != 241159261U)
+							{
+								if (num != 275344288U)
+								{
+									return;
+								}
+								if (!(name == "GoBackButtonMultiplayerJoin"))
+								{
+									return;
+								}
+								this.PressedCloseMultiplayerJoin();
+								return;
+							}
+							else
+							{
+								if (!(name == "GoBackButtonMultiplayerSettings"))
+								{
+									return;
+								}
+								this.PressedCloseMultiplayerSettings();
+								return;
+							}
+						}
+						else if (num != 282896777U)
+						{
+							if (num != 289142241U)
+							{
+								return;
+							}
+							if (!(name == "ResetDefaultsButtonTwitch"))
+							{
+								return;
+							}
+							this.PressedResetDefaultsTwitch();
+							return;
+						}
+						else
+						{
+							if (!(name == "GoBackCampaignMenu"))
+							{
+								return;
+							}
+							this.PressedCloseCampaignMenu();
+							return;
+						}
+					}
+					else if (num <= 521190943U)
+					{
+						if (num != 426317958U)
+						{
+							if (num != 485187839U)
+							{
+								if (num != 521190943U)
+								{
+									return;
+								}
+								if (!(name == "OKButton"))
+								{
+									return;
+								}
+								this.PressedOKButton();
+								return;
+							}
+							else
+							{
+								if (!(name == "LoadCampaignButton"))
+								{
+									return;
+								}
+								this.PressedLoadCampaign();
+								return;
+							}
+						}
+						else
+						{
+							if (!(name == "MultiplayerLANButton"))
+							{
+								return;
+							}
+							this.PressedMultiplayerLAN();
+							return;
+						}
+					}
+					else if (num <= 552047016U)
+					{
+						if (num != 537642977U)
+						{
+							if (num != 552047016U)
+							{
+								return;
+							}
+							if (!(name == "KeyAttack"))
+							{
+								return;
+							}
+							this.PressedChangeKey("Attack");
+							return;
+						}
+						else
+						{
+							if (!(name == "StartButton4"))
+							{
+								return;
+							}
+							this.PressedStartGame(4);
+							return;
+						}
+					}
+					else if (num != 554420596U)
+					{
+						if (num != 571198215U)
+						{
+							return;
+						}
+						if (!(name == "StartButton2"))
+						{
+							return;
+						}
+						this.PressedStartGame(2);
+						return;
+					}
+					else
+					{
+						if (!(name == "StartButton3"))
+						{
+							return;
+						}
+						this.PressedStartGame(3);
+						return;
+					}
+				}
+				else if (num <= 865888232U)
+				{
+					if (num <= 724431748U)
+					{
+						if (num != 575292758U)
+						{
+							if (num != 716395086U)
+							{
+								if (num != 724431748U)
+								{
+									return;
+								}
+								if (!(name == "QuickStartButton"))
+								{
+									return;
+								}
+								this.OpenCharSelect("QuickStart");
+								return;
+							}
+							else
+							{
+								if (!(name == "KeySelectRight"))
+								{
+									return;
+								}
+								this.PressedChangeKey("SelectRight");
+								return;
+							}
+						}
+						else
+						{
+							if (!(name == "MultiplayerSettingsButton"))
+							{
+								return;
+							}
+							this.PressedMultiplayerSettings();
+							return;
+						}
+					}
+					else if (num <= 781531799U)
+					{
+						if (num != 745975525U)
+						{
+							if (num != 781531799U)
+							{
+								return;
+							}
+							if (!(name == "GoBackButtonMultiplayerMenu"))
+							{
+								return;
+							}
+							this.PressedCloseMultiplayerMenu();
+							return;
+						}
+						else
+						{
+							if (!(name == "StartLANClientButton"))
+							{
+								return;
+							}
+							this.PressedStartLANClientButton();
+							return;
+						}
+					}
+					else if (num != 818053421U)
+					{
+						if (num != 865888232U)
+						{
+							return;
+						}
+						if (!(name == "DoneButtonGraphics"))
+						{
+							return;
+						}
+						if (this.firstGraphicsSelect.activeSelf)
+						{
+							this.CloseFirstGraphicsSelect();
+							return;
+						}
+						this.PressedCloseSettingsGraphics();
+						return;
+					}
+					else
+					{
+						if (!(name == "StartButtonGameType"))
+						{
+							return;
+						}
+						this.PressedGameTypeQuick();
+						return;
+					}
+				}
+				else if (num <= 968434477U)
+				{
+					if (num <= 867792711U)
+					{
+						if (num != 866762279U)
+						{
+							if (num != 867792711U)
+							{
+								return;
+							}
+							if (!(name == "RefreshGamesButton"))
+							{
+								return;
+							}
+							this.PressedRefreshMatches();
+							return;
+						}
+						else
+						{
+							if (!(name == "KeyStats"))
+							{
+								return;
+							}
+							this.PressedChangeKey("Stats");
+							return;
+						}
+					}
+					else if (num != 903242110U)
+					{
+						if (num != 968434477U)
+						{
+							return;
+						}
+						if (!(name == "KeySelectNext"))
+						{
+							return;
+						}
+						this.PressedChangeKey("SelectNext");
+						return;
+					}
+					else
+					{
+						if (!(name == "MultCustomContentMenuButton"))
+						{
+							return;
+						}
+						this.PressedCustomContentMenu();
+						return;
+					}
+				}
+				else if (num <= 971800864U)
+				{
+					if (num != 970930779U)
+					{
+						if (num != 971800864U)
+						{
+							return;
+						}
+						name == "ClientPlayerNameButton";
+						return;
+					}
+					else
+					{
+						if (!(name == "DoneButtonControlSetup"))
+						{
+							return;
+						}
+						this.PressedCloseControlSetup();
+						return;
+					}
+				}
+				else if (num != 977956807U)
+				{
+					if (num != 981788974U)
+					{
+						return;
+					}
+					if (!(name == "GoBackButtonDailyRun"))
+					{
+						return;
+					}
+					this.PressedCloseDailyRunScreen();
+					return;
+				}
+				else
+				{
+					if (!(name == "DailyRunButton"))
+					{
+						return;
+					}
+					this.PressedDailyRunScreen();
+					return;
 				}
 			}
+			else if (num <= 1502851619U)
+			{
+				if (num <= 1198330850U)
+				{
+					if (num <= 1061777420U)
+					{
+						if (num == 1000499801U)
+						{
+							name == "HostPlayerNameButton";
+							return;
+						}
+						if (num != 1007895491U)
+						{
+							if (num != 1061777420U)
+							{
+								return;
+							}
+							if (!(name == "TwoPlayerStartButton"))
+							{
+								return;
+							}
+							this.PressedStartGame(2);
+							return;
+						}
+						else
+						{
+							if (!(name == "ControlSetupButton"))
+							{
+								return;
+							}
+							this.PressedControlSetup();
+							return;
+						}
+					}
+					else if (num <= 1147545235U)
+					{
+						if (num != 1074483388U)
+						{
+							if (num != 1147545235U)
+							{
+								return;
+							}
+							if (!(name == "GoBackButtonMultiplayerLAN"))
+							{
+								return;
+							}
+							this.PressedCloseMultiplayerLAN();
+							return;
+						}
+						else
+						{
+							if (!(name == "SettingsButton"))
+							{
+								return;
+							}
+							this.PressedSettings();
+							return;
+						}
+					}
+					else if (num != 1186588721U)
+					{
+						if (num != 1198330850U)
+						{
+							return;
+						}
+						if (!(name == "NoButton"))
+						{
+							return;
+						}
+						this.PressedNoButton();
+						return;
+					}
+					else
+					{
+						if (!(name == "FrenchButton"))
+						{
+							return;
+						}
+						this.PressedChangeLanguage("french");
+						return;
+					}
+				}
+				else if (num <= 1375049447U)
+				{
+					if (num != 1262802929U)
+					{
+						if (num != 1269438845U)
+						{
+							if (num != 1375049447U)
+							{
+								return;
+							}
+							if (!(name == "StartChunkPackGame"))
+							{
+								return;
+							}
+							this.PressedStartChunkPackGame();
+							return;
+						}
+						else
+						{
+							if (!(name == "CancelConnectingButton"))
+							{
+								return;
+							}
+							this.PressedCancelConnectingButton();
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "KeyUseHealth"))
+						{
+							return;
+						}
+						this.PressedChangeKey("UseHealth");
+						return;
+					}
+				}
+				else if (num <= 1447535157U)
+				{
+					if (num != 1414124761U)
+					{
+						if (num != 1447535157U)
+						{
+							return;
+						}
+						if (!(name == "KeySelectLeft"))
+						{
+							return;
+						}
+						this.PressedChangeKey("SelectLeft");
+						return;
+					}
+					else
+					{
+						if (!(name == "LANHostPortButton"))
+						{
+							return;
+						}
+						this.virtualKeyboardType = "LANHostPortButton";
+						this.AccessVirtualKeyboard();
+						return;
+					}
+				}
+				else if (num != 1474587545U)
+				{
+					if (num != 1502851619U)
+					{
+						return;
+					}
+					if (!(name == "EnglishButton"))
+					{
+						return;
+					}
+					this.PressedChangeLanguage("english");
+					return;
+				}
+				else
+				{
+					if (!(name == "KeySelectUp"))
+					{
+						return;
+					}
+					this.PressedChangeKey("SelectUp");
+					return;
+				}
+			}
+			else if (num <= 1814357638U)
+			{
+				if (num <= 1651908196U)
+				{
+					if (num != 1547478332U)
+					{
+						if (num != 1600691649U)
+						{
+							if (num != 1651908196U)
+							{
+								return;
+							}
+							if (!(name == "LevelEditorButton"))
+							{
+								return;
+							}
+							this.PressedOpenLevelEditor();
+							return;
+						}
+						else
+						{
+							if (!(name == "KeySelectPrev"))
+							{
+								return;
+							}
+							this.PressedChangeKey("SelectPrev");
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "GraphicsButton"))
+						{
+							return;
+						}
+						this.PressedSettingsGraphics();
+						return;
+					}
+				}
+				else if (num <= 1775436520U)
+				{
+					if (num != 1732638372U)
+					{
+						if (num != 1775436520U)
+						{
+							return;
+						}
+						if (!(name == "ResumeGame"))
+						{
+							return;
+						}
+						this.PressedReturnToGame();
+						return;
+					}
+					else
+					{
+						if (!(name == "YesButton"))
+						{
+							return;
+						}
+						this.PressedYesButton();
+						return;
+					}
+				}
+				else if (num != 1805754489U)
+				{
+					if (num != 1814357638U)
+					{
+						return;
+					}
+					if (!(name == "LANPlayerNameButton"))
+					{
+						return;
+					}
+					this.virtualKeyboardType = "LANPlayerNameButton";
+					this.AccessVirtualKeyboard();
+					return;
+				}
+				else
+				{
+					if (!(name == "DoneButtonAudio"))
+					{
+						return;
+					}
+					this.PressedCloseSettingsAudio();
+					return;
+				}
+			}
+			else if (num <= 2129296824U)
+			{
+				if (num <= 1992677588U)
+				{
+					if (num != 1911918438U)
+					{
+						if (num != 1992677588U)
+						{
+							return;
+						}
+						if (!(name == "CustomContentMenuButton"))
+						{
+							return;
+						}
+						this.PressedCustomContentMenu();
+						return;
+					}
+					else
+					{
+						if (!(name == "RussianButton"))
+						{
+							return;
+						}
+						this.PressedChangeLanguage("russian");
+						return;
+					}
+				}
+				else if (num != 2099745109U)
+				{
+					if (num != 2129296824U)
+					{
+						return;
+					}
+					if (!(name == "ResetDefaultsButtonControlSetup"))
+					{
+						return;
+					}
+					this.PressedResetDefaultsControlSetup();
+					return;
+				}
+				else
+				{
+					if (!(name == "DoneButtonGameplay"))
+					{
+						return;
+					}
+					this.PressedCloseSettingsGameplay();
+					return;
+				}
+			}
+			else if (num <= 2353891288U)
+			{
+				if (num != 2249787657U)
+				{
+					if (num != 2353891288U)
+					{
+						return;
+					}
+					if (!(name == "MultiplayerMenuButton"))
+					{
+						return;
+					}
+					this.PressedMultiplayerMenu();
+					return;
+				}
+				else
+				{
+					if (!(name == "TwitchChannelButton"))
+					{
+						return;
+					}
+					this.virtualKeyboardType = "TwitchChannelButton";
+					this.AccessVirtualKeyboard();
+					return;
+				}
+			}
+			else if (num != 2353938724U)
+			{
+				if (num != 2421891546U)
+				{
+					return;
+				}
+				if (!(name == "CharacterDescription"))
+				{
+					return;
+				}
+				this.virtualKeyboardType = "CharacterDescription";
+				this.AccessVirtualKeyboard();
+				return;
+			}
 			else
 			{
-				this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+				if (!(name == "QuickStartExtraChunksButton"))
+				{
+					return;
+				}
+				this.PressedQuickStartCustom();
+				return;
 			}
-			break;
-		case "CharacterName":
-			this.virtualKeyboardType = "CharacterName";
-			this.AccessVirtualKeyboard();
-			break;
-		case "CharacterDescription":
-			this.virtualKeyboardType = "CharacterDescription";
-			this.AccessVirtualKeyboard();
-			break;
-		case "CustomContentMenuButton":
-			this.PressedCustomContentMenu();
-			break;
-		case "LevelEditorButton":
-			this.PressedOpenLevelEditor();
-			break;
-		case "LoadCampaignButton":
-			this.PressedLoadCampaign();
-			break;
-		case "LoadChunkPackButton":
-			this.PressedLoadChunkPack();
-			break;
-		case "QuickStartExtraChunksButton":
-			this.PressedQuickStartCustom();
-			break;
-		case "HomeBaseExtraChunksButton":
-			this.PressedHomeBaseCustom();
-			break;
-		case "GoBackButtonCustomContentMenu":
-			this.PressedCloseCustomContentMenu();
-			break;
-		case "GoBackCampaignMenu":
-			this.PressedCloseCampaignMenu();
-			break;
-		case "StartChunkPackGame":
-			this.PressedStartChunkPackGame();
-			break;
-		case "GoBackChunkPackMenu":
-			this.PressedCloseChunkPackMenu();
-			break;
+		}
+		else
+		{
+			if (num <= 3297344824U)
+			{
+				if (num <= 2837665157U)
+				{
+					if (num <= 2608180732U)
+					{
+						if (num <= 2532811085U)
+						{
+							if (num != 2432929642U)
+							{
+								if (num != 2488327516U)
+								{
+									if (num != 2532811085U)
+									{
+										return;
+									}
+									if (!(name == "TwitchOAuthButton"))
+									{
+										return;
+									}
+									this.virtualKeyboardType = "TwitchOAuthButton";
+									this.AccessVirtualKeyboard();
+									return;
+								}
+								else
+								{
+									if (!(name == "Randomize"))
+									{
+										return;
+									}
+									if (!(this.gc.playerAgent.controllerType == "Gamepad"))
+									{
+										this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+										return;
+									}
+									if (!this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ"))
+									{
+										this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+										return;
+									}
+								}
+							}
+							else
+							{
+								if (!(name == "DoneButtonCreditsMenu"))
+								{
+									return;
+								}
+								this.PressedCloseCreditsMenu();
+								return;
+							}
+						}
+						else if (num <= 2582955467U)
+						{
+							if (num != 2578947817U)
+							{
+								if (num != 2582955467U)
+								{
+									return;
+								}
+								if (!(name == "DailyRunLeaderboardsButton"))
+								{
+									return;
+								}
+								this.PressedDailyRunLeaderboards();
+								return;
+							}
+							else
+							{
+								if (!(name == "LANClientAddressButton"))
+								{
+									return;
+								}
+								this.virtualKeyboardType = "LANClientAddressButton";
+								this.AccessVirtualKeyboard();
+								return;
+							}
+						}
+						else if (num != 2599024391U)
+						{
+							if (num != 2608180732U)
+							{
+								return;
+							}
+							if (!(name == "ChineseButton"))
+							{
+								return;
+							}
+							this.PressedChangeLanguage("schinese");
+							return;
+						}
+						else
+						{
+							if (!(name == "KeyQuests"))
+							{
+								return;
+							}
+							this.PressedChangeKey("Quests");
+							return;
+						}
+					}
+					else if (num <= 2725489893U)
+					{
+						if (num != 2609036161U)
+						{
+							if (num != 2680989747U)
+							{
+								if (num != 2725489893U)
+								{
+									return;
+								}
+								if (!(name == "StartDailyRunButton"))
+								{
+									return;
+								}
+								this.PressedStartDailyRun();
+								return;
+							}
+							else
+							{
+								if (!(name == "MultiplayerJoinButton"))
+								{
+									return;
+								}
+								this.PressedMultiplayerJoin();
+								return;
+							}
+						}
+						else
+						{
+							if (!(name == "GameplayButton"))
+							{
+								return;
+							}
+							this.PressedSettingsGameplay();
+							return;
+						}
+					}
+					else if (num <= 2810198358U)
+					{
+						if (num != 2754621195U)
+						{
+							if (num != 2810198358U)
+							{
+								return;
+							}
+							if (!(name == "StartBackButtonGameType"))
+							{
+								return;
+							}
+							this.PressedCloseGameTypeSelect();
+							return;
+						}
+						else
+						{
+							if (!(name == "KeyMenuJ"))
+							{
+								return;
+							}
+							this.PressedChangeKey("MenuJ");
+							return;
+						}
+					}
+					else if (num != 2815892364U)
+					{
+						if (num != 2837665157U)
+						{
+							return;
+						}
+						if (!(name == "TwitchNameButton"))
+						{
+							return;
+						}
+						this.virtualKeyboardType = "TwitchNameButton";
+						this.AccessVirtualKeyboard();
+						return;
+					}
+					else
+					{
+						if (!(name == "StartBackButton"))
+						{
+							return;
+						}
+						this.PressedCloseCharSelect();
+						return;
+					}
+				}
+				else if (num <= 3165801320U)
+				{
+					if (num <= 3074110617U)
+					{
+						if (num != 2844366159U)
+						{
+							if (num != 3070309326U)
+							{
+								if (num != 3074110617U)
+								{
+									return;
+								}
+								if (!(name == "ResumeHostMatchButton"))
+								{
+									return;
+								}
+								this.PressedResumeHostMatch();
+								return;
+							}
+							else
+							{
+								if (!(name == "KeyCancel"))
+								{
+									return;
+								}
+								this.PressedChangeKey("Cancel");
+								return;
+							}
+						}
+						else
+						{
+							if (!(name == "DeleteSaveDataButton"))
+							{
+								return;
+							}
+							this.PressedDeleteSaveData();
+							return;
+						}
+					}
+					else if (num <= 3077685259U)
+					{
+						if (num != 3075642492U)
+						{
+							if (num != 3077685259U)
+							{
+								return;
+							}
+							if (!(name == "GoBackChunkPackMenu"))
+							{
+								return;
+							}
+							this.PressedCloseChunkPackMenu();
+						}
+						else
+						{
+							if (!(name == "LANClientPortButton"))
+							{
+								return;
+							}
+							this.virtualKeyboardType = "LANClientPortButton";
+							this.AccessVirtualKeyboard();
+							return;
+						}
+					}
+					else if (num != 3135588882U)
+					{
+						if (num != 3165801320U)
+						{
+							return;
+						}
+						if (!(name == "DoneButtonSettings"))
+						{
+							return;
+						}
+						this.PressedCloseSettings();
+						return;
+					}
+					else
+					{
+						if (!(name == "TwitchButton"))
+						{
+							return;
+						}
+						this.PressedSettingsTwitch();
+						return;
+					}
+				}
+				else if (num <= 3233235761U)
+				{
+					if (num <= 3202019202U)
+					{
+						if (num != 3168857208U)
+						{
+							if (num != 3202019202U)
+							{
+								return;
+							}
+							if (!(name == "ResetDefaultsButtonGameplay"))
+							{
+								return;
+							}
+							this.PressedResetDefaultsGameplay();
+							return;
+						}
+						else
+						{
+							if (!(name == "DoneButtonLanguages"))
+							{
+								return;
+							}
+							this.PressedCloseSettingsLanguages();
+							return;
+						}
+					}
+					else if (num != 3224708076U)
+					{
+						if (num != 3233235761U)
+						{
+							return;
+						}
+						if (!(name == "HomeBaseExtraChunksButton"))
+						{
+							return;
+						}
+						this.PressedHomeBaseCustom();
+						return;
+					}
+					else
+					{
+						if (!(name == "LanguagesButton"))
+						{
+							return;
+						}
+						this.PressedSettingsLanguages();
+						return;
+					}
+				}
+				else if (num <= 3247783859U)
+				{
+					if (num != 3233988611U)
+					{
+						if (num != 3247783859U)
+						{
+							return;
+						}
+						if (!(name == "GiveFeedback"))
+						{
+							return;
+						}
+						this.PressedFeedbackButton();
+						return;
+					}
+					else
+					{
+						if (!(name == "SpanishButton"))
+						{
+							return;
+						}
+						this.PressedChangeLanguage("spanish");
+						return;
+					}
+				}
+				else if (num != 3272233628U)
+				{
+					if (num != 3297344824U)
+					{
+						return;
+					}
+					if (!(name == "KeyInventory"))
+					{
+						return;
+					}
+					this.PressedChangeKey("Inventory");
+					return;
+				}
+				else
+				{
+					if (!(name == "ResetDefaultsButtonAudio"))
+					{
+						return;
+					}
+					this.PressedResetDefaultsAudio();
+					return;
+				}
+				return;
+			}
+			if (num <= 3778102221U)
+			{
+				if (num <= 3480861574U)
+				{
+					if (num <= 3368502698U)
+					{
+						if (num != 3350451030U)
+						{
+							if (num != 3355756801U)
+							{
+								if (num != 3368502698U)
+								{
+									return;
+								}
+								if (!(name == "DoneButtonTwitch"))
+								{
+									return;
+								}
+								this.PressedCloseSettingsTwitch();
+								return;
+							}
+							else
+							{
+								if (!(name == "MultiplayerHostButton"))
+								{
+									return;
+								}
+								this.PressedMultiplayerHost();
+								return;
+							}
+						}
+						else
+						{
+							if (!(name == "Quit"))
+							{
+								return;
+							}
+							this.PressedQuitGame();
+							return;
+						}
+					}
+					else if (num <= 3435605269U)
+					{
+						if (num != 3414829420U)
+						{
+							if (num != 3435605269U)
+							{
+								return;
+							}
+							if (!(name == "ReadThisButton"))
+							{
+								return;
+							}
+							this.PressedReadThis();
+							return;
+						}
+						else
+						{
+							if (!(name == "SubmitPasswordButton"))
+							{
+								return;
+							}
+							this.PressedSubmitPasswordButtonA();
+							return;
+						}
+					}
+					else if (num != 3456502248U)
+					{
+						if (num != 3480861574U)
+						{
+							return;
+						}
+						if (!(name == "HostPasswordButton"))
+						{
+							return;
+						}
+						this.virtualKeyboardType = "HostPasswordButton";
+						this.AccessVirtualKeyboard();
+						return;
+					}
+					else
+					{
+						if (!(name == "StartLANHostButton"))
+						{
+							return;
+						}
+						this.PressedStartLANHostButton();
+						return;
+					}
+				}
+				else if (num <= 3596873279U)
+				{
+					if (num <= 3492281833U)
+					{
+						if (num != 3487933047U)
+						{
+							if (num != 3492281833U)
+							{
+								return;
+							}
+							if (!(name == "BrazilianButton"))
+							{
+								return;
+							}
+							this.PressedChangeLanguage("brazilian");
+							return;
+						}
+						else
+						{
+							if (!(name == "NoThanksButton"))
+							{
+								return;
+							}
+							this.PressedNoThanksButton();
+							return;
+						}
+					}
+					else if (num != 3538461367U)
+					{
+						if (num != 3596873279U)
+						{
+							return;
+						}
+						if (!(name == "ResumeLANHostButton"))
+						{
+							return;
+						}
+						this.PressedResumeLANHostButton();
+						return;
+					}
+					else
+					{
+						if (!(name == "LoadChunkPackButton"))
+						{
+							return;
+						}
+						this.PressedLoadChunkPack();
+						return;
+					}
+				}
+				else if (num <= 3695194284U)
+				{
+					if (num != 3664824927U)
+					{
+						if (num != 3695194284U)
+						{
+							return;
+						}
+						if (!(name == "ControlSetup3Button"))
+						{
+							return;
+						}
+						this.PressedControlSetup3();
+						return;
+					}
+					else
+					{
+						if (!(name == "ReadThisCloseButton"))
+						{
+							return;
+						}
+						this.CloseReadThis();
+						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
+						return;
+					}
+				}
+				else if (num != 3702818845U)
+				{
+					if (num != 3778102221U)
+					{
+						return;
+					}
+					if (!(name == "StartButtonGameType2"))
+					{
+						return;
+					}
+					this.PressedGameTypeHomeBase();
+					return;
+				}
+				else
+				{
+					if (!(name == "MultFilterSpecific"))
+					{
+						return;
+					}
+					this.virtualKeyboardType = "MultFilterSpecific";
+					this.AccessVirtualKeyboard();
+					return;
+				}
+			}
+			else if (num <= 4142599165U)
+			{
+				if (num <= 3912850003U)
+				{
+					if (num != 3843694468U)
+					{
+						if (num != 3844944978U)
+						{
+							if (num != 3912850003U)
+							{
+								return;
+							}
+							if (!(name == "ControlSetup2Button"))
+							{
+								return;
+							}
+							this.PressedControlSetup2();
+							return;
+						}
+						else
+						{
+							if (!(name == "KeyInteract"))
+							{
+								return;
+							}
+							this.PressedChangeKey("Interact");
+							return;
+						}
+					}
+					else
+					{
+						if (!(name == "ControlBindingsButton"))
+						{
+							return;
+						}
+						this.PressedControlBindings();
+						return;
+					}
+				}
+				else if (num <= 3931490575U)
+				{
+					if (num != 3928422421U)
+					{
+						if (num != 3931490575U)
+						{
+							return;
+						}
+						if (!(name == "StartButton"))
+						{
+							return;
+						}
+						this.PressedStartGame(1);
+						return;
+					}
+					else
+					{
+						if (!(name == "StartNewGame"))
+						{
+							return;
+						}
+						this.PressedRestartGame();
+						return;
+					}
+				}
+				else if (num != 4110731914U)
+				{
+					if (num != 4142599165U)
+					{
+						return;
+					}
+					if (!(name == "GoBackButtonGameStartMenu"))
+					{
+						return;
+					}
+					this.PressedCloseGameStartMenu();
+					return;
+				}
+				else
+				{
+					if (!(name == "ResetControlsButton"))
+					{
+						return;
+					}
+					this.PressedResetControls();
+					return;
+				}
+			}
+			else if (num <= 4208722331U)
+			{
+				if (num <= 4174049762U)
+				{
+					if (num != 4144230517U)
+					{
+						if (num != 4174049762U)
+						{
+							return;
+						}
+						if (!(name == "GoBackButtonMultiplayerHost"))
+						{
+							return;
+						}
+						this.PressedCloseMultiplayerHost();
+						return;
+					}
+					else
+					{
+						if (!(name == "KoreanButton"))
+						{
+							return;
+						}
+						this.PressedChangeLanguage("koreana");
+						return;
+					}
+				}
+				else if (num != 4188644743U)
+				{
+					if (num != 4208722331U)
+					{
+						return;
+					}
+					if (!(name == "GermanButton"))
+					{
+						return;
+					}
+					this.PressedChangeLanguage("german");
+					return;
+				}
+				else
+				{
+					if (!(name == "ResetDefaultsButtonGraphics"))
+					{
+						return;
+					}
+					this.PressedResetDefaultsGraphics();
+					return;
+				}
+			}
+			else if (num <= 4229168275U)
+			{
+				if (num != 4213885000U)
+				{
+					if (num != 4229168275U)
+					{
+						return;
+					}
+					if (!(name == "GoBackButtonCustomContentMenu"))
+					{
+						return;
+					}
+					this.PressedCloseCustomContentMenu();
+					return;
+				}
+				else
+				{
+					if (!(name == "HostNameButton"))
+					{
+						return;
+					}
+					this.virtualKeyboardType = "HostNameButton";
+					this.AccessVirtualKeyboard();
+					return;
+				}
+			}
+			else if (num != 4236958739U)
+			{
+				if (num != 4262354061U)
+				{
+					return;
+				}
+				if (!(name == "AudioButton"))
+				{
+					return;
+				}
+				this.PressedSettingsAudio();
+				return;
+			}
+			else
+			{
+				if (!(name == "CharacterName"))
+				{
+					return;
+				}
+				this.virtualKeyboardType = "CharacterName";
+				this.AccessVirtualKeyboard();
+				return;
+			}
 		}
 	}
 

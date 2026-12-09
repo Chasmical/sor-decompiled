@@ -114,7 +114,7 @@ public class StartScreen : MonoBehaviour
 		if (this.loadTextCount > 330f)
 		{
 			this.loadTextCount = 1f;
-			this.loadText.text = string.Empty;
+			this.loadText.text = "";
 			Text text = this.loadText;
 			text.text += ". ";
 		}

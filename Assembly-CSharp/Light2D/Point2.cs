@@ -23,7 +23,7 @@ namespace Light2D
 
 		public override bool Equals(object obj)
 		{
-			return !object.ReferenceEquals(null, obj) && obj is Point2 && this.Equals((Point2)obj);
+			return obj != null && obj is Point2 && this.Equals((Point2)obj);
 		}
 
 		public override int GetHashCode()

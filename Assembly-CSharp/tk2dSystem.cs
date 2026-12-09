@@ -17,9 +17,9 @@ public class tk2dSystem : ScriptableObject
 		new tk2dAssetPlatform("4x", 4f)
 	};
 
-	private static tk2dSystem _inst;
+	private static tk2dSystem _inst = null;
 
-	private static string currentPlatform = string.Empty;
+	private static string currentPlatform = "";
 
 	[SerializeField]
 	private tk2dResourceTocEntry[] allResourceEntries = new tk2dResourceTocEntry[0];
@@ -104,7 +104,7 @@ public class tk2dSystem : ScriptableObject
 		{
 			return tk2dResource.objectReference as T;
 		}
-		return (T)((object)null);
+		return default(T);
 	}
 
 	private T LoadResourceByNameImpl<T>(string name) where T : global::UnityEngine.Object
@@ -116,7 +116,7 @@ public class tk2dSystem : ScriptableObject
 				return this.LoadResourceByGUIDImpl<T>(this.allResourceEntries[i].assetGUID);
 			}
 		}
-		return (T)((object)null);
+		return default(T);
 	}
 
 	public static T LoadResourceByGUID<T>(string guid) where T : global::UnityEngine.Object

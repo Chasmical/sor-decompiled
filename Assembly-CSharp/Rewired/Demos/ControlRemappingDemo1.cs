@@ -147,11 +147,9 @@ namespace Rewired.Demos
 				{
 					ReInput.userDataStore.Save();
 					this.Close();
+					return;
 				}
-				else
-				{
-					this.Open();
-				}
+				this.Open();
 			}
 		}
 
@@ -193,15 +191,14 @@ namespace Rewired.Demos
 			{
 				GUI.enabled = this.pageGUIState;
 			}
-			Rect rect = new Rect(((float)Screen.width - (float)Screen.width * 0.9f) * 0.5f, ((float)Screen.height - (float)Screen.height * 0.9f) * 0.5f, (float)Screen.width * 0.9f, (float)Screen.height * 0.9f);
-			GUILayout.BeginArea(rect);
+			GUILayout.BeginArea(new Rect(((float)Screen.width - (float)Screen.width * 0.9f) * 0.5f, ((float)Screen.height - (float)Screen.height * 0.9f) * 0.5f, (float)Screen.width * 0.9f, (float)Screen.height * 0.9f));
 			this.DrawPlayerSelector();
 			this.DrawJoystickSelector();
 			this.DrawMouseAssignment();
 			this.DrawControllerSelector();
 			this.DrawCalibrateButton();
 			this.DrawMapCategories();
-			this.actionScrollPos = GUILayout.BeginScrollView(this.actionScrollPos, new GUILayoutOption[0]);
+			this.actionScrollPos = GUILayout.BeginScrollView(this.actionScrollPos, Array.Empty<GUILayoutOption>());
 			this.DrawCategoryActions();
 			GUILayout.EndScrollView();
 			GUILayout.EndArea();
@@ -211,12 +208,12 @@ namespace Rewired.Demos
 		{
 			if (ReInput.players.allPlayerCount == 0)
 			{
-				GUILayout.Label("There are no players.", new GUILayoutOption[0]);
+				GUILayout.Label("There are no players.", Array.Empty<GUILayoutOption>());
 				return;
 			}
 			GUILayout.Space(15f);
-			GUILayout.Label("Players:", new GUILayoutOption[0]);
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.Label("Players:", Array.Empty<GUILayoutOption>());
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			foreach (Player player in ReInput.players.GetPlayers(true))
 			{
 				if (this.selectedPlayer == null)
@@ -224,7 +221,7 @@ namespace Rewired.Demos
 					this.selectedPlayer = player;
 				}
 				bool flag = player == this.selectedPlayer;
-				bool flag2 = GUILayout.Toggle(flag, (!(player.descriptiveName != string.Empty)) ? player.name : player.descriptiveName, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
+				bool flag2 = GUILayout.Toggle(flag, (player.descriptiveName != string.Empty) ? player.descriptiveName : player.name, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
 				if (flag2 != flag && flag2)
 				{
 					this.selectedPlayer = player;
@@ -243,8 +240,8 @@ namespace Rewired.Demos
 				GUI.enabled = false;
 			}
 			GUILayout.Space(15f);
-			GUILayout.Label("Assign Mouse:", new GUILayoutOption[0]);
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.Label("Assign Mouse:", Array.Empty<GUILayoutOption>());
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			bool flag = this.selectedPlayer != null && this.selectedPlayer.controllers.hasMouse;
 			bool flag2 = GUILayout.Toggle(flag, "Assign Mouse", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
 			if (flag2 != flag)
@@ -252,19 +249,22 @@ namespace Rewired.Demos
 				if (flag2)
 				{
 					this.selectedPlayer.controllers.hasMouse = true;
-					foreach (Player player in ReInput.players.Players)
+					using (IEnumerator<Player> enumerator = ReInput.players.Players.GetEnumerator())
 					{
-						if (player != this.selectedPlayer)
+						while (enumerator.MoveNext())
 						{
-							player.controllers.hasMouse = false;
+							Player player = enumerator.Current;
+							if (player != this.selectedPlayer)
+							{
+								player.controllers.hasMouse = false;
+							}
 						}
+						goto IL_00E9;
 					}
 				}
-				else
-				{
-					this.selectedPlayer.controllers.hasMouse = false;
-				}
+				this.selectedPlayer.controllers.hasMouse = false;
 			}
+			IL_00E9:
 			GUILayout.EndHorizontal();
 			if (GUI.enabled != enabled)
 			{
@@ -280,8 +280,8 @@ namespace Rewired.Demos
 				GUI.enabled = false;
 			}
 			GUILayout.Space(15f);
-			GUILayout.Label("Assign Joysticks:", new GUILayoutOption[0]);
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.Label("Assign Joysticks:", Array.Empty<GUILayoutOption>());
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			bool flag = this.selectedPlayer == null || this.selectedPlayer.controllers.joystickCount == 0;
 			bool flag2 = GUILayout.Toggle(flag, "None", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
 			if (flag2 != flag)
@@ -316,16 +316,15 @@ namespace Rewired.Demos
 			}
 			bool enabled = GUI.enabled;
 			GUILayout.Space(15f);
-			GUILayout.Label("Controller to Map:", new GUILayoutOption[0]);
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.Label("Controller to Map:", Array.Empty<GUILayoutOption>());
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			if (!this.selectedController.hasSelection)
 			{
 				this.selectedController.Set(0, ControllerType.Keyboard);
 				this.ControllerSelectionChanged();
 			}
 			bool flag = this.selectedController.type == ControllerType.Keyboard;
-			bool flag2 = GUILayout.Toggle(flag, "Keyboard", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
-			if (flag2 != flag)
+			if (GUILayout.Toggle(flag, "Keyboard", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
 			{
 				this.selectedController.Set(0, ControllerType.Keyboard);
 				this.ControllerSelectionChanged();
@@ -335,8 +334,7 @@ namespace Rewired.Demos
 				GUI.enabled = false;
 			}
 			flag = this.selectedController.type == ControllerType.Mouse;
-			flag2 = GUILayout.Toggle(flag, "Mouse", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
-			if (flag2 != flag)
+			if (GUILayout.Toggle(flag, "Mouse", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
 			{
 				this.selectedController.Set(0, ControllerType.Mouse);
 				this.ControllerSelectionChanged();
@@ -348,8 +346,7 @@ namespace Rewired.Demos
 			foreach (Joystick joystick in this.selectedPlayer.controllers.Joysticks)
 			{
 				flag = this.selectedController.type == ControllerType.Joystick && this.selectedController.id == joystick.id;
-				flag2 = GUILayout.Toggle(flag, joystick.name, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
-				if (flag2 != flag)
+				if (GUILayout.Toggle(flag, joystick.name, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
 				{
 					this.selectedController.Set(joystick.id, ControllerType.Joystick);
 					this.ControllerSelectionChanged();
@@ -370,7 +367,7 @@ namespace Rewired.Demos
 			}
 			bool enabled = GUI.enabled;
 			GUILayout.Space(10f);
-			Controller controller = ((!this.selectedController.hasSelection) ? null : this.selectedPlayer.controllers.GetController(this.selectedController.type, this.selectedController.id));
+			Controller controller = (this.selectedController.hasSelection ? this.selectedPlayer.controllers.GetController(this.selectedController.type, this.selectedController.id) : null);
 			if (controller == null || this.selectedController.type != ControllerType.Joystick)
 			{
 				GUI.enabled = false;
@@ -410,8 +407,8 @@ namespace Rewired.Demos
 			}
 			bool enabled = GUI.enabled;
 			GUILayout.Space(15f);
-			GUILayout.Label("Categories:", new GUILayoutOption[0]);
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.Label("Categories:", Array.Empty<GUILayoutOption>());
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			foreach (InputMapCategory inputMapCategory in ReInput.mapping.UserAssignableMapCategories)
 			{
 				if (!this.selectedPlayer.controllers.maps.ContainsMapInCategory(this.selectedController.type, inputMapCategory.id))
@@ -424,8 +421,7 @@ namespace Rewired.Demos
 					this.selectedMap = this.selectedPlayer.controllers.maps.GetFirstMapInCategory(this.selectedController.type, this.selectedController.id, inputMapCategory.id);
 				}
 				bool flag = inputMapCategory.id == this.selectedMapCategoryId;
-				bool flag2 = GUILayout.Toggle(flag, (!(inputMapCategory.descriptiveName != string.Empty)) ? inputMapCategory.name : inputMapCategory.descriptiveName, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
-				if (flag2 != flag)
+				if (GUILayout.Toggle(flag, (inputMapCategory.descriptiveName != string.Empty) ? inputMapCategory.descriptiveName : inputMapCategory.name, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
 				{
 					this.selectedMapCategoryId = inputMapCategory.id;
 					this.selectedMap = this.selectedPlayer.controllers.maps.GetFirstMapInCategory(this.selectedController.type, this.selectedController.id, inputMapCategory.id);
@@ -458,7 +454,7 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(15f);
-			GUILayout.Label("Actions:", new GUILayoutOption[0]);
+			GUILayout.Label("Actions:", Array.Empty<GUILayoutOption>());
 			InputMapCategory mapCategory = ReInput.mapping.GetMapCategory(this.selectedMapCategoryId);
 			if (mapCategory == null)
 			{
@@ -472,10 +468,10 @@ namespace Rewired.Demos
 			float num = 150f;
 			foreach (InputAction inputAction in ReInput.mapping.ActionsInCategory(actionCategory.id))
 			{
-				string text = ((!(inputAction.descriptiveName != string.Empty)) ? inputAction.name : inputAction.descriptiveName);
+				string text = ((inputAction.descriptiveName != string.Empty) ? inputAction.descriptiveName : inputAction.name);
 				if (inputAction.type == InputActionType.Button)
 				{
-					GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+					GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 					GUILayout.Label(text, new GUILayoutOption[] { GUILayout.Width(num) });
 					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap);
 					foreach (ActionElementMap actionElementMap in this.selectedMap.AllMaps)
@@ -491,58 +487,40 @@ namespace Rewired.Demos
 				{
 					if (this.selectedController.type != ControllerType.Keyboard)
 					{
-						GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+						GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 						GUILayout.Label(text, new GUILayoutOption[] { GUILayout.Width(num) });
 						this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Full, this.selectedController, this.selectedMap);
 						foreach (ActionElementMap actionElementMap2 in this.selectedMap.AllMaps)
 						{
-							if (actionElementMap2.actionId == inputAction.id)
+							if (actionElementMap2.actionId == inputAction.id && actionElementMap2.elementType != ControllerElementType.Button && actionElementMap2.axisType != AxisType.Split)
 							{
-								if (actionElementMap2.elementType != ControllerElementType.Button)
-								{
-									if (actionElementMap2.axisType != AxisType.Split)
-									{
-										this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Full, this.selectedController, this.selectedMap, actionElementMap2);
-										this.DrawInvertButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, actionElementMap2);
-									}
-								}
+								this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Full, this.selectedController, this.selectedMap, actionElementMap2);
+								this.DrawInvertButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, actionElementMap2);
 							}
 						}
 						GUILayout.EndHorizontal();
 					}
-					string text2 = ((!(inputAction.positiveDescriptiveName != string.Empty)) ? (inputAction.descriptiveName + " +") : inputAction.positiveDescriptiveName);
-					GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+					string text2 = ((inputAction.positiveDescriptiveName != string.Empty) ? inputAction.positiveDescriptiveName : (inputAction.descriptiveName + " +"));
+					GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 					GUILayout.Label(text2, new GUILayoutOption[] { GUILayout.Width(num) });
 					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap);
 					foreach (ActionElementMap actionElementMap3 in this.selectedMap.AllMaps)
 					{
-						if (actionElementMap3.actionId == inputAction.id)
+						if (actionElementMap3.actionId == inputAction.id && actionElementMap3.axisContribution == Pole.Positive && actionElementMap3.axisType != AxisType.Normal)
 						{
-							if (actionElementMap3.axisContribution == Pole.Positive)
-							{
-								if (actionElementMap3.axisType != AxisType.Normal)
-								{
-									this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap, actionElementMap3);
-								}
-							}
+							this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap, actionElementMap3);
 						}
 					}
 					GUILayout.EndHorizontal();
-					string text3 = ((!(inputAction.negativeDescriptiveName != string.Empty)) ? (inputAction.descriptiveName + " -") : inputAction.negativeDescriptiveName);
-					GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+					string text3 = ((inputAction.negativeDescriptiveName != string.Empty) ? inputAction.negativeDescriptiveName : (inputAction.descriptiveName + " -"));
+					GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 					GUILayout.Label(text3, new GUILayoutOption[] { GUILayout.Width(num) });
 					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Negative, this.selectedController, this.selectedMap);
 					foreach (ActionElementMap actionElementMap4 in this.selectedMap.AllMaps)
 					{
-						if (actionElementMap4.actionId == inputAction.id)
+						if (actionElementMap4.actionId == inputAction.id && actionElementMap4.axisContribution == Pole.Negative && actionElementMap4.axisType != AxisType.Normal)
 						{
-							if (actionElementMap4.axisContribution == Pole.Negative)
-							{
-								if (actionElementMap4.axisType != AxisType.Normal)
-								{
-									this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Negative, this.selectedController, this.selectedMap, actionElementMap4);
-								}
-							}
+							this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Negative, this.selectedController, this.selectedMap, actionElementMap4);
 						}
 					}
 					GUILayout.EndHorizontal();
@@ -614,9 +592,9 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			this.dialog.DrawConfirmButton("Okay");
 			GUILayout.FlexibleSpace();
 			this.dialog.DrawCancelButton();
@@ -630,9 +608,9 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			this.dialog.DrawConfirmButton("Okay");
 			GUILayout.EndHorizontal();
 		}
@@ -644,7 +622,7 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
 			ControlRemappingDemo1.ElementAssignmentChange elementAssignmentChange = this.actionQueue.Peek() as ControlRemappingDemo1.ElementAssignmentChange;
 			if (elementAssignmentChange == null)
@@ -676,7 +654,7 @@ namespace Rewired.Demos
 			{
 				num = this.inputMapper.options.timeout;
 			}
-			GUILayout.Label("Assignment will be canceled in " + ((int)Mathf.Ceil(num)).ToString() + "...", this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label("Assignment will be canceled in " + ((int)Mathf.Ceil(num)).ToString() + "...", this.style_wordWrap, Array.Empty<GUILayoutOption>());
 		}
 
 		private void DrawElementAssignmentProtectedConflictWindow(string title, string message)
@@ -686,14 +664,14 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
 			if (!(this.actionQueue.Peek() is ControlRemappingDemo1.ElementAssignmentChange))
 			{
 				this.dialog.Cancel();
 				return;
 			}
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			this.dialog.DrawConfirmButton(ControlRemappingDemo1.UserResponse.Custom1, "Add");
 			GUILayout.FlexibleSpace();
 			this.dialog.DrawCancelButton();
@@ -707,14 +685,14 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
 			if (!(this.actionQueue.Peek() is ControlRemappingDemo1.ElementAssignmentChange))
 			{
 				this.dialog.Cancel();
 				return;
 			}
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			this.dialog.DrawConfirmButton(ControlRemappingDemo1.UserResponse.Confirm, "Replace");
 			GUILayout.FlexibleSpace();
 			this.dialog.DrawConfirmButton(ControlRemappingDemo1.UserResponse.Custom1, "Add");
@@ -730,9 +708,9 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			this.dialog.DrawConfirmButton("Reassign");
 			GUILayout.FlexibleSpace();
 			this.dialog.DrawCancelButton("Remove");
@@ -752,10 +730,10 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
-			GUILayout.Label("Press any button or axis on \"" + fallbackJoystickIdentification.joystickName + "\" now.", this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
+			GUILayout.Label("Press any button or axis on \"" + fallbackJoystickIdentification.joystickName + "\" now.", this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			if (GUILayout.Button("Skip", new GUILayoutOption[0]))
+			if (GUILayout.Button("Skip", Array.Empty<GUILayoutOption>()))
 			{
 				this.dialog.Cancel();
 				return;
@@ -784,12 +762,12 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.Space(5f);
-			GUILayout.Label(message, this.style_wordWrap, new GUILayoutOption[0]);
+			GUILayout.Label(message, this.style_wordWrap, Array.Empty<GUILayoutOption>());
 			GUILayout.Space(20f);
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			bool enabled = GUI.enabled;
 			GUILayout.BeginVertical(new GUILayoutOption[] { GUILayout.Width(200f) });
-			this.calibrateScrollPos = GUILayout.BeginScrollView(this.calibrateScrollPos, new GUILayoutOption[0]);
+			this.calibrateScrollPos = GUILayout.BeginScrollView(this.calibrateScrollPos, Array.Empty<GUILayoutOption>());
 			if (calibration.recording)
 			{
 				GUI.enabled = false;
@@ -815,14 +793,14 @@ namespace Rewired.Demos
 			if (calibration.selectedElementIdentifierId >= 0)
 			{
 				float axisRawById = calibration.joystick.GetAxisRawById(calibration.selectedElementIdentifierId);
-				GUILayout.Label("Raw Value: " + axisRawById.ToString(), new GUILayoutOption[0]);
+				GUILayout.Label("Raw Value: " + axisRawById.ToString(), Array.Empty<GUILayoutOption>());
 				int axisIndexById = calibration.joystick.GetAxisIndexById(calibration.selectedElementIdentifierId);
 				AxisCalibration axis = calibration.calibrationMap.GetAxis(axisIndexById);
-				GUILayout.Label("Calibrated Value: " + calibration.joystick.GetAxisById(calibration.selectedElementIdentifierId), new GUILayoutOption[0]);
-				GUILayout.Label("Zero: " + axis.calibratedZero, new GUILayoutOption[0]);
-				GUILayout.Label("Min: " + axis.calibratedMin, new GUILayoutOption[0]);
-				GUILayout.Label("Max: " + axis.calibratedMax, new GUILayoutOption[0]);
-				GUILayout.Label("Dead Zone: " + axis.deadZone, new GUILayoutOption[0]);
+				GUILayout.Label("Calibrated Value: " + calibration.joystick.GetAxisById(calibration.selectedElementIdentifierId), Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Zero: " + axis.calibratedZero, Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Min: " + axis.calibratedMin, Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Max: " + axis.calibratedMax, Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Dead Zone: " + axis.deadZone, Array.Empty<GUILayoutOption>());
 				GUILayout.Space(15f);
 				bool flag3 = GUILayout.Toggle(axis.enabled, "Enabled", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
 				if (axis.enabled != flag3)
@@ -871,7 +849,7 @@ namespace Rewired.Demos
 			}
 			else
 			{
-				GUILayout.Label("Select an axis to begin.", new GUILayoutOption[0]);
+				GUILayout.Label("Select an axis to begin.", Array.Empty<GUILayoutOption>());
 			}
 			GUILayout.EndVertical();
 			GUILayout.EndHorizontal();
@@ -880,7 +858,7 @@ namespace Rewired.Demos
 			{
 				GUI.enabled = false;
 			}
-			if (GUILayout.Button("Close", new GUILayoutOption[0]))
+			if (GUILayout.Button("Close", Array.Empty<GUILayoutOption>()))
 			{
 				this.calibrateScrollPos = default(Vector2);
 				this.dialog.Confirm();
@@ -900,11 +878,9 @@ namespace Rewired.Demos
 					if (response != ControlRemappingDemo1.UserResponse.Cancel)
 					{
 						queueEntry.Confirm(response);
+						break;
 					}
-					else
-					{
-						queueEntry.Cancel();
-					}
+					queueEntry.Cancel();
 					break;
 				}
 			}
@@ -984,8 +960,7 @@ namespace Rewired.Demos
 			{
 				return true;
 			}
-			bool flag = ReInput.controllers.IsJoystickAssigned(entry.joystickId);
-			if (!flag || entry.state == ControlRemappingDemo1.QueueEntry.State.Confirmed)
+			if (!ReInput.controllers.IsJoystickAssigned(entry.joystickId) || entry.state == ControlRemappingDemo1.QueueEntry.State.Confirmed)
 			{
 				player.controllers.AddController(ControllerType.Joystick, entry.joystickId, true);
 				this.ControllerSelectionChanged();
@@ -1086,8 +1061,7 @@ namespace Rewired.Demos
 				string text;
 				if (entry.context.controllerMap.controllerType == ControllerType.Keyboard)
 				{
-					bool flag = Application.platform == RuntimePlatform.OSXEditor || Application.platform == RuntimePlatform.OSXPlayer;
-					if (flag)
+					if (Application.platform == RuntimePlatform.OSXEditor || Application.platform == RuntimePlatform.OSXPlayer)
 					{
 						text = "Press any key to assign it to this action. You may also use the modifier keys Command, Control, Alt, and Shift. If you wish to assign a modifier key itself to this action, press and hold the key for 1 second.";
 					}
@@ -1296,18 +1270,21 @@ namespace Rewired.Demos
 		{
 			if (ReInput.controllers.IsControllerAssigned(args.controllerType, args.controllerId))
 			{
-				foreach (Player player in ReInput.players.AllPlayers)
+				using (IEnumerator<Player> enumerator = ReInput.players.AllPlayers.GetEnumerator())
 				{
-					if (player.controllers.ContainsController(args.controllerType, args.controllerId))
+					while (enumerator.MoveNext())
 					{
-						ReInput.userDataStore.LoadControllerData(player.id, args.controllerType, args.controllerId);
+						Player player = enumerator.Current;
+						if (player.controllers.ContainsController(args.controllerType, args.controllerId))
+						{
+							ReInput.userDataStore.LoadControllerData(player.id, args.controllerType, args.controllerId);
+						}
 					}
+					goto IL_0090;
 				}
 			}
-			else
-			{
-				ReInput.userDataStore.LoadControllerData(args.controllerType, args.controllerId);
-			}
+			ReInput.userDataStore.LoadControllerData(args.controllerType, args.controllerId);
+			IL_0090:
 			if (ReInput.unityJoystickIdentificationRequired)
 			{
 				this.IdentifyAllJoysticks();
@@ -1324,18 +1301,20 @@ namespace Rewired.Demos
 			{
 				if (ReInput.controllers.IsControllerAssigned(args.controllerType, args.controllerId))
 				{
-					foreach (Player player in ReInput.players.AllPlayers)
+					using (IEnumerator<Player> enumerator = ReInput.players.AllPlayers.GetEnumerator())
 					{
-						if (player.controllers.ContainsController(args.controllerType, args.controllerId))
+						while (enumerator.MoveNext())
 						{
-							ReInput.userDataStore.SaveControllerData(player.id, args.controllerType, args.controllerId);
+							Player player = enumerator.Current;
+							if (player.controllers.ContainsController(args.controllerType, args.controllerId))
+							{
+								ReInput.userDataStore.SaveControllerData(player.id, args.controllerType, args.controllerId);
+							}
 						}
+						return;
 					}
 				}
-				else
-				{
-					ReInput.userDataStore.SaveControllerData(args.controllerType, args.controllerId);
-				}
+				ReInput.userDataStore.SaveControllerData(args.controllerType, args.controllerId);
 			}
 		}
 
@@ -1487,12 +1466,6 @@ namespace Rewired.Demos
 
 			private Action<int, ControlRemappingDemo1.UserResponse> resultCallback;
 
-			public DialogHelper()
-			{
-				this.drawWindowDelegate = new Action<int>(this.DrawWindow);
-				this.drawWindowFunction = new GUI.WindowFunction(this.drawWindowDelegate.Invoke);
-			}
-
 			private float busyTimer
 			{
 				get
@@ -1513,20 +1486,18 @@ namespace Rewired.Demos
 				}
 				set
 				{
-					if (value)
-					{
-						if (this._type == ControlRemappingDemo1.DialogHelper.DialogType.None)
-						{
-							return;
-						}
-						this.StateChanged(0.25f);
-					}
-					else
+					if (!value)
 					{
 						this._enabled = value;
 						this._type = ControlRemappingDemo1.DialogHelper.DialogType.None;
 						this.StateChanged(0.1f);
+						return;
 					}
+					if (this._type == ControlRemappingDemo1.DialogHelper.DialogType.None)
+					{
+						return;
+					}
+					this.StateChanged(0.25f);
 				}
 			}
 
@@ -1564,6 +1535,12 @@ namespace Rewired.Demos
 				}
 			}
 
+			public DialogHelper()
+			{
+				this.drawWindowDelegate = new Action<int>(this.DrawWindow);
+				this.drawWindowFunction = new GUI.WindowFunction(this.drawWindowDelegate.Invoke);
+			}
+
 			public void StartModal(int queueActionId, ControlRemappingDemo1.DialogHelper.DialogType type, ControlRemappingDemo1.WindowProperties windowProperties, Action<int, ControlRemappingDemo1.UserResponse> resultCallback)
 			{
 				this.StartModal(queueActionId, type, windowProperties, resultCallback, -1f);
@@ -1595,7 +1572,7 @@ namespace Rewired.Demos
 				}
 				bool enabled = GUI.enabled;
 				GUI.enabled = true;
-				GUILayout.Window(this.windowProperties.windowId, this.windowProperties.rect, this.drawWindowFunction, this.windowProperties.title, new GUILayoutOption[0]);
+				GUILayout.Window(this.windowProperties.windowId, this.windowProperties.rect, this.drawWindowFunction, this.windowProperties.title, Array.Empty<GUILayoutOption>());
 				GUI.FocusWindow(this.windowProperties.windowId);
 				if (GUI.enabled != enabled)
 				{
@@ -1615,7 +1592,7 @@ namespace Rewired.Demos
 				{
 					GUI.enabled = false;
 				}
-				if (GUILayout.Button(title, new GUILayoutOption[0]))
+				if (GUILayout.Button(title, Array.Empty<GUILayoutOption>()))
 				{
 					this.Confirm(ControlRemappingDemo1.UserResponse.Confirm);
 				}
@@ -1637,7 +1614,7 @@ namespace Rewired.Demos
 				{
 					GUI.enabled = false;
 				}
-				if (GUILayout.Button(title, new GUILayoutOption[0]))
+				if (GUILayout.Button(title, Array.Empty<GUILayoutOption>()))
 				{
 					this.Confirm(response);
 				}
@@ -1659,7 +1636,7 @@ namespace Rewired.Demos
 				{
 					GUI.enabled = false;
 				}
-				if (GUILayout.Button(title, new GUILayoutOption[0]))
+				if (GUILayout.Button(title, Array.Empty<GUILayoutOption>()))
 				{
 					this.Cancel();
 				}
@@ -1750,12 +1727,6 @@ namespace Rewired.Demos
 		{
 			private static int uidCounter;
 
-			public QueueEntry(ControlRemappingDemo1.QueueActionType queueActionType)
-			{
-				this.id = ControlRemappingDemo1.QueueEntry.nextId;
-				this.queueActionType = queueActionType;
-			}
-
 			public int id { get; protected set; }
 
 			public ControlRemappingDemo1.QueueActionType queueActionType { get; protected set; }
@@ -1772,6 +1743,12 @@ namespace Rewired.Demos
 					ControlRemappingDemo1.QueueEntry.uidCounter++;
 					return num;
 				}
+			}
+
+			public QueueEntry(ControlRemappingDemo1.QueueActionType queueActionType)
+			{
+				this.id = ControlRemappingDemo1.QueueEntry.nextId;
+				this.queueActionType = queueActionType;
 			}
 
 			public void Confirm(ControlRemappingDemo1.UserResponse response)
@@ -1795,6 +1772,12 @@ namespace Rewired.Demos
 
 		private class JoystickAssignmentChange : ControlRemappingDemo1.QueueEntry
 		{
+			public int playerId { get; private set; }
+
+			public int joystickId { get; private set; }
+
+			public bool assign { get; private set; }
+
 			public JoystickAssignmentChange(int newPlayerId, int joystickId, bool assign)
 				: base(ControlRemappingDemo1.QueueActionType.JoystickAssignment)
 			{
@@ -1802,16 +1785,14 @@ namespace Rewired.Demos
 				this.joystickId = joystickId;
 				this.assign = assign;
 			}
-
-			public int playerId { get; private set; }
-
-			public int joystickId { get; private set; }
-
-			public bool assign { get; private set; }
 		}
 
 		private class ElementAssignmentChange : ControlRemappingDemo1.QueueEntry
 		{
+			public ControlRemappingDemo1.ElementAssignmentChangeType changeType { get; set; }
+
+			public InputMapper.Context context { get; private set; }
+
 			public ElementAssignmentChange(ControlRemappingDemo1.ElementAssignmentChangeType changeType, InputMapper.Context context)
 				: base(ControlRemappingDemo1.QueueActionType.ElementAssignment)
 			{
@@ -1823,24 +1804,20 @@ namespace Rewired.Demos
 				: this(other.changeType, other.context.Clone())
 			{
 			}
-
-			public ControlRemappingDemo1.ElementAssignmentChangeType changeType { get; set; }
-
-			public InputMapper.Context context { get; private set; }
 		}
 
 		private class FallbackJoystickIdentification : ControlRemappingDemo1.QueueEntry
 		{
+			public int joystickId { get; private set; }
+
+			public string joystickName { get; private set; }
+
 			public FallbackJoystickIdentification(int joystickId, string joystickName)
 				: base(ControlRemappingDemo1.QueueActionType.FallbackJoystickIdentification)
 			{
 				this.joystickId = joystickId;
 				this.joystickName = joystickName;
 			}
-
-			public int joystickId { get; private set; }
-
-			public string joystickName { get; private set; }
 		}
 
 		private class Calibration : ControlRemappingDemo1.QueueEntry
@@ -1848,6 +1825,14 @@ namespace Rewired.Demos
 			public int selectedElementIdentifierId;
 
 			public bool recording;
+
+			public Player player { get; private set; }
+
+			public ControllerType controllerType { get; private set; }
+
+			public Joystick joystick { get; private set; }
+
+			public CalibrationMap calibrationMap { get; private set; }
 
 			public Calibration(Player player, Joystick joystick, CalibrationMap calibrationMap)
 				: base(ControlRemappingDemo1.QueueActionType.Calibrate)
@@ -1857,14 +1842,6 @@ namespace Rewired.Demos
 				this.calibrationMap = calibrationMap;
 				this.selectedElementIdentifierId = -1;
 			}
-
-			public Player player { get; private set; }
-
-			public ControllerType controllerType { get; private set; }
-
-			public Joystick joystick { get; private set; }
-
-			public CalibrationMap calibrationMap { get; private set; }
 		}
 
 		private struct WindowProperties

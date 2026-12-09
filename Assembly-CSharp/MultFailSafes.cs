@@ -27,7 +27,8 @@ public class MultFailSafes : MonoBehaviour
 			}
 			if (!this.gc.networkManagerB.clientVerified)
 			{
-				checkNum++;
+				int num = checkNum;
+				checkNum = num + 1;
 				if (checkNum >= 3)
 				{
 					Debug.LogError("Disconnected during RetryVerifyCheck");
@@ -38,21 +39,20 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetryVerifyCheck Again: " + checkNum);
 					Debug.Log("Doing Client RetryVerifyCheck Again: " + checkNum);
-					if (this.gc.sessionDataBig.usingSteam)
+					if (this.gc.sessionDataBig.usingSteam || this.gc.usingGDK)
 					{
 						try
 						{
 							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, this.gc.steamGog.GetID());
+							continue;
 						}
 						catch
 						{
 							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
+							continue;
 						}
 					}
-					else
-					{
-						myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
-					}
+					myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
 				}
 			}
 		}
@@ -75,7 +75,8 @@ public class MultFailSafes : MonoBehaviour
 			}
 			if (!this.gc.loadLevel.startedLoadStuff2)
 			{
-				checkNum++;
+				int num = checkNum;
+				checkNum = num + 1;
 				if (checkNum >= 3)
 				{
 					Debug.LogError("Disconnected during RetryRetrieveUsedChunks Check");
@@ -109,7 +110,8 @@ public class MultFailSafes : MonoBehaviour
 			}
 			if (!myAgent.objectMult.gotReadyForObjects)
 			{
-				checkNum++;
+				int num = checkNum;
+				checkNum = num + 1;
 				if (checkNum >= 3)
 				{
 					Debug.LogError("Disconnected during RetryReadyForObjects Check");
@@ -143,7 +145,8 @@ public class MultFailSafes : MonoBehaviour
 			}
 			if (!myAgent.objectMult.gotPlayerReady)
 			{
-				checkNum++;
+				int num = checkNum;
+				checkNum = num + 1;
 				if (checkNum >= 3)
 				{
 					Debug.LogError("Disconnected during RetryPlayerReady Check");
@@ -177,7 +180,8 @@ public class MultFailSafes : MonoBehaviour
 			}
 			if (!myAgent.objectMult.gotLoadLevelStuff3)
 			{
-				checkNum++;
+				int num = checkNum;
+				checkNum = num + 1;
 				if (checkNum >= 3)
 				{
 					Debug.LogError("Disconnected during RetrieveLoadLevelStuff Check");
@@ -211,7 +215,8 @@ public class MultFailSafes : MonoBehaviour
 			}
 			if (!myAgent.objectMult.gotLoadLevelStuff4)
 			{
-				checkNum++;
+				int num = checkNum;
+				checkNum = num + 1;
 				if (checkNum >= 3)
 				{
 					Debug.LogError("Disconnected during RetryLoadLevelStuff4 Check");
@@ -245,7 +250,8 @@ public class MultFailSafes : MonoBehaviour
 			}
 			if (!myAgent.objectMult.gotLoadLevelStuff5)
 			{
-				checkNum++;
+				int num = checkNum;
+				checkNum = num + 1;
 				if (checkNum >= 3)
 				{
 					Debug.LogError("Disconnected during RetryLoadLevelStuff5 Check");

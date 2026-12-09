@@ -56,9 +56,10 @@ public class Interpolate
 		Vector3 distance = end - start;
 		foreach (float num in driver)
 		{
-			float i = num;
-			yield return Interpolate.Ease(ease, start, distance, i, total);
+			yield return Interpolate.Ease(ease, start, distance, num, total);
 		}
+		IEnumerator<float> enumerator = null;
+		yield break;
 		yield break;
 	}
 
@@ -176,14 +177,16 @@ public class Interpolate
 			Vector3[] points = new Vector3[nodes.Count];
 			foreach (float num in steps)
 			{
-				float step = num;
 				for (int i = 0; i < nodes.Count; i++)
 				{
 					points[i] = toVector3((T)((object)nodes[i]));
 				}
-				yield return Interpolate.Bezier(ease, points, step, maxStep);
+				yield return Interpolate.Bezier(ease, points, num, maxStep);
 			}
+			IEnumerator<float> enumerator = null;
+			points = null;
 		}
+		yield break;
 		yield break;
 	}
 
@@ -224,16 +227,19 @@ public class Interpolate
 				{
 					current = 0;
 				}
-				int previous = ((current != 0) ? (current - 1) : ((!loop) ? current : last));
+				int previous = ((current == 0) ? (loop ? last : current) : (current - 1));
 				int start = current;
-				int end = ((current != last) ? (current + 1) : ((!loop) ? current : 0));
-				int next = ((end != last) ? (end + 1) : ((!loop) ? end : 0));
+				int end = ((current == last) ? (loop ? 0 : current) : (current + 1));
+				int next = ((end == last) ? (loop ? 0 : end) : (end + 1));
 				int stepCount = slices + 1;
-				for (int step = 1; step <= stepCount; step++)
+				int num;
+				for (int step = 1; step <= stepCount; step = num + 1)
 				{
 					yield return Interpolate.CatmullRom(toVector3((T)((object)nodes[previous])), toVector3((T)((object)nodes[start])), toVector3((T)((object)nodes[end])), toVector3((T)((object)nodes[next])), (float)step, (float)stepCount);
+					num = step;
 				}
-				current++;
+				num = current;
+				current = num + 1;
 			}
 		}
 		yield break;
@@ -258,19 +264,19 @@ public class Interpolate
 
 	private static float EaseInQuad(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		return distance * elapsedTime * elapsedTime + start;
 	}
 
 	private static float EaseOutQuad(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		return -distance * elapsedTime * (elapsedTime - 2f) + start;
 	}
 
 	private static float EaseInOutQuad(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / (duration / 2f)) : 2f);
+		elapsedTime = ((elapsedTime > duration) ? 2f : (elapsedTime / (duration / 2f)));
 		if (elapsedTime < 1f)
 		{
 			return distance / 2f * elapsedTime * elapsedTime + start;
@@ -281,20 +287,20 @@ public class Interpolate
 
 	private static float EaseInCubic(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		return distance * elapsedTime * elapsedTime * elapsedTime + start;
 	}
 
 	private static float EaseOutCubic(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		elapsedTime -= 1f;
 		return distance * (elapsedTime * elapsedTime * elapsedTime + 1f) + start;
 	}
 
 	private static float EaseInOutCubic(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / (duration / 2f)) : 2f);
+		elapsedTime = ((elapsedTime > duration) ? 2f : (elapsedTime / (duration / 2f)));
 		if (elapsedTime < 1f)
 		{
 			return distance / 2f * elapsedTime * elapsedTime * elapsedTime + start;
@@ -305,20 +311,20 @@ public class Interpolate
 
 	private static float EaseInQuart(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		return distance * elapsedTime * elapsedTime * elapsedTime * elapsedTime + start;
 	}
 
 	private static float EaseOutQuart(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		elapsedTime -= 1f;
 		return -distance * (elapsedTime * elapsedTime * elapsedTime * elapsedTime - 1f) + start;
 	}
 
 	private static float EaseInOutQuart(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / (duration / 2f)) : 2f);
+		elapsedTime = ((elapsedTime > duration) ? 2f : (elapsedTime / (duration / 2f)));
 		if (elapsedTime < 1f)
 		{
 			return distance / 2f * elapsedTime * elapsedTime * elapsedTime * elapsedTime + start;
@@ -329,20 +335,20 @@ public class Interpolate
 
 	private static float EaseInQuint(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		return distance * elapsedTime * elapsedTime * elapsedTime * elapsedTime * elapsedTime + start;
 	}
 
 	private static float EaseOutQuint(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		elapsedTime -= 1f;
 		return distance * (elapsedTime * elapsedTime * elapsedTime * elapsedTime * elapsedTime + 1f) + start;
 	}
 
 	private static float EaseInOutQuint(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / (duration / 2f)) : 2f);
+		elapsedTime = ((elapsedTime > duration) ? 2f : (elapsedTime / (duration / 2f)));
 		if (elapsedTime < 1f)
 		{
 			return distance / 2f * elapsedTime * elapsedTime * elapsedTime * elapsedTime * elapsedTime + start;
@@ -398,7 +404,7 @@ public class Interpolate
 
 	private static float EaseInOutExpo(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / (duration / 2f)) : 2f);
+		elapsedTime = ((elapsedTime > duration) ? 2f : (elapsedTime / (duration / 2f)));
 		if (elapsedTime < 1f)
 		{
 			return distance / 2f * Mathf.Pow(2f, 10f * (elapsedTime - 1f)) + start;
@@ -409,20 +415,20 @@ public class Interpolate
 
 	private static float EaseInCirc(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		return -distance * (Mathf.Sqrt(1f - elapsedTime * elapsedTime) - 1f) + start;
 	}
 
 	private static float EaseOutCirc(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / duration) : 1f);
+		elapsedTime = ((elapsedTime > duration) ? 1f : (elapsedTime / duration));
 		elapsedTime -= 1f;
 		return distance * Mathf.Sqrt(1f - elapsedTime * elapsedTime) + start;
 	}
 
 	private static float EaseInOutCirc(float start, float distance, float elapsedTime, float duration)
 	{
-		elapsedTime = ((elapsedTime <= duration) ? (elapsedTime / (duration / 2f)) : 2f);
+		elapsedTime = ((elapsedTime > duration) ? 2f : (elapsedTime / (duration / 2f)));
 		if (elapsedTime < 1f)
 		{
 			return -distance / 2f * (Mathf.Sqrt(1f - elapsedTime * elapsedTime) - 1f) + start;

@@ -7,14 +7,6 @@ namespace Rewired.Integration.UnityUI
 {
 	public class PlayerPointerEventData : PointerEventData
 	{
-		public PlayerPointerEventData(EventSystem eventSystem)
-			: base(eventSystem)
-		{
-			this.playerId = -1;
-			this.inputSourceIndex = -1;
-			this.buttonIndex = -1;
-		}
-
 		public int playerId { get; set; }
 
 		public int inputSourceIndex { get; set; }
@@ -26,6 +18,14 @@ namespace Rewired.Integration.UnityUI
 		public PointerEventType sourceType { get; set; }
 
 		public int buttonIndex { get; set; }
+
+		public PlayerPointerEventData(EventSystem eventSystem)
+			: base(eventSystem)
+		{
+			this.playerId = -1;
+			this.inputSourceIndex = -1;
+			this.buttonIndex = -1;
+		}
 
 		public override string ToString()
 		{

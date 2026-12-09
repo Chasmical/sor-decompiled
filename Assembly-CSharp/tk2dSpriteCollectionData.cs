@@ -46,7 +46,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 
 	public string spriteCollectionName;
 
-	public string assetName = string.Empty;
+	public string assetName = "";
 
 	public bool loadable;
 
@@ -56,7 +56,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 
 	public int buildKey;
 
-	public string dataGuid = string.Empty;
+	public string dataGuid = "";
 
 	public bool managedSpriteCollection;
 
@@ -178,18 +178,16 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 		if (num == -1)
 		{
 			Debug.LogError("Init material ids failed.");
+			return;
 		}
-		else
+		foreach (tk2dSpriteDefinition tk2dSpriteDefinition in this.inst.spriteDefinitions)
 		{
-			foreach (tk2dSpriteDefinition tk2dSpriteDefinition in this.inst.spriteDefinitions)
+			if (!dictionary.TryGetValue(tk2dSpriteDefinition.material, out tk2dSpriteDefinition.materialId))
 			{
-				if (!dictionary.TryGetValue(tk2dSpriteDefinition.material, out tk2dSpriteDefinition.materialId))
-				{
-					tk2dSpriteDefinition.materialId = num;
-				}
+				tk2dSpriteDefinition.materialId = num;
 			}
-			this.inst.materialIdsValid = true;
 		}
+		this.inst.materialIdsValid = true;
 	}
 
 	public tk2dSpriteCollectionData inst
@@ -201,7 +199,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 				if (this.hasPlatformData)
 				{
 					string currentPlatform = tk2dSystem.CurrentPlatform;
-					string text = string.Empty;
+					string text = "";
 					for (int i = 0; i < this.spriteCollectionPlatforms.Length; i++)
 					{
 						if (this.spriteCollectionPlatforms[i] == currentPlatform)
@@ -253,7 +251,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 			else
 			{
 				bool flag = false;
-				if (this.pngTextures.Length > 0)
+				if (this.pngTextures.Length != 0)
 				{
 					flag = true;
 					this.textureInsts = new Texture2D[this.pngTextures.Length];
@@ -271,7 +269,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 					this.materialInsts[k] = global::UnityEngine.Object.Instantiate<Material>(this.materials[k]);
 					if (flag)
 					{
-						int num = ((this.materialPngTextureId.Length != 0) ? this.materialPngTextureId[k] : 0);
+						int num = ((this.materialPngTextureId.Length == 0) ? 0 : this.materialPngTextureId[k]);
 						this.materialInsts[k].mainTexture = this.textureInsts[num];
 					}
 				}
@@ -324,9 +322,10 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 
 	private void DestroyTextureInsts()
 	{
-		foreach (Texture2D texture2D in this.textureInsts)
+		Texture2D[] array = this.textureInsts;
+		for (int i = 0; i < array.Length; i++)
 		{
-			global::UnityEngine.Object.DestroyImmediate(texture2D);
+			global::UnityEngine.Object.DestroyImmediate(array[i]);
 		}
 		this.textureInsts = new Texture2D[0];
 	}
@@ -334,9 +333,10 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 	public void UnloadTextures()
 	{
 		tk2dSpriteCollectionData inst = this.inst;
-		foreach (Texture2D texture2D in inst.textures)
+		Texture[] array = inst.textures;
+		for (int i = 0; i < array.Length; i++)
 		{
-			Resources.UnloadAsset(texture2D);
+			Resources.UnloadAsset((Texture2D)array[i]);
 		}
 		inst.DestroyMaterialInsts();
 		inst.DestroyTextureInsts();
@@ -346,9 +346,10 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 	{
 		if (this.needMaterialInstance)
 		{
-			foreach (Material material in this.materialInsts)
+			Material[] array = this.materialInsts;
+			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(material);
+				global::UnityEngine.Object.DestroyImmediate(array[i]);
 			}
 		}
 		this.materialInsts = null;
@@ -358,21 +359,24 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 	{
 		if (this.Transient)
 		{
-			foreach (Material material in this.materials)
+			Material[] array = this.materials;
+			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(material);
+				global::UnityEngine.Object.DestroyImmediate(array[i]);
 			}
 		}
 		else if (this.needMaterialInstance)
 		{
-			foreach (Material material2 in this.materialInsts)
+			Material[] array = this.materialInsts;
+			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(material2);
+				global::UnityEngine.Object.DestroyImmediate(array[i]);
 			}
 			this.materialInsts = new Material[0];
-			foreach (Texture2D texture2D in this.textureInsts)
+			Texture2D[] array2 = this.textureInsts;
+			for (int i = 0; i < array2.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(texture2D);
+				global::UnityEngine.Object.DestroyImmediate(array2[i]);
 			}
 			this.textureInsts = new Texture2D[0];
 		}

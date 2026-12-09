@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIScrollableArea")]
@@ -55,7 +54,7 @@ public class tk2dUIScrollableArea : MonoBehaviour
 
 	private float snapBackVelocity;
 
-	public string SendMessageOnScrollMethodName = string.Empty;
+	public string SendMessageOnScrollMethodName = "";
 
 	private float percent;
 
@@ -160,7 +159,6 @@ public class tk2dUIScrollableArea : MonoBehaviour
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIScrollableArea> OnScroll;
 
 	public float Value
@@ -217,14 +215,18 @@ public class tk2dUIScrollableArea : MonoBehaviour
 		Vector3[] array = new Vector3[] { vector2, vector };
 		Transform transform = this.contentContainer.transform;
 		tk2dUIScrollableArea.GetRendererBoundsInChildren(transform.worldToLocalMatrix, array, transform);
-		if (array[0] != vector2 && array[1] != vector)
+		if (!(array[0] != vector2) || !(array[1] != vector))
 		{
-			array[0] = Vector3.Min(array[0], Vector3.zero);
-			array[1] = Vector3.Max(array[1], Vector3.zero);
-			return (this.scrollAxes != tk2dUIScrollableArea.Axes.YAxis) ? (array[1].x - array[0].x) : (array[1].y - array[0].y);
+			Debug.LogError("Unable to measure content length");
+			return this.VisibleAreaLength * 0.9f;
 		}
-		global::UnityEngine.Debug.LogError("Unable to measure content length");
-		return this.VisibleAreaLength * 0.9f;
+		array[0] = Vector3.Min(array[0], Vector3.zero);
+		array[1] = Vector3.Max(array[1], Vector3.zero);
+		if (this.scrollAxes != tk2dUIScrollableArea.Axes.YAxis)
+		{
+			return array[1].x - array[0].x;
+		}
+		return array[1].y - array[0].y;
 	}
 
 	private void OnEnable()
@@ -298,28 +300,25 @@ public class tk2dUIScrollableArea : MonoBehaviour
 
 	private void BackgroundHoverOverScrollWheelChange(float mouseWheelChange)
 	{
-		if (mouseWheelChange > 0f)
+		if (mouseWheelChange <= 0f)
 		{
-			if (this.scrollBar)
+			if (mouseWheelChange < 0f)
 			{
-				this.scrollBar.ScrollUpFixed();
-			}
-			else
-			{
-				this.Value -= 0.1f;
-			}
-		}
-		else if (mouseWheelChange < 0f)
-		{
-			if (this.scrollBar)
-			{
-				this.scrollBar.ScrollDownFixed();
-			}
-			else
-			{
+				if (this.scrollBar)
+				{
+					this.scrollBar.ScrollDownFixed();
+					return;
+				}
 				this.Value += 0.1f;
 			}
+			return;
 		}
+		if (this.scrollBar)
+		{
+			this.scrollBar.ScrollUpFixed();
+			return;
+		}
+		this.Value -= 0.1f;
 	}
 
 	private void ScrollBarMove(tk2dUIScrollbar scrollBar)
@@ -451,7 +450,7 @@ public class tk2dUIScrollableArea : MonoBehaviour
 				float num5 = this.visibleAreaLength * 0.001f;
 				if (num2 < num3 || num2 > num4)
 				{
-					float num6 = ((num2 >= num3) ? num4 : num3);
+					float num6 = ((num2 < num3) ? num3 : num4);
 					num2 = Mathf.SmoothDamp(num2, num6, ref this.snapBackVelocity, 0.05f, float.PositiveInfinity, tk2dUITime.deltaTime);
 					if (Mathf.Abs(this.snapBackVelocity) < num5)
 					{
@@ -661,7 +660,7 @@ public class tk2dUIScrollableArea : MonoBehaviour
 
 	private void LayoutReshaped(Vector3 dMin, Vector3 dMax)
 	{
-		this.VisibleAreaLength += ((this.scrollAxes != tk2dUIScrollableArea.Axes.XAxis) ? (dMax.y - dMin.y) : (dMax.x - dMin.x));
+		this.VisibleAreaLength += ((this.scrollAxes == tk2dUIScrollableArea.Axes.XAxis) ? (dMax.x - dMin.x) : (dMax.y - dMin.y));
 	}
 
 	private void ContentLayoutChangeCallback()
@@ -669,7 +668,7 @@ public class tk2dUIScrollableArea : MonoBehaviour
 		if (this.contentLayoutContainer != null)
 		{
 			Vector2 innerSize = this.contentLayoutContainer.GetInnerSize();
-			this.ContentLength = ((this.scrollAxes != tk2dUIScrollableArea.Axes.XAxis) ? innerSize.y : innerSize.x);
+			this.ContentLength = ((this.scrollAxes == tk2dUIScrollableArea.Axes.XAxis) ? innerSize.x : innerSize.y);
 		}
 	}
 

@@ -64,33 +64,33 @@ public static class tk2dTextGeomGen
 						{
 							int num7 = 0;
 							char c = str[num5 + 1];
-							if (c != 'C')
+							if (c <= 'G')
 							{
-								if (c != 'G')
+								if (c != 'C')
 								{
-									if (c != 'c')
+									if (c == 'G')
 									{
-										if (c == 'g')
-										{
-											num7 = 9;
-										}
-									}
-									else
-									{
-										num7 = 5;
+										num7 = 17;
 									}
 								}
 								else
 								{
-									num7 = 17;
+									num7 = 9;
+								}
+							}
+							else if (c != 'c')
+							{
+								if (c == 'g')
+								{
+									num7 = 9;
 								}
 							}
 							else
 							{
-								num7 = 9;
+								num7 = 5;
 							}
 							num5 += num7;
-							goto IL_0233;
+							goto IL_01E1;
 						}
 						flag = true;
 					}
@@ -130,7 +130,7 @@ public static class tk2dTextGeomGen
 					num4++;
 				}
 			}
-			IL_0233:
+			IL_01E1:
 			num5++;
 		}
 		num = Mathf.Max(num2, num);
@@ -144,19 +144,11 @@ public static class tk2dTextGeomGen
 		tk2dFontData fontInst = geomData.fontInst;
 		int num = (int)(textMeshData.anchor / TextAnchor.MiddleLeft);
 		float num2 = (fontInst.lineHeight + textMeshData.lineSpacing) * textMeshData.scale.y;
-		if (num == 0)
+		switch (num)
 		{
+		case 0:
 			return -num2;
-		}
-		if (num != 1)
-		{
-			if (num != 2)
-			{
-				return -num2;
-			}
-			return -textHeight - num2;
-		}
-		else
+		case 1:
 		{
 			float num3 = -textHeight / 2f - num2;
 			if (fontInst.version >= 2)
@@ -166,34 +158,35 @@ public static class tk2dTextGeomGen
 			}
 			return num3;
 		}
+		case 2:
+			return -textHeight - num2;
+		default:
+			return -num2;
+		}
 	}
 
 	public static float GetXAnchorForWidth(float lineWidth, tk2dTextGeomGen.GeomData geomData)
 	{
 		tk2dTextMeshData textMeshData = geomData.textMeshData;
 		tk2dFontData fontInst = geomData.fontInst;
-		int num = (int)(textMeshData.anchor % TextAnchor.MiddleLeft);
-		if (num == 0)
+		switch (textMeshData.anchor % TextAnchor.MiddleLeft)
 		{
+		case TextAnchor.UpperLeft:
 			return 0f;
-		}
-		if (num != 1)
+		case TextAnchor.UpperCenter:
 		{
-			if (num != 2)
-			{
-				return 0f;
-			}
-			return -lineWidth;
-		}
-		else
-		{
-			float num2 = -lineWidth / 2f;
+			float num = -lineWidth / 2f;
 			if (fontInst.version >= 2)
 			{
-				float num3 = fontInst.texelSize.x * textMeshData.scale.x;
-				return Mathf.Floor(num2 / num3) * num3;
+				float num2 = fontInst.texelSize.x * textMeshData.scale.x;
+				return Mathf.Floor(num / num2) * num2;
 			}
-			return num2;
+			return num;
+		}
+		case TextAnchor.UpperRight:
+			return -lineWidth;
+		default:
+			return 0f;
 		}
 	}
 
@@ -300,7 +293,7 @@ public static class tk2dTextGeomGen
 
 	private static int SetColorsFromStyleCommand(string args, bool twoColors, bool fullHex)
 	{
-		int num = ((!twoColors) ? 1 : 2) * ((!fullHex) ? 4 : 8);
+		int num = (twoColors ? 2 : 1) * (fullHex ? 8 : 4);
 		bool flag = false;
 		if (args.Length >= num)
 		{
@@ -310,8 +303,7 @@ public static class tk2dTextGeomGen
 			}
 			if (twoColors)
 			{
-				string text = args.Substring((!fullHex) ? 4 : 8);
-				if (tk2dTextGeomGen.GetStyleHexColor(text, fullHex, ref tk2dTextGeomGen.meshBottomColor) != 0)
+				if (tk2dTextGeomGen.GetStyleHexColor(args.Substring(fullHex ? 8 : 4), fullHex, ref tk2dTextGeomGen.meshBottomColor) != 0)
 				{
 					flag = true;
 				}
@@ -334,7 +326,7 @@ public static class tk2dTextGeomGen
 
 	private static void SetGradientTexUFromStyleCommand(int arg)
 	{
-		tk2dTextGeomGen.meshGradientTexU = (float)(arg - 48) / (float)((tk2dTextGeomGen.curGradientCount <= 0) ? 1 : tk2dTextGeomGen.curGradientCount);
+		tk2dTextGeomGen.meshGradientTexU = (float)(arg - 48) / (float)((tk2dTextGeomGen.curGradientCount > 0) ? tk2dTextGeomGen.curGradientCount : 1);
 	}
 
 	private static int HandleStyleCommand(string cmd)
@@ -346,30 +338,30 @@ public static class tk2dTextGeomGen
 		int num = (int)cmd[0];
 		string text = cmd.Substring(1);
 		int num2 = 0;
-		if (num != 67)
+		if (num <= 71)
 		{
-			if (num != 71)
+			if (num != 67)
 			{
-				if (num != 99)
+				if (num == 71)
 				{
-					if (num == 103)
-					{
-						num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, true, false);
-					}
-				}
-				else
-				{
-					num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, false, false);
+					num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, true, true);
 				}
 			}
 			else
 			{
-				num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, true, true);
+				num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, false, true);
+			}
+		}
+		else if (num != 99)
+		{
+			if (num == 103)
+			{
+				num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, true, false);
 			}
 		}
 		else
 		{
-			num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, false, true);
+			num2 = 1 + tk2dTextGeomGen.SetColorsFromStyleCommand(text, false, false);
 		}
 		if (num >= 48 && num <= 57)
 		{
@@ -393,7 +385,7 @@ public static class tk2dTextGeomGen
 		string formattedText = geomData.formattedText;
 		tk2dTextGeomGen.meshTopColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		tk2dTextGeomGen.meshBottomColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
-		tk2dTextGeomGen.meshGradientTexU = (float)textMeshData.textureGradient / (float)((fontInst.gradientCount <= 0) ? 1 : fontInst.gradientCount);
+		tk2dTextGeomGen.meshGradientTexU = (float)textMeshData.textureGradient / (float)((fontInst.gradientCount > 0) ? fontInst.gradientCount : 1);
 		tk2dTextGeomGen.curGradientCount = fontInst.gradientCount;
 		float yanchorForHeight = tk2dTextGeomGen.GetYAnchorForHeight(tk2dTextGeomGen.GetMeshDimensionsForString(geomData.formattedText, geomData).y, geomData);
 		float num = 0f;
@@ -446,7 +438,7 @@ public static class tk2dTextGeomGen
 					if (num5 + 1 >= formattedText.Length || formattedText[num5 + 1] != '^')
 					{
 						num5 += tk2dTextGeomGen.HandleStyleCommand(formattedText.Substring(num5 + 1));
-						goto IL_0755;
+						goto IL_0673;
 					}
 					num5++;
 				}
@@ -504,7 +496,7 @@ public static class tk2dTextGeomGen
 				}
 				num3++;
 			}
-			IL_0755:
+			IL_0673:
 			num5++;
 		}
 		if (num4 != num3)
@@ -555,6 +547,6 @@ public static class tk2dTextGeomGen
 
 		internal tk2dFontData fontInst;
 
-		internal string formattedText = string.Empty;
+		internal string formattedText = "";
 	}
 }

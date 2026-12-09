@@ -94,7 +94,7 @@ public class Tube : ObjectReal
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastFlamethrowerFire = 0f;
 		this.timeSinceLastPathChange = 0f;
-		this.movementDirection = string.Empty;
+		this.movementDirection = "";
 		this.movingDanger = null;
 		this.movingDangerPos = Vector3.zero;
 		this.originalPosition = Vector3.zero;
@@ -115,11 +115,9 @@ public class Tube : ObjectReal
 		if (this.streamingModified || this.state != 0)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -167,35 +165,32 @@ public class Tube : ObjectReal
 		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							num = 90f;
-						}
-					}
-					else
-					{
-						num = 270f;
+						num = 90f;
 					}
 				}
 				else
 				{
-					num = 180f;
-					this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y - 0.16f, this.objectSprite.tr.position.z);
+					num = 270f;
 				}
 			}
 			else
 			{
-				num = 0f;
-				this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y, this.objectSprite.tr.position.z - 0.16f);
+				num = 180f;
+				this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y - 0.16f, this.objectSprite.tr.position.z);
 			}
+		}
+		else
+		{
+			num = 0f;
+			this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y, this.objectSprite.tr.position.z - 0.16f);
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -214,14 +209,17 @@ public class Tube : ObjectReal
 			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 1f;
+				return;
 			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.28f)).conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.28f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 2f;
+				return;
 			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.92f)).conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.92f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 3f;
+				return;
 			}
 		}
 		else if (base.direction == "S")
@@ -229,47 +227,54 @@ public class Tube : ObjectReal
 			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 1f;
+				return;
 			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.28f)).conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.28f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 2f;
+				return;
 			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.92f)).conveyorBelt)
+			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.92f)).conveyorBelt)
 			{
 				this.conveyorBeltDist = 3f;
+				return;
 			}
 		}
-		else if (base.direction == "E")
+		else
 		{
-			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).conveyorBelt)
+			if (base.direction == "E")
 			{
-				this.conveyorBeltDist = 1f;
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).conveyorBelt)
+				{
+					this.conveyorBeltDist = 1f;
+				}
+				else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.28f)).conveyorBelt)
+				{
+					this.conveyorBeltDist = 2f;
+				}
+				else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.92f)).conveyorBelt)
+				{
+					this.conveyorBeltDist = 3f;
+				}
+				this.conveyorBeltDist += 0.5f;
+				return;
 			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.28f)).conveyorBelt)
+			if (base.direction == "W")
 			{
-				this.conveyorBeltDist = 2f;
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).conveyorBelt)
+				{
+					this.conveyorBeltDist = 1f;
+				}
+				else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.28f)).conveyorBelt)
+				{
+					this.conveyorBeltDist = 2f;
+				}
+				else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.92f)).conveyorBelt)
+				{
+					this.conveyorBeltDist = 3f;
+				}
+				this.conveyorBeltDist += 0.5f;
 			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 1.92f)).conveyorBelt)
-			{
-				this.conveyorBeltDist = 3f;
-			}
-			this.conveyorBeltDist += 0.5f;
-		}
-		else if (base.direction == "W")
-		{
-			if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).conveyorBelt)
-			{
-				this.conveyorBeltDist = 1f;
-			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.28f)).conveyorBelt)
-			{
-				this.conveyorBeltDist = 2f;
-			}
-			else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 1.92f)).conveyorBelt)
-			{
-				this.conveyorBeltDist = 3f;
-			}
-			this.conveyorBeltDist += 0.5f;
 		}
 	}
 
@@ -310,181 +315,187 @@ public class Tube : ObjectReal
 		{
 			flag = false;
 			num = 0;
-			if (base.direction == "N" || base.direction == "S")
+			if (!(base.direction == "N"))
 			{
-				while (!flag && num < 100)
+				if (!(base.direction == "S"))
 				{
-					num++;
-					Vector2 zero2 = Vector2.zero;
-					zero2 = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y);
-					this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
-					if (this.myBlockerMoving1 == null)
+					while (!flag && num < 100)
 					{
-						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "ObjectRealSprite");
-					}
-					float num2 = -0.64f;
-					if (this.myBlockerMoving1 == null)
-					{
-						if (base.direction == "N")
+						num++;
+						Vector2 zero2 = Vector2.zero;
+						zero2 = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num * 0.64f);
+						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
+						if (this.myBlockerMoving1 == null)
 						{
-							zero2 = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y - 0.64f);
+							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "ObjectRealSprite");
 						}
-						else if (base.direction == "S")
+						float num2 = -0.64f;
+						if (this.myBlockerMoving1 == null)
 						{
-							zero2 = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y + 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero2, "Wall"))
-						{
-							if (base.direction == "N")
+							if (base.direction == "E")
 							{
-								zero2 = new Vector2(this.originalPosition.x + (float)(num - 1) * 0.64f, this.originalPosition.y - 0.64f);
+								zero2 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)num * 0.64f);
 							}
-							else if (base.direction == "S")
+							else if (base.direction == "W")
 							{
-								zero2 = new Vector2(this.originalPosition.x + (float)(num - 1) * 0.64f, this.originalPosition.y + 0.64f);
+								zero2 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)num * 0.64f);
 							}
-							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
-							num2 = 0f;
-						}
-					}
-					if (this.myBlockerMoving1 != null)
-					{
-						flag = true;
-						this.eastLimit = this.myBlockerMoving1.transform.position.x + num2;
-					}
-				}
-				flag = false;
-				num = 0;
-				while (!flag && num < 100)
-				{
-					num++;
-					Vector2 zero3 = Vector2.zero;
-					zero3 = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y);
-					this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
-					if (this.myBlockerMoving2 == null)
-					{
-						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "ObjectRealSprite");
-					}
-					float num3 = 0.64f;
-					if (this.myBlockerMoving2 == null)
-					{
-						if (base.direction == "N")
-						{
-							zero3 = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y - 0.64f);
-						}
-						else if (base.direction == "S")
-						{
-							zero3 = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y + 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero3, "Wall"))
-						{
-							if (base.direction == "N")
+							if (!this.gc.tileInfo.IsOverlapping(zero2, "Wall"))
 							{
-								zero3 = new Vector2(this.originalPosition.x - (float)(num - 1) * 0.64f, this.originalPosition.y - 0.64f);
+								if (base.direction == "E")
+								{
+									zero2 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)(num - 1) * 0.64f);
+								}
+								else if (base.direction == "W")
+								{
+									zero2 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)(num - 1) * 0.64f);
+								}
+								this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
+								num2 = 0f;
 							}
-							else if (base.direction == "S")
-							{
-								zero3 = new Vector2(this.originalPosition.x - (float)(num - 1) * 0.64f, this.originalPosition.y + 0.64f);
-							}
-							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
-							num3 = 0f;
+						}
+						if (this.myBlockerMoving1 != null)
+						{
+							flag = true;
+							this.northLimit = this.myBlockerMoving1.transform.position.y + num2;
 						}
 					}
-					if (this.myBlockerMoving2 != null)
+					flag = false;
+					num = 0;
+					while (!flag && num < 100)
 					{
-						flag = true;
-						this.westLimit = this.myBlockerMoving2.transform.position.x + num3;
+						num++;
+						Vector2 zero3 = Vector2.zero;
+						zero3 = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num * 0.64f);
+						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
+						if (this.myBlockerMoving2 == null)
+						{
+							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "ObjectRealSprite");
+						}
+						float num3 = 0.64f;
+						if (this.myBlockerMoving2 == null)
+						{
+							if (base.direction == "E")
+							{
+								zero3 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)num * 0.64f);
+							}
+							else if (base.direction == "W")
+							{
+								zero3 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)num * 0.64f);
+							}
+							if (!this.gc.tileInfo.IsOverlapping(zero3, "Wall"))
+							{
+								if (base.direction == "E")
+								{
+									zero3 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)(num - 1) * 0.64f);
+								}
+								else if (base.direction == "W")
+								{
+									zero3 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)(num - 1) * 0.64f);
+								}
+								this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
+								num3 = 0f;
+							}
+						}
+						if (this.myBlockerMoving2 != null)
+						{
+							flag = true;
+							this.southLimit = this.myBlockerMoving2.transform.position.y + num3;
+						}
 					}
+					goto IL_09C9;
 				}
 			}
-			else
+			while (!flag && num < 100)
 			{
-				while (!flag && num < 100)
+				num++;
+				Vector2 zero4 = Vector2.zero;
+				zero4 = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y);
+				this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
+				if (this.myBlockerMoving1 == null)
 				{
-					num++;
-					Vector2 zero4 = Vector2.zero;
-					zero4 = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num * 0.64f);
-					this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
-					if (this.myBlockerMoving1 == null)
+					this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "ObjectRealSprite");
+				}
+				float num4 = -0.64f;
+				if (this.myBlockerMoving1 == null)
+				{
+					if (base.direction == "N")
 					{
-						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "ObjectRealSprite");
+						zero4 = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y - 0.64f);
 					}
-					float num4 = -0.64f;
-					if (this.myBlockerMoving1 == null)
+					else if (base.direction == "S")
 					{
-						if (base.direction == "E")
-						{
-							zero4 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)num * 0.64f);
-						}
-						else if (base.direction == "W")
-						{
-							zero4 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)num * 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero4, "Wall"))
-						{
-							if (base.direction == "E")
-							{
-								zero4 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)(num - 1) * 0.64f);
-							}
-							else if (base.direction == "W")
-							{
-								zero4 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)(num - 1) * 0.64f);
-							}
-							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
-							num4 = 0f;
-						}
+						zero4 = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y + 0.64f);
 					}
-					if (this.myBlockerMoving1 != null)
+					if (!this.gc.tileInfo.IsOverlapping(zero4, "Wall"))
 					{
-						flag = true;
-						this.northLimit = this.myBlockerMoving1.transform.position.y + num4;
+						if (base.direction == "N")
+						{
+							zero4 = new Vector2(this.originalPosition.x + (float)(num - 1) * 0.64f, this.originalPosition.y - 0.64f);
+						}
+						else if (base.direction == "S")
+						{
+							zero4 = new Vector2(this.originalPosition.x + (float)(num - 1) * 0.64f, this.originalPosition.y + 0.64f);
+						}
+						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
+						num4 = 0f;
 					}
 				}
-				flag = false;
-				num = 0;
-				while (!flag && num < 100)
+				if (this.myBlockerMoving1 != null)
 				{
-					num++;
-					Vector2 zero5 = Vector2.zero;
-					zero5 = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num * 0.64f);
-					this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
-					if (this.myBlockerMoving2 == null)
+					flag = true;
+					this.eastLimit = this.myBlockerMoving1.transform.position.x + num4;
+				}
+			}
+			flag = false;
+			num = 0;
+			while (!flag)
+			{
+				if (num >= 100)
+				{
+					break;
+				}
+				num++;
+				Vector2 zero5 = Vector2.zero;
+				zero5 = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y);
+				this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
+				if (this.myBlockerMoving2 == null)
+				{
+					this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "ObjectRealSprite");
+				}
+				float num5 = 0.64f;
+				if (this.myBlockerMoving2 == null)
+				{
+					if (base.direction == "N")
 					{
-						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "ObjectRealSprite");
+						zero5 = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y - 0.64f);
 					}
-					float num5 = 0.64f;
-					if (this.myBlockerMoving2 == null)
+					else if (base.direction == "S")
 					{
-						if (base.direction == "E")
-						{
-							zero5 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)num * 0.64f);
-						}
-						else if (base.direction == "W")
-						{
-							zero5 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)num * 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero5, "Wall"))
-						{
-							if (base.direction == "E")
-							{
-								zero5 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)(num - 1) * 0.64f);
-							}
-							else if (base.direction == "W")
-							{
-								zero5 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)(num - 1) * 0.64f);
-							}
-							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
-							num5 = 0f;
-						}
+						zero5 = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y + 0.64f);
 					}
-					if (this.myBlockerMoving2 != null)
+					if (!this.gc.tileInfo.IsOverlapping(zero5, "Wall"))
 					{
-						flag = true;
-						this.southLimit = this.myBlockerMoving2.transform.position.y + num5;
+						if (base.direction == "N")
+						{
+							zero5 = new Vector2(this.originalPosition.x - (float)(num - 1) * 0.64f, this.originalPosition.y - 0.64f);
+						}
+						else if (base.direction == "S")
+						{
+							zero5 = new Vector2(this.originalPosition.x - (float)(num - 1) * 0.64f, this.originalPosition.y + 0.64f);
+						}
+						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
+						num5 = 0f;
 					}
+				}
+				if (this.myBlockerMoving2 != null)
+				{
+					flag = true;
+					this.westLimit = this.myBlockerMoving2.transform.position.x + num5;
 				}
 			}
 		}
+		IL_09C9:
 		if (this.myBlocker == null)
 		{
 			if (!this.gc.streamingWorld)
@@ -509,6 +520,7 @@ public class Tube : ObjectReal
 				}
 				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
 				this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+				return;
 			}
 		}
 		else
@@ -610,33 +622,30 @@ public class Tube : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							this.movementDirection = "S";
-						}
-					}
-					else
-					{
-						this.movementDirection = "N";
+						this.movementDirection = "S";
 					}
 				}
 				else
 				{
-					this.movementDirection = "W";
+					this.movementDirection = "N";
 				}
 			}
 			else
 			{
-				this.movementDirection = "E";
+				this.movementDirection = "W";
 			}
+		}
+		else
+		{
+			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 	}
@@ -679,10 +688,7 @@ public class Tube : ObjectReal
 		}
 		else if (collidingObject.CompareTag("Agent"))
 		{
-			Agent agent = (Agent)collidingObject;
-			if (!agent.objectAgent)
-			{
-			}
+			bool objectAgent = ((Agent)collidingObject).objectAgent;
 		}
 		if (flag)
 		{
@@ -712,17 +718,16 @@ public class Tube : ObjectReal
 		{
 			this.objectCollider.size = new Vector2(0.32f, 0.28f);
 			this.objectCollider.offset = new Vector2(0f, 0f);
+			return;
 		}
-		else if (this.movementDirection == "S")
+		if (this.movementDirection == "S")
 		{
 			this.objectCollider.size = new Vector2(0.32f, 0.64f);
 			this.objectCollider.offset = new Vector2(0f, 0f);
+			return;
 		}
-		else
-		{
-			this.objectCollider.size = new Vector2(0.64f, 0.24f);
-			this.objectCollider.offset = new Vector2(0f, 0f);
-		}
+		this.objectCollider.size = new Vector2(0.64f, 0.24f);
+		this.objectCollider.offset = new Vector2(0f, 0f);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -811,11 +816,9 @@ public class Tube : ObjectReal
 		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
+			return;
 		}
-		else
-		{
-			this.MakeFunctional();
-		}
+		this.MakeFunctional();
 	}
 
 	public override void MakeFunctional()
@@ -878,33 +881,30 @@ public class Tube : ObjectReal
 		invItem.SetupDetails(false);
 		Vector3 zero = Vector3.zero;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							zero = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, 0f);
-						}
-					}
-					else
-					{
-						zero = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, 0f);
+						zero = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, 0f);
 					}
 				}
 				else
 				{
-					zero = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, 0f);
+					zero = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, 0f);
 				}
 			}
 			else
 			{
-				zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, 0f);
+				zero = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, 0f);
 			}
+		}
+		else
+		{
+			zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, 0f);
 		}
 		Item item = this.gc.spawnerMain.SpawnItem(zero, invItem);
 		item.movement.KnockBackBullet(this.go, 60f * this.conveyorBeltDist, false, this);
@@ -924,63 +924,44 @@ public class Tube : ObjectReal
 			{
 				Vector2 vector = new Vector2(0f, 0f);
 				string text = this.movementDirection;
-				if (text != null)
+				if (!(text == "N"))
 				{
-					if (!(text == "N"))
+					if (!(text == "S"))
 					{
-						if (!(text == "S"))
+						if (!(text == "E"))
 						{
-							if (!(text == "E"))
+							if (text == "W")
 							{
-								if (text == "W")
+								if (base.direction == "N")
 								{
-									if (base.direction == "N")
+									vector -= Vector2.right;
+									if (this.tr.position.x < this.westLimit)
 									{
-										vector -= Vector2.right;
-										if (this.tr.position.x < this.westLimit)
-										{
-											this.MyCollision(null);
-										}
-									}
-									else
-									{
-										vector += Vector2.right;
-										if (this.tr.position.x < this.westLimit)
-										{
-											this.MyCollision(null);
-										}
+										this.MyCollision(null);
 									}
 								}
-							}
-							else if (base.direction == "N")
-							{
-								vector += Vector2.right;
-								if (this.tr.position.x > this.eastLimit)
+								else
 								{
-									this.MyCollision(null);
-								}
-							}
-							else
-							{
-								vector -= Vector2.right;
-								if (this.tr.position.x > this.eastLimit)
-								{
-									this.MyCollision(null);
+									vector += Vector2.right;
+									if (this.tr.position.x < this.westLimit)
+									{
+										this.MyCollision(null);
+									}
 								}
 							}
 						}
-						else if (base.direction == "W")
+						else if (base.direction == "N")
 						{
-							vector -= Vector2.right;
-							if (this.tr.position.y < this.southLimit)
+							vector += Vector2.right;
+							if (this.tr.position.x > this.eastLimit)
 							{
 								this.MyCollision(null);
 							}
 						}
 						else
 						{
-							vector += Vector2.right;
-							if (this.tr.position.y < this.southLimit)
+							vector -= Vector2.right;
+							if (this.tr.position.x > this.eastLimit)
 							{
 								this.MyCollision(null);
 							}
@@ -988,19 +969,35 @@ public class Tube : ObjectReal
 					}
 					else if (base.direction == "W")
 					{
-						vector += Vector2.right;
-						if (this.tr.position.y > this.northLimit)
+						vector -= Vector2.right;
+						if (this.tr.position.y < this.southLimit)
 						{
 							this.MyCollision(null);
 						}
 					}
 					else
 					{
-						vector -= Vector2.right;
-						if (this.tr.position.y > this.northLimit)
+						vector += Vector2.right;
+						if (this.tr.position.y < this.southLimit)
 						{
 							this.MyCollision(null);
 						}
+					}
+				}
+				else if (base.direction == "W")
+				{
+					vector += Vector2.right;
+					if (this.tr.position.y > this.northLimit)
+					{
+						this.MyCollision(null);
+					}
+				}
+				else
+				{
+					vector -= Vector2.right;
+					if (this.tr.position.y > this.northLimit)
+					{
+						this.MyCollision(null);
 					}
 				}
 				this.tr.Translate(vector * Time.deltaTime * 3f);

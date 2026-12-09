@@ -29,9 +29,9 @@ public class AmbientObject : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		if (this.ambientAudioForObject != string.Empty)
+		if (this.ambientAudioForObject != "")
 		{
-			this.ambientAudioForObject = string.Empty;
+			this.ambientAudioForObject = "";
 		}
 	}
 
@@ -54,16 +54,14 @@ public class AmbientObject : ObjectReal
 		if (!this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.WaitForAmbientAudio());
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(base.WaitToStartAmbientAudio());
-		}
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
 	}
 
 	private IEnumerator WaitForAmbientAudio()
 	{
-		while (this.ambientAudioForObject == string.Empty || this.ambientAudioForObject == null)
+		while (this.ambientAudioForObject == "" || this.ambientAudioForObject == null)
 		{
 			yield return null;
 		}

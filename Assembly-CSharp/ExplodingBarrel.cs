@@ -41,9 +41,7 @@ public class ExplodingBarrel : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.wasSwitch)
-		{
-		}
+		bool wasSwitch = this.wasSwitch;
 	}
 
 	public override void Interact(Agent agent)

@@ -54,10 +54,10 @@ public class tk2dSpriteAttachPoint : MonoBehaviour
 
 	private string GetInstanceName(Transform t)
 	{
-		string empty = string.Empty;
-		if (this.cachedInstanceNames.TryGetValue(t, out empty))
+		string text = "";
+		if (this.cachedInstanceNames.TryGetValue(t, out text))
 		{
-			return empty;
+			return text;
 		}
 		this.cachedInstanceNames[t] = t.name;
 		return t.name;
@@ -88,8 +88,7 @@ public class tk2dSpriteAttachPoint : MonoBehaviour
 			}
 			if (!flag)
 			{
-				GameObject gameObject = new GameObject(attachPoint.name);
-				Transform transform2 = gameObject.transform;
+				Transform transform2 = new GameObject(attachPoint.name).transform;
 				transform2.parent = base.transform;
 				this.UpdateAttachPointTransform(attachPoint, transform2);
 				tk2dSpriteAttachPoint.attachPointUpdated[this.attachPoints.Count] = true;
@@ -102,14 +101,14 @@ public class tk2dSpriteAttachPoint : MonoBehaviour
 			{
 				if (this.attachPoints[k] != null)
 				{
-					GameObject gameObject2 = this.attachPoints[k].gameObject;
-					if (tk2dSpriteAttachPoint.attachPointUpdated[k] && !gameObject2.activeSelf)
+					GameObject gameObject = this.attachPoints[k].gameObject;
+					if (tk2dSpriteAttachPoint.attachPointUpdated[k] && !gameObject.activeSelf)
 					{
-						gameObject2.SetActive(true);
+						gameObject.SetActive(true);
 					}
-					else if (!tk2dSpriteAttachPoint.attachPointUpdated[k] && gameObject2.activeSelf)
+					else if (!tk2dSpriteAttachPoint.attachPointUpdated[k] && gameObject.activeSelf)
 					{
-						gameObject2.SetActive(false);
+						gameObject.SetActive(false);
 					}
 				}
 				tk2dSpriteAttachPoint.attachPointUpdated[k] = false;

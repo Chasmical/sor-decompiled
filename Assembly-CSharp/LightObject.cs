@@ -40,7 +40,7 @@ public class LightObject : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
-		this.lightColor = string.Empty;
+		this.lightColor = "";
 		this.lightSize = 0;
 		this.lightSizeMedX = 0;
 		this.lightSizeMedY = 0;

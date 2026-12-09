@@ -115,11 +115,9 @@ public class LoadoutMachine : ObjectReal
 			if (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor())
 			{
 				base.ShowObjectButtons();
+				return;
 			}
-			else
-			{
-				this.OpenChestInventory();
-			}
+			this.OpenChestInventory();
 		}
 	}
 
@@ -181,49 +179,38 @@ public class LoadoutMachine : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("CloneRandomPerson");
+			return;
 		}
-		else
-		{
-			this.buttons.Add("BuyLoadoutItems");
-			base.ShowCollectAlienPartButton();
-		}
+		this.buttons.Add("BuyLoadoutItems");
+		base.ShowCollectAlienPartButton();
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "CloneSelf")
 		{
-			if (buttonText == "CloneSelf")
+			if (this.interactingAgent.CanHaveMoreFollowers(true) && base.moneySuccess(buttonPrice))
 			{
-				if (this.interactingAgent.CanHaveMoreFollowers(true))
-				{
-					if (base.moneySuccess(buttonPrice))
-					{
-						this.CloneSelf(this.interactingAgent);
-					}
-				}
-				base.StopInteraction();
-				return;
+				this.CloneSelf(this.interactingAgent);
 			}
-			if (buttonText == "BuyLoadoutItems")
-			{
-				this.OpenChestInventory();
-				return;
-			}
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "BuyLoadoutItems"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.OpenChestInventory();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "CloneSelf")
 		{
-			if (myAction == "CloneSelf")
-			{
-				this.CloneSelf(causerAgent);
-			}
+			this.CloneSelf(causerAgent);
 		}
 		this.noMoreObjectActions = false;
 	}

@@ -51,219 +51,1847 @@ public class ItemFunctions
 			}
 		}
 		string invItemName = item.invItemName;
-		switch (invItemName)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
+		if (num <= 2082964528U)
 		{
-		case "AmmoStealer":
-			item.invInterface.ShowOrHideTarget(item);
-			break;
-		case "BaconCheeseburger":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+			if (num <= 835154271U)
 			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.electronic)
-			{
-				agent.SayDialogue("OnlyChargeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyCannibalizeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num2 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num2);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+				if (num <= 225907190U)
 				{
-					this.GiveFollowersHealth(agent, num2);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "UseFood");
-				this.UseItemAnim(item, agent);
-				if (this.gc.levelType == "Tutorial")
-				{
-					this.gc.tutorial.QuickHealth();
-				}
-			}
-			break;
-		case "Banana":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.electronic)
-			{
-				agent.SayDialogue("OnlyChargeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyCannibalizeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num3 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num3);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-				{
-					this.GiveFollowersHealth(agent, num3);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				item.database.AddItemOrDrop("BananaPeel", 1);
-				this.gc.audioHandler.Play(agent, "UseFood");
-				this.UseItemAnim(item, agent);
-				if (this.gc.levelType == "Tutorial")
-				{
-					this.gc.tutorial.QuickHealth();
-				}
-			}
-			break;
-		case "Beer":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num4 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num4);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-				{
-					this.GiveFollowersHealth(agent, num4);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "UseDrink");
-				this.UseItemAnim(item, agent);
-				this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer]++;
-				if (agent.localPlayer && this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer] >= this.gc.unlocks.bartenderUnlockAmount)
-				{
-					this.gc.unlocks.DoUnlock("Bartender", "Agent");
-				}
-			}
-			break;
-		case "Blindenizer":
-			if (!this.gc.serverPlayer)
-			{
-				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-			}
-			else
-			{
-				for (int i = 0; i < this.gc.agentList.Count; i++)
-				{
-					Agent agent2 = this.gc.agentList[i];
-					if (agent2.isPlayer == 0)
+					if (num <= 119705372U)
 					{
-						agent2.statusEffects.AddStatusEffect("BadVision");
+						if (num <= 39253367U)
+						{
+							if (num != 23461952U)
+							{
+								if (num == 39253367U)
+								{
+									if (invItemName == "Blindenizer")
+									{
+										if (!this.gc.serverPlayer)
+										{
+											agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+										}
+										else
+										{
+											for (int i = 0; i < this.gc.agentList.Count; i++)
+											{
+												Agent agent2 = this.gc.agentList[i];
+												if (agent2.isPlayer == 0)
+												{
+													agent2.statusEffects.AddStatusEffect("BadVision");
+												}
+											}
+											this.gc.audioHandler.Play(agent, "UseBlindenizer");
+										}
+										if (agent.localPlayer)
+										{
+											item.database.SubtractFromItemCount(item, 1);
+											this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+											this.gc.playerAgent.objectMult.SpawnScreenEffect("Blindenizer");
+											this.UseItemAnim(item, agent);
+										}
+									}
+								}
+							}
+							else if (invItemName == "Fud")
+							{
+								if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+								{
+									agent.SayDialogue("OnlyOilGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+								{
+									agent.SayDialogue("OnlyBloodGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.electronic)
+								{
+									agent.SayDialogue("OnlyChargeGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+								{
+									agent.SayDialogue("OnlyCannibalizeGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.health == agent.healthMax)
+								{
+									agent.SayDialogue("HealthFullCantUseItem");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else
+								{
+									int num2 = this.DetermineHealthChange(item, agent);
+									agent.statusEffects.ChangeHealth((float)num2);
+									if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+									{
+										this.GiveFollowersHealth(agent, num2);
+									}
+									item.database.SubtractFromItemCount(item, 1);
+									this.gc.audioHandler.Play(agent, "UseFood");
+									this.UseItemAnim(item, agent);
+								}
+							}
+						}
+						else if (num != 93289241U)
+						{
+							if (num == 119705372U)
+							{
+								if (invItemName == "ExplosiveStimulator")
+								{
+									bool flag = false;
+									for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+									{
+										if (this.gc.playerAgentList[j].oma.explosiveStimulatorRunning)
+										{
+											flag = true;
+											break;
+										}
+									}
+									if (flag)
+									{
+										agent.SayDialogue("CantUseExplosiveStimulator");
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
+									else
+									{
+										List<PlayfieldObject> list = new List<PlayfieldObject>();
+										for (int k = 0; k < this.gc.objectRealList.Count; k++)
+										{
+											ObjectReal objectReal = this.gc.objectRealList[k];
+											if (objectReal.canExplosiveStimulate && Vector2.Distance(agent.tr.position, objectReal.tr.position) < 10f)
+											{
+												list.Add(objectReal);
+											}
+										}
+										for (int l = 0; l < this.gc.agentList.Count; l++)
+										{
+										}
+										for (int m = 0; m < list.Count; m++)
+										{
+											PlayfieldObject playfieldObject = list[m];
+											int num3 = global::UnityEngine.Random.Range(m, list.Count);
+											list[m] = list[num3];
+											list[num3] = playfieldObject;
+										}
+										if (list.Count > 0)
+										{
+											if (this.gc.serverPlayer)
+											{
+												agent.StartCoroutine(agent.agentInteractions.UseExplosiveStimulator(agent, list));
+											}
+											else
+											{
+												agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+											}
+											if (agent.localPlayer)
+											{
+												item.database.SubtractFromItemCount(item, 1);
+												this.UseItemAnim(item, agent);
+												this.gc.audioHandler.Play(agent, "UseExplosiveStimulator");
+											}
+										}
+										else if (agent.localPlayer)
+										{
+											agent.SayDialogue("CantUseExplosiveStimulator2");
+											this.gc.audioHandler.Play(agent, "CantDo");
+										}
+									}
+								}
+							}
+						}
+						else if (invItemName == "Necronomicon")
+						{
+							if (agent.CanHaveMoreFollowers(true))
+							{
+								ObjectReal objectReal2 = null;
+								float num4 = 9999f;
+								for (int n = 0; n < this.gc.objectRealList.Count; n++)
+								{
+									ObjectReal objectReal3 = this.gc.objectRealList[n];
+									if (this.gc.objectRealList[n].objectName == "Gravestone")
+									{
+										float num5 = Vector2.Distance(objectReal3.curPosition, agent.curPosition);
+										if (num5 < num4)
+										{
+											objectReal2 = objectReal3;
+											num4 = num5;
+										}
+									}
+								}
+								if (num4 < 6f)
+								{
+									item.database.SubtractFromItemCount(item, 1);
+									for (int num6 = 0; num6 < 4; num6++)
+									{
+										this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(objectReal2.curPosition, agent, 1.28f, 2.56f, true, false), agent, "Zombie", "Necronomicon", agent);
+									}
+									this.UseItemAnim(item, agent);
+									this.gc.audioHandler.Play(agent, "UseNecronomicon");
+								}
+								else
+								{
+									agent.SayDialogue("CantUseNecronomicon");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+							}
+						}
+					}
+					else if (num <= 160423167U)
+					{
+						if (num != 154965655U)
+						{
+							if (num == 160423167U)
+							{
+								if (invItemName == "FirstAidKit")
+								{
+									if (agent.electronic)
+									{
+										agent.SayDialogue("CantHealFirstAid");
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
+									else if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+									{
+										agent.SayDialogue("OnlyOilGivesHealth");
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
+									else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+									{
+										agent.SayDialogue("OnlyBloodGivesHealth2");
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
+									else if (agent.health == agent.healthMax)
+									{
+										agent.SayDialogue("HealthFullCantUseItem");
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
+									else
+									{
+										int num7 = this.DetermineHealthChange(item, agent);
+										agent.statusEffects.ChangeHealth((float)num7);
+										if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+										{
+											this.GiveFollowersHealth(agent, num7);
+										}
+										item.database.SubtractFromItemCount(item, 1);
+										this.gc.audioHandler.Play(agent, "Heal");
+										this.UseItemAnim(item, agent);
+									}
+								}
+							}
+						}
+						else if (invItemName == "Beer")
+						{
+							if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyOilGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyBloodGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.health == agent.healthMax)
+							{
+								agent.SayDialogue("HealthFullCantUseItem");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else
+							{
+								int num8 = this.DetermineHealthChange(item, agent);
+								agent.statusEffects.ChangeHealth((float)num8);
+								if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+								{
+									this.GiveFollowersHealth(agent, num8);
+								}
+								item.database.SubtractFromItemCount(item, 1);
+								this.gc.audioHandler.Play(agent, "UseDrink");
+								this.UseItemAnim(item, agent);
+								this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer]++;
+								if (agent.localPlayer && this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer] >= this.gc.unlocks.bartenderUnlockAmount)
+								{
+									this.gc.unlocks.DoUnlock("Bartender", "Agent");
+								}
+							}
+						}
+					}
+					else if (num != 222467740U)
+					{
+						if (num == 225907190U)
+						{
+							if (invItemName == "Syringe")
+							{
+								if (item.contents.Count > 0)
+								{
+									item.database.SubtractFromItemCount(item, 1);
+									item.addStatusEffectFromContents(agent, agent);
+									if (!agent.preventStatusEffects)
+									{
+										agent.statusEffects.IdentifySyringe(item.contents[0]);
+									}
+									this.gc.audioHandler.Play(agent, "UseSyringe");
+									this.UseItemAnim(item, agent);
+								}
+							}
+						}
+					}
+					else if (invItemName == "MonkeyBarrel")
+					{
+						int num9 = 0;
+						for (int num10 = 0; num10 < this.gc.itemList.Count; num10++)
+						{
+							if (this.gc.itemList[num10].itemName == "MonkeyBarrel")
+							{
+								num9 += 3;
+							}
+						}
+						for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
+						{
+							Agent agent3 = this.gc.agentList[num11];
+							if (agent3.agentName == "Gorilla" && agent3.statusEffects.hasTrait("Diminutive") && !agent3.dead)
+							{
+								num9++;
+							}
+						}
+						if (num9 < 15)
+						{
+							agent.inventory.DropItemAmount(item, 1, true);
+						}
+						else
+						{
+							agent.SayDialogue("CantUseMonkeyBarrel");
+							this.gc.audioHandler.Play(agent, "CantDo");
+						}
 					}
 				}
-				this.gc.audioHandler.Play(agent, "UseBlindenizer");
+				else if (num <= 480463716U)
+				{
+					if (num <= 316350917U)
+					{
+						if (num != 289441015U)
+						{
+							if (num == 316350917U)
+							{
+								if (invItemName == "Haterator")
+								{
+									item.invInterface.ShowOrHideTarget(item);
+								}
+							}
+						}
+						else if (invItemName == "BombTrigger")
+						{
+							bool flag = false;
+							for (int num12 = 0; num12 < this.gc.playerAgentList.Count; num12++)
+							{
+								if (this.gc.playerAgentList[num12].oma.explosiveStimulatorRunning)
+								{
+									flag = true;
+									break;
+								}
+							}
+							if (flag)
+							{
+								agent.SayDialogue("CantUseExplosiveStimulator");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else
+							{
+								List<PlayfieldObject> list2 = new List<PlayfieldObject>();
+								for (int num13 = 0; num13 < this.gc.itemList.Count; num13++)
+								{
+									Item item2 = this.gc.itemList[num13];
+									if (item2.itemName == "RemoteBomb" && item2.cantPickUp)
+									{
+										list2.Add(item2);
+									}
+								}
+								for (int num14 = 0; num14 < list2.Count; num14++)
+								{
+									PlayfieldObject playfieldObject2 = list2[num14];
+									int num15 = global::UnityEngine.Random.Range(num14, list2.Count);
+									list2[num14] = list2[num15];
+									list2[num15] = playfieldObject2;
+								}
+								if (list2.Count > 0)
+								{
+									if (this.gc.serverPlayer)
+									{
+										agent.StartCoroutine(agent.agentInteractions.UseBombTrigger(agent, list2));
+									}
+									else
+									{
+										agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+									}
+									if (agent.localPlayer)
+									{
+										this.gc.audioHandler.Play(agent, "UseExplosiveStimulator");
+									}
+								}
+								else if (agent.localPlayer)
+								{
+									agent.SayDialogue("CantUseBombTrigger");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+							}
+						}
+					}
+					else if (num != 339788125U)
+					{
+						if (num == 480463716U)
+						{
+							if (invItemName == "ElectroPill")
+							{
+								item.database.SubtractFromItemCount(item, 1);
+								if (!agent.electronic)
+								{
+									agent.statusEffects.AddStatusEffect(item.statusEffect);
+								}
+								agent.statusEffects.RechargeRechargeable();
+								this.gc.audioHandler.Play(agent, "UseFood");
+								this.UseItemAnim(item, agent);
+							}
+						}
+					}
+					else if (invItemName == "Note")
+					{
+						agent.mainGUI.ShowBigImage("Newspaper Text", "BaconCheeseburger", null, null);
+					}
+				}
+				else if (num <= 776091476U)
+				{
+					if (num != 626861853U)
+					{
+						if (num == 776091476U)
+						{
+							if (invItemName == "TimeBomb")
+							{
+								int num16 = 0;
+								for (int num17 = 0; num17 < this.gc.itemList.Count; num17++)
+								{
+									if (this.gc.itemList[num17].itemName == "TimeBomb")
+									{
+										num16++;
+									}
+								}
+								if (num16 < 10)
+								{
+									agent.inventory.DropItemAmount(item, 1, true);
+								}
+								else
+								{
+									agent.SayDialogue("CantUseTimeBomb");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+							}
+						}
+					}
+					else if (invItemName == "WarpZoner")
+					{
+						Agent playerAgent = this.gc.playerAgent;
+						Agent playerAgent2 = this.gc.playerAgent2;
+						Agent playerAgent3 = this.gc.playerAgent3;
+						Agent playerAgent4 = this.gc.playerAgent4;
+						this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
+						this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent.tr.position, 0f);
+						this.gc.audioHandler.Play(agent, "Spawn");
+						playerAgent.statusEffects.Disappear();
+						playerAgent.fakeDead = true;
+						if (this.gc.coopMode || this.gc.fourPlayerMode)
+						{
+							this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent2.tr.position, 0f);
+							this.gc.audioHandler.Play(agent, "Spawn");
+							playerAgent2.statusEffects.Disappear();
+							playerAgent2.fakeDead = true;
+							if (this.gc.fourPlayerMode)
+							{
+								this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent3.tr.position, 0f);
+								this.gc.audioHandler.Play(agent, "Spawn");
+								playerAgent3.statusEffects.Disappear();
+								playerAgent3.fakeDead = true;
+								this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent4.tr.position, 0f);
+								this.gc.audioHandler.Play(agent, "Spawn");
+								playerAgent4.statusEffects.Disappear();
+								playerAgent4.fakeDead = true;
+							}
+						}
+						item.database.SubtractFromItemCount(item, 1);
+						this.UseItemAnim(item, agent);
+						this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.NextLevelDelayed());
+					}
+				}
+				else if (num != 792042037U)
+				{
+					if (num != 825575139U)
+					{
+						if (num == 835154271U)
+						{
+							if (invItemName == "QuickEscapeTeleporter")
+							{
+								Vector3 vector = Vector3.zero;
+								int num18 = 0;
+								do
+								{
+									vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
+									num18++;
+								}
+								while (Vector2.Distance(vector, agent.tr.position) < 20f && num18 < 10);
+								if (vector == Vector3.zero)
+								{
+									num18 = 0;
+									do
+									{
+										vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
+										num18++;
+									}
+									while (Vector2.Distance(vector, agent.tr.position) < 10f && num18 < 10);
+									if (vector == Vector3.zero)
+									{
+										num18 = 0;
+										do
+										{
+											vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
+											num18++;
+										}
+										while (num18 < 10);
+									}
+								}
+								if (vector == Vector3.zero)
+								{
+									vector = agent.tr.position;
+								}
+								agent.Teleport(vector);
+								agent.agentCamera.fastLerpTime = 1f;
+								item.database.SubtractFromItemCount(item, 1);
+								this.gc.audioHandler.Play(agent, "Spawn");
+								this.gc.spawnerMain.SpawnStatusText(agent, "UseItem", item.invItemName, "Item");
+								this.UseItemAnim(item, agent);
+							}
+						}
+					}
+					else if (invItemName == "HearingBlocker")
+					{
+						if (!this.gc.serverPlayer)
+						{
+							agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+						}
+						else
+						{
+							for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
+							{
+								Agent agent4 = this.gc.agentList[num19];
+								if (agent4.isPlayer == 0)
+								{
+									agent4.statusEffects.AddStatusEffect("HearingBlocked");
+								}
+							}
+							this.gc.audioHandler.Play(agent, "UseEarwarpWhistle");
+						}
+						if (agent.localPlayer)
+						{
+							item.database.SubtractFromItemCount(item, 1);
+							this.UseItemAnim(item, agent);
+						}
+					}
+				}
+				else if (invItemName == "Whiskey")
+				{
+					if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+					{
+						agent.SayDialogue("OnlyOilGivesHealth");
+						this.gc.audioHandler.Play(agent, "CantDo");
+					}
+					else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+					{
+						agent.SayDialogue("OnlyBloodGivesHealth");
+						this.gc.audioHandler.Play(agent, "CantDo");
+					}
+					else if (agent.health == agent.healthMax)
+					{
+						agent.SayDialogue("HealthFullCantUseItem");
+						this.gc.audioHandler.Play(agent, "CantDo");
+					}
+					else
+					{
+						int num20 = this.DetermineHealthChange(item, agent);
+						agent.statusEffects.ChangeHealth((float)num20);
+						if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+						{
+							this.GiveFollowersHealth(agent, num20);
+						}
+						item.database.SubtractFromItemCount(item, 1);
+						this.gc.audioHandler.Play(agent, "UseDrink");
+						this.UseItemAnim(item, agent);
+						this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer]++;
+						if (agent.localPlayer && this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer] >= this.gc.unlocks.bartenderUnlockAmount)
+						{
+							this.gc.unlocks.DoUnlock("Bartender", "Agent");
+						}
+					}
+				}
 			}
-			if (agent.localPlayer)
+			else if (num <= 1367205466U)
+			{
+				if (num <= 1088492695U)
+				{
+					if (num <= 1035032414U)
+					{
+						if (num != 1019508931U)
+						{
+							if (num == 1035032414U)
+							{
+								if (!(invItemName == "MagicLamp"))
+								{
+								}
+							}
+						}
+						else if (invItemName == "Cocktail")
+						{
+							if (item.contents.Count > 0)
+							{
+								agent.statusEffects.StartCoroutine(agent.statusEffects.AddStatusEffectDelayed(item.contents[0], agent));
+								item.database.SubtractFromItemCount(item, 1);
+								this.gc.audioHandler.Play(agent, "UseDrink");
+								agent.SayDialogue("DrankDrink");
+								this.UseItemAnim(item, agent);
+							}
+						}
+					}
+					else if (num != 1073878550U)
+					{
+						if (num == 1088492695U)
+						{
+							if (!(invItemName == "MiniFridge"))
+							{
+							}
+						}
+					}
+					else if (invItemName == "OilContainer")
+					{
+						if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+						{
+							int num21 = (int)(agent.healthMax - agent.health);
+							float health = agent.health;
+							int invItemCount = item.invItemCount;
+							float num22 = 1.5f;
+							if (agent.statusEffects.hasTrait("OilRestoresMoreHealth") || agent.oma.superSpecialAbility)
+							{
+								num22 = 3f;
+							}
+							num21 = (int)((float)num21 / num22);
+							if (num21 <= 0)
+							{
+								agent.SayDialogue("HealthFullCantUseItem");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (invItemCount > 0)
+							{
+								if (num21 >= invItemCount)
+								{
+									agent.statusEffects.ChangeHealth((float)invItemCount * num22);
+									item.invItemCount = 0;
+								}
+								else if (num21 < invItemCount)
+								{
+									agent.statusEffects.ChangeHealth(agent.healthMax);
+									item.invItemCount -= num21;
+								}
+								this.gc.audioHandler.Play(agent, "OilChangeHealth");
+							}
+						}
+						else if (!this.gc.serverPlayer)
+						{
+							agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+						}
+						else if (this.gc.tileInfo.SpillLiquid(agent.tr.position, "Oil", false))
+						{
+							if (this.gc.serverPlayer)
+							{
+								this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
+								this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+								for (int num23 = 0; num23 < this.gc.firesList.Count; num23++)
+								{
+									this.gc.firesList[num23].hasSpreadOil = false;
+								}
+							}
+							if (agent.localPlayer)
+							{
+								if (!this.gc.challenges.Contains("InfiniteAmmo"))
+								{
+									agent.gun.SubtractBullets(1, item);
+								}
+								this.gc.mainGUI.invInterface.DirtySlots();
+								this.gc.audioHandler.Play(agent, "PourOil");
+								if (item.invItemCount <= 0)
+								{
+									if (!this.gc.serverPlayer && agent.isPlayer > 0)
+									{
+										agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", item.invItemName, "Item", agent.objectNetID, "", "");
+									}
+									agent.inventory.EquipWeapon(agent.inventory.fist);
+								}
+							}
+							if (this.gc.multiplayerMode && this.gc.serverPlayer)
+							{
+								agent.objectMult.CallRpcAgentSpillOil(agent.tr.position);
+							}
+						}
+					}
+				}
+				else if (num <= 1151856721U)
+				{
+					if (num != 1150718760U)
+					{
+						if (num == 1151856721U)
+						{
+							if (!(invItemName == "Map"))
+							{
+							}
+						}
+					}
+					else if (invItemName == "Newspaper")
+					{
+						agent.mainGUI.ShowBigImage("Newspaper Text", "BaconCheeseburger", null, null);
+					}
+				}
+				else if (num != 1182752160U)
+				{
+					if (num != 1249126044U)
+					{
+						if (num == 1367205466U)
+						{
+							if (invItemName == "BooUrn")
+							{
+								if (this.gc.tileInfo.IsIndoors(agent.tr.position))
+								{
+									TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
+									ObjectReal objectReal4 = null;
+									for (int num24 = 0; num24 < this.gc.objectRealList.Count; num24++)
+									{
+										ObjectReal objectReal5 = this.gc.objectRealList[num24];
+										if (objectReal5.startingChunk == tileData.chunkID && !objectReal5.hasDanger && objectReal5.dangerHelper == null && objectReal5.hasStartingChunkReal && this.gc.tileInfo.IsIndoors(objectReal5.tr.position))
+										{
+											objectReal4 = objectReal5;
+											break;
+										}
+									}
+									bool flag2 = false;
+									for (int num25 = 0; num25 < this.gc.agentList.Count; num25++)
+									{
+										Agent agent5 = this.gc.agentList[num25];
+										if (agent5.startingChunk == tileData.chunkID && agent5.ghost)
+										{
+											flag2 = true;
+											break;
+										}
+									}
+									if (objectReal4 != null && !flag2)
+									{
+										if (!this.gc.serverPlayer)
+										{
+											agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+										}
+										else
+										{
+											int num26 = 0;
+											int num27 = 2;
+											foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
+											{
+												if (chunk.chunkID == tileData.chunkID)
+												{
+													num26 = chunk.shape;
+												}
+											}
+											if (num26 == 5)
+											{
+												num27 = 3;
+											}
+											else if (num26 > 5)
+											{
+												num27 = 4;
+											}
+											List<Agent> list3 = new List<Agent>();
+											for (int num28 = 0; num28 < this.gc.agentList.Count; num28++)
+											{
+												Agent agent6 = this.gc.agentList[num28];
+												if (agent6.startingChunk == tileData.chunkID && agent6.ownerID != 0 && !agent6.dead && this.gc.tileInfo.GetTileData(agent6.tr.position).chunkID == agent6.startingChunk && this.gc.tileInfo.IsIndoors(agent6.tr.position))
+												{
+													list3.Add(agent6);
+												}
+											}
+											if (list3.Count < num27)
+											{
+												for (int num29 = 0; num29 < this.gc.agentList.Count; num29++)
+												{
+													Agent agent7 = this.gc.agentList[num29];
+													if (agent7.startingChunk == tileData.chunkID && agent7.ownerID == 0 && !agent7.dead && this.gc.tileInfo.GetTileData(agent7.tr.position).chunkID == agent7.startingChunk && this.gc.tileInfo.IsIndoors(agent7.tr.position))
+													{
+														list3.Add(agent7);
+													}
+												}
+											}
+											if (list3.Count < num27)
+											{
+												num27 = list3.Count;
+											}
+											for (int num30 = 0; num30 < list3.Count; num30++)
+											{
+												list3[num30].cantSleep = true;
+												list3[num30].brainUpdate.activeNextUpdate = true;
+											}
+											if (num27 == 0)
+											{
+												Agent agent8 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.96f, 1.28f, true, false), agent, "Ghost", "BooUrn", agent);
+												if (this.gc.percentChance(66))
+												{
+													agent8.inventory.FillAgent();
+												}
+												agent8.initialOwnerID = 0;
+												agent8.ownerID = 0;
+											}
+											else
+											{
+												for (int num31 = 0; num31 < num27; num31++)
+												{
+													try
+													{
+														Agent agent9 = list3[num31];
+														Agent agent10 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent9.tr.position, agent9, 0.96f, 1.28f, true, false), agent, "Ghost", "BooUrn", agent9);
+														if (this.gc.percentChance(66))
+														{
+															agent10.inventory.FillAgent();
+														}
+														agent10.initialOwnerID = 0;
+														agent10.ownerID = 0;
+													}
+													catch
+													{
+													}
+												}
+											}
+											Danger danger = this.gc.spawnerMain.SpawnDanger(objectReal4, "Haunting", "ChunkSizePlus");
+											if (danger != null)
+											{
+												foreach (Chunk chunk2 in this.gc.loadLevel.levelChunks)
+												{
+													if (chunk2.chunkID == tileData.chunkID)
+													{
+														danger.tr.position = chunk2.transform.position;
+														danger.curPosition = danger.tr.position;
+													}
+												}
+											}
+										}
+										if (agent.localPlayer)
+										{
+											item.database.SubtractFromItemCount(item, 1);
+											this.UseItemAnim(item, agent);
+											this.gc.audioHandler.Play(agent, "UseBooUrn");
+										}
+									}
+									else if (agent.localPlayer)
+									{
+										if (flag2)
+										{
+											agent.SayDialogue("CantUseBooUrn2");
+										}
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
+								}
+								else if (agent.localPlayer)
+								{
+									agent.SayDialogue("CantUseBooUrn");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+							}
+						}
+					}
+					else if (invItemName == "RagePoison")
+					{
+						item.database.SubtractFromItemCount(item, 1);
+						agent.statusEffects.AddStatusEffect(item.statusEffect);
+						this.UseItemAnim(item, agent);
+					}
+				}
+				else if (invItemName == "Steroids")
+				{
+					item.database.SubtractFromItemCount(item, 1);
+					agent.statusEffects.AddStatusEffect(item.statusEffect);
+					this.gc.audioHandler.Play(agent, "UseFood");
+					this.UseItemAnim(item, agent);
+				}
+			}
+			else if (num <= 1573811405U)
+			{
+				if (num <= 1467680172U)
+				{
+					if (num != 1379998224U)
+					{
+						if (num == 1467680172U)
+						{
+							if (invItemName == "HamSandwich")
+							{
+								if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+								{
+									agent.SayDialogue("OnlyOilGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+								{
+									agent.SayDialogue("OnlyBloodGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.electronic)
+								{
+									agent.SayDialogue("OnlyChargeGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+								{
+									agent.SayDialogue("OnlyCannibalizeGivesHealth");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else if (agent.health == agent.healthMax)
+								{
+									agent.SayDialogue("HealthFullCantUseItem");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+								else
+								{
+									int num32 = this.DetermineHealthChange(item, agent);
+									agent.statusEffects.ChangeHealth((float)num32);
+									if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+									{
+										this.GiveFollowersHealth(agent, num32);
+									}
+									item.database.SubtractFromItemCount(item, 1);
+									this.gc.audioHandler.Play(agent, "UseFood");
+									this.UseItemAnim(item, agent);
+								}
+							}
+						}
+					}
+					else if (invItemName == "Flask")
+					{
+						if (item.contents.Count > 0)
+						{
+							item.addStatusEffectFromContents(agent, agent);
+							item.contents.Clear();
+							this.gc.audioHandler.Play(agent, "UseDrink");
+							this.UseItemAnim(item, agent);
+						}
+					}
+				}
+				else if (num != 1538296615U)
+				{
+					if (num == 1573811405U)
+					{
+						if (invItemName == "BodyVanisher")
+						{
+							float num33 = 100f;
+							Agent agent11 = null;
+							for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
+							{
+								Agent agent12 = this.gc.agentList[num34];
+								if (agent12.dead && !agent12.disappeared && !agent12.FellInHole() && !agent12.fakeDead)
+								{
+									float num35 = Vector2.Distance(agent.tr.position, agent12.tr.position);
+									if (num35 < 0.64f && num35 < num33)
+									{
+										num33 = num35;
+										agent11 = agent12;
+									}
+								}
+							}
+							if (agent11 != null)
+							{
+								if (!this.gc.serverPlayer)
+								{
+									agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+								}
+								else
+								{
+									agent11.statusEffects.Disappear();
+									agent11.bodyVanished = true;
+									this.gc.spawnerMain.SpawnStateIndicator(agent11, "NoAnim");
+									agent11.SpawnParticleEffect("Spawn", agent11.tr.position);
+									if (this.gc.multiplayerMode)
+									{
+										agent11.objectMult.Disappear();
+									}
+									this.gc.audioHandler.Play(agent, "SpawnOnClients");
+								}
+								if (agent.localPlayer)
+								{
+									item.database.SubtractFromItemCount(item, 1);
+									this.UseItemAnim(item, agent);
+								}
+							}
+						}
+					}
+				}
+				else if (invItemName == "ResurrectionShampoo")
+				{
+					bool flag3 = true;
+					for (int num36 = 0; num36 < agent.statusEffects.StatusEffectList.Count; num36++)
+					{
+						StatusEffect statusEffect = agent.statusEffects.StatusEffectList[num36];
+						if (statusEffect.statusEffectName == "Resurrection" && statusEffect.infiniteTime)
+						{
+							flag3 = false;
+						}
+					}
+					if (flag3)
+					{
+						item.database.SubtractFromItemCount(item, 1);
+						agent.statusEffects.AddStatusEffect(item.statusEffect);
+						this.gc.audioHandler.Play(agent, "UseDrink");
+						this.UseItemAnim(item, agent);
+					}
+					else
+					{
+						agent.SayDialogue("CantUseResurrectionShampoo");
+						this.gc.audioHandler.Play(agent, "CantDo");
+					}
+				}
+			}
+			else if (num <= 1854382392U)
+			{
+				if (num != 1853870174U)
+				{
+					if (num == 1854382392U)
+					{
+						if (invItemName == "BaconCheeseburger")
+						{
+							if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyOilGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyBloodGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.electronic)
+							{
+								agent.SayDialogue("OnlyChargeGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyCannibalizeGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.health == agent.healthMax)
+							{
+								agent.SayDialogue("HealthFullCantUseItem");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else
+							{
+								int num37 = this.DetermineHealthChange(item, agent);
+								agent.statusEffects.ChangeHealth((float)num37);
+								if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+								{
+									this.GiveFollowersHealth(agent, num37);
+								}
+								item.database.SubtractFromItemCount(item, 1);
+								this.gc.audioHandler.Play(agent, "UseFood");
+								this.UseItemAnim(item, agent);
+								if (this.gc.levelType == "Tutorial")
+								{
+									this.gc.tutorial.QuickHealth();
+								}
+							}
+						}
+					}
+				}
+				else if (invItemName == "Giantizer")
+				{
+					item.database.SubtractFromItemCount(item, 1);
+					agent.statusEffects.AddStatusEffect(item.statusEffect);
+					this.gc.audioHandler.Play(agent, "UseFood");
+					this.UseItemAnim(item, agent);
+				}
+			}
+			else if (num != 1865482087U)
+			{
+				if (num != 1982138149U)
+				{
+					if (num == 2082964528U)
+					{
+						if (invItemName == "Cigarettes")
+						{
+							if (item.database.HasItem("CigaretteLighter") || item.database.HasItem("Blowtorch"))
+							{
+								item.database.SubtractFromItemCount(item, 1);
+								agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent, false);
+								this.gc.audioHandler.Play(agent, "UseCigarettes");
+								agent.SayDialogue("CigaretteSmoked");
+								this.UseItemAnim(item, agent);
+							}
+							else
+							{
+								agent.SayDialogue("CigaretteNeedLighter");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+						}
+					}
+				}
+				else if (invItemName == "Fireworks")
+				{
+					int num38 = 0;
+					for (int num39 = 0; num39 < this.gc.itemList.Count; num39++)
+					{
+						if (this.gc.itemList[num39].itemName == "Fireworks")
+						{
+							num38++;
+						}
+					}
+					if (num38 < 10)
+					{
+						agent.inventory.DropItemAmount(item, 1, true);
+					}
+					else
+					{
+						agent.SayDialogue("CantUseFireworks");
+						this.gc.audioHandler.Play(agent, "CantDo");
+					}
+				}
+			}
+			else if (invItemName == "Shrinker")
 			{
 				item.database.SubtractFromItemCount(item, 1);
-				this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
-				this.gc.playerAgent.objectMult.SpawnScreenEffect("Blindenizer");
+				agent.statusEffects.AddStatusEffect(item.statusEffect);
+				this.gc.audioHandler.Play(agent, "UseFood");
 				this.UseItemAnim(item, agent);
 			}
-			break;
-		case "BloodBag":
-			if (agent.electronic)
+		}
+		else if (num <= 3077019482U)
+		{
+			if (num <= 2312878903U)
 			{
-				agent.SayDialogue("OnlyChargeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (!agent.statusEffects.hasTrait("BloodRestoresHealth") && !agent.statusEffects.hasTrait("MedicalProfessional"))
-			{
-				agent.SayDialogue("NeedDoctorForBloodBag");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num5 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num5);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+				if (num <= 2181158260U)
 				{
-					this.GiveFollowersHealth(agent, num5);
+					if (num <= 2158446915U)
+					{
+						if (num != 2140929127U)
+						{
+							if (num == 2158446915U)
+							{
+								if (invItemName == "Hypnotizer2")
+								{
+									item.invInterface.ShowOrHideTarget(item);
+								}
+							}
+						}
+						else if (invItemName == "BloodBag")
+						{
+							if (agent.electronic)
+							{
+								agent.SayDialogue("OnlyChargeGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyOilGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (!agent.statusEffects.hasTrait("BloodRestoresHealth") && !agent.statusEffects.hasTrait("MedicalProfessional"))
+							{
+								agent.SayDialogue("NeedDoctorForBloodBag");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.health == agent.healthMax)
+							{
+								agent.SayDialogue("HealthFullCantUseItem");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else
+							{
+								int num40 = this.DetermineHealthChange(item, agent);
+								agent.statusEffects.ChangeHealth((float)num40);
+								if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+								{
+									this.GiveFollowersHealth(agent, num40);
+								}
+								item.database.SubtractFromItemCount(item, 1);
+								if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+								{
+									this.gc.audioHandler.Play(agent, "UseDrink");
+								}
+								else
+								{
+									this.gc.audioHandler.Play(agent, "UseSyringe");
+								}
+								this.UseItemAnim(item, agent);
+							}
+						}
+					}
+					else if (num != 2166574870U)
+					{
+						if (num == 2181158260U)
+						{
+							if (invItemName == "RemoteControl")
+							{
+								item.invInterface.ShowOrHideTarget(item);
+							}
+						}
+					}
+					else if (invItemName == "WalkieTalkie")
+					{
+						item.invInterface.ShowOrHideTarget(item);
+					}
 				}
-				item.database.SubtractFromItemCount(item, 1);
-				if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+				else if (num <= 2244479931U)
 				{
-					this.gc.audioHandler.Play(agent, "UseDrink");
+					if (num != 2216646413U)
+					{
+						if (num == 2244479931U)
+						{
+							if (invItemName == "Cocaine")
+							{
+								item.database.SubtractFromItemCount(item, 1);
+								agent.statusEffects.AddStatusEffect(item.statusEffect);
+								this.gc.audioHandler.Play(agent, "UseCocaine");
+								this.UseItemAnim(item, agent);
+							}
+						}
+					}
+					else if (invItemName == "SlaveHelmetRemover")
+					{
+						bool flag4 = false;
+						bool flag5 = false;
+						if (agent.inventory.equippedArmorHead != null && agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+						{
+							flag5 = true;
+							if (agent.slaveOwners.Count > 0)
+							{
+								flag4 = true;
+								foreach (Agent agent13 in agent.slaveOwners)
+								{
+									agent13.relationships.SetRel(agent, "Hateful");
+									agent13.relationships.SetRelHate(agent, 5);
+									agent.relationships.SetRel(agent13, "Hateful");
+								}
+								agent.agentInteractions.FreeSlave(agent);
+								for (int num41 = 0; num41 < agent.inventory.InvItemList.Count; num41++)
+								{
+									InvItem invItem = agent.inventory.InvItemList[num41];
+									if (invItem.invItemName == "SlaveHelmet")
+									{
+										agent.inventory.DestroyItem(invItem);
+										break;
+									}
+								}
+								agent.slaveOwners.Clear();
+								this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+							}
+							else
+							{
+								agent.SayDialogue("CantRemoveSlaveHelmet2");
+							}
+						}
+						if (!flag4 && !flag5)
+						{
+							agent.SayDialogue("CantRemoveSlaveHelmet");
+							this.gc.audioHandler.Play(agent, "CantDo");
+						}
+					}
+				}
+				else if (num != 2277523453U)
+				{
+					if (num != 2288292173U)
+					{
+						if (num == 2312878903U)
+						{
+							if (invItemName == "Boombox")
+							{
+								agent.inventory.DropItemAmount(item, 1, true);
+							}
+						}
+					}
+					else if (invItemName == "Laptop")
+					{
+						item.invInterface.ShowTarget(item);
+					}
+				}
+				else if (invItemName == "BodySwapper")
+				{
+					item.invInterface.ShowOrHideTarget(item);
+				}
+			}
+			else if (num <= 2734490073U)
+			{
+				if (num <= 2349274910U)
+				{
+					if (num != 2330986522U)
+					{
+						if (num == 2349274910U)
+						{
+							if (invItemName == "CigaretteLighter")
+							{
+								if (!this.gc.serverPlayer)
+								{
+									agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+								}
+								else
+								{
+									bool flag6 = false;
+									for (int num42 = 0; num42 < 2; num42++)
+									{
+										float num43 = 0.96f;
+										if (num42 == 1)
+										{
+											num43 = 0.48f;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x, agent.tr.position.y + num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y + num43, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x, agent.tr.position.y + num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y + num43, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x + num43, agent.tr.position.y, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num43, agent.tr.position.y, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x - num43, agent.tr.position.y, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num43, agent.tr.position.y, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x + num43, agent.tr.position.y + num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num43, agent.tr.position.y + num43, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x + num43, agent.tr.position.y - num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num43, agent.tr.position.y - num43, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x - num43, agent.tr.position.y + num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num43, agent.tr.position.y + num43, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x - num43, agent.tr.position.y - num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num43, agent.tr.position.y - num43, 0f)), agent))
+										{
+											flag6 = true;
+										}
+										if (flag6)
+										{
+											this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
+											this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+											this.gc.audioHandler.Play(agent, "UseCigaretteLighter");
+											break;
+										}
+									}
+									if (!flag6)
+									{
+										agent.SayDialogue("CantUseCigaretteLighter");
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
+								}
+							}
+						}
+					}
+					else if (invItemName == "CardboardBox")
+					{
+						if (!agent.underBox && !agent.invisible)
+						{
+							this.gc.audioHandler.Play(agent, "BeginCombine");
+							agent.statusEffects.EnterBox();
+						}
+						else
+						{
+							this.gc.audioHandler.Play(agent, "BeginCombine");
+							agent.statusEffects.ExitBox(false);
+						}
+					}
+				}
+				else if (num != 2586784559U)
+				{
+					if (num == 2734490073U)
+					{
+						if (invItemName == "HologramItem")
+						{
+							this.gc.spawnerMain.SpawnAgent(agent.tr.position, agent, "Hologram", "Hologram", agent);
+							item.database.SubtractFromItemCount(item, 1);
+							this.UseItemAnim(item, agent);
+						}
+					}
+				}
+				else if (!(invItemName == "SafeCombination"))
+				{
+				}
+			}
+			else if (num <= 2897010148U)
+			{
+				if (num != 2827290715U)
+				{
+					if (num == 2897010148U)
+					{
+						if (!(invItemName == "MindReaderDevice"))
+						{
+						}
+					}
+				}
+				else if (!(invItemName == "BombMaker"))
+				{
+				}
+			}
+			else if (num != 2905088039U)
+			{
+				if (num != 2976751635U)
+				{
+					if (num == 3077019482U)
+					{
+						if (invItemName == "HackingTool")
+						{
+							if (agent.statusEffects.hasTrait("NoTechSkill"))
+							{
+								agent.SayDialogue("CantUseTech");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else
+							{
+								item.invInterface.ShowOrHideTarget(item);
+							}
+						}
+					}
+				}
+				else if (!(invItemName == "VisionDetector"))
+				{
+				}
+			}
+			else if (invItemName == "HotFud")
+			{
+				if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+				{
+					agent.SayDialogue("OnlyOilGivesHealth");
+					this.gc.audioHandler.Play(agent, "CantDo");
+				}
+				else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+				{
+					agent.SayDialogue("OnlyBloodGivesHealth");
+					this.gc.audioHandler.Play(agent, "CantDo");
+				}
+				else if (agent.electronic)
+				{
+					agent.SayDialogue("OnlyChargeGivesHealth");
+					this.gc.audioHandler.Play(agent, "CantDo");
+				}
+				else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+				{
+					agent.SayDialogue("OnlyCannibalizeGivesHealth");
+					this.gc.audioHandler.Play(agent, "CantDo");
+				}
+				else if (agent.health == agent.healthMax)
+				{
+					agent.SayDialogue("HealthFullCantUseItem");
+					this.gc.audioHandler.Play(agent, "CantDo");
 				}
 				else
 				{
-					this.gc.audioHandler.Play(agent, "UseSyringe");
-				}
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "BodySwapper":
-			item.invInterface.ShowOrHideTarget(item);
-			break;
-		case "BodyVanisher":
-		{
-			float num6 = 100f;
-			Agent agent3 = null;
-			for (int j = 0; j < this.gc.agentList.Count; j++)
-			{
-				Agent agent4 = this.gc.agentList[j];
-				if (agent4.dead && !agent4.disappeared && !agent4.FellInHole() && !agent4.fakeDead)
-				{
-					float num7 = Vector2.Distance(agent.tr.position, agent4.tr.position);
-					if (num7 < 0.64f && num7 < num6)
+					int num44 = this.DetermineHealthChange(item, agent);
+					agent.statusEffects.ChangeHealth((float)num44);
+					if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 					{
-						num6 = num7;
-						agent3 = agent4;
+						this.GiveFollowersHealth(agent, num44);
+					}
+					item.database.SubtractFromItemCount(item, 1);
+					this.gc.audioHandler.Play(agent, "UseFood");
+					this.UseItemAnim(item, agent);
+				}
+			}
+		}
+		else if (num <= 3477275435U)
+		{
+			if (num <= 3317523543U)
+			{
+				if (num <= 3159617975U)
+				{
+					if (num != 3156467214U)
+					{
+						if (num == 3159617975U)
+						{
+							if (invItemName == "FriendPhone")
+							{
+								if (agent.CanHaveMoreFollowers(true))
+								{
+									item.database.SubtractFromItemCount(item, 1);
+									for (int num45 = 0; num45 < 2; num45++)
+									{
+										string text = agent.agentName;
+										if (agent.mechFilled)
+										{
+											text = agent.statusEffects.agentInMech;
+										}
+										this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, text, "FriendPhone", agent);
+									}
+									this.UseItemAnim(item, agent);
+								}
+							}
+						}
+					}
+					else if (invItemName == "WallBypasser")
+					{
+						agent.agentHelperTr.localPosition = new Vector3(1.28f, 0f, 0f);
+						Vector3 position = agent.agentHelperTr.position;
+						TileData tileData2 = this.gc.tileInfo.GetTileData(agent.agentHelperTr.position);
+						if (!this.gc.tileInfo.IsOverlapping(position, "Anything") && tileData2.wallMaterial == wallMaterialType.None)
+						{
+							agent.SpawnParticleEffect("Spawn", agent.tr.position);
+							agent.Teleport(new Vector3(position.x, position.y, agent.tr.position.z), false, true);
+							agent.rb.velocity = Vector2.zero;
+							bool flag7 = true;
+							if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
+							{
+								if (this.gc.percentChance(agent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
+								{
+									flag7 = false;
+								}
+							}
+							else if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(agent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+							{
+								flag7 = false;
+							}
+							if (flag7)
+							{
+								item.database.SubtractFromItemCount(item, 1);
+							}
+							agent.SpawnParticleEffect("Spawn", agent.tr.position, false);
+							this.gc.audioHandler.Play(agent, "Spawn");
+							this.UseItemAnim(item, agent);
+							if (this.gc.levelType == "Tutorial")
+							{
+								this.gc.tutorial.OutOfWallBypassers();
+							}
+						}
+					}
+				}
+				else if (num != 3236626567U)
+				{
+					if (num == 3317523543U)
+					{
+						if (invItemName == "Antidote")
+						{
+							item.database.SubtractFromItemCount(item, 1);
+							agent.statusEffects.AddStatusEffect(item.statusEffect);
+							this.gc.audioHandler.Play(agent, "UseFood");
+							this.UseItemAnim(item, agent);
+						}
+					}
+				}
+				else if (invItemName == "MechTransformItem")
+				{
+					if (!agent.statusEffects.recentlyPossessed && !agent.statusEffects.recentlyDepossessed)
+					{
+						agent.statusEffects.PressedMechTransform();
 					}
 				}
 			}
-			if (agent3 != null)
+			else if (num <= 3336821872U)
+			{
+				if (num != 3331684164U)
+				{
+					if (num == 3336821872U)
+					{
+						if (invItemName == "Banana")
+						{
+							if (agent.statusEffects.hasTrait("OilRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyOilGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyBloodGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.electronic)
+							{
+								agent.SayDialogue("OnlyChargeGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+							{
+								agent.SayDialogue("OnlyCannibalizeGivesHealth");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else if (agent.health == agent.healthMax)
+							{
+								agent.SayDialogue("HealthFullCantUseItem");
+								this.gc.audioHandler.Play(agent, "CantDo");
+							}
+							else
+							{
+								int num46 = this.DetermineHealthChange(item, agent);
+								agent.statusEffects.ChangeHealth((float)num46);
+								if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+								{
+									this.GiveFollowersHealth(agent, num46);
+								}
+								item.database.SubtractFromItemCount(item, 1);
+								item.database.AddItemOrDrop("BananaPeel", 1);
+								this.gc.audioHandler.Play(agent, "UseFood");
+								this.UseItemAnim(item, agent);
+								if (this.gc.levelType == "Tutorial")
+								{
+									this.gc.tutorial.QuickHealth();
+								}
+							}
+						}
+					}
+				}
+				else if (invItemName == "CritterUpper")
+				{
+					item.database.SubtractFromItemCount(item, 1);
+					agent.statusEffects.AddStatusEffect(item.statusEffect);
+					this.gc.audioHandler.Play(agent, "UseFood");
+					this.UseItemAnim(item, agent);
+				}
+			}
+			else if (num != 3390878709U)
+			{
+				if (num != 3458444609U)
+				{
+					if (num == 3477275435U)
+					{
+						if (invItemName == "RemoteBomb")
+						{
+							if (!agent.localPlayer)
+							{
+								this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+							}
+							else
+							{
+								int num47 = 0;
+								for (int num48 = 0; num48 < this.gc.itemList.Count; num48++)
+								{
+									if (this.gc.itemList[num48].itemName == "RemoteBomb")
+									{
+										num47++;
+									}
+								}
+								if (num47 < 20)
+								{
+									agent.inventory.DropItemAmount(item, 1, true);
+									if (this.gc.serverPlayer)
+									{
+										if (!agent.statusEffects.hasTrait("NPCsDontNoticeRemoteBombs") && (!agent.oma.superSpecialAbility || !(agent.agentName == "Demolitionist")))
+										{
+											this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+										}
+									}
+									else
+									{
+										agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
+									}
+								}
+								else
+								{
+									agent.SayDialogue("CantUseTimeBomb");
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+							}
+						}
+					}
+				}
+				else if (invItemName == "CyanidePill")
+				{
+					if (!agent.preventStatusEffects && agent.isPlayer != 0)
+					{
+						agent.SayDialogue("WontEatCyanide");
+						if (agent.isPlayer != 0 && agent.localPlayer)
+						{
+							this.gc.audioHandler.Play(agent, "CantDo");
+						}
+					}
+					else
+					{
+						item.database.SubtractFromItemCount(item, 1);
+						agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent, false);
+						this.gc.audioHandler.Play(agent, "UseFood");
+						this.UseItemAnim(item, agent);
+					}
+				}
+			}
+			else if (invItemName == "AmmoStealer")
+			{
+				item.invInterface.ShowOrHideTarget(item);
+			}
+		}
+		else if (num <= 3732063721U)
+		{
+			if (num <= 3633522595U)
+			{
+				if (num != 3479447095U)
+				{
+					if (num == 3633522595U)
+					{
+						if (invItemName == "Hypnotizer")
+						{
+							item.invInterface.ShowOrHideTarget(item);
+						}
+					}
+				}
+				else if (invItemName == "Depossessor")
+				{
+					if (!agent.possessing)
+					{
+						agent.statusEffects.PressedSpecialAbility();
+					}
+					else if (!agent.statusEffects.recentlyPossessed)
+					{
+						if (this.gc.serverPlayer)
+						{
+							agent.statusEffects.DepossessStart(item, false);
+							agent.objectMult.SpecialAbility("Depossess", null);
+						}
+						else
+						{
+							agent.objectMult.SpecialAbility("DepossessStart", null);
+						}
+					}
+				}
+			}
+			else if (num != 3656869589U)
+			{
+				if (num == 3732063721U)
+				{
+					if (invItemName == "Teleporter")
+					{
+						Vector3 vector2 = Vector3.zero;
+						do
+						{
+							vector2 = this.gc.tileInfo.FindRandLocation(agent);
+						}
+						while (Vector2.Distance(vector2, agent.tr.position) < 20f);
+						agent.Teleport(vector2);
+						agent.agentCamera.fastLerpTime = 1f;
+						item.database.SubtractFromItemCount(item, 1);
+						agent.SpawnParticleEffect("Spawn", agent.tr.position, false);
+						this.gc.audioHandler.Play(agent, "Spawn");
+						this.UseItemAnim(item, agent);
+					}
+				}
+			}
+			else if (invItemName == "KillerThrower")
+			{
+				item.database.SubtractFromItemCount(item, 1);
+				agent.statusEffects.AddStatusEffect(item.statusEffect);
+				this.gc.audioHandler.Play(agent, "UseFood");
+				this.UseItemAnim(item, agent);
+			}
+		}
+		else if (num <= 4015435100U)
+		{
+			if (num != 3824579394U)
+			{
+				if (num == 4015435100U)
+				{
+					if (invItemName == "DeliveryApp")
+					{
+						if (agent.deliveriesMade >= 6)
+						{
+							agent.SayDialogue("DeliveriesDone");
+							this.gc.audioHandler.Play(agent, "CantDo");
+						}
+						else if (agent.startedDeliveries && !agent.statusEffects.hasStatusEffect("DeliverPackage"))
+						{
+							agent.SayDialogue("DeliveriesDone2");
+							this.gc.audioHandler.Play(agent, "CantDo");
+						}
+						else if (!agent.inventory.hasEmptySlot())
+						{
+							this.gc.audioHandler.Play(agent, "CantDo");
+							agent.SayDialogue("InventoryFull");
+						}
+						else
+						{
+							ATMMachine atmmachine = null;
+							for (int num49 = 0; num49 < agent.gc.objectRealList.Count; num49++)
+							{
+								ObjectReal objectReal6 = agent.gc.objectRealList[num49];
+								if (objectReal6.objectName == "ATMMachine")
+								{
+									atmmachine = objectReal6.GetComponent<ATMMachine>();
+									break;
+								}
+							}
+							if (atmmachine != null)
+							{
+								if (atmmachine.destroyed)
+								{
+									this.gc.audioHandler.Play(agent, "CantDo");
+									agent.SayDialogue("NoDeliveryATMDestroyed");
+								}
+								else if (!atmmachine.functional)
+								{
+									this.gc.audioHandler.Play(agent, "CantDo");
+									agent.SayDialogue("NoDeliveryATMBusted");
+								}
+								else if (atmmachine.readyForDelivery)
+								{
+									this.gc.audioHandler.Play(agent, "CantDo");
+									if (!agent.statusEffects.hasStatusEffect("DeliverPackage"))
+									{
+										agent.SayDialogue("OtherPlayerDelivering");
+									}
+									else
+									{
+										agent.SayDialogue("NoDeliveryATMReady");
+									}
+								}
+								else
+								{
+									Agent agent14 = atmmachine.FindDeliveryAgent(agent, true, false);
+									if (agent14 != null)
+									{
+										agent14.pathfindingAI.FindPathDist(agent.tr.position, agent, "AtATM", 0, false);
+									}
+								}
+							}
+							else
+							{
+								this.gc.audioHandler.Play(agent, "CantDo");
+								agent.SayDialogue("NoDeliveryATMDestroyed");
+							}
+						}
+					}
+				}
+			}
+			else if (invItemName == "ItemTeleporter")
+			{
+				if (this.gc.fourPlayerMode || this.gc.coopMode)
+				{
+					agent.mainGUI.ShowScrollingMenuPersonal("FreeItems", null);
+				}
+				else
+				{
+					agent.mainGUI.ShowScrollingMenu("FreeItems", null, agent);
+				}
+			}
+		}
+		else if (num != 4211117059U)
+		{
+			if (num != 4261922234U)
+			{
+				if (num == 4274689386U)
+				{
+					if (invItemName == "Cologne")
+					{
+						item.database.SubtractFromItemCount(item, 1);
+						agent.statusEffects.AddStatusEffect(item.statusEffect);
+						this.gc.audioHandler.Play(agent, "UseCologne");
+						this.UseItemAnim(item, agent);
+					}
+				}
+			}
+			else if (invItemName == "MemoryEraser")
 			{
 				if (!this.gc.serverPlayer)
 				{
@@ -271,1064 +1899,87 @@ public class ItemFunctions
 				}
 				else
 				{
-					agent3.statusEffects.Disappear();
-					agent3.bodyVanished = true;
-					this.gc.spawnerMain.SpawnStateIndicator(agent3, "NoAnim");
-					agent3.SpawnParticleEffect("Spawn", agent3.tr.position);
-					if (this.gc.multiplayerMode)
+					for (int num50 = 0; num50 < this.gc.agentList.Count; num50++)
 					{
-						agent3.objectMult.Disappear();
+						Agent agent15 = this.gc.agentList[num50];
+						try
+						{
+							if (agent15.isPlayer == 0 && !agent15.hasEmployer && !agent15.oma.bodyGuarded && !agent15.oma.mindControlled)
+							{
+								agent15.relationships.ResetAllRelationships();
+							}
+						}
+						catch
+						{
+							Debug.LogError("MemoryEraser Error 1: " + agent15);
+						}
 					}
-					this.gc.audioHandler.Play(agent, "SpawnOnClients");
+					for (int num51 = 0; num51 < this.gc.agentList.Count; num51++)
+					{
+						Agent agent16 = this.gc.agentList[num51];
+						try
+						{
+							if (agent16.isPlayer == 0 && !agent16.hasEmployer && !agent16.oma.bodyGuarded && !agent16.oma.mindControlled)
+							{
+								for (int num52 = 0; num52 < this.gc.agentList.Count; num52++)
+								{
+									Agent agent17 = this.gc.agentList[num52];
+									try
+									{
+										if (agent17 != agent16)
+										{
+											agent16.memoryErasing = true;
+											agent17.memoryErasing = true;
+											try
+											{
+												agent17.relationships.SetupRelationshipOriginal(agent16);
+												agent16.relationships.SetupRelationshipOriginal(agent17);
+											}
+											catch
+											{
+											}
+											agent16.memoryErasing = false;
+											agent17.memoryErasing = false;
+										}
+									}
+									catch
+									{
+										Debug.LogError(string.Concat(new object[] { "MemoryEraser Error 3: ", agent16, " - ", agent17 }));
+									}
+								}
+								if (agent16.shapeShifter)
+								{
+									for (int num53 = 0; num53 < this.gc.playerAgentList.Count; num53++)
+									{
+										agent16.relationships.SetRelHate(this.gc.playerAgentList[num51], 5);
+									}
+								}
+							}
+						}
+						catch
+						{
+							Debug.LogError("MemoryEraser Error 2: " + agent16);
+						}
+					}
+					for (int num54 = 0; num54 < this.gc.playerAgentList.Count; num54++)
+					{
+						if (this.gc.playerAgentList[num54].statusEffects.hasStatusEffect("NiceSmelling"))
+						{
+							this.gc.playerAgentList[num54].statusEffects.ApplyNiceSmelling();
+						}
+					}
+					this.gc.audioHandler.Play(agent, "UseMemoryEraser");
 				}
 				if (agent.localPlayer)
 				{
 					item.database.SubtractFromItemCount(item, 1);
+					this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+					this.gc.playerAgent.objectMult.SpawnScreenEffect("Blindenizer");
 					this.UseItemAnim(item, agent);
 				}
 			}
-			break;
 		}
-		case "Boombox":
-		{
-			Item item2 = agent.inventory.DropItemAmount(item, 1, true);
-			break;
-		}
-		case "BooUrn":
-		{
-			bool flag = this.gc.tileInfo.IsIndoors(agent.tr.position);
-			if (flag)
-			{
-				TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
-				ObjectReal objectReal = null;
-				for (int k = 0; k < this.gc.objectRealList.Count; k++)
-				{
-					ObjectReal objectReal2 = this.gc.objectRealList[k];
-					if (objectReal2.startingChunk == tileData.chunkID && !objectReal2.hasDanger && objectReal2.dangerHelper == null && objectReal2.hasStartingChunkReal && this.gc.tileInfo.IsIndoors(objectReal2.tr.position))
-					{
-						objectReal = objectReal2;
-						break;
-					}
-				}
-				bool flag2 = false;
-				for (int l = 0; l < this.gc.agentList.Count; l++)
-				{
-					Agent agent5 = this.gc.agentList[l];
-					if (agent5.startingChunk == tileData.chunkID && agent5.ghost)
-					{
-						flag2 = true;
-						break;
-					}
-				}
-				if (objectReal != null && !flag2)
-				{
-					if (!this.gc.serverPlayer)
-					{
-						agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-					}
-					else
-					{
-						int num8 = 0;
-						int num9 = 2;
-						foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
-						{
-							if (chunk.chunkID == tileData.chunkID)
-							{
-								num8 = chunk.shape;
-							}
-						}
-						if (num8 == 5)
-						{
-							num9 = 3;
-						}
-						else if (num8 > 5)
-						{
-							num9 = 4;
-						}
-						List<Agent> list = new List<Agent>();
-						for (int m = 0; m < this.gc.agentList.Count; m++)
-						{
-							Agent agent6 = this.gc.agentList[m];
-							if (agent6.startingChunk == tileData.chunkID && agent6.ownerID != 0 && !agent6.dead)
-							{
-								TileData tileData2 = this.gc.tileInfo.GetTileData(agent6.tr.position);
-								if (tileData2.chunkID == agent6.startingChunk && this.gc.tileInfo.IsIndoors(agent6.tr.position))
-								{
-									list.Add(agent6);
-								}
-							}
-						}
-						if (list.Count < num9)
-						{
-							for (int n = 0; n < this.gc.agentList.Count; n++)
-							{
-								Agent agent7 = this.gc.agentList[n];
-								if (agent7.startingChunk == tileData.chunkID && agent7.ownerID == 0 && !agent7.dead)
-								{
-									TileData tileData3 = this.gc.tileInfo.GetTileData(agent7.tr.position);
-									if (tileData3.chunkID == agent7.startingChunk && this.gc.tileInfo.IsIndoors(agent7.tr.position))
-									{
-										list.Add(agent7);
-									}
-								}
-							}
-						}
-						if (list.Count < num9)
-						{
-							num9 = list.Count;
-						}
-						for (int num10 = 0; num10 < list.Count; num10++)
-						{
-							list[num10].cantSleep = true;
-							list[num10].brainUpdate.activeNextUpdate = true;
-						}
-						if (num9 == 0)
-						{
-							Agent agent8 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.96f, 1.28f, true, false), agent, "Ghost", "BooUrn", agent);
-							if (this.gc.percentChance(66))
-							{
-								agent8.inventory.FillAgent();
-							}
-							agent8.initialOwnerID = 0;
-							agent8.ownerID = 0;
-						}
-						else
-						{
-							for (int num11 = 0; num11 < num9; num11++)
-							{
-								try
-								{
-									Agent agent9 = list[num11];
-									Agent agent10 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent9.tr.position, agent9, 0.96f, 1.28f, true, false), agent, "Ghost", "BooUrn", agent9);
-									if (this.gc.percentChance(66))
-									{
-										agent10.inventory.FillAgent();
-									}
-									agent10.initialOwnerID = 0;
-									agent10.ownerID = 0;
-								}
-								catch
-								{
-								}
-							}
-						}
-						Danger danger = this.gc.spawnerMain.SpawnDanger(objectReal, "Haunting", "ChunkSizePlus");
-						if (danger != null)
-						{
-							foreach (Chunk chunk2 in this.gc.loadLevel.levelChunks)
-							{
-								if (chunk2.chunkID == tileData.chunkID)
-								{
-									danger.tr.position = chunk2.transform.position;
-									danger.curPosition = danger.tr.position;
-								}
-							}
-						}
-					}
-					if (agent.localPlayer)
-					{
-						item.database.SubtractFromItemCount(item, 1);
-						this.UseItemAnim(item, agent);
-						this.gc.audioHandler.Play(agent, "UseBooUrn");
-					}
-				}
-				else if (agent.localPlayer)
-				{
-					if (flag2)
-					{
-						agent.SayDialogue("CantUseBooUrn2");
-					}
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-			}
-			else if (agent.localPlayer)
-			{
-				agent.SayDialogue("CantUseBooUrn");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			break;
-		}
-		case "CardboardBox":
-			if (!agent.underBox && !agent.invisible)
-			{
-				this.gc.audioHandler.Play(agent, "BeginCombine");
-				agent.statusEffects.EnterBox();
-			}
-			else
-			{
-				this.gc.audioHandler.Play(agent, "BeginCombine");
-				agent.statusEffects.ExitBox(false);
-			}
-			break;
-		case "CigaretteLighter":
-			if (!this.gc.serverPlayer)
-			{
-				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-			}
-			else
-			{
-				bool flag3 = false;
-				for (int num12 = 0; num12 < 2; num12++)
-				{
-					float num13 = 0.96f;
-					if (num12 == 1)
-					{
-						num13 = 0.48f;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x, agent.tr.position.y + num13, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y + num13, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x, agent.tr.position.y + num13, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y + num13, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x + num13, agent.tr.position.y, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num13, agent.tr.position.y, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x - num13, agent.tr.position.y, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num13, agent.tr.position.y, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x + num13, agent.tr.position.y + num13, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num13, agent.tr.position.y + num13, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x + num13, agent.tr.position.y - num13, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x + num13, agent.tr.position.y - num13, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x - num13, agent.tr.position.y + num13, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num13, agent.tr.position.y + num13, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x - num13, agent.tr.position.y - num13, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x - num13, agent.tr.position.y - num13, 0f)), agent))
-					{
-						flag3 = true;
-					}
-					if (flag3)
-					{
-						this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
-						this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
-						this.gc.audioHandler.Play(agent, "UseCigaretteLighter");
-						break;
-					}
-				}
-				if (!flag3)
-				{
-					agent.SayDialogue("CantUseCigaretteLighter");
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-			}
-			break;
-		case "Cigarettes":
-			if (item.database.HasItem("CigaretteLighter") || item.database.HasItem("Blowtorch"))
-			{
-				item.database.SubtractFromItemCount(item, 1);
-				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent, false);
-				this.gc.audioHandler.Play(agent, "UseCigarettes");
-				agent.SayDialogue("CigaretteSmoked");
-				this.UseItemAnim(item, agent);
-			}
-			else
-			{
-				agent.SayDialogue("CigaretteNeedLighter");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			break;
-		case "Cocaine":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseCocaine");
-			this.UseItemAnim(item, agent);
-			break;
-		case "Cocktail":
-			if (item.contents.Count > 0)
-			{
-				agent.statusEffects.StartCoroutine(agent.statusEffects.AddStatusEffectDelayed(item.contents[0], agent));
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "UseDrink");
-				agent.SayDialogue("DrankDrink");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "Cologne":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseCologne");
-			this.UseItemAnim(item, agent);
-			break;
-		case "CritterUpper":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
-			break;
-		case "CyanidePill":
-			if (!agent.preventStatusEffects && agent.isPlayer != 0)
-			{
-				agent.SayDialogue("WontEatCyanide");
-				if (agent.isPlayer != 0 && agent.localPlayer)
-				{
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-			}
-			else
-			{
-				item.database.SubtractFromItemCount(item, 1);
-				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent, false);
-				this.gc.audioHandler.Play(agent, "UseFood");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "Antidote":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
-			break;
-		case "DeliveryApp":
-			if (agent.deliveriesMade >= 6)
-			{
-				agent.SayDialogue("DeliveriesDone");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.startedDeliveries && !agent.statusEffects.hasStatusEffect("DeliverPackage"))
-			{
-				agent.SayDialogue("DeliveriesDone2");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (!agent.inventory.hasEmptySlot())
-			{
-				this.gc.audioHandler.Play(agent, "CantDo");
-				agent.SayDialogue("InventoryFull");
-			}
-			else
-			{
-				ATMMachine atmmachine = null;
-				for (int num14 = 0; num14 < agent.gc.objectRealList.Count; num14++)
-				{
-					ObjectReal objectReal3 = agent.gc.objectRealList[num14];
-					if (objectReal3.objectName == "ATMMachine")
-					{
-						atmmachine = objectReal3.GetComponent<ATMMachine>();
-						break;
-					}
-				}
-				if (atmmachine != null)
-				{
-					if (atmmachine.destroyed)
-					{
-						this.gc.audioHandler.Play(agent, "CantDo");
-						agent.SayDialogue("NoDeliveryATMDestroyed");
-					}
-					else if (!atmmachine.functional)
-					{
-						this.gc.audioHandler.Play(agent, "CantDo");
-						agent.SayDialogue("NoDeliveryATMBusted");
-					}
-					else if (atmmachine.readyForDelivery)
-					{
-						this.gc.audioHandler.Play(agent, "CantDo");
-						if (!agent.statusEffects.hasStatusEffect("DeliverPackage"))
-						{
-							agent.SayDialogue("OtherPlayerDelivering");
-						}
-						else
-						{
-							agent.SayDialogue("NoDeliveryATMReady");
-						}
-					}
-					else
-					{
-						Agent agent11 = atmmachine.FindDeliveryAgent(agent, true, false);
-						if (agent11 != null)
-						{
-							agent11.pathfindingAI.FindPathDist(agent.tr.position, agent, "AtATM", 0, false);
-						}
-					}
-				}
-				else
-				{
-					this.gc.audioHandler.Play(agent, "CantDo");
-					agent.SayDialogue("NoDeliveryATMDestroyed");
-				}
-			}
-			break;
-		case "Depossessor":
-			if (!agent.possessing)
-			{
-				agent.statusEffects.PressedSpecialAbility();
-			}
-			else if (!agent.statusEffects.recentlyPossessed)
-			{
-				if (this.gc.serverPlayer)
-				{
-					agent.statusEffects.DepossessStart(item, false);
-					agent.objectMult.SpecialAbility("Depossess", null);
-				}
-				else
-				{
-					agent.objectMult.SpecialAbility("DepossessStart", null);
-				}
-			}
-			break;
-		case "ElectroPill":
-			item.database.SubtractFromItemCount(item, 1);
-			if (!agent.electronic)
-			{
-				agent.statusEffects.AddStatusEffect(item.statusEffect);
-			}
-			agent.statusEffects.RechargeRechargeable();
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
-			break;
-		case "ExplosiveStimulator":
-		{
-			bool flag4 = false;
-			for (int num15 = 0; num15 < this.gc.playerAgentList.Count; num15++)
-			{
-				if (this.gc.playerAgentList[num15].oma.explosiveStimulatorRunning)
-				{
-					flag4 = true;
-					break;
-				}
-			}
-			if (flag4)
-			{
-				agent.SayDialogue("CantUseExplosiveStimulator");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				List<PlayfieldObject> list2 = new List<PlayfieldObject>();
-				for (int num16 = 0; num16 < this.gc.objectRealList.Count; num16++)
-				{
-					ObjectReal objectReal4 = this.gc.objectRealList[num16];
-					if (objectReal4.canExplosiveStimulate && Vector2.Distance(agent.tr.position, objectReal4.tr.position) < 10f)
-					{
-						list2.Add(objectReal4);
-					}
-				}
-				for (int num17 = 0; num17 < this.gc.agentList.Count; num17++)
-				{
-				}
-				for (int num18 = 0; num18 < list2.Count; num18++)
-				{
-					PlayfieldObject playfieldObject = list2[num18];
-					int num19 = global::UnityEngine.Random.Range(num18, list2.Count);
-					list2[num18] = list2[num19];
-					list2[num19] = playfieldObject;
-				}
-				if (list2.Count > 0)
-				{
-					if (this.gc.serverPlayer)
-					{
-						agent.StartCoroutine(agent.agentInteractions.UseExplosiveStimulator(agent, list2));
-					}
-					else
-					{
-						agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-					}
-					if (agent.localPlayer)
-					{
-						item.database.SubtractFromItemCount(item, 1);
-						this.UseItemAnim(item, agent);
-						this.gc.audioHandler.Play(agent, "UseExplosiveStimulator");
-					}
-				}
-				else if (agent.localPlayer)
-				{
-					agent.SayDialogue("CantUseExplosiveStimulator2");
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-			}
-			break;
-		}
-		case "Fireworks":
-		{
-			int num20 = 0;
-			for (int num21 = 0; num21 < this.gc.itemList.Count; num21++)
-			{
-				if (this.gc.itemList[num21].itemName == "Fireworks")
-				{
-					num20++;
-				}
-			}
-			if (num20 < 10)
-			{
-				Item item3 = agent.inventory.DropItemAmount(item, 1, true);
-			}
-			else
-			{
-				agent.SayDialogue("CantUseFireworks");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			break;
-		}
-		case "FirstAidKit":
-			if (agent.electronic)
-			{
-				agent.SayDialogue("CantHealFirstAid");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth2");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num22 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num22);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-				{
-					this.GiveFollowersHealth(agent, num22);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "Heal");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "Flask":
-			if (item.contents.Count > 0)
-			{
-				item.addStatusEffectFromContents(agent, agent);
-				item.contents.Clear();
-				this.gc.audioHandler.Play(agent, "UseDrink");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "FriendPhone":
-			if (agent.CanHaveMoreFollowers(true))
-			{
-				item.database.SubtractFromItemCount(item, 1);
-				for (int num23 = 0; num23 < 2; num23++)
-				{
-					string text = agent.agentName;
-					if (agent.mechFilled)
-					{
-						text = agent.statusEffects.agentInMech;
-					}
-					Agent agent12 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, text, "FriendPhone", agent);
-				}
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "Fud":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.electronic)
-			{
-				agent.SayDialogue("OnlyChargeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyCannibalizeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num24 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num24);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-				{
-					this.GiveFollowersHealth(agent, num24);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "UseFood");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "HotFud":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.electronic)
-			{
-				agent.SayDialogue("OnlyChargeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyCannibalizeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num25 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num25);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-				{
-					this.GiveFollowersHealth(agent, num25);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "UseFood");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "MechTransformItem":
-			if (!agent.statusEffects.recentlyPossessed && !agent.statusEffects.recentlyDepossessed)
-			{
-				agent.statusEffects.PressedMechTransform();
-			}
-			break;
-		case "OilContainer":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				int num26 = (int)(agent.healthMax - agent.health);
-				int num27 = (int)agent.health;
-				int invItemCount = item.invItemCount;
-				float num28 = 1.5f;
-				if (agent.statusEffects.hasTrait("OilRestoresMoreHealth") || agent.oma.superSpecialAbility)
-				{
-					num28 = 3f;
-				}
-				num26 = (int)((float)num26 / num28);
-				if (num26 <= 0)
-				{
-					agent.SayDialogue("HealthFullCantUseItem");
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-				else if (invItemCount > 0)
-				{
-					if (num26 >= invItemCount)
-					{
-						agent.statusEffects.ChangeHealth((float)invItemCount * num28);
-						item.invItemCount = 0;
-					}
-					else if (num26 < invItemCount)
-					{
-						agent.statusEffects.ChangeHealth(agent.healthMax);
-						item.invItemCount -= num26;
-					}
-					this.gc.audioHandler.Play(agent, "OilChangeHealth");
-				}
-			}
-			else if (!this.gc.serverPlayer)
-			{
-				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-			}
-			else if (this.gc.tileInfo.SpillLiquid(agent.tr.position, "Oil", false))
-			{
-				if (this.gc.serverPlayer)
-				{
-					this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
-					this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
-					for (int num29 = 0; num29 < this.gc.firesList.Count; num29++)
-					{
-						this.gc.firesList[num29].hasSpreadOil = false;
-					}
-				}
-				if (agent.localPlayer)
-				{
-					if (!this.gc.challenges.Contains("InfiniteAmmo"))
-					{
-						agent.gun.SubtractBullets(1, item);
-					}
-					this.gc.mainGUI.invInterface.DirtySlots();
-					this.gc.audioHandler.Play(agent, "PourOil");
-					if (item.invItemCount <= 0)
-					{
-						if (!this.gc.serverPlayer && agent.isPlayer > 0)
-						{
-							agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", item.invItemName, "Item", agent.objectNetID, string.Empty, string.Empty);
-						}
-						agent.inventory.EquipWeapon(agent.inventory.fist);
-					}
-				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer)
-				{
-					agent.objectMult.CallRpcAgentSpillOil(agent.tr.position);
-				}
-			}
-			break;
-		case "Giantizer":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
-			break;
-		case "HackingTool":
-			if (agent.statusEffects.hasTrait("NoTechSkill"))
-			{
-				agent.SayDialogue("CantUseTech");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				item.invInterface.ShowOrHideTarget(item);
-			}
-			break;
-		case "HamSandwich":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.electronic)
-			{
-				agent.SayDialogue("OnlyChargeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyCannibalizeGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num30 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num30);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-				{
-					this.GiveFollowersHealth(agent, num30);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "UseFood");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "Haterator":
-			item.invInterface.ShowOrHideTarget(item);
-			break;
-		case "HearingBlocker":
-			if (!this.gc.serverPlayer)
-			{
-				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-			}
-			else
-			{
-				for (int num31 = 0; num31 < this.gc.agentList.Count; num31++)
-				{
-					Agent agent13 = this.gc.agentList[num31];
-					if (agent13.isPlayer == 0)
-					{
-						agent13.statusEffects.AddStatusEffect("HearingBlocked");
-					}
-				}
-				this.gc.audioHandler.Play(agent, "UseEarwarpWhistle");
-			}
-			if (agent.localPlayer)
-			{
-				item.database.SubtractFromItemCount(item, 1);
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "HologramItem":
-		{
-			Agent agent14 = this.gc.spawnerMain.SpawnAgent(agent.tr.position, agent, "Hologram", "Hologram", agent);
-			item.database.SubtractFromItemCount(item, 1);
-			this.UseItemAnim(item, agent);
-			break;
-		}
-		case "Hypnotizer":
-			item.invInterface.ShowOrHideTarget(item);
-			break;
-		case "Hypnotizer2":
-			item.invInterface.ShowOrHideTarget(item);
-			break;
-		case "ItemTeleporter":
-			if (this.gc.fourPlayerMode || this.gc.coopMode)
-			{
-				agent.mainGUI.ShowScrollingMenuPersonal("FreeItems", null);
-			}
-			else
-			{
-				agent.mainGUI.ShowScrollingMenu("FreeItems", null, agent);
-			}
-			break;
-		case "KillerThrower":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
-			break;
-		case "Laptop":
-			item.invInterface.ShowTarget(item);
-			break;
-		case "MemoryEraser":
-			if (!this.gc.serverPlayer)
-			{
-				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-			}
-			else
-			{
-				for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
-				{
-					Agent agent15 = this.gc.agentList[num32];
-					try
-					{
-						agent15.relationships.ResetAllRelationships();
-					}
-					catch
-					{
-						Debug.LogError("MemoryEraser Error 1: " + agent15);
-					}
-				}
-				for (int num33 = 0; num33 < this.gc.agentList.Count; num33++)
-				{
-					Agent agent16 = this.gc.agentList[num33];
-					try
-					{
-						if (agent16.isPlayer == 0 && !agent16.hasEmployer && !agent16.oma.mindControlled)
-						{
-							for (int num34 = 0; num34 < this.gc.agentList.Count; num34++)
-							{
-								Agent agent17 = this.gc.agentList[num34];
-								try
-								{
-									if (agent17 != agent16)
-									{
-										agent16.memoryErasing = true;
-										agent17.memoryErasing = true;
-										try
-										{
-											agent17.relationships.SetupRelationshipOriginal(agent16);
-											agent16.relationships.SetupRelationshipOriginal(agent17);
-										}
-										catch
-										{
-										}
-										agent16.memoryErasing = false;
-										agent17.memoryErasing = false;
-									}
-								}
-								catch
-								{
-									Debug.LogError(string.Concat(new object[] { "MemoryEraser Error 3: ", agent16, " - ", agent17 }));
-								}
-							}
-							if (agent16.shapeShifter)
-							{
-								for (int num35 = 0; num35 < this.gc.playerAgentList.Count; num35++)
-								{
-									agent16.relationships.SetRelHate(this.gc.playerAgentList[num33], 5);
-								}
-							}
-						}
-					}
-					catch
-					{
-						Debug.LogError("MemoryEraser Error 2: " + agent16);
-					}
-				}
-				for (int num36 = 0; num36 < this.gc.playerAgentList.Count; num36++)
-				{
-					if (this.gc.playerAgentList[num36].statusEffects.hasStatusEffect("NiceSmelling"))
-					{
-						this.gc.playerAgentList[num36].statusEffects.ApplyNiceSmelling();
-					}
-				}
-				this.gc.audioHandler.Play(agent, "UseMemoryEraser");
-			}
-			if (agent.localPlayer)
-			{
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
-				this.gc.playerAgent.objectMult.SpawnScreenEffect("Blindenizer");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "MonkeyBarrel":
-		{
-			int num37 = 0;
-			for (int num38 = 0; num38 < this.gc.itemList.Count; num38++)
-			{
-				if (this.gc.itemList[num38].itemName == "MonkeyBarrel")
-				{
-					num37 += 3;
-				}
-			}
-			for (int num39 = 0; num39 < this.gc.agentList.Count; num39++)
-			{
-				Agent agent18 = this.gc.agentList[num39];
-				if (agent18.agentName == "Gorilla" && agent18.statusEffects.hasTrait("Diminutive") && !agent18.dead)
-				{
-					num37++;
-				}
-			}
-			if (num37 < 15)
-			{
-				Item item4 = agent.inventory.DropItemAmount(item, 1, true);
-			}
-			else
-			{
-				agent.SayDialogue("CantUseMonkeyBarrel");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			break;
-		}
-		case "Necronomicon":
-			if (agent.CanHaveMoreFollowers(true))
-			{
-				ObjectReal objectReal5 = null;
-				float num40 = 9999f;
-				for (int num41 = 0; num41 < this.gc.objectRealList.Count; num41++)
-				{
-					ObjectReal objectReal6 = this.gc.objectRealList[num41];
-					if (this.gc.objectRealList[num41].objectName == "Gravestone")
-					{
-						float num42 = Vector2.Distance(objectReal6.curPosition, agent.curPosition);
-						if (num42 < num40)
-						{
-							objectReal5 = objectReal6;
-							num40 = num42;
-						}
-					}
-				}
-				if (num40 < 6f)
-				{
-					item.database.SubtractFromItemCount(item, 1);
-					for (int num43 = 0; num43 < 4; num43++)
-					{
-						Agent agent19 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(objectReal5.curPosition, agent, 1.28f, 2.56f, true, false), agent, "Zombie", "Necronomicon", agent);
-					}
-					this.UseItemAnim(item, agent);
-					this.gc.audioHandler.Play(agent, "UseNecronomicon");
-				}
-				else
-				{
-					agent.SayDialogue("CantUseNecronomicon");
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-			}
-			break;
-		case "Newspaper":
-			agent.mainGUI.ShowBigImage("Newspaper Text", "BaconCheeseburger", null, null);
-			break;
-		case "Note":
-			agent.mainGUI.ShowBigImage("Newspaper Text", "BaconCheeseburger", null, null);
-			break;
-		case "QuickEscapeTeleporter":
-		{
-			Vector3 vector = Vector3.zero;
-			int num44 = 0;
-			do
-			{
-				vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
-				num44++;
-			}
-			while (Vector2.Distance(vector, agent.tr.position) < 20f && num44 < 10);
-			if (vector == Vector3.zero)
-			{
-				num44 = 0;
-				do
-				{
-					vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
-					num44++;
-				}
-				while (Vector2.Distance(vector, agent.tr.position) < 10f && num44 < 10);
-				if (vector == Vector3.zero)
-				{
-					num44 = 0;
-					do
-					{
-						vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
-						num44++;
-					}
-					while (num44 < 10);
-				}
-			}
-			if (vector == Vector3.zero)
-			{
-				vector = agent.tr.position;
-			}
-			agent.Teleport(vector);
-			agent.agentCamera.fastLerpTime = 1f;
-			item.database.SubtractFromItemCount(item, 1);
-			this.gc.audioHandler.Play(agent, "Spawn");
-			this.gc.spawnerMain.SpawnStatusText(agent, "UseItem", item.invItemName, "Item");
-			this.UseItemAnim(item, agent);
-			break;
-		}
-		case "RagePoison":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.UseItemAnim(item, agent);
-			break;
-		case "RemoteControl":
-			item.invInterface.ShowOrHideTarget(item);
-			break;
-		case "ResurrectionShampoo":
-		{
-			bool flag5 = true;
-			for (int num45 = 0; num45 < agent.statusEffects.StatusEffectList.Count; num45++)
-			{
-				StatusEffect statusEffect = agent.statusEffects.StatusEffectList[num45];
-				if (statusEffect.statusEffectName == "Resurrection" && statusEffect.infiniteTime)
-				{
-					flag5 = false;
-				}
-			}
-			if (flag5)
-			{
-				item.database.SubtractFromItemCount(item, 1);
-				agent.statusEffects.AddStatusEffect(item.statusEffect);
-				this.gc.audioHandler.Play(agent, "UseDrink");
-				this.UseItemAnim(item, agent);
-			}
-			else
-			{
-				agent.SayDialogue("CantUseResurrectionShampoo");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			break;
-		}
-		case "Shrinker":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
-			break;
-		case "SlaveHelmetRemote":
+		else if (invItemName == "SlaveHelmetRemote")
 		{
 			if (item.invItemCount == 0 && agent.localPlayer)
 			{
@@ -1336,7 +1987,7 @@ public class ItemFunctions
 				this.gc.audioHandler.Play(agent, "CantDo");
 				return;
 			}
-			bool flag6 = false;
+			bool flag8 = false;
 			if (!this.gc.serverPlayer)
 			{
 				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
@@ -1363,95 +2014,95 @@ public class ItemFunctions
 						this.gc.spawnerMain.SpawnExplosion(agent, keyValuePair.Value.tr.position, "Normal", true, -1, false, true);
 					}
 					keyValuePair.Value.DestroyMe();
-					flag6 = true;
+					flag8 = true;
 					break;
 				}
 			}
-			if (!flag6)
+			if (!flag8)
 			{
-				for (int num46 = 0; num46 < this.gc.agentList.Count; num46++)
+				for (int num55 = 0; num55 < this.gc.agentList.Count; num55++)
 				{
-					InvItem invItem = this.gc.agentList[num46].inventory.FindItem("SlaveHelmet");
-					if (invItem != null && this.gc.agentList[num46].slaveOwners.Contains(agent))
+					InvItem invItem2 = this.gc.agentList[num55].inventory.FindItem("SlaveHelmet");
+					if (invItem2 != null && this.gc.agentList[num55].slaveOwners.Contains(agent))
 					{
-						bool flag7 = false;
-						if (this.gc.agentList[num46].inventory.equippedArmorHead != null && this.gc.agentList[num46].slaveOwners.Count > 0 && this.gc.agentList[num46].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+						bool flag9 = false;
+						if (this.gc.agentList[num55].inventory.equippedArmorHead != null && this.gc.agentList[num55].slaveOwners.Count > 0 && this.gc.agentList[num55].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 						{
-							if (this.gc.agentList[num46].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num55].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num46].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num46].relationships.SetRelHate(agent, 5);
-								if (this.gc.agentList[num46].agentName == "Slave")
+								this.gc.agentList[num55].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num55].relationships.SetRelHate(agent, 5);
+								if (this.gc.agentList[num55].agentName == "Slave")
 								{
-									this.gc.agentList[num46].SetDefaultGoal("WanderFar");
+									this.gc.agentList[num55].SetDefaultGoal("WanderFar");
 								}
-								this.gc.agentList[num46].inventory.UnequipArmorHead();
+								this.gc.agentList[num55].inventory.UnequipArmorHead();
 							}
-							this.gc.agentList[num46].inventory.DestroyItem(invItem);
-							this.gc.agentList[num46].lastHitByAgent = agent;
-							this.gc.agentList[num46].justHitByAgent2 = agent;
-							this.gc.agentList[num46].deathKiller = agent.agentName;
+							this.gc.agentList[num55].inventory.DestroyItem(invItem2);
+							this.gc.agentList[num55].lastHitByAgent = agent;
+							this.gc.agentList[num55].justHitByAgent2 = agent;
+							this.gc.agentList[num55].deathKiller = agent.agentName;
 							Debug.Log(string.Concat(new object[]
 							{
 								"Slave Helmet Explosion 3: ",
 								agent,
 								" - ",
-								this.gc.agentList[num46]
+								this.gc.agentList[num55]
 							}));
-							if (this.gc.serverPlayer && this.gc.agentList[num46].isPlayer != 0 && !this.gc.agentList[num46].localPlayer && this.gc.multiplayerMode)
+							if (this.gc.serverPlayer && this.gc.agentList[num55].isPlayer != 0 && !this.gc.agentList[num55].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num46].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num55].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num46].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num55].statusEffects.ChangeHealth(-200f);
 							}
-							flag7 = true;
-							flag6 = true;
+							flag9 = true;
+							flag8 = true;
 						}
-						if (!flag7)
+						if (!flag9)
 						{
-							if (this.gc.agentList[num46].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num55].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num46].inventory.UnequipArmorHead();
-								this.gc.agentList[num46].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num46].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num55].inventory.UnequipArmorHead();
+								this.gc.agentList[num55].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num55].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[num46].lastHitByAgent = agent;
-							this.gc.agentList[num46].justHitByAgent2 = agent;
-							this.gc.agentList[num46].deathKiller = agent.agentName;
-							this.gc.agentList[num46].inventory.DestroyItem(invItem);
+							this.gc.agentList[num55].lastHitByAgent = agent;
+							this.gc.agentList[num55].justHitByAgent2 = agent;
+							this.gc.agentList[num55].deathKiller = agent.agentName;
+							this.gc.agentList[num55].inventory.DestroyItem(invItem2);
 							Debug.Log(string.Concat(new object[]
 							{
 								"Slave Helmet Explosion 4: ",
 								agent,
 								" - ",
-								this.gc.agentList[num46]
+								this.gc.agentList[num55]
 							}));
-							if (this.gc.serverPlayer && this.gc.agentList[num46].isPlayer != 0 && !this.gc.agentList[num46].localPlayer && this.gc.multiplayerMode)
+							if (this.gc.serverPlayer && this.gc.agentList[num55].isPlayer != 0 && !this.gc.agentList[num55].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num46].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num55].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num46].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num55].statusEffects.ChangeHealth(-200f);
 							}
 							if (agent.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent.oma.superSpecialAbility && agent.agentName == "Slavemaster"))
 							{
-								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num46].tr.position, "Big", true, -1, false, true);
+								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num55].tr.position, "Big", true, -1, false, true);
 							}
 							else
 							{
-								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num46].tr.position, "Normal", true, -1, false, true);
+								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num55].tr.position, "Normal", true, -1, false, true);
 							}
-							flag6 = true;
+							flag8 = true;
 						}
-						this.gc.agentList[num46].slaveOwners.Clear();
-						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num46]);
+						this.gc.agentList[num55].slaveOwners.Clear();
+						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num55]);
 					}
 				}
 			}
-			if (flag6)
+			if (flag8)
 			{
 				if ((agent.agentName == "Slavemaster" || agent.statusEffects.hasSpecialAbility("Enslave")) && !agent.possessing)
 				{
@@ -1473,305 +2124,6 @@ public class ItemFunctions
 			{
 				this.gc.audioHandler.Play(agent, "CantDo");
 			}
-			break;
-		}
-		case "SlaveHelmetRemover":
-		{
-			bool flag8 = false;
-			bool flag9 = false;
-			if (agent.inventory.equippedArmorHead != null && agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
-			{
-				flag9 = true;
-				if (agent.slaveOwners.Count > 0)
-				{
-					flag8 = true;
-					foreach (Agent agent20 in agent.slaveOwners)
-					{
-						agent20.relationships.SetRel(agent, "Hateful");
-						agent20.relationships.SetRelHate(agent, 5);
-						agent.relationships.SetRel(agent20, "Hateful");
-					}
-					agent.agentInteractions.FreeSlave(agent);
-					foreach (InvItem invItem2 in agent.inventory.InvItemList)
-					{
-						if (invItem2.invItemName == "SlaveHelmet")
-						{
-							agent.inventory.DestroyItem(invItem2);
-							break;
-						}
-					}
-					agent.slaveOwners.Clear();
-					this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
-				}
-				else
-				{
-					agent.SayDialogue("CantRemoveSlaveHelmet2");
-				}
-			}
-			if (!flag8 && !flag9)
-			{
-				agent.SayDialogue("CantRemoveSlaveHelmet");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			break;
-		}
-		case "Steroids":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffect(item.statusEffect);
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
-			break;
-		case "Syringe":
-			if (item.contents.Count > 0)
-			{
-				item.database.SubtractFromItemCount(item, 1);
-				item.addStatusEffectFromContents(agent, agent);
-				if (!agent.preventStatusEffects)
-				{
-					agent.statusEffects.IdentifySyringe(item.contents[0]);
-				}
-				this.gc.audioHandler.Play(agent, "UseSyringe");
-				this.UseItemAnim(item, agent);
-			}
-			break;
-		case "Teleporter":
-		{
-			Vector3 vector2 = Vector3.zero;
-			do
-			{
-				vector2 = this.gc.tileInfo.FindRandLocation(agent);
-			}
-			while (Vector2.Distance(vector2, agent.tr.position) < 20f);
-			agent.Teleport(vector2);
-			agent.agentCamera.fastLerpTime = 1f;
-			item.database.SubtractFromItemCount(item, 1);
-			agent.SpawnParticleEffect("Spawn", agent.tr.position, false);
-			this.gc.audioHandler.Play(agent, "Spawn");
-			this.UseItemAnim(item, agent);
-			break;
-		}
-		case "TimeBomb":
-		{
-			int num47 = 0;
-			for (int num48 = 0; num48 < this.gc.itemList.Count; num48++)
-			{
-				if (this.gc.itemList[num48].itemName == "TimeBomb")
-				{
-					num47++;
-				}
-			}
-			if (num47 < 10)
-			{
-				Item item5 = agent.inventory.DropItemAmount(item, 1, true);
-			}
-			else
-			{
-				agent.SayDialogue("CantUseTimeBomb");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			break;
-		}
-		case "RemoteBomb":
-			if (!agent.localPlayer)
-			{
-				this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
-			}
-			else
-			{
-				int num49 = 0;
-				for (int num50 = 0; num50 < this.gc.itemList.Count; num50++)
-				{
-					if (this.gc.itemList[num50].itemName == "RemoteBomb")
-					{
-						num49++;
-					}
-				}
-				if (num49 < 20)
-				{
-					Item item6 = agent.inventory.DropItemAmount(item, 1, true);
-					if (this.gc.serverPlayer)
-					{
-						if (!agent.statusEffects.hasTrait("NPCsDontNoticeRemoteBombs") && (!agent.oma.superSpecialAbility || !(agent.agentName == "Demolitionist")))
-						{
-							this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
-						}
-					}
-					else
-					{
-						agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-					}
-				}
-				else
-				{
-					agent.SayDialogue("CantUseTimeBomb");
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-			}
-			break;
-		case "BombTrigger":
-		{
-			bool flag4 = false;
-			for (int num51 = 0; num51 < this.gc.playerAgentList.Count; num51++)
-			{
-				if (this.gc.playerAgentList[num51].oma.explosiveStimulatorRunning)
-				{
-					flag4 = true;
-					break;
-				}
-			}
-			if (flag4)
-			{
-				agent.SayDialogue("CantUseExplosiveStimulator");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				List<PlayfieldObject> list3 = new List<PlayfieldObject>();
-				for (int num52 = 0; num52 < this.gc.itemList.Count; num52++)
-				{
-					Item item7 = this.gc.itemList[num52];
-					if (item7.itemName == "RemoteBomb" && item7.cantPickUp)
-					{
-						list3.Add(item7);
-					}
-				}
-				for (int num53 = 0; num53 < list3.Count; num53++)
-				{
-					PlayfieldObject playfieldObject2 = list3[num53];
-					int num54 = global::UnityEngine.Random.Range(num53, list3.Count);
-					list3[num53] = list3[num54];
-					list3[num54] = playfieldObject2;
-				}
-				if (list3.Count > 0)
-				{
-					if (this.gc.serverPlayer)
-					{
-						agent.StartCoroutine(agent.agentInteractions.UseBombTrigger(agent, list3));
-					}
-					else
-					{
-						agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-					}
-					if (agent.localPlayer)
-					{
-						this.gc.audioHandler.Play(agent, "UseExplosiveStimulator");
-					}
-				}
-				else if (agent.localPlayer)
-				{
-					agent.SayDialogue("CantUseBombTrigger");
-					this.gc.audioHandler.Play(agent, "CantDo");
-				}
-			}
-			break;
-		}
-		case "WallBypasser":
-		{
-			agent.agentHelperTr.localPosition = new Vector3(1.28f, 0f, 0f);
-			Vector3 position = agent.agentHelperTr.position;
-			TileData tileData4 = this.gc.tileInfo.GetTileData(agent.agentHelperTr.position);
-			if (!this.gc.tileInfo.IsOverlapping(position, "Anything") && tileData4.wallMaterial == wallMaterialType.None)
-			{
-				agent.SpawnParticleEffect("Spawn", agent.tr.position);
-				agent.Teleport(new Vector3(position.x, position.y, agent.tr.position.z), false, true);
-				agent.rb.velocity = Vector2.zero;
-				bool flag10 = true;
-				if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
-				{
-					if (this.gc.percentChance(agent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
-					{
-						flag10 = false;
-					}
-				}
-				else if (agent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(agent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
-				{
-					flag10 = false;
-				}
-				if (flag10)
-				{
-					item.database.SubtractFromItemCount(item, 1);
-				}
-				agent.SpawnParticleEffect("Spawn", agent.tr.position, false);
-				this.gc.audioHandler.Play(agent, "Spawn");
-				this.UseItemAnim(item, agent);
-				if (this.gc.levelType == "Tutorial")
-				{
-					this.gc.tutorial.OutOfWallBypassers();
-				}
-			}
-			break;
-		}
-		case "WalkieTalkie":
-			item.invInterface.ShowOrHideTarget(item);
-			break;
-		case "WarpZoner":
-		{
-			Agent playerAgent = this.gc.playerAgent;
-			Agent playerAgent2 = this.gc.playerAgent2;
-			Agent playerAgent3 = this.gc.playerAgent3;
-			Agent playerAgent4 = this.gc.playerAgent4;
-			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
-			this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent.tr.position, 0f);
-			this.gc.audioHandler.Play(agent, "Spawn");
-			playerAgent.statusEffects.Disappear();
-			playerAgent.fakeDead = true;
-			if (this.gc.coopMode || this.gc.fourPlayerMode)
-			{
-				this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent2.tr.position, 0f);
-				this.gc.audioHandler.Play(agent, "Spawn");
-				playerAgent2.statusEffects.Disappear();
-				playerAgent2.fakeDead = true;
-				if (this.gc.fourPlayerMode)
-				{
-					this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent3.tr.position, 0f);
-					this.gc.audioHandler.Play(agent, "Spawn");
-					playerAgent3.statusEffects.Disappear();
-					playerAgent3.fakeDead = true;
-					this.gc.spawnerMain.SpawnParticleEffect("Spawn", playerAgent4.tr.position, 0f);
-					this.gc.audioHandler.Play(agent, "Spawn");
-					playerAgent4.statusEffects.Disappear();
-					playerAgent4.fakeDead = true;
-				}
-			}
-			item.database.SubtractFromItemCount(item, 1);
-			this.UseItemAnim(item, agent);
-			this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.NextLevelDelayed());
-			break;
-		}
-		case "Whiskey":
-			if (agent.statusEffects.hasTrait("OilRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyOilGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
-			{
-				agent.SayDialogue("OnlyBloodGivesHealth");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else if (agent.health == agent.healthMax)
-			{
-				agent.SayDialogue("HealthFullCantUseItem");
-				this.gc.audioHandler.Play(agent, "CantDo");
-			}
-			else
-			{
-				int num55 = this.DetermineHealthChange(item, agent);
-				agent.statusEffects.ChangeHealth((float)num55);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-				{
-					this.GiveFollowersHealth(agent, num55);
-				}
-				item.database.SubtractFromItemCount(item, 1);
-				this.gc.audioHandler.Play(agent, "UseDrink");
-				this.UseItemAnim(item, agent);
-				this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer]++;
-				if (agent.localPlayer && this.gc.sessionData.drankAlcoholicBeverages[agent.isPlayer] >= this.gc.unlocks.bartenderUnlockAmount)
-				{
-					this.gc.unlocks.DoUnlock("Bartender", "Agent");
-				}
-			}
-			break;
 		}
 		if (agent.copBotAccosting != -1)
 		{
@@ -1790,18 +2142,15 @@ public class ItemFunctions
 		this.MyStart();
 		float num = (float)item.healthChange;
 		string invItemName = item.invItemName;
-		if (invItemName != null)
+		if (invItemName == "Banana")
 		{
-			if (invItemName == "Banana")
+			if (agent.statusEffects.hasTrait("BananaLover2"))
 			{
-				if (agent.statusEffects.hasTrait("BananaLover2"))
-				{
-					num *= 4f;
-				}
-				else if (agent.statusEffects.hasTrait("BananaLover"))
-				{
-					num *= 2f;
-				}
+				num *= 4f;
+			}
+			else if (agent.statusEffects.hasTrait("BananaLover"))
+			{
+				num *= 2f;
 			}
 		}
 		if (item.Categories.Contains("Food") && agent.inventory.HasItem("MiniFridge"))
@@ -1839,11 +2188,9 @@ public class ItemFunctions
 					}
 				}
 			}
+			return;
 		}
-		else
-		{
-			agent.objectMult.CallCmdGiveFollowersHealth(healthNum);
-		}
+		agent.objectMult.CallCmdGiveFollowersHealth(healthNum);
 	}
 
 	public void UseItemAnim(InvItem item, Agent agent)
@@ -1857,18 +2204,16 @@ public class ItemFunctions
 				if (agent.controllerType == "Keyboard")
 				{
 					this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot.tr.position, invSlot.itemImage.sprite, agent.mainGUI);
+					return;
 				}
-				else
+				if (agent.mainGUI.openedInventory)
 				{
-					if (agent.mainGUI.openedInventory)
-					{
-						this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot.tr.position, invSlot.itemImage.sprite, agent.mainGUI);
-					}
-					if (item.slotNum >= 20 && (!(agent.controllerType != "Keyboard") || !agent.mainGUI.openedInventory))
-					{
-						InvSlot invSlot2 = agent.mainGUI.invInterface.Slots[item.slotNum + 5];
-						this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot2.tr.position, invSlot2.itemImage.sprite, agent.mainGUI);
-					}
+					this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot.tr.position, invSlot.itemImage.sprite, agent.mainGUI);
+				}
+				if (item.slotNum >= 20 && (!(agent.controllerType != "Keyboard") || !agent.mainGUI.openedInventory))
+				{
+					InvSlot invSlot2 = agent.mainGUI.invInterface.Slots[item.slotNum + 5];
+					this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot2.tr.position, invSlot2.itemImage.sprite, agent.mainGUI);
 				}
 			}
 		}
@@ -1883,7 +2228,7 @@ public class ItemFunctions
 		myItem.invItemCount = 5;
 		if (filledExternally)
 		{
-			agent.gc.spawnerMain.SpawnStatusText(agent, "ItemPickup", myStatusEffect, "WaterPistol", "ItemPickUpCocktailIdentified", string.Empty);
+			agent.gc.spawnerMain.SpawnStatusText(agent, "ItemPickup", myStatusEffect, "WaterPistol", "ItemPickUpCocktailIdentified", "");
 			agent.mainGUI.invInterface.DirtySlots();
 		}
 	}
@@ -1892,12 +2237,7 @@ public class ItemFunctions
 	{
 		this.MyStart();
 		string invItemName = item.invItemName;
-		if (invItemName != null)
-		{
-			if (!(invItemName == "BalletShoes"))
-			{
-			}
-		}
+		invItemName == "BalletShoes";
 		foreach (string text in item.contents)
 		{
 			agent.statusEffects.AddStatusEffect(text, false, true);
@@ -1924,93 +2264,87 @@ public class ItemFunctions
 	{
 		this.MyStart();
 		string invItemName = item.invItemName;
-		if (invItemName != null)
+		if (invItemName == "SlaveHelmet" && agent.slaveOwners.Count > 0 && !agent.wasPossessing)
 		{
-			if (invItemName == "SlaveHelmet")
+			agent.DestroySlaveHelmetRemote(item.tiedToItemCode);
+			agent.inventory.DestroyItem(item);
+			Agent agent2 = null;
+			Agent agent3 = null;
+			if (agent.slaveOwners.Count > 0)
 			{
-				if (agent.slaveOwners.Count > 0 && !agent.wasPossessing)
+				Debug.Log(string.Concat(new object[]
 				{
-					agent.DestroySlaveHelmetRemote(item.tiedToItemCode);
-					agent.inventory.DestroyItem(item);
-					Agent agent2 = null;
-					Agent agent3 = null;
-					if (agent.slaveOwners.Count > 0)
-					{
-						Debug.Log(string.Concat(new object[]
-						{
-							"Slave Helmet Explosion 2: ",
-							agent,
-							" - ",
-							agent.slaveOwners[0]
-						}));
-					}
-					else
-					{
-						Debug.Log("Slave Helmet Explosion 2: " + agent);
-					}
-					if (!agent.destroySlaveHelmetNoCauser)
-					{
-						agent2 = agent.slaveOwners[0];
-						if (!agent.dead || agent.lastHitByAgent == agent.slaveOwners[0])
-						{
-							agent3 = agent.slaveOwners[0];
-						}
-					}
-					if (agent2 != null)
-					{
-						agent.lastHitByAgent = agent2;
-						agent.justHitByAgent2 = agent2;
-						agent.deathKiller = agent2.agentName;
-					}
-					if (!agent.dead)
-					{
-						agent.statusEffects.ChangeHealth(-200f);
-						bool flag = false;
-						if (agent2 != null && (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster")))
-						{
-							this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
-							flag = true;
-						}
-						if (!flag)
-						{
-							this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", true, -1, false, true);
-						}
-						if (agent.statusEffects.hasTrait("Invincible"))
-						{
-							foreach (Agent agent4 in agent.slaveOwners)
-							{
-								if (agent4.isPlayer == 0)
-								{
-									agent4.gc.spawnerMain.SpawnDanger(agent4, "Targeted", "Huge", agent);
-									agent4.relationships.SetRel(agent, "Hateful");
-									agent4.relationships.SetRelHate(agent, 5);
-									agent.relationships.SetRel(agent4, "Neutral");
-								}
-								else
-								{
-									agent.relationships.SetRel(agent4, "Hateful");
-									agent.relationships.SetRelHate(agent4, 5);
-								}
-							}
-							agent.agentInteractions.FreeSlave(agent);
-						}
-					}
-					else if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster"))
-					{
-						this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
-					}
-					else
-					{
-						this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", false, -1, false, true);
-					}
-					if (agent.isPlayer > 0 && agent.localPlayer)
-					{
-						agent.mainGUI.HideInventory();
-					}
-					agent.slaveOwners.Clear();
-					this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+					"Slave Helmet Explosion 2: ",
+					agent,
+					" - ",
+					agent.slaveOwners[0]
+				}));
+			}
+			else
+			{
+				Debug.Log("Slave Helmet Explosion 2: " + agent);
+			}
+			if (!agent.destroySlaveHelmetNoCauser)
+			{
+				agent2 = agent.slaveOwners[0];
+				if (!agent.dead || agent.lastHitByAgent == agent.slaveOwners[0])
+				{
+					agent3 = agent.slaveOwners[0];
 				}
 			}
+			if (agent2 != null)
+			{
+				agent.lastHitByAgent = agent2;
+				agent.justHitByAgent2 = agent2;
+				agent.deathKiller = agent2.agentName;
+			}
+			if (!agent.dead)
+			{
+				agent.statusEffects.ChangeHealth(-200f);
+				bool flag = false;
+				if (agent2 != null && (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster")))
+				{
+					this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
+					flag = true;
+				}
+				if (!flag)
+				{
+					this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", true, -1, false, true);
+				}
+				if (agent.statusEffects.hasTrait("Invincible"))
+				{
+					foreach (Agent agent4 in agent.slaveOwners)
+					{
+						if (agent4.isPlayer == 0)
+						{
+							agent4.gc.spawnerMain.SpawnDanger(agent4, "Targeted", "Huge", agent);
+							agent4.relationships.SetRel(agent, "Hateful");
+							agent4.relationships.SetRelHate(agent, 5);
+							agent.relationships.SetRel(agent4, "Neutral");
+						}
+						else
+						{
+							agent.relationships.SetRel(agent4, "Hateful");
+							agent.relationships.SetRelHate(agent4, 5);
+						}
+					}
+					agent.agentInteractions.FreeSlave(agent);
+				}
+			}
+			else if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster"))
+			{
+				this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
+			}
+			else
+			{
+				this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", false, -1, false, true);
+			}
+			if (agent.isPlayer > 0 && agent.localPlayer)
+			{
+				agent.mainGUI.HideInventory();
+			}
+			agent.slaveOwners.Clear();
+			this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
 		}
 		if (agent != null)
 		{
@@ -2052,8 +2386,7 @@ public class ItemFunctions
 	public bool TargetObject(InvItem item, Agent agent, PlayfieldObject otherObject, string combineType)
 	{
 		this.MyStart();
-		float num = Vector2.Distance(agent.curPosition, otherObject.curPosition);
-		if (num > 15f)
+		if (Vector2.Distance(agent.curPosition, otherObject.curPosition) > 15f)
 		{
 			return false;
 		}
@@ -2101,8 +2434,7 @@ public class ItemFunctions
 				{
 					item.invInterface.HideTarget();
 					otherObject.InteractFar(agent);
-					ObjectReal objectReal = (ObjectReal)otherObject;
-					objectReal.LaptopHack(agent);
+					((ObjectReal)otherObject).LaptopHack(agent);
 				}
 			}
 			return true;
@@ -2140,8 +2472,7 @@ public class ItemFunctions
 				{
 					item.invInterface.HideTarget();
 					otherObject.InteractFar(agent);
-					ObjectReal objectReal2 = (ObjectReal)otherObject;
-					objectReal2.HackingToolHack(agent);
+					((ObjectReal)otherObject).HackingToolHack(agent);
 					agent.interactingUsingItem = item;
 				}
 			}
@@ -2200,7 +2531,7 @@ public class ItemFunctions
 			Agent agent4 = (Agent)otherObject;
 			if (agent != agent4 && !agent4.dead && agent4.prisoner == 0)
 			{
-				Relationship relationship3 = agent4.relationships.GetRelationship(agent);
+				agent4.relationships.GetRelationship(agent);
 				if (agent4.isPlayer == 0 && (!agent4.preventsMindControl || !(agent4.agentName != "Alien")) && !agent4.invisible)
 				{
 					if (combineType == "Combine")
@@ -2247,7 +2578,7 @@ public class ItemFunctions
 			Agent agent6 = (Agent)otherObject;
 			if (agent != agent6 && !agent6.dead)
 			{
-				Relationship relationship4 = agent6.relationships.GetRelationship(agent);
+				agent6.relationships.GetRelationship(agent);
 				if (agent6.isPlayer == 0 && !agent6.enforcer && agent6.prisoner == 0 && !agent6.invisible && agent6.agentName != "Mayor")
 				{
 					if (combineType == "Combine")
@@ -2286,15 +2617,15 @@ public class ItemFunctions
 				{
 					agent8.agentInteractions.UseAmmoStealer(agent8, agent);
 					InvItem equippedWeapon = agent8.inventory.equippedWeapon;
-					float num2 = (float)equippedWeapon.invItemCount / (float)equippedWeapon.maxAmmo;
+					float num = (float)equippedWeapon.invItemCount / (float)equippedWeapon.maxAmmo;
 					agent8.inventory.SubtractFromItemCount(equippedWeapon, equippedWeapon.invItemCount);
 					foreach (InvItem invItem in agent.agentInvDatabase.InvItemList)
 					{
 						if (invItem.itemType == "WeaponProjectile" && !invItem.noRefills && !invItem.Categories.Contains("NotRealWeapons"))
 						{
-							int num3 = (int)((float)invItem.maxAmmo * (num2 / 4f));
+							int num2 = (int)((float)invItem.maxAmmo * (num / 4f));
 							this.gc.mainGUI.invInterface.DirtySlots();
-							invItem.invItemCount += num3;
+							invItem.invItemCount += num2;
 							if (invItem.invItemCount > invItem.maxAmmo)
 							{
 								invItem.invItemCount = invItem.maxAmmo;

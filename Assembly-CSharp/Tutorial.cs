@@ -108,13 +108,11 @@ public class Tutorial : MonoBehaviour
 			this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox2").GetComponent<DialogueBox>();
 			this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
 			this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
+			return;
 		}
-		else
-		{
-			this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox").GetComponent<DialogueBox>();
-			this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
-			this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
-		}
+		this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox").GetComponent<DialogueBox>();
+		this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
+		this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
 	}
 
 	public void StartCinematics()
@@ -159,21 +157,21 @@ public class Tutorial : MonoBehaviour
 				this.beatUpAgent = this.gc.agentList[i];
 			}
 		}
-		InvItem hardHat = new InvItem();
-		hardHat.invItemName = "HardHat";
-		hardHat.SetupDetails(false);
-		hardHat.invItemCount = hardHat.initCount;
-		this.beatUpAgent.inventory.AddItem(hardHat);
-		InvItem newKey = new InvItem();
-		newKey.invItemName = "Key";
-		newKey.invItemCount = 1;
-		newKey.invInterface = this.gc.mainGUI.invInterface;
-		newKey.specificChunk = 0;
-		newKey.specificSector = 0;
-		newKey.chunks.Add(0);
-		newKey.sectors.Add(0);
-		newKey.contents.Add("ResistanceBase");
-		this.beatUpAgent.inventory.AddItem(newKey);
+		InvItem invItem = new InvItem();
+		invItem.invItemName = "HardHat";
+		invItem.SetupDetails(false);
+		invItem.invItemCount = invItem.initCount;
+		this.beatUpAgent.inventory.AddItem(invItem);
+		InvItem invItem2 = new InvItem();
+		invItem2.invItemName = "Key";
+		invItem2.invItemCount = 1;
+		invItem2.invInterface = this.gc.mainGUI.invInterface;
+		invItem2.specificChunk = 0;
+		invItem2.specificSector = 0;
+		invItem2.chunks.Add(0);
+		invItem2.sectors.Add(0);
+		invItem2.contents.Add("ResistanceBase");
+		this.beatUpAgent.inventory.AddItem(invItem2);
 		this.beatUpAgent.relationships.SetRelHate(this.gc.playerAgent, 5);
 		for (int j = 0; j < this.gc.agentList.Count; j++)
 		{
@@ -182,11 +180,11 @@ public class Tutorial : MonoBehaviour
 				this.shopkeeperAgent = this.gc.agentList[j];
 			}
 		}
-		InvItem hackingTool = new InvItem();
-		hardHat.invItemName = "HackingTool";
-		hardHat.SetupDetails(false);
-		hardHat.invItemCount = 1;
-		this.shopkeeperAgent.inventory.AddItem(hardHat);
+		new InvItem();
+		invItem.invItemName = "HackingTool";
+		invItem.SetupDetails(false);
+		invItem.invItemCount = 1;
+		this.shopkeeperAgent.inventory.AddItem(invItem);
 		this.gc.playerAgent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("ShortStyles", "HairTypes");
 		this.gc.sessionData.hairType[1] = this.gc.playerAgent.agentHitboxScript.hairType;
 		this.gc.playerAgent.agentHitboxScript.hairColorName = this.gc.rnd.RandomSelect("NormalColorsNoGrey", "HairTypes");
@@ -263,7 +261,7 @@ public class Tutorial : MonoBehaviour
 		introText.text = this.gc.nameDB.GetName("TinyBuildPresents", "Interface");
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
 		yield return new WaitForSeconds(1.7f);
-		introText.text = string.Empty;
+		introText.text = "";
 		yield return new WaitForSeconds(0.3f);
 		introText.text = this.gc.nameDB.GetName("AGameBy", "Interface");
 		Text text = introText;
@@ -508,8 +506,9 @@ public class Tutorial : MonoBehaviour
 		if (this.tutorialPart == "InteractDoor")
 		{
 			base.StartCoroutine(this.TutorialInteractDoor());
+			return;
 		}
-		else if (this.tutorialPart == "OpenRedDoor")
+		if (this.tutorialPart == "OpenRedDoor")
 		{
 			this.OpenedRedDoor();
 		}
@@ -525,6 +524,7 @@ public class Tutorial : MonoBehaviour
 				if (this.tutorialPart == "InteractDoor")
 				{
 					base.StartCoroutine(this.TutorialInteractDoor());
+					return;
 				}
 			}
 			else if (this.tutorialPart == "OpenRedDoor")
@@ -749,11 +749,9 @@ public class Tutorial : MonoBehaviour
 			if (this.didCombustionCinematic)
 			{
 				base.StartCoroutine(this.TutorialOpenDoor());
+				return;
 			}
-			else
-			{
-				this.CombustionCinematic();
-			}
+			this.CombustionCinematic();
 		}
 	}
 
@@ -1325,11 +1323,9 @@ public class Tutorial : MonoBehaviour
 			if (this.didMeetBeatUpAgent)
 			{
 				base.StartCoroutine(this.TutorialOpenRedDoor());
+				return;
 			}
-			else
-			{
-				this.MeetBeatUpAgentCinematic();
-			}
+			this.MeetBeatUpAgentCinematic();
 		}
 	}
 
@@ -1356,8 +1352,9 @@ public class Tutorial : MonoBehaviour
 		if (this.tutorialPart == "MeleeTarget" && myAgent.agentName == "Bouncer")
 		{
 			base.StartCoroutine(this.TutorialMeleeTarget());
+			return;
 		}
-		else if (this.tutorialPart == "MeleeTargetWithWeapon" && this.agent.inventory.equippedWeapon.invItemName == "BaseballBat" && myAgent.agentName == "Bouncer")
+		if (this.tutorialPart == "MeleeTargetWithWeapon" && this.agent.inventory.equippedWeapon.invItemName == "BaseballBat" && myAgent.agentName == "Bouncer")
 		{
 			base.StartCoroutine(this.TutorialMeleeTargetWithWeapon());
 		}
@@ -1516,7 +1513,7 @@ public class Tutorial : MonoBehaviour
 
 	public IEnumerator TutorialKilledBouncer()
 	{
-		string tempTutorialPart = this.tutorialPart;
+		string text = this.tutorialPart;
 		yield return null;
 		this.TranquilizeTarget(this.beatUpAgent);
 		yield break;
@@ -1556,8 +1553,9 @@ public class Tutorial : MonoBehaviour
 		{
 			this.steppedNearLaser = true;
 			base.StartCoroutine(this.TutorialLoseHealth());
+			return;
 		}
-		else if (this.tutorialPart == "CompleteMission" || this.tutorialPart == "ExitTutorial")
+		if (this.tutorialPart == "CompleteMission" || this.tutorialPart == "ExitTutorial")
 		{
 			this.lostHealthGenerator = true;
 		}
@@ -1644,47 +1642,44 @@ public class Tutorial : MonoBehaviour
 	{
 		string tempTutorialPart = this.tutorialPart;
 		yield return new WaitForSeconds(1f);
-		if (this.gc.playerAgent.health >= 70f)
+		if (this.gc.playerAgent.health >= 70f && tempTutorialPart == this.tutorialPart)
 		{
-			if (tempTutorialPart == this.tutorialPart)
+			bool flag = true;
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				bool canContinue = true;
-				for (int i = 0; i < this.gc.objectRealList.Count; i++)
+				if (this.gc.objectRealList[i].objectName == "Laser")
 				{
-					if (this.gc.objectRealList[i].objectName == "Laser")
+					Laser laser = (Laser)this.gc.objectRealList[i];
+					if (laser.destroyed || laser.destroying)
 					{
-						Laser laser = (Laser)this.gc.objectRealList[i];
-						if (laser.destroyed || laser.destroying)
-						{
-							canContinue = false;
-						}
+						flag = false;
 					}
 				}
-				if (canContinue)
+			}
+			if (flag)
+			{
+				this.gc.mainGUI.ShowDialogueBox();
+				base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_DidntTakeLaserDamage", "Dialogue")));
+				if (tempTutorialPart == "LoseHealth")
 				{
-					this.gc.mainGUI.ShowDialogueBox();
-					base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_DidntTakeLaserDamage", "Dialogue")));
-					if (tempTutorialPart == "LoseHealth")
+					tempTutorialPart = "UseSpecialAbility";
+					this.tutorialPart = "UseSpecialAbility";
+					for (int j = 0; j < this.gc.objectRealList.Count; j++)
 					{
-						tempTutorialPart = "UseSpecialAbility";
-						this.tutorialPart = "UseSpecialAbility";
-						for (int j = 0; j < this.gc.objectRealList.Count; j++)
+						if (this.gc.objectRealList[j].objectName == "Laser")
 						{
-							if (this.gc.objectRealList[j].objectName == "Laser")
+							Laser laser2 = (Laser)this.gc.objectRealList[j];
+							if (!laser2.destroyed)
 							{
-								Laser laser2 = (Laser)this.gc.objectRealList[j];
-								if (!laser2.destroyed)
-								{
-									laser2.laserEmitter.TripLaser(this.gc.playerAgent, false);
-								}
+								laser2.laserEmitter.TripLaser(this.gc.playerAgent, false);
 							}
 						}
 					}
-					yield return new WaitForSeconds(4f);
-					if (tempTutorialPart == this.tutorialPart)
-					{
-						this.StartCurrentPart();
-					}
+				}
+				yield return new WaitForSeconds(4f);
+				if (tempTutorialPart == this.tutorialPart)
+				{
+					this.StartCurrentPart();
 				}
 			}
 		}
@@ -1696,8 +1691,9 @@ public class Tutorial : MonoBehaviour
 		if (this.tutorialPart == "LoseHealth")
 		{
 			base.StartCoroutine(this.TutorialDidntTakeLaserDamage());
+			return;
 		}
-		else if (this.tutorialPart == "ThrowItemAtTarget")
+		if (this.tutorialPart == "ThrowItemAtTarget")
 		{
 			base.StartCoroutine(this.TutorialThrowItemAtTarget());
 		}
@@ -1737,7 +1733,7 @@ public class Tutorial : MonoBehaviour
 		yield return new WaitForSeconds(1f);
 		if (tempTutorialPart == this.tutorialPart)
 		{
-			bool canContinue = true;
+			bool flag = true;
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				if (this.gc.objectRealList[i].objectName == "Laser")
@@ -1745,11 +1741,11 @@ public class Tutorial : MonoBehaviour
 					Laser laser = (Laser)this.gc.objectRealList[i];
 					if (laser.destroyed || laser.destroying)
 					{
-						canContinue = false;
+						flag = false;
 					}
 				}
 			}
-			if (canContinue)
+			if (flag)
 			{
 				this.gc.mainGUI.ShowDialogueBox();
 				base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_DroppedRocks", "Dialogue")));
@@ -2148,11 +2144,9 @@ public class Tutorial : MonoBehaviour
 			if (this.didExitTutorialCinematic)
 			{
 				base.StartCoroutine(this.TutorialCompletedMission());
+				return;
 			}
-			else
-			{
-				this.ExitTutorialCinematic();
-			}
+			this.ExitTutorialCinematic();
 		}
 	}
 
@@ -2179,16 +2173,19 @@ public class Tutorial : MonoBehaviour
 		if (this.gc.mainGUI.openedInventory && interfaceType == "Inventory" && this.tutorialPart == "OpenInventory")
 		{
 			base.StartCoroutine(this.TutorialOpenInventory());
+			return;
 		}
-		else if (this.gc.mainGUI.openedCharacterSheet && interfaceType == "CharacterSheet" && this.tutorialPart == "OpenCharacterSheet")
+		if (this.gc.mainGUI.openedCharacterSheet && interfaceType == "CharacterSheet" && this.tutorialPart == "OpenCharacterSheet")
 		{
 			base.StartCoroutine(this.TutorialOpenCharacterSheet());
+			return;
 		}
-		else if (this.gc.mainGUI.openedQuestSheet && interfaceType == "QuestSheet" && this.tutorialPart == "OpenQuestSheet")
+		if (this.gc.mainGUI.openedQuestSheet && interfaceType == "QuestSheet" && this.tutorialPart == "OpenQuestSheet")
 		{
 			base.StartCoroutine(this.TutorialOpenQuestSheet());
+			return;
 		}
-		else if (interfaceType == "ObjectInfo" && this.tutorialPart == "OpenObjectInfo")
+		if (interfaceType == "ObjectInfo" && this.tutorialPart == "OpenObjectInfo")
 		{
 			base.StartCoroutine(this.TutorialOpenObjectInfo());
 		}
@@ -2196,18 +2193,16 @@ public class Tutorial : MonoBehaviour
 
 	public void KillAgent(Agent myAgent)
 	{
-		if (myAgent.isPlayer <= 0)
+		if (myAgent.isPlayer <= 0 && !(myAgent.agentName == "ResistanceLeader"))
 		{
-			if (!(myAgent.agentName == "ResistanceLeader"))
+			if (myAgent.agentName == "Shopkeeper")
 			{
-				if (myAgent.agentName == "Shopkeeper")
-				{
-					base.StartCoroutine(this.TutorialKilledShopkeeper());
-				}
-				else if (myAgent.agentName == "Bouncer")
-				{
-					base.StartCoroutine(this.TutorialKilledBouncer());
-				}
+				base.StartCoroutine(this.TutorialKilledShopkeeper());
+				return;
+			}
+			if (myAgent.agentName == "Bouncer")
+			{
+				base.StartCoroutine(this.TutorialKilledBouncer());
 			}
 		}
 	}
@@ -2290,87 +2285,316 @@ public class Tutorial : MonoBehaviour
 	public void StartCurrentPart()
 	{
 		string text = this.tutorialPart;
-		switch (text)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+		if (num <= 1738977305U)
 		{
-		case "FirstMove":
-			base.StartCoroutine(this.TutorialCinematic1());
-			break;
-		case "InteractDoor":
-			base.StartCoroutine(this.TutorialFirstMove());
-			break;
-		case "RetrieveFromChest":
-			base.StartCoroutine(this.TutorialInteractDoor());
-			break;
-		case "OpenDoor":
-			base.StartCoroutine(this.TutorialRetrieveFromChest());
-			break;
-		case "PurchaseItem":
-			base.StartCoroutine(this.TutorialOpenDoor());
-			break;
-		case "TargetSomething":
-			base.StartCoroutine(this.TutorialPurchaseItem());
-			break;
-		case "OpenQuestSheet":
-			this.showedOpenQuestSheetDialogue = false;
-			base.StartCoroutine(this.TutorialTargetSomething());
-			break;
-		case "OpenObjectInfo":
-			this.showedOpenObjectInfoDialogue = false;
-			base.StartCoroutine(this.TutorialOpenQuestSheet());
-			break;
-		case "UseItemInToolbar":
-			base.StartCoroutine(this.TutorialOpenObjectInfo());
-			break;
-		case "OpenRedDoor":
-			base.StartCoroutine(this.TutorialUseItemInToolbar());
-			break;
-		case "MeleeTarget":
-			base.StartCoroutine(this.TutorialOpenRedDoor());
-			break;
-		case "MeleeTargetWithWeapon":
-			base.StartCoroutine(this.TutorialMeleeTarget());
-			break;
-		case "CycleWeapon":
-			base.StartCoroutine(this.TutorialMeleeTargetWithWeapon());
-			break;
-		case "ShootTarget":
-			base.StartCoroutine(this.TutorialCycleWeapon());
-			break;
-		case "TranquilizeTarget":
-			base.StartCoroutine(this.TutorialCycleWeapon());
-			break;
-		case "UseKeyOnDoor":
-			base.StartCoroutine(this.TutorialTranquilizeTarget());
-			break;
-		case "LoseHealth":
-			base.StartCoroutine(this.TutorialUseKeyOnDoor());
-			break;
-		case "QuickHealth":
-			this.steppedNearLaser = true;
-			base.StartCoroutine(this.TutorialLoseHealth());
-			break;
-		case "ThrowItemAtTarget":
-			this.steppedNearLaser = true;
-			base.StartCoroutine(this.TutorialQuickHealth());
-			break;
-		case "UseSpecialAbility":
+			if (num <= 1265762528U)
+			{
+				if (num <= 870334970U)
+				{
+					if (num != 242945914U)
+					{
+						if (num != 266265444U)
+						{
+							if (num != 870334970U)
+							{
+								return;
+							}
+							if (!(text == "MeleeTargetWithWeapon"))
+							{
+								return;
+							}
+							base.StartCoroutine(this.TutorialMeleeTarget());
+							return;
+						}
+						else
+						{
+							if (!(text == "CompleteMission"))
+							{
+								return;
+							}
+							base.StartCoroutine(this.TutorialQuickTeleported());
+							return;
+						}
+					}
+					else
+					{
+						if (!(text == "TranquilizeTarget"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialCycleWeapon());
+						return;
+					}
+				}
+				else if (num != 910964324U)
+				{
+					if (num != 1251838166U)
+					{
+						if (num != 1265762528U)
+						{
+							return;
+						}
+						if (!(text == "FirstMove"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialCinematic1());
+						return;
+					}
+					else
+					{
+						if (!(text == "OpenObjectInfo"))
+						{
+							return;
+						}
+						this.showedOpenObjectInfoDialogue = false;
+						base.StartCoroutine(this.TutorialOpenQuestSheet());
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "OpenQuestSheet"))
+					{
+						return;
+					}
+					this.showedOpenQuestSheetDialogue = false;
+					base.StartCoroutine(this.TutorialTargetSomething());
+					return;
+				}
+			}
+			else if (num <= 1456527635U)
+			{
+				if (num != 1325541890U)
+				{
+					if (num != 1449946681U)
+					{
+						if (num != 1456527635U)
+						{
+							return;
+						}
+						if (!(text == "UseItemInToolbar"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialOpenObjectInfo());
+						return;
+					}
+					else
+					{
+						if (!(text == "PurchaseItem"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialOpenDoor());
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "UseKeyOnDoor"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialTranquilizeTarget());
+					return;
+				}
+			}
+			else if (num != 1472417607U)
+			{
+				if (num != 1697539806U)
+				{
+					if (num != 1738977305U)
+					{
+						return;
+					}
+					if (!(text == "ShootTarget"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialCycleWeapon());
+					return;
+				}
+				else
+				{
+					if (!(text == "Teleport"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialOpenCharacterSheet());
+					return;
+				}
+			}
+			else
+			{
+				if (!(text == "InteractDoor"))
+				{
+					return;
+				}
+				base.StartCoroutine(this.TutorialFirstMove());
+				return;
+			}
+		}
+		else if (num <= 2433040879U)
+		{
+			if (num <= 2297060047U)
+			{
+				if (num != 2267920520U)
+				{
+					if (num != 2284543831U)
+					{
+						if (num != 2297060047U)
+						{
+							return;
+						}
+						if (!(text == "OpenCharacterSheet"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialUseSpecialAbility());
+						return;
+					}
+					else
+					{
+						if (!(text == "QuickTeleport"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialTeleported());
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "OpenRedDoor"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialUseItemInToolbar());
+					return;
+				}
+			}
+			else if (num != 2330285466U)
+			{
+				if (num != 2363684269U)
+				{
+					if (num != 2433040879U)
+					{
+						return;
+					}
+					if (!(text == "ExitTutorial"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialCompletedMission());
+					return;
+				}
+				else
+				{
+					if (!(text == "CycleWeapon"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialMeleeTargetWithWeapon());
+					return;
+				}
+			}
+			else
+			{
+				if (!(text == "RetrieveFromChest"))
+				{
+					return;
+				}
+				base.StartCoroutine(this.TutorialInteractDoor());
+				return;
+			}
+		}
+		else if (num <= 3378140090U)
+		{
+			if (num != 2708452629U)
+			{
+				if (num != 3048851740U)
+				{
+					if (num != 3378140090U)
+					{
+						return;
+					}
+					if (!(text == "QuickHealth"))
+					{
+						return;
+					}
+					this.steppedNearLaser = true;
+					base.StartCoroutine(this.TutorialLoseHealth());
+					return;
+				}
+				else
+				{
+					if (!(text == "TargetSomething"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialPurchaseItem());
+					return;
+				}
+			}
+			else
+			{
+				if (!(text == "OpenDoor"))
+				{
+					return;
+				}
+				base.StartCoroutine(this.TutorialRetrieveFromChest());
+				return;
+			}
+		}
+		else if (num <= 3833280048U)
+		{
+			if (num != 3480482206U)
+			{
+				if (num != 3833280048U)
+				{
+					return;
+				}
+				if (!(text == "ThrowItemAtTarget"))
+				{
+					return;
+				}
+				this.steppedNearLaser = true;
+				base.StartCoroutine(this.TutorialQuickHealth());
+				return;
+			}
+			else
+			{
+				if (!(text == "MeleeTarget"))
+				{
+					return;
+				}
+				base.StartCoroutine(this.TutorialOpenRedDoor());
+				return;
+			}
+		}
+		else if (num != 3839258542U)
+		{
+			if (num != 4249728411U)
+			{
+				return;
+			}
+			if (!(text == "UseSpecialAbility"))
+			{
+				return;
+			}
 			base.StartCoroutine(this.TutorialThrowItemAtTarget());
-			break;
-		case "OpenCharacterSheet":
-			base.StartCoroutine(this.TutorialUseSpecialAbility());
-			break;
-		case "Teleport":
-			base.StartCoroutine(this.TutorialOpenCharacterSheet());
-			break;
-		case "QuickTeleport":
-			base.StartCoroutine(this.TutorialTeleported());
-			break;
-		case "CompleteMission":
-			base.StartCoroutine(this.TutorialQuickTeleported());
-			break;
-		case "ExitTutorial":
-			base.StartCoroutine(this.TutorialCompletedMission());
-			break;
+			return;
+		}
+		else
+		{
+			if (!(text == "LoseHealth"))
+			{
+				return;
+			}
+			base.StartCoroutine(this.TutorialUseKeyOnDoor());
+			return;
 		}
 	}
 
@@ -2415,50 +2639,47 @@ public class Tutorial : MonoBehaviour
 		if (this.gc.levelType == "Tutorial")
 		{
 			string text = this.tutorialPart;
-			if (text != null)
+			if (!(text == "FirstMove"))
 			{
-				if (!(text == "FirstMove"))
+				if (!(text == "RetrieveFromChest"))
 				{
-					if (!(text == "RetrieveFromChest"))
+					if (!(text == "PurchaseItem"))
 					{
-						if (!(text == "PurchaseItem"))
+						if (!(text == "UseItemInToolbar"))
 						{
-							if (!(text == "UseItemInToolbar"))
+							if (!(text == "Teleport"))
 							{
-								if (!(text == "Teleport"))
+								if (text == "QuickTeleport")
 								{
-									if (text == "QuickTeleport")
+									if (this.agent.tr.position.x >= 45f && this.agent.tr.position.y >= 62f && this.agent.inventory.HasItem("Key"))
 									{
-										if (this.agent.tr.position.x >= 45f && this.agent.tr.position.y >= 62f && this.agent.inventory.HasItem("Key"))
-										{
-											this.QuickTeleported();
-										}
+										this.QuickTeleported();
 									}
 								}
-								else if (this.agent.tr.position.x >= 52f && this.agent.tr.position.y <= 35f)
-								{
-									this.Teleported();
-								}
 							}
-							else if (this.agent.tr.position.x <= 41f && this.agent.tr.position.y >= 50.5f)
+							else if (this.agent.tr.position.x >= 52f && this.agent.tr.position.y <= 35f)
 							{
-								this.UseItemInToolbar();
+								this.Teleported();
 							}
 						}
-						else if (this.agent.inventory.HasItem("HackingTool"))
+						else if (this.agent.tr.position.x <= 41f && this.agent.tr.position.y >= 50.5f)
 						{
-							this.PurchaseItem();
+							this.UseItemInToolbar();
 						}
 					}
-					else if (this.agent.inventory.HasItem("Lockpick"))
+					else if (this.agent.inventory.HasItem("HackingTool"))
 					{
-						this.RetrieveFromChest();
+						this.PurchaseItem();
 					}
 				}
-				else if (Vector2.Distance(this.agent.tr.position, this.agentInitialPosition) > 2.56f && this.agentInitialPosition != Vector3.zero)
+				else if (this.agent.inventory.HasItem("Lockpick"))
 				{
-					this.FirstMove();
+					this.RetrieveFromChest();
 				}
+			}
+			else if (Vector2.Distance(this.agent.tr.position, this.agentInitialPosition) > 2.56f && this.agentInitialPosition != Vector3.zero)
+			{
+				this.FirstMove();
 			}
 			if ((double)this.agent.tr.position.y > 63.26)
 			{

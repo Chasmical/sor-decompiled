@@ -153,7 +153,7 @@ namespace tk2dRuntime.TileMap
 		public void SetTile(int x, int y, int tile)
 		{
 			tk2dTileFlags tileFlags = this.GetTileFlags(x, y);
-			int num = ((tile != -1) ? (tile | (int)tileFlags) : (-1));
+			int num = ((tile == -1) ? (-1) : (tile | (int)tileFlags));
 			this.SetRawTileValue(x, y, num);
 		}
 
@@ -192,9 +192,10 @@ namespace tk2dRuntime.TileMap
 		private void Optimize(SpriteChunk chunk)
 		{
 			bool flag = true;
-			foreach (int num in chunk.spriteIds)
+			int[] spriteIds = chunk.spriteIds;
+			for (int i = 0; i < spriteIds.Length; i++)
 			{
-				if (num != -1)
+				if (spriteIds[i] != -1)
 				{
 					flag = false;
 					break;
@@ -227,9 +228,10 @@ namespace tk2dRuntime.TileMap
 
 		public void ClearDirtyFlag()
 		{
-			foreach (SpriteChunk spriteChunk in this.spriteChannel.chunks)
+			SpriteChunk[] chunks = this.spriteChannel.chunks;
+			for (int i = 0; i < chunks.Length; i++)
 			{
-				spriteChunk.Dirty = false;
+				chunks[i].Dirty = false;
 			}
 		}
 
@@ -238,9 +240,10 @@ namespace tk2dRuntime.TileMap
 			get
 			{
 				int num = 0;
-				foreach (SpriteChunk spriteChunk in this.spriteChannel.chunks)
+				SpriteChunk[] chunks = this.spriteChannel.chunks;
+				for (int i = 0; i < chunks.Length; i++)
 				{
-					if (!spriteChunk.IsEmpty)
+					if (!chunks[i].IsEmpty)
 					{
 						num++;
 					}

@@ -76,7 +76,7 @@ public class FireHydrant : ObjectReal
 		}
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastPathChange = 0f;
-		this.movementDirection = string.Empty;
+		this.movementDirection = "";
 		if (this.particleStoppingPointFireHydrant != Vector3.zero)
 		{
 			this.particleStoppingPointFireHydrant = Vector3.zero;
@@ -96,11 +96,9 @@ public class FireHydrant : ObjectReal
 		if (this.streamingModified || this.state != 0)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -142,32 +140,71 @@ public class FireHydrant : ObjectReal
 	{
 		float num = 0f;
 		string direction = base.direction;
-		switch (direction)
+		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(direction);
+		if (num2 <= 1778557231U)
 		{
-		case "N":
-			num = 0f;
-			break;
-		case "NW":
-			num = 45f;
-			break;
-		case "W":
+			if (num2 <= 937851900U)
+			{
+				if (num2 != 702965234U)
+				{
+					if (num2 == 937851900U)
+					{
+						if (direction == "NE")
+						{
+							num = 315f;
+						}
+					}
+				}
+				else if (direction == "NW")
+				{
+					num = 45f;
+				}
+			}
+			else if (num2 != 1543670565U)
+			{
+				if (num2 == 1778557231U)
+				{
+					if (direction == "SW")
+					{
+						num = 135f;
+					}
+				}
+			}
+			else if (direction == "SE")
+			{
+				num = 225f;
+			}
+		}
+		else if (num2 <= 3406561745U)
+		{
+			if (num2 != 3222007936U)
+			{
+				if (num2 == 3406561745U)
+				{
+					if (direction == "N")
+					{
+						num = 0f;
+					}
+				}
+			}
+			else if (direction == "E")
+			{
+				num = 270f;
+			}
+		}
+		else if (num2 != 3524005078U)
+		{
+			if (num2 == 3591115554U)
+			{
+				if (direction == "S")
+				{
+					num = 180f;
+				}
+			}
+		}
+		else if (direction == "W")
+		{
 			num = 90f;
-			break;
-		case "SW":
-			num = 135f;
-			break;
-		case "S":
-			num = 180f;
-			break;
-		case "SE":
-			num = 225f;
-			break;
-		case "E":
-			num = 270f;
-			break;
-		case "NE":
-			num = 315f;
-			break;
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -289,28 +326,26 @@ public class FireHydrant : ObjectReal
 			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 			this.ChangePathing();
+			return;
+		}
+		if (base.direction == "NW" || base.direction == "NE" || base.direction == "SW" || base.direction == "SE")
+		{
+			this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlockerPos), Vector2.Distance(this.tr.position, this.myBlockerPos));
+			float num2 = 0f;
+			float num3 = 0f;
+			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f + num2, (this.tr.position.y + this.myBlockerPos.y) / 2f + num3);
 		}
 		else
 		{
-			if (base.direction == "NW" || base.direction == "NE" || base.direction == "SW" || base.direction == "SE")
-			{
-				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlockerPos), Vector2.Distance(this.tr.position, this.myBlockerPos));
-				float num2 = 0f;
-				float num3 = 0f;
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f + num2, (this.tr.position.y + this.myBlockerPos.y) / 2f + num3);
-			}
-			else
-			{
-				this.pathingHelper.tr.localRotation = Quaternion.Euler(0f, 0f, 0f);
-				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlockerPos) + 0.5f);
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f - 0.25f);
-			}
-			this.pathingHelper.GetComponent<GraphUpdateScene>().penaltyDelta = 1000;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-			this.ChangePathing();
+			this.pathingHelper.tr.localRotation = Quaternion.Euler(0f, 0f, 0f);
+			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlockerPos) + 0.5f);
+			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f - 0.25f);
 		}
+		this.pathingHelper.GetComponent<GraphUpdateScene>().penaltyDelta = 1000;
+		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		this.ChangePathing();
 	}
 
 	public override void Trap(Agent myAgent)
@@ -331,24 +366,19 @@ public class FireHydrant : ObjectReal
 		if (this.interactingAgent.statusEffects.hasSpecialAbility("WaterCannon"))
 		{
 			this.buttons.Add("RefillWaterCannon");
+			return;
 		}
-		else
-		{
-			this.interactingAgent.SayDialogue("CantUseFireHydrant");
-		}
+		this.interactingAgent.SayDialogue("CantUseFireHydrant");
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "RefillWaterCannon")
 		{
-			if (buttonText == "RefillWaterCannon")
-			{
-				this.RefillWaterCannon();
-				base.StopInteraction();
-				return;
-			}
+			this.RefillWaterCannon();
+			base.StopInteraction();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -361,12 +391,10 @@ public class FireHydrant : ObjectReal
 			if (equippedSpecialAbility.invItemCount == equippedSpecialAbility.initCount)
 			{
 				this.interactingAgent.SayDialogue("AmmoDispenserFull");
+				return;
 			}
-			else
-			{
-				this.gc.audioHandler.Play(this, "RefillWaterCannon");
-				equippedSpecialAbility.invItemCount = equippedSpecialAbility.initCount;
-			}
+			this.gc.audioHandler.Play(this, "RefillWaterCannon");
+			equippedSpecialAbility.invItemCount = equippedSpecialAbility.initCount;
 		}
 	}
 
@@ -422,8 +450,7 @@ public class FireHydrant : ObjectReal
 		}
 		else if (damagerObject.playfieldObjectType == "Melee")
 		{
-			Melee melee = (Melee)damagerObject;
-			float num = melee.meleeContainerTr.eulerAngles.z;
+			float num = ((Melee)damagerObject).meleeContainerTr.eulerAngles.z;
 			if (num < 22.5f || num >= 337.5f)
 			{
 				text = "W";
@@ -459,8 +486,7 @@ public class FireHydrant : ObjectReal
 		}
 		else if (damagerObject.playfieldObjectType == "Item")
 		{
-			Item item = (Item)damagerObject;
-			float num = item.tr.eulerAngles.z;
+			float num = ((Item)damagerObject).tr.eulerAngles.z;
 			if (num < 22.5f || num >= 337.5f)
 			{
 				text = "S";
@@ -563,8 +589,9 @@ public class FireHydrant : ObjectReal
 		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
+			return;
 		}
-		else if (this.state == 0 && damageAmount > 0f)
+		if (this.state == 0 && damageAmount > 0f)
 		{
 			bool flag = true;
 			if (this.lastHitByAgent != null)
@@ -615,13 +642,10 @@ public class FireHydrant : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "BreakHydrant")
 		{
-			if (myAction == "BreakHydrant")
-			{
-				base.direction = extraString;
-				this.BreakHydrant();
-			}
+			base.direction = extraString;
+			this.BreakHydrant();
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -653,8 +677,7 @@ public class FireHydrant : ObjectReal
 				GameObject gameObject = colliderList[i];
 				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
-					agent.pathfindingAI.rePath = true;
+					gameObject.GetComponent<ObjectSprite>().agent.pathfindingAI.rePath = true;
 				}
 			}
 		}
@@ -665,11 +688,9 @@ public class FireHydrant : ObjectReal
 		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
+			return;
 		}
-		else
-		{
-			this.MakeFunctional();
-		}
+		this.MakeFunctional();
 	}
 
 	public override void MakeFunctional()
@@ -732,32 +753,71 @@ public class FireHydrant : ObjectReal
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Water, this);
 				float num = 0f;
 				string direction = base.direction;
-				switch (direction)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(direction);
+				if (num2 <= 1778557231U)
 				{
-				case "N":
-					num = 0f;
-					break;
-				case "NW":
-					num = 45f;
-					break;
-				case "W":
+					if (num2 <= 937851900U)
+					{
+						if (num2 != 702965234U)
+						{
+							if (num2 == 937851900U)
+							{
+								if (direction == "NE")
+								{
+									num = 315f;
+								}
+							}
+						}
+						else if (direction == "NW")
+						{
+							num = 45f;
+						}
+					}
+					else if (num2 != 1543670565U)
+					{
+						if (num2 == 1778557231U)
+						{
+							if (direction == "SW")
+							{
+								num = 135f;
+							}
+						}
+					}
+					else if (direction == "SE")
+					{
+						num = 225f;
+					}
+				}
+				else if (num2 <= 3406561745U)
+				{
+					if (num2 != 3222007936U)
+					{
+						if (num2 == 3406561745U)
+						{
+							if (direction == "N")
+							{
+								num = 0f;
+							}
+						}
+					}
+					else if (direction == "E")
+					{
+						num = 270f;
+					}
+				}
+				else if (num2 != 3524005078U)
+				{
+					if (num2 == 3591115554U)
+					{
+						if (direction == "S")
+						{
+							num = 180f;
+						}
+					}
+				}
+				else if (direction == "W")
+				{
 					num = 90f;
-					break;
-				case "SW":
-					num = 135f;
-					break;
-				case "S":
-					num = 180f;
-					break;
-				case "SE":
-					num = 225f;
-					break;
-				case "E":
-					num = 270f;
-					break;
-				case "NE":
-					num = 315f;
-					break;
 				}
 				bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 				bullet.movement.MoveForwardTransform(0.16f);

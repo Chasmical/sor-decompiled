@@ -155,7 +155,7 @@ public class QuestSheet : MonoBehaviour
 		this.instructionTextImage3 = this.instructionText.Find("InstructionTextImage3").GetComponent<Image>();
 		this.levelNumtr = base.transform.Find("LevelNumText").transform;
 		this.levelNumText = this.levelNumtr.transform.Find("Text").GetComponent<Text>();
-		if (this.gc.sessionDataBig.gameLanguage != "english" && this.gc.sessionDataBig.gameLanguage != string.Empty && this.gc.sessionDataBig.gameLanguage != "schinese" && this.gc.sessionDataBig.gameLanguage != "koreana" && this.gc.sessionDataBig.gameLanguage != "russian" && !this.gc.sessionDataBig.usePolishCharacters)
+		if (this.gc.sessionDataBig.gameLanguage != "english" && this.gc.sessionDataBig.gameLanguage != "" && this.gc.sessionDataBig.gameLanguage != "schinese" && this.gc.sessionDataBig.gameLanguage != "koreana" && this.gc.sessionDataBig.gameLanguage != "russian" && !this.gc.sessionDataBig.usePolishCharacters)
 		{
 			this.levelNumText.rectTransform.localPosition = new Vector3(this.levelNumText.rectTransform.localPosition.x, this.levelNumText.rectTransform.localPosition.y - 30f, this.levelNumText.rectTransform.localPosition.z);
 		}
@@ -202,7 +202,7 @@ public class QuestSheet : MonoBehaviour
 		{
 			if (this.gc.arcadeMode && !this.gc.splitScreen)
 			{
-				this.instructionText1.text = string.Empty;
+				this.instructionText1.text = "";
 				this.instructionText.gameObject.SetActive(false);
 			}
 			else if (this.teleportMessage == "CantTeleportDangerousLevel")
@@ -214,8 +214,8 @@ public class QuestSheet : MonoBehaviour
 				this.instructionText1.text = this.gc.nameDB.GetName(this.teleportMessage, "Interface");
 			}
 			this.instructionText1.color = Color.red;
-			this.instructionText2.text = string.Empty;
-			this.instructionText3.text = string.Empty;
+			this.instructionText2.text = "";
+			this.instructionText3.text = "";
 			Vector3 localPosition = this.instructionText1.rectTransform.localPosition;
 			Vector3 localPosition2 = this.instructionText2.rectTransform.localPosition;
 			Vector3 localPosition3 = this.instructionText3.rectTransform.localPosition;
@@ -228,14 +228,15 @@ public class QuestSheet : MonoBehaviour
 			this.instructionTextImage1.enabled = false;
 			this.instructionTextImage2.enabled = false;
 			this.instructionTextImage3.enabled = false;
+			return;
 		}
-		else if (this.openedByPlayer.controllerType != "Keyboard")
+		if (this.openedByPlayer.controllerType != "Keyboard")
 		{
 			this.instructionText.gameObject.SetActive(true);
 			this.instructionText1.text = this.gc.nameDB.GetName("TeleportInstrGamepad", "Interface");
 			this.instructionText1.color = Color.white;
-			this.instructionText2.text = string.Empty;
-			this.instructionText3.text = string.Empty;
+			this.instructionText2.text = "";
+			this.instructionText3.text = "";
 			Vector3 localPosition4 = this.instructionText1.rectTransform.localPosition;
 			Vector3 localPosition5 = this.instructionText2.rectTransform.localPosition;
 			Vector3 localPosition6 = this.instructionText3.rectTransform.localPosition;
@@ -277,19 +278,19 @@ public class QuestSheet : MonoBehaviour
 				Debug.LogError("Failed to load buttons");
 			}
 			this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
-			if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null)
+			if (this.gc.levelFeeling != "" && this.gc.levelFeeling != null)
 			{
 				Text text = this.instructionText1;
-				string text2 = text.text;
 				text.text = string.Concat(new string[]
 				{
-					text2,
+					text.text,
 					" (",
 					this.gc.nameDB.GetName("Disaster", "Unlock"),
 					": ",
 					this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "_Name", "Interface"),
 					")"
 				});
+				return;
 			}
 		}
 		else
@@ -297,8 +298,8 @@ public class QuestSheet : MonoBehaviour
 			this.instructionText.gameObject.SetActive(true);
 			this.instructionText1.text = this.gc.nameDB.GetName("TeleportInstrKeyboard", "Interface");
 			this.instructionText1.color = Color.white;
-			this.instructionText2.text = string.Empty;
-			this.instructionText3.text = string.Empty;
+			this.instructionText2.text = "";
+			this.instructionText3.text = "";
 			Vector3 localPosition7 = this.instructionText1.rectTransform.localPosition;
 			Vector3 localPosition8 = this.instructionText2.rectTransform.localPosition;
 			Vector3 localPosition9 = this.instructionText3.rectTransform.localPosition;
@@ -311,13 +312,12 @@ public class QuestSheet : MonoBehaviour
 			this.instructionTextImage1.enabled = false;
 			this.instructionTextImage2.enabled = false;
 			this.instructionTextImage3.enabled = false;
-			if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null)
+			if (this.gc.levelFeeling != "" && this.gc.levelFeeling != null)
 			{
-				Text text3 = this.instructionText1;
-				string text2 = text3.text;
-				text3.text = string.Concat(new string[]
+				Text text = this.instructionText1;
+				text.text = string.Concat(new string[]
 				{
-					text2,
+					text.text,
 					" (",
 					this.gc.nameDB.GetName("Disaster", "Unlock"),
 					": ",
@@ -385,27 +385,27 @@ public class QuestSheet : MonoBehaviour
 
 	public IEnumerator questSheetCoroutine()
 	{
-		bool canContinue = false;
+		bool flag = false;
 		if (this.gc.playerAgent.mainGUI.openedQuestSheet)
 		{
-			canContinue = true;
+			flag = true;
 		}
 		else
 		{
 			if (this.gc.playerAgent2 != null && this.gc.playerAgent2.mainGUI.openedQuestSheet)
 			{
-				canContinue = true;
+				flag = true;
 			}
 			if (this.gc.playerAgent3 != null && this.gc.playerAgent3.mainGUI.openedQuestSheet)
 			{
-				canContinue = true;
+				flag = true;
 			}
 			if (this.gc.playerAgent4 != null && this.gc.playerAgent4.mainGUI.openedQuestSheet)
 			{
-				canContinue = true;
+				flag = true;
 			}
 		}
-		while (canContinue)
+		while (flag)
 		{
 			if (!this.gc.chatLog.chatting)
 			{
@@ -471,30 +471,31 @@ public class QuestSheet : MonoBehaviour
 						mainGUI.HideQuestSheet();
 					}
 				}
-				else if (!this.gc.playerControl.pressButtonDown(this.gc.playerControl.statsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer) || this.lastOpenedByPlayer.controllerType != "Keyboard")
+				else if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.statsStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer))
 				{
+					this.lastOpenedByPlayer.controllerType != "Keyboard";
 				}
 			}
 			this.levelNumText.text = this.gc.floorName;
 			yield return null;
-			canContinue = false;
+			flag = false;
 			if (this.gc.playerAgent.mainGUI.openedQuestSheet)
 			{
-				canContinue = true;
+				flag = true;
 			}
 			else
 			{
 				if (this.gc.playerAgent2 != null && this.gc.playerAgent2.mainGUI.openedQuestSheet)
 				{
-					canContinue = true;
+					flag = true;
 				}
 				if (this.gc.playerAgent3 != null && this.gc.playerAgent3.mainGUI.openedQuestSheet)
 				{
-					canContinue = true;
+					flag = true;
 				}
 				if (this.gc.playerAgent4 != null && this.gc.playerAgent4.mainGUI.openedQuestSheet)
 				{
-					canContinue = true;
+					flag = true;
 				}
 			}
 			this.timeOnQuestSheet++;

@@ -48,7 +48,7 @@ public class Spawner : MonoBehaviour
 
 	public bool destroyed;
 
-	public string mustSpawn = string.Empty;
+	public string mustSpawn = "";
 
 	public int spawnerID;
 
@@ -68,7 +68,7 @@ public class Spawner : MonoBehaviour
 
 	public string type;
 
-	public string scenarioChunk = string.Empty;
+	public string scenarioChunk = "";
 
 	public string _______________;
 
@@ -92,19 +92,19 @@ public class Spawner : MonoBehaviour
 
 	public int multipleInChunk;
 
-	public string multipleInScene = string.Empty;
+	public string multipleInScene = "";
 
 	public int oneOfEachChunk;
 
-	public string oneOfEachScene = string.Empty;
+	public string oneOfEachScene = "";
 
 	public int allOrNothingChunk;
 
-	public string allOrNothingScene = string.Empty;
+	public string allOrNothingScene = "";
 
-	public string scenarioScene = string.Empty;
+	public string scenarioScene = "";
 
-	public string scenarioChoice = string.Empty;
+	public string scenarioChoice = "";
 
 	protected virtual void Awake()
 	{
@@ -122,7 +122,10 @@ public class Spawner : MonoBehaviour
 		this.tilemapOutsideW = this.tileInfo.tilemapOutsideW;
 		this.tilemapOutsideE = this.tileInfo.tilemapOutsideE;
 		this.tilemapShadows = this.tileInfo.tilemapShadows;
-		this.spawnerID = this.gc.spawnerCount++;
+		GameController gameController = this.gc;
+		int spawnerCount = gameController.spawnerCount;
+		gameController.spawnerCount = spawnerCount + 1;
+		this.spawnerID = spawnerCount;
 		this.gc.spawnerDic.Add(this.spawnerID, this);
 		this.gc.loadLevel.spawners.Add(base.gameObject);
 	}
@@ -147,25 +150,25 @@ public class Spawner : MonoBehaviour
 	{
 		bool flag = false;
 		bool flag2 = true;
-		if (this.scenarioYes == 0 && this.scenarioChunk != string.Empty)
+		if (this.scenarioYes == 0 && this.scenarioChunk != "")
 		{
 			bool flag3 = false;
 			string text;
-			do
+			for (;;)
 			{
 				if (this.scenarioChunk == "Hideout")
 				{
-					Chunk component = base.transform.parent.transform.parent.GetComponent<Chunk>();
+					base.transform.parent.transform.parent.GetComponent<Chunk>();
 				}
 				if (this.scenarioChunk == "ScenarioDifficulty")
 				{
-					Chunk component2 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+					Chunk component = base.transform.parent.transform.parent.GetComponent<Chunk>();
 					int num = this.gc.sessionDataBig.curLevelEndless;
 					if (this.gc.customLevel && this.gc.loadLevel.customLevel.levelDifficulty != 0)
 					{
 						num = this.gc.loadLevel.customLevel.levelDifficulty;
 					}
-					if (component2.giveQuest > 0)
+					if (component.giveQuest > 0)
 					{
 						Spawner.questChunksCreated++;
 						int num2 = 0;
@@ -187,13 +190,13 @@ public class Spawner : MonoBehaviour
 						{
 							num3 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num3, "Quest_", component2.giveQuest }), "Scenarios");
+						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num3, "Quest_", component.giveQuest }), "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
 						}
 					}
-					else if (this.gc.staticChunk != string.Empty)
+					else if (this.gc.staticChunk != "")
 					{
 						Debug.Log("Scenario Difficulty: " + this.gc.staticChunkDifficulty);
 						text = "ScenarioDifficulty" + this.gc.staticChunkDifficulty;
@@ -257,33 +260,44 @@ public class Spawner : MonoBehaviour
 							patrolPoint.scenarioChoice = text;
 						}
 					}
-					foreach (KeyValuePair<int, Spawner> keyValuePair in this.gc.spawnerDic)
+					using (Dictionary<int, Spawner>.Enumerator enumerator = this.gc.spawnerDic.GetEnumerator())
 					{
-						Spawner value = keyValuePair.Value;
-						if (value.startingChunk == this.startingChunk && value.scenarioChunk == string.Empty)
+						while (enumerator.MoveNext())
 						{
-							value.scenarioChoice = text;
+							KeyValuePair<int, Spawner> keyValuePair = enumerator.Current;
+							Spawner value = keyValuePair.Value;
+							if (value.startingChunk == this.startingChunk && value.scenarioChunk == "")
+							{
+								value.scenarioChoice = text;
+							}
 						}
+						goto IL_04B9;
 					}
+					goto IL_0495;
 				}
-				else
-				{
-					try
-					{
-						text = this.rnd.RandomSelect(this.scenarioChunk, "Scenarios");
-					}
-					catch
-					{
-						text = this.scenarioChunk;
-					}
-				}
+				goto IL_0495;
+				IL_04B9:
 				if (base.transform.parent.transform.parent.transform.Find(text))
 				{
 					flag3 = true;
 				}
+				if (flag3)
+				{
+					break;
+				}
+				continue;
+				IL_0495:
+				try
+				{
+					text = this.rnd.RandomSelect(this.scenarioChunk, "Scenarios");
+				}
+				catch
+				{
+					text = this.scenarioChunk;
+				}
+				goto IL_04B9;
 			}
-			while (!flag3);
-			if (this.gc.scenario != string.Empty)
+			if (this.gc.scenario != "")
 			{
 				text = this.gc.scenario;
 			}
@@ -303,7 +317,7 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
-		if (this.scenarioYes2 == 0 && this.scenarioScene != string.Empty)
+		if (this.scenarioYes2 == 0 && this.scenarioScene != "")
 		{
 			bool flag4 = false;
 			string text;
@@ -323,7 +337,7 @@ public class Spawner : MonoBehaviour
 				}
 			}
 			while (!flag4);
-			if (this.gc.scenario != string.Empty)
+			if (this.gc.scenario != "")
 			{
 				text = this.gc.scenario;
 			}
@@ -363,21 +377,21 @@ public class Spawner : MonoBehaviour
 		}
 		if (base.name == "ImportantObject")
 		{
-			Chunk component3 = base.transform.parent.GetComponent<Chunk>();
-			if (!component3.chestAdded)
+			Chunk component2 = base.transform.parent.GetComponent<Chunk>();
+			if (!component2.chestAdded)
 			{
 				base.name = "ChestGood";
-				component3.chestAdded = true;
+				component2.chestAdded = true;
 			}
 			else
 			{
 				base.name = "ImportantObjectNoChests";
 			}
 		}
-		string text2 = string.Empty;
+		string text2 = "";
 		if (base.name == "SpawnerAgent" || base.name == "SpawnerFloor" || base.name == "SpawnerItem" || base.name == "SpawnerObject" || base.name == "SpawnerPatrolPoint" || base.name == "SpawnerWall" || base.name == "SpawnerLight")
 		{
-			this.type = string.Empty;
+			this.type = "";
 		}
 		else
 		{
@@ -394,8 +408,8 @@ public class Spawner : MonoBehaviour
 		{
 			if (base.name == "ShadyInteriorLight")
 			{
-				Chunk component4 = base.transform.parent.GetComponent<Chunk>();
-				if (component4.description == "Hideout" || component4.description == "Factory")
+				Chunk component3 = base.transform.parent.GetComponent<Chunk>();
+				if (component3.description == "Hideout" || component3.description == "Factory")
 				{
 					this.type = "ShadyInteriorLightLevel3";
 				}
@@ -445,10 +459,9 @@ public class Spawner : MonoBehaviour
 		}
 		else if (this.type == "DowntownAgent")
 		{
-			Chunk chunk2 = base.transform.parent.GetComponent<Chunk>();
-			if (chunk2 == null)
+			if (base.transform.parent.GetComponent<Chunk>() == null)
 			{
-				chunk2 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+				base.transform.parent.transform.parent.GetComponent<Chunk>();
 			}
 			if (this.gc.levelTheme == 1)
 			{
@@ -461,10 +474,9 @@ public class Spawner : MonoBehaviour
 		}
 		else if (this.type == "UptownAgent")
 		{
-			Chunk chunk3 = base.transform.parent.GetComponent<Chunk>();
-			if (chunk3 == null)
+			if (base.transform.parent.GetComponent<Chunk>() == null)
 			{
-				chunk3 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+				base.transform.parent.transform.parent.GetComponent<Chunk>();
 			}
 			if (this.gc.levelTheme == 1)
 			{
@@ -477,12 +489,12 @@ public class Spawner : MonoBehaviour
 		}
 		else if (this.type == "Hooligans" && (this.gc.levelTheme == 4 || this.gc.levelTheme == 5))
 		{
-			Chunk chunk4 = base.transform.parent.GetComponent<Chunk>();
-			if (chunk4 == null)
+			Chunk chunk2 = base.transform.parent.GetComponent<Chunk>();
+			if (chunk2 == null)
 			{
-				chunk4 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+				chunk2 = base.transform.parent.transform.parent.GetComponent<Chunk>();
 			}
-			if (chunk4.description != "DeportationCenter" && chunk4.description != "Zoo" && chunk4.description != "PoliceStation")
+			if (chunk2.description != "DeportationCenter" && chunk2.description != "Zoo" && chunk2.description != "PoliceStation")
 			{
 				this.type = "UptownAgent";
 			}
@@ -490,7 +502,7 @@ public class Spawner : MonoBehaviour
 		if (flag)
 		{
 			bool flag5 = false;
-			if (this.mustSpawn != string.Empty)
+			if (this.mustSpawn != "")
 			{
 				text2 = this.mustSpawn;
 			}
@@ -510,7 +522,7 @@ public class Spawner : MonoBehaviour
 						text2 = this.type;
 					}
 					flag6 = true;
-					if (this.oneOfEachChunk != 0 || !(this.oneOfEachScene == string.Empty))
+					if (this.oneOfEachChunk != 0 || !(this.oneOfEachScene == ""))
 					{
 						foreach (OneOfEachTracker oneOfEachTracker in this.loadLevel.oneOfEachList)
 						{
@@ -518,7 +530,7 @@ public class Spawner : MonoBehaviour
 							{
 								flag6 = false;
 							}
-							else if (this.oneOfEachScene != string.Empty && oneOfEachTracker.sceneOOE == this.oneOfEachScene && oneOfEachTracker.ObjectName == text2)
+							else if (this.oneOfEachScene != "" && oneOfEachTracker.sceneOOE == this.oneOfEachScene && oneOfEachTracker.ObjectName == text2)
 							{
 								flag6 = false;
 							}
@@ -530,7 +542,7 @@ public class Spawner : MonoBehaviour
 				{
 					flag5 = true;
 				}
-				else if (this.oneOfEachChunk != 0 || this.oneOfEachScene != string.Empty)
+				else if (this.oneOfEachChunk != 0 || this.oneOfEachScene != "")
 				{
 					OneOfEachTracker oneOfEachTracker2 = new OneOfEachTracker();
 					oneOfEachTracker2.ObjectName = text2;
@@ -551,7 +563,7 @@ public class Spawner : MonoBehaviour
 					}
 				}
 			}
-			if (!(this.allOrNothingScene == string.Empty) || this.allOrNothingYes2 != 0)
+			if (!(this.allOrNothingScene == "") || this.allOrNothingYes2 != 0)
 			{
 				foreach (KeyValuePair<int, Spawner> keyValuePair5 in this.gc.spawnerDic)
 				{
@@ -578,16 +590,21 @@ public class Spawner : MonoBehaviour
 				}
 				this.spawn(text2);
 			}
-			foreach (KeyValuePair<int, Spawner> keyValuePair7 in this.gc.spawnerDic)
+			using (Dictionary<int, Spawner>.Enumerator enumerator = this.gc.spawnerDic.GetEnumerator())
 			{
-				Spawner value7 = keyValuePair7.Value;
-				if (!value7.spawned && value7.multipleInScene != string.Empty && value7.multipleInScene != "0" && value7.multipleInScene == this.multipleInScene && value7.spawnerType == this.spawnerType)
+				while (enumerator.MoveNext())
 				{
-					value7.mustSpawn = text2;
+					KeyValuePair<int, Spawner> keyValuePair7 = enumerator.Current;
+					Spawner value7 = keyValuePair7.Value;
+					if (!value7.spawned && value7.multipleInScene != "" && value7.multipleInScene != "0" && value7.multipleInScene == this.multipleInScene && value7.spawnerType == this.spawnerType)
+					{
+						value7.mustSpawn = text2;
+					}
 				}
+				goto IL_11A6;
 			}
 		}
-		else if (flag2)
+		if (flag2)
 		{
 			if (this.allOrNothingChunk != 0)
 			{
@@ -600,7 +617,7 @@ public class Spawner : MonoBehaviour
 					}
 				}
 			}
-			if (this.allOrNothingScene != string.Empty)
+			if (this.allOrNothingScene != "")
 			{
 				foreach (KeyValuePair<int, Spawner> keyValuePair9 in this.gc.spawnerDic)
 				{
@@ -612,6 +629,7 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
+		IL_11A6:
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 

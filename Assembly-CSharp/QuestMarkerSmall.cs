@@ -9,7 +9,7 @@ using UnityEngine.UI;
 using Vectrosity;
 
 [NetworkSettings(channel = 3, sendInterval = 0.1f)]
-public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IEventSystemHandler
+public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerDownHandler
 {
 	public GameController gc;
 
@@ -184,20 +184,19 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		this.minimap = null;
 		this.NetworkcontrolledByServer = false;
 		this.isBigQuest = false;
-		this.bigQuest = string.Empty;
+		this.bigQuest = "";
 	}
 
 	private IEnumerator ClientWaitToStart()
 	{
-		GameObject myGo = null;
 		do
 		{
 			if (this.questMarker == null)
 			{
-				myGo = ClientScene.FindLocalObject(this.questMarkerID);
-				if (myGo != null)
+				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerID);
+				if (gameObject != null)
 				{
-					this.questMarker = myGo.GetComponent<QuestMarker>();
+					this.questMarker = gameObject.GetComponent<QuestMarker>();
 				}
 			}
 			yield return new WaitForSeconds(0.1f);
@@ -264,16 +263,15 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		{
 			if (!this.minimapBig)
 			{
-				if (this.questMarker != null)
-				{
-					if (this.myImage.color != this.questMarker.invis)
-					{
-						this.invInterface.ShowCursorText(this.markerName);
-					}
-				}
-				else
+				if (!(this.questMarker != null))
 				{
 					this.invInterface.ShowCursorText(this.markerName);
+					return;
+				}
+				if (this.myImage.color != this.questMarker.invis)
+				{
+					this.invInterface.ShowCursorText(this.markerName);
+					return;
 				}
 			}
 			else if (this.gc.mainGUI.questSheetScript.lastOpenedByPlayer != null && this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.controllerType == "Keyboard")
@@ -310,15 +308,13 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		{
 			if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
 			{
-				string text = this.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true);
-				if (text == "Yes")
+				if (this.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true) == "Yes")
 				{
 					this.TeleportToMarker(this.gc.playerAgent, false);
+					return;
 				}
-				else
-				{
-					this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
-				}
+				this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
+				return;
 			}
 			else
 			{
@@ -348,7 +344,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				}
 				else
 				{
-					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos, string.Empty));
+					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos, ""));
 				}
 			}
 			else
@@ -382,7 +378,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				}
 				else
 				{
-					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos, string.Empty));
+					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos, ""));
 				}
 			}
 		}
@@ -393,9 +389,81 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				this.minimap = this.tr.parent.GetComponent<Minimap>();
 			}
 			string name = base.name;
-			switch (name)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+			if (num <= 905387595U)
 			{
-			case "PlayerMarker":
+				if (num != 676646862U)
+				{
+					if (num != 888609976U)
+					{
+						if (num == 905387595U)
+						{
+							if (name == "PlayerMarker3")
+							{
+								if (this.gc.multiplayerMode)
+								{
+									this.simpleMarkerObject = this.minimap.playerMarker3Agent;
+								}
+								else
+								{
+									this.simpleMarkerObject = this.gc.playerAgent3;
+								}
+							}
+						}
+					}
+					else if (name == "PlayerMarker2")
+					{
+						if (this.gc.multiplayerMode)
+						{
+							this.simpleMarkerObject = this.minimap.playerMarker2Agent;
+						}
+						else
+						{
+							this.simpleMarkerObject = this.gc.playerAgent2;
+						}
+					}
+				}
+				else if (name == "StartingChunk")
+				{
+					this.simpleMarkerObject = this.gc.startingPoint;
+				}
+			}
+			else if (num <= 1006053309U)
+			{
+				if (num != 989275690U)
+				{
+					if (num == 1006053309U)
+					{
+						if (name == "PlayerMarker5")
+						{
+							this.simpleMarkerObject = this.minimap.playerMarker5Agent;
+						}
+					}
+				}
+				else if (name == "PlayerMarker4")
+				{
+					if (this.gc.multiplayerMode)
+					{
+						this.simpleMarkerObject = this.minimap.playerMarker4Agent;
+					}
+					else
+					{
+						this.simpleMarkerObject = this.gc.playerAgent4;
+					}
+				}
+			}
+			else if (num != 1298088794U)
+			{
+				if (num == 2535959203U)
+				{
+					if (name == "EndingChunk")
+					{
+						this.simpleMarkerObject = this.gc.exitPoint;
+					}
+				}
+			}
+			else if (name == "PlayerMarker")
+			{
 				if (this.gc.multiplayerMode)
 				{
 					this.simpleMarkerObject = this.minimap.playerMarkerAgent;
@@ -404,46 +472,6 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				{
 					this.simpleMarkerObject = this.gc.playerAgent;
 				}
-				break;
-			case "PlayerMarker2":
-				if (this.gc.multiplayerMode)
-				{
-					this.simpleMarkerObject = this.minimap.playerMarker2Agent;
-				}
-				else
-				{
-					this.simpleMarkerObject = this.gc.playerAgent2;
-				}
-				break;
-			case "PlayerMarker3":
-				if (this.gc.multiplayerMode)
-				{
-					this.simpleMarkerObject = this.minimap.playerMarker3Agent;
-				}
-				else
-				{
-					this.simpleMarkerObject = this.gc.playerAgent3;
-				}
-				break;
-			case "PlayerMarker4":
-				if (this.gc.multiplayerMode)
-				{
-					this.simpleMarkerObject = this.minimap.playerMarker4Agent;
-				}
-				else
-				{
-					this.simpleMarkerObject = this.gc.playerAgent4;
-				}
-				break;
-			case "PlayerMarker5":
-				this.simpleMarkerObject = this.minimap.playerMarker5Agent;
-				break;
-			case "StartingChunk":
-				this.simpleMarkerObject = this.gc.startingPoint;
-				break;
-			case "EndingChunk":
-				this.simpleMarkerObject = this.gc.exitPoint;
-				break;
 			}
 			if (testing)
 			{
@@ -456,7 +484,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void SetupLine()
 	{
-		List<Vector2> list = new List<Vector2>();
+		new List<Vector2>();
 		if (this.quest != null)
 		{
 			this.questSlot = this.quest.questSlot;
@@ -472,30 +500,27 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				this.questSlot = this.questSheet.questSlot[3];
 			}
 		}
-		if (!(this.questSheet.otherAgent != null) || !(this.questSlot != this.questSheet.questSlot[3]))
+		if ((!(this.questSheet.otherAgent != null) || !(this.questSlot != this.questSheet.questSlot[3])) && (!this.isBigQuest || !(this.questSheet.lastOpenedByPlayer.bigQuest != this.bigQuest)))
 		{
-			if (!this.isBigQuest || !(this.questSheet.lastOpenedByPlayer.bigQuest != this.bigQuest))
+			if (this.isBigQuest)
 			{
-				if (this.isBigQuest)
-				{
-					this.questColorIndicatorTr = this.questSlotBig.questColorIndicatorTr;
-					this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
-					this.myLineObjectTr = this.myLineObject.transform;
-					this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
-					this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
-					this.questSlot.questLineObjects.Add(this.myLineObject);
-				}
-				else
-				{
-					this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
-					this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
-					this.myLineObjectTr = this.myLineObject.transform;
-					this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
-					this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
-					this.questSlot.questLineObjects.Add(this.myLineObject);
-				}
-				this.lineExists = true;
+				this.questColorIndicatorTr = this.questSlotBig.questColorIndicatorTr;
+				this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
+				this.myLineObjectTr = this.myLineObject.transform;
+				this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
+				this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
+				this.questSlot.questLineObjects.Add(this.myLineObject);
 			}
+			else
+			{
+				this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
+				this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
+				this.myLineObjectTr = this.myLineObject.transform;
+				this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
+				this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
+				this.questSlot.questLineObjects.Add(this.myLineObject);
+			}
+			this.lineExists = true;
 		}
 	}
 
@@ -510,35 +535,32 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		else
 		{
 			string slotColor = this.questSlot.slotColor;
-			if (slotColor != null)
+			if (!(slotColor == "Red"))
 			{
-				if (!(slotColor == "Red"))
+				if (!(slotColor == "Blue"))
 				{
-					if (!(slotColor == "Blue"))
+					if (!(slotColor == "Magenta"))
 					{
-						if (!(slotColor == "Magenta"))
+						if (slotColor == "Yellow")
 						{
-							if (slotColor == "Yellow")
-							{
-								this.myLineObjectImage.color = this.yellowTransparent;
-								this.questSlot.questColorIndicatorTr.localPosition = new Vector3(this.questSlot.transform.localPosition.x - 205f, this.questSlot.questBackground.transform.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
-								this.questSlot.questColorIndicatorTr.position = new Vector3(this.questSlot.questColorIndicatorTr.position.x, this.questSlot.questBackground.transform.position.y, this.questSlot.questColorIndicatorTr.position.z);
-							}
-						}
-						else
-						{
-							this.myLineObjectImage.color = this.magentaTransparent;
+							this.myLineObjectImage.color = this.yellowTransparent;
+							this.questSlot.questColorIndicatorTr.localPosition = new Vector3(this.questSlot.transform.localPosition.x - 205f, this.questSlot.questBackground.transform.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+							this.questSlot.questColorIndicatorTr.position = new Vector3(this.questSlot.questColorIndicatorTr.position.x, this.questSlot.questBackground.transform.position.y, this.questSlot.questColorIndicatorTr.position.z);
 						}
 					}
 					else
 					{
-						this.myLineObjectImage.color = this.cyanTransparent;
+						this.myLineObjectImage.color = this.magentaTransparent;
 					}
 				}
 				else
 				{
-					this.myLineObjectImage.color = this.redTransparent;
+					this.myLineObjectImage.color = this.cyanTransparent;
 				}
+			}
+			else
+			{
+				this.myLineObjectImage.color = this.redTransparent;
 			}
 		}
 		this.myLineObjectTr.position = new Vector2((this.questColorIndicatorTr.position.x + this.tr.position.x) / 2f, (this.questColorIndicatorTr.position.y + this.tr.position.y) / 2f);
@@ -554,19 +576,22 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 	{
 		if (this.isBigQuest)
 		{
-			if (this.myLineObject != null && this.lineExists)
+			if (!(this.myLineObject != null) || !this.lineExists)
 			{
-				try
-				{
-					global::UnityEngine.Object.Destroy(this.myLineObject);
-					this.lineExists = false;
-				}
-				catch
-				{
-				}
+				return;
+			}
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.myLineObject);
+				this.lineExists = false;
+				return;
+			}
+			catch
+			{
+				return;
 			}
 		}
-		else if (this.questSlot != null && this.myLineObject != null && this.lineExists)
+		if (this.questSlot != null && this.myLineObject != null && this.lineExists)
 		{
 			try
 			{
@@ -704,7 +729,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				}
 				if (this.minimapBig)
 				{
-					if (this.myText.text != string.Empty && this.gc.mainGUI.questSheetScript.showIconText && this.gc.mainGUI.questSheetScript.openedByPlayer != null)
+					if (this.myText.text != "" && this.gc.mainGUI.questSheetScript.showIconText && this.gc.mainGUI.questSheetScript.openedByPlayer != null)
 					{
 						if (this.gc.mainGUI.questSheetScript.openedByPlayer.controllerType != "Keyboard")
 						{
@@ -870,5 +895,9 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		{
 			this.controlledByServer = reader.ReadBoolean();
 		}
+	}
+
+	public override void PreStartClient()
+	{
 	}
 }

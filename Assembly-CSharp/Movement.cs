@@ -830,28 +830,32 @@ public class Movement : MonoBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				if (knockerObject != null)
+				if (!(knockerObject != null))
 				{
-					if (knockerObject.playfieldObjectType == "Agent")
-					{
-						Agent agent = (Agent)knockerObject;
-						if (agent != null && agent.isPlayer != 0 && !agent.localPlayer)
-						{
-							this.playfieldObject.recentlyKnockedBack = 2f;
-						}
-					}
-					else if (knockerObject.playfieldObjectType == "Bullet")
+					this.playfieldObject.recentlyKnockedBack = 2f;
+					return;
+				}
+				if (knockerObject.playfieldObjectType == "Agent")
+				{
+					Agent agent = (Agent)knockerObject;
+					if (agent != null && agent.isPlayer != 0 && !agent.localPlayer)
 					{
 						this.playfieldObject.recentlyKnockedBack = 2f;
-					}
-					else if (knockerObject.playfieldObjectType == "Explosion")
-					{
-						this.playfieldObject.recentlyKnockedBack = 2f;
+						return;
 					}
 				}
 				else
 				{
-					this.playfieldObject.recentlyKnockedBack = 2f;
+					if (knockerObject.playfieldObjectType == "Bullet")
+					{
+						this.playfieldObject.recentlyKnockedBack = 2f;
+						return;
+					}
+					if (knockerObject.playfieldObjectType == "Explosion")
+					{
+						this.playfieldObject.recentlyKnockedBack = 2f;
+						return;
+					}
 				}
 			}
 			else
@@ -997,16 +1001,15 @@ public class Movement : MonoBehaviour
 		strength = this.FindKnockBackStrength(strength);
 		float rotation = this.rb.rotation;
 		this.RotateToObject(otherObject);
-		Vector2 vector = -(Quaternion.AngleAxis(this.rb.rotation, Vector3.forward) * Vector3.right).normalized;
-		Vector2 vector2 = vector * strength * 5f * 0.01f;
-		this.rb.AddForce(vector2, ForceMode2D.Impulse);
+		Vector2 vector = -(Quaternion.AngleAxis(this.rb.rotation, Vector3.forward) * Vector3.right).normalized * strength * 5f * 0.01f;
+		this.rb.AddForce(vector, ForceMode2D.Impulse);
 		this.rb.rotation = rotation;
 		base.StartCoroutine(this.KnockBackBumpWait());
 		if (this.knockBackBumpWait2Coroutine != null)
 		{
 			base.StopCoroutine(this.knockBackBumpWait2Coroutine);
 		}
-		this.knockBackBumpWait2Coroutine = base.StartCoroutine(this.KnockBackBumpWait2(vector2));
+		this.knockBackBumpWait2Coroutine = base.StartCoroutine(this.KnockBackBumpWait2(vector));
 		this.continueBumping = false;
 	}
 
@@ -1056,15 +1059,15 @@ public class Movement : MonoBehaviour
 					" - ",
 					strength,
 					" - ",
-					offset,
+					offset.ToString(),
 					" - ",
 					knockerObject,
 					" - ",
 					this.tr.position,
 					" - ",
-					this.agent.dead,
+					this.agent.dead.ToString(),
 					" - ",
-					this.agent.objectMult.clientHasControl
+					this.agent.objectMult.clientHasControl.ToString()
 				}));
 			}
 			else if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.dead && this.agent.objectMult.clientHasControl)
@@ -1151,8 +1154,7 @@ public class Movement : MonoBehaviour
 		strength = this.FindKnockBackStrength(strength);
 		Quaternion rotation = this.tr.rotation;
 		this.tr.rotation = rot;
-		float num = this.tr.eulerAngles.z + specificAngle;
-		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z + specificAngle, Vector3.forward) * Vector3.up).normalized;
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
@@ -1214,11 +1216,9 @@ public class Movement : MonoBehaviour
 				if (this.agent.turnOnCollisionMult2Running)
 				{
 					this.agent.turnOnCollisionMult2RunAgain = true;
+					return;
 				}
-				else
-				{
-					base.StartCoroutine(this.TurnOnCollisionMult2());
-				}
+				base.StartCoroutine(this.TurnOnCollisionMult2());
 			}
 		}
 	}
@@ -1348,96 +1348,101 @@ public class Movement : MonoBehaviour
 	public void SetPhysics(string physicsType)
 	{
 		this.curPhysicsType = physicsType;
-		if (physicsType != null)
+		if (!(physicsType == "Normal"))
 		{
-			if (!(physicsType == "Normal"))
+			if (!(physicsType == "Bouncy"))
 			{
-				if (!(physicsType == "Bouncy"))
+				if (!(physicsType == "Lunge"))
 				{
-					if (!(physicsType == "Lunge"))
+					if (!(physicsType == "Ice"))
 					{
-						if (physicsType == "Ice")
-						{
-							if (this.playfieldObject.playfieldObjectAgent != null)
-							{
-								if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
-								{
-									this.rb.mass = 0.75f;
-									this.rb.drag = 1.75f;
-								}
-								else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
-								{
-									this.rb.mass = 0.75f;
-									this.rb.drag = 1.25f;
-								}
-								else
-								{
-									this.rb.mass = 2.5f;
-									this.rb.drag = 0.7f;
-								}
-							}
-							else if (this.playfieldObject.playfieldObjectItem != null)
-							{
-								this.rb.mass = 5f;
-								this.rb.drag = 0.35f;
-							}
-						}
+						return;
 					}
-					else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+					if (this.playfieldObject.playfieldObjectAgent != null)
+					{
+						if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+						{
+							this.rb.mass = 0.75f;
+							this.rb.drag = 1.75f;
+							return;
+						}
+						if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+						{
+							this.rb.mass = 0.75f;
+							this.rb.drag = 1.25f;
+							return;
+						}
+						this.rb.mass = 2.5f;
+						this.rb.drag = 0.7f;
+						return;
+					}
+					else if (this.playfieldObject.playfieldObjectItem != null)
+					{
+						this.rb.mass = 5f;
+						this.rb.drag = 0.35f;
+					}
+				}
+				else
+				{
+					if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 					{
 						this.rb.mass = 0.75f;
 						this.rb.drag = 1.75f;
+						return;
 					}
-					else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+					if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 					{
 						this.rb.mass = 0.75f;
 						this.rb.drag = 1.25f;
+						return;
 					}
-					else
-					{
-						this.rb.mass = 1.25f;
-						this.rb.drag = 3.75f;
-					}
-				}
-				else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
-				{
-					this.rb.mass = 0.75f;
-					this.rb.drag = 1.75f;
-				}
-				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
-				{
-					this.rb.mass = 0.75f;
-					this.rb.drag = 1.25f;
-				}
-				else
-				{
 					this.rb.mass = 1.25f;
 					this.rb.drag = 3.75f;
+					return;
 				}
 			}
-			else if (this.playfieldObject.playfieldObjectAgent != null)
+			else
 			{
-				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 				{
 					this.rb.mass = 0.75f;
 					this.rb.drag = 1.75f;
+					return;
 				}
-				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+				if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 				{
 					this.rb.mass = 0.75f;
 					this.rb.drag = 1.25f;
+					return;
 				}
-				else
-				{
-					this.rb.mass = 0.5f;
-					this.rb.drag = 10f;
-				}
+				this.rb.mass = 1.25f;
+				this.rb.drag = 3.75f;
+				return;
 			}
-			else if (this.playfieldObject.playfieldObjectItem != null)
+		}
+		else if (this.playfieldObject.playfieldObjectAgent != null)
+		{
+			if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 			{
-				this.rb.mass = 1f;
-				this.rb.drag = 5f;
+				this.rb.mass = 0.75f;
+				this.rb.drag = 1.75f;
+				return;
 			}
+			if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+			{
+				this.rb.mass = 0.75f;
+				this.rb.drag = 1.25f;
+				return;
+			}
+			this.rb.mass = 0.5f;
+			this.rb.drag = 10f;
+			return;
+		}
+		else if (this.playfieldObject.playfieldObjectItem != null)
+		{
+			this.rb.mass = 1f;
+			this.rb.drag = 5f;
+			return;
 		}
 	}
 
@@ -1458,40 +1463,39 @@ public class Movement : MonoBehaviour
 			num = 360f;
 		}
 		Vector2 vector = otherPos - this.tr.position;
-		float num2 = Vector2.Angle(vector, this.tr.right);
-		if (num2 < num * 0.5f || num == 360f || originalAgent != null)
+		if (Vector2.Angle(vector, this.tr.right) < num * 0.5f || num == 360f || originalAgent != null)
 		{
-			int num3 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
-			float num4 = 1000000f;
-			for (int i = 0; i < num3; i++)
+			int num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+			float num3 = 1000000f;
+			for (int i = 0; i < num2; i++)
 			{
 				RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 				this.myCollider = raycastHit2D.collider;
 				if (this.myCollider.CompareTag(this.tagWall))
 				{
-					if (Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num4)
+					if (Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num3)
 					{
-						num4 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+						num3 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
 					}
 				}
 				else if (this.myCollider.CompareTag(this.tagObjectReal))
 				{
 					ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
-					if ((component.objectName == "Door" || component.blocksView) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num4)
+					if ((component.objectName == "Door" || component.blocksView) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num3)
 					{
-						num4 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+						num3 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
 					}
 				}
 				if (aimAtObject != null && this.myCollider.CompareTag(this.tagAgentSprite))
 				{
 					Agent agent = raycastHit2D.collider.transform.GetComponent<AgentColliderBox>().objectSprite.agent;
-					if (agent.relationships.GetRel(this.agent) != "Hateful" && originalAgent != agent && agent != aimAtObject && !agent.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num4)
+					if (agent.relationships.GetRel(this.agent) != "Hateful" && originalAgent != agent && agent != aimAtObject && !agent.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num3)
 					{
-						num4 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+						num3 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
 					}
 				}
 			}
-			if (Vector2.Distance(this.tr.position, otherPos) < num4)
+			if (Vector2.Distance(this.tr.position, otherPos) < num3)
 			{
 				return true;
 			}
@@ -1530,48 +1534,43 @@ public class Movement : MonoBehaviour
 			num = 225f;
 		}
 		Vector2 vector = myPlayfieldObject.tr.position - this.tr.position;
-		float num2 = Vector2.Angle(vector, this.tr.right);
-		if (num2 < num * 0.5f || num == 360f)
+		if (Vector2.Angle(vector, this.tr.right) < num * 0.5f || num == 360f)
 		{
-			int num3;
+			int num2;
 			if (!includeItemsCanPass)
 			{
-				num3 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+				num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
 			}
 			else
 			{
-				num3 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskItemsCanPass);
+				num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskItemsCanPass);
 			}
-			float num4 = 1000000f;
-			for (int i = 0; i < num3; i++)
+			float num3 = 1000000f;
+			for (int i = 0; i < num2; i++)
 			{
 				RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 				this.myCollider = raycastHit2D.collider;
 				if (this.myCollider.CompareTag(this.tagWall))
 				{
-					if (Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num4)
+					if (Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num3)
 					{
-						num4 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
+						num3 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
 					}
 				}
 				else if (this.myCollider.CompareTag(this.tagObjectReal))
 				{
 					ObjectReal component = this.myCollider.GetComponent<ObjectReal>();
-					if (((component.objectName == "Door" && component.objectAgent == null) || (component.blocksView && component.objectAgent == null) || includeItemsCanPass) && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num4)
+					if (((component.objectName == "Door" && component.objectAgent == null) || (component.blocksView && component.objectAgent == null) || includeItemsCanPass) && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num3)
 					{
-						num4 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
+						num3 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
 					}
-					if (includeSolidWindows && component.objectName == "Window")
+					if (includeSolidWindows && component.objectName == "Window" && !((Window)component).broken && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num3)
 					{
-						Window window = (Window)component;
-						if (!window.broken && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num4)
-						{
-							num4 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
-						}
+						num3 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
 					}
 				}
 			}
-			for (int j = 0; j < num3; j++)
+			for (int j = 0; j < num2; j++)
 			{
 				RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
 				GameObject gameObject2 = raycastHit2D2.collider.gameObject;
@@ -1579,7 +1578,7 @@ public class Movement : MonoBehaviour
 				{
 					gameObject2 = raycastHit2D2.collider.GetComponent<AgentColliderBox>().objectSprite.go;
 				}
-				if (gameObject2 == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num4)
+				if (gameObject2 == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num3)
 				{
 					return true;
 				}
@@ -1596,23 +1595,19 @@ public class Movement : MonoBehaviour
 		{
 			otherGameObject = otherGameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
-		float num = Vector2.Angle(vector, this.tr.right);
-		int num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjects);
-		float num3 = 1000000f;
-		for (int i = 0; i < num2; i++)
+		Vector2.Angle(vector, this.tr.right);
+		int num = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjects);
+		float num2 = 1000000f;
+		for (int i = 0; i < num; i++)
 		{
 			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 			this.myCollider = raycastHit2D.collider;
-			if (this.myCollider.CompareTag(this.tagWall))
+			if (this.myCollider.CompareTag(this.tagWall) && this.myCollider.GetComponent<ObjectReal>() == null && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num2)
 			{
-				ObjectReal component2 = this.myCollider.GetComponent<ObjectReal>();
-				if (component2 == null && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num3)
-				{
-					num3 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
-				}
+				num2 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
 			}
 		}
-		for (int j = 0; j < num2; j++)
+		for (int j = 0; j < num; j++)
 		{
 			RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
 			GameObject gameObject = raycastHit2D2.collider.gameObject;
@@ -1620,7 +1615,7 @@ public class Movement : MonoBehaviour
 			{
 				gameObject = raycastHit2D2.collider.GetComponent<AgentColliderBox>().objectSprite.go;
 			}
-			if (gameObject == otherGameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num3)
+			if (gameObject == otherGameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num2)
 			{
 				return true;
 			}
@@ -1633,17 +1628,18 @@ public class Movement : MonoBehaviour
 		Vector2 vector = this.tr.position;
 		Vector2 vector2 = myItem.tr.position;
 		Vector2 vector3 = vector2 - vector;
-		float num = Vector2.Angle(vector3, this.tr.right);
-		int num2 = 0;
-		num2 = Physics2D.RaycastNonAlloc(vector, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjectsAndDoors);
-		float num3 = 1000000f;
-		for (int i = 0; i < num2; i++)
+		Vector2.Angle(vector3, this.tr.right);
+		int num = 0;
+		num = Physics2D.RaycastNonAlloc(vector, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjectsAndDoors);
+		float num2 = 1000000f;
+		int i = 0;
+		while (i < num)
 		{
 			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 			this.myCollider = raycastHit2D.collider;
-			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(vector, this.myCollider.transform.position) < num3)
+			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(vector, this.myCollider.transform.position) < num2)
 			{
-				num3 = Vector2.Distance(vector, this.myCollider.transform.position);
+				num2 = Vector2.Distance(vector, this.myCollider.transform.position);
 			}
 			ObjectReal objectReal = null;
 			if (this.myCollider.CompareTag("ObjectRealSprite"))
@@ -1665,25 +1661,35 @@ public class Movement : MonoBehaviour
 							objectReal = raycastHit2D.collider.GetComponent<ObjectSprite>().objectReal;
 						}
 					}
+					goto IL_01D4;
 				}
 				catch
 				{
+					goto IL_01D4;
 				}
+				goto IL_01B3;
 			}
-			else if (this.myCollider.CompareTag(this.tagObjectReal))
-			{
-				objectReal = raycastHit2D.collider.GetComponent<ObjectReal>();
-			}
+			goto IL_01B3;
+			IL_01D4:
 			if (objectReal != null && (objectReal.objectName == "Door" || objectReal.objectName == "Laser" || objectReal.objectName == "LaserEmitter" || objectReal.objectName == "Window" || objectReal.objectWall || objectReal.blocksView))
 			{
-				float num4 = Vector2.Distance(vector, raycastHit2D.point);
-				if (num4 < num3)
+				float num3 = Vector2.Distance(vector, raycastHit2D.point);
+				if (num3 < num2)
 				{
-					num3 = num4;
+					num2 = num3;
 				}
 			}
+			i++;
+			continue;
+			IL_01B3:
+			if (this.myCollider.CompareTag(this.tagObjectReal))
+			{
+				objectReal = raycastHit2D.collider.GetComponent<ObjectReal>();
+				goto IL_01D4;
+			}
+			goto IL_01D4;
 		}
-		return Vector2.Distance(vector, vector2) < num3;
+		return Vector2.Distance(vector, vector2) < num2;
 	}
 
 	public bool HasLOSObject360(PlayfieldObject myPlayfieldObject)
@@ -1693,22 +1699,18 @@ public class Movement : MonoBehaviour
 
 	public bool HasLOSAgent360(Agent otherAgent)
 	{
-		Vector2 vector = otherAgent.tr.position - this.tr.position;
+		otherAgent.tr.position - this.tr.position;
 		return !Physics2D.Linecast(this.agent.curPosition, otherAgent.curPosition, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSObjectNormal(PlayfieldObject otherObject)
 	{
-		Vector2 vector = otherObject.tr.position - this.tr.position;
-		float num = Vector2.Angle(vector, this.agent.curRightAngle);
-		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, otherObject.tr.position, this.myLayerMaskEfficient);
+		return Vector2.Angle(otherObject.tr.position - this.tr.position, this.agent.curRightAngle) < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, otherObject.tr.position, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSAgent(Agent otherAgent)
 	{
-		Vector2 vector = otherAgent.curPosition - this.agent.curPosition;
-		float num = Vector2.Angle(vector, this.agent.curRightAngle);
-		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.agent.curPosition, otherAgent.curPosition, this.myLayerMaskEfficient);
+		return Vector2.Angle(otherAgent.curPosition - this.agent.curPosition, this.agent.curRightAngle) < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.agent.curPosition, otherAgent.curPosition, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSObject360IncludingObjects(PlayfieldObject myPlayfieldObject)
@@ -1718,16 +1720,12 @@ public class Movement : MonoBehaviour
 
 	public bool HasLOSObjectBehind(PlayfieldObject myPlayfieldObject)
 	{
-		Vector2 vector = myPlayfieldObject.tr.position - this.tr.position;
-		float num = Vector2.Angle(vector, this.tr.right);
-		return num < 112.5f && !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskEfficient);
+		return Vector2.Angle(myPlayfieldObject.tr.position - this.tr.position, this.tr.right) < 112.5f && !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSCombat(PlayfieldObject myPlayfieldObject)
 	{
-		Vector2 vector = myPlayfieldObject.tr.position - this.tr.position;
-		float num = Vector2.Angle(vector, this.tr.right);
-		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskItemsCanPass);
+		return Vector2.Angle(myPlayfieldObject.tr.position - this.tr.position, this.tr.right) < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskItemsCanPass);
 	}
 
 	public bool HasLOSPosition360(Vector3 otherPos)
@@ -1742,9 +1740,7 @@ public class Movement : MonoBehaviour
 
 	public bool HasLOSPositionNormal(Vector3 otherPos)
 	{
-		Vector2 vector = otherPos - this.tr.position;
-		float num = Vector2.Angle(vector, this.tr.right);
-		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, otherPos, this.myLayerMaskEfficient);
+		return Vector2.Angle(otherPos - this.tr.position, this.tr.right) < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, otherPos, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSPosition360FourDirection(Vector3 otherPos)
@@ -1938,32 +1934,71 @@ public class Movement : MonoBehaviour
 		{
 			int num = 0;
 			string playerDir = this.agent.playerDir;
-			switch (playerDir)
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(playerDir);
+			if (num2 <= 1778557231U)
 			{
-			case "N":
-				num = 90;
-				break;
-			case "NE":
-				num = 45;
-				break;
-			case "E":
-				num = 0;
-				break;
-			case "SE":
-				num = 315;
-				break;
-			case "S":
-				num = 270;
-				break;
-			case "SW":
-				num = 225;
-				break;
-			case "W":
+				if (num2 <= 937851900U)
+				{
+					if (num2 != 702965234U)
+					{
+						if (num2 == 937851900U)
+						{
+							if (playerDir == "NE")
+							{
+								num = 45;
+							}
+						}
+					}
+					else if (playerDir == "NW")
+					{
+						num = 135;
+					}
+				}
+				else if (num2 != 1543670565U)
+				{
+					if (num2 == 1778557231U)
+					{
+						if (playerDir == "SW")
+						{
+							num = 225;
+						}
+					}
+				}
+				else if (playerDir == "SE")
+				{
+					num = 315;
+				}
+			}
+			else if (num2 <= 3406561745U)
+			{
+				if (num2 != 3222007936U)
+				{
+					if (num2 == 3406561745U)
+					{
+						if (playerDir == "N")
+						{
+							num = 90;
+						}
+					}
+				}
+				else if (playerDir == "E")
+				{
+					num = 0;
+				}
+			}
+			else if (num2 != 3524005078U)
+			{
+				if (num2 == 3591115554U)
+				{
+					if (playerDir == "S")
+					{
+						num = 270;
+					}
+				}
+			}
+			else if (playerDir == "W")
+			{
 				num = 180;
-				break;
-			case "NW":
-				num = 135;
-				break;
 			}
 			this.agent.rb.rotation = (float)num;
 		}
@@ -2049,8 +2084,7 @@ public class Movement : MonoBehaviour
 		}
 		if (this.agent.chargingForward)
 		{
-			float num = this.tr.eulerAngles.z - 90f;
-			Vector2 vector2 = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+			Vector2 vector2 = (Quaternion.AngleAxis(this.tr.eulerAngles.z - 90f, Vector3.forward) * Vector3.up).normalized;
 			if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("FasterCharge"))
 			{
 				this.rb.AddForce(vector2 * 54f);
@@ -2090,24 +2124,24 @@ public class Movement : MonoBehaviour
 		{
 			if (!this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedSetSeed)
 			{
-				float num2 = this.gc.playerControl.heldAxisX[this.agent.isPlayer - 1];
-				float num3 = this.gc.playerControl.heldAxisY[this.agent.isPlayer - 1];
-				float num4 = 0.18f;
+				float num = this.gc.playerControl.heldAxisX[this.agent.isPlayer - 1];
+				float num2 = this.gc.playerControl.heldAxisY[this.agent.isPlayer - 1];
+				float num3 = 0.18f;
 				if (this.gc.switchVersion)
 				{
-					num4 = 0.22f;
+					num3 = 0.22f;
 				}
-				if (Mathf.Abs(num2) < num4)
+				if (Mathf.Abs(num) < num3)
+				{
+					num = 0f;
+				}
+				if (Mathf.Abs(num2) < num3)
 				{
 					num2 = 0f;
 				}
-				if (Mathf.Abs(num3) < num4)
-				{
-					num3 = 0f;
-				}
 				if (!this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && this.gc.playerControl.cantPressGameplayButtonsPB[this.agent.isPlayer - 1] == 0)
 				{
-					vector = new Vector2(num2, num3);
+					vector = new Vector2(num, num2);
 				}
 				else
 				{
@@ -2120,20 +2154,20 @@ public class Movement : MonoBehaviour
 				if (vector != Vector2.zero)
 				{
 					Vector2 normalized = vector.normalized;
-					float num5 = Mathf.Atan2(normalized.y, normalized.x) * 57.29578f;
-					if (num5 >= 75f && num5 <= 105f)
+					float num4 = Mathf.Atan2(normalized.y, normalized.x) * 57.29578f;
+					if (num4 >= 75f && num4 <= 105f)
 					{
 						vector = new Vector2(0f, 1f);
 					}
-					else if (num5 >= -105f && num5 <= -75f)
+					else if (num4 >= -105f && num4 <= -75f)
 					{
 						vector = new Vector2(0f, -1f);
 					}
-					else if (num5 >= -15f && num5 <= 15f)
+					else if (num4 >= -15f && num4 <= 15f)
 					{
 						vector = new Vector2(1f, 0f);
 					}
-					else if (num5 >= 165f || num5 <= -165f)
+					else if (num4 >= 165f || num4 <= -165f)
 					{
 						vector = new Vector2(-1f, 0f);
 					}
@@ -2158,27 +2192,27 @@ public class Movement : MonoBehaviour
 		}
 		else if (this.agent.controllerType == "Keyboard" && !this.agent.worldSpaceGUI.openedObjectButtons && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedSetSeed && !this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && this.gc.playerControl.cantPressGameplayButtonsPB[this.agent.isPlayer - 1] == 0)
 		{
+			int num5 = 0;
 			int num6 = 0;
-			int num7 = 0;
 			if (this.gc.playerControl.heldLeftK[0])
 			{
 				vector -= Vector2.right;
-				num6++;
+				num5++;
 			}
 			if (this.gc.playerControl.heldRightK[0])
 			{
 				vector += Vector2.right;
-				num6++;
+				num5++;
 			}
 			if (this.gc.playerControl.heldUpK[0])
 			{
 				vector += Vector2.up;
-				num7++;
+				num6++;
 			}
 			if (this.gc.playerControl.heldDownK[0])
 			{
 				vector -= Vector2.up;
-				num7++;
+				num6++;
 			}
 			if (this.agent.doorStuck == 4 && vector.x > 0f)
 			{
@@ -2196,7 +2230,7 @@ public class Movement : MonoBehaviour
 			{
 				vector = new Vector2(vector.x, -0.01f);
 			}
-			if ((num6 == 1 || num7 == 1) && !this.agent.walking)
+			if ((num5 == 1 || num6 == 1) && !this.agent.walking)
 			{
 				this.agent.walking = true;
 			}
@@ -2230,7 +2264,7 @@ public class Movement : MonoBehaviour
 			vector4 = vector;
 		}
 		Vector2 vector5 = Vector2.zero;
-		float num8 = 0f;
+		float num7 = 0f;
 		bool flag = true;
 		if (this.agent.melee.canMove && vector4 != Vector2.zero && !this.agent.blockWalking)
 		{
@@ -2249,13 +2283,13 @@ public class Movement : MonoBehaviour
 			if (!this.agent.blockWalking)
 			{
 				this.StopChargingForward();
-				float num9 = Mathf.Atan2(vector4.y, vector4.x) * 57.29578f;
-				Quaternion quaternion = Quaternion.Euler(0f, 0f, num9);
-				num8 = num9;
+				float num8 = Mathf.Atan2(vector4.y, vector4.x) * 57.29578f;
+				Quaternion.Euler(0f, 0f, num8);
+				num7 = num8;
 				if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
 				{
-					float num10 = Mathf.LerpAngle(this.rb.rotation, num9, Time.deltaTime * 15f);
-					this.rb.rotation = num10;
+					float num9 = Mathf.LerpAngle(this.rb.rotation, num8, Time.deltaTime * 15f);
+					this.rb.rotation = num9;
 				}
 			}
 			else
@@ -2267,7 +2301,7 @@ public class Movement : MonoBehaviour
 		{
 			this.agent.blockWalking = false;
 		}
-		this.MindControlWalk(vector5, vector4, num8, true);
+		this.MindControlWalk(vector5, vector4, num7, true);
 		if (!flag)
 		{
 			this.agent.walking = false;
@@ -2323,7 +2357,7 @@ public class Movement : MonoBehaviour
 
 	public string FindAngle8Dir(float myAngle)
 	{
-		string text = string.Empty;
+		string text = "";
 		if (myAngle < 22.5f || myAngle >= 337.5f)
 		{
 			text = "E";
@@ -2361,7 +2395,7 @@ public class Movement : MonoBehaviour
 
 	public string FindAngleFromByte(int myAngle)
 	{
-		string text = string.Empty;
+		string text = "";
 		switch (myAngle)
 		{
 		case 1:
@@ -2428,32 +2462,71 @@ public class Movement : MonoBehaviour
 	public byte FindByteFromPlayerDir(string playerDir)
 	{
 		byte b = 0;
-		switch (playerDir)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(playerDir);
+		if (num <= 1778557231U)
 		{
-		case "N":
-			b = 1;
-			break;
-		case "NE":
-			b = 2;
-			break;
-		case "E":
-			b = 3;
-			break;
-		case "SE":
-			b = 4;
-			break;
-		case "S":
-			b = 5;
-			break;
-		case "SW":
-			b = 6;
-			break;
-		case "W":
+			if (num <= 937851900U)
+			{
+				if (num != 702965234U)
+				{
+					if (num == 937851900U)
+					{
+						if (playerDir == "NE")
+						{
+							b = 2;
+						}
+					}
+				}
+				else if (playerDir == "NW")
+				{
+					b = 8;
+				}
+			}
+			else if (num != 1543670565U)
+			{
+				if (num == 1778557231U)
+				{
+					if (playerDir == "SW")
+					{
+						b = 6;
+					}
+				}
+			}
+			else if (playerDir == "SE")
+			{
+				b = 4;
+			}
+		}
+		else if (num <= 3406561745U)
+		{
+			if (num != 3222007936U)
+			{
+				if (num == 3406561745U)
+				{
+					if (playerDir == "N")
+					{
+						b = 1;
+					}
+				}
+			}
+			else if (playerDir == "E")
+			{
+				b = 3;
+			}
+		}
+		else if (num != 3524005078U)
+		{
+			if (num == 3591115554U)
+			{
+				if (playerDir == "S")
+				{
+					b = 5;
+				}
+			}
+		}
+		else if (playerDir == "W")
+		{
 			b = 7;
-			break;
-		case "NW":
-			b = 8;
-			break;
 		}
 		return b;
 	}
@@ -2461,32 +2534,71 @@ public class Movement : MonoBehaviour
 	public float FindAngleFromDirReverse(string myDir)
 	{
 		float num = 0f;
-		switch (myDir)
+		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(myDir);
+		if (num2 <= 1778557231U)
 		{
-		case "N":
-			num = 90f;
-			break;
-		case "NE":
-			num = 45f;
-			break;
-		case "E":
-			num = 0f;
-			break;
-		case "SE":
-			num = 315f;
-			break;
-		case "S":
-			num = 270f;
-			break;
-		case "SW":
-			num = 225f;
-			break;
-		case "W":
+			if (num2 <= 937851900U)
+			{
+				if (num2 != 702965234U)
+				{
+					if (num2 == 937851900U)
+					{
+						if (myDir == "NE")
+						{
+							num = 45f;
+						}
+					}
+				}
+				else if (myDir == "NW")
+				{
+					num = 135f;
+				}
+			}
+			else if (num2 != 1543670565U)
+			{
+				if (num2 == 1778557231U)
+				{
+					if (myDir == "SW")
+					{
+						num = 225f;
+					}
+				}
+			}
+			else if (myDir == "SE")
+			{
+				num = 315f;
+			}
+		}
+		else if (num2 <= 3406561745U)
+		{
+			if (num2 != 3222007936U)
+			{
+				if (num2 == 3406561745U)
+				{
+					if (myDir == "N")
+					{
+						num = 90f;
+					}
+				}
+			}
+			else if (myDir == "E")
+			{
+				num = 0f;
+			}
+		}
+		else if (num2 != 3524005078U)
+		{
+			if (num2 == 3591115554U)
+			{
+				if (myDir == "S")
+				{
+					num = 270f;
+				}
+			}
+		}
+		else if (myDir == "W")
+		{
 			num = 180f;
-			break;
-		case "NW":
-			num = 135f;
-			break;
 		}
 		return num;
 	}

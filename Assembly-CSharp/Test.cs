@@ -30,6 +30,6 @@ public class Test : MonoBehaviour
 		Debug.Log("valid");
 		tk2dSpriteDefinition tk2dSpriteDefinition = this.scd.spriteDefinitions[this.spriteIndex];
 		Texture texture = this.scd.textures[0];
-		Sprite sprite = Sprite.Create(texture as Texture2D, new Rect(0f, 0f, (float)texture.width, (float)texture.height), Vector2.zero);
+		Sprite.Create(texture as Texture2D, new Rect(0f, 0f, (float)texture.width, (float)texture.height), Vector2.zero);
 	}
 }

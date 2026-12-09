@@ -5,19 +5,19 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Text/tk2dTextMesh")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshRenderer))]
 [RequireComponent(typeof(MeshFilter))]
+[RequireComponent(typeof(MeshRenderer))]
 public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 {
 	private tk2dFontData _fontInst;
 
-	private string _formattedText = string.Empty;
+	private string _formattedText = "";
 
 	[SerializeField]
 	private tk2dFontData _font;
 
 	[SerializeField]
-	private string _text = string.Empty;
+	private string _text = "";
 
 	[SerializeField]
 	private Color _color = Color.white;
@@ -113,39 +113,39 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 	private static int GetInlineStyleCommandLength(int cmdSymbol)
 	{
 		int num = 0;
-		if (cmdSymbol != 67)
+		if (cmdSymbol <= 71)
 		{
-			if (cmdSymbol != 71)
+			if (cmdSymbol != 67)
 			{
-				if (cmdSymbol != 99)
+				if (cmdSymbol == 71)
 				{
-					if (cmdSymbol == 103)
-					{
-						num = 9;
-					}
-				}
-				else
-				{
-					num = 5;
+					num = 17;
 				}
 			}
 			else
 			{
-				num = 17;
+				num = 9;
+			}
+		}
+		else if (cmdSymbol != 99)
+		{
+			if (cmdSymbol == 103)
+			{
+				num = 9;
 			}
 		}
 		else
 		{
-			num = 9;
+			num = 5;
 		}
 		return num;
 	}
 
 	public string FormatText(string unformattedString)
 	{
-		string empty = string.Empty;
-		this.FormatText(ref empty, unformattedString);
-		return empty;
+		string text = "";
+		this.FormatText(ref text, unformattedString);
+		return text;
 	}
 
 	private void FormatText()
@@ -213,7 +213,7 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 							}
 						}
 						i += num6 - 1;
-						goto IL_02EA;
+						goto IL_02A4;
 					}
 					flag = true;
 					stringBuilder.Append('^');
@@ -241,7 +241,7 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 						stringBuilder.Remove(num4 + 1, stringBuilder.Length - num4 - 1);
 						stringBuilder.Append('\n');
 						i = num5;
-						goto IL_02EA;
+						goto IL_02A4;
 					}
 					stringBuilder.Append('\n');
 					num2 = (tk2dFontChar.advance + this.data.spacing) * this.data.scale.x;
@@ -252,7 +252,7 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 				}
 				stringBuilder.Append(c);
 			}
-			IL_02EA:;
+			IL_02A4:;
 		}
 		_targetString = stringBuilder.ToString();
 	}
@@ -263,11 +263,9 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 		{
 			this.updateFlags |= uf;
 			tk2dUpdateManager.QueueCommit(this);
+			return;
 		}
-		else
-		{
-			this.updateFlags |= uf;
-		}
+		this.updateFlags |= uf;
 	}
 
 	public tk2dFontData font
@@ -631,13 +629,13 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 					if (this._formattedText[i + 1] != '^')
 					{
 						i += tk2dTextMesh.GetInlineStyleCommandLength((int)this._formattedText[i + 1]);
-						goto IL_00F5;
+						goto IL_00C7;
 					}
 					i++;
 				}
 				num++;
 			}
-			IL_00F5:;
+			IL_00C7:;
 		}
 		return num;
 	}
@@ -691,10 +689,10 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 			if (!this._fontInst.isPacked)
 			{
 				Color32 color = this.data.color;
-				Color32 color2 = ((!this.data.useGradient) ? this.data.color : this.data.color2);
+				Color32 color2 = (this.data.useGradient ? this.data.color2 : this.data.color);
 				for (int i = 0; i < num; i++)
 				{
-					Color32 color3 = ((i % 4 >= 2) ? color2 : color);
+					Color32 color3 = ((i % 4 < 2) ? color : color2);
 					byte b = this.untintedColors[i].r * color3.r / byte.MaxValue;
 					byte b2 = this.untintedColors[i].g * color3.g / byte.MaxValue;
 					byte b3 = this.untintedColors[i].b * color3.b / byte.MaxValue;
@@ -765,8 +763,7 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 			{
 				this.FormatText();
 				tk2dTextGeomGen.GeomData geomData = tk2dTextGeomGen.Data(this.data, this._fontInst, this._formattedText);
-				int num = tk2dTextGeomGen.SetTextMeshGeom(this.vertices, this.uvs, this.uv2, this.untintedColors, 0, geomData);
-				for (int i = num; i < this.data.maxChars; i++)
+				for (int i = tk2dTextGeomGen.SetTextMeshGeom(this.vertices, this.uvs, this.uv2, this.untintedColors, 0, geomData); i < this.data.maxChars; i++)
 				{
 					this.vertices[i * 4] = (this.vertices[i * 4 + 1] = (this.vertices[i * 4 + 2] = (this.vertices[i * 4 + 3] = Vector3.zero)));
 				}
@@ -791,10 +788,10 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 			if (!this.font.isPacked && (this.updateFlags & tk2dTextMesh.UpdateFlags.UpdateColors) != tk2dTextMesh.UpdateFlags.UpdateNone)
 			{
 				Color32 color = this.data.color;
-				Color32 color2 = ((!this.data.useGradient) ? this.data.color : this.data.color2);
+				Color32 color2 = (this.data.useGradient ? this.data.color2 : this.data.color);
 				for (int j = 0; j < this.colors.Length; j++)
 				{
-					Color32 color3 = ((j % 4 >= 2) ? color2 : color);
+					Color32 color3 = ((j % 4 < 2) ? color : color2);
 					byte b = this.untintedColors[j].r * color3.r / byte.MaxValue;
 					byte b2 = this.untintedColors[j].g * color3.g / byte.MaxValue;
 					byte b3 = this.untintedColors[j].b * color3.b / byte.MaxValue;

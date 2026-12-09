@@ -89,7 +89,7 @@ public class Stats : MonoBehaviour
 				if (!this.gc.serverPlayer)
 				{
 					this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("Destruction");
-					break;
+					return;
 				}
 				this.gc.quests.AddBigQuestPoints(this.gc.playerAgentList[i], "Destruction");
 			}
@@ -116,64 +116,210 @@ public class Stats : MonoBehaviour
 				return;
 			}
 		}
-		switch (statName)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
+		if (num <= 2048713575U)
 		{
-		case "Killed":
-			this.killed[myAgent.isPlayer] += numPoints;
-			break;
-		case "KnockedOut":
-			this.knockedOut[myAgent.isPlayer] += numPoints;
-			break;
-		case "IndirectlyKilled":
-			this.indirectlyKilled[myAgent.isPlayer] += numPoints;
-			break;
-		case "InnocentsKilled":
-			this.innocentsKilled[myAgent.isPlayer] += numPoints;
-			break;
-		case "Angered":
+			if (num <= 874799942U)
+			{
+				if (num <= 455917754U)
+				{
+					if (num != 401683856U)
+					{
+						if (num != 455917754U)
+						{
+							return;
+						}
+						if (!(statName == "MeleeUsed"))
+						{
+							return;
+						}
+						this.meleeUsed[myAgent.isPlayer] = trueFalse;
+					}
+					else
+					{
+						if (!(statName == "Killed"))
+						{
+							return;
+						}
+						this.killed[myAgent.isPlayer] += numPoints;
+						return;
+					}
+				}
+				else if (num != 740746233U)
+				{
+					if (num != 874799942U)
+					{
+						return;
+					}
+					if (!(statName == "ItemsUsed"))
+					{
+						return;
+					}
+					this.itemsUsed[myAgent.isPlayer] += numPoints;
+					return;
+				}
+				else
+				{
+					if (!(statName == "IndirectlyKilled"))
+					{
+						return;
+					}
+					this.indirectlyKilled[myAgent.isPlayer] += numPoints;
+					return;
+				}
+			}
+			else if (num <= 1343964592U)
+			{
+				if (num != 919928931U)
+				{
+					if (num != 1343964592U)
+					{
+						return;
+					}
+					if (!(statName == "StoleItems"))
+					{
+						return;
+					}
+					this.stoleItems[myAgent.isPlayer] += numPoints;
+					return;
+				}
+				else
+				{
+					if (!(statName == "Destruction"))
+					{
+						return;
+					}
+					this.destruction[myAgent.isPlayer] += numPoints;
+					if (myAgent.statusEffects.hasTrait("DestructionXP"))
+					{
+						myAgent.skillPoints.AddPoints("DestructionPoints");
+						return;
+					}
+				}
+			}
+			else if (num != 2009891665U)
+			{
+				if (num != 2048713575U)
+				{
+					return;
+				}
+				if (!(statName == "DamageTaken"))
+				{
+					return;
+				}
+				this.damageTaken[myAgent.isPlayer] += numPoints;
+				return;
+			}
+			else
+			{
+				if (!(statName == "MoneyFound"))
+				{
+					return;
+				}
+				this.moneyFound[myAgent.isPlayer] += numPoints;
+				return;
+			}
+		}
+		else if (num <= 2723118979U)
+		{
+			if (num <= 2488895426U)
+			{
+				if (num != 2146962385U)
+				{
+					if (num != 2488895426U)
+					{
+						return;
+					}
+					if (!(statName == "KnockedOut"))
+					{
+						return;
+					}
+					this.knockedOut[myAgent.isPlayer] += numPoints;
+					return;
+				}
+				else
+				{
+					if (!(statName == "MoneySpent"))
+					{
+						return;
+					}
+					this.moneySpent[myAgent.isPlayer] += numPoints;
+					return;
+				}
+			}
+			else if (num != 2616534735U)
+			{
+				if (num != 2723118979U)
+				{
+					return;
+				}
+				if (!(statName == "Destruction2"))
+				{
+					return;
+				}
+				this.destruction[myAgent.isPlayer] += numPoints;
+				if (myAgent.statusEffects.hasTrait("DestructionXP"))
+				{
+					myAgent.skillPoints.AddPoints("DestructionPoints2");
+					return;
+				}
+			}
+			else
+			{
+				if (!(statName == "TreasuresFound"))
+				{
+					return;
+				}
+				this.treasuresFound[myAgent.isPlayer] += numPoints;
+				return;
+			}
+		}
+		else if (num <= 3623004029U)
+		{
+			if (num != 3195312771U)
+			{
+				if (num != 3623004029U)
+				{
+					return;
+				}
+				if (!(statName == "InnocentsKilled"))
+				{
+					return;
+				}
+				this.innocentsKilled[myAgent.isPlayer] += numPoints;
+				return;
+			}
+			else
+			{
+				if (!(statName == "GunsUsed"))
+				{
+					return;
+				}
+				this.gunsUsed[myAgent.isPlayer] = trueFalse;
+				return;
+			}
+		}
+		else if (num != 3673854187U)
+		{
+			if (num != 3730595249U)
+			{
+				return;
+			}
+			if (!(statName == "Angered"))
+			{
+				return;
+			}
 			this.angered[myAgent.isPlayer] += numPoints;
-			break;
-		case "Hostiled":
+			return;
+		}
+		else
+		{
+			if (!(statName == "Hostiled"))
+			{
+				return;
+			}
 			this.hostiled[myAgent.isPlayer] += numPoints;
-			break;
-		case "DamageTaken":
-			this.damageTaken[myAgent.isPlayer] += numPoints;
-			break;
-		case "Destruction":
-			this.destruction[myAgent.isPlayer] += numPoints;
-			if (myAgent.statusEffects.hasTrait("DestructionXP"))
-			{
-				myAgent.skillPoints.AddPoints("DestructionPoints");
-			}
-			break;
-		case "Destruction2":
-			this.destruction[myAgent.isPlayer] += numPoints;
-			if (myAgent.statusEffects.hasTrait("DestructionXP"))
-			{
-				myAgent.skillPoints.AddPoints("DestructionPoints2");
-			}
-			break;
-		case "StoleItems":
-			this.stoleItems[myAgent.isPlayer] += numPoints;
-			break;
-		case "TreasuresFound":
-			this.treasuresFound[myAgent.isPlayer] += numPoints;
-			break;
-		case "MoneyFound":
-			this.moneyFound[myAgent.isPlayer] += numPoints;
-			break;
-		case "MoneySpent":
-			this.moneySpent[myAgent.isPlayer] += numPoints;
-			break;
-		case "ItemsUsed":
-			this.itemsUsed[myAgent.isPlayer] += numPoints;
-			break;
-		case "GunsUsed":
-			this.gunsUsed[myAgent.isPlayer] = trueFalse;
-			break;
-		case "MeleeUsed":
-			this.meleeUsed[myAgent.isPlayer] = trueFalse;
-			break;
+			return;
 		}
 	}
 

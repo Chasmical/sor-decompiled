@@ -50,23 +50,27 @@ public class SpawnerAgent : Spawner
 		}
 		if ((agentName == "Gangbanger" || agentName == "GangbangerB") && !chunk.userCreated)
 		{
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			int i = 0;
+			while (i < this.gc.agentList.Count)
 			{
 				Agent agent = this.gc.agentList[i];
 				if (((agentName == "Gangbanger" && agent.agentName == "GangbangerB") || (agentName == "GangbangerB" && agent.agentName == "Gangbanger")) && agent.startingChunk == this.startingChunk)
 				{
-					if (this.gc.percentChance(66))
+					if (!this.gc.percentChance(66))
 					{
-						if (agentName == "Gangbanger")
-						{
-							agentName = "GangbangerB";
-						}
-						else
-						{
-							agentName = "Gangbanger";
-						}
+						break;
 					}
+					if (agentName == "Gangbanger")
+					{
+						agentName = "GangbangerB";
+						break;
+					}
+					agentName = "Gangbanger";
 					break;
+				}
+				else
+				{
+					i++;
 				}
 			}
 		}
@@ -173,8 +177,7 @@ public class SpawnerAgent : Spawner
 			component.tr.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
 		int num2 = 0;
-		string text = string.Empty;
-		if (this.direction == string.Empty)
+		if (this.direction == "")
 		{
 			this.skipRotations = true;
 			int num3;
@@ -205,7 +208,7 @@ public class SpawnerAgent : Spawner
 			{
 				this.direction += "W";
 			}
-			if (this.direction == string.Empty)
+			if (this.direction == "")
 			{
 				if (this.tileInfo.tileArray[num3, num4 + 1].wallMaterial == wallMaterialType.None)
 				{
@@ -225,342 +228,383 @@ public class SpawnerAgent : Spawner
 				}
 			}
 		}
-		string text2 = this.direction;
-		switch (text2)
+		string text = this.direction;
+		uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
+		string text2;
+		if (num5 <= 1778557231U)
 		{
-		case "N":
-			text = "N";
-			goto IL_0E94;
-		case "S":
-			text = "S";
-			goto IL_0E94;
-		case "E":
-			text = "E";
-			goto IL_0E94;
-		case "W":
-			text = "W";
-			goto IL_0E94;
-		case "NSE":
-			switch (global::UnityEngine.Random.Range(0, 3))
+			if (num5 <= 702965234U)
 			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "S";
-				break;
-			case 2:
-				text = "E";
-				break;
-			default:
-				text = "N";
-				break;
+				if (num5 != 635854758U)
+				{
+					if (num5 != 701244021U)
+					{
+						if (num5 == 702965234U)
+						{
+							if (text == "NW")
+							{
+								int num6 = global::UnityEngine.Random.Range(0, 2);
+								if (num6 == 0)
+								{
+									text2 = "N";
+									goto IL_0E0F;
+								}
+								if (num6 != 1)
+								{
+									text2 = "N";
+									goto IL_0E0F;
+								}
+								text2 = "W";
+								goto IL_0E0F;
+							}
+						}
+					}
+					else if (text == "EW")
+					{
+						int num6 = global::UnityEngine.Random.Range(0, 2);
+						if (num6 == 0)
+						{
+							text2 = "E";
+							goto IL_0E0F;
+						}
+						if (num6 != 1)
+						{
+							text2 = "E";
+							goto IL_0E0F;
+						}
+						text2 = "W";
+						goto IL_0E0F;
+					}
+				}
+				else if (text == "NS")
+				{
+					int num6 = global::UnityEngine.Random.Range(0, 2);
+					if (num6 == 0)
+					{
+						text2 = "N";
+						goto IL_0E0F;
+					}
+					if (num6 != 1)
+					{
+						text2 = "N";
+						goto IL_0E0F;
+					}
+					text2 = "S";
+					goto IL_0E0F;
+				}
 			}
-			goto IL_0E94;
-		case "NSW":
-			switch (global::UnityEngine.Random.Range(0, 3))
+			else if (num5 <= 1241613430U)
 			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "S";
-				break;
-			case 2:
-				text = "W";
-				break;
-			default:
-				text = "N";
-				break;
+				if (num5 != 937851900U)
+				{
+					if (num5 == 1241613430U)
+					{
+						if (text == "SEW")
+						{
+							switch (global::UnityEngine.Random.Range(0, 3))
+							{
+							case 0:
+								text2 = "S";
+								goto IL_0E0F;
+							case 1:
+								text2 = "E";
+								goto IL_0E0F;
+							case 2:
+								text2 = "W";
+								goto IL_0E0F;
+							default:
+								text2 = "S";
+								goto IL_0E0F;
+							}
+						}
+					}
+				}
+				else if (text == "NE")
+				{
+					int num6 = global::UnityEngine.Random.Range(0, 2);
+					if (num6 == 0)
+					{
+						text2 = "N";
+						goto IL_0E0F;
+					}
+					if (num6 != 1)
+					{
+						text2 = "N";
+						goto IL_0E0F;
+					}
+					text2 = "E";
+					goto IL_0E0F;
+				}
 			}
-			goto IL_0E94;
-		case "NEW":
-			switch (global::UnityEngine.Random.Range(0, 3))
+			else if (num5 != 1543670565U)
 			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "E";
-				break;
-			case 2:
-				text = "W";
-				break;
-			default:
-				text = "N";
-				break;
+				if (num5 == 1778557231U)
+				{
+					if (text == "SW")
+					{
+						int num6 = global::UnityEngine.Random.Range(0, 2);
+						if (num6 == 0)
+						{
+							text2 = "S";
+							goto IL_0E0F;
+						}
+						if (num6 != 1)
+						{
+							text2 = "S";
+							goto IL_0E0F;
+						}
+						text2 = "W";
+						goto IL_0E0F;
+					}
+				}
 			}
-			goto IL_0E94;
-		case "SEW":
-			switch (global::UnityEngine.Random.Range(0, 3))
+			else if (text == "SE")
 			{
-			case 0:
-				text = "S";
-				break;
-			case 1:
-				text = "E";
-				break;
-			case 2:
-				text = "W";
-				break;
-			default:
-				text = "S";
-				break;
-			}
-			goto IL_0E94;
-		case "NE":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
+				int num6 = global::UnityEngine.Random.Range(0, 2);
+				if (num6 == 0)
+				{
+					text2 = "S";
+					goto IL_0E0F;
+				}
 				if (num6 != 1)
 				{
-					text = "N";
+					text2 = "S";
+					goto IL_0E0F;
 				}
-				else
-				{
-					text = "E";
-				}
+				text2 = "E";
+				goto IL_0E0F;
 			}
-			else
-			{
-				text = "N";
-			}
-			goto IL_0E94;
 		}
-		case "NW":
+		else if (num5 <= 2866064945U)
 		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
+			if (num5 != 2359882329U)
 			{
-				if (num6 != 1)
+				if (num5 != 2594768995U)
 				{
-					text = "N";
+					if (num5 == 2866064945U)
+					{
+						if (text == "NEW")
+						{
+							switch (global::UnityEngine.Random.Range(0, 3))
+							{
+							case 0:
+								text2 = "N";
+								goto IL_0E0F;
+							case 1:
+								text2 = "E";
+								goto IL_0E0F;
+							case 2:
+								text2 = "W";
+								goto IL_0E0F;
+							default:
+								text2 = "N";
+								goto IL_0E0F;
+							}
+						}
+					}
 				}
-				else
+				else if (text == "NSW")
 				{
-					text = "W";
+					switch (global::UnityEngine.Random.Range(0, 3))
+					{
+					case 0:
+						text2 = "N";
+						goto IL_0E0F;
+					case 1:
+						text2 = "S";
+						goto IL_0E0F;
+					case 2:
+						text2 = "W";
+						goto IL_0E0F;
+					default:
+						text2 = "N";
+						goto IL_0E0F;
+					}
 				}
 			}
-			else
+			else if (text == "NSE")
 			{
-				text = "N";
+				switch (global::UnityEngine.Random.Range(0, 3))
+				{
+				case 0:
+					text2 = "N";
+					goto IL_0E0F;
+				case 1:
+					text2 = "S";
+					goto IL_0E0F;
+				case 2:
+					text2 = "E";
+					goto IL_0E0F;
+				default:
+					text2 = "N";
+					goto IL_0E0F;
+				}
 			}
-			goto IL_0E94;
 		}
-		case "SE":
+		else if (num5 <= 3406561745U)
 		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
+			if (num5 != 3222007936U)
 			{
-				if (num6 != 1)
+				if (num5 == 3406561745U)
 				{
-					text = "S";
-				}
-				else
-				{
-					text = "E";
+					if (text == "N")
+					{
+						text2 = "N";
+						goto IL_0E0F;
+					}
 				}
 			}
-			else
+			else if (text == "E")
 			{
-				text = "S";
+				text2 = "E";
+				goto IL_0E0F;
 			}
-			goto IL_0E94;
 		}
-		case "SW":
+		else if (num5 != 3524005078U)
 		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
+			if (num5 == 3591115554U)
 			{
-				if (num6 != 1)
+				if (text == "S")
 				{
-					text = "S";
-				}
-				else
-				{
-					text = "W";
+					text2 = "S";
+					goto IL_0E0F;
 				}
 			}
-			else
-			{
-				text = "S";
-			}
-			goto IL_0E94;
 		}
-		case "NS":
+		else if (text == "W")
 		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "N";
-				}
-				else
-				{
-					text = "S";
-				}
-			}
-			else
-			{
-				text = "N";
-			}
-			goto IL_0E94;
-		}
-		case "EW":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "E";
-				}
-				else
-				{
-					text = "W";
-				}
-			}
-			else
-			{
-				text = "E";
-			}
-			goto IL_0E94;
-		}
+			text2 = "W";
+			goto IL_0E0F;
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
 		{
 		case 0:
-			text = "N";
+			text2 = "N";
 			break;
 		case 1:
-			text = "S";
+			text2 = "S";
 			break;
 		case 2:
-			text = "E";
+			text2 = "E";
 			break;
 		case 3:
-			text = "W";
+			text2 = "W";
 			break;
 		default:
-			text = "N";
+			text2 = "N";
 			break;
 		}
-		IL_0E94:
-		if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
+		IL_0E0F:
+		if (chunk.chunkDirX == "Reverse" && !this.skipRotations)
 		{
-			if (!(text == "N"))
+			if (!(text2 == "N"))
 			{
-				if (!(text == "S"))
+				if (!(text2 == "S"))
 				{
-					if (!(text == "E"))
+					if (!(text2 == "E"))
 					{
-						if (text == "W")
+						if (text2 == "W")
 						{
-							text = "E";
+							text2 = "E";
 						}
 					}
 					else
 					{
-						text = "W";
+						text2 = "W";
 					}
 				}
 				else
 				{
-					text = "S";
+					text2 = "S";
 				}
 			}
 			else
 			{
-				text = "N";
+				text2 = "N";
 			}
 		}
-		if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text != null)
+		if (chunk.chunkDirY == "Reverse" && !this.skipRotations)
 		{
-			if (!(text == "N"))
+			if (!(text2 == "N"))
 			{
-				if (!(text == "S"))
+				if (!(text2 == "S"))
 				{
-					if (!(text == "E"))
+					if (!(text2 == "E"))
 					{
-						if (text == "W")
+						if (text2 == "W")
 						{
-							text = "W";
+							text2 = "W";
 						}
 					}
 					else
 					{
-						text = "E";
+						text2 = "E";
 					}
 				}
 				else
 				{
-					text = "N";
+					text2 = "N";
 				}
 			}
 			else
 			{
-				text = "S";
+				text2 = "S";
 			}
 		}
-		if (chunk.chunkRotate == 1 && !this.skipRotations && text != null)
+		if (chunk.chunkRotate == 1 && !this.skipRotations)
 		{
-			if (!(text == "N"))
+			if (!(text2 == "N"))
 			{
-				if (!(text == "S"))
+				if (!(text2 == "S"))
 				{
-					if (!(text == "E"))
+					if (!(text2 == "E"))
 					{
-						if (text == "W")
+						if (text2 == "W")
 						{
-							text = "S";
+							text2 = "S";
 						}
 					}
 					else
 					{
-						text = "N";
+						text2 = "N";
 					}
 				}
 				else
 				{
-					text = "E";
+					text2 = "E";
 				}
 			}
 			else
 			{
-				text = "W";
+				text2 = "W";
 			}
 		}
-		if (text != null)
+		if (!(text2 == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text2 == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text2 == "E"))
 				{
-					if (!(text == "E"))
+					if (text2 == "W")
 					{
-						if (text == "W")
-						{
-							num2 = 180;
-						}
-					}
-					else
-					{
-						num2 = 0;
+						num2 = 180;
 					}
 				}
 				else
 				{
-					num2 = 270;
+					num2 = 0;
 				}
 			}
 			else
 			{
-				num2 = 90;
+				num2 = 270;
 			}
 		}
-		component.startingDir = text;
+		else
+		{
+			num2 = 90;
+		}
+		component.startingDir = text2;
 		component.transform.GetComponent<Movement>().RotateToAngleTransform((float)num2);
 		component.startingAngle = num2;
 		if (this.gc.multiplayerMode)

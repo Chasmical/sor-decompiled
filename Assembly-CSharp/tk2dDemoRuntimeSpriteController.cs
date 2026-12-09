@@ -42,7 +42,7 @@ public class tk2dDemoRuntimeSpriteController : MonoBehaviour
 
 	private void DoDemoTexturePacker(tk2dSpriteCollectionSize spriteCollectionSize)
 	{
-		if (GUILayout.Button("Import", new GUILayoutOption[0]))
+		if (GUILayout.Button("Import", Array.Empty<GUILayoutOption>()))
 		{
 			this.DestroyData();
 			this.spriteCollectionInstance = tk2dSpriteCollectionData.CreateFromTexturePacker(spriteCollectionSize, this.texturePackerExportFile.text, this.texturePackerTexture);
@@ -54,39 +54,36 @@ public class tk2dDemoRuntimeSpriteController : MonoBehaviour
 				}
 			}.AddComponent<tk2dSprite>();
 			this.spriteInstance.SetSprite(this.spriteCollectionInstance, "sun");
-			tk2dSprite tk2dSprite = new GameObject("sprite2")
+			new GameObject("sprite2")
 			{
 				transform = 
 				{
 					parent = this.spriteInstance.transform,
 					localPosition = new Vector3(2f, 0f, 0f)
 				}
-			}.AddComponent<tk2dSprite>();
-			tk2dSprite.SetSprite(this.spriteCollectionInstance, "2dtoolkit_logo");
-			tk2dSprite = new GameObject("sprite3")
+			}.AddComponent<tk2dSprite>().SetSprite(this.spriteCollectionInstance, "2dtoolkit_logo");
+			new GameObject("sprite3")
 			{
 				transform = 
 				{
 					parent = this.spriteInstance.transform,
 					localPosition = new Vector3(1f, 1f, 0f)
 				}
-			}.AddComponent<tk2dSprite>();
-			tk2dSprite.SetSprite(this.spriteCollectionInstance, "button_up");
-			tk2dSprite = new GameObject("sprite4")
+			}.AddComponent<tk2dSprite>().SetSprite(this.spriteCollectionInstance, "button_up");
+			new GameObject("sprite4")
 			{
 				transform = 
 				{
 					parent = this.spriteInstance.transform,
 					localPosition = new Vector3(1f, -1f, 0f)
 				}
-			}.AddComponent<tk2dSprite>();
-			tk2dSprite.SetSprite(this.spriteCollectionInstance, "Rock");
+			}.AddComponent<tk2dSprite>().SetSprite(this.spriteCollectionInstance, "Rock");
 		}
 	}
 
 	private void DoDemoRuntimeSpriteCollection(tk2dSpriteCollectionSize spriteCollectionSize)
 	{
-		if (GUILayout.Button("Use Full Texture", new GUILayoutOption[0]))
+		if (GUILayout.Button("Use Full Texture", Array.Empty<GUILayoutOption>()))
 		{
 			this.DestroyData();
 			Rect rect = new Rect(0f, 0f, (float)this.runtimeTexture.width, (float)this.runtimeTexture.height);
@@ -95,7 +92,7 @@ public class tk2dDemoRuntimeSpriteController : MonoBehaviour
 			this.spriteInstance = gameObject.GetComponent<tk2dSprite>();
 			this.spriteCollectionInstance = this.spriteInstance.Collection;
 		}
-		if (GUILayout.Button("Extract Region)", new GUILayoutOption[0]))
+		if (GUILayout.Button("Extract Region)", Array.Empty<GUILayoutOption>()))
 		{
 			this.DestroyData();
 			Rect rect2 = new Rect(79f, 243f, 215f, 200f);
@@ -104,7 +101,7 @@ public class tk2dDemoRuntimeSpriteController : MonoBehaviour
 			this.spriteInstance = gameObject2.GetComponent<tk2dSprite>();
 			this.spriteCollectionInstance = this.spriteInstance.Collection;
 		}
-		if (GUILayout.Button("Extract multiple Sprites", new GUILayoutOption[0]))
+		if (GUILayout.Button("Extract multiple Sprites", Array.Empty<GUILayoutOption>()))
 		{
 			this.DestroyData();
 			string[] array = new string[] { "Extracted region", "Another region", "Full sprite" };
@@ -129,28 +126,27 @@ public class tk2dDemoRuntimeSpriteController : MonoBehaviour
 				}
 			}.AddComponent<tk2dSprite>();
 			this.spriteInstance.SetSprite(this.spriteCollectionInstance, 0);
-			tk2dSprite tk2dSprite = new GameObject("sprite2")
+			new GameObject("sprite2")
 			{
 				transform = 
 				{
 					parent = this.spriteInstance.transform,
 					localPosition = new Vector3(2f, 0f, 0f)
 				}
-			}.AddComponent<tk2dSprite>();
-			tk2dSprite.SetSprite(this.spriteCollectionInstance, "Another region");
+			}.AddComponent<tk2dSprite>().SetSprite(this.spriteCollectionInstance, "Another region");
 		}
 	}
 
 	private void OnGUI()
 	{
 		tk2dSpriteCollectionSize tk2dSpriteCollectionSize = tk2dSpriteCollectionSize.Explicit(5f, 640f);
-		GUILayout.BeginHorizontal(new GUILayoutOption[0]);
-		GUILayout.BeginVertical("box", new GUILayoutOption[0]);
-		GUILayout.Label("Runtime Sprite Collection", new GUILayoutOption[0]);
+		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+		GUILayout.BeginVertical("box", Array.Empty<GUILayoutOption>());
+		GUILayout.Label("Runtime Sprite Collection", Array.Empty<GUILayoutOption>());
 		this.DoDemoRuntimeSpriteCollection(tk2dSpriteCollectionSize);
 		GUILayout.EndVertical();
-		GUILayout.BeginVertical("box", new GUILayoutOption[0]);
-		GUILayout.Label("Texture Packer Import", new GUILayoutOption[0]);
+		GUILayout.BeginVertical("box", Array.Empty<GUILayoutOption>());
+		GUILayout.Label("Texture Packer Import", Array.Empty<GUILayoutOption>());
 		this.DoDemoTexturePacker(tk2dSpriteCollectionSize);
 		GUILayout.EndVertical();
 		GUILayout.EndHorizontal();

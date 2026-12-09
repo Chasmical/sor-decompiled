@@ -44,9 +44,9 @@ namespace Rewired.Demos
 		{
 			base.Awake();
 			Graphic[] componentsInChildren = base.GetComponentsInChildren<Graphic>();
-			foreach (Graphic graphic in componentsInChildren)
+			for (int i = 0; i < componentsInChildren.Length; i++)
 			{
-				graphic.raycastTarget = false;
+				componentsInChildren[i].raycastTarget = false;
 			}
 			if (this._hideHardwarePointer)
 			{
@@ -95,7 +95,7 @@ namespace Rewired.Demos
 		private void GetDependencies()
 		{
 			Canvas componentInChildren = base.transform.root.GetComponentInChildren<Canvas>();
-			this._canvasRectTransform = ((!(componentInChildren != null)) ? null : componentInChildren.GetComponent<RectTransform>());
+			this._canvasRectTransform = ((componentInChildren != null) ? componentInChildren.GetComponent<RectTransform>() : null);
 		}
 	}
 }

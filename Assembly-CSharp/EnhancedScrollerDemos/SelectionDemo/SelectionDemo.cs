@@ -150,18 +150,16 @@ namespace EnhancedScrollerDemos.SelectionDemo
 			{
 				this.selectedImage.gameObject.SetActive(false);
 				this.selectedImageText.text = "None";
+				return;
 			}
-			else
+			int dataIndex = (cellView as InventoryCellView).DataIndex;
+			for (int i = 0; i < this._data.Count; i++)
 			{
-				int dataIndex = (cellView as InventoryCellView).DataIndex;
-				for (int i = 0; i < this._data.Count; i++)
-				{
-					this._data[i].Selected = dataIndex == i;
-				}
-				this.selectedImage.gameObject.SetActive(true);
-				this.selectedImage.sprite = Resources.Load<Sprite>(this._data[dataIndex].spritePath + "_v");
-				this.selectedImageText.text = this._data[dataIndex].itemName;
+				this._data[i].Selected = dataIndex == i;
 			}
+			this.selectedImage.gameObject.SetActive(true);
+			this.selectedImage.sprite = Resources.Load<Sprite>(this._data[dataIndex].spritePath + "_v");
+			this.selectedImageText.text = this._data[dataIndex].itemName;
 		}
 
 		public void MaskToggle_OnValueChanged(bool val)
@@ -192,8 +190,8 @@ namespace EnhancedScrollerDemos.SelectionDemo
 
 		public EnhancedScrollerCellView GetCellView(EnhancedScroller scroller, int dataIndex, int cellIndex)
 		{
-			InventoryCellView inventoryCellView = scroller.GetCellView((!(scroller == this.vScroller)) ? this.hCellViewPrefab : this.vCellViewPrefab) as InventoryCellView;
-			inventoryCellView.name = ((!(scroller == this.vScroller)) ? "Horizontal" : "Vertical") + " " + this._data[dataIndex].itemName;
+			InventoryCellView inventoryCellView = scroller.GetCellView((scroller == this.vScroller) ? this.vCellViewPrefab : this.hCellViewPrefab) as InventoryCellView;
+			inventoryCellView.name = ((scroller == this.vScroller) ? "Vertical" : "Horizontal") + " " + this._data[dataIndex].itemName;
 			inventoryCellView.selected = new SelectedDelegate(this.CellViewSelected);
 			inventoryCellView.SetData(dataIndex, this._data[dataIndex], scroller == this.vScroller);
 			return inventoryCellView;

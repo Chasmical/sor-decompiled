@@ -90,9 +90,9 @@ public class GasVent : ObjectReal
 			this.constantSpew = false;
 		}
 		this.contents.Clear();
-		if (this.initialContents != string.Empty)
+		if (this.initialContents != "")
 		{
-			this.initialContents = string.Empty;
+			this.initialContents = "";
 		}
 		this.syringe = null;
 		this.fumigationSelected = false;
@@ -103,11 +103,9 @@ public class GasVent : ObjectReal
 		if (this.streamingModified || (!this.releasedGas && this.constantSpew) || this.stoppedGas)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -170,7 +168,14 @@ public class GasVent : ObjectReal
 		}
 		if (this.gc.serverPlayer && !this.fumigationSelected && this.gc.levelTheme == 1 && (this.startingChunkReal.description == "Hideout" || this.startingChunkReal.description == "Factory"))
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			if (this.gc.streamingWorld)
+			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			}
+			else
+			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			}
 			string text = this.gc.rnd.RandomSelect("FumigatingHideout", "Scenarios");
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
@@ -198,7 +203,7 @@ public class GasVent : ObjectReal
 		if (this.constantSpew && this.gc.serverPlayer)
 		{
 			bool flag = false;
-			if (this.initialContents != string.Empty && this.initialContents != null)
+			if (this.initialContents != "" && this.initialContents != null)
 			{
 				this.contents.Add(this.initialContents);
 				flag = true;
@@ -210,7 +215,7 @@ public class GasVent : ObjectReal
 					if (this.gc.objectRealList[k].objectName == "GasVent" && this.gc.objectRealList[k].startingChunk == base.startingChunk)
 					{
 						GasVent gasVent2 = (GasVent)this.gc.objectRealList[k];
-						if (gasVent2.initialContents != string.Empty && gasVent2.initialContents != null)
+						if (gasVent2.initialContents != "" && gasVent2.initialContents != null)
 						{
 							this.contents.Add(gasVent2.initialContents);
 							flag = true;
@@ -220,7 +225,14 @@ public class GasVent : ObjectReal
 			}
 			if (!flag)
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				if (this.gc.streamingWorld)
+				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+				}
+				else
+				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				}
 				this.initialContents = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "Confused" });
 				this.contents.Add(this.initialContents);
 				for (int l = 0; l < this.gc.agentList.Count; l++)
@@ -268,15 +280,15 @@ public class GasVent : ObjectReal
 			}
 			while (!this.gc.loadComplete);
 		}
-		bool mustRemove = true;
+		bool flag = true;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			if (this.gc.objectRealList[i].startingChunk == base.startingChunk && (this.gc.objectRealList[i].objectName == "AirConditioner" || this.gc.objectRealList[i].objectName == "Computer"))
 			{
-				mustRemove = false;
+				flag = false;
 			}
 		}
-		if (mustRemove)
+		if (flag)
 		{
 			base.RemoveAgentInterests();
 			this.gc.playfieldObjectDic.Remove(this.UID);
@@ -309,7 +321,8 @@ public class GasVent : ObjectReal
 				this.constantSpew = false;
 				this.releasedGas = false;
 				this.contents.Clear();
-				this.initialContents = string.Empty;
+				this.initialContents = "";
+				return;
 			}
 		}
 		else
@@ -319,11 +332,9 @@ public class GasVent : ObjectReal
 			{
 				gas.neverGoAway = true;
 				base.StartCoroutine(base.WaitToStartAmbientAudio());
+				return;
 			}
-			else
-			{
-				this.gc.audioHandler.Play(this, "GasSpawn");
-			}
+			this.gc.audioHandler.Play(this, "GasSpawn");
 		}
 	}
 

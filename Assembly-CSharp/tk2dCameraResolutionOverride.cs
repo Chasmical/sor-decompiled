@@ -26,30 +26,24 @@ public class tk2dCameraResolutionOverride
 
 	public bool Match(int pixelWidth, int pixelHeight)
 	{
-		tk2dCameraResolutionOverride.MatchByType matchByType = this.matchBy;
-		if (matchByType == tk2dCameraResolutionOverride.MatchByType.Wildcard)
+		switch (this.matchBy)
 		{
-			return true;
-		}
-		if (matchByType == tk2dCameraResolutionOverride.MatchByType.Resolution)
-		{
+		case tk2dCameraResolutionOverride.MatchByType.Resolution:
 			return pixelWidth == this.width && pixelHeight == this.height;
-		}
-		if (matchByType != tk2dCameraResolutionOverride.MatchByType.AspectRatio)
-		{
+		case tk2dCameraResolutionOverride.MatchByType.AspectRatio:
+			return Mathf.Abs((float)pixelHeight / (float)pixelWidth * this.aspectRatioNumerator - this.aspectRatioDenominator) < 0.05f;
+		case tk2dCameraResolutionOverride.MatchByType.Wildcard:
+			return true;
+		default:
 			return false;
 		}
-		float num = (float)pixelHeight / (float)pixelWidth;
-		float num2 = num * this.aspectRatioNumerator;
-		float num3 = Mathf.Abs(num2 - this.aspectRatioDenominator);
-		return num3 < 0.05f;
 	}
 
 	public void Upgrade(int version)
 	{
 		if (version == 0)
 		{
-			this.matchBy = (((this.width != -1 || this.height != -1) && (this.width != 0 || this.height != 0)) ? tk2dCameraResolutionOverride.MatchByType.Resolution : tk2dCameraResolutionOverride.MatchByType.Wildcard);
+			this.matchBy = (((this.width == -1 && this.height == -1) || (this.width == 0 && this.height == 0)) ? tk2dCameraResolutionOverride.MatchByType.Wildcard : tk2dCameraResolutionOverride.MatchByType.Resolution);
 		}
 	}
 

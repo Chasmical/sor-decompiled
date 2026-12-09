@@ -149,26 +149,30 @@ public class HealthBar : MonoBehaviour
 			this.healthBarStaticImage.sprite = this.healthBarRedSprite;
 			this.healthBarDynamicImage.sprite = this.healthBarYellowSprite;
 			this.healthBarDynamic2Image.sprite = this.healthBarOrangeSprite;
+			return;
 		}
-		else if (this.agent.isPlayer == 1)
+		if (this.agent.isPlayer == 1)
 		{
 			this.healthBarStaticImage.sprite = this.healthBarRed_P1Sprite;
 			this.healthBarDynamicImage.sprite = this.healthBarYellow_P1Sprite;
 			this.healthBarDynamic2Image.sprite = this.healthBarOrange_P1Sprite;
+			return;
 		}
-		else if (this.agent.isPlayer == 2)
+		if (this.agent.isPlayer == 2)
 		{
 			this.healthBarStaticImage.sprite = this.healthBarRed_P2Sprite;
 			this.healthBarDynamicImage.sprite = this.healthBarYellow_P2Sprite;
 			this.healthBarDynamic2Image.sprite = this.healthBarOrange_P2Sprite;
+			return;
 		}
-		else if (this.agent.isPlayer == 3)
+		if (this.agent.isPlayer == 3)
 		{
 			this.healthBarStaticImage.sprite = this.healthBarRed_P3Sprite;
 			this.healthBarDynamicImage.sprite = this.healthBarYellow_P3Sprite;
 			this.healthBarDynamic2Image.sprite = this.healthBarOrange_P3Sprite;
+			return;
 		}
-		else if (this.agent.isPlayer == 4)
+		if (this.agent.isPlayer == 4)
 		{
 			this.healthBarStaticImage.sprite = this.healthBarRed_P4Sprite;
 			this.healthBarDynamicImage.sprite = this.healthBarYellow_P4Sprite;
@@ -189,7 +193,7 @@ public class HealthBar : MonoBehaviour
 	public IEnumerator SetupFaceAfterTick()
 	{
 		yield return null;
-		while (this.agent.agentHitboxScript.hairType == string.Empty || this.agent.agentHitboxScript.hairType == null)
+		while (this.agent.agentHitboxScript.hairType == "" || this.agent.agentHitboxScript.hairType == null)
 		{
 			yield return null;
 		}
@@ -221,7 +225,7 @@ public class HealthBar : MonoBehaviour
 			Vector2 vector = new Vector2(this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"].bounds.size.x * 100f, this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"].bounds.size.y * 100f);
 			this.face.transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		}
-		if (this.agent.agentHitboxScript.facialHairType == string.Empty || this.agent.agentHitboxScript.facialHairType == "None")
+		if (this.agent.agentHitboxScript.facialHairType == "" || this.agent.agentHitboxScript.facialHairType == "None")
 		{
 			this.face.transform.Find("FacialHair").gameObject.SetActive(false);
 		}
@@ -236,26 +240,30 @@ public class HealthBar : MonoBehaviour
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = AgentHitbox.skinClear;
 			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
 			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+			return;
 		}
-		else if (this.agent.agentName == "ShapeShifter")
+		if (this.agent.agentName == "ShapeShifter")
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.red;
 			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
 			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+			return;
 		}
-		else if (this.agent.agentName == "Zombie")
+		if (this.agent.agentName == "Zombie")
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.yellow;
 			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesZombieS"];
 			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+			return;
 		}
-		else if (this.agent.agentName == "Cannibal")
+		if (this.agent.agentName == "Cannibal")
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.white;
 			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
 			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["HeadCannibal"];
+			return;
 		}
-		else if (this.agent.agentName == "Custom")
+		if (this.agent.agentName == "Custom")
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = this.agent.agentHitboxScript.eyesColor;
 			if (this.agent.customCharacterData != null)
@@ -269,13 +277,11 @@ public class HealthBar : MonoBehaviour
 				}
 			}
 			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+			return;
 		}
-		else
-		{
-			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.white;
-			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
-			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
-		}
+		this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.white;
+		this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
+		this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
 	}
 
 	public void StartChange()
@@ -411,8 +417,9 @@ public class HealthBar : MonoBehaviour
 		if (this.healthBar2Changing)
 		{
 			this.HealthBar2Change();
+			return;
 		}
-		else if (this.healthBar2ChangeTime > 0f)
+		if (this.healthBar2ChangeTime > 0f)
 		{
 			if (Time.timeScale > 0.2f)
 			{

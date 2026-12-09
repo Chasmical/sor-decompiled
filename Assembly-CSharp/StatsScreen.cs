@@ -165,8 +165,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		this.SetFourPlayerVals();
 		if (this.gc.changeFont)
 		{
-			Text[] componentsInChildren = this.tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text in componentsInChildren)
+			foreach (Text text in this.tr.GetComponentsInChildren<Text>(true))
 			{
 				this.gc.SetFont(text);
 			}
@@ -179,21 +178,21 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		{
 			this.didSetNormalVals = true;
 			this.didSetFourPlayerVals = false;
-			this.top.text = string.Empty;
-			this.killed.text = string.Empty;
-			this.knockedOut.text = string.Empty;
-			this.innocentsKilled.text = string.Empty;
-			this.angered.text = string.Empty;
-			this.damageTaken.text = string.Empty;
-			this.timeTaken.text = string.Empty;
-			this.destruction.text = string.Empty;
-			this.stoleItems.text = string.Empty;
-			this.floorNum.text = string.Empty;
-			this.totalDeaths.text = string.Empty;
-			this.deathMethod.text = string.Empty;
-			this.deathKiller.text = string.Empty;
-			this.electionScoreFloor.text = string.Empty;
-			this.electionScoreMain.text = string.Empty;
+			this.top.text = "";
+			this.killed.text = "";
+			this.knockedOut.text = "";
+			this.innocentsKilled.text = "";
+			this.angered.text = "";
+			this.damageTaken.text = "";
+			this.timeTaken.text = "";
+			this.destruction.text = "";
+			this.stoleItems.text = "";
+			this.floorNum.text = "";
+			this.totalDeaths.text = "";
+			this.deathMethod.text = "";
+			this.deathKiller.text = "";
+			this.electionScoreFloor.text = "";
+			this.electionScoreMain.text = "";
 			this.myScrollbar.gameObject.SetActive(false);
 			this.scrollRect.gameObject.SetActive(false);
 			this.myScrollbar.enabled = false;
@@ -233,21 +232,21 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			this.ContentRef = transform.GetComponent<RectTransform>();
 			this.TransRef = this.myScrollbar.GetComponent<RectTransform>();
 			this.ScrollSpeed = 100f;
-			this.top.text = string.Empty;
-			this.killed.text = string.Empty;
-			this.knockedOut.text = string.Empty;
-			this.innocentsKilled.text = string.Empty;
-			this.angered.text = string.Empty;
-			this.damageTaken.text = string.Empty;
-			this.timeTaken.text = string.Empty;
-			this.destruction.text = string.Empty;
-			this.stoleItems.text = string.Empty;
-			this.floorNum.text = string.Empty;
-			this.totalDeaths.text = string.Empty;
-			this.deathMethod.text = string.Empty;
-			this.deathKiller.text = string.Empty;
-			this.electionScoreFloor.text = string.Empty;
-			this.electionScoreMain.text = string.Empty;
+			this.top.text = "";
+			this.killed.text = "";
+			this.knockedOut.text = "";
+			this.innocentsKilled.text = "";
+			this.angered.text = "";
+			this.damageTaken.text = "";
+			this.timeTaken.text = "";
+			this.destruction.text = "";
+			this.stoleItems.text = "";
+			this.floorNum.text = "";
+			this.totalDeaths.text = "";
+			this.deathMethod.text = "";
+			this.deathKiller.text = "";
+			this.electionScoreFloor.text = "";
+			this.electionScoreMain.text = "";
 			this.top = transform.transform.Find("StatTop").GetComponent<Text>();
 			this.killed = transform.transform.Find("StatKilled").GetComponent<Text>();
 			this.knockedOut = transform.transform.Find("StatKnockedOut").GetComponent<Text>();
@@ -614,8 +613,9 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 				this.gc.sessionData.electionScore[this.agent.isPlayer] = 10;
 			}
 			this.agent.skillPoints.AddPoints("ElectabilityBonus");
+			return;
 		}
-		else if (this.currentLevelElectionScore < 0)
+		if (this.currentLevelElectionScore < 0)
 		{
 			try
 			{
@@ -802,9 +802,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		}
 		int num16 = -this.gc.stats.destruction[agentNum] / 5;
 		int num17 = -this.gc.stats.innocentsKilled[agentNum];
-		if (this.agent.missionElectionBonus)
-		{
-		}
+		bool missionElectionBonus = this.agent.missionElectionBonus;
 		if (this.agent.possessing)
 		{
 			num--;
@@ -1068,21 +1066,20 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			{
 				this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathMethod, "StatusEffect");
 			}
-			if (this.agent.deathKiller.Contains("Playerr") || this.agent.deathKiller == "Nature" || this.agent.deathKiller == "Self" || this.agent.deathKiller == string.Empty || this.agent.deathKiller.Contains("ObjectAgent"))
+			if (this.agent.deathKiller.Contains("Playerr") || this.agent.deathKiller == "Nature" || this.agent.deathKiller == "Self" || this.agent.deathKiller == "" || this.agent.deathKiller.Contains("ObjectAgent"))
 			{
-				this.deathKiller.text = string.Empty;
+				this.deathKiller.text = "";
 			}
 			this.deathKiller.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathKiller", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathKiller, "Agent");
 			if (this.deathKiller.text.Contains("E_"))
 			{
 				this.deathKiller.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathKiller", "Interface") + ": </color>" + this.agent.deathKiller;
 			}
-			this.instructionText.text = string.Empty;
+			this.instructionText.text = "";
 			if (!this.gaveHighScore)
 			{
 				this.gaveHighScore = true;
-				bool flag = false;
-				if (flag)
+				if (false)
 				{
 					HighScore highScore = new HighScore();
 					highScore.agentName = this.agent.agentName;
@@ -1295,8 +1292,8 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					text26.text += "-";
 				}
 			}
-			this.deathMethod.text = string.Empty;
-			this.deathKiller.text = string.Empty;
+			this.deathMethod.text = "";
+			this.deathKiller.text = "";
 			if (this.gc.finishedLevel)
 			{
 				if (this.agent.controllerType == "Keyboard")
@@ -1338,7 +1335,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 				if (this.gc.customCampaign && this.gc.loadLevel.customCampaign.levelNameList.Count == this.gc.sessionDataBig.curLevelEndless && this.gc.ending.endingState == 0)
 				{
 					string name = this.gc.nameDB.GetName("CompletedCustomCampaign", "Interface");
-					this.gc.mainGUI.ShowBigMessage(name, string.Empty, string.Empty, null);
+					this.gc.mainGUI.ShowBigMessage(name, "", "", null);
 					if (this.gc.multiplayerMode)
 					{
 						this.gc.mainGUI.bigMessageScript.instructionText1.text = this.gc.nameDB.GetName("PressEscMainMenu", "Interface");
@@ -1375,8 +1372,9 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			{
 				this.dontChangeStats = true;
 				this.NextStep();
+				return;
 			}
-			else if (this.gc.coopMode || this.gc.fourPlayerMode)
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				bool flag = true;
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -1403,24 +1401,28 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			{
 				this.gc.mainGUI.HideStatsScreen();
 				this.gc.mainGUI.ShowScrollingMenu("Traits", null, this.gc.playerAgent);
+				return;
 			}
-			else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty && this.gc.ending.endingState == 0 && !this.gc.finishedCustomCampaign)
+			if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != "" && this.gc.ending.endingState == 0 && !this.gc.finishedCustomCampaign)
 			{
 				this.gc.mainGUI.HideStatsScreen();
 				this.gc.mainGUI.ShowScrollingMenu("LevelFeelings", null, this.gc.playerAgent);
+				return;
 			}
-			else if (this.gc.serverPlayer)
+			if (this.gc.serverPlayer)
 			{
 				if (this.gc.multiplayerMode)
 				{
-					this.agent.objectMult.CallRpcSendChatAnnouncement("ReadyForNextLevel", string.Empty, string.Empty, 0);
+					this.agent.objectMult.CallRpcSendChatAnnouncement("ReadyForNextLevel", "", "", 0);
 				}
 				this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.WaitForEveryoneToFinishLevel());
+				return;
 			}
-			else if (!this.gc.serverPlayer)
+			if (!this.gc.serverPlayer)
 			{
-				this.agent.objectMult.CallCmdSendChatAnnouncement("ReadyForNextLevel", string.Empty, string.Empty, 0);
+				this.agent.objectMult.CallCmdSendChatAnnouncement("ReadyForNextLevel", "", "", 0);
 				this.gc.playerAgent.objectMult.CallCmdFinishLevelRealMult();
+				return;
 			}
 		}
 		else if (this.gc.coopMode)
@@ -1437,6 +1439,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			{
 				this.gc.playerAgent2.mainGUI.HideStatsScreen();
 				this.gc.playerAgent2.mainGUI.ShowScrollingMenuPersonal("Traits", null);
+				return;
 			}
 		}
 		else if (this.gc.fourPlayerMode)
@@ -1491,7 +1494,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			yield return null;
 		}
 		while (totalLevelsGained > 0 || onScrollingMenu);
-		if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty && this.gc.ending.endingState == 0 && !this.gc.finishedCustomCampaign)
+		if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != "" && this.gc.ending.endingState == 0 && !this.gc.finishedCustomCampaign)
 		{
 			yield return new WaitForSeconds(0.5f);
 			this.gc.mainGUI.HideStatsScreen();
@@ -1506,7 +1509,8 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 
 	public void OnScroll(PointerEventData eventData)
 	{
-		this.DoScroll(eventData.scrollDelta.y);
+		Vector2 scrollDelta = eventData.scrollDelta;
+		this.DoScroll(scrollDelta.y);
 	}
 
 	public void DoScroll(float scrollDelta)
@@ -1543,9 +1547,16 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 				this.canvas = this.tr.parent.GetComponent<Canvas>();
 			}
 		}
-		if (!this.canvas.enabled)
+		try
 		{
-			return;
+			if (!this.canvas.enabled)
+			{
+				return;
+			}
+		}
+		catch
+		{
+			Debug.LogError("Canvas not found");
 		}
 		if (!this.dontChangeStats && this.gc.gameEventsStarted && this.gc.loadComplete)
 		{

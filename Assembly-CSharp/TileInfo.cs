@@ -270,7 +270,7 @@ public class TileInfo : MonoBehaviour
 		myTileData.poisonWaterType.Clear();
 		myTileData.waterReal = null;
 		myTileData.waterRealID = 0;
-		myTileData.direction = string.Empty;
+		myTileData.direction = "";
 		myTileData.owner = 0;
 		myTileData.barsOwner = 0;
 		myTileData.wallMaterial = wallMaterialType.None;
@@ -400,7 +400,7 @@ public class TileInfo : MonoBehaviour
 								component.objectName = "BarbedWire";
 							}
 							component.owner = this.tileArray[k, l].barsOwner;
-							if (this.gc.staticChunk != string.Empty)
+							if (this.gc.staticChunk != "")
 							{
 								component.startingChunk = (this.tileArray[k, l].chunkID = 1);
 							}
@@ -1104,15 +1104,15 @@ public class TileInfo : MonoBehaviour
 				{
 					this.myTileArrayOrig = this.tileArray;
 				}
+				goto IL_012B;
 			}
 			catch
 			{
+				goto IL_012B;
 			}
 		}
-		else
-		{
-			this.myTileArrayOrig = this.tileArray;
-		}
+		this.myTileArrayOrig = this.tileArray;
+		IL_012B:
 		if (type == tileExistType.None)
 		{
 			return tk2dTileMap.GetTile(num, num2, 0) != -1;
@@ -1146,9 +1146,10 @@ public class TileInfo : MonoBehaviour
 					" - ",
 					this.lastStreamingTileArray2.chunkID
 				}));
+				return false;
 			}
 		}
-		else if (type == tileExistType.Shadow)
+		if (type == tileExistType.Shadow)
 		{
 			try
 			{
@@ -1170,9 +1171,10 @@ public class TileInfo : MonoBehaviour
 					"Streaming ERR WallExist 2: ", x, ", ", y, " - ", num, ", ", num2, " - ", this.origX,
 					", ", this.origY
 				}));
+				return false;
 			}
 		}
-		else if (type == tileExistType.ShadowOtherWall)
+		if (type == tileExistType.ShadowOtherWall)
 		{
 			try
 			{
@@ -1649,9 +1651,7 @@ public class TileInfo : MonoBehaviour
 				}
 			}
 		}
-		if (this.conveyorBeltList.Count > 0)
-		{
-		}
+		int count = this.conveyorBeltList.Count;
 		yield break;
 	}
 
@@ -1662,33 +1662,30 @@ public class TileInfo : MonoBehaviour
 			int posX = this.conveyorBeltList[i].posX;
 			int posY = this.conveyorBeltList[i].posY;
 			string direction = this.conveyorBeltList[i].direction;
-			if (direction != null)
+			if (!(direction == "N"))
 			{
-				if (!(direction == "N"))
+				if (!(direction == "S"))
 				{
-					if (!(direction == "S"))
+					if (!(direction == "E"))
 					{
-						if (!(direction == "E"))
+						if (direction == "W")
 						{
-							if (direction == "W")
-							{
-								this.tilemapFloors3.SetTile(posX, posY, 0, 616 + this.conveyorBeltPosition);
-							}
-						}
-						else
-						{
-							this.tilemapFloors3.SetTile(posX, posY, 0, 623 - this.conveyorBeltPosition);
+							this.tilemapFloors3.SetTile(posX, posY, 0, 616 + this.conveyorBeltPosition);
 						}
 					}
 					else
 					{
-						this.tilemapFloors3.SetTile(posX, posY, 0, 615 - this.conveyorBeltPosition);
+						this.tilemapFloors3.SetTile(posX, posY, 0, 623 - this.conveyorBeltPosition);
 					}
 				}
 				else
 				{
-					this.tilemapFloors3.SetTile(posX, posY, 0, 608 + this.conveyorBeltPosition);
+					this.tilemapFloors3.SetTile(posX, posY, 0, 615 - this.conveyorBeltPosition);
 				}
+			}
+			else
+			{
+				this.tilemapFloors3.SetTile(posX, posY, 0, 608 + this.conveyorBeltPosition);
 			}
 		}
 		this.tilemapFloors3.Build();
@@ -1851,18 +1848,18 @@ public class TileInfo : MonoBehaviour
 		{
 			if (this.gc.streamingWorld && this.gc.loadComplete)
 			{
-				tk2dTileMap = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWallTops;
+				tk2dTileMap tk2dTileMap2 = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWallTops;
 				if (this.curStreamingTileArray != null)
 				{
-					tk2dTileMap = this.curStreamingTileArray.streamingTileMaps.tilemapWallTops;
+					tk2dTileMap tk2dTileMap3 = this.curStreamingTileArray.streamingTileMaps.tilemapWallTops;
 				}
 				else if (this.lastStreamingTileArray2 != null)
 				{
-					tk2dTileMap = this.lastStreamingTileArray2.streamingTileMaps.tilemapWallTops;
+					tk2dTileMap tk2dTileMap4 = this.lastStreamingTileArray2.streamingTileMaps.tilemapWallTops;
 				}
 				else if (this.lastStreamingTileArray != null)
 				{
-					tk2dTileMap = this.lastStreamingTileArray.streamingTileMaps.tilemapWallTops;
+					tk2dTileMap tk2dTileMap5 = this.lastStreamingTileArray.streamingTileMaps.tilemapWallTops;
 				}
 				num++;
 				num2--;
@@ -1879,45 +1876,45 @@ public class TileInfo : MonoBehaviour
 				catch
 				{
 				}
-				if (!this.fewerWallTopStreamChecks)
+				if (this.fewerWallTopStreamChecks)
 				{
-					StreamingTilemaps streamingTilemaps = this.gc.streamingWorldController.curStreamingTilemaps;
-					StreamingTileArray streamingTileArray = streamingTilemaps.streamingTileArray;
-					if (this.curStreamingTileArray != null)
-					{
-						streamingTileArray = this.curStreamingTileArray;
-						streamingTilemaps = this.curStreamingTileArray.streamingTileMaps;
-					}
-					else if (this.lastStreamingTileArray2 != null)
-					{
-						streamingTileArray = this.lastStreamingTileArray2;
-						streamingTilemaps = this.lastStreamingTileArray2.streamingTileMaps;
-					}
-					else if (this.lastStreamingTileArray != null)
-					{
-						streamingTileArray = this.lastStreamingTileArray;
-						streamingTilemaps = this.lastStreamingTileArray.streamingTileMaps;
-					}
-					this.GetEdgeMaps(x + 1, y - 1, streamingTilemaps, streamingTileArray);
-					if (this.curNoArray)
-					{
-						return;
-					}
-					array = this.curMyTileArray;
-					try
-					{
-						tileData = array[num3, num4];
-					}
-					catch
-					{
-						return;
-					}
+					goto IL_01AE;
+				}
+				StreamingTilemaps streamingTilemaps = this.gc.streamingWorldController.curStreamingTilemaps;
+				StreamingTileArray streamingTileArray = streamingTilemaps.streamingTileArray;
+				if (this.curStreamingTileArray != null)
+				{
+					streamingTileArray = this.curStreamingTileArray;
+					streamingTilemaps = this.curStreamingTileArray.streamingTileMaps;
+				}
+				else if (this.lastStreamingTileArray2 != null)
+				{
+					streamingTileArray = this.lastStreamingTileArray2;
+					streamingTilemaps = this.lastStreamingTileArray2.streamingTileMaps;
+				}
+				else if (this.lastStreamingTileArray != null)
+				{
+					streamingTileArray = this.lastStreamingTileArray;
+					streamingTilemaps = this.lastStreamingTileArray.streamingTileMaps;
+				}
+				this.GetEdgeMaps(x + 1, y - 1, streamingTilemaps, streamingTileArray);
+				if (this.curNoArray)
+				{
+					return;
+				}
+				array = this.curMyTileArray;
+				try
+				{
+					tileData = array[num3, num4];
+					goto IL_01AE;
+				}
+				catch
+				{
+					return;
 				}
 			}
-			else
-			{
-				tileData = this.tileArray[num, num2];
-			}
+			tileData = this.tileArray[num, num2];
+			IL_01AE:
 			if (!this.dynamicWallTops)
 			{
 				this.tilemapWallTops.SetTile(num, num2, 0, tileNum + this.tileArray[x, y - 1].wallMaterialOffsetTop);
@@ -2138,26 +2135,24 @@ public class TileInfo : MonoBehaviour
 			try
 			{
 				int num3 = 3;
-				switch (myType)
+				if (myType != borderType.None)
 				{
-				case borderType.MS:
-					tk2dTileMap.SetTile(num, num2, num3, 16 + array[x, y - 1].wallMaterialOffsetTop);
-					break;
-				case borderType.MN:
-					tk2dTileMap.SetTile(num, num2, num3, 15 + array[x, y - 1].wallMaterialOffsetTop);
-					break;
-				case borderType.MAll:
-					tk2dTileMap.SetTile(num, num2, num3, 14 + array[x, y - 1].wallMaterialOffsetTop);
-					break;
-				default:
-					if (myType == borderType.None)
+					switch (myType)
 					{
-						if (tk2dTileMap.GetTile(num, num2, num3) != -1)
-						{
-							tk2dTileMap.SetTile(num, num2, num3, -1);
-						}
+					case borderType.MS:
+						tk2dTileMap.SetTile(num, num2, num3, 16 + array[x, y - 1].wallMaterialOffsetTop);
+						break;
+					case borderType.MN:
+						tk2dTileMap.SetTile(num, num2, num3, 15 + array[x, y - 1].wallMaterialOffsetTop);
+						break;
+					case borderType.MAll:
+						tk2dTileMap.SetTile(num, num2, num3, 14 + array[x, y - 1].wallMaterialOffsetTop);
+						break;
 					}
-					break;
+				}
+				else if (tk2dTileMap.GetTile(num, num2, num3) != -1)
+				{
+					tk2dTileMap.SetTile(num, num2, num3, -1);
 				}
 			}
 			catch
@@ -2200,26 +2195,24 @@ public class TileInfo : MonoBehaviour
 			try
 			{
 				int num3 = 4;
-				switch (myType)
+				if (myType != borderType.None)
 				{
-				case borderType.MS:
-					tk2dTileMap.SetTile(num, num2, num3, 23 + array[x, y - 1].wallMaterialOffsetTop);
-					break;
-				case borderType.MN:
-					tk2dTileMap.SetTile(num, num2, num3, 22 + array[x, y - 1].wallMaterialOffsetTop);
-					break;
-				case borderType.MAll:
-					tk2dTileMap.SetTile(num, num2, num3, 21 + array[x, y - 1].wallMaterialOffsetTop);
-					break;
-				default:
-					if (myType == borderType.None)
+					switch (myType)
 					{
-						if (tk2dTileMap.GetTile(num, num2, num3) != -1)
-						{
-							tk2dTileMap.SetTile(num, num2, num3, -1);
-						}
+					case borderType.MS:
+						tk2dTileMap.SetTile(num, num2, num3, 23 + array[x, y - 1].wallMaterialOffsetTop);
+						break;
+					case borderType.MN:
+						tk2dTileMap.SetTile(num, num2, num3, 22 + array[x, y - 1].wallMaterialOffsetTop);
+						break;
+					case borderType.MAll:
+						tk2dTileMap.SetTile(num, num2, num3, 21 + array[x, y - 1].wallMaterialOffsetTop);
+						break;
 					}
-					break;
+				}
+				else if (tk2dTileMap.GetTile(num, num2, num3) != -1)
+				{
+					tk2dTileMap.SetTile(num, num2, num3, -1);
 				}
 			}
 			catch
@@ -2864,8 +2857,7 @@ public class TileInfo : MonoBehaviour
 		int num3 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f + num, (float)(y + 1) * 0.64f + num2), this.hitsAlloc);
 		for (int i = 0; i < num3; i++)
 		{
-			Collider2D collider2D = this.hitsAlloc[i];
-			if (collider2D.CompareTag("Wall"))
+			if (this.hitsAlloc[i].CompareTag("Wall"))
 			{
 				flag = true;
 			}
@@ -2877,8 +2869,7 @@ public class TileInfo : MonoBehaviour
 		num3 = Physics2D.OverlapPointNonAlloc(new Vector2((float)(x + 1) * 0.64f + num, (float)y * 0.64f + num2), this.hitsAlloc);
 		for (int j = 0; j < num3; j++)
 		{
-			Collider2D collider2D2 = this.hitsAlloc[j];
-			if (collider2D2.CompareTag("Wall"))
+			if (this.hitsAlloc[j].CompareTag("Wall"))
 			{
 				flag2 = true;
 			}
@@ -2890,8 +2881,7 @@ public class TileInfo : MonoBehaviour
 		num3 = Physics2D.OverlapPointNonAlloc(new Vector2((float)(x - 1) * 0.64f + num, (float)y * 0.64f + num2), this.hitsAlloc);
 		for (int k = 0; k < num3; k++)
 		{
-			Collider2D collider2D3 = this.hitsAlloc[k];
-			if (collider2D3.CompareTag("Wall"))
+			if (this.hitsAlloc[k].CompareTag("Wall"))
 			{
 				flag3 = true;
 			}
@@ -2905,12 +2895,12 @@ public class TileInfo : MonoBehaviour
 			num3 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f + num, (float)y * 0.64f + num2), this.hitsAlloc);
 			for (int l = 0; l < num3; l++)
 			{
-				Collider2D collider2D4 = this.hitsAlloc[l];
-				if (collider2D4.CompareTag("Wall"))
+				Collider2D collider2D = this.hitsAlloc[l];
+				if (collider2D.CompareTag("Wall"))
 				{
 					try
 					{
-						SpriteRenderer component = collider2D4.transform.Find("LightObstacle").GetComponent<SpriteRenderer>();
+						SpriteRenderer component = collider2D.transform.Find("LightObstacle").GetComponent<SpriteRenderer>();
 						component.sprite = this.LightObstacleNearDoor;
 						component.transform.localPosition = new Vector3(component.transform.localPosition.x, 0.4f, component.transform.localPosition.z);
 						component.gameObject.SetActive(false);
@@ -2940,14 +2930,13 @@ public class TileInfo : MonoBehaviour
 		bool flag = false;
 		if (this.gc.streamingWorld)
 		{
-			StreamingTilemaps curStreamingTilemaps = this.gc.streamingWorldController.curStreamingTilemaps;
-			StreamingTileArray streamingTileArray3 = curStreamingTilemaps.streamingTileArray;
+			StreamingTileArray streamingTileArray3 = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray;
 			if (this.lastStreamingTileArray != null)
 			{
 				array = this.lastStreamingTileArray.tileArray;
 				this.myTileArrayOrig = this.lastStreamingTileArray.tileArray;
-				array2 = this.lastStreamingTileArray.tileArray;
-				array3 = this.lastStreamingTileArray.tileArray;
+				TileData[,] array4 = this.lastStreamingTileArray.tileArray;
+				TileData[,] array5 = this.lastStreamingTileArray.tileArray;
 				num = this.CorrectTile(x);
 				num2 = this.CorrectTile(y);
 				this.GetEdgeMaps(x, y, this.lastStreamingTileArray.streamingTileMaps, this.lastStreamingTileArray);
@@ -2967,9 +2956,7 @@ public class TileInfo : MonoBehaviour
 			if (this.gc.streamingWorldController.tileArrays[i].tileArray == array)
 			{
 				this.lastStreamingTileArray2 = this.gc.streamingWorldController.tileArrays[i];
-				if (this.gc.streamingWorld)
-				{
-				}
+				bool streamingWorld = this.gc.streamingWorld;
 			}
 		}
 		TileData tileData2 = array[num, num2];
@@ -3103,16 +3090,16 @@ public class TileInfo : MonoBehaviour
 					{
 						tileData = this.curTileArrayUnreachable[num, num2 + 1];
 					}
+					goto IL_0564;
 				}
 				catch
 				{
 					tileData = array[x, y + 1];
+					goto IL_0564;
 				}
 			}
-			else
-			{
-				flag = true;
-			}
+			flag = true;
+			IL_0564:
 			flag3 = streamingTilemaps.chunk.streamingLoaded2;
 		}
 		else if (y != 159)
@@ -3129,7 +3116,7 @@ public class TileInfo : MonoBehaviour
 			flag2 = true;
 			try
 			{
-				TileData tileData3 = this.myTileArrayOrig[x, y];
+				this.myTileArrayOrig[x, y];
 			}
 			catch
 			{
@@ -3146,25 +3133,25 @@ public class TileInfo : MonoBehaviour
 			{
 				if (this.justSetWallTop)
 				{
-					TileData tileData4 = array[num, num2];
-					if (this.WallExist(tileData4) && tileData4.wallSize.x != 0f)
+					TileData tileData3 = array[num, num2];
+					if (this.WallExist(tileData3) && tileData3.wallSize.x != 0f)
 					{
-						Vector2 wallSize = tileData4.wallSize;
-						Vector2 wallOffset = tileData4.wallOffset;
+						Vector2 wallSize = tileData3.wallSize;
+						Vector2 wallOffset = tileData3.wallOffset;
 						if (tileData2.isNearWindowS > 0)
 						{
 							wallSize = new Vector2(0.4f, 0.48f);
 							wallOffset = new Vector2(0f, 0.32f);
 						}
-						tileData4.wallSize = wallSize;
-						tileData4.wallOffset = wallOffset;
+						tileData3.wallSize = wallSize;
+						tileData3.wallOffset = wallOffset;
 						if (this.gc.streamingWorld)
 						{
 							try
 							{
-								if (tileData4.wallSize != tileData4.wallCollider.size)
+								if (tileData3.wallSize != tileData3.wallCollider.size)
 								{
-									this.gc.poolsScene.ChangeWallSize(tileData4.wallCollider, wallSize, wallOffset);
+									this.gc.poolsScene.ChangeWallSize(tileData3.wallCollider, wallSize, wallOffset);
 								}
 							}
 							catch
@@ -3179,68 +3166,68 @@ public class TileInfo : MonoBehaviour
 			{
 				if (tileData2.wallSide == wallSideType.Top)
 				{
-					TileData tileData5 = array[num, num2];
-					if (this.WallExist(tileData5) && tileData5.wallSize.x != 0f)
+					TileData tileData4 = array[num, num2];
+					if (this.WallExist(tileData4) && tileData4.wallSize.x != 0f)
 					{
-						tileData5.wallSize = Vector2.zero;
-						tileData5.wallOffset = Vector2.zero;
+						tileData4.wallSize = Vector2.zero;
+						tileData4.wallOffset = Vector2.zero;
 					}
 				}
-				GameObject gameObject = this.loadLevel.wallNormalFrontPrefab;
+				GameObject wallNormalFrontPrefab = this.loadLevel.wallNormalFrontPrefab;
 				if (this.noLightColliders)
 				{
-					gameObject = this.loadLevel.wallNormalNoLightPrefab;
+					GameObject wallNormalNoLightPrefab = this.loadLevel.wallNormalNoLightPrefab;
 					if (tileData2.wallMaterial == wallMaterialType.None)
 					{
-						gameObject = this.loadLevel.wallNormalFrontNoLightPrefab;
+						GameObject wallNormalFrontNoLightPrefab = this.loadLevel.wallNormalFrontNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Normal)
 					{
-						gameObject = this.loadLevel.wallNormalFrontNoLightPrefab;
+						GameObject wallNormalFrontNoLightPrefab2 = this.loadLevel.wallNormalFrontNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Wood)
 					{
-						gameObject = this.loadLevel.wallWoodFrontNoLightPrefab;
+						GameObject wallWoodFrontNoLightPrefab = this.loadLevel.wallWoodFrontNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Border)
 					{
-						gameObject = this.loadLevel.wallBorderFrontNoLightPrefab;
+						GameObject wallBorderFrontNoLightPrefab = this.loadLevel.wallBorderFrontNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Steel)
 					{
-						gameObject = this.loadLevel.wallSteelFrontNoLightPrefab;
+						GameObject wallSteelFrontNoLightPrefab = this.loadLevel.wallSteelFrontNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Glass)
 					{
-						gameObject = this.loadLevel.wallGlassFrontNoLightPrefab;
+						GameObject wallGlassFrontNoLightPrefab = this.loadLevel.wallGlassFrontNoLightPrefab;
 					}
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.None)
 				{
-					gameObject = this.loadLevel.wallNormalFrontPrefab;
+					GameObject wallNormalFrontPrefab2 = this.loadLevel.wallNormalFrontPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Normal)
 				{
-					gameObject = this.loadLevel.wallNormalFrontPrefab;
+					GameObject wallNormalFrontPrefab3 = this.loadLevel.wallNormalFrontPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Wood)
 				{
-					gameObject = this.loadLevel.wallWoodFrontPrefab;
+					GameObject wallWoodFrontPrefab = this.loadLevel.wallWoodFrontPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Border)
 				{
-					gameObject = this.loadLevel.wallBorderFrontPrefab;
+					GameObject wallBorderFrontPrefab = this.loadLevel.wallBorderFrontPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Steel)
 				{
-					gameObject = this.loadLevel.wallSteelFrontPrefab;
+					GameObject wallSteelFrontPrefab = this.loadLevel.wallSteelFrontPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Glass)
 				{
-					gameObject = this.loadLevel.wallGlassFrontPrefab;
+					GameObject wallGlassFrontPrefab = this.loadLevel.wallGlassFrontPrefab;
 				}
 				Vector3 tilePosition = tk2dTileMap.GetTilePosition(num, num2);
-				Vector2 vector = new Vector2(tilePosition.x + 0.32f, tilePosition.y + 0.32f);
+				new Vector2(tilePosition.x + 0.32f, tilePosition.y + 0.32f);
 				tileData2.wallSize = new Vector2(0.641f, 0.44f);
 				tileData2.wallOffset = new Vector2(0f, 0.1f);
 				tileData2.posX = num;
@@ -3248,23 +3235,23 @@ public class TileInfo : MonoBehaviour
 				tileData2.wallSide = wallSideType.Front;
 				if (this.justSetWallTop)
 				{
-					TileData tileData6 = array[num, num2];
-					Vector2 wallSize2 = tileData6.wallSize;
-					Vector2 wallOffset2 = tileData6.wallOffset;
+					TileData tileData5 = array[num, num2];
+					Vector2 wallSize2 = tileData5.wallSize;
+					Vector2 wallOffset2 = tileData5.wallOffset;
 					if (tileData2.isNearWindowS > 0)
 					{
 						wallSize2 = new Vector2(0.4f, 0.48f);
 						wallOffset2 = new Vector2(0f, 0.32f);
 					}
-					tileData6.wallSize = wallSize2;
-					tileData6.wallOffset = wallOffset2;
+					tileData5.wallSize = wallSize2;
+					tileData5.wallOffset = wallOffset2;
 					if (this.gc.streamingWorld)
 					{
 						try
 						{
-							if (tileData6.wallSize != tileData6.wallCollider.size)
+							if (tileData5.wallSize != tileData5.wallCollider.size)
 							{
-								this.gc.poolsScene.ChangeWallSize(tileData6.wallCollider, wallSize2, wallOffset2);
+								this.gc.poolsScene.ChangeWallSize(tileData5.wallCollider, wallSize2, wallOffset2);
 							}
 						}
 						catch
@@ -3279,18 +3266,18 @@ public class TileInfo : MonoBehaviour
 		{
 			if (this.gc.streamingWorld)
 			{
-				TileData tileData7 = this.myTileArrayOrig[x, y];
-				if (tileData7.wallCollider != null)
+				TileData tileData6 = this.myTileArrayOrig[x, y];
+				if (tileData6.wallCollider != null)
 				{
 					for (int k = 0; k < this.gc.streamingWorldController.chunksLoaded.Count; k++)
 					{
 						if (this.gc.streamingWorldController.chunksLoaded[k].chunkID == tileData2.chunkID)
 						{
-							this.gc.streamingWorldController.chunksLoaded[k].wallsListReal.Remove(tileData7.wallCollider.gameObject);
+							this.gc.streamingWorldController.chunksLoaded[k].wallsListReal.Remove(tileData6.wallCollider.gameObject);
 						}
 					}
-					this.gc.poolsScene.ResetWall(tileData7.wallCollider.gameObject, tileData7);
-					tileData7.wallCollider = null;
+					this.gc.poolsScene.ResetWall(tileData6.wallCollider.gameObject, tileData6);
+					tileData6.wallCollider = null;
 				}
 			}
 		}
@@ -3300,7 +3287,7 @@ public class TileInfo : MonoBehaviour
 			{
 				if (this.justSetWallTop)
 				{
-					TileData tileData8 = array[num, num2];
+					TileData tileData7 = array[num, num2];
 					float num6 = 0f;
 					float num7 = 0f;
 					if (this.gc.streamingWorld)
@@ -3308,22 +3295,22 @@ public class TileInfo : MonoBehaviour
 						num6 = this.curMyStreamingTileArray.pos.x * 10.24f;
 						num7 = this.curMyStreamingTileArray.pos.y * 10.24f;
 					}
-					int num8 = Physics2D.OverlapPointNonAlloc(new Vector2((float)num * 0.64f + num6, (float)num2 * 0.64f + num7), this.hitsAlloc);
-					if (this.WallExist(tileData8) && tileData8.wallSize.x != 0f)
+					Physics2D.OverlapPointNonAlloc(new Vector2((float)num * 0.64f + num6, (float)num2 * 0.64f + num7), this.hitsAlloc);
+					if (this.WallExist(tileData7) && tileData7.wallSize.x != 0f)
 					{
-						Vector2 wallSize3 = tileData8.wallSize;
-						Vector2 wallOffset3 = tileData8.wallOffset;
+						Vector2 wallSize3 = tileData7.wallSize;
+						Vector2 wallOffset3 = tileData7.wallOffset;
 						wallSize3 = new Vector2(0.641f, 0.72f);
 						wallOffset3 = new Vector2(0f, 0.04f);
-						tileData8.wallSize = wallSize3;
-						tileData8.wallOffset = wallOffset3;
+						tileData7.wallSize = wallSize3;
+						tileData7.wallOffset = wallOffset3;
 						if (this.gc.streamingWorld)
 						{
 							try
 							{
-								if (tileData8.wallSize != tileData8.wallCollider.size)
+								if (tileData7.wallSize != tileData7.wallCollider.size)
 								{
-									this.gc.poolsScene.ChangeWallSize(tileData8.wallCollider, wallSize3, wallOffset3);
+									this.gc.poolsScene.ChangeWallSize(tileData7.wallCollider, wallSize3, wallOffset3);
 								}
 							}
 							catch
@@ -3342,68 +3329,68 @@ public class TileInfo : MonoBehaviour
 			{
 				if (tileData2.wallSide == wallSideType.Front)
 				{
-					TileData tileData9 = array[num, num2];
-					if (this.WallExist(tileData9) && tileData9.wallSize.x != 0f)
+					TileData tileData8 = array[num, num2];
+					if (this.WallExist(tileData8) && tileData8.wallSize.x != 0f)
 					{
-						tileData9.wallSize = Vector2.zero;
-						tileData9.wallOffset = Vector2.zero;
+						tileData8.wallSize = Vector2.zero;
+						tileData8.wallOffset = Vector2.zero;
 					}
 				}
-				GameObject gameObject2 = this.loadLevel.wallNormalPrefab;
+				GameObject wallNormalPrefab = this.loadLevel.wallNormalPrefab;
 				if (this.noLightColliders)
 				{
-					gameObject2 = this.loadLevel.wallNormalNoLightPrefab;
+					GameObject wallNormalNoLightPrefab2 = this.loadLevel.wallNormalNoLightPrefab;
 					if (tileData2.wallMaterial == wallMaterialType.None)
 					{
-						gameObject2 = this.loadLevel.wallNormalNoLightPrefab;
+						GameObject wallNormalNoLightPrefab3 = this.loadLevel.wallNormalNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Normal)
 					{
-						gameObject2 = this.loadLevel.wallNormalNoLightPrefab;
+						GameObject wallNormalNoLightPrefab4 = this.loadLevel.wallNormalNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Wood)
 					{
-						gameObject2 = this.loadLevel.wallWoodNoLightPrefab;
+						GameObject wallWoodNoLightPrefab = this.loadLevel.wallWoodNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Border)
 					{
-						gameObject2 = this.loadLevel.wallBorderNoLightPrefab;
+						GameObject wallBorderNoLightPrefab = this.loadLevel.wallBorderNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Steel)
 					{
-						gameObject2 = this.loadLevel.wallSteelNoLightPrefab;
+						GameObject wallSteelNoLightPrefab = this.loadLevel.wallSteelNoLightPrefab;
 					}
 					else if (tileData2.wallMaterial == wallMaterialType.Glass)
 					{
-						gameObject2 = this.loadLevel.wallGlassNoLightPrefab;
+						GameObject wallGlassNoLightPrefab = this.loadLevel.wallGlassNoLightPrefab;
 					}
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.None)
 				{
-					gameObject2 = this.loadLevel.wallNormalPrefab;
+					GameObject wallNormalPrefab2 = this.loadLevel.wallNormalPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Normal)
 				{
-					gameObject2 = this.loadLevel.wallNormalPrefab;
+					GameObject wallNormalPrefab3 = this.loadLevel.wallNormalPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Wood)
 				{
-					gameObject2 = this.loadLevel.wallWoodPrefab;
+					GameObject wallWoodPrefab = this.loadLevel.wallWoodPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Border)
 				{
-					gameObject2 = this.loadLevel.wallBorderPrefab;
+					GameObject wallBorderPrefab = this.loadLevel.wallBorderPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Steel)
 				{
-					gameObject2 = this.loadLevel.wallSteelPrefab;
+					GameObject wallSteelPrefab = this.loadLevel.wallSteelPrefab;
 				}
 				else if (tileData2.wallMaterial == wallMaterialType.Glass)
 				{
-					gameObject2 = this.loadLevel.wallGlassPrefab;
+					GameObject wallGlassPrefab = this.loadLevel.wallGlassPrefab;
 				}
-				Vector2 vector2 = tk2dTileMap.GetTilePosition(num, num2);
-				Vector2 vector3 = new Vector2(vector2.x + 0.32f, vector2.y + 0.32f);
+				Vector2 vector = tk2dTileMap.GetTilePosition(num, num2);
+				new Vector2(vector.x + 0.32f, vector.y + 0.32f);
 				tileData2.wallSize = new Vector2(0.641f, 0.64f);
 				tileData2.wallOffset = Vector2.zero;
 				tileData2.posX = num;
@@ -3411,20 +3398,20 @@ public class TileInfo : MonoBehaviour
 				tileData2.wallSide = wallSideType.Top;
 				if (this.justSetWallTop)
 				{
-					TileData tileData10 = array[num, num2];
-					Vector2 wallSize4 = tileData10.wallSize;
-					Vector2 wallOffset4 = tileData10.wallOffset;
+					TileData tileData9 = array[num, num2];
+					Vector2 wallSize4 = tileData9.wallSize;
+					Vector2 wallOffset4 = tileData9.wallOffset;
 					wallSize4 = new Vector2(0.641f, 0.72f);
 					wallOffset4 = new Vector2(0f, 0.04f);
-					tileData10.wallSize = wallSize4;
-					tileData10.wallOffset = wallOffset4;
+					tileData9.wallSize = wallSize4;
+					tileData9.wallOffset = wallOffset4;
 					if (this.gc.streamingWorld)
 					{
 						try
 						{
-							if (tileData10.wallSize != tileData10.wallCollider.size)
+							if (tileData9.wallSize != tileData9.wallCollider.size)
 							{
-								this.gc.poolsScene.ChangeWallSize(tileData10.wallCollider, wallSize4, wallOffset4);
+								this.gc.poolsScene.ChangeWallSize(tileData9.wallCollider, wallSize4, wallOffset4);
 							}
 						}
 						catch
@@ -3435,41 +3422,41 @@ public class TileInfo : MonoBehaviour
 				}
 			}
 		}
-		TileData tileData11 = array[num, num2];
-		if (this.WallExist(tileData11) && tileData11.wallSize.x != 0f)
+		TileData tileData10 = array[num, num2];
+		if (this.WallExist(tileData10) && tileData10.wallSize.x != 0f)
 		{
 			this.SetWallSizeX(num, num2, array);
 		}
-		int num9 = array[num, num2].wallTileBeforeOffset;
+		int num8 = array[num, num2].wallTileBeforeOffset;
 		if (!this.WallExist(num, num2))
 		{
-			num9 = 0;
+			num8 = 0;
 		}
-		if (num9 == 13)
+		if (num8 == 13)
 		{
 			this.setWallTopSameY(num, num2, 8);
 		}
-		else if (num9 == 14)
+		else if (num8 == 14)
 		{
 			this.setWallTopSameY(num, num2, 10);
 		}
-		else if (num9 == 15)
+		else if (num8 == 15)
 		{
 			this.setWallTopSameY(num, num2, 11);
 		}
-		else if (num9 == 22)
+		else if (num8 == 22)
 		{
 			this.setWallTopSameY(num, num2, 10);
 		}
-		else if (num9 == 23)
+		else if (num8 == 23)
 		{
 			this.setWallTopSameY(num, num2, 11);
 		}
-		else if (num9 == 26)
+		else if (num8 == 26)
 		{
 			this.setWallTopSameY(num, num2, 11);
 		}
-		else if (num9 == 27)
+		else if (num8 == 27)
 		{
 			this.setWallTopSameY(num, num2, 10);
 		}
@@ -3667,6 +3654,7 @@ public class TileInfo : MonoBehaviour
 					if (!window.specialDestroying)
 					{
 						window.SpecialWindowDestroy(null);
+						break;
 					}
 					break;
 				}
@@ -3682,8 +3670,7 @@ public class TileInfo : MonoBehaviour
 				{
 					if (objectReal2.objectName == "Crusher")
 					{
-						Crusher crusher = (Crusher)objectReal2;
-						if (Vector2.Distance(crusher.originalPosition, new Vector2(x, y)) < 1.28f)
+						if (Vector2.Distance(((Crusher)objectReal2).originalPosition, new Vector2(x, y)) < 1.28f)
 						{
 							if (lastHitByAgent != null)
 							{
@@ -3838,10 +3825,10 @@ public class TileInfo : MonoBehaviour
 			{
 				num2--;
 			}
-			array = this.GetTileArray(num, num2);
+			this.GetTileArray(num, num2);
 			tk2dTileMap = this.lastStreamingTileArray.streamingTileMaps.tilemapWalls;
-			tk2dTileMap2 = this.lastStreamingTileArray.streamingTileMaps.tilemapWallTops;
-			tk2dTileMap3 = this.lastStreamingTileArray.streamingTileMaps.tilemapShadows;
+			tk2dTileMap tk2dTileMap4 = this.lastStreamingTileArray.streamingTileMaps.tilemapWallTops;
+			tk2dTileMap tk2dTileMap5 = this.lastStreamingTileArray.streamingTileMaps.tilemapShadows;
 			num = this.CorrectTile(num);
 			num2 = this.CorrectTile(num2);
 			this.curStreamingTileArray = null;
@@ -3991,7 +3978,7 @@ public class TileInfo : MonoBehaviour
 				}
 			}
 		}
-		string text = string.Empty;
+		string text = "";
 		if (wallMaterialOffset == 0 || wallMaterialOffset == 116 || wallMaterialOffset == 148 || wallMaterialOffset == 156 || wallMaterialOffset == 164 || wallMaterialOffset == 292)
 		{
 			text = "WallBrick";
@@ -4051,7 +4038,7 @@ public class TileInfo : MonoBehaviour
 		}
 		if (this.gc.loadComplete && flag && !this.clearingDoorWindowWalls && !buildMode)
 		{
-			if (this.gc.multiplayerMode && makeNoise && cameFromOtherPlayer && agentBody != null)
+			if (this.gc.multiplayerMode && (makeNoise && cameFromOtherPlayer) && agentBody != null)
 			{
 				this.gc.audioHandler.Play(agentBody, "WallDestroy");
 				if (text == "WallGlass")
@@ -4132,14 +4119,14 @@ public class TileInfo : MonoBehaviour
 		yield return new WaitForSeconds(0.1f);
 		if (this.gc.loadCompleteEarly)
 		{
-			string levelType = string.Empty;
+			string levelType = "";
 			if (wallType == "WallCave" || wallType == "WallGlass" || wallType == "WallHedge")
 			{
-				levelType = string.Empty;
+				levelType = "";
 			}
 			else if (this.gc.levelTheme == 0)
 			{
-				levelType = string.Empty;
+				levelType = "";
 			}
 			else if (this.gc.levelTheme == 1)
 			{
@@ -4165,22 +4152,21 @@ public class TileInfo : MonoBehaviour
 			wreckage.invItemName = "Wreckage";
 			wreckage.SetupDetails(false);
 			wreckage.LoadItemSprite(wallType + levelType + "Wreckage1");
-			Item thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
-			thisWreckage.wallType = wallType;
+			this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown).wallType = wallType;
 			yield return new WaitForSeconds(0.1f);
 			if (this.gc.loadCompleteEarly)
 			{
 				wreckage.LoadItemSprite(wallType + levelType + "Wreckage2");
-				thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
-				thisWreckage.wallType = wallType;
+				this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown).wallType = wallType;
 				yield return new WaitForSeconds(0.1f);
 				if (this.gc.loadCompleteEarly)
 				{
 					wreckage.LoadItemSprite(wallType + levelType + "Wreckage3");
-					thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
-					thisWreckage.wallType = wallType;
+					this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown).wallType = wallType;
 				}
 			}
+			levelType = null;
+			wreckage = null;
 		}
 		yield break;
 	}
@@ -4381,8 +4367,9 @@ public class TileInfo : MonoBehaviour
 		{
 			yield return new WaitForEndOfFrame();
 		}
-		bool doCancel = false;
-		for (int i = 0; i < this.endOfFrameSetupTiles.Count; i++)
+		bool flag = false;
+		int i = 0;
+		while (i < this.endOfFrameSetupTiles.Count)
 		{
 			if (this.gc.streamingWorld)
 			{
@@ -4405,20 +4392,26 @@ public class TileInfo : MonoBehaviour
 						}
 					}
 					this.BuildWallObject(this.endOfFrameSetupTiles[i], myStreamingTileArray, false);
+					goto IL_01FC;
 				}
 				catch
 				{
 					Debug.LogError("BuildAtEndOfFrame Error: " + myStreamingTileArray.chunkID);
-					doCancel = true;
+					flag = true;
+					goto IL_01FC;
 				}
+				goto IL_01E7;
 			}
-			else
-			{
-				this.BuildWallObject(this.endOfFrameSetupTiles[i], null, false);
-			}
+			goto IL_01E7;
+			IL_01FC:
+			i++;
+			continue;
+			IL_01E7:
+			this.BuildWallObject(this.endOfFrameSetupTiles[i], null, false);
+			goto IL_01FC;
 		}
 		this.endOfFrameSetupTiles.Clear();
-		if (!doCancel)
+		if (!flag)
 		{
 			for (int k = 0; k < this.gc.objectRealList.Count; k++)
 			{
@@ -4456,25 +4449,25 @@ public class TileInfo : MonoBehaviour
 			yield return null;
 		}
 		yield return new WaitForEndOfFrame();
-		tk2dTileMap myTilemapWalls = this.tilemapWalls;
-		tk2dTileMap myTilemapWallTops = this.tilemapWallTops;
-		tk2dTileMap myTilemapShadows = this.tilemapShadows;
-		bool doCancel = false;
+		tk2dTileMap tk2dTileMap = this.tilemapWalls;
+		tk2dTileMap tk2dTileMap2 = this.tilemapWallTops;
+		tk2dTileMap tk2dTileMap3 = this.tilemapShadows;
+		bool flag = false;
 		if (this.gc.streamingWorld)
 		{
 			try
 			{
-				myTilemapWalls = myStreamingTileArray.streamingTileMaps.tilemapWalls;
-				myTilemapWallTops = myStreamingTileArray.streamingTileMaps.tilemapWallTops;
-				myTilemapShadows = myStreamingTileArray.streamingTileMaps.tilemapShadows;
+				tk2dTileMap = myStreamingTileArray.streamingTileMaps.tilemapWalls;
+				tk2dTileMap2 = myStreamingTileArray.streamingTileMaps.tilemapWallTops;
+				tk2dTileMap3 = myStreamingTileArray.streamingTileMaps.tilemapShadows;
 			}
 			catch
 			{
 				Debug.LogError("BuildAtEndOfFrame2 Error: " + myStreamingTileArray.chunkID);
-				doCancel = true;
+				flag = true;
 			}
 		}
-		if (!doCancel)
+		if (!flag)
 		{
 			if (this.gc.streamingWorld)
 			{
@@ -4493,9 +4486,9 @@ public class TileInfo : MonoBehaviour
 			}
 			else
 			{
-				myTilemapWalls.Build();
-				myTilemapWallTops.Build();
-				myTilemapShadows.Build();
+				tk2dTileMap.Build();
+				tk2dTileMap2.Build();
+				tk2dTileMap3.Build();
 			}
 			if (this.minimapUpdates.Count > 0)
 			{
@@ -4900,17 +4893,17 @@ public class TileInfo : MonoBehaviour
 			{
 				num2--;
 			}
-			array = this.GetTileArray(num, num2);
+			Array array2 = this.GetTileArray(num, num2);
 			if (this.curStreamingTileArray != null)
 			{
 				num3 = this.curStreamingTileArray.chunkID;
 			}
 			this.curStreamingTileArray = null;
-			if (array.Length == 25600)
+			if (array2.Length == 25600)
 			{
 				try
 				{
-					array = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray.tileArray;
+					TileData[,] array3 = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray.tileArray;
 				}
 				catch
 				{
@@ -5105,6 +5098,7 @@ public class TileInfo : MonoBehaviour
 				{
 					num2--;
 				}
+				this.GetTileData(pos);
 				StreamingTilemaps streamingTilemaps = this.gc.streamingWorldController.curStreamingTilemaps;
 				if (this.curStreamingTileArray != null)
 				{
@@ -5926,22 +5920,95 @@ public class TileInfo : MonoBehaviour
 	public Vector2 FindRandLocation(Agent searcher, bool includeOwned, bool canDoDifferentLockdownZones)
 	{
 		searcher.SetFinalDestObject(null);
+		float num = 0f;
+		float num2 = 0f;
+		float num3 = 0f;
+		float num4 = 0f;
+		if (this.gc.streamingWorld)
+		{
+			float num5 = 60f;
+			num = searcher.startingPosition.x - num5;
+			num2 = searcher.startingPosition.x + num5;
+			num3 = searcher.startingPosition.y - num5;
+			num4 = searcher.startingPosition.y + num5;
+		}
 		for (int i = 0; i < 50; i++)
 		{
-			float num = 1.28f;
-			float num2 = this.gc.loadLevel.levelSizePixels - 1.28f;
-			float num3 = 1.28f;
-			float num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
+			float num6 = 1.28f;
+			float num7 = this.gc.loadLevel.levelSizePixels - 1.28f;
+			float num8 = 1.28f;
+			float num9 = this.gc.loadLevel.levelSizePixels - 1.28f;
 			if (this.gc.levelType == "HomeBase")
 			{
-				num = 42f;
-				num2 = 69f;
-				num3 = 39.5f;
-				num4 = 67f;
+				num6 = 42f;
+				num7 = 69f;
+				num8 = 39.5f;
+				num9 = 67f;
 			}
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			Vector2 zero = Vector2.zero;
 			bool flag = false;
-			TileData tileData = this.GetTileData(vector);
+			if (this.gc.streamingWorld)
+			{
+				bool flag2 = false;
+				zero = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+				for (int j = 0; j < this.gc.streamingWorldController.chunksLoaded.Count; j++)
+				{
+					Chunk chunk = this.gc.streamingWorldController.chunksLoaded[j];
+					if (chunk.streamingLoaded2)
+					{
+						Vector2 vector = new Vector2(chunk.transform.position.x - 0.64f, chunk.transform.position.y - 0.64f);
+						float num10;
+						float num11;
+						float num12;
+						float num13;
+						if (chunk.shape == 5)
+						{
+							if (chunk.chunkRotate == 0)
+							{
+								num10 = vector.x - this.gc.loadLevel.halfChunkSize;
+								num11 = vector.x + this.gc.loadLevel.halfChunkSize;
+								num12 = vector.y - this.gc.loadLevel.chunkSize;
+								num13 = vector.y + this.gc.loadLevel.chunkSize;
+							}
+							else
+							{
+								num10 = vector.x - this.gc.loadLevel.chunkSize;
+								num11 = vector.x + this.gc.loadLevel.chunkSize;
+								num12 = vector.y - this.gc.loadLevel.halfChunkSize;
+								num13 = vector.y + this.gc.loadLevel.halfChunkSize;
+							}
+						}
+						else if (chunk.shape == 6)
+						{
+							num10 = vector.x - this.gc.loadLevel.chunkSize;
+							num11 = vector.x + this.gc.loadLevel.chunkSize;
+							num12 = vector.y - this.gc.loadLevel.chunkSize;
+							num13 = vector.y + this.gc.loadLevel.chunkSize;
+						}
+						else
+						{
+							num10 = vector.x - this.gc.loadLevel.halfChunkSize;
+							num11 = vector.x + this.gc.loadLevel.halfChunkSize;
+							num12 = vector.y - this.gc.loadLevel.halfChunkSize;
+							num13 = vector.y + this.gc.loadLevel.halfChunkSize;
+						}
+						if (zero.x > num10 && zero.x < num11 && zero.y > num12 && zero.y < num13)
+						{
+							flag2 = true;
+							break;
+						}
+					}
+				}
+				if (!flag2)
+				{
+					flag = true;
+				}
+			}
+			else
+			{
+				zero = new Vector2((float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num8, num9) / 0.64f)) * 0.64f);
+			}
+			TileData tileData = this.GetTileData(zero);
 			if (tileData.hole)
 			{
 				flag = true;
@@ -6002,17 +6069,17 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (this.IsOverlapping(vector, "Anything", 0.32f))
+			else if (this.IsOverlapping(zero, "Anything", 0.32f))
 			{
 				flag = true;
 			}
-			else if (this.IsOverlapping(vector, "Danger2"))
+			else if (this.IsOverlapping(zero, "Danger2"))
 			{
 				flag = true;
 			}
 			if (!flag)
 			{
-				return vector;
+				return zero;
 			}
 		}
 		return searcher.tr.position;
@@ -6032,6 +6099,96 @@ public class TileInfo : MonoBehaviour
 			float num3 = 1.28f;
 			float num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
 			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector);
+			if (tileData.owner > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.water)
+			{
+				flag = true;
+			}
+			else if (tileData.ice)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
+			{
+				flag = true;
+			}
+			else if (tileData.solidObject)
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData))
+			{
+				flag = true;
+			}
+			else if (this.IsOverlapping(vector, "Anything"))
+			{
+				flag = true;
+			}
+			if (!flag && awayFromObjectsRadius > 0f && this.IsOverlapping(vector, "SafeToWalk", awayFromObjectsRadius))
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				return vector;
+			}
+		}
+		return Vector2.zero;
+	}
+
+	public Vector2 FindRandLocationWithinChunk(Vector2 chunkPos, int chunkShape, int chunkRotate)
+	{
+		return this.FindRandLocationWithinChunk(chunkPos, chunkShape, 0);
+	}
+
+	public Vector2 FindRandLocationWithinChunk(Vector2 chunkPos, int chunkShape, int chunkRotate, float awayFromObjectsRadius)
+	{
+		chunkPos = new Vector2(chunkPos.x - 0.64f, chunkPos.y - 0.64f);
+		float num = awayFromObjectsRadius / 2f;
+		for (int i = 0; i < 50; i++)
+		{
+			float num2 = this.gc.loadLevel.halfChunkSize - num;
+			float num3 = this.gc.loadLevel.halfChunkSize - num;
+			if (chunkShape == 5)
+			{
+				if (chunkRotate == 0)
+				{
+					num2 = this.gc.loadLevel.halfChunkSize - num;
+					num3 = this.gc.loadLevel.chunkSize - num;
+				}
+				else if (chunkRotate == 1)
+				{
+					num2 = this.gc.loadLevel.chunkSize - num;
+					num3 = this.gc.loadLevel.halfChunkSize - num;
+				}
+			}
+			else if (chunkShape == 6)
+			{
+				num2 = this.gc.loadLevel.chunkSize - num;
+				num3 = this.gc.loadLevel.chunkSize - num;
+			}
+			float num4 = chunkPos.x - num2;
+			float num5 = chunkPos.x + num2;
+			float num6 = chunkPos.y - num3;
+			float num7 = chunkPos.y + num3;
+			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num4, num5) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			if (tileData.owner > 0)
@@ -6749,8 +6906,7 @@ public class TileInfo : MonoBehaviour
 				bool flag3 = true;
 				if (flag && !dangerSource.usingBox)
 				{
-					float num2 = Vector2.Distance(vector3, vector2);
-					flag3 = num2 > num;
+					flag3 = Vector2.Distance(vector3, vector2) > num;
 				}
 				if (flag3)
 				{
@@ -7115,8 +7271,7 @@ public class TileInfo : MonoBehaviour
 				}
 			}
 		}
-		GameObject gameObject = this.IsOverlapping(pos, "ObjectRealSprite");
-		if (gameObject != null)
+		if (this.IsOverlapping(pos, "ObjectRealSprite") != null)
 		{
 			return false;
 		}
@@ -7177,8 +7332,7 @@ public class TileInfo : MonoBehaviour
 			return;
 		}
 		TileData tileData = this.GetTileData(pos);
-		GameObject gameObject = this.IsOverlappingObject(pos, "ObjectReal", "Bush");
-		if ((gameObject != null || tileData.bush) && expandLevel != 0)
+		if ((this.IsOverlappingObject(pos, "ObjectReal", "Bush") != null || tileData.bush) && expandLevel != 0)
 		{
 			return;
 		}
@@ -7208,12 +7362,11 @@ public class TileInfo : MonoBehaviour
 		{
 			return false;
 		}
-		GameObject gameObject = this.IsOverlapping(pos, "ObjectRealSprite");
-		if (gameObject != null || tileData.bush)
+		if (this.IsOverlapping(pos, "ObjectRealSprite") != null || tileData.bush)
 		{
 			return false;
 		}
-		ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(pos, null, "Bush");
+		this.gc.spawnerMain.spawnObjectReal(pos, null, "Bush");
 		tileData.bush = true;
 		return true;
 	}
@@ -7272,15 +7425,14 @@ public class TileInfo : MonoBehaviour
 		if (liquidType == "Water" && !tileData.spillOil && !tileData.spillOoze)
 		{
 			this.ExpandLiquid(zero, liquidType, expandLevel + 1);
+			return;
 		}
-		else if (liquidType == "Oil" && !tileData.spillOoze)
+		if (liquidType == "Oil" && !tileData.spillOoze)
 		{
 			this.ExpandLiquid(zero, liquidType, expandLevel + 1);
+			return;
 		}
-		else
-		{
-			this.SpillLiquid(zero, liquidType, true);
-		}
+		this.SpillLiquid(zero, liquidType, true);
 	}
 
 	public void SpillLiquidLarge(Vector2 pos, string liquidType, bool sendToClients, int expandLevel, bool canSpillIndoors)
@@ -7384,7 +7536,15 @@ public class TileInfo : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "SpillLiquid Error: ", pos, " - ", liquidType, " - ", sendToClients }));
+			Debug.LogError(string.Concat(new object[]
+			{
+				"SpillLiquid Error: ",
+				pos,
+				" - ",
+				liquidType,
+				" - ",
+				sendToClients.ToString()
+			}));
 			flag = false;
 		}
 		return flag;
@@ -7406,7 +7566,7 @@ public class TileInfo : MonoBehaviour
 		}
 		this.UpdateLiquid(pos, "None");
 		Vector3 vector = new Vector3(pos.x, pos.y + 0.64f, 0f);
-		TileData tileData2 = this.GetTileData(vector);
+		this.GetTileData(vector);
 		if (this.GetTileData(vector).spillWater)
 		{
 			this.UpdateLiquid(vector, "Water");
@@ -7416,7 +7576,7 @@ public class TileInfo : MonoBehaviour
 			this.UpdateLiquid(vector, "Oil");
 		}
 		Vector3 vector2 = new Vector3(pos.x, pos.y - 0.64f, 0f);
-		TileData tileData3 = this.GetTileData(vector2);
+		this.GetTileData(vector2);
 		if (this.GetTileData(vector2).spillWater)
 		{
 			this.UpdateLiquid(vector2, "Water");
@@ -7426,7 +7586,7 @@ public class TileInfo : MonoBehaviour
 			this.UpdateLiquid(vector2, "Oil");
 		}
 		Vector3 vector3 = new Vector3(pos.x + 0.64f, pos.y, 0f);
-		TileData tileData4 = this.GetTileData(vector3);
+		this.GetTileData(vector3);
 		if (this.GetTileData(vector3).spillWater)
 		{
 			this.UpdateLiquid(vector3, "Water");
@@ -7436,7 +7596,7 @@ public class TileInfo : MonoBehaviour
 			this.UpdateLiquid(vector3, "Oil");
 		}
 		Vector3 vector4 = new Vector3(pos.x - 0.64f, pos.y);
-		TileData tileData5 = this.GetTileData(vector4);
+		this.GetTileData(vector4);
 		if (this.GetTileData(vector4).spillWater)
 		{
 			this.UpdateLiquid(vector4, "Water");
@@ -7764,35 +7924,78 @@ public class TileInfo : MonoBehaviour
 				if (this.gc.loadLevel.customLevel.levelFeatures[j].Contains("Tracks") && this.gc.loadLevel.customLevel.levelFeatures[j] != "Tracks")
 				{
 					string text = this.gc.loadLevel.customLevel.levelFeatures[j];
-					switch (text)
+					uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num5 <= 2702573803U)
 					{
-					case "Tracks1":
+						if (num5 <= 2635463327U)
+						{
+							if (num5 != 2618685708U)
+							{
+								if (num5 == 2635463327U)
+								{
+									if (text == "Tracks8")
+									{
+										list2.Add(128);
+									}
+								}
+							}
+							else if (text == "Tracks9")
+							{
+								list2.Add(144);
+							}
+						}
+						else if (num5 != 2685796184U)
+						{
+							if (num5 == 2702573803U)
+							{
+								if (text == "Tracks4")
+								{
+									list2.Add(64);
+								}
+							}
+						}
+						else if (text == "Tracks5")
+						{
+							list2.Add(80);
+						}
+					}
+					else if (num5 <= 2736129041U)
+					{
+						if (num5 != 2719351422U)
+						{
+							if (num5 == 2736129041U)
+							{
+								if (text == "Tracks6")
+								{
+									list2.Add(96);
+								}
+							}
+						}
+						else if (text == "Tracks7")
+						{
+							list2.Add(112);
+						}
+					}
+					else if (num5 != 2752906660U)
+					{
+						if (num5 != 2786461898U)
+						{
+							if (num5 == 2803239517U)
+							{
+								if (text == "Tracks2")
+								{
+									list2.Add(32);
+								}
+							}
+						}
+						else if (text == "Tracks3")
+						{
+							list2.Add(48);
+						}
+					}
+					else if (text == "Tracks1")
+					{
 						list2.Add(16);
-						break;
-					case "Tracks2":
-						list2.Add(32);
-						break;
-					case "Tracks3":
-						list2.Add(48);
-						break;
-					case "Tracks4":
-						list2.Add(64);
-						break;
-					case "Tracks5":
-						list2.Add(80);
-						break;
-					case "Tracks6":
-						list2.Add(96);
-						break;
-					case "Tracks7":
-						list2.Add(112);
-						break;
-					case "Tracks8":
-						list2.Add(128);
-						break;
-					case "Tracks9":
-						list2.Add(144);
-						break;
 					}
 					num3++;
 					if (num3 > 9)
@@ -7855,7 +8058,7 @@ public class TileInfo : MonoBehaviour
 				base.StartCoroutine(this.SetTracksLate(num6));
 				for (int m = 0; m < 160; m++)
 				{
-					int num9 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+					int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
 					this.tilemapWalls.ClearTile(m, num6, 0);
 					this.tileArray[m, num6].wallMaterialOffset = 0;
 					this.tileArray[m, num6].wallMaterialOffsetTop = 0;
@@ -8010,14 +8213,13 @@ public class TileInfo : MonoBehaviour
 						this.tileArray[m, num7].dangerousToWalk = true;
 						this.tileArray[m, num7 + 1].dangerousToWalk = true;
 						this.tileArray[m, num7 - 1].dangerousToWalk = true;
-						int num11 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+						int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 						this.tilemapWalls.ClearTile(m, num7, 0);
 						this.tileArray[m, num7].wallMaterialOffset = 0;
 						this.tileArray[m, num7].wallMaterialOffsetTop = 0;
 						this.tileArray[m, num7].wallMaterial = wallMaterialType.LockdownWall;
 						this.tileArray[m, num7].lockdownWall = true;
-						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)m * 0.64f, (float)num7 * 0.64f), null, "LockdownWall");
-						objectReal.direction = "N";
+						this.gc.spawnerMain.spawnObjectReal(new Vector3((float)m * 0.64f, (float)num7 * 0.64f), null, "LockdownWall").direction = "N";
 						num10++;
 					}
 				}
@@ -8035,15 +8237,15 @@ public class TileInfo : MonoBehaviour
 		num5 = 4;
 		for (int n = 0; n < num5; n++)
 		{
-			int num12 = 0;
+			int num11 = 0;
 			bool flag2 = true;
-			foreach (int num13 in list2)
+			foreach (int num12 in list2)
 			{
 				flag2 = true;
-				int num14 = 0;
-				for (int num15 = 0; num15 < 160; num15++)
+				int num13 = 0;
+				for (int num14 = 0; num14 < 160; num14++)
 				{
-					TileData tileData5 = this.tileArray[num13, num15];
+					TileData tileData5 = this.tileArray[num12, num14];
 					if (tileData5.wallMaterial != wallMaterialType.None && tileData5.wallMaterial != wallMaterialType.Border && tileData5.wallMaterial != wallMaterialType.LockdownWall)
 					{
 						flag2 = false;
@@ -8051,90 +8253,89 @@ public class TileInfo : MonoBehaviour
 					}
 					if (tileData5.wallMaterial == wallMaterialType.Border)
 					{
-						num14++;
+						num13++;
 					}
-					if (tileData5.floorMaterial != floorMaterialType.None && num15 > 0 && num15 < 159)
+					if (tileData5.floorMaterial != floorMaterialType.None && num14 > 0 && num14 < 159)
 					{
 						flag2 = false;
 						break;
 					}
 				}
-				if (num14 >= 158)
+				if (num13 >= 158)
 				{
 					flag2 = false;
 				}
 				if (flag2)
 				{
-					num12 = num13;
+					num11 = num12;
 					break;
 				}
 			}
-			if (num12 == 0 || num12 == 159)
+			if (num11 == 0 || num11 == 159)
 			{
 				flag2 = false;
 			}
 			if (flag2)
 			{
-				list2.Remove(num12);
-				list2.Remove(num12 + 1);
-				list2.Remove(num12 - 1);
-				list2.Remove(num12 + 15);
-				list2.Remove(num12 + 16);
-				list2.Remove(num12 + 17);
-				list2.Remove(num12 - 15);
-				list2.Remove(num12 - 16);
-				list2.Remove(num12 - 17);
-				int num16 = 0;
-				for (int num17 = 16; num17 < 144; num17++)
+				list2.Remove(num11);
+				list2.Remove(num11 + 1);
+				list2.Remove(num11 - 1);
+				list2.Remove(num11 + 15);
+				list2.Remove(num11 + 16);
+				list2.Remove(num11 + 17);
+				list2.Remove(num11 - 15);
+				list2.Remove(num11 - 16);
+				list2.Remove(num11 - 17);
+				int num15 = 0;
+				for (int num16 = 16; num16 < 144; num16++)
 				{
-					TileData tileData6 = this.tileArray[num12, num17];
-					TileData tileData7 = this.tileArray[num12 + 1, num17];
-					TileData tileData8 = this.tileArray[num12 - 1, num17];
+					TileData tileData6 = this.tileArray[num11, num16];
+					TileData tileData7 = this.tileArray[num11 + 1, num16];
+					TileData tileData8 = this.tileArray[num11 - 1, num16];
 					if (tileData6.wallMaterial != wallMaterialType.Border && tileData7.wallMaterial != wallMaterialType.Border && tileData8.wallMaterial != wallMaterialType.Border && (tileData6.wallMaterial == wallMaterialType.None || tileData6.wallMaterial == wallMaterialType.Bars || tileData6.wallMaterial == wallMaterialType.BarbedWire) && (tileData7.wallMaterial == wallMaterialType.None || tileData7.wallMaterial == wallMaterialType.Bars || tileData7.wallMaterial == wallMaterialType.BarbedWire) && (tileData8.wallMaterial == wallMaterialType.None || tileData8.wallMaterial == wallMaterialType.Bars || tileData8.wallMaterial == wallMaterialType.BarbedWire) && tileData6.floorMaterial == floorMaterialType.None && tileData6.floorMaterial3 == floorMaterialType.None && tileData6.floorMaterial4 == floorMaterialType.None && !tileData6.tracks)
 					{
-						this.tileArray[num12, num17].dangerousToWalk = true;
-						this.tileArray[num12 + 1, num17].dangerousToWalk = true;
-						this.tileArray[num12 - 1, num17].dangerousToWalk = true;
-						int num18 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
-						this.tilemapWalls.ClearTile(num12, num17, 0);
-						this.tileArray[num12, num17].wallMaterialOffset = 0;
-						this.tileArray[num12, num17].wallMaterialOffsetTop = 0;
-						this.tileArray[num12, num17].wallMaterial = wallMaterialType.LockdownWall;
-						this.tileArray[num12, num17].lockdownWall = true;
-						ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)num12 * 0.64f, (float)num17 * 0.64f), null, "LockdownWall");
-						objectReal2.direction = "E";
-						num16++;
+						this.tileArray[num11, num16].dangerousToWalk = true;
+						this.tileArray[num11 + 1, num16].dangerousToWalk = true;
+						this.tileArray[num11 - 1, num16].dangerousToWalk = true;
+						int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+						this.tilemapWalls.ClearTile(num11, num16, 0);
+						this.tileArray[num11, num16].wallMaterialOffset = 0;
+						this.tileArray[num11, num16].wallMaterialOffsetTop = 0;
+						this.tileArray[num11, num16].wallMaterial = wallMaterialType.LockdownWall;
+						this.tileArray[num11, num16].lockdownWall = true;
+						this.gc.spawnerMain.spawnObjectReal(new Vector3((float)num11 * 0.64f, (float)num16 * 0.64f), null, "LockdownWall").direction = "E";
+						num15++;
 					}
 				}
-				if (num16 == 0)
+				if (num15 == 0)
 				{
 					n--;
 				}
 				else
 				{
-					base.StartCoroutine(this.SetLockdownWallsLate(num12, false));
-					list4.Add(num12);
+					base.StartCoroutine(this.SetLockdownWallsLate(num11, false));
+					list4.Add(num11);
 				}
 			}
 		}
 		list3.Sort();
 		list4.Sort();
-		for (int num19 = 0; num19 < 160; num19++)
+		for (int num17 = 0; num17 < 160; num17++)
 		{
-			for (int num20 = 0; num20 < 160; num20++)
+			for (int num18 = 0; num18 < 160; num18++)
 			{
-				int num21 = 0;
-				for (int num22 = 0; num22 < list3.Count - 1; num22++)
+				int num19 = 0;
+				for (int num20 = 0; num20 < list3.Count - 1; num20++)
 				{
-					for (int num23 = 0; num23 < list4.Count - 1; num23++)
+					for (int num21 = 0; num21 < list4.Count - 1; num21++)
 					{
-						num21++;
-						if (num20 > list3[num22] && num20 <= list3[num22 + 1] && num19 > list4[num23] && num19 <= list4[num23 + 1])
+						num19++;
+						if (num18 > list3[num20] && num18 <= list3[num20 + 1] && num17 > list4[num21] && num17 <= list4[num21 + 1])
 						{
-							this.tileArray[num19, num20].lockdownZone = num21;
-							if (!this.lockdownZones.Contains(num21))
+							this.tileArray[num17, num18].lockdownZone = num19;
+							if (!this.lockdownZones.Contains(num19))
 							{
-								this.lockdownZones.Add(num21);
+								this.lockdownZones.Add(num19);
 							}
 						}
 					}
@@ -8158,48 +8359,48 @@ public class TileInfo : MonoBehaviour
 		{
 			yield return null;
 		}
-		string myDir = this.gc.Choose<string>("E", "W", new string[0]);
-		Vector3 startingPos = Vector3.zero;
-		if (myDir == "E")
+		string text = this.gc.Choose<string>("E", "W", Array.Empty<string>());
+		Vector3 vector = Vector3.zero;
+		if (text == "E")
 		{
-			startingPos = new Vector2(-12.16f, (float)verticalNum * 0.64f);
+			vector = new Vector2(-12.16f, (float)verticalNum * 0.64f);
 		}
-		else if (myDir == "W")
+		else if (text == "W")
 		{
-			startingPos = new Vector2(114.56f, (float)verticalNum * 0.64f);
+			vector = new Vector2(114.56f, (float)verticalNum * 0.64f);
 		}
-		bool addMineCart = false;
-		bool addTrain = false;
+		bool flag = false;
+		bool flag2 = false;
 		if (this.gc.levelTheme <= 2)
 		{
-			addMineCart = true;
+			flag = true;
 		}
 		else if (this.gc.levelTheme >= 3)
 		{
-			addTrain = true;
+			flag2 = true;
 		}
 		if (this.gc.challenges.Contains("MixedUpLevels"))
 		{
-			addMineCart = false;
-			addTrain = false;
+			flag = false;
+			flag2 = false;
 			if (this.gc.percentChance(50))
 			{
-				addMineCart = true;
+				flag = true;
 			}
 			else
 			{
-				addTrain = true;
+				flag2 = true;
 			}
 		}
-		if (addMineCart)
+		if (flag)
 		{
-			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart", myDir);
+			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector, null, "MineCart", text);
 			MineCart mineCart = (MineCart)objectReal;
 			this.gc.spawnerMain.SpawnDanger(objectReal, "Tracks", "TrackSize");
 		}
-		else if (addTrain)
+		else if (flag2)
 		{
-			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "Train", myDir);
+			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector, null, "Train", text);
 			Train train = (Train)objectReal2;
 			this.gc.spawnerMain.SpawnDanger(objectReal2, "Tracks", "TrackSize");
 		}
@@ -8244,24 +8445,23 @@ public class TileInfo : MonoBehaviour
 		TileData[,] array9 = this.tileArray;
 		if (this.gc.streamingWorld)
 		{
-			StreamingTilemaps streamingTilemaps = this.gc.streamingWorldController.curStreamingTilemaps;
-			StreamingTileArray streamingTileArray = streamingTilemaps.streamingTileArray;
+			StreamingTileArray streamingTileArray = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray;
 			if (this.curStreamingTileArray != null)
 			{
 				streamingTileArray = this.curStreamingTileArray;
-				streamingTilemaps = this.curStreamingTileArray.streamingTileMaps;
+				StreamingTilemaps streamingTileMaps = this.curStreamingTileArray.streamingTileMaps;
 			}
 			else if (this.lastStreamingTileArray2 != null)
 			{
 				streamingTileArray = this.lastStreamingTileArray2;
-				streamingTilemaps = this.lastStreamingTileArray2.streamingTileMaps;
+				StreamingTilemaps streamingTileMaps2 = this.lastStreamingTileArray2.streamingTileMaps;
 			}
 			else if (this.lastStreamingTileArray != null)
 			{
 				streamingTileArray = this.lastStreamingTileArray;
-				streamingTilemaps = this.lastStreamingTileArray.streamingTileMaps;
+				StreamingTilemaps streamingTileMaps3 = this.lastStreamingTileArray.streamingTileMaps;
 			}
-			array = this.GetTileArray(num, num2);
+			TileData[,] array10 = this.GetTileArray(num, num2);
 			this.curStreamingTileArray = null;
 			num = this.CorrectTile(num);
 			num2 = this.CorrectTile(num2);
@@ -8277,14 +8477,14 @@ public class TileInfo : MonoBehaviour
 			num12 = num2 + 1;
 			num13 = num2 - 1;
 			num14 = num2 - 1;
-			array2 = array;
-			array3 = array;
-			array4 = array;
-			array5 = array;
-			array6 = array;
-			array7 = array;
-			array8 = array;
-			array9 = array;
+			array2 = array10;
+			array3 = array10;
+			array4 = array10;
+			array5 = array10;
+			array6 = array10;
+			array7 = array10;
+			array8 = array10;
+			array9 = array10;
 			if (num3 == 16 && num5 == 16)
 			{
 				num7 = 0;

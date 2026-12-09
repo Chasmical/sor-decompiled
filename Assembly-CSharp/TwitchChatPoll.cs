@@ -42,11 +42,9 @@ public class TwitchChatPoll : MonoBehaviour
 		if (!string.IsNullOrEmpty(this._pollChannelName))
 		{
 			TwitchChatClient.singleton.JoinChannel(this._pollChannelName);
+			return;
 		}
-		else
-		{
-			Debug.LogWarning("No channel name entered for poll! Enter a channel name and restart the scene.", this);
-		}
+		Debug.LogWarning("No channel name entered for poll! Enter a channel name and restart the scene.", this);
 	}
 
 	private void OnDestroy()
@@ -66,19 +64,19 @@ public class TwitchChatPoll : MonoBehaviour
 			{
 				flag = true;
 				this._optionOneCount++;
-				this._optionOneCountLabel.text = string.Empty + this._optionOneCount;
+				this._optionOneCountLabel.text = string.Concat(this._optionOneCount);
 			}
 			else if (msg.chatMessagePlainText.Equals("#2"))
 			{
 				flag = true;
 				this._optionTwoCount++;
-				this._optionTwoCountLabel.text = string.Empty + this._optionTwoCount;
+				this._optionTwoCountLabel.text = string.Concat(this._optionTwoCount);
 			}
 			else if (msg.chatMessagePlainText.Equals("#3"))
 			{
 				flag = true;
 				this._optionThreeCount++;
-				this._optionThreeCountLabel.text = string.Empty + this._optionThreeCount;
+				this._optionThreeCountLabel.text = string.Concat(this._optionThreeCount);
 			}
 			if (flag)
 			{
@@ -89,9 +87,9 @@ public class TwitchChatPoll : MonoBehaviour
 
 	public void OnResetButtonPressed()
 	{
-		this._optionOneLabel.text = string.Empty;
-		this._optionTwoLabel.text = string.Empty;
-		this._optionThreeLabel.text = string.Empty;
+		this._optionOneLabel.text = "";
+		this._optionTwoLabel.text = "";
+		this._optionThreeLabel.text = "";
 		this._optionOneCount = 0;
 		this._optionTwoCount = 0;
 		this._optionThreeCount = 0;

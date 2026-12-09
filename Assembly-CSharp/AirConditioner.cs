@@ -68,12 +68,10 @@ public class AirConditioner : ObjectReal
 			if (flag)
 			{
 				base.ShowObjectButtons();
+				return;
 			}
-			else
-			{
-				this.interactingAgent.SayDialogue("CantUseAirConditioner");
-				base.StopInteraction();
-			}
+			this.interactingAgent.SayDialogue("CantUseAirConditioner");
+			base.StopInteraction();
 		}
 	}
 
@@ -86,13 +84,10 @@ public class AirConditioner : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "InsertItem")
 		{
-			if (buttonText == "InsertItem")
-			{
-				base.ShowUseOn("InsertItem");
-				return;
-			}
+			base.ShowUseOn("InsertItem");
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -104,7 +99,7 @@ public class AirConditioner : ObjectReal
 		{
 			InvItem invItem = new InvItem();
 			invItem.invItemName = myAction;
-			if (extraString != string.Empty && extraString != null)
+			if (extraString != "" && extraString != null)
 			{
 				invItem.contents.Add(extraString);
 			}

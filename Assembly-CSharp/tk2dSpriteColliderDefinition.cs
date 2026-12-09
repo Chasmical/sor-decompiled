@@ -10,7 +10,7 @@ public class tk2dSpriteColliderDefinition
 
 	public float angle;
 
-	public string name = string.Empty;
+	public string name = "";
 
 	public Vector3[] vectors = new Vector3[0];
 
@@ -27,7 +27,11 @@ public class tk2dSpriteColliderDefinition
 	{
 		get
 		{
-			return (this.type != tk2dSpriteColliderDefinition.Type.Circle) ? 0f : this.floats[0];
+			if (this.type != tk2dSpriteColliderDefinition.Type.Circle)
+			{
+				return 0f;
+			}
+			return this.floats[0];
 		}
 	}
 
@@ -35,7 +39,11 @@ public class tk2dSpriteColliderDefinition
 	{
 		get
 		{
-			return (this.type != tk2dSpriteColliderDefinition.Type.Box) ? Vector3.zero : this.vectors[0];
+			if (this.type != tk2dSpriteColliderDefinition.Type.Box)
+			{
+				return Vector3.zero;
+			}
+			return this.vectors[0];
 		}
 	}
 

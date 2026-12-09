@@ -7,6 +7,10 @@ public class Counter : ObjectReal
 {
 	public bool setFirstSprite;
 
+	public bool changedSprite;
+
+	public string modifiedCounterSprite;
+
 	public NetworkInstanceId counterAgentID
 	{
 		get
@@ -38,6 +42,55 @@ public class Counter : ObjectReal
 			this.counterAgentID = NetworkInstanceId.Invalid;
 		}
 		this.setFirstSprite = false;
+		this.changedSprite = false;
+		this.modifiedCounterSprite = "";
+	}
+
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.changedSprite)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
+		}
+		base.CheckSaveWorldData();
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		if (this.objectCollider.offset == new Vector2(0f, 0.02f) && this.objectCollider.size == new Vector2(0.64f, 0.12f))
+		{
+			worldData.stringList[elementPosition] = "Counter";
+		}
+		else if (this.objectCollider.offset == new Vector2(0f, 0f) && this.objectCollider.size == new Vector2(0.36f, 0.12f))
+		{
+			worldData.stringList[elementPosition] = "CounterB";
+		}
+		else if (this.objectCollider.offset == new Vector2(0f, 0f) && this.objectCollider.size == new Vector2(0.36f, 0.64f))
+		{
+			worldData.stringList[elementPosition] = "CounterC";
+		}
+		else if (this.objectCollider.offset == new Vector2(0f, -0.1f) && this.objectCollider.size == new Vector2(0.36f, 0.36f))
+		{
+			worldData.stringList[elementPosition] = "CounterD";
+		}
+		else if (this.objectCollider.offset == new Vector2(0f, 0.12f) && this.objectCollider.size == new Vector2(0.36f, 0.32f))
+		{
+			worldData.stringList[elementPosition] = "CounterE";
+		}
+		else
+		{
+			worldData.stringList[elementPosition] = "Counter";
+		}
+		worldData.stringList2[elementPosition] = this.spr.CurrentSprite.name;
+		Debug.LogError("SAVE: " + worldData.stringList[elementPosition] + " - " + worldData.stringList2[elementPosition]);
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.modifiedCounterSprite = worldData.stringList2[elementPosition];
 	}
 
 	protected override void Awake()
@@ -81,7 +134,7 @@ public class Counter : ObjectReal
 		}
 		else
 		{
-			if (base.startingObjectSprite == string.Empty || base.startingObjectSprite == null)
+			if (base.startingObjectSprite == "" || base.startingObjectSprite == null)
 			{
 				base.StartCoroutine(this.SetCounterDelay());
 			}
@@ -97,7 +150,8 @@ public class Counter : ObjectReal
 	{
 		yield return null;
 		this.counterAgent = null;
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		int i = 0;
+		while (i < this.gc.agentList.Count)
 		{
 			Agent agent = this.gc.agentList[i];
 			if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f && (agent.ownerID > 0 || this.gc.levelType == "Tutorial"))
@@ -107,8 +161,13 @@ public class Counter : ObjectReal
 				if ((agent.agentName == "OfficeDrone" || agent.agentName == "Clerk" || agent.agentName == "Cop") && agent.ownerID > 0)
 				{
 					agent.SetDefaultGoal("Guard");
+					break;
 				}
 				break;
+			}
+			else
+			{
+				i++;
 			}
 		}
 		yield break;
@@ -119,10 +178,10 @@ public class Counter : ObjectReal
 		bool counterAgentSpawned = false;
 		do
 		{
-			GameObject counterAgentGo = ClientScene.FindLocalObject(this.counterAgentID);
-			if (counterAgentGo != null)
+			GameObject gameObject = ClientScene.FindLocalObject(this.counterAgentID);
+			if (gameObject != null)
 			{
-				this.counterAgent = counterAgentGo.GetComponent<Agent>();
+				this.counterAgent = gameObject.GetComponent<Agent>();
 				counterAgentSpawned = true;
 			}
 			yield return new WaitForSeconds(0.1f);
@@ -136,22 +195,21 @@ public class Counter : ObjectReal
 		base.Interact(agent);
 		if (this.counterAgent != null)
 		{
-			if (Vector2.Distance(this.tr.position, this.counterAgent.tr.position) < 0.84f)
+			if (Vector2.Distance(this.tr.position, this.counterAgent.tr.position) >= 0.84f)
 			{
 				base.StopInteraction();
-				Agent counterAgent = this.counterAgent;
-				if (agent.interactionHelper.CanInteractWithAgent(counterAgent))
-				{
-					agent.interactionHelper.interactionObject = counterAgent.objectSprite.gameObject;
-					agent.interactionHelper.interactingFar = true;
-					agent.interactionHelper.interactingCounter = true;
-					agent.interactionHelper.clientInteracting = true;
-					counterAgent.Interact(agent);
-				}
+				return;
 			}
-			else
+			base.StopInteraction();
+			Agent counterAgent = this.counterAgent;
+			if (agent.interactionHelper.CanInteractWithAgent(counterAgent))
 			{
-				base.StopInteraction();
+				agent.interactionHelper.interactionObject = counterAgent.objectSprite.gameObject;
+				agent.interactionHelper.interactingFar = true;
+				agent.interactionHelper.interactingCounter = true;
+				agent.interactionHelper.clientInteracting = true;
+				counterAgent.Interact(agent);
+				return;
 			}
 		}
 		else
@@ -242,7 +300,12 @@ public class Counter : ObjectReal
 
 	public void SetCounterSprite()
 	{
-		if (!this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
+		if (this.gc.streamingWorld && this.modifiedCounterSprite != "" && this.modifiedCounterSprite != null)
+		{
+			base.SetObjectSprite(this.modifiedCounterSprite);
+			Debug.LogError("MOD: " + this.modifiedCounterSprite);
+		}
+		else if (!this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter") && !this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter"))
 		{
 			if (this.spr.CurrentSprite.name == "CounterEW" || this.spr.CurrentSprite.name == "CounterEWEndE" || this.spr.CurrentSprite.name == "CounterEWEndW")
 			{
@@ -622,7 +685,7 @@ public class Counter : ObjectReal
 				}
 			}
 		}
-		if (this.setFirstSprite || (!this.gc.serverPlayer && this.gc.loadComplete))
+		if (this.setFirstSprite || (!this.gc.serverPlayer && this.gc.loadComplete) || this.modifiedCounterSprite != "" || this.modifiedCounterSprite != null)
 		{
 			if (this.objectShadow != null)
 			{
@@ -647,25 +710,29 @@ public class Counter : ObjectReal
 	private IEnumerator SetCounterSpritesAfterDestroy()
 	{
 		yield return null;
-		GameObject myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter");
-		if (myGo)
+		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Counter");
+		if (gameObject)
 		{
-			myGo.GetComponent<Counter>().SetCounterSprite();
+			gameObject.GetComponent<Counter>().changedSprite = true;
+			gameObject.GetComponent<Counter>().SetCounterSprite();
 		}
-		myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter");
-		if (myGo)
+		gameObject = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Counter");
+		if (gameObject)
 		{
-			myGo.GetComponent<Counter>().SetCounterSprite();
+			gameObject.GetComponent<Counter>().changedSprite = true;
+			gameObject.GetComponent<Counter>().SetCounterSprite();
 		}
-		myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter");
-		if (myGo)
+		gameObject = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Counter");
+		if (gameObject)
 		{
-			myGo.GetComponent<Counter>().SetCounterSprite();
+			gameObject.GetComponent<Counter>().changedSprite = true;
+			gameObject.GetComponent<Counter>().SetCounterSprite();
 		}
-		myGo = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter");
-		if (myGo)
+		gameObject = this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Counter");
+		if (gameObject)
 		{
-			myGo.GetComponent<Counter>().SetCounterSprite();
+			gameObject.GetComponent<Counter>().changedSprite = true;
+			gameObject.GetComponent<Counter>().SetCounterSprite();
 		}
 		yield break;
 	}

@@ -9,7 +9,7 @@ public class tk2dSpriteAnimationFrame
 
 	public bool triggerEvent;
 
-	public string eventInfo = string.Empty;
+	public string eventInfo = "";
 
 	public int eventInt;
 
@@ -33,7 +33,7 @@ public class tk2dSpriteAnimationFrame
 		this.triggerEvent = false;
 		this.eventInt = 0;
 		this.eventFloat = 0f;
-		this.eventInfo = string.Empty;
+		this.eventInfo = "";
 	}
 
 	public void CopyFrom(tk2dSpriteAnimationFrame source, bool full)

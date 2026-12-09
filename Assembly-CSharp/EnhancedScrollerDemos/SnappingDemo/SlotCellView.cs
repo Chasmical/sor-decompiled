@@ -14,12 +14,10 @@ namespace EnhancedScrollerDemos.SnappingDemo
 			if (data.sprite == null)
 			{
 				this.slotImage.color = new Color(0f, 0f, 0f, 0f);
+				return;
 			}
-			else
-			{
-				this.slotImage.sprite = data.sprite;
-				this.slotImage.color = Color.white;
-			}
+			this.slotImage.sprite = data.sprite;
+			this.slotImage.color = Color.white;
 		}
 	}
 }

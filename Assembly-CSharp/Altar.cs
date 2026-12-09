@@ -91,26 +91,21 @@ public class Altar : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (!(buttonText == "MakeOffering"))
 		{
-			if (buttonText == "MakeOffering")
-			{
-				if (this.offeringsMade >= this.offeringLimit)
-				{
-					this.gc.audioHandler.Play(this, "CantDo");
-					base.StopInteraction();
-				}
-				else
-				{
-					this.interactingAgent.SayDialogue("OfferingMustBeInBuilding");
-					this.commander = this.interactingAgent;
-					this.interactingAgent.mainGUI.invInterface.ShowTarget(this, "MakeOffering");
-					base.StartCoroutine(this.MakingOffer());
-				}
-				return;
-			}
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		if (this.offeringsMade >= this.offeringLimit)
+		{
+			this.gc.audioHandler.Play(this, "CantDo");
+			base.StopInteraction();
+			return;
+		}
+		this.interactingAgent.SayDialogue("OfferingMustBeInBuilding");
+		this.commander = this.interactingAgent;
+		this.interactingAgent.mainGUI.invInterface.ShowTarget(this, "MakeOffering");
+		base.StartCoroutine(this.MakingOffer());
 	}
 
 	private IEnumerator MakingOffer()
@@ -130,7 +125,7 @@ public class Altar : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "ChoseOffering"))
 			{
@@ -155,13 +150,12 @@ public class Altar : ObjectReal
 			causerAgent.objectMult.ObjectAction(offeredObject.objectNetID, "LightningStrike");
 			this.LightningStrike(agent);
 			agent.statusEffects.ChangeHealth(-20f);
-			this.offeringsMade++;
+			int offeringsMade = this.offeringsMade;
+			this.offeringsMade = offeringsMade + 1;
 			this.gc.audioHandler.Play(this, "MakeOffering");
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "ChoseOffering", offeredObject.objectNetID);
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "ChoseOffering", offeredObject.objectNetID);
 	}
 
 	public void LightningStrike(PlayfieldObject offeredObject)

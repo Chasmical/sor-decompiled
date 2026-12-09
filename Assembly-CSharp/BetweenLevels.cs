@@ -11,29 +11,21 @@ public class BetweenLevels : MonoBehaviour
 		GC.Collect();
 		Resources.UnloadUnusedAssets();
 		GameObject gameObject = GameObject.Find("SessionDataBig");
-		if (gameObject != null)
-		{
-			if (!gameObject.GetComponent<SessionDataBig>().multiplayerMode)
-			{
-				SceneManager.LoadScene("MainGame");
-			}
-			else
-			{
-				base.StartCoroutine(this.Testt());
-			}
-		}
-		else
+		if (!(gameObject != null))
 		{
 			SceneManager.LoadScene("MainGame");
+			return;
 		}
+		if (!gameObject.GetComponent<SessionDataBig>().multiplayerMode)
+		{
+			SceneManager.LoadScene("MainGame");
+			return;
+		}
+		base.StartCoroutine(this.Testt());
 	}
 
 	private IEnumerator Testt()
 	{
-		if (GameObject.Find("NetworkManager").GetComponent<NetworkManagerExtra>().isServerTest)
-		{
-			GameObject.Find("NetworkManager").GetComponent<NetworkManagerExtra>().ServerChangeScene("MainGameTest");
-		}
 		yield return null;
 		yield break;
 	}

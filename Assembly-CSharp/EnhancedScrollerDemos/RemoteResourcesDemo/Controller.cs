@@ -54,11 +54,9 @@ namespace EnhancedScrollerDemos.RemoteResourcesDemo
 			if (cellView.active)
 			{
 				cellView2.SetData(this._data[cellView.dataIndex]);
+				return;
 			}
-			else
-			{
-				cellView2.ClearImage();
-			}
+			cellView2.ClearImage();
 		}
 	}
 }

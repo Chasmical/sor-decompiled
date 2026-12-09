@@ -51,14 +51,13 @@ namespace UnityStandardAssets.ImageEffects
 			int num = 21666;
 			int num2 = totalWidth * totalHeight;
 			Triangles.currentTris = num2;
-			int num3 = Mathf.CeilToInt(1f * (float)num2 / (1f * (float)num));
-			Triangles.meshes = new Mesh[num3];
-			int num4 = 0;
+			Triangles.meshes = new Mesh[Mathf.CeilToInt(1f * (float)num2 / (1f * (float)num))];
+			int num3 = 0;
 			for (int i = 0; i < num2; i += num)
 			{
-				int num5 = Mathf.FloorToInt((float)Mathf.Clamp(num2 - i, 0, num));
-				Triangles.meshes[num4] = Triangles.GetMesh(num5, i, totalWidth, totalHeight);
-				num4++;
+				int num4 = Mathf.FloorToInt((float)Mathf.Clamp(num2 - i, 0, num));
+				Triangles.meshes[num3] = Triangles.GetMesh(num4, i, totalWidth, totalHeight);
+				num3++;
 			}
 			return Triangles.meshes;
 		}

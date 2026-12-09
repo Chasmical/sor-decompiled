@@ -139,46 +139,36 @@ public class MouseCursorSet : MonoBehaviour
 		if (this.curCursor != cursorType || forceChange)
 		{
 			this.curCursor = cursorType;
-			if (cursorType != null)
+			if (cursorType == "Normal")
 			{
-				if (!(cursorType == "Normal"))
-				{
-					if (!(cursorType == "NormalRed"))
-					{
-						if (!(cursorType == "Target"))
-						{
-							if (!(cursorType == "Target2"))
-							{
-								if (cursorType == "TargetHighlight")
-								{
-									Cursor.SetCursor(this.cursorTargetHighlight, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
-									this.gc.SetCursorLocked(false);
-								}
-							}
-							else
-							{
-								Cursor.SetCursor(this.cursorTarget2, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
-								this.gc.SetCursorLocked(false);
-							}
-						}
-						else
-						{
-							Cursor.SetCursor(this.cursorTarget, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
-							this.gc.SetCursorLocked(false);
-						}
-					}
-					else
-					{
-						Cursor.SetCursor(this.cursorNormalRed, Vector2.zero, this.cursorMode);
-						this.gc.SetCursorLocked(false);
-					}
-				}
-				else
-				{
-					Cursor.SetCursor(this.cursorNormal, Vector2.zero, this.cursorMode);
-					this.gc.SetCursorLocked(false);
-				}
+				Cursor.SetCursor(this.cursorNormal, Vector2.zero, this.cursorMode);
+				this.gc.SetCursorLocked(false);
+				return;
 			}
+			if (cursorType == "NormalRed")
+			{
+				Cursor.SetCursor(this.cursorNormalRed, Vector2.zero, this.cursorMode);
+				this.gc.SetCursorLocked(false);
+				return;
+			}
+			if (cursorType == "Target")
+			{
+				Cursor.SetCursor(this.cursorTarget, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
+				this.gc.SetCursorLocked(false);
+				return;
+			}
+			if (cursorType == "Target2")
+			{
+				Cursor.SetCursor(this.cursorTarget2, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
+				this.gc.SetCursorLocked(false);
+				return;
+			}
+			if (!(cursorType == "TargetHighlight"))
+			{
+				return;
+			}
+			Cursor.SetCursor(this.cursorTargetHighlight, new Vector2(32f * this.cursorScale, 32f * this.cursorScale), this.cursorMode);
+			this.gc.SetCursorLocked(false);
 		}
 	}
 

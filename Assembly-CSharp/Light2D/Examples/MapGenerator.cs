@@ -63,11 +63,9 @@ namespace Light2D.Examples
 					this._collMapPoints.Clear();
 				}
 				while (!this.IsGoodSpawnPoint(point));
+				return;
 			}
-			else
-			{
-				this.InitRandom();
-			}
+			this.InitRandom();
 		}
 
 		private void InitRandom()
@@ -81,9 +79,10 @@ namespace Light2D.Examples
 
 		private void Start()
 		{
-			foreach (Transform transform in this.Container.Cast<Transform>().ToArray<Transform>())
+			Transform[] array = this.Container.Cast<Transform>().ToArray<Transform>();
+			for (int i = 0; i < array.Length; i++)
 			{
-				Util.Destroy(transform.gameObject);
+				Util.Destroy(array[i].gameObject);
 			}
 			base.StartCoroutine(this.ChunkCreatorCoroutine());
 			base.StartCoroutine(this.ChunkDestroyerCoroutine());
@@ -98,27 +97,30 @@ namespace Light2D.Examples
 			bool firstRun = true;
 			for (;;)
 			{
-				Vector3 camPos = this._mainCamera.transform.position;
-				Point2 camChunk = Point2.Round(camPos.x / 32f, camPos.y / 32f);
+				Vector3 vector = this._mainCamera.transform.position;
+				Point2 camChunk = Point2.Round(vector.x / 32f, vector.y / 32f);
 				int camHalfHeight = Mathf.CeilToInt(this._mainCamera.orthographicSize / 32f) + 2;
 				int camHalfWidth = Mathf.CeilToInt(this._mainCamera.orthographicSize * this._mainCamera.aspect / 32f) + 2;
-				for (int x = camChunk.x - camHalfWidth; x <= camChunk.x + camHalfWidth; x++)
+				int num;
+				for (int x = camChunk.x - camHalfWidth; x <= camChunk.x + camHalfWidth; x = num + 1)
 				{
-					for (int y = camChunk.y - camHalfHeight; y <= camChunk.y + camHalfHeight; y++)
+					for (int y = camChunk.y - camHalfHeight; y <= camChunk.y + camHalfHeight; y = num + 1)
 					{
-						camPos = this._mainCamera.transform.position;
-						camChunk = Point2.Round(camPos.x / 32f, camPos.y / 32f);
+						vector = this._mainCamera.transform.position;
+						camChunk = Point2.Round(vector.x / 32f, vector.y / 32f);
 						if (!this._tiles.ContainsKey(new Point2(x, y)))
 						{
-							GameObject chunk = this.GenerateChunk(x, y);
-							this._tiles[new Point2(x, y)] = chunk;
+							GameObject gameObject = this.GenerateChunk(x, y);
+							this._tiles[new Point2(x, y)] = gameObject;
 							if (!firstRun)
 							{
 								yield return null;
 							}
 						}
+						num = y;
 					}
 					yield return null;
+					num = x;
 				}
 				firstRun = false;
 			}
@@ -144,22 +146,24 @@ namespace Light2D.Examples
 					}
 				}
 				yield return null;
-				foreach (Point2 pos in removedChunks)
+				foreach (Point2 point2 in removedChunks)
 				{
-					Vector3 camPos = this._mainCamera.transform.position;
-					Point2 camChunk = Point2.Round(camPos.x / 32f, camPos.y / 32f);
-					int camHalfHeight = Mathf.CeilToInt(this._mainCamera.orthographicSize / 32f) + 2;
-					int camHalfWidth = Mathf.CeilToInt(this._mainCamera.orthographicSize * this._mainCamera.aspect / 32f) + 2;
-					GameObject chunk = this._tiles[pos];
-					if (pos.x < camChunk.x - camHalfWidth || pos.x > camChunk.x + camHalfWidth || pos.y < camChunk.y - camHalfHeight || pos.y > camChunk.y + camHalfHeight)
+					Vector3 position2 = this._mainCamera.transform.position;
+					Point2 point3 = Point2.Round(position2.x / 32f, position2.y / 32f);
+					int num3 = Mathf.CeilToInt(this._mainCamera.orthographicSize / 32f) + 2;
+					int num4 = Mathf.CeilToInt(this._mainCamera.orthographicSize * this._mainCamera.aspect / 32f) + 2;
+					GameObject gameObject = this._tiles[point2];
+					if (point2.x < point3.x - num4 || point2.x > point3.x + num4 || point2.y < point3.y - num3 || point2.y > point3.y + num3)
 					{
-						global::UnityEngine.Object.Destroy(chunk);
-						this._tiles.Remove(pos);
+						global::UnityEngine.Object.Destroy(gameObject);
+						this._tiles.Remove(point2);
 						yield return null;
 					}
 				}
+				List<Point2>.Enumerator enumerator2 = default(List<Point2>.Enumerator);
 				yield return null;
 			}
+			yield break;
 			yield break;
 		}
 
@@ -170,7 +174,11 @@ namespace Light2D.Examples
 
 		private GameObject GenerateBlocksJoined(int xOffest, int yOffest)
 		{
-			SimpleRNG simpleRNG = new SimpleRNG(Util.Hash<int>(this.Seed, xOffest, yOffest));
+			MapGenerator.<>c__DisplayClass29_0 CS$<>8__locals1 = new MapGenerator.<>c__DisplayClass29_0();
+			CS$<>8__locals1.<>4__this = this;
+			CS$<>8__locals1.xOffest = xOffest;
+			CS$<>8__locals1.yOffest = yOffest;
+			SimpleRNG simpleRNG = new SimpleRNG(Util.Hash<int>(this.Seed, CS$<>8__locals1.xOffest, CS$<>8__locals1.yOffest));
 			this._vertices.Clear();
 			this._uvs.Clear();
 			this._triangles.Clear();
@@ -180,27 +188,28 @@ namespace Light2D.Examples
 			gameObject.name = string.Concat(new object[]
 			{
 				"Block Mesh { X = ",
-				xOffest / 32,
+				CS$<>8__locals1.xOffest / 32,
 				"; Y = ",
-				yOffest / 32,
+				CS$<>8__locals1.yOffest / 32,
 				" }"
 			});
 			Transform transform = gameObject.transform;
-			transform.position = transform.position.WithXY((float)xOffest, (float)yOffest);
+			transform.position = transform.position.WithXY((float)CS$<>8__locals1.xOffest, (float)CS$<>8__locals1.yOffest);
 			transform.parent = this.Container;
 			MapGenerator.CollMapPoint[,] array = new MapGenerator.CollMapPoint[32, 32];
 			for (int i = 0; i < 32; i++)
 			{
 				for (int j = 0; j < 32; j++)
 				{
-					array[i, j] = this.GetCollMapPoint(i + xOffest, j + yOffest, null);
+					array[i, j] = this.GetCollMapPoint(i + CS$<>8__locals1.xOffest, j + CS$<>8__locals1.yOffest, null);
 				}
 			}
 			int x;
-			for (x = 0; x < 32; x++)
+			int num2;
+			for (x = 0; x < 32; x = num2 + 1)
 			{
 				int y;
-				for (y = 0; y < 32; y++)
+				for (y = 0; y < 32; y = num2 + 1)
 				{
 					BlockSetProfile.BlockInfo blockInfo = array[x, y].BlockInfo;
 					if (blockInfo.AditionalObjectPrefab != null && blockInfo.AditionalObjectProbability >= simpleRNG.value)
@@ -215,31 +224,32 @@ namespace Light2D.Examples
 					}
 					else
 					{
-						int num = ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y + 1, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType != BlockSetProfile.BlockType.CollidingWall) ? 0 : 1) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x + 1, y, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType != BlockSetProfile.BlockType.CollidingWall) ? 0 : 2) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y - 1, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType != BlockSetProfile.BlockType.CollidingWall) ? 0 : 4) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x - 1, y, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType != BlockSetProfile.BlockType.CollidingWall) ? 0 : 8);
+						int num = ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y + 1, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 1 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x + 1, y, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 2 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y - 1, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 4 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x - 1, y, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 8 : 0);
 						this.CreatePoint(x, y, blockInfo, num, false, simpleRNG, null);
 					}
+					num2 = y;
 				}
+				num2 = x;
 			}
 			Mesh mesh = new Mesh();
 			mesh.vertices = this._vertices.ToArray();
 			mesh.uv = this._uvs.ToArray();
 			mesh.triangles = this._triangles.ToArray();
 			mesh.RecalculateBounds();
-			MeshFilter component = gameObject.GetComponent<MeshFilter>();
-			component.mesh = mesh;
-			MeshRenderer component2 = gameObject.GetComponent<MeshRenderer>();
+			gameObject.GetComponent<MeshFilter>().mesh = mesh;
+			Renderer component = gameObject.GetComponent<MeshRenderer>();
 			Texture2D texture = this.BlockSet.BlockInfos.First<BlockSetProfile.BlockInfo>((BlockSetProfile.BlockInfo bi) => bi.SpriteInfo.Any<Sprite>((Sprite si) => si != null)).SpriteInfo.First<Sprite>((Sprite ti) => ti != null).texture;
 			MaterialPropertyBlock materialPropertyBlock = new MaterialPropertyBlock();
 			materialPropertyBlock.SetTexture("_MainTex", texture);
-			component2.SetPropertyBlock(materialPropertyBlock);
+			component.SetPropertyBlock(materialPropertyBlock);
 			for (int k = 0; k < 32; k++)
 			{
-				int num2 = 0;
+				int num3 = 0;
 				for (int l = 0; l < 32; l++)
 				{
 					if (array[k, l].BlockInfo.BlockType != BlockSetProfile.BlockType.CollidingWall)
 					{
-						if (l - num2 > 0)
+						if (l - num3 > 0)
 						{
 							BoxCollider2D boxCollider2D = new GameObject
 							{
@@ -251,13 +261,13 @@ namespace Light2D.Examples
 								},
 								name = "Collider x = " + k
 							}.AddComponent<BoxCollider2D>();
-							boxCollider2D.size = new Vector2(1f, (float)(l - num2));
-							boxCollider2D.offset = new Vector2(0.5f, (float)num2 + boxCollider2D.size.y / 2f);
+							boxCollider2D.size = new Vector2(1f, (float)(l - num3));
+							boxCollider2D.offset = new Vector2(0.5f, (float)num3 + boxCollider2D.size.y / 2f);
 						}
-						num2 = l + 1;
+						num3 = l + 1;
 					}
 				}
-				if (32 - num2 > 0)
+				if (32 - num3 > 0)
 				{
 					BoxCollider2D boxCollider2D2 = new GameObject
 					{
@@ -269,20 +279,18 @@ namespace Light2D.Examples
 						},
 						name = "Collider x = " + k
 					}.AddComponent<BoxCollider2D>();
-					boxCollider2D2.size = new Vector2(1f, (float)(32 - num2));
-					boxCollider2D2.offset = new Vector2(0.5f, (float)num2 + boxCollider2D2.size.y / 2f);
+					boxCollider2D2.size = new Vector2(1f, (float)(32 - num3));
+					boxCollider2D2.offset = new Vector2(0.5f, (float)num3 + boxCollider2D2.size.y / 2f);
 				}
 			}
 			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.LightObstaclesPrefab);
 			gameObject3.transform.parent = transform;
 			gameObject3.transform.localPosition = Vector3.zero;
-			MeshFilter component3 = gameObject3.GetComponent<MeshFilter>();
-			component3.mesh = this.ChunkMeshFromColors(this._lightAbsorptionColors);
+			gameObject3.GetComponent<MeshFilter>().mesh = this.ChunkMeshFromColors(this._lightAbsorptionColors);
 			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.AmbientLightPrefab);
 			gameObject4.transform.parent = transform;
 			gameObject4.transform.localPosition = Vector3.zero;
-			MeshFilter component4 = gameObject4.GetComponent<MeshFilter>();
-			component4.mesh = this.ChunkMeshFromColors(this._lightEmissionColors);
+			gameObject4.GetComponent<MeshFilter>().mesh = this.ChunkMeshFromColors(this._lightEmissionColors);
 			return gameObject;
 		}
 
@@ -301,10 +309,10 @@ namespace Light2D.Examples
 					if (color2.r != color.r || color2.g != color.g || color2.b != color.b || color2.a != color.a)
 					{
 						int count = this._vertices.Count;
-						this._vertices.Add(new Vector3((float)i, (float)num, 0f));
-						this._vertices.Add(new Vector3((float)(i + 1), (float)num, 0f));
-						this._vertices.Add(new Vector3((float)i, (float)j, 0f));
-						this._vertices.Add(new Vector3((float)(i + 1), (float)j, 0f));
+						this._vertices.Add(new Vector3((float)i - 0f, (float)num - 0f, 0f));
+						this._vertices.Add(new Vector3((float)(i + 1) + 0f, (float)num - 0f, 0f));
+						this._vertices.Add(new Vector3((float)i - 0f, (float)j + 0f, 0f));
+						this._vertices.Add(new Vector3((float)(i + 1) + 0f, (float)j + 0f, 0f));
 						this._triangles.Add(count + 2);
 						this._triangles.Add(count + 1);
 						this._triangles.Add(count);
@@ -322,10 +330,10 @@ namespace Light2D.Examples
 				if (32 - num > 0)
 				{
 					int count2 = this._vertices.Count;
-					this._vertices.Add(new Vector3((float)i, (float)num, 0f));
-					this._vertices.Add(new Vector3((float)(i + 1), (float)num, 0f));
-					this._vertices.Add(new Vector3((float)i, 32f, 0f));
-					this._vertices.Add(new Vector3((float)(i + 1), 32f, 0f));
+					this._vertices.Add(new Vector3((float)i - 0f, (float)num - 0f, 0f));
+					this._vertices.Add(new Vector3((float)(i + 1) + 0f, (float)num - 0f, 0f));
+					this._vertices.Add(new Vector3((float)i - 0f, 32f, 0f));
+					this._vertices.Add(new Vector3((float)(i + 1) + 0f, 32f, 0f));
 					this._triangles.Add(count2 + 2);
 					this._triangles.Add(count2 + 1);
 					this._triangles.Add(count2);
@@ -354,7 +362,7 @@ namespace Light2D.Examples
 				Debug.LogError("Tiling info is broken");
 				return;
 			}
-			this.CreatePoint(x, y, sprite, blockInfo, (isColliding != null) ? isColliding.Value : blockInfo.BlockType, noLightEffects);
+			this.CreatePoint(x, y, sprite, blockInfo, (isColliding == null) ? blockInfo.BlockType : isColliding.Value, noLightEffects);
 		}
 
 		private void CreatePoint(int x, int y, Sprite sprite, BlockSetProfile.BlockInfo blockInfo, BlockSetProfile.BlockType isColliding, bool noLightEffect)
@@ -362,7 +370,7 @@ namespace Light2D.Examples
 			Vector2 vector = new Vector2((float)sprite.texture.width, (float)sprite.texture.height);
 			Rect textureRect = sprite.textureRect;
 			int count = this._vertices.Count;
-			float num = (float)((isColliding != BlockSetProfile.BlockType.CollidingWall) ? 5 : 0);
+			float num = (float)((isColliding == BlockSetProfile.BlockType.CollidingWall) ? 0 : 5);
 			this._vertices.Add(new Vector3((float)x - 0.01f, (float)y - 0.01f, num));
 			this._vertices.Add(new Vector3((float)(x + 1) + 0.01f, (float)y - 0.01f, num));
 			this._vertices.Add(new Vector3((float)x - 0.01f, (float)(y + 1) + 0.01f, num));
@@ -377,8 +385,8 @@ namespace Light2D.Examples
 			this._triangles.Add(count + 1);
 			this._triangles.Add(count + 2);
 			this._triangles.Add(count + 3);
-			this._lightAbsorptionColors.Add((!noLightEffect) ? blockInfo.LightAbsorption : default(Color));
-			this._lightEmissionColors.Add((!noLightEffect) ? blockInfo.LightEmission : default(Color));
+			this._lightAbsorptionColors.Add(noLightEffect ? default(Color) : blockInfo.LightAbsorption);
+			this._lightEmissionColors.Add(noLightEffect ? default(Color) : blockInfo.LightEmission);
 		}
 
 		private MapGenerator.CollMapPoint GetCollMapPoint(int x, int y, BlockSetProfile.BlockType? colliding = null)
@@ -394,20 +402,23 @@ namespace Light2D.Examples
 			{
 				list = this.BlockSet.BlockInfos.FindAll((BlockSetProfile.BlockInfo b) => colliding.Value == b.BlockType);
 			}
+			MapGenerator.CollMapPoint collMapPoint2;
 			if (list.Count == 0)
 			{
 				Debug.LogError("No matching blocks found");
-				return default(MapGenerator.CollMapPoint);
+				collMapPoint2 = default(MapGenerator.CollMapPoint);
+				return collMapPoint2;
 			}
 			SimpleRNG simpleRNG = new SimpleRNG(Util.Hash<int>(this.Seed, x, y));
 			BlockSetProfile.BlockInfo blockInfo = list.RandomElement<BlockSetProfile.BlockInfo>((BlockSetProfile.BlockInfo bi) => bi.Weight, simpleRNG);
-			MapGenerator.CollMapPoint collMapPoint2 = new MapGenerator.CollMapPoint(noise)
+			collMapPoint2 = new MapGenerator.CollMapPoint(noise)
 			{
 				BlockInfo = blockInfo,
 				BlockType = blockInfo.BlockType
 			};
-			this._collMapPoints[new Point2(x, y)] = collMapPoint2;
-			return collMapPoint2;
+			MapGenerator.CollMapPoint collMapPoint3 = collMapPoint2;
+			this._collMapPoints[new Point2(x, y)] = collMapPoint3;
+			return collMapPoint3;
 		}
 
 		private float GetNoise(int x, int y)

@@ -28,10 +28,9 @@ namespace Light2D.Examples
 
 		private void Update()
 		{
-			float num = ((!this.WorldAngle) ? (this._jointRigidbody.rotation - this.TargetAngle) : this.TargetAngle);
-			float num2 = Mathf.DeltaAngle(num, this.Joint.connectedBody.rotation);
+			float num = Mathf.DeltaAngle(this.WorldAngle ? this.TargetAngle : (this._jointRigidbody.rotation - this.TargetAngle), this.Joint.connectedBody.rotation);
 			JointMotor2D motor = this.Joint.motor;
-			motor.motorSpeed = Mathf.Clamp(-num2 * this.Speed, -this.MaxSpeed, this.MaxSpeed);
+			motor.motorSpeed = Mathf.Clamp(-num * this.Speed, -this.MaxSpeed, this.MaxSpeed);
 			this.Joint.motor = motor;
 		}
 	}

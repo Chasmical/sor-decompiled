@@ -173,20 +173,17 @@ public class FlameGrate : ObjectReal
 			if (this.extraVar == 0)
 			{
 				this.fireCycleCoroutine = base.StartCoroutine("FireCycle");
+				return;
 			}
-			else
+			this.Operate(null);
+			if (!this.startedFlamePitSound)
 			{
-				this.Operate(null);
-				if (!this.startedFlamePitSound)
+				base.StartCoroutine(base.WaitToStartAmbientAudio());
+				for (int i = 0; i < this.gc.objectRealList.Count; i++)
 				{
-					base.StartCoroutine(base.WaitToStartAmbientAudio());
-					for (int i = 0; i < this.gc.objectRealList.Count; i++)
+					if (this.gc.objectRealList[i].objectName == "FlameGrate" && this.gc.objectRealList[i].startingChunk == base.startingChunk)
 					{
-						if (this.gc.objectRealList[i].objectName == "FlameGrate" && this.gc.objectRealList[i].startingChunk == base.startingChunk)
-						{
-							FlameGrate flameGrate = (FlameGrate)this.gc.objectRealList[i];
-							flameGrate.startedFlamePitSound = true;
-						}
+						((FlameGrate)this.gc.objectRealList[i]).startedFlamePitSound = true;
 					}
 				}
 			}
@@ -225,11 +222,9 @@ public class FlameGrate : ObjectReal
 		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
+			return;
 		}
-		else
-		{
-			this.MakeFunctional();
-		}
+		this.MakeFunctional();
 	}
 
 	public override void MakeFunctional()

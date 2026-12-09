@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIProgressBar")]
@@ -26,9 +25,8 @@ public class tk2dUIProgressBar : MonoBehaviour
 
 	public GameObject sendMessageTarget;
 
-	public string SendMessageOnProgressCompleteMethodName = string.Empty;
+	public string SendMessageOnProgressCompleteMethodName = "";
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnProgressComplete;
 
 	private void Start()
@@ -73,6 +71,7 @@ public class tk2dUIProgressBar : MonoBehaviour
 					if (this.sendMessageTarget != null && this.SendMessageOnProgressCompleteMethodName.Length > 0)
 					{
 						this.sendMessageTarget.SendMessage(this.SendMessageOnProgressCompleteMethodName, this, SendMessageOptions.RequireReceiver);
+						return;
 					}
 				}
 				else if (this.isProgressComplete && this.Value < 1f)

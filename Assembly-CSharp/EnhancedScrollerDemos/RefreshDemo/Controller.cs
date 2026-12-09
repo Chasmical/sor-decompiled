@@ -81,7 +81,11 @@ namespace EnhancedScrollerDemos.RefreshDemo
 
 		public float GetCellViewSize(EnhancedScroller scroller, int dataIndex)
 		{
-			return (dataIndex % 2 != 0) ? 100f : 30f;
+			if (dataIndex % 2 != 0)
+			{
+				return 100f;
+			}
+			return 30f;
 		}
 
 		public EnhancedScrollerCellView GetCellView(EnhancedScroller scroller, int dataIndex, int cellIndex)

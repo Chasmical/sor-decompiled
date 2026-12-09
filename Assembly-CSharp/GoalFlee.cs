@@ -18,7 +18,6 @@ public class GoalFlee : Goal
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
-		string empty = string.Empty;
 		this.agent.inFleeCombat = true;
 		this.agent.SetOpponent(this.fleeingAgent);
 		if (this.agent.agentName == "UpperCruster" && !this.fleeingAgent.enforcer && this.agent.slaveOwners.Count == 0 && !this.agent.tattledOnAgents.Contains(this.fleeingAgent) && !this.agent.usedAlarmButton)
@@ -79,7 +78,6 @@ public class GoalFlee : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		string empty = string.Empty;
 		this.agent.inFleeCombat = true;
 		this.agent.SetOpponent(this.fleeingAgent);
 	}

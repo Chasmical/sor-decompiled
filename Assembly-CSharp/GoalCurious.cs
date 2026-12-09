@@ -30,14 +30,10 @@ public class GoalCurious : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.agent.pathing == 1)
+		if (this.agent.pathing == 1 && Vector2.Distance(this.agent.tr.position, this.curiousPosition) <= 1f && this.agent.movement.HasLOSPositionNormal(this.curiousPosition))
 		{
-			float num = Vector2.Distance(this.agent.tr.position, this.curiousPosition);
-			if (num <= 1f && this.agent.movement.HasLOSPositionNormal(this.curiousPosition))
-			{
-				this.brain.TerminateSubgoalType(this, "PathTo");
-				this.brain.RemoveSubgoalType(this, "PathTo");
-			}
+			this.brain.TerminateSubgoalType(this, "PathTo");
+			this.brain.RemoveSubgoalType(this, "PathTo");
 		}
 	}
 

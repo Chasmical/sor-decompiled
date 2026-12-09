@@ -23,21 +23,20 @@ public class LineOfSight : MonoBehaviour
 		if (other.CompareTag("Agent") && other.name != "Playerr" && !this.LOSList.Contains(other.gameObject))
 		{
 			Vector2 vector = other.transform.position - base.transform.position;
-			float num = Vector2.Angle(vector, base.transform.right);
-			if (num < this.agent.LOSCone * 0.5f)
+			if (Vector2.Angle(vector, base.transform.right) < this.agent.LOSCone * 0.5f)
 			{
 				RaycastHit2D[] array = Physics2D.RaycastAll(base.transform.position, vector.normalized, this.col.radius, this.myLayerMask);
-				float num2 = 1000000f;
+				float num = 1000000f;
 				foreach (RaycastHit2D raycastHit2D in array)
 				{
-					if (raycastHit2D.collider.CompareTag("Wall") && Vector2.Distance(base.transform.position, raycastHit2D.collider.transform.position) < num2)
+					if (raycastHit2D.collider.CompareTag("Wall") && Vector2.Distance(base.transform.position, raycastHit2D.collider.transform.position) < num)
 					{
-						num2 = Vector2.Distance(base.transform.position, raycastHit2D.collider.transform.position);
+						num = Vector2.Distance(base.transform.position, raycastHit2D.collider.transform.position);
 					}
 				}
 				foreach (RaycastHit2D raycastHit2D2 in array)
 				{
-					if (raycastHit2D2.collider.CompareTag("Agent") && Vector2.Distance(base.transform.position, raycastHit2D2.collider.transform.position) < num2)
+					if (raycastHit2D2.collider.CompareTag("Agent") && Vector2.Distance(base.transform.position, raycastHit2D2.collider.transform.position) < num)
 					{
 						Debug.Log(raycastHit2D2.collider.name);
 						if (!this.LOSList.Contains(raycastHit2D2.collider.gameObject))

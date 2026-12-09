@@ -534,6 +534,7 @@ namespace UnityEngine.Networking
 				if (this.syncRotationAxis != NetworkTransformMod.AxisSyncMode.None)
 				{
 					base.transform.rotation = quaternion;
+					return;
 				}
 			}
 			else
@@ -620,8 +621,7 @@ namespace UnityEngine.Networking
 				}
 				return;
 			}
-			float magnitude = (this.m_RigidBody3D.position - this.m_TargetSyncPosition).magnitude;
-			if (magnitude > this.snapThreshold)
+			if ((this.m_RigidBody3D.position - this.m_TargetSyncPosition).magnitude > this.snapThreshold)
 			{
 				this.m_RigidBody3D.position = this.m_TargetSyncPosition;
 				this.m_RigidBody3D.velocity = this.m_TargetSyncVelocity;
@@ -718,8 +718,7 @@ namespace UnityEngine.Networking
 				}
 				return;
 			}
-			float magnitude = (this.m_RigidBody2D.position - this.m_TargetSyncPosition).magnitude;
-			if (magnitude > this.snapThreshold)
+			if ((this.m_RigidBody2D.position - this.m_TargetSyncPosition).magnitude > this.snapThreshold)
 			{
 				this.m_RigidBody2D.position = this.m_TargetSyncPosition;
 				this.m_RigidBody2D.velocity = this.m_TargetSyncVelocity;
@@ -789,9 +788,8 @@ namespace UnityEngine.Networking
 			{
 				return;
 			}
-			Vector3 vector2 = this.m_TargetSyncPosition - base.transform.position;
-			Vector3 vector3 = vector2 / this.GetNetworkSendInterval();
-			this.m_FixedPosDiff = vector3 * Time.fixedDeltaTime;
+			Vector3 vector2 = (this.m_TargetSyncPosition - base.transform.position) / this.GetNetworkSendInterval();
+			this.m_FixedPosDiff = vector2 * Time.fixedDeltaTime;
 			if (base.isServer && !base.isClient)
 			{
 				base.transform.position = this.m_TargetSyncPosition;
@@ -807,8 +805,7 @@ namespace UnityEngine.Networking
 				}
 				return;
 			}
-			float magnitude = (base.transform.position - this.m_TargetSyncPosition).magnitude;
-			if (magnitude > this.snapThreshold)
+			if ((base.transform.position - this.m_TargetSyncPosition).magnitude > this.snapThreshold)
 			{
 				base.transform.position = this.m_TargetSyncPosition;
 			}
@@ -856,14 +853,9 @@ namespace UnityEngine.Networking
 			{
 				return;
 			}
-			float num = (base.transform.position - this.m_PrevPosition).magnitude;
-			if (num < this.movementTheshold)
+			if ((base.transform.position - this.m_PrevPosition).magnitude < this.movementTheshold && Quaternion.Angle(this.m_PrevRotation, base.transform.rotation) < this.movementTheshold)
 			{
-				num = Quaternion.Angle(this.m_PrevRotation, base.transform.rotation);
-				if (num < this.movementTheshold)
-				{
-					return;
-				}
+				return;
 			}
 			base.SetDirtyBit(1U);
 		}
@@ -898,13 +890,15 @@ namespace UnityEngine.Networking
 				return;
 			case NetworkTransformMod.TransformSyncMode.SyncRigidbody2D:
 				this.InterpolateTransformMode2D();
-				break;
+				return;
 			case NetworkTransformMod.TransformSyncMode.SyncRigidbody3D:
 				this.InterpolateTransformMode3D();
-				break;
+				return;
 			case NetworkTransformMod.TransformSyncMode.SyncCharacterController:
 				this.InterpolateTransformModeCharacterController();
-				break;
+				return;
+			default:
+				return;
 			}
 		}
 
@@ -1156,41 +1150,35 @@ namespace UnityEngine.Networking
 
 		private static void WriteAngle(NetworkWriter writer, float angle, NetworkTransformMod.CompressionSyncMode compression)
 		{
-			if (compression != NetworkTransformMod.CompressionSyncMode.None)
+			switch (compression)
 			{
-				if (compression != NetworkTransformMod.CompressionSyncMode.Low)
-				{
-					if (compression == NetworkTransformMod.CompressionSyncMode.High)
-					{
-						writer.Write((short)angle);
-					}
-				}
-				else
-				{
-					writer.Write((short)angle);
-				}
-			}
-			else
-			{
+			case NetworkTransformMod.CompressionSyncMode.None:
 				writer.Write(angle);
+				return;
+			case NetworkTransformMod.CompressionSyncMode.Low:
+				writer.Write((short)angle);
+				return;
+			case NetworkTransformMod.CompressionSyncMode.High:
+				writer.Write((short)angle);
+				return;
+			default:
+				return;
 			}
 		}
 
 		private static float ReadAngle(NetworkReader reader, NetworkTransformMod.CompressionSyncMode compression)
 		{
-			if (compression == NetworkTransformMod.CompressionSyncMode.None)
+			switch (compression)
 			{
+			case NetworkTransformMod.CompressionSyncMode.None:
 				return reader.ReadSingle();
-			}
-			if (compression == NetworkTransformMod.CompressionSyncMode.Low)
-			{
+			case NetworkTransformMod.CompressionSyncMode.Low:
 				return (float)reader.ReadInt16();
-			}
-			if (compression != NetworkTransformMod.CompressionSyncMode.High)
-			{
+			case NetworkTransformMod.CompressionSyncMode.High:
+				return (float)reader.ReadInt16();
+			default:
 				return 0f;
 			}
-			return (float)reader.ReadInt16();
 		}
 
 		public static void SerializeVelocity3D(NetworkWriter writer, Vector3 velocity, NetworkTransformMod.CompressionSyncMode compression)
@@ -1207,32 +1195,36 @@ namespace UnityEngine.Networking
 		{
 			switch (mode)
 			{
+			case NetworkTransformMod.AxisSyncMode.None:
+				break;
 			case NetworkTransformMod.AxisSyncMode.AxisX:
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.x, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisY:
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.y, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisZ:
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.z, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisXY:
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.x, compression);
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.y, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisXZ:
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.x, compression);
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.z, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisYZ:
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.y, compression);
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.z, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisXYZ:
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.x, compression);
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.y, compression);
 				NetworkTransformMod.WriteAngle(writer, rot.eulerAngles.z, compression);
 				break;
+			default:
+				return;
 			}
 		}
 
@@ -1245,32 +1237,36 @@ namespace UnityEngine.Networking
 		{
 			switch (mode)
 			{
+			case NetworkTransformMod.AxisSyncMode.None:
+				break;
 			case NetworkTransformMod.AxisSyncMode.AxisX:
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.x, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisY:
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.y, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisZ:
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.z, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisXY:
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.x, compression);
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.y, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisXZ:
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.x, compression);
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.z, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisYZ:
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.y, compression);
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.z, compression);
-				break;
+				return;
 			case NetworkTransformMod.AxisSyncMode.AxisXYZ:
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.x, compression);
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.y, compression);
 				NetworkTransformMod.WriteAngle(writer, angularVelocity.z, compression);
 				break;
+			default:
+				return;
 			}
 		}
 
@@ -1378,6 +1374,10 @@ namespace UnityEngine.Networking
 		}
 
 		private void UNetVersion()
+		{
+		}
+
+		public override void PreStartClient()
 		{
 		}
 

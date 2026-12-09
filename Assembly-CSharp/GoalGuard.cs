@@ -37,8 +37,9 @@ public class GoalGuard : Goal
 			if (this.agent.stateIndicator.curAnim == "SearchStatic")
 			{
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+				return;
 			}
-			else if (this.agent.stateIndicator.curAnim == "Search")
+			if (this.agent.stateIndicator.curAnim == "Search")
 			{
 				this.agent.stateIndicator.setSearchToNoAnim = true;
 			}

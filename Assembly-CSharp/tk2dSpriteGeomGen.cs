@@ -126,12 +126,10 @@ public static class tk2dSpriteGeomGen
 		{
 			numVertices = 4;
 			numIndices = 6;
+			return;
 		}
-		else
-		{
-			numVertices = 0;
-			numIndices = 0;
-		}
+		numVertices = 0;
+		numIndices = 0;
 	}
 
 	public static void SetClippedSpriteGeom(Vector3[] pos, Vector2[] uv, int offset, out Vector3 boundsCenter, out Vector3 boundsExtents, tk2dSpriteDefinition spriteDef, Vector3 scale, Vector2 clipBottomLeft, Vector2 clipTopRight, float colliderOffsetZ, float colliderExtentZ)
@@ -172,8 +170,9 @@ public static class tk2dSpriteGeomGen
 				uv[offset + 1] = new Vector2(vector11.x, vector12.y);
 				uv[offset + 2] = new Vector2(vector12.x, vector11.y);
 				uv[offset + 3] = new Vector2(vector12.x, vector12.y);
+				return;
 			}
-			else if (spriteDef.flipped == tk2dSpriteDefinition.FlipMode.TPackerCW)
+			if (spriteDef.flipped == tk2dSpriteDefinition.FlipMode.TPackerCW)
 			{
 				Vector2 vector13 = new Vector2(Mathf.Lerp(spriteDef.uvs[0].x, spriteDef.uvs[3].x, vector5.y), Mathf.Lerp(spriteDef.uvs[0].y, spriteDef.uvs[3].y, vector5.x));
 				Vector2 vector14 = new Vector2(Mathf.Lerp(spriteDef.uvs[0].x, spriteDef.uvs[3].x, vector6.y), Mathf.Lerp(spriteDef.uvs[0].y, spriteDef.uvs[3].y, vector6.x));
@@ -181,16 +180,14 @@ public static class tk2dSpriteGeomGen
 				uv[offset + 2] = new Vector2(vector14.x, vector13.y);
 				uv[offset + 1] = new Vector2(vector13.x, vector14.y);
 				uv[offset + 3] = new Vector2(vector14.x, vector14.y);
+				return;
 			}
-			else
-			{
-				Vector2 vector15 = new Vector2(Mathf.Lerp(spriteDef.uvs[0].x, spriteDef.uvs[3].x, vector5.x), Mathf.Lerp(spriteDef.uvs[0].y, spriteDef.uvs[3].y, vector5.y));
-				Vector2 vector16 = new Vector2(Mathf.Lerp(spriteDef.uvs[0].x, spriteDef.uvs[3].x, vector6.x), Mathf.Lerp(spriteDef.uvs[0].y, spriteDef.uvs[3].y, vector6.y));
-				uv[offset] = new Vector2(vector15.x, vector15.y);
-				uv[offset + 1] = new Vector2(vector16.x, vector15.y);
-				uv[offset + 2] = new Vector2(vector15.x, vector16.y);
-				uv[offset + 3] = new Vector2(vector16.x, vector16.y);
-			}
+			Vector2 vector15 = new Vector2(Mathf.Lerp(spriteDef.uvs[0].x, spriteDef.uvs[3].x, vector5.x), Mathf.Lerp(spriteDef.uvs[0].y, spriteDef.uvs[3].y, vector5.y));
+			Vector2 vector16 = new Vector2(Mathf.Lerp(spriteDef.uvs[0].x, spriteDef.uvs[3].x, vector6.x), Mathf.Lerp(spriteDef.uvs[0].y, spriteDef.uvs[3].y, vector6.y));
+			uv[offset] = new Vector2(vector15.x, vector15.y);
+			uv[offset + 1] = new Vector2(vector16.x, vector15.y);
+			uv[offset + 2] = new Vector2(vector15.x, vector16.y);
+			uv[offset + 3] = new Vector2(vector16.x, vector16.y);
 		}
 	}
 
@@ -212,13 +209,11 @@ public static class tk2dSpriteGeomGen
 		if (spriteDef.positions.Length == 4)
 		{
 			numVertices = 16;
-			numIndices = ((!borderOnly) ? 54 : 48);
+			numIndices = (borderOnly ? 48 : 54);
+			return;
 		}
-		else
-		{
-			numVertices = 0;
-			numIndices = 0;
-		}
+		numVertices = 0;
+		numIndices = 0;
 	}
 
 	public static void SetSlicedSpriteGeom(Vector3[] pos, Vector2[] uv, int offset, out Vector3 boundsCenter, out Vector3 boundsExtents, tk2dSpriteDefinition spriteDef, Vector3 scale, Vector2 dimensions, Vector2 borderBottomLeft, Vector2 borderTopRight, tk2dBaseSprite.Anchor anchor, float colliderOffsetZ, float colliderExtentZ)
@@ -485,8 +480,7 @@ public static class tk2dSpriteGeomGen
 		{
 			pos[posOffset + i] = matrix4x.MultiplyPoint(tk2dSpriteGeomGen.boxUnitVertices[i]);
 		}
-		float num = mat.m00 * mat.m11 * mat.m22 * baseScale.x * baseScale.y * baseScale.z;
-		int[] array = ((num < 0f) ? tk2dSpriteGeomGen.boxIndicesBack : tk2dSpriteGeomGen.boxIndicesFwd);
+		int[] array = ((mat.m00 * mat.m11 * mat.m22 * baseScale.x * baseScale.y * baseScale.z >= 0f) ? tk2dSpriteGeomGen.boxIndicesFwd : tk2dSpriteGeomGen.boxIndicesBack);
 		for (int j = 0; j < array.Length; j++)
 		{
 			indices[indicesOffset + j] = vStart + array[j];
@@ -501,8 +495,7 @@ public static class tk2dSpriteGeomGen
 			vector = mat.MultiplyPoint(vector);
 			pos[posOffset + i] = vector;
 		}
-		float num = mat.m00 * mat.m11 * mat.m22;
-		int[] array = ((num < 0f) ? spriteDef.colliderIndicesBack : spriteDef.colliderIndicesFwd);
+		int[] array = ((mat.m00 * mat.m11 * mat.m22 >= 0f) ? spriteDef.colliderIndicesFwd : spriteDef.colliderIndicesBack);
 		for (int j = 0; j < array.Length; j++)
 		{
 			indices[indicesOffset + j] = vStart + array[j];

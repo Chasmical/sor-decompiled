@@ -31,9 +31,7 @@ public class Multiplayer : NetworkBehaviour
 	[Command]
 	public void CmdSendChatMessage(string myMessage)
 	{
-		if (this.gc.chatLog.scrollBar.value != 0f)
-		{
-		}
+		float value = this.gc.chatLog.scrollBar.value;
 		this.gc.chatLog.AddChatlogText(myMessage, true);
 	}
 
@@ -195,6 +193,10 @@ public class Multiplayer : NetworkBehaviour
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+	}
+
+	public override void PreStartClient()
 	{
 	}
 }

@@ -96,32 +96,32 @@ namespace Rewired.Demos
 				return;
 			}
 			GUILayout.BeginArea(new Rect(200f, 100f, (float)Screen.width - 400f, (float)Screen.height - 200f));
-			GUILayout.Label("Rotate the Dual Shock 4 to see the model rotate in sync.", this.textStyle, new GUILayoutOption[0]);
-			GUILayout.Label("Touch the touchpad to see them appear on the model.", this.textStyle, new GUILayoutOption[0]);
+			GUILayout.Label("Rotate the Dual Shock 4 to see the model rotate in sync.", this.textStyle, Array.Empty<GUILayoutOption>());
+			GUILayout.Label("Touch the touchpad to see them appear on the model.", this.textStyle, Array.Empty<GUILayoutOption>());
 			ActionElementMap actionElementMap = this.player.controllers.maps.GetFirstElementMapWithAction(ControllerType.Joystick, "ResetOrientation", true);
 			if (actionElementMap != null)
 			{
-				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " to reset the orientation. Hold the gamepad facing the screen with sticks pointing up and press the button.", this.textStyle, new GUILayoutOption[0]);
+				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " to reset the orientation. Hold the gamepad facing the screen with sticks pointing up and press the button.", this.textStyle, Array.Empty<GUILayoutOption>());
 			}
 			actionElementMap = this.player.controllers.maps.GetFirstElementMapWithAction(ControllerType.Joystick, "CycleLight", true);
 			if (actionElementMap != null)
 			{
-				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " to change the light color.", this.textStyle, new GUILayoutOption[0]);
+				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " to change the light color.", this.textStyle, Array.Empty<GUILayoutOption>());
 			}
 			actionElementMap = this.player.controllers.maps.GetFirstElementMapWithAction(ControllerType.Joystick, "ToggleLightFlash", true);
 			if (actionElementMap != null)
 			{
-				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " to start or stop the light flashing.", this.textStyle, new GUILayoutOption[0]);
+				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " to start or stop the light flashing.", this.textStyle, Array.Empty<GUILayoutOption>());
 			}
 			actionElementMap = this.player.controllers.maps.GetFirstElementMapWithAction(ControllerType.Joystick, "VibrateLeft", true);
 			if (actionElementMap != null)
 			{
-				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " vibrate the left motor.", this.textStyle, new GUILayoutOption[0]);
+				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " vibrate the left motor.", this.textStyle, Array.Empty<GUILayoutOption>());
 			}
 			actionElementMap = this.player.controllers.maps.GetFirstElementMapWithAction(ControllerType.Joystick, "VibrateRight", true);
 			if (actionElementMap != null)
 			{
-				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " vibrate the right motor.", this.textStyle, new GUILayoutOption[0]);
+				GUILayout.Label("Press " + actionElementMap.elementIdentifierName + " vibrate the right motor.", this.textStyle, Array.Empty<GUILayoutOption>());
 			}
 			GUILayout.EndArea();
 		}
@@ -187,7 +187,7 @@ namespace Rewired.Demos
 				touch.go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
 				touch.go.transform.localScale = new Vector3(0.1f, 0.1f, 0.1f);
 				touch.go.transform.SetParent(this.touchpadTransform, true);
-				touch.go.GetComponent<MeshRenderer>().material.color = ((i != 0) ? Color.green : Color.red);
+				touch.go.GetComponent<MeshRenderer>().material.color = ((i == 0) ? Color.red : Color.green);
 				touch.go.SetActive(false);
 				this.unusedTouches.Enqueue(touch);
 			}

@@ -140,7 +140,7 @@ public class FireSpewer : ObjectReal
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastFlamethrowerFire = 0f;
 		this.timeSinceLastPathChange = 0f;
-		this.movementDirection = string.Empty;
+		this.movementDirection = "";
 		this.movingDanger = null;
 		if (this.particleStoppingPointFireSpewer != Vector3.zero)
 		{
@@ -228,43 +228,47 @@ public class FireSpewer : ObjectReal
 		}
 		this.originalPosition = this.tr.position;
 		this.clientCanStartMoving = true;
-		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+		if (this.gc.streamingWorld)
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+		}
+		else
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+		}
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
-		float myDir = 0f;
+		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							myDir = 90f;
-							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-						}
-					}
-					else
-					{
-						myDir = 270f;
+						num = 90f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					myDir = 180f;
+					num = 270f;
+					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 			}
 			else
 			{
-				myDir = 0f;
+				num = 180f;
 			}
 		}
-		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
+		else
+		{
+			num = 0f;
+		}
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 		this.StartSetupDanger();
 		yield break;
@@ -323,181 +327,187 @@ public class FireSpewer : ObjectReal
 		{
 			this.foundWall = false;
 			this.stepCount = 0;
-			if (base.direction == "N" || base.direction == "S")
+			if (!(base.direction == "N"))
 			{
-				while (!this.foundWall && this.stepCount < 100)
+				if (!(base.direction == "S"))
 				{
-					this.stepCount++;
-					Vector2 zero2 = Vector2.zero;
-					zero2 = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
-					this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
-					if (this.myBlockerMoving1 == null)
+					while (!this.foundWall && this.stepCount < 100)
 					{
-						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "ObjectRealSprite");
-					}
-					float num = -0.64f;
-					if (this.myBlockerMoving1 == null)
-					{
-						if (base.direction == "N")
+						this.stepCount++;
+						Vector2 zero2 = Vector2.zero;
+						zero2 = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f);
+						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
+						if (this.myBlockerMoving1 == null)
 						{
-							zero2 = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y - 0.64f);
+							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "ObjectRealSprite");
 						}
-						else if (base.direction == "S")
+						float num = -0.64f;
+						if (this.myBlockerMoving1 == null)
 						{
-							zero2 = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y + 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero2, "Wall"))
-						{
-							if (base.direction == "N")
+							if (base.direction == "E")
 							{
-								zero2 = new Vector2(this.originalPosition.x + (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y - 0.64f);
+								zero2 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)this.stepCount * 0.64f);
 							}
-							else if (base.direction == "S")
+							else if (base.direction == "W")
 							{
-								zero2 = new Vector2(this.originalPosition.x + (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y + 0.64f);
+								zero2 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)this.stepCount * 0.64f);
 							}
-							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
-							num = 0f;
-						}
-					}
-					if (this.myBlockerMoving1 != null)
-					{
-						this.foundWall = true;
-						this.limit1 = this.myBlockerMoving1.transform.position.x + num;
-					}
-				}
-				this.foundWall = false;
-				this.stepCount = 0;
-				while (!this.foundWall && this.stepCount < 100)
-				{
-					this.stepCount++;
-					Vector2 zero3 = Vector2.zero;
-					zero3 = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
-					this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
-					if (this.myBlockerMoving2 == null)
-					{
-						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "ObjectRealSprite");
-					}
-					float num2 = 0.64f;
-					if (this.myBlockerMoving2 == null)
-					{
-						if (base.direction == "N")
-						{
-							zero3 = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y - 0.64f);
-						}
-						else if (base.direction == "S")
-						{
-							zero3 = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y + 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero3, "Wall"))
-						{
-							if (base.direction == "N")
+							if (!this.gc.tileInfo.IsOverlapping(zero2, "Wall"))
 							{
-								zero3 = new Vector2(this.originalPosition.x - (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y - 0.64f);
+								if (base.direction == "E")
+								{
+									zero2 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)(this.stepCount - 1) * 0.64f);
+								}
+								else if (base.direction == "W")
+								{
+									zero2 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)(this.stepCount - 1) * 0.64f);
+								}
+								this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
+								num = 0f;
 							}
-							else if (base.direction == "S")
-							{
-								zero3 = new Vector2(this.originalPosition.x - (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y + 0.64f);
-							}
-							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
-							num2 = 0f;
+						}
+						if (this.myBlockerMoving1 != null)
+						{
+							this.foundWall = true;
+							this.limit1 = this.myBlockerMoving1.transform.position.y + num;
 						}
 					}
-					if (this.myBlockerMoving2 != null)
+					this.foundWall = false;
+					this.stepCount = 0;
+					while (!this.foundWall && this.stepCount < 100)
 					{
-						this.foundWall = true;
-						this.limit2 = this.myBlockerMoving2.transform.position.x + num2;
+						this.stepCount++;
+						Vector2 zero3 = Vector2.zero;
+						zero3 = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
+						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
+						if (this.myBlockerMoving2 == null)
+						{
+							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "ObjectRealSprite");
+						}
+						float num2 = 0.64f;
+						if (this.myBlockerMoving2 == null)
+						{
+							if (base.direction == "E")
+							{
+								zero3 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)this.stepCount * 0.64f);
+							}
+							else if (base.direction == "W")
+							{
+								zero3 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)this.stepCount * 0.64f);
+							}
+							if (!this.gc.tileInfo.IsOverlapping(zero3, "Wall"))
+							{
+								if (base.direction == "E")
+								{
+									zero3 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)(this.stepCount - 1) * 0.64f);
+								}
+								else if (base.direction == "W")
+								{
+									zero3 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)(this.stepCount - 1) * 0.64f);
+								}
+								this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
+								num2 = 0f;
+							}
+						}
+						if (this.myBlockerMoving2 != null)
+						{
+							this.foundWall = true;
+							this.limit2 = this.myBlockerMoving2.transform.position.y + num2;
+						}
 					}
+					goto IL_0C45;
 				}
 			}
-			else
+			while (!this.foundWall && this.stepCount < 100)
 			{
-				while (!this.foundWall && this.stepCount < 100)
+				this.stepCount++;
+				Vector2 zero4 = Vector2.zero;
+				zero4 = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
+				this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
+				if (this.myBlockerMoving1 == null)
 				{
-					this.stepCount++;
-					Vector2 zero4 = Vector2.zero;
-					zero4 = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f);
-					this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
-					if (this.myBlockerMoving1 == null)
+					this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "ObjectRealSprite");
+				}
+				float num3 = -0.64f;
+				if (this.myBlockerMoving1 == null)
+				{
+					if (base.direction == "N")
 					{
-						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "ObjectRealSprite");
+						zero4 = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y - 0.64f);
 					}
-					float num3 = -0.64f;
-					if (this.myBlockerMoving1 == null)
+					else if (base.direction == "S")
 					{
-						if (base.direction == "E")
-						{
-							zero4 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)this.stepCount * 0.64f);
-						}
-						else if (base.direction == "W")
-						{
-							zero4 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)this.stepCount * 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero4, "Wall"))
-						{
-							if (base.direction == "E")
-							{
-								zero4 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y + (float)(this.stepCount - 1) * 0.64f);
-							}
-							else if (base.direction == "W")
-							{
-								zero4 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)(this.stepCount - 1) * 0.64f);
-							}
-							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
-							num3 = 0f;
-						}
+						zero4 = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y + 0.64f);
 					}
-					if (this.myBlockerMoving1 != null)
+					if (!this.gc.tileInfo.IsOverlapping(zero4, "Wall"))
 					{
-						this.foundWall = true;
-						this.limit1 = this.myBlockerMoving1.transform.position.y + num3;
+						if (base.direction == "N")
+						{
+							zero4 = new Vector2(this.originalPosition.x + (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y - 0.64f);
+						}
+						else if (base.direction == "S")
+						{
+							zero4 = new Vector2(this.originalPosition.x + (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y + 0.64f);
+						}
+						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
+						num3 = 0f;
 					}
 				}
-				this.foundWall = false;
-				this.stepCount = 0;
-				while (!this.foundWall && this.stepCount < 100)
+				if (this.myBlockerMoving1 != null)
 				{
-					this.stepCount++;
-					Vector2 zero5 = Vector2.zero;
-					zero5 = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
-					this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
-					if (this.myBlockerMoving2 == null)
+					this.foundWall = true;
+					this.limit1 = this.myBlockerMoving1.transform.position.x + num3;
+				}
+			}
+			this.foundWall = false;
+			this.stepCount = 0;
+			while (!this.foundWall)
+			{
+				if (this.stepCount >= 100)
+				{
+					break;
+				}
+				this.stepCount++;
+				Vector2 zero5 = Vector2.zero;
+				zero5 = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
+				this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
+				if (this.myBlockerMoving2 == null)
+				{
+					this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "ObjectRealSprite");
+				}
+				float num4 = 0.64f;
+				if (this.myBlockerMoving2 == null)
+				{
+					if (base.direction == "N")
 					{
-						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "ObjectRealSprite");
+						zero5 = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y - 0.64f);
 					}
-					float num4 = 0.64f;
-					if (this.myBlockerMoving2 == null)
+					else if (base.direction == "S")
 					{
-						if (base.direction == "E")
-						{
-							zero5 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)this.stepCount * 0.64f);
-						}
-						else if (base.direction == "W")
-						{
-							zero5 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)this.stepCount * 0.64f);
-						}
-						if (!this.gc.tileInfo.IsOverlapping(zero5, "Wall"))
-						{
-							if (base.direction == "E")
-							{
-								zero5 = new Vector2(this.originalPosition.x - 0.64f, this.originalPosition.y - (float)(this.stepCount - 1) * 0.64f);
-							}
-							else if (base.direction == "W")
-							{
-								zero5 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)(this.stepCount - 1) * 0.64f);
-							}
-							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
-							num4 = 0f;
-						}
+						zero5 = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y + 0.64f);
 					}
-					if (this.myBlockerMoving2 != null)
+					if (!this.gc.tileInfo.IsOverlapping(zero5, "Wall"))
 					{
-						this.foundWall = true;
-						this.limit2 = this.myBlockerMoving2.transform.position.y + num4;
+						if (base.direction == "N")
+						{
+							zero5 = new Vector2(this.originalPosition.x - (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y - 0.64f);
+						}
+						else if (base.direction == "S")
+						{
+							zero5 = new Vector2(this.originalPosition.x - (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y + 0.64f);
+						}
+						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
+						num4 = 0f;
 					}
+				}
+				if (this.myBlockerMoving2 != null)
+				{
+					this.foundWall = true;
+					this.limit2 = this.myBlockerMoving2.transform.position.x + num4;
 				}
 			}
 		}
+		IL_0C45:
 		base.StartCoroutine(base.SpawnObjectAgentAtStart());
 		if (this.gc.serverPlayer)
 		{
@@ -523,18 +533,22 @@ public class FireSpewer : ObjectReal
 				if (base.direction == "S")
 				{
 					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num / 2f);
+					return;
 				}
-				else if (base.direction == "N")
+				if (base.direction == "N")
 				{
 					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num / 2f);
+					return;
 				}
-				else if (base.direction == "E")
+				if (base.direction == "E")
 				{
 					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f, this.tr.position.y);
+					return;
 				}
-				else if (base.direction == "W")
+				if (base.direction == "W")
 				{
 					this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num, this.tr.position.y);
+					return;
 				}
 			}
 		}
@@ -644,16 +658,10 @@ public class FireSpewer : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "StartMoving" && !this.clientCanStartMoving)
 		{
-			if (myAction == "StartMoving")
-			{
-				if (!this.clientCanStartMoving)
-				{
-					this.clientCanStartMoving = true;
-					this.tr.position = this.firstTrackPosition;
-				}
-			}
+			this.clientCanStartMoving = true;
+			this.tr.position = this.firstTrackPosition;
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -667,33 +675,30 @@ public class FireSpewer : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							this.movementDirection = "S";
-						}
-					}
-					else
-					{
-						this.movementDirection = "N";
+						this.movementDirection = "S";
 					}
 				}
 				else
 				{
-					this.movementDirection = "W";
+					this.movementDirection = "N";
 				}
 			}
 			else
 			{
-				this.movementDirection = "E";
+				this.movementDirection = "W";
 			}
+		}
+		else
+		{
+			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 		this.SimulateRb(true, true);
@@ -737,10 +742,7 @@ public class FireSpewer : ObjectReal
 		}
 		else if (collidingObject.CompareTag("Agent"))
 		{
-			Agent agent = (Agent)collidingObject;
-			if (!agent.objectAgent)
-			{
-			}
+			bool objectAgent = ((Agent)collidingObject).objectAgent;
 		}
 		if (flag)
 		{
@@ -775,17 +777,16 @@ public class FireSpewer : ObjectReal
 		{
 			this.objectCollider.size = new Vector2(0.32f, 0.28f);
 			this.objectCollider.offset = new Vector2(0f, 0f);
+			return;
 		}
-		else if (this.movementDirection == "S")
+		if (this.movementDirection == "S")
 		{
 			this.objectCollider.size = new Vector2(0.32f, 0.64f);
 			this.objectCollider.offset = new Vector2(0f, 0f);
+			return;
 		}
-		else
-		{
-			this.objectCollider.size = new Vector2(0.64f, 0.24f);
-			this.objectCollider.offset = new Vector2(0f, 0f);
-		}
+		this.objectCollider.size = new Vector2(0.64f, 0.24f);
+		this.objectCollider.offset = new Vector2(0f, 0f);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -888,11 +889,9 @@ public class FireSpewer : ObjectReal
 		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
+			return;
 		}
-		else
-		{
-			this.MakeFunctional();
-		}
+		this.MakeFunctional();
 	}
 
 	public override void MakeFunctional()
@@ -957,14 +956,12 @@ public class FireSpewer : ObjectReal
 		{
 			this.rb.simulated = true;
 			this.objectSprite.rb.simulated = true;
+			return;
 		}
-		else
-		{
-			this.rb.simulated = false;
-			this.objectSprite.rb.simulated = false;
-			this.rb.Sleep();
-			this.objectSprite.rb.Sleep();
-		}
+		this.rb.simulated = false;
+		this.objectSprite.rb.simulated = false;
+		this.rb.Sleep();
+		this.objectSprite.rb.Sleep();
 	}
 
 	public override void ObjectUpdate()
@@ -1029,33 +1026,30 @@ public class FireSpewer : ObjectReal
 					Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fire, this);
 					float num = 0f;
 					string direction = base.direction;
-					if (direction != null)
+					if (!(direction == "N"))
 					{
-						if (!(direction == "N"))
+						if (!(direction == "S"))
 						{
-							if (!(direction == "S"))
+							if (!(direction == "E"))
 							{
-								if (!(direction == "E"))
+								if (direction == "W")
 								{
-									if (direction == "W")
-									{
-										num = 90f;
-									}
-								}
-								else
-								{
-									num = 270f;
+									num = 90f;
 								}
 							}
 							else
 							{
-								num = 180f;
+								num = 270f;
 							}
 						}
 						else
 						{
-							num = 0f;
+							num = 180f;
 						}
+					}
+					else
+					{
+						num = 0f;
 					}
 					bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 					this.gc.audioHandler.Play(this, "FireSpewerFire");
@@ -1105,64 +1099,45 @@ public class FireSpewer : ObjectReal
 					this.SimulateRb(true, true);
 				}
 				Vector2 vector = new Vector2(0f, 0f);
-				string text = this.movementDirection;
-				if (text != null)
+				string direction = this.movementDirection;
+				if (!(direction == "N"))
 				{
-					if (!(text == "N"))
+					if (!(direction == "S"))
 					{
-						if (!(text == "S"))
+						if (!(direction == "E"))
 						{
-							if (!(text == "E"))
+							if (direction == "W")
 							{
-								if (text == "W")
+								if (base.direction == "N")
 								{
-									if (base.direction == "N")
+									vector -= Vector2.right;
+									if (this.tr.position.x < this.limit2)
 									{
-										vector -= Vector2.right;
-										if (this.tr.position.x < this.limit2)
-										{
-											this.MyCollision(null);
-										}
-									}
-									else
-									{
-										vector += Vector2.right;
-										if (this.tr.position.x < this.limit2)
-										{
-											this.MyCollision(null);
-										}
+										this.MyCollision(null);
 									}
 								}
-							}
-							else if (base.direction == "N")
-							{
-								vector += Vector2.right;
-								if (this.tr.position.x > this.limit1)
+								else
 								{
-									this.MyCollision(null);
-								}
-							}
-							else
-							{
-								vector -= Vector2.right;
-								if (this.tr.position.x > this.limit1)
-								{
-									this.MyCollision(null);
+									vector += Vector2.right;
+									if (this.tr.position.x < this.limit2)
+									{
+										this.MyCollision(null);
+									}
 								}
 							}
 						}
-						else if (base.direction == "W")
+						else if (base.direction == "N")
 						{
-							vector -= Vector2.right;
-							if (this.tr.position.y < this.limit2)
+							vector += Vector2.right;
+							if (this.tr.position.x > this.limit1)
 							{
 								this.MyCollision(null);
 							}
 						}
 						else
 						{
-							vector += Vector2.right;
-							if (this.tr.position.y < this.limit2)
+							vector -= Vector2.right;
+							if (this.tr.position.x > this.limit1)
 							{
 								this.MyCollision(null);
 							}
@@ -1170,19 +1145,35 @@ public class FireSpewer : ObjectReal
 					}
 					else if (base.direction == "W")
 					{
-						vector += Vector2.right;
-						if (this.tr.position.y > this.limit1)
+						vector -= Vector2.right;
+						if (this.tr.position.y < this.limit2)
 						{
 							this.MyCollision(null);
 						}
 					}
 					else
 					{
-						vector -= Vector2.right;
-						if (this.tr.position.y > this.limit1)
+						vector += Vector2.right;
+						if (this.tr.position.y < this.limit2)
 						{
 							this.MyCollision(null);
 						}
+					}
+				}
+				else if (base.direction == "W")
+				{
+					vector += Vector2.right;
+					if (this.tr.position.y > this.limit1)
+					{
+						this.MyCollision(null);
+					}
+				}
+				else
+				{
+					vector -= Vector2.right;
+					if (this.tr.position.y > this.limit1)
+					{
+						this.MyCollision(null);
 					}
 				}
 				this.tr.Translate(vector * Time.deltaTime * 3f, Space.World);

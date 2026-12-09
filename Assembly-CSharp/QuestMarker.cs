@@ -213,7 +213,7 @@ public class QuestMarker : NetworkBehaviour
 		this.Networktarget = false;
 		this.NetworknonQuestObject = false;
 		this.NetworknonQuestAgent = false;
-		this.NetworkhomeBaseMarkerType = string.Empty;
+		this.NetworkhomeBaseMarkerType = "";
 		this.questMarkerSmall = null;
 		this.questMarkerSmall2 = null;
 		this.questMarkerText = null;
@@ -263,45 +263,44 @@ public class QuestMarker : NetworkBehaviour
 		{
 			foundQuestMarkerText = true;
 		}
-		GameObject myGo = null;
 		do
 		{
 			if (!foundMyObject)
 			{
-				myGo = ClientScene.FindLocalObject(this.myObjectID);
-				if (myGo != null)
+				GameObject gameObject = ClientScene.FindLocalObject(this.myObjectID);
+				if (gameObject != null)
 				{
-					this.myObject = myGo.GetComponent<PlayfieldObject>();
+					this.myObject = gameObject.GetComponent<PlayfieldObject>();
 					foundMyObject = true;
 					this.tr.SetParent(this.myObject.transform);
 				}
 			}
 			if (!foundQuestMarkerSmall)
 			{
-				myGo = ClientScene.FindLocalObject(this.questMarkerSmallID);
-				if (myGo != null)
+				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerSmallID);
+				if (gameObject != null)
 				{
-					this.questMarkerSmall = myGo.GetComponent<QuestMarkerSmall>();
+					this.questMarkerSmall = gameObject.GetComponent<QuestMarkerSmall>();
 					foundQuestMarkerSmall = true;
 					this.smallImage = this.questMarkerSmall.GetComponent<Image>();
 				}
 			}
 			if (!foundQuestMarkerSmall2)
 			{
-				myGo = ClientScene.FindLocalObject(this.questMarkerSmall2ID);
-				if (myGo != null)
+				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerSmall2ID);
+				if (gameObject != null)
 				{
-					this.questMarkerSmall2 = myGo.GetComponent<QuestMarkerSmall>();
+					this.questMarkerSmall2 = gameObject.GetComponent<QuestMarkerSmall>();
 					foundQuestMarkerSmall2 = true;
 					this.smallImage2 = this.questMarkerSmall2.GetComponent<Image>();
 				}
 			}
 			if (!foundQuestMarkerText)
 			{
-				myGo = ClientScene.FindLocalObject(this.questMarkerTextID);
-				if (myGo != null)
+				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerTextID);
+				if (gameObject != null)
 				{
-					this.questMarkerText = myGo.GetComponent<QuestMarkerText>();
+					this.questMarkerText = gameObject.GetComponent<QuestMarkerText>();
 					foundQuestMarkerText = true;
 				}
 			}
@@ -439,7 +438,7 @@ public class QuestMarker : NetworkBehaviour
 				this.questMarkerText.canvasGroup.alpha = 0f;
 			}
 		}
-		if (this.homeBaseMarkerType != string.Empty && this.homeBaseMarkerType != null)
+		if (this.homeBaseMarkerType != "" && this.homeBaseMarkerType != null)
 		{
 			this.isHomeBaseMarker = true;
 			this.mySprite.SetSprite(this.targetSpriteYellow);
@@ -882,7 +881,7 @@ public class QuestMarker : NetworkBehaviour
 			}
 			else if (this.quest.questStatusCode == questStatusType.Accepted && this.target)
 			{
-				if (this.gc.quests.questSheet.questSlot.Length > 0)
+				if (this.gc.quests.questSheet.questSlot.Length != 0)
 				{
 					if (this.quest == this.gc.quests.questSheet.questSlot[0].myQuest)
 					{
@@ -952,37 +951,25 @@ public class QuestMarker : NetworkBehaviour
 			}
 			else if (this.quest.questStatusCode == questStatusType.Failed)
 			{
-				if (this.myObject.playfieldObjectType == "Agent")
+				if (this.myObject.playfieldObjectType == "Agent" && !((Agent)this.myObject).dead)
 				{
-					Agent agent = (Agent)this.myObject;
-					if (!agent.dead)
-					{
-						this.myObject.SpawnNewMapMarker();
-					}
+					this.myObject.SpawnNewMapMarker();
 				}
 				global::UnityEngine.Object.Destroy(base.gameObject);
 			}
 			else if (this.quest.questStatusCode == questStatusType.Completed && this.target)
 			{
-				if (this.myObject.playfieldObjectType == "Agent")
+				if (this.myObject.playfieldObjectType == "Agent" && !((Agent)this.myObject).dead)
 				{
-					Agent agent2 = (Agent)this.myObject;
-					if (!agent2.dead)
-					{
-						this.myObject.SpawnNewMapMarker();
-					}
+					this.myObject.SpawnNewMapMarker();
 				}
 				global::UnityEngine.Object.Destroy(base.gameObject);
 			}
 			else if (this.quest.questStatusCode == questStatusType.Done)
 			{
-				if (this.myObject.playfieldObjectType == "Agent")
+				if (this.myObject.playfieldObjectType == "Agent" && !((Agent)this.myObject).dead)
 				{
-					Agent agent3 = (Agent)this.myObject;
-					if (!agent3.dead)
-					{
-						this.myObject.SpawnNewMapMarker();
-					}
+					this.myObject.SpawnNewMapMarker();
 				}
 				global::UnityEngine.Object.Destroy(base.gameObject);
 			}
@@ -1002,26 +989,13 @@ public class QuestMarker : NetworkBehaviour
 				this.previousPlayerSeen = this.playerSeen;
 			}
 		}
-		if (this.gc.questNotification.gameIsOver && this.myObject.playfieldObjectType == "Agent")
+		if (this.gc.questNotification.gameIsOver && this.myObject.playfieldObjectType == "Agent" && ((Agent)this.myObject).dead)
 		{
-			Agent agent4 = (Agent)this.myObject;
-			if (agent4.dead)
-			{
-				global::UnityEngine.Object.Destroy(base.gameObject);
-			}
+			global::UnityEngine.Object.Destroy(base.gameObject);
 		}
-		if (this.quest.player != null && this.quest.player.interactionHelper.interactionObject == null)
+		if (this.quest.player != null && this.quest.player.interactionHelper.interactionObject == null && (this.quest.player.mainGUI.questSheetScript.myQuest != this.quest || !this.colorVis) && (this.quest.questStatusCode != questStatusType.NotAccepted || !this.colorVis) && this.colorVis && this.questMarkerText != null)
 		{
-			if (this.quest.player.mainGUI.questSheetScript.myQuest != this.quest || !this.colorVis)
-			{
-				if (this.quest.questStatusCode != questStatusType.NotAccepted || !this.colorVis)
-				{
-					if (this.colorVis && this.questMarkerText != null)
-					{
-						this.questMarkerText.canvasGroup.alpha = 1f;
-					}
-				}
-			}
+			this.questMarkerText.canvasGroup.alpha = 1f;
 		}
 	}
 
@@ -1156,23 +1130,21 @@ public class QuestMarker : NetworkBehaviour
 		if (this.gc.streamingWorld)
 		{
 			this.DestroyStreaming(false);
+			return;
 		}
-		else
+		if (this.questMarkerSmall != null)
 		{
-			if (this.questMarkerSmall != null)
-			{
-				global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
-			}
-			if (this.questMarkerSmall2 != null)
-			{
-				global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
-			}
-			if (this.questMarkerText != null)
-			{
-				global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
-			}
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
 		}
+		if (this.questMarkerSmall2 != null)
+		{
+			global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+		}
+		if (this.questMarkerText != null)
+		{
+			global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+		}
+		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
 	public void DestroyMe()
@@ -1180,11 +1152,9 @@ public class QuestMarker : NetworkBehaviour
 		if (this.gc.streamingWorld)
 		{
 			this.DestroyStreaming(false);
+			return;
 		}
-		else
-		{
-			global::UnityEngine.Object.Destroy(base.gameObject);
-		}
+		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
 	public void LateUpdate()
@@ -1351,13 +1321,9 @@ public class QuestMarker : NetworkBehaviour
 						global::UnityEngine.Object.Destroy(base.gameObject);
 					}
 				}
-				else if (this.myObject.playfieldObjectType == "Item")
+				else if (this.myObject.playfieldObjectType == "Item" && this.myObject.playfieldObjectItem == null)
 				{
-					Item playfieldObjectItem = this.myObject.playfieldObjectItem;
-					if (playfieldObjectItem == null)
-					{
-						global::UnityEngine.Object.Destroy(base.gameObject);
-					}
+					global::UnityEngine.Object.Destroy(base.gameObject);
 				}
 				if (this.quest != null && this.quest.questStatus == "Done")
 				{
@@ -1733,5 +1699,9 @@ public class QuestMarker : NetworkBehaviour
 		{
 			this.controlledByServer = reader.ReadBoolean();
 		}
+	}
+
+	public override void PreStartClient()
+	{
 	}
 }

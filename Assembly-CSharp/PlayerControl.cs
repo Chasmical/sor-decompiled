@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using Rewired;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -480,13 +481,18 @@ public class PlayerControl : MonoBehaviour
 		{
 			yield return null;
 		}
-		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		if (!this.gc.coopMode)
 		{
-			while (this.gc.playerAgent2 == null)
+			if (!this.gc.fourPlayerMode)
 			{
-				yield return null;
+				goto IL_00BF;
 			}
 		}
+		while (this.gc.playerAgent2 == null)
+		{
+			yield return null;
+		}
+		IL_00BF:
 		if (this.gc.fourPlayerMode)
 		{
 			while (this.gc.playerAgent3 == null)
@@ -628,14 +634,14 @@ public class PlayerControl : MonoBehaviour
 		this.keyboard.rightKey = "D";
 		this.keyboard.downKey = "S";
 		this.keyboard.upKey = "W";
-		this.keyboard.aimLeftKey = string.Empty;
-		this.keyboard.aimRightKey = string.Empty;
-		this.keyboard.aimDownKey = string.Empty;
-		this.keyboard.aimUpKey = string.Empty;
-		this.keyboard.selectLeftKey = string.Empty;
-		this.keyboard.selectRightKey = string.Empty;
-		this.keyboard.selectDownKey = string.Empty;
-		this.keyboard.selectUpKey = string.Empty;
+		this.keyboard.aimLeftKey = "";
+		this.keyboard.aimRightKey = "";
+		this.keyboard.aimDownKey = "";
+		this.keyboard.aimUpKey = "";
+		this.keyboard.selectLeftKey = "";
+		this.keyboard.selectRightKey = "";
+		this.keyboard.selectDownKey = "";
+		this.keyboard.selectUpKey = "";
 		this.keyboard.selectNext = "Mouse Wheel Down";
 		this.keyboard.selectPrev = "Mouse Wheel Up";
 		this.keyboard.attack = "Mouse0";
@@ -645,12 +651,12 @@ public class PlayerControl : MonoBehaviour
 		this.keyboard.inventory = "Q";
 		this.keyboard.quests = "Tab";
 		this.keyboard.stats = "R";
-		this.keyboard.useItem = string.Empty;
+		this.keyboard.useItem = "";
 		this.keyboard.useHealth = "F";
-		this.keyboard.itemA = string.Empty;
-		this.keyboard.itemB = string.Empty;
-		this.keyboard.itemX = string.Empty;
-		this.keyboard.itemY = string.Empty;
+		this.keyboard.itemA = "";
+		this.keyboard.itemB = "";
+		this.keyboard.itemX = "";
+		this.keyboard.itemY = "";
 		this.keyboard.item1 = "Alpha1";
 		this.keyboard.item2 = "Alpha2";
 		this.keyboard.item3 = "Alpha3";
@@ -674,18 +680,18 @@ public class PlayerControl : MonoBehaviour
 		this.xbox1.inventory = Keys.Xbox1X;
 		this.xbox1.quests = Keys.Xbox1Y;
 		this.xbox1.stats = Keys.Xbox1Back;
-		this.xbox1.useItem = string.Empty;
+		this.xbox1.useItem = "";
 		this.xbox1.specialAbility = Keys.Xbox1TriggerLeft;
 		this.xbox1.itemA = Keys.Xbox1A;
 		this.xbox1.itemB = Keys.Xbox1B;
 		this.xbox1.itemX = Keys.Xbox1X;
 		this.xbox1.itemY = Keys.Xbox1Y;
 		this.xbox1.menu = Keys.Xbox1Start;
-		this.xbox1.item1 = string.Empty;
-		this.xbox1.item2 = string.Empty;
-		this.xbox1.item3 = string.Empty;
-		this.xbox1.item4 = string.Empty;
-		this.xbox1.item5 = string.Empty;
+		this.xbox1.item1 = "";
+		this.xbox1.item2 = "";
+		this.xbox1.item3 = "";
+		this.xbox1.item4 = "";
+		this.xbox1.item5 = "";
 		this.xbox1.selectNext = Keys.Xbox1BumperRight;
 		this.xbox1.selectPrev = Keys.Xbox1BumperLeft;
 		this.xbox2.leftKey = Keys.Xbox2LStickLeft;
@@ -706,18 +712,18 @@ public class PlayerControl : MonoBehaviour
 		this.xbox2.inventory = Keys.Xbox2X;
 		this.xbox2.quests = Keys.Xbox2Y;
 		this.xbox2.stats = Keys.Xbox2Back;
-		this.xbox2.useItem = string.Empty;
+		this.xbox2.useItem = "";
 		this.xbox2.specialAbility = Keys.Xbox2TriggerLeft;
 		this.xbox2.itemA = Keys.Xbox2A;
 		this.xbox2.itemB = Keys.Xbox2B;
 		this.xbox2.itemX = Keys.Xbox2X;
 		this.xbox2.itemY = Keys.Xbox2Y;
 		this.xbox2.menu = Keys.Xbox2Start;
-		this.xbox2.item1 = string.Empty;
-		this.xbox2.item2 = string.Empty;
-		this.xbox2.item3 = string.Empty;
-		this.xbox2.item4 = string.Empty;
-		this.xbox2.item5 = string.Empty;
+		this.xbox2.item1 = "";
+		this.xbox2.item2 = "";
+		this.xbox2.item3 = "";
+		this.xbox2.item4 = "";
+		this.xbox2.item5 = "";
 		this.xbox2.selectNext = Keys.Xbox2BumperRight;
 		this.xbox2.selectPrev = Keys.Xbox2BumperLeft;
 		this.xbox3.leftKey = Keys.Xbox3LStickLeft;
@@ -738,18 +744,18 @@ public class PlayerControl : MonoBehaviour
 		this.xbox3.inventory = Keys.Xbox3X;
 		this.xbox3.quests = Keys.Xbox3Y;
 		this.xbox3.stats = Keys.Xbox3Back;
-		this.xbox3.useItem = string.Empty;
+		this.xbox3.useItem = "";
 		this.xbox3.specialAbility = Keys.Xbox3TriggerLeft;
 		this.xbox3.itemA = Keys.Xbox3A;
 		this.xbox3.itemB = Keys.Xbox3B;
 		this.xbox3.itemX = Keys.Xbox3X;
 		this.xbox3.itemY = Keys.Xbox3Y;
 		this.xbox3.menu = Keys.Xbox3Start;
-		this.xbox3.item1 = string.Empty;
-		this.xbox3.item2 = string.Empty;
-		this.xbox3.item3 = string.Empty;
-		this.xbox3.item4 = string.Empty;
-		this.xbox3.item5 = string.Empty;
+		this.xbox3.item1 = "";
+		this.xbox3.item2 = "";
+		this.xbox3.item3 = "";
+		this.xbox3.item4 = "";
+		this.xbox3.item5 = "";
 		this.xbox3.selectNext = Keys.Xbox3BumperRight;
 		this.xbox3.selectPrev = Keys.Xbox3BumperLeft;
 		this.xbox4.leftKey = Keys.Xbox4LStickLeft;
@@ -770,18 +776,18 @@ public class PlayerControl : MonoBehaviour
 		this.xbox4.inventory = Keys.Xbox4X;
 		this.xbox4.quests = Keys.Xbox4Y;
 		this.xbox4.stats = Keys.Xbox4Back;
-		this.xbox4.useItem = string.Empty;
+		this.xbox4.useItem = "";
 		this.xbox4.specialAbility = Keys.Xbox4TriggerLeft;
 		this.xbox4.itemA = Keys.Xbox4A;
 		this.xbox4.itemB = Keys.Xbox4B;
 		this.xbox4.itemX = Keys.Xbox4X;
 		this.xbox4.itemY = Keys.Xbox4Y;
 		this.xbox4.menu = Keys.Xbox4Start;
-		this.xbox4.item1 = string.Empty;
-		this.xbox4.item2 = string.Empty;
-		this.xbox4.item3 = string.Empty;
-		this.xbox4.item4 = string.Empty;
-		this.xbox4.item5 = string.Empty;
+		this.xbox4.item1 = "";
+		this.xbox4.item2 = "";
+		this.xbox4.item3 = "";
+		this.xbox4.item4 = "";
+		this.xbox4.item5 = "";
 		this.xbox4.selectNext = Keys.Xbox4BumperRight;
 		this.xbox4.selectPrev = Keys.Xbox4BumperLeft;
 		this.SetInGameControllers();
@@ -944,7 +950,7 @@ public class PlayerControl : MonoBehaviour
 		this.chatAStr = new string[this.players];
 		for (int i = 0; i < this.players; i++)
 		{
-			string text = string.Empty;
+			string text;
 			if (i == 0)
 			{
 				if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard")
@@ -1013,13 +1019,18 @@ public class PlayerControl : MonoBehaviour
 		{
 			yield return null;
 		}
-		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		if (!this.gc.coopMode)
 		{
-			while (this.gc.playerAgent2 == null)
+			if (!this.gc.fourPlayerMode)
 			{
-				yield return null;
+				goto IL_00A3;
 			}
 		}
+		while (this.gc.playerAgent2 == null)
+		{
+			yield return null;
+		}
+		IL_00A3:
 		if (this.gc.fourPlayerMode)
 		{
 			while (this.gc.playerAgent3 == null)
@@ -1059,25 +1070,12 @@ public class PlayerControl : MonoBehaviour
 		this.myCamera = this.gc.cameraScript;
 		if (this.keyboardPlayer != null)
 		{
-			IEnumerator enumerator = this.keyboardPlayer.mainGUI.transform.GetEnumerator();
-			try
+			foreach (object obj in this.keyboardPlayer.mainGUI.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.gameObject.name == "InvButton" || transform.gameObject.name == "QuestButton" || transform.gameObject.name == "CharacterButton")
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.gameObject.name == "InvButton" || transform.gameObject.name == "QuestButton" || transform.gameObject.name == "CharacterButton")
-					{
-						transform.GetComponent<Button>().interactable = true;
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.GetComponent<Button>().interactable = true;
 				}
 			}
 		}
@@ -1560,8 +1558,6 @@ public class PlayerControl : MonoBehaviour
 
 	public void ChangeKeys(int playerNum, string playerScheme, bool reset)
 	{
-		string text = string.Empty;
-		text = string.Empty;
 		ControllerScheme controllerScheme = this.TransferToMyScheme(this.keyboard);
 		if (this.gc.sessionDataBig.player1Keyboard != null && !this.gc.debugMode)
 		{
@@ -1575,11 +1571,10 @@ public class PlayerControl : MonoBehaviour
 					if (reset)
 					{
 						controllerScheme = this.TransferToMyScheme(this.keyboard);
+						return;
 					}
-					else
-					{
-						controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player1Keyboard);
-					}
+					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player1Keyboard);
+					return;
 				}
 				else if (this.gc.sessionDataBig.player1Controller == "Gamepad")
 				{
@@ -1589,11 +1584,10 @@ public class PlayerControl : MonoBehaviour
 					if (reset)
 					{
 						controllerScheme = this.TransferToMyScheme(this.xbox1);
+						return;
 					}
-					else
-					{
-						controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player1Gamepad);
-					}
+					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player1Gamepad);
+					return;
 				}
 			}
 			else if (playerNum == 2)
@@ -1608,19 +1602,20 @@ public class PlayerControl : MonoBehaviour
 					if (reset)
 					{
 						controllerScheme = this.TransferToMyScheme(this.xbox1);
+						return;
 					}
-					else
-					{
-						controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player1Gamepad);
-					}
-				}
-				else if (reset)
-				{
-					controllerScheme = this.TransferToMyScheme(this.xbox2);
+					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player1Gamepad);
+					return;
 				}
 				else
 				{
+					if (reset)
+					{
+						controllerScheme = this.TransferToMyScheme(this.xbox2);
+						return;
+					}
 					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player2Gamepad);
+					return;
 				}
 			}
 			else if (playerNum == 3)
@@ -1635,19 +1630,20 @@ public class PlayerControl : MonoBehaviour
 					if (reset)
 					{
 						controllerScheme = this.TransferToMyScheme(this.xbox2);
+						return;
 					}
-					else
-					{
-						controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player2Gamepad);
-					}
-				}
-				else if (reset)
-				{
-					controllerScheme = this.TransferToMyScheme(this.xbox3);
+					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player2Gamepad);
+					return;
 				}
 				else
 				{
+					if (reset)
+					{
+						controllerScheme = this.TransferToMyScheme(this.xbox3);
+						return;
+					}
 					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player3Gamepad);
+					return;
 				}
 			}
 			else if (playerNum == 4)
@@ -1662,19 +1658,20 @@ public class PlayerControl : MonoBehaviour
 					if (reset)
 					{
 						controllerScheme = this.TransferToMyScheme(this.xbox3);
+						return;
 					}
-					else
-					{
-						controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player3Gamepad);
-					}
-				}
-				else if (reset)
-				{
-					controllerScheme = this.TransferToMyScheme(this.xbox4);
+					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player3Gamepad);
+					return;
 				}
 				else
 				{
+					if (reset)
+					{
+						controllerScheme = this.TransferToMyScheme(this.xbox4);
+						return;
+					}
 					controllerScheme = this.TransferToMyScheme(this.gc.sessionDataBig.player4Gamepad);
+					return;
 				}
 			}
 		}
@@ -1731,12 +1728,14 @@ public class PlayerControl : MonoBehaviour
 					this.controller1 = "Keyboard";
 					this.player[0].controllerType = "Keyboard";
 					this.keyboardPlayer = this.player[0];
+					return;
 				}
-				else if (playerNum == 2)
+				if (playerNum == 2)
 				{
 					this.controller2 = "Keyboard";
 					this.player[1].controllerType = "Keyboard";
 					this.keyboardPlayer = this.player[1];
+					return;
 				}
 			}
 			else if (controllerScheme == this.xbox1 || controllerScheme == this.xbox2 || controllerScheme == this.xbox3 || controllerScheme == this.xbox4)
@@ -1745,18 +1744,21 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.controller1 = "Xbox";
 					this.player[0].controllerType = "Gamepad";
+					return;
 				}
-				else if (playerNum == 2)
+				if (playerNum == 2)
 				{
 					this.controller2 = "Xbox";
 					this.player[1].controllerType = "Gamepad";
+					return;
 				}
-				else if (playerNum == 3)
+				if (playerNum == 3)
 				{
 					this.controller3 = "Xbox";
 					this.player[2].controllerType = "Gamepad";
+					return;
 				}
-				else if (playerNum == 4)
+				if (playerNum == 4)
 				{
 					this.controller4 = "Xbox";
 					this.player[3].controllerType = "Gamepad";
@@ -1768,84 +1770,175 @@ public class PlayerControl : MonoBehaviour
 	public void SetCantPressGameplayButtons(string myType, int myStatus, int playerNum)
 	{
 		bool flag = false;
-		switch (myType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+		if (num <= 1697539806U)
 		{
-		case "Dead":
-			this.cantPressGameplayButtonsDead[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Frozen":
-			this.cantPressGameplayButtonsFrozen[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Enraged":
-			this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Dizzy":
+			if (num <= 482366791U)
+			{
+				if (num <= 236909357U)
+				{
+					if (num != 12978010U)
+					{
+						if (num == 236909357U)
+						{
+							if (myType == "Jump")
+							{
+								this.cantPressGameplayButtonsJump[playerNum] = myStatus;
+								flag = true;
+							}
+						}
+					}
+					else if (myType == "Menu")
+					{
+						this.cantPressGameplayButtonsPB[playerNum] = myStatus;
+					}
+				}
+				else if (num != 240024604U)
+				{
+					if (num == 482366791U)
+					{
+						if (myType == "Dead")
+						{
+							this.cantPressGameplayButtonsDead[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "Electrocuted")
+				{
+					this.cantPressGameplayButtonsElectrocuted[playerNum] = myStatus;
+					flag = true;
+				}
+			}
+			else if (num <= 512753349U)
+			{
+				if (num != 498879471U)
+				{
+					if (num == 512753349U)
+					{
+						if (myType == "FellInHole")
+						{
+							this.cantPressGameplayButtonsFellInHole[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "Bite")
+				{
+					this.cantPressGameplayButtonsBite[playerNum] = myStatus;
+					flag = true;
+				}
+			}
+			else if (num != 907767495U)
+			{
+				if (num != 1267838558U)
+				{
+					if (num == 1697539806U)
+					{
+						if (myType == "Teleport")
+						{
+							this.cantPressGameplayButtonsTeleport[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "Attract")
+				{
+					this.cantPressGameplayButtonsAttract[playerNum] = myStatus;
+					flag = true;
+				}
+			}
+			else if (myType == "Cinematics")
+			{
+				this.cantPressGameplayButtonsCinematics[playerNum] = myStatus;
+				flag = true;
+			}
+		}
+		else if (num <= 2806277909U)
+		{
+			if (num <= 2124726453U)
+			{
+				if (num != 1974461284U)
+				{
+					if (num == 2124726453U)
+					{
+						if (myType == "Enraged")
+						{
+							this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "All")
+				{
+					if (myStatus == 0)
+					{
+						this.cantPressButtons = false;
+					}
+					else
+					{
+						this.cantPressButtons = true;
+					}
+				}
+			}
+			else if (num != 2596344995U)
+			{
+				if (num == 2806277909U)
+				{
+					if (myType == "Gameplay")
+					{
+						this.cantPressGameplayButtonsP[playerNum] = myStatus;
+					}
+				}
+			}
+			else if (myType == "Frozen")
+			{
+				this.cantPressGameplayButtonsFrozen[playerNum] = myStatus;
+				flag = true;
+			}
+		}
+		else if (num <= 4039147530U)
+		{
+			if (num != 3985696913U)
+			{
+				if (num == 4039147530U)
+				{
+					if (myType == "Trip")
+					{
+						this.cantPressGameplayButtonsTrip[playerNum] = myStatus;
+						flag = true;
+					}
+				}
+			}
+			else if (myType == "Charge")
+			{
+				this.cantPressGameplayButtonsCharge[playerNum] = myStatus;
+				flag = true;
+			}
+		}
+		else if (num != 4111629937U)
+		{
+			if (num != 4233618715U)
+			{
+				if (num == 4280068681U)
+				{
+					if (myType == "DizzyB")
+					{
+						this.cantPressGameplayButtonsDizzyB[playerNum] = myStatus;
+						flag = true;
+					}
+				}
+			}
+			else if (myType == "Chatlog")
+			{
+				this.cantPressGameplayButtonsChatlog[playerNum] = myStatus;
+				flag = true;
+			}
+		}
+		else if (myType == "Dizzy")
+		{
 			this.cantPressGameplayButtonsDizzy[playerNum] = myStatus;
 			flag = true;
-			break;
-		case "DizzyB":
-			this.cantPressGameplayButtonsDizzyB[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Electrocuted":
-			this.cantPressGameplayButtonsElectrocuted[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Bite":
-			this.cantPressGameplayButtonsBite[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Teleport":
-			this.cantPressGameplayButtonsTeleport[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Trip":
-			this.cantPressGameplayButtonsTrip[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Jump":
-			this.cantPressGameplayButtonsJump[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "FellInHole":
-			this.cantPressGameplayButtonsFellInHole[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Charge":
-			this.cantPressGameplayButtonsCharge[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Cinematics":
-			this.cantPressGameplayButtonsCinematics[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Chatlog":
-			this.cantPressGameplayButtonsChatlog[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Attract":
-			this.cantPressGameplayButtonsAttract[playerNum] = myStatus;
-			flag = true;
-			break;
-		case "Gameplay":
-			this.cantPressGameplayButtonsP[playerNum] = myStatus;
-			break;
-		case "Menu":
-			this.cantPressGameplayButtonsPB[playerNum] = myStatus;
-			break;
-		case "All":
-			if (myStatus == 0)
-			{
-				this.cantPressButtons = false;
-			}
-			else
-			{
-				this.cantPressButtons = true;
-			}
-			break;
 		}
 		if (flag)
 		{
@@ -1943,7 +2036,7 @@ public class PlayerControl : MonoBehaviour
 		{
 			return;
 		}
-		if (this.player.Length > 0)
+		if (this.player.Length != 0)
 		{
 			if (this.player[0].controllerType == "Keyboard")
 			{
@@ -2116,7 +2209,7 @@ public class PlayerControl : MonoBehaviour
 			{
 				if (i == 0 || (this.gc.coopMode && i <= 1) || this.gc.fourPlayerMode)
 				{
-					string text = string.Empty;
+					string text = "";
 					if (i > 0)
 					{
 						text += i + 1;
@@ -2412,77 +2505,83 @@ public class PlayerControl : MonoBehaviour
 									}
 								}
 							}
-							if (Input.GetMouseButtonDown(1) && !this.cantRightClick && ((!this.mainGUI[i].overInterface && !this.worldSpaceGUI[i].overInterface && !this.rightClickSuccess) || this.mainGUI[i].openedQuestSheet))
+							if (!Input.GetMouseButtonDown(1) || this.cantRightClick || ((this.mainGUI[i].overInterface || this.worldSpaceGUI[i].overInterface || this.rightClickSuccess) && !this.mainGUI[i].openedQuestSheet))
 							{
-								if (this.gc.mainGUI.questSheetScript.openedByPlayer != null)
+								goto IL_1685;
+							}
+							if (this.gc.mainGUI.questSheetScript.openedByPlayer != null)
+							{
+								if (!(this.gc.mainGUI.questSheetScript.openedByPlayer == this.gc.playerAgent))
 								{
-									if (this.gc.mainGUI.questSheetScript.openedByPlayer == this.gc.playerAgent)
-									{
-										if (this.mainGUI[i].openedQuestSheet)
-										{
-											this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
-											this.mainGUI[i].HideQuestSheet();
-										}
-										if (this.player[i].interactionHelper.interactionObject != null)
-										{
-											try
-											{
-												this.player[i].interactionHelper.interactionObject.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
-											}
-											catch
-											{
-												this.player[i].interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
-											}
-										}
-									}
+									goto IL_1685;
 								}
-								else
+								if (this.mainGUI[i].openedQuestSheet)
 								{
-									if (this.mainGUI[i].openedInventory)
-									{
-										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
-										this.mainGUI[i].HideInventory();
-									}
-									if (this.mainGUI[i].openedCharacterSheet)
-									{
-										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
-										this.mainGUI[i].HideCharacterSheet();
-									}
-									if (this.mainGUI[i].openedBigImage)
-									{
-										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
-										this.mainGUI[i].HideBigImage();
-									}
-									if (this.mainGUI[i].openedSetSeed)
-									{
-										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
-										this.mainGUI[i].HideSetSeed();
-									}
-									if (this.player[i].interactionHelper.interactionObject != null)
-									{
-										try
-										{
-											this.player[i].interactionHelper.interactionObject.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
-										}
-										catch
-										{
-											try
-											{
-												this.player[i].interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
-											}
-											catch
-											{
-												this.player[i].interactionHelper.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
-											}
-										}
-									}
+									this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
+									this.mainGUI[i].HideQuestSheet();
+								}
+								if (!(this.player[i].interactionHelper.interactionObject != null))
+								{
+									goto IL_1685;
+								}
+								try
+								{
+									this.player[i].interactionHelper.interactionObject.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+									goto IL_1685;
+								}
+								catch
+								{
+									this.player[i].interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+									goto IL_1685;
 								}
 							}
-						}
-						else
-						{
-							foreach (InvSlot invSlot2 in this.invInterface[i].Slots)
+							if (this.mainGUI[i].openedInventory)
 							{
+								this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
+								this.mainGUI[i].HideInventory();
+							}
+							if (this.mainGUI[i].openedCharacterSheet)
+							{
+								this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
+								this.mainGUI[i].HideCharacterSheet();
+							}
+							if (this.mainGUI[i].openedBigImage)
+							{
+								this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
+								this.mainGUI[i].HideBigImage();
+							}
+							if (this.mainGUI[i].openedSetSeed)
+							{
+								this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
+								this.mainGUI[i].HideSetSeed();
+							}
+							if (!(this.player[i].interactionHelper.interactionObject != null))
+							{
+								goto IL_1685;
+							}
+							try
+							{
+								this.player[i].interactionHelper.interactionObject.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+								goto IL_1685;
+							}
+							catch
+							{
+								try
+								{
+									this.player[i].interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+								}
+								catch
+								{
+									this.player[i].interactionHelper.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
+								}
+								goto IL_1685;
+							}
+						}
+						using (List<InvSlot>.Enumerator enumerator = this.invInterface[i].Slots.GetEnumerator())
+						{
+							while (enumerator.MoveNext())
+							{
+								InvSlot invSlot2 = enumerator.Current;
 								if (invSlot2.isActiveAndEnabled)
 								{
 									int num2 = -1;
@@ -2515,45 +2614,52 @@ public class PlayerControl : MonoBehaviour
 									invSlot2.rightClickSlot();
 								}
 							}
+							goto IL_1685;
 						}
+						goto IL_1529;
 					}
-					else
-					{
-						if (this.pressedSpecialAbilityTime[i] > 0f)
-						{
-							this.pressedSpecialAbilityTime[i] = 0f;
-							this.player[i].statusEffects.ReleasedSpecialAbility();
-						}
-						if (!this.player[i].dead && !this.player[i].FellInHole() && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsPB[i] == 0 && !this.gc.cinematic && !this.gc.chatLog.chatting)
-						{
-							if (i == 0 && this.rewiredPlayer[0].GetButton("ExtraInfo"))
-							{
-								this.pressedExtraInfo = true;
-							}
-							if (this.rewiredPlayer[i].GetButtonDown(this.interactStr[i]))
-							{
-								this.pressedInteract[i] = true;
-							}
-							if (this.rewiredPlayer[i].GetButtonUp(this.interactStr[i]))
-							{
-								this.releasedInteract[i] = true;
-							}
-							if (this.rewiredPlayer[i].GetButton(this.interactStr[i]))
-							{
-								this.heldInteract[i] = true;
-							}
-							if (this.rewiredPlayer[i].GetButtonDown(this.statsStr[i]))
-							{
-								this.pressedStats[i] = true;
-							}
-							if (this.rewiredPlayer[i].GetButtonDown(this.questsStr[i]))
-							{
-								this.pressedQuests[i] = true;
-							}
-						}
-					}
+					goto IL_1529;
+					IL_1685:
 					this.invInterface[i].preventRightClicks = false;
+					goto IL_1693;
+					IL_1529:
+					if (this.pressedSpecialAbilityTime[i] > 0f)
+					{
+						this.pressedSpecialAbilityTime[i] = 0f;
+						this.player[i].statusEffects.ReleasedSpecialAbility();
+					}
+					if (this.player[i].dead || this.player[i].FellInHole() || this.gc.mainGUI.menuGUI.onMenu || this.cantPressGameplayButtonsPB[i] != 0 || this.gc.cinematic || this.gc.chatLog.chatting)
+					{
+						goto IL_1685;
+					}
+					if (i == 0 && this.rewiredPlayer[0].GetButton("ExtraInfo"))
+					{
+						this.pressedExtraInfo = true;
+					}
+					if (this.rewiredPlayer[i].GetButtonDown(this.interactStr[i]))
+					{
+						this.pressedInteract[i] = true;
+					}
+					if (this.rewiredPlayer[i].GetButtonUp(this.interactStr[i]))
+					{
+						this.releasedInteract[i] = true;
+					}
+					if (this.rewiredPlayer[i].GetButton(this.interactStr[i]))
+					{
+						this.heldInteract[i] = true;
+					}
+					if (this.rewiredPlayer[i].GetButtonDown(this.statsStr[i]))
+					{
+						this.pressedStats[i] = true;
+					}
+					if (this.rewiredPlayer[i].GetButtonDown(this.questsStr[i]))
+					{
+						this.pressedQuests[i] = true;
+						goto IL_1685;
+					}
+					goto IL_1685;
 				}
+				IL_1693:;
 			}
 			if (this.gc.demoMode)
 			{
@@ -2592,75 +2698,64 @@ public class PlayerControl : MonoBehaviour
 		{
 			if (k == 0 || (this.gc.coopMode && k <= 1) || this.gc.fourPlayerMode)
 			{
-				string text2 = string.Empty;
+				string text2 = "";
 				if (k > 0)
 				{
 					text2 += k + 1;
 				}
-				if ((this.rewiredPlayer[k].GetButtonDown("UISubmit") || this.rewiredPlayer[k].GetButtonDown("UISubmit2")) && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu)
+				if ((this.rewiredPlayer[k].GetButtonDown("UISubmit") || this.rewiredPlayer[k].GetButtonDown("UISubmit2")) && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.chatLog.chatting)
 				{
-					if (!this.gc.chatLog.chatting)
+					if (this.gc.mainGUI.questNotification.showingWinMessage)
 					{
-						if (this.gc.mainGUI.questNotification.showingWinMessage)
+						if (this.gc.mainGUI.openedBigMessage)
 						{
-							if (this.gc.mainGUI.openedBigMessage)
+							this.gc.mainGUI.questNotification.showingWinMessage = false;
+							this.gc.mainGUI.HideBigMessage();
+						}
+					}
+					else if (this.gc.finishedLevel)
+					{
+						this.player[k].mainGUI.statsScreenScript.Continue();
+					}
+					else if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
+					{
+						if (this.gc.demoMode)
+						{
+							this.gc.mainGUI.questNotification.GetComponent<CanvasGroup>().alpha = 0f;
+							this.gc.playerAgent.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+							if (this.gc.coopMode)
 							{
-								this.gc.mainGUI.questNotification.showingWinMessage = false;
-								this.gc.mainGUI.HideBigMessage();
+								this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+							}
+							if (this.gc.fourPlayerMode)
+							{
+								this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+								this.gc.playerAgent3.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+								this.gc.playerAgent4.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+							}
+							this.gc.worldSpaceGUI.HideEverything();
+							this.gc.mainGUI.ShowMainMenu();
+						}
+						else if (this.gc.sessionDataBig.dailyRun)
+						{
+							this.gc.loadLevel.RestartGame(1);
+						}
+						else if (this.gc.wasLevelEditing)
+						{
+							this.gc.loadLevel.RestartGame(1);
+						}
+						else if (this.gc.mainGUI.questNotification.continues > 0)
+						{
+							if (this.gc.serverPlayer)
+							{
+								this.gc.loadLevel.ContinueGame();
 							}
 						}
-						else if (this.gc.finishedLevel)
+						else if (this.gc.customCampaign)
 						{
-							this.player[k].mainGUI.statsScreenScript.Continue();
-						}
-						else if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
-						{
-							if (this.gc.demoMode)
-							{
-								this.gc.mainGUI.questNotification.GetComponent<CanvasGroup>().alpha = 0f;
-								this.gc.playerAgent.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
-								if (this.gc.coopMode)
-								{
-									this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
-								}
-								if (this.gc.fourPlayerMode)
-								{
-									this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
-									this.gc.playerAgent3.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
-									this.gc.playerAgent4.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
-								}
-								this.gc.worldSpaceGUI.HideEverything();
-								this.gc.mainGUI.ShowMainMenu();
-							}
-							else if (this.gc.sessionDataBig.dailyRun)
+							if (this.gc.usingCustomCampaignCharacters)
 							{
 								this.gc.loadLevel.RestartGame(1);
-							}
-							else if (this.gc.wasLevelEditing)
-							{
-								this.gc.loadLevel.RestartGame(1);
-							}
-							else if (this.gc.mainGUI.questNotification.continues > 0)
-							{
-								if (this.gc.serverPlayer)
-								{
-									this.gc.loadLevel.ContinueGame();
-								}
-							}
-							else if (this.gc.customCampaign)
-							{
-								if (this.gc.usingCustomCampaignCharacters)
-								{
-									this.gc.loadLevel.RestartGame(1);
-								}
-								else
-								{
-									if (this.mainGUI[k].openedCharacterSelect)
-									{
-										this.gc.mainGUI.HideCharacterSelect();
-									}
-									this.gc.mainGUI.ShowCharacterSelect();
-								}
 							}
 							else
 							{
@@ -2671,39 +2766,29 @@ public class PlayerControl : MonoBehaviour
 								this.gc.mainGUI.ShowCharacterSelect();
 							}
 						}
-						else if (this.gc.coopMode)
+						else
 						{
-							if (((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost))
+							if (this.mainGUI[k].openedCharacterSelect)
 							{
-								if (this.gc.demoMode)
-								{
-									this.gc.mainGUI.questNotification.GetComponent<CanvasGroup>().alpha = 0f;
-									this.gc.playerAgent.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
-									if (this.gc.coopMode)
-									{
-										this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
-									}
-									this.gc.worldSpaceGUI.HideEverything();
-									this.gc.mainGUI.ShowMainMenu();
-								}
-								else if (this.gc.mainGUI.questNotification.continues > 0)
-								{
-									if (this.gc.serverPlayer)
-									{
-										this.gc.loadLevel.ContinueGame();
-									}
-								}
-								else
-								{
-									this.gc.mainGUI.ShowCharacterSelect();
-								}
+								this.gc.mainGUI.HideCharacterSelect();
 							}
+							this.gc.mainGUI.ShowCharacterSelect();
 						}
-						else if (this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
+					}
+					else if (this.gc.coopMode)
+					{
+						if (((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost))
 						{
 							if (this.gc.demoMode)
 							{
-								this.gc.loadLevel.RestartGame(201);
+								this.gc.mainGUI.questNotification.GetComponent<CanvasGroup>().alpha = 0f;
+								this.gc.playerAgent.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+								if (this.gc.coopMode)
+								{
+									this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+								}
+								this.gc.worldSpaceGUI.HideEverything();
+								this.gc.mainGUI.ShowMainMenu();
 							}
 							else if (this.gc.mainGUI.questNotification.continues > 0)
 							{
@@ -2718,51 +2803,64 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 					}
-				}
-				if (this.rewiredPlayer[k].GetButtonDown("UIExtra") && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu)
-				{
-					if (!this.gc.mainGUI.questNotification.showingWinMessage)
+					else if (this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
 					{
-						if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete && !this.gc.loadLevel.restartingGame)
+						if (this.gc.demoMode)
 						{
-							if ((!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
+							this.gc.loadLevel.RestartGame(201);
+						}
+						else if (this.gc.mainGUI.questNotification.continues > 0)
+						{
+							if (this.gc.serverPlayer)
 							{
-								if (this.gc.sessionDataBig.dailyRun)
-								{
-									this.gc.loadLevel.QuitToMainMenu("DidDailyRun");
-								}
-								else if (this.gc.wasLevelEditing)
-								{
-									this.gc.levelEditor.ReturnToLevelEditor();
-								}
-								else if (this.gc.customCampaign)
-								{
-									this.gc.loadLevel.QuitToMainMenu("CustomCampaign");
-								}
-								else if (this.gc.serverPlayer)
-								{
-									this.gc.loadLevel.RestartGame(0);
-								}
+								this.gc.loadLevel.ContinueGame();
 							}
 						}
-						else if ((this.gc.coopMode || this.gc.fourPlayerMode) && ((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && !this.gc.loadLevel.restartingGame && (!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
+						else
 						{
-							if (this.gc.customCampaign)
+							this.gc.mainGUI.ShowCharacterSelect();
+						}
+					}
+				}
+				if (this.rewiredPlayer[k].GetButtonDown("UIExtra") && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.mainGUI.questNotification.showingWinMessage)
+				{
+					if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete && !this.gc.loadLevel.restartingGame)
+					{
+						if ((!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
+						{
+							if (this.gc.sessionDataBig.dailyRun)
+							{
+								this.gc.loadLevel.QuitToMainMenu("DidDailyRun");
+							}
+							else if (this.gc.wasLevelEditing)
+							{
+								this.gc.levelEditor.ReturnToLevelEditor();
+							}
+							else if (this.gc.customCampaign)
 							{
 								this.gc.loadLevel.QuitToMainMenu("CustomCampaign");
 							}
-							else
+							else if (this.gc.serverPlayer)
 							{
 								this.gc.loadLevel.RestartGame(0);
 							}
 						}
 					}
+					else if ((this.gc.coopMode || this.gc.fourPlayerMode) && ((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && !this.gc.loadLevel.restartingGame && (!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
+					{
+						if (this.gc.customCampaign)
+						{
+							this.gc.loadLevel.QuitToMainMenu("CustomCampaign");
+						}
+						else
+						{
+							this.gc.loadLevel.RestartGame(0);
+						}
+					}
 				}
 				if (!this.mainGUI[k].noInterfaceControl && !this.mainGUI[k].noGameplayControl && this.cantPressGameplayButtons == 0 && !this.gc.levelEditing)
 				{
-					if (this.releasedInventory[k])
-					{
-					}
+					bool flag = this.releasedInventory[k];
 					if (this.pressedInventory[k] && this.useItemCheck(buttonType.Inventory, k + 1) && !this.mainGUI[k].characterSelectScript.canvas.enabled)
 					{
 						this.mainGUI[k].ToggleInventory();
@@ -2836,12 +2934,8 @@ public class PlayerControl : MonoBehaviour
 								this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 4].OperateItem();
 							}
 						}
-						if (this.pressedSelectNext[k])
-						{
-						}
-						if (this.pressedSelectPrev[k])
-						{
-						}
+						bool flag2 = this.pressedSelectNext[k];
+						bool flag3 = this.pressedSelectPrev[k];
 						if (this.heldItemA[k] && this.heldItemATime[k] > 0f)
 						{
 							this.heldItemATime[k] += Time.deltaTime;
@@ -2934,21 +3028,11 @@ public class PlayerControl : MonoBehaviour
 							}
 							this.heldItemYTime[k] = 0.01f;
 						}
-						if (this.pressedItem1[k])
-						{
-						}
-						if (this.pressedItem2[k])
-						{
-						}
-						if (this.pressedItem3[k])
-						{
-						}
-						if (this.pressedItem4[k])
-						{
-						}
-						if (this.pressedItem5[k])
-						{
-						}
+						bool flag4 = this.pressedItem1[k];
+						bool flag5 = this.pressedItem2[k];
+						bool flag6 = this.pressedItem3[k];
+						bool flag7 = this.pressedItem4[k];
+						bool flag8 = this.pressedItem5[k];
 					}
 					if (this.pressedAttack[k])
 					{
@@ -2957,38 +3041,35 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (this.pressedSpecialAbility[k])
 					{
-						bool flag = false;
+						bool flag9 = false;
 						if (this.mainGUI[k].showingTarget)
 						{
-							flag = true;
+							flag9 = true;
 							if (this.mainGUI[k].targetItem != null && this.mainGUI[k].targetItem.invItemName == "Laptop")
 							{
-								flag = false;
+								flag9 = false;
 							}
 						}
-						if (!(this.player[k].controllerType == "Keyboard") || (!this.mainGUI[k].overInterface && !this.worldSpaceGUI[k].overInterface && !this.cantRightClick))
+						if ((!(this.player[k].controllerType == "Keyboard") || (!this.mainGUI[k].overInterface && !this.worldSpaceGUI[k].overInterface && !this.cantRightClick)) && !this.mainGUI[k].showingInterface && !this.player[k].isOperating && !flag9 && !this.mainGUI[k].invInterface.justPressedAttackOnInterface && Time.timeScale > 0f && this.pressedSpecialAbilityTime[k] == 0f)
 						{
-							if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && !flag && !this.mainGUI[k].invInterface.justPressedAttackOnInterface && Time.timeScale > 0f && this.pressedSpecialAbilityTime[k] == 0f)
-							{
-								this.pressedSpecialAbilityTime[k] += Time.deltaTime;
-								this.player[k].statusEffects.PressedSpecialAbility();
-							}
+							this.pressedSpecialAbilityTime[k] += Time.deltaTime;
+							this.player[k].statusEffects.PressedSpecialAbility();
 						}
 					}
 					if (this.heldSpecialAbility[k])
 					{
-						bool flag2 = false;
+						bool flag10 = false;
 						if (this.mainGUI[k].showingTarget)
 						{
-							flag2 = true;
+							flag10 = true;
 							if (this.mainGUI[k].targetItem != null && this.mainGUI[k].targetItem.invItemName == "Laptop")
 							{
-								flag2 = false;
+								flag10 = false;
 							}
 						}
 						if (Time.timeScale > 0f)
 						{
-							if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && !flag2 && !this.mainGUI[k].invInterface.justPressedAttackOnInterface && this.pressedSpecialAbilityTime[k] > 0f)
+							if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && !flag10 && !this.mainGUI[k].invInterface.justPressedAttackOnInterface && this.pressedSpecialAbilityTime[k] > 0f)
 							{
 								this.pressedSpecialAbilityTime[k] += Time.deltaTime;
 								this.player[k].statusEffects.HeldSpecialAbility();
@@ -3057,9 +3138,7 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 					}
-					if (this.heldCancel[k])
-					{
-					}
+					bool flag11 = this.heldCancel[k];
 					if (this.releasedCancel[k])
 					{
 						this.pressedCancelTime[k] = 0f;
@@ -3131,27 +3210,19 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.mainGUI.ReleasedExtraInfo();
 						}
-						if (this.pressedTeleportToObjective && !this.player[k].teleporting && !this.player[k].justEndedTeleport && this.gc.staticChunk == string.Empty && !this.gc.arcadeMode)
+						if (this.pressedTeleportToObjective && !this.player[k].teleporting && !this.player[k].justEndedTeleport && this.gc.staticChunk == "" && !this.gc.arcadeMode)
 						{
 							this.player[k].TeleportToObjective();
 						}
 					}
-					if (this.heldUseHealth[k])
-					{
-					}
-					if (this.releasedUseHealth[k])
-					{
-					}
+					bool flag12 = this.heldUseHealth[k];
+					bool flag13 = this.releasedUseHealth[k];
 					if (this.pressedUseHealth[k])
 					{
 						this.player[k].inventory.ChooseHealthItem();
 					}
-					if (this.heldMenu[k])
-					{
-					}
-					if (this.releasedMenu[k])
-					{
-					}
+					bool flag14 = this.heldMenu[k];
+					bool flag15 = this.releasedMenu[k];
 					if (!this.pressedMenu[k] || !this.gc.mainGUI.menuGUI.titleScreen)
 					{
 						if (this.pressedMenu[k] && this.gc.chatLog.chatting)
@@ -3194,12 +3265,12 @@ public class PlayerControl : MonoBehaviour
 						}
 						else if (this.pressedChat[k])
 						{
-							bool flag3 = true;
+							bool flag16 = true;
 							if (this.gc.mainGUI.openedCharacterCreation && (EventSystem.current.currentSelectedGameObject == this.gc.mainGUI.characterCreationScript.characterNameField.gameObject || EventSystem.current.currentSelectedGameObject == this.gc.mainGUI.characterCreationScript.descriptionField.gameObject))
 							{
-								flag3 = false;
+								flag16 = false;
 							}
-							if (flag3)
+							if (flag16)
 							{
 								this.gc.chatLog.inputField.gameObject.SetActive(true);
 								this.gc.chatLog.inputField.Select();
@@ -3274,25 +3345,13 @@ public class PlayerControl : MonoBehaviour
 								this.keyboardPlayer.inventory.InvItemList[this.keyboardPlayer.inventory.playerInvSlots + 4].OperateItem();
 							}
 						}
-						if (this.pressed6)
-						{
-						}
-						if (this.pressed7)
-						{
-						}
-						if (this.pressed8)
-						{
-						}
-						if (this.pressed9)
-						{
-						}
-						if (this.pressed0)
-						{
-						}
+						bool flag17 = this.pressed6;
+						bool flag18 = this.pressed7;
+						bool flag19 = this.pressed8;
+						bool flag20 = this.pressed9;
+						bool flag21 = this.pressed0;
 					}
-					if (this.pressedR)
-					{
-					}
+					bool flag22 = this.pressedR;
 					if (this.pressedTeleport && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						this.player[0].movement.SetPositionToMouse(this.player[0].agentCamera.actualCamera);
@@ -3646,15 +3705,15 @@ public class PlayerControl : MonoBehaviour
 		}
 		while (canDoUpdate)
 		{
-			string prevAnalogNEWSdir = this.analogNEWSDir[i];
+			string text = this.analogNEWSDir[i];
 			this.analogNEWSDir[i] = "None";
-			float timeToAdd = 0.02f;
-			string analogNews = this.GetAnalogNEWS(i + 1);
-			if (analogNews != "None" || this.startedNewAnalogNEWS[i])
+			float num = 0.02f;
+			string analogNEWS = this.GetAnalogNEWS(i + 1);
+			if (analogNEWS != "None" || this.startedNewAnalogNEWS[i])
 			{
 				if (this.analogNEWSTime[i] == 0f)
 				{
-					this.analogNEWSTime[i] += timeToAdd;
+					this.analogNEWSTime[i] += num;
 					this.analogNewsUpdateHelperRunning[i] = false;
 					if (i == 0)
 					{
@@ -3692,15 +3751,15 @@ public class PlayerControl : MonoBehaviour
 				}
 				else
 				{
-					if (prevAnalogNEWSdir == "None" && this.startedNewAnalogNEWS[i])
+					if (text == "None" && this.startedNewAnalogNEWS[i])
 					{
-						this.analogNEWSDir[i] = analogNews;
+						this.analogNEWSDir[i] = analogNEWS;
 						this.startedNewAnalogNEWS[i] = false;
 					}
-					this.analogNEWSTime[i] += timeToAdd;
+					this.analogNEWSTime[i] += num;
 					if (this.doAnalogNewsChange[i])
 					{
-						this.analogNEWSDir[i] = analogNews;
+						this.analogNEWSDir[i] = analogNEWS;
 						this.analogNEWSTime[i] = 0.0001f;
 						this.doAnalogNewsChange[i] = false;
 					}
@@ -3781,8 +3840,8 @@ public class PlayerControl : MonoBehaviour
 		float num = 0.35f;
 		if (this.gc.menuGUI.titleScreen && playerNum > 1)
 		{
-			string text = string.Empty;
-			string text2 = string.Empty;
+			string text = "";
+			string text2 = "";
 			if (playerNum == 2)
 			{
 				text = "Joy2 Axis 1";
@@ -3905,8 +3964,9 @@ public class PlayerControl : MonoBehaviour
 				return "S";
 			}
 		}
-		else if (agent.isPlayer == 2)
+		else
 		{
+			int isPlayer = agent.isPlayer;
 		}
 		return "None";
 	}
@@ -3965,10 +4025,8 @@ public class PlayerControl : MonoBehaviour
 			{
 				flag = true;
 			}
-			string text;
 			if (isPlayer == 1)
 			{
-				text = string.Empty;
 				if (!flag)
 				{
 					num = Input.GetAxis("Joy1 Axis 3");
@@ -3992,77 +4050,75 @@ public class PlayerControl : MonoBehaviour
 			{
 				num = Input.GetAxis("Joy4 Axis 3");
 			}
-			text = string.Empty;
 			bool flag2 = isPlayer == 1 && this.gc.playerAgent.controllerTypeSpecific == "Keyboard";
 			if (this.mainGUI[isPlayer - 1].invInterface.justPressedAttackOnInterface)
 			{
 				return false;
 			}
-			string text2 = string.Empty;
+			string text = "";
 			switch (button)
 			{
 			case buttonType.Attack:
 				if (flag2)
 				{
-					text2 = "AttackK";
+					text = "AttackK";
 				}
 				else
 				{
-					text2 = "AttackJ";
+					text = "AttackJ";
 				}
 				break;
 			case buttonType.Interact:
 				if (flag2)
 				{
-					text2 = "InteractK";
+					text = "InteractK";
 				}
 				else
 				{
-					text2 = "InteractJ";
+					text = "InteractJ";
 				}
 				break;
 			case buttonType.UseHealth:
 				if (flag2)
 				{
-					text2 = "UseHealthK";
+					text = "UseHealthK";
 				}
 				else
 				{
-					text2 = "UseHealthJ";
+					text = "UseHealthJ";
 				}
 				break;
 			case buttonType.Cancel:
 				if (flag2)
 				{
-					text2 = "CancelK";
+					text = "CancelK";
 				}
 				else
 				{
-					text2 = "CancelJ";
+					text = "CancelJ";
 				}
 				break;
 			case buttonType.SpecialAbility:
 				if (flag2)
 				{
-					text2 = "SpecialAbilityK";
+					text = "SpecialAbilityK";
 				}
 				else
 				{
-					text2 = "SpecialAbilityJ";
+					text = "SpecialAbilityJ";
 				}
 				break;
 			}
 			if (this.alternativeTriggerMode)
 			{
-				bool buttonDown = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(text2);
+				bool buttonDown = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(text);
 				if (button == buttonType.Attack && (num < -0.01f || buttonDown) && this.useItemCheck(button, isPlayer))
 				{
 					if (myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup.alpha != 0f && !myAgent.mainGUI.invInterface.itemButtons.activeSelf)
 					{
 						for (int i = 0; i < myAgent.inventory.weaponSelectImageList.Count; i++)
 						{
-							WeaponSelectImage weaponSelectImage = myAgent.inventory.weaponSelectImageList[i];
-							weaponSelectImage.timeLeft = 0.01f;
+							myAgent.inventory.weaponSelectImageList[i].timeLeft = 0.01f;
 							if (this.gc.mainGUI.CanSpeedUp())
 							{
 								this.gc.mainTimeScale = this.gc.selectedTimeScale;
@@ -4116,7 +4172,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.initialPressSpecialAbilityTrigger[isPlayer - 1] = false;
 				}
-				if (text2 == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
+				if (text == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
 				{
 					if (num < -0.3f && this.lastRightTriggerVal[isPlayer - 1] >= -0.3f && !this.initialPressAttackTrigger[isPlayer - 1])
 					{
@@ -4126,7 +4182,7 @@ public class PlayerControl : MonoBehaviour
 					this.lastRightTriggerVal[isPlayer - 1] = num;
 					return false;
 				}
-				else if (text2 == this.leftTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
+				else if (text == this.leftTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
 				{
 					if (num > 0.3f && this.lastLeftTriggerVal[isPlayer - 1] <= 0.3f && !this.initialPressSpecialAbilityTrigger[isPlayer - 1])
 					{
@@ -4140,15 +4196,14 @@ public class PlayerControl : MonoBehaviour
 			else
 			{
 				bool flag3 = false;
-				bool buttonDown2 = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(text2);
+				bool buttonDown2 = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(text);
 				if (buttonDown2 && this.useItemCheck(button, isPlayer) && myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup != null)
 				{
 					if (myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup.alpha != 0f && !myAgent.mainGUI.invInterface.itemButtons.activeSelf)
 					{
 						for (int j = 0; j < myAgent.inventory.weaponSelectImageList.Count; j++)
 						{
-							WeaponSelectImage weaponSelectImage2 = myAgent.inventory.weaponSelectImageList[j];
-							weaponSelectImage2.timeLeft = 0.01f;
+							myAgent.inventory.weaponSelectImageList[j].timeLeft = 0.01f;
 							if (this.gc.mainGUI.CanSpeedUp())
 							{
 								this.gc.mainTimeScale = this.gc.selectedTimeScale;
@@ -4197,7 +4252,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.initialPressAttackTrigger[isPlayer - 1] = false;
 				}
-				if (text2 == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
+				if (text == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
 				{
 					if (axis > 0.3f && this.lastRightTriggerVal[isPlayer - 1] <= 0.3f && !this.initialPressAttackTrigger[isPlayer - 1])
 					{
@@ -4225,10 +4280,8 @@ public class PlayerControl : MonoBehaviour
 		{
 			flag = true;
 		}
-		string text;
 		if (isPlayer == 1)
 		{
-			text = string.Empty;
 			if (!flag)
 			{
 				num = Input.GetAxis("Joy1 Axis 3");
@@ -4252,96 +4305,95 @@ public class PlayerControl : MonoBehaviour
 		{
 			num = Input.GetAxis("Joy4 Axis 3");
 		}
-		text = string.Empty;
 		bool flag2 = isPlayer == 1 && this.gc.playerAgent.controllerTypeSpecific == "Keyboard";
 		if (this.mainGUI[isPlayer - 1].invInterface.justPressedAttackOnInterface)
 		{
 			return false;
 		}
-		string text2 = string.Empty;
+		string text = "";
 		switch (button)
 		{
 		case buttonType.Attack:
 			if (flag2)
 			{
-				text2 = "AttackK";
+				text = "AttackK";
 			}
 			else
 			{
-				text2 = "AttackJ";
+				text = "AttackJ";
 			}
 			break;
 		case buttonType.Interact:
 			if (flag2)
 			{
-				text2 = "InteractK";
+				text = "InteractK";
 			}
 			else
 			{
-				text2 = "InteractJ";
+				text = "InteractJ";
 			}
 			break;
 		case buttonType.UseHealth:
 			if (flag2)
 			{
-				text2 = "UseHealthK";
+				text = "UseHealthK";
 			}
 			else
 			{
-				text2 = "UseHealthJ";
+				text = "UseHealthJ";
 			}
 			break;
 		case buttonType.Cancel:
 			if (flag2)
 			{
-				text2 = "CancelK";
+				text = "CancelK";
 			}
 			else
 			{
-				text2 = "CancelJ";
+				text = "CancelJ";
 			}
 			break;
 		case buttonType.SpecialAbility:
 			if (flag2)
 			{
-				text2 = "SpecialAbilityK";
+				text = "SpecialAbilityK";
 			}
 			else
 			{
-				text2 = "SpecialAbilityJ";
+				text = "SpecialAbilityJ";
 			}
 			break;
 		}
 		if (this.alternativeTriggerMode)
 		{
-			if (text2 == this.rightTriggerKey[isPlayer - 1] && !flag && num < -0.3f)
+			if (text == this.rightTriggerKey[isPlayer - 1] && !flag && num < -0.3f)
 			{
 				return true;
 			}
-			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
 			{
 				return true;
 			}
-			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.heldSpecialAbility[isPlayer - 1])
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text) && this.heldSpecialAbility[isPlayer - 1])
 			{
 				return true;
 			}
 		}
 		else
 		{
-			if (text2 == this.rightTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("AttackTriggerJ") > 0.3f)
+			if (text == this.rightTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("AttackTriggerJ") > 0.3f)
 			{
 				return true;
 			}
-			if (text2 == this.leftTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("LeftTrigger") > 0.3f)
+			if (text == this.leftTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("LeftTrigger") > 0.3f)
 			{
 				return true;
 			}
-			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
 			{
 				return true;
 			}
-			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.heldSpecialAbility[isPlayer - 1])
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text) && this.heldSpecialAbility[isPlayer - 1])
 			{
 				return true;
 			}
@@ -4366,6 +4418,7 @@ public class PlayerControl : MonoBehaviour
 			{
 				this.DoVibration(1, intensity);
 				base.StartCoroutine(this.Vibrate2(playerNum, intensity, seconds));
+				return;
 			}
 		}
 		else if (playerNum == 2)
@@ -4380,6 +4433,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.DoVibration(2, intensity);
 					base.StartCoroutine(this.Vibrate2(playerNum, intensity, seconds));
+					return;
 				}
 			}
 			else
@@ -4392,6 +4446,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.DoVibration(2, intensity);
 					base.StartCoroutine(this.Vibrate2(playerNum, intensity, seconds));
+					return;
 				}
 			}
 		}
@@ -4407,6 +4462,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.DoVibration(3, intensity);
 					base.StartCoroutine(this.Vibrate2(playerNum, intensity, seconds));
+					return;
 				}
 			}
 			else
@@ -4419,6 +4475,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.DoVibration(3, intensity);
 					base.StartCoroutine(this.Vibrate2(playerNum, intensity, seconds));
+					return;
 				}
 			}
 		}
@@ -4434,6 +4491,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.DoVibration(4, intensity);
 					base.StartCoroutine(this.Vibrate2(playerNum, intensity, seconds));
+					return;
 				}
 			}
 			else
@@ -4592,17 +4650,20 @@ public class PlayerControl : MonoBehaviour
 		{
 			this.gc.audioHandler.Play(this.player[i], "HideInterface");
 			this.mainGUI[i].invInterface.HideItemButtons();
+			return;
 		}
-		else if (this.mainGUI[i].invInterface.draggedInvItem != null)
+		if (this.mainGUI[i].invInterface.draggedInvItem != null)
 		{
 			this.gc.audioHandler.Play(this.player[i], "BeginCombine");
 			this.mainGUI[i].invInterface.PutDraggedItemBack();
+			return;
 		}
-		else if (this.mainGUI[i].showingTarget)
+		if (this.mainGUI[i].showingTarget)
 		{
 			this.mainGUI[i].invInterface.HideTarget();
+			return;
 		}
-		else if (!this.mainGUI[i].openedCharacterSelect)
+		if (!this.mainGUI[i].openedCharacterSelect)
 		{
 			if (!this.mainGUI[i].showingInterface && this.player[i].underBox)
 			{
@@ -4666,17 +4727,13 @@ public class PlayerControl : MonoBehaviour
 		{
 			if (i == 0 || (this.gc.coopMode && i <= 1) || this.gc.fourPlayerMode)
 			{
-				string text = string.Empty;
+				string text = "";
 				if (i > 0)
 				{
 					text += i + 1;
 				}
-				if (this.pressedAttack[i])
-				{
-				}
-				if (this.heldAttack[i])
-				{
-				}
+				bool flag = this.pressedAttack[i];
+				bool flag2 = this.heldAttack[i];
 				if (this.releasedAttack[i] || this.releasedSpecialAbility[i])
 				{
 					this.mainGUI[i].invInterface.justPressedAttackOnInterface = false;
@@ -4722,8 +4779,9 @@ public class PlayerControl : MonoBehaviour
 		if (this.cantPressGameplayButtons == 1)
 		{
 			this.cantPressGameplayButtons = 2;
+			return;
 		}
-		else if (this.cantPressGameplayButtons == 2)
+		if (this.cantPressGameplayButtons == 2)
 		{
 			this.cantPressGameplayButtons = 0;
 		}

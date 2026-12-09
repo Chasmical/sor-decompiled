@@ -43,7 +43,7 @@ namespace Light2D.Examples
 			{
 				Vector3 position = this._cameraTransform.position;
 				Vector2 position2 = this.Followed.position;
-				Vector2 vector = ((this.Followed.velocity.sqrMagnitude <= this.MinAccountedSpeed * this.MinAccountedSpeed) ? Vector2.zero : this.Followed.velocity);
+				Vector2 vector = ((this.Followed.velocity.sqrMagnitude > this.MinAccountedSpeed * this.MinAccountedSpeed) ? this.Followed.velocity : Vector2.zero);
 				this._smoothVelocity = Vector2.Lerp(vector, this._smoothVelocity, this.VelocitySmoothnessLerp);
 				Vector2 vector2 = position2 + this._smoothVelocity * this.VelocityMul;
 				float num = this._camera.orthographicSize * this._camera.aspect * this.CamBordersMul;
@@ -65,7 +65,7 @@ namespace Light2D.Examples
 				{
 					vector2.y = position2.y + num2;
 				}
-				Vector2 vector4 = (((position2 - position).sqrMagnitude >= this.InstantJumpDistance * this.InstantJumpDistance) ? position2 : Vector2.Lerp(position, vector2, this.CameraPositionLerp * Time.deltaTime));
+				Vector2 vector4 = (((position2 - position).sqrMagnitude < this.InstantJumpDistance * this.InstantJumpDistance) ? Vector2.Lerp(position, vector2, this.CameraPositionLerp * Time.deltaTime) : position2);
 				this._cameraTransform.position = position.WithXY(vector4);
 			}
 		}

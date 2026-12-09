@@ -28,6 +28,8 @@ public class NetworkManagerB : MonoBehaviour
 
 	public List<bool> verifiedList = new List<bool>();
 
+	public List<ulong> muteList = new List<ulong>();
+
 	public List<string> disconnectingIDs = new List<string>();
 
 	public List<string> dontDisconnectIDs = new List<string>();
@@ -61,101 +63,101 @@ public class NetworkManagerB : MonoBehaviour
 
 	public void StopHostingExtra()
 	{
-		this.gc.networkManagerExtra.StopHostingExtra();
+		this.gc.networkManagerUWP.StopHostingExtra();
 	}
 
 	public void StopClientingExtra()
 	{
-		this.gc.networkManagerExtra.StopClientingExtra();
+		this.gc.networkManagerUWP.StopClientingExtra();
 	}
 
 	public void DestroyNetworkManager(bool managerIsHost)
 	{
-		this.gc.networkManagerExtra.DestroyNetworkManager(managerIsHost);
+		this.gc.networkManagerUWP.DestroyNetworkManager(managerIsHost);
 	}
 
 	public int FindNumPlayers()
 	{
-		return this.gc.networkManagerExtra.FindNumPlayers();
+		return this.gc.networkManagerUWP.FindNumPlayers();
 	}
 
 	public void StartHost()
 	{
-		this.gc.networkManagerExtra.StartHost();
+		this.gc.networkManagerUWP.StartHost();
 	}
 
 	public void StartClient()
 	{
-		this.gc.networkManagerExtra.StartClient();
+		this.gc.networkManagerUWP.StartClient();
 	}
 
 	public void StopHost()
 	{
-		this.gc.networkManagerExtra.StopHost();
+		this.gc.networkManagerUWP.StopHost();
 	}
 
 	public void StopClient()
 	{
-		this.gc.networkManagerExtra.StopClient();
+		this.gc.networkManagerUWP.StopClient();
 	}
 
 	public void JoinMatch(MatchInfoSnapshot match, string xID)
 	{
-		this.gc.networkManagerExtra.JoinMatch(match, xID);
+		this.gc.networkManagerUWP.JoinMatch(match, xID);
 	}
 
 	public void JoinMatchSteam(ulong matchSteam, string xID)
 	{
-		this.gc.networkManagerExtra.JoinMatchSteam(matchSteam, xID);
+		this.gc.networkManagerUWP.JoinMatchSteam(matchSteam, xID);
 	}
 
 	public void SetMatchHost(string newHost, int port, bool https)
 	{
-		this.gc.networkManagerExtra.SetMatchHost(newHost, port, https);
+		this.gc.networkManagerUWP.SetMatchHost(newHost, port, https);
 	}
 
 	public bool IsClientConnected()
 	{
-		return this.gc.networkManagerExtra.IsClientConnected();
+		return this.gc.networkManagerUWP.IsClientConnected();
 	}
 
 	public void ListMatches()
 	{
-		this.gc.networkManagerExtra.ListMatches();
+		this.gc.networkManagerUWP.ListMatches();
 	}
 
 	public void CreateMatch(string matchName, string hostName, int matchSize, string matchPassword)
 	{
-		this.gc.networkManagerExtra.CreateMatch(matchName, hostName, matchSize, matchPassword);
+		this.gc.networkManagerUWP.CreateMatch(matchName, hostName, matchSize, matchPassword);
 	}
 
 	public void CreateMatchSteam(string matchName, string hostPlayerName, int matchSize, string matchPassword)
 	{
-		this.gc.networkManagerExtra.CreateMatchSteam(matchName, hostPlayerName, matchSize, matchPassword);
+		this.gc.networkManagerUWP.CreateMatchSteam(matchName, hostPlayerName, matchSize, matchPassword);
 	}
 
 	public void DisconnectReal(int i)
 	{
-		this.gc.networkManagerExtra.DisconnectReal(i);
+		this.gc.networkManagerUWP.DisconnectReal(i);
 	}
 
 	public void DisconnectEveryone()
 	{
-		this.gc.networkManagerExtra.DisconnectEveryone();
+		this.gc.networkManagerUWP.DisconnectEveryone();
 	}
 
 	public void WaitForClientsToExitLevel()
 	{
-		this.gc.networkManagerExtra.WaitForClientsToExitLevel();
+		this.gc.networkManagerUWP.WaitForClientsToExitLevel();
 	}
 
 	public void StartNewLevel()
 	{
-		this.gc.networkManagerExtra.StartNewLevel();
+		this.gc.networkManagerUWP.StartNewLevel();
 	}
 
 	public void AddPlayersNewLevel()
 	{
-		this.gc.networkManagerExtra.AddPlayersNewLevel();
+		this.gc.networkManagerUWP.AddPlayersNewLevel();
 	}
 }

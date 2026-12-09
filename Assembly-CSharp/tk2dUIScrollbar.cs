@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIScrollbar")]
@@ -56,7 +55,7 @@ public class tk2dUIScrollbar : MonoBehaviour
 
 	private const float TIME_TO_REPEAT_UP_DOWN_SCROLL_BUTTON_SCROLLING_ON_HOLD = 0.45f;
 
-	public string SendMessageOnScrollMethodName = string.Empty;
+	public string SendMessageOnScrollMethodName = "";
 
 	public tk2dUILayout BarLayoutItem
 	{
@@ -81,7 +80,6 @@ public class tk2dUIScrollbar : MonoBehaviour
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIScrollbar> OnScroll;
 
 	public GameObject SendMessageTarget
@@ -231,8 +229,9 @@ public class tk2dUIScrollbar : MonoBehaviour
 		if (mouseWheelChange > 0f)
 		{
 			this.ScrollUpFixed();
+			return;
 		}
-		else if (mouseWheelChange < 0f)
+		if (mouseWheelChange < 0f)
 		{
 			this.ScrollDownFixed();
 		}
@@ -416,6 +415,7 @@ public class tk2dUIScrollbar : MonoBehaviour
 					this.repeatUpDownButtonHoldCounter += 1f;
 					num -= 0.55f;
 					this.ScrollDirection(this.scrollUpDownButtonState);
+					return;
 				}
 			}
 			else if (num > 0.45f)
@@ -432,11 +432,9 @@ public class tk2dUIScrollbar : MonoBehaviour
 		if (this.scrollAxes == tk2dUIScrollbar.Axes.XAxis)
 		{
 			this.Value -= this.CalcScrollPercentOffsetButtonScrollDistance() * (float)dir * this.buttonUpDownScrollDistance;
+			return;
 		}
-		else
-		{
-			this.Value += this.CalcScrollPercentOffsetButtonScrollDistance() * (float)dir * this.buttonUpDownScrollDistance;
-		}
+		this.Value += this.CalcScrollPercentOffsetButtonScrollDistance() * (float)dir * this.buttonUpDownScrollDistance;
 	}
 
 	private float CalcScrollPercentOffsetButtonScrollDistance()
@@ -446,7 +444,7 @@ public class tk2dUIScrollbar : MonoBehaviour
 
 	private void LayoutReshaped(Vector3 dMin, Vector3 dMax)
 	{
-		this.scrollBarLength += ((this.scrollAxes != tk2dUIScrollbar.Axes.XAxis) ? (dMax.y - dMin.y) : (dMax.x - dMin.x));
+		this.scrollBarLength += ((this.scrollAxes == tk2dUIScrollbar.Axes.XAxis) ? (dMax.x - dMin.x) : (dMax.y - dMin.y));
 	}
 
 	public enum Axes

@@ -69,13 +69,11 @@ public class ChunkLoadBasic : MonoBehaviour
 		if (list3.Count == 0)
 		{
 			Debug.LogError("No discrepancies!");
+			return;
 		}
-		else
+		for (int l = 0; l < list3.Count; l++)
 		{
-			for (int l = 0; l < list3.Count; l++)
-			{
-				Debug.LogError(list3[l]);
-			}
+			Debug.LogError(list3[l]);
 		}
 	}
 }

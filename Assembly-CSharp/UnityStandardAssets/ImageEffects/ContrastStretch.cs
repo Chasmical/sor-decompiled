@@ -138,7 +138,7 @@ namespace UnityStandardAssets.ImageEffects
 
 		private void OnRenderImage(RenderTexture source, RenderTexture destination)
 		{
-			RenderTexture renderTexture = RenderTexture.GetTemporary(source.width, source.height);
+			RenderTexture renderTexture = RenderTexture.GetTemporary(source.width / 1, source.height / 1);
 			Graphics.Blit(source, renderTexture, this.materialLum);
 			while (renderTexture.width > 1 || renderTexture.height > 1)
 			{

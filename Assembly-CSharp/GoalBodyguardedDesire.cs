@@ -62,16 +62,14 @@ public class GoalBodyguardedDesire : Goal
 				{
 					base.SetGoalState("Completed");
 					this.agent.bodyguardedNeedTime = 0f;
+					return;
 				}
-				else
+				if (Vector2.Distance(this.agent.tr.position, this.agent.assignedAgent.tr.position) <= 1.28f && this.agent.movement.HasLOSPosition360(this.agent.assignedAgent.tr.position))
 				{
-					float num = Vector2.Distance(this.agent.tr.position, this.agent.assignedAgent.tr.position);
-					if (num <= 1.28f && this.agent.movement.HasLOSPosition360(this.agent.assignedAgent.tr.position))
-					{
-						this.brain.TerminateSubgoalType(this, "PathToAgent");
-						this.brain.RemoveSubgoalType(this, "PathToAgent");
-						this.agent.movement.RotateToAgent(this.agent.assignedAgent);
-					}
+					this.brain.TerminateSubgoalType(this, "PathToAgent");
+					this.brain.RemoveSubgoalType(this, "PathToAgent");
+					this.agent.movement.RotateToAgent(this.agent.assignedAgent);
+					return;
 				}
 			}
 			else if (this.agent.assignedObject != null)
@@ -80,27 +78,21 @@ public class GoalBodyguardedDesire : Goal
 				{
 					base.SetGoalState("Completed");
 					this.agent.bodyguardedNeedTime = 0f;
+					return;
 				}
-				else
+				if (Vector2.Distance(this.agent.tr.position, this.agent.assignedObject.tr.position) <= 0.8f && this.agent.movement.HasLOSPosition360(this.agent.assignedObject.tr.position))
 				{
-					float num2 = Vector2.Distance(this.agent.tr.position, this.agent.assignedObject.tr.position);
-					if (num2 <= 0.8f && this.agent.movement.HasLOSPosition360(this.agent.assignedObject.tr.position))
-					{
-						this.brain.TerminateSubgoalType(this, "PathToObject");
-						this.brain.RemoveSubgoalType(this, "PathToObject");
-						this.agent.movement.RotateToObject(this.agent.assignedObject);
-					}
+					this.brain.TerminateSubgoalType(this, "PathToObject");
+					this.brain.RemoveSubgoalType(this, "PathToObject");
+					this.agent.movement.RotateToObject(this.agent.assignedObject);
+					return;
 				}
 			}
-			else
+			else if (Vector2.Distance(this.agent.tr.position, this.agent.assignedPos) <= 1.28f && this.agent.movement.HasLOSPosition360(this.agent.assignedPos))
 			{
-				float num3 = Vector2.Distance(this.agent.tr.position, this.agent.assignedPos);
-				if (num3 <= 1.28f && this.agent.movement.HasLOSPosition360(this.agent.assignedPos))
-				{
-					this.brain.TerminateSubgoalType(this, "PathTo");
-					this.brain.RemoveSubgoalType(this, "PathTo");
-					this.agent.movement.RotateToPosition(this.agent.assignedPos);
-				}
+				this.brain.TerminateSubgoalType(this, "PathTo");
+				this.brain.RemoveSubgoalType(this, "PathTo");
+				this.agent.movement.RotateToPosition(this.agent.assignedPos);
 			}
 		}
 	}

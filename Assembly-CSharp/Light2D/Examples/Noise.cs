@@ -67,12 +67,12 @@ namespace Light2D.Examples
 			float num3 = x - (float)num;
 			float num4 = num3 - 1f;
 			float num5 = 1f - num3 * num3;
-			num5 *= num5;
-			float num6 = num5 * num5 * Noise.grad((int)Noise.perm[num & 255], num3);
-			float num7 = 1f - num4 * num4;
-			num7 *= num7;
-			float num8 = num7 * num7 * Noise.grad((int)Noise.perm[num2 & 255], num4);
-			return 0.395f * (num6 + num8) * 0.5f + 0.5f;
+			float num6 = num5 * num5;
+			float num7 = num6 * num6 * Noise.grad((int)Noise.perm[num & 255], num3);
+			float num8 = 1f - num4 * num4;
+			float num9 = num8 * num8;
+			float num10 = num9 * num9 * Noise.grad((int)Noise.perm[num2 & 255], num4);
+			return 0.395f * (num7 + num10) * 0.5f + 0.5f;
 		}
 
 		public static float Generate(float x, float y)
@@ -281,13 +281,21 @@ namespace Light2D.Examples
 
 		private static int FastFloor(float x)
 		{
-			return (x <= 0f) ? ((int)x - 1) : ((int)x);
+			if (x <= 0f)
+			{
+				return (int)x - 1;
+			}
+			return (int)x;
 		}
 
 		private static int Mod(int x, int m)
 		{
 			int num = x % m;
-			return (num >= 0) ? num : (num + m);
+			if (num >= 0)
+			{
+				return num;
+			}
+			return num + m;
 		}
 
 		private static float grad(int hash, float x)
@@ -304,26 +312,26 @@ namespace Light2D.Examples
 		private static float grad(int hash, float x, float y)
 		{
 			int num = hash & 7;
-			float num2 = ((num >= 4) ? y : x);
-			float num3 = ((num >= 4) ? x : y);
-			return (((num & 1) == 0) ? num2 : (-num2)) + (((num & 2) == 0) ? (2f * num3) : (-2f * num3));
+			float num2 = ((num < 4) ? x : y);
+			float num3 = ((num < 4) ? y : x);
+			return (((num & 1) != 0) ? (-num2) : num2) + (((num & 2) != 0) ? (-2f * num3) : (2f * num3));
 		}
 
 		private static float grad(int hash, float x, float y, float z)
 		{
 			int num = hash & 15;
-			float num2 = ((num >= 8) ? y : x);
-			float num3 = ((num >= 4) ? ((num != 12 && num != 14) ? z : x) : y);
-			return (((num & 1) == 0) ? num2 : (-num2)) + (((num & 2) == 0) ? num3 : (-num3));
+			float num2 = ((num < 8) ? x : y);
+			float num3 = ((num < 4) ? y : ((num == 12 || num == 14) ? x : z));
+			return (((num & 1) != 0) ? (-num2) : num2) + (((num & 2) != 0) ? (-num3) : num3);
 		}
 
 		private static float grad(int hash, float x, float y, float z, float t)
 		{
 			int num = hash & 31;
-			float num2 = ((num >= 24) ? y : x);
-			float num3 = ((num >= 16) ? z : y);
-			float num4 = ((num >= 8) ? t : z);
-			return (((num & 1) == 0) ? num2 : (-num2)) + (((num & 2) == 0) ? num3 : (-num3)) + (((num & 4) == 0) ? num4 : (-num4));
+			float num2 = ((num < 24) ? x : y);
+			float num3 = ((num < 16) ? y : z);
+			float num4 = ((num < 8) ? z : t);
+			return (((num & 1) != 0) ? (-num2) : num2) + (((num & 2) != 0) ? (-num3) : num3) + (((num & 4) != 0) ? (-num4) : num4);
 		}
 	}
 }

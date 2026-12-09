@@ -186,9 +186,9 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		this.ora.hasParticleEffect = false;
 		this.ora.onFire = false;
-		this.ora.NetworkchestItem1 = string.Empty;
-		this.ora.NetworkchestItem2 = string.Empty;
-		this.ora.NetworkchestItem3 = string.Empty;
+		this.ora.NetworkchestItem1 = "";
+		this.ora.NetworkchestItem2 = "";
+		this.ora.NetworkchestItem3 = "";
 	}
 
 	[ClientRpc]
@@ -203,12 +203,9 @@ public class ObjectMultObject : ObjectMultPlayfield
 	public void PlayObjectSpriteEffect(string effectType)
 	{
 		int num = 0;
-		if (effectType != null)
+		if (effectType == "FlashingRepeatedly")
 		{
-			if (effectType == "FlashingRepeatedly")
-			{
-				num = 0;
-			}
+			num = 0;
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
@@ -220,7 +217,7 @@ public class ObjectMultObject : ObjectMultPlayfield
 	public void RpcPlayObjectSpriteEffect(int effectNum)
 	{
 		bool flag = false;
-		string text = string.Empty;
+		string text = "";
 		if (effectNum == 0)
 		{
 			text = "FlashingRepeatedly";
@@ -303,26 +300,81 @@ public class ObjectMultObject : ObjectMultPlayfield
 
 	public int convertDirectionToInt(string myType)
 	{
-		switch (myType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+		if (num <= 1778557231U)
 		{
-
-			return 0;
-		case "N":
+			if (num <= 937851900U)
+			{
+				if (num != 702965234U)
+				{
+					if (num == 937851900U)
+					{
+						if (myType == "NE")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (myType == "NW")
+				{
+					return 6;
+				}
+			}
+			else if (num != 1543670565U)
+			{
+				if (num == 1778557231U)
+				{
+					if (myType == "SW")
+					{
+						return 8;
+					}
+				}
+			}
+			else if (myType == "SE")
+			{
+				return 7;
+			}
+		}
+		else if (num <= 3222007936U)
+		{
+			if (num != 2166136261U)
+			{
+				if (num == 3222007936U)
+				{
+					if (myType == "E")
+					{
+						return 3;
+					}
+				}
+			}
+			else if (myType != null)
+			{
+				if (myType.Length == 0)
+				{
+					return 0;
+				}
+			}
+		}
+		else if (num != 3406561745U)
+		{
+			if (num != 3524005078U)
+			{
+				if (num == 3591115554U)
+				{
+					if (myType == "S")
+					{
+						return 2;
+					}
+				}
+			}
+			else if (myType == "W")
+			{
+				return 4;
+			}
+		}
+		else if (myType == "N")
+		{
 			return 1;
-		case "S":
-			return 2;
-		case "E":
-			return 3;
-		case "W":
-			return 4;
-		case "NE":
-			return 5;
-		case "NW":
-			return 6;
-		case "SE":
-			return 7;
-		case "SW":
-			return 8;
 		}
 		return 0;
 	}
@@ -332,7 +384,7 @@ public class ObjectMultObject : ObjectMultPlayfield
 		switch (myType)
 		{
 		case 0:
-			return string.Empty;
+			return "";
 		case 1:
 			return "N";
 		case 2:
@@ -350,7 +402,7 @@ public class ObjectMultObject : ObjectMultPlayfield
 		case 8:
 			return "SW";
 		default:
-			return string.Empty;
+			return "";
 		}
 	}
 
@@ -358,8 +410,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._functional = (this.boolsPack2 & 1U) != 0U;
-			return (this.boolsPack2 & 1U) != 0U;
+			this._functional = (this.boolsPack2 & 1U) > 0U;
+			return (this.boolsPack2 & 1U) > 0U;
 		}
 		set
 		{
@@ -372,8 +424,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._hackable = ((this.boolsPack2 >> 1) & 1U) != 0U;
-			return ((this.boolsPack2 >> 1) & 1U) != 0U;
+			this._hackable = ((this.boolsPack2 >> 1) & 1U) > 0U;
+			return ((this.boolsPack2 >> 1) & 1U) > 0U;
 		}
 		set
 		{
@@ -386,8 +438,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._interactable = ((this.boolsPack2 >> 2) & 1U) != 0U;
-			return ((this.boolsPack2 >> 2) & 1U) != 0U;
+			this._interactable = ((this.boolsPack2 >> 2) & 1U) > 0U;
+			return ((this.boolsPack2 >> 2) & 1U) > 0U;
 		}
 		set
 		{
@@ -400,8 +452,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._someoneInteracting = ((this.boolsPack2 >> 3) & 1U) != 0U;
-			return ((this.boolsPack2 >> 3) & 1U) != 0U;
+			this._someoneInteracting = ((this.boolsPack2 >> 3) & 1U) > 0U;
+			return ((this.boolsPack2 >> 3) & 1U) > 0U;
 		}
 		set
 		{
@@ -414,8 +466,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._noHighlighting = ((this.boolsPack2 >> 4) & 1U) != 0U;
-			return ((this.boolsPack2 >> 4) & 1U) != 0U;
+			this._noHighlighting = ((this.boolsPack2 >> 4) & 1U) > 0U;
+			return ((this.boolsPack2 >> 4) & 1U) > 0U;
 		}
 		set
 		{
@@ -484,8 +536,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._bool5 = ((this.boolsPack2 >> 5) & 1U) != 0U;
-			return ((this.boolsPack2 >> 5) & 1U) != 0U;
+			this._bool5 = ((this.boolsPack2 >> 5) & 1U) > 0U;
+			return ((this.boolsPack2 >> 5) & 1U) > 0U;
 		}
 		set
 		{
@@ -498,8 +550,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._usedObject = ((this.boolsPack2 >> 6) & 1U) != 0U;
-			return ((this.boolsPack2 >> 6) & 1U) != 0U;
+			this._usedObject = ((this.boolsPack2 >> 6) & 1U) > 0U;
+			return ((this.boolsPack2 >> 6) & 1U) > 0U;
 		}
 		set
 		{
@@ -512,8 +564,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._questChest = ((this.boolsPack2 >> 7) & 1U) != 0U;
-			return ((this.boolsPack2 >> 7) & 1U) != 0U;
+			this._questChest = ((this.boolsPack2 >> 7) & 1U) > 0U;
+			return ((this.boolsPack2 >> 7) & 1U) > 0U;
 		}
 		set
 		{
@@ -526,8 +578,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._noLight = ((this.boolsPack2 >> 8) & 1U) != 0U;
-			return ((this.boolsPack2 >> 8) & 1U) != 0U;
+			this._noLight = ((this.boolsPack2 >> 8) & 1U) > 0U;
+			return ((this.boolsPack2 >> 8) & 1U) > 0U;
 		}
 		set
 		{
@@ -540,8 +592,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._fireProof = ((this.boolsPack2 >> 9) & 1U) != 0U;
-			return ((this.boolsPack2 >> 9) & 1U) != 0U;
+			this._fireProof = ((this.boolsPack2 >> 9) & 1U) > 0U;
+			return ((this.boolsPack2 >> 9) & 1U) > 0U;
 		}
 		set
 		{
@@ -554,8 +606,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._damageAccumulates = ((this.boolsPack2 >> 10) & 1U) != 0U;
-			return ((this.boolsPack2 >> 10) & 1U) != 0U;
+			this._damageAccumulates = ((this.boolsPack2 >> 10) & 1U) > 0U;
+			return ((this.boolsPack2 >> 10) & 1U) > 0U;
 		}
 		set
 		{
@@ -568,8 +620,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._hasParticleEffect = ((this.boolsPack2 >> 11) & 1U) != 0U;
-			return ((this.boolsPack2 >> 11) & 1U) != 0U;
+			this._hasParticleEffect = ((this.boolsPack2 >> 11) & 1U) > 0U;
+			return ((this.boolsPack2 >> 11) & 1U) > 0U;
 		}
 		set
 		{
@@ -582,8 +634,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._onFire = ((this.boolsPack2 >> 12) & 1U) != 0U;
-			return ((this.boolsPack2 >> 12) & 1U) != 0U;
+			this._onFire = ((this.boolsPack2 >> 12) & 1U) > 0U;
+			return ((this.boolsPack2 >> 12) & 1U) > 0U;
 		}
 		set
 		{
@@ -596,8 +648,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._destroyed = ((this.boolsPack2 >> 13) & 1U) != 0U;
-			return ((this.boolsPack2 >> 13) & 1U) != 0U;
+			this._destroyed = ((this.boolsPack2 >> 13) & 1U) > 0U;
+			return ((this.boolsPack2 >> 13) & 1U) > 0U;
 		}
 		set
 		{
@@ -610,8 +662,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._cantMakeFollowersAttack = ((this.boolsPack2 >> 14) & 1U) != 0U;
-			return ((this.boolsPack2 >> 14) & 1U) != 0U;
+			this._cantMakeFollowersAttack = ((this.boolsPack2 >> 14) & 1U) > 0U;
+			return ((this.boolsPack2 >> 14) & 1U) > 0U;
 		}
 		set
 		{
@@ -624,8 +676,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._bool1 = ((this.boolsPack2 >> 15) & 1U) != 0U;
-			return ((this.boolsPack2 >> 15) & 1U) != 0U;
+			this._bool1 = ((this.boolsPack2 >> 15) & 1U) > 0U;
+			return ((this.boolsPack2 >> 15) & 1U) > 0U;
 		}
 		set
 		{
@@ -638,8 +690,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._bool2 = ((this.boolsPack2 >> 16) & 1U) != 0U;
-			return ((this.boolsPack2 >> 16) & 1U) != 0U;
+			this._bool2 = ((this.boolsPack2 >> 16) & 1U) > 0U;
+			return ((this.boolsPack2 >> 16) & 1U) > 0U;
 		}
 		set
 		{
@@ -652,8 +704,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._bool3 = ((this.boolsPack2 >> 17) & 1U) != 0U;
-			return ((this.boolsPack2 >> 17) & 1U) != 0U;
+			this._bool3 = ((this.boolsPack2 >> 17) & 1U) > 0U;
+			return ((this.boolsPack2 >> 17) & 1U) > 0U;
 		}
 		set
 		{
@@ -666,8 +718,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 	{
 		get
 		{
-			this._bool4 = ((this.boolsPack2 >> 18) & 1U) != 0U;
-			return ((this.boolsPack2 >> 18) & 1U) != 0U;
+			this._bool4 = ((this.boolsPack2 >> 18) & 1U) > 0U;
+			return ((this.boolsPack2 >> 18) & 1U) > 0U;
 		}
 		set
 		{
@@ -1916,5 +1968,10 @@ public class ObjectMultObject : ObjectMultPlayfield
 		{
 			this.vector2_4 = reader.ReadVector2();
 		}
+	}
+
+	public override void PreStartClient()
+	{
+		base.PreStartClient();
 	}
 }

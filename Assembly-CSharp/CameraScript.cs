@@ -386,6 +386,7 @@ public class CameraScript : MonoBehaviour
 					if (!this.gc.sessionDataBig.threePlayer)
 					{
 						this.gc.playerAgent4.agentCamera = this;
+						return;
 					}
 				}
 			}
@@ -396,6 +397,7 @@ public class CameraScript : MonoBehaviour
 			if (base.gameObject.activeSelf)
 			{
 				this.playerAgent.agentCamera = this;
+				return;
 			}
 		}
 		else if (base.name == "CameraS2" && (this.gc.coopMode || this.gc.fourPlayerMode))
@@ -404,6 +406,7 @@ public class CameraScript : MonoBehaviour
 			if (base.gameObject.activeSelf)
 			{
 				this.playerAgent.agentCamera = this;
+				return;
 			}
 		}
 		else if (base.name == "CameraS3" && this.gc.fourPlayerMode)
@@ -412,6 +415,7 @@ public class CameraScript : MonoBehaviour
 			if (base.gameObject.activeSelf)
 			{
 				this.playerAgent.agentCamera = this;
+				return;
 			}
 		}
 		else if (base.name == "CameraS4" && this.gc.fourPlayerMode)
@@ -497,6 +501,7 @@ public class CameraScript : MonoBehaviour
 				this.gc.playerAgent4.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = new Vector3(640f, -760f, 0f);
 				this.gc.playerAgent4.healthBar.face.GetComponent<RectTransform>().localScale = vector2;
 				this.gc.playerAgent4.healthBar.face.GetComponent<Canvas>().enabled = false;
+				return;
 			}
 		}
 		else
@@ -505,7 +510,7 @@ public class CameraScript : MonoBehaviour
 			this.gc.playerAgent.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
 			this.gc.playerAgent.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
 			this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
-			Vector3 vector4 = this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition;
+			Vector3 localPosition = this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition;
 			this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos1.x, this.originalHealthBarPos1.y, this.originalHealthBarPos1.z);
 			this.gc.playerAgent.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
 			this.gc.playerAgent.statusEffects.myStatusEffectDisplay.SetupPosition();
@@ -518,7 +523,7 @@ public class CameraScript : MonoBehaviour
 				this.gc.playerAgent2.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
 				this.gc.playerAgent2.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
 				this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
-				vector4 = this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition;
+				Vector3 localPosition2 = this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition;
 				this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos2.x, this.originalHealthBarPos2.y, this.originalHealthBarPos2.z);
 				this.gc.playerAgent2.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
 				this.gc.playerAgent2.statusEffects.myStatusEffectDisplay.SetupPosition();
@@ -531,7 +536,7 @@ public class CameraScript : MonoBehaviour
 					this.gc.playerAgent3.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
 					this.gc.playerAgent3.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
 					this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
-					vector4 = this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition;
+					Vector3 localPosition3 = this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition;
 					this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos3.x, this.originalHealthBarPos3.y, this.originalHealthBarPos3.z);
 					this.gc.playerAgent3.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
 					this.gc.playerAgent3.statusEffects.myStatusEffectDisplay.SetupPosition();
@@ -544,7 +549,7 @@ public class CameraScript : MonoBehaviour
 						this.gc.playerAgent4.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
 						this.gc.playerAgent4.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
 						this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
-						vector4 = this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition;
+						Vector3 localPosition4 = this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition;
 						this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos4.x, this.originalHealthBarPos4.y, this.originalHealthBarPos4.z);
 						this.gc.playerAgent4.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
 						this.gc.playerAgent4.statusEffects.myStatusEffectDisplay.SetupPosition();
@@ -567,63 +572,66 @@ public class CameraScript : MonoBehaviour
 		if (this.gc.splitScreen)
 		{
 			this.gc.cameraScriptS1.StartCoroutine(this.gc.cameraScriptS1.ChangeLayers2(doChangeInterfaceSizes));
+			return;
 		}
-		else
-		{
-			this.gc.cameraScript.StartCoroutine(this.gc.cameraScript.ChangeLayers2(doChangeInterfaceSizes));
-		}
+		this.gc.cameraScript.StartCoroutine(this.gc.cameraScript.ChangeLayers2(doChangeInterfaceSizes));
 	}
 
 	private IEnumerator ChangeLayers2(bool doChangeInterfaceSizes)
 	{
-		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		if (!this.gc.coopMode)
 		{
-			while (!this.gc.loadComplete)
+			if (!this.gc.fourPlayerMode)
 			{
-				yield return null;
-			}
-			if (this.gc.splitScreen)
-			{
-				RectTransform[] array = this.gc.worldSpaceGUIP1Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform in array)
-				{
-					rectTransform.gameObject.layer = 14;
-				}
-				array = this.gc.worldSpaceGUIP2Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform2 in array)
-				{
-					rectTransform2.gameObject.layer = 15;
-				}
-				array = this.gc.worldSpaceGUIP3Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform3 in array)
-				{
-					rectTransform3.gameObject.layer = 16;
-				}
-				array = this.gc.worldSpaceGUIP4Tr.GetComponentsInChildren<RectTransform>(true);
-				foreach (RectTransform rectTransform4 in array)
-				{
-					rectTransform4.gameObject.layer = 17;
-				}
-				this.gc.playerAgent.targetImage.spr.gameObject.layer = 14;
-				this.gc.playerAgent.targetImageThrow.spr.gameObject.layer = 14;
-				this.gc.playerAgent2.targetImage.spr.gameObject.layer = 15;
-				this.gc.playerAgent2.targetImageThrow.spr.gameObject.layer = 15;
-				if (this.gc.fourPlayerMode)
-				{
-					this.gc.playerAgent3.targetImage.spr.gameObject.layer = 16;
-					this.gc.playerAgent3.targetImageThrow.spr.gameObject.layer = 16;
-					if (!this.gc.sessionDataBig.threePlayer)
-					{
-						this.gc.playerAgent4.targetImage.spr.gameObject.layer = 17;
-						this.gc.playerAgent4.targetImageThrow.spr.gameObject.layer = 17;
-					}
-				}
-			}
-			else
-			{
-				this.ChangeLayersBack();
+				goto IL_025F;
 			}
 		}
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.gc.splitScreen)
+		{
+			RectTransform[] array = this.gc.worldSpaceGUIP1Tr.GetComponentsInChildren<RectTransform>(true);
+			for (int i = 0; i < array.Length; i++)
+			{
+				array[i].gameObject.layer = 14;
+			}
+			array = this.gc.worldSpaceGUIP2Tr.GetComponentsInChildren<RectTransform>(true);
+			for (int i = 0; i < array.Length; i++)
+			{
+				array[i].gameObject.layer = 15;
+			}
+			array = this.gc.worldSpaceGUIP3Tr.GetComponentsInChildren<RectTransform>(true);
+			for (int i = 0; i < array.Length; i++)
+			{
+				array[i].gameObject.layer = 16;
+			}
+			array = this.gc.worldSpaceGUIP4Tr.GetComponentsInChildren<RectTransform>(true);
+			for (int i = 0; i < array.Length; i++)
+			{
+				array[i].gameObject.layer = 17;
+			}
+			this.gc.playerAgent.targetImage.spr.gameObject.layer = 14;
+			this.gc.playerAgent.targetImageThrow.spr.gameObject.layer = 14;
+			this.gc.playerAgent2.targetImage.spr.gameObject.layer = 15;
+			this.gc.playerAgent2.targetImageThrow.spr.gameObject.layer = 15;
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent3.targetImage.spr.gameObject.layer = 16;
+				this.gc.playerAgent3.targetImageThrow.spr.gameObject.layer = 16;
+				if (!this.gc.sessionDataBig.threePlayer)
+				{
+					this.gc.playerAgent4.targetImage.spr.gameObject.layer = 17;
+					this.gc.playerAgent4.targetImageThrow.spr.gameObject.layer = 17;
+				}
+			}
+		}
+		else
+		{
+			this.ChangeLayersBack();
+		}
+		IL_025F:
 		if (doChangeInterfaceSizes)
 		{
 			this.gc.cameraScript.ChangeInterfaceSizes();
@@ -634,24 +642,24 @@ public class CameraScript : MonoBehaviour
 	public void ChangeLayersBack()
 	{
 		RectTransform[] array = this.gc.worldSpaceGUIP1Tr.GetComponentsInChildren<RectTransform>(true);
-		foreach (RectTransform rectTransform in array)
+		for (int i = 0; i < array.Length; i++)
 		{
-			rectTransform.gameObject.layer = 5;
+			array[i].gameObject.layer = 5;
 		}
 		array = this.gc.worldSpaceGUIP2Tr.GetComponentsInChildren<RectTransform>(true);
-		foreach (RectTransform rectTransform2 in array)
+		for (int i = 0; i < array.Length; i++)
 		{
-			rectTransform2.gameObject.layer = 5;
+			array[i].gameObject.layer = 5;
 		}
 		array = this.gc.worldSpaceGUIP3Tr.GetComponentsInChildren<RectTransform>(true);
-		foreach (RectTransform rectTransform3 in array)
+		for (int i = 0; i < array.Length; i++)
 		{
-			rectTransform3.gameObject.layer = 5;
+			array[i].gameObject.layer = 5;
 		}
 		array = this.gc.worldSpaceGUIP4Tr.GetComponentsInChildren<RectTransform>(true);
-		foreach (RectTransform rectTransform4 in array)
+		for (int i = 0; i < array.Length; i++)
 		{
-			rectTransform4.gameObject.layer = 5;
+			array[i].gameObject.layer = 5;
 		}
 		this.gc.playerAgent.targetImage.spr.gameObject.layer = 5;
 		if (this.gc.coopMode)
@@ -733,12 +741,10 @@ public class CameraScript : MonoBehaviour
 		{
 			this.lightingSystem.enabled = true;
 			this.lightingSystem.LoopAmbientLight(1);
+			return;
 		}
-		else
-		{
-			this.lightingSystem.enabled = false;
-			RenderSettings.ambientLight = Color.white;
-		}
+		this.lightingSystem.enabled = false;
+		RenderSettings.ambientLight = Color.white;
 	}
 
 	public void StartScreenBump(float bumpTimeTotal, int bumpOffset, Agent myAgent)
@@ -813,12 +819,12 @@ public class CameraScript : MonoBehaviour
 					bool flag3 = false;
 					if (flag)
 					{
-						if (myAgent.mainGUI.targetObject.TargetObject(agent, string.Empty))
+						if (myAgent.mainGUI.targetObject.TargetObject(agent, ""))
 						{
 							flag3 = true;
 						}
 					}
-					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(agent, string.Empty))
+					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(agent, ""))
 					{
 						flag3 = true;
 					}
@@ -851,12 +857,12 @@ public class CameraScript : MonoBehaviour
 					bool flag4 = false;
 					if (flag)
 					{
-						if (myAgent.mainGUI.targetObject.TargetObject(objectReal, string.Empty))
+						if (myAgent.mainGUI.targetObject.TargetObject(objectReal, ""))
 						{
 							flag4 = true;
 						}
 					}
-					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(objectReal, string.Empty))
+					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(objectReal, ""))
 					{
 						flag4 = true;
 					}
@@ -889,12 +895,12 @@ public class CameraScript : MonoBehaviour
 					bool flag5 = false;
 					if (flag)
 					{
-						if (myAgent.mainGUI.targetObject.TargetObject(item, string.Empty))
+						if (myAgent.mainGUI.targetObject.TargetObject(item, ""))
 						{
 							flag5 = true;
 						}
 					}
-					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(item, string.Empty))
+					else if (flag2 && myAgent.mainGUI.targetItem.TargetObject(item, ""))
 					{
 						flag5 = true;
 					}
@@ -949,8 +955,6 @@ public class CameraScript : MonoBehaviour
 			{
 				myAgent.target.playfieldObject = null;
 			}
-			string empty = string.Empty;
-			string empty2 = string.Empty;
 			if (myAgent.isPlayer != 1)
 			{
 				if (myAgent.isPlayer == 2)
@@ -967,9 +971,7 @@ public class CameraScript : MonoBehaviour
 				}
 				else if (myAgent.isPlayer == 4)
 				{
-					if (this.gc.playerAgent.controllerType == "Keyboard")
-					{
-					}
+					this.gc.playerAgent.controllerType == "Keyboard";
 				}
 			}
 			this.cameraHelperMovement.SetPositionToObject(myAgent.gameObject);
@@ -1207,21 +1209,19 @@ public class CameraScript : MonoBehaviour
 		if (this.gc.playerAgent.mainGUI.openedQuestSheet)
 		{
 			this.gc.playerAgent.mainGUI.HideQuestSheet();
+			return;
 		}
-		else
+		if (this.gc.playerAgent2 != null && this.gc.playerAgent2.mainGUI.openedQuestSheet)
 		{
-			if (this.gc.playerAgent2 != null && this.gc.playerAgent2.mainGUI.openedQuestSheet)
-			{
-				this.gc.playerAgent2.mainGUI.HideQuestSheet();
-			}
-			if (this.gc.playerAgent3 != null && this.gc.playerAgent3.mainGUI.openedQuestSheet)
-			{
-				this.gc.playerAgent3.mainGUI.HideQuestSheet();
-			}
-			if (this.gc.playerAgent4 != null && this.gc.playerAgent4.mainGUI.openedQuestSheet)
-			{
-				this.gc.playerAgent4.mainGUI.HideQuestSheet();
-			}
+			this.gc.playerAgent2.mainGUI.HideQuestSheet();
+		}
+		if (this.gc.playerAgent3 != null && this.gc.playerAgent3.mainGUI.openedQuestSheet)
+		{
+			this.gc.playerAgent3.mainGUI.HideQuestSheet();
+		}
+		if (this.gc.playerAgent4 != null && this.gc.playerAgent4.mainGUI.openedQuestSheet)
+		{
+			this.gc.playerAgent4.mainGUI.HideQuestSheet();
 		}
 	}
 
@@ -1247,9 +1247,7 @@ public class CameraScript : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.playerControl.mouseButtonDown(0))
-		{
-		}
+		this.gc.playerControl.mouseButtonDown(0);
 		if (this.gc.cinematic && !this.gc.splitScreen)
 		{
 			this.RevertTarget(this.playerAgent);
@@ -1307,7 +1305,7 @@ public class CameraScript : MonoBehaviour
 					this.zoomLevel = 0.40000004f;
 				}
 			}
-			else if (this.gc.coopMode || !this.gc.fourPlayerMode)
+			else if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 			{
 			}
 		}
@@ -1425,8 +1423,9 @@ public class CameraScript : MonoBehaviour
 					this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
 				}
 			}
-			else if (this.playerAgent.controllerType == "Gamepad")
+			else
 			{
+				this.playerAgent.controllerType == "Gamepad";
 			}
 			float num8 = (this.cameraHelper.transform.position - this.playerAgent.tr.position).y * 1f;
 			if (!this.playerAgent.mainGUI.menuGUI.onMenu)
@@ -2135,7 +2134,7 @@ public class CameraScript : MonoBehaviour
 				num26 = 5f;
 			}
 		}
-		if (this.playerAgent.controllerType == "Keyboard" || this.playerAgent.controllerType == string.Empty || this.playerAgent.controllerType == null || !this.followTarget || ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen && (!this.gc.coopMode || !(this.gc.ghostPlayer != null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() == null)) && this.gc.finishedLevelPlayer == null))
+		if (this.playerAgent.controllerType == "Keyboard" || this.playerAgent.controllerType == "" || this.playerAgent.controllerType == null || !this.followTarget || ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen && (!this.gc.coopMode || !(this.gc.ghostPlayer != null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() == null)) && this.gc.finishedLevelPlayer == null))
 		{
 			float num27 = this.gc.sessionDataBig.cameraSpeedKeyboard;
 			if (num27 == 0f)

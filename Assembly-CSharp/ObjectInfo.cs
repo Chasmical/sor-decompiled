@@ -161,8 +161,7 @@ public class ObjectInfo : MonoBehaviour
 	{
 		if (this.gc.changeFont)
 		{
-			Text[] componentsInChildren = this.tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text in componentsInChildren)
+			foreach (Text text in this.tr.GetComponentsInChildren<Text>(true))
 			{
 				this.gc.SetFont(text);
 			}
@@ -190,7 +189,7 @@ public class ObjectInfo : MonoBehaviour
 		this.canvasGroup.alpha = 0f;
 		this.textCanvasGroup.alpha = 0f;
 		this.textCanvasGroup2.alpha = 0f;
-		this.curScale = this.curScale;
+		this.curScale -= 0f;
 		this.curPosY = -0.14f;
 	}
 
@@ -298,9 +297,9 @@ public class ObjectInfo : MonoBehaviour
 					flag4 = this.otherAgent.statusEffects.IsInnocent(this.myAgent);
 					flag5 = true;
 				}
-				this.myText2.text = string.Empty;
-				this.myText3.text = string.Empty;
-				this.myText4.text = string.Empty;
+				this.myText2.text = "";
+				this.myText3.text = "";
+				this.myText4.text = "";
 				bool flag6;
 				if (relCode == relStatus.Hostile)
 				{
@@ -364,7 +363,7 @@ public class ObjectInfo : MonoBehaviour
 				}
 				else
 				{
-					this.myText2.text = string.Empty;
+					this.myText2.text = "";
 					this.myBackgroundRect = this.backgroundRect;
 					flag6 = true;
 					flag = false;
@@ -573,6 +572,7 @@ public class ObjectInfo : MonoBehaviour
 			{
 				this.SetupForDestroy();
 				this.DestroyMe();
+				return;
 			}
 		}
 		else if (Time.timeScale > 0f)

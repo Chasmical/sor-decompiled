@@ -36,8 +36,9 @@ public class GoalSteal : Goal
 		if (this.stealingFromAgent.dead || this.stealingFromAgent.disappeared)
 		{
 			this.agent.SetDefaultGoal("WanderFar");
+			return;
 		}
-		else if (Vector2.Distance(position, position2) < 1f)
+		if (Vector2.Distance(position, position2) < 1f)
 		{
 			this.agent.melee.attackObject = this.stealingFromAgent;
 			this.agent.melee.CheckAttack(true);
@@ -47,6 +48,7 @@ public class GoalSteal : Goal
 			if (this.agent.stealAttempts >= 3)
 			{
 				this.agent.SetDefaultGoal("WanderFar");
+				return;
 			}
 		}
 		else if (Vector2.Distance(position, position2) > 13.44f)

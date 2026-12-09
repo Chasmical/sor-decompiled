@@ -100,9 +100,9 @@ public class EventTriggerFloor : ObjectReal
 		base.RevertAllVars();
 		base.StopAllCoroutines();
 		this.agentsOnEventTrigger = new List<Agent>();
-		if (this.triggerState != string.Empty)
+		if (this.triggerState != "")
 		{
-			this.triggerState = string.Empty;
+			this.triggerState = "";
 		}
 		if (this.triggerCount != 0)
 		{
@@ -116,9 +116,9 @@ public class EventTriggerFloor : ObjectReal
 		{
 			this.triggerInt = 0;
 		}
-		if (this.triggerType != string.Empty)
+		if (this.triggerType != "")
 		{
-			this.triggerType = string.Empty;
+			this.triggerType = "";
 		}
 		this.triggerAgent = null;
 		this.canEnter = false;
@@ -128,14 +128,12 @@ public class EventTriggerFloor : ObjectReal
 
 	public override void CheckSaveWorldData()
 	{
-		if (this.streamingModified || this.triggerState != string.Empty || this.triggerBool || this.triggerCount != 0 || this.triggerInt != 0)
+		if (this.streamingModified || this.triggerState != "" || this.triggerBool || this.triggerCount != 0 || this.triggerInt != 0)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -181,38 +179,48 @@ public class EventTriggerFloor : ObjectReal
 			if (!this.gc.serverPlayer)
 			{
 				base.StartCoroutine(this.SetArenaWallsInitialState());
+				return;
 			}
 		}
-		else if (base.startingChunkRealDescription == "DeportationCenter")
+		else
 		{
-			this.triggerType = "DeportationCenter";
-		}
-		else if (base.startingChunkRealDescription == "ConfiscationCenter")
-		{
-			this.triggerType = "ConfiscationCenter";
-			base.MinimapDisplay();
-		}
-		else if (base.startingChunkRealDescription == "DanceClub")
-		{
-			this.triggerType = "MayorDancePosition";
-		}
-		else if (base.startingChunkRealDescription == "Bathhouse")
-		{
-			this.triggerType = "MayorSwimPosition";
-		}
-		else if (base.startingChunkRealDescription == "MayorOffice")
-		{
-			this.triggerType = "MayorOfficePosition";
-		}
-		else if (base.startingChunkRealDescription == "PodiumPark" && this.gc.serverPlayer)
-		{
-			if (this.extraVar == 0)
+			if (base.startingChunkRealDescription == "DeportationCenter")
 			{
-				this.triggerType = "MayorElectionResultsPosition";
+				this.triggerType = "DeportationCenter";
+				return;
 			}
-			else if (this.extraVar == 1)
+			if (base.startingChunkRealDescription == "ConfiscationCenter")
 			{
-				this.triggerType = "ClerkElectionResultsPosition";
+				this.triggerType = "ConfiscationCenter";
+				base.MinimapDisplay();
+				return;
+			}
+			if (base.startingChunkRealDescription == "DanceClub")
+			{
+				this.triggerType = "MayorDancePosition";
+				return;
+			}
+			if (base.startingChunkRealDescription == "Bathhouse")
+			{
+				this.triggerType = "MayorSwimPosition";
+				return;
+			}
+			if (base.startingChunkRealDescription == "MayorOffice")
+			{
+				this.triggerType = "MayorOfficePosition";
+				return;
+			}
+			if (base.startingChunkRealDescription == "PodiumPark" && this.gc.serverPlayer)
+			{
+				if (this.extraVar == 0)
+				{
+					this.triggerType = "MayorElectionResultsPosition";
+					return;
+				}
+				if (this.extraVar == 1)
+				{
+					this.triggerType = "ClerkElectionResultsPosition";
+				}
 			}
 		}
 	}
@@ -240,15 +248,9 @@ public class EventTriggerFloor : ObjectReal
 	public void DoTriggerEnter(Agent myAgent)
 	{
 		string triggerType = this.triggerType;
-		if (triggerType != null)
+		if (triggerType == "ArenaEnter" && base.functional)
 		{
-			if (triggerType == "ArenaEnter")
-			{
-				if (base.functional)
-				{
-					this.ArenaEnter(myAgent);
-				}
-			}
+			this.ArenaEnter(myAgent);
 		}
 	}
 
@@ -273,13 +275,9 @@ public class EventTriggerFloor : ObjectReal
 			if (this.gc.objectRealList[i].objectName == "Door")
 			{
 				Door door = (Door)this.gc.objectRealList[i];
-				if (door.startingChunkReal == this.startingChunkReal)
+				if (door.startingChunkReal == this.startingChunkReal && this.gc.tileInfo.GetTileData(door.tr.position).arenaFloor)
 				{
-					TileData tileData = this.gc.tileInfo.GetTileData(door.tr.position);
-					if (tileData.arenaFloor)
-					{
-						return door;
-					}
+					return door;
 				}
 			}
 		}
@@ -345,12 +343,10 @@ public class EventTriggerFloor : ObjectReal
 			this.triggerState = "FightStarted";
 			this.triggerCount = list.Count;
 			base.StartCoroutine(this.ArenaCoroutine(myAgent, list, list2, door));
+			return;
 		}
-		else
-		{
-			myAgent.objectMult.ObjectAction(this.objectNetID, "ArenaEnter");
-			myAgent.arenaFighting = true;
-		}
+		myAgent.objectMult.ObjectAction(this.objectNetID, "ArenaEnter");
+		myAgent.arenaFighting = true;
 	}
 
 	private IEnumerator ArenaCoroutine(Agent myAgent, List<Agent> arenaAgentList, List<Agent> playerTeamList, Door myDoor)
@@ -379,7 +375,8 @@ public class EventTriggerFloor : ObjectReal
 					break;
 				}
 			}
-			testCount++;
+			int num = testCount;
+			testCount = num + 1;
 			if (testCount == 20)
 			{
 				playerTeamList.Clear();
@@ -409,8 +406,8 @@ public class EventTriggerFloor : ObjectReal
 				if (list.Count > 0)
 				{
 					Agent agent3 = list[global::UnityEngine.Random.Range(0, list.Count)];
-					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-					agent3.SayDialogue("CheerFight_" + num);
+					int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+					agent3.SayDialogue("CheerFight_" + num2);
 				}
 			}
 			yield return null;
@@ -425,8 +422,8 @@ public class EventTriggerFloor : ObjectReal
 			Agent agent4 = this.gc.agentList[m];
 			if (agent4.startingChunk == base.startingChunk && agent4.ownerID == 0 && (agent4.mostRecentGoalCode == goalType.NoiseReact || agent4.mostRecentGoalCode == goalType.Idle))
 			{
-				int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-				agent4.SayDialogue("CheerFightOver_" + num2);
+				int num3 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+				agent4.SayDialogue("CheerFightOver_" + num3);
 				if (agent4.relationships.GetRelCode(myAgent) == relStatus.Neutral)
 				{
 					agent4.relationships.SetRel(myAgent, "Friendly");
@@ -439,18 +436,18 @@ public class EventTriggerFloor : ObjectReal
 			arenaAgentList[n].wallDestroyDetector.DisableIfPossible();
 			base.StartCoroutine(arenaAgentList[n].wallDestroyDetector.RevertWallDestroyDetector(true));
 		}
-		for (int num3 = 0; num3 < playerTeamList.Count; num3++)
+		for (int num4 = 0; num4 < playerTeamList.Count; num4++)
 		{
-			playerTeamList[num3].arenaFighting = false;
-			playerTeamList[num3].wallDestroyDetector.DisableIfPossible();
-			base.StartCoroutine(playerTeamList[num3].wallDestroyDetector.RevertWallDestroyDetector(true));
+			playerTeamList[num4].arenaFighting = false;
+			playerTeamList[num4].wallDestroyDetector.DisableIfPossible();
+			base.StartCoroutine(playerTeamList[num4].wallDestroyDetector.RevertWallDestroyDetector(true));
 		}
 		if (allDead && !this.wallsBroken)
 		{
 			this.triggerState = "NeedToPayOut";
-			for (int num4 = 0; num4 < playerTeamList.Count; num4++)
+			for (int num5 = 0; num5 < playerTeamList.Count; num5++)
 			{
-				Agent agent5 = playerTeamList[num4];
+				Agent agent5 = playerTeamList[num5];
 				if (agent5.localPlayer)
 				{
 					this.gc.unlocks.DoUnlockEarly("WinArenaFight", "Extra");
@@ -468,19 +465,19 @@ public class EventTriggerFloor : ObjectReal
 		else
 		{
 			this.triggerState = "NoPayout";
-			for (int num5 = 0; num5 < arenaAgentList.Count; num5++)
+			for (int num6 = 0; num6 < arenaAgentList.Count; num6++)
 			{
-				if (!arenaAgentList[num5].dead)
+				if (!arenaAgentList[num6].dead)
 				{
-					for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+					for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 					{
-						Agent agent6 = this.gc.agentList[num6];
-						if (arenaAgentList[num5].relationships.GetRelCode(agent6) == relStatus.Hostile)
+						Agent agent6 = this.gc.agentList[num7];
+						if (arenaAgentList[num6].relationships.GetRelCode(agent6) == relStatus.Hostile)
 						{
-							arenaAgentList[num5].relationships.SetRel(agent6, "Neutral");
-							arenaAgentList[num5].relationships.SetRelHate(agent6, 0);
-							agent6.relationships.SetRel(arenaAgentList[num5], "Neutral");
-							agent6.relationships.SetRelHate(arenaAgentList[num5], 0);
+							arenaAgentList[num6].relationships.SetRel(agent6, "Neutral");
+							arenaAgentList[num6].relationships.SetRelHate(agent6, 0);
+							agent6.relationships.SetRel(arenaAgentList[num6], "Neutral");
+							agent6.relationships.SetRelHate(arenaAgentList[num6], 0);
 						}
 					}
 				}
@@ -538,7 +535,7 @@ public class EventTriggerFloor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "ArenaEnter"))
 			{

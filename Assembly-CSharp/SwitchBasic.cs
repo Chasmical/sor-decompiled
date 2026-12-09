@@ -64,11 +64,9 @@ public class SwitchBasic : ObjectReal
 		if (this.streamingModified || this.switchOn)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -127,7 +125,14 @@ public class SwitchBasic : ObjectReal
 		}
 		if (!this.setCountdown)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			if (this.gc.streamingWorld)
+			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			}
+			else
+			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			}
 			if (this.gc.percentChance(33))
 			{
 				this.countdownSwitch = true;
@@ -174,7 +179,7 @@ public class SwitchBasic : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "ToggleSwitch"))
 			{
@@ -268,6 +273,7 @@ public class SwitchBasic : ObjectReal
 						}
 					}
 					base.CancelInvoke();
+					return;
 				}
 			}
 			else
@@ -295,7 +301,7 @@ public class SwitchBasic : ObjectReal
 	{
 		if (!this.gc.cinematic)
 		{
-			string text = this.timeCountdownClock + string.Empty;
+			string text = string.Concat(this.timeCountdownClock);
 			if (this.timeCountdownClock > 0 && !base.destroyed && !this.destroying)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);

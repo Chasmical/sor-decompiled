@@ -27,7 +27,7 @@ public class BasicPatrolPoint : MonoBehaviour
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 	}
 
-	public void Spawn(SpawnerBasic spawner, string unused, Vector2 myPos, Vector2 myScale)
+	public void Spawn(SpawnerBasic spawner, string unused, Vector2 myPos, Vector2 myScale, Chunk startingChunkReal)
 	{
 		if (!this.gc.serverPlayer)
 		{

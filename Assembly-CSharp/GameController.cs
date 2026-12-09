@@ -97,6 +97,8 @@ public class GameController : MonoBehaviour
 
 	public bool usingGog;
 
+	public bool usingGDK;
+
 	public bool usingUWP;
 
 	public bool usingUWPFake;
@@ -216,6 +218,8 @@ public class GameController : MonoBehaviour
 	public AstarPath astarPathStreamingPrefab;
 
 	public GameObject xboxLiveServicesPrefab;
+
+	public GameObject gdkHelperPrefab;
 
 	public Movie moviePrefab;
 
@@ -553,8 +557,6 @@ public class GameController : MonoBehaviour
 
 	public List<string> originalChallenges = new List<string>();
 
-	public NetworkManagerExtra networkManagerExtra;
-
 	public NetworkManagerUWP networkManagerUWP;
 
 	public NetworkManagerB networkManagerB;
@@ -616,6 +618,8 @@ public class GameController : MonoBehaviour
 	public SaveLoadStreaming saveLoadStreaming;
 
 	public UWPFunctions uwpFunctions;
+
+	public GDKFunctions gdkFunctions;
 
 	public SaveConfigs saveConfigs;
 
@@ -1094,19 +1098,16 @@ public class GameController : MonoBehaviour
 		{
 			if (this.coopMode || this.fourPlayerMode || this.multiplayerMode)
 			{
-				AstarPath astarPath = global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathStreamingPrefab);
-				astarPath.name = "A*";
+				global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathStreamingPrefab).name = "A*";
 			}
 			else
 			{
-				AstarPath astarPath2 = global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab);
-				astarPath2.name = "A*";
+				global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab).name = "A*";
 			}
 		}
 		else
 		{
-			AstarPath astarPath3 = global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab);
-			astarPath3.name = "A*";
+			global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab).name = "A*";
 		}
 		this.updater = this.scriptObject.GetComponent<Updater>();
 		this.levelTransition = this.scriptObject.GetComponent<LevelTransition>();
@@ -1127,6 +1128,22 @@ public class GameController : MonoBehaviour
 		{
 			this.usingGalaxy = false;
 		}
+		else if (this.usingGDK)
+		{
+			this.usingGalaxy = false;
+			GameObject gameObject = GameObject.Find("GdkHelper");
+			Debug.LogError("LOOKING FOR GDKFUNCTIONS");
+			if (gameObject != null)
+			{
+				this.gdkFunctions = gameObject.GetComponent<GDKFunctions>();
+				Debug.LogError("FOUND GDKFUNCTIONS");
+			}
+			else
+			{
+				this.gdkFunctions = global::UnityEngine.Object.Instantiate<GameObject>(this.gdkHelperPrefab).GetComponent<GDKFunctions>();
+				this.gdkFunctions.gameObject.name = "GdkHelper";
+			}
+		}
 		else if (SteamManager.Initialized || this.sessionDataBig.usingSteamReal)
 		{
 			this.sessionDataBig.usingSteamReal = true;
@@ -1140,6 +1157,10 @@ public class GameController : MonoBehaviour
 		if (this.usingUWP)
 		{
 			this.uwpFunctions.RealAwake();
+		}
+		else if (this.usingGDK)
+		{
+			this.gdkFunctions.RealAwake();
 		}
 		if (this.usingGalaxy && !this.sessionDataBig.spawnedGalaxyManager)
 		{
@@ -1171,7 +1192,7 @@ public class GameController : MonoBehaviour
 			}
 			Debug.Log(text);
 		}
-		if (this.sessionDataBig.multCampaignData != null && (this.sessionDataBig.multCampaignData.campaignName == string.Empty || this.sessionDataBig.multCampaignData.campaignName == null))
+		if (this.sessionDataBig.multCampaignData != null && (this.sessionDataBig.multCampaignData.campaignName == "" || this.sessionDataBig.multCampaignData.campaignName == null))
 		{
 			this.sessionDataBig.multCampaignData = null;
 		}
@@ -1179,7 +1200,7 @@ public class GameController : MonoBehaviour
 		{
 			for (int j = 0; j < this.sessionDataBig.multChunkPackData.Count; j++)
 			{
-				if (this.sessionDataBig.multChunkPackData[j] != null && (this.sessionDataBig.multChunkPackData[j].chunkPackName == string.Empty || this.sessionDataBig.multChunkPackData[j].chunkPackName == null))
+				if (this.sessionDataBig.multChunkPackData[j] != null && (this.sessionDataBig.multChunkPackData[j].chunkPackName == "" || this.sessionDataBig.multChunkPackData[j].chunkPackName == null))
 				{
 					this.sessionDataBig.multChunkPackData[j] = null;
 				}
@@ -1369,15 +1390,15 @@ public class GameController : MonoBehaviour
 		this.minimapBig = GameObject.Find("MinimapBig").GetComponent<Minimap>();
 		this.clock = GameObject.Find("Clock").GetComponent<Clock>();
 		this.dailyRunText = GameObject.Find("DailyRunText").GetComponent<Text>();
-		GameObject gameObject = GameObject.Find("Google2uDatabase").gameObject;
-		this.AgentNames = gameObject.GetComponent<AgentNameDB>();
-		this.ItemNames = gameObject.GetComponent<ItemNameDB>();
-		this.ObjectNames = gameObject.GetComponent<ObjectNameDB>();
-		this.StatusEffectNames = gameObject.GetComponent<StatusEffectNameDB>();
-		this.InterfaceNames = gameObject.GetComponent<InterfaceNameDB>();
-		this.DialogueNames = gameObject.GetComponent<DialogueNameDB>();
-		this.DescriptionNames = gameObject.GetComponent<DescriptionNameDB>();
-		this.UnlockNames = gameObject.GetComponent<UnlockNameDB>();
+		GameObject gameObject2 = GameObject.Find("Google2uDatabase").gameObject;
+		this.AgentNames = gameObject2.GetComponent<AgentNameDB>();
+		this.ItemNames = gameObject2.GetComponent<ItemNameDB>();
+		this.ObjectNames = gameObject2.GetComponent<ObjectNameDB>();
+		this.StatusEffectNames = gameObject2.GetComponent<StatusEffectNameDB>();
+		this.InterfaceNames = gameObject2.GetComponent<InterfaceNameDB>();
+		this.DialogueNames = gameObject2.GetComponent<DialogueNameDB>();
+		this.DescriptionNames = gameObject2.GetComponent<DescriptionNameDB>();
+		this.UnlockNames = gameObject2.GetComponent<UnlockNameDB>();
 		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
 		if (this.levelEditing)
 		{
@@ -1471,97 +1492,96 @@ public class GameController : MonoBehaviour
 			if (this.usingMyDocuments && (!this.consoleVersion || this.fakeConsole))
 			{
 				string text2 = "/" + this.dataFolder + "/";
-				string text3 = Application.persistentDataPath;
-				string text4 = string.Empty;
+				string persistentDataPath = Application.persistentDataPath;
+				string text3 = "";
 				if (!this.usingUWP)
 				{
-					text4 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 				}
 				if (this.macVersion || this.linuxVersion || this.usingUWP)
 				{
 					if (!this.usingUWP)
 					{
-						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
+						Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
 					}
-					text4 = Application.persistentDataPath;
+					text3 = Application.persistentDataPath;
 					text2 = "/";
 				}
-				if (!Directory.Exists(text4 + text2))
+				if (!Directory.Exists(text3 + text2))
 				{
 					try
 					{
-						Directory.CreateDirectory(text4 + text2);
+						Directory.CreateDirectory(text3 + text2);
 					}
 					catch
 					{
 						Debug.LogError("Couldn't Create Streets of Rogue directory");
 					}
 				}
-				if (!Directory.Exists(text4 + text2 + "BackupData/") && !Directory.Exists(text4 + text2 + "CloudData/"))
+				if (!Directory.Exists(text3 + text2 + "BackupData/") && !Directory.Exists(text3 + text2 + "CloudData/"))
 				{
 					try
 					{
-						Directory.CreateDirectory(text4 + text2 + "CloudData/");
+						Directory.CreateDirectory(text3 + text2 + "CloudData/");
 					}
 					catch
 					{
 						Debug.LogError("Couldn't Create CloudData directory");
 					}
 				}
-				if (!Directory.Exists(text4 + text2 + "BackupData/"))
+				if (!Directory.Exists(text3 + text2 + "BackupData/"))
 				{
 					try
 					{
-						Directory.CreateDirectory(text4 + text2 + "BackupData/");
+						Directory.CreateDirectory(text3 + text2 + "BackupData/");
 					}
 					catch
 					{
 						Debug.LogError("Couldn't Create BackupData directory");
 					}
 				}
-				if (!Directory.Exists(text4 + text2 + "CloudData/Characters/"))
+				if (!Directory.Exists(text3 + text2 + "CloudData/Characters/"))
 				{
-					if (Directory.Exists(text4 + text2 + "/Characters/"))
+					if (Directory.Exists(text3 + text2 + "/Characters/"))
 					{
-						Directory.Move(text4 + text2 + "/Characters/", text4 + text2 + "/CloudData/Characters/");
+						Directory.Move(text3 + text2 + "/Characters/", text3 + text2 + "/CloudData/Characters/");
 					}
 					else
 					{
-						Directory.CreateDirectory(text4 + text2 + "CloudData/Characters/");
+						Directory.CreateDirectory(text3 + text2 + "CloudData/Characters/");
 					}
 				}
-				if (!Directory.Exists(text4 + text2 + "CloudData/RewardConfigs/"))
+				if (!Directory.Exists(text3 + text2 + "CloudData/RewardConfigs/"))
 				{
-					Directory.CreateDirectory(text4 + text2 + "CloudData/RewardConfigs/");
+					Directory.CreateDirectory(text3 + text2 + "CloudData/RewardConfigs/");
 				}
-				if (!Directory.Exists(text4 + text2 + "CloudData/TraitConfigs/"))
+				if (!Directory.Exists(text3 + text2 + "CloudData/TraitConfigs/"))
 				{
-					Directory.CreateDirectory(text4 + text2 + "CloudData/TraitConfigs/");
+					Directory.CreateDirectory(text3 + text2 + "CloudData/TraitConfigs/");
 				}
-				if (!Directory.Exists(text4 + text2 + "CloudData/MutatorConfigs/"))
+				if (!Directory.Exists(text3 + text2 + "CloudData/MutatorConfigs/"))
 				{
-					Directory.CreateDirectory(text4 + text2 + "CloudData/MutatorConfigs/");
+					Directory.CreateDirectory(text3 + text2 + "CloudData/MutatorConfigs/");
 				}
-				string text5 = Application.persistentDataPath;
+				string text4 = Application.persistentDataPath;
 				if (this.usingMyDocuments && !this.macVersion && !this.linuxVersion && !this.usingUWP)
 				{
-					text5 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
+					text4 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
 				}
-				DirectoryInfo directoryInfo = new DirectoryInfo(text5 + "/CloudData/Characters/");
-				FileInfo[] files = directoryInfo.GetFiles();
+				FileInfo[] files = new DirectoryInfo(text4 + "/CloudData/Characters/").GetFiles();
 				int num = files.Length;
 				for (int k = 0; k < num; k++)
 				{
-					string text6 = files[k].Name.ToString();
-					if (text6.Contains(".dat"))
+					string text5 = files[k].Name.ToString();
+					if (text5.Contains(".dat"))
 					{
-						string text7 = text6.Replace(".dat", string.Empty);
-						if (!Directory.Exists(text5 + "/CloudData/Characters/" + text7 + "/"))
+						string text6 = text5.Replace(".dat", "");
+						if (!Directory.Exists(text4 + "/CloudData/Characters/" + text6 + "/"))
 						{
-							Directory.CreateDirectory(text5 + "/CloudData/Characters/" + text7 + "/");
+							Directory.CreateDirectory(text4 + "/CloudData/Characters/" + text6 + "/");
 							if (!this.usingUWP)
 							{
-								File.Copy(text5 + "/CloudData/Characters/" + text6, string.Concat(new string[] { text5, "/CloudData/Characters/", text7, "/", text6 }));
+								File.Copy(text4 + "/CloudData/Characters/" + text5, string.Concat(new string[] { text4, "/CloudData/Characters/", text6, "/", text5 }));
 							}
 						}
 					}
@@ -1688,23 +1708,23 @@ public class GameController : MonoBehaviour
 		{
 		}
 		Debug.Log("GC Network Manager Setup");
-		if (NetworkManagerExtra.networkManagerExtra == null)
+		if (NetworkManagerUWP.networkManagerUWP == null)
 		{
 			GameObject gameObject = GameObject.Find("NetworkManager");
 			if (gameObject != null)
 			{
-				this.networkManagerExtra = gameObject.GetComponent<NetworkManagerExtra>();
-				this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
+				this.networkManagerUWP = gameObject.GetComponent<NetworkManagerUWP>();
+				this.networkManagerB = this.networkManagerUWP.GetComponent<NetworkManagerB>();
 			}
 		}
 		else
 		{
-			this.networkManagerExtra = NetworkManagerExtra.networkManagerExtra;
-			this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
+			this.networkManagerUWP = NetworkManagerUWP.networkManagerUWP;
+			this.networkManagerB = this.networkManagerUWP.GetComponent<NetworkManagerB>();
 		}
-		if (this.networkManagerExtra != null)
+		if (this.networkManagerUWP != null)
 		{
-			this.networkManagerExtra.StartNewLevel();
+			this.networkManagerUWP.StartNewLevel();
 		}
 		this.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 0f;
 		this.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = false;
@@ -1717,28 +1737,33 @@ public class GameController : MonoBehaviour
 
 	private IEnumerator Awake2()
 	{
-		if (!this.sessionDataBig.loaded && !this.debugMode && (this.consoleVersion || this.usingUWP) && !this.levelEditing && !this.wasLevelEditing)
+		if (!this.sessionDataBig.loaded && !this.debugMode && (this.consoleVersion || this.usingUWP || this.usingGDK) && !this.levelEditing && !this.wasLevelEditing)
 		{
 			while (!this.saveLoad.loadedSettings || !this.saveLoad.loadedTechSettings)
 			{
 				yield return null;
 			}
 		}
-		if (this.consoleVersion || this.usingUWP)
+		if (this.consoleVersion || this.usingUWP || this.usingGDK)
 		{
 			yield return null;
 		}
 		this.saveLoad.loadedSettings = false;
 		this.saveLoad.loadedTechSettings = false;
-		if (!this.sessionDataBig.loaded)
+		if (!this.sessionDataBig.loaded && !this.consoleVersion)
 		{
-			if (!this.consoleVersion)
+			if (this.usingGDK)
 			{
-				if (this.steamGog.DlcInstalled("CharacterPack"))
+				this.gdkFunctions.CheckForDLC();
+				while (this.gdkFunctions.checkingForDLC)
 				{
-					this.dcContent = true;
-					this.sessionDataBig.dcContent = true;
+					yield return null;
 				}
+			}
+			else if (this.steamGog.DlcInstalled("CharacterPack"))
+			{
+				this.dcContent = true;
+				this.sessionDataBig.dcContent = true;
 			}
 		}
 		this.sessionDataBig.RealAwake();
@@ -1748,7 +1773,8 @@ public class GameController : MonoBehaviour
 			int waitTime = 0;
 			while (!this.steamGog.Initialized() && waitTime < 50)
 			{
-				waitTime++;
+				int num = waitTime;
+				waitTime = num + 1;
 				yield return new WaitForSeconds(0.1f);
 			}
 		}
@@ -1765,13 +1791,21 @@ public class GameController : MonoBehaviour
 			this.unlocks.LoadInitialUnlocks();
 			this.unlocks.UnlockEverything();
 		}
-		if (!this.sessionDataBig.loaded && !this.debugMode && (this.consoleVersion || this.usingUWP))
+		if (!this.sessionDataBig.loaded && !this.debugMode)
 		{
+			if (!this.consoleVersion && !this.usingUWP)
+			{
+				if (!this.usingGDK)
+				{
+					goto IL_029E;
+				}
+			}
 			while (!this.sessionDataBig.loadedUnlockData && this.doLoadUnlockData)
 			{
 				yield return null;
 			}
 		}
+		IL_029E:
 		this.Awake3();
 		yield break;
 	}
@@ -1787,7 +1821,7 @@ public class GameController : MonoBehaviour
 			if (this.consoleVersion)
 			{
 				this.sessionDataBig.gameLanguage = this.consoleFunctions.GetLanguage();
-				if (this.sessionDataBig.gameLanguage == string.Empty || this.sessionDataBig.gameLanguage == null)
+				if (this.sessionDataBig.gameLanguage == "" || this.sessionDataBig.gameLanguage == null)
 				{
 					this.sessionDataBig.gameLanguage = "english";
 				}
@@ -1811,12 +1845,12 @@ public class GameController : MonoBehaviour
 			this.sessionDataBig.loadedDialogue = false;
 			this.sessionDataBig.dialogueTypes.Clear();
 		}
-		if (this.sessionDataBig.nextLevelType != string.Empty)
+		if (this.sessionDataBig.nextLevelType != "")
 		{
 			this.levelType = this.sessionDataBig.nextLevelType;
 			if (this.sessionDataBig.nextLevelType != "Attract")
 			{
-				this.sessionDataBig.nextLevelType = string.Empty;
+				this.sessionDataBig.nextLevelType = "";
 			}
 		}
 		this.SetControllersAndLighting();
@@ -1826,36 +1860,83 @@ public class GameController : MonoBehaviour
 			this.bwfMask = ManagerMask.BadWord;
 			this.bwfSources = new string[1];
 			string gameLanguage = this.sessionDataBig.gameLanguage;
-			switch (gameLanguage)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
+			if (num <= 2499415067U)
 			{
-			case "english":
-				this.bwfSources[0] = "english";
-				goto IL_03CC;
-			case "schinese":
-				this.bwfSources = new string[0];
-				goto IL_03CC;
-			case "german":
+				if (num <= 505713757U)
+				{
+					if (num != 380651494U)
+					{
+						if (num == 505713757U)
+						{
+							if (gameLanguage == "brazilian")
+							{
+								this.bwfSources[0] = "portuguese";
+								goto IL_03DC;
+							}
+						}
+					}
+					else if (gameLanguage == "russian")
+					{
+						this.bwfSources[0] = "russian";
+						goto IL_03DC;
+					}
+				}
+				else if (num != 599131013U)
+				{
+					if (num == 2499415067U)
+					{
+						if (gameLanguage == "english")
+						{
+							this.bwfSources[0] = "english";
+							goto IL_03DC;
+						}
+					}
+				}
+				else if (gameLanguage == "french")
+				{
+					this.bwfSources[0] = "french";
+					goto IL_03DC;
+				}
+			}
+			else if (num <= 3210859552U)
+			{
+				if (num != 2805355685U)
+				{
+					if (num == 3210859552U)
+					{
+						if (gameLanguage == "koreana")
+						{
+							this.bwfSources = new string[0];
+							goto IL_03DC;
+						}
+					}
+				}
+				else if (gameLanguage == "schinese")
+				{
+					this.bwfSources = new string[0];
+					goto IL_03DC;
+				}
+			}
+			else if (num != 3405445907U)
+			{
+				if (num == 3719199419U)
+				{
+					if (gameLanguage == "spanish")
+					{
+						this.bwfSources[0] = "spanish";
+						goto IL_03DC;
+					}
+				}
+			}
+			else if (gameLanguage == "german")
+			{
 				this.bwfSources[0] = "german";
-				goto IL_03CC;
-			case "spanish":
-				this.bwfSources[0] = "spanish";
-				goto IL_03CC;
-			case "brazilian":
-				this.bwfSources[0] = "portuguese";
-				goto IL_03CC;
-			case "russian":
-				this.bwfSources[0] = "russian";
-				goto IL_03CC;
-			case "french":
-				this.bwfSources[0] = "french";
-				goto IL_03CC;
-			case "koreana":
-				this.bwfSources = new string[0];
-				goto IL_03CC;
+				goto IL_03DC;
 			}
 			this.bwfSources[0] = "english";
 		}
-		IL_03CC:
+		IL_03DC:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
@@ -1936,19 +2017,19 @@ public class GameController : MonoBehaviour
 			this.saveGame.IsValid(true, true);
 		}
 		Debug.Log("GC Network Manager Setup");
-		if (NetworkManagerExtra.networkManagerExtra == null)
+		if (NetworkManagerUWP.networkManagerUWP == null)
 		{
 			GameObject gameObject = GameObject.Find("NetworkManager");
 			if (gameObject != null)
 			{
-				this.networkManagerExtra = gameObject.GetComponent<NetworkManagerExtra>();
-				this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
+				this.networkManagerUWP = gameObject.GetComponent<NetworkManagerUWP>();
+				this.networkManagerB = this.networkManagerUWP.GetComponent<NetworkManagerB>();
 			}
 		}
 		else
 		{
-			this.networkManagerExtra = NetworkManagerExtra.networkManagerExtra;
-			this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
+			this.networkManagerUWP = NetworkManagerUWP.networkManagerUWP;
+			this.networkManagerB = this.networkManagerUWP.GetComponent<NetworkManagerB>();
 		}
 		if ((this.fourPlayerMode || GameController.gameController.sessionDataBig.fourPlayerMode) && (this.debugMode || this.sessionDataBig.restoringGame || (this.levelType == "HomeBase" && !this.sessionDataBig.mustSelectCharacter && !this.alphasMode && !this.demoMode)))
 		{
@@ -1960,9 +2041,9 @@ public class GameController : MonoBehaviour
 				this.sessionData.fourPlayerActive[3] = true;
 			}
 		}
-		if (this.networkManagerExtra != null)
+		if (this.networkManagerUWP != null)
 		{
-			this.networkManagerExtra.StartNewLevel();
+			this.networkManagerUWP.StartNewLevel();
 		}
 		bool flag = false;
 		if (!this.consoleVersion)
@@ -1979,22 +2060,24 @@ public class GameController : MonoBehaviour
 						try
 						{
 							this.JoinLobbyAtStart(commandLineArgs[i + 1]);
+							break;
 						}
 						catch
 						{
+							break;
 						}
-						break;
 					}
 					if (commandLineArgs[i].Contains("lobby_"))
 					{
 						try
 						{
 							this.JoinLobbyAtStartGalaxy(commandLineArgs[i]);
+							break;
 						}
 						catch
 						{
+							break;
 						}
-						break;
 					}
 				}
 			}
@@ -2053,7 +2136,7 @@ public class GameController : MonoBehaviour
 			this.sessionDataBig.didInitialInvite = true;
 			this.consoleFunctions.CheckIfInvitedToMatch();
 		}
-		if (this.sessionDataBig.usingSteam && !this.usingUWP && !this.usingUWPFake && !this.usingUNetMatchmaking)
+		if (this.sessionDataBig.usingSteam && !this.usingUWP && !this.usingUWPFake && !this.usingGDK && !this.usingUNetMatchmaking)
 		{
 			this.gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(new Callback<GameLobbyJoinRequested_t>.DispatchDelegate(this.OnGameLobbyJoinRequested));
 			this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
@@ -2070,7 +2153,7 @@ public class GameController : MonoBehaviour
 			Transform transform = this.menuGUI.transform.Find("FollowButtons").transform.Find("DLCBannerButton").transform;
 			Text component = transform.Find("Text").GetComponent<Text>();
 			Image component2 = transform.Find("DLCGamepadButton").GetComponent<Image>();
-			if (!this.usingUWP && !this.usingUWPFake)
+			if (!this.usingUWP && !this.usingUWPFake && !this.usingGDK)
 			{
 				transform.gameObject.SetActive(true);
 			}
@@ -2097,13 +2180,11 @@ public class GameController : MonoBehaviour
 		{
 			base.StartCoroutine(this.WaitForRealStart());
 			this.RealStart();
+			return;
 		}
-		else
-		{
-			this.serverPlayer = true;
-			base.StartCoroutine(this.WaitForRealStart());
-			this.RealStart();
-		}
+		this.serverPlayer = true;
+		base.StartCoroutine(this.WaitForRealStart());
+		this.RealStart();
 	}
 
 	public void CreateMainPlayerAgent()
@@ -2124,11 +2205,9 @@ public class GameController : MonoBehaviour
 			this.playerAgent.mainGUI = this.mainGUI;
 			this.playerAgent.inventory = this.playerAgent.GetComponent<InvDatabase>();
 			this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
+			return;
 		}
-		else
-		{
-			this.playerAgent = this.tempPlayerAgent;
-		}
+		this.playerAgent = this.tempPlayerAgent;
 	}
 
 	private IEnumerator NewStuff2()
@@ -2158,9 +2237,9 @@ public class GameController : MonoBehaviour
 	{
 		if (!this.consoleVersion)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerUWPPrefab).gameObject;
 			gameObject.name = "NetworkManager";
-			gameObject.GetComponent<NetworkManagerExtra>().RealAwake();
+			gameObject.GetComponent<NetworkManagerUWP>().RealAwake();
 		}
 	}
 
@@ -2258,9 +2337,7 @@ public class GameController : MonoBehaviour
 			yield return new WaitForSeconds(0.1f);
 			Debug.Log("WaitForRealStart 2");
 			this.permanentStarter = PermanentStarter.permanentStarter;
-			if (this.permanentStarter != null)
-			{
-			}
+			this.permanentStarter != null;
 			this.poolsScene = GameObject.Find("ObjectPool2").GetComponent<PoolsScene>();
 			if (this.loadPoolsScene)
 			{
@@ -2269,7 +2346,7 @@ public class GameController : MonoBehaviour
 					yield return null;
 				}
 			}
-			Debug.Log("WaitForRealStart 3");
+			Debug.Log("WaitForRealStart 3 " + this.sessionDataBig.startedGame.ToString());
 			if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode || this.levelEditing || this.wasLevelEditing))
 			{
 				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
@@ -2383,12 +2460,12 @@ public class GameController : MonoBehaviour
 		this.proTip.IncreaseLoadAmount();
 		if (playerNum == 1)
 		{
-			if (this.sessionDataBig.nextLevelType != string.Empty && this.sessionDataBig.nextLevelType != "Attract")
+			if (this.sessionDataBig.nextLevelType != "" && this.sessionDataBig.nextLevelType != "Attract")
 			{
 				this.levelType = this.sessionDataBig.nextLevelType;
 				if (this.sessionDataBig.nextLevelType != "Attract")
 				{
-					this.sessionDataBig.nextLevelType = string.Empty;
+					this.sessionDataBig.nextLevelType = "";
 				}
 			}
 			this.RealAwake();
@@ -2933,11 +3010,9 @@ public class GameController : MonoBehaviour
 		if (this.serverPlayer)
 		{
 			this.loadLevel.loadStuff();
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(this.loadLevel.loadStuffWait());
-		}
+		base.StartCoroutine(this.loadLevel.loadStuffWait());
 	}
 
 	public void RealAwake()
@@ -3022,25 +3097,12 @@ public class GameController : MonoBehaviour
 			this.worldSpaceGUIP2Tr.gameObject.SetActive(true);
 			this.playerAgent2.worldSpaceGUI = this.worldSpaceGUI2;
 			this.worldSpaceGUI2.agent = this.playerAgent2;
-			IEnumerator enumerator = this.worldSpaceGUI2.transform.GetEnumerator();
-			try
+			foreach (object obj in this.worldSpaceGUI2.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.name == "TalkTextNest" || transform.name == "StatusEffectTextNest")
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.name == "TalkTextNest" || transform.name == "StatusEffectTextNest")
-					{
-						global::UnityEngine.Object.Destroy(transform.gameObject);
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					global::UnityEngine.Object.Destroy(transform.gameObject);
 				}
 			}
 			if (this.coopMode)
@@ -3048,61 +3110,41 @@ public class GameController : MonoBehaviour
 				this.worldSpaceGUIP3Tr.gameObject.SetActive(false);
 				this.worldSpaceGUIP4Tr.gameObject.SetActive(false);
 			}
-			if (this.fourPlayerMode)
+			if (!this.fourPlayerMode)
 			{
-				this.worldSpaceGUI3.gameObject.SetActive(true);
-				this.worldSpaceGUIP3Tr.gameObject.SetActive(true);
-				this.playerAgent3.worldSpaceGUI = this.worldSpaceGUI3;
-				this.worldSpaceGUI3.agent = this.playerAgent3;
-				IEnumerator enumerator2 = this.worldSpaceGUI3.transform.GetEnumerator();
-				try
+				goto IL_0832;
+			}
+			this.worldSpaceGUI3.gameObject.SetActive(true);
+			this.worldSpaceGUIP3Tr.gameObject.SetActive(true);
+			this.playerAgent3.worldSpaceGUI = this.worldSpaceGUI3;
+			this.worldSpaceGUI3.agent = this.playerAgent3;
+			foreach (object obj2 in this.worldSpaceGUI3.transform)
+			{
+				Transform transform2 = (Transform)obj2;
+				if (transform2.name == "TalkTextNest" || transform2.name == "StatusEffectTextNest")
 				{
-					while (enumerator2.MoveNext())
-					{
-						object obj2 = enumerator2.Current;
-						Transform transform2 = (Transform)obj2;
-						if (transform2.name == "TalkTextNest" || transform2.name == "StatusEffectTextNest")
-						{
-							global::UnityEngine.Object.Destroy(transform2.gameObject);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable2;
-					if ((disposable2 = enumerator2 as IDisposable) != null)
-					{
-						disposable2.Dispose();
-					}
-				}
-				this.worldSpaceGUI4.gameObject.SetActive(true);
-				this.worldSpaceGUIP4Tr.gameObject.SetActive(true);
-				this.playerAgent4.worldSpaceGUI = this.worldSpaceGUI4;
-				this.worldSpaceGUI4.agent = this.playerAgent4;
-				IEnumerator enumerator3 = this.worldSpaceGUI4.transform.GetEnumerator();
-				try
-				{
-					while (enumerator3.MoveNext())
-					{
-						object obj3 = enumerator3.Current;
-						Transform transform3 = (Transform)obj3;
-						if (transform3.name == "TalkTextNest" || transform3.name == "StatusEffectTextNest")
-						{
-							global::UnityEngine.Object.Destroy(transform3.gameObject);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable3;
-					if ((disposable3 = enumerator3 as IDisposable) != null)
-					{
-						disposable3.Dispose();
-					}
+					global::UnityEngine.Object.Destroy(transform2.gameObject);
 				}
 			}
+			this.worldSpaceGUI4.gameObject.SetActive(true);
+			this.worldSpaceGUIP4Tr.gameObject.SetActive(true);
+			this.playerAgent4.worldSpaceGUI = this.worldSpaceGUI4;
+			this.worldSpaceGUI4.agent = this.playerAgent4;
+			using (IEnumerator enumerator = this.worldSpaceGUI4.transform.GetEnumerator())
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj3 = enumerator.Current;
+					Transform transform3 = (Transform)obj3;
+					if (transform3.name == "TalkTextNest" || transform3.name == "StatusEffectTextNest")
+					{
+						global::UnityEngine.Object.Destroy(transform3.gameObject);
+					}
+				}
+				goto IL_0832;
+			}
 		}
-		else if (this.fourPlayerMode)
+		if (this.fourPlayerMode)
 		{
 			try
 			{
@@ -3112,121 +3154,86 @@ public class GameController : MonoBehaviour
 				this.worldSpaceGUIP2Tr.gameObject.SetActive(false);
 				this.worldSpaceGUIP3Tr.gameObject.SetActive(false);
 				this.worldSpaceGUIP4Tr.gameObject.SetActive(false);
+				goto IL_0832;
 			}
 			catch
 			{
+				goto IL_0832;
 			}
 		}
-		else
+		try
 		{
-			try
-			{
-				this.worldSpaceGUI2.gameObject.SetActive(false);
-				this.worldSpaceGUI3.gameObject.SetActive(false);
-				this.worldSpaceGUI4.gameObject.SetActive(false);
-				this.worldSpaceGUIP2Tr.gameObject.SetActive(false);
-				this.worldSpaceGUIP3Tr.gameObject.SetActive(false);
-				this.worldSpaceGUIP4Tr.gameObject.SetActive(false);
-			}
-			catch
-			{
-			}
+			this.worldSpaceGUI2.gameObject.SetActive(false);
+			this.worldSpaceGUI3.gameObject.SetActive(false);
+			this.worldSpaceGUI4.gameObject.SetActive(false);
+			this.worldSpaceGUIP2Tr.gameObject.SetActive(false);
+			this.worldSpaceGUIP3Tr.gameObject.SetActive(false);
+			this.worldSpaceGUIP4Tr.gameObject.SetActive(false);
 		}
+		catch
+		{
+		}
+		IL_0832:
 		this.nonClickableGUI.agent = this.playerAgent;
 		if (this.coopMode || this.fourPlayerMode)
 		{
 			this.nonClickableGUI2.gameObject.SetActive(true);
 			this.nonClickableGUI2.agent = this.playerAgent2;
-			IEnumerator enumerator4 = this.nonClickableGUI2.transform.GetEnumerator();
-			try
+			foreach (object obj4 in this.nonClickableGUI2.transform)
 			{
-				while (enumerator4.MoveNext())
+				Transform transform4 = (Transform)obj4;
+				if (transform4.name == "Minimap" || transform4.name == "MinimapBig")
 				{
-					object obj4 = enumerator4.Current;
-					Transform transform4 = (Transform)obj4;
-					if (transform4.name == "Minimap" || transform4.name == "MinimapBig")
-					{
-						global::UnityEngine.Object.Destroy(transform4.gameObject);
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable4;
-				if ((disposable4 = enumerator4 as IDisposable) != null)
-				{
-					disposable4.Dispose();
+					global::UnityEngine.Object.Destroy(transform4.gameObject);
 				}
 			}
 			if (this.fourPlayerMode)
 			{
 				this.nonClickableGUI3.gameObject.SetActive(true);
 				this.nonClickableGUI3.agent = this.playerAgent3;
-				IEnumerator enumerator5 = this.nonClickableGUI3.transform.GetEnumerator();
-				try
+				foreach (object obj5 in this.nonClickableGUI3.transform)
 				{
-					while (enumerator5.MoveNext())
+					Transform transform5 = (Transform)obj5;
+					if (transform5.name == "Minimap" || transform5.name == "MinimapBig")
 					{
-						object obj5 = enumerator5.Current;
-						Transform transform5 = (Transform)obj5;
-						if (transform5.name == "Minimap" || transform5.name == "MinimapBig")
-						{
-							global::UnityEngine.Object.Destroy(transform5.gameObject);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable5;
-					if ((disposable5 = enumerator5 as IDisposable) != null)
-					{
-						disposable5.Dispose();
+						global::UnityEngine.Object.Destroy(transform5.gameObject);
 					}
 				}
 				this.nonClickableGUI4.gameObject.SetActive(true);
 				this.nonClickableGUI4.agent = this.playerAgent4;
-				IEnumerator enumerator6 = this.nonClickableGUI4.transform.GetEnumerator();
-				try
+				using (IEnumerator enumerator = this.nonClickableGUI4.transform.GetEnumerator())
 				{
-					while (enumerator6.MoveNext())
+					while (enumerator.MoveNext())
 					{
-						object obj6 = enumerator6.Current;
+						object obj6 = enumerator.Current;
 						Transform transform6 = (Transform)obj6;
 						if (transform6.name == "Minimap" || transform6.name == "MinimapBig")
 						{
 							global::UnityEngine.Object.Destroy(transform6.gameObject);
 						}
 					}
-				}
-				finally
-				{
-					IDisposable disposable6;
-					if ((disposable6 = enumerator6 as IDisposable) != null)
-					{
-						disposable6.Dispose();
-					}
+					goto IL_0AAE;
 				}
 			}
-			else
-			{
-				this.nonClickableGUI3.gameObject.SetActive(false);
-				this.nonClickableGUI4.gameObject.SetActive(false);
-			}
-		}
-		else if (this.fourPlayerMode)
-		{
-			try
-			{
-				this.nonClickableGUI2.gameObject.SetActive(false);
-				this.nonClickableGUI3.gameObject.SetActive(false);
-				this.nonClickableGUI4.gameObject.SetActive(false);
-			}
-			catch
-			{
-			}
+			this.nonClickableGUI3.gameObject.SetActive(false);
+			this.nonClickableGUI4.gameObject.SetActive(false);
 		}
 		else
 		{
+			if (this.fourPlayerMode)
+			{
+				try
+				{
+					this.nonClickableGUI2.gameObject.SetActive(false);
+					this.nonClickableGUI3.gameObject.SetActive(false);
+					this.nonClickableGUI4.gameObject.SetActive(false);
+					goto IL_0AAE;
+				}
+				catch
+				{
+					goto IL_0AAE;
+				}
+			}
 			try
 			{
 				this.nonClickableGUI2.gameObject.SetActive(false);
@@ -3237,6 +3244,7 @@ public class GameController : MonoBehaviour
 			{
 			}
 		}
+		IL_0AAE:
 		if (this.arcadeMode)
 		{
 			if (this.sessionDataBig.curLevel == 0 || this.sessionDataBig.curLevel == 201)
@@ -3263,25 +3271,12 @@ public class GameController : MonoBehaviour
 			this.mainGUI2.gameObject.SetActive(true);
 			this.mainGUI2.agent = this.playerAgent2;
 			this.playerAgent2.mainGUI = this.mainGUI2;
-			IEnumerator enumerator7 = this.mainGUI2.transform.GetEnumerator();
-			try
+			foreach (object obj7 in this.mainGUI2.transform)
 			{
-				while (enumerator7.MoveNext())
+				Transform transform7 = (Transform)obj7;
+				if (transform7.name == "Fader" || transform7.name == "MainMenu" || transform7.name == "DemoMenu" || transform7.name == "FPSCounter" || transform7.name == "Timer" || transform7.name == "FeedbackButton" || transform7.name == "VersionText" || transform7.name == "VersionText2" || transform7.name == "Divider" || transform7.name == "Curtains")
 				{
-					object obj7 = enumerator7.Current;
-					Transform transform7 = (Transform)obj7;
-					if (transform7.name == "Fader" || transform7.name == "MainMenu" || transform7.name == "DemoMenu" || transform7.name == "FPSCounter" || transform7.name == "Timer" || transform7.name == "FeedbackButton" || transform7.name == "VersionText" || transform7.name == "VersionText2" || transform7.name == "Divider" || transform7.name == "Curtains")
-					{
-						global::UnityEngine.Object.Destroy(transform7.gameObject);
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable7;
-				if ((disposable7 = enumerator7 as IDisposable) != null)
-				{
-					disposable7.Dispose();
+					global::UnityEngine.Object.Destroy(transform7.gameObject);
 				}
 			}
 			if (this.fourPlayerMode)
@@ -3289,71 +3284,48 @@ public class GameController : MonoBehaviour
 				this.mainGUI3.gameObject.SetActive(true);
 				this.mainGUI3.agent = this.playerAgent3;
 				this.playerAgent3.mainGUI = this.mainGUI3;
-				IEnumerator enumerator8 = this.mainGUI3.transform.GetEnumerator();
-				try
+				foreach (object obj8 in this.mainGUI3.transform)
 				{
-					while (enumerator8.MoveNext())
+					Transform transform8 = (Transform)obj8;
+					if (transform8.name == "Fader" || transform8.name == "MainMenu" || transform8.name == "DemoMenu" || transform8.name == "FPSCounter" || transform8.name == "Timer" || transform8.name == "FeedbackButton" || transform8.name == "VersionText" || transform8.name == "VersionText2" || transform8.name == "Divider" || transform8.name == "Curtains")
 					{
-						object obj8 = enumerator8.Current;
-						Transform transform8 = (Transform)obj8;
-						if (transform8.name == "Fader" || transform8.name == "MainMenu" || transform8.name == "DemoMenu" || transform8.name == "FPSCounter" || transform8.name == "Timer" || transform8.name == "FeedbackButton" || transform8.name == "VersionText" || transform8.name == "VersionText2" || transform8.name == "Divider" || transform8.name == "Curtains")
-						{
-							global::UnityEngine.Object.Destroy(transform8.gameObject);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable8;
-					if ((disposable8 = enumerator8 as IDisposable) != null)
-					{
-						disposable8.Dispose();
+						global::UnityEngine.Object.Destroy(transform8.gameObject);
 					}
 				}
 				this.mainGUI4.gameObject.SetActive(true);
 				this.mainGUI4.agent = this.playerAgent4;
 				this.playerAgent4.mainGUI = this.mainGUI4;
-				IEnumerator enumerator9 = this.mainGUI4.transform.GetEnumerator();
-				try
+				foreach (object obj9 in this.mainGUI4.transform)
 				{
-					while (enumerator9.MoveNext())
+					Transform transform9 = (Transform)obj9;
+					if (transform9.name == "Fader" || transform9.name == "MainMenu" || transform9.name == "DemoMenu" || transform9.name == "FPSCounter" || transform9.name == "Timer" || transform9.name == "FeedbackButton" || transform9.name == "VersionText" || transform9.name == "VersionText2" || transform9.name == "Divider" || transform9.name == "Curtains")
 					{
-						object obj9 = enumerator9.Current;
-						Transform transform9 = (Transform)obj9;
-						if (transform9.name == "Fader" || transform9.name == "MainMenu" || transform9.name == "DemoMenu" || transform9.name == "FPSCounter" || transform9.name == "Timer" || transform9.name == "FeedbackButton" || transform9.name == "VersionText" || transform9.name == "VersionText2" || transform9.name == "Divider" || transform9.name == "Curtains")
-						{
-							global::UnityEngine.Object.Destroy(transform9.gameObject);
-						}
-					}
-				}
-				finally
-				{
-					IDisposable disposable9;
-					if ((disposable9 = enumerator9 as IDisposable) != null)
-					{
-						disposable9.Dispose();
+						global::UnityEngine.Object.Destroy(transform9.gameObject);
 					}
 				}
 				this.menuGUI.SetResolutionAspect();
-			}
-		}
-		else if (this.fourPlayerMode)
-		{
-			try
-			{
-				this.mainGUI2.startedMainGUICoroutines = false;
-				this.mainGUI3.startedMainGUICoroutines = false;
-				this.mainGUI4.startedMainGUICoroutines = false;
-				this.mainGUI2.gameObject.SetActive(false);
-				this.mainGUI3.gameObject.SetActive(false);
-				this.mainGUI4.gameObject.SetActive(false);
-			}
-			catch
-			{
+				return;
 			}
 		}
 		else
 		{
+			if (this.fourPlayerMode)
+			{
+				try
+				{
+					this.mainGUI2.startedMainGUICoroutines = false;
+					this.mainGUI3.startedMainGUICoroutines = false;
+					this.mainGUI4.startedMainGUICoroutines = false;
+					this.mainGUI2.gameObject.SetActive(false);
+					this.mainGUI3.gameObject.SetActive(false);
+					this.mainGUI4.gameObject.SetActive(false);
+					return;
+				}
+				catch
+				{
+					return;
+				}
+			}
 			try
 			{
 				this.mainGUI2.startedMainGUICoroutines = false;
@@ -3379,8 +3351,9 @@ public class GameController : MonoBehaviour
 			this.SetFont(this.proTip.transform.GetChild(0).transform.GetChild(0).GetComponent<Text>());
 			this.SetFont(this.proTip.transform.GetChild(0).Find("ProTipEscText").GetComponent<Text>());
 			this.SetFont(this.proTip.transform.GetChild(0).Find("ProTipEscTextJ").GetComponent<Text>());
+			return;
 		}
-		else if (this.sessionDataBig.gameLanguage == "schinese" || this.sessionDataBig.gameLanguage == "koreana")
+		if (this.sessionDataBig.gameLanguage == "schinese" || this.sessionDataBig.gameLanguage == "koreana")
 		{
 			this.proTip.transform.GetChild(0).transform.GetChild(0).GetComponent<Text>().font = this.munroFont;
 			this.proTip.transform.GetChild(0).Find("ProTipEscText").GetComponent<Text>()
@@ -3396,93 +3369,75 @@ public class GameController : MonoBehaviour
 		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.gameLanguage == "schinese" || this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.fanTranslationsOn || this.sessionDataBig.fontSelection == "AlternateFont")
 		{
 			this.changeFont = true;
-			Text[] array = this.mainGUI.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text in array)
+			foreach (Text text in this.mainGUI.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text);
 			}
-			array = this.worldSpaceGUI.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text2 in array)
+			foreach (Text text2 in this.worldSpaceGUI.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text2);
 			}
-			array = this.nonClickableGUI.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text3 in array)
+			foreach (Text text3 in this.nonClickableGUI.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text3);
 			}
-			array = this.mainGUI2.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text4 in array)
+			foreach (Text text4 in this.mainGUI2.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text4);
 			}
-			array = this.worldSpaceGUI2.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text5 in array)
+			foreach (Text text5 in this.worldSpaceGUI2.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text5);
 			}
-			array = this.nonClickableGUI2.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text6 in array)
+			foreach (Text text6 in this.nonClickableGUI2.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text6);
 			}
-			array = this.mainGUI3.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text7 in array)
+			foreach (Text text7 in this.mainGUI3.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text7);
 			}
-			array = this.worldSpaceGUI3.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text8 in array)
+			foreach (Text text8 in this.worldSpaceGUI3.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text8);
 			}
-			array = this.nonClickableGUI3.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text9 in array)
+			foreach (Text text9 in this.nonClickableGUI3.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text9);
 			}
-			array = this.mainGUI4.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text10 in array)
+			foreach (Text text10 in this.mainGUI4.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text10);
 			}
-			array = this.worldSpaceGUI4.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text11 in array)
+			foreach (Text text11 in this.worldSpaceGUI4.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text11);
 			}
-			array = this.nonClickableGUI4.transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text12 in array)
+			foreach (Text text12 in this.nonClickableGUI4.transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text12);
 			}
-			array = GameObject.Find("WorldSpaceGUIZoom").transform.GetComponentsInChildren<Text>(true);
-			foreach (Text text13 in array)
+			foreach (Text text13 in GameObject.Find("WorldSpaceGUIZoom").transform.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text13);
 			}
-			array = this.worldSpaceGUIP1Tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text14 in array)
+			foreach (Text text14 in this.worldSpaceGUIP1Tr.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text14);
 			}
-			array = this.worldSpaceGUIP2Tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text15 in array)
+			foreach (Text text15 in this.worldSpaceGUIP2Tr.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text15);
 			}
-			array = this.worldSpaceGUIP3Tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text16 in array)
+			foreach (Text text16 in this.worldSpaceGUIP3Tr.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text16);
 			}
-			array = this.worldSpaceGUIP4Tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text17 in array)
+			foreach (Text text17 in this.worldSpaceGUIP4Tr.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text17);
 			}
-			array = this.worldSpaceGUIAltTr.GetComponentsInChildren<Text>(true);
-			foreach (Text text18 in array)
+			foreach (Text text18 in this.worldSpaceGUIAltTr.GetComponentsInChildren<Text>(true))
 			{
 				this.SetFont(text18);
 			}
@@ -3494,12 +3449,14 @@ public class GameController : MonoBehaviour
 		if (this.sessionDataBig.gameLanguage == "russian")
 		{
 			myText.font = this.russianFont;
+			return;
 		}
-		else if (this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.gameLanguage == "schinese")
+		if (this.sessionDataBig.gameLanguage == "koreana" || this.sessionDataBig.gameLanguage == "schinese")
 		{
 			if (this.consoleVersion)
 			{
 				myText.font = this.munroFont;
+				return;
 			}
 		}
 		else if (this.sessionDataBig.usePolishCharacters)
@@ -3507,47 +3464,45 @@ public class GameController : MonoBehaviour
 			if (this.sessionDataBig.fontSelection == "AlternateFont")
 			{
 				myText.font = this.russianFont;
+				return;
 			}
-			else
-			{
-				myText.font = this.munroExpandedFont;
-			}
-		}
-		else if (this.sessionDataBig.fontSelection == "AlternateFont")
-		{
-			myText.font = this.russianFont;
+			myText.font = this.munroExpandedFont;
+			return;
 		}
 		else
 		{
+			if (this.sessionDataBig.fontSelection == "AlternateFont")
+			{
+				myText.font = this.russianFont;
+				return;
+			}
 			myText.font = this.munroExpandedFont;
 		}
 	}
 
 	public string linuxFixString(string originalString)
 	{
-		string text = originalString.Replace("İ", string.Empty);
-		text = text.Replace("į", string.Empty);
-		text = text.Replace("Ĳ", string.Empty);
-		text = text.Replace("ı", string.Empty);
-		text = text.Replace("Ĵ", string.Empty);
-		text = text.Replace("Ě", string.Empty);
-		text = text.Replace("ě", string.Empty);
-		text = text.Replace("Ĝ", string.Empty);
-		text = text.Replace("ĝ", string.Empty);
-		text = text.Replace("Ğ", string.Empty);
-		text = text.Replace("ğ", string.Empty);
-		text = text.Replace("Ġ", string.Empty);
-		text = text.Replace("ġ", string.Empty);
-		text = text.Replace("Ģ", string.Empty);
-		text = text.Replace("ģ", string.Empty);
-		text = text.Replace("Ĥ", string.Empty);
-		text = text.Replace("ĥ", string.Empty);
-		text = text.Replace("Ę", string.Empty);
-		text = text.Replace("ę", string.Empty);
-		text = text.Replace("ĕ", string.Empty);
-		text = text.Replace("Ĭ", string.Empty);
-		text = text.Replace("&Euml;", string.Empty);
-		return text.Replace("Ķ", string.Empty);
+		return originalString.Replace("İ", "").Replace("į", "").Replace("Ĳ", "")
+			.Replace("ı", "")
+			.Replace("Ĵ", "")
+			.Replace("Ě", "")
+			.Replace("ě", "")
+			.Replace("Ĝ", "")
+			.Replace("ĝ", "")
+			.Replace("Ğ", "")
+			.Replace("ğ", "")
+			.Replace("Ġ", "")
+			.Replace("ġ", "")
+			.Replace("Ģ", "")
+			.Replace("ģ", "")
+			.Replace("Ĥ", "")
+			.Replace("ĥ", "")
+			.Replace("Ę", "")
+			.Replace("ę", "")
+			.Replace("ĕ", "")
+			.Replace("Ĭ", "")
+			.Replace("&Euml;", "")
+			.Replace("Ķ", "");
 	}
 
 	public void SetVersionText()
@@ -3556,29 +3511,27 @@ public class GameController : MonoBehaviour
 		{
 			this.versionText.gameObject.SetActive(false);
 			this.versionText2.gameObject.SetActive(false);
+			return;
 		}
-		else if (this.demoMode)
+		if (this.demoMode)
 		{
 			this.versionText.gameObject.SetActive(false);
 			this.versionText2.gameObject.SetActive(false);
+			return;
 		}
-		else
+		this.versionText.gameObject.SetActive(false);
+		this.versionText2.gameObject.SetActive(true);
+		if (this.version == "Alpha E3")
 		{
-			this.versionText.gameObject.SetActive(false);
-			this.versionText2.gameObject.SetActive(true);
-			if (this.version == "Alpha E3")
-			{
-				this.versionText2.text = "Streets of Rogue";
-			}
-			else if (this.consoleVersion)
-			{
-				this.versionText2.text = this.versionConsole;
-			}
-			else
-			{
-				this.versionText2.text = this.version;
-			}
+			this.versionText2.text = "Streets of Rogue";
+			return;
 		}
+		if (this.consoleVersion)
+		{
+			this.versionText2.text = this.versionConsole;
+			return;
+		}
+		this.versionText2.text = this.version;
 	}
 
 	public void SetDailyRunText()
@@ -3587,14 +3540,14 @@ public class GameController : MonoBehaviour
 		{
 			return;
 		}
-		this.dailyRunText.text = string.Empty;
+		this.dailyRunText.text = "";
 		if (!this.demoMode)
 		{
 			if (this.menuGUI.mutatorList == null)
 			{
 				this.menuGUI.mutatorList = this.menuGUI.transform.Find("MutatorList").GetComponent<Text>();
 			}
-			this.menuGUI.mutatorList.text = string.Empty;
+			this.menuGUI.mutatorList.text = "";
 		}
 		if ((this.sessionDataBig.startedGame || this.wasLevelEditingLevel || this.wasLevelEditingCampaign) && !this.demoMode)
 		{
@@ -3610,7 +3563,7 @@ public class GameController : MonoBehaviour
 					text.text += " - ";
 				}
 			}
-			if (this.sessionDataBig.userSetSeed != string.Empty && this.sessionDataBig.userSetSeed != null)
+			if (this.sessionDataBig.userSetSeed != "" && this.sessionDataBig.userSetSeed != null)
 			{
 				Text text2 = this.dailyRunText;
 				text2.text = text2.text + this.nameDB.GetName("Seed", "Interface") + ": " + this.sessionDataBig.userSetSeed;
@@ -3655,14 +3608,13 @@ public class GameController : MonoBehaviour
 					num++;
 				}
 			}
-			this.menuGUI.mutatorList.text = string.Empty;
-			if (this.sessionDataBig.userSetSeed != string.Empty && this.sessionDataBig.userSetSeed != null)
+			this.menuGUI.mutatorList.text = "";
+			if (this.sessionDataBig.userSetSeed != "" && this.sessionDataBig.userSetSeed != null)
 			{
-				Text mutatorList = this.menuGUI.mutatorList;
-				string text10 = mutatorList.text;
-				mutatorList.text = string.Concat(new string[]
+				Text text10 = this.menuGUI.mutatorList;
+				text10.text = string.Concat(new string[]
 				{
-					text10,
+					text10.text,
 					this.nameDB.GetName("Seed", "Interface"),
 					": ",
 					this.sessionDataBig.userSetSeed,
@@ -3671,11 +3623,10 @@ public class GameController : MonoBehaviour
 			}
 			else if (this.levelType != "HomeBase" && this.levelType != "Tutorial")
 			{
-				Text mutatorList2 = this.menuGUI.mutatorList;
-				string text10 = mutatorList2.text;
-				mutatorList2.text = string.Concat(new string[]
+				Text text10 = this.menuGUI.mutatorList;
+				text10.text = string.Concat(new string[]
 				{
-					text10,
+					text10.text,
 					this.nameDB.GetName("Seed", "Interface"),
 					": ",
 					this.loadLevel.randomSeedLetter,
@@ -3684,16 +3635,16 @@ public class GameController : MonoBehaviour
 			}
 			if (this.sessionData.charactersExceed && !this.usingCustomCampaignCharacters)
 			{
-				Text mutatorList3 = this.menuGUI.mutatorList;
-				mutatorList3.text = mutatorList3.text + this.nameDB.GetName("CharacterExceeded", "Interface") + "\n";
+				Text mutatorList = this.menuGUI.mutatorList;
+				mutatorList.text = mutatorList.text + this.nameDB.GetName("CharacterExceeded", "Interface") + "\n";
 			}
 			for (int i = 0; i < this.sessionDataBig.challenges.Count; i++)
 			{
-				Text mutatorList4 = this.menuGUI.mutatorList;
-				mutatorList4.text = mutatorList4.text + this.unlocks.GetChallengeName(this.sessionDataBig.challenges[i]) + "\n";
+				Text mutatorList2 = this.menuGUI.mutatorList;
+				mutatorList2.text = mutatorList2.text + this.unlocks.GetChallengeName(this.sessionDataBig.challenges[i]) + "\n";
 			}
-			Text mutatorList5 = this.menuGUI.mutatorList;
-			mutatorList5.text += "\n";
+			Text mutatorList3 = this.menuGUI.mutatorList;
+			mutatorList3.text += "\n";
 		}
 	}
 
@@ -3709,15 +3660,13 @@ public class GameController : MonoBehaviour
 
 	public void SpawnDummyAndBackupAgents()
 	{
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		Agent component = gameObject.GetComponent<Agent>();
+		Agent component = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f)).GetComponent<Agent>();
 		component.dirtyObject = true;
 		component.name = "DummyAgent";
 		int num = 10;
 		for (int i = 0; i < num; i++)
 		{
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-			Agent component2 = gameObject2.GetComponent<Agent>();
+			Agent component2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f)).GetComponent<Agent>();
 			component2.dirtyObject = true;
 			this.backupAgent0.Add(component2);
 			component2.name = "BackupAgent0_" + i;
@@ -3725,26 +3674,26 @@ public class GameController : MonoBehaviour
 			component2.isBackup = true;
 			component2.availableBackupAgent = true;
 		}
-		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent1 = gameObject3.GetComponent<Agent>();
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent1 = gameObject.GetComponent<Agent>();
 		this.backupAgent1.dirtyObject = true;
 		this.backupAgent1.name = "BackupAgent1";
 		this.backupAgent1.SetupSpecialInvDatabase();
 		this.backupAgent1.isBackup = true;
-		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent2 = gameObject4.GetComponent<Agent>();
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent2 = gameObject2.GetComponent<Agent>();
 		this.backupAgent2.dirtyObject = true;
 		this.backupAgent2.name = "BackupAgent2";
 		this.backupAgent2.SetupSpecialInvDatabase();
 		this.backupAgent2.isBackup = true;
-		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent3 = gameObject5.GetComponent<Agent>();
+		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent3 = gameObject3.GetComponent<Agent>();
 		this.backupAgent3.dirtyObject = true;
 		this.backupAgent3.name = "BackupAgent3";
 		this.backupAgent3.SetupSpecialInvDatabase();
 		this.backupAgent3.isBackup = true;
-		GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent4 = gameObject6.GetComponent<Agent>();
+		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent4 = gameObject4.GetComponent<Agent>();
 		this.backupAgent4.dirtyObject = true;
 		this.backupAgent4.name = "BackupAgent4";
 		this.backupAgent4.SetupSpecialInvDatabase();
@@ -3840,8 +3789,8 @@ public class GameController : MonoBehaviour
 			yield return null;
 		}
 		Debug.Log("JoinLobbyAtStart2: " + myLobbyString);
-		ulong lmyMatchID = ulong.Parse(myLobbyString);
-		this.inviteLobby = (CSteamID)lmyMatchID;
+		ulong num = ulong.Parse(myLobbyString);
+		this.inviteLobby = (CSteamID)num;
 		SteamMatchmaking.RequestLobbyData(this.inviteLobby);
 		yield break;
 	}
@@ -3875,18 +3824,21 @@ public class GameController : MonoBehaviour
 			yield return null;
 		}
 		Debug.Log("JoinLobbyAtStartGalaxy2: " + myLobbyString);
-		ulong lmyMatchID = ulong.Parse(myLobbyString);
-		this.inviteLobbyGalaxy = lmyMatchID;
-		for (int i = 0; i < 2; i++)
+		ulong num = ulong.Parse(myLobbyString);
+		this.inviteLobbyGalaxy = num;
+		int num2;
+		for (int i = 0; i < 2; i = num2 + 1)
 		{
 			yield return null;
+			num2 = i;
 		}
 		if (this.usingGog)
 		{
-			int waitTime = 0;
-			while (!this.steamGog.Initialized() && waitTime < 50)
+			int i = 0;
+			while (!this.steamGog.Initialized() && i < 50)
 			{
-				waitTime++;
+				num2 = i;
+				i = num2 + 1;
 				yield return new WaitForSeconds(0.1f);
 			}
 		}
@@ -3913,8 +3865,7 @@ public class GameController : MonoBehaviour
 
 	public bool percentChance(int myChance)
 	{
-		int num = global::UnityEngine.Random.Range(0, 100);
-		return num < myChance;
+		return global::UnityEngine.Random.Range(0, 100) < myChance;
 	}
 
 	public float FindZPosition(float yPosition)
@@ -3925,32 +3876,29 @@ public class GameController : MonoBehaviour
 	public int FindScenarioDifficulty(PlayfieldObject myObject)
 	{
 		string scenarioChoice = myObject.scenarioChoice;
-		if (scenarioChoice != null)
+		if (scenarioChoice == "ScenarioDifficulty1")
 		{
-			if (scenarioChoice == "ScenarioDifficulty1")
-			{
-				return 1;
-			}
-			if (scenarioChoice == "ScenarioDifficulty2")
-			{
-				return 2;
-			}
-			if (scenarioChoice == "ScenarioDifficulty3")
-			{
-				return 3;
-			}
-			if (scenarioChoice == "ScenarioDifficulty4")
-			{
-				return 4;
-			}
-			if (scenarioChoice == "ScenarioDifficulty5")
-			{
-				return 5;
-			}
-			if (scenarioChoice == "ScenarioDifficulty6")
-			{
-				return 5;
-			}
+			return 1;
+		}
+		if (scenarioChoice == "ScenarioDifficulty2")
+		{
+			return 2;
+		}
+		if (scenarioChoice == "ScenarioDifficulty3")
+		{
+			return 3;
+		}
+		if (scenarioChoice == "ScenarioDifficulty4")
+		{
+			return 4;
+		}
+		if (scenarioChoice == "ScenarioDifficulty5")
+		{
+			return 5;
+		}
+		if (scenarioChoice == "ScenarioDifficulty6")
+		{
+			return 5;
 		}
 		if (this.debugMode)
 		{
@@ -4050,216 +3998,210 @@ public class GameController : MonoBehaviour
 		{
 			this.floorNameNum = "0";
 			this.floorName = this.nameDB.GetName("HomeBase", "Interface");
+			return;
 		}
-		else
+		bool flag = this.sessionDataBig.challenges.Contains("QuickGame");
+		switch (this.sessionDataBig.curLevel)
 		{
-			bool flag = this.sessionDataBig.challenges.Contains("QuickGame");
-			switch (this.sessionDataBig.curLevel)
+		case 1:
+			if (flag)
 			{
-			case 1:
-				if (flag)
-				{
-					this.floorNameNum = "1-1";
-					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
-				}
-				else
-				{
-					this.floorNameNum = "1-1";
-					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
-				}
-				break;
-			case 2:
-				if (this.oneTimeVersion)
-				{
-					this.floorNameNum = "3-1";
-					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
-				}
-				else if (flag)
-				{
-					this.floorNameNum = "1-2";
-					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
-				}
-				else
-				{
-					this.floorNameNum = "1-2";
-					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
-				}
-				break;
-			case 3:
-				if (this.oneTimeVersion)
-				{
-					this.floorNameNum = "4-1";
-					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
-				}
-				else if (flag)
-				{
-					this.floorNameNum = "2-1";
-					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
-				}
-				else
-				{
-					this.floorNameNum = "1-3";
-					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 3";
-				}
-				break;
-			case 4:
-				if (flag)
-				{
-					this.floorNameNum = "2-2";
-					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
-				}
-				else
-				{
-					this.floorNameNum = "2-1";
-					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
-				}
-				break;
-			case 5:
-				if (flag)
-				{
-					this.floorNameNum = "3-1";
-					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
-				}
-				else
-				{
-					this.floorNameNum = "2-2";
-					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
-				}
-				break;
-			case 6:
-				if (flag)
-				{
-					this.floorNameNum = "3-2";
-					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
-				}
-				else
-				{
-					this.floorNameNum = "2-3";
-					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 3";
-				}
-				break;
-			case 7:
-				if (flag)
-				{
-					this.floorNameNum = "4-1";
-					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
-				}
-				else
-				{
-					this.floorNameNum = "3-1";
-					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
-				}
-				break;
-			case 8:
-				if (flag)
-				{
-					this.floorNameNum = "4-2";
-					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
-				}
-				else
-				{
-					this.floorNameNum = "3-2";
-					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
-				}
-				break;
-			case 9:
-				if (flag)
-				{
-					this.floorNameNum = "5-1";
-					this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
-				}
-				else
-				{
-					this.floorNameNum = "3-3";
-					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 3";
-				}
-				break;
-			case 10:
-				if (flag)
-				{
-					this.floorNameNum = "5-2";
-					this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 2";
-				}
-				else
-				{
-					this.floorNameNum = "4-1";
-					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
-				}
-				break;
-			case 11:
-				if (flag)
-				{
-					this.floorNameNum = "6";
-					this.floorName = this.nameDB.GetName("Floor6Name", "Interface");
-				}
-				else
-				{
-					this.floorNameNum = "4-2";
-					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
-				}
-				break;
-			case 12:
-				this.floorNameNum = "4-3";
-				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 3";
-				break;
-			case 13:
+				this.floorNameNum = "1-1";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
+			}
+			else
+			{
+				this.floorNameNum = "1-1";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
+			}
+			break;
+		case 2:
+			if (this.oneTimeVersion)
+			{
+				this.floorNameNum = "3-1";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+			}
+			else if (flag)
+			{
+				this.floorNameNum = "1-2";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
+			}
+			else
+			{
+				this.floorNameNum = "1-2";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
+			}
+			break;
+		case 3:
+			if (this.oneTimeVersion)
+			{
+				this.floorNameNum = "4-1";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+			}
+			else if (flag)
+			{
+				this.floorNameNum = "2-1";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
+			}
+			else
+			{
+				this.floorNameNum = "1-3";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 3";
+			}
+			break;
+		case 4:
+			if (flag)
+			{
+				this.floorNameNum = "2-2";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
+			}
+			else
+			{
+				this.floorNameNum = "2-1";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
+			}
+			break;
+		case 5:
+			if (flag)
+			{
+				this.floorNameNum = "3-1";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+			}
+			else
+			{
+				this.floorNameNum = "2-2";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
+			}
+			break;
+		case 6:
+			if (flag)
+			{
+				this.floorNameNum = "3-2";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
+			}
+			else
+			{
+				this.floorNameNum = "2-3";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 3";
+			}
+			break;
+		case 7:
+			if (flag)
+			{
+				this.floorNameNum = "4-1";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+			}
+			else
+			{
+				this.floorNameNum = "3-1";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+			}
+			break;
+		case 8:
+			if (flag)
+			{
+				this.floorNameNum = "4-2";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
+			}
+			else
+			{
+				this.floorNameNum = "3-2";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
+			}
+			break;
+		case 9:
+			if (flag)
+			{
 				this.floorNameNum = "5-1";
 				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
-				break;
-			case 14:
+			}
+			else
+			{
+				this.floorNameNum = "3-3";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 3";
+			}
+			break;
+		case 10:
+			if (flag)
+			{
 				this.floorNameNum = "5-2";
 				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 2";
-				break;
-			case 15:
-				this.floorNameNum = "5-3";
-				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 3";
-				break;
-			case 16:
+			}
+			else
+			{
+				this.floorNameNum = "4-1";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+			}
+			break;
+		case 11:
+			if (flag)
+			{
 				this.floorNameNum = "6";
 				this.floorName = this.nameDB.GetName("Floor6Name", "Interface");
-				break;
 			}
-			if (this.customCampaign || this.customLevel)
+			else
 			{
-				this.floorNameNum = this.sessionDataBig.curLevelEndless.ToString();
+				this.floorNameNum = "4-2";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
 			}
-			if (this.sessionDataBig.challenges.Contains("NoSlums") || this.sessionDataBig.challenges.Contains("NoIndustrial") || this.sessionDataBig.challenges.Contains("NoPark") || this.sessionDataBig.challenges.Contains("NoDowntown") || this.sessionDataBig.challenges.Contains("NoUptown") || this.sessionDataBig.challenges.Contains("RandomLevelThemes") || this.customCampaign || this.customLevel)
+			break;
+		case 12:
+			this.floorNameNum = "4-3";
+			this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 3";
+			break;
+		case 13:
+			this.floorNameNum = "5-1";
+			this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
+			break;
+		case 14:
+			this.floorNameNum = "5-2";
+			this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 2";
+			break;
+		case 15:
+			this.floorNameNum = "5-3";
+			this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 3";
+			break;
+		case 16:
+			this.floorNameNum = "6";
+			this.floorName = this.nameDB.GetName("Floor6Name", "Interface");
+			break;
+		}
+		if (this.customCampaign || this.customLevel)
+		{
+			this.floorNameNum = this.sessionDataBig.curLevelEndless.ToString();
+		}
+		if (!this.sessionDataBig.challenges.Contains("NoSlums") && !this.sessionDataBig.challenges.Contains("NoIndustrial") && !this.sessionDataBig.challenges.Contains("NoPark") && !this.sessionDataBig.challenges.Contains("NoDowntown") && !this.sessionDataBig.challenges.Contains("NoUptown") && !this.sessionDataBig.challenges.Contains("RandomLevelThemes") && !this.customCampaign && !this.customLevel)
+		{
+			if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless"))
 			{
-				if (this.loadLevel.customLevel != null)
-				{
-					if (this.loadLevel.customLevel.levelTitle != string.Empty)
-					{
-						this.floorName = this.loadLevel.customLevel.levelTitle;
-					}
-					else
-					{
-						this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
-					}
-				}
-				else
-				{
-					string text = this.floorName;
-					this.floorName = string.Concat(new object[]
-					{
-						text,
-						" (",
-						this.sessionDataBig.curLevelEndless,
-						")"
-					});
-				}
-			}
-			else if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless"))
-			{
-				string text = this.floorName;
 				this.floorName = string.Concat(new object[]
 				{
-					text,
+					this.floorName,
 					" (",
 					this.sessionDataBig.curLevelEndless,
 					")"
 				});
 			}
+			return;
 		}
+		bool flag2 = this.customLevel;
+		if (this.loadLevel.customLevel == null)
+		{
+			this.floorName = string.Concat(new object[]
+			{
+				this.floorName,
+				" (",
+				this.sessionDataBig.curLevelEndless,
+				")"
+			});
+			return;
+		}
+		if (this.loadLevel.customLevel.levelTitle != "")
+		{
+			this.floorName = this.loadLevel.customLevel.levelTitle;
+			return;
+		}
+		this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
 	}
 
 	public void OwnCheckPosition(Agent otherAgent, Vector2 myPosition, int strikes)
@@ -4298,47 +4240,44 @@ public class GameController : MonoBehaviour
 		}
 		string tag = affectedGameObject.tag;
 		int num = 0;
-		if (tag != null)
+		if (!(tag == "ObjectReal"))
 		{
-			if (!(tag == "ObjectReal"))
+			if (!(tag == "ObjectRealSprite"))
 			{
-				if (!(tag == "ObjectRealSprite"))
+				if (!(tag == "Item"))
 				{
-					if (!(tag == "Item"))
+					if (!(tag == "Wall"))
 					{
-						if (!(tag == "Wall"))
+						if (!(tag == "Agent"))
 						{
-							if (!(tag == "Agent"))
+							if (tag == "AgentSprite")
 							{
-								if (tag == "AgentSprite")
-								{
-									num = 6;
-								}
-							}
-							else
-							{
-								num = 5;
+								num = 6;
 							}
 						}
 						else
 						{
-							num = 4;
+							num = 5;
 						}
 					}
 					else
 					{
-						num = 3;
+						num = 4;
 					}
 				}
 				else
 				{
-					num = 2;
+					num = 3;
 				}
 			}
 			else
 			{
-				num = 1;
+				num = 2;
 			}
+		}
+		else
+		{
+			num = 1;
 		}
 		bool flag = affectedGameObject.name.Contains("ExtraSprite");
 		if (!otherAgent.inventory.hasPropertyDeed)
@@ -4401,49 +4340,31 @@ public class GameController : MonoBehaviour
 	public bool SpecialDate(string dateType)
 	{
 		DateTime dateTime = DateTime.UtcNow.ToUniversalTime();
-		if (dateType != null)
-		{
-			if (dateType == "HalloweenWeek")
-			{
-				if (dateTime.Month == 10 && dateTime.Day >= 23)
-				{
-					return true;
-				}
-			}
-		}
-		return false;
+		return dateType == "HalloweenWeek" && dateTime.Month == 10 && dateTime.Day >= 23;
 	}
 
 	public void ChangeStockPrice(string changeType)
 	{
-		if (changeType != null)
+		if (changeType == "Positive")
 		{
-			if (!(changeType == "Positive"))
-			{
-				if (!(changeType == "Negative"))
-				{
-					if (!(changeType == "Negative2"))
-					{
-						if (changeType == "Random")
-						{
-							this.sessionData.currentStockPrice += this.Choose<float>(0.05f, 0.1f, new float[] { 0.1f, 0.15f });
-						}
-					}
-					else
-					{
-						this.sessionData.currentStockPrice -= 0.15f;
-					}
-				}
-				else
-				{
-					this.sessionData.currentStockPrice -= 0.05f;
-				}
-			}
-			else
-			{
-				this.sessionData.currentStockPrice += 0.15f;
-			}
+			this.sessionData.currentStockPrice += 0.15f;
+			return;
 		}
+		if (changeType == "Negative")
+		{
+			this.sessionData.currentStockPrice -= 0.05f;
+			return;
+		}
+		if (changeType == "Negative2")
+		{
+			this.sessionData.currentStockPrice -= 0.15f;
+			return;
+		}
+		if (!(changeType == "Random"))
+		{
+			return;
+		}
+		this.sessionData.currentStockPrice += this.Choose<float>(0.05f, 0.1f, new float[] { 0.1f, 0.15f });
 	}
 
 	public void SetMainStockPrice()
@@ -4453,8 +4374,7 @@ public class GameController : MonoBehaviour
 
 	public int FindStockMoney(int myMoney)
 	{
-		float num = this.sessionData.stockPrice * 100f / 100f * (float)myMoney;
-		return (int)num;
+		return (int)(this.sessionData.stockPrice * 100f / 100f * (float)myMoney);
 	}
 
 	public IEnumerator FireAgentCollisionTimer(Agent myAgent)
@@ -4481,18 +4401,22 @@ public class GameController : MonoBehaviour
 				if (myAgent == this.playerAgent)
 				{
 					this.cameraScriptS1.StartScreenShake(time, offset);
+					return;
 				}
-				else if (myAgent == this.playerAgent2)
+				if (myAgent == this.playerAgent2)
 				{
 					this.cameraScriptS2.StartScreenShake(time, offset);
+					return;
 				}
-				else if (myAgent == this.playerAgent3)
+				if (myAgent == this.playerAgent3)
 				{
 					this.cameraScriptS3.StartScreenShake(time, offset);
+					return;
 				}
-				else if (myAgent == this.playerAgent4)
+				if (myAgent == this.playerAgent4)
 				{
 					this.cameraScriptS4.StartScreenShake(time, offset);
+					return;
 				}
 			}
 			else if (myPos != Vector2.zero)
@@ -4514,6 +4438,7 @@ public class GameController : MonoBehaviour
 					if (!this.sessionDataBig.threePlayer && Vector2.Distance(this.playerAgent4.tr.position, myPos) < 13.44f)
 					{
 						this.cameraScriptS4.StartScreenShake(time, offset);
+						return;
 					}
 				}
 			}
@@ -4531,18 +4456,22 @@ public class GameController : MonoBehaviour
 			if (myAgent == this.playerAgent)
 			{
 				this.cameraScriptS1.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+				return;
 			}
-			else if (myAgent == this.playerAgent2)
+			if (myAgent == this.playerAgent2)
 			{
 				this.cameraScriptS2.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+				return;
 			}
-			else if (myAgent == this.playerAgent3)
+			if (myAgent == this.playerAgent3)
 			{
 				this.cameraScriptS3.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+				return;
 			}
-			else if (myAgent == this.playerAgent4)
+			if (myAgent == this.playerAgent4)
 			{
 				this.cameraScriptS4.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+				return;
 			}
 		}
 		else
@@ -4679,11 +4608,9 @@ public class GameController : MonoBehaviour
 			if (isLocked && !this.debugControls)
 			{
 				Cursor.lockState = CursorLockMode.Confined;
+				return;
 			}
-			else
-			{
-				Cursor.lockState = CursorLockMode.None;
-			}
+			Cursor.lockState = CursorLockMode.None;
 		}
 	}
 
@@ -4700,7 +4627,7 @@ public class GameController : MonoBehaviour
 	{
 		if (!this.consoleVersion)
 		{
-			this.networkManagerExtra.SetDRunningTest();
+			this.networkManagerUWP.SetDRunningTest();
 		}
 	}
 

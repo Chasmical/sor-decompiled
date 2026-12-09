@@ -36,6 +36,7 @@ public class GoalTattle : Goal
 			if (this.alarmButton.prisonObject == 0)
 			{
 				this.agent.TattleOnAgent(this.fleeingAgent);
+				return;
 			}
 		}
 		else if (this.alarmButton.destroyed || !this.alarmButton.functional)

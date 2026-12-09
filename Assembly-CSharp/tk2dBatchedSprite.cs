@@ -6,7 +6,7 @@ public class tk2dBatchedSprite
 {
 	public tk2dBatchedSprite.Type type = tk2dBatchedSprite.Type.Sprite;
 
-	public string name = string.Empty;
+	public string name = "";
 
 	public int parentId = -1;
 
@@ -41,7 +41,7 @@ public class tk2dBatchedSprite
 	private Vector2 colliderData = new Vector2(0f, 1f);
 
 	[SerializeField]
-	private string formattedText = string.Empty;
+	private string formattedText = "";
 
 	[SerializeField]
 	private tk2dBatchedSprite.Flags flags;
@@ -53,11 +53,6 @@ public class tk2dBatchedSprite
 	private Vector3 cachedBoundsCenter = Vector3.zero;
 
 	private Vector3 cachedBoundsExtents = Vector3.zero;
-
-	public tk2dBatchedSprite()
-	{
-		this.parentId = -1;
-	}
 
 	public float BoxColliderOffsetZ
 	{
@@ -159,13 +154,13 @@ public class tk2dBatchedSprite
 	{
 		get
 		{
-			return this.type != tk2dBatchedSprite.Type.EmptyGameObject;
+			return this.type > tk2dBatchedSprite.Type.EmptyGameObject;
 		}
 	}
 
 	public bool CheckFlag(tk2dBatchedSprite.Flags mask)
 	{
-		return (this.flags & mask) != tk2dBatchedSprite.Flags.None;
+		return (this.flags & mask) > tk2dBatchedSprite.Flags.None;
 	}
 
 	public void SetFlag(tk2dBatchedSprite.Flags mask, bool value)
@@ -173,11 +168,9 @@ public class tk2dBatchedSprite
 		if (value)
 		{
 			this.flags |= mask;
+			return;
 		}
-		else
-		{
-			this.flags &= ~mask;
-		}
+		this.flags &= ~mask;
 	}
 
 	public Vector3 CachedBoundsCenter
@@ -211,6 +204,11 @@ public class tk2dBatchedSprite
 			return this.spriteCollection.inst.spriteDefinitions[this.spriteId];
 		}
 		return null;
+	}
+
+	public tk2dBatchedSprite()
+	{
+		this.parentId = -1;
 	}
 
 	public enum Type

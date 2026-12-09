@@ -156,18 +156,16 @@ public class SFPolygon : MonoBehaviour
 			}
 			this.verts = points;
 			this._FlipInsideOut();
+			return;
 		}
-		else
+		this.looped = true;
+		this.verts = new Vector2[]
 		{
-			this.looped = true;
-			this.verts = new Vector2[]
-			{
-				new Vector2(1f, 1f),
-				new Vector2(1f, -1f),
-				new Vector2(-1f, -1f),
-				new Vector2(-1f, 1f)
-			};
-		}
+			new Vector2(1f, 1f),
+			new Vector2(1f, -1f),
+			new Vector2(-1f, -1f),
+			new Vector2(-1f, 1f)
+		};
 	}
 
 	public void _FlipInsideOut()

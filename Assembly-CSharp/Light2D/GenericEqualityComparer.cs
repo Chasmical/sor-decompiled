@@ -17,7 +17,7 @@ namespace Light2D
 
 		public bool Equals(T x, T y)
 		{
-			return object.ReferenceEquals(x, y) || (!object.ReferenceEquals(x, null) && !object.ReferenceEquals(y, null) && this.distinct(x, y));
+			return x == y || (x != null && y != null && this.distinct(x, y));
 		}
 
 		public int GetHashCode(T obj)

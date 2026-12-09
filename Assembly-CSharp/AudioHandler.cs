@@ -925,42 +925,40 @@ public class AudioHandler : MonoBehaviour
 				base.StartCoroutine(this.LoadMusicFile("Track10"));
 			}
 			base.StartCoroutine(this.MusicLoad2());
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(this.MusicLoad2());
-		}
+		base.StartCoroutine(this.MusicLoad2());
 	}
 
 	private IEnumerator MusicLoad2()
 	{
 		yield return new WaitForSeconds(0.1f);
-		int curTrack = 0;
+		int num;
 		if (this.gc.demoMode)
 		{
-			curTrack = this.gc.sessionDataBig.demoMusicTrack + 1;
+			num = this.gc.sessionDataBig.demoMusicTrack + 1;
 		}
 		else if (this.gc.levelType == "Tutorial")
 		{
-			curTrack = -10;
+			num = -10;
 		}
 		else if (this.gc.levelType == "HomeBase")
 		{
-			curTrack = -9;
+			num = -9;
 		}
 		else
 		{
-			curTrack = this.gc.sessionDataBig.curLevel;
+			num = this.gc.sessionDataBig.curLevel;
 		}
 		if (this.gc.oneTimeVersion)
 		{
 			if (this.gc.sessionDataBig.curLevel == 2)
 			{
-				curTrack = 7;
+				num = 7;
 			}
 			else if (this.gc.sessionDataBig.curLevel == 3)
 			{
-				curTrack = 10;
+				num = 10;
 			}
 		}
 		if (!this.readInFiles || this.readInFiles)
@@ -969,21 +967,23 @@ public class AudioHandler : MonoBehaviour
 			{
 				try
 				{
-					if (this.gc.loadLevel.customLevel.levelMusic != string.Empty && this.gc.loadLevel.customLevel.levelMusic != "None" && this.gc.loadLevel.customLevel.levelMusic != null)
+					if (this.gc.loadLevel.customLevel.levelMusic != "" && this.gc.loadLevel.customLevel.levelMusic != "None" && this.gc.loadLevel.customLevel.levelMusic != null)
 					{
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic[this.gc.loadLevel.customLevel.levelMusic];
 					}
+					yield break;
 				}
 				catch
 				{
 					Debug.LogError("Error loading custom level music");
+					yield break;
 				}
 			}
-			else if (this.gc.demoMode)
+			if (this.gc.demoMode)
 			{
 				if (!this.gc.sessionDataBig.demoAllMusic)
 				{
-					switch (curTrack)
+					switch (num)
 					{
 					case 1:
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_Hype_v4"];
@@ -1007,7 +1007,7 @@ public class AudioHandler : MonoBehaviour
 				}
 				else
 				{
-					switch (curTrack)
+					switch (num)
 					{
 					case 1:
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_1"];
@@ -1065,8 +1065,14 @@ public class AudioHandler : MonoBehaviour
 			}
 			else if (this.gc.challenges.Contains("QuickGame"))
 			{
-				switch (curTrack)
+				switch (num)
 				{
+				case -10:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Intro_Loop"];
+					break;
+				case -9:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Home_Base_v2"];
+					break;
 				case 1:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_1"];
 					break;
@@ -1135,25 +1141,18 @@ public class AudioHandler : MonoBehaviour
 				case 11:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level6"];
 					break;
-				default:
-					if (curTrack != -10)
-					{
-						if (curTrack == -9)
-						{
-							this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Home_Base_v2"];
-						}
-					}
-					else
-					{
-						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Intro_Loop"];
-					}
-					break;
 				}
 			}
 			else
 			{
-				switch (curTrack)
+				switch (num)
 				{
+				case -10:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Intro_Loop"];
+					break;
+				case -9:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Home_Base_v2"];
+					break;
 				case 1:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_1"];
 					break;
@@ -1202,19 +1201,6 @@ public class AudioHandler : MonoBehaviour
 				case 16:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level6"];
 					break;
-				default:
-					if (curTrack != -10)
-					{
-						if (curTrack == -9)
-						{
-							this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Home_Base_v2"];
-						}
-					}
-					else
-					{
-						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Intro_Loop"];
-					}
-					break;
 				}
 			}
 		}
@@ -1247,20 +1233,18 @@ public class AudioHandler : MonoBehaviour
 			this.gc.musicPlayer.Pause();
 		}
 		this.SetMusicVol();
-		if (!this.gc.demoMode)
+		if (this.gc.demoMode)
 		{
-			yield break;
-		}
-		this.gc.sessionDataBig.demoMusicTrack++;
-		int num = 5;
-		if (this.gc.sessionDataBig.demoAllMusic)
-		{
-			num = 15;
-		}
-		if (this.gc.sessionDataBig.demoMusicTrack > num)
-		{
-			this.gc.sessionDataBig.demoMusicTrack = 0;
-			yield break;
+			this.gc.sessionDataBig.demoMusicTrack++;
+			int num = 5;
+			if (this.gc.sessionDataBig.demoAllMusic)
+			{
+				num = 15;
+			}
+			if (this.gc.sessionDataBig.demoMusicTrack > num)
+			{
+				this.gc.sessionDataBig.demoMusicTrack = 0;
+			}
 		}
 		yield break;
 	}
@@ -1285,16 +1269,16 @@ public class AudioHandler : MonoBehaviour
 	{
 		do
 		{
-			float vol = 1f;
+			float num = 1f;
 			if (this.gc.debugMode)
 			{
-				vol *= 0.8f;
+				num *= 0.8f;
 			}
 			else
 			{
-				vol *= this.gc.musicVolume / 100f;
+				num *= this.gc.musicVolume / 100f;
 			}
-			this.gc.musicPlayer.volume -= vol * 0.07f;
+			this.gc.musicPlayer.volume -= num * 0.07f;
 			this.fadeOutMusic += 1f;
 			if (this.fadeOutMusic >= 20f)
 			{
@@ -1325,16 +1309,16 @@ public class AudioHandler : MonoBehaviour
 		}
 		do
 		{
-			float vol = 1f;
+			float num = 1f;
 			if (this.gc.debugMode)
 			{
-				vol *= 0.8f;
+				num *= 0.8f;
 			}
 			else
 			{
-				vol *= this.gc.musicVolume / 100f;
+				num *= this.gc.musicVolume / 100f;
 			}
-			this.gc.musicPlayer.volume += vol * 0.01f;
+			this.gc.musicPlayer.volume += num * 0.01f;
 			yield return null;
 		}
 		while (this.gc.musicPlayer.volume < myVol);
@@ -1425,7 +1409,7 @@ public class AudioHandler : MonoBehaviour
 				{
 					this.soundsPlayingRecently.Remove(clipName);
 				}
-				if (soundHelper.playOnStop != string.Empty && soundHelper.fadeOut < 0f)
+				if (soundHelper.playOnStop != "" && soundHelper.fadeOut < 0f)
 				{
 					this.Play(playfieldObject, soundHelper.playOnStop);
 				}
@@ -1448,7 +1432,7 @@ public class AudioHandler : MonoBehaviour
 				soundHelper.clipLength = -1f;
 				this.soundsPlaying.Remove(soundHelper.clipName);
 				this.soundsPlayingRecently.Remove(soundHelper.clipName);
-				if (soundHelper.playOnStop != string.Empty && soundHelper.fadeOut < 0f)
+				if (soundHelper.playOnStop != "" && soundHelper.fadeOut < 0f)
 				{
 					this.Play(playfieldObject, soundHelper.playOnStop);
 				}
@@ -1484,7 +1468,7 @@ public class AudioHandler : MonoBehaviour
 			SoundHelper soundHelper = soundHelperList[i];
 			if (soundHelper.clipName == clipName && soundHelper.playfieldObject == playfieldObject)
 			{
-				if (soundHelper.playOnStop != string.Empty)
+				if (soundHelper.playOnStop != "")
 				{
 					soundHelper.clipLength = -1f;
 					this.soundsPlaying.Remove(clipName);
@@ -1616,8 +1600,7 @@ public class AudioHandler : MonoBehaviour
 		NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
 		if (this.gc.multiplayerMode && playfieldObject.playfieldObjectType == "Agent")
 		{
-			Agent agent = (Agent)playfieldObject;
-			networkInstanceId = agent.objectMult.IsFromClient();
+			networkInstanceId = ((Agent)playfieldObject).objectMult.IsFromClient();
 		}
 		this.Play(playfieldObject, clipName, networkInstanceId, false);
 	}
@@ -1634,11 +1617,9 @@ public class AudioHandler : MonoBehaviour
 			this.playMust = true;
 			this.Play(playfieldObject, clipName, NetworkInstanceId.Invalid, false);
 			this.playMust = false;
+			return;
 		}
-		else
-		{
-			this.Play(playfieldObject, clipName, NetworkInstanceId.Invalid, false);
-		}
+		this.Play(playfieldObject, clipName, NetworkInstanceId.Invalid, false);
 	}
 
 	public void Play(PlayfieldObject playfieldObject, string clipName, NetworkInstanceId cameFromClient, bool dontPlayOnClients)
@@ -1668,1423 +1649,3328 @@ public class AudioHandler : MonoBehaviour
 			bool flag6 = false;
 			bool flag7 = false;
 			bool flag8 = false;
-			string text2 = string.Empty;
-			string text3 = string.Empty;
+			string text2 = "";
+			string text3 = "";
 			float num3 = 0f;
 			int num4 = 25;
 			bool flag9 = false;
-			switch (clipName)
+			uint num5 = <PrivateImplementationDetails>.ComputeStringHash(clipName);
+			if (num5 <= 2081285571U)
 			{
-			case "AlarmButton":
-				flag9 = true;
-				break;
-			case "ArmedMine":
-				flag9 = true;
-				break;
-			case "SecurityCamTurn":
-				num4 = 16;
-				num2 = 0.8f;
-				flag7 = true;
-				flag9 = true;
-				break;
-			case "ClickButton":
-				flag9 = true;
-				break;
-			case "ConveyorBelt":
-				flag6 = true;
-				num4 = 18;
-				flag7 = true;
-				break;
-			case "EscalatorAmbience":
-				flag6 = true;
-				num4 = 18;
-				flag7 = true;
-				break;
-			case "DoorKnock":
-				num3 = 0.35f;
-				flag9 = true;
-				break;
-			case "FireConstant":
-				flag6 = true;
-				num4 = 18;
-				flag7 = true;
-				break;
-			case "AirFiltrationAmbience":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "CavernAmbience":
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "CavernAmbience_Long":
-				text = "CavernAmbience";
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "CavernAmbience_Huge":
-				text = "CavernAmbience";
-				flag6 = true;
-				num4 = 20;
-				break;
-			case "CopBotCam":
-				flag9 = true;
-				flag6 = true;
-				num4 = 16;
-				flag7 = true;
-				break;
-			case "FlamingBarrelCrackle":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "GraveyardAmbience":
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "GraveyardAmbience_Long":
-				text = "GraveyardAmbience";
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "GraveyardAmbience_Huge":
-				text = "GraveyardAmbience";
-				flag6 = true;
-				num4 = 20;
-				break;
-			case "CasinoAmbience":
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "CasinoAmbience_Long":
-				text = "CasinoAmbience";
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "CasinoAmbience_Huge":
-				text = "CasinoAmbience";
-				flag6 = true;
-				num4 = 20;
-				break;
-			case "GrillOperate":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "LampPostAmbience":
-				num2 = 0.7f;
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "ClubMusic":
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "ClubMusic_Long":
-				text = "ClubMusic";
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "ClubMusic_Huge":
-				text = "ClubMusic";
-				flag6 = true;
-				num4 = 20;
-				break;
-			case "ComputerAmbience":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "LaserAmbience":
-				num2 = 1f;
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "TVAmbience":
-				num2 = 0.7f;
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "PowerBox":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "GeneratorAmbience":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "OverclockedGeneratorAmbience":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "GeneratorHiss":
-				flag6 = true;
-				num4 = 16;
-				flag7 = true;
-				flag9 = true;
-				break;
-			case "ParkAmbience":
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "ParkAmbience_Long":
-				text = "ParkAmbience";
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "ParkAmbience_Huge":
-				text = "ParkAmbience";
-				flag6 = true;
-				num4 = 20;
-				break;
-			case "SawBladeRun":
-				num2 = 0.7f;
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
-				break;
-			case "SpaAmbience":
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "SpaAmbience_Long":
-				text = "SpaAmbience";
-				flag6 = true;
-				num4 = 16;
-				break;
-			case "SpaAmbience_Huge":
-				text = "SpaAmbience";
-				flag6 = true;
-				num4 = 20;
-				break;
-			case "FloorTrap":
-				flag9 = true;
-				break;
-			case "GasConstant":
-				flag6 = true;
-				num4 = 18;
-				flag7 = true;
-				break;
-			case "GasSpawn":
-				flag9 = true;
-				break;
-			case "MovieScreen":
-				flag6 = true;
-				num4 = 12;
-				break;
-			case "HighVolume":
-				flag9 = true;
-				break;
-			case "InstallMalware":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "JumpIntoWater":
-				text = this.gc.Choose<string>("JumpIntoWater", "JumpIntoWater2", new string[] { "JumpIntoWater3" });
-				break;
-			case "KillerPlantSnap":
-				text = this.gc.Choose<string>("KillerPlantSnap", "KillerPlantSnap2", new string[0]);
-				break;
-			case "MakeOffering":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "MineCart":
-				num2 = 0.6f;
-				flag6 = true;
-				num4 = 24;
-				flag7 = true;
-				break;
-			case "Train":
-				num2 = 3f;
-				flag6 = true;
-				num4 = 28;
-				flag7 = true;
-				break;
-			case "PolluteWater":
-				flag9 = true;
-				break;
-			case "PushTrap":
-				num4 = 18;
-				break;
-			case "PushTrapHitWall":
-				num4 = 18;
-				break;
-			case "PushTrapRetract":
-				num4 = 18;
-				break;
-			case "RadiationBlast":
-				flag3 = true;
-				break;
-			case "StatusEffectShift":
-				flag3 = true;
-				break;
-			case "LockdownWallUp":
-				flag3 = true;
-				break;
-			case "LockdownWallDown":
-				flag3 = true;
-				break;
-			case "RobotWalk":
-				flag6 = true;
-				num4 = 18;
-				flag7 = true;
-				break;
-			case "CopBotDetect":
-				flag9 = true;
-				break;
-			case "SatelliteAdjust":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "SatelliteBroadcast":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "SecurityCamSpot":
-				flag9 = true;
-				break;
-			case "SecurityShutdown":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "SpinRecordSuccess":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "SpinRecordFail":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "SpitMeat":
-				num2 = 0.5f;
-				num4 = 16;
-				flag9 = true;
-				break;
-			case "TripLaser":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "TripLaser2":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "RapOnWindow":
-				num3 = 0.35f;
-				flag9 = true;
-				break;
-			case "ToiletTeleportIn":
-				flag9 = true;
-				break;
-			case "ToiletTeleportOut":
-				flag9 = true;
-				break;
-			case "ToiletPurge":
-				flag9 = true;
-				break;
-			case "Boombox":
-				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
-				num4 = 18;
-				flag6 = true;
-				break;
-			case "BadMusic1":
-				flag6 = true;
-				break;
-			case "BadMusic2":
-				flag6 = true;
-				break;
-			case "Jukebox":
-				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
-				flag6 = true;
-				break;
-			case "ExplodeMonkeyBarrel":
-				flag9 = true;
-				break;
-			case "FireworksLoop":
-				num2 = 0.8f;
-				num4 = 18;
-				flag6 = true;
-				break;
-			case "UseFireworks":
-				num2 = 0.8f;
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Spawn":
-				text = "Teleport";
-				if (playfieldObject.playfieldObjectType == "Agent")
+				if (num5 <= 1049845063U)
 				{
-					Agent agent = (Agent)playfieldObject;
-					if (agent.isPlayer > 0 && agent.localPlayer)
+					if (num5 <= 503587900U)
+					{
+						if (num5 <= 194773049U)
+						{
+							if (num5 <= 130585471U)
+							{
+								if (num5 <= 102686826U)
+								{
+									if (num5 <= 33661941U)
+									{
+										if (num5 != 31353249U)
+										{
+											if (num5 == 33661941U)
+											{
+												if (clipName == "RapOnWindow")
+												{
+													num3 = 0.35f;
+													flag9 = true;
+												}
+											}
+										}
+										else if (clipName == "TranquilizerHitAgent")
+										{
+											num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+											num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+										}
+									}
+									else if (num5 != 79581497U)
+									{
+										if (num5 != 94370060U)
+										{
+											if (num5 == 102686826U)
+											{
+												if (!(clipName == "UnHide"))
+												{
+												}
+											}
+										}
+										else if (clipName == "Shotgun1")
+										{
+											flag2 = true;
+										}
+									}
+									else if (clipName == "ExplodeHitSteelHuge")
+									{
+										text = "RocketLauncherHitIndestructible";
+										num4 = 60;
+									}
+								}
+								else if (num5 <= 124475624U)
+								{
+									if (num5 != 117396641U)
+									{
+										if (num5 != 121208101U)
+										{
+											if (num5 == 124475624U)
+											{
+												if (clipName == "ExplodeBig")
+												{
+													text = "Explosion";
+													num4 = 35;
+												}
+											}
+										}
+										else if (clipName == "LampPostAmbience")
+										{
+											num2 = 0.7f;
+											flag6 = true;
+											num4 = 12;
+											flag7 = true;
+										}
+									}
+									else if (clipName == "SecurityShutdown")
+									{
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+								else if (num5 != 128150730U)
+								{
+									if (num5 != 129535638U)
+									{
+										if (num5 == 130585471U)
+										{
+											if (clipName == "AgentShrink")
+											{
+												flag4 = true;
+											}
+										}
+									}
+									else if (clipName == "TakeMoney")
+									{
+										num = global::UnityEngine.Random.Range(0.9f, 1f);
+										flag2 = true;
+										flag4 = true;
+									}
+								}
+								else if (clipName == "GraveyardAmbience")
+								{
+									flag6 = true;
+									num4 = 16;
+								}
+							}
+							else if (num5 <= 147940052U)
+							{
+								if (num5 <= 134158913U)
+								{
+									if (num5 != 131099856U)
+									{
+										if (num5 == 134158913U)
+										{
+											if (clipName == "UseCologne")
+											{
+												flag2 = true;
+												flag4 = true;
+												flag9 = true;
+											}
+										}
+									}
+									else if (clipName == "AgentEnslave")
+									{
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+								else if (num5 != 134955807U)
+								{
+									if (num5 != 135767117U)
+									{
+										if (num5 == 147940052U)
+										{
+											if (!(clipName == "EnterMech"))
+											{
+											}
+										}
+									}
+									else if (clipName == "Jukebox")
+									{
+										text = this.gc.Choose<string>("Boombox1", "Boombox2", Array.Empty<string>());
+										flag6 = true;
+									}
+								}
+								else if (clipName == "InstallMalware")
+								{
+									flag4 = true;
+									flag9 = true;
+								}
+							}
+							else if (num5 <= 165656600U)
+							{
+								if (num5 != 150587385U)
+								{
+									if (num5 != 160042949U)
+									{
+										if (num5 == 165656600U)
+										{
+											if (clipName == "MeleeHitMelee")
+											{
+												text = this.gc.Choose<string>("MeleeHitMelee", "MeleeHitMelee2", new string[] { "MeleeHitMelee3", "MeleeHitMelee4", "MeleeHitMelee5" });
+												num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+												num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+											}
+										}
+									}
+									else if (clipName == "CountdownEnd")
+									{
+										num2 = 0.7f;
+										flag3 = true;
+										flag2 = true;
+									}
+								}
+								else if (clipName == "GraveyardAmbience_Long")
+								{
+									text = "GraveyardAmbience";
+									flag6 = true;
+									num4 = 16;
+								}
+							}
+							else if (num5 != 176171617U)
+							{
+								if (num5 != 187527543U)
+								{
+									if (num5 == 194773049U)
+									{
+										if (clipName == "RefillWaterCannon")
+										{
+											flag2 = true;
+											flag4 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "LeafBlowerEnd")
+								{
+									flag5 = true;
+									flag7 = true;
+								}
+							}
+							else if (!(clipName == "ExplodeWater"))
+							{
+							}
+						}
+						else if (num5 <= 379250516U)
+						{
+							if (num5 <= 239600830U)
+							{
+								if (num5 <= 203747401U)
+								{
+									if (num5 != 197706619U)
+									{
+										if (num5 == 203747401U)
+										{
+											if (clipName == "ShotgunFire")
+											{
+												flag2 = true;
+											}
+										}
+									}
+									else if (clipName == "ExplodeBreakWallGlassBig")
+									{
+										text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
+										num4 = 35;
+									}
+								}
+								else if (num5 != 217341685U)
+								{
+									if (num5 != 236909357U)
+									{
+										if (num5 == 239600830U)
+										{
+											if (clipName == "FireballHitAgent")
+											{
+												num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+												num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+											}
+										}
+									}
+									else if (!(clipName == "Jump"))
+									{
+									}
+								}
+								else if (clipName == "TreeDestroy")
+								{
+									num3 = 0.1f;
+								}
+							}
+							else if (num5 <= 332519263U)
+							{
+								if (num5 != 242127465U)
+								{
+									if (num5 != 253574413U)
+									{
+										if (num5 == 332519263U)
+										{
+											if (clipName == "FireExtinguisherEnd")
+											{
+												flag5 = true;
+												flag7 = true;
+											}
+										}
+									}
+									else if (clipName == "ParkAmbience_Huge")
+									{
+										text = "ParkAmbience";
+										flag6 = true;
+										num4 = 20;
+									}
+								}
+								else if (clipName == "LevelIntro")
+								{
+									flag2 = true;
+									flag3 = true;
+									flag9 = false;
+								}
+							}
+							else if (num5 != 351309463U)
+							{
+								if (num5 != 365088579U)
+								{
+									if (num5 == 379250516U)
+									{
+										if (clipName == "SpeechEnding")
+										{
+											flag4 = true;
+											flag8 = true;
+										}
+									}
+								}
+								else if (clipName == "EquipWeapon")
+								{
+									flag2 = true;
+									flag4 = true;
+								}
+							}
+							else if (clipName == "ChooseReward")
+							{
+								flag3 = true;
+							}
+						}
+						else if (num5 <= 427908301U)
+						{
+							if (num5 <= 396588235U)
+							{
+								if (num5 != 381480990U)
+								{
+									if (num5 != 389671522U)
+									{
+										if (num5 == 396588235U)
+										{
+											if (clipName == "BulletHitAgent")
+											{
+												num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+												num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+											}
+										}
+									}
+									else if (!(clipName == "MolotovCocktailBreak"))
+									{
+									}
+								}
+								else if (clipName == "WaterBlastFire")
+								{
+									flag5 = true;
+									flag7 = true;
+									text2 = "WaterBlastLoop";
+								}
+							}
+							else if (num5 != 416744466U)
+							{
+								if (num5 != 426158625U)
+								{
+									if (num5 == 427908301U)
+									{
+										if (clipName == "ZombieSpitCharge")
+										{
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ExplodeHuge")
+								{
+									text = "Explosion";
+									num4 = 60;
+								}
+							}
+							else if (clipName == "FreezeRayFire")
+							{
+								flag2 = true;
+							}
+						}
+						else if (num5 <= 489740050U)
+						{
+							if (num5 != 429608706U)
+							{
+								if (num5 != 453769556U)
+								{
+									if (num5 == 489740050U)
+									{
+										if (!(clipName == "TaserHitAgent"))
+										{
+										}
+									}
+								}
+								else if (clipName == "CloseMenu")
+								{
+									flag2 = true;
+									flag3 = true;
+								}
+							}
+							else if (clipName == "AlarmButton")
+							{
+								flag9 = true;
+							}
+						}
+						else if (num5 != 498879471U)
+						{
+							if (num5 != 502549443U)
+							{
+								if (num5 == 503587900U)
+								{
+									if (clipName == "LaserAmbience")
+									{
+										num2 = 1f;
+										flag6 = true;
+										num4 = 12;
+										flag7 = true;
+									}
+								}
+							}
+							else if (clipName == "Hypnotize")
+							{
+								flag9 = true;
+							}
+						}
+						else if (clipName == "Bite")
+						{
+							text = "UseFood";
+						}
+					}
+					else if (num5 <= 829168134U)
+					{
+						if (num5 <= 698522791U)
+						{
+							if (num5 <= 621826675U)
+							{
+								if (num5 <= 510478266U)
+								{
+									if (num5 != 504525065U)
+									{
+										if (num5 == 510478266U)
+										{
+											if (clipName == "LaserGunFire")
+											{
+												text = this.gc.Choose<string>("LaserGunFire", "LaserGunFire2", new string[] { "LaserGunFire3" });
+												num = global::UnityEngine.Random.Range(0.9f, 1f);
+												num2 = global::UnityEngine.Random.Range(0.8f, 0.9f);
+												flag2 = true;
+											}
+										}
+									}
+									else if (clipName == "Train")
+									{
+										num2 = 3f;
+										flag6 = true;
+										num4 = 28;
+										flag7 = true;
+									}
+								}
+								else if (num5 != 555950617U)
+								{
+									if (num5 != 574292637U)
+									{
+										if (num5 == 621826675U)
+										{
+											if (clipName == "UseItemTeleporter")
+											{
+												text = this.gc.Choose<string>("UseItemTeleporter", "UseItemTeleporter2", new string[] { "UseItemTeleporter3" });
+												flag2 = true;
+												flag4 = true;
+											}
+										}
+									}
+									else if (clipName == "GhostGibberLoop")
+									{
+										flag7 = true;
+										text3 = "GhostGibberEnd";
+										flag6 = true;
+									}
+								}
+								else if (clipName == "FireworksFire")
+								{
+									text = this.gc.Choose<string>("FireworksFire1", "FireworksFire2", new string[] { "FireworksFire3" });
+									num2 = global::UnityEngine.Random.Range(0.6f, 0.8f);
+									flag2 = true;
+								}
+							}
+							else if (num5 <= 673713699U)
+							{
+								if (num5 != 639948211U)
+								{
+									if (num5 != 670890978U)
+									{
+										if (num5 == 673713699U)
+										{
+											if (clipName == "MovieScreen")
+											{
+												flag6 = true;
+												num4 = 12;
+											}
+										}
+									}
+									else if (clipName == "MeleeHitMeleeBlade")
+									{
+										text = this.gc.Choose<string>("MeleeHitMeleeBlade", "MeleeHitMeleeBlade2", new string[] { "MeleeHitMeleeBlade3", "MeleeHitMeleeBlade4" });
+										num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+										num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+									}
+								}
+								else if (clipName == "AgentRevive")
+								{
+									flag4 = true;
+								}
+							}
+							else if (num5 != 692686384U)
+							{
+								if (num5 != 696556238U)
+								{
+									if (num5 == 698522791U)
+									{
+										if (clipName == "ClubMusic_Long")
+										{
+											text = "ClubMusic";
+											flag6 = true;
+											num4 = 16;
+										}
+									}
+								}
+								else if (clipName == "DeliverPackage")
+								{
+									num2 = 0.8f;
+									flag2 = true;
+									flag4 = true;
+									flag9 = true;
+								}
+							}
+							else if (clipName == "Intro_Whoosh")
+							{
+								flag4 = true;
+							}
+						}
+						else if (num5 <= 786429219U)
+						{
+							if (num5 <= 760067892U)
+							{
+								if (num5 != 746989087U)
+								{
+									if (num5 != 754372583U)
+									{
+										if (num5 == 760067892U)
+										{
+											if (clipName == "MineCart")
+											{
+												num2 = 0.6f;
+												flag6 = true;
+												num4 = 24;
+												flag7 = true;
+											}
+										}
+									}
+									else if (clipName == "AgentGiant")
+									{
+										text = this.gc.Choose<string>("AgentGiant1", "AgentGiant2", new string[] { "AgentGiant3" });
+										flag4 = true;
+									}
+								}
+								else if (clipName == "IceBreak")
+								{
+									flag2 = true;
+								}
+							}
+							else if (num5 != 763508096U)
+							{
+								if (num5 != 776344554U)
+								{
+									if (num5 == 786429219U)
+									{
+										if (clipName == "OverclockedGeneratorAmbience")
+										{
+											flag6 = true;
+											num4 = 12;
+											flag7 = true;
+										}
+									}
+								}
+								else if (clipName == "QuestComplete")
+								{
+									flag2 = true;
+									flag3 = true;
+									flag9 = true;
+								}
+							}
+							else if (clipName == "ChargePrepare")
+							{
+								flag6 = true;
+								flag9 = true;
+							}
+						}
+						else if (num5 <= 798664897U)
+						{
+							if (num5 != 787944024U)
+							{
+								if (num5 != 788850314U)
+								{
+									if (num5 == 798664897U)
+									{
+										if (clipName == "CombineItem")
+										{
+											flag2 = true;
+											flag4 = true;
+										}
+									}
+								}
+								else if (clipName == "RevolverFire")
+								{
+									num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+									text = this.gc.Choose<string>("RevolverFire1", "RevolverFire2", new string[] { "RevolverFire3" });
+									flag2 = true;
+								}
+							}
+							else if (clipName == "Silenced")
+							{
+								num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+								num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							}
+						}
+						else if (num5 != 803935743U)
+						{
+							if (num5 != 809065807U)
+							{
+								if (num5 == 829168134U)
+								{
+									if (!(clipName == "JumpOutWater"))
+									{
+									}
+								}
+							}
+							else if (clipName == "LaserGunFireEmpty")
+							{
+								flag2 = true;
+								flag3 = true;
+							}
+						}
+						else if (clipName == "ChainsawSwing")
+						{
+							text = "ChainsawSwing2";
+							num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (num5 <= 959726065U)
+					{
+						if (num5 <= 864679754U)
+						{
+							if (num5 <= 835429990U)
+							{
+								if (num5 != 835274081U)
+								{
+									if (num5 == 835429990U)
+									{
+										if (clipName == "Explode")
+										{
+											text = "Explosion";
+										}
+									}
+								}
+								else if (clipName == "FireConstant")
+								{
+									flag6 = true;
+									num4 = 18;
+									flag7 = true;
+								}
+							}
+							else if (num5 != 836236210U)
+							{
+								if (num5 != 860063562U)
+								{
+									if (num5 == 864679754U)
+									{
+										if (!(clipName == "TrapDoorClose"))
+										{
+										}
+									}
+								}
+								else if (!(clipName == "Depossess"))
+								{
+								}
+							}
+							else if (clipName == "MeleeHitAgentCutSmall")
+							{
+								num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+								num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							}
+						}
+						else if (num5 <= 878630799U)
+						{
+							if (num5 != 872139804U)
+							{
+								if (num5 != 874735822U)
+								{
+									if (num5 == 878630799U)
+									{
+										if (clipName == "KillerPlantSnap")
+										{
+											text = this.gc.Choose<string>("KillerPlantSnap", "KillerPlantSnap2", Array.Empty<string>());
+										}
+									}
+								}
+								else if (clipName == "ElectroZap")
+								{
+									flag9 = true;
+									text = this.gc.Choose<string>("ElectroZap", "ElectroZap2", Array.Empty<string>());
+								}
+							}
+							else if (clipName == "PoisonDamage")
+							{
+								num2 = 0.6f;
+								flag2 = true;
+								flag4 = true;
+							}
+						}
+						else if (num5 != 882837245U)
+						{
+							if (num5 != 957524811U)
+							{
+								if (num5 == 959726065U)
+								{
+									if (clipName == "TripLaser2")
+									{
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "Intro_Hit")
+							{
+								flag4 = true;
+							}
+						}
+						else if (clipName == "SpaAmbience")
+						{
+							flag6 = true;
+							num4 = 16;
+						}
+					}
+					else if (num5 <= 997739383U)
+					{
+						if (num5 <= 991162835U)
+						{
+							if (num5 != 971364849U)
+							{
+								if (num5 != 972237358U)
+								{
+									if (num5 == 991162835U)
+									{
+										if (clipName == "ExplodeBreakWallGlass")
+										{
+											text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
+										}
+									}
+								}
+								else if (clipName == "MeleeHitAgentCutLarge")
+								{
+									num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+									num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+								}
+							}
+							else if (clipName == "AirFiltrationAmbience")
+							{
+								flag6 = true;
+								num4 = 12;
+								flag7 = true;
+							}
+						}
+						else if (num5 != 993300622U)
+						{
+							if (num5 != 993827204U)
+							{
+								if (num5 == 997739383U)
+								{
+									if (clipName == "PushTrapRetract")
+									{
+										num4 = 18;
+									}
+								}
+							}
+							else if (clipName == "AgentGib")
+							{
+								flag2 = true;
+							}
+						}
+						else if (clipName == "BulletHitWall")
+						{
+							num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (num5 <= 1019907852U)
+					{
+						if (num5 != 1008076713U)
+						{
+							if (num5 != 1016652421U)
+							{
+								if (num5 == 1019907852U)
+								{
+									if (clipName == "SpinRecordFail")
+									{
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "RocketLauncherFire")
+							{
+								flag2 = true;
+							}
+						}
+						else if (clipName == "CopBotDetect")
+						{
+							flag9 = true;
+						}
+					}
+					else if (num5 != 1037001460U)
+					{
+						if (num5 != 1049371920U)
+						{
+							if (num5 == 1049845063U)
+							{
+								if (clipName == "WithdrawalDamage")
+								{
+									num2 = 0.6f;
+									flag2 = true;
+									flag4 = true;
+								}
+							}
+						}
+						else if (clipName == "GraveyardAmbience_Huge")
+						{
+							text = "GraveyardAmbience";
+							flag6 = true;
+							num4 = 20;
+						}
+					}
+					else if (clipName == "AgentAlert")
+					{
+						flag4 = true;
+						flag7 = true;
+					}
+				}
+				else if (num5 <= 1411044056U)
+				{
+					if (num5 <= 1252354857U)
+					{
+						if (num5 <= 1153334069U)
+						{
+							if (num5 <= 1099807707U)
+							{
+								if (num5 <= 1080378241U)
+								{
+									if (num5 != 1078091675U)
+									{
+										if (num5 == 1080378241U)
+										{
+											if (clipName == "ExplodeBreakWallBig")
+											{
+												text = "WallDestroy";
+												num4 = 35;
+											}
+										}
+									}
+									else if (clipName == "SpawnOnClients")
+									{
+										text = "Teleport";
+										if (playfieldObject.playfieldObjectType == "Agent")
+										{
+											Agent agent = (Agent)playfieldObject;
+											if (agent.isPlayer > 0 && agent.localPlayer)
+											{
+												flag3 = true;
+											}
+										}
+										flag9 = true;
+										flag4 = true;
+									}
+								}
+								else if (num5 != 1080649560U)
+								{
+									if (num5 != 1097334195U)
+									{
+										if (num5 == 1099807707U)
+										{
+											if (clipName == "Rimshot")
+											{
+												flag4 = true;
+											}
+										}
+									}
+									else if (clipName == "ArmorBreak")
+									{
+										flag9 = true;
+									}
+								}
+								else if (clipName == "LeafBlowerLoop")
+								{
+									flag7 = true;
+									text3 = "LeafBlowerEnd";
+									flag6 = true;
+								}
+							}
+							else if (num5 <= 1113951419U)
+							{
+								if (num5 != 1106349953U)
+								{
+									if (num5 != 1111028543U)
+									{
+										if (num5 == 1113951419U)
+										{
+											if (!(clipName == "PushTrapHit"))
+											{
+											}
+										}
+									}
+									else if (clipName == "ClickButton")
+									{
+										flag9 = true;
+									}
+								}
+								else if (clipName == "ParkAmbience")
+								{
+									flag6 = true;
+									num4 = 16;
+								}
+							}
+							else if (num5 != 1149395253U)
+							{
+								if (num5 != 1152892334U)
+								{
+									if (num5 == 1153334069U)
+									{
+										if (!(clipName == "DoorOpen"))
+										{
+										}
+									}
+								}
+								else if (clipName == "SelectItem")
+								{
+									num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+									flag2 = true;
+									flag4 = true;
+								}
+							}
+							else if (clipName == "ButlerBotClean")
+							{
+								num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+								num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							}
+						}
+						else if (num5 <= 1208316872U)
+						{
+							if (num5 <= 1164787267U)
+							{
+								if (num5 != 1158887720U)
+								{
+									if (num5 == 1164787267U)
+									{
+										if (clipName == "Punch")
+										{
+											text = this.gc.Choose<string>("Punch1", "Punch2", new string[] { "Punch3" });
+										}
+									}
+								}
+								else if (clipName == "Poisoned")
+								{
+									flag2 = true;
+									flag4 = true;
+								}
+							}
+							else if (num5 != 1191845753U)
+							{
+								if (num5 != 1202412496U)
+								{
+									if (num5 == 1208316872U)
+									{
+										if (clipName == "WaterBlastLoop")
+										{
+											flag7 = true;
+											text3 = "WaterBlastEnd";
+											flag6 = true;
+										}
+									}
+								}
+								else if (!(clipName == "ChargeLand"))
+								{
+								}
+							}
+							else if (clipName == "OilChangeHealth")
+							{
+								text = "UseDrink";
+								flag2 = true;
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (num5 <= 1234152838U)
+						{
+							if (num5 != 1222420910U)
+							{
+								if (num5 != 1229006501U)
+								{
+									if (num5 == 1234152838U)
+									{
+										if (clipName == "UseDrink")
+										{
+											flag2 = true;
+											flag4 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "WaterHit")
+								{
+									num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+									num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+								}
+							}
+							else if (clipName == "Splat1")
+							{
+								num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+								num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							}
+						}
+						else if (num5 != 1241305755U)
+						{
+							if (num5 != 1250984392U)
+							{
+								if (num5 == 1252354857U)
+								{
+									if (clipName == "SawBladeHit")
+									{
+										text = this.gc.Choose<string>("SawBladeHit", "SawBladeHit2", Array.Empty<string>());
+										flag9 = true;
+										num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+										num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+									}
+								}
+							}
+							else if (clipName == "Operating")
+							{
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (clipName == "ObjectHit")
+						{
+							num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (num5 <= 1320179004U)
+					{
+						if (num5 <= 1298521939U)
+						{
+							if (num5 <= 1257922316U)
+							{
+								if (num5 != 1252815764U)
+								{
+									if (num5 == 1257922316U)
+									{
+										if (clipName == "ExplodeBreakWallGlassHuge")
+										{
+											text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
+											num4 = 60;
+										}
+									}
+								}
+								else if (clipName == "ObjectDestroy")
+								{
+									num3 = 0.1f;
+								}
+							}
+							else if (num5 != 1259808902U)
+							{
+								if (num5 != 1278616152U)
+								{
+									if (num5 == 1298521939U)
+									{
+										if (clipName == "Whoosh2")
+										{
+											num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+											num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+										}
+									}
+								}
+								else if (clipName == "FireHitShort")
+								{
+									num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+									num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+								}
+							}
+							else if (clipName == "OperatingElectronicsSuccess")
+							{
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (num5 <= 1308354660U)
+						{
+							if (num5 != 1302808696U)
+							{
+								if (num5 != 1303650482U)
+								{
+									if (num5 == 1308354660U)
+									{
+										if (clipName == "ExplodeWarp")
+										{
+											num2 = 0.9f;
+										}
+									}
+								}
+								else if (clipName == "SilencedGun")
+								{
+									text = this.gc.Choose<string>("SilencedGun", "SilencedGun2", new string[] { "SilencedGun3" });
+									flag2 = true;
+								}
+							}
+							else if (clipName == "UseEarwarpWhistle")
+							{
+								flag2 = true;
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (num5 != 1314827471U)
+						{
+							if (num5 != 1315299558U)
+							{
+								if (num5 == 1320179004U)
+								{
+									if (!(clipName == "CannibalFinish"))
+									{
+									}
+								}
+							}
+							else if (clipName == "Whoosh1")
+							{
+								num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+								num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							}
+						}
+						else if (clipName == "MindControlEnd")
+						{
+							flag9 = true;
+						}
+					}
+					else if (num5 <= 1362757617U)
+					{
+						if (num5 <= 1348682108U)
+						{
+							if (num5 != 1324227658U)
+							{
+								if (num5 != 1345979998U)
+								{
+									if (num5 == 1348682108U)
+									{
+										if (clipName == "MeleeHitAgentSmall")
+										{
+											text = this.gc.Choose<string>("MeleeHitAgentSmall", "MeleeHitAgentSmall2", new string[] { "MeleeHitAgentSmall3" });
+											num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+											num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+										}
+									}
+								}
+								else if (clipName == "SelectCharacter2")
+								{
+									flag3 = true;
+								}
+							}
+							else if (clipName == "LockdownWallDown")
+							{
+								flag3 = true;
+							}
+						}
+						else if (num5 != 1352892959U)
+						{
+							if (num5 != 1354188812U)
+							{
+								if (num5 == 1362757617U)
+								{
+									if (clipName == "SelectCharacter3")
+									{
+										flag3 = true;
+									}
+								}
+							}
+							else if (clipName == "BulletHitIndestructibleObject")
+							{
+								num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+								num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							}
+						}
+						else if (clipName == "FirePersist")
+						{
+							flag6 = true;
+							flag5 = true;
+							flag7 = true;
+							num4 = 18;
+						}
+					}
+					else if (num5 <= 1398454263U)
+					{
+						if (num5 != 1379535236U)
+						{
+							if (num5 != 1393114249U)
+							{
+								if (num5 == 1398454263U)
+								{
+									if (clipName == "SwingWeaponFist")
+									{
+										num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+										num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+									}
+								}
+							}
+							else if (clipName == "ItemFallInHoleSmall")
+							{
+								num4 = 18;
+							}
+						}
+						else if (clipName == "SelectCharacter4")
+						{
+							flag3 = true;
+						}
+					}
+					else if (num5 != 1403293989U)
+					{
+						if (num5 != 1406335269U)
+						{
+							if (num5 == 1411044056U)
+							{
+								if (clipName == "SelectCharacter")
+								{
+									flag3 = true;
+								}
+							}
+						}
+						else if (clipName == "WerewolfSlash")
+						{
+							text = this.gc.Choose<string>("WerewolfSlash1", "WerewolfSlash2", Array.Empty<string>());
+							num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (clipName == "ZombieSpitFire")
+					{
+						flag2 = true;
+					}
+				}
+				else if (num5 <= 1671781160U)
+				{
+					if (num5 <= 1540372070U)
+					{
+						if (num5 <= 1484454536U)
+						{
+							if (num5 <= 1423753240U)
+							{
+								if (num5 != 1416690602U)
+								{
+									if (num5 == 1423753240U)
+									{
+										if (clipName == "UseCocaine")
+										{
+											flag2 = true;
+											flag4 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "JumpIntoWater")
+								{
+									text = this.gc.Choose<string>("JumpIntoWater", "JumpIntoWater2", new string[] { "JumpIntoWater3" });
+								}
+							}
+							else if (num5 != 1428163098U)
+							{
+								if (num5 != 1448573839U)
+								{
+									if (num5 == 1484454536U)
+									{
+										if (clipName == "SpitMeat")
+										{
+											num2 = 0.5f;
+											num4 = 16;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ChloroformAgent")
+								{
+									text = this.gc.Choose<string>("ChloroformAgent", "ChloroformAgent2", Array.Empty<string>());
+									num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+									flag4 = true;
+									flag9 = true;
+								}
+							}
+							else if (clipName == "ChargeLaunch")
+							{
+								flag9 = true;
+							}
+						}
+						else if (num5 <= 1492808712U)
+						{
+							if (num5 != 1485848967U)
+							{
+								if (num5 != 1490576253U)
+								{
+									if (num5 == 1492808712U)
+									{
+										if (clipName == "ComputerAmbience")
+										{
+											flag6 = true;
+											num4 = 12;
+											flag7 = true;
+										}
+									}
+								}
+								else if (clipName == "FireSpewerFire")
+								{
+									num2 = 1.2f;
+									flag6 = true;
+									flag5 = true;
+									flag7 = true;
+									num4 = 18;
+								}
+							}
+							else if (clipName == "EscalatorAmbience")
+							{
+								flag6 = true;
+								num4 = 18;
+								flag7 = true;
+							}
+						}
+						else if (num5 != 1507990115U)
+						{
+							if (num5 != 1521944786U)
+							{
+								if (num5 == 1540372070U)
+								{
+									if (clipName == "AgentKnockOut")
+									{
+										text = this.gc.Choose<string>("AgentKnockOut", "AgentKnockOut2", new string[] { "AgentKnockOut3" });
+										num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+										flag4 = true;
+									}
+								}
+							}
+							else if (clipName == "TitleScreenLogo")
+							{
+								flag3 = true;
+							}
+						}
+						else if (clipName == "LampDestroy")
+						{
+							num3 = 0.1f;
+						}
+					}
+					else if (num5 <= 1624700090U)
+					{
+						if (num5 <= 1591518357U)
+						{
+							if (num5 != 1559590291U)
+							{
+								if (num5 != 1569357977U)
+								{
+									if (num5 == 1591518357U)
+									{
+										if (clipName == "GrillOperate")
+										{
+											flag4 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ExplodeHitSteelRidiculous")
+								{
+									text = "RocketLauncherHitIndestructible";
+									num4 = 100;
+								}
+							}
+							else if (clipName == "PowerBox")
+							{
+								flag6 = true;
+								num4 = 12;
+								flag7 = true;
+							}
+						}
+						else if (num5 != 1612085165U)
+						{
+							if (num5 != 1615635627U)
+							{
+								if (num5 == 1624700090U)
+								{
+									if (clipName == "Stomp")
+									{
+										text = this.gc.Choose<string>("Stomp", "Stomp2", new string[] { "Stomp3" });
+									}
+								}
+							}
+							else if (!(clipName == "TranquilizerFire"))
+							{
+							}
+						}
+						else if (clipName == "SatelliteBroadcast")
+						{
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (num5 <= 1637654081U)
+					{
+						if (num5 != 1625179215U)
+						{
+							if (num5 != 1625932037U)
+							{
+								if (num5 == 1637654081U)
+								{
+									if (clipName == "Singe")
+									{
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "AgentRuckus")
+							{
+								text = this.gc.Choose<string>("AgentRuckus", "AgentRuckus2", new string[] { "AgentRuckus3" });
+								num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+								flag4 = true;
+								flag7 = true;
+							}
+						}
+						else if (!(clipName == "DoorOpenAI"))
+						{
+						}
+					}
+					else if (num5 != 1665405120U)
+					{
+						if (num5 != 1666899565U)
+						{
+							if (num5 == 1671781160U)
+							{
+								if (clipName == "ChatCommand")
+								{
+									text = "DialogueTextCrawl1";
+									flag2 = true;
+									flag3 = true;
+								}
+							}
+						}
+						else if (clipName == "MakeOffering")
+						{
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (clipName == "Countdown")
+					{
+						num2 = 0.7f;
+						flag3 = true;
+						flag2 = true;
+					}
+				}
+				else if (num5 <= 1837302704U)
+				{
+					if (num5 <= 1781099932U)
+					{
+						if (num5 <= 1713665104U)
+						{
+							if (num5 != 1676911892U)
+							{
+								if (num5 == 1713665104U)
+								{
+									if (clipName == "ExplodeHitSteelBig")
+									{
+										text = "RocketLauncherHitIndestructible";
+										num4 = 35;
+									}
+								}
+							}
+							else if (clipName == "SwingWeaponLarge")
+							{
+								num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+								num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							}
+						}
+						else if (num5 != 1721762864U)
+						{
+							if (num5 != 1729191447U)
+							{
+								if (num5 == 1781099932U)
+								{
+									if (clipName == "ResearchGunLoop")
+									{
+										flag7 = true;
+										text3 = "ResearchGunEnd";
+										flag6 = true;
+									}
+								}
+							}
+							else if (clipName == "DialogueTextCrawl")
+							{
+								text = "DialogueTextCrawl6";
+								num2 = 0.5f;
+								flag3 = true;
+							}
+						}
+						else if (clipName == "RocketLauncher1")
+						{
+							flag2 = true;
+						}
+					}
+					else if (num5 <= 1814015696U)
+					{
+						if (num5 != 1800953627U)
+						{
+							if (num5 != 1808458280U)
+							{
+								if (num5 == 1814015696U)
+								{
+									if (clipName == "ClickButtonMenu")
+									{
+										text = "ClickButton";
+										flag2 = true;
+										flag3 = true;
+									}
+								}
+							}
+							else if (clipName == "Hack")
+							{
+								flag9 = true;
+							}
+						}
+						else if (clipName == "WallDestroyGlass")
+						{
+							text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
+							num3 = 0.1f;
+						}
+					}
+					else if (num5 != 1819063954U)
+					{
+						if (num5 != 1831680805U)
+						{
+							if (num5 == 1837302704U)
+							{
+								if (clipName == "Success")
+								{
+									num2 = 0.75f;
+									flag2 = true;
+									flag3 = true;
+								}
+							}
+						}
+						else if (clipName == "ToiletTeleportOut")
+						{
+							flag9 = true;
+						}
+					}
+					else if (clipName == "ExplodeBreakWallRidiculous")
+					{
+						text = "WallDestroy";
+						num4 = 100;
+					}
+				}
+				else if (num5 <= 1938068871U)
+				{
+					if (num5 <= 1878901278U)
+					{
+						if (num5 != 1854038777U)
+						{
+							if (num5 != 1875551431U)
+							{
+								if (num5 == 1878901278U)
+								{
+									if (clipName == "ClubMusic_Huge")
+									{
+										text = "ClubMusic";
+										flag6 = true;
+										num4 = 20;
+									}
+								}
+							}
+							else if (clipName == "AgentArrest")
+							{
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (clipName == "Win")
+						{
+							flag2 = true;
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (num5 != 1885819819U)
+					{
+						if (num5 != 1917395571U)
+						{
+							if (num5 == 1938068871U)
+							{
+								if (clipName == "UseCigaretteLighter")
+								{
+									flag9 = true;
+								}
+							}
+						}
+						else if (clipName == "GeneratorHiss")
+						{
+							flag6 = true;
+							num4 = 16;
+							flag7 = true;
+							flag9 = true;
+						}
+					}
+					else if (clipName == "FireworksLoop")
+					{
+						num2 = 0.8f;
+						num4 = 18;
+						flag6 = true;
+					}
+				}
+				else if (num5 <= 2030042338U)
+				{
+					if (num5 != 1944780462U)
+					{
+						if (num5 != 2009170189U)
+						{
+							if (num5 == 2030042338U)
+							{
+								if (clipName == "PlayerDeath")
+								{
+									flag4 = true;
+								}
+							}
+						}
+						else if (clipName == "UseCigarettes")
+						{
+							flag2 = true;
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (clipName == "ExplodeHitSteel")
+					{
+						text = "RocketLauncherHitIndestructible";
+					}
+				}
+				else if (num5 != 2043596934U)
+				{
+					if (num5 != 2066167368U)
+					{
+						if (num5 == 2081285571U)
+						{
+							if (clipName == "ResearchGunEnd")
+							{
+								flag5 = true;
+								flag7 = true;
+							}
+						}
+					}
+					else if (clipName == "WindowDamage")
+					{
+						flag9 = true;
+					}
+				}
+				else if (clipName == "GeneratorAmbience")
+				{
+					flag6 = true;
+					num4 = 12;
+					flag7 = true;
+				}
+			}
+			else if (num5 <= 3237058322U)
+			{
+				if (num5 <= 2745317296U)
+				{
+					if (num5 <= 2318267418U)
+					{
+						if (num5 <= 2224061331U)
+						{
+							if (num5 <= 2120141053U)
+							{
+								if (num5 <= 2089498920U)
+								{
+									if (num5 != 2082418866U)
+									{
+										if (num5 == 2089498920U)
+										{
+											if (!(clipName == "TaserFire"))
+											{
+											}
+										}
+									}
+									else if (clipName == "AgentJoin")
+									{
+										text = this.gc.Choose<string>("AgentJoin", "AgentJoin2", new string[] { "AgentJoin3" });
+										num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+										flag4 = true;
+										flag7 = true;
+									}
+								}
+								else if (num5 != 2100742444U)
+								{
+									if (num5 != 2103617948U)
+									{
+										if (num5 == 2120141053U)
+										{
+											if (clipName == "AgentInvestigate")
+											{
+												text = this.gc.Choose<string>("AgentInvestigate", "AgentInvestigate2", new string[] { "AgentInvestigate3" });
+												flag4 = true;
+												num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+												flag7 = true;
+											}
+										}
+									}
+									else if (clipName == "FlamethrowerEnd")
+									{
+										flag5 = true;
+										flag7 = true;
+									}
+								}
+								else if (clipName == "QuestCompleteBig")
+								{
+									flag2 = true;
+									flag3 = true;
+									flag9 = false;
+								}
+							}
+							else if (num5 <= 2177518981U)
+							{
+								if (num5 != 2124713867U)
+								{
+									if (num5 != 2140005212U)
+									{
+										if (num5 == 2177518981U)
+										{
+											if (clipName == "ConveyorBelt")
+											{
+												flag6 = true;
+												num4 = 18;
+												flag7 = true;
+											}
+										}
+									}
+									else if (clipName == "UseBlindenizer")
+									{
+										flag2 = true;
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+								else if (clipName == "TVAmbience")
+								{
+									num2 = 0.7f;
+									flag6 = true;
+									num4 = 12;
+									flag7 = true;
+								}
+							}
+							else if (num5 != 2186705744U)
+							{
+								if (num5 != 2209341542U)
+								{
+									if (num5 == 2224061331U)
+									{
+										if (!(clipName == "WerewolfTransformBack"))
+										{
+										}
+									}
+								}
+								else if (!(clipName == "SlipLand"))
+								{
+								}
+							}
+							else if (clipName == "BearTrapSnap")
+							{
+								flag9 = true;
+							}
+						}
+						else if (num5 <= 2267266865U)
+						{
+							if (num5 <= 2242012530U)
+							{
+								if (num5 != 2233436357U)
+								{
+									if (num5 == 2242012530U)
+									{
+										if (clipName == "WaterCannonEnd")
+										{
+											flag5 = true;
+											flag7 = true;
+										}
+									}
+								}
+								else if (clipName == "PickUp")
+								{
+									text = this.gc.Choose<string>("PickUp1", "PickUp2", new string[] { "PickUp3" });
+									flag2 = true;
+									flag3 = true;
+								}
+							}
+							else if (num5 != 2257027146U)
+							{
+								if (num5 != 2260370858U)
+								{
+									if (num5 == 2267266865U)
+									{
+										if (clipName == "AgentJoke")
+										{
+											num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+											flag4 = true;
+											flag7 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ChargeIntoSolidWall")
+								{
+									flag9 = true;
+								}
+							}
+							else if (clipName == "PistolFire")
+							{
+								num = global::UnityEngine.Random.Range(0.9f, 1f);
+								num2 = global::UnityEngine.Random.Range(0.9f, 1f);
+								flag2 = true;
+							}
+						}
+						else if (num5 <= 2306414178U)
+						{
+							if (num5 != 2288339368U)
+							{
+								if (num5 != 2296661338U)
+								{
+									if (num5 == 2306414178U)
+									{
+										if (clipName == "WallDestroyGlassOnClients")
+										{
+											text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
+											flag9 = true;
+											num3 = 0.1f;
+										}
+									}
+								}
+								else if (clipName == "RobotWalk")
+								{
+									flag6 = true;
+									num4 = 18;
+									flag7 = true;
+								}
+							}
+							else if (clipName == "FlamingBarrelCrackle")
+							{
+								flag6 = true;
+								num4 = 12;
+								flag7 = true;
+							}
+						}
+						else if (num5 != 2312007874U)
+						{
+							if (num5 != 2312878903U)
+							{
+								if (num5 == 2318267418U)
+								{
+									if (clipName == "ExplodeBreakWallHuge")
+									{
+										text = "WallDestroy";
+										num4 = 60;
+									}
+								}
+							}
+							else if (clipName == "Boombox")
+							{
+								text = this.gc.Choose<string>("Boombox1", "Boombox2", Array.Empty<string>());
+								num4 = 18;
+								flag6 = true;
+							}
+						}
+						else if (!(clipName == "Freeze"))
+						{
+						}
+					}
+					else if (num5 <= 2541095955U)
+					{
+						if (num5 <= 2393867111U)
+						{
+							if (num5 <= 2360990118U)
+							{
+								if (num5 != 2355654444U)
+								{
+									if (num5 == 2360990118U)
+									{
+										if (clipName == "ItemFallInHoleATM")
+										{
+											text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", Array.Empty<string>());
+											flag2 = true;
+											flag3 = true;
+										}
+									}
+								}
+								else if (clipName == "BuyItem")
+								{
+									flag2 = true;
+									flag4 = true;
+									flag9 = true;
+								}
+							}
+							else if (num5 != 2379959771U)
+							{
+								if (num5 != 2391385820U)
+								{
+									if (num5 == 2393867111U)
+									{
+										if (clipName == "UseDeliveryApp")
+										{
+											num2 = 0.8f;
+											flag2 = true;
+											flag4 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ProtectiveShell")
+								{
+									text = "LungePrepare";
+									flag6 = true;
+									flag9 = true;
+								}
+							}
+							else if (clipName == "CavernAmbience_Long")
+							{
+								text = "CavernAmbience";
+								flag6 = true;
+								num4 = 16;
+							}
+						}
+						else if (num5 <= 2422082017U)
+						{
+							if (num5 != 2399752264U)
+							{
+								if (num5 != 2414751320U)
+								{
+									if (num5 == 2422082017U)
+									{
+										if (clipName == "QuestAccept")
+										{
+											flag2 = true;
+											flag3 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ShrinkRayFire")
+								{
+									flag2 = true;
+								}
+							}
+							else if (clipName == "UseFood")
+							{
+								flag2 = true;
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (num5 != 2474001921U)
+						{
+							if (num5 != 2478859739U)
+							{
+								if (num5 == 2541095955U)
+								{
+									if (clipName == "GhostGibberFire")
+									{
+										flag5 = true;
+										flag7 = true;
+										text2 = "GhostGibberLoop";
+									}
+								}
+							}
+							else if (clipName == "UseMemoryEraser")
+							{
+								flag2 = true;
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (clipName == "SpaAmbience_Huge")
+						{
+							text = "SpaAmbience";
+							flag6 = true;
+							num4 = 20;
+						}
+					}
+					else if (num5 <= 2661611901U)
+					{
+						if (num5 <= 2579247509U)
+						{
+							if (num5 != 2550395097U)
+							{
+								if (num5 != 2569152758U)
+								{
+									if (num5 == 2579247509U)
+									{
+										if (!(clipName == "KillerPlantBite"))
+										{
+										}
+									}
+								}
+								else if (!(clipName == "ChestOpen"))
+								{
+								}
+							}
+							else if (clipName == "TripLaser")
+							{
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (num5 != 2586641225U)
+						{
+							if (num5 != 2606924276U)
+							{
+								if (num5 == 2661611901U)
+								{
+									if (clipName == "OperatingArrest")
+									{
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "SlideWhistle")
+							{
+								flag4 = true;
+							}
+						}
+						else if (clipName == "GasSpawn")
+						{
+							flag9 = true;
+						}
+					}
+					else if (num5 <= 2705706867U)
+					{
+						if (num5 != 2692149818U)
+						{
+							if (num5 != 2700754061U)
+							{
+								if (num5 == 2705706867U)
+								{
+									if (!(clipName == "WaterPistolFire"))
+									{
+									}
+								}
+							}
+							else if (clipName == "Fail")
+							{
+								flag2 = true;
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (clipName == "SpitFireball")
+						{
+							num = global::UnityEngine.Random.Range(0.9f, 1f);
+							num2 = global::UnityEngine.Random.Range(0.9f, 1f);
+							flag2 = true;
+						}
+					}
+					else if (num5 != 2709183815U)
+					{
+						if (num5 != 2741471285U)
+						{
+							if (num5 == 2745317296U)
+							{
+								if (clipName == "AgentTalk")
+								{
+									num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+									text = this.gc.Choose<string>("AgentTalk", "AgentTalk2", new string[] { "AgentTalk3", "AgentTalk4", "AgentTalk5" });
+									flag4 = true;
+									flag5 = true;
+									flag7 = true;
+								}
+							}
+						}
+						else if (clipName == "WallDestroy")
+						{
+							num3 = 0.1f;
+						}
+					}
+					else if (clipName == "LoseStatusEffect")
+					{
+						flag2 = true;
+						flag4 = true;
+						flag9 = true;
+					}
+				}
+				else if (num5 <= 3037627175U)
+				{
+					if (num5 <= 2880440651U)
+					{
+						if (num5 <= 2831949596U)
+						{
+							if (num5 <= 2769622109U)
+							{
+								if (num5 != 2755924970U)
+								{
+									if (num5 == 2769622109U)
+									{
+										if (clipName == "PourOil")
+										{
+											text = this.gc.Choose<string>("PourOil", "PourOil2", new string[] { "PourOil3", "PourOil4", "PourOil5" });
+											flag2 = true;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ThrowMoneyInWell")
+								{
+									flag2 = true;
+									flag4 = true;
+									flag9 = true;
+								}
+							}
+							else if (num5 != 2775167911U)
+							{
+								if (num5 != 2812914974U)
+								{
+									if (num5 == 2831949596U)
+									{
+										if (!(clipName == "Hoist"))
+										{
+										}
+									}
+								}
+								else if (clipName == "OpenMenu")
+								{
+									flag2 = true;
+									flag3 = true;
+								}
+							}
+							else if (clipName == "ToiletPurge")
+							{
+								flag9 = true;
+							}
+						}
+						else if (num5 <= 2860414859U)
+						{
+							if (num5 != 2832335699U)
+							{
+								if (num5 != 2833152447U)
+								{
+									if (num5 == 2860414859U)
+									{
+										if (clipName == "DoorKnock")
+										{
+											num3 = 0.35f;
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ObjectOnFire")
+								{
+									num2 = 0.6f;
+								}
+							}
+							else if (clipName == "BuyUnlock")
+							{
+								flag2 = true;
+								flag4 = true;
+							}
+						}
+						else if (num5 != 2865623320U)
+						{
+							if (num5 != 2873059848U)
+							{
+								if (num5 == 2880440651U)
+								{
+									if (clipName == "CourierPackageBreak")
+									{
+										text = "MeleeWeaponBreak";
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "ThrowItem")
+							{
+								flag2 = true;
+							}
+						}
+						else if (clipName == "LevelUp")
+						{
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (num5 <= 2926586898U)
+					{
+						if (num5 <= 2893367134U)
+						{
+							if (num5 != 2881005794U)
+							{
+								if (num5 != 2883102468U)
+								{
+									if (num5 == 2893367134U)
+									{
+										if (clipName == "MeleeWeaponBreak")
+										{
+											flag9 = true;
+										}
+									}
+								}
+								else if (clipName == "ExplodeEMP")
+								{
+									text = "ExplosionEMP";
+								}
+							}
+							else if (clipName == "AgentFlee")
+							{
+								flag4 = true;
+								flag7 = true;
+							}
+						}
+						else if (num5 != 2908719314U)
+						{
+							if (num5 != 2910038608U)
+							{
+								if (num5 == 2926586898U)
+								{
+									if (clipName == "ChatMessage")
+									{
+										text = "DialogueTextCrawl1";
+										flag2 = true;
+										flag3 = true;
+									}
+								}
+							}
+							else if (clipName == "FireExtinguisherLoop")
+							{
+								flag7 = true;
+								text3 = "FireExtinguisherEnd";
+								flag6 = true;
+							}
+						}
+						else if (clipName == "WithdrawalStart")
+						{
+							flag2 = true;
+							flag4 = true;
+						}
+					}
+					else if (num5 <= 2961342872U)
+					{
+						if (num5 != 2940957796U)
+						{
+							if (num5 != 2944087996U)
+							{
+								if (num5 == 2961342872U)
+								{
+									if (clipName == "MeleeHitAgentSmallClients")
+									{
+										flag9 = true;
+										text = this.gc.Choose<string>("MeleeHitAgentSmall", "MeleeHitAgentSmall2", new string[] { "MeleeHitAgentSmall3" });
+										num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+										num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+									}
+								}
+							}
+							else if (!(clipName == "ExplodeDizzy"))
+							{
+							}
+						}
+						else if (clipName == "MeleeHitAgentLarge")
+						{
+							num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (num5 != 2971532292U)
+					{
+						if (num5 != 2975548681U)
+						{
+							if (num5 == 3037627175U)
+							{
+								if (clipName == "LungePrepare")
+								{
+									flag9 = true;
+								}
+							}
+						}
+						else if (clipName == "WaterPistolHitAgent")
+						{
+							num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (clipName == "GhostGibberEnd")
+					{
+						flag5 = true;
+						flag7 = true;
+					}
+				}
+				else if (num5 <= 3144431713U)
+				{
+					if (num5 <= 3095054298U)
+					{
+						if (num5 <= 3052491869U)
+						{
+							if (num5 != 3051288683U)
+							{
+								if (num5 == 3052491869U)
+								{
+									if (clipName == "BulletHitObject")
+									{
+										num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+										num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+									}
+								}
+							}
+							else if (!(clipName == "KillerPlantSnapOther"))
+							{
+							}
+						}
+						else if (num5 != 3070823941U)
+						{
+							if (num5 != 3080235324U)
+							{
+								if (num5 == 3095054298U)
+								{
+									if (clipName == "FloorClear")
+									{
+										flag2 = true;
+										flag3 = true;
+										flag9 = false;
+									}
+								}
+							}
+							else if (!(clipName == "TakePicture"))
+							{
+							}
+						}
+						else if (clipName == "MindControlSuccess")
+						{
+							text = this.gc.Choose<string>("MindControlSuccess", "MindControlSuccess2", new string[] { "MindControlSuccess3" });
+							flag9 = true;
+						}
+					}
+					else if (num5 <= 3130472315U)
+					{
+						if (num5 != 3106762905U)
+						{
+							if (num5 != 3120539151U)
+							{
+								if (num5 == 3130472315U)
+								{
+									if (clipName == "Heal")
+									{
+										flag2 = true;
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "LockdownWallUp")
+							{
+								flag3 = true;
+							}
+						}
+						else if (clipName == "BigUnlock")
+						{
+							flag2 = true;
+							flag3 = true;
+						}
+					}
+					else if (num5 != 3135897324U)
+					{
+						if (num5 != 3139301313U)
+						{
+							if (num5 == 3144431713U)
+							{
+								if (!(clipName == "DoorCloseAI"))
+								{
+								}
+							}
+						}
+						else if (clipName == "AmmoOut")
+						{
+							text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", Array.Empty<string>());
+							flag9 = true;
+						}
+					}
+					else if (clipName == "SwingWeaponSmall")
+					{
+						num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+						num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+					}
+				}
+				else if (num5 <= 3190587028U)
+				{
+					if (num5 <= 3176924994U)
+					{
+						if (num5 != 3147108850U)
+						{
+							if (num5 != 3151385691U)
+							{
+								if (num5 == 3176924994U)
+								{
+									if (clipName == "GasConstant")
+									{
+										flag6 = true;
+										num4 = 18;
+										flag7 = true;
+									}
+								}
+							}
+							else if (clipName == "ATMDeposit")
+							{
+								flag2 = true;
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+						else if (clipName == "RadiationBlast")
+						{
+							flag3 = true;
+						}
+					}
+					else if (num5 != 3181931082U)
+					{
+						if (num5 != 3186762739U)
+						{
+							if (num5 == 3190587028U)
+							{
+								if (clipName == "WallDestroyOnClients")
+								{
+									text = "WallDestroy";
+									flag9 = true;
+									num3 = 0.1f;
+								}
+							}
+						}
+						else if (clipName == "UseBooUrn")
+						{
+							flag2 = true;
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (clipName == "CavernAmbience_Huge")
+					{
+						text = "CavernAmbience";
+						flag6 = true;
+						num4 = 20;
+					}
+				}
+				else if (num5 <= 3215820188U)
+				{
+					if (num5 != 3197447069U)
+					{
+						if (num5 != 3207526778U)
+						{
+							if (num5 == 3215820188U)
+							{
+								if (clipName == "CasinoAmbience_Huge")
+								{
+									text = "CasinoAmbience";
+									flag6 = true;
+									num4 = 20;
+								}
+							}
+						}
+						else if (clipName == "FloorTrap")
+						{
+							flag9 = true;
+						}
+					}
+					else if (clipName == "CopBotCam")
+					{
+						flag9 = true;
+						flag6 = true;
+						num4 = 16;
+						flag7 = true;
+					}
+				}
+				else if (num5 != 3220533768U)
+				{
+					if (num5 != 3235640709U)
+					{
+						if (num5 == 3237058322U)
+						{
+							if (clipName == "EquipArmor")
+							{
+								flag2 = true;
+								flag4 = true;
+							}
+						}
+					}
+					else if (clipName == "QuestFail")
+					{
+						flag2 = true;
+						flag3 = true;
+						flag5 = true;
+						flag9 = true;
+					}
+				}
+				else if (clipName == "HideInterface")
+				{
+					flag2 = true;
+					flag3 = true;
+				}
+			}
+			else if (num5 <= 3719468177U)
+			{
+				if (num5 <= 3428310984U)
+				{
+					if (num5 <= 3350918754U)
+					{
+						if (num5 <= 3272220478U)
+						{
+							if (num5 <= 3253162427U)
+							{
+								if (num5 != 3250560123U)
+								{
+									if (num5 == 3253162427U)
+									{
+										if (clipName == "TrainHitAgent")
+										{
+											text = "MeleeHitAgentLarge";
+											flag9 = true;
+											num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+											num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+										}
+									}
+								}
+								else if (clipName == "FlamethrowerFire")
+								{
+									flag5 = true;
+									flag7 = true;
+									text2 = "FlamethrowerLoop";
+								}
+							}
+							else if (num5 != 3255166299U)
+							{
+								if (num5 != 3263748392U)
+								{
+									if (num5 == 3272220478U)
+									{
+										if (clipName == "CantDo")
+										{
+											flag2 = true;
+											flag3 = true;
+										}
+									}
+								}
+								else if (clipName == "AgentDie")
+								{
+									text = this.gc.Choose<string>("AgentDie", "AgentDie1", new string[] { "AgentDie2", "AgentDie3" });
+								}
+							}
+							else if (clipName == "BeginCombine")
+							{
+								flag2 = true;
+								flag4 = true;
+							}
+						}
+						else if (num5 <= 3331497272U)
+						{
+							if (num5 != 3297819578U)
+							{
+								if (num5 != 3314072835U)
+								{
+									if (num5 == 3331497272U)
+									{
+										if (clipName == "Spawn")
+										{
+											text = "Teleport";
+											if (playfieldObject.playfieldObjectType == "Agent")
+											{
+												Agent agent2 = (Agent)playfieldObject;
+												if (agent2.isPlayer > 0 && agent2.localPlayer)
+												{
+													flag3 = true;
+												}
+											}
+											flag4 = true;
+										}
+									}
+								}
+								else if (clipName == "PolluteWater")
+								{
+									flag9 = true;
+								}
+							}
+							else if (clipName == "PushTrap")
+							{
+								num4 = 18;
+							}
+						}
+						else if (num5 != 3333413111U)
+						{
+							if (num5 != 3344571743U)
+							{
+								if (num5 == 3350918754U)
+								{
+									if (clipName == "LungeSwing")
+									{
+										text = this.gc.Choose<string>("LungeSwing", "LungeSwing2", Array.Empty<string>());
+										flag9 = true;
+										this.Stop(playfieldObject, "LungePrepare");
+									}
+								}
+							}
+							else if (clipName == "PushTrapHitWall")
+							{
+								num4 = 18;
+							}
+						}
+						else if (clipName == "ExplodeMindControl")
+						{
+							text = this.gc.Choose<string>("ExplodeMindControl", "ExplodeMindControl2", new string[] { "ExplodeMindControl3" });
+						}
+					}
+					else if (num5 <= 3381094018U)
+					{
+						if (num5 <= 3355615003U)
+						{
+							if (num5 != 3354414216U)
+							{
+								if (num5 == 3355615003U)
+								{
+									if (clipName == "BadMusic2")
+									{
+										flag6 = true;
+									}
+								}
+							}
+							else if (clipName == "ExplodeBreakWallGlassRidiculous")
+							{
+								text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
+								num4 = 100;
+							}
+						}
+						else if (num5 != 3357171967U)
+						{
+							if (num5 != 3372392622U)
+							{
+								if (num5 == 3381094018U)
+								{
+									if (clipName == "SecurityCamSpot")
+									{
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "BadMusic1")
+							{
+								flag6 = true;
+							}
+						}
+						else if (clipName == "ShowInterface")
+						{
+							flag2 = true;
+							flag3 = true;
+						}
+					}
+					else if (num5 <= 3395415790U)
+					{
+						if (num5 != 3383322160U)
+						{
+							if (num5 != 3389301196U)
+							{
+								if (num5 == 3395415790U)
+								{
+									if (clipName == "Hack2")
+									{
+										flag9 = true;
+									}
+								}
+							}
+							else if (!(clipName == "TaserFireFail"))
+							{
+							}
+						}
+						else if (clipName == "MachineGunFire")
+						{
+							num = global::UnityEngine.Random.Range(0.9f, 1f);
+							num2 = global::UnityEngine.Random.Range(0.9f, 1f);
+							flag2 = true;
+						}
+					}
+					else if (num5 != 3396759203U)
+					{
+						if (num5 != 3399490272U)
+						{
+							if (num5 == 3428310984U)
+							{
+								if (!(clipName == "FireHydrantBreak"))
+								{
+								}
+							}
+						}
+						else if (clipName == "ToiletTeleportIn")
+						{
+							flag9 = true;
+						}
+					}
+					else if (clipName == "DropItem")
+					{
+						flag9 = true;
+						flag2 = true;
+						flag4 = true;
+					}
+				}
+				else if (num5 <= 3596127962U)
+				{
+					if (num5 <= 3524718882U)
+					{
+						if (num5 <= 3469280820U)
+						{
+							if (num5 != 3463971232U)
+							{
+								if (num5 == 3469280820U)
+								{
+									if (clipName == "AgentAnnoyed")
+									{
+										flag4 = true;
+										flag7 = true;
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "AddTrait")
+							{
+								flag3 = true;
+							}
+						}
+						else if (num5 != 3474116847U)
+						{
+							if (num5 != 3499168327U)
+							{
+								if (num5 == 3524718882U)
+								{
+									if (clipName == "UseFireworks")
+									{
+										num2 = 0.8f;
+										flag2 = true;
+										flag4 = true;
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "ExplodeGiant")
+							{
+								flag4 = true;
+							}
+						}
+						else if (!(clipName == "Possess"))
+						{
+						}
+					}
+					else if (num5 <= 3567992212U)
+					{
+						if (num5 != 3531709502U)
+						{
+							if (num5 != 3554834743U)
+							{
+								if (num5 == 3567992212U)
+								{
+									if (clipName == "WaterFire")
+									{
+										flag6 = true;
+										flag5 = true;
+										flag7 = true;
+										num4 = 18;
+									}
+								}
+							}
+							else if (clipName == "HighVolume")
+							{
+								flag9 = true;
+							}
+						}
+						else if (clipName == "FireHit")
+						{
+							num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (num5 != 3568533206U)
+					{
+						if (num5 != 3573253920U)
+						{
+							if (num5 == 3596127962U)
+							{
+								if (clipName == "ItemFallInHole")
+								{
+									text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", Array.Empty<string>());
+								}
+							}
+						}
+						else if (clipName == "AgentOK")
+						{
+							text = this.gc.Choose<string>("AgentOK", "AgentOK2", Array.Empty<string>());
+							num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+							flag4 = true;
+							flag7 = true;
+							flag9 = true;
+						}
+					}
+					else if (clipName == "MindControlFire")
+					{
+						text = this.gc.Choose<string>("MindControlFire", "MindControlFire2", new string[] { "MindControlFire3" });
+						flag2 = true;
+					}
+				}
+				else if (num5 <= 3653101690U)
+				{
+					if (num5 <= 3617565181U)
+					{
+						if (num5 != 3599833775U)
+						{
+							if (num5 != 3600743419U)
+							{
+								if (num5 == 3617565181U)
+								{
+									if (clipName == "Paralyzer")
+									{
+										flag9 = true;
+									}
+								}
+							}
+							else if (clipName == "BushDestroy")
+							{
+								num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+								num2 = global::UnityEngine.Random.Range(0.9f, 1f);
+								num3 = 0.1f;
+							}
+						}
+						else if (clipName == "ArmedMine")
+						{
+							flag9 = true;
+						}
+					}
+					else if (num5 != 3639213996U)
+					{
+						if (num5 != 3649226271U)
+						{
+							if (num5 == 3653101690U)
+							{
+								if (clipName == "ResearchGunFire")
+								{
+									flag5 = true;
+									flag7 = true;
+									text2 = "ResearchGunLoop";
+								}
+							}
+						}
+						else if (clipName == "SplitScreenSwitch")
+						{
+							flag2 = true;
+							flag3 = true;
+						}
+					}
+					else if (!(clipName == "ExitMech"))
+					{
+					}
+				}
+				else if (num5 <= 3675705893U)
+				{
+					if (num5 != 3661815024U)
+					{
+						if (num5 != 3668917551U)
+						{
+							if (num5 == 3675705893U)
+							{
+								if (clipName == "FlamethrowerLoop")
+								{
+									flag7 = true;
+									text3 = "FlamethrowerEnd";
+									flag6 = true;
+								}
+							}
+						}
+						else if (clipName == "AgentLaugh")
+						{
+							num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+							flag4 = true;
+							flag7 = true;
+							flag9 = true;
+						}
+					}
+					else if (clipName == "ItemHitItem")
+					{
+						num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+						num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+					}
+				}
+				else if (num5 != 3677962798U)
+				{
+					if (num5 != 3716841121U)
+					{
+						if (num5 == 3719468177U)
+						{
+							if (clipName == "UseSyringe")
+							{
+								flag2 = true;
+								flag4 = true;
+								flag9 = true;
+							}
+						}
+					}
+					else if (clipName == "SecurityCamTurn")
+					{
+						num4 = 16;
+						num2 = 0.8f;
+						flag7 = true;
+						flag9 = true;
+					}
+				}
+				else if (clipName == "LeafBlowerFire")
+				{
+					flag5 = true;
+					flag7 = true;
+					text2 = "LeafBlowerLoop";
+				}
+			}
+			else if (num5 <= 4026151685U)
+			{
+				if (num5 <= 3863938429U)
+				{
+					if (num5 <= 3775691725U)
+					{
+						if (num5 <= 3728128423U)
+						{
+							if (num5 != 3725269049U)
+							{
+								if (num5 == 3728128423U)
+								{
+									if (clipName == "WaterBlastEnd")
+									{
+										flag5 = true;
+										flag7 = true;
+									}
+								}
+							}
+							else if (clipName == "FallInHole")
+							{
+								flag9 = true;
+							}
+						}
+						else if (num5 != 3752600987U)
+						{
+							if (num5 != 3766354060U)
+							{
+								if (num5 == 3775691725U)
+								{
+									if (!(clipName == "Hide"))
+									{
+									}
+								}
+							}
+							else if (clipName == "ClubMusic")
+							{
+								flag6 = true;
+								num4 = 16;
+							}
+						}
+						else if (clipName == "SpinRecordSuccess")
+						{
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (num5 <= 3816183425U)
+					{
+						if (num5 != 3780366330U)
+						{
+							if (num5 != 3812569671U)
+							{
+								if (num5 == 3816183425U)
+								{
+									if (clipName == "AgentReviveZombie")
+									{
+										flag4 = true;
+									}
+								}
+							}
+							else if (clipName == "LevelWarning")
+							{
+								flag3 = true;
+							}
+						}
+						else if (clipName == "GoInvisible")
+						{
+							flag2 = true;
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (num5 != 3846060497U)
+					{
+						if (num5 != 3859464729U)
+						{
+							if (num5 == 3863938429U)
+							{
+								if (clipName == "CasinoAmbience_Long")
+								{
+									text = "CasinoAmbience";
+									flag6 = true;
+									num4 = 16;
+								}
+							}
+						}
+						else if (clipName == "SatelliteAdjust")
+						{
+							flag4 = true;
+							flag9 = true;
+						}
+					}
+					else if (clipName == "SawBladeRun")
+					{
+						num2 = 0.7f;
+						flag6 = true;
+						num4 = 12;
+						flag7 = true;
+					}
+				}
+				else if (num5 <= 3931879832U)
+				{
+					if (num5 <= 3907970029U)
+					{
+						if (num5 != 3891700368U)
+						{
+							if (num5 != 3904702923U)
+							{
+								if (num5 == 3907970029U)
+								{
+									if (clipName == "ExplodeBreakWall")
+									{
+										text = "WallDestroy";
+									}
+								}
+							}
+							else if (clipName == "Slip")
+							{
+								flag9 = true;
+							}
+						}
+						else if (clipName == "SpaAmbience_Long")
+						{
+							text = "SpaAmbience";
+							flag6 = true;
+							num4 = 16;
+						}
+					}
+					else if (num5 != 3917045458U)
+					{
+						if (num5 != 3919167383U)
+						{
+							if (num5 == 3931879832U)
+							{
+								if (clipName == "ChatAnnouncement")
+								{
+									text = "DialogueTextCrawl1";
+									flag2 = true;
+									flag3 = true;
+								}
+							}
+						}
+						else if (clipName == "MenuMove")
+						{
+							flag2 = true;
+							flag3 = true;
+						}
+					}
+					else if (clipName == "StatusEffectShift")
 					{
 						flag3 = true;
 					}
 				}
-				flag4 = true;
-				break;
-			case "SpawnOnClients":
-				text = "Teleport";
-				if (playfieldObject.playfieldObjectType == "Agent")
+				else if (num5 <= 3994452668U)
 				{
-					Agent agent2 = (Agent)playfieldObject;
-					if (agent2.isPlayer > 0 && agent2.localPlayer)
+					if (num5 != 3972832053U)
 					{
-						flag3 = true;
+						if (num5 != 3977101133U)
+						{
+							if (num5 == 3994452668U)
+							{
+								if (!(clipName == "Land"))
+								{
+								}
+							}
+						}
+						else if (clipName == "TrainHitItem")
+						{
+							text = "BulletHitWall";
+							flag9 = true;
+							num = global::UnityEngine.Random.Range(0.95f, 1.05f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						}
+					}
+					else if (clipName == "ManholeOpen")
+					{
+						flag2 = true;
 					}
 				}
-				flag9 = true;
-				flag4 = true;
-				break;
-			case "GhostGibberFire":
-				flag5 = true;
-				flag7 = true;
-				text2 = "GhostGibberLoop";
-				break;
-			case "GhostGibberLoop":
-				flag7 = true;
-				text3 = "GhostGibberEnd";
-				flag6 = true;
-				break;
-			case "GhostGibberEnd":
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "ResearchGunFire":
-				flag5 = true;
-				flag7 = true;
-				text2 = "ResearchGunLoop";
-				break;
-			case "ResearchGunLoop":
-				flag7 = true;
-				text3 = "ResearchGunEnd";
-				flag6 = true;
-				break;
-			case "ResearchGunEnd":
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "FireExtinguisherFire":
-				flag5 = true;
-				flag7 = true;
-				text2 = "FireExtinguisherLoop";
-				break;
-			case "FireExtinguisherLoop":
-				flag7 = true;
-				text3 = "FireExtinguisherEnd";
-				flag6 = true;
-				break;
-			case "FireExtinguisherEnd":
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "WaterCannonFire":
-				flag5 = true;
-				flag7 = true;
-				text2 = "WaterCannonLoop";
-				break;
-			case "WaterCannonLoop":
-				flag7 = true;
-				text3 = "WaterCannonEnd";
-				flag6 = true;
-				break;
-			case "WaterCannonEnd":
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "FirePersist":
-				flag6 = true;
-				flag5 = true;
-				flag7 = true;
-				num4 = 18;
-				break;
-			case "ObjectOnFire":
-				num2 = 0.6f;
-				break;
-			case "FireSpewerFire":
-				num2 = 1.2f;
-				flag6 = true;
-				flag5 = true;
-				flag7 = true;
-				num4 = 18;
-				break;
-			case "FireworksFire":
-				text = this.gc.Choose<string>("FireworksFire1", "FireworksFire2", new string[] { "FireworksFire3" });
-				num2 = global::UnityEngine.Random.Range(0.6f, 0.8f);
-				flag2 = true;
-				break;
-			case "FlamethrowerFire":
-				flag5 = true;
-				flag7 = true;
-				text2 = "FlamethrowerLoop";
-				break;
-			case "FlamethrowerLoop":
-				flag7 = true;
-				text3 = "FlamethrowerEnd";
-				flag6 = true;
-				break;
-			case "FlamethrowerEnd":
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "FreezeRayFire":
-				flag2 = true;
-				break;
-			case "LeafBlowerFire":
-				flag5 = true;
-				flag7 = true;
-				text2 = "LeafBlowerLoop";
-				break;
-			case "LeafBlowerLoop":
-				flag7 = true;
-				text3 = "LeafBlowerEnd";
-				flag6 = true;
-				break;
-			case "LeafBlowerEnd":
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "MachineGun1":
-				num = global::UnityEngine.Random.Range(0.85f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				flag2 = true;
-				break;
-			case "MachineGunFire":
-				num = global::UnityEngine.Random.Range(0.9f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
-				flag2 = true;
-				break;
-			case "LaserGunFire":
-				text = this.gc.Choose<string>("LaserGunFire", "LaserGunFire2", new string[] { "LaserGunFire3" });
-				num = global::UnityEngine.Random.Range(0.9f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 0.9f);
-				flag2 = true;
-				break;
-			case "Pistol1":
-				num = global::UnityEngine.Random.Range(0.85f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				flag2 = true;
-				break;
-			case "PistolFire":
-				num = global::UnityEngine.Random.Range(0.9f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
-				flag2 = true;
-				break;
-			case "PourOil":
-				text = this.gc.Choose<string>("PourOil", "PourOil2", new string[] { "PourOil3", "PourOil4", "PourOil5" });
-				flag2 = true;
-				flag9 = true;
-				break;
-			case "RocketLauncher1":
-				flag2 = true;
-				break;
-			case "RocketLauncherFire":
-				flag2 = true;
-				break;
-			case "RevolverFire":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				text = this.gc.Choose<string>("RevolverFire1", "RevolverFire2", new string[] { "RevolverFire3" });
-				flag2 = true;
-				break;
-			case "Shotgun1":
-				flag2 = true;
-				break;
-			case "ShotgunFire":
-				flag2 = true;
-				break;
-			case "ShrinkRayFire":
-				flag2 = true;
-				break;
-			case "SilencedGun":
-				text = this.gc.Choose<string>("SilencedGun", "SilencedGun2", new string[] { "SilencedGun3" });
-				flag2 = true;
-				break;
-			case "SpitFireball":
-				num = global::UnityEngine.Random.Range(0.9f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
-				flag2 = true;
-				break;
-			case "WaterFire":
-				flag6 = true;
-				flag5 = true;
-				flag7 = true;
-				num4 = 18;
-				break;
-			case "WaterBlastFire":
-				flag5 = true;
-				flag7 = true;
-				text2 = "WaterBlastLoop";
-				break;
-			case "WaterBlastLoop":
-				flag7 = true;
-				text3 = "WaterBlastEnd";
-				flag6 = true;
-				break;
-			case "WaterBlastEnd":
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "ZombieSpitFire":
-				flag2 = true;
-				break;
-			case "MindControlFire":
-				text = this.gc.Choose<string>("MindControlFire", "MindControlFire2", new string[] { "MindControlFire3" });
-				flag2 = true;
-				break;
-			case "ChainsawSwing":
-				text = "ChainsawSwing2";
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "SwingWeaponFist":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "SwingWeaponLarge":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "SwingWeaponSmall":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "ThrowItem":
-				flag2 = true;
-				break;
-			case "Whoosh1":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "Whoosh2":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "ButlerBotClean":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "AgentGib":
-				flag2 = true;
-				break;
-			case "Explode":
-				text = "Explosion";
-				break;
-			case "ExplodeBig":
-				text = "Explosion";
-				num4 = 35;
-				break;
-			case "ExplodeHuge":
-				text = "Explosion";
-				num4 = 60;
-				break;
-			case "ExplodeRidiculous":
-				text = "Explosion";
-				num4 = 100;
-				break;
-			case "ExplodeBreakWall":
-				text = "WallDestroy";
-				break;
-			case "ExplodeBreakWallBig":
-				text = "WallDestroy";
-				num4 = 35;
-				break;
-			case "ExplodeBreakWallHuge":
-				text = "WallDestroy";
-				num4 = 60;
-				break;
-			case "ExplodeBreakWallRidiculous":
-				text = "WallDestroy";
-				num4 = 100;
-				break;
-			case "ExplodeHitSteel":
-				text = "RocketLauncherHitIndestructible";
-				break;
-			case "ExplodeHitSteelBig":
-				text = "RocketLauncherHitIndestructible";
-				num4 = 35;
-				break;
-			case "ExplodeHitSteelHuge":
-				text = "RocketLauncherHitIndestructible";
-				num4 = 60;
-				break;
-			case "ExplodeHitSteelRidiculous":
-				text = "RocketLauncherHitIndestructible";
-				num4 = 100;
-				break;
-			case "ExplodeBreakWallGlass":
-				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
-				break;
-			case "ExplodeBreakWallGlassBig":
-				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
-				num4 = 35;
-				break;
-			case "ExplodeBreakWallGlassHuge":
-				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
-				num4 = 60;
-				break;
-			case "ExplodeBreakWallGlassRidiculous":
-				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
-				num4 = 100;
-				break;
-			case "ExplodeEMP":
-				text = "ExplosionEMP";
-				break;
-			case "ExplodeMindControl":
-				text = this.gc.Choose<string>("ExplodeMindControl", "ExplodeMindControl2", new string[] { "ExplodeMindControl3" });
-				break;
-			case "Stomp":
-				text = this.gc.Choose<string>("Stomp", "Stomp2", new string[] { "Stomp3" });
-				break;
-			case "ExplodeGiant":
-				flag4 = true;
-				break;
-			case "ExplodeWarp":
-				num2 = 0.9f;
-				break;
-			case "IceBreak":
-				flag2 = true;
-				break;
-			case "ManholeOpen":
-				flag2 = true;
-				break;
-			case "MeleeWeaponBreak":
-				flag9 = true;
-				break;
-			case "ArmorBreak":
-				flag9 = true;
-				break;
-			case "CourierPackageBreak":
-				text = "MeleeWeaponBreak";
-				flag9 = true;
-				break;
-			case "AmmoOut":
-				text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", new string[0]);
-				flag9 = true;
-				break;
-			case "AmmoOutLaserGun":
-				flag9 = true;
-				break;
-			case "LaserGunFireEmpty":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "BearTrapSnap":
-				flag9 = true;
-				break;
-			case "ChargeLaunch":
-				flag9 = true;
-				break;
-			case "FallInHole":
-				flag9 = true;
-				break;
-			case "ItemFallInHole":
-				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
-				break;
-			case "ItemFallInHoleATM":
-				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "ItemFallInHoleSmall":
-				num4 = 18;
-				break;
-			case "Hack":
-				flag9 = true;
-				break;
-			case "Hack2":
-				flag9 = true;
-				break;
-			case "Hypnotize":
-				flag9 = true;
-				break;
-			case "MindControlSuccess":
-				text = this.gc.Choose<string>("MindControlSuccess", "MindControlSuccess2", new string[] { "MindControlSuccess3" });
-				flag9 = true;
-				break;
-			case "MindControlEnd":
-				flag9 = true;
-				break;
-			case "Paralyzer":
-				flag9 = true;
-				break;
-			case "Slip":
-				flag9 = true;
-				break;
-			case "ChargePrepare":
-				flag6 = true;
-				flag9 = true;
-				break;
-			case "BulletHitAgent":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "BulletHitIndestructibleObject":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "BulletHitObject":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "Silenced":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "BulletHitWall":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "BushDestroy":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
-				num3 = 0.1f;
-				break;
-			case "ElectroZap":
-				flag9 = true;
-				text = this.gc.Choose<string>("ElectroZap", "ElectroZap2", new string[0]);
-				break;
-			case "FireballHitAgent":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "FireHit":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "FireHitShort":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "Singe":
-				flag9 = true;
-				break;
-			case "ItemHitItem":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "LungePrepare":
-				flag9 = true;
-				break;
-			case "ProtectiveShell":
-				text = "LungePrepare";
-				flag6 = true;
-				flag9 = true;
-				break;
-			case "ZombieSpitCharge":
-				flag9 = true;
-				break;
-			case "LungeSwing":
-				text = this.gc.Choose<string>("LungeSwing", "LungeSwing2", new string[0]);
-				flag9 = true;
-				this.Stop(playfieldObject, "LungePrepare");
-				break;
-			case "WerewolfSlash":
-				text = this.gc.Choose<string>("WerewolfSlash1", "WerewolfSlash2", new string[0]);
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitAgentSmall":
-				text = this.gc.Choose<string>("MeleeHitAgentSmall", "MeleeHitAgentSmall2", new string[] { "MeleeHitAgentSmall3" });
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitAgentSmallClients":
-				flag9 = true;
-				text = this.gc.Choose<string>("MeleeHitAgentSmall", "MeleeHitAgentSmall2", new string[] { "MeleeHitAgentSmall3" });
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitAgentLarge":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitAgentCutSmall":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitAgentCutSmallClients":
-				text = "MeleeHitAgentCutSmall";
-				flag9 = true;
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "SawBladeHit":
-				text = this.gc.Choose<string>("SawBladeHit", "SawBladeHit2", new string[0]);
-				flag9 = true;
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitAgentCutLarge":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitMelee":
-				text = this.gc.Choose<string>("MeleeHitMelee", "MeleeHitMelee2", new string[] { "MeleeHitMelee3", "MeleeHitMelee4", "MeleeHitMelee5" });
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "MeleeHitMeleeBlade":
-				text = this.gc.Choose<string>("MeleeHitMeleeBlade", "MeleeHitMeleeBlade2", new string[] { "MeleeHitMeleeBlade3", "MeleeHitMeleeBlade4" });
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "TrainHitAgent":
-				text = "MeleeHitAgentLarge";
-				flag9 = true;
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "TrainHitItem":
-				text = "BulletHitWall";
-				flag9 = true;
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "LampDestroy":
-				num3 = 0.1f;
-				break;
-			case "ObjectDestroy":
-				num3 = 0.1f;
-				break;
-			case "TreeDestroy":
-				num3 = 0.1f;
-				break;
-			case "ObjectHit":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "Punch":
-				text = this.gc.Choose<string>("Punch1", "Punch2", new string[] { "Punch3" });
-				break;
-			case "Splat1":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "TranquilizerHitAgent":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "WaterPistolHitAgent":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "WallDestroy":
-				num3 = 0.1f;
-				break;
-			case "WallDestroyOnClients":
-				text = "WallDestroy";
-				flag9 = true;
-				num3 = 0.1f;
-				break;
-			case "WallDestroyGlass":
-				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
-				num3 = 0.1f;
-				break;
-			case "WallDestroyGlassOnClients":
-				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
-				flag9 = true;
-				num3 = 0.1f;
-				break;
-			case "WaterHit":
-				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
-				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
-				break;
-			case "WindowDamage":
-				flag9 = true;
-				break;
-			case "ChargeIntoSolidWall":
-				flag9 = true;
-				break;
-			case "Bite":
-				text = "UseFood";
-				break;
-			case "BiteCannibal":
-			{
-				text = this.gc.Choose<string>("BiteCannibal", "BiteCannibal2", new string[] { "BiteCannibal3" });
-				flag9 = true;
-				Agent agent3 = (Agent)playfieldObject;
-				agent3.cannibalizedAmount++;
-				break;
+				else if (num5 != 3997383062U)
+				{
+					if (num5 != 4025441477U)
+					{
+						if (num5 == 4026151685U)
+						{
+							if (clipName == "BiteCannibal")
+							{
+								text = this.gc.Choose<string>("BiteCannibal", "BiteCannibal2", new string[] { "BiteCannibal3" });
+								flag9 = true;
+								((Agent)playfieldObject).cannibalizedAmount++;
+							}
+						}
+					}
+					else if (clipName == "Pistol1")
+					{
+						num = global::UnityEngine.Random.Range(0.85f, 1f);
+						num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+						flag2 = true;
+					}
+				}
+				else if (clipName == "MeleeHitAgentCutSmallClients")
+				{
+					text = "MeleeHitAgentCutSmall";
+					flag9 = true;
+					num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+					num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+				}
 			}
-			case "BloodSuck":
+			else if (num5 <= 4111629937U)
 			{
-				flag9 = true;
-				Agent agent4 = (Agent)playfieldObject;
-				agent4.bloodTaken += 4;
-				break;
+				if (num5 <= 4081438057U)
+				{
+					if (num5 <= 4030012615U)
+					{
+						if (num5 != 4027402342U)
+						{
+							if (num5 == 4030012615U)
+							{
+								if (!(clipName == "DoorClose"))
+								{
+								}
+							}
+						}
+						else if (!(clipName == "ExplodeSlime"))
+						{
+						}
+					}
+					else if (num5 != 4054394295U)
+					{
+						if (num5 != 4064137463U)
+						{
+							if (num5 == 4081438057U)
+							{
+								if (clipName == "BloodSuck")
+								{
+									flag9 = true;
+									((Agent)playfieldObject).bloodTaken += 4;
+								}
+							}
+						}
+						else if (clipName == "MachineGun1")
+						{
+							num = global::UnityEngine.Random.Range(0.85f, 1f);
+							num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+							flag2 = true;
+						}
+					}
+					else if (clipName == "UseWalkieTalkie")
+					{
+						num2 = 0.8f;
+						flag2 = true;
+						flag4 = true;
+						flag9 = true;
+					}
+				}
+				else if (num5 <= 4103137980U)
+				{
+					if (num5 != 4099368495U)
+					{
+						if (num5 != 4099382932U)
+						{
+							if (num5 == 4103137980U)
+							{
+								if (clipName == "Recharge")
+								{
+									flag2 = true;
+									flag4 = true;
+									flag9 = true;
+								}
+							}
+						}
+						else if (clipName == "ParkAmbience_Long")
+						{
+							text = "ParkAmbience";
+							flag6 = true;
+							num4 = 16;
+						}
+					}
+					else if (clipName == "Grill")
+					{
+						flag2 = true;
+						flag4 = true;
+						flag9 = true;
+					}
+				}
+				else if (num5 != 4104393003U)
+				{
+					if (num5 != 4110930399U)
+					{
+						if (num5 == 4111629937U)
+						{
+							if (clipName == "Dizzy")
+							{
+								flag4 = true;
+							}
+						}
+					}
+					else if (clipName == "UseExplosiveStimulator")
+					{
+						num2 = 0.7f;
+						flag2 = true;
+						flag4 = true;
+						flag9 = true;
+					}
+				}
+				else if (clipName == "ExplodeMonkeyBarrel")
+				{
+					flag9 = true;
+				}
 			}
-			case "BeginCombine":
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "CombineItem":
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "DropItem":
-				flag9 = true;
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "EquipArmor":
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "EquipWeapon":
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "GoInvisible":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Grill":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Heal":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "LoseStatusEffect":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Recharge":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "SelectItem":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "TakeMoney":
-				num = global::UnityEngine.Random.Range(0.9f, 1f);
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "UseItemTeleporter":
-				text = this.gc.Choose<string>("UseItemTeleporter", "UseItemTeleporter2", new string[] { "UseItemTeleporter3" });
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "UseBlindenizer":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseBooUrn":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseCigarettes":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseCocaine":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseCologne":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseDeliveryApp":
-				num2 = 0.8f;
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "DeliverPackage":
-				num2 = 0.8f;
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseDrink":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseEarwarpWhistle":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseExplosiveStimulator":
-				num2 = 0.7f;
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseFood":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "OilChangeHealth":
-				text = "UseDrink";
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseMemoryEraser":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseNecronomicon":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseSyringe":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "UseCigaretteLighter":
-				flag9 = true;
-				break;
-			case "UseWalkieTalkie":
-				num2 = 0.8f;
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "WithdrawalStart":
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "WithdrawalDamage":
-				num2 = 0.6f;
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "Poisoned":
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "PoisonDamage":
-				num2 = 0.6f;
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "ATMDeposit":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "BuyItem":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "BuyUnlock":
-				flag2 = true;
-				flag4 = true;
-				break;
-			case "Operating":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "OperatingArrest":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "OperatingElectronicsSuccess":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "ThrowMoneyInWell":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "RefillWaterCannon":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Win":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Fail":
-				flag2 = true;
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Rimshot":
-				flag4 = true;
-				break;
-			case "SlideWhistle":
-				flag4 = true;
-				break;
-			case "ChatAnnouncement":
-				text = "DialogueTextCrawl1";
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "ChatMessage":
-				text = "DialogueTextCrawl1";
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "ChatCommand":
-				text = "DialogueTextCrawl1";
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "CantDo":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "Success":
-				num2 = 0.75f;
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "CloseMenu":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "Countdown":
-				num2 = 0.7f;
-				flag3 = true;
-				flag2 = true;
-				break;
-			case "CountdownEnd":
-				num2 = 0.7f;
-				flag3 = true;
-				flag2 = true;
-				break;
-			case "DialogueTextCrawl":
-				text = "DialogueTextCrawl6";
-				num2 = 0.5f;
-				flag3 = true;
-				break;
-			case "HideInterface":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "LevelUp":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "LevelWarning":
-				flag3 = true;
-				break;
-			case "AddTrait":
-				flag3 = true;
-				break;
-			case "ChooseDisaster":
-				flag3 = true;
-				break;
-			case "ChooseReward":
-				flag3 = true;
-				break;
-			case "MenuMove":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "ClickButtonMenu":
-				text = "ClickButton";
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "PickUp":
-				text = this.gc.Choose<string>("PickUp1", "PickUp2", new string[] { "PickUp3" });
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "ShowInterface":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "OpenMenu":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "SelectCharacter":
-				flag3 = true;
-				break;
-			case "SelectCharacter2":
-				flag3 = true;
-				break;
-			case "SelectCharacter3":
-				flag3 = true;
-				break;
-			case "SelectCharacter4":
-				flag3 = true;
-				break;
-			case "SplitScreenSwitch":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "QuestComplete":
-				flag2 = true;
-				flag3 = true;
-				flag9 = true;
-				break;
-			case "QuestCompleteBig":
-				flag2 = true;
-				flag3 = true;
-				flag9 = false;
-				break;
-			case "QuestAccept":
-				flag2 = true;
-				flag3 = true;
-				flag9 = true;
-				break;
-			case "QuestFail":
-				flag2 = true;
-				flag3 = true;
-				flag5 = true;
-				flag9 = true;
-				break;
-			case "BigUnlock":
-				flag2 = true;
-				flag3 = true;
-				break;
-			case "FloorClear":
-				flag2 = true;
-				flag3 = true;
-				flag9 = false;
-				break;
-			case "LevelIntro":
-				flag2 = true;
-				flag3 = true;
-				flag9 = false;
-				break;
-			case "AgentArrest":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "AgentEnslave":
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "AgentDie":
-				text = this.gc.Choose<string>("AgentDie", "AgentDie1", new string[] { "AgentDie2", "AgentDie3" });
-				break;
-			case "PlayerDeath":
-				flag4 = true;
-				break;
-			case "AgentAlert":
-				flag4 = true;
-				flag7 = true;
-				break;
-			case "AgentAnnoyed":
-				flag4 = true;
-				flag7 = true;
-				flag9 = true;
-				break;
-			case "AgentFlee":
-				flag4 = true;
-				flag7 = true;
-				break;
-			case "AgentGiant":
-				text = this.gc.Choose<string>("AgentGiant1", "AgentGiant2", new string[] { "AgentGiant3" });
-				flag4 = true;
-				break;
-			case "AgentInvestigate":
-				text = this.gc.Choose<string>("AgentInvestigate", "AgentInvestigate2", new string[] { "AgentInvestigate3" });
-				flag4 = true;
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag7 = true;
-				break;
-			case "AgentJoin":
-				text = this.gc.Choose<string>("AgentJoin", "AgentJoin2", new string[] { "AgentJoin3" });
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag4 = true;
-				flag7 = true;
-				break;
-			case "AgentJoke":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag4 = true;
-				flag7 = true;
-				flag9 = true;
-				break;
-			case "AgentKnockOut":
-				text = this.gc.Choose<string>("AgentKnockOut", "AgentKnockOut2", new string[] { "AgentKnockOut3" });
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag4 = true;
-				break;
-			case "AgentLaugh":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag4 = true;
-				flag7 = true;
-				flag9 = true;
-				break;
-			case "AgentOK":
-				text = this.gc.Choose<string>("AgentOK", "AgentOK2", new string[0]);
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag4 = true;
-				flag7 = true;
-				flag9 = true;
-				break;
-			case "AgentRevive":
-				flag4 = true;
-				break;
-			case "AgentReviveZombie":
-				flag4 = true;
-				break;
-			case "AgentRuckus":
-				text = this.gc.Choose<string>("AgentRuckus", "AgentRuckus2", new string[] { "AgentRuckus3" });
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag4 = true;
-				flag7 = true;
-				break;
-			case "AgentShrink":
-				flag4 = true;
-				break;
-			case "AgentTalk":
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				text = this.gc.Choose<string>("AgentTalk", "AgentTalk2", new string[] { "AgentTalk3", "AgentTalk4", "AgentTalk5" });
-				flag4 = true;
-				flag5 = true;
-				flag7 = true;
-				break;
-			case "ChloroformAgent":
-				text = this.gc.Choose<string>("ChloroformAgent", "ChloroformAgent2", new string[0]);
-				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
-				flag4 = true;
-				flag9 = true;
-				break;
-			case "Dizzy":
-				flag4 = true;
-				break;
-			case "TitleScreenLogo":
-				flag3 = true;
-				break;
-			case "Intro_Whoosh":
-				flag4 = true;
-				break;
-			case "Intro_Hit":
-				flag4 = true;
-				break;
-			case "SpeechEnding":
-				flag4 = true;
-				flag8 = true;
-				break;
+			else if (num5 <= 4187957383U)
+			{
+				if (num5 <= 4127144131U)
+				{
+					if (num5 != 4116152344U)
+					{
+						if (num5 != 4121832625U)
+						{
+							if (num5 == 4127144131U)
+							{
+								if (clipName == "WaterCannonLoop")
+								{
+									flag7 = true;
+									text3 = "WaterCannonEnd";
+									flag6 = true;
+								}
+							}
+						}
+						else if (clipName == "WaterCannonFire")
+						{
+							flag5 = true;
+							flag7 = true;
+							text2 = "WaterCannonLoop";
+						}
+					}
+					else if (!(clipName == "OperateTrapDoor"))
+					{
+					}
+				}
+				else if (num5 != 4135567092U)
+				{
+					if (num5 != 4173541553U)
+					{
+						if (num5 == 4187957383U)
+						{
+							if (clipName == "ChooseDisaster")
+							{
+								flag3 = true;
+							}
+						}
+					}
+					else if (clipName == "ExplodeRidiculous")
+					{
+						text = "Explosion";
+						num4 = 100;
+					}
+				}
+				else if (clipName == "UseNecronomicon")
+				{
+					flag2 = true;
+					flag4 = true;
+					flag9 = true;
+				}
+			}
+			else if (num5 <= 4224267686U)
+			{
+				if (num5 != 4197466042U)
+				{
+					if (num5 != 4212717283U)
+					{
+						if (num5 == 4224267686U)
+						{
+							if (clipName == "FireExtinguisherFire")
+							{
+								flag5 = true;
+								flag7 = true;
+								text2 = "FireExtinguisherLoop";
+							}
+						}
+					}
+					else if (!(clipName == "RobotDeath"))
+					{
+					}
+				}
+				else if (clipName == "AmmoOutLaserGun")
+				{
+					flag9 = true;
+				}
+			}
+			else if (num5 != 4239861744U)
+			{
+				if (num5 != 4245105032U)
+				{
+					if (num5 == 4249526606U)
+					{
+						if (clipName == "CasinoAmbience")
+						{
+							flag6 = true;
+							num4 = 16;
+						}
+					}
+				}
+				else if (!(clipName == "WerewolfTransform"))
+				{
+				}
+			}
+			else if (clipName == "CavernAmbience")
+			{
+				flag6 = true;
+				num4 = 16;
 			}
 			float num6 = num2;
 			if (this.gc.debugMode)
@@ -3104,23 +4990,23 @@ public class AudioHandler : MonoBehaviour
 			{
 				if (playfieldObject.playfieldObjectType == "Agent")
 				{
-					Agent agent5 = (Agent)playfieldObject;
+					Agent agent3 = (Agent)playfieldObject;
 					if (!this.gc.serverPlayer)
 					{
-						if (agent5.localPlayer && cameFromClient == agent5.objectNetID)
+						if (agent3.localPlayer && cameFromClient == agent3.objectNetID)
 						{
-							agent5.objectMultPlayfield.CallCmdPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
+							agent3.objectMultPlayfield.CallCmdPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
 						}
 					}
 					else if (this.gc.serverPlayer)
 					{
-						if (agent5.localPlayer)
+						if (agent3.localPlayer)
 						{
-							agent5.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
+							agent3.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
 						}
 						else
 						{
-							agent5.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
+							agent3.objectMultPlayfield.CallRpcPlayAudioPlayer(this.FindClipNum(text), cameFromClient);
 						}
 					}
 				}
@@ -3194,15 +5080,14 @@ public class AudioHandler : MonoBehaviour
 						try
 						{
 							this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, num6, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject, flag8);
+							return;
 						}
 						catch
 						{
+							return;
 						}
 					}
-					else
-					{
-						this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, num6, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject, flag8);
-					}
+					this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, num6, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject, flag8);
 				}
 			}
 		}
@@ -3236,7 +5121,7 @@ public class AudioHandler : MonoBehaviour
 			".wav"
 		}));
 		yield return www;
-		if (www.error == null || www.error == string.Empty)
+		if (www.error == null || www.error == "")
 		{
 			AudioClip audioClip = www.GetAudioClip(false, true, AudioType.WAV);
 			this.gc.sessionDataBig.musicTrackDic.Add(clipName, audioClip);
@@ -3259,7 +5144,7 @@ public class AudioHandler : MonoBehaviour
 			".wav"
 		}));
 		yield return www;
-		if (www.error == null || www.error == string.Empty)
+		if (www.error == null || www.error == "")
 		{
 			AudioClip audioClip = www.GetAudioClip(true, false, AudioType.WAV);
 			this.audioClipDic.Add(clipName, audioClip);
@@ -3279,18 +5164,19 @@ public class AudioHandler : MonoBehaviour
 			".wav"
 		}));
 		yield return www;
-		if (www.error == null || www.error == string.Empty)
+		if (www.error == null || www.error == "")
 		{
 			SoundHelper soundHelper = this.soundHelperPrefab.Spawn(pos);
-			AudioClip myAudioClip = www.GetAudioClip(true, false, AudioType.WAV);
+			AudioClip audioClip = www.GetAudioClip(true, false, AudioType.WAV);
 			soundHelper.audioSource.outputAudioMixerGroup = this.threeDSounds;
-			soundHelper.audioSource.clip = myAudioClip;
+			soundHelper.audioSource.clip = audioClip;
 			soundHelper.audioSource.Play();
-			yield return new WaitForSeconds(myAudioClip.length);
+			yield return new WaitForSeconds(audioClip.length);
 			if (!soundHelper.destroying)
 			{
 				soundHelper.go.Recycle();
 			}
+			soundHelper = null;
 		}
 		yield break;
 	}
@@ -3302,42 +5188,41 @@ public class AudioHandler : MonoBehaviour
 			if (this.gc.coopMode)
 			{
 				float num = Vector3.Distance(this.gc.playerAgent.tr.position, pos);
-				float num2 = Vector3.Distance(this.gc.playerAgent2.tr.position, pos);
-				if (num2 < num)
+				if (Vector3.Distance(this.gc.playerAgent2.tr.position, pos) < num)
 				{
-					float num3 = pos.x - this.gc.playerAgent2.tr.position.x;
-					float num4 = pos.y - this.gc.playerAgent2.tr.position.y;
-					pos = new Vector3(this.gc.playerAgent.tr.position.x + num3, this.gc.playerAgent.tr.position.y + num4, 0f);
+					float num2 = pos.x - this.gc.playerAgent2.tr.position.x;
+					float num3 = pos.y - this.gc.playerAgent2.tr.position.y;
+					pos = new Vector3(this.gc.playerAgent.tr.position.x + num2, this.gc.playerAgent.tr.position.y + num3, 0f);
 				}
 			}
 			else if (this.gc.fourPlayerMode)
 			{
 				Agent agent = this.gc.playerAgent;
-				float num5 = Vector3.Distance(this.gc.playerAgent.tr.position, pos);
-				float num6 = num5;
-				float num7 = Vector3.Distance(this.gc.playerAgent2.tr.position, pos);
-				if (num7 < num6)
-				{
-					num6 = num7;
-					agent = this.gc.playerAgent2;
-				}
-				float num8 = Vector3.Distance(this.gc.playerAgent3.tr.position, pos);
-				if (num8 < num6)
-				{
-					num6 = num8;
-					agent = this.gc.playerAgent3;
-				}
-				float num9 = Vector3.Distance(this.gc.playerAgent4.tr.position, pos);
-				if (num9 < num6)
-				{
-					num6 = num9;
-					agent = this.gc.playerAgent4;
-				}
+				float num4 = Vector3.Distance(this.gc.playerAgent.tr.position, pos);
+				float num5 = num4;
+				float num6 = Vector3.Distance(this.gc.playerAgent2.tr.position, pos);
 				if (num6 < num5)
 				{
-					float num10 = pos.x - agent.tr.position.x;
-					float num11 = pos.y - agent.tr.position.y;
-					pos = new Vector3(this.gc.playerAgent.tr.position.x + num10, this.gc.playerAgent.tr.position.y + num11, 0f);
+					num5 = num6;
+					agent = this.gc.playerAgent2;
+				}
+				float num7 = Vector3.Distance(this.gc.playerAgent3.tr.position, pos);
+				if (num7 < num5)
+				{
+					num5 = num7;
+					agent = this.gc.playerAgent3;
+				}
+				float num8 = Vector3.Distance(this.gc.playerAgent4.tr.position, pos);
+				if (num8 < num5)
+				{
+					num5 = num8;
+					agent = this.gc.playerAgent4;
+				}
+				if (num5 < num4)
+				{
+					float num9 = pos.x - agent.tr.position.x;
+					float num10 = pos.y - agent.tr.position.y;
+					pos = new Vector3(this.gc.playerAgent.tr.position.x + num9, this.gc.playerAgent.tr.position.y + num10, 0f);
 				}
 			}
 		}
@@ -3386,7 +5271,7 @@ public class AudioHandler : MonoBehaviour
 			soundHelper.audioSource.spatialBlend = 1f;
 		}
 		soundHelper.audioSource.Play();
-		if (playOnEnd != string.Empty)
+		if (playOnEnd != "")
 		{
 			soundHelper.playOnEndTime = soundHelper.clipLength - Time.deltaTime;
 		}

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/Core/tk2dUIManager")]
@@ -50,11 +49,11 @@ public class tk2dUIManager : MonoBehaviour
 
 	private const string MOUSE_WHEEL_AXES_NAME = "Mouse ScrollWheel";
 
-	private tk2dUITouch primaryTouch = default(tk2dUITouch);
+	private tk2dUITouch primaryTouch;
 
-	private tk2dUITouch secondaryTouch = default(tk2dUITouch);
+	private tk2dUITouch secondaryTouch;
 
-	private tk2dUITouch resultTouch = default(tk2dUITouch);
+	private tk2dUITouch resultTouch;
 
 	private tk2dUIItem hitUIItem;
 
@@ -77,8 +76,7 @@ public class tk2dUIManager : MonoBehaviour
 				tk2dUIManager.instance = global::UnityEngine.Object.FindObjectOfType(typeof(tk2dUIManager)) as tk2dUIManager;
 				if (tk2dUIManager.instance == null)
 				{
-					GameObject gameObject = new GameObject("tk2dUIManager");
-					tk2dUIManager.instance = gameObject.AddComponent<tk2dUIManager>();
+					tk2dUIManager.instance = new GameObject("tk2dUIManager").AddComponent<tk2dUIManager>();
 				}
 			}
 			return tk2dUIManager.instance;
@@ -117,7 +115,7 @@ public class tk2dUIManager : MonoBehaviour
 				return tk2dUICamera.HostCamera;
 			}
 		}
-		global::UnityEngine.Debug.LogError("Unable to find UI camera for " + go.name);
+		Debug.LogError("Unable to find UI camera for " + go.name);
 		return null;
 	}
 
@@ -139,23 +137,19 @@ public class tk2dUIManager : MonoBehaviour
 		}
 		set
 		{
-			if (this.inputEnabled && !value)
-			{
-				this.SortCameras();
-				this.inputEnabled = value;
-				if (this.useMultiTouch)
-				{
-					this.CheckMultiTouchInputs();
-				}
-				else
-				{
-					this.CheckInputs();
-				}
-			}
-			else
+			if (!this.inputEnabled || value)
 			{
 				this.inputEnabled = value;
+				return;
 			}
+			this.SortCameras();
+			this.inputEnabled = value;
+			if (this.useMultiTouch)
+			{
+				this.CheckMultiTouchInputs();
+				return;
+			}
+			this.CheckInputs();
 		}
 	}
 
@@ -167,7 +161,7 @@ public class tk2dUIManager : MonoBehaviour
 			{
 				return this.pressedUIItem;
 			}
-			if (this.pressedUIItems.Length > 0)
+			if (this.pressedUIItems.Length != 0)
 			{
 				return this.pressedUIItems[this.pressedUIItems.Length - 1];
 			}
@@ -196,21 +190,16 @@ public class tk2dUIManager : MonoBehaviour
 				this.InputEnabled = false;
 				this.useMultiTouch = value;
 				this.InputEnabled = true;
+				return;
 			}
-			else
-			{
-				this.useMultiTouch = value;
-			}
+			this.useMultiTouch = value;
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnAnyPress;
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnInputUpdate;
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<float> OnScrollWheelChange;
 
 	private void SortCameras()
@@ -235,7 +224,7 @@ public class tk2dUIManager : MonoBehaviour
 			tk2dUIManager.instance = this;
 			if (tk2dUIManager.instance.transform.childCount != 0)
 			{
-				global::UnityEngine.Debug.LogError("You should not attach anything to the tk2dUIManager object. The tk2dUIManager will not get destroyed between scene switches and any children will persist as well.");
+				Debug.LogError("You should not attach anything to the tk2dUIManager object. The tk2dUIManager will not get destroyed between scene switches and any children will persist as well.");
 			}
 			if (Application.isPlaying)
 			{
@@ -244,7 +233,7 @@ public class tk2dUIManager : MonoBehaviour
 		}
 		else if (tk2dUIManager.instance != this)
 		{
-			global::UnityEngine.Debug.Log("Discarding unnecessary tk2dUIManager instance.");
+			Debug.Log("Discarding unnecessary tk2dUIManager instance.");
 			if (this.uiCamera != null)
 			{
 				this.HookUpLegacyCamera(this.uiCamera);
@@ -261,8 +250,7 @@ public class tk2dUIManager : MonoBehaviour
 	{
 		if (cam.GetComponent<tk2dUICamera>() == null)
 		{
-			tk2dUICamera tk2dUICamera = cam.gameObject.AddComponent<tk2dUICamera>();
-			tk2dUICamera.AssignRaycastLayerMask(this.raycastLayerMask);
+			cam.gameObject.AddComponent<tk2dUICamera>().AssignRaycastLayerMask(this.raycastLayerMask);
 		}
 	}
 
@@ -270,13 +258,13 @@ public class tk2dUIManager : MonoBehaviour
 	{
 		if (this.uiCamera != null)
 		{
-			global::UnityEngine.Debug.Log("It is no longer necessary to hook up a camera to the tk2dUIManager. You can simply attach a tk2dUICamera script to the cameras that interact with UI.");
+			Debug.Log("It is no longer necessary to hook up a camera to the tk2dUIManager. You can simply attach a tk2dUICamera script to the cameras that interact with UI.");
 			this.HookUpLegacyCamera(this.uiCamera);
 			this.uiCamera = null;
 		}
 		if (tk2dUIManager.allCameras.Count == 0)
 		{
-			global::UnityEngine.Debug.LogError("Unable to find any tk2dUICameras, and no cameras are connected to the tk2dUIManager. You will not be able to interact with the UI.");
+			Debug.LogError("Unable to find any tk2dUICameras, and no cameras are connected to the tk2dUIManager. You will not be able to interact with the UI.");
 		}
 	}
 
@@ -519,7 +507,8 @@ public class tk2dUIManager : MonoBehaviour
 			{
 				int fingerId = this.prevPressedItem.Touch.fingerId;
 				bool flag2 = false;
-				for (int l = 0; l < this.touchCounter; l++)
+				int l = 0;
+				while (l < this.touchCounter)
 				{
 					this.currTouch = this.allTouches[l];
 					if (this.currTouch.fingerId == fingerId)
@@ -534,22 +523,29 @@ public class tk2dUIManager : MonoBehaviour
 								this.prevPressedItem.Release();
 								this.prevPressedUIItemList.RemoveAt(k);
 								k--;
+								break;
 							}
-						}
-						else if (this.currTouch.phase == TouchPhase.Ended)
-						{
-							this.prevPressedItem.CurrentOverUIItem(this.currPressedItem);
-							this.prevPressedItem.UpdateTouch(this.currTouch);
-							this.prevPressedItem.Release();
-							this.prevPressedUIItemList.RemoveAt(k);
-							k--;
+							break;
 						}
 						else
 						{
+							if (this.currTouch.phase == TouchPhase.Ended)
+							{
+								this.prevPressedItem.CurrentOverUIItem(this.currPressedItem);
+								this.prevPressedItem.UpdateTouch(this.currTouch);
+								this.prevPressedItem.Release();
+								this.prevPressedUIItemList.RemoveAt(k);
+								k--;
+								break;
+							}
 							this.prevPressedItem.CurrentOverUIItem(this.currPressedItem);
 							this.prevPressedItem.UpdateTouch(this.currTouch);
+							break;
 						}
-						break;
+					}
+					else
+					{
+						l++;
 					}
 				}
 				if (!flag2)
@@ -567,13 +563,9 @@ public class tk2dUIManager : MonoBehaviour
 			this.currTouch = this.allTouches[m];
 			if (this.currTouch.phase == TouchPhase.Began)
 			{
-				if (this.currPressedItem != null)
+				if (this.currPressedItem != null && this.currPressedItem.Press(this.currTouch))
 				{
-					bool flag3 = this.currPressedItem.Press(this.currTouch);
-					if (flag3)
-					{
-						this.prevPressedUIItemList.Add(this.currPressedItem);
-					}
+					this.prevPressedUIItemList.Add(this.currPressedItem);
 				}
 				flag = true;
 			}
@@ -622,8 +614,9 @@ public class tk2dUIManager : MonoBehaviour
 					tk2dUIItem.CurrentOverUIItem(item);
 				}
 			}
+			return;
 		}
-		else if (this.pressedUIItem != null && item.CheckIsUIItemChildOfMe(this.pressedUIItem))
+		if (this.pressedUIItem != null && item.CheckIsUIItemChildOfMe(this.pressedUIItem))
 		{
 			this.pressedUIItem.CurrentOverUIItem(item);
 		}

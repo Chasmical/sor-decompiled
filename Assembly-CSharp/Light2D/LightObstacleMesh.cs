@@ -78,7 +78,7 @@ namespace Light2D
 				{
 					CustomSprite.ReleaseMaterial(this._materialKey);
 				}
-				Material material = ((!(this.Material == null)) ? this.Material : this._parentMeshRenderer.sharedMaterial);
+				Material material = ((this.Material == null) ? this._parentMeshRenderer.sharedMaterial : this.Material);
 				Texture2D texture2D = this._parentMeshRenderer.sharedMaterial.mainTexture as Texture2D;
 				this._meshRenderer.sharedMaterial = CustomSprite.GetOrCreateMaterial(material, texture2D, out this._materialKey);
 				this._oldMaterial = this._parentMeshRenderer.sharedMaterial;

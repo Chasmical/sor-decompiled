@@ -77,10 +77,7 @@ namespace Light2D
 				if (this._meshRenderer == null)
 				{
 					this._meshRenderer = base.gameObject.AddComponent<MeshRenderer>();
-					Renderer meshRenderer = this._meshRenderer;
-					bool flag = false;
-					this._meshRenderer.receiveShadows = flag;
-					meshRenderer.castShadows = flag;
+					this._meshRenderer.castShadows = (this._meshRenderer.receiveShadows = false);
 				}
 				if (this._meshFilter == null)
 				{
@@ -211,7 +208,7 @@ namespace Light2D
 			Bounds bounds = this.Sprite.bounds;
 			Texture2D texture = this.Sprite.texture;
 			Point2 point = new Point2(texture.width, texture.height);
-			Point2 point2 = ((texture.mipmapCount > 1) ? new Point2(Mathf.NextPowerOfTwo(point.x), Mathf.NextPowerOfTwo(point.y)) : point);
+			Point2 point2 = ((texture.mipmapCount <= 1) ? point : new Point2(Mathf.NextPowerOfTwo(point.x), Mathf.NextPowerOfTwo(point.y)));
 			Vector2 vector = textureRect.size / this.Sprite.pixelsPerUnit / 2f;
 			Vector2 vector2 = bounds.center;
 			this._vertices[0] = new Vector3(-vector.x + vector2.x, -vector.y + vector2.y, 0f);
@@ -299,17 +296,17 @@ namespace Light2D
 
 			public bool Equals(CustomSprite.MaterialKey other)
 			{
-				return !object.ReferenceEquals(null, other) && (object.ReferenceEquals(this, other) || (object.Equals(this.Texture, other.Texture) && object.Equals(this.Material, other.Material)));
+				return other != null && (this == other || (object.Equals(this.Texture, other.Texture) && object.Equals(this.Material, other.Material)));
 			}
 
 			public override bool Equals(object obj)
 			{
-				return !object.ReferenceEquals(null, obj) && (object.ReferenceEquals(this, obj) || (obj.GetType() == base.GetType() && this.Equals((CustomSprite.MaterialKey)obj)));
+				return obj != null && (this == obj || (!(obj.GetType() != base.GetType()) && this.Equals((CustomSprite.MaterialKey)obj)));
 			}
 
 			public override int GetHashCode()
 			{
-				return (((!(this.Texture != null)) ? 0 : this.Texture.GetHashCode()) * 397) ^ ((!(this.Material != null)) ? 0 : this.Material.GetHashCode());
+				return (((this.Texture != null) ? this.Texture.GetHashCode() : 0) * 397) ^ ((this.Material != null) ? this.Material.GetHashCode() : 0);
 			}
 
 			public static bool operator ==(CustomSprite.MaterialKey left, CustomSprite.MaterialKey right)
@@ -326,12 +323,12 @@ namespace Light2D
 			{
 				public bool Equals(CustomSprite.MaterialKey x, CustomSprite.MaterialKey y)
 				{
-					return object.ReferenceEquals(x, y) || (!object.ReferenceEquals(x, null) && !object.ReferenceEquals(y, null) && x.GetType() == y.GetType() && object.Equals(x.Texture, y.Texture) && object.Equals(x.Material, y.Material));
+					return x == y || (x != null && y != null && !(x.GetType() != y.GetType()) && object.Equals(x.Texture, y.Texture) && object.Equals(x.Material, y.Material));
 				}
 
 				public int GetHashCode(CustomSprite.MaterialKey obj)
 				{
-					return (((!(obj.Texture != null)) ? 0 : obj.Texture.GetHashCode()) * 397) ^ ((!(obj.Material != null)) ? 0 : obj.Material.GetHashCode());
+					return (((obj.Texture != null) ? obj.Texture.GetHashCode() : 0) * 397) ^ ((obj.Material != null) ? obj.Material.GetHashCode() : 0);
 				}
 			}
 		}

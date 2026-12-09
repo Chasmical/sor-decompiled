@@ -641,7 +641,7 @@ public class InvInterface : MonoBehaviour
 				{
 					if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 					{
-						gameObject.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Empty + (num - 19);
+						gameObject.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Concat(num - 19);
 					}
 					GameObject gameObject2 = gameObject.transform.Find("ToolbarArrowImage").gameObject;
 					if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
@@ -712,7 +712,7 @@ public class InvInterface : MonoBehaviour
 				gameObject3.GetComponent<InvSlot>().slotTypeToolbar = true;
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
-					gameObject3.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Empty + (num - 19);
+					gameObject3.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Concat(num - 19);
 				}
 				this.Slots.Add(gameObject3.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject3.GetComponent<InvSlot>());
@@ -729,25 +729,12 @@ public class InvInterface : MonoBehaviour
 		}
 		else
 		{
-			IEnumerator enumerator = this.mainGUI.transform.GetEnumerator();
-			try
+			foreach (object obj in this.mainGUI.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.gameObject.name == "InvButton" || transform.gameObject.name == "QuestButton" || transform.gameObject.name == "CharacterButton" || transform.gameObject.name == "Outline1" || transform.gameObject.name == "Outline2" || transform.gameObject.name == "Outline3")
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.gameObject.name == "InvButton" || transform.gameObject.name == "QuestButton" || transform.gameObject.name == "CharacterButton" || transform.gameObject.name == "Outline1" || transform.gameObject.name == "Outline2" || transform.gameObject.name == "Outline3")
-					{
-						transform.gameObject.SetActive(false);
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
+					transform.gameObject.SetActive(false);
 				}
 			}
 			this.mainGUI.toolbar.GetComponent<Image>().color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
@@ -1018,13 +1005,13 @@ public class InvInterface : MonoBehaviour
 		{
 			this.instructionText1.text = this.gc.nameDB.GetName("InvInstr1", "Interface");
 			this.instructionText2.text = this.gc.nameDB.GetName("InvInstr2", "Interface");
-			this.instructionText3.text = string.Empty;
-			this.instructionText4.text = string.Empty;
+			this.instructionText3.text = "";
+			this.instructionText4.text = "";
 			for (int i = 0; i < 2; i++)
 			{
-				this.tooltipText3[i].text = string.Empty;
-				this.tooltipText4[i].text = string.Empty;
-				this.tooltipText5[i].text = string.Empty;
+				this.tooltipText3[i].text = "";
+				this.tooltipText4[i].text = "";
+				this.tooltipText5[i].text = "";
 			}
 			this.instructionTextImage1.gameObject.SetActive(false);
 			this.instructionTextImage2.gameObject.SetActive(false);
@@ -1045,7 +1032,7 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText3[j].text = string.Empty;
+					this.tooltipText3[j].text = "";
 				}
 				this.tooltipText4[j].text = this.gc.nameDB.GetName("InvInstr6", "Interface");
 			}
@@ -1096,7 +1083,7 @@ public class InvInterface : MonoBehaviour
 
 	public void ShowCursorText(string myText)
 	{
-		this.ShowCursorText(myText, string.Empty, null, 0);
+		this.ShowCursorText(myText, "", null, 0);
 	}
 
 	public void ShowCursorText(string myText, string myText2)
@@ -1106,7 +1093,7 @@ public class InvInterface : MonoBehaviour
 
 	public void ShowCursorText(string myText, int specificColor)
 	{
-		this.ShowCursorText(myText, string.Empty, null, specificColor);
+		this.ShowCursorText(myText, "", null, specificColor);
 	}
 
 	public void ShowCursorText(string myText, string myText2, PlayfieldObject myPlayfieldObject)
@@ -1182,8 +1169,7 @@ public class InvInterface : MonoBehaviour
 				}
 				else if (myPlayfieldObject.playfieldObjectType == "ObjectReal")
 				{
-					ObjectReal objectReal = (ObjectReal)myPlayfieldObject;
-					if (objectReal.owner > 0)
+					if (((ObjectReal)myPlayfieldObject).owner > 0)
 					{
 						this.cursorTextString.color = new Color32(byte.MaxValue, 225, 0, byte.MaxValue);
 					}
@@ -1216,7 +1202,7 @@ public class InvInterface : MonoBehaviour
 			{
 				this.cursorTextString.color = Color.white;
 			}
-			if (myText2 != string.Empty && myText2 != "\n()")
+			if (myText2 != "" && myText2 != "\n()")
 			{
 				if (myText2.Contains("Hateful"))
 				{
@@ -1273,7 +1259,7 @@ public class InvInterface : MonoBehaviour
 					this.cursorTextString2.color = Color.red;
 					this.cursorTextString2.text = "\n(" + this.gc.nameDB.GetName(myText2, "Interface") + ")";
 				}
-				else if (myText2 != string.Empty && myText2 != null)
+				else if (myText2 != "" && myText2 != null)
 				{
 					this.cursorTextString2.color = Color.white;
 					this.cursorTextString2.text = myText2;
@@ -1326,44 +1312,38 @@ public class InvInterface : MonoBehaviour
 					}
 				}
 				bool flag5 = false;
-				if (this.mainGUI.agent.enforcer || this.mainGUI.agent.bigQuest == "Cop")
+				if ((this.mainGUI.agent.enforcer || this.mainGUI.agent.bigQuest == "Cop") && !agent2.statusEffects.IsInnocent(this.mainGUI.agent) && !agent2.dead)
 				{
-					if (!agent2.statusEffects.IsInnocent(this.mainGUI.agent))
+					flag5 = true;
+					if (this.cursorTextCanvas4.enabled)
 					{
-						if (!agent2.dead)
+						this.cursorTextCanvas5.enabled = true;
+						this.cursorTextString5.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+						if (this.cursorTextCanvas2.enabled)
 						{
-							flag5 = true;
-							if (this.cursorTextCanvas4.enabled)
-							{
-								this.cursorTextCanvas5.enabled = true;
-								this.cursorTextString5.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
-								if (this.cursorTextCanvas2.enabled)
-								{
-									this.cursorTextString5.text = "\n\n\n(";
-								}
-								else
-								{
-									this.cursorTextString5.text = "\n\n(";
-								}
-								Text text3 = this.cursorTextString5;
-								text3.text = text3.text + InvInterface.guiltyName + ")";
-							}
-							else
-							{
-								this.cursorTextCanvas4.enabled = true;
-								this.cursorTextString4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
-								if (this.cursorTextCanvas2.enabled)
-								{
-									this.cursorTextString4.text = "\n\n(";
-								}
-								else
-								{
-									this.cursorTextString4.text = "\n(";
-								}
-								Text text4 = this.cursorTextString4;
-								text4.text = text4.text + InvInterface.guiltyName + ")";
-							}
+							this.cursorTextString5.text = "\n\n\n(";
 						}
+						else
+						{
+							this.cursorTextString5.text = "\n\n(";
+						}
+						Text text3 = this.cursorTextString5;
+						text3.text = text3.text + InvInterface.guiltyName + ")";
+					}
+					else
+					{
+						this.cursorTextCanvas4.enabled = true;
+						this.cursorTextString4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+						if (this.cursorTextCanvas2.enabled)
+						{
+							this.cursorTextString4.text = "\n\n(";
+						}
+						else
+						{
+							this.cursorTextString4.text = "\n(";
+						}
+						Text text4 = this.cursorTextString4;
+						text4.text = text4.text + InvInterface.guiltyName + ")";
 					}
 				}
 				if (this.mainGUI.agent.statusEffects.hasSpecialAbility("StealingGlove") && agent2.pickpocketedTimes > 0 && agent2.isPlayer == 0 && agent2.objectMultAgent.emptyInventoryPickpocket)
@@ -1436,7 +1416,7 @@ public class InvInterface : MonoBehaviour
 			{
 				this.cursorTextString.color = new Color32(byte.MaxValue, 225, 0, byte.MaxValue);
 			}
-			if (this.cursorTextString.text != string.Empty)
+			if (this.cursorTextString.text != "")
 			{
 				this.cursorTextBackgroundCanvas.enabled = true;
 			}
@@ -1499,7 +1479,7 @@ public class InvInterface : MonoBehaviour
 
 	public string AddSyringeText(InvItem item, bool isTitle)
 	{
-		string text = string.Empty;
+		string text = "";
 		if (item.invItemName == "Syringe" || item.invItemName == "Cocktail")
 		{
 			if (item.contents.Count > 0)
@@ -1552,7 +1532,7 @@ public class InvInterface : MonoBehaviour
 
 	public string AddSyringeStatusText(string myContents)
 	{
-		string text = string.Empty;
+		string text = "";
 		text += " (";
 		if (this.gc.syringesIdentified.Contains(myContents) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience"))
 		{
@@ -1616,31 +1596,33 @@ public class InvInterface : MonoBehaviour
 		{
 			this.tooltipText0[num].text = agent.agentRealName;
 			this.tooltipText1[num].text = agent.description;
-			this.tooltipText2[num].text = string.Empty;
+			this.tooltipText2[num].text = "";
 			this.tooltipButtonImageCanvas3[num].enabled = false;
 			this.tooltipButtonImageCanvas4[num].enabled = false;
+			return;
 		}
-		else if (objectReal != null)
+		if (objectReal != null)
 		{
 			this.tooltipText0[num].text = objectReal.objectRealRealName;
 			this.tooltipText1[num].text = objectReal.description;
-			this.tooltipText2[num].text = string.Empty;
-			this.tooltipText3[num].text = string.Empty;
-			this.tooltipText4[num].text = string.Empty;
-			this.tooltipText5[num].text = string.Empty;
+			this.tooltipText2[num].text = "";
+			this.tooltipText3[num].text = "";
+			this.tooltipText4[num].text = "";
+			this.tooltipText5[num].text = "";
 			this.tooltipButtonImageCanvas3[num].enabled = false;
 			this.tooltipButtonImageCanvas4[num].enabled = false;
+			return;
 		}
-		else if (invSlot != null)
+		if (invSlot != null)
 		{
 			if (invItem == null)
 			{
-				this.tooltipText0[num].text = string.Empty;
-				this.tooltipText1[num].text = string.Empty;
-				this.tooltipText2[num].text = string.Empty;
-				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
+				this.tooltipText0[num].text = "";
+				this.tooltipText1[num].text = "";
+				this.tooltipText2[num].text = "";
+				this.tooltipText3[num].text = "";
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
 				this.tooltipButtonImageCanvas[num].enabled = false;
 				this.tooltipButtonImageCanvas2[num].enabled = false;
 				this.tooltipButtonImageCanvas3[num].enabled = false;
@@ -1667,10 +1649,9 @@ public class InvInterface : MonoBehaviour
 					if (invItem.rechargeAmount == 0)
 					{
 						Text text3 = this.tooltipText1[num];
-						string text4 = text3.text;
 						text3.text = string.Concat(new object[]
 						{
-							text4,
+							text3.text,
 							"\n<color=cyan>",
 							InvInterface.ammoName,
 							":</color> ",
@@ -1681,11 +1662,10 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						Text text5 = this.tooltipText1[num];
-						string text4 = text5.text;
-						text5.text = string.Concat(new object[]
+						Text text3 = this.tooltipText1[num];
+						text3.text = string.Concat(new object[]
 						{
-							text4,
+							text3.text,
 							"\n<color=cyan>",
 							InvInterface.chargeTimeName,
 							":</color> ",
@@ -1697,22 +1677,20 @@ public class InvInterface : MonoBehaviour
 				}
 				else if (invItem.itemType == "WeaponMelee")
 				{
-					Text text6 = this.tooltipText1[num];
-					string text4 = text6.text;
-					text6.text = string.Concat(new object[]
+					Text text3 = this.tooltipText1[num];
+					text3.text = string.Concat(new object[]
 					{
-						text4,
+						text3.text,
 						"\n<color=cyan>",
 						InvInterface.durabilityName,
 						":</color> ",
 						invItem.invItemCount,
 						"%"
 					});
-					Text text7 = this.tooltipText1[num];
-					text4 = text7.text;
-					text7.text = string.Concat(new object[]
+					text3 = this.tooltipText1[num];
+					text3.text = string.Concat(new object[]
 					{
-						text4,
+						text3.text,
 						"\n<color=cyan>",
 						InvInterface.baseDamageName,
 						":</color> ",
@@ -1721,11 +1699,10 @@ public class InvInterface : MonoBehaviour
 				}
 				else if (invItem.itemType == "WeaponThrown")
 				{
-					Text text8 = this.tooltipText1[num];
-					string text4 = text8.text;
-					text8.text = string.Concat(new object[]
+					Text text3 = this.tooltipText1[num];
+					text3.text = string.Concat(new object[]
 					{
-						text4,
+						text3.text,
 						"\n<color=cyan>",
 						InvInterface.countName,
 						":</color> ",
@@ -1733,11 +1710,10 @@ public class InvInterface : MonoBehaviour
 					});
 					if (invItem.throwDamage != 0)
 					{
-						Text text9 = this.tooltipText1[num];
-						text4 = text9.text;
-						text9.text = string.Concat(new object[]
+						text3 = this.tooltipText1[num];
+						text3.text = string.Concat(new object[]
 						{
-							text4,
+							text3.text,
 							"\n<color=cyan>",
 							InvInterface.baseDamageName,
 							":</color> ",
@@ -1746,11 +1722,10 @@ public class InvInterface : MonoBehaviour
 					}
 					else if (invItem.touchDamage != 0)
 					{
-						Text text10 = this.tooltipText1[num];
-						text4 = text10.text;
-						text10.text = string.Concat(new object[]
+						text3 = this.tooltipText1[num];
+						text3.text = string.Concat(new object[]
 						{
-							text4,
+							text3.text,
 							"\n<color=cyan>",
 							InvInterface.baseDamageName,
 							":</color> ",
@@ -1759,11 +1734,10 @@ public class InvInterface : MonoBehaviour
 					}
 					else if (invItem.otherDamage != 0)
 					{
-						Text text11 = this.tooltipText1[num];
-						text4 = text11.text;
-						text11.text = string.Concat(new object[]
+						text3 = this.tooltipText1[num];
+						text3.text = string.Concat(new object[]
 						{
-							text4,
+							text3.text,
 							"\n<color=cyan>",
 							InvInterface.baseDamageName,
 							":</color> ",
@@ -1775,62 +1749,65 @@ public class InvInterface : MonoBehaviour
 				{
 					if (invItem.invItemName == "WaterPistol")
 					{
-						Text text12 = this.tooltipText1[num];
-						text12.text = text12.text + "\n<color=cyan>" + InvInterface.contentsName + ":</color>";
+						Text text4 = this.tooltipText1[num];
+						text4.text = text4.text + "\n<color=cyan>" + InvInterface.contentsName + ":</color>";
 						int num2 = 0;
-						foreach (string text13 in invItem.contents)
+						using (List<string>.Enumerator enumerator = invItem.contents.GetEnumerator())
 						{
-							if (num2 > 0)
+							while (enumerator.MoveNext())
 							{
-								Text text14 = this.tooltipText1[num];
-								text14.text += ", ";
+								string text5 = enumerator.Current;
+								if (num2 > 0)
+								{
+									Text text6 = this.tooltipText1[num];
+									text6.text += ", ";
+								}
+								else
+								{
+									Text text7 = this.tooltipText1[num];
+									text7.text += " ";
+								}
+								if (this.gc.syringesIdentified.Contains(invItem.contents[0]) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience") || invItem.identifiedContents)
+								{
+									string name = this.gc.nameDB.GetName(text5, "StatusEffect");
+									Text text8 = this.tooltipText0[num];
+									text8.text = text8.text + " (" + name + ")";
+									Text text9 = this.tooltipText1[num];
+									text9.text += name;
+								}
+								else
+								{
+									Text text10 = this.tooltipText0[num];
+									text10.text += " (????)";
+									Text text11 = this.tooltipText1[num];
+									text11.text += "????";
+								}
+								num2++;
 							}
-							else
-							{
-								Text text15 = this.tooltipText1[num];
-								text15.text += " ";
-							}
-							if (this.gc.syringesIdentified.Contains(invItem.contents[0]) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience") || invItem.identifiedContents)
-							{
-								string name = this.gc.nameDB.GetName(text13, "StatusEffect");
-								Text text16 = this.tooltipText0[num];
-								text16.text = text16.text + " (" + name + ")";
-								Text text17 = this.tooltipText1[num];
-								text17.text += name;
-							}
-							else
-							{
-								Text text18 = this.tooltipText0[num];
-								text18.text += " (????)";
-								Text text19 = this.tooltipText1[num];
-								text19.text += "????";
-							}
-							num2++;
+							goto IL_08E0;
 						}
 					}
-					else
+					Text text12 = this.tooltipText1[num];
+					text12.text = text12.text + "\n<color=cyan>" + InvInterface.addOnsName + ":</color>";
+					int num3 = 0;
+					foreach (string text13 in invItem.contents)
 					{
-						Text text20 = this.tooltipText1[num];
-						text20.text = text20.text + "\n<color=cyan>" + InvInterface.addOnsName + ":</color>";
-						int num3 = 0;
-						foreach (string text21 in invItem.contents)
+						if (num3 > 0)
 						{
-							if (num3 > 0)
-							{
-								Text text22 = this.tooltipText1[num];
-								text22.text += ", ";
-							}
-							else
-							{
-								Text text23 = this.tooltipText1[num];
-								text23.text += " ";
-							}
-							Text text24 = this.tooltipText1[num];
-							text24.text += this.gc.nameDB.GetName(text21, "Item");
-							num3++;
+							Text text14 = this.tooltipText1[num];
+							text14.text += ", ";
 						}
+						else
+						{
+							Text text15 = this.tooltipText1[num];
+							text15.text += " ";
+						}
+						Text text16 = this.tooltipText1[num];
+						text16.text += this.gc.nameDB.GetName(text13, "Item");
+						num3++;
 					}
 				}
+				IL_08E0:
 				if (invItem.invItemCount > 0)
 				{
 					if (invSlot.slotType == "Player" || invSlot.slotType == "Toolbar")
@@ -1851,7 +1828,7 @@ public class InvInterface : MonoBehaviour
 								}
 								else
 								{
-									this.tooltipText5[num].text = string.Empty;
+									this.tooltipText5[num].text = "";
 								}
 							}
 							else
@@ -1889,7 +1866,7 @@ public class InvInterface : MonoBehaviour
 							}
 							else
 							{
-								this.tooltipText5[num].text = string.Empty;
+								this.tooltipText5[num].text = "";
 							}
 						}
 						else
@@ -1915,8 +1892,8 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						this.tooltipText2[num].text = string.Empty;
-						this.tooltipText3[num].text = string.Empty;
+						this.tooltipText2[num].text = "";
+						this.tooltipText3[num].text = "";
 						this.tooltipText4[num].text = this.dropItem;
 						if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 						{
@@ -1924,14 +1901,14 @@ public class InvInterface : MonoBehaviour
 						}
 						else
 						{
-							this.tooltipText5[num].text = string.Empty;
+							this.tooltipText5[num].text = "";
 						}
 					}
 				}
 				else if (invItem.itemType == "WeaponProjectile")
 				{
 					this.tooltipText2[num].text = this.gc.nameDB.GetName("TooltipWeaponNoAmmo", "Interface");
-					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText3[num].text = "";
 					this.tooltipText4[num].text = this.dropItem;
 					if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 					{
@@ -1939,14 +1916,14 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						this.tooltipText5[num].text = string.Empty;
+						this.tooltipText5[num].text = "";
 					}
 					this.tooltipButtonImageCanvas2[num].enabled = false;
 				}
 				else if (invItem.itemType == "WeaponMelee")
 				{
 					this.tooltipText2[num].text = this.gc.nameDB.GetName("TooltipWeaponRepairs", "Interface");
-					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText3[num].text = "";
 					this.tooltipText4[num].text = this.dropItem;
 					if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 					{
@@ -1954,7 +1931,7 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						this.tooltipText5[num].text = string.Empty;
+						this.tooltipText5[num].text = "";
 					}
 					this.tooltipButtonImageCanvas2[num].enabled = false;
 				}
@@ -1963,24 +1940,24 @@ public class InvInterface : MonoBehaviour
 			{
 				if (invItem.contents.Count > 0)
 				{
-					Text text25 = this.tooltipText1[num];
-					text25.text = text25.text + "\n\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
+					Text text17 = this.tooltipText1[num];
+					text17.text = text17.text + "\n\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
 				}
 				int num4 = 0;
-				foreach (string text26 in invItem.contents)
+				foreach (string text18 in invItem.contents)
 				{
 					if (num4 > 0)
 					{
-						Text text27 = this.tooltipText1[num];
-						text27.text += ", ";
+						Text text19 = this.tooltipText1[num];
+						text19.text += ", ";
 					}
 					else
 					{
-						Text text28 = this.tooltipText1[num];
-						text28.text += " ";
+						Text text20 = this.tooltipText1[num];
+						text20.text += " ";
 					}
-					Text text29 = this.tooltipText1[num];
-					text29.text += this.gc.nameDB.GetName(text26, "StatusEffect");
+					Text text21 = this.tooltipText1[num];
+					text21.text += this.gc.nameDB.GetName(text18, "StatusEffect");
 					num4++;
 				}
 				if (invItem.invItemCount > 0)
@@ -2003,7 +1980,7 @@ public class InvInterface : MonoBehaviour
 								}
 								else
 								{
-									this.tooltipText5[num].text = string.Empty;
+									this.tooltipText5[num].text = "";
 								}
 							}
 							else
@@ -2041,7 +2018,7 @@ public class InvInterface : MonoBehaviour
 							}
 							else
 							{
-								this.tooltipText5[num].text = string.Empty;
+								this.tooltipText5[num].text = "";
 							}
 						}
 						else
@@ -2067,8 +2044,8 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						this.tooltipText2[num].text = string.Empty;
-						this.tooltipText3[num].text = string.Empty;
+						this.tooltipText2[num].text = "";
+						this.tooltipText3[num].text = "";
 						this.tooltipText4[num].text = this.dropItem;
 						if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 						{
@@ -2076,14 +2053,14 @@ public class InvInterface : MonoBehaviour
 						}
 						else
 						{
-							this.tooltipText5[num].text = string.Empty;
+							this.tooltipText5[num].text = "";
 						}
 					}
 				}
 				else
 				{
 					this.tooltipText2[num].text = this.gc.nameDB.GetName("TooltipItemRepairs", "Interface");
-					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText3[num].text = "";
 					this.tooltipButtonImageCanvas2[num].enabled = false;
 				}
 			}
@@ -2091,27 +2068,26 @@ public class InvInterface : MonoBehaviour
 			{
 				if (invItem.itemType == "Consumable" || invItem.itemType == "Food")
 				{
-					Text text30 = this.tooltipText1[num];
-					text30.text += "\n";
+					Text text22 = this.tooltipText1[num];
+					text22.text += "\n";
 					int num5 = invItem.itemFunctions.DetermineHealthChange(invItem, this.mainGUI.agent);
-					if (num5 != 0 || (invItem.statusEffect != string.Empty && invItem.statusEffect != null) || invItem.invItemName == "Syringe" || invItem.invItemName == "Cocktail")
+					if (num5 != 0 || (invItem.statusEffect != "" && invItem.statusEffect != null) || invItem.invItemName == "Syringe" || invItem.invItemName == "Cocktail")
 					{
-						Text text31 = this.tooltipText1[num];
-						text31.text = text31.text + "\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
+						Text text23 = this.tooltipText1[num];
+						text23.text = text23.text + "\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
 					}
-					string text32 = this.AddSyringeText(invItem, false);
-					if (text32 != string.Empty)
+					string text24 = this.AddSyringeText(invItem, false);
+					if (text24 != "")
 					{
-						Text text33 = this.tooltipText1[num];
-						text33.text = text33.text + " " + text32;
+						Text text25 = this.tooltipText1[num];
+						text25.text = text25.text + " " + text24;
 					}
 					if (num5 > 0)
 					{
-						Text text34 = this.tooltipText1[num];
-						string text4 = text34.text;
-						text34.text = string.Concat(new object[]
+						Text text3 = this.tooltipText1[num];
+						text3.text = string.Concat(new object[]
 						{
-							text4,
+							text3.text,
 							" +",
 							num5,
 							" ",
@@ -2120,32 +2096,30 @@ public class InvInterface : MonoBehaviour
 					}
 					else if (num5 < 0)
 					{
-						Text text35 = this.tooltipText1[num];
-						string text4 = text35.text;
-						text35.text = string.Concat(new object[]
+						Text text3 = this.tooltipText1[num];
+						text3.text = string.Concat(new object[]
 						{
-							text4,
+							text3.text,
 							" -",
 							num5,
 							" ",
 							this.gc.nameDB.GetName("Health", "Interface")
 						});
 					}
-					if (invItem.statusEffect != string.Empty && invItem.statusEffect != null)
+					if (invItem.statusEffect != "" && invItem.statusEffect != null)
 					{
-						Text text36 = this.tooltipText1[num];
-						text36.text = text36.text + " " + this.gc.nameDB.GetName(invItem.statusEffect, "StatusEffect");
+						Text text26 = this.tooltipText1[num];
+						text26.text = text26.text + " " + this.gc.nameDB.GetName(invItem.statusEffect, "StatusEffect");
 					}
-					if (invItem.statusEffect != null && invItem.statusEffect != string.Empty)
+					if (invItem.statusEffect != null && invItem.statusEffect != "")
 					{
 						int statusEffectTime = this.mainGUI.agent.statusEffects.GetStatusEffectTime(invItem.statusEffect);
 						if (statusEffectTime == 9999)
 						{
-							Text text37 = this.tooltipText1[num];
-							string text4 = text37.text;
-							text37.text = string.Concat(new string[]
+							Text text3 = this.tooltipText1[num];
+							text3.text = string.Concat(new string[]
 							{
-								text4,
+								text3.text,
 								"\n<color=cyan>",
 								InvInterface.timeName,
 								":</color> ",
@@ -2154,11 +2128,10 @@ public class InvInterface : MonoBehaviour
 						}
 						else
 						{
-							Text text38 = this.tooltipText1[num];
-							string text4 = text38.text;
-							text38.text = string.Concat(new object[]
+							Text text3 = this.tooltipText1[num];
+							text3.text = string.Concat(new object[]
 							{
-								text4,
+								text3.text,
 								"\n<color=cyan>",
 								InvInterface.timeName,
 								":</color> ",
@@ -2173,11 +2146,10 @@ public class InvInterface : MonoBehaviour
 						int num6 = this.AddSyringeTime(invItem);
 						if (num6 == 9999)
 						{
-							Text text39 = this.tooltipText1[num];
-							string text4 = text39.text;
-							text39.text = string.Concat(new string[]
+							Text text3 = this.tooltipText1[num];
+							text3.text = string.Concat(new string[]
 							{
-								text4,
+								text3.text,
 								"\n<color=cyan>",
 								InvInterface.timeName,
 								":</color> ",
@@ -2186,11 +2158,10 @@ public class InvInterface : MonoBehaviour
 						}
 						else if (num6 != 0)
 						{
-							Text text40 = this.tooltipText1[num];
-							string text4 = text40.text;
-							text40.text = string.Concat(new object[]
+							Text text3 = this.tooltipText1[num];
+							text3.text = string.Concat(new object[]
 							{
-								text4,
+								text3.text,
 								"\n<color=cyan>",
 								InvInterface.timeName,
 								":</color> ",
@@ -2217,7 +2188,7 @@ public class InvInterface : MonoBehaviour
 						}
 						else
 						{
-							this.tooltipText5[num].text = string.Empty;
+							this.tooltipText5[num].text = "";
 						}
 					}
 					else
@@ -2243,8 +2214,8 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText2[num].text = string.Empty;
-					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText2[num].text = "";
+					this.tooltipText3[num].text = "";
 					this.tooltipText4[num].text = this.dropItem;
 					if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 					{
@@ -2252,7 +2223,7 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						this.tooltipText5[num].text = string.Empty;
+						this.tooltipText5[num].text = "";
 					}
 				}
 			}
@@ -2263,7 +2234,7 @@ public class InvInterface : MonoBehaviour
 					if (this.mainGUI.agent.controllerType == "Keyboard")
 					{
 						this.tooltipText2[num].text = this.gc.nameDB.GetName("TooltipCombineKey", "Interface");
-						this.tooltipText3[num].text = string.Empty;
+						this.tooltipText3[num].text = "";
 						this.tooltipText4[num].text = this.dropItem;
 						if (invItem.CanSplitStack())
 						{
@@ -2271,13 +2242,13 @@ public class InvInterface : MonoBehaviour
 						}
 						else
 						{
-							this.tooltipText5[num].text = string.Empty;
+							this.tooltipText5[num].text = "";
 						}
 					}
 					else
 					{
 						this.tooltipText2[num].text = this.gc.nameDB.GetName("TooltipCombineJoy", "Interface");
-						this.tooltipText3[num].text = string.Empty;
+						this.tooltipText3[num].text = "";
 						this.tooltipText4[num].text = this.dropItem;
 						this.tooltipButtonImageCanvas[num].enabled = true;
 						this.tooltipButtonImageCanvas2[num].enabled = false;
@@ -2291,8 +2262,8 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText2[num].text = string.Empty;
-					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText2[num].text = "";
+					this.tooltipText3[num].text = "";
 					this.tooltipText4[num].text = this.dropItem;
 					if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 					{
@@ -2300,14 +2271,14 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						this.tooltipText5[num].text = string.Empty;
+						this.tooltipText5[num].text = "";
 					}
 				}
 			}
 			else
 			{
-				this.tooltipText2[num].text = string.Empty;
-				this.tooltipText3[num].text = string.Empty;
+				this.tooltipText2[num].text = "";
+				this.tooltipText3[num].text = "";
 				this.tooltipText4[num].text = this.dropItem;
 				if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 				{
@@ -2315,7 +2286,7 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText5[num].text = string.Empty;
+					this.tooltipText5[num].text = "";
 				}
 			}
 			if (invSlot.slotType == "Chest")
@@ -2332,9 +2303,9 @@ public class InvInterface : MonoBehaviour
 					this.tooltipButtonImageCanvas3[num].enabled = false;
 					this.tooltipButtonImageCanvas4[num].enabled = false;
 				}
-				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
+				this.tooltipText3[num].text = "";
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
 			}
 			else if (invSlot.slotType == "NPCChest")
 			{
@@ -2346,13 +2317,9 @@ public class InvInterface : MonoBehaviour
 				if (flag)
 				{
 					bool flag2 = false;
-					if (this.mainGUI.agent.interactionHelper.interactionObjectReal != null && this.mainGUI.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
+					if (this.mainGUI.agent.interactionHelper.interactionObjectReal != null && this.mainGUI.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine" && this.mainGUI.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>().destroyingItem)
 					{
-						ATMMachine component = this.mainGUI.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>();
-						if (component.destroyingItem)
-						{
-							flag2 = true;
-						}
+						flag2 = true;
 					}
 					if (this.mainGUI.agent.controllerType == "Keyboard")
 					{
@@ -2380,9 +2347,9 @@ public class InvInterface : MonoBehaviour
 						this.tooltipButtonImageCanvas3[num].enabled = false;
 						this.tooltipButtonImageCanvas4[num].enabled = false;
 					}
-					this.tooltipText3[num].text = string.Empty;
-					this.tooltipText4[num].text = string.Empty;
-					this.tooltipText5[num].text = string.Empty;
+					this.tooltipText3[num].text = "";
+					this.tooltipText4[num].text = "";
+					this.tooltipText5[num].text = "";
 				}
 				else
 				{
@@ -2393,10 +2360,10 @@ public class InvInterface : MonoBehaviour
 						this.tooltipButtonImageCanvas3[num].enabled = false;
 						this.tooltipButtonImageCanvas4[num].enabled = false;
 					}
-					this.tooltipText2[num].text = string.Empty;
-					this.tooltipText3[num].text = string.Empty;
-					this.tooltipText4[num].text = string.Empty;
-					this.tooltipText5[num].text = string.Empty;
+					this.tooltipText2[num].text = "";
+					this.tooltipText3[num].text = "";
+					this.tooltipText4[num].text = "";
+					this.tooltipText5[num].text = "";
 				}
 			}
 			else if (invSlot.slotType == "UseOn" && invSlot.myImage.sprite == invSlot.invBoxCanUse)
@@ -2417,7 +2384,7 @@ public class InvInterface : MonoBehaviour
 						this.tooltipButtonImageCanvas4[num].enabled = true;
 					}
 				}
-				this.tooltipText3[num].text = string.Empty;
+				this.tooltipText3[num].text = "";
 				this.tooltipText4[num].text = this.dropItem;
 				if (this.mainGUI.agent.controllerType == "Keyboard" && invItem.CanSplitStack())
 				{
@@ -2425,14 +2392,14 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText5[num].text = string.Empty;
+					this.tooltipText5[num].text = "";
 				}
 			}
 			else if (invSlot.slotType == "UseOn")
 			{
 				if (this.mainGUI.agent.controllerType == "Keyboard")
 				{
-					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText3[num].text = "";
 					this.tooltipText4[num].text = this.dropItem;
 					if (invItem.CanSplitStack())
 					{
@@ -2440,7 +2407,7 @@ public class InvInterface : MonoBehaviour
 					}
 					else
 					{
-						this.tooltipText5[num].text = string.Empty;
+						this.tooltipText5[num].text = "";
 					}
 					this.tooltipButtonImageCanvas[num].enabled = false;
 					this.tooltipButtonImageCanvas2[num].enabled = false;
@@ -2449,7 +2416,7 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText3[num].text = string.Empty;
+					this.tooltipText3[num].text = "";
 					this.tooltipText4[num].text = this.dropItem;
 					this.tooltipButtonImageCanvas[num].enabled = false;
 					this.tooltipButtonImageCanvas2[num].enabled = false;
@@ -2463,8 +2430,8 @@ public class InvInterface : MonoBehaviour
 			}
 			if (invItem.CantDrop(this.mainGUI.agent))
 			{
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
 				this.tooltipButtonImageCanvas3[num].enabled = false;
 				this.tooltipButtonImageCanvas4[num].enabled = false;
 			}
@@ -2476,11 +2443,11 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText2[num].text = string.Empty;
+					this.tooltipText2[num].text = "";
 				}
-				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
+				this.tooltipText3[num].text = "";
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
 			}
 			else if (this.mainGUI.agent.controllerType != "Keyboard" && this.draggedInvItem != null)
 			{
@@ -2494,20 +2461,20 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					this.tooltipText2[num].text = string.Empty;
+					this.tooltipText2[num].text = "";
 					this.tooltipButtonImageCanvas[num].enabled = false;
 					this.tooltipButtonImageCanvas2[num].enabled = false;
 					this.tooltipButtonImageCanvas3[num].enabled = false;
 					this.tooltipButtonImageCanvas4[num].enabled = false;
 				}
-				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
+				this.tooltipText3[num].text = "";
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
 			}
 			if (this.gc.mainGUI.openedQuestSheet)
 			{
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
 				this.tooltipButtonImageCanvas3[num].enabled = false;
 				this.tooltipButtonImageCanvas4[num].enabled = false;
 			}
@@ -2515,8 +2482,8 @@ public class InvInterface : MonoBehaviour
 			{
 				if (this.gc.mainGUI2.openedQuestSheet)
 				{
-					this.tooltipText4[num].text = string.Empty;
-					this.tooltipText5[num].text = string.Empty;
+					this.tooltipText4[num].text = "";
+					this.tooltipText5[num].text = "";
 					this.tooltipButtonImageCanvas3[num].enabled = false;
 					this.tooltipButtonImageCanvas4[num].enabled = false;
 				}
@@ -2524,15 +2491,15 @@ public class InvInterface : MonoBehaviour
 				{
 					if (this.gc.mainGUI3.openedQuestSheet)
 					{
-						this.tooltipText4[num].text = string.Empty;
-						this.tooltipText5[num].text = string.Empty;
+						this.tooltipText4[num].text = "";
+						this.tooltipText5[num].text = "";
 						this.tooltipButtonImageCanvas3[num].enabled = false;
 						this.tooltipButtonImageCanvas4[num].enabled = false;
 					}
 					else if (this.gc.mainGUI4.openedQuestSheet)
 					{
-						this.tooltipText4[num].text = string.Empty;
-						this.tooltipText5[num].text = string.Empty;
+						this.tooltipText4[num].text = "";
+						this.tooltipText5[num].text = "";
 						this.tooltipButtonImageCanvas3[num].enabled = false;
 						this.tooltipButtonImageCanvas4[num].enabled = false;
 					}
@@ -2540,60 +2507,55 @@ public class InvInterface : MonoBehaviour
 			}
 			if (this.gc.playerControl.cantPressGameplayButtonsP[this.mainGUI.agent.isPlayer - 1] == 1 || this.gc.playerControl.cantPressGameplayButtonsPB[this.mainGUI.agent.isPlayer - 1] == 1)
 			{
-				this.tooltipText2[num].text = string.Empty;
-				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
-				this.tooltipButtonImageCanvas[num].enabled = false;
-				this.tooltipButtonImageCanvas2[num].enabled = false;
-				this.tooltipButtonImageCanvas3[num].enabled = false;
-				this.tooltipButtonImageCanvas4[num].enabled = false;
-			}
-		}
-		else
-		{
-			if (buttonName == null)
-			{
-				this.tooltipText0[num].text = string.Empty;
-				this.tooltipText1[num].text = string.Empty;
-				this.tooltipText2[num].text = string.Empty;
-				this.tooltipText3[num].text = string.Empty;
-				this.tooltipText4[num].text = string.Empty;
-				this.tooltipText5[num].text = string.Empty;
+				this.tooltipText2[num].text = "";
+				this.tooltipText3[num].text = "";
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
 				this.tooltipButtonImageCanvas[num].enabled = false;
 				this.tooltipButtonImageCanvas2[num].enabled = false;
 				this.tooltipButtonImageCanvas3[num].enabled = false;
 				this.tooltipButtonImageCanvas4[num].enabled = false;
 				return;
 			}
-			if (buttonName != null)
+			return;
+		}
+		else
+		{
+			if (buttonName == null)
 			{
-				if (!(buttonName == "ObjectButton1"))
-				{
-					if (!(buttonName == "ObjectButton2"))
-					{
-						if (!(buttonName == "ObjectButton3"))
-						{
-							if (buttonName == "ObjectButton4")
-							{
-								this.worldSpaceGUI.EnteredButton(4);
-							}
-						}
-						else
-						{
-							this.worldSpaceGUI.EnteredButton(3);
-						}
-					}
-					else
-					{
-						this.worldSpaceGUI.EnteredButton(2);
-					}
-				}
-				else
-				{
-					this.worldSpaceGUI.EnteredButton(1);
-				}
+				this.tooltipText0[num].text = "";
+				this.tooltipText1[num].text = "";
+				this.tooltipText2[num].text = "";
+				this.tooltipText3[num].text = "";
+				this.tooltipText4[num].text = "";
+				this.tooltipText5[num].text = "";
+				this.tooltipButtonImageCanvas[num].enabled = false;
+				this.tooltipButtonImageCanvas2[num].enabled = false;
+				this.tooltipButtonImageCanvas3[num].enabled = false;
+				this.tooltipButtonImageCanvas4[num].enabled = false;
+				return;
 			}
+			if (buttonName == "ObjectButton1")
+			{
+				this.worldSpaceGUI.EnteredButton(1);
+				return;
+			}
+			if (buttonName == "ObjectButton2")
+			{
+				this.worldSpaceGUI.EnteredButton(2);
+				return;
+			}
+			if (buttonName == "ObjectButton3")
+			{
+				this.worldSpaceGUI.EnteredButton(3);
+				return;
+			}
+			if (!(buttonName == "ObjectButton4"))
+			{
+				return;
+			}
+			this.worldSpaceGUI.EnteredButton(4);
+			return;
 		}
 	}
 
@@ -2617,15 +2579,17 @@ public class InvInterface : MonoBehaviour
 			{
 				this.tooltipCanvas.enabled = false;
 				this.tooltipWorldSpace.SetActive(false);
+				return;
 			}
-			else if (this.gc.fourPlayerMode)
+			if (this.gc.fourPlayerMode)
 			{
 				if (this.gc.mainGUI3.openedQuestSheet)
 				{
 					this.tooltipCanvas.enabled = false;
 					this.tooltipWorldSpace.SetActive(false);
+					return;
 				}
-				else if (this.gc.mainGUI4.openedQuestSheet)
+				if (this.gc.mainGUI4.openedQuestSheet)
 				{
 					this.tooltipCanvas.enabled = false;
 					this.tooltipWorldSpace.SetActive(false);
@@ -2676,7 +2640,7 @@ public class InvInterface : MonoBehaviour
 			{
 				if (!this.database.AddItemAtEmptySlot(this.draggedInvItem, false, true))
 				{
-					this.database.DropItem(this.draggedInvItem);
+					this.database.DropItem(this.draggedInvItem, false, Vector2.zero, true);
 					this.HideDraggedItem();
 				}
 				else
@@ -2685,6 +2649,7 @@ public class InvInterface : MonoBehaviour
 				}
 				this.justPressedAttackOnInterface = true;
 				this.HideCursorText();
+				return;
 			}
 		}
 		else
@@ -2698,7 +2663,7 @@ public class InvInterface : MonoBehaviour
 		this.draggedItem.SetActive(false);
 		this.invBackground.SetActive(false);
 		this.draggedInvItem = null;
-		this.ShowCursorText(string.Empty);
+		this.ShowCursorText("");
 		if (this.mainGUI.CanSpeedUp())
 		{
 			this.gc.mainTimeScale = this.gc.selectedTimeScale;
@@ -2722,6 +2687,7 @@ public class InvInterface : MonoBehaviour
 			if (item.itemType != "Combine")
 			{
 				this.gc.audioHandler.Play(this.mainGUI.agent, "BeginCombine");
+				return;
 			}
 		}
 		else
@@ -2817,7 +2783,7 @@ public class InvInterface : MonoBehaviour
 				if (objectReal.objectSprite != null)
 				{
 					objectReal.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-					if (this.mainGUI.targetItem.TargetObject(objectReal, string.Empty))
+					if (this.mainGUI.targetItem.TargetObject(objectReal, ""))
 					{
 						objectReal.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 					}
@@ -2829,7 +2795,7 @@ public class InvInterface : MonoBehaviour
 				if (agent.objectSprite != null)
 				{
 					agent.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-					if (this.mainGUI.targetItem.TargetObject(agent, string.Empty))
+					if (this.mainGUI.targetItem.TargetObject(agent, ""))
 					{
 						agent.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 					}
@@ -2838,6 +2804,7 @@ public class InvInterface : MonoBehaviour
 			if (this.mainGUI.agent.hasRogueVision)
 			{
 				this.mainGUI.agent.brainUpdate.RogueVisionChecks();
+				return;
 			}
 		}
 		else if (this.mainGUI.targetObject != null)
@@ -2845,7 +2812,7 @@ public class InvInterface : MonoBehaviour
 			for (int k = 0; k < this.gc.itemList.Count; k++)
 			{
 				Item item = this.gc.itemList[k];
-				if (this.mainGUI.targetObject.TargetObject(item, string.Empty))
+				if (this.mainGUI.targetObject.TargetObject(item, ""))
 				{
 					try
 					{
@@ -2861,29 +2828,26 @@ public class InvInterface : MonoBehaviour
 				for (int l = 0; l < this.gc.objectRealList.Count; l++)
 				{
 					ObjectReal objectReal2 = this.gc.objectRealList[l];
-					if (objectReal2.objectName == "Door")
+					if (objectReal2.objectName == "Door" && ((Door)objectReal2).locked)
 					{
-						Door door = (Door)objectReal2;
-						if (door.locked)
+						objectReal2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+						if (this.mainGUI.targetObject.TargetObject(objectReal2, ""))
 						{
-							objectReal2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-							if (this.mainGUI.targetObject.TargetObject(objectReal2, string.Empty))
-							{
-								objectReal2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
-							}
+							objectReal2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 						}
 					}
 					if (objectReal2.objectName == "Window")
 					{
 						objectReal2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-						if (this.mainGUI.targetObject.TargetObject(objectReal2, string.Empty))
+						if (this.mainGUI.targetObject.TargetObject(objectReal2, ""))
 						{
 							objectReal2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 						}
 					}
 				}
+				return;
 			}
-			else if (this.mainGUI.agent.target.targetType == "HackSomething")
+			if (this.mainGUI.agent.target.targetType == "HackSomething")
 			{
 				for (int m = 0; m < this.gc.objectRealList.Count; m++)
 				{
@@ -2891,7 +2855,7 @@ public class InvInterface : MonoBehaviour
 					if (objectReal3.hackable && objectReal3.functional)
 					{
 						objectReal3.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-						if (this.mainGUI.targetObject.TargetObject(objectReal3, string.Empty))
+						if (this.mainGUI.targetObject.TargetObject(objectReal3, ""))
 						{
 							objectReal3.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 						}
@@ -2903,7 +2867,7 @@ public class InvInterface : MonoBehaviour
 					if (((agent2.hackable && agent2.isPlayer == 0) || agent2.slaveOwners.Count > 0) && !agent2.dead)
 					{
 						agent2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
-						if (this.mainGUI.targetObject.TargetObject(agent2, string.Empty))
+						if (this.mainGUI.targetObject.TargetObject(agent2, ""))
 						{
 							agent2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 						}
@@ -3018,71 +2982,69 @@ public class InvInterface : MonoBehaviour
 			if (this.mainGUI.agent.target.targetType == "CauseRuckus")
 			{
 				this.cursorHighlightTargetObjects = false;
-				if (this.gc.tileInfo.SafeToWalk((Agent)this.mainGUI.targetObject, myPos))
-				{
-					this.cursorHighlight = true;
-					this.cursorHighlightTargetAnywhere = true;
-					this.mainGUI.agent.targetImage.tr.localScale = Vector3.one;
-					if (pressedButton)
-					{
-						Agent agent = (Agent)this.mainGUI.targetObject;
-						agent.agentInteractions.CauseRuckus(agent, this.mainGUI.agent, myPos);
-						this.gc.audioHandler.Play(agent, "AgentOK");
-						this.HideTarget();
-					}
-				}
-				else
+				if (!this.gc.tileInfo.SafeToWalk((Agent)this.mainGUI.targetObject, myPos))
 				{
 					this.cursorHighlight = false;
 					this.cursorHighlightTargetAnywhere = false;
+					return;
+				}
+				this.cursorHighlight = true;
+				this.cursorHighlightTargetAnywhere = true;
+				this.mainGUI.agent.targetImage.tr.localScale = Vector3.one;
+				if (pressedButton)
+				{
+					Agent agent = (Agent)this.mainGUI.targetObject;
+					agent.agentInteractions.CauseRuckus(agent, this.mainGUI.agent, myPos);
+					this.gc.audioHandler.Play(agent, "AgentOK");
+					this.HideTarget();
+					return;
 				}
 			}
 			else if (this.mainGUI.agent.target.targetType == "GoHere" || this.mainGUI.agent.target.targetType == "AllGoHere")
 			{
 				this.cursorHighlightTargetObjects = false;
-				if (this.gc.tileInfo.PossibleToWalk((Agent)this.mainGUI.targetObject, myPos))
-				{
-					this.cursorHighlight = true;
-					this.cursorHighlightTargetAnywhere = true;
-					this.mainGUI.agent.targetImage.tr.localScale = Vector3.one;
-					if (pressedButton)
-					{
-						bool flag = false;
-						for (int i = 0; i < this.gc.agentList.Count; i++)
-						{
-							Agent agent2 = this.gc.agentList[i];
-							bool flag2 = false;
-							if (this.mainGUI.agent.target.targetType == "AllGoHere")
-							{
-								if (((agent2.employer != null && agent2.employer == this.mainGUI.agent) || (agent2.commander != null && agent2.commander == this.mainGUI.agent)) && agent2.CanCommandStandGuard(agent2, this.mainGUI.agent) && this.mainGUI.agent.CanUnderstandEachOther(agent2, true, false))
-								{
-									flag2 = true;
-								}
-							}
-							else if (agent2 == this.mainGUI.targetObject)
-							{
-								flag2 = true;
-							}
-							if (flag2)
-							{
-								agent2.agentInteractions.GoHere(agent2, this.mainGUI.agent, myPos);
-								if (agent2 == this.mainGUI.targetObject)
-								{
-									this.gc.audioHandler.Play(agent2, "AgentOK");
-								}
-								flag = true;
-							}
-						}
-						if (flag)
-						{
-							this.HideTarget();
-						}
-					}
-				}
-				else
+				if (!this.gc.tileInfo.PossibleToWalk((Agent)this.mainGUI.targetObject, myPos))
 				{
 					this.cursorHighlight = false;
 					this.cursorHighlightTargetAnywhere = false;
+					return;
+				}
+				this.cursorHighlight = true;
+				this.cursorHighlightTargetAnywhere = true;
+				this.mainGUI.agent.targetImage.tr.localScale = Vector3.one;
+				if (pressedButton)
+				{
+					bool flag = false;
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						Agent agent2 = this.gc.agentList[i];
+						bool flag2 = false;
+						if (this.mainGUI.agent.target.targetType == "AllGoHere")
+						{
+							if (((agent2.employer != null && agent2.employer == this.mainGUI.agent) || (agent2.commander != null && agent2.commander == this.mainGUI.agent)) && agent2.CanCommandStandGuard(agent2, this.mainGUI.agent) && this.mainGUI.agent.CanUnderstandEachOther(agent2, true, false))
+							{
+								flag2 = true;
+							}
+						}
+						else if (agent2 == this.mainGUI.targetObject)
+						{
+							flag2 = true;
+						}
+						if (flag2)
+						{
+							agent2.agentInteractions.GoHere(agent2, this.mainGUI.agent, myPos);
+							if (agent2 == this.mainGUI.targetObject)
+							{
+								this.gc.audioHandler.Play(agent2, "AgentOK");
+							}
+							flag = true;
+						}
+					}
+					if (flag)
+					{
+						this.HideTarget();
+						return;
+					}
 				}
 			}
 			else if (this.mainGUI.agent.target.targetType == "StandGuard")
@@ -3099,6 +3061,7 @@ public class InvInterface : MonoBehaviour
 						agent3.agentInteractions.GoHere(agent3, this.mainGUI.agent, myPos);
 						this.gc.audioHandler.Play(agent3, "AgentOK");
 						this.HideTarget();
+						return;
 					}
 				}
 				else
@@ -3117,7 +3080,7 @@ public class InvInterface : MonoBehaviour
 			if (myItem == this.database.InvItemList[i])
 			{
 				this.ShowItemButtons(i, myItem.slotNum);
-				break;
+				return;
 			}
 		}
 	}
@@ -3224,23 +3187,9 @@ public class InvInterface : MonoBehaviour
 		this.mainGUI.openedItemButtons = false;
 		if (!this.gc.loadComplete)
 		{
-			IEnumerator enumerator = this.itemButtons.transform.GetEnumerator();
-			try
+			foreach (object obj in this.itemButtons.transform)
 			{
-				while (enumerator.MoveNext())
-				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					transform.gameObject.SetActive(false);
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
-				}
+				((Transform)obj).gameObject.SetActive(false);
 			}
 			this.itemButtons.SetActive(false);
 		}
@@ -3270,7 +3219,7 @@ public class InvInterface : MonoBehaviour
 		if (itemButton.buttonName == "EquipWeapon")
 		{
 			this.database.EquipWeapon(invItem);
-			if (itemButton.slotNum >= this.database.playerInvSlots || (invItem.itemType == "WeaponProjectile" && this.mainGUI.agent.statusEffects.hasTrait("CantUseGuns")) || (this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons") && !invItem.Categories.Contains("NonViolent")) || this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons2") || !this.mainGUI.agent.statusEffects.hasTrait("CantAttack"))
+			if (itemButton.slotNum < this.database.playerInvSlots && (!(invItem.itemType == "WeaponProjectile") || !this.mainGUI.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons") || invItem.Categories.Contains("NonViolent")) && !this.mainGUI.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.mainGUI.agent.statusEffects.hasTrait("CantAttack"))
 			{
 			}
 		}
@@ -3337,19 +3286,15 @@ public class InvInterface : MonoBehaviour
 			invItem.contents = myItem.contents;
 			invItem.SetupDetails(true);
 			this.ShowDraggedItem(invItem);
+			return;
 		}
-		else
+		this.ShowDraggedItem(myItem);
+		if (InvSlot.autoSort)
 		{
-			this.ShowDraggedItem(myItem);
-			if (InvSlot.autoSort)
+			int num = 0;
+			while (num < this.database.InvItemList.Count && myItem != this.database.InvItemList[num])
 			{
-				for (int i = 0; i < this.database.InvItemList.Count; i++)
-				{
-					if (myItem == this.database.InvItemList[i])
-					{
-						break;
-					}
-				}
+				num++;
 			}
 		}
 	}
@@ -3362,7 +3307,7 @@ public class InvInterface : MonoBehaviour
 			{
 				InvItem invItem = this.database.InvItemList[i];
 				this.AddItemAtEmptySlot(invItem);
-				break;
+				return;
 			}
 		}
 	}
@@ -3374,7 +3319,7 @@ public class InvInterface : MonoBehaviour
 			if (this.Items[i].invItemName == null)
 			{
 				this.Items[i] = item;
-				break;
+				return;
 			}
 		}
 	}
@@ -3610,11 +3555,9 @@ public class InvInterface : MonoBehaviour
 			if (gameObject == this.tooltip)
 			{
 				this.tooltipYPos = (float)num6;
+				return;
 			}
-			else
-			{
-				this.tooltipWorldSpaceYPos = (float)num6;
-			}
+			this.tooltipWorldSpaceYPos = (float)num6;
 		}
 	}
 
@@ -3634,18 +3577,17 @@ public class InvInterface : MonoBehaviour
 	{
 		if (!this.mainGUI.noInterfaceControl)
 		{
-			if (this.gc.coopMode || this.gc.fourPlayerMode || slotType == "Player" || slotType == "Toolbar" || slotType == "QuestItem" || slotType == "CharacterSelect" || slotType == "UseOn")
-			{
-				this.onSelectionBoxMain = true;
-				if (!(slotType == "CharacterSelect") || !(this.mainGUI.agent.controllerType == "Keyboard"))
-				{
-					this.selectionBoxMainTr.position = pos;
-				}
-			}
-			else
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !(slotType == "Player") && !(slotType == "Toolbar") && !(slotType == "QuestItem") && !(slotType == "CharacterSelect") && !(slotType == "UseOn"))
 			{
 				this.onSelectionBoxWorldSpace = true;
 				this.selectionBoxWorldSpaceTr.position = pos;
+				return;
+			}
+			this.onSelectionBoxMain = true;
+			if (!(slotType == "CharacterSelect") || !(this.mainGUI.agent.controllerType == "Keyboard"))
+			{
+				this.selectionBoxMainTr.position = pos;
+				return;
 			}
 		}
 		else
@@ -3657,12 +3599,12 @@ public class InvInterface : MonoBehaviour
 
 	public IEnumerator inventoryCoroutine()
 	{
-		bool canContinue = false;
+		bool flag = false;
 		if (this.mainGUI.openedInventory)
 		{
-			canContinue = true;
+			flag = true;
 		}
-		while (canContinue)
+		while (flag)
 		{
 			if ((Input.GetButtonDown("Menu") || this.gc.playerControl.pressButtonDown(this.gc.playerControl.menuJStr[this.mainGUI.agent.isPlayer - 1], this.mainGUI.agent) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.questsStr[this.mainGUI.agent.isPlayer - 1], this.mainGUI.agent) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.inventoryStr[this.mainGUI.agent.isPlayer - 1], this.mainGUI.agent) || this.gc.playerControl.pressButtonDown(this.gc.playerControl.statsStr[this.mainGUI.agent.isPlayer - 1], this.mainGUI.agent)) && Time.timeScale == 0f)
 			{
@@ -3677,10 +3619,10 @@ public class InvInterface : MonoBehaviour
 				}
 			}
 			yield return null;
-			canContinue = false;
+			flag = false;
 			if (this.mainGUI.openedInventory)
 			{
-				canContinue = true;
+				flag = true;
 			}
 		}
 		yield break;
@@ -3812,11 +3754,14 @@ public class InvInterface : MonoBehaviour
 		if (this.worldSpaceGUI.openedChest && this.chestDatabase != null)
 		{
 			bool flag5 = true;
-			foreach (InvItem invItem in this.chestDatabase.InvItemList)
+			using (List<InvItem>.Enumerator enumerator = this.chestDatabase.InvItemList.GetEnumerator())
 			{
-				if (invItem.invItemName != null)
+				while (enumerator.MoveNext())
 				{
-					flag5 = false;
+					if (enumerator.Current.invItemName != null)
+					{
+						flag5 = false;
+					}
 				}
 			}
 			if (flag5)
@@ -3917,12 +3862,15 @@ public class InvInterface : MonoBehaviour
 		if (this.draggedInvItem != null)
 		{
 			bool flag7 = false;
-			foreach (InvSlot invSlot in this.Slots)
+			using (List<InvSlot>.Enumerator enumerator2 = this.Slots.GetEnumerator())
 			{
-				if (invSlot.overSlot)
+				while (enumerator2.MoveNext())
 				{
-					flag7 = true;
-					break;
+					if (enumerator2.Current.overSlot)
+					{
+						flag7 = true;
+						break;
+					}
 				}
 			}
 			if (!flag7)
@@ -4002,105 +3950,99 @@ public class InvInterface : MonoBehaviour
 				}
 				this.tooltipRect.pivot = new Vector2((float)num3, (float)num5);
 				this.tooltip.transform.position = new Vector3(num2, num4, 30f);
+				return;
 			}
-			else
+			int num6 = 191;
+			this.tooltipRect.pivot = Vector2.zero;
+			if (num != 0 && (Time.timeScale == 0f || this.gc.multiplayerMode))
 			{
-				int num6 = 191;
-				this.tooltipRect.pivot = Vector2.zero;
-				if (num != 0 && (Time.timeScale == 0f || this.gc.multiplayerMode))
+				if (num == 1 && this.mainGUI.agent.isPlayer == 1)
 				{
-					if (num == 1 && this.mainGUI.agent.isPlayer == 1)
+					this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+				}
+				else if (num == 2)
+				{
+					this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+				}
+				else if (num == 3)
+				{
+					this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+				}
+				else if (num == 4)
+				{
+					this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+				}
+				if (this.mainGUI.agent.isPlayer == 1)
+				{
+					int num7;
+					if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.x / (float)Screen.width <= 0.85f)
 					{
-						this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+						num7 = 0;
 					}
-					else if (num == 2)
+					else
 					{
-						this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+						num7 = 1;
 					}
-					else if (num == 3)
+					int num8;
+					if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.y / (float)Screen.height <= 0.35f)
 					{
-						this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+						num8 = 0;
 					}
-					else if (num == 4)
+					else
 					{
-						this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position = new Vector3(this.interfaceTarget.tr.position.x + 20f, this.interfaceTarget.tr.position.y, this.interfaceTarget.tr.position.z);
+						num8 = 1;
 					}
-					if (this.mainGUI.agent.isPlayer == 1)
+					this.tooltipRect.pivot = new Vector2((float)num7, (float)num8);
+					return;
+				}
+			}
+			else if (this.mainGUI.agent.isPlayer == 1)
+			{
+				bool flag = false;
+				if (this.mainGUI.curSelected != null && this.mainGUI.curSelected.name == "TakeAllButton")
+				{
+					flag = true;
+				}
+				if ((this.tooltipInvslot != null || flag) && !this.worldSpaceGUI.openedObjectButtons)
+				{
+					float num9 = -928f;
+					if (this.gc.fourPlayerMode)
 					{
-						int num7;
-						if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.x / (float)Screen.width <= 0.85f)
+						if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 3)
 						{
-							num7 = 0;
+							num9 = -547f;
 						}
 						else
 						{
-							num7 = 1;
+							num9 = (float)num6;
 						}
-						int num8;
-						if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.y / (float)Screen.height <= 0.35f)
+					}
+					if ((!(this.mainGUI.agent.controllerType == "Keyboard") || Time.timeScale == 0f) && Time.timeScale != 0f)
+					{
+						this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num9, this.tooltip.transform.localPosition.y, 30f), new Vector3(num9, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						if (this.mainGUI.agent.controllerType != "Keyboard" && !this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
-							num8 = 0;
+							this.tooltipWorldSpace.transform.localPosition = Vector3.Lerp(new Vector3(0f, this.tooltipWorldSpace.transform.localPosition.y, 30f), new Vector3(0f, this.tooltipWorldSpaceYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+							return;
 						}
-						else
-						{
-							num8 = 1;
-						}
-						this.tooltipRect.pivot = new Vector2((float)num7, (float)num8);
 					}
 				}
-				else if (this.mainGUI.agent.isPlayer == 1)
+			}
+			else if (!this.worldSpaceGUI.openedObjectButtons && Time.timeScale != 0f)
+			{
+				float num10 = 571f;
+				if (this.gc.fourPlayerMode)
 				{
-					bool flag = false;
-					if (this.mainGUI.curSelected != null && this.mainGUI.curSelected.name == "TakeAllButton")
+					if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 3)
 					{
-						flag = true;
+						num10 = -547f;
 					}
-					if (this.tooltipInvslot != null || flag)
+					else
 					{
-						if (!this.worldSpaceGUI.openedObjectButtons)
-						{
-							float num9 = -928f;
-							if (this.gc.fourPlayerMode)
-							{
-								if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 3)
-								{
-									num9 = -547f;
-								}
-								else
-								{
-									num9 = (float)num6;
-								}
-							}
-							if ((!(this.mainGUI.agent.controllerType == "Keyboard") || Time.timeScale == 0f) && Time.timeScale != 0f)
-							{
-								this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num9, this.tooltip.transform.localPosition.y, 30f), new Vector3(num9, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
-								if (this.mainGUI.agent.controllerType != "Keyboard" && !this.gc.coopMode && !this.gc.fourPlayerMode)
-								{
-									this.tooltipWorldSpace.transform.localPosition = Vector3.Lerp(new Vector3(0f, this.tooltipWorldSpace.transform.localPosition.y, 30f), new Vector3(0f, this.tooltipWorldSpaceYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
-								}
-							}
-						}
+						num10 = (float)num6;
 					}
 				}
-				else if (!this.worldSpaceGUI.openedObjectButtons)
-				{
-					if (Time.timeScale != 0f)
-					{
-						float num10 = 571f;
-						if (this.gc.fourPlayerMode)
-						{
-							if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 3)
-							{
-								num10 = -547f;
-							}
-							else
-							{
-								num10 = (float)num6;
-							}
-						}
-						this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num10, this.tooltip.transform.localPosition.y, 30f), new Vector3(num10, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
-					}
-				}
+				this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num10, this.tooltip.transform.localPosition.y, 30f), new Vector3(num10, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
 			}
 		}
 	}

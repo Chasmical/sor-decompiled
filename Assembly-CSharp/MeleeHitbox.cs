@@ -103,9 +103,7 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			this.myMelee.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = true;
 			bool flag = false;
-			if (this.myMelee.agent.inventory.equippedSpecialAbility != null)
-			{
-			}
+			InvItem equippedSpecialAbility = this.myMelee.agent.inventory.equippedSpecialAbility;
 			if (!flag)
 			{
 				this.myMelee.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = true;
@@ -117,21 +115,20 @@ public class MeleeHitbox : MonoBehaviour
 			this.myMelee.particles.gameObject.Recycle();
 			this.myMelee.particles = null;
 		}
-		if (this.myMelee.didAttackAgain)
+		if (!this.myMelee.didAttackAgain)
 		{
-			if (this.myMelee.didAttackAgainSpecial)
+			if (this.myMelee.agent.isPlayer > 0)
 			{
-				this.myMelee.agent.melee.Attack(true);
+				this.myMelee.agent.tr.eulerAngles = this.myMelee.meleeContainerTr.eulerAngles;
 			}
-			else
-			{
-				this.myMelee.agent.melee.Attack(false);
-			}
+			return;
 		}
-		else if (this.myMelee.agent.isPlayer > 0)
+		if (this.myMelee.didAttackAgainSpecial)
 		{
-			this.myMelee.agent.tr.eulerAngles = this.myMelee.meleeContainerTr.eulerAngles;
+			this.myMelee.agent.melee.Attack(true);
+			return;
 		}
+		this.myMelee.agent.melee.Attack(false);
 	}
 
 	public bool HasLOSMelee(PlayfieldObject playfieldObject)
@@ -161,13 +158,9 @@ public class MeleeHitbox : MonoBehaviour
 					if (component != playfieldObject)
 					{
 						bool flag = false;
-						if (this.myMelee.invItem.invItemName == "StealingGlove" && component.objectName == "Window")
+						if (this.myMelee.invItem.invItemName == "StealingGlove" && component.objectName == "Window" && !((Window)component).hitWindowOnce)
 						{
-							Window window = (Window)component;
-							if (!window.hitWindowOnce)
-							{
-								flag = true;
-							}
+							flag = true;
 						}
 						if ((component.objectName == "Door" || component.objectWall || flag) && Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
 						{
@@ -224,22 +217,20 @@ public class MeleeHitbox : MonoBehaviour
 				if (objectReal.noMetallicSound)
 				{
 					this.gc.audioHandler.Play(objectReal, "BulletHitWall");
+					return;
 				}
-				else
-				{
-					this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
-				}
+				this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+				return;
 			}
 			else if (!objectReal.noDamageSound)
 			{
-				if (objectReal.specialDamageSound != string.Empty && objectReal.specialDamageSound != null)
+				if (objectReal.specialDamageSound != "" && objectReal.specialDamageSound != null)
 				{
 					this.gc.audioHandler.Play(this.myMelee.agent, objectReal.specialDamageSound);
+					return;
 				}
-				else
-				{
-					this.gc.audioHandler.Play(this.myMelee.agent, "BulletHitObject");
-				}
+				this.gc.audioHandler.Play(this.myMelee.agent, "BulletHitObject");
+				return;
 			}
 		}
 		else if (hitObject.CompareTag("AgentSprite"))
@@ -274,23 +265,23 @@ public class MeleeHitbox : MonoBehaviour
 			{
 				if (!flag)
 				{
-					string hitSoundType = invItem.hitSoundType;
-					if (hitSoundType != null)
+					string text = invItem.hitSoundType;
+					if (!(text == "Normal"))
 					{
-						if (hitSoundType == "Normal")
+						if (!(text == "WerewolfSlash"))
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
-							goto IL_0332;
 						}
-						if (hitSoundType == "WerewolfSlash")
+						else
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_0332;
 						}
 					}
-					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
+					else
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
+					}
 				}
-				IL_0332:
 				if (agent.damagedAmount > 0)
 				{
 					if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
@@ -309,29 +300,30 @@ public class MeleeHitbox : MonoBehaviour
 				if ((this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 				{
 					this.gc.FreezeFrames(1);
+					return;
 				}
 			}
 			else if (agent.damagedAmount < 15)
 			{
 				if (!flag)
 				{
-					string hitSoundType2 = invItem.hitSoundType;
-					if (hitSoundType2 != null)
+					string text = invItem.hitSoundType;
+					if (!(text == "Normal"))
 					{
-						if (hitSoundType2 == "Normal")
+						if (!(text == "WerewolfSlash"))
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-							goto IL_0534;
 						}
-						if (hitSoundType2 == "WerewolfSlash")
+						else
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_0534;
 						}
 					}
-					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+					else
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+					}
 				}
-				IL_0534:
 				if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellowMed", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
@@ -343,28 +335,29 @@ public class MeleeHitbox : MonoBehaviour
 				if ((this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 				{
 					this.gc.FreezeFrames(2);
+					return;
 				}
 			}
 			else
 			{
 				if (!flag)
 				{
-					string hitSoundType3 = invItem.hitSoundType;
-					if (hitSoundType3 != null)
+					string text = invItem.hitSoundType;
+					if (!(text == "Normal"))
 					{
-						if (hitSoundType3 == "Normal")
+						if (!(text == "WerewolfSlash"))
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-							goto IL_06D8;
 						}
-						if (hitSoundType3 == "WerewolfSlash")
+						else
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_06D8;
 						}
 					}
-					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-					IL_06D8:
+					else
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+					}
 					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
 				}
 				if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
@@ -378,6 +371,7 @@ public class MeleeHitbox : MonoBehaviour
 				if ((this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 				{
 					this.gc.FreezeFrames(3);
+					return;
 				}
 			}
 		}
@@ -388,6 +382,7 @@ public class MeleeHitbox : MonoBehaviour
 			{
 				this.gc.ScreenShake(0.1f, 80f, this.myMelee.agent.tr.position, this.myMelee.agent);
 				this.gc.FreezeFrames(0);
+				return;
 			}
 		}
 		else if (hitObject.CompareTag("MeleeHitbox"))
@@ -400,11 +395,9 @@ public class MeleeHitbox : MonoBehaviour
 			if (invItem.hitSoundType == "Cut" || agent2.inventory.equippedWeapon.hitSoundType == "Cut")
 			{
 				this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitMeleeBlade");
+				return;
 			}
-			else
-			{
-				this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitMelee");
-			}
+			this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitMelee");
 		}
 	}
 
@@ -422,98 +415,100 @@ public class MeleeHitbox : MonoBehaviour
 		catch
 		{
 		}
-		if (hitObject.CompareTag("ObjectRealSprite"))
+		if (!hitObject.CompareTag("ObjectRealSprite"))
 		{
-			ObjectReal objectReal;
-			if (hitObject.name.Contains("ExtraSprite"))
+			if (!this.myMelee.fakeHitAgent)
 			{
-				objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
-			}
-			else
-			{
-				objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
-			}
-			if (!this.HasLOSMelee(objectReal))
-			{
-				return;
-			}
-			if (!this.myMelee.recentFakeHitObjects.Contains(objectReal.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
-			{
-				if (hitObject.GetComponent<ObjectSprite>().objectReal.damageAccumulates)
+				if (hitObject.CompareTag("AgentSprite"))
 				{
-					hitObject.GetComponent<ObjectSprite>().Flash();
-				}
-				if (this.myMelee.hitParticlesTr != null && this.myMelee.meleeContainerTr != null)
-				{
-					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
-				}
-				this.MeleeHitEffect(hitObject);
-			}
-			this.myMelee.recentFakeHitObjects.Add(objectReal.go);
-			this.myMelee.recentFakeHitObjectTimers.Add(0.15f);
-		}
-		else if (!this.myMelee.fakeHitAgent)
-		{
-			if (hitObject.CompareTag("AgentSprite"))
-			{
-				Agent agent = hitObject.GetComponent<ObjectSprite>().agent;
-				if (!agent.DontHitAlignedCheck(this.myMelee.agent))
-				{
-					return;
-				}
-				if (!this.HasLOSMelee(agent))
-				{
-					return;
-				}
-				if (this.myMelee.agent == agent)
-				{
-					return;
-				}
-				if (!this.myMelee.recentFakeHitObjects.Contains(agent.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
-				{
-					hitObject.GetComponent<ObjectSprite>().Flash();
-					this.MeleeHitEffect(hitObject);
-				}
-				this.myMelee.fakeHitAgent = true;
-				this.myMelee.recentFakeHitObjects.Add(agent.go);
-				this.myMelee.recentFakeHitObjectTimers.Add(0.15f);
-			}
-			else if (hitObject.CompareTag("MeleeHitbox"))
-			{
-				Agent agent2 = null;
-				try
-				{
-					agent2 = hitObject.GetComponent<ObjectSprite>().agent;
-				}
-				catch
-				{
-					agent2 = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
-				}
-				if (!this.HasLOSMelee(agent2))
-				{
-					return;
-				}
-				if (this.myMelee.agent == agent2)
-				{
-					return;
-				}
-				if (invItem.invItemName != "Fist" && agent2.inventory.equippedWeapon.invItemName == "Fist")
-				{
-					if (!this.myMelee.recentFakeHitObjects.Contains(agent2.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
+					Agent agent = hitObject.GetComponent<ObjectSprite>().agent;
+					if (!agent.DontHitAlignedCheck(this.myMelee.agent))
+					{
+						return;
+					}
+					if (!this.HasLOSMelee(agent))
+					{
+						return;
+					}
+					if (this.myMelee.agent == agent)
+					{
+						return;
+					}
+					if (!this.myMelee.recentFakeHitObjects.Contains(agent.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
 					{
 						hitObject.GetComponent<ObjectSprite>().Flash();
-						if (this.myMelee.hitParticlesTr != null && this.myMelee.meleeContainerTr != null)
-						{
-							this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
-						}
 						this.MeleeHitEffect(hitObject);
 					}
 					this.myMelee.fakeHitAgent = true;
-					this.myMelee.recentFakeHitObjects.Add(agent2.go);
+					this.myMelee.recentFakeHitObjects.Add(agent.go);
 					this.myMelee.recentFakeHitObjectTimers.Add(0.15f);
+					return;
+				}
+				else if (hitObject.CompareTag("MeleeHitbox"))
+				{
+					Agent agent2 = null;
+					try
+					{
+						agent2 = hitObject.GetComponent<ObjectSprite>().agent;
+					}
+					catch
+					{
+						agent2 = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
+					}
+					if (!this.HasLOSMelee(agent2))
+					{
+						return;
+					}
+					if (this.myMelee.agent == agent2)
+					{
+						return;
+					}
+					if (invItem.invItemName != "Fist" && agent2.inventory.equippedWeapon.invItemName == "Fist")
+					{
+						if (!this.myMelee.recentFakeHitObjects.Contains(agent2.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
+						{
+							hitObject.GetComponent<ObjectSprite>().Flash();
+							if (this.myMelee.hitParticlesTr != null && this.myMelee.meleeContainerTr != null)
+							{
+								this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
+							}
+							this.MeleeHitEffect(hitObject);
+						}
+						this.myMelee.fakeHitAgent = true;
+						this.myMelee.recentFakeHitObjects.Add(agent2.go);
+						this.myMelee.recentFakeHitObjectTimers.Add(0.15f);
+					}
 				}
 			}
+			return;
 		}
+		ObjectReal objectReal;
+		if (hitObject.name.Contains("ExtraSprite"))
+		{
+			objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+		}
+		else
+		{
+			objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+		}
+		if (!this.HasLOSMelee(objectReal))
+		{
+			return;
+		}
+		if (!this.myMelee.recentFakeHitObjects.Contains(objectReal.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
+		{
+			if (hitObject.GetComponent<ObjectSprite>().objectReal.damageAccumulates)
+			{
+				hitObject.GetComponent<ObjectSprite>().Flash();
+			}
+			if (this.myMelee.hitParticlesTr != null && this.myMelee.meleeContainerTr != null)
+			{
+				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
+			}
+			this.MeleeHitEffect(hitObject);
+		}
+		this.myMelee.recentFakeHitObjects.Add(objectReal.go);
+		this.myMelee.recentFakeHitObjectTimers.Add(0.15f);
 	}
 
 	public void HitAftermath(GameObject hitObject, bool fromClient, Agent otherAgent, string meleeType)
@@ -555,7 +550,10 @@ public class MeleeHitbox : MonoBehaviour
 				}
 				if (this.gc.serverPlayer)
 				{
-					this.gc.EnforcerAlert(this.myMelee.agent, 0f, Vector2.zero, 0);
+					if (!otherAgent.zombified)
+					{
+						this.gc.EnforcerAlert(this.myMelee.agent, 0f, Vector2.zero, 0);
+					}
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent = this.gc.agentList[i];
@@ -591,6 +589,7 @@ public class MeleeHitbox : MonoBehaviour
 							}
 						}
 					}
+					return;
 				}
 			}
 		}
@@ -671,8 +670,7 @@ public class MeleeHitbox : MonoBehaviour
 							{
 								invItem2.contents.Add(invItem.contents[j]);
 							}
-							InvItem invItem3 = this.myMelee.agent.inventory.AddItem(invItem2);
-							invItem3.doSpill = true;
+							this.myMelee.agent.inventory.AddItem(invItem2).doSpill = true;
 							otherAgent.inventory.SubtractFromItemCount(invItem, num);
 						}
 						this.myMelee.agent.inventory.DontPlayPickupSounds(false);
@@ -729,6 +727,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent, false))
 					{
 						this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0f, null, null, this.myMelee.agent);
+						return;
 					}
 				}
 			}
@@ -741,32 +740,37 @@ public class MeleeHitbox : MonoBehaviour
 			if (this.gc.percentChance(10))
 			{
 				this.myMelee.agent.SayDialogue("Yoink");
+				return;
 			}
 		}
-		else if (meleeType == "ChloroformHankieFail")
+		else
 		{
-			this.gc.tileInfo.DirtyWalls();
-			if (otherAgent.pathing != 0)
+			if (meleeType == "ChloroformHankieFail")
 			{
-				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
-				otherAgent.finalDestObject = this.myMelee.agent;
+				this.gc.tileInfo.DirtyWalls();
+				if (otherAgent.pathing != 0)
+				{
+					otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
+					otherAgent.finalDestObject = this.myMelee.agent;
+				}
+				otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
+				otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
+				otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
+				return;
 			}
-			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
-			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
-			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
-		}
-		else if (meleeType == "StealingGloveFail")
-		{
-			this.gc.tileInfo.DirtyWalls();
-			if (otherAgent.pathing != 0)
+			if (meleeType == "StealingGloveFail")
 			{
-				otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
-				otherAgent.finalDestObject = this.myMelee.agent;
+				this.gc.tileInfo.DirtyWalls();
+				if (otherAgent.pathing != 0)
+				{
+					otherAgent.finalDestPosition = this.myMelee.agent.tr.position;
+					otherAgent.finalDestObject = this.myMelee.agent;
+				}
+				this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0.8f, null, null, this.myMelee.agent);
+				otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
+				otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
+				otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
 			}
-			this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0.8f, null, null, this.myMelee.agent);
-			otherAgent.movement.RotateToPosition(this.myMelee.agent.curPosLateUpdate);
-			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
-			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
 		}
 	}
 
@@ -985,15 +989,15 @@ public class MeleeHitbox : MonoBehaviour
 							if (this.myMelee.agent.isPlayer != 0)
 							{
 								this.myMelee.agent.objectMult.CallCmdMeleeHitObjectReal(objectReal2.objectNetID);
+								return;
 							}
-							else
-							{
-								this.gc.playerAgent.objectMult.CallCmdMeleeHitObjectRealNPC(this.myMelee.agent.objectNetID, objectReal2.objectNetID);
-							}
+							this.gc.playerAgent.objectMult.CallCmdMeleeHitObjectRealNPC(this.myMelee.agent.objectNetID, objectReal2.objectNetID);
+							return;
 						}
 						else if (this.gc.serverPlayer && this.gc.multiplayerMode)
 						{
 							this.myMelee.agent.objectMult.CallRpcMeleeHitObjectFake(objectReal2.objectNetID);
+							return;
 						}
 					}
 				}
@@ -1218,7 +1222,7 @@ public class MeleeHitbox : MonoBehaviour
 										this.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "OutOfAmmo", invItem2.invItemName, "Item");
 										if (!this.gc.serverPlayer && (this.myMelee.agent.isPlayer != 0 || this.myMelee.agent.mindControlAgent == this.gc.playerAgent))
 										{
-											this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem2.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
+											this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem2.invItemName, "Item", this.myMelee.agent.objectNetID, "", "");
 										}
 										this.myMelee.agent.statusEffects.CreateBuffText("DroppedWeapon", this.myMelee.agent.objectNetID);
 										this.myMelee.agent.dontPickUpWeapons = true;
@@ -1282,6 +1286,7 @@ public class MeleeHitbox : MonoBehaviour
 						if (this.gc.levelType == "Tutorial")
 						{
 							this.gc.tutorial.MeleeTarget(agent3);
+							return;
 						}
 					}
 				}
@@ -1337,14 +1342,15 @@ public class MeleeHitbox : MonoBehaviour
 						if (this.myMelee.agent.isPlayer != 0)
 						{
 							this.myMelee.agent.objectMult.CallCmdMeleeHitItem(component2.objectNetID, position4, 250, position3);
+							return;
 						}
-						else
-						{
-							this.gc.playerAgent.objectMult.CallCmdMeleeHitItemNPC(this.myMelee.agent.objectNetID, component2.objectNetID, position4, 250, position3);
-						}
+						this.gc.playerAgent.objectMult.CallCmdMeleeHitItemNPC(this.myMelee.agent.objectNetID, component2.objectNetID, position4, 250, position3);
+						return;
 					}
-					else if (!this.gc.multiplayerMode || this.gc.serverPlayer)
+					else if (this.gc.multiplayerMode)
 					{
+						bool serverPlayer = this.gc.serverPlayer;
+						return;
 					}
 				}
 			}
@@ -1553,7 +1559,7 @@ public class MeleeHitbox : MonoBehaviour
 							this.gc.spawnerMain.SpawnStatusText(agent4, "OutOfAmmo", invItem3.invItemName, "Item");
 							if (!this.gc.serverPlayer)
 							{
-								agent4.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem3.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
+								agent4.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem3.invItemName, "Item", this.myMelee.agent.objectNetID, "", "");
 							}
 							agent4.statusEffects.CreateBuffText("DroppedWeapon");
 							agent4.dontPickUpWeapons = true;
@@ -1574,10 +1580,11 @@ public class MeleeHitbox : MonoBehaviour
 							this.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "OutOfAmmo", invItem4.invItemName, "Item");
 							if (!this.gc.serverPlayer && (this.myMelee.agent.isPlayer != 0 || this.myMelee.agent.mindControlAgent == this.gc.playerAgent))
 							{
-								this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem4.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
+								this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem4.invItemName, "Item", this.myMelee.agent.objectNetID, "", "");
 							}
 							this.myMelee.agent.statusEffects.CreateBuffText("DroppedWeapon", this.myMelee.agent.objectNetID);
 							this.myMelee.agent.dontPickUpWeapons = true;
+							return;
 						}
 					}
 				}
@@ -1585,8 +1592,10 @@ public class MeleeHitbox : MonoBehaviour
 			else if (hitObject.CompareTag("BulletHitbox"))
 			{
 				this.objectList.Add(hitObject);
-				if (this.myMelee.agent.isPlayer <= 0 || this.myMelee.agent.localPlayer)
+				if (this.myMelee.agent.isPlayer > 0)
 				{
+					bool localPlayer = this.myMelee.agent.localPlayer;
+					return;
 				}
 			}
 			else if (hitObject.CompareTag("Wall"))
@@ -1610,9 +1619,7 @@ public class MeleeHitbox : MonoBehaviour
 							this.hitWall2 = 1;
 						}
 					}
-					if (this.gc.streamingWorld)
-					{
-					}
+					bool streamingWorld = this.gc.streamingWorld;
 					int num12 = 30;
 					int num13 = 50;
 					int num14 = 50;
@@ -1715,11 +1722,9 @@ public class MeleeHitbox : MonoBehaviour
 						if (this.myMelee.agent.isPlayer != 0)
 						{
 							this.myMelee.agent.objectMult.CallCmdMeleeHitWall(hitObject.transform.position);
+							return;
 						}
-						else
-						{
-							this.gc.playerAgent.objectMult.CallCmdMeleeHitWallNPC(this.myMelee.agent.objectNetID, hitObject.transform.position);
-						}
+						this.gc.playerAgent.objectMult.CallCmdMeleeHitWallNPC(this.myMelee.agent.objectNetID, hitObject.transform.position);
 					}
 				}
 			}
@@ -1737,9 +1742,9 @@ public class MeleeHitbox : MonoBehaviour
 			List<GameObject> list = new List<GameObject>();
 			for (int i = 0; i < this.myMelee.recentFakeHitObjects.Count; i++)
 			{
-				List<float> recentFakeHitObjectTimers;
-				int num;
-				(recentFakeHitObjectTimers = this.myMelee.recentFakeHitObjectTimers)[num = i] = recentFakeHitObjectTimers[num] - Time.deltaTime;
+				List<float> recentFakeHitObjectTimers = this.myMelee.recentFakeHitObjectTimers;
+				int num = i;
+				recentFakeHitObjectTimers[num] -= Time.deltaTime;
 				if (this.myMelee.recentFakeHitObjectTimers[i] <= 0f)
 				{
 					list.Add(this.myMelee.recentFakeHitObjects[i]);

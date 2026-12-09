@@ -51,7 +51,7 @@ public class FeedbackForm : MonoBehaviour
 		this.sendButton = base.transform.Find("FeedbackSendButton").GetComponent<Button>();
 		this.closeButton = base.transform.Find("FeedbackCloseButton").GetComponent<Button>();
 		this.sendButton.interactable = true;
-		this.feedbackStatus.text = string.Empty;
+		this.feedbackStatus.text = "";
 		this.feedbackText.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
 		this.feedbackText.GetComponent<RectTransform>().sizeDelta = new Vector2(598f, 367.25f);
 		this.feedbackText.transform.Find("Placeholder").gameObject.SetActive(false);
@@ -66,102 +66,105 @@ public class FeedbackForm : MonoBehaviour
 
 	private IEnumerator submitForm()
 	{
-		bool error = false;
+		bool flag = false;
 		this.isRunning = true;
 		this.sendButton.interactable = false;
 		this.closeButton.interactable = false;
 		if (string.IsNullOrEmpty(this.feedbackText.text))
 		{
 			this.uploadReturn = SendResult.FIELDS_EMPTY;
-			error = true;
+			flag = true;
 		}
-		if (!error)
+		if (!flag)
 		{
-			string hash = MailUtils.getMD5("user@user.comFeedbackMahSecret");
-			string myName = "User";
-			string myEmail = "user@user.com";
-			string randLetters = string.Empty;
+			string md = MailUtils.getMD5("user@user.comFeedbackMahSecret");
+			string text = "User";
+			string text2 = "user@user.com";
+			string text3 = "";
 			for (int i = 0; i < 6; i++)
 			{
 				int num = global::UnityEngine.Random.Range(0, 26);
-				char c = (char)(97 + num);
-				randLetters += c;
+				text3 += ((char)(97 + num)).ToString();
 			}
-			string subj = "Feedback";
-			string steamName = string.Empty;
+			string text4 = "Feedback";
+			string text5 = "";
 			if (this.gc.sessionDataBig.usingSteam && this.gc.steamGog.Initialized())
 			{
-				steamName = this.gc.steamGog.GetPersonaName();
+				text5 = this.gc.steamGog.GetPersonaName();
 			}
-			string playerName = string.Empty;
+			string text6 = "";
 			if (this.gc.playerAgent != null)
 			{
-				playerName = " - " + this.gc.playerAgent.agentName;
+				text6 = " - " + this.gc.playerAgent.agentName;
 			}
-			string mutatorsLog = string.Empty;
+			string text7 = "";
 			if (this.gc.sessionDataBig.challenges.Count != 0)
 			{
-				mutatorsLog = " - Mutators: ";
+				text7 = " - Mutators: ";
 				for (int j = 0; j < this.gc.sessionDataBig.challenges.Count; j++)
 				{
-					mutatorsLog += this.gc.sessionDataBig.challenges[j];
+					text7 += this.gc.sessionDataBig.challenges[j];
 					if (j < this.gc.sessionDataBig.challenges.Count - 1)
 					{
-						mutatorsLog += ", ";
+						text7 += ", ";
 					}
 				}
 			}
-			string campaign = string.Empty;
+			string text8 = "";
 			if (this.gc.loadLevel.customCampaign != null)
 			{
-				campaign = " - Campaign: " + this.gc.loadLevel.customCampaign.campaignName;
+				text8 = " - Campaign: " + this.gc.loadLevel.customCampaign.campaignName;
 			}
-			string chunkPacksLog = string.Empty;
+			string text9 = "";
 			if (this.gc.loadLevel.chunkPacks.Count != 0)
 			{
-				chunkPacksLog = " - Chunk Packs: ";
+				text9 = " - Chunk Packs: ";
 				for (int k = 0; k < this.gc.loadLevel.chunkPacks.Count; k++)
 				{
-					chunkPacksLog += this.gc.loadLevel.chunkPacks[k].chunkPackName;
+					text9 += this.gc.loadLevel.chunkPacks[k].chunkPackName;
 					if (k < this.gc.loadLevel.chunkPacks.Count - 1)
 					{
-						chunkPacksLog += ", ";
+						text9 += ", ";
 					}
 				}
 			}
-			string isMultiplayer = "Single Player";
+			string text10 = "Single Player";
 			if (this.gc.multiplayerMode)
 			{
 				if (this.gc.serverPlayer)
 				{
-					isMultiplayer = "Host";
+					text10 = "Host";
 				}
 				else
 				{
-					isMultiplayer = "Client";
+					text10 = "Client";
 				}
 			}
 			else if (this.gc.coopMode)
 			{
-				isMultiplayer = "Coop";
+				text10 = "Coop";
 			}
 			else if (this.gc.fourPlayerMode)
 			{
 				if (this.gc.sessionDataBig.threePlayer)
 				{
-					isMultiplayer = "3 Player";
+					text10 = "3 Player";
 				}
 				else
 				{
-					isMultiplayer = "4 Player";
+					text10 = "4 Player";
 				}
 			}
-			string myVersion = this.gc.version;
+			string text11 = this.gc.version;
 			if (this.gc.usingUWP)
 			{
-				myVersion += "UWP";
+				text11 += "UWP";
 			}
-			string url = string.Concat(new string[]
+			else if (this.gc.usingGDK)
+			{
+				text11 += "GDK";
+			}
+			string text12 = string.Concat(new string[]
 			{
 				"http://mattdabrowski.net/MailScript.php?message=",
 				WWW.EscapeURL(string.Concat(new object[]
@@ -170,9 +173,9 @@ public class FeedbackForm : MonoBehaviour
 					"\n",
 					this.feedbackEmail.text,
 					"\n",
-					steamName,
+					text5,
 					"\n\n",
-					myVersion,
+					text11,
 					" - ",
 					this.gc.versionDate,
 					" - ",
@@ -181,25 +184,25 @@ public class FeedbackForm : MonoBehaviour
 					this.gc.loadLevel.randomSeedLetter,
 					" - Level ",
 					this.gc.sessionDataBig.curLevelEndless,
-					playerName,
-					mutatorsLog,
-					campaign,
-					chunkPacksLog,
+					text6,
+					text7,
+					text8,
+					text9,
 					"\n",
-					isMultiplayer,
+					text10,
 					"\n\n",
 					this.feedbackText.text
 				})),
 				"&subject=",
-				WWW.EscapeURL(subj),
+				WWW.EscapeURL(text4),
 				"&email=",
-				myEmail,
+				text2,
 				"&name=",
-				myName,
+				text,
 				"&hash=",
-				hash
+				md
 			});
-			WWW www = new WWW(url);
+			WWW www = new WWW(text12);
 			yield return www;
 			if (!string.IsNullOrEmpty(www.error))
 			{
@@ -210,6 +213,7 @@ public class FeedbackForm : MonoBehaviour
 			{
 				this.uploadReturn = SendResult.SUCCESSFUL;
 			}
+			www = null;
 		}
 		this.updateStatus();
 		this.isRunning = false;
@@ -248,27 +252,27 @@ public class FeedbackForm : MonoBehaviour
 			this.feedbackStatus.text = "Invalid E-Mail";
 			this.sendButton.interactable = true;
 			this.closeButton.interactable = true;
-			break;
+			return;
 		case SendResult.FIELDS_EMPTY:
 			this.feedbackStatus.text = "Message field must be filled in";
 			this.sendButton.interactable = true;
 			this.closeButton.interactable = true;
-			break;
+			return;
 		case SendResult.SUCCESSFUL:
 			this.feedbackStatus.text = "Successfully sent";
 			this.closeButton.interactable = true;
-			this.feedbackText.text = string.Empty;
-			break;
+			this.feedbackText.text = "";
+			return;
 		case SendResult.CAPTCHA_NOT_MATCH:
 			this.feedbackStatus.text = "Captcha does not match";
 			this.sendButton.interactable = true;
 			this.closeButton.interactable = true;
-			break;
+			return;
 		default:
 			this.feedbackStatus.text = "An error has occurred";
 			this.sendButton.interactable = true;
 			this.closeButton.interactable = true;
-			break;
+			return;
 		}
 	}
 }

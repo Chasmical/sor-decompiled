@@ -61,7 +61,7 @@ public class tk2dTileMapDemoPlayer : MonoBehaviour
 	private void Update()
 	{
 		this.forceWait -= Time.deltaTime;
-		string text = ((!this.AllowAddForce) ? "player_disabled" : "player");
+		string text = (this.AllowAddForce ? "player" : "player_disabled");
 		if (this.sprite.CurrentSprite.name != text)
 		{
 			this.sprite.SetSprite(text);

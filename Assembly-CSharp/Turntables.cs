@@ -76,11 +76,9 @@ public class Turntables : ObjectReal
 		if (this.streamingModified || !this.clubMusicPlaying)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -148,8 +146,9 @@ public class Turntables : ObjectReal
 		{
 			agent2.SayDialogue("DontTouchTurntables");
 			base.StopInteraction();
+			return;
 		}
-		else if (!base.isBroken())
+		if (!base.isBroken())
 		{
 			base.ShowObjectButtons();
 		}
@@ -210,19 +209,21 @@ public class Turntables : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
-		}
-		else if (!this.SpeakersFunctional())
-		{
-			this.interactingAgent.SayDialogue("SpeakersBusted");
 		}
 		else
 		{
+			if (!this.SpeakersFunctional())
+			{
+				this.interactingAgent.SayDialogue("SpeakersBusted");
+				return;
+			}
 			bool flag = false;
 			if (this.interactingAgent.inventory.HasItem("MayorEvidence") && !this.playedEvidence)
 			{
 				this.buttons.Add("PlayMayorEvidence");
-				this.buttonsExtra.Add(string.Empty);
+				this.buttonsExtra.Add("");
 				flag = true;
 			}
 			if (base.startingChunkRealDescription != "MayorHouse")
@@ -230,12 +231,11 @@ public class Turntables : ObjectReal
 				if (this.agentsSpun.Contains(this.interactingAgent))
 				{
 					this.interactingAgent.SayDialogue("AlreadySpunRecords");
+					return;
 				}
-				else
-				{
-					this.buttons.Add("SpinRecords");
-					this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false) + "%)");
-				}
+				this.buttons.Add("SpinRecords");
+				this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false) + "%)");
+				return;
 			}
 			else if (!flag)
 			{
@@ -264,43 +264,40 @@ public class Turntables : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		Agent agent = this.MusicianWatching();
-		if (!(agent != null) || !this.interactingAgent.interactionHelper.interactingFar)
+		if (this.MusicianWatching() != null)
 		{
+			bool interactingFar = this.interactingAgent.interactionHelper.interactingFar;
 		}
-		if (buttonText != null)
+		if (buttonText == "SpinRecords")
 		{
-			if (buttonText == "SpinRecords")
-			{
-				this.SpinRecords();
-				return;
-			}
-			if (buttonText == "PlayBadMusic")
-			{
-				this.PlayBadMusic();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "PlayBadMusic2")
-			{
-				this.PlayBadMusic2();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "PlayMayorEvidence")
-			{
-				this.PlayMayorEvidence(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			this.SpinRecords();
+			return;
 		}
+		if (buttonText == "PlayBadMusic")
+		{
+			this.PlayBadMusic();
+			base.StopInteraction();
+			return;
+		}
+		if (buttonText == "PlayBadMusic2")
+		{
+			this.PlayBadMusic2();
+			base.StopInteraction();
+			return;
+		}
+		if (!(buttonText == "PlayMayorEvidence"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.PlayMayorEvidence(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "SpinRecords"))
 			{
@@ -337,55 +334,52 @@ public class Turntables : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("SpeakersBusted");
 			base.StopInteraction();
+			return;
 		}
-		else if (this.gc.serverPlayer)
-		{
-			this.agentsSpun.Add(this.interactingAgent);
-			if (this.gc.percentChance(this.FindSpinRecordsPercentage(true)))
-			{
-				this.gc.audioHandler.Play(this, "SpinRecordSuccess");
-				bool flag = false;
-				for (int i = 0; i < this.gc.agentList.Count; i++)
-				{
-					Agent agent = this.gc.agentList[i];
-					if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.isPlayer == 0)
-					{
-						relStatus relCode = agent.relationships.GetRelCode(this.interactingAgent);
-						if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
-						{
-							int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-							agent.SayDialogue("LikeMusic_" + num);
-							agent.relationships.SetRel(this.interactingAgent, "Loyal");
-							if (!flag)
-							{
-								this.gc.audioHandler.Play(agent, "AgentLaugh");
-								flag = true;
-							}
-						}
-					}
-				}
-				base.StopInteraction();
-			}
-			else
-			{
-				this.gc.audioHandler.Play(this, "SpinRecordFail");
-				if (this.gc.percentChance(50))
-				{
-					this.PlayBadMusic();
-				}
-				else
-				{
-					this.PlayBadMusic2();
-				}
-				base.StopInteraction();
-			}
-		}
-		else
+		if (!this.gc.serverPlayer)
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SpinRecords");
 			this.agentsSpun.Add(this.interactingAgent);
 			base.StopInteraction();
+			return;
 		}
+		this.agentsSpun.Add(this.interactingAgent);
+		if (this.gc.percentChance(this.FindSpinRecordsPercentage(true)))
+		{
+			this.gc.audioHandler.Play(this, "SpinRecordSuccess");
+			bool flag = false;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.isPlayer == 0)
+				{
+					relStatus relCode = agent.relationships.GetRelCode(this.interactingAgent);
+					if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
+					{
+						int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+						agent.SayDialogue("LikeMusic_" + num);
+						agent.relationships.SetRel(this.interactingAgent, "Loyal");
+						if (!flag)
+						{
+							this.gc.audioHandler.Play(agent, "AgentLaugh");
+							flag = true;
+						}
+					}
+				}
+			}
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this, "SpinRecordFail");
+		if (this.gc.percentChance(50))
+		{
+			this.PlayBadMusic();
+		}
+		else
+		{
+			this.PlayBadMusic2();
+		}
+		base.StopInteraction();
 	}
 
 	public void PlayBadMusic()
@@ -393,8 +387,9 @@ public class Turntables : ObjectReal
 		if (!this.SpeakersFunctional())
 		{
 			this.interactingAgent.SayDialogue("SpeakersBusted");
+			return;
 		}
-		else if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer)
 		{
 			if (this.gc.audioHandler.newCraig)
 			{
@@ -445,11 +440,9 @@ public class Turntables : ObjectReal
 			this.badMusicDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic1", "ChunkSize");
 			this.badMusicDanger.tr.position = this.startingChunkReal.transform.position;
 			this.badMusicDanger.curPosition = this.badMusicDanger.tr.position;
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayBadMusic");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayBadMusic");
 	}
 
 	public void PlayBadMusic2()
@@ -457,8 +450,9 @@ public class Turntables : ObjectReal
 		if (!this.SpeakersFunctional())
 		{
 			this.interactingAgent.SayDialogue("SpeakersBusted");
+			return;
 		}
-		else if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer)
 		{
 			if (this.gc.audioHandler.newCraig)
 			{
@@ -505,11 +499,9 @@ public class Turntables : ObjectReal
 			}
 			this.gc.tileInfo.DirtyWalls();
 			this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, this, null);
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayBadMusic2");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayBadMusic2");
 	}
 
 	private IEnumerator BadMusicPlayTime(bool reallyBad)
@@ -543,29 +535,27 @@ public class Turntables : ObjectReal
 		if (!this.SpeakersFunctional())
 		{
 			myPlayer.SayDialogue("SpeakersBusted");
+			return;
 		}
-		else if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer)
 		{
 			this.playedEvidence = true;
 			InvItem invItem = myPlayer.inventory.FindItem("MayorEvidence");
 			myPlayer.inventory.DestroyItem(invItem);
 			this.gc.audioHandler.Play(myPlayer, "Success");
 			base.StartCoroutine(this.PlayMayorEvidence2());
+			return;
 		}
-		else
-		{
-			this.playedEvidence = true;
-			InvItem invItem2 = myPlayer.inventory.FindItem("MayorEvidence");
-			myPlayer.inventory.DestroyItem(invItem2);
-			this.gc.audioHandler.Play(myPlayer, "Success");
-			myPlayer.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
-		}
+		this.playedEvidence = true;
+		InvItem invItem2 = myPlayer.inventory.FindItem("MayorEvidence");
+		myPlayer.inventory.DestroyItem(invItem2);
+		this.gc.audioHandler.Play(myPlayer, "Success");
+		myPlayer.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
 	}
 
 	private IEnumerator PlayMayorEvidence2()
 	{
-		string myMayorEvidence = "MayorEvidence" + this.gc.Choose<int>(1, 2, new int[] { 3 });
-		bool peopleHeardEvidence = false;
+		string text = "MayorEvidence" + this.gc.Choose<int>(1, 2, new int[] { 3 });
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			if (this.gc.objectRealList[i].objectName == "Speaker")
@@ -574,79 +564,74 @@ public class Turntables : ObjectReal
 				if (speaker.startingChunk == base.startingChunk && speaker.functional && !speaker.destroyed)
 				{
 					speaker.TurnOffMusicNotes();
-					speaker.Say(myMayorEvidence);
+					speaker.Say(text);
 				}
 			}
 		}
 		yield return new WaitForSeconds(3f);
-		Agent mayorAgent = null;
+		Agent agent = null;
 		for (int j = 0; j < this.gc.agentList.Count; j++)
 		{
 			if (this.gc.agentList[j].isMayor)
 			{
-				mayorAgent = this.gc.agentList[j];
+				agent = this.gc.agentList[j];
 				break;
 			}
 		}
-		List<Agent> angeredAgents = new List<Agent>();
+		List<Agent> list = new List<Agent>();
 		for (int k = 0; k < this.gc.agentList.Count; k++)
 		{
-			Agent agent = this.gc.agentList[k];
-			if (agent.startingChunk == base.startingChunk && agent.prisoner == 0 && agent.isPlayer == 0)
+			Agent agent2 = this.gc.agentList[k];
+			if (agent2.startingChunk == base.startingChunk && agent2.prisoner == 0 && agent2.isPlayer == 0)
 			{
-				if (agent.isMayor)
+				if (agent2.isMayor)
 				{
-					agent.SetDefaultGoal("WanderFar");
+					agent2.SetDefaultGoal("WanderFar");
 					for (int l = 0; l < this.gc.agentList.Count; l++)
 					{
-						Agent agent2 = this.gc.agentList[l];
-						if (agent2.enforcer)
+						Agent agent3 = this.gc.agentList[l];
+						if (agent3.enforcer && agent2.relationships.GetRelationship(agent3).relTypeCode != relStatus.Hostile)
 						{
-							Relationship relationship = agent.relationships.GetRelationship(agent2);
-							if (relationship.relTypeCode != relStatus.Hostile)
-							{
-								agent.relationships.SetRel(agent2, "Neutral");
-							}
+							agent2.relationships.SetRel(agent3, "Neutral");
 						}
 					}
 				}
 				else
 				{
-					if (!mayorAgent.dead)
+					if (!agent.dead)
 					{
-						if (agent.guardingMayor)
+						if (agent2.guardingMayor)
 						{
-							agent.guardingMayor = false;
-							agent.SetFollowing(null);
+							agent2.guardingMayor = false;
+							agent2.SetFollowing(null);
 						}
-						agent.relationships.SetRel(mayorAgent, "Hateful");
-						agent.relationships.AddRelHate(mayorAgent, 5);
-						agent.assignedAgent = mayorAgent;
-						agent.assignedObject = null;
-						agent.SetPreviousDefaultGoal(agent.defaultGoal);
-						agent.SetDefaultGoal("Investigate");
-						agent.investigation = 9;
-						agent.modVigilant = 0;
-						agent.oma.modProtectsProperty = 0;
-						agent.SetFollowing(null);
-						agent.angryAtMayor = true;
+						agent2.relationships.SetRel(agent, "Hateful");
+						agent2.relationships.AddRelHate(agent, 5);
+						agent2.assignedAgent = agent;
+						agent2.assignedObject = null;
+						agent2.SetPreviousDefaultGoal(agent2.defaultGoal);
+						agent2.SetDefaultGoal("Investigate");
+						agent2.investigation = 9;
+						agent2.modVigilant = 0;
+						agent2.oma.modProtectsProperty = 0;
+						agent2.SetFollowing(null);
+						agent2.angryAtMayor = true;
 					}
-					string text = "AngerAtMayor" + this.gc.Choose<int>(1, 2, new int[] { 3 });
-					agent.SayDialogue(text);
-					peopleHeardEvidence = true;
+					string text2 = "AngerAtMayor" + this.gc.Choose<int>(1, 2, new int[] { 3 });
+					agent2.SayDialogue(text2);
 				}
 			}
 		}
-		for (int m = 0; m < angeredAgents.Count; m++)
+		for (int m = 0; m < list.Count; m++)
 		{
-			Agent agent3 = angeredAgents[m];
-			for (int n = 0; n < angeredAgents.Count; n++)
+			Agent agent4 = list[m];
+			for (int n = 0; n < list.Count; n++)
 			{
-				Agent agent4 = angeredAgents[n];
-				Relationship relationship2 = agent3.relationships.GetRelationship(agent4);
-				if (relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Hostile)
+				Agent agent5 = list[n];
+				Relationship relationship = agent4.relationships.GetRelationship(agent5);
+				if (relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Hostile)
 				{
-					agent3.relationships.SetRel(agent4, "Loyal");
+					agent4.relationships.SetRel(agent5, "Loyal");
 				}
 			}
 		}
@@ -660,9 +645,6 @@ public class Turntables : ObjectReal
 					speaker2.SpeakerPlay();
 				}
 			}
-		}
-		if (peopleHeardEvidence)
-		{
 		}
 		yield break;
 	}

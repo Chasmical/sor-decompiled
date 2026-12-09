@@ -63,18 +63,17 @@ public class ParticleEffect : MonoBehaviour
 				{
 					this.tr.SetParent(this.attachedToObjectTr);
 					this.attachedToObject.particleEffectAttached = true;
+					return;
 				}
 				catch
 				{
 					this.gc.particleEffectsList.Remove(this);
 					this.go.Recycle();
+					return;
 				}
 			}
-			else
-			{
-				this.gc.particleEffectsList.Remove(this);
-				this.go.Recycle();
-			}
+			this.gc.particleEffectsList.Remove(this);
+			this.go.Recycle();
 		}
 	}
 }

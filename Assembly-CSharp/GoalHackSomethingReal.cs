@@ -59,7 +59,7 @@ public class GoalHackSomethingReal : Goal
 			if (flag)
 			{
 				this.agent.SetEmployer(null);
-				this.agent.SetTraversable(string.Empty);
+				this.agent.SetTraversable("");
 				this.agent.SetFollowing(null);
 				this.agent.oma.cantDoMoreTasks = false;
 			}
@@ -67,7 +67,7 @@ public class GoalHackSomethingReal : Goal
 			{
 				this.agent.job = "Follow";
 				this.agent.jobCode = jobType.Follow;
-				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
+				this.agent.StartCoroutine(this.agent.ChangeJobBig(""));
 				this.agent.oma.cantDoMoreTasks = true;
 			}
 		}

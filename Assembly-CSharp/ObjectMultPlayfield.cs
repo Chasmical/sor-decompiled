@@ -280,19 +280,19 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public IEnumerator StartLerpingPosition(bool shortTime)
 	{
-		bool canContinue = true;
+		bool flag = true;
 		if (this.playfieldObject.isAgent)
 		{
 			if ((this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor || this.agent.oma.combatMeleeOpponentNum == -1) && !shortTime && this.agent.mostRecentGoalCode == goalType.Battle && !this.agent.dead)
 			{
-				canContinue = false;
+				flag = false;
 			}
 			else if (!this.agent.dead)
 			{
 				this.lerpingPosition = true;
 			}
 		}
-		if (canContinue)
+		if (flag)
 		{
 			this.lerpingA = 10;
 			this.lerpingB = 0;
@@ -312,12 +312,12 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			{
 				base.StartCoroutine(this.DeadSetPos());
 			}
-			bool currentlyMindControlled = false;
+			bool flag2 = false;
 			if (this.agent != null && this.agent.mindControlAgent == this.gc.playerAgent)
 			{
-				currentlyMindControlled = true;
+				flag2 = true;
 			}
-			if (!currentlyMindControlled)
+			if (!flag2)
 			{
 				do
 				{
@@ -327,8 +327,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 						this.lerpingB++;
 						if (this.lerpingA > 0)
 						{
-							float extraTime = 0f;
-							yield return new WaitForSeconds(myTime + extraTime);
+							float num = 0f;
+							yield return new WaitForSeconds(myTime + num);
 						}
 					}
 					else
@@ -343,12 +343,12 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			if (!stopEarly)
 			{
 				this.lerpingPosition = false;
-				bool reEnable = true;
+				bool flag3 = true;
 				if (this.agent != null && (this.agent.combat.clientBattle || this.agent.mindControlAgent == this.gc.playerAgent) && !this.agent.dead)
 				{
-					reEnable = false;
+					flag3 = false;
 				}
-				if (reEnable)
+				if (flag3)
 				{
 					if (this.isAgent && this.agent.testingNewClientLerps)
 					{
@@ -448,8 +448,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				this.lerpingB++;
 				if (this.lerpingA > 0)
 				{
-					float extraTime = 0f;
-					yield return new WaitForSeconds(0.1f + extraTime);
+					float num = 0f;
+					yield return new WaitForSeconds(0.1f + num);
 				}
 			}
 			else
@@ -459,9 +459,6 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 		}
 		while (this.lerpingA > 0 && !stopEarly);
-		if (!stopEarly)
-		{
-		}
 		yield break;
 	}
 
@@ -502,12 +499,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			{
 				Debug.Log(string.Concat(new object[] { "RpcDestroyKeyItem (Origin) ", myItemType, " - ", myPlayfieldObject }));
 				this.CallRpcDestroyKeyItem(myPlayfieldObject.objectNetID, myItemType);
+				return;
 			}
-			else
-			{
-				Debug.Log(string.Concat(new object[] { "CmdDestroyKeyItem (Origin) ", myItemType, " - ", myPlayfieldObject }));
-				this.CallCmdDestroyKeyItem(myPlayfieldObject.objectNetID, myItemType);
-			}
+			Debug.Log(string.Concat(new object[] { "CmdDestroyKeyItem (Origin) ", myItemType, " - ", myPlayfieldObject }));
+			this.CallCmdDestroyKeyItem(myPlayfieldObject.objectNetID, myItemType);
 		}
 	}
 
@@ -546,12 +541,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			{
 				Debug.Log(string.Concat(new object[] { "RpcDestroySlaveHelmetRemote (Origin) ", helmetItemCode, " - ", myPlayfieldObject }));
 				this.CallRpcDestroySlaveHelmetRemote(myPlayfieldObject.objectNetID, helmetItemCode);
+				return;
 			}
-			else
-			{
-				Debug.Log(string.Concat(new object[] { "CmdDestroySlaveHelmetRemote (Origin) ", helmetItemCode, " - ", myPlayfieldObject }));
-				this.CallCmdDestroySlaveHelmetRemote(myPlayfieldObject.objectNetID, helmetItemCode);
-			}
+			Debug.Log(string.Concat(new object[] { "CmdDestroySlaveHelmetRemote (Origin) ", helmetItemCode, " - ", myPlayfieldObject }));
+			this.CallCmdDestroySlaveHelmetRemote(myPlayfieldObject.objectNetID, helmetItemCode);
 		}
 	}
 
@@ -697,32 +690,71 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (this.gc.multiplayerMode)
 		{
 			byte b = 0;
-			switch (effectType)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(effectType);
+			if (num <= 1985464176U)
 			{
-			case "NoAnim":
-				b = 1;
-				break;
-			case "Smoke":
-				b = 2;
-				break;
-			case "Hack":
-				b = 3;
-				break;
-			case "Hack2":
-				b = 4;
-				break;
-			case "Spawn":
+				if (num <= 96576166U)
+				{
+					if (num != 43094083U)
+					{
+						if (num == 96576166U)
+						{
+							if (effectType == "Smoke")
+							{
+								b = 2;
+							}
+						}
+					}
+					else if (effectType == "NoAnim")
+					{
+						b = 1;
+					}
+				}
+				else if (num != 1808458280U)
+				{
+					if (num == 1985464176U)
+					{
+						if (effectType == "BloodHitYellow")
+						{
+							b = 7;
+						}
+					}
+				}
+				else if (effectType == "Hack")
+				{
+					b = 3;
+				}
+			}
+			else if (num <= 2932357720U)
+			{
+				if (num != 2247580618U)
+				{
+					if (num == 2932357720U)
+					{
+						if (effectType == "BloodHit")
+						{
+							b = 6;
+						}
+					}
+				}
+				else if (effectType == "SmokePuffs")
+				{
+					b = 8;
+				}
+			}
+			else if (num != 3331497272U)
+			{
+				if (num == 3395415790U)
+				{
+					if (effectType == "Hack2")
+					{
+						b = 4;
+					}
+				}
+			}
+			else if (effectType == "Spawn")
+			{
 				b = 5;
-				break;
-			case "BloodHit":
-				b = 6;
-				break;
-			case "BloodHitYellow":
-				b = 7;
-				break;
-			case "SmokePuffs":
-				b = 8;
-				break;
 			}
 			if (this.gc.serverPlayer)
 			{
@@ -732,17 +764,15 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					networkInstanceId = myObject.objectNetID;
 				}
 				this.CallRpcSpawnParticleEffect(b, particlePosition, (int)myAngle, doParent, networkInstanceId);
+				return;
 			}
-			else
-			{
-				this.CallCmdSpawnParticleEffect(b, particlePosition, (int)myAngle, doParent);
-			}
+			this.CallCmdSpawnParticleEffect(b, particlePosition, (int)myAngle, doParent);
 		}
 	}
 
 	public string GetParticleEffect(byte effectTypeByte)
 	{
-		string text = string.Empty;
+		string text = "";
 		switch (effectTypeByte)
 		{
 		case 1:
@@ -777,7 +807,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	public void CmdSpawnParticleEffect(byte effectTypeByte, Vector2 particlePosition, int myAngle, bool doParent)
 	{
 		string particleEffect = this.GetParticleEffect(effectTypeByte);
-		if (particleEffect != string.Empty)
+		if (particleEffect != "")
 		{
 			if (doParent)
 			{
@@ -807,11 +837,12 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					vector = gameObject.transform.position;
 				}
 			}
-			if (this.objectReal != null && particleEffect != string.Empty)
+			if (this.objectReal != null && particleEffect != "")
 			{
 				this.objectReal.SpawnParticleEffect(particleEffect, vector);
+				return;
 			}
-			else if (this.agent != null && particleEffect != string.Empty)
+			if (this.agent != null && particleEffect != "")
 			{
 				if (doParent)
 				{
@@ -827,53 +858,129 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			byte b = 0;
-			switch (indicatorType)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(indicatorType);
+			if (num <= 2054821890U)
 			{
-			case "NoAnim":
-				b = 1;
-				break;
-			case "StartBattle":
-				b = 2;
-				break;
-			case "Flee":
-				b = 3;
-				break;
-			case "MusicNotes":
-				b = 4;
-				break;
-			case "HighVolume":
-				b = 5;
-				break;
-			case "HighVolumeRepeating":
-				b = 6;
-				break;
-			case "Search":
-				b = 7;
-				break;
-			case "SearchStatic":
-				b = 8;
-				break;
-			case "Sleep":
-				b = 9;
-				break;
-			case "DizzyStars":
-				b = 10;
-				break;
-			case "DizzyStarsHigh":
+				if (num <= 799419560U)
+				{
+					if (num != 43094083U)
+					{
+						if (num != 240024604U)
+						{
+							if (num == 799419560U)
+							{
+								if (indicatorType == "Sleep")
+								{
+									b = 9;
+								}
+							}
+						}
+						else if (indicatorType == "Electrocuted")
+						{
+							b = 15;
+						}
+					}
+					else if (indicatorType == "NoAnim")
+					{
+						b = 1;
+					}
+				}
+				else if (num <= 1694210425U)
+				{
+					if (num != 1611542561U)
+					{
+						if (num == 1694210425U)
+						{
+							if (indicatorType == "WerewolfAwareness")
+							{
+								b = 14;
+							}
+						}
+					}
+					else if (indicatorType == "Flee")
+					{
+						b = 3;
+					}
+				}
+				else if (num != 2051501906U)
+				{
+					if (num == 2054821890U)
+					{
+						if (indicatorType == "DizzyStars")
+						{
+							b = 10;
+						}
+					}
+				}
+				else if (indicatorType == "DizzyBStarsHigh")
+				{
+					b = 13;
+				}
+			}
+			else if (num <= 3326517961U)
+			{
+				if (num <= 2625765247U)
+				{
+					if (num != 2215021944U)
+					{
+						if (num == 2625765247U)
+						{
+							if (indicatorType == "SearchStatic")
+							{
+								b = 8;
+							}
+						}
+					}
+					else if (indicatorType == "HighVolumeRepeating")
+					{
+						b = 6;
+					}
+				}
+				else if (num != 2989652141U)
+				{
+					if (num == 3326517961U)
+					{
+						if (indicatorType == "Search")
+						{
+							b = 7;
+						}
+					}
+				}
+				else if (indicatorType == "StartBattle")
+				{
+					b = 2;
+				}
+			}
+			else if (num <= 3554834743U)
+			{
+				if (num != 3492573993U)
+				{
+					if (num == 3554834743U)
+					{
+						if (indicatorType == "HighVolume")
+						{
+							b = 5;
+						}
+					}
+				}
+				else if (indicatorType == "MusicNotes")
+				{
+					b = 4;
+				}
+			}
+			else if (num != 3796119898U)
+			{
+				if (num == 4037205450U)
+				{
+					if (indicatorType == "DizzyBStars")
+					{
+						b = 12;
+					}
+				}
+			}
+			else if (indicatorType == "DizzyStarsHigh")
+			{
 				b = 11;
-				break;
-			case "DizzyBStars":
-				b = 12;
-				break;
-			case "DizzyBStarsHigh":
-				b = 13;
-				break;
-			case "WerewolfAwareness":
-				b = 14;
-				break;
-			case "Electrocuted":
-				b = 15;
-				break;
 			}
 			this.CallRpcSpawnStateIndicator(b);
 		}
@@ -893,7 +1000,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 		if (!this.gc.serverPlayer && !flag)
 		{
-			string text = string.Empty;
+			string text = "";
 			switch (indicatorTypeByte)
 			{
 			case 1:
@@ -1017,6 +1124,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				if (!component.dead)
 				{
 					component.oma.NetworkmultPos = agentPos;
+					return;
 				}
 			}
 			else
@@ -1039,6 +1147,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				{
 					component.oma.NetworkmultPos = agentPos;
 					component.tr.rotation = Quaternion.Euler(0f, 0f, rot);
+					return;
 				}
 			}
 			else
@@ -1128,23 +1237,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					{
 						this.agent.previousPositionMindControlled = this.playfieldObject.tr.position;
 					}
-					if (this.isAgent)
-					{
-						if (this.agent.testingNewClientLerps)
-						{
-							if (!this.agent.dead)
-							{
-								this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
-							}
-						}
-						else
-						{
-							this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
-						}
-					}
-					else
+					if (!this.isAgent)
 					{
 						this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
+						return;
+					}
+					if (!this.agent.testingNewClientLerps)
+					{
+						this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
+						return;
+					}
+					if (!this.agent.dead)
+					{
+						this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector.x, vector.y, this.playfieldObject.tr.position.z), num);
+						return;
 					}
 				}
 			}
@@ -1195,32 +1301,29 @@ public class ObjectMultPlayfield : NetworkBehaviour
 						}
 						base.StopCoroutine("StartLerpingPosition");
 						this.lerpingPosition = false;
+						return;
+					}
+					for (int l = 0; l < this.lerpingB; l++)
+					{
+						vector3 += vector4;
+					}
+					vector3 /= 10f;
+					if (this.isAgent)
+					{
+						if (!this.agent.testingNewClientLerps)
+						{
+							this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
+							return;
+						}
+						if (!this.agent.dead)
+						{
+							this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
+							return;
+						}
 					}
 					else
 					{
-						for (int l = 0; l < this.lerpingB; l++)
-						{
-							vector3 += vector4;
-						}
-						vector3 /= 10f;
-						if (this.isAgent)
-						{
-							if (this.agent.testingNewClientLerps)
-							{
-								if (!this.agent.dead)
-								{
-									this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
-								}
-							}
-							else
-							{
-								this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
-							}
-						}
-						else
-						{
-							this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
-						}
+						this.playfieldObject.tr.position = Vector3.Lerp(this.playfieldObject.tr.position, new Vector3(vector3.x, vector3.y, this.playfieldObject.tr.position.z), 0.3f);
 					}
 				}
 			}
@@ -1988,6 +2091,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+	}
+
+	public override void PreStartClient()
 	{
 	}
 }

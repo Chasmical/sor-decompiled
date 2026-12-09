@@ -67,61 +67,108 @@ public class SpecialAbilityIndicator : MonoBehaviour
 
 	public void ShowIndicator(PlayfieldObject myObject, string specialAbilityType)
 	{
-		this.ShowIndicator(myObject, specialAbilityType, string.Empty);
+		this.ShowIndicator(myObject, specialAbilityType, "");
 	}
 
 	public void ShowIndicator(PlayfieldObject myObject, string specialAbilityType, string extraInfo)
 	{
 		if (this.playfieldObject != myObject || !this.image.enabled)
 		{
-			switch (specialAbilityType)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(specialAbilityType);
+			if (num <= 2061591163U)
 			{
-			case "Chloroform":
-				this.image.sprite = SpecialAbilityIndicator.chloroformSpr;
-				break;
-			case "Handcuffs":
-				this.image.sprite = SpecialAbilityIndicator.arrestSpr;
-				break;
-			case "Bite":
-				this.image.sprite = SpecialAbilityIndicator.biteSpr;
-				break;
-			case "Cannibalize":
-				this.image.sprite = SpecialAbilityIndicator.cannibalizeSpr;
-				break;
-			case "Toss":
-				this.image.sprite = SpecialAbilityIndicator.tossSpr;
-				break;
-			case "Possess":
-				this.image.sprite = SpecialAbilityIndicator.possessSpr;
-				break;
-			case "Steal":
-				this.image.sprite = SpecialAbilityIndicator.stealSpr;
-				break;
-			case "Enslave":
-				this.image.sprite = SpecialAbilityIndicator.enslaveSpr;
-				break;
-			case "WaterCannon":
-				this.image.sprite = SpecialAbilityIndicator.waterCannonSpr;
-				break;
-			case "MechTransform":
-				this.image.sprite = SpecialAbilityIndicator.mechTransformSpr;
-				break;
-			}
-			if (extraInfo != null)
-			{
-				if (extraInfo == "Innocent")
+				if (num <= 498879471U)
 				{
-					this.image.color = new Color32(byte.MaxValue, 128, 128, byte.MaxValue);
-					goto IL_025B;
+					if (num != 375072429U)
+					{
+						if (num == 498879471U)
+						{
+							if (specialAbilityType == "Bite")
+							{
+								this.image.sprite = SpecialAbilityIndicator.biteSpr;
+							}
+						}
+					}
+					else if (specialAbilityType == "WaterCannon")
+					{
+						this.image.sprite = SpecialAbilityIndicator.waterCannonSpr;
+					}
 				}
-				if (extraInfo == "Guilty")
+				else if (num != 897408417U)
+				{
+					if (num != 1933255657U)
+					{
+						if (num == 2061591163U)
+						{
+							if (specialAbilityType == "Cannibalize")
+							{
+								this.image.sprite = SpecialAbilityIndicator.cannibalizeSpr;
+							}
+						}
+					}
+					else if (specialAbilityType == "Handcuffs")
+					{
+						this.image.sprite = SpecialAbilityIndicator.arrestSpr;
+					}
+				}
+				else if (specialAbilityType == "Enslave")
+				{
+					this.image.sprite = SpecialAbilityIndicator.enslaveSpr;
+				}
+			}
+			else if (num <= 3200209426U)
+			{
+				if (num != 3040901632U)
+				{
+					if (num == 3200209426U)
+					{
+						if (specialAbilityType == "Toss")
+						{
+							this.image.sprite = SpecialAbilityIndicator.tossSpr;
+						}
+					}
+				}
+				else if (specialAbilityType == "Steal")
+				{
+					this.image.sprite = SpecialAbilityIndicator.stealSpr;
+				}
+			}
+			else if (num != 3428428504U)
+			{
+				if (num != 3474116847U)
+				{
+					if (num == 4209763930U)
+					{
+						if (specialAbilityType == "Chloroform")
+						{
+							this.image.sprite = SpecialAbilityIndicator.chloroformSpr;
+						}
+					}
+				}
+				else if (specialAbilityType == "Possess")
+				{
+					this.image.sprite = SpecialAbilityIndicator.possessSpr;
+				}
+			}
+			else if (specialAbilityType == "MechTransform")
+			{
+				this.image.sprite = SpecialAbilityIndicator.mechTransformSpr;
+			}
+			if (!(extraInfo == "Innocent"))
+			{
+				if (!(extraInfo == "Guilty"))
 				{
 					this.image.color = Color.white;
-					goto IL_025B;
+				}
+				else
+				{
+					this.image.color = Color.white;
 				}
 			}
-			this.image.color = Color.white;
-			IL_025B:
+			else
+			{
+				this.image.color = new Color32(byte.MaxValue, 128, 128, byte.MaxValue);
+			}
 			this.image.enabled = true;
 			this.playfieldObject = myObject;
 			this.animator.enabled = true;
@@ -144,11 +191,9 @@ public class SpecialAbilityIndicator : MonoBehaviour
 			{
 				Agent agent = (Agent)this.playfieldObject;
 				this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.8f * agent.agentSpriteTransform.localScale.x, this.playfieldObject.tr.position.z);
+				return;
 			}
-			else
-			{
-				this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.64f, this.playfieldObject.tr.position.z);
-			}
+			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.64f, this.playfieldObject.tr.position.z);
 		}
 	}
 }

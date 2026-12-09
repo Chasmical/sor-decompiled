@@ -69,7 +69,7 @@ public class StatusText : MonoBehaviour
 		if (this.fakeActive)
 		{
 			this.animator.enabled = false;
-			this.myText.text = string.Empty;
+			this.myText.text = "";
 			this.gc.statusTextList.Remove(this);
 			if (base.gameObject)
 			{
@@ -106,11 +106,11 @@ public class StatusText : MonoBehaviour
 		{
 			if (this.playfieldObject.playfieldObjectAgent.isPlayer == 1)
 			{
-				zero = new Vector3(zero.x - 3f, zero.y, zero.z);
+				zero = new Vector3(zero.x - 3f, zero.y + 0f, zero.z);
 			}
 			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 2)
 			{
-				zero = new Vector3(zero.x + 3f, zero.y, zero.z);
+				zero = new Vector3(zero.x + 3f, zero.y + 0f, zero.z);
 			}
 			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 3)
 			{

@@ -23,11 +23,9 @@ namespace Google2u
 		{
 			if (this.CursorDatabase == null && this.CursorDatabaseObj != null)
 			{
-				Component[] components = this.CursorDatabaseObj.GetComponents<Component>();
-				foreach (Component component in components)
+				foreach (Component component in this.CursorDatabaseObj.GetComponents<Component>())
 				{
-					string text = component.ToString();
-					if (text.ToLower().Contains("samplecursor"))
+					if (component.ToString().ToLower().Contains("samplecursor"))
 					{
 						this.CursorDatabase = component as IGoogle2uDB;
 						break;

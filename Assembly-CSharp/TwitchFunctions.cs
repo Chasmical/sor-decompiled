@@ -53,11 +53,11 @@ public class TwitchFunctions : MonoBehaviour
 			TwitchChatClient.singleton.AddChatListener(new ChatMessageNotificationDelegate(this.OnChatMessage));
 			TwitchChatClient.singleton.userName = "Madguy90";
 			TwitchChatClient.singleton.JoinChannel("madguy90");
-			TwitchChatClient.singleton.oAuthPassword = string.Empty;
+			TwitchChatClient.singleton.oAuthPassword = "";
 		}
 		this.voteCount = new int[20];
 		this.numOptions = 0f;
-		if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && !this.gc.debugMode && this.gc.sessionDataBig.twitchName != null && this.gc.sessionDataBig.twitchName != string.Empty && this.gc.sessionDataBig.twitchChannel != null && this.gc.sessionDataBig.twitchChannel != string.Empty && this.gc.sessionDataBig.twitchOAuth != null && this.gc.sessionDataBig.twitchOAuth != string.Empty)
+		if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && !this.gc.debugMode && this.gc.sessionDataBig.twitchName != null && this.gc.sessionDataBig.twitchName != "" && this.gc.sessionDataBig.twitchChannel != null && this.gc.sessionDataBig.twitchChannel != "" && this.gc.sessionDataBig.twitchOAuth != null && this.gc.sessionDataBig.twitchOAuth != "")
 		{
 			this.SignIn(this.gc.sessionDataBig.twitchName, this.gc.sessionDataBig.twitchChannel, this.gc.sessionDataBig.twitchOAuth);
 		}
@@ -111,7 +111,7 @@ public class TwitchFunctions : MonoBehaviour
 	public IEnumerator ChangeTimer2()
 	{
 		float secondsTime = Time.unscaledTime;
-		this.twitchCountText.text = string.Empty + this.timerCount;
+		this.twitchCountText.text = string.Concat(this.timerCount);
 		do
 		{
 			yield return null;
@@ -119,11 +119,11 @@ public class TwitchFunctions : MonoBehaviour
 			{
 				secondsTime += 1f;
 				this.timerCount--;
-				this.twitchCountText.text = string.Empty + this.timerCount;
+				this.twitchCountText.text = string.Concat(this.timerCount);
 			}
 		}
 		while (this.timerCount > 0);
-		this.twitchCountText.text = string.Empty;
+		this.twitchCountText.text = "";
 		if (this.gc.mainGUI.openedScrollingMenu)
 		{
 			this.gc.mainGUI.scrollingMenuScript.CountdownFinished();
@@ -170,21 +170,18 @@ public class TwitchFunctions : MonoBehaviour
 			this.justShowedWinner = true;
 			base.StartCoroutine(this.JustShowedWinner());
 			base.StartCoroutine(this.CreatedPostMessage());
+			return;
 		}
-		else
+		Text text = this.twitchVoteText;
+		text.text = text.text + ", <color=yellow>" + this.gc.nameDB.GetName(winnerName, winnerType) + "</color>";
+		this.createdPostMessage = string.Concat(new string[]
 		{
-			Text text = this.twitchVoteText;
-			text.text = text.text + ", <color=yellow>" + this.gc.nameDB.GetName(winnerName, winnerType) + "</color>";
-			string text2 = this.createdPostMessage;
-			this.createdPostMessage = string.Concat(new string[]
-			{
-				text2,
-				" | ",
-				this.gc.nameDB.GetName("PlayerMarker" + winnerPlayerNum, "Interface"),
-				" - ",
-				this.gc.nameDB.GetName(winnerName, winnerType)
-			});
-		}
+			this.createdPostMessage,
+			" | ",
+			this.gc.nameDB.GetName("PlayerMarker" + winnerPlayerNum, "Interface"),
+			" - ",
+			this.gc.nameDB.GetName(winnerName, winnerType)
+		});
 	}
 
 	private IEnumerator JustShowedWinner()
@@ -215,7 +212,7 @@ public class TwitchFunctions : MonoBehaviour
 		yield return new WaitForSeconds(0.1f);
 		Debug.Log("FINAL VOTE TEXT: " + this.voteText);
 		this.PostMessage(this.voteText);
-		this.voteText = string.Empty;
+		this.voteText = "";
 		yield break;
 	}
 

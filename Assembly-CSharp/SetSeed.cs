@@ -49,7 +49,7 @@ public class SetSeed : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
-		this.myText.text = string.Empty;
+		this.myText.text = "";
 		this.setSeedInputField = base.transform.Find("SetSeedEntryField").GetComponent<InputField>();
 		this.backgroundImage = base.transform.Find("Background").GetComponent<Image>();
 		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
@@ -70,7 +70,7 @@ public class SetSeed : MonoBehaviour
 	public void RealStart()
 	{
 		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
-		this.myText.text = string.Empty;
+		this.myText.text = "";
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.backgroundImage.GetComponent<RectTransform>().sizeDelta = this.backgroundImageSize;
 		this.panelEdges.GetComponent<RectTransform>().sizeDelta = this.panelEdgesSize;

@@ -6,7 +6,7 @@ public class RandomQuests
 	public void fillQuests()
 	{
 		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
-		RandomList randomList = component.CreateRandomList("DrugDealerQuests", "Quests", string.Empty);
+		RandomList randomList = component.CreateRandomList("DrugDealerQuests", "Quests", "");
 		component.CreateRandomElement(randomList, "Deliver", 3);
 		component.CreateRandomElement(randomList, "Destroy", 3);
 		component.CreateRandomElement(randomList, "DestroyAndRetrieve", 3);
@@ -20,7 +20,7 @@ public class RandomQuests
 		component.CreateRandomElement(randomList, "RestrieveDontKill", 3);
 		component.CreateRandomElement(randomList, "RoughUp", 3);
 		component.CreateRandomElement(randomList, "UseObject", 3);
-		randomList = component.CreateRandomList("GangbangerQuests", "Quests", string.Empty);
+		randomList = component.CreateRandomList("GangbangerQuests", "Quests", "");
 		component.CreateRandomElement(randomList, "Deliver", 3);
 		component.CreateRandomElement(randomList, "Destroy", 3);
 		component.CreateRandomElement(randomList, "DestroyAndRetrieve", 3);
@@ -34,7 +34,7 @@ public class RandomQuests
 		component.CreateRandomElement(randomList, "RestrieveDontKill", 3);
 		component.CreateRandomElement(randomList, "RoughUp", 3);
 		component.CreateRandomElement(randomList, "UseObject", 3);
-		randomList = component.CreateRandomList("GangbangerBQuests", "Quests", string.Empty);
+		randomList = component.CreateRandomList("GangbangerBQuests", "Quests", "");
 		component.CreateRandomElement(randomList, "Deliver", 3);
 		component.CreateRandomElement(randomList, "Destroy", 3);
 		component.CreateRandomElement(randomList, "DestroyAndRetrieve", 3);
@@ -48,7 +48,7 @@ public class RandomQuests
 		component.CreateRandomElement(randomList, "RestrieveDontKill", 3);
 		component.CreateRandomElement(randomList, "RoughUp", 3);
 		component.CreateRandomElement(randomList, "UseObject", 3);
-		randomList = component.CreateRandomList("ShopkeeperQuests", "Quests", string.Empty);
+		randomList = component.CreateRandomList("ShopkeeperQuests", "Quests", "");
 		component.CreateRandomElement(randomList, "Deliver", 3);
 		component.CreateRandomElement(randomList, "Destroy", 3);
 		component.CreateRandomElement(randomList, "DestroyAndRetrieve", 3);

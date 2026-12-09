@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -37,37 +36,21 @@ public class MenuController : MonoBehaviour
 			if (selectable != null)
 			{
 				this.eventSystem.SetSelectedGameObject(selectable.gameObject, new BaseEventData(this.eventSystem));
+				return;
 			}
-			else
-			{
-				this.eventSystem.SetSelectedGameObject(this.menuElements[0].gameObject, new BaseEventData(this.eventSystem));
-			}
+			this.eventSystem.SetSelectedGameObject(this.menuElements[0].gameObject, new BaseEventData(this.eventSystem));
 		}
 	}
 
 	private void FindMenuElements()
 	{
 		this.menuElements = new List<Selectable>();
-		IEnumerator enumerator = base.gameObject.transform.GetEnumerator();
-		try
+		foreach (object obj in base.gameObject.transform)
 		{
-			while (enumerator.MoveNext())
+			Selectable component = ((Transform)obj).GetComponent<Selectable>();
+			if (component != null)
 			{
-				object obj = enumerator.Current;
-				Transform transform = (Transform)obj;
-				Selectable component = transform.GetComponent<Selectable>();
-				if (component != null)
-				{
-					this.menuElements.Add(component);
-				}
-			}
-		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
+				this.menuElements.Add(component);
 			}
 		}
 	}
@@ -130,20 +113,18 @@ public class MenuController : MonoBehaviour
 		if (this.circular)
 		{
 			num %= this.menuElements.Count;
-			num2 = ((num2 >= 0) ? num2 : (this.menuElements.Count - 1));
+			num2 = ((num2 < 0) ? (this.menuElements.Count - 1) : num2);
 			next = this.menuElements[num];
 			previous = this.menuElements[num2];
+			return;
 		}
-		else
+		if (num < this.menuElements.Count)
 		{
-			if (num < this.menuElements.Count)
-			{
-				next = this.menuElements[num];
-			}
-			if (num2 >= 0)
-			{
-				previous = this.menuElements[num2];
-			}
+			next = this.menuElements[num];
+		}
+		if (num2 >= 0)
+		{
+			previous = this.menuElements[num2];
 		}
 	}
 

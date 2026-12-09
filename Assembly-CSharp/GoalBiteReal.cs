@@ -21,28 +21,27 @@ public class GoalBiteReal : Goal
 	{
 		base.Process();
 		this.agent.movement.RotateToAgent(this.agent.bitingTarget);
-		if (!this.currentlyBiting)
+		if (this.currentlyBiting)
 		{
-			if (this.agent.bitingTarget.hasGettingBitByAgent || Vector2.Distance(this.agent.tr.position, this.agent.bitingTarget.tr.position) > 0.8f)
+			if (this.currentlyBiting && !this.agent.hasBitingAgent)
 			{
 				this.brain.RemoveAllSubgoals(this);
 				base.SetGoalState("Completed");
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 			}
-			else
-			{
-				this.agent.statusEffects.StartBiting(this.agent.bitingTarget);
-				this.agent.StartCoroutine(this.agent.statusEffects.Bite(this.agent.bitingTarget));
-				this.currentlyBiting = true;
-				this.agent.movement.PathStop();
-			}
+			return;
 		}
-		else if (this.currentlyBiting && !this.agent.hasBitingAgent)
+		if (this.agent.bitingTarget.hasGettingBitByAgent || Vector2.Distance(this.agent.tr.position, this.agent.bitingTarget.tr.position) > 0.8f)
 		{
 			this.brain.RemoveAllSubgoals(this);
 			base.SetGoalState("Completed");
 			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+			return;
 		}
+		this.agent.statusEffects.StartBiting(this.agent.bitingTarget);
+		this.agent.StartCoroutine(this.agent.statusEffects.Bite(this.agent.bitingTarget));
+		this.currentlyBiting = true;
+		this.agent.movement.PathStop();
 	}
 
 	public override void Terminate()

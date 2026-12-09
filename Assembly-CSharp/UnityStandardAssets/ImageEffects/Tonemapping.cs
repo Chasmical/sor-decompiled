@@ -104,7 +104,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				return false;
 			}
-			this.rtFormat = ((!SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf)) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.RGHalf);
+			this.rtFormat = (SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf) ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf);
 			this.rt = new RenderTexture(1, 1, 0, this.rtFormat);
 			this.rt.hideFlags = HideFlags.DontSave;
 			return true;
@@ -118,7 +118,7 @@ namespace UnityStandardAssets.ImageEffects
 				Graphics.Blit(source, destination);
 				return;
 			}
-			this.exposureAdjustment = ((this.exposureAdjustment >= 0.001f) ? this.exposureAdjustment : 0.001f);
+			this.exposureAdjustment = ((this.exposureAdjustment < 0.001f) ? 0.001f : this.exposureAdjustment);
 			if (this.type == Tonemapping.TonemapperType.UserCurve)
 			{
 				float num = this.UpdateCurve();
@@ -180,11 +180,11 @@ namespace UnityStandardAssets.ImageEffects
 					renderTexture = array[k + 1];
 				}
 			}
-			this.adaptionSpeed = ((this.adaptionSpeed >= 0.001f) ? this.adaptionSpeed : 0.001f);
+			this.adaptionSpeed = ((this.adaptionSpeed < 0.001f) ? 0.001f : this.adaptionSpeed);
 			this.tonemapMaterial.SetFloat("_AdaptionSpeed", this.adaptionSpeed);
 			this.rt.MarkRestoreExpected();
-			Graphics.Blit(renderTexture, this.rt, this.tonemapMaterial, (!flag) ? 2 : 3);
-			this.middleGrey = ((this.middleGrey >= 0.001f) ? this.middleGrey : 0.001f);
+			Graphics.Blit(renderTexture, this.rt, this.tonemapMaterial, flag ? 3 : 2);
+			this.middleGrey = ((this.middleGrey < 0.001f) ? 0.001f : this.middleGrey);
 			this.tonemapMaterial.SetVector("_HdrParams", new Vector4(this.middleGrey, this.middleGrey, this.middleGrey, this.white * this.white));
 			this.tonemapMaterial.SetTexture("_SmallTex", this.rt);
 			if (this.type == Tonemapping.TonemapperType.AdaptiveReinhard)

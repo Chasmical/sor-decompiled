@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class FollowButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
+public class FollowButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler
 {
 	public GameController gc;
 

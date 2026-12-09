@@ -3,9 +3,9 @@ using UnityEngine;
 
 public static class tk2dUtil
 {
-	private static string label = string.Empty;
+	private static string label = "";
 
-	private static bool undoEnabled;
+	private static bool undoEnabled = false;
 
 	public static bool UndoEnabled
 	{
@@ -27,7 +27,7 @@ public static class tk2dUtil
 
 	public static void EndGroup()
 	{
-		tk2dUtil.label = string.Empty;
+		tk2dUtil.label = "";
 	}
 
 	public static void DestroyImmediate(global::UnityEngine.Object obj)

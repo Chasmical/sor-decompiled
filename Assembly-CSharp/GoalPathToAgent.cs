@@ -50,10 +50,12 @@ public class GoalPathToAgent : Goal
 				if (Vector2.Distance(this.agent.tr.position, objectReal.tr.position) <= 0.32f)
 				{
 					base.SetGoalState("Completed");
+					return;
 				}
-				else if (this.agent.pathing == 2)
+				if (this.agent.pathing == 2)
 				{
 					base.SetGoalState("Failed");
+					return;
 				}
 			}
 			else
@@ -67,10 +69,12 @@ public class GoalPathToAgent : Goal
 				if (Vector2.Distance(this.agent.tr.position, this.pathToAgent.tr.position) <= 0.32f)
 				{
 					base.SetGoalState("Completed");
+					return;
 				}
-				else if (this.agent.pathing == 2)
+				if (this.agent.pathing == 2)
 				{
 					base.SetGoalState("Failed");
+					return;
 				}
 			}
 		}
@@ -85,8 +89,9 @@ public class GoalPathToAgent : Goal
 			if (Vector2.Distance(this.agent.tr.position, this.pathToAgent.tr.position) <= 0.32f)
 			{
 				base.SetGoalState("Completed");
+				return;
 			}
-			else if (this.agent.pathing == 2)
+			if (this.agent.pathing == 2)
 			{
 				base.SetGoalState("Failed");
 			}

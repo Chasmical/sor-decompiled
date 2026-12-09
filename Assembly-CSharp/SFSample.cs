@@ -41,12 +41,10 @@ public class SFSample : MonoBehaviour
 				{
 					this._material.EnableKeyword("LINESAMPLE_ON");
 					this._material.DisableKeyword("FIXEDSAMPLEPOINT_ON");
+					return;
 				}
-				else
-				{
-					this._material.DisableKeyword("LINESAMPLE_ON");
-					this._material.EnableKeyword("FIXEDSAMPLEPOINT_ON");
-				}
+				this._material.DisableKeyword("LINESAMPLE_ON");
+				this._material.EnableKeyword("FIXEDSAMPLEPOINT_ON");
 			}
 		}
 	}

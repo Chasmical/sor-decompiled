@@ -18,7 +18,7 @@ namespace tk2dRuntime.TileMap
 
 		public int unityLayer;
 
-		public string sortingLayerName = string.Empty;
+		public string sortingLayerName = "";
 
 		public int sortingOrder;
 

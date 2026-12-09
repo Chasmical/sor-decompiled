@@ -3,8 +3,8 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Sprite/tk2dSprite")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshRenderer))]
 [RequireComponent(typeof(MeshFilter))]
+[RequireComponent(typeof(MeshRenderer))]
 public class tk2dSprite : tk2dBaseSprite
 {
 	private Mesh mesh;
@@ -53,11 +53,11 @@ public class tk2dSprite : tk2dBaseSprite
 		this.meshColors = new Color32[tk2dSpriteDefinition.positions.Length];
 		this.meshNormals = new Vector3[0];
 		this.meshTangents = new Vector4[0];
-		if (tk2dSpriteDefinition.normals != null && tk2dSpriteDefinition.normals.Length > 0)
+		if (tk2dSpriteDefinition.normals != null && tk2dSpriteDefinition.normals.Length != 0)
 		{
 			this.meshNormals = new Vector3[tk2dSpriteDefinition.normals.Length];
 		}
-		if (tk2dSpriteDefinition.tangents != null && tk2dSpriteDefinition.tangents.Length > 0)
+		if (tk2dSpriteDefinition.tangents != null && tk2dSpriteDefinition.tangents.Length != 0)
 		{
 			this.meshTangents = new Vector4[tk2dSpriteDefinition.tangents.Length];
 		}
@@ -131,11 +131,11 @@ public class tk2dSprite : tk2dBaseSprite
 		}
 		if (tk2dSpriteDefinition.normals.Length != this.meshNormals.Length)
 		{
-			this.meshNormals = ((tk2dSpriteDefinition.normals == null || tk2dSpriteDefinition.normals.Length <= 0) ? new Vector3[0] : new Vector3[tk2dSpriteDefinition.normals.Length]);
+			this.meshNormals = ((tk2dSpriteDefinition.normals != null && tk2dSpriteDefinition.normals.Length != 0) ? new Vector3[tk2dSpriteDefinition.normals.Length] : new Vector3[0]);
 		}
 		if (tk2dSpriteDefinition.tangents.Length != this.meshTangents.Length)
 		{
-			this.meshTangents = ((tk2dSpriteDefinition.tangents == null || tk2dSpriteDefinition.tangents.Length <= 0) ? new Vector4[0] : new Vector4[tk2dSpriteDefinition.tangents.Length]);
+			this.meshTangents = ((tk2dSpriteDefinition.tangents != null && tk2dSpriteDefinition.tangents.Length != 0) ? new Vector4[tk2dSpriteDefinition.tangents.Length] : new Vector4[0]);
 		}
 		base.SetPositions(this.meshVertices, this.meshNormals, this.meshTangents);
 		this.mesh.vertices = this.meshVertices;
@@ -215,25 +215,24 @@ public class tk2dSprite : tk2dBaseSprite
 		tk2dSpriteDefinition currentSprite = base.CurrentSprite;
 		Vector3 vector = new Vector3(Mathf.Abs(this._scale.x), Mathf.Abs(this._scale.y), Mathf.Abs(this._scale.z));
 		Vector3 vector2 = Vector3.Scale(currentSprite.untrimmedBoundsData[0], this._scale) - 0.5f * Vector3.Scale(currentSprite.untrimmedBoundsData[1], vector);
-		Vector3 vector3 = Vector3.Scale(currentSprite.untrimmedBoundsData[1], vector);
-		Vector3 vector4 = vector3 + dMax - dMin;
-		vector4.x /= currentSprite.untrimmedBoundsData[1].x;
-		vector4.y /= currentSprite.untrimmedBoundsData[1].y;
-		if (currentSprite.untrimmedBoundsData[1].x * vector4.x < currentSprite.texelSize.x * num && vector4.x < vector.x)
+		Vector3 vector3 = Vector3.Scale(currentSprite.untrimmedBoundsData[1], vector) + dMax - dMin;
+		vector3.x /= currentSprite.untrimmedBoundsData[1].x;
+		vector3.y /= currentSprite.untrimmedBoundsData[1].y;
+		if (currentSprite.untrimmedBoundsData[1].x * vector3.x < currentSprite.texelSize.x * num && vector3.x < vector.x)
 		{
 			dMin.x = 0f;
-			vector4.x = vector.x;
+			vector3.x = vector.x;
 		}
-		if (currentSprite.untrimmedBoundsData[1].y * vector4.y < currentSprite.texelSize.y * num && vector4.y < vector.y)
+		if (currentSprite.untrimmedBoundsData[1].y * vector3.y < currentSprite.texelSize.y * num && vector3.y < vector.y)
 		{
 			dMin.y = 0f;
-			vector4.y = vector.y;
+			vector3.y = vector.y;
 		}
-		Vector2 vector5 = new Vector3((!Mathf.Approximately(vector.x, 0f)) ? (vector4.x / vector.x) : 0f, (!Mathf.Approximately(vector.y, 0f)) ? (vector4.y / vector.y) : 0f);
-		Vector3 vector6 = new Vector3(vector2.x * vector5.x, vector2.y * vector5.y);
-		Vector3 vector7 = dMin + vector2 - vector6;
-		vector7.z = 0f;
-		base.transform.position = base.transform.TransformPoint(vector7);
-		base.scale = new Vector3(this._scale.x * vector5.x, this._scale.y * vector5.y, this._scale.z);
+		Vector2 vector4 = new Vector3(Mathf.Approximately(vector.x, 0f) ? 0f : (vector3.x / vector.x), Mathf.Approximately(vector.y, 0f) ? 0f : (vector3.y / vector.y));
+		Vector3 vector5 = new Vector3(vector2.x * vector4.x, vector2.y * vector4.y);
+		Vector3 vector6 = dMin + vector2 - vector5;
+		vector6.z = 0f;
+		base.transform.position = base.transform.TransformPoint(vector6);
+		base.scale = new Vector3(this._scale.x * vector4.x, this._scale.y * vector4.y, this._scale.z);
 	}
 }

@@ -15,7 +15,7 @@ public class MailChimpUI : MonoBehaviour
 
 	public string groupValue;
 
-	public string loadLevelOnSuccess = string.Empty;
+	public string loadLevelOnSuccess = "";
 
 	public string formTitle = "Register to Receive Updates";
 
@@ -25,7 +25,7 @@ public class MailChimpUI : MonoBehaviour
 
 	private Hashtable options = new Hashtable();
 
-	private string alertMessage = string.Empty;
+	private string alertMessage = "";
 
 	private void OnGUI()
 	{
@@ -36,17 +36,17 @@ public class MailChimpUI : MonoBehaviour
 		if (this.isDrawn)
 		{
 			GUILayout.BeginArea(new Rect((float)Screen.width * 0.25f, (float)Screen.height * 0.25f, (float)Screen.width * 0.4f, (float)Screen.height * 0.25f));
-			GUILayout.BeginVertical("box", new GUILayoutOption[0]);
-			GUILayout.Box(this.formTitle, new GUILayoutOption[0]);
+			GUILayout.BeginVertical("box", Array.Empty<GUILayoutOption>());
+			GUILayout.Box(this.formTitle, Array.Empty<GUILayoutOption>());
 			this.Field("First Name", "FNAME");
 			GUILayout.FlexibleSpace();
 			this.Field("Last Name", "LNAME");
 			GUILayout.FlexibleSpace();
 			this.Field("Email", "email_address");
 			GUILayout.FlexibleSpace();
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			if (GUILayout.Button("Sign Up!", new GUILayoutOption[0]))
+			if (GUILayout.Button("Sign Up!", Array.Empty<GUILayoutOption>()))
 			{
 				if (this.Validate())
 				{
@@ -59,38 +59,32 @@ public class MailChimpUI : MonoBehaviour
 					mc.groupingsName = this.groupingsName;
 					mc.Subscribe(this.options["FNAME"].ToString(), this.options["LNAME"].ToString(), this.options["email_address"].ToString(), delegate(XmlDocument doc)
 					{
-						if (mc.isErrored)
-						{
-							XmlNodeList elementsByTagName = doc.GetElementsByTagName("code");
-							int num = 0;
-							if (elementsByTagName.Count > 0)
-							{
-								num = int.Parse(elementsByTagName[0].InnerText);
-							}
-							if (num != 214)
-							{
-								this.StartCoroutine(this.Alert("There was a problem with your submission, try again later.", null));
-							}
-							else
-							{
-								this.StartCoroutine(this.Alert("According to our records, you're already registered. Also, You Rock!", null));
-							}
-						}
-						else
+						if (!mc.isErrored)
 						{
 							this.isDrawn = false;
 							this.StartCoroutine(this.Alert("You are awesome (and good looking.) We'll be in touch.", delegate
 							{
-								if (this.loadLevelOnSuccess != string.Empty)
+								if (this.loadLevelOnSuccess != "")
 								{
 									Application.LoadLevel(this.loadLevelOnSuccess);
+									return;
 								}
-								else
-								{
-									this.isDrawn = false;
-								}
+								this.isDrawn = false;
 							}));
+							return;
 						}
+						XmlNodeList elementsByTagName = doc.GetElementsByTagName("code");
+						int num = 0;
+						if (elementsByTagName.Count > 0)
+						{
+							num = int.Parse(elementsByTagName[0].InnerText);
+						}
+						if (num == 214)
+						{
+							this.StartCoroutine(this.Alert("According to our records, you're already registered. Also, You Rock!", null));
+							return;
+						}
+						this.StartCoroutine(this.Alert("There was a problem with your submission, try again later.", null));
 					});
 				}
 				else
@@ -106,11 +100,11 @@ public class MailChimpUI : MonoBehaviour
 		if (this.isShowingAlert)
 		{
 			GUILayout.BeginArea(new Rect((float)Screen.width * 0.3f, (float)Screen.height * 0.2f, (float)Screen.width * 0.4f, (float)Screen.height * 0.2f));
-			GUILayout.BeginVertical("box", new GUILayoutOption[0]);
+			GUILayout.BeginVertical("box", Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			GUILayout.Label(this.alertMessage, new GUILayoutOption[0]);
+			GUILayout.Label(this.alertMessage, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
 			GUILayout.EndHorizontal();
 			GUILayout.FlexibleSpace();
@@ -122,7 +116,7 @@ public class MailChimpUI : MonoBehaviour
 	private bool Validate()
 	{
 		bool flag = false;
-		if (this.options.Contains("email_address") && this.options.Contains("FNAME") && this.options.Contains("LNAME") && this.options["email_address"].ToString().IndexOf("@") > 0 && this.options["FNAME"].ToString() != string.Empty && this.options["LNAME"].ToString() != string.Empty)
+		if (this.options.Contains("email_address") && this.options.Contains("FNAME") && this.options.Contains("LNAME") && this.options["email_address"].ToString().IndexOf("@") > 0 && this.options["FNAME"].ToString() != "" && this.options["LNAME"].ToString() != "")
 		{
 			flag = true;
 		}
@@ -131,13 +125,13 @@ public class MailChimpUI : MonoBehaviour
 
 	private void Field(string label, string name)
 	{
-		GUILayout.BeginHorizontal(new GUILayoutOption[0]);
+		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		GUILayout.Label(label, new GUILayoutOption[] { GUILayout.Width((float)Screen.width * 0.2f) });
 		if (!this.options.Contains(name))
 		{
-			this.options[name] = string.Empty;
+			this.options[name] = "";
 		}
-		this.options[name] = GUILayout.TextField(this.options[name].ToString(), new GUILayoutOption[0]);
+		this.options[name] = GUILayout.TextField(this.options[name].ToString(), Array.Empty<GUILayoutOption>());
 		GUILayout.EndHorizontal();
 	}
 
@@ -149,7 +143,7 @@ public class MailChimpUI : MonoBehaviour
 		yield return new WaitForSeconds(3f);
 		this.isShowingAlert = false;
 		this.isDrawn = true;
-		this.alertMessage = string.Empty;
+		this.alertMessage = "";
 		if (cb != null)
 		{
 			cb();

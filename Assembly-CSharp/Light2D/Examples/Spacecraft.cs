@@ -60,10 +60,8 @@ namespace Light2D.Examples
 
 		private void BalanceCenterOfMass()
 		{
-			Rigidbody2D[] componentsInChildren = base.GetComponentsInChildren<Rigidbody2D>();
-			IGrouping<string, Rigidbody2D>[] array = (from rb in componentsInChildren
-				group rb by rb.name.Replace("Left", string.Empty).Replace("Right", string.Empty)).ToArray<IGrouping<string, Rigidbody2D>>();
-			foreach (IGrouping<string, Rigidbody2D> grouping in array)
+			foreach (IGrouping<string, Rigidbody2D> grouping in (from rb in base.GetComponentsInChildren<Rigidbody2D>()
+				group rb by rb.name.Replace("Left", "").Replace("Right", "")).ToArray<IGrouping<string, Rigidbody2D>>())
 			{
 				Vector3 vector = base.transform.InverseTransformPoint(grouping.First<Rigidbody2D>().worldCenterOfMass);
 				foreach (Rigidbody2D rigidbody2D in grouping)
@@ -86,9 +84,10 @@ namespace Light2D.Examples
 
 		private void SetLandingGear(bool release)
 		{
-			foreach (LandingLeg landingLeg in this._landingLegs)
+			LandingLeg[] landingLegs = this._landingLegs;
+			for (int i = 0; i < landingLegs.Length; i++)
 			{
-				landingLeg.Release = release;
+				landingLegs[i].Release = release;
 			}
 		}
 
@@ -103,8 +102,7 @@ namespace Light2D.Examples
 			Vector3 vector = this.MainRigidbody.transform.TransformPoint(localPos);
 			Vector2 vector2 = this.MainRigidbody.transform.TransformDirection(localVelocity) + this.MainRigidbody.velocity;
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, this.FlaresPrefab.transform.rotation.eulerAngles.z * Mathf.Sign(localVelocity.x) + this.MainRigidbody.rotation);
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.FlaresPrefab, vector, quaternion);
-			Rigidbody2D component = gameObject.GetComponent<Rigidbody2D>();
+			Rigidbody2D component = global::UnityEngine.Object.Instantiate<GameObject>(this.FlaresPrefab, vector, quaternion).GetComponent<Rigidbody2D>();
 			component.velocity = vector2;
 			component.angularVelocity = this.FlareAngularVelocity * Mathf.Sign(localVelocity.x);
 		}

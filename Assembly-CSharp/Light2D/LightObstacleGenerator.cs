@@ -35,7 +35,7 @@ namespace Light2D
 				lightObstacleSprite.Color = this.MultiplicativeColor;
 				lightObstacleSprite.AdditiveColor = this.AdditiveColor;
 				lightObstacleSprite.Material = this.Material;
-				if (!GameController.gameController.streamingWorld || GameController.gameController.loadComplete)
+				if (GameController.gameController.streamingWorld && GameController.gameController.loadComplete)
 				{
 				}
 			}

@@ -104,7 +104,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				bloomScreenBlendMode = Bloom.BloomScreenBlendMode.Add;
 			}
-			RenderTextureFormat renderTextureFormat = ((!this.doHdr) ? RenderTextureFormat.Default : RenderTextureFormat.ARGBHalf);
+			RenderTextureFormat renderTextureFormat = (this.doHdr ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default);
 			int num = source.width / 2;
 			int num2 = source.height / 2;
 			int num3 = source.width / 4;
@@ -290,9 +290,10 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				this.screenBlend.SetTexture("_ColorBuffer", this.lensFlareVignetteMask);
 				to.MarkRestoreExpected();
-				Graphics.Blit((!(from == to)) ? from : null, to, this.screenBlend, (!(from == to)) ? 3 : 7);
+				Graphics.Blit((from == to) ? null : from, to, this.screenBlend, (from == to) ? 7 : 3);
+				return;
 			}
-			else if (from != to)
+			if (from != to)
 			{
 				Graphics.SetRenderTarget(to);
 				GL.Clear(false, true, Color.black);

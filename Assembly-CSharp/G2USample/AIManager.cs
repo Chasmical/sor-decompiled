@@ -48,8 +48,7 @@ namespace G2USample
 				SampleCharactersRow sampleCharactersRow = this._Db.Rows[num];
 				SampleDialogMapRow row = this._DialogMap.GetRow(sampleCharactersRow._Dialog);
 				SampleWeaponsRow row2 = this._Weapons.GetRow(sampleCharactersRow._Weapon);
-				SampleSpawnPoint component = gameObject.GetComponent<SampleSpawnPoint>();
-				component.DoSpawn(sampleCharactersRow, row, row2, this);
+				gameObject.GetComponent<SampleSpawnPoint>().DoSpawn(sampleCharactersRow, row, row2, this);
 			}
 		}
 

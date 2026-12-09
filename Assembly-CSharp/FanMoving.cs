@@ -71,16 +71,19 @@ public class FanMoving : ObjectReal
 			if (this.movementDirection == "N")
 			{
 				this.movementDirection = "S";
+				return;
 			}
-			else if (this.movementDirection == "S")
+			if (this.movementDirection == "S")
 			{
 				this.movementDirection = "N";
+				return;
 			}
-			else if (this.movementDirection == "E")
+			if (this.movementDirection == "E")
 			{
 				this.movementDirection = "W";
+				return;
 			}
-			else if (this.movementDirection == "W")
+			if (this.movementDirection == "W")
 			{
 				this.movementDirection = "E";
 			}
@@ -102,33 +105,30 @@ public class FanMoving : ObjectReal
 		{
 			Vector2 vector = new Vector2(0f, 0f);
 			string text = this.movementDirection;
-			if (text != null)
+			if (!(text == "N"))
 			{
-				if (!(text == "N"))
+				if (!(text == "S"))
 				{
-					if (!(text == "S"))
+					if (!(text == "E"))
 					{
-						if (!(text == "E"))
+						if (text == "W")
 						{
-							if (text == "W")
-							{
-								vector -= Vector2.right;
-							}
-						}
-						else
-						{
-							vector += Vector2.right;
+							vector -= Vector2.right;
 						}
 					}
 					else
 					{
-						vector -= Vector2.up;
+						vector += Vector2.right;
 					}
 				}
 				else
 				{
-					vector += Vector2.up;
+					vector -= Vector2.up;
 				}
+			}
+			else
+			{
+				vector += Vector2.up;
 			}
 			this.tr.Translate(vector * Time.deltaTime * 3f);
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);

@@ -38,7 +38,11 @@ namespace Rewired.Integration.UnityUI
 		{
 			get
 			{
-				return (this.__m_DefaultInputSource == null) ? (this.__m_DefaultInputSource = new RewiredPointerInputModule.UnityInputSource()) : this.__m_DefaultInputSource;
+				if (this.__m_DefaultInputSource == null)
+				{
+					return this.__m_DefaultInputSource = new RewiredPointerInputModule.UnityInputSource();
+				}
+				return this.__m_DefaultInputSource;
 			}
 		}
 
@@ -78,16 +82,13 @@ namespace Rewired.Integration.UnityUI
 			for (int i = 0; i < count; i++)
 			{
 				IMouseInputSource mouseInputSource = this.m_MouseInputSourcesList[i];
-				if (!UnityTools.IsNullOrDestroyed<IMouseInputSource>(mouseInputSource))
+				if (!UnityTools.IsNullOrDestroyed<IMouseInputSource>(mouseInputSource) && mouseInputSource.playerId == playerId)
 				{
-					if (mouseInputSource.playerId == playerId)
+					if (mouseIndex == num)
 					{
-						if (mouseIndex == num)
-						{
-							return mouseInputSource;
-						}
-						num++;
+						return mouseInputSource;
 					}
+					num++;
 				}
 			}
 			return null;
@@ -122,12 +123,9 @@ namespace Rewired.Integration.UnityUI
 			for (int i = 0; i < count; i++)
 			{
 				IMouseInputSource mouseInputSource = this.m_MouseInputSourcesList[i];
-				if (!UnityTools.IsNullOrDestroyed<IMouseInputSource>(mouseInputSource))
+				if (!UnityTools.IsNullOrDestroyed<IMouseInputSource>(mouseInputSource) && mouseInputSource.playerId == playerId)
 				{
-					if (mouseInputSource.playerId == playerId)
-					{
-						num++;
-					}
+					num++;
 				}
 			}
 			return num;
@@ -165,7 +163,11 @@ namespace Rewired.Integration.UnityUI
 
 		public int GetTouchInputSourceCount(int playerId)
 		{
-			return (!this.IsDefaultPlayer(playerId)) ? 0 : 1;
+			if (!this.IsDefaultPlayer(playerId))
+			{
+				return 0;
+			}
+			return 1;
 		}
 
 		protected void ClearMouseInputSources()
@@ -225,8 +227,8 @@ namespace Rewired.Integration.UnityUI
 				dictionary.Add(pointerTypeId, data);
 				return true;
 			}
-			data.mouseSource = ((pointerEventType != PointerEventType.Mouse) ? null : this.GetMouseInputSource(playerId, pointerIndex));
-			data.touchSource = ((pointerEventType != PointerEventType.Touch) ? null : this.GetTouchInputSource(playerId, pointerIndex));
+			data.mouseSource = ((pointerEventType == PointerEventType.Mouse) ? this.GetMouseInputSource(playerId, pointerIndex) : null);
+			data.touchSource = ((pointerEventType == PointerEventType.Touch) ? this.GetTouchInputSource(playerId, pointerIndex) : null);
 			return false;
 		}
 
@@ -399,7 +401,7 @@ namespace Rewired.Integration.UnityUI
 			GameObject gameObject;
 			if (pointerEvent.sourceType == PointerEventType.Mouse)
 			{
-				gameObject = ((!this.GetMouseInputSource(pointerEvent.playerId, pointerEvent.inputSourceIndex).locked) ? pointerEvent.pointerCurrentRaycast.gameObject : null);
+				gameObject = (this.GetMouseInputSource(pointerEvent.playerId, pointerEvent.inputSourceIndex).locked ? null : pointerEvent.pointerCurrentRaycast.gameObject);
 			}
 			else
 			{
@@ -444,15 +446,13 @@ namespace Rewired.Integration.UnityUI
 		{
 			foreach (KeyValuePair<int, Dictionary<int, PlayerPointerEventData>[]> keyValuePair in this.m_PlayerPointerData)
 			{
-				foreach (Dictionary<int, PlayerPointerEventData> dictionary in keyValuePair.Value)
+				Dictionary<int, PlayerPointerEventData>[] value = keyValuePair.Value;
+				for (int i = 0; i < value.Length; i++)
 				{
 					PlayerPointerEventData playerPointerEventData;
-					if (dictionary.TryGetValue(pointerTypeId, out playerPointerEventData))
+					if (value[i].TryGetValue(pointerTypeId, out playerPointerEventData) && playerPointerEventData.pointerEnter != null)
 					{
-						if (playerPointerEventData.pointerEnter != null)
-						{
-							return true;
-						}
+						return true;
 					}
 				}
 			}
@@ -500,8 +500,7 @@ namespace Rewired.Integration.UnityUI
 
 		protected void DeselectIfSelectionChanged(GameObject currentOverGo, BaseEventData pointerEvent)
 		{
-			GameObject eventHandler = ExecuteEvents.GetEventHandler<ISelectHandler>(currentOverGo);
-			if (eventHandler != base.eventSystem.currentSelectedGameObject)
+			if (ExecuteEvents.GetEventHandler<ISelectHandler>(currentOverGo) != base.eventSystem.currentSelectedGameObject)
 			{
 				base.eventSystem.SetSelectedGameObject(null, pointerEvent);
 			}

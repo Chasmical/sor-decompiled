@@ -76,7 +76,7 @@ namespace Rewired.Demos
 				return;
 			}
 			Rect rect = new Rect((float)Screen.width * 0.5f - 125f, (float)Screen.height * 0.5f - 125f, 250f, 250f);
-			GUILayout.Window(0, rect, new GUI.WindowFunction(this.DrawDialogWindow), "Joystick Identification Required", new GUILayoutOption[0]);
+			GUILayout.Window(0, rect, new GUI.WindowFunction(this.DrawDialogWindow), "Joystick Identification Required", Array.Empty<GUILayoutOption>());
 			GUI.FocusWindow(0);
 			if (Time.time < this.nextInputAllowedTime)
 			{
@@ -106,11 +106,11 @@ namespace Rewired.Demos
 				this.style.wordWrap = true;
 			}
 			GUILayout.Space(15f);
-			GUILayout.Label("A joystick has been attached or removed. You will need to identify each joystick by pressing a button on the controller listed below:", this.style, new GUILayoutOption[0]);
+			GUILayout.Label("A joystick has been attached or removed. You will need to identify each joystick by pressing a button on the controller listed below:", this.style, Array.Empty<GUILayoutOption>());
 			Joystick joystick = this.joysticksToIdentify.Peek();
-			GUILayout.Label("Press any button on \"" + joystick.name + "\" now.", this.style, new GUILayoutOption[0]);
+			GUILayout.Label("Press any button on \"" + joystick.name + "\" now.", this.style, Array.Empty<GUILayoutOption>());
 			GUILayout.FlexibleSpace();
-			if (GUILayout.Button("Skip", new GUILayoutOption[0]))
+			if (GUILayout.Button("Skip", Array.Empty<GUILayoutOption>()))
 			{
 				this.joysticksToIdentify.Dequeue();
 				return;

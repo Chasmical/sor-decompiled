@@ -34,11 +34,9 @@ public class tk2dUIUpDownButton : tk2dUIBaseItemControl
 			if (this.useOnReleaseInsteadOfOnUp)
 			{
 				this.uiItem.OnRelease += this.ButtonUp;
+				return;
 			}
-			else
-			{
-				this.uiItem.OnUp += this.ButtonUp;
-			}
+			this.uiItem.OnUp += this.ButtonUp;
 		}
 	}
 
@@ -50,11 +48,9 @@ public class tk2dUIUpDownButton : tk2dUIBaseItemControl
 			if (this.useOnReleaseInsteadOfOnUp)
 			{
 				this.uiItem.OnRelease -= this.ButtonUp;
+				return;
 			}
-			else
-			{
-				this.uiItem.OnUp -= this.ButtonUp;
-			}
+			this.uiItem.OnUp -= this.ButtonUp;
 		}
 	}
 

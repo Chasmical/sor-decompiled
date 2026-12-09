@@ -93,7 +93,11 @@ namespace Light2D
 		{
 			get
 			{
-				return (!(LightingSystem._instance != null)) ? (LightingSystem._instance = global::UnityEngine.Object.FindObjectOfType<LightingSystem>()) : LightingSystem._instance;
+				if (!(LightingSystem._instance != null))
+				{
+					return LightingSystem._instance = global::UnityEngine.Object.FindObjectOfType<LightingSystem>();
+				}
+				return LightingSystem._instance;
 			}
 		}
 
@@ -122,7 +126,7 @@ namespace Light2D
 			{
 				this.HDR = false;
 			}
-			this._texFormat = ((!this.HDR) ? RenderTextureFormat.ARGB32 : RenderTextureFormat.ARGBHalf);
+			this._texFormat = (this.HDR ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32);
 			float lightPixelsPerUnityMeter = this.LightPixelsPerUnityMeter;
 			this.InitTK2D();
 			if (this._camera.orthographic)
@@ -133,15 +137,13 @@ namespace Light2D
 			}
 			else
 			{
-				float num3 = (this._camera.fieldOfView + this.LightCameraFovAdd) * 0.017453292f / 2f;
-				float num4 = Mathf.Tan(num3) * this.LightObstaclesDistance * 2f;
-				this.LightCamera.orthographicSize = num4 / 2f;
-				float num5 = this._camera.fieldOfView * 0.017453292f / 2f;
-				float num6 = Mathf.Tan(num5) * this.LightObstaclesDistance * 2f;
-				this._camera.orthographicSize = num6 / 2f;
-				int num7 = Mathf.RoundToInt(num4 / this.LightPixelSize);
-				float num8 = (float)num7 * this._camera.aspect;
-				this._lightTextureSize = Point2.Round(new Vector2(num8, (float)num7));
+				float num3 = Mathf.Tan((this._camera.fieldOfView + this.LightCameraFovAdd) * 0.017453292f / 2f) * this.LightObstaclesDistance * 2f;
+				this.LightCamera.orthographicSize = num3 / 2f;
+				float num4 = Mathf.Tan(this._camera.fieldOfView * 0.017453292f / 2f) * this.LightObstaclesDistance * 2f;
+				this._camera.orthographicSize = num4 / 2f;
+				int num5 = Mathf.RoundToInt(num3 / this.LightPixelSize);
+				float num6 = (float)num5 * this._camera.aspect;
+				this._lightTextureSize = Point2.Round(new Vector2(num6, (float)num5));
 			}
 			if (this._lightTextureSize.x % 2 != 0)
 			{
@@ -151,7 +153,7 @@ namespace Light2D
 			{
 				this._lightTextureSize.y = this._lightTextureSize.y + 1;
 			}
-			Point2 point = this._lightTextureSize * ((!this.LightObstaclesAntialiasing) ? 1 : 2);
+			Point2 point = this._lightTextureSize * (this.LightObstaclesAntialiasing ? 2 : 1);
 			this._screenBlitTempTex = new RenderTexture(Screen.width, Screen.height, 0, this._texFormat);
 			this.LightCamera.orthographicSize = (float)this._lightTextureSize.y / (2f * lightPixelsPerUnityMeter);
 			this.LightCamera.fieldOfView = this._camera.fieldOfView + this.LightCameraFovAdd;
@@ -210,7 +212,7 @@ namespace Light2D
 			this.LightCamera.targetTexture = this._obstaclesTexture;
 			this.LightCamera.cullingMask = 1 << this.LightObstaclesLayer;
 			this.LightCamera.backgroundColor = new Color(1f, 1f, 1f, 0f);
-			this._obstaclesPostProcessor.DrawMesh(this.LightCamera, (float)((!this.LightObstaclesAntialiasing) ? 1 : 2));
+			this._obstaclesPostProcessor.DrawMesh(this.LightCamera, (float)(this.LightObstaclesAntialiasing ? 2 : 1));
 			this.LightCamera.Render();
 			this.LightCamera.targetTexture = null;
 			this.LightCamera.cullingMask = 0;
@@ -251,7 +253,7 @@ namespace Light2D
 			{
 				Shader.EnableKeyword("PERSPECTIVE_CAMERA");
 			}
-			Shader.SetGlobalTexture("_ObstacleTex", (!(this._obstaclesDownsampledTexture != null)) ? this._obstaclesTexture : this._obstaclesDownsampledTexture);
+			Shader.SetGlobalTexture("_ObstacleTex", (this._obstaclesDownsampledTexture != null) ? this._obstaclesDownsampledTexture : this._obstaclesTexture);
 			Shader.SetGlobalFloat("_PixelsPerBlock", lightPixelsPerUnityMeter);
 		}
 
@@ -333,17 +335,16 @@ namespace Light2D
 			float lightPixelsPerUnityMeter = this.LightPixelsPerUnityMeter;
 			Vector2 vector2 = this.LightCamera.transform.position - this._camera.transform.position;
 			Vector2 vector3 = Vector2.Scale(vector, -vector2 * lightPixelsPerUnityMeter);
-			RenderTexture renderTexture = ((!this.BlurLightSources || !(this.LightSourcesBlurMaterial != null)) ? this._lightSourcesTexture : this._bluredLightTexture);
+			RenderTexture renderTexture = ((this.BlurLightSources && this.LightSourcesBlurMaterial != null) ? this._bluredLightTexture : this._lightSourcesTexture);
 			float num = this._camera.aspect / this.LightCamera.aspect;
 			if (!this._camera.orthographic)
 			{
-				float num2 = this._camera.fieldOfView * 0.017453292f / 2f;
-				float num3 = Mathf.Tan(num2) * this.LightObstaclesDistance * 2f;
-				this._camera.orthographicSize = num3 / 2f;
+				float num2 = Mathf.Tan(this._camera.fieldOfView * 0.017453292f / 2f) * this.LightObstaclesDistance * 2f;
+				this._camera.orthographicSize = num2 / 2f;
 			}
-			float num4 = this._camera.orthographicSize / this.LightCamera.orthographicSize;
-			Vector2 vector4 = new Vector2(num4 * num, num4);
-			this.LightOverlayMaterial.SetTexture("_AmbientLightTex", (!this.EnableAmbientLight) ? null : this._ambientTexture);
+			float num3 = this._camera.orthographicSize / this.LightCamera.orthographicSize;
+			Vector2 vector4 = new Vector2(num3 * num, num3);
+			this.LightOverlayMaterial.SetTexture("_AmbientLightTex", this.EnableAmbientLight ? this._ambientTexture : null);
 			this.LightOverlayMaterial.SetTexture("_LightSourcesTex", renderTexture);
 			this.LightOverlayMaterial.SetTexture("_GameTex", src);
 			this.LightOverlayMaterial.SetVector("_Offest", vector3);

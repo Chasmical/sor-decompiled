@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -125,7 +124,6 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		private event UnityAction _CancelEvent;
 
 		public event UnityAction CancelEvent
@@ -195,24 +193,19 @@ namespace Rewired.UI.ControlMapper
 				string disabledHighlightedTrigger = this._disabledHighlightedTrigger;
 				if (base.gameObject.activeInHierarchy)
 				{
-					Selectable.Transition transition = base.transition;
-					if (transition != Selectable.Transition.ColorTint)
+					switch (base.transition)
 					{
-						if (transition != Selectable.Transition.SpriteSwap)
-						{
-							if (transition == Selectable.Transition.Animation)
-							{
-								this.TriggerAnimation(disabledHighlightedTrigger);
-							}
-						}
-						else
-						{
-							this.DoSpriteSwap(disabledHighlightedSprite);
-						}
-					}
-					else
-					{
+					case Selectable.Transition.ColorTint:
 						this.StartColorTween(disabledHighlightedColor * base.colors.colorMultiplier, instant);
+						return;
+					case Selectable.Transition.SpriteSwap:
+						this.DoSpriteSwap(disabledHighlightedSprite);
+						return;
+					case Selectable.Transition.Animation:
+						this.TriggerAnimation(disabledHighlightedTrigger);
+						return;
+					default:
+						return;
 					}
 				}
 			}
@@ -228,7 +221,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
-			base.targetGraphic.CrossFadeColor(targetColor, (!instant) ? base.colors.fadeDuration : 0f, true, true);
+			base.targetGraphic.CrossFadeColor(targetColor, instant ? 0f : base.colors.fadeDuration, true, true);
 		}
 
 		private void DoSpriteSwap(Sprite newSprite)
@@ -269,8 +262,9 @@ namespace Rewired.UI.ControlMapper
 				if (this.isHighlightDisabled)
 				{
 					this.isHighlightDisabled = false;
-					Selectable.SelectionState selectionState = ((!this.isDisabled) ? base.currentSelectionState : Selectable.SelectionState.Disabled);
+					Selectable.SelectionState selectionState = (this.isDisabled ? Selectable.SelectionState.Disabled : base.currentSelectionState);
 					this.DoStateTransition(selectionState, false);
+					return;
 				}
 			}
 			else

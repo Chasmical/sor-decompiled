@@ -93,11 +93,9 @@ public class AgentHealthBar : MonoBehaviour
 			if (this.canvasGroup.alpha == 1f)
 			{
 				this.ChangeHealthBar();
+				return;
 			}
-			else
-			{
-				this.changeHealthWhenVisible = true;
-			}
+			this.changeHealthWhenVisible = true;
 		}
 	}
 

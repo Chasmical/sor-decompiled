@@ -92,8 +92,8 @@ public class Window : ObjectReal
 		{
 			this.broken = false;
 		}
-		this.windowHelperDir = string.Empty;
-		this.windowType = string.Empty;
+		this.windowHelperDir = "";
+		this.windowType = "";
 		if (this.hitWindowOnce)
 		{
 			this.hitWindowOnce = false;
@@ -133,11 +133,9 @@ public class Window : ObjectReal
 		if (this.streamingModified || this.broken || this.hitWindowOnce || this.windowMeleeCanPass)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -267,7 +265,7 @@ public class Window : ObjectReal
 		if (!this.interactingAgent.interactionHelper.TriggerList.Contains(this.windowHelper.tr.Find("ObjectSprite").gameObject) && !this.gc.tileInfo.IsIndoors(this.interactingAgent.tr.position, false))
 		{
 			this.buttons.Add("RapOnWindow");
-			this.buttonsExtra.Add(string.Empty);
+			this.buttonsExtra.Add("");
 		}
 		if (this.interactingAgent.inventory.HasItem("WindowCutter"))
 		{
@@ -280,48 +278,43 @@ public class Window : ObjectReal
 			if (this.gc.challenges.Contains("LowHealth"))
 			{
 				this.buttonsExtra.Add(" - 7HP");
+				return;
 			}
-			else
-			{
-				this.buttonsExtra.Add(" - 15HP");
-			}
+			this.buttonsExtra.Add(" - 15HP");
 		}
 	}
 
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		if (buttonText == "UseItem")
 		{
-			if (buttonText == "UseItem")
-			{
-				base.ShowUseOn("UseItem");
-				return;
-			}
-			if (buttonText == "RapOnWindow")
-			{
-				this.RapOnWindow();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "UseWindowCutter")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("WindowCutter"), 2f, true, "Cutting"));
-				return;
-			}
-			if (buttonText == "SlipThroughWindow")
-			{
-				this.SlipThroughWindow(this.interactingAgent);
-				return;
-			}
+			base.ShowUseOn("UseItem");
+			return;
 		}
-		base.StopInteraction();
+		if (buttonText == "RapOnWindow")
+		{
+			this.RapOnWindow();
+			base.StopInteraction();
+			return;
+		}
+		if (buttonText == "UseWindowCutter")
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("WindowCutter"), 2f, true, "Cutting"));
+			return;
+		}
+		if (!(buttonText == "SlipThroughWindow"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.SlipThroughWindow(this.interactingAgent);
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "RapOnWindow"))
 			{
@@ -352,14 +345,11 @@ public class Window : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			Noise noise = this.gc.spawnerMain.SpawnNoise(this.windowHelper.tr.position, 2f, this.windowHelper, "WindowHelper");
-			noise.type2 = "RapOnWindow";
+			this.gc.spawnerMain.SpawnNoise(this.windowHelper.tr.position, 2f, this.windowHelper, "WindowHelper").type2 = "RapOnWindow";
 			this.gc.audioHandler.Play(this.interactingAgent, "RapOnWindow");
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "RapOnWindow");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "RapOnWindow");
 	}
 
 	public void FinishWindowCutter(Agent causerAgent)
@@ -371,12 +361,10 @@ public class Window : ObjectReal
 			this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.5f, null, null, causerAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 			causerAgent.skillPoints.AddPoints("RemoveWindowPoints");
+			return;
 		}
-		else
-		{
-			this.SpecialWindowDestroy(causerAgent);
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "FinishWindowCutter");
-		}
+		this.SpecialWindowDestroy(causerAgent);
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "FinishWindowCutter");
 	}
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
@@ -400,29 +388,26 @@ public class Window : ObjectReal
 	public override void FinishedOperating()
 	{
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null)
+		if (invItemName == "WindowCutter")
 		{
-			if (invItemName == "WindowCutter")
+			bool flag = true;
+			if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
 			{
-				bool flag = true;
-				if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
-				{
-					if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
-					{
-						flag = false;
-					}
-				}
-				else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+				if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
 				{
 					flag = false;
 				}
-				if (flag)
-				{
-					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
-				}
-				this.FinishWindowCutter(this.operatingAgent);
-				base.StopInteraction();
 			}
+			else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+			}
+			this.FinishWindowCutter(this.operatingAgent);
+			base.StopInteraction();
 		}
 	}
 
@@ -433,43 +418,41 @@ public class Window : ObjectReal
 			this.interactingAgent.SayDialogue("CantFit");
 			this.gc.audioHandler.Play(myAgent, "CantDo");
 			base.StopInteraction();
+			return;
 		}
-		else
+		this.gc.audioHandler.Play(myAgent, "MeleeHitAgentCutSmallClients");
+		base.StopInteraction();
+		if (base.direction == "E" || base.direction == "W")
 		{
-			this.gc.audioHandler.Play(myAgent, "MeleeHitAgentCutSmallClients");
-			base.StopInteraction();
-			if (base.direction == "E" || base.direction == "W")
+			if (myAgent.tr.position.x < this.tr.position.x)
 			{
-				if (myAgent.tr.position.x < this.tr.position.x)
-				{
-					myAgent.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, myAgent.tr.position.z);
-				}
-				else
-				{
-					myAgent.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, myAgent.tr.position.z);
-				}
-			}
-			else if (myAgent.tr.position.y < this.tr.position.y)
-			{
-				myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f, myAgent.tr.position.z);
+				myAgent.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, myAgent.tr.position.z);
 			}
 			else
 			{
-				myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
+				myAgent.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, myAgent.tr.position.z);
 			}
-			float num = 15f;
-			myAgent.deathMethod = "BrokenGlass";
-			if (this.gc.challenges.Contains("LowHealth"))
-			{
-				num = 7f;
-			}
-			if (myAgent.health <= num)
-			{
-				num = myAgent.health - 1f;
-			}
-			myAgent.statusEffects.ChangeHealth(-num);
-			this.gc.spawnerMain.SpawnNoise(myAgent.tr.position, 0.2f, null, null, myAgent);
 		}
+		else if (myAgent.tr.position.y < this.tr.position.y)
+		{
+			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f, myAgent.tr.position.z);
+		}
+		else
+		{
+			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
+		}
+		float num = 15f;
+		myAgent.deathMethod = "BrokenGlass";
+		if (this.gc.challenges.Contains("LowHealth"))
+		{
+			num = 7f;
+		}
+		if (myAgent.health <= num)
+		{
+			num = myAgent.health - 1f;
+		}
+		myAgent.statusEffects.ChangeHealth(-num);
+		this.gc.spawnerMain.SpawnNoise(myAgent.tr.position, 0.2f, null, null, myAgent);
 	}
 
 	public IEnumerator SetWindowAsWall()
@@ -507,8 +490,7 @@ public class Window : ObjectReal
 				}
 			}
 		}
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = wallSideType.Window;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallSide = wallSideType.Window;
 		this.gc.tileInfo.settingDoorFirstTime = true;
 		if (!base.destroyed)
 		{
@@ -543,13 +525,9 @@ public class Window : ObjectReal
 					base.StartCoroutine(this.TempNoNoise());
 				}
 			}
-			if (damagerObject.tag == "Melee")
+			if (damagerObject.tag == "Melee" && damagerObject.GetComponent<Melee>().agent.statusEffects.hasTrait("HitObjectsNoNoise"))
 			{
-				Agent agent2 = damagerObject.GetComponent<Melee>().agent;
-				if (agent2.statusEffects.hasTrait("HitObjectsNoNoise"))
-				{
-					base.StartCoroutine(this.TempNoNoise());
-				}
+				base.StartCoroutine(this.TempNoNoise());
 			}
 		}
 		else if (this.lastHitByAgent != null && this.lastHitByAgent.statusEffects.hasTrait("HitObjectsNoNoise"))
@@ -563,8 +541,9 @@ public class Window : ObjectReal
 				this.SpawnShards(damagerObject);
 			}
 			this.SpecialWindowDestroy(damagerObject);
+			return;
 		}
-		else if (!this.broken)
+		if (!this.broken)
 		{
 			this.broken = true;
 			this.meleeCanPass = true;
@@ -579,37 +558,34 @@ public class Window : ObjectReal
 			}
 			Vector2 zero = Vector2.zero;
 			string text = this.windowHelperDir;
-			if (text != null)
+			if (!(text == "N"))
 			{
-				if (!(text == "N"))
+				if (!(text == "S"))
 				{
-					if (!(text == "S"))
+					if (!(text == "E"))
 					{
-						if (!(text == "E"))
-						{
-							if (text == "W")
-							{
-								base.SetObjectSprite("WindowBrokenNS");
-								zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
-							}
-						}
-						else
+						if (text == "W")
 						{
 							base.SetObjectSprite("WindowBrokenNS");
-							zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
+							zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
 						}
 					}
 					else
 					{
-						base.SetObjectSprite("WindowBroken");
-						zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
+						base.SetObjectSprite("WindowBrokenNS");
+						zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
 					}
 				}
 				else
 				{
 					base.SetObjectSprite("WindowBroken");
-					zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
+					zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
 				}
+			}
+			else
+			{
+				base.SetObjectSprite("WindowBroken");
+				zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
 			}
 			if (this.gc.serverPlayer && !this.tempNoNoise)
 			{

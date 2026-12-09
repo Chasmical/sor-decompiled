@@ -303,7 +303,11 @@ public class SFRenderer : MonoBehaviour
 				this._softLightMaterial = new Material(Shader.Find("Hidden/SFSoftShadows/LightBlendSoft"));
 				this._softLightMaterial.hideFlags = HideFlags.HideAndDontSave;
 			}
-			return (!this._linearLightBlending) ? this._softLightMaterial : this._linearLightMaterial;
+			if (!this._linearLightBlending)
+			{
+				return this._softLightMaterial;
+			}
+			return this._linearLightMaterial;
 		}
 	}
 
@@ -372,7 +376,7 @@ public class SFRenderer : MonoBehaviour
 			"SFSS init: ",
 			graphicsDeviceType,
 			", ",
-			(!this.UV_STARTS_AT_TOP) ? string.Empty : "UV_STARTS_AT_TOP, ",
+			this.UV_STARTS_AT_TOP ? "UV_STARTS_AT_TOP, " : "",
 			this.lightmapFormat,
 			", ",
 			this.lightmapFormatHDR
@@ -497,7 +501,7 @@ public class SFRenderer : MonoBehaviour
 	private RenderTexture GetTexture(Camera cam, Matrix4x4 extensionInv, float downscale)
 	{
 		Vector4 vector = extensionInv * cam.pixelRect.size / downscale;
-		RenderTextureFormat renderTextureFormat = ((!cam.allowHDR) ? this.lightmapFormat : this.lightmapFormatHDR);
+		RenderTextureFormat renderTextureFormat = (cam.allowHDR ? this.lightmapFormatHDR : this.lightmapFormat);
 		return RenderTexture.GetTemporary((int)vector.x, (int)vector.y, 0, renderTextureFormat);
 	}
 
@@ -590,14 +594,13 @@ public class SFRenderer : MonoBehaviour
 		Shader.SetGlobalColor("_SFAmbientLight", ambientLight);
 		Shader.SetGlobalFloat("_SFExposure", this._exposure);
 		Shader.SetGlobalTexture("_SFLightMap", this._lightMap);
-		Shader.SetGlobalTexture("_SFLightMapWithShadows", (!this._shadows) ? this._lightMap : this._ShadowMap);
+		Shader.SetGlobalTexture("_SFLightMapWithShadows", this._shadows ? this._ShadowMap : this._lightMap);
 		Graphics.SetRenderTarget(activeColorBuffer, activeDepthBuffer);
 	}
 
 	private void OnPostRender()
 	{
-		float num = this._fogColor.a + this._scatterColor.r + this._scatterColor.g + this._scatterColor.b;
-		if (num > 0f)
+		if (this._fogColor.a + this._scatterColor.r + this._scatterColor.g + this._scatterColor.b > 0f)
 		{
 			GL.PushMatrix();
 			GL.LoadProjectionMatrix(Matrix4x4.identity);

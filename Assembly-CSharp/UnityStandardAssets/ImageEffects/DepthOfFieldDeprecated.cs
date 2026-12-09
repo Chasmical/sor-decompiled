@@ -178,12 +178,12 @@ namespace UnityStandardAssets.ImageEffects
 				this.smoothness = 0.1f;
 			}
 			this.bokeh = this.bokeh && this.bokehSupport;
-			float num = ((!this.bokeh) ? 1f : DepthOfFieldDeprecated.BOKEH_EXTRA_BLUR);
+			float num = (this.bokeh ? DepthOfFieldDeprecated.BOKEH_EXTRA_BLUR : 1f);
 			bool flag = this.quality > DepthOfFieldDeprecated.Dof34QualitySetting.OnlyBackground;
 			float num2 = this.focalSize / (this._camera.farClipPlane - this._camera.nearClipPlane);
 			if (this.simpleTweakMode)
 			{
-				this.focalDistance01 = ((!this.objectFocus) ? this.FocalDistance01(this.focalPoint) : (this._camera.WorldToViewportPoint(this.objectFocus.position).z / this._camera.farClipPlane));
+				this.focalDistance01 = (this.objectFocus ? (this._camera.WorldToViewportPoint(this.objectFocus.position).z / this._camera.farClipPlane) : this.FocalDistance01(this.focalPoint));
 				this.focalStartCurve = this.focalDistance01 * this.smoothness;
 				this.focalEndCurve = this.focalStartCurve;
 				flag = flag && this.focalPoint > this._camera.nearClipPlane + Mathf.Epsilon;
@@ -207,7 +207,7 @@ namespace UnityStandardAssets.ImageEffects
 			this.widthOverHeight = 1f * (float)source.width / (1f * (float)source.height);
 			this.oneOverBaseSize = 0.001953125f;
 			this.dofMaterial.SetFloat("_ForegroundBlurExtrude", this.foregroundBlurExtrude);
-			this.dofMaterial.SetVector("_CurveParams", new Vector4((!this.simpleTweakMode) ? this.focalStartCurve : (1f / this.focalStartCurve), (!this.simpleTweakMode) ? this.focalEndCurve : (1f / this.focalEndCurve), num2 * 0.5f, this.focalDistance01));
+			this.dofMaterial.SetVector("_CurveParams", new Vector4(this.simpleTweakMode ? (1f / this.focalStartCurve) : this.focalStartCurve, this.simpleTweakMode ? (1f / this.focalEndCurve) : this.focalEndCurve, num2 * 0.5f, this.focalDistance01));
 			this.dofMaterial.SetVector("_InvRenderTargetSize", new Vector4(1f / (1f * (float)source.width), 1f / (1f * (float)source.height), 0f, 0f));
 			int dividerBasedOnQuality = this.GetDividerBasedOnQuality();
 			int lowResolutionDividerBasedOnQuality = this.GetLowResolutionDividerBasedOnQuality(dividerBasedOnQuality);
@@ -236,7 +236,7 @@ namespace UnityStandardAssets.ImageEffects
 			}
 			this.dofMaterial.SetTexture("_TapLowBackground", this.finalDefocus);
 			this.dofMaterial.SetTexture("_TapMedium", this.mediumRezWorkTexture);
-			Graphics.Blit(source, (!flag) ? destination : this.foregroundTexture, this.dofMaterial, (!this.visualize) ? 0 : 2);
+			Graphics.Blit(source, flag ? this.foregroundTexture : destination, this.dofMaterial, this.visualize ? 2 : 0);
 			if (flag)
 			{
 				Graphics.Blit(this.foregroundTexture, source, this.dofMaterial, 5);
@@ -255,7 +255,7 @@ namespace UnityStandardAssets.ImageEffects
 				}
 				Graphics.Blit(this.lowRezWorkTexture, this.finalDefocus);
 				this.dofMaterial.SetTexture("_TapLowForeground", this.finalDefocus);
-				Graphics.Blit(source, destination, this.dofMaterial, (!this.visualize) ? 4 : 1);
+				Graphics.Blit(source, destination, this.dofMaterial, this.visualize ? 1 : 4);
 				if (this.bokeh && (DepthOfFieldDeprecated.BokehDestination.Foreground & this.bokehDestination) != (DepthOfFieldDeprecated.BokehDestination)0)
 				{
 					this.AddBokeh(this.bokehSource2, this.bokehSource, destination);

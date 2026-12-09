@@ -55,11 +55,9 @@ public class Hole : PlayfieldObject
 		if (base.name.Contains("EdgeCollider"))
 		{
 			this.dontDestroyOnLevelEnd = true;
+			return;
 		}
-		else
-		{
-			this.gc.holeList.Add(this);
-		}
+		this.gc.holeList.Add(this);
 	}
 
 	private void Start()
@@ -79,7 +77,7 @@ public class Hole : PlayfieldObject
 		}
 		try
 		{
-			if (this.objectHoleType != string.Empty && this.objectHoleType != null)
+			if (this.objectHoleType != "" && this.objectHoleType != null)
 			{
 				this.ObjectHoleAppear(this.objectHoleType);
 			}
@@ -93,7 +91,7 @@ public class Hole : PlayfieldObject
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "ObjectHoleAppearWell"))
 			{
@@ -292,7 +290,7 @@ public class Hole : PlayfieldObject
 					this.agentsInHole++;
 					this.gc.audioHandler.Play(component, "FallInHole");
 					Debug.Log("Fell In Hole: " + component);
-					component.Say(string.Empty);
+					component.Say("");
 					component.fellInHole = true;
 					component.fellInHoleLocal = true;
 					if (component.dead)
@@ -383,6 +381,7 @@ public class Hole : PlayfieldObject
 						this.gc.unlocks.DoUnlockEarly("FallOffLevelEdge", "Extra");
 					}
 					component.StartCoroutine(component.AgentFell(this, this.trapDoor));
+					return;
 				}
 			}
 			else if (myObject.CompareTag("Item"))
@@ -420,11 +419,10 @@ public class Hole : PlayfieldObject
 				if (!tileData.prisonOpened)
 				{
 					component.prisoner = tileData.prison;
+					return;
 				}
-				else
-				{
-					component.prisoner = 0;
-				}
+				component.prisoner = 0;
+				return;
 			}
 		}
 		else if (myObject.CompareTag("Item"))

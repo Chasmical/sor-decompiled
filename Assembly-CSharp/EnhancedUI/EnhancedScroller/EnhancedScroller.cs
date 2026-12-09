@@ -149,11 +149,9 @@ namespace EnhancedUI.EnhancedScroller
 					if (this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical)
 					{
 						this._scrollRect.verticalNormalizedPosition = 1f - this._scrollPosition / this.ScrollSize;
+						return;
 					}
-					else
-					{
-						this._scrollRect.horizontalNormalizedPosition = this._scrollPosition / this.ScrollSize;
-					}
+					this._scrollRect.horizontalNormalizedPosition = this._scrollPosition / this.ScrollSize;
 				}
 			}
 		}
@@ -174,8 +172,11 @@ namespace EnhancedUI.EnhancedScroller
 		{
 			get
 			{
-				float scrollPosition = this.ScrollPosition;
-				return (scrollPosition > 0f) ? (this._scrollPosition / this.ScrollSize) : 0f;
+				if (this.ScrollPosition > 0f)
+				{
+					return this._scrollPosition / this.ScrollSize;
+				}
+				return 0f;
 			}
 		}
 
@@ -219,11 +220,9 @@ namespace EnhancedUI.EnhancedScroller
 					if (this._cellViewOffsetArray.Last() < this.ScrollRectSize || this.loop)
 					{
 						this._scrollbar.gameObject.SetActive(this.scrollbarVisibility == EnhancedScroller.ScrollbarVisibilityEnum.Always);
+						return;
 					}
-					else
-					{
-						this._scrollbar.gameObject.SetActive(this.scrollbarVisibility != EnhancedScroller.ScrollbarVisibilityEnum.Never);
-					}
+					this._scrollbar.gameObject.SetActive(this.scrollbarVisibility != EnhancedScroller.ScrollbarVisibilityEnum.Never);
 				}
 			}
 		}
@@ -244,18 +243,20 @@ namespace EnhancedUI.EnhancedScroller
 		{
 			get
 			{
-				return (this.scrollDirection != EnhancedScroller.ScrollDirectionEnum.Vertical) ? this._scrollRect.velocity.x : this._scrollRect.velocity.y;
+				if (this.scrollDirection != EnhancedScroller.ScrollDirectionEnum.Vertical)
+				{
+					return this._scrollRect.velocity.x;
+				}
+				return this._scrollRect.velocity.y;
 			}
 			set
 			{
 				if (this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical)
 				{
 					this._scrollRect.velocity = new Vector2(0f, value);
+					return;
 				}
-				else
-				{
-					this._scrollRect.velocity = new Vector2(value, 0f);
-				}
+				this._scrollRect.velocity = new Vector2(value, 0f);
 			}
 		}
 
@@ -299,7 +300,11 @@ namespace EnhancedUI.EnhancedScroller
 		{
 			get
 			{
-				return (this._delegate == null) ? 0 : this._delegate.GetNumberOfCells(this);
+				if (this._delegate == null)
+				{
+					return 0;
+				}
+				return this._delegate.GetNumberOfCells(this);
 			}
 		}
 
@@ -328,8 +333,7 @@ namespace EnhancedUI.EnhancedScroller
 			EnhancedScrollerCellView enhancedScrollerCellView = this._GetRecycledCellView(cellPrefab);
 			if (enhancedScrollerCellView == null)
 			{
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(cellPrefab.gameObject);
-				enhancedScrollerCellView = gameObject.GetComponent<EnhancedScrollerCellView>();
+				enhancedScrollerCellView = global::UnityEngine.Object.Instantiate<GameObject>(cellPrefab.gameObject).GetComponent<EnhancedScrollerCellView>();
 				enhancedScrollerCellView.transform.SetParent(this._container);
 				enhancedScrollerCellView.transform.localPosition = Vector3.zero;
 				enhancedScrollerCellView.transform.localRotation = Quaternion.identity;
@@ -362,11 +366,9 @@ namespace EnhancedUI.EnhancedScroller
 			if (this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical)
 			{
 				this._scrollRect.verticalNormalizedPosition = 1f - scrollPositionFactor;
+				return;
 			}
-			else
-			{
-				this._scrollRect.horizontalNormalizedPosition = scrollPositionFactor;
-			}
+			this._scrollRect.horizontalNormalizedPosition = scrollPositionFactor;
 		}
 
 		public void RefreshActiveCellViews()
@@ -411,7 +413,7 @@ namespace EnhancedUI.EnhancedScroller
 			float num = 0f;
 			if (cellOffset != 0f)
 			{
-				float num2 = ((this._delegate == null) ? 0f : this._delegate.GetCellViewSize(this, dataIndex));
+				float num2 = ((this._delegate != null) ? this._delegate.GetCellViewSize(this, dataIndex) : 0f);
 				if (useSpacing)
 				{
 					num2 += this.spacing;
@@ -436,38 +438,35 @@ namespace EnhancedUI.EnhancedScroller
 				float num8 = Mathf.Abs(this._scrollPosition - num5);
 				float num9 = Mathf.Abs(this._scrollPosition - num6);
 				float num10 = Mathf.Abs(this._scrollPosition - num7);
-				if (loopJumpDirection != EnhancedScroller.LoopJumpDirectionEnum.Closest)
+				switch (loopJumpDirection)
 				{
-					if (loopJumpDirection != EnhancedScroller.LoopJumpDirectionEnum.Up)
+				case EnhancedScroller.LoopJumpDirectionEnum.Closest:
+					if (num8 < num9)
 					{
-						if (loopJumpDirection == EnhancedScroller.LoopJumpDirectionEnum.Down)
+						if (num8 < num10)
+						{
+							num4 = num5;
+						}
+						else
 						{
 							num4 = num7;
 						}
 					}
-					else
+					else if (num9 < num10)
 					{
-						num4 = num5;
-					}
-				}
-				else if (num8 < num9)
-				{
-					if (num8 < num10)
-					{
-						num4 = num5;
+						num4 = num6;
 					}
 					else
 					{
 						num4 = num7;
 					}
-				}
-				else if (num9 < num10)
-				{
-					num4 = num6;
-				}
-				else
-				{
+					break;
+				case EnhancedScroller.LoopJumpDirectionEnum.Up:
+					num4 = num5;
+					break;
+				case EnhancedScroller.LoopJumpDirectionEnum.Down:
 					num4 = num7;
+					break;
 				}
 			}
 			else
@@ -526,14 +525,14 @@ namespace EnhancedUI.EnhancedScroller
 			}
 			if (insertPosition == EnhancedScroller.CellViewPositionEnum.Before)
 			{
-				return this._cellViewOffsetArray[cellViewIndex - 1] + this.spacing + (float)((this.scrollDirection != EnhancedScroller.ScrollDirectionEnum.Vertical) ? this.padding.left : this.padding.top);
+				return this._cellViewOffsetArray[cellViewIndex - 1] + this.spacing + (float)((this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical) ? this.padding.top : this.padding.left);
 			}
-			return this._cellViewOffsetArray[cellViewIndex] + (float)((this.scrollDirection != EnhancedScroller.ScrollDirectionEnum.Vertical) ? this.padding.left : this.padding.top);
+			return this._cellViewOffsetArray[cellViewIndex] + (float)((this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical) ? this.padding.top : this.padding.left);
 		}
 
 		public float GetScrollPositionForDataIndex(int dataIndex, EnhancedScroller.CellViewPositionEnum insertPosition)
 		{
-			return this.GetScrollPositionForCellViewIndex((!this.loop) ? dataIndex : (this._delegate.GetNumberOfCells(this) + dataIndex), insertPosition);
+			return this.GetScrollPositionForCellViewIndex(this.loop ? (this._delegate.GetNumberOfCells(this) + dataIndex) : dataIndex, insertPosition);
 		}
 
 		public int GetCellViewIndexAtPosition(float position)
@@ -613,7 +612,7 @@ namespace EnhancedUI.EnhancedScroller
 			float num = 0f;
 			for (int i = 0; i < this.NumberOfCells; i++)
 			{
-				this._cellViewSizeArray.Add(this._delegate.GetCellViewSize(this, i) + ((i != 0) ? this._layoutGroup.spacing : 0f));
+				this._cellViewSizeArray.Add(this._delegate.GetCellViewSize(this, i) + ((i == 0) ? 0f : this._layoutGroup.spacing));
 				num += this._cellViewSizeArray[this._cellViewSizeArray.Count - 1];
 			}
 			return num;
@@ -625,7 +624,7 @@ namespace EnhancedUI.EnhancedScroller
 			{
 				for (int j = 0; j < cellCount; j++)
 				{
-					this._cellViewSizeArray.Add(this._cellViewSizeArray[j] + ((j != 0) ? 0f : this._layoutGroup.spacing));
+					this._cellViewSizeArray.Add(this._cellViewSizeArray[j] + ((j == 0) ? this._layoutGroup.spacing : 0f));
 				}
 			}
 		}
@@ -749,11 +748,11 @@ namespace EnhancedUI.EnhancedScroller
 			}
 			if (this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical)
 			{
-				layoutElement.minHeight = this._cellViewSizeArray[cellIndex] - ((cellIndex <= 0) ? 0f : this._layoutGroup.spacing);
+				layoutElement.minHeight = this._cellViewSizeArray[cellIndex] - ((cellIndex > 0) ? this._layoutGroup.spacing : 0f);
 			}
 			else
 			{
-				layoutElement.minWidth = this._cellViewSizeArray[cellIndex] - ((cellIndex <= 0) ? 0f : this._layoutGroup.spacing);
+				layoutElement.minWidth = this._cellViewSizeArray[cellIndex] - ((cellIndex > 0) ? this._layoutGroup.spacing : 0f);
 			}
 			if (listPosition == EnhancedScroller.ListPositionEnum.First)
 			{
@@ -791,14 +790,12 @@ namespace EnhancedUI.EnhancedScroller
 				this._firstPadder.gameObject.SetActive(this._firstPadder.minHeight > 0f);
 				this._lastPadder.minHeight = num2;
 				this._lastPadder.gameObject.SetActive(this._lastPadder.minHeight > 0f);
+				return;
 			}
-			else
-			{
-				this._firstPadder.minWidth = num;
-				this._firstPadder.gameObject.SetActive(this._firstPadder.minWidth > 0f);
-				this._lastPadder.minWidth = num2;
-				this._lastPadder.gameObject.SetActive(this._lastPadder.minWidth > 0f);
-			}
+			this._firstPadder.minWidth = num;
+			this._firstPadder.gameObject.SetActive(this._firstPadder.minWidth > 0f);
+			this._lastPadder.minWidth = num2;
+			this._lastPadder.gameObject.SetActive(this._lastPadder.minWidth > 0f);
 		}
 
 		private void _RefreshActive()
@@ -834,7 +831,7 @@ namespace EnhancedUI.EnhancedScroller
 			startIndex = 0;
 			endIndex = 0;
 			float scrollPosition = this._scrollPosition;
-			float num = this._scrollPosition + ((this.scrollDirection != EnhancedScroller.ScrollDirectionEnum.Vertical) ? this._scrollRectTransform.rect.width : this._scrollRectTransform.rect.height);
+			float num = this._scrollPosition + ((this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical) ? this._scrollRectTransform.rect.height : this._scrollRectTransform.rect.width);
 			startIndex = this.GetCellViewIndexAtPosition(scrollPosition);
 			endIndex = this.GetCellViewIndexAtPosition(num);
 		}
@@ -846,7 +843,7 @@ namespace EnhancedUI.EnhancedScroller
 				return startIndex;
 			}
 			int num = (startIndex + endIndex) / 2;
-			if (this._cellViewOffsetArray[num] + (float)((this.scrollDirection != EnhancedScroller.ScrollDirectionEnum.Vertical) ? this.padding.left : this.padding.top) >= position)
+			if (this._cellViewOffsetArray[num] + (float)((this.scrollDirection == EnhancedScroller.ScrollDirectionEnum.Vertical) ? this.padding.top : this.padding.left) >= position)
 			{
 				return this._GetCellIndexAtPosition(position, startIndex, num);
 			}
@@ -958,6 +955,7 @@ namespace EnhancedUI.EnhancedScroller
 				if (this.scrollerScrollingChanged != null)
 				{
 					this.scrollerScrollingChanged(this, true);
+					return;
 				}
 			}
 			else if (this.LinearVelocity == 0f && this.IsScrolling)

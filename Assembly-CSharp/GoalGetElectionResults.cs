@@ -193,7 +193,8 @@ public class GoalGetElectionResults : Goal
 			if (this.agent.assignedEventTrigger2.triggerAgent == null)
 			{
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
-				this.agent.assignedEventTrigger2.triggerState = string.Empty;
+				this.agent.assignedEventTrigger2.triggerState = "";
+				return;
 			}
 		}
 		else if (this.agent.agentName == "Mayor" && this.agent.assignedEventTrigger.triggerAgent == null)

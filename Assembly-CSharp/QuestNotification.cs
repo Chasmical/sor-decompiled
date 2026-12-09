@@ -189,7 +189,7 @@ public class QuestNotification : MonoBehaviour
 		{
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
 			{
-				this.gc.playerAgent.objectMult.PlayQuestNotification("MissionComplete", myQuest, completedAgent, string.Empty);
+				this.gc.playerAgent.objectMult.PlayQuestNotification("MissionComplete", myQuest, completedAgent, "");
 			}
 			while (!this.showedLevelStart)
 			{
@@ -231,56 +231,56 @@ public class QuestNotification : MonoBehaviour
 			else
 			{
 				this.messageOnScreen = true;
-				bool someoneOpenedQuestSheet = false;
+				bool flag = false;
 				if (this.gc.mainGUI.openedQuestSheet)
 				{
-					someoneOpenedQuestSheet = true;
+					flag = true;
 				}
 				if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI2.openedQuestSheet)
 				{
-					someoneOpenedQuestSheet = true;
+					flag = true;
 				}
 				if (this.gc.fourPlayerMode)
 				{
 					if (this.gc.mainGUI3.openedQuestSheet)
 					{
-						someoneOpenedQuestSheet = true;
+						flag = true;
 					}
 					if (this.gc.mainGUI4.openedQuestSheet)
 					{
-						someoneOpenedQuestSheet = true;
+						flag = true;
 					}
 				}
-				if (someoneOpenedQuestSheet)
+				if (flag)
 				{
 					yield return null;
 				}
 				else if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
-					bool someoneShowingInterface = false;
+					bool flag2 = false;
 					if (this.gc.mainGUI.showingInterface)
 					{
-						someoneShowingInterface = true;
+						flag2 = true;
 					}
 					if (this.gc.coopMode)
 					{
 						if (this.gc.mainGUI2.showingInterface)
 						{
-							someoneShowingInterface = true;
+							flag2 = true;
 						}
 						if (this.gc.fourPlayerMode)
 						{
 							if (this.gc.mainGUI3.showingInterface)
 							{
-								someoneShowingInterface = true;
+								flag2 = true;
 							}
 							if (this.gc.mainGUI4.showingInterface)
 							{
-								someoneShowingInterface = true;
+								flag2 = true;
 							}
 						}
 					}
-					if (someoneShowingInterface)
+					if (flag2)
 					{
 						yield return new WaitForSeconds(0.04f);
 					}
@@ -297,24 +297,29 @@ public class QuestNotification : MonoBehaviour
 					yield return null;
 				}
 			}
-			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			if (!this.gc.coopMode)
 			{
-				while (this.gc.mainGUI2.interfaceAnimsPlaying != 0)
+				if (!this.gc.fourPlayerMode)
+				{
+					goto IL_0596;
+				}
+			}
+			while (this.gc.mainGUI2.interfaceAnimsPlaying != 0)
+			{
+				yield return null;
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				while (this.gc.mainGUI3.interfaceAnimsPlaying != 0)
 				{
 					yield return null;
 				}
-				if (this.gc.fourPlayerMode)
+				while (this.gc.mainGUI4.interfaceAnimsPlaying != 0)
 				{
-					while (this.gc.mainGUI3.interfaceAnimsPlaying != 0)
-					{
-						yield return null;
-					}
-					while (this.gc.mainGUI4.interfaceAnimsPlaying != 0)
-					{
-						yield return null;
-					}
+					yield return null;
 				}
 			}
+			IL_0596:
 			if (this.CanDisplayNotification())
 			{
 				this.messageOnScreen = true;
@@ -340,8 +345,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						this.itemCountText.gameObject.SetActive(false);
 						Text text = this.rewardItemText;
-						string text2 = text.text;
-						text.text = string.Concat(new object[] { text2, " (", reward1.invItemCount, ")" });
+						text.text = string.Concat(new object[] { text.text, " (", reward1.invItemCount, ")" });
 					}
 					else
 					{
@@ -411,7 +415,7 @@ public class QuestNotification : MonoBehaviour
 					this.itemImage.gameObject.SetActive(false);
 					this.rewardItemText.gameObject.SetActive(false);
 					this.itemCountText.gameObject.SetActive(false);
-					this.rewardItemText.text = string.Empty;
+					this.rewardItemText.text = "";
 				}
 			}
 			else
@@ -573,14 +577,14 @@ public class QuestNotification : MonoBehaviour
 			yield return null;
 			if (!this.gameIsOver)
 			{
-				this.gc.playerAgent.objectMult.SendChatAnnouncement("AllQuestsComplete", string.Empty, string.Empty);
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("AllQuestsComplete", "", "");
 			}
 		}
 		else
 		{
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
 			{
-				this.gc.playerAgent.objectMult.PlayQuestNotification("FloorComplete", null, null, string.Empty);
+				this.gc.playerAgent.objectMult.PlayQuestNotification("FloorComplete", null, null, "");
 			}
 			while (!this.showedLevelStart)
 			{
@@ -670,11 +674,10 @@ public class QuestNotification : MonoBehaviour
 		if (this.gc.multiplayerMode)
 		{
 			yield return null;
-			string unlockMessage = string.Empty;
+			string text = "";
 			if (unlockType == "Agent")
 			{
-				string text = unlockMessage;
-				unlockMessage = string.Concat(new string[]
+				text = string.Concat(new string[]
 				{
 					text,
 					"<color=yellow>",
@@ -686,8 +689,7 @@ public class QuestNotification : MonoBehaviour
 			}
 			else if (unlockType == "Challenge")
 			{
-				string text = unlockMessage;
-				unlockMessage = string.Concat(new string[]
+				text = string.Concat(new string[]
 				{
 					text,
 					"<color=yellow>",
@@ -712,8 +714,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					text2 = "Hobo_BQ";
 				}
-				string text = unlockMessage;
-				unlockMessage = string.Concat(new string[]
+				text = string.Concat(new string[]
 				{
 					text,
 					"<color=yellow>",
@@ -725,8 +726,7 @@ public class QuestNotification : MonoBehaviour
 			}
 			else if (unlockType == "Floor")
 			{
-				string text = unlockMessage;
-				unlockMessage = string.Concat(new string[]
+				text = string.Concat(new string[]
 				{
 					text,
 					"<color=yellow>",
@@ -736,7 +736,7 @@ public class QuestNotification : MonoBehaviour
 					"\"</color>"
 				});
 			}
-			this.gc.playerAgent.objectMult.ShowChatMessagePersonal(unlockMessage);
+			this.gc.playerAgent.objectMult.ShowChatMessagePersonal(text);
 			if (unlockType != "BigQuest")
 			{
 				this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
@@ -745,7 +745,7 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.showingBigQuestCompleteMessage = true;
 				this.showingWinMessage = true;
-				string text3 = string.Empty;
+				string text3;
 				if (this.gc.playerAgent.agentName == "Custom")
 				{
 					text3 = this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue") + "\n\n" + this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue");
@@ -761,7 +761,7 @@ public class QuestNotification : MonoBehaviour
 						this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
 					});
 				}
-				this.gc.mainGUI.ShowBigMessage(text3, string.Empty, string.Empty, null);
+				this.gc.mainGUI.ShowBigMessage(text3, "", "", null);
 				this.showedBigQuestCompleteMessage = true;
 				this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
 			}
@@ -870,7 +870,7 @@ public class QuestNotification : MonoBehaviour
 				}
 				else
 				{
-					this.myText.text = string.Empty;
+					this.myText.text = "";
 				}
 				string text5 = unlockName;
 				if (unlockName == "Cop2_BQ")
@@ -1070,15 +1070,15 @@ public class QuestNotification : MonoBehaviour
 				if (!this.gc.demoMode)
 				{
 					this.showingWinMessage = true;
-					this.myText.text = string.Empty;
-					this.extraText.text = string.Empty;
-					this.extraTextGamepad1.text = string.Empty;
-					this.extraTextGamepad2.text = string.Empty;
+					this.myText.text = "";
+					this.extraText.text = "";
+					this.extraTextGamepad1.text = "";
+					this.extraTextGamepad2.text = "";
 					this.animator.Play("QuestNotificationNoAnim", 0, 0f);
-					string myBigMessage = string.Empty;
+					string text;
 					if (this.gc.freeVersion)
 					{
-						myBigMessage = string.Concat(new string[]
+						text = string.Concat(new string[]
 						{
 							this.gc.nameDB.GetName("CompletedAllLevelsDemo", "Dialogue"),
 							"\n\n",
@@ -1089,7 +1089,7 @@ public class QuestNotification : MonoBehaviour
 					}
 					else
 					{
-						myBigMessage = string.Concat(new string[]
+						text = string.Concat(new string[]
 						{
 							this.gc.nameDB.GetName("CompletedAllLevels", "Dialogue"),
 							"\n\n",
@@ -1098,7 +1098,7 @@ public class QuestNotification : MonoBehaviour
 							this.gc.nameDB.GetName("CompletedAllLevels3", "Dialogue")
 						});
 					}
-					this.gc.mainGUI.ShowBigMessage(myBigMessage, string.Empty, string.Empty, null);
+					this.gc.mainGUI.ShowBigMessage(text, "", "", null);
 					do
 					{
 						yield return null;
@@ -1231,7 +1231,7 @@ public class QuestNotification : MonoBehaviour
 				}
 				else if (this.gc.demoMode)
 				{
-					this.extraTextGamepad1.text = string.Empty;
+					this.extraTextGamepad1.text = "";
 				}
 				else if (this.continues > 0)
 				{
@@ -1241,7 +1241,7 @@ public class QuestNotification : MonoBehaviour
 					}
 					else
 					{
-						this.extraTextGamepad1.text = string.Empty;
+						this.extraTextGamepad1.text = "";
 						this.extraText.gameObject.SetActive(true);
 						this.extraText.text = string.Concat(new object[]
 						{
@@ -1264,7 +1264,7 @@ public class QuestNotification : MonoBehaviour
 				}
 				if (!this.gc.serverPlayer && this.continues > 0)
 				{
-					this.extraTextGamepad2.text = string.Empty;
+					this.extraTextGamepad2.text = "";
 					this.extraTextGamepadImage2.gameObject.SetActive(false);
 				}
 				else if (this.gc.sessionDataBig.dailyRun)
@@ -1292,7 +1292,7 @@ public class QuestNotification : MonoBehaviour
 				}
 				else
 				{
-					this.extraTextGamepad2.text = string.Empty;
+					this.extraTextGamepad2.text = "";
 					this.extraTextGamepadImage2.gameObject.SetActive(false);
 				}
 				this.extraTextGamepadImage1.sprite = this.gc.playerControl.buttonA;
@@ -1359,22 +1359,22 @@ public class QuestNotification : MonoBehaviour
 			this.messageOnScreen = false;
 			base.gameObject.SetActive(true);
 			base.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+			return;
 		}
-		else if (!this.showedLevelStart && this.gc.levelType != "Tutorial")
+		if (!this.showedLevelStart && this.gc.levelType != "Tutorial")
 		{
 			this.showedLevelStart = true;
 			this.messageOnScreen = false;
-			if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null)
+			if (this.gc.levelFeeling != "" && this.gc.levelFeeling != null)
 			{
 				base.StartCoroutine(this.gc.mainGUI.questNotification.LevelFeeling());
+				return;
 			}
-			else
+			this.blocker.SetActive(false);
+			if (!this.fadingOut)
 			{
-				this.blocker.SetActive(false);
-				if (!this.fadingOut)
-				{
-					base.gameObject.SetActive(false);
-				}
+				base.gameObject.SetActive(false);
+				return;
 			}
 		}
 		else
@@ -1453,7 +1453,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					flag = false;
 				}
-				string text = string.Empty;
+				string text;
 				if (flag)
 				{
 					text = this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue") + "\n\n" + this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue");
@@ -1469,7 +1469,7 @@ public class QuestNotification : MonoBehaviour
 						this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
 					});
 				}
-				this.gc.mainGUI.ShowBigMessage(text, string.Empty, string.Empty, null);
+				this.gc.mainGUI.ShowBigMessage(text, "", "", null);
 				this.showedBigQuestCompleteMessage = true;
 			}
 			if (this.curAnim == "Unlock" && !this.gc.finishedLevel && this.gc.consoleVersion)

@@ -174,59 +174,99 @@ namespace Google2u
 		{
 			string text = string.Empty;
 			string text2 = colID.ToLower();
-			switch (text2)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num <= 676498961U)
 			{
-			case "Name":
-				text = this._Name.ToString();
-				break;
-			case "Prefab":
-				text = this._Prefab.ToString();
-				break;
-			case "Rotation":
-				text = this._Rotation.ToString();
-				break;
-			case "Level":
-				text = this._Level.ToString();
-				break;
-			case "CanFly":
-				text = this._CanFly.ToString();
-				break;
-			case "Weapon":
-				text = this._Weapon.ToString();
-				break;
-			case "Dialog":
-				text = this._Dialog.ToString();
-				break;
-			case "Health":
+				if (num <= 174817312U)
+				{
+					if (num != 36861823U)
+					{
+						if (num == 174817312U)
+						{
+							if (text2 == "Speed")
+							{
+								text = this._Speed.ToString();
+							}
+						}
+					}
+					else if (text2 == "Rotation")
+					{
+						text = this._Rotation.ToString();
+					}
+				}
+				else if (num != 266367750U)
+				{
+					if (num != 650001113U)
+					{
+						if (num == 676498961U)
+						{
+							if (text2 == "Scale")
+							{
+								text = this._Scale.ToString();
+							}
+						}
+					}
+					else if (text2 == "Dialog")
+					{
+						text = this._Dialog.ToString();
+					}
+				}
+				else if (text2 == "Name")
+				{
+					text = this._Name.ToString();
+				}
+			}
+			else if (num <= 2308294634U)
+			{
+				if (num != 1096112509U)
+				{
+					if (num != 1194588354U)
+					{
+						if (num == 2308294634U)
+						{
+							if (text2 == "Offset")
+							{
+								text = this._Offset.ToString();
+							}
+						}
+					}
+					else if (text2 == "CanFly")
+					{
+						text = this._CanFly.ToString();
+					}
+				}
+				else if (text2 == "Level")
+				{
+					text = this._Level.ToString();
+				}
+			}
+			else if (num != 2556511663U)
+			{
+				if (num != 3082879841U)
+				{
+					if (num == 3594607523U)
+					{
+						if (text2 == "Prefab")
+						{
+							text = this._Prefab.ToString();
+						}
+					}
+				}
+				else if (text2 == "Weapon")
+				{
+					text = this._Weapon.ToString();
+				}
+			}
+			else if (text2 == "Health")
+			{
 				text = this._Health.ToString();
-				break;
-			case "Speed":
-				text = this._Speed.ToString();
-				break;
-			case "Scale":
-				text = this._Scale.ToString();
-				break;
-			case "Offset":
-				text = this._Offset.ToString();
-				break;
 			}
 			return text;
 		}
 
 		public override string ToString()
 		{
-			string text = string.Empty;
-			text = text + "{Name : " + this._Name.ToString() + "} ";
-			text = text + "{Prefab : " + this._Prefab.ToString() + "} ";
-			text = text + "{Rotation : " + this._Rotation.ToString() + "} ";
-			text = text + "{Level : " + this._Level.ToString() + "} ";
-			text = text + "{CanFly : " + this._CanFly.ToString() + "} ";
-			text = text + "{Weapon : " + this._Weapon.ToString() + "} ";
-			text = text + "{Dialog : " + this._Dialog.ToString() + "} ";
-			text = text + "{Health : " + this._Health.ToString() + "} ";
-			text = text + "{Speed : " + this._Speed.ToString() + "} ";
-			text = text + "{Scale : " + this._Scale.ToString() + "} ";
-			return text + "{Offset : " + this._Offset.ToString() + "} ";
+			return string.Empty + "{Name : " + this._Name.ToString() + "} " + "{Prefab : " + this._Prefab.ToString() + "} " + "{Rotation : " + this._Rotation.ToString() + "} " + "{Level : " + this._Level.ToString() + "} " + "{CanFly : " + this._CanFly.ToString() + "} " + "{Weapon : " + this._Weapon.ToString() + "} " + "{Dialog : " + this._Dialog.ToString() + "} " + "{Health : " + this._Health.ToString() + "} " + "{Speed : " + this._Speed.ToString() + "} " + "{Scale : " + this._Scale.ToString() + "} " + "{Offset : " + this._Offset.ToString() + "} ";
 		}
 	}
 }

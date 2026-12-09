@@ -57,8 +57,8 @@ public class ObjectMultFire : ObjectMultPlayfield
 	{
 		get
 		{
-			this._functional = (this.boolsPack2 & 1U) != 0U;
-			return (this.boolsPack2 & 1U) != 0U;
+			this._functional = (this.boolsPack2 & 1U) > 0U;
+			return (this.boolsPack2 & 1U) > 0U;
 		}
 		set
 		{
@@ -71,8 +71,8 @@ public class ObjectMultFire : ObjectMultPlayfield
 	{
 		get
 		{
-			this._hackable = ((this.boolsPack2 >> 1) & 1U) != 0U;
-			return ((this.boolsPack2 >> 1) & 1U) != 0U;
+			this._hackable = ((this.boolsPack2 >> 1) & 1U) > 0U;
+			return ((this.boolsPack2 >> 1) & 1U) > 0U;
 		}
 		set
 		{
@@ -85,8 +85,8 @@ public class ObjectMultFire : ObjectMultPlayfield
 	{
 		get
 		{
-			this._interactable = ((this.boolsPack2 >> 2) & 1U) != 0U;
-			return ((this.boolsPack2 >> 2) & 1U) != 0U;
+			this._interactable = ((this.boolsPack2 >> 2) & 1U) > 0U;
+			return ((this.boolsPack2 >> 2) & 1U) > 0U;
 		}
 		set
 		{
@@ -99,8 +99,8 @@ public class ObjectMultFire : ObjectMultPlayfield
 	{
 		get
 		{
-			this._someoneInteracting = ((this.boolsPack2 >> 3) & 1U) != 0U;
-			return ((this.boolsPack2 >> 3) & 1U) != 0U;
+			this._someoneInteracting = ((this.boolsPack2 >> 3) & 1U) > 0U;
+			return ((this.boolsPack2 >> 3) & 1U) > 0U;
 		}
 		set
 		{
@@ -113,8 +113,8 @@ public class ObjectMultFire : ObjectMultPlayfield
 	{
 		get
 		{
-			this._noHighlighting = ((this.boolsPack2 >> 4) & 1U) != 0U;
-			return ((this.boolsPack2 >> 4) & 1U) != 0U;
+			this._noHighlighting = ((this.boolsPack2 >> 4) & 1U) > 0U;
+			return ((this.boolsPack2 >> 4) & 1U) > 0U;
 		}
 		set
 		{
@@ -486,5 +486,10 @@ public class ObjectMultFire : ObjectMultPlayfield
 		{
 			this.startingPosition = reader.ReadVector2();
 		}
+	}
+
+	public override void PreStartClient()
+	{
+		base.PreStartClient();
 	}
 }

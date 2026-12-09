@@ -46,6 +46,7 @@ public class TestAI : MonoBehaviour
 			{
 				this.targetPosition = this.myFinalDestPosition;
 				this.seeker.StartPath(base.transform.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+				return;
 			}
 		}
 		else if (this.agent.finalDestObject != null)
@@ -54,6 +55,7 @@ public class TestAI : MonoBehaviour
 			{
 				this.targetPosition = this.agent.transform.position;
 				this.seeker.StartPath(base.transform.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+				return;
 			}
 		}
 		else

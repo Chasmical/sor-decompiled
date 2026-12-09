@@ -131,9 +131,9 @@ public class LaserEmitter : ObjectReal
 		this.laser = null;
 		this.otherLaserEmitter = null;
 		this.originalLaserEmitter = null;
-		if (this.securityType != string.Empty)
+		if (this.securityType != "")
 		{
-			this.securityType = string.Empty;
+			this.securityType = "";
 		}
 		if (this.isOtherEmitter)
 		{
@@ -161,11 +161,9 @@ public class LaserEmitter : ObjectReal
 		if (this.streamingModified || !this.emittingLaser)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -214,7 +212,7 @@ public class LaserEmitter : ObjectReal
 				yield return null;
 			}
 		}
-		bool canSetup = true;
+		bool flag = true;
 		if (this.gc.serverPlayer && this.startingChunkReal != null && this.gc.levelTheme == 5 && this.extraVar == 1 && this.startingChunkReal.shape != 21)
 		{
 			base.RemoveMe();
@@ -226,9 +224,9 @@ public class LaserEmitter : ObjectReal
 					agent.DestroyMe();
 				}
 			}
-			canSetup = false;
+			flag = false;
 		}
-		if (canSetup)
+		if (flag)
 		{
 			if (this.gc.serverPlayer)
 			{
@@ -281,7 +279,7 @@ public class LaserEmitter : ObjectReal
 						this.laser.laserEmitter2 = this;
 					}
 				}
-				if (base.startingObjectSprite == string.Empty || base.startingObjectSprite == null)
+				if (base.startingObjectSprite == "" || base.startingObjectSprite == null)
 				{
 					base.StartCoroutine(this.SetupPosDelay());
 				}
@@ -302,13 +300,15 @@ public class LaserEmitter : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("Deactivate");
+			return;
 		}
-		else if (this.interactingAgent.inventory.HasItem("Wrench"))
+		if (this.interactingAgent.inventory.HasItem("Wrench"))
 		{
 			if (!this.startedFlashing)
 			{
 				this.buttons.Add("UseWrenchToDeactivate");
 				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+				return;
 			}
 		}
 		else
@@ -320,26 +320,23 @@ public class LaserEmitter : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "Deactivate")
 		{
-			if (buttonText == "Deactivate")
-			{
-				this.MakeNonFunctional(this.interactingAgent);
-				return;
-			}
-			if (buttonText == "UseWrenchToDeactivate")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
-				return;
-			}
+			this.MakeNonFunctional(this.interactingAgent);
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "UseWrenchToDeactivate"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "UseWrenchToDeactivate"))
 			{
@@ -359,13 +356,10 @@ public class LaserEmitter : ObjectReal
 	public override void FinishedOperating()
 	{
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null)
+		if (invItemName == "Wrench")
 		{
-			if (invItemName == "Wrench")
-			{
-				this.UseWrenchToDeactivate();
-				base.StopInteraction();
-			}
+			this.UseWrenchToDeactivate();
+			base.StopInteraction();
 		}
 	}
 
@@ -377,15 +371,13 @@ public class LaserEmitter : ObjectReal
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 			this.interactingAgent.skillPoints.AddPoints("TamperLaserEmitterPoints");
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+			return;
 		}
-		else
-		{
-			base.functional = false;
-			base.interactable = false;
-			base.hackable = false;
-			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
-		}
+		base.functional = false;
+		base.interactable = false;
+		base.hackable = false;
+		this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
 	}
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
@@ -403,13 +395,11 @@ public class LaserEmitter : ObjectReal
 			this.LaserOff();
 			this.otherLaserEmitter.interactable = false;
 			this.otherLaserEmitter.hackable = false;
+			return;
 		}
-		else
-		{
-			this.originalLaserEmitter.LaserOff();
-			this.originalLaserEmitter.interactable = false;
-			this.originalLaserEmitter.hackable = false;
-		}
+		this.originalLaserEmitter.LaserOff();
+		this.originalLaserEmitter.interactable = false;
+		this.originalLaserEmitter.hackable = false;
 	}
 
 	public void SetupAfterLoadComplete()
@@ -447,15 +437,20 @@ public class LaserEmitter : ObjectReal
 					this.securityType = "Noise";
 				}
 			}
-			if (this.securityType == string.Empty || this.securityType == null)
+			if (this.securityType == "" || this.securityType == null)
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				if (this.gc.streamingWorld)
+				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+				}
+				else
+				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				}
 				this.securityType = list[global::UnityEngine.Random.Range(0, list.Count)];
 			}
 			this.otherLaserEmitter.securityType = this.securityType;
-			if (this.securityType == "Explosive")
-			{
-			}
+			this.securityType == "Explosive";
 			if (this.gc.serverPlayer)
 			{
 				this.LaserOn();
@@ -489,18 +484,21 @@ public class LaserEmitter : ObjectReal
 		{
 			this.tr.position = new Vector3(this.tr.position.x - 0.12f, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterE");
+			return;
 		}
-		else if (base.direction == "W")
+		if (base.direction == "W")
 		{
 			this.tr.position = new Vector3(this.tr.position.x + 0.12f, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterW");
+			return;
 		}
-		else if (base.direction == "N")
+		if (base.direction == "N")
 		{
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterN");
+			return;
 		}
-		else if (base.direction == "S")
+		if (base.direction == "S")
 		{
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterS");
@@ -530,12 +528,11 @@ public class LaserEmitter : ObjectReal
 			{
 				zero = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCount * 0.64f);
 			}
-			GameObject gameObject = this.gc.tileInfo.IsOverlappingBlocker(zero);
-			if (gameObject != null && this.gc.serverPlayer)
+			if (this.gc.tileInfo.IsOverlappingBlocker(zero) != null && this.gc.serverPlayer)
 			{
 				flag = true;
 				Vector2 zero2 = Vector2.zero;
-				GameObject gameObject2 = this.gr.objectPrefabDic["LaserEmitter"];
+				GameObject gameObject = this.gr.objectPrefabDic["LaserEmitter"];
 				if (base.direction == "E")
 				{
 					zero2 = new Vector2(this.tr.position.x + (float)(this.stepCount - 1) * 0.64f + 0.24f, this.tr.position.y);
@@ -553,17 +550,17 @@ public class LaserEmitter : ObjectReal
 					zero2 = new Vector2(this.tr.position.x, this.tr.position.y - (float)(this.stepCount - 1) * 0.64f - 0.08f);
 				}
 				Vector3 vector = new Vector3(zero2.x, zero2.y, -0.7f);
-				GameObject gameObject3;
+				GameObject gameObject2;
 				if (this.gc.objectPools)
 				{
-					gameObject3 = this.gc.poolsScene.SpawnObjectReal("LaserEmitter", gameObject2, vector);
+					gameObject2 = this.gc.poolsScene.SpawnObjectReal("LaserEmitter", gameObject, vector);
 				}
 				else
 				{
-					gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject2, vector, Quaternion.Euler(0f, 0f, 0f));
+					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 				}
-				ObjectReal component = gameObject3.GetComponent<ObjectReal>();
-				gameObject3.name = "LaserEmitter (" + component.UID + ")";
+				ObjectReal component = gameObject2.GetComponent<ObjectReal>();
+				gameObject2.name = "LaserEmitter (" + component.UID + ")";
 				component.objectName = "LaserEmitter";
 				component.owner = base.owner;
 				component.startingChunk = base.startingChunk;
@@ -645,11 +642,9 @@ public class LaserEmitter : ObjectReal
 		if (this.emittingLaser)
 		{
 			this.LaserOff();
+			return;
 		}
-		else
-		{
-			this.LaserOn();
-		}
+		this.LaserOn();
 	}
 
 	public void LaserOn()
@@ -723,11 +718,9 @@ public class LaserEmitter : ObjectReal
 				if (this.gc.objectPools)
 				{
 					NetworkServer.Spawn(this.laser.gameObject, this.laser.gameObject.GetComponent<NetworkIdentity>().assetId);
+					return;
 				}
-				else
-				{
-					NetworkServer.Spawn(this.laser.gameObject);
-				}
+				NetworkServer.Spawn(this.laser.gameObject);
 			}
 		}
 	}
@@ -808,6 +801,7 @@ public class LaserEmitter : ObjectReal
 								if (!this.otherLaserEmitter.destroyed)
 								{
 									this.otherLaserEmitter.Say("CopBotsReleased");
+									return;
 								}
 							}
 						}
@@ -832,12 +826,14 @@ public class LaserEmitter : ObjectReal
 							this.otherLaserEmitter.DestroyMe();
 						}
 						this.DestroyMe();
+						return;
 					}
-					else if (this.securityType == "Trap" && !this.isOtherEmitter)
+					if (this.securityType == "Trap" && !this.isOtherEmitter)
 					{
 						base.TrapOperate(myAgent);
+						return;
 					}
-					else if (this.securityType == "Noise" && !this.isOtherEmitter)
+					if (this.securityType == "Noise" && !this.isOtherEmitter)
 					{
 						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 						this.gc.spawnerMain.SpawnStateIndicator(this.otherLaserEmitter, "HighVolume");
@@ -845,6 +841,7 @@ public class LaserEmitter : ObjectReal
 						if (myAgent != null)
 						{
 							this.gc.OwnCheck(myAgent, this.laser.gameObject, "Security", 0);
+							return;
 						}
 					}
 				}
@@ -856,6 +853,7 @@ public class LaserEmitter : ObjectReal
 					if (myAgent.inventory.HasWeapons())
 					{
 						myAgent.objectMult.ObjectAction(this.objectNetID, "TripLaser");
+						return;
 					}
 				}
 				else

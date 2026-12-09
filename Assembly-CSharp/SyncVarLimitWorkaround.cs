@@ -49,15 +49,20 @@ public class SyncVarLimitWorkaround : NetworkBehaviour
 	public static List<FieldInfo> GetFieldsWithAttribute(Type objectType, Type attributeType)
 	{
 		List<FieldInfo> list = new List<FieldInfo>();
+		Func<FieldInfo, bool> <>9__0;
 		do
 		{
-			IEnumerable<FieldInfo> enumerable = from field in objectType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-				where field.IsDefined(attributeType, true)
-				select field;
+			IEnumerable<FieldInfo> fields = objectType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+			Func<FieldInfo, bool> func;
+			if ((func = <>9__0) == null)
+			{
+				func = (<>9__0 = (FieldInfo field) => field.IsDefined(attributeType, true));
+			}
+			IEnumerable<FieldInfo> enumerable = fields.Where<FieldInfo>(func);
 			list.AddRange(enumerable);
 			objectType = objectType.BaseType;
 		}
-		while (objectType != null);
+		while (!(objectType == null));
 		return list;
 	}
 
@@ -473,5 +478,9 @@ public class SyncVarLimitWorkaround : NetworkBehaviour
 		{
 			SyncListBool.ReadReference(reader, this.bools);
 		}
+	}
+
+	public override void PreStartClient()
+	{
 	}
 }

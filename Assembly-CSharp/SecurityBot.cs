@@ -127,14 +127,11 @@ public class SecurityBot : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		if (buttonText == "RefrigeratorRun")
 		{
-			if (buttonText == "RefrigeratorRun")
-			{
-				this.RefrigeratorRun(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			this.RefrigeratorRun(this.interactingAgent);
+			base.StopInteraction();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -142,7 +139,7 @@ public class SecurityBot : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "RefrigeratorRun"))
 			{
@@ -176,13 +173,11 @@ public class SecurityBot : ObjectReal
 			this.noBrokenSprite = true;
 			this.running = true;
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRunClients");
+			return;
 		}
-		else
-		{
-			base.interactable = false;
-			base.hackable = false;
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRun");
-		}
+		base.interactable = false;
+		base.hackable = false;
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRun");
 	}
 
 	public void RefrigeratorRunClients()
@@ -221,11 +216,9 @@ public class SecurityBot : ObjectReal
 				this.gc.tileInfo.DestroyWallTileAtPosition(collidingObject.transform.position.x, collidingObject.transform.position.y, true, null);
 				this.gc.audioHandler.Play(this, "WallDestroy");
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, this, "Normal", null);
+				return;
 			}
-			else
-			{
-				this.MyCollision(null);
-			}
+			this.MyCollision(null);
 		}
 	}
 
@@ -237,6 +230,7 @@ public class SecurityBot : ObjectReal
 			{
 				this.running = false;
 				base.DestroyMeGeneric(this, this.myCauserAgent);
+				return;
 			}
 		}
 		else if (collidingObject.CompareTag("ObjectReal"))
@@ -252,27 +246,24 @@ public class SecurityBot : ObjectReal
 				if (objectReal.OnFloor)
 				{
 					objectReal.ObjectCollide(this, false);
+					return;
 				}
-				else
+				if (objectReal.cantBeDestroyed)
 				{
-					if (objectReal.cantBeDestroyed)
-					{
-						flag = false;
-					}
-					else if (objectReal.damageThreshold >= 30 && !objectReal.damageAccumulates && collidingObject.objectName != "Window")
-					{
-						flag = false;
-					}
-					if (flag)
-					{
-						objectReal.DestroyMeGeneric(this, null);
-					}
-					else
-					{
-						this.running = false;
-						base.DestroyMeGeneric(this, this.myCauserAgent);
-					}
+					flag = false;
 				}
+				else if (objectReal.damageThreshold >= 30 && !objectReal.damageAccumulates && collidingObject.objectName != "Window")
+				{
+					flag = false;
+				}
+				if (flag)
+				{
+					objectReal.DestroyMeGeneric(this, null);
+					return;
+				}
+				this.running = false;
+				base.DestroyMeGeneric(this, this.myCauserAgent);
+				return;
 			}
 		}
 		else if (collidingObject.CompareTag("Item"))
@@ -285,6 +276,7 @@ public class SecurityBot : ObjectReal
 			item.Damage(this);
 			item.movement.KnockBack(base.gameObject, 200f, this);
 			this.gc.audioHandler.Play(item, "BulletHitWall");
+			return;
 		}
 		else if (collidingObject.CompareTag("Agent"))
 		{
@@ -345,13 +337,11 @@ public class SecurityBot : ObjectReal
 				this.rb.simulated = true;
 			}
 			this.objectSprite.rb.simulated = true;
+			return;
 		}
-		else
-		{
-			this.rb.simulated = false;
-			this.objectSprite.rb.simulated = false;
-			this.objectSprite.rb.Sleep();
-		}
+		this.rb.simulated = false;
+		this.objectSprite.rb.simulated = false;
+		this.objectSprite.rb.Sleep();
 	}
 
 	public override void ObjectUpdate()
@@ -360,33 +350,30 @@ public class SecurityBot : ObjectReal
 		{
 			Vector2 vector = new Vector2(0f, 0f);
 			string direction = base.direction;
-			if (direction != null)
+			if (!(direction == "N"))
 			{
-				if (!(direction == "N"))
+				if (!(direction == "S"))
 				{
-					if (!(direction == "S"))
+					if (!(direction == "E"))
 					{
-						if (!(direction == "E"))
+						if (direction == "W")
 						{
-							if (direction == "W")
-							{
-								vector -= Vector2.right;
-							}
-						}
-						else
-						{
-							vector += Vector2.right;
+							vector -= Vector2.right;
 						}
 					}
 					else
 					{
-						vector -= Vector2.up;
+						vector += Vector2.right;
 					}
 				}
 				else
 				{
-					vector += Vector2.up;
+					vector -= Vector2.up;
 				}
+			}
+			else
+			{
+				vector += Vector2.up;
 			}
 			this.tr.Translate(vector * Time.deltaTime * 6f);
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);

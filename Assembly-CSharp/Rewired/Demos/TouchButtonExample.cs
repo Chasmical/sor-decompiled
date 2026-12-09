@@ -7,7 +7,7 @@ namespace Rewired.Demos
 {
 	[AddComponentMenu("")]
 	[RequireComponent(typeof(Image))]
-	public class TouchButtonExample : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IEventSystemHandler
+	public class TouchButtonExample : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, IPointerUpHandler
 	{
 		public bool allowMouseControl = true;
 

@@ -30,8 +30,7 @@ namespace G2USample
 		private void Update()
 		{
 			RaycastHit raycastHit = default(RaycastHit);
-			bool flag = Physics.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition), out raycastHit);
-			if (!flag || raycastHit.transform.gameObject != base.gameObject)
+			if (!Physics.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition), out raycastHit) || raycastHit.transform.gameObject != base.gameObject)
 			{
 				if (Hud.CurAiScript == this)
 				{

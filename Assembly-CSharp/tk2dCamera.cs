@@ -241,8 +241,11 @@ public class tk2dCamera : MonoBehaviour
 	{
 		get
 		{
-			bool flag = this.viewportClippingEnabled && this.inheritSettings != null && this.inheritSettings.UnityCamera.rect == this.unitRect;
-			return (!flag) ? this.UnityCamera : this.inheritSettings.UnityCamera;
+			if (!this.viewportClippingEnabled || !(this.inheritSettings != null) || !(this.inheritSettings.UnityCamera.rect == this.unitRect))
+			{
+				return this.UnityCamera;
+			}
+			return this.inheritSettings.UnityCamera;
 		}
 	}
 
@@ -253,8 +256,7 @@ public class tk2dCamera : MonoBehaviour
 		{
 			tk2dCamera.allCameras.Add(this);
 		}
-		tk2dCamera settingsRoot = this.SettingsRoot;
-		tk2dCameraSettings tk2dCameraSettings = settingsRoot.CameraSettings;
+		tk2dCameraSettings tk2dCameraSettings = this.SettingsRoot.CameraSettings;
 		if (tk2dCameraSettings.projection == tk2dCameraSettings.ProjectionType.Perspective)
 		{
 			this.UnityCamera.transparencySortMode = tk2dCameraSettings.transparencySortMode;
@@ -324,7 +326,7 @@ public class tk2dCamera : MonoBehaviour
 		{
 			if (this._settingsRoot == null)
 			{
-				this._settingsRoot = ((!(this.inheritSettings == null) && !(this.inheritSettings == this)) ? this.inheritSettings.SettingsRoot : this);
+				this._settingsRoot = ((this.inheritSettings == null || this.inheritSettings == this) ? this : this.inheritSettings.SettingsRoot);
 			}
 			return this._settingsRoot;
 		}
@@ -380,8 +382,7 @@ public class tk2dCamera : MonoBehaviour
 		case tk2dCameraResolutionOverride.AutoScaleMode.ClosestMultipleOfTwo:
 		{
 			float num2 = (float)settings.nativeResolutionWidth / (float)settings.nativeResolutionHeight;
-			float num3 = width / height;
-			if (num3 < num2)
+			if (width / height < num2)
 			{
 				num = width / (float)settings.nativeResolutionWidth;
 			}
@@ -428,16 +429,16 @@ public class tk2dCamera : MonoBehaviour
 			return vector;
 		}
 		tk2dCameraResolutionOverride.FitMode fitMode = currentOverride.fitMode;
-		if (fitMode != tk2dCameraResolutionOverride.FitMode.Center)
+		if (fitMode != tk2dCameraResolutionOverride.FitMode.Constant && fitMode == tk2dCameraResolutionOverride.FitMode.Center)
 		{
-			if (fitMode != tk2dCameraResolutionOverride.FitMode.Constant)
+			if (settings.cameraSettings.orthographicOrigin == tk2dCameraSettings.OrthographicOrigin.BottomLeft)
 			{
+				vector = new Vector2(Mathf.Round(((float)settings.nativeResolutionWidth * scale.x - width) / 2f), Mathf.Round(((float)settings.nativeResolutionHeight * scale.y - height) / 2f));
 			}
-			vector = -currentOverride.offsetPixels;
 		}
-		else if (settings.cameraSettings.orthographicOrigin == tk2dCameraSettings.OrthographicOrigin.BottomLeft)
+		else
 		{
-			vector = new Vector2(Mathf.Round(((float)settings.nativeResolutionWidth * scale.x - width) / 2f), Mathf.Round(((float)settings.nativeResolutionHeight * scale.y - height) / 2f));
+			vector = -currentOverride.offsetPixels;
 		}
 		return vector;
 	}
@@ -516,19 +517,19 @@ public class tk2dCamera : MonoBehaviour
 		float num17 = 1f / this.ZoomFactor;
 		bool flag2 = false;
 		bool flag3 = Application.platform == RuntimePlatform.WindowsPlayer || flag2 || Application.platform == RuntimePlatform.WindowsEditor;
-		float num18 = ((!halfTexelOffset || !flag3 || SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D9) ? 0f : 0.5f);
+		float num18 = ((halfTexelOffset && flag3 && SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D9) ? 0.5f : 0f);
 		float num19 = settings.cameraSettings.orthographicSize;
 		tk2dCameraSettings.OrthographicType orthographicType = settings.cameraSettings.orthographicType;
-		if (orthographicType != tk2dCameraSettings.OrthographicType.OrthographicSize)
+		if (orthographicType != tk2dCameraSettings.OrthographicType.PixelsPerMeter)
 		{
-			if (orthographicType == tk2dCameraSettings.OrthographicType.PixelsPerMeter)
+			if (orthographicType == tk2dCameraSettings.OrthographicType.OrthographicSize)
 			{
-				num19 = 1f / settings.cameraSettings.orthographicPixelsPerMeter;
+				num19 = 2f * settings.cameraSettings.orthographicSize / (float)settings.nativeResolutionHeight;
 			}
 		}
 		else
 		{
-			num19 = 2f * settings.cameraSettings.orthographicSize / (float)settings.nativeResolutionHeight;
+			num19 = 1f / settings.cameraSettings.orthographicPixelsPerMeter;
 		}
 		if (!flag)
 		{
@@ -548,8 +549,7 @@ public class tk2dCamera : MonoBehaviour
 
 	private Vector2 GetScreenPixelDimensions(tk2dCamera settings)
 	{
-		Vector2 vector = new Vector2((float)this.ScreenCamera.pixelWidth, (float)this.ScreenCamera.pixelHeight);
-		return vector;
+		return new Vector2((float)this.ScreenCamera.pixelWidth, (float)this.ScreenCamera.pixelHeight);
 	}
 
 	private void Upgrade()
@@ -562,9 +562,10 @@ public class tk2dCamera : MonoBehaviour
 				this.cameraSettings.orthographicType = tk2dCameraSettings.OrthographicType.PixelsPerMeter;
 				this.cameraSettings.orthographicOrigin = tk2dCameraSettings.OrthographicOrigin.BottomLeft;
 				this.cameraSettings.projection = tk2dCameraSettings.ProjectionType.Orthographic;
-				foreach (tk2dCameraResolutionOverride tk2dCameraResolutionOverride in this.resolutionOverride)
+				tk2dCameraResolutionOverride[] array = this.resolutionOverride;
+				for (int i = 0; i < array.Length; i++)
 				{
-					tk2dCameraResolutionOverride.Upgrade(this.version);
+					array[i].Upgrade(this.version);
 				}
 				Camera component = base.GetComponent<Camera>();
 				if (component != null)
@@ -612,24 +613,21 @@ public class tk2dCamera : MonoBehaviour
 			this._screenExtents.Set(-unityCamera.aspect, -1f, unityCamera.aspect * 2f, 2f);
 			this._nativeScreenExtents = this._screenExtents;
 			unityCamera.ResetProjectionMatrix();
+			return;
 		}
-		else
+		if (!unityCamera.orthographic)
 		{
-			if (!unityCamera.orthographic)
-			{
-				unityCamera.orthographic = true;
-			}
-			Matrix4x4 matrix4x = this.GetProjectionMatrixForOverride(settingsRoot, settingsRoot.CurrentResolutionOverride, this._targetResolution.x, this._targetResolution.y, true, out this._screenExtents, out this._nativeScreenExtents);
-			if ((Application.platform == RuntimePlatform.MetroPlayerARM || Application.platform == RuntimePlatform.MetroPlayerX64 || Application.platform == RuntimePlatform.MetroPlayerX86) && SystemInfo.deviceType == DeviceType.Handheld && (Screen.orientation == ScreenOrientation.LandscapeLeft || Screen.orientation == ScreenOrientation.LandscapeRight))
-			{
-				float num2 = ((Screen.orientation != ScreenOrientation.LandscapeRight) ? (-90f) : 90f);
-				Matrix4x4 matrix4x2 = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 0f, num2), Vector3.one);
-				matrix4x = matrix4x2 * matrix4x;
-			}
-			if (unityCamera.projectionMatrix != matrix4x)
-			{
-				unityCamera.projectionMatrix = matrix4x;
-			}
+			unityCamera.orthographic = true;
+		}
+		Matrix4x4 matrix4x = this.GetProjectionMatrixForOverride(settingsRoot, settingsRoot.CurrentResolutionOverride, this._targetResolution.x, this._targetResolution.y, true, out this._screenExtents, out this._nativeScreenExtents);
+		if ((Application.platform == RuntimePlatform.MetroPlayerARM || Application.platform == RuntimePlatform.MetroPlayerX64 || Application.platform == RuntimePlatform.MetroPlayerX86) && SystemInfo.deviceType == DeviceType.Handheld && (Screen.orientation == ScreenOrientation.LandscapeLeft || Screen.orientation == ScreenOrientation.LandscapeRight))
+		{
+			float num2 = ((Screen.orientation == ScreenOrientation.LandscapeRight) ? 90f : (-90f));
+			matrix4x = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 0f, num2), Vector3.one) * matrix4x;
+		}
+		if (unityCamera.projectionMatrix != matrix4x)
+		{
+			unityCamera.projectionMatrix = matrix4x;
 		}
 	}
 }

@@ -35,9 +35,9 @@ public class MapChunk
 
 	public int chunkID;
 
-	public string special = string.Empty;
+	public string special = "";
 
-	public string functionType = string.Empty;
+	public string functionType = "";
 
 	public string challenge;
 

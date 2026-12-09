@@ -32,6 +32,7 @@ public class GoalPathTo : Goal
 			if (this.agent.wanderFarDest != Vector3.zero && Vector2.Distance(this.agent.tr.position, this.agent.wanderFarDest) <= 0.72f)
 			{
 				this.agent.wanderFarDest = Vector3.zero;
+				return;
 			}
 		}
 		else if (this.agent.pathing == 2)

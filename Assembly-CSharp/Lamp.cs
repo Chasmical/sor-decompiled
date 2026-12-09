@@ -49,14 +49,11 @@ public class Lamp : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.serverPlayer || base.functional)
+		if ((this.gc.serverPlayer || base.functional) && (this.gc.lightingType == "Full" || this.gc.lightingType == "Med"))
 		{
-			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
-			{
-				LightTemp lightTemp = this.gc.spawnerMain.SpawnLightTemp(base.transform.position, this, "Lamp");
-				lightTemp.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, lightTemp.transform.position.z);
-				base.StartCoroutine(base.WaitToStartAmbientAudio());
-			}
+			LightTemp lightTemp = this.gc.spawnerMain.SpawnLightTemp(base.transform.position, this, "Lamp");
+			lightTemp.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, lightTemp.transform.position.z);
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
 	}
 
@@ -114,7 +111,7 @@ public class Lamp : ObjectReal
 						this.gc.spawnerMain.SpawnStatusText(this.lastHitByAgent, "UseItem", "CubeOfLampey", "Item");
 						if (!this.gc.serverPlayer && this.lastHitByAgent.isPlayer > 0)
 						{
-							this.lastHitByAgent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", "CubeOfLampey", "Item", this.lastHitByAgent.objectNetID, string.Empty, string.Empty);
+							this.lastHitByAgent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", "CubeOfLampey", "Item", this.lastHitByAgent.objectNetID, "", "");
 						}
 					}
 				}

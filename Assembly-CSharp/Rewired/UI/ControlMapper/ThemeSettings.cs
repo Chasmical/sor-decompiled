@@ -100,16 +100,14 @@ namespace Rewired.UI.ControlMapper
 			ThemeSettings.SelectableSettings_Base selectableSettings_Base;
 			if (item as Button != null)
 			{
-				if (themeClass != null)
+				if (themeClass == "inputGridField")
 				{
-					if (themeClass == "inputGridField")
-					{
-						selectableSettings_Base = this._inputGridFieldSettings;
-						goto IL_0051;
-					}
+					selectableSettings_Base = this._inputGridFieldSettings;
 				}
-				selectableSettings_Base = this._buttonSettings;
-				IL_0051:;
+				else
+				{
+					selectableSettings_Base = this._buttonSettings;
+				}
 			}
 			else if (item as Scrollbar != null)
 			{
@@ -121,16 +119,14 @@ namespace Rewired.UI.ControlMapper
 			}
 			else if (item as Toggle != null)
 			{
-				if (themeClass != null)
+				if (themeClass == "button")
 				{
-					if (themeClass == "button")
-					{
-						selectableSettings_Base = this._buttonSettings;
-						goto IL_00D4;
-					}
+					selectableSettings_Base = this._buttonSettings;
 				}
-				selectableSettings_Base = this._selectableSettings;
-				IL_00D4:;
+				else
+				{
+					selectableSettings_Base = this._selectableSettings;
+				}
 			}
 			else
 			{
@@ -145,32 +141,103 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
-			switch (themeClass)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(themeClass);
+			if (num <= 2822822017U)
 			{
-			case "area":
-				this._areaBackground.CopyTo(item);
-				break;
-			case "popupWindow":
-				this._popupWindowBackground.CopyTo(item);
-				break;
-			case "mainWindow":
-				this._mainWindowBackground.CopyTo(item);
-				break;
-			case "calibrationValueMarker":
-				this._calibrationValueMarker.CopyTo(item);
-				break;
-			case "calibrationRawValueMarker":
-				this._calibrationRawValueMarker.CopyTo(item);
-				break;
-			case "invertToggle":
-				this._invertToggle.CopyTo(item);
-				break;
-			case "invertToggleBackground":
+				if (num <= 283896133U)
+				{
+					if (num != 106194061U)
+					{
+						if (num != 283896133U)
+						{
+							return;
+						}
+						if (!(themeClass == "popupWindow"))
+						{
+							return;
+						}
+						this._popupWindowBackground.CopyTo(item);
+						return;
+					}
+					else
+					{
+						if (!(themeClass == "invertToggleButtonBackground"))
+						{
+							return;
+						}
+						this._buttonSettings.imageSettings.CopyTo(item);
+						return;
+					}
+				}
+				else if (num != 2601460036U)
+				{
+					if (num != 2822822017U)
+					{
+						return;
+					}
+					if (!(themeClass == "invertToggle"))
+					{
+						return;
+					}
+					this._invertToggle.CopyTo(item);
+					return;
+				}
+				else
+				{
+					if (!(themeClass == "area"))
+					{
+						return;
+					}
+					this._areaBackground.CopyTo(item);
+					return;
+				}
+			}
+			else if (num <= 3490313510U)
+			{
+				if (num != 2998767316U)
+				{
+					if (num != 3490313510U)
+					{
+						return;
+					}
+					if (!(themeClass == "calibrationRawValueMarker"))
+					{
+						return;
+					}
+					this._calibrationRawValueMarker.CopyTo(item);
+					return;
+				}
+				else
+				{
+					if (!(themeClass == "mainWindow"))
+					{
+						return;
+					}
+					this._mainWindowBackground.CopyTo(item);
+					return;
+				}
+			}
+			else if (num != 3776179782U)
+			{
+				if (num != 3911450241U)
+				{
+					return;
+				}
+				if (!(themeClass == "invertToggleBackground"))
+				{
+					return;
+				}
 				this._inputGridFieldSettings.imageSettings.CopyTo(item);
-				break;
-			case "invertToggleButtonBackground":
-				this._buttonSettings.imageSettings.CopyTo(item);
-				break;
+				return;
+			}
+			else
+			{
+				if (!(themeClass == "calibrationValueMarker"))
+				{
+					return;
+				}
+				this._calibrationValueMarker.CopyTo(item);
+				return;
 			}
 		}
 
@@ -181,21 +248,21 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			ThemeSettings.TextSettings textSettings;
-			if (themeClass != null)
+			if (!(themeClass == "button"))
 			{
-				if (themeClass == "button")
+				if (!(themeClass == "inputGridField"))
 				{
-					textSettings = this._buttonTextSettings;
-					goto IL_005C;
+					textSettings = this._textSettings;
 				}
-				if (themeClass == "inputGridField")
+				else
 				{
 					textSettings = this._inputGridFieldTextSettings;
-					goto IL_005C;
 				}
 			}
-			textSettings = this._textSettings;
-			IL_005C:
+			else
+			{
+				textSettings = this._buttonTextSettings;
+			}
 			if (textSettings.font != null)
 			{
 				item.font = textSettings.font;

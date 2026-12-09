@@ -64,17 +64,16 @@ public class BarbedWire : ObjectReal
 				yield return null;
 			}
 		}
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = wallSideType.Bars;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallSide = wallSideType.Bars;
 		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.BarbedWire;
-		GameObject otherObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "BarbedWire");
-		bool justRemoved = false;
-		if (otherObject != null && otherObject != base.gameObject)
+		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "BarbedWire");
+		bool flag = false;
+		if (gameObject != null && gameObject != base.gameObject)
 		{
-			justRemoved = true;
+			flag = true;
 			base.RemoveMe();
 		}
-		if (!justRemoved)
+		if (!flag)
 		{
 			if (!this.gc.streamingWorld)
 			{

@@ -738,12 +738,6 @@ public class SessionData : MonoBehaviour
 			}
 			try
 			{
-			}
-			catch
-			{
-			}
-			try
-			{
 				this.feelingLucky[playerNum] = agent.feelingLucky;
 				this.feelingUnlucky[playerNum] = agent.feelingUnlucky;
 			}
@@ -797,7 +791,19 @@ public class SessionData : MonoBehaviour
 			this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
 			if ((agent.dead || agent.ghost || agent.health <= 0f) && (agent.isPlayer > 0 || agent.playerColor != 0) && (gameController.serverPlayer || agent.localPlayer))
 			{
-				Debug.Log(string.Concat(new object[] { "SessionData Ghost: ", agent, " - ", agent.playerColor, " - ", agent.dead, " - ", agent.ghost, " - ", agent.health }));
+				Debug.Log(string.Concat(new object[]
+				{
+					"SessionData Ghost: ",
+					agent,
+					" - ",
+					agent.playerColor,
+					" - ",
+					agent.dead.ToString(),
+					" - ",
+					agent.ghost.ToString(),
+					" - ",
+					agent.health
+				}));
 				this.ghost[playerNum] = true;
 				agent.health = 0f;
 			}
@@ -941,7 +947,7 @@ public class SessionData : MonoBehaviour
 			this.customCharacterData[playerNum] = agent.customCharacterData;
 			if (isLevelEnd)
 			{
-				List<InvItem> list = new List<InvItem>();
+				new List<InvItem>();
 				for (int num5 = 0; num5 < this.invItemList[playerNum].Count; num5++)
 				{
 					InvItem invItem2 = this.invItemList[playerNum][num5];
@@ -1086,15 +1092,18 @@ public class SessionData : MonoBehaviour
 				myAgent.category1 = this.category1[playerNum];
 				myAgent.category2 = this.category2[playerNum];
 				myAgent.category3 = this.category3[playerNum];
+				goto IL_0397;
 			}
 			catch
 			{
+				goto IL_0397;
 			}
 		}
-		else if (myAgent.health > myAgent.healthMax)
+		if (myAgent.health > myAgent.healthMax)
 		{
 			myAgent.health = myAgent.healthMax;
 		}
+		IL_0397:
 		if (this.employerNum[playerNum] == 1)
 		{
 			myAgent.SetEmployer(gameController.playerAgent);
@@ -1159,8 +1168,12 @@ public class SessionData : MonoBehaviour
 		yield return null;
 		GameController gc = GameController.gameController;
 		Agent myAgent = null;
-		while (gc.clientRestoringCharacter && !gc.loadedClientData)
+		while (gc.clientRestoringCharacter)
 		{
+			if (gc.loadedClientData)
+			{
+				break;
+			}
 			yield return null;
 		}
 		while (GameController.gameController.playerAgent == null)
@@ -1269,7 +1282,7 @@ public class SessionData : MonoBehaviour
 						myAgent.inventory.DestroyItem(invItem3);
 					}
 				}
-				string text = string.Empty;
+				string text;
 				do
 				{
 					text = gameController.rnd.RandomSelect("RandomItemsEveryLevelMelee", "Items");
@@ -1354,14 +1367,15 @@ public class SessionData : MonoBehaviour
 		{
 			if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
-				bool flag = false;
 				int num3 = 0;
+				bool flag;
 				do
 				{
 					num3++;
 					flag = false;
-					foreach (InvItem invItem8 in myAgent.inventory.InvItemList)
+					for (int n = 0; n < myAgent.inventory.InvItemList.Count; n++)
 					{
+						InvItem invItem8 = myAgent.inventory.InvItemList[n];
 						if (invItem8.CharacterExclusiveSpecificCharacter(this.previousAgentName[playerNum]) && invItem8.startingItem)
 						{
 							myAgent.inventory.DestroyItem(invItem8);
@@ -1377,8 +1391,9 @@ public class SessionData : MonoBehaviour
 					{
 						if (!myAgent.inventory.hasEmptySlot())
 						{
-							foreach (InvItem invItem10 in myAgent.inventory.InvItemList)
+							for (int num4 = 0; num4 < myAgent.inventory.InvItemList.Count; num4++)
 							{
+								InvItem invItem10 = myAgent.inventory.InvItemList[num4];
 								if (!invItem10.CantDrop(this.previousAgentName[playerNum]))
 								{
 									Item item = myAgent.inventory.DropItem(invItem10);
@@ -1709,19 +1724,24 @@ public class SessionData : MonoBehaviour
 						myAgent.statusEffects.StatusEffectList.Remove(statusEffect);
 					}
 					flag = true;
-					foreach (Trait trait2 in this.traitList[playerNum])
+					using (List<Trait>.Enumerator enumerator = this.traitList[playerNum].GetEnumerator())
 					{
-						if (trait2.traitName == statusEffect.statusEffectName)
+						while (enumerator.MoveNext())
 						{
-							this.traitList[playerNum].Remove(trait2);
-							if (!myAgent.localPlayer)
+							Trait trait2 = enumerator.Current;
+							if (trait2.traitName == statusEffect.statusEffectName)
 							{
-								myAgent.statusEffects.TraitList.Remove(trait2);
+								this.traitList[playerNum].Remove(trait2);
+								if (!myAgent.localPlayer)
+								{
+									myAgent.statusEffects.TraitList.Remove(trait2);
+									break;
+								}
+								break;
 							}
-							break;
 						}
+						break;
 					}
-					break;
 				}
 			}
 			foreach (Trait trait3 in this.traitList[playerNum])
@@ -1940,34 +1960,34 @@ public class SessionData : MonoBehaviour
 					myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
 					myAgent.scary = this.scary[playerNum];
 					myAgent.scary2 = this.scary2[playerNum];
+					goto IL_06D8;
 				}
 				catch
 				{
 					Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 3");
+					goto IL_06D8;
 				}
 			}
-			else
+			try
 			{
-				try
+				bool flag = false;
+				for (int k = 0; k < myAgent.statusEffects.TraitList.Count; k++)
 				{
-					bool flag = false;
-					for (int k = 0; k < myAgent.statusEffects.TraitList.Count; k++)
+					Trait trait = myAgent.statusEffects.TraitList[k];
+					if (trait.traitName == "UpperCrusty" && trait.addedInGame)
 					{
-						Trait trait = myAgent.statusEffects.TraitList[k];
-						if (trait.traitName == "UpperCrusty" && trait.addedInGame)
-						{
-							flag = true;
-						}
-					}
-					if (flag)
-					{
-						myAgent.upperCrusty = this.upperCrusty[playerNum];
+						flag = true;
 					}
 				}
-				catch
+				if (flag)
 				{
+					myAgent.upperCrusty = this.upperCrusty[playerNum];
 				}
 			}
+			catch
+			{
+			}
+			IL_06D8:;
 		}
 		catch
 		{
@@ -1988,7 +2008,17 @@ public class SessionData : MonoBehaviour
 		{
 			if ((myAgent.ghost || (myAgent.health <= 0f && (myAgent.isPlayer > 0 || myAgent.playerColor != 0))) && (gc.serverPlayer || myAgent.localPlayer))
 			{
-				Debug.Log(string.Concat(new object[] { "SessionData Ghost 2: ", myAgent, " - ", myAgent.playerColor, " - ", myAgent.ghost, " - ", myAgent.health }));
+				Debug.Log(string.Concat(new object[]
+				{
+					"SessionData Ghost 2: ",
+					myAgent,
+					" - ",
+					myAgent.playerColor,
+					" - ",
+					myAgent.ghost.ToString(),
+					" - ",
+					myAgent.health
+				}));
 				base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
 			}
 		}
@@ -2175,9 +2205,161 @@ public class SessionData : MonoBehaviour
 		if (myAgent.oma.superSpecialAbility && gc.loadLevel.LevelContainsMayor())
 		{
 			string text = myAgent.agentName;
-			switch (text)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1634587502U)
 			{
-			case "Cop2":
+				if (num <= 522907764U)
+				{
+					if (num != 210446469U)
+					{
+						if (num == 522907764U)
+						{
+							if (text == "Guard2")
+							{
+								if (myAgent.strengthStatMod < 2)
+								{
+									myAgent.SetStrength(2);
+								}
+								if (myAgent.enduranceStatMod < 2)
+								{
+									myAgent.SetEndurance(2);
+								}
+								if (myAgent.accuracyStatMod < 3)
+								{
+									myAgent.SetAccuracy(3);
+								}
+								if (myAgent.speedStatMod < 2)
+								{
+									myAgent.SetSpeed(2);
+								}
+							}
+						}
+					}
+					else if (text == "Gorilla")
+					{
+						if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
+						{
+							myAgent.statusEffects.AddTrait("FollowersExtraHealth");
+						}
+					}
+				}
+				else if (num != 523596165U)
+				{
+					if (num != 571505763U)
+					{
+						if (num == 1634587502U)
+						{
+							if (text == "Firefighter")
+							{
+								if (myAgent.inventory.equippedSpecialAbility != null)
+								{
+									myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
+								}
+							}
+						}
+					}
+					else if (text == "Thief")
+					{
+						myAgent.inventory.AddItem("SkeletonKey", 1);
+						myAgent.inventory.AddItem("SafeCrackingTool", 1);
+					}
+				}
+				else if (text == "Businessman")
+				{
+					if (myAgent.statusEffects.hasTrait("FeelingGood"))
+					{
+						myAgent.statusEffects.AddStatusEffect("Fast", false);
+						myAgent.statusEffects.AddStatusEffect("KillerThrower", false);
+						myAgent.statusEffects.AddStatusEffect("ResistDamageMed", false);
+						myAgent.statusEffects.AddStatusEffect("Accurate", false);
+					}
+				}
+			}
+			else if (num <= 2222093101U)
+			{
+				if (num != 1714463558U)
+				{
+					if (num != 2203525375U)
+					{
+						if (num == 2222093101U)
+						{
+							if (text == "UpperCruster")
+							{
+								if (myAgent.enduranceStatMod < 2)
+								{
+									myAgent.SetEndurance(2);
+								}
+								if (myAgent.speedStatMod < 2)
+								{
+									myAgent.SetSpeed(2);
+								}
+								if (!myAgent.statusEffects.hasTrait("UpperCrusty"))
+								{
+									myAgent.statusEffects.AddTrait("UpperCrusty");
+								}
+								myAgent.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+							}
+						}
+					}
+					else if (text == "Zombie")
+					{
+						if (myAgent.strengthStatMod < 3)
+						{
+							myAgent.SetStrength(3);
+						}
+						if (myAgent.enduranceStatMod < 2)
+						{
+							myAgent.SetEndurance(2);
+							myAgent.health = myAgent.healthMax;
+							if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+							{
+								myAgent.healthBar.StartChange();
+							}
+							else if (!myAgent.localPlayer && myAgent.agentHealthBar != null)
+							{
+								myAgent.agentHealthBar.ChangeHealth();
+							}
+						}
+						if (myAgent.speedStatMod < 2)
+						{
+							myAgent.SetSpeed(2);
+						}
+					}
+				}
+				else if (text == "Slavemaster")
+				{
+					myAgent.statusEffects.RemoveTrait("RandomPeopleSecretHate");
+				}
+			}
+			else if (num != 2693763909U)
+			{
+				if (num != 3447164501U)
+				{
+					if (num == 3705551377U)
+					{
+						if (text == "Scientist")
+						{
+							myAgent.inventory.AddItem("CritterUpper", 3);
+							myAgent.inventory.AddItem("CyanidePill", 3);
+							myAgent.inventory.AddItem("ElectroPill", 3);
+							myAgent.inventory.AddItem("Giantizer", 3);
+							myAgent.inventory.AddItem("RagePoison", 3);
+							myAgent.inventory.AddItem("KillerThrower", 3);
+							myAgent.inventory.AddItem("Shrinker", 3);
+							myAgent.inventory.AddItem("Steroids", 3);
+						}
+					}
+				}
+				else if (text == "Soldier")
+				{
+					if (myAgent.accuracyStatMod < 4)
+					{
+						myAgent.SetAccuracy(4);
+					}
+				}
+			}
+			else if (text == "Cop2")
+			{
 				if (myAgent.strengthStatMod < 2)
 				{
 					myAgent.SetStrength(2);
@@ -2195,107 +2377,6 @@ public class SessionData : MonoBehaviour
 					myAgent.SetSpeed(2);
 				}
 				myAgent.inventory.startingHeadPiece = "Cop2Hat";
-				break;
-			case "Guard2":
-				if (myAgent.strengthStatMod < 2)
-				{
-					myAgent.SetStrength(2);
-				}
-				if (myAgent.enduranceStatMod < 2)
-				{
-					myAgent.SetEndurance(2);
-				}
-				if (myAgent.accuracyStatMod < 3)
-				{
-					myAgent.SetAccuracy(3);
-				}
-				if (myAgent.speedStatMod < 2)
-				{
-					myAgent.SetSpeed(2);
-				}
-				break;
-			case "Gorilla":
-				if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
-				{
-					myAgent.statusEffects.AddTrait("FollowersExtraHealth");
-				}
-				break;
-			case "Firefighter":
-				if (myAgent.inventory.equippedSpecialAbility != null)
-				{
-					myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
-				}
-				break;
-			case "Scientist":
-				myAgent.inventory.AddItem("CritterUpper", 3);
-				myAgent.inventory.AddItem("CyanidePill", 3);
-				myAgent.inventory.AddItem("ElectroPill", 3);
-				myAgent.inventory.AddItem("Giantizer", 3);
-				myAgent.inventory.AddItem("RagePoison", 3);
-				myAgent.inventory.AddItem("KillerThrower", 3);
-				myAgent.inventory.AddItem("Shrinker", 3);
-				myAgent.inventory.AddItem("Steroids", 3);
-				break;
-			case "Slavemaster":
-				myAgent.statusEffects.RemoveTrait("RandomPeopleSecretHate");
-				break;
-			case "Soldier":
-				if (myAgent.accuracyStatMod < 4)
-				{
-					myAgent.SetAccuracy(4);
-				}
-				break;
-			case "Thief":
-				myAgent.inventory.AddItem("SkeletonKey", 1);
-				myAgent.inventory.AddItem("SafeCrackingTool", 1);
-				break;
-			case "UpperCruster":
-				if (myAgent.enduranceStatMod < 2)
-				{
-					myAgent.SetEndurance(2);
-				}
-				if (myAgent.speedStatMod < 2)
-				{
-					myAgent.SetSpeed(2);
-				}
-				if (!myAgent.statusEffects.hasTrait("UpperCrusty"))
-				{
-					myAgent.statusEffects.AddTrait("UpperCrusty");
-				}
-				myAgent.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
-				break;
-			case "Zombie":
-				if (myAgent.strengthStatMod < 3)
-				{
-					myAgent.SetStrength(3);
-				}
-				if (myAgent.enduranceStatMod < 2)
-				{
-					myAgent.SetEndurance(2);
-					myAgent.health = myAgent.healthMax;
-					if (myAgent.isPlayer > 0 && myAgent.localPlayer)
-					{
-						myAgent.healthBar.StartChange();
-					}
-					else if (!myAgent.localPlayer && myAgent.agentHealthBar != null)
-					{
-						myAgent.agentHealthBar.ChangeHealth();
-					}
-				}
-				if (myAgent.speedStatMod < 2)
-				{
-					myAgent.SetSpeed(2);
-				}
-				break;
-			case "Businessman":
-				if (myAgent.statusEffects.hasTrait("FeelingGood"))
-				{
-					myAgent.statusEffects.AddStatusEffect("Fast", false);
-					myAgent.statusEffects.AddStatusEffect("KillerThrower", false);
-					myAgent.statusEffects.AddStatusEffect("ResistDamageMed", false);
-					myAgent.statusEffects.AddStatusEffect("Accurate", false);
-				}
-				break;
 			}
 		}
 		yield break;
@@ -2372,7 +2453,7 @@ public class SessionData : MonoBehaviour
 			gameController.justCameFromHomeBase = true;
 		}
 		gameController.levelType = "Normal";
-		this.gameCode = string.Empty;
+		this.gameCode = "";
 	}
 
 	public void ClearDataIndividual(int i)
@@ -2419,9 +2500,9 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.setInitialCategories[i] = false;
-			this.category1[i] = string.Empty;
-			this.category2[i] = string.Empty;
-			this.category3[i] = string.Empty;
+			this.category1[i] = "";
+			this.category2[i] = "";
+			this.category3[i] = "";
 		}
 		catch
 		{
@@ -2469,13 +2550,13 @@ public class SessionData : MonoBehaviour
 		{
 		}
 		this.levelsGained[i] = 0;
-		this.deathMethod[i] = string.Empty;
-		this.deathMethodItem[i] = string.Empty;
-		this.deathMethodObject[i] = string.Empty;
-		this.deathKiller[i] = string.Empty;
-		this.agentOriginalName[i] = string.Empty;
-		this.previousAgentName[i] = string.Empty;
-		this.agentName[i] = string.Empty;
+		this.deathMethod[i] = "";
+		this.deathMethodItem[i] = "";
+		this.deathMethodObject[i] = "";
+		this.deathKiller[i] = "";
+		this.agentOriginalName[i] = "";
+		this.previousAgentName[i] = "";
+		this.agentName[i] = "";
 		this.ClearNormalData(i);
 	}
 
@@ -2486,11 +2567,11 @@ public class SessionData : MonoBehaviour
 			if (this.filled[i])
 			{
 				this.filled[i] = false;
-				this.agentName[i] = string.Empty;
-				this.agentOriginalName[i] = string.Empty;
-				this.gender[i] = string.Empty;
-				this.firstName[i] = string.Empty;
-				this.lastName[i] = string.Empty;
+				this.agentName[i] = "";
+				this.agentOriginalName[i] = "";
+				this.gender[i] = "";
+				this.firstName[i] = "";
+				this.lastName[i] = "";
 				this.ClearNormalData(i);
 				this.endStats[i] = null;
 			}
@@ -2638,19 +2719,19 @@ public class SessionData : MonoBehaviour
 		{
 		}
 		this.levelsGained[i] = 0;
-		this.deathMethod[i] = string.Empty;
-		this.deathMethodItem[i] = string.Empty;
-		this.deathMethodObject[i] = string.Empty;
-		this.deathKiller[i] = string.Empty;
-		this.agentOriginalName[i] = string.Empty;
-		this.previousAgentName[i] = string.Empty;
+		this.deathMethod[i] = "";
+		this.deathMethodItem[i] = "";
+		this.deathMethodObject[i] = "";
+		this.deathKiller[i] = "";
+		this.agentOriginalName[i] = "";
+		this.previousAgentName[i] = "";
 		if (i > 0)
 		{
 			try
 			{
-				this.bigQuest[i - 1] = string.Empty;
-				this.bigQuestStatusGame[i - 1] = string.Empty;
-				this.bigQuestStatusTheme[i - 1] = string.Empty;
+				this.bigQuest[i - 1] = "";
+				this.bigQuestStatusGame[i - 1] = "";
+				this.bigQuestStatusTheme[i - 1] = "";
 				this.bigQuestCountGame[i - 1] = 0;
 				this.bigQuestCountTheme[i - 1] = 0;
 			}
@@ -2707,9 +2788,9 @@ public class SessionData : MonoBehaviour
 		this.bodyColor[i] = Color.white;
 		this.legsColor[i] = Color.white;
 		this.eyesColor[i] = Color.white;
-		this.bodyType[i] = string.Empty;
-		this.bodyColorName[i] = string.Empty;
-		this.legsColorName[i] = string.Empty;
+		this.bodyType[i] = "";
+		this.bodyColorName[i] = "";
+		this.legsColorName[i] = "";
 		this.cantShowHairUnderHeadPiece[i] = false;
 		this.customCharacterData[i] = null;
 	}

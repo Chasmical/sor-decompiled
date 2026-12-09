@@ -26,11 +26,9 @@ public class PoliceBox : ObjectReal
 		if (this.streamingModified || !base.hackable || this.hackedParameters)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -104,43 +102,39 @@ public class PoliceBox : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("HackTeleporterParameters");
+			return;
 		}
-		else if (this.interactingAgent.inventory.HasItem("Wrench"))
+		if (this.interactingAgent.inventory.HasItem("Wrench"))
 		{
 			this.buttons.Add("UseWrenchToDeactivate");
 			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -20");
+			return;
 		}
-		else
-		{
-			this.interactingAgent.SayDialogue("CantOperatePoliceBox");
-		}
+		this.interactingAgent.SayDialogue("CantOperatePoliceBox");
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "UseWrenchToDeactivate")
 		{
-			if (buttonText == "UseWrenchToDeactivate")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
-				return;
-			}
-			if (buttonText == "HackTeleporterParameters")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.HackTeleporterParameters(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+			return;
 		}
+		if (!(buttonText == "HackTeleporterParameters"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.HackTeleporterParameters(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "UseWrenchToDeactivate"))
 			{
@@ -162,18 +156,13 @@ public class PoliceBox : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			base.ShowObjectButtons();
+			return;
 		}
-		else
+		string invItemName = this.operatingItem.invItemName;
+		if (invItemName == "Wrench")
 		{
-			string invItemName = this.operatingItem.invItemName;
-			if (invItemName != null)
-			{
-				if (invItemName == "Wrench")
-				{
-					this.UseWrenchToDeactivate();
-					base.StopInteraction();
-				}
-			}
+			this.UseWrenchToDeactivate();
+			base.StopInteraction();
 		}
 	}
 
@@ -185,13 +174,11 @@ public class PoliceBox : ObjectReal
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 20);
 			this.interactingAgent.skillPoints.AddPoints("TamperPoliceBoxPoints");
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+			return;
 		}
-		else
-		{
-			base.functional = false;
-			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
-		}
+		base.functional = false;
+		this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
 	}
 
 	public void HackTeleporterParameters(Agent causerAgent)
@@ -200,11 +187,9 @@ public class PoliceBox : ObjectReal
 		{
 			base.hackable = false;
 			this.hackedParameters = true;
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "HackTeleporterParameters");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "HackTeleporterParameters");
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

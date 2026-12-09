@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class SpawnerWall : Spawner
@@ -133,207 +132,272 @@ public class SpawnerWall : Spawner
 					int num11 = 0;
 					int num12 = 0;
 					TileData tileData = this.tileInfo.tileArray[num9, num10];
-					if (wallName == null)
+					uint num13 = <PrivateImplementationDetails>.ComputeStringHash(wallName);
+					if (num13 <= 2166136261U)
 					{
-						goto IL_08DF;
-					}
-					if (SpawnerWall.<>f__switch$mapCC == null)
-					{
-						SpawnerWall.<>f__switch$mapCC = new Dictionary<string, int>(10)
+						if (num13 <= 212692823U)
 						{
+							if (num13 != 81868168U)
 							{
-								string.Empty,
-								0
-							},
-							{ "Normal", 1 },
-							{ "Border", 2 },
-							{ "Wood", 3 },
-							{ "Steel", 4 },
-							{ "Cave", 5 },
-							{ "Hedge", 6 },
-							{ "Glass", 7 },
-							{ "Bars", 8 },
-							{ "BarbedWire", 9 }
-						};
-					}
-					int num13;
-					if (!SpawnerWall.<>f__switch$mapCC.TryGetValue(wallName, out num13))
-					{
-						goto IL_08DF;
-					}
-					switch (num13)
-					{
-					case 0:
-						this.tilemapWalls.SetTile(num9, num10, 0, 0);
-						break;
-					case 1:
-						switch (this.gc.levelTheme)
-						{
-						case 0:
-							num11 = 0;
-							num12 = 0;
-							break;
-						case 1:
-							num11 = 116;
-							num12 = 259;
-							break;
-						case 2:
-							num11 = 148;
-							num12 = 329;
-							break;
-						case 3:
-							num11 = 156;
-							num12 = 399;
-							break;
-						case 4:
-							num11 = 164;
-							num12 = 469;
-							break;
-						case 5:
-							num11 = 292;
-							num12 = 1603;
-							break;
+								if (num13 != 212692823U)
+								{
+									goto IL_0877;
+								}
+								if (!(wallName == "Border"))
+								{
+									goto IL_0877;
+								}
+								switch (this.gc.levelTheme)
+								{
+								case 0:
+									num11 = 72;
+									num12 = 140;
+									break;
+								case 1:
+									num11 = 244;
+									num12 = 1015;
+									break;
+								case 2:
+									num11 = 220;
+									num12 = 1085;
+									break;
+								case 3:
+									num11 = 228;
+									num12 = 1155;
+									break;
+								case 4:
+									num11 = 236;
+									num12 = 1225;
+									break;
+								case 5:
+									num11 = 300;
+									num12 = 1673;
+									break;
+								}
+								if (this.gc.holeLevel && (!flag2 || (!flag3 && this.startingChunk == 0)))
+								{
+									int num14 = 192;
+									tileData.hole = true;
+									this.tilemapFloors.SetTile(num9, num10, 0, 1);
+									tileData.floorMaterialOffset = num14;
+									tileData.floorMaterial = floorMaterialType.Hole;
+								}
+								else
+								{
+									this.tilemapWalls.SetTile(num9, num10, 0, num11);
+									tileData.wallMaterialOffset = num11;
+									tileData.wallMaterialOffsetTop = num12;
+									tileData.wallFrontVariation = true;
+									if (this.startingChunk == 0 && this.gc.holeLevel)
+									{
+										this.tilemapFloors2.SetTile(num9, num10, 0, 1);
+									}
+								}
+								tileData.wallMaterial = wallMaterialType.Border;
+							}
+							else
+							{
+								if (!(wallName == "Wood"))
+								{
+									goto IL_0877;
+								}
+								switch (this.gc.levelTheme)
+								{
+								case 0:
+									num11 = 36;
+									num12 = 70;
+									break;
+								case 1:
+									num11 = 130;
+									num12 = 539;
+									break;
+								case 2:
+									num11 = 172;
+									num12 = 609;
+									break;
+								case 3:
+									num11 = 180;
+									num12 = 679;
+									break;
+								case 4:
+									num11 = 188;
+									num12 = 749;
+									break;
+								case 5:
+									num11 = 276;
+									num12 = 1484;
+									break;
+								}
+								this.tilemapWalls.SetTile(num9, num10, 0, num11);
+								tileData.wallMaterialOffset = num11;
+								tileData.wallMaterialOffsetTop = num12;
+								tileData.wallMaterial = wallMaterialType.Wood;
+							}
 						}
-						this.tilemapWalls.SetTile(num9, num10, 0, num11);
-						tileData.wallMaterialOffset = num11;
-						tileData.wallMaterialOffsetTop = num12;
-						tileData.wallMaterial = wallMaterialType.Normal;
-						break;
-					case 2:
-						switch (this.gc.levelTheme)
+						else if (num13 != 392055416U)
 						{
-						case 0:
-							num11 = 72;
-							num12 = 140;
-							break;
-						case 1:
-							num11 = 244;
-							num12 = 1015;
-							break;
-						case 2:
-							num11 = 220;
-							num12 = 1085;
-							break;
-						case 3:
-							num11 = 228;
-							num12 = 1155;
-							break;
-						case 4:
-							num11 = 236;
-							num12 = 1225;
-							break;
-						case 5:
-							num11 = 300;
-							num12 = 1673;
-							break;
-						}
-						if (this.gc.holeLevel && (!flag2 || (!flag3 && this.startingChunk == 0)))
-						{
-							int num14 = 192;
-							tileData.hole = true;
-							this.tilemapFloors.SetTile(num9, num10, 0, 1);
-							tileData.floorMaterialOffset = num14;
-							tileData.floorMaterial = floorMaterialType.Hole;
+							if (num13 != 1490954098U)
+							{
+								if (num13 != 2166136261U)
+								{
+									goto IL_0877;
+								}
+								if (wallName == null)
+								{
+									goto IL_0877;
+								}
+								if (wallName.Length != 0)
+								{
+									goto IL_0877;
+								}
+								this.tilemapWalls.SetTile(num9, num10, 0, 0);
+							}
+							else
+							{
+								if (!(wallName == "Normal"))
+								{
+									goto IL_0877;
+								}
+								switch (this.gc.levelTheme)
+								{
+								case 0:
+									num11 = 0;
+									num12 = 0;
+									break;
+								case 1:
+									num11 = 116;
+									num12 = 259;
+									break;
+								case 2:
+									num11 = 148;
+									num12 = 329;
+									break;
+								case 3:
+									num11 = 156;
+									num12 = 399;
+									break;
+								case 4:
+									num11 = 164;
+									num12 = 469;
+									break;
+								case 5:
+									num11 = 292;
+									num12 = 1603;
+									break;
+								}
+								this.tilemapWalls.SetTile(num9, num10, 0, num11);
+								tileData.wallMaterialOffset = num11;
+								tileData.wallMaterialOffsetTop = num12;
+								tileData.wallMaterial = wallMaterialType.Normal;
+							}
 						}
 						else
 						{
+							if (!(wallName == "Cave"))
+							{
+								goto IL_0877;
+							}
+							this.tilemapWalls.SetTile(num9, num10, 0, 252);
+							tileData.wallMaterialOffset = 252;
+							tileData.wallMaterialOffsetTop = 1295;
+							tileData.wallMaterial = wallMaterialType.Steel;
+						}
+					}
+					else if (num13 <= 2545987019U)
+					{
+						if (num13 != 2295761426U)
+						{
+							if (num13 != 2545987019U)
+							{
+								goto IL_0877;
+							}
+							if (!(wallName == "Glass"))
+							{
+								goto IL_0877;
+							}
+							this.tilemapWalls.SetTile(num9, num10, 0, 268);
+							tileData.wallMaterialOffset = 268;
+							tileData.wallMaterialOffsetTop = 1435;
+							tileData.wallMaterial = wallMaterialType.Glass;
+							this.gc.levelHasGlassWall = true;
+						}
+						else
+						{
+							if (!(wallName == "Hedge"))
+							{
+								goto IL_0877;
+							}
+							this.tilemapWalls.SetTile(num9, num10, 0, 260);
+							tileData.wallMaterialOffset = 260;
+							tileData.wallMaterialOffsetTop = 1365;
+							tileData.wallMaterial = wallMaterialType.Wood;
+						}
+					}
+					else if (num13 != 2998535019U)
+					{
+						if (num13 != 3040313252U)
+						{
+							if (num13 != 3890724716U)
+							{
+								goto IL_0877;
+							}
+							if (!(wallName == "BarbedWire"))
+							{
+								goto IL_0877;
+							}
+							if (this.gc.serverPlayer)
+							{
+								tileData.wallMaterialOffset = 0;
+								tileData.wallMaterialOffsetTop = 0;
+								tileData.wallMaterial = wallMaterialType.BarbedWire;
+								tileData.barsOwner = this.ownedByID;
+							}
+						}
+						else
+						{
+							if (!(wallName == "Steel"))
+							{
+								goto IL_0877;
+							}
+							switch (this.gc.levelTheme)
+							{
+							case 0:
+								num11 = 108;
+								num12 = 210;
+								break;
+							case 1:
+								num11 = 138;
+								num12 = 819;
+								break;
+							case 2:
+								num11 = 196;
+								num12 = 868;
+								break;
+							case 3:
+								num11 = 204;
+								num12 = 917;
+								break;
+							case 4:
+								num11 = 212;
+								num12 = 966;
+								break;
+							case 5:
+								num11 = 284;
+								num12 = 1554;
+								break;
+							}
 							this.tilemapWalls.SetTile(num9, num10, 0, num11);
 							tileData.wallMaterialOffset = num11;
 							tileData.wallMaterialOffsetTop = num12;
-							tileData.wallFrontVariation = true;
-							if (this.startingChunk == 0 && this.gc.holeLevel)
-							{
-								this.tilemapFloors2.SetTile(num9, num10, 0, 1);
-							}
+							tileData.wallMaterial = wallMaterialType.Steel;
 						}
-						tileData.wallMaterial = wallMaterialType.Border;
-						break;
-					case 3:
-						switch (this.gc.levelTheme)
+					}
+					else
+					{
+						if (!(wallName == "Bars"))
 						{
-						case 0:
-							num11 = 36;
-							num12 = 70;
-							break;
-						case 1:
-							num11 = 130;
-							num12 = 539;
-							break;
-						case 2:
-							num11 = 172;
-							num12 = 609;
-							break;
-						case 3:
-							num11 = 180;
-							num12 = 679;
-							break;
-						case 4:
-							num11 = 188;
-							num12 = 749;
-							break;
-						case 5:
-							num11 = 276;
-							num12 = 1484;
-							break;
+							goto IL_0877;
 						}
-						this.tilemapWalls.SetTile(num9, num10, 0, num11);
-						tileData.wallMaterialOffset = num11;
-						tileData.wallMaterialOffsetTop = num12;
-						tileData.wallMaterial = wallMaterialType.Wood;
-						break;
-					case 4:
-						switch (this.gc.levelTheme)
-						{
-						case 0:
-							num11 = 108;
-							num12 = 210;
-							break;
-						case 1:
-							num11 = 138;
-							num12 = 819;
-							break;
-						case 2:
-							num11 = 196;
-							num12 = 868;
-							break;
-						case 3:
-							num11 = 204;
-							num12 = 917;
-							break;
-						case 4:
-							num11 = 212;
-							num12 = 966;
-							break;
-						case 5:
-							num11 = 284;
-							num12 = 1554;
-							break;
-						}
-						this.tilemapWalls.SetTile(num9, num10, 0, num11);
-						tileData.wallMaterialOffset = num11;
-						tileData.wallMaterialOffsetTop = num12;
-						tileData.wallMaterial = wallMaterialType.Steel;
-						break;
-					case 5:
-						this.tilemapWalls.SetTile(num9, num10, 0, 252);
-						tileData.wallMaterialOffset = 252;
-						tileData.wallMaterialOffsetTop = 1295;
-						tileData.wallMaterial = wallMaterialType.Steel;
-						break;
-					case 6:
-						this.tilemapWalls.SetTile(num9, num10, 0, 260);
-						tileData.wallMaterialOffset = 260;
-						tileData.wallMaterialOffsetTop = 1365;
-						tileData.wallMaterial = wallMaterialType.Wood;
-						break;
-					case 7:
-						this.tilemapWalls.SetTile(num9, num10, 0, 268);
-						tileData.wallMaterialOffset = 268;
-						tileData.wallMaterialOffsetTop = 1435;
-						tileData.wallMaterial = wallMaterialType.Glass;
-						this.gc.levelHasGlassWall = true;
-						break;
-					case 8:
 						if (this.gc.serverPlayer)
 						{
 							tileData.wallMaterialOffset = 0;
@@ -341,28 +405,14 @@ public class SpawnerWall : Spawner
 							tileData.wallMaterial = wallMaterialType.Bars;
 							tileData.barsOwner = this.ownedByID;
 						}
-						break;
-					case 9:
-						if (this.gc.serverPlayer)
-						{
-							tileData.wallMaterialOffset = 0;
-							tileData.wallMaterialOffsetTop = 0;
-							tileData.wallMaterial = wallMaterialType.BarbedWire;
-							tileData.barsOwner = this.ownedByID;
-						}
-						break;
-					case 10:
-						goto IL_08DF;
-					default:
-						goto IL_08DF;
 					}
-					IL_08F5:
+					IL_0888:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_08DF:
+					IL_0877:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_08F5;
+					goto IL_0888;
 				}
 				num++;
 				num2 = 0;
@@ -373,8 +423,7 @@ public class SpawnerWall : Spawner
 				BoxCollider2D boxCollider2D = null;
 				if (this.startingChunk == 0 || !flag2)
 				{
-					Hole hole = this.CreateHole();
-					boxCollider2D = hole.GetComponent<BoxCollider2D>();
+					boxCollider2D = this.CreateHole().GetComponent<BoxCollider2D>();
 				}
 				if (this.gc.holeLevel && flag2)
 				{
@@ -404,33 +453,33 @@ public class SpawnerWall : Spawner
 						{
 							boxCollider2D.size = new Vector2(boxCollider2D.size.x, boxCollider2D.size.y - 0.64f);
 							boxCollider2D.transform.position = new Vector2(boxCollider2D.transform.position.x, boxCollider2D.transform.position.y - 0.32f);
-							Hole hole2 = this.CreateHole();
-							hole2.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
-							hole2.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x - 0.32f, boxCollider2D.transform.position.y + 0.32f);
+							Hole hole = this.CreateHole();
+							hole.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
+							hole.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x - 0.32f, boxCollider2D.transform.position.y + 0.32f);
 						}
 						if (this.chunkNW)
 						{
 							boxCollider2D.size = new Vector2(boxCollider2D.size.x, boxCollider2D.size.y - 0.64f);
 							boxCollider2D.transform.position = new Vector2(boxCollider2D.transform.position.x, boxCollider2D.transform.position.y - 0.32f);
-							Hole hole3 = this.CreateHole();
-							hole3.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
-							hole3.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x + 0.32f, boxCollider2D.transform.position.y + 0.32f);
+							Hole hole2 = this.CreateHole();
+							hole2.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
+							hole2.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x + 0.32f, boxCollider2D.transform.position.y + 0.32f);
 						}
 						if (this.chunkSE)
 						{
 							boxCollider2D.size = new Vector2(boxCollider2D.size.x, boxCollider2D.size.y - 0.64f);
 							boxCollider2D.transform.position = new Vector2(boxCollider2D.transform.position.x, boxCollider2D.transform.position.y + 0.32f);
-							Hole hole4 = this.CreateHole();
-							hole4.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
-							hole4.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x - 0.32f, boxCollider2D.transform.position.y - 0.32f);
+							Hole hole3 = this.CreateHole();
+							hole3.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
+							hole3.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x - 0.32f, boxCollider2D.transform.position.y - 0.32f);
 						}
 						if (this.chunkSW)
 						{
 							boxCollider2D.size = new Vector2(boxCollider2D.size.x, boxCollider2D.size.y - 0.64f);
 							boxCollider2D.transform.position = new Vector2(boxCollider2D.transform.position.x, boxCollider2D.transform.position.y + 0.32f);
-							Hole hole5 = this.CreateHole();
-							hole5.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
-							hole5.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x + 0.32f, boxCollider2D.transform.position.y - 0.32f);
+							Hole hole4 = this.CreateHole();
+							hole4.GetComponent<BoxCollider2D>().size = new Vector2(boxCollider2D.size.x - 0.64f, boxCollider2D.size.y + 0.64f);
+							hole4.GetComponent<BoxCollider2D>().transform.position = new Vector2(boxCollider2D.transform.position.x + 0.32f, boxCollider2D.transform.position.y - 0.32f);
 						}
 					}
 				}
@@ -454,8 +503,7 @@ public class SpawnerWall : Spawner
 			component2.size = new Vector2(base.transform.localScale.x * 0.64f - 0.64f, base.transform.localScale.y * 0.64f - 0.48f);
 		}
 		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
-		BoxCollider2D component3 = gameObject.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>();
-		component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
+		gameObject.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>().size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
 		this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
 		component.transform.SetParent(this.gc.holesNest.transform);
 		return component;

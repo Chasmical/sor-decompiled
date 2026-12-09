@@ -42,12 +42,10 @@ public class LogoMenu : MonoBehaviour
 		if (!this.gc.sessionDataBig.startedGame && this.gc.logoAnimationOn)
 		{
 			this.LogoAnimation();
+			return;
 		}
-		else
-		{
-			this.mainButtonsCover.raycastTarget = false;
-			this.finishedAnimation = true;
-		}
+		this.mainButtonsCover.raycastTarget = false;
+		this.finishedAnimation = true;
 	}
 
 	public void LogoAnimation()
@@ -62,7 +60,7 @@ public class LogoMenu : MonoBehaviour
 		{
 			yield return null;
 		}
-		bool doAnimation = true;
+		bool flag = true;
 		if (!this.gc.debugMode && !this.gc.sessionDataBig.playedLogoMenuAnimation)
 		{
 			this.versionNumberTr.localPosition = new Vector3(-552f, -545f, 0f);
@@ -80,9 +78,9 @@ public class LogoMenu : MonoBehaviour
 				this.gc.audioHandler.MusicPlay();
 				this.gc.menuGUI.FadeIn();
 			}
-			doAnimation = false;
+			flag = false;
 		}
-		if (doAnimation)
+		if (flag)
 		{
 			this.gc.SetCursorVisible(false);
 			this.gc.hideCursor = true;
@@ -126,7 +124,7 @@ public class LogoMenu : MonoBehaviour
 			{
 				if (Time.timeScale != 0f)
 				{
-					this.tr.localPosition = new Vector3(global::UnityEngine.Random.Range(0f, shakeTime * 30f), global::UnityEngine.Random.Range(0f, shakeTime * 20f), 0f);
+					this.tr.localPosition = new Vector3(global::UnityEngine.Random.Range(0f, shakeTime * 30f), 0f + global::UnityEngine.Random.Range(0f, shakeTime * 20f), 0f);
 					shakeTime -= Time.deltaTime * decreaseFactor;
 				}
 				yield return null;
@@ -151,8 +149,8 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.creditsTr.localPosition.x > 1f)
 		{
-			float newPos = Mathf.Lerp(this.creditsTr.localPosition.x, 0f, 0.2f * Time.deltaTime * 60f);
-			this.creditsTr.localPosition = new Vector3(newPos, -50f, 0f);
+			float num = Mathf.Lerp(this.creditsTr.localPosition.x, 0f, 0.2f * Time.deltaTime * 60f);
+			this.creditsTr.localPosition = new Vector3(num, -50f, 0f);
 			yield return null;
 		}
 		this.creditsTr.localPosition = new Vector3(0f, -50f, 0f);
@@ -163,8 +161,8 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.tinyBuildLogoTr.localPosition.x > 635f)
 		{
-			float newPos = Mathf.Lerp(this.tinyBuildLogoTr.localPosition.x, 634f, 0.2f * Time.deltaTime * 60f);
-			this.tinyBuildLogoTr.localPosition = new Vector3(newPos, -362f, 0f);
+			float num = Mathf.Lerp(this.tinyBuildLogoTr.localPosition.x, 634f, 0.2f * Time.deltaTime * 60f);
+			this.tinyBuildLogoTr.localPosition = new Vector3(num, -362f, 0f);
 			yield return null;
 		}
 		this.tinyBuildLogoTr.localPosition = new Vector3(634f, -362f, 0f);
@@ -175,8 +173,8 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.followButtonsTr.localPosition.x < -657f)
 		{
-			float newPos = Mathf.Lerp(this.followButtonsTr.localPosition.x, -656f, 0.2f * Time.deltaTime * 60f);
-			this.followButtonsTr.localPosition = new Vector3(newPos, -99f, 0f);
+			float num = Mathf.Lerp(this.followButtonsTr.localPosition.x, -656f, 0.2f * Time.deltaTime * 60f);
+			this.followButtonsTr.localPosition = new Vector3(num, -99f, 0f);
 			yield return null;
 		}
 		this.followButtonsTr.localPosition = new Vector3(-656f, -99f, 0f);
@@ -187,8 +185,8 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.versionNumberTr.localPosition.x < -13f)
 		{
-			float newPos = Mathf.Lerp(this.versionNumberTr.localPosition.x, -26f, 0.2f * Time.deltaTime * 60f);
-			this.versionNumberTr.localPosition = new Vector3(newPos, -552f, 0f);
+			float num = Mathf.Lerp(this.versionNumberTr.localPosition.x, -26f, 0.2f * Time.deltaTime * 60f);
+			this.versionNumberTr.localPosition = new Vector3(num, -552f, 0f);
 			yield return null;
 		}
 		this.versionNumberTr.localPosition = new Vector3(-26f, -552f, 0f);
@@ -199,8 +197,8 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.instructionTextTr.localPosition.x < -631f)
 		{
-			float newPos = Mathf.Lerp(this.instructionTextTr.localPosition.x, -630f, 0.2f * Time.deltaTime * 60f);
-			this.instructionTextTr.localPosition = new Vector3(newPos, -480f, 0f);
+			float num = Mathf.Lerp(this.instructionTextTr.localPosition.x, -630f, 0.2f * Time.deltaTime * 60f);
+			this.instructionTextTr.localPosition = new Vector3(num, -480f, 0f);
 			yield return null;
 		}
 		this.instructionTextTr.localPosition = new Vector3(-630f, -480f, 0f);
@@ -211,8 +209,8 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.copyrightTr.localPosition.x > 929f)
 		{
-			float newPos = Mathf.Lerp(this.copyrightTr.localPosition.x, 928f, 0.2f * Time.deltaTime * 60f);
-			this.copyrightTr.localPosition = new Vector3(newPos, -523f, 0f);
+			float num = Mathf.Lerp(this.copyrightTr.localPosition.x, 928f, 0.2f * Time.deltaTime * 60f);
+			this.copyrightTr.localPosition = new Vector3(num, -523f, 0f);
 			yield return null;
 		}
 		this.copyrightTr.localPosition = new Vector3(928f, -523f, 0f);
@@ -280,8 +278,8 @@ public class LogoMenu : MonoBehaviour
 		base.StartCoroutine(this.RevealMainButtons());
 		while (this.tr.localPosition.y < 359f)
 		{
-			float newPos = Mathf.Lerp(this.tr.localPosition.y, 284f, 0.2f * Time.deltaTime * 60f);
-			this.tr.localPosition = new Vector3(0f, newPos, 0f);
+			float num = Mathf.Lerp(this.tr.localPosition.y, 284f, 0.2f * Time.deltaTime * 60f);
+			this.tr.localPosition = new Vector3(0f, num, 0f);
 			yield return null;
 		}
 		this.tr.localPosition = new Vector3(0f, 284f, 0f);

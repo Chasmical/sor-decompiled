@@ -77,8 +77,7 @@ public class LockdownWall : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = wallSideType.Bars;
+		this.gc.tileInfo.GetTileData(this.tr.position).wallSide = wallSideType.Bars;
 		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "LockdownWall");
 		bool flag = false;
 		if (gameObject != null && gameObject != base.gameObject)
@@ -230,9 +229,11 @@ public class LockdownWall : ObjectReal
 	private IEnumerator SetWallJustWentUp()
 	{
 		this.curTileData.lockdownWallJustWentUp = true;
-		for (int i = 0; i < 6; i++)
+		int num;
+		for (int i = 0; i < 6; i = num + 1)
 		{
 			yield return null;
+			num = i;
 		}
 		this.curTileData.lockdownWallJustWentUp = false;
 		yield break;

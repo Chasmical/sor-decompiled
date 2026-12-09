@@ -34,14 +34,11 @@ public class GoalRobotClean : Goal
 		this.brain.ReactivateIfFailed(this);
 		if (this.cleaningObject != null)
 		{
-			if (this.agent.pathing == 1)
+			if (this.agent.pathing == 1 && Vector2.Distance(this.agent.tr.position, this.cleaningObject.tr.position) <= 1.28f)
 			{
-				float num = Vector2.Distance(this.agent.tr.position, this.cleaningObject.tr.position);
-				if (num <= 1.28f)
-				{
-					this.brain.TerminateSubgoalType(this, "PathToObject");
-					this.brain.RemoveSubgoalType(this, "PathToObject");
-				}
+				this.brain.TerminateSubgoalType(this, "PathToObject");
+				this.brain.RemoveSubgoalType(this, "PathToObject");
+				return;
 			}
 		}
 		else

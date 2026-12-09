@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIToggleButtonGroup")]
@@ -15,7 +14,7 @@ public class tk2dUIToggleButtonGroup : MonoBehaviour
 
 	private tk2dUIToggleButton selectedToggleButton;
 
-	public string SendMessageOnChangeMethodName = string.Empty;
+	public string SendMessageOnChangeMethodName = "";
 
 	public tk2dUIToggleButton[] ToggleBtns
 	{
@@ -53,7 +52,6 @@ public class tk2dUIToggleButtonGroup : MonoBehaviour
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIToggleButtonGroup> OnChange;
 
 	protected virtual void Awake()
@@ -84,7 +82,7 @@ public class tk2dUIToggleButtonGroup : MonoBehaviour
 
 	private void ClearExistingToggleBtns()
 	{
-		if (this.toggleBtns != null && this.toggleBtns.Length > 0)
+		if (this.toggleBtns != null && this.toggleBtns.Length != 0)
 		{
 			foreach (tk2dUIToggleButton tk2dUIToggleButton in this.toggleBtns)
 			{
@@ -97,17 +95,16 @@ public class tk2dUIToggleButtonGroup : MonoBehaviour
 
 	private void SetToggleButtonUsingSelectedIndex()
 	{
+		tk2dUIToggleButton tk2dUIToggleButton;
 		if (this.selectedIndex >= 0 && this.selectedIndex < this.toggleBtns.Length)
 		{
-			tk2dUIToggleButton tk2dUIToggleButton = this.toggleBtns[this.selectedIndex];
+			tk2dUIToggleButton = this.toggleBtns[this.selectedIndex];
 			tk2dUIToggleButton.IsOn = true;
+			return;
 		}
-		else
-		{
-			tk2dUIToggleButton tk2dUIToggleButton = null;
-			this.selectedIndex = -1;
-			this.ButtonToggle(tk2dUIToggleButton);
-		}
+		tk2dUIToggleButton = null;
+		this.selectedIndex = -1;
+		this.ButtonToggle(tk2dUIToggleButton);
 	}
 
 	private void ButtonToggle(tk2dUIToggleButton toggleButton)
@@ -142,11 +139,10 @@ public class tk2dUIToggleButtonGroup : MonoBehaviour
 		this.selectedIndex = -1;
 		for (int i = 0; i < this.toggleBtns.Length; i++)
 		{
-			tk2dUIToggleButton tk2dUIToggleButton = this.toggleBtns[i];
-			if (tk2dUIToggleButton == this.selectedToggleButton)
+			if (this.toggleBtns[i] == this.selectedToggleButton)
 			{
 				this.selectedIndex = i;
-				break;
+				return;
 			}
 		}
 	}

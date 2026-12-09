@@ -80,15 +80,17 @@ public class Clock : MonoBehaviour
 		{
 			this.timeLeft = 20.999f;
 			this.countingDown = false;
-			this.clockText.text = string.Empty;
+			this.clockText.text = "";
+			return;
 		}
-		else if (this.gc.levelFeeling == "FindBombs")
+		if (this.gc.levelFeeling == "FindBombs")
 		{
 			this.timeLeft = 179.999f;
 			this.countingDown = false;
-			this.clockText.text = string.Empty;
+			this.clockText.text = "";
+			return;
 		}
-		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal")
+		if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal")
 		{
 			int num = 0;
 			for (int i = 0; i < this.gc.quests.unchangingQuestList.Count; i++)
@@ -100,8 +102,9 @@ public class Clock : MonoBehaviour
 			}
 			this.timeLeft = (float)(135 + num * 45);
 			this.countingDown = true;
+			return;
 		}
-		else if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal")
+		if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal")
 		{
 			int num2 = 0;
 			for (int j = 0; j < this.gc.quests.unchangingQuestList.Count; j++)
@@ -113,16 +116,15 @@ public class Clock : MonoBehaviour
 			}
 			this.timeLeft = (float)(45 + num2 * 45);
 			this.countingDown = true;
+			return;
 		}
-		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal")
+		if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal")
 		{
 			this.timeLeft = 90f;
 			this.countingDown = true;
+			return;
 		}
-		else
-		{
-			base.gameObject.SetActive(false);
-		}
+		base.gameObject.SetActive(false);
 	}
 
 	public void StopClock()
@@ -136,36 +138,36 @@ public class Clock : MonoBehaviour
 	{
 		this.clockFlashing = true;
 		this.clockText.color = Color.white;
-		int prevSecondsInt = int.Parse(this.prevSeconds);
-		if (this.gc.levelFeeling == "HarmAtIntervals" && prevSecondsInt < 5 && prevSecondsInt > 1)
+		int num = int.Parse(this.prevSeconds);
+		if (this.gc.levelFeeling == "HarmAtIntervals" && num < 5 && num > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
 		}
-		else if (this.gc.levelFeeling == "FindBombs" && prevSecondsInt == 2)
+		else if (this.gc.levelFeeling == "FindBombs" && num == 2)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "CountdownEnd");
 		}
-		else if (this.gc.levelFeeling == "FindBombs" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		else if (this.gc.levelFeeling == "FindBombs" && num < 22 && num > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
 		}
-		else if ((this.gc.levelFeeling == "FindBombs" || this.gc.challenges.Contains("TimeLimit") || this.gc.challenges.Contains("TimeLimit2") || this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime")) && prevSecondsInt == 1)
+		else if ((this.gc.levelFeeling == "FindBombs" || this.gc.challenges.Contains("TimeLimit") || this.gc.challenges.Contains("TimeLimit2") || this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime")) && num == 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "CountdownEnd");
 		}
-		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal" && num < 22 && num > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
 		}
-		else if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		else if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal" && num < 22 && num > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
 		}
-		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal" && num < 22 && num > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
 		}
-		if (this.gc.levelFeeling == "FindBombs" && prevSecondsInt == 2)
+		if (this.gc.levelFeeling == "FindBombs" && num == 2)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "ExplodeGiant");
 		}
@@ -199,7 +201,7 @@ public class Clock : MonoBehaviour
 		yield return new WaitForSeconds(0.3f);
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			this.gc.spawnerMain.SpawnStatusText(this.gc.playerAgentList[i], "SkillPointsUp", numSeconds.ToString(), "AddMoreTime", string.Empty);
+			this.gc.spawnerMain.SpawnStatusText(this.gc.playerAgentList[i], "SkillPointsUp", numSeconds.ToString(), "AddMoreTime", "");
 		}
 		yield break;
 	}
@@ -226,17 +228,15 @@ public class Clock : MonoBehaviour
 		}
 		this.prevMinutes = text;
 		this.prevSeconds = text2;
-		if (this.clockText.text != string.Empty)
+		if (this.clockText.text != "")
 		{
 			this.clockText.text = text + ":" + text2;
+			return;
 		}
-		else
+		this.clockText.text = text + ":" + Mathf.Floor(this.timeLeft % 60f);
+		if (!this.clockFlashing)
 		{
-			this.clockText.text = text + ":" + Mathf.Floor(this.timeLeft % 60f);
-			if (!this.clockFlashing)
-			{
-				base.StartCoroutine(this.clockFlash());
-			}
+			base.StartCoroutine(this.clockFlash());
 		}
 	}
 
@@ -248,7 +248,7 @@ public class Clock : MonoBehaviour
 			{
 				if (!(this.serverAgent != null))
 				{
-					this.clockText.text = string.Empty;
+					this.clockText.text = "";
 					return;
 				}
 				this.timeLeft = (float)this.serverAgent.oma.clockTime;
@@ -324,25 +324,22 @@ public class Clock : MonoBehaviour
 			{
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
-					if (this.gc.mainGUI.openedMinimap && (!this.gc.fourPlayerMode || !this.gc.splitScreen) && !this.gc.sessionDataBig.threePlayer)
-					{
-						if (this.gc.splitScreen)
-						{
-							if (num2 != 0f)
-							{
-								num2 -= 20f;
-							}
-							this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 220f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
-						}
-						else
-						{
-							this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(228f, 464f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
-						}
-					}
-					else
+					if (!this.gc.mainGUI.openedMinimap || (this.gc.fourPlayerMode && this.gc.splitScreen) || this.gc.sessionDataBig.threePlayer)
 					{
 						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 464f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						return;
 					}
+					if (this.gc.splitScreen)
+					{
+						if (num2 != 0f)
+						{
+							num2 -= 20f;
+						}
+						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 220f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						return;
+					}
+					this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(228f, 464f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					return;
 				}
 				else
 				{

@@ -220,9 +220,10 @@ public class TalkText : MonoBehaviour
 			{
 				this.canvasGroup.alpha = 0f;
 				this.textCanvasGroup.alpha = 0f;
-				this.curScale = this.curScale;
+				this.curScale -= 0f;
 				this.curPosY = -0.14f;
 				this.DestroyMe();
+				return;
 			}
 		}
 		else if (Time.timeScale > 0f)

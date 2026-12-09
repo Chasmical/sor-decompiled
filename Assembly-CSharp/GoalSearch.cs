@@ -51,10 +51,11 @@ public class GoalSearch : Goal
 		{
 			if (this.searchObject.CompareTag("Agent"))
 			{
-				if (this.agent.relationships.GetRelationship(this.searchObject.playfieldObjectAgent).HasLOS(string.Empty))
+				if (this.agent.relationships.GetRelationship(this.searchObject.playfieldObjectAgent).HasLOS(""))
 				{
 					this.brain.TerminateSubgoalType(this.parentGoal, "Search");
 					this.brain.RemoveSubgoalType(this.parentGoal, "Search");
+					return;
 				}
 			}
 			else if (this.agent.movement.HasLOSObjectNormal(this.searchObject))

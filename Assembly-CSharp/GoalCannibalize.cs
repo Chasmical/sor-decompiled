@@ -41,15 +41,11 @@ public class GoalCannibalize : Goal
 		{
 			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 		}
-		if (this.agent.pathing == 1)
+		if (this.agent.pathing == 1 && Vector2.Distance(this.agent.tr.position, this.cannibalizingTarget.tr.position) <= 0.8f && this.agent.movement.HasLOSPositionNormal(this.cannibalizingTarget.tr.position))
 		{
-			float num = Vector2.Distance(this.agent.tr.position, this.cannibalizingTarget.tr.position);
-			if (num <= 0.8f && this.agent.movement.HasLOSPositionNormal(this.cannibalizingTarget.tr.position))
-			{
-				this.brain.TerminateSubgoalType(this, "PathToAgent");
-				this.brain.RemoveSubgoalType(this, "PathToAgent");
-				this.agent.movement.RotateToAgent(this.cannibalizingTarget);
-			}
+			this.brain.TerminateSubgoalType(this, "PathToAgent");
+			this.brain.RemoveSubgoalType(this, "PathToAgent");
+			this.agent.movement.RotateToAgent(this.cannibalizingTarget);
 		}
 		if (!this.agent.currentlyCannibalizing)
 		{

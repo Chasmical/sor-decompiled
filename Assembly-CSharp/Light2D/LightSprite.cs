@@ -50,8 +50,9 @@ namespace Light2D
 				{
 					this._uv1[i] = vector2;
 				}
+				return;
 			}
-			else if (this.Shape == LightSprite.LightShape.Line)
+			if (this.Shape == LightSprite.LightShape.Line)
 			{
 				Vector3 vector3 = modelMatrix.MultiplyPoint(new Vector2(-0.5f, this.LightOrigin.y).Mul(vector));
 				Vector3 vector4 = modelMatrix.MultiplyPoint(new Vector2(0.5f, this.LightOrigin.y).Mul(vector));
@@ -110,8 +111,9 @@ namespace Light2D
 				Vector3 vector = base.transform.TransformPoint(this.LightOrigin);
 				Gizmos.DrawLine(vector + base.transform.TransformDirection(new Vector2(-0.1f, 0f)), vector + base.transform.TransformDirection(new Vector2(0.1f, 0f)));
 				Gizmos.DrawLine(vector + base.transform.TransformDirection(new Vector2(0f, -0.1f)), vector + base.transform.TransformDirection(new Vector2(0f, 0.1f)));
+				return;
 			}
-			else if (this.Shape == LightSprite.LightShape.Line && this.Sprite != null)
+			if (this.Shape == LightSprite.LightShape.Line && this.Sprite != null)
 			{
 				Vector3 vector2 = base.transform.TransformPoint(new Vector3(-0.5f, this.LightOrigin.y).Mul(size));
 				Vector3 vector3 = base.transform.TransformPoint(new Vector3(0.5f, this.LightOrigin.y).Mul(size));

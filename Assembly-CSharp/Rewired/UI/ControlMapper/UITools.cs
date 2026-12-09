@@ -138,27 +138,23 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
-			if (!playTransition)
-			{
-				if (selectable.transition == Selectable.Transition.ColorTint)
-				{
-					ColorBlock colors = selectable.colors;
-					float fadeDuration = colors.fadeDuration;
-					colors.fadeDuration = 0f;
-					selectable.colors = colors;
-					selectable.interactable = state;
-					colors.fadeDuration = fadeDuration;
-					selectable.colors = colors;
-				}
-				else
-				{
-					selectable.interactable = state;
-				}
-			}
-			else
+			if (playTransition)
 			{
 				selectable.interactable = state;
+				return;
 			}
+			if (selectable.transition == Selectable.Transition.ColorTint)
+			{
+				ColorBlock colors = selectable.colors;
+				float fadeDuration = colors.fadeDuration;
+				colors.fadeDuration = 0f;
+				selectable.colors = colors;
+				selectable.interactable = state;
+				colors.fadeDuration = fadeDuration;
+				selectable.colors = colors;
+				return;
+			}
+			selectable.interactable = state;
 		}
 	}
 }

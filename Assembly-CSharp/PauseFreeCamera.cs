@@ -49,32 +49,33 @@ public class PauseFreeCamera : MonoBehaviour
 
 	private void switchCameraMode()
 	{
+		MonoBehaviour[] array;
 		if (this.usingPauseFreeCamera)
 		{
 			this.usingPauseFreeCamera = false;
 			Time.timeScale = 1f;
-			foreach (MonoBehaviour monoBehaviour in this.cameraScriptToDisable)
+			array = this.cameraScriptToDisable;
+			for (int i = 0; i < array.Length; i++)
 			{
-				monoBehaviour.enabled = true;
+				array[i].enabled = true;
 			}
 			base.transform.localPosition = this.originalCameraPos;
 			base.transform.localRotation = this.originalCameraRotation;
 			base.transform.parent = this.originalParent;
+			return;
 		}
-		else
+		array = this.cameraScriptToDisable;
+		for (int i = 0; i < array.Length; i++)
 		{
-			foreach (MonoBehaviour monoBehaviour2 in this.cameraScriptToDisable)
-			{
-				monoBehaviour2.enabled = false;
-			}
-			this.originalParent = base.transform.parent;
-			base.transform.parent = null;
-			this.originalCameraRotation = base.transform.localRotation;
-			this.originalCameraPos = base.transform.localPosition;
-			Time.timeScale = 0f;
-			this.gc.playerControl.StopVibration();
-			this.usingPauseFreeCamera = true;
+			array[i].enabled = false;
 		}
+		this.originalParent = base.transform.parent;
+		base.transform.parent = null;
+		this.originalCameraRotation = base.transform.localRotation;
+		this.originalCameraPos = base.transform.localPosition;
+		Time.timeScale = 0f;
+		this.gc.playerControl.StopVibration();
+		this.usingPauseFreeCamera = true;
 	}
 
 	private IEnumerator AdvanceOneFrame()

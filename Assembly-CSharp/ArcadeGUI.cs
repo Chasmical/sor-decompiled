@@ -99,11 +99,9 @@ public class ArcadeGUI : MonoBehaviour
 		if (this.gc.levelType == "Attract")
 		{
 			this.RemovePlayer();
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(this.WaitForLoadComplete());
-		}
+		base.StartCoroutine(this.WaitForLoadComplete());
 	}
 
 	private IEnumerator WaitForLoadComplete()
@@ -169,10 +167,10 @@ public class ArcadeGUI : MonoBehaviour
 				this.RemovePlayer();
 				this.agent.mainGUI.HideToolbarAndOtherInfo();
 			}
-			Agent newCameraAgent = this.CanGiveCamera(true);
-			if (newCameraAgent != null)
+			Agent agent = this.CanGiveCamera(true);
+			if (agent != null)
 			{
-				this.gc.cameraScript.playerAgent = newCameraAgent;
+				this.gc.cameraScript.playerAgent = agent;
 			}
 			yield return null;
 			this.gc.sessionDataBig.fourPlayerStarted = 0;
@@ -204,7 +202,7 @@ public class ArcadeGUI : MonoBehaviour
 		Debug.Log("OPEN CONTINUE");
 		this.continueHolder.SetActive(true);
 		this.countdownTime = 10.999f;
-		this.continueCountText.text = 10 + string.Empty;
+		this.continueCountText.text = string.Concat(10);
 		this.gameState = "Continue";
 	}
 
@@ -249,36 +247,34 @@ public class ArcadeGUI : MonoBehaviour
 				this.gc.playerAgentList[i].fakeDead = false;
 				this.agent.disappearedArcade = true;
 			}
+			return;
 		}
-		else
+		for (int j = 0; j < this.agent.statusEffects.TraitList.Count; j++)
 		{
-			for (int j = 0; j < this.agent.statusEffects.TraitList.Count; j++)
+			Trait trait = this.agent.statusEffects.TraitList[j];
+			if (trait.addedInGame)
 			{
-				Trait trait = this.agent.statusEffects.TraitList[j];
-				if (trait.addedInGame)
-				{
-					this.savedTraits.Add(trait);
-				}
+				this.savedTraits.Add(trait);
 			}
-			this.agent.disappearedArcade = true;
-			this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1] = false;
-			this.agent.mainGUI.HideToolbarAndOtherInfo();
-			this.OpenContinue();
-			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+		}
+		this.agent.disappearedArcade = true;
+		this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1] = false;
+		this.agent.mainGUI.HideToolbarAndOtherInfo();
+		this.OpenContinue();
+		for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+		{
+			Agent agent = this.gc.playerAgentList[k];
+			if (!agent.dead && !agent.ghost && !agent.disappearedArcade && !agent.finishedLevel)
 			{
-				Agent agent = this.gc.playerAgentList[k];
-				if (!agent.dead && !agent.ghost && !agent.disappearedArcade && !agent.finishedLevel)
-				{
-					this.gc.cameraScript.playerAgent = this.gc.playerAgentList[k];
-					break;
-				}
+				this.gc.cameraScript.playerAgent = this.gc.playerAgentList[k];
+				break;
 			}
-			Agent agent2 = this.CanGiveCamera(true);
-			if (agent2 != null)
-			{
-				this.gc.cameraScript.playerAgent = agent2;
-				this.gc.cameraScript.fastLerpTime = 1f;
-			}
+		}
+		Agent agent2 = this.CanGiveCamera(true);
+		if (agent2 != null)
+		{
+			this.gc.cameraScript.playerAgent = agent2;
+			this.gc.cameraScript.fastLerpTime = 1f;
 		}
 	}
 
@@ -396,7 +392,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.inventory.equippedArmor = null;
 		this.agent.inventory.equippedArmorHead = null;
 		this.agent.inventory.defaultArmorHead = null;
-		this.agent.inventory.startingHeadPiece = string.Empty;
+		this.agent.inventory.startingHeadPiece = "";
 		this.agent.inventory.buffDisplay.RemoveArmor("Armor");
 		this.agent.inventory.buffDisplay.RemoveArmor("ArmorHead");
 		this.agent.inventory.buffDisplay.RemoveSpecialAbility();
@@ -459,7 +455,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.agentSpriteTransform.gameObject.SetActive(true);
 		this.agent.agentHitboxScript.hasSetup = false;
 		this.agent.agentHitboxScript.StartSetup2();
-		this.agent.agentHitboxScript.prevDir = string.Empty;
+		this.agent.agentHitboxScript.prevDir = "";
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 		this.gc.audioHandler.Play(this.agent, "Spawn");
 		this.agent.StartCoroutine(this.agent.DisplayPlayerIndicator(2f));
@@ -542,14 +538,13 @@ public class ArcadeGUI : MonoBehaviour
 			num = 0.12f;
 			break;
 		}
-		float num2 = 1f;
-		float num3 = Mathf.Sin(num2 * Time.realtimeSinceStartup * 5f);
+		float num2 = Mathf.Sin(1f * Time.realtimeSinceStartup * 5f);
 		if (this.gc.levelType == "Attract" && this.agent.isPlayer == 1)
 		{
 			num = 0.12f;
-			this.bigPressStartText.color = HSBColor.ToColor(new HSBColor(num, 1f * ((num3 + 1f) / 2f), 1f));
+			this.bigPressStartText.color = HSBColor.ToColor(new HSBColor(num, 1f * ((num2 + 1f) / 2f), 1f));
 		}
-		this.pressStartText.color = HSBColor.ToColor(new HSBColor(num, 1f * ((num3 + 1f) / 2f), 1f));
+		this.pressStartText.color = HSBColor.ToColor(new HSBColor(num, 1f * ((num2 + 1f) / 2f), 1f));
 		this.continueText.color = this.pressStartText.color;
 		this.continueCountText.color = this.pressStartText.color;
 	}
@@ -570,72 +565,66 @@ public class ArcadeGUI : MonoBehaviour
 			}
 			if (this.gameState == "PressStart")
 			{
-				if (this.CanJoinGame())
-				{
-					this.pressStartText.text = this.pressStartMessage;
-					this.canJoin = true;
-					if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButtonDown(this.gc.playerControl.menuJStr[this.agent.isPlayer - 1]))
-					{
-						if (this.gc.levelType == "Attract")
-						{
-							this.gc.sessionDataBig.fourPlayerStarted = this.agent.isPlayer;
-							this.gc.sessionDataBig.nextLevelType = string.Empty;
-							this.gc.menuGUI.PressedStartGame(1);
-						}
-						else
-						{
-							this.ClosePressStart();
-							this.OpenCharacterSelect();
-						}
-					}
-				}
-				else
+				if (!this.CanJoinGame())
 				{
 					this.pressStartText.text = this.waitMessage;
+					return;
+				}
+				this.pressStartText.text = this.pressStartMessage;
+				this.canJoin = true;
+				if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButtonDown(this.gc.playerControl.menuJStr[this.agent.isPlayer - 1]))
+				{
+					if (this.gc.levelType == "Attract")
+					{
+						this.gc.sessionDataBig.fourPlayerStarted = this.agent.isPlayer;
+						this.gc.sessionDataBig.nextLevelType = "";
+						this.gc.menuGUI.PressedStartGame(1);
+						return;
+					}
+					this.ClosePressStart();
+					this.OpenCharacterSelect();
+					return;
 				}
 			}
 			else if (this.gameState == "Continue")
 			{
-				if (this.CanJoinGame())
-				{
-					if (this.countdownTime > 0f)
-					{
-						if (Time.timeScale != 0f)
-						{
-							this.countdownTime -= Time.deltaTime * (1f / Time.timeScale);
-						}
-						this.countdownTimeSeconds = Mathf.Floor(this.countdownTime % 60f).ToString();
-						this.continueCountText.text = this.countdownTimeSeconds + string.Empty;
-						if (this.countdownTime <= 0f)
-						{
-							this.CloseContinue();
-							this.OpenPressStart();
-							this.RemovePlayer();
-						}
-						else if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButtonDown(this.gc.playerControl.menuJStr[this.agent.isPlayer - 1]) || this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1]))
-						{
-							this.CloseContinue();
-							this.OpenCharacterSelect();
-						}
-					}
-				}
-				else
+				if (!this.CanJoinGame())
 				{
 					this.pressStartText.text = this.waitMessage;
+					return;
 				}
-			}
-			else if (!(this.gameState == "CharacterSelect"))
-			{
-				if (this.gameState == "InGame" && !this.agent.finishedLevel && this.gc.demoMode)
+				if (this.countdownTime > 0f)
 				{
 					if (Time.timeScale != 0f)
 					{
-						this.gameTimeOut -= Time.deltaTime * (1f / Time.timeScale);
+						this.countdownTime -= Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (this.gameTimeOut <= 0f)
+					this.countdownTimeSeconds = Mathf.Floor(this.countdownTime % 60f).ToString();
+					this.continueCountText.text = this.countdownTimeSeconds ?? "";
+					if (this.countdownTime <= 0f)
 					{
-						this.TimedOut();
+						this.CloseContinue();
+						this.OpenPressStart();
+						this.RemovePlayer();
+						return;
 					}
+					if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButtonDown(this.gc.playerControl.menuJStr[this.agent.isPlayer - 1]) || this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1]))
+					{
+						this.CloseContinue();
+						this.OpenCharacterSelect();
+						return;
+					}
+				}
+			}
+			else if (!(this.gameState == "CharacterSelect") && this.gameState == "InGame" && !this.agent.finishedLevel && this.gc.demoMode)
+			{
+				if (Time.timeScale != 0f)
+				{
+					this.gameTimeOut -= Time.deltaTime * (1f / Time.timeScale);
+				}
+				if (this.gameTimeOut <= 0f)
+				{
+					this.TimedOut();
 				}
 			}
 		}

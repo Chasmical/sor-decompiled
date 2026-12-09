@@ -75,21 +75,20 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				this.dx11NoiseMaterial.SetFloat("_DX11NoiseTime", (float)Time.frameCount);
 				this.dx11NoiseMaterial.SetTexture("_NoiseTex", this.noiseTexture);
-				this.dx11NoiseMaterial.SetVector("_NoisePerChannel", (!this.monochrome) ? this.intensities : Vector3.one);
+				this.dx11NoiseMaterial.SetVector("_NoisePerChannel", this.monochrome ? Vector3.one : this.intensities);
 				this.dx11NoiseMaterial.SetVector("_MidGrey", new Vector3(this.midGrey, 1f / (1f - this.midGrey), -1f / this.midGrey));
 				this.dx11NoiseMaterial.SetVector("_NoiseAmount", new Vector3(this.generalIntensity, this.blackIntensity, this.whiteIntensity) * this.intensityMultiplier);
 				if (this.softness > Mathf.Epsilon)
 				{
 					RenderTexture temporary = RenderTexture.GetTemporary((int)((float)source.width * (1f - this.softness)), (int)((float)source.height * (1f - this.softness)));
-					NoiseAndGrain.DrawNoiseQuadGrid(source, temporary, this.dx11NoiseMaterial, this.noiseTexture, (!this.monochrome) ? 2 : 3);
+					NoiseAndGrain.DrawNoiseQuadGrid(source, temporary, this.dx11NoiseMaterial, this.noiseTexture, this.monochrome ? 3 : 2);
 					this.dx11NoiseMaterial.SetTexture("_NoiseTex", temporary);
 					Graphics.Blit(source, destination, this.dx11NoiseMaterial, 4);
 					RenderTexture.ReleaseTemporary(temporary);
+					return;
 				}
-				else
-				{
-					NoiseAndGrain.DrawNoiseQuadGrid(source, destination, this.dx11NoiseMaterial, this.noiseTexture, (!this.monochrome) ? 0 : 1);
-				}
+				NoiseAndGrain.DrawNoiseQuadGrid(source, destination, this.dx11NoiseMaterial, this.noiseTexture, this.monochrome ? 1 : 0);
+				return;
 			}
 			else
 			{
@@ -99,8 +98,8 @@ namespace UnityStandardAssets.ImageEffects
 					this.noiseTexture.filterMode = this.filterMode;
 				}
 				this.noiseMaterial.SetTexture("_NoiseTex", this.noiseTexture);
-				this.noiseMaterial.SetVector("_NoisePerChannel", (!this.monochrome) ? this.intensities : Vector3.one);
-				this.noiseMaterial.SetVector("_NoiseTilingPerChannel", (!this.monochrome) ? this.tiling : (Vector3.one * this.monochromeTiling));
+				this.noiseMaterial.SetVector("_NoisePerChannel", this.monochrome ? Vector3.one : this.intensities);
+				this.noiseMaterial.SetVector("_NoiseTilingPerChannel", this.monochrome ? (Vector3.one * this.monochromeTiling) : this.tiling);
 				this.noiseMaterial.SetVector("_MidGrey", new Vector3(this.midGrey, 1f / (1f - this.midGrey), -1f / this.midGrey));
 				this.noiseMaterial.SetVector("_NoiseAmount", new Vector3(this.generalIntensity, this.blackIntensity, this.whiteIntensity) * this.intensityMultiplier);
 				if (this.softness > Mathf.Epsilon)
@@ -110,11 +109,10 @@ namespace UnityStandardAssets.ImageEffects
 					this.noiseMaterial.SetTexture("_NoiseTex", temporary2);
 					Graphics.Blit(source, destination, this.noiseMaterial, 1);
 					RenderTexture.ReleaseTemporary(temporary2);
+					return;
 				}
-				else
-				{
-					NoiseAndGrain.DrawNoiseQuadGrid(source, destination, this.noiseMaterial, this.noiseTexture, 0);
-				}
+				NoiseAndGrain.DrawNoiseQuadGrid(source, destination, this.noiseMaterial, this.noiseTexture, 0);
+				return;
 			}
 		}
 

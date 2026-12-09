@@ -6,7 +6,7 @@ using UnityEngine.Networking;
 using UnityEngine.UI;
 
 [NetworkSettings(channel = 0, sendInterval = 0.1f)]
-public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
+public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler
 {
 	public GameController gc;
 
@@ -92,10 +92,10 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 
 	public void PlayerEntersInput()
 	{
-		if (this.inputField.text != string.Empty)
+		if (this.inputField.text != "")
 		{
 			this.gc.playerAgent.objectMult.SendChatMessage(this.inputField.text);
-			this.inputField.text = string.Empty;
+			this.inputField.text = "";
 		}
 		EventSystem.current.SetSelectedGameObject(null);
 	}
@@ -127,7 +127,7 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 	{
 		try
 		{
-			this.chatlogText.text = string.Empty;
+			this.chatlogText.text = "";
 			this.chatting = false;
 			this.numLines = 0;
 			this.timeUntilHide = 0f;
@@ -143,10 +143,12 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 	public IEnumerator ScrollToBottom()
 	{
 		this.scrollBar.value = 0f;
-		for (int i = 0; i < 10; i++)
+		int num;
+		for (int i = 0; i < 10; i = num + 1)
 		{
 			yield return null;
 			this.scrollBar.value = 0f;
+			num = i;
 		}
 		yield break;
 	}
@@ -154,10 +156,12 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 	public IEnumerator RetainCurrentVal()
 	{
 		float myVal = this.scrollBar.value;
-		for (int i = 0; i < 10; i++)
+		int num;
+		for (int i = 0; i < 10; i = num + 1)
 		{
 			yield return null;
 			this.scrollBar.value = myVal;
+			num = i;
 		}
 		yield break;
 	}
@@ -189,37 +193,35 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 			this.inputFieldWasFocused = true;
 			this.gc.playerControl.SetCantPressGameplayButtons("Chatlog", 1, 0);
 			this.timeUntilHide = this.standardTimeUntilHide;
+			return;
 		}
-		else
+		if (this.inputFieldWasFocused)
 		{
-			if (this.inputFieldWasFocused)
+			this.inputFieldWasFocused = false;
+			if (!this.gc.cinematic)
 			{
-				this.inputFieldWasFocused = false;
-				if (!this.gc.cinematic)
-				{
-					this.gc.playerControl.SetCantPressGameplayButtons("Chatlog", 0, 0);
-				}
+				this.gc.playerControl.SetCantPressGameplayButtons("Chatlog", 0, 0);
 			}
-			if (this.scrollBar.value > 0f && this.scrollBarGo.activeSelf)
+		}
+		if (this.scrollBar.value > 0f && this.scrollBarGo.activeSelf)
+		{
+			this.timeUntilHide = this.standardTimeUntilHide;
+		}
+		if (this.inputField.text != "" && this.inputField.text != null)
+		{
+			this.timeUntilHide = this.standardTimeUntilHide;
+		}
+		if (this.timeUntilHide > 0f)
+		{
+			if (!this.gc.mainGUI.openedCharacterSelect || this.gc.mainGUI.openedCharacterCreation)
 			{
-				this.timeUntilHide = this.standardTimeUntilHide;
+				this.timeUntilHide -= Time.deltaTime;
 			}
-			if (this.inputField.text != string.Empty && this.inputField.text != null)
+			if (this.timeUntilHide <= 0f)
 			{
-				this.timeUntilHide = this.standardTimeUntilHide;
-			}
-			if (this.timeUntilHide > 0f)
-			{
-				if (!this.gc.mainGUI.openedCharacterSelect || this.gc.mainGUI.openedCharacterCreation)
-				{
-					this.timeUntilHide -= Time.deltaTime;
-				}
-				if (this.timeUntilHide <= 0f)
-				{
-					this.scrollView.SetActive(false);
-					this.scrollBar.gameObject.SetActive(false);
-					this.inputField.gameObject.SetActive(false);
-				}
+				this.scrollView.SetActive(false);
+				this.scrollBar.gameObject.SetActive(false);
+				this.inputField.gameObject.SetActive(false);
 			}
 		}
 	}
@@ -235,6 +237,10 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+	}
+
+	public override void PreStartClient()
 	{
 	}
 }

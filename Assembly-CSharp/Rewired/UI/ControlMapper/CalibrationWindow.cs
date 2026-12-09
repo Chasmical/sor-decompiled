@@ -210,11 +210,9 @@ namespace Rewired.UI.ControlMapper
 			if (this.buttonCallbacks.ContainsKey((int)buttonIdentifier))
 			{
 				this.buttonCallbacks[(int)buttonIdentifier] = callback;
+				return;
 			}
-			else
-			{
-				this.buttonCallbacks.Add((int)buttonIdentifier, callback);
-			}
+			this.buttonCallbacks.Add((int)buttonIdentifier, callback);
 		}
 
 		public override void Cancel()
@@ -405,10 +403,7 @@ namespace Rewired.UI.ControlMapper
 
 		public void OnAxisScrollRectScroll(Vector2 pos)
 		{
-			if (!base.initialized)
-			{
-				return;
-			}
+			bool initialized = base.initialized;
 		}
 
 		private void OnAxisSelected(int axisIndex, Button button)
@@ -445,14 +440,12 @@ namespace Rewired.UI.ControlMapper
 				this.zeroSlider.value = 0f;
 				this.sensitivitySlider.value = 0f;
 				this.invertToggle.isOn = false;
+				return;
 			}
-			else
-			{
-				this.deadzoneSlider.value = this.axisCalibration.deadZone;
-				this.zeroSlider.value = this.axisCalibration.calibratedZero;
-				this.sensitivitySlider.value = this.axisCalibration.sensitivity;
-				this.invertToggle.isOn = this.axisCalibration.invert;
-			}
+			this.deadzoneSlider.value = this.axisCalibration.deadZone;
+			this.zeroSlider.value = this.axisCalibration.calibratedZero;
+			this.sensitivitySlider.value = this.axisCalibration.sensitivity;
+			this.invertToggle.isOn = this.axisCalibration.invert;
 		}
 
 		private void RedrawDeadzone()
@@ -537,8 +530,9 @@ namespace Rewired.UI.ControlMapper
 				if (this.IsMenuAxis(this.menuHorizActionId, this.selectedAxis))
 				{
 					this.GetAxisButtonDeadZone(this.playerId, this.menuHorizActionId, ref this.minSensitivity);
+					return;
 				}
-				else if (this.IsMenuAxis(this.menuVertActionId, this.selectedAxis))
+				if (this.IsMenuAxis(this.menuVertActionId, this.selectedAxis))
 				{
 					this.GetAxisButtonDeadZone(this.playerId, this.menuVertActionId, ref this.minSensitivity);
 				}

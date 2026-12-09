@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 namespace G2USample
@@ -10,35 +9,34 @@ namespace G2USample
 
 		public static string Language = "en";
 
-		public static BaseAIScript CurAiScript;
+		public static BaseAIScript CurAiScript = null;
 
 		private SampleLocalization _Localization;
 
 		private Rect _Message = new Rect(0.1f, 0.1f, 0.8f, 0.1f);
 
-		private Rect _MessageRect = default(Rect);
+		private Rect _MessageRect;
 
 		public Rect SpawnButton = new Rect(0.01f, 0.01f, 0.1f, 0.1f);
 
-		private Rect _SpawnButtonRect = default(Rect);
+		private Rect _SpawnButtonRect;
 
 		public Rect EnglishButton = new Rect(0.3f, 0.01f, 0.1f, 0.1f);
 
-		private Rect _EnglishButtonRect = default(Rect);
+		private Rect _EnglishButtonRect;
 
 		public Rect SpanishButton = new Rect(0.4f, 0.01f, 0.1f, 0.1f);
 
-		private Rect _SpanishButtonRect = default(Rect);
+		private Rect _SpanishButtonRect;
 
 		public Rect FrenchButton = new Rect(0.5f, 0.01f, 0.1f, 0.1f);
 
-		private Rect _FrenchButtonRect = default(Rect);
+		private Rect _FrenchButtonRect;
 
 		public Rect StatsRect = new Rect(0.1f, 0.7f, 0.5f, 0.3f);
 
-		private Rect _StatsRect = default(Rect);
+		private Rect _StatsRect;
 
-		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Hud.OnSpawnClicked OnSpawn;
 
 		private void Start()

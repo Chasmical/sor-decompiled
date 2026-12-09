@@ -53,7 +53,14 @@ public class Gravestone : ObjectReal
 			if (this.gc.serverPlayer)
 			{
 				int num = 20;
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				if (this.gc.streamingWorld)
+				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+				}
+				else
+				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				}
 				if (this.lastHitByAgent != null)
 				{
 					num = this.lastHitByAgent.DetermineLuck(num, "DestroyGravestone", true);

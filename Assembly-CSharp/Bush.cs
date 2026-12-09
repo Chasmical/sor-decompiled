@@ -162,6 +162,7 @@ public class Bush : ObjectReal
 					this.shakeOn = false;
 					this.shakeTime = 0f;
 					this.waitTime = global::UnityEngine.Random.Range(2f, 2.5f);
+					return;
 				}
 			}
 			else

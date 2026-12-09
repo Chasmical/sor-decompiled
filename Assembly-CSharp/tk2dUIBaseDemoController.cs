@@ -55,10 +55,10 @@ public class tk2dUIBaseDemoController : MonoBehaviour
 		Vector3 maxFrom = layout.GetMaxBounds();
 		for (float t = 0f; t < time; t += tk2dUITime.deltaTime)
 		{
-			float nt = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / time));
-			Vector3 currMin = Vector3.Lerp(minFrom, min, nt);
-			Vector3 currMax = Vector3.Lerp(maxFrom, max, nt);
-			layout.SetBounds(currMin, currMax);
+			float num = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / time));
+			Vector3 vector = Vector3.Lerp(minFrom, min, num);
+			Vector3 vector2 = Vector3.Lerp(maxFrom, max, num);
+			layout.SetBounds(vector, vector2);
 			yield return 0;
 		}
 		layout.SetBounds(min, max);
@@ -74,9 +74,9 @@ public class tk2dUIBaseDemoController : MonoBehaviour
 		}
 		for (float ut = 0f; ut < time; ut += Time.deltaTime)
 		{
-			float nt = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ut / time));
-			float a = Mathf.Lerp(xStart, xAngle, nt);
-			t.localEulerAngles = new Vector3(a, 0f, 0f);
+			float num = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ut / time));
+			float num2 = Mathf.Lerp(xStart, xAngle, num);
+			t.localEulerAngles = new Vector3(num2, 0f, 0f);
 			yield return 0;
 		}
 		t.localEulerAngles = new Vector3(xAngle, 0f, 0f);
@@ -88,8 +88,8 @@ public class tk2dUIBaseDemoController : MonoBehaviour
 		Vector3 startPosition = t.position;
 		for (float ut = 0f; ut < time; ut += Time.deltaTime)
 		{
-			float nt = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ut / time));
-			t.position = Vector3.Lerp(startPosition, targetPosition, nt);
+			float num = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ut / time));
+			t.position = Vector3.Lerp(startPosition, targetPosition, num);
 			yield return 0;
 		}
 		t.position = targetPosition;
@@ -102,11 +102,11 @@ public class tk2dUIBaseDemoController : MonoBehaviour
 		Quaternion rot = t.rotation;
 		for (float ut = 0f; ut < time; ut += Time.deltaTime)
 		{
-			float nt = Mathf.Clamp01(ut / time);
-			float strength = 1f - nt;
-			t.position = pos + Vector3.Scale(global::UnityEngine.Random.onUnitSphere, translateConstraint).normalized * strength * 0.01f;
+			float num = Mathf.Clamp01(ut / time);
+			float num2 = 1f - num;
+			t.position = pos + Vector3.Scale(global::UnityEngine.Random.onUnitSphere, translateConstraint).normalized * num2 * 0.01f;
 			t.rotation = rot;
-			t.Rotate(Vector3.Scale(global::UnityEngine.Random.onUnitSphere, rotationConstraint), 2f * strength);
+			t.Rotate(Vector3.Scale(global::UnityEngine.Random.onUnitSphere, rotationConstraint), 2f * num2);
 			yield return 0;
 		}
 		t.position = pos;
@@ -122,11 +122,11 @@ public class tk2dUIBaseDemoController : MonoBehaviour
 		float fromRotation = euler.z;
 		for (float t = 0f; t < time; t += tk2dUITime.deltaTime)
 		{
-			float nt = Mathf.Clamp01(t / time);
-			nt = Mathf.Sin(nt * 3.1415927f * 0.5f);
-			transform.localPosition = Vector3.Lerp(fromPos, toPos, nt);
-			transform.localScale = Vector3.Lerp(fromScale, toScale, nt);
-			euler.z = Mathf.Lerp(fromRotation, toRotation, nt);
+			float num = Mathf.Clamp01(t / time);
+			num = Mathf.Sin(num * 3.1415927f * 0.5f);
+			transform.localPosition = Vector3.Lerp(fromPos, toPos, num);
+			transform.localScale = Vector3.Lerp(fromScale, toScale, num);
+			euler.z = Mathf.Lerp(fromRotation, toRotation, num);
 			transform.localEulerAngles = euler;
 			yield return 0;
 		}

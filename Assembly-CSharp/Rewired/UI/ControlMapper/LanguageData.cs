@@ -657,18 +657,15 @@ namespace Rewired.UI.ControlMapper
 				Dictionary<string, string> dictionary = new Dictionary<string, string>();
 				for (int i = 0; i < array.Length; i++)
 				{
-					if (array[i] != null)
+					if (array[i] != null && !string.IsNullOrEmpty(array[i].key) && !string.IsNullOrEmpty(array[i].value))
 					{
-						if (!string.IsNullOrEmpty(array[i].key) && !string.IsNullOrEmpty(array[i].value))
+						if (dictionary.ContainsKey(array[i].key))
 						{
-							if (dictionary.ContainsKey(array[i].key))
-							{
-								Debug.LogError("Key \"" + array[i].key + "\" is already in dictionary!");
-							}
-							else
-							{
-								dictionary.Add(array[i].key, array[i].value);
-							}
+							Debug.LogError("Key \"" + array[i].key + "\" is already in dictionary!");
+						}
+						else
+						{
+							dictionary.Add(array[i].key, array[i].value);
 						}
 					}
 				}

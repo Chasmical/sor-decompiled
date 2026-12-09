@@ -93,11 +93,9 @@ public class PawnShopMachine : ObjectReal
 		if (this.streamingModified || this.hacked != 0 || !base.hackable || this.moneyEarned != 0f)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -142,11 +140,9 @@ public class PawnShopMachine : ObjectReal
 			if (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor())
 			{
 				base.ShowObjectButtons();
+				return;
 			}
-			else
-			{
-				this.SellItems();
-			}
+			this.SellItems();
 		}
 	}
 
@@ -159,12 +155,10 @@ public class PawnShopMachine : ObjectReal
 				this.interactingAgent.SayDialogue("PawnShopMachineOut");
 				this.gc.audioHandler.Play(this, "CantDo");
 				base.StopInteraction();
+				return;
 			}
-			else
-			{
-				this.moneyEarnedClient = this.moneyEarned;
-				base.ShowUseOn("SellItem");
-			}
+			this.moneyEarnedClient = this.moneyEarned;
+			base.ShowUseOn("SellItem");
 		}
 	}
 
@@ -208,6 +202,7 @@ public class PawnShopMachine : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else
@@ -220,28 +215,25 @@ public class PawnShopMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "IncreasePawnShopMachinePrices")
 		{
-			if (buttonText == "IncreasePawnShopMachinePrices")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.IncreasePawnShopMachinePrices(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "SellItems")
-			{
-				this.SellItems();
-				return;
-			}
+			this.gc.audioHandler.Play(this.interactingAgent, "Success");
+			this.IncreasePawnShopMachinePrices(this.interactingAgent);
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "SellItems"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.SellItems();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "IncreasePawnShopMachinePrices"))
 			{
@@ -266,6 +258,7 @@ public class PawnShopMachine : ObjectReal
 			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.hackable = false;
+				return;
 			}
 		}
 		else

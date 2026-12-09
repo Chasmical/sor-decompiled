@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Deprecated/GUI/tk2dButton")]
@@ -28,7 +27,7 @@ public class tk2dButton : MonoBehaviour
 
 	public GameObject targetObject;
 
-	public string messageName = string.Empty;
+	public string messageName = "";
 
 	private tk2dBaseSprite sprite;
 
@@ -40,16 +39,12 @@ public class tk2dButton : MonoBehaviour
 
 	public float pressedWaitTime = 0.3f;
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonPressedEvent;
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonAutoFireEvent;
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonDownEvent;
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonUpEvent;
 
 	private void OnEnable()
@@ -93,16 +88,15 @@ public class tk2dButton : MonoBehaviour
 		}
 		if ((this.buttonDownSound != null || this.buttonPressedSound != null || this.buttonUpSound != null) && base.GetComponent<AudioSource>() == null)
 		{
-			AudioSource audioSource = base.gameObject.AddComponent<AudioSource>();
-			audioSource.playOnAwake = false;
+			base.gameObject.AddComponent<AudioSource>().playOnAwake = false;
 		}
 	}
 
 	public void UpdateSpriteIds()
 	{
-		this.buttonDownSpriteId = ((this.buttonDownSprite.Length <= 0) ? (-1) : this.sprite.GetSpriteIdByName(this.buttonDownSprite));
-		this.buttonUpSpriteId = ((this.buttonUpSprite.Length <= 0) ? (-1) : this.sprite.GetSpriteIdByName(this.buttonUpSprite));
-		this.buttonPressedSpriteId = ((this.buttonPressedSprite.Length <= 0) ? (-1) : this.sprite.GetSpriteIdByName(this.buttonPressedSprite));
+		this.buttonDownSpriteId = ((this.buttonDownSprite.Length > 0) ? this.sprite.GetSpriteIdByName(this.buttonDownSprite) : (-1));
+		this.buttonUpSpriteId = ((this.buttonUpSprite.Length > 0) ? this.sprite.GetSpriteIdByName(this.buttonUpSprite) : (-1));
+		this.buttonPressedSpriteId = ((this.buttonPressedSprite.Length > 0) ? this.sprite.GetSpriteIdByName(this.buttonPressedSprite) : (-1));
 	}
 
 	private void PlaySound(AudioClip source)
@@ -116,13 +110,12 @@ public class tk2dButton : MonoBehaviour
 	private IEnumerator coScale(Vector3 defaultScale, float startScale, float endScale)
 	{
 		float t0 = Time.realtimeSinceStartup;
-		Vector3 scale = defaultScale;
-		for (float s = 0f; s < this.scaleTime; s = Time.realtimeSinceStartup - t0)
+		for (float num = 0f; num < this.scaleTime; num = Time.realtimeSinceStartup - t0)
 		{
-			float t = Mathf.Clamp01(s / this.scaleTime);
-			float scl = Mathf.Lerp(startScale, endScale, t);
-			scale = defaultScale * scl;
-			base.transform.localScale = scale;
+			float num2 = Mathf.Clamp01(num / this.scaleTime);
+			float num3 = Mathf.Lerp(startScale, endScale, num2);
+			Vector3 vector = defaultScale * num3;
+			base.transform.localScale = vector;
 			yield return 0;
 		}
 		base.transform.localScale = defaultScale * endScale;
@@ -132,7 +125,7 @@ public class tk2dButton : MonoBehaviour
 	private IEnumerator LocalWaitForSeconds(float seconds)
 	{
 		float t0 = Time.realtimeSinceStartup;
-		for (float s = 0f; s < seconds; s = Time.realtimeSinceStartup - t0)
+		for (float num = 0f; num < seconds; num = Time.realtimeSinceStartup - t0)
 		{
 			yield return 0;
 		}
@@ -159,11 +152,11 @@ public class tk2dButton : MonoBehaviour
 		}
 		for (;;)
 		{
-			Vector3 cursorPosition = Vector3.zero;
-			bool cursorActive = true;
+			Vector3 vector = Vector3.zero;
+			bool flag = true;
 			if (fingerId != -1)
 			{
-				bool flag = false;
+				bool flag2 = false;
 				for (int i = 0; i < Input.touchCount; i++)
 				{
 					Touch touch = Input.GetTouch(i);
@@ -173,31 +166,31 @@ public class tk2dButton : MonoBehaviour
 						{
 							break;
 						}
-						cursorPosition = touch.position;
-						flag = true;
+						vector = touch.position;
+						flag2 = true;
 					}
 				}
-				if (!flag)
+				if (!flag2)
 				{
-					cursorActive = false;
+					flag = false;
 				}
 			}
 			else
 			{
 				if (!Input.GetMouseButton(0))
 				{
-					cursorActive = false;
+					flag = false;
 				}
-				cursorPosition = Input.mousePosition;
+				vector = Input.mousePosition;
 			}
-			if (!cursorActive)
+			if (!flag)
 			{
 				break;
 			}
-			Ray ray = this.viewCamera.ScreenPointToRay(cursorPosition);
-			RaycastHit hitInfo;
-			bool colliderHit = base.GetComponent<Collider>().Raycast(ray, out hitInfo, float.PositiveInfinity);
-			if (buttonPressed && !colliderHit)
+			Ray ray = this.viewCamera.ScreenPointToRay(vector);
+			RaycastHit raycastHit;
+			bool flag3 = base.GetComponent<Collider>().Raycast(ray, out raycastHit, float.PositiveInfinity);
+			if (buttonPressed && !flag3)
 			{
 				if (this.targetScale != 1f)
 				{
@@ -214,7 +207,7 @@ public class tk2dButton : MonoBehaviour
 				}
 				buttonPressed = false;
 			}
-			else if (!buttonPressed && colliderHit)
+			else if (!buttonPressed && flag3)
 			{
 				if (this.targetScale != 1f)
 				{
@@ -289,8 +282,7 @@ public class tk2dButton : MonoBehaviour
 				{
 					Ray ray = this.viewCamera.ScreenPointToRay(touch.position);
 					RaycastHit raycastHit;
-					bool flag2 = base.GetComponent<Collider>().Raycast(ray, out raycastHit, 100000000f);
-					if (flag2 && !Physics.Raycast(ray, raycastHit.distance - 0.01f))
+					if (base.GetComponent<Collider>().Raycast(ray, out raycastHit, 100000000f) && !Physics.Raycast(ray, raycastHit.distance - 0.01f))
 					{
 						base.StartCoroutine(this.coHandleButtonPress(touch.fingerId));
 						flag = true;
@@ -303,8 +295,7 @@ public class tk2dButton : MonoBehaviour
 		{
 			Ray ray2 = this.viewCamera.ScreenPointToRay(Input.mousePosition);
 			RaycastHit raycastHit2;
-			bool flag3 = base.GetComponent<Collider>().Raycast(ray2, out raycastHit2, 100000000f);
-			if (flag3 && !Physics.Raycast(ray2, raycastHit2.distance - 0.01f))
+			if (base.GetComponent<Collider>().Raycast(ray2, out raycastHit2, 100000000f) && !Physics.Raycast(ray2, raycastHit2.distance - 0.01f))
 			{
 				base.StartCoroutine(this.coHandleButtonPress(-1));
 			}

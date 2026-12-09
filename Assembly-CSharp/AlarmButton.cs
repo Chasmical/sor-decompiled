@@ -79,11 +79,9 @@ public class AlarmButton : ObjectReal
 		if (this.streamingModified || this.switchOn || this.numSpawns != 0 || this.hacked)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -145,17 +143,17 @@ public class AlarmButton : ObjectReal
 			yield return null;
 		}
 		while (!this.gc.loadComplete);
-		bool foundPoliceBox = false;
+		bool flag = false;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[i];
 			if (objectReal.objectName == "PoliceBox" && objectReal.curTileData.lockdownZone == this.curTileData.lockdownZone)
 			{
-				foundPoliceBox = true;
+				flag = true;
 				break;
 			}
 		}
-		if (!foundPoliceBox)
+		if (!flag)
 		{
 			this.noLockdown = true;
 		}
@@ -216,22 +214,19 @@ public class AlarmButton : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "AllAccessAlarmButton")
 		{
-			if (buttonText == "AllAccessAlarmButton")
+			if ((!this.interactingAgent.oma.superSpecialAbility || !(this.interactingAgent.agentName == "Hacker")) && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				if ((!this.interactingAgent.oma.superSpecialAbility || !(this.interactingAgent.agentName == "Hacker")) && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
-				{
-					base.hackable = false;
-				}
-				this.hacked = true;
-				if (!this.gc.serverPlayer)
-				{
-					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "AllAccess");
-				}
-				base.StopInteraction();
-				return;
+				base.hackable = false;
 			}
+			this.hacked = true;
+			if (!this.gc.serverPlayer)
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "AllAccess");
+			}
+			base.StopInteraction();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -239,7 +234,7 @@ public class AlarmButton : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "ToggleSwitch"))
 			{
@@ -327,7 +322,8 @@ public class AlarmButton : ObjectReal
 				{
 					this.gc.audioHandler.Play(this, "AlarmButton");
 					this.SpawnEnforcer(causerAgent, criminal);
-					this.numSpawns++;
+					int numSpawns = this.numSpawns;
+					this.numSpawns = numSpawns + 1;
 					if (causerAgent.localPlayer)
 					{
 						this.gc.unlocks.DoUnlock("SupercopsReplaceCops", "Challenge");
@@ -365,6 +361,7 @@ public class AlarmButton : ObjectReal
 			if (criminal != null && criminal.isPlayer != 0)
 			{
 				this.DoLockdown(true);
+				return;
 			}
 		}
 		else
@@ -507,8 +504,7 @@ public class AlarmButton : ObjectReal
 				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
 				for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
 				{
-					LockdownWall lockdownWall = this.gc.lockdownWallList[j];
-					lockdownWall.SetWallUpAnim();
+					this.gc.lockdownWallList[j].SetWallUpAnim();
 				}
 			}
 			if (this.gc.serverPlayer && closePanicRoomDoors)
@@ -530,8 +526,7 @@ public class AlarmButton : ObjectReal
 						}
 						if (flag)
 						{
-							Door door = (Door)objectReal;
-							door.CloseDoor(null);
+							((Door)objectReal).CloseDoor(null);
 						}
 					}
 				}
@@ -630,8 +625,7 @@ public class AlarmButton : ObjectReal
 						ObjectReal objectReal2 = this.gc.objectRealList[l];
 						if (objectReal2.startingChunk == objectReal.startingChunk && objectReal2.objectName == "Door" && prison != 0 && prison == this.gc.tileInfo.GetTileData(objectReal2.tr.position).prison)
 						{
-							Door door = (Door)objectReal2;
-							door.OpenDoor(null);
+							((Door)objectReal2).OpenDoor(null);
 						}
 					}
 				}

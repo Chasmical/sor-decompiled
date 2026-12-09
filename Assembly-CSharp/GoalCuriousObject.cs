@@ -71,6 +71,7 @@ public class GoalCuriousObject : Goal
 				}
 				this.agent.SetRunBackToPosition(false);
 				this.agent.goBackToPosition = false;
+				return;
 			}
 		}
 		else if (this.agent.pathing == 2)

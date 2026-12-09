@@ -51,17 +51,19 @@ namespace tk2dRuntime.TileMap
 					}
 				}
 				int num = 0;
-				foreach (Layer layer in array)
+				Layer[] array2 = array;
+				for (int l = 0; l < array2.Length; l++)
 				{
-					if (!layer.IsEmpty)
+					if (!array2[l].IsEmpty)
 					{
 						num++;
 					}
 				}
 				int num2 = 0;
-				foreach (Layer layer2 in tileMap.Layers)
+				array2 = tileMap.Layers;
+				for (int l = 0; l < array2.Length; l++)
 				{
-					if (!layer2.IsEmpty)
+					if (!array2[l].IsEmpty)
 					{
 						num2++;
 					}
@@ -176,12 +178,9 @@ namespace tk2dRuntime.TileMap
 						{
 							int num3 = k * layer.divX;
 							SpriteChunk chunk = layer.GetChunk(k, j);
-							if (!chunk.IsEmpty)
+							if (!chunk.IsEmpty && (forceBuild || chunk.Dirty))
 							{
-								if (forceBuild || chunk.Dirty)
-								{
-									BuilderUtil.SpawnPrefabsForChunk(tileMap, chunk, num3, num2, i, array);
-								}
+								BuilderUtil.SpawnPrefabsForChunk(tileMap, chunk, num3, num2, i, array);
 							}
 						}
 					}
@@ -198,13 +197,11 @@ namespace tk2dRuntime.TileMap
 			}
 			if (tileMap.PrefabsRoot == null)
 			{
-				GameObject gameObject = tk2dUtil.CreateGameObject("Prefabs");
-				tileMap.PrefabsRoot = gameObject;
-				GameObject gameObject2 = gameObject;
-				gameObject2.transform.parent = tileMap.renderData.transform;
-				gameObject2.transform.localPosition = Vector3.zero;
-				gameObject2.transform.localRotation = Quaternion.identity;
-				gameObject2.transform.localScale = Vector3.one;
+				GameObject gameObject = (tileMap.PrefabsRoot = tk2dUtil.CreateGameObject("Prefabs"));
+				gameObject.transform.parent = tileMap.renderData.transform;
+				gameObject.transform.localPosition = Vector3.zero;
+				gameObject.transform.localRotation = Quaternion.identity;
+				gameObject.transform.localScale = Vector3.one;
 			}
 			int tilePrefabsListCount = tileMap.GetTilePrefabsListCount();
 			bool[] array = new bool[tilePrefabsListCount];
@@ -220,15 +217,15 @@ namespace tk2dRuntime.TileMap
 						int childCount = transform.childCount;
 						for (int k = 0; k < childCount; k++)
 						{
-							GameObject gameObject3 = transform.GetChild(k).gameObject;
+							GameObject gameObject2 = transform.GetChild(k).gameObject;
 							for (int l = 0; l < tilePrefabsListCount; l++)
 							{
 								int num;
 								int num2;
 								int num3;
-								GameObject gameObject4;
-								tileMap.GetTilePrefabsListItem(l, out num, out num2, out num3, out gameObject4);
-								if (gameObject4 == gameObject3)
+								GameObject gameObject3;
+								tileMap.GetTilePrefabsListItem(l, out num, out num2, out num3, out gameObject3);
+								if (gameObject3 == gameObject2)
 								{
 									array[l] = true;
 									break;
@@ -239,6 +236,7 @@ namespace tk2dRuntime.TileMap
 				}
 			}
 			global::UnityEngine.Object[] tilePrefabs = tileMap.data.tilePrefabs;
+			global::UnityEngine.Object[] array2 = tilePrefabs;
 			List<int> list = new List<int>();
 			List<int> list2 = new List<int>();
 			List<int> list3 = new List<int>();
@@ -248,14 +246,14 @@ namespace tk2dRuntime.TileMap
 				int num4;
 				int num5;
 				int num6;
-				GameObject gameObject5;
-				tileMap.GetTilePrefabsListItem(m, out num4, out num5, out num6, out gameObject5);
-				if (!(gameObject5 == null))
+				GameObject gameObject4;
+				tileMap.GetTilePrefabsListItem(m, out num4, out num5, out num6, out gameObject4);
+				if (!(gameObject4 == null))
 				{
 					if (!array[m])
 					{
-						int num7 = ((num4 < 0 || num4 >= tileMap.width || num5 < 0 || num5 >= tileMap.height) ? (-1) : tileMap.GetTile(num4, num5, num6));
-						if (num7 >= 0 && num7 < tilePrefabs.Length && tilePrefabs[num7] != null)
+						int num7 = ((num4 >= 0 && num4 < tileMap.width && num5 >= 0 && num5 < tileMap.height) ? tileMap.GetTile(num4, num5, num6) : (-1));
+						if (num7 >= 0 && num7 < array2.Length && array2[num7] != null)
 						{
 							array[m] = true;
 						}
@@ -265,8 +263,8 @@ namespace tk2dRuntime.TileMap
 						list.Add(num4);
 						list2.Add(num5);
 						list3.Add(num6);
-						list4.Add(gameObject5);
-						tk2dUtil.SetTransformParent(gameObject5.transform, tileMap.PrefabsRoot.transform);
+						list4.Add(gameObject4);
+						tk2dUtil.SetTransformParent(gameObject4.transform, tileMap.PrefabsRoot.transform);
 					}
 				}
 			}
@@ -301,8 +299,7 @@ namespace tk2dRuntime.TileMap
 				}
 				else if (!layer.IsEmpty && layer.gameObject == null)
 				{
-					GameObject gameObject = (layer.gameObject = tk2dUtil.CreateGameObject(string.Empty));
-					gameObject.transform.parent = tileMap.renderData.transform;
+					(layer.gameObject = tk2dUtil.CreateGameObject("")).transform.parent = tileMap.renderData.transform;
 				}
 				int unityLayer = tileMap.data.Layers[num2].unityLayer;
 				if (layer.gameObject != null)
@@ -312,7 +309,7 @@ namespace tk2dRuntime.TileMap
 						layer.gameObject.SetActive(layersActive[layer]);
 					}
 					layer.gameObject.name = tileMap.data.Layers[num2].name;
-					layer.gameObject.transform.localPosition = new Vector3(0f, 0f, (!tileMap.data.layersFixedZ) ? num : (-z));
+					layer.gameObject.transform.localPosition = new Vector3(0f, 0f, tileMap.data.layersFixedZ ? (-z) : num);
 					layer.gameObject.transform.localRotation = Quaternion.identity;
 					layer.gameObject.transform.localScale = Vector3.one;
 					layer.gameObject.layer = unityLayer;
@@ -342,10 +339,10 @@ namespace tk2dRuntime.TileMap
 						else if (!flag && chunk.gameObject == null)
 						{
 							string text = "Chunk " + num10.ToString() + " " + num11.ToString();
-							GameObject gameObject2 = (chunk.gameObject = tk2dUtil.CreateGameObject(text));
-							gameObject2.transform.parent = layer.gameObject.transform;
-							MeshFilter meshFilter = tk2dUtil.AddComponent<MeshFilter>(gameObject2);
-							tk2dUtil.AddComponent<MeshRenderer>(gameObject2);
+							GameObject gameObject = (chunk.gameObject = tk2dUtil.CreateGameObject(text));
+							gameObject.transform.parent = layer.gameObject.transform;
+							MeshFilter meshFilter = tk2dUtil.AddComponent<MeshFilter>(gameObject);
+							tk2dUtil.AddComponent<MeshRenderer>(gameObject);
 							chunk.mesh = tk2dUtil.CreateMesh();
 							meshFilter.mesh = chunk.mesh;
 						}
@@ -431,7 +428,7 @@ namespace tk2dRuntime.TileMap
 			{
 				return;
 			}
-			rawTile = ((!setValue) ? (rawTile & (int)(~(int)flag)) : (rawTile | (int)flag));
+			rawTile = (setValue ? (rawTile | (int)flag) : (rawTile & (int)(~(int)flag)));
 		}
 
 		public static void InvertRawTileFlag(ref int rawTile, tk2dTileFlags flag)
@@ -440,8 +437,7 @@ namespace tk2dRuntime.TileMap
 			{
 				return;
 			}
-			bool flag2 = (rawTile & (int)flag) == 0;
-			rawTile = ((!flag2) ? (rawTile & (int)(~(int)flag)) : (rawTile | (int)flag));
+			rawTile = (((rawTile & (int)flag) == 0) ? (rawTile | (int)flag) : (rawTile & (int)(~(int)flag)));
 		}
 
 		public static Vector3 ApplySpriteVertexTileFlags(tk2dTileMap tileMap, tk2dSpriteDefinition spriteDef, Vector3 pos, bool flipH, bool flipV, bool rot90)

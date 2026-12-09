@@ -9,5 +9,7 @@ public class Trait
 
 	public bool addedInGame;
 
+	public bool upgradedOriginalTrait;
+
 	public bool justAddedForNewCharacterEveryLevel;
 }

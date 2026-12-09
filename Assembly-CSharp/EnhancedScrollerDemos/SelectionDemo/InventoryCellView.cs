@@ -54,25 +54,25 @@ namespace EnhancedScrollerDemos.SelectionDemo
 			this.itemNameText.text = data.itemName;
 			if (this.itemCostText != null)
 			{
-				this.itemCostText.text = ((data.itemCost <= 0) ? "-" : data.itemCost.ToString());
+				this.itemCostText.text = ((data.itemCost > 0) ? data.itemCost.ToString() : "-");
 			}
 			if (this.itemDamageText != null)
 			{
-				this.itemDamageText.text = ((data.itemDamage <= 0) ? "-" : data.itemDamage.ToString());
+				this.itemDamageText.text = ((data.itemDamage > 0) ? data.itemDamage.ToString() : "-");
 			}
 			if (this.itemDefenseText != null)
 			{
-				this.itemDefenseText.text = ((data.itemDefense <= 0) ? "-" : data.itemDefense.ToString());
+				this.itemDefenseText.text = ((data.itemDefense > 0) ? data.itemDefense.ToString() : "-");
 			}
 			if (this.itemWeightText != null)
 			{
-				this.itemWeightText.text = ((data.itemWeight <= 0) ? "-" : data.itemWeight.ToString());
+				this.itemWeightText.text = ((data.itemWeight > 0) ? data.itemWeight.ToString() : "-");
 			}
 			if (isVertical)
 			{
 				this.itemDescriptionText.text = data.itemDescription;
 			}
-			this.image.sprite = Resources.Load<Sprite>(data.spritePath + ((!isVertical) ? "_h" : "_v"));
+			this.image.sprite = Resources.Load<Sprite>(data.spritePath + (isVertical ? "_v" : "_h"));
 			InventoryData data3 = this._data;
 			data3.selectedChanged = (SelectedChangedDelegate)Delegate.Remove(data3.selectedChanged, new SelectedChangedDelegate(this.SelectedChanged));
 			InventoryData data4 = this._data;
@@ -82,7 +82,7 @@ namespace EnhancedScrollerDemos.SelectionDemo
 
 		private void SelectedChanged(bool selected)
 		{
-			this.selectionPanel.color = ((!selected) ? this.unSelectedColor : this.selectedColor);
+			this.selectionPanel.color = (selected ? this.selectedColor : this.unSelectedColor);
 		}
 
 		public void OnSelected()

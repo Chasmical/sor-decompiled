@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IDragHandler, IEventSystemHandler
+public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler, IDragHandler
 {
 	private GameController gc;
 
@@ -207,13 +207,15 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		if (base.name.Contains("Quest"))
 		{
 			this.canvas = this.tr.parent.transform.parent.GetComponent<Canvas>();
+			return;
 		}
-		else if (base.name == "FakeSlot")
+		if (base.name == "FakeSlot")
 		{
 			this.canvas = this.tr.parent.GetComponent<Canvas>();
 			if (this.canvas == null)
 			{
 				this.canvas = this.tr.parent.transform.parent.GetComponent<Canvas>();
+				return;
 			}
 		}
 		else if (base.name == "CharacterSelectBigSlot" || base.name == "CharacterCreationBigSlot")
@@ -279,8 +281,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		if (this.gc.changeFont)
 		{
-			Text[] componentsInChildren = this.tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text in componentsInChildren)
+			foreach (Text text in this.tr.GetComponentsInChildren<Text>(true))
 			{
 				this.gc.SetFont(text);
 			}
@@ -351,19 +352,20 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (InvSlot.autoSort)
 			{
 				this.curItemList = this.database.sortedItemList;
+				return;
 			}
-			else
-			{
-				this.curItemList = this.database.InvItemList;
-			}
-		}
-		else if (this.slotType == "Usable")
-		{
-			this.curItemList = this.database.newUsableItemList;
+			this.curItemList = this.database.InvItemList;
+			return;
 		}
 		else
 		{
+			if (this.slotType == "Usable")
+			{
+				this.curItemList = this.database.newUsableItemList;
+				return;
+			}
 			this.curItemList = this.database.InvItemList;
+			return;
 		}
 	}
 
@@ -457,17 +459,14 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						{
 							if (InvSlot.autoSort)
 							{
-								int i;
-								for (i = 0; i < this.database.InvItemList.Count; i++)
+								int num = 0;
+								while (num < this.database.InvItemList.Count && invItem != this.database.InvItemList[num])
 								{
-									if (invItem == this.database.InvItemList[i])
-									{
-										break;
-									}
+									num++;
 								}
 								if (this.agent.controllerType != "Keyboard")
 								{
-									if (this.invInterface.draggedInvItem.CombineItems(invItem, i, "Combine", this.agent))
+									if (this.invInterface.draggedInvItem.CombineItems(invItem, num, "Combine", this.agent))
 									{
 										this.invInterface.HideTooltip();
 										this.invInterface.HideCursorText();
@@ -531,6 +530,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						if (this.mainGUI.CanSpeedUp())
 						{
 							this.gc.mainTimeScale = this.gc.selectedTimeScale;
+							return;
 						}
 					}
 					else if (invItem.invItemName != null)
@@ -541,16 +541,19 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							{
 								this.invInterface.HideTooltip();
 								this.invInterface.HideCursorText();
+								return;
 							}
-							else
-							{
-								this.gc.audioHandler.Play(this.agent, "CantDo");
-							}
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+							return;
 						}
-						else if (Input.GetKey("left shift") || Input.GetKey("left alt"))
+						else
 						{
-							if (this.slotType != "Chest" && this.slotType != "NPCChest")
+							if (Input.GetKey("left shift") || Input.GetKey("left alt"))
 							{
+								if (!(this.slotType != "Chest") || !(this.slotType != "NPCChest"))
+								{
+									return;
+								}
 								InvItem invItem2;
 								if (InvSlot.autoSort)
 								{
@@ -576,12 +579,9 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 									}
 								}
 								this.invInterface.HideTooltip();
-								if (!this.agent.worldSpaceGUI.openedObjectButtons)
+								if (!this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.isOperating)
 								{
-									if (!this.agent.isOperating)
-									{
-										goto IL_09D2;
-									}
+									return;
 								}
 								try
 								{
@@ -607,6 +607,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 								try
 								{
 									this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
+									return;
 								}
 								catch
 								{
@@ -624,68 +625,68 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 										{
 										}
 									}
+									return;
 								}
 							}
-							IL_09D2:;
-						}
-						else if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet && ((!invItem.stackable && !invItem.stackableContents) || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee"))
-						{
-							this.invInterface.ShowDraggedItem(invItem);
-							this.invInterface.HideTooltip();
-							this.invInterface.HideCursorText();
-							if (InvSlot.autoSort)
+							if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet && ((!invItem.stackable && !invItem.stackableContents) || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee"))
 							{
-								invDatabase.DestroyItem(this.database.sortedItemList[this.slotNumber], false);
-							}
-							else
-							{
+								this.invInterface.ShowDraggedItem(invItem);
+								this.invInterface.HideTooltip();
+								this.invInterface.HideCursorText();
+								if (InvSlot.autoSort)
+								{
+									invDatabase.DestroyItem(this.database.sortedItemList[this.slotNumber], false);
+									return;
+								}
 								invDatabase.DestroyItem(this.slotNumber, false);
+								return;
 							}
-						}
-						else if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet)
-						{
-							InvItem invItem3 = new InvItem();
-							invItem3.invItemName = invItem.invItemName;
-							if (invItem.invItemCount == 1)
+							else if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet)
 							{
-								invItem3.chunks = invItem.chunks;
-							}
-							invItem3.invItemCount = 1;
-							invItem3.contents = invItem.contents;
-							invItem3.SetupDetails(true);
-							this.invInterface.ShowDraggedItem(invItem3);
-							this.invInterface.HideTooltip();
-							this.invInterface.HideCursorText();
-							if (InvSlot.autoSort)
-							{
-								invDatabase.SubtractFromItemCount(this.database.sortedItemList[this.slotNumber], 1, false);
-							}
-							else
-							{
+								InvItem invItem3 = new InvItem();
+								invItem3.invItemName = invItem.invItemName;
+								if (invItem.invItemCount == 1)
+								{
+									invItem3.chunks = invItem.chunks;
+								}
+								invItem3.invItemCount = 1;
+								invItem3.contents = invItem.contents;
+								invItem3.SetupDetails(true);
+								this.invInterface.ShowDraggedItem(invItem3);
+								this.invInterface.HideTooltip();
+								this.invInterface.HideCursorText();
+								if (InvSlot.autoSort)
+								{
+									invDatabase.SubtractFromItemCount(this.database.sortedItemList[this.slotNumber], 1, false);
+									return;
+								}
 								invDatabase.SubtractFromItemCount(this.slotNumber, 1, false);
+								return;
 							}
 						}
 					}
 					else if (this.invInterface.draggedInvItem != null)
 					{
 						this.gc.audioHandler.Play(this.agent, "CantDo");
+						return;
 					}
 				}
 			}
-			else if (this.slotType == "UseOn" && this.invInterface.draggedInvItem == null)
+			else
 			{
-				if (Input.GetKey("left shift"))
+				if (this.slotType == "UseOn" && this.invInterface.draggedInvItem == null)
 				{
-					if (this.item != null && !this.item.CantDrop(this.agent))
+					if (Input.GetKey("left shift"))
 					{
+						if (this.item == null || this.item.CantDrop(this.agent))
+						{
+							return;
+						}
 						invDatabase.DropItem(this.database.newUsableItemList[this.slotNumber]);
 						this.invInterface.HideTooltip();
-						if (!this.agent.worldSpaceGUI.openedObjectButtons)
+						if (!this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.isOperating)
 						{
-							if (!this.agent.isOperating)
-							{
-								goto IL_0C9B;
-							}
+							return;
 						}
 						try
 						{
@@ -697,54 +698,54 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						try
 						{
 							this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
+							return;
 						}
 						catch
 						{
+							return;
 						}
 					}
-					IL_0C9B:;
-				}
-				else
-				{
 					this.UseOnSlot();
+					return;
 				}
-			}
-			else if (this.slotType == "Chest" && this.invInterface.draggedInvItem == null)
-			{
-				this.leftClickAsRight = true;
-				this.rightClickSlot();
-				this.leftClickAsRight = false;
-			}
-			else if (this.slotType == "NPCChest" && this.invInterface.draggedInvItem == null)
-			{
-				this.BuyItem();
-			}
-			else if (this.slotType == "CharacterSelect" && Cursor.visible)
-			{
-				bool flag = false;
-				if (this.slotNumber >= 32 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null))
+				if (this.slotType == "Chest" && this.invInterface.draggedInvItem == null)
 				{
-					this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
-					flag = true;
+					this.leftClickAsRight = true;
+					this.rightClickSlot();
+					this.leftClickAsRight = false;
+					return;
 				}
-				if (!flag)
+				if (this.slotType == "NPCChest" && this.invInterface.draggedInvItem == null)
 				{
-					if (this.agent.mainGUI.characterSelectScript.selectedInvSlot[0] == this)
+					this.BuyItem();
+					return;
+				}
+				if (this.slotType == "CharacterSelect" && Cursor.visible)
+				{
+					bool flag = false;
+					if (this.slotNumber >= 32 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == "" || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null))
 					{
-						this.agent.mainGUI.characterSelectScript.AcceptChoice();
+						this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
+						flag = true;
 					}
-					else
+					if (!flag)
 					{
+						if (this.agent.mainGUI.characterSelectScript.selectedInvSlot[0] == this)
+						{
+							this.agent.mainGUI.characterSelectScript.AcceptChoice();
+							return;
+						}
 						this.agent.mainGUI.characterSelectScript.SetupSlotAgent(48, this.characterSelectType, this.agent);
-						if (this.characterSelectType != string.Empty && this.characterSelectType != null)
+						if (this.characterSelectType != "" && this.characterSelectType != null)
 						{
 							this.agent.mainGUI.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
 						}
 						if (this.agent.mainGUI.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
 						{
 							this.agent.mainGUI.characterSelectScript.UnAcceptChoice(this.agent.isPlayer - 1);
+							return;
 						}
-						else if (this.characterSelectType != string.Empty && this.characterSelectType != null)
+						if (this.characterSelectType != "" && this.characterSelectType != null)
 						{
 							this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 						}
@@ -794,7 +795,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (!this.mainGUI.interfaceAnimPlaying)
 			{
 				bool flag = false;
-				if (this.item != null && this.item.invItemName != string.Empty && this.item.invItemName != null)
+				if (this.item != null && this.item.invItemName != "" && this.item.invItemName != null)
 				{
 					this.invInterface.ShowTooltip(this.invInterface.Slots[this.slotNumber].GetComponent<RectTransform>().localPosition, this);
 					flag = true;
@@ -816,7 +817,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			if (this.slotNumber >= 32)
 			{
-				if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null)
+				if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == "" || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null)
 				{
 					if (this.gc.freeVersion)
 					{
@@ -853,7 +854,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 				}
 			}
-			else if (this.characterSelectType != string.Empty && this.characterSelectType != null)
+			else if (this.characterSelectType != "" && this.characterSelectType != null)
 			{
 				if (this.gc.freeVersion && !this.gc.mainGUI.characterSelectScript.unlockedInFreeVersion.Contains(this.characterSelectType))
 				{
@@ -871,7 +872,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		if ((this.slotType == "Player" || this.slotType == "UseOn" || this.slotType == "Toolbar") && this.mainGUI.targetItem != null && this.item != null)
 		{
-			if (this.mainGUI.targetItem.CombineItems(this.item, this.slotNumber, string.Empty, this.agent))
+			if (this.mainGUI.targetItem.CombineItems(this.item, this.slotNumber, "", this.agent))
 			{
 				this.invInterface.cursorHighlight = true;
 			}
@@ -969,7 +970,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.itemText.color = this.whiteVisible;
 					}
 				}
-				else if (this.invInterface.draggedInvItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, string.Empty, this.agent) && this.slotType != "NPCChest" && this.agent.controllerType != "Keyboard")
+				else if (this.invInterface.draggedInvItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, "", this.agent) && this.slotType != "NPCChest" && this.agent.controllerType != "Keyboard")
 				{
 					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
@@ -1063,7 +1064,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			if (this.curItemList[this.slotNumber].invItemName != null && this.mainGUI.targetItem.itemType == "Combine")
 			{
-				if (this.mainGUI.targetItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, string.Empty, this.agent) && this.slotType != "NPCChest")
+				if (this.mainGUI.targetItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, "", this.agent) && this.slotType != "NPCChest")
 				{
 					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
@@ -1144,7 +1145,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			try
 			{
-				if (this.objectReal.UseItemOnObject(this.item, this.slotNumber, string.Empty, this.invInterface.useOnType))
+				if (this.objectReal.UseItemOnObject(this.item, this.slotNumber, "", this.invInterface.useOnType))
 				{
 					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 					this.myImage.sprite = this.invBoxCanUse;
@@ -1167,7 +1168,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (this.agent.interactionHelper.interactionAgent != null)
 				{
-					if (this.agent.interactionHelper.interactionAgent.UseItemOnObject(this.item, this.slotNumber, string.Empty, this.invInterface.useOnType))
+					if (this.agent.interactionHelper.interactionAgent.UseItemOnObject(this.item, this.slotNumber, "", this.invInterface.useOnType))
 					{
 						this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 						this.myImage.sprite = this.invBoxCanUse;
@@ -1319,7 +1320,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
 					this.toolbarNumTextGo.SetActive(true);
-					this.toolbarNumText.text = string.Empty + (this.slotNumber - 19);
+					this.toolbarNumText.text = string.Concat(this.slotNumber - 19);
 				}
 				else
 				{
@@ -1363,6 +1364,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP1"))
 			{
 				this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1", -1, 0f);
+				return;
 			}
 		}
 		else if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP1"))
@@ -1519,9 +1521,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						if (this.slotType == "UseOn")
 						{
-							if (this.database.newUsableItemList[this.slotNumber].invItemName != null)
-							{
-							}
+							string invItemName = this.database.newUsableItemList[this.slotNumber].invItemName;
 							if (this.database.newUsableItemList[this.slotNumber].invItemName != null && !this.database.newUsableItemList[this.slotNumber].CantDrop(this.agent))
 							{
 								invItem = this.database.newUsableItemList[this.slotNumber];
@@ -1609,7 +1609,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 				}
 			}
-			else if (this.slotType == "CharacterSelect" && !this.invInterface.preventRightClicks && !this.preventRightClicksSlot && ((this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 1 && this.mainGUI.agent.controllerType == "Gamepad") || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 2) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 3) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 4)) && this.overSlot && this.slotNumber >= 32 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null || this.mainGUI.agent.controllerType == "Keyboard"))
+			else if (this.slotType == "CharacterSelect" && !this.invInterface.preventRightClicks && !this.preventRightClicksSlot && ((this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 1 && this.mainGUI.agent.controllerType == "Gamepad") || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 2) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 3) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 4)) && this.overSlot && this.slotNumber >= 32 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == "" || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null || this.mainGUI.agent.controllerType == "Keyboard"))
 			{
 				this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
 				base.StartCoroutine(this.PreventRightClicksSlot());
@@ -1681,8 +1681,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			bool flag2 = false;
 			if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
 			{
-				ATMMachine component = this.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>();
-				if (component.destroyingItem)
+				if (this.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>().destroyingItem)
 				{
 					flag2 = true;
 				}
@@ -1858,7 +1857,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		for (int i = 0; i < this.database.InvItemList.Count; i++)
 		{
 			InvItem invItem = this.database.InvItemList[i];
-			if (invItem.invItemName != null && invItem.invItemName != string.Empty && invItem.autoSortToolbarSlot != -1)
+			if (invItem.invItemName != null && invItem.invItemName != "" && invItem.autoSortToolbarSlot != -1)
 			{
 				this.toolbarItems.Add(invItem);
 			}
@@ -1866,7 +1865,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		for (int j = 0; j < this.database.InvItemList.Count; j++)
 		{
 			InvItem invItem2 = this.database.InvItemList[j];
-			if (invItem2.invItemName != null && invItem2.invItemName != string.Empty && !this.toolbarItems.Contains(invItem2))
+			if (invItem2.invItemName != null && invItem2.invItemName != "" && !this.toolbarItems.Contains(invItem2))
 			{
 				if (invItem2.goesInToolbar)
 				{
@@ -1977,7 +1976,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			bool flag2 = false;
 			while (num != 25 && !flag2)
 			{
-				if (this.database.sortedItemList[num].invItemName != null && this.database.sortedItemList[num].invItemName != string.Empty)
+				if (this.database.sortedItemList[num].invItemName != null && this.database.sortedItemList[num].invItemName != "")
 				{
 					num++;
 				}
@@ -2044,7 +2043,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				bool flag3 = false;
 				while (num != 25 && !flag3)
 				{
-					if (this.database.sortedItemList[num].invItemName != null && this.database.sortedItemList[num].invItemName != string.Empty)
+					if (this.database.sortedItemList[num].invItemName != null && this.database.sortedItemList[num].invItemName != "")
 					{
 						num++;
 					}
@@ -2084,7 +2083,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		for (int i = 0; i < this.database.InvItemList.Count; i++)
 		{
 			InvItem invItem = this.database.InvItemList[i];
-			if (invItem.invItemName != null && invItem.invItemName != string.Empty && !this.toolbarItems.Contains(invItem))
+			if (invItem.invItemName != null && invItem.invItemName != "" && !this.toolbarItems.Contains(invItem))
 			{
 				this.nonUseItems.Add(invItem);
 				if (invItem.itemType == "WeaponProjectile" || invItem.weaponToBeLoaded)
@@ -2159,7 +2158,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			bool flag = false;
 			while (num != 25 && !flag)
 			{
-				if (this.database.sortedUseItemList[num].invItemName != null && this.database.sortedUseItemList[num].invItemName != string.Empty)
+				if (this.database.sortedUseItemList[num].invItemName != null && this.database.sortedUseItemList[num].invItemName != "")
 				{
 					num++;
 				}
@@ -2226,7 +2225,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				bool flag2 = false;
 				while (num != 25 && !flag2)
 				{
-					if (this.database.sortedUseItemList[num].invItemName != null && this.database.sortedUseItemList[num].invItemName != string.Empty)
+					if (this.database.sortedUseItemList[num].invItemName != null && this.database.sortedUseItemList[num].invItemName != "")
 					{
 						num++;
 					}
@@ -2279,7 +2278,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				this.item = this.curItemList[this.slotNumber];
 				this.item.slotNum = this.slotNumber;
-				if (this.slotNumber >= 20 && this.previousItem.invItemName == string.Empty)
+				if (this.slotNumber >= 20 && this.previousItem.invItemName == "")
 				{
 					this.item.autoSortToolbarSlot = this.slotNumber - 20;
 				}
@@ -2292,7 +2291,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)
@@ -2302,7 +2301,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						}
 						else
 						{
-							this.itemText.text = string.Empty;
+							this.itemText.text = "";
 						}
 					}
 					else if ((this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead) && !this.item.noCountText)
@@ -2312,7 +2311,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else
 					{
-						this.itemText.text = string.Empty;
+						this.itemText.text = "";
 					}
 				}
 				this.previousItem = this.item;
@@ -2339,7 +2338,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)
@@ -2349,7 +2348,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						}
 						else
 						{
-							this.itemText.text = string.Empty;
+							this.itemText.text = "";
 						}
 					}
 					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
@@ -2359,7 +2358,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else
 					{
-						this.itemText.text = string.Empty;
+						this.itemText.text = "";
 					}
 				}
 				this.previousItem = this.item;
@@ -2433,10 +2432,9 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
 					{
-						ATMMachine component = this.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>();
-						if (component.destroyingItem)
+						if (this.agent.interactionHelper.interactionObjectReal.GetComponent<ATMMachine>().destroyingItem)
 						{
-							this.toolbarNumText.text = string.Empty;
+							this.toolbarNumText.text = "";
 							this.previousPrice = -1;
 						}
 						else
@@ -2460,7 +2458,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)
@@ -2470,7 +2468,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						}
 						else
 						{
-							this.itemText.text = string.Empty;
+							this.itemText.text = "";
 						}
 					}
 					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
@@ -2480,7 +2478,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else
 					{
-						this.itemText.text = string.Empty;
+						this.itemText.text = "";
 					}
 				}
 				this.previousItem = this.item;
@@ -2498,7 +2496,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			if (this.slotNumber >= 32)
 			{
-				if (this.characterSelectType == string.Empty)
+				if (this.characterSelectType == "")
 				{
 					this.itemImage.gameObject.SetActive(true);
 				}
@@ -2542,7 +2540,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						try
 						{
-							if (this.objectReal.UseItemOnObject(invItem, this.slotNumber, string.Empty, this.invInterface.useOnType))
+							if (this.objectReal.UseItemOnObject(invItem, this.slotNumber, "", this.invInterface.useOnType))
 							{
 								list.Add(invItem);
 							}
@@ -2565,7 +2563,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							}
 							if (interactionAgent != null)
 							{
-								if (interactionAgent.UseItemOnObject(invItem, this.slotNumber, string.Empty, this.invInterface.useOnType))
+								if (interactionAgent.UseItemOnObject(invItem, this.slotNumber, "", this.invInterface.useOnType))
 								{
 									list.Add(invItem);
 								}
@@ -2628,15 +2626,13 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						AmmoDispenser ammoDispenser = (AmmoDispenser)this.agent.interactionHelper.interactionObjectReal;
 						float num6 = (float)this.item.invItemCount / (float)this.item.maxAmmo * (float)this.item.itemValue;
-						if (ammoDispenser.hacked == 1)
-						{
-						}
+						int hacked = ammoDispenser.hacked;
 						int num7 = Mathf.Clamp(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, (int)((float)this.item.itemValue - num6), "AmmoDispenser"), 0, 9999);
 						if (num7 == 0 && this.item.invItemCount != this.item.maxAmmo)
 						{
 							num7 = 1;
 						}
-						if (num7 <= this.agent.inventory.money.invItemCount || num7 != 1)
+						if (num7 > this.agent.inventory.money.invItemCount)
 						{
 						}
 						if (this.agent.oma.superSpecialAbility && (this.agent.agentName == "Soldier" || this.agent.agentName == "Doctor"))
@@ -2657,8 +2653,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "PawnShopMachine")
 					{
 						int num8 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue, "PawnShopMachine");
-						PawnShopMachine pawnShopMachine = (PawnShopMachine)this.agent.interactionHelper.interactionObjectReal;
-						if (pawnShopMachine.hacked == 1)
+						if (((PawnShopMachine)this.agent.interactionHelper.interactionObjectReal).hacked == 1)
 						{
 							num8 = (int)((float)num8 * 1.5f);
 						}
@@ -2692,7 +2687,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)
@@ -2702,7 +2697,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						}
 						else
 						{
-							this.itemText.text = string.Empty;
+							this.itemText.text = "";
 						}
 					}
 					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
@@ -2712,7 +2707,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else
 					{
-						this.itemText.text = string.Empty;
+						this.itemText.text = "";
 					}
 				}
 				this.previousItem = this.item;
@@ -2760,7 +2755,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				else
 				{
-					this.itemText.text = string.Empty;
+					this.itemText.text = "";
 				}
 				this.previousItem = this.item;
 				this.previousItemCount = this.item.invItemCount;

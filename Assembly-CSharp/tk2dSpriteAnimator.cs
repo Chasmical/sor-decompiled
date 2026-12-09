@@ -34,11 +34,11 @@ public class tk2dSpriteAnimator : MonoBehaviour
 	{
 		get
 		{
-			return (tk2dSpriteAnimator.globalState & tk2dSpriteAnimator.State.Paused) != tk2dSpriteAnimator.State.Init;
+			return (tk2dSpriteAnimator.globalState & tk2dSpriteAnimator.State.Paused) > tk2dSpriteAnimator.State.Init;
 		}
 		set
 		{
-			tk2dSpriteAnimator.globalState = ((!value) ? tk2dSpriteAnimator.State.Init : tk2dSpriteAnimator.State.Paused);
+			tk2dSpriteAnimator.globalState = (value ? tk2dSpriteAnimator.State.Paused : tk2dSpriteAnimator.State.Init);
 		}
 	}
 
@@ -46,18 +46,16 @@ public class tk2dSpriteAnimator : MonoBehaviour
 	{
 		get
 		{
-			return (this.state & tk2dSpriteAnimator.State.Paused) != tk2dSpriteAnimator.State.Init;
+			return (this.state & tk2dSpriteAnimator.State.Paused) > tk2dSpriteAnimator.State.Init;
 		}
 		set
 		{
 			if (value)
 			{
 				this.state |= tk2dSpriteAnimator.State.Paused;
+				return;
 			}
-			else
-			{
-				this.state &= (tk2dSpriteAnimator.State)(-3);
-			}
+			this.state &= (tk2dSpriteAnimator.State)(-3);
 		}
 	}
 
@@ -199,15 +197,13 @@ public class tk2dSpriteAnimator : MonoBehaviour
 
 	public void PlayFrom(string name, float clipStartTime)
 	{
-		tk2dSpriteAnimationClip tk2dSpriteAnimationClip = ((!this.library) ? null : this.library.GetClipByName(name));
+		tk2dSpriteAnimationClip tk2dSpriteAnimationClip = (this.library ? this.library.GetClipByName(name) : null);
 		if (tk2dSpriteAnimationClip == null)
 		{
 			this.ClipNameError(name);
+			return;
 		}
-		else
-		{
-			this.PlayFrom(tk2dSpriteAnimationClip, clipStartTime);
-		}
+		this.PlayFrom(tk2dSpriteAnimationClip, clipStartTime);
 	}
 
 	public void PlayFrom(tk2dSpriteAnimationClip clip, float clipStartTime)
@@ -219,47 +215,45 @@ public class tk2dSpriteAnimator : MonoBehaviour
 	{
 		if (clip != null)
 		{
-			float num = ((overrideFps <= 0f) ? clip.fps : overrideFps);
-			bool flag = clipStartTime == 0f && this.IsPlaying(clip);
-			if (flag)
+			float num = ((overrideFps > 0f) ? overrideFps : clip.fps);
+			if (clipStartTime == 0f && this.IsPlaying(clip))
 			{
 				this.clipFps = num;
+				return;
+			}
+			this.state |= tk2dSpriteAnimator.State.Playing;
+			this.currentClip = clip;
+			this.clipFps = num;
+			if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.Single || this.currentClip.frames == null)
+			{
+				this.WarpClipToLocalTime(this.currentClip, 0f);
+				this.state &= (tk2dSpriteAnimator.State)(-2);
+				return;
+			}
+			if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomFrame || this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomLoop)
+			{
+				int num2 = global::UnityEngine.Random.Range(0, this.currentClip.frames.Length);
+				this.WarpClipToLocalTime(this.currentClip, (float)num2);
+				if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomFrame)
+				{
+					this.previousFrame = -1;
+					this.state &= (tk2dSpriteAnimator.State)(-2);
+					return;
+				}
 			}
 			else
 			{
-				this.state |= tk2dSpriteAnimator.State.Playing;
-				this.currentClip = clip;
-				this.clipFps = num;
-				if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.Single || this.currentClip.frames == null)
+				float num3 = clipStartTime * this.clipFps;
+				if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.Once && num3 >= this.clipFps * (float)this.currentClip.frames.Length)
 				{
-					this.WarpClipToLocalTime(this.currentClip, 0f);
+					this.WarpClipToLocalTime(this.currentClip, (float)(this.currentClip.frames.Length - 1));
+					this.OnAnimationCompleted();
 					this.state &= (tk2dSpriteAnimator.State)(-2);
+					return;
 				}
-				else if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomFrame || this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomLoop)
-				{
-					int num2 = global::UnityEngine.Random.Range(0, this.currentClip.frames.Length);
-					this.WarpClipToLocalTime(this.currentClip, (float)num2);
-					if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomFrame)
-					{
-						this.previousFrame = -1;
-						this.state &= (tk2dSpriteAnimator.State)(-2);
-					}
-				}
-				else
-				{
-					float num3 = clipStartTime * this.clipFps;
-					if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.Once && num3 >= this.clipFps * (float)this.currentClip.frames.Length)
-					{
-						this.WarpClipToLocalTime(this.currentClip, (float)(this.currentClip.frames.Length - 1));
-						this.OnAnimationCompleted();
-						this.state &= (tk2dSpriteAnimator.State)(-2);
-					}
-					else
-					{
-						this.WarpClipToLocalTime(this.currentClip, num3);
-						this.clipTime = num3;
-					}
-				}
+				this.WarpClipToLocalTime(this.currentClip, num3);
+				this.clipTime = num3;
+				return;
 			}
 		}
 		else
@@ -298,7 +292,7 @@ public class tk2dSpriteAnimator : MonoBehaviour
 	{
 		get
 		{
-			return (this.state & tk2dSpriteAnimator.State.Playing) != tk2dSpriteAnimator.State.Init;
+			return (this.state & tk2dSpriteAnimator.State.Playing) > tk2dSpriteAnimator.State.Init;
 		}
 	}
 
@@ -314,7 +308,11 @@ public class tk2dSpriteAnimator : MonoBehaviour
 	{
 		get
 		{
-			return (this.clipFps <= 0f) ? (this.clipTime / this.currentClip.fps) : (this.clipTime / this.clipFps);
+			if (this.clipFps <= 0f)
+			{
+				return this.clipTime / this.currentClip.fps;
+			}
+			return this.clipTime / this.clipFps;
 		}
 	}
 
@@ -328,7 +326,7 @@ public class tk2dSpriteAnimator : MonoBehaviour
 		{
 			if (this.currentClip != null)
 			{
-				this.clipFps = ((value <= 0f) ? this.currentClip.fps : value);
+				this.clipFps = ((value > 0f) ? value : this.currentClip.fps);
 			}
 		}
 	}
@@ -352,12 +350,20 @@ public class tk2dSpriteAnimator : MonoBehaviour
 
 	public int GetClipIdByName(string name)
 	{
-		return (!this.library) ? (-1) : this.library.GetClipIdByName(name);
+		if (!this.library)
+		{
+			return -1;
+		}
+		return this.library.GetClipIdByName(name);
 	}
 
 	public tk2dSpriteAnimationClip GetClipByName(string name)
 	{
-		return (!this.library) ? null : this.library.GetClipByName(name);
+		if (!this.library)
+		{
+			return null;
+		}
+		return this.library.GetClipByName(name);
 	}
 
 	public void Pause()
@@ -385,7 +391,7 @@ public class tk2dSpriteAnimator : MonoBehaviour
 		{
 			int num = currFrame % this.currentClip.frames.Length;
 			this.SetFrameInternal(num);
-			if (triggerEvent && this.currentClip.frames.Length > 0 && currFrame >= 0)
+			if (triggerEvent && this.currentClip.frames.Length != 0 && currFrame >= 0)
 			{
 				this.ProcessEvents(num - 1, num, 1);
 			}
@@ -415,7 +421,7 @@ public class tk2dSpriteAnimator : MonoBehaviour
 				return Mathf.Min((int)this.clipTime, this.currentClip.frames.Length);
 			case tk2dSpriteAnimationClip.WrapMode.PingPong:
 			{
-				int num3 = ((this.currentClip.frames.Length <= 1) ? 0 : ((int)this.clipTime % (this.currentClip.frames.Length + this.currentClip.frames.Length - 2)));
+				int num3 = ((this.currentClip.frames.Length > 1) ? ((int)this.clipTime % (this.currentClip.frames.Length + this.currentClip.frames.Length - 2)) : 0);
 				if (num3 >= this.currentClip.frames.Length)
 				{
 					num3 = 2 * this.currentClip.frames.Length - 2 - num3;
@@ -423,15 +429,15 @@ public class tk2dSpriteAnimator : MonoBehaviour
 				return num3;
 			}
 			case tk2dSpriteAnimationClip.WrapMode.RandomFrame:
-				goto IL_011E;
+				goto IL_0112;
 			case tk2dSpriteAnimationClip.WrapMode.Single:
 				return 0;
 			default:
-				goto IL_011E;
+				goto IL_0112;
 			}
 			IL_004D:
 			return (int)this.clipTime % this.currentClip.frames.Length;
-			IL_011E:
+			IL_0112:
 			Debug.LogError("Unhandled clip wrap mode");
 			goto IL_004D;
 		}
@@ -439,8 +445,7 @@ public class tk2dSpriteAnimator : MonoBehaviour
 
 	public void UpdateAnimation(float deltaTime)
 	{
-		tk2dSpriteAnimator.State state = this.state | tk2dSpriteAnimator.globalState;
-		if (state != tk2dSpriteAnimator.State.Playing)
+		if ((this.state | tk2dSpriteAnimator.globalState) != tk2dSpriteAnimator.State.Playing)
 		{
 			return;
 		}
@@ -457,42 +462,37 @@ public class tk2dSpriteAnimator : MonoBehaviour
 			{
 				this.ProcessEvents(num, this.currentClip.frames.Length - 1, 1);
 				this.ProcessEvents(-1, num2, 1);
+				return;
 			}
-			else
-			{
-				this.ProcessEvents(num, num2, 1);
-			}
-			break;
+			this.ProcessEvents(num, num2, 1);
+			return;
 		}
 		case tk2dSpriteAnimationClip.WrapMode.LoopSection:
 		{
 			int num3 = (int)this.clipTime;
 			int num4 = this.currentClip.loopStart + (num3 - this.currentClip.loopStart) % (this.currentClip.frames.Length - this.currentClip.loopStart);
-			if (num3 >= this.currentClip.loopStart)
-			{
-				this.SetFrameInternal(num4);
-				num3 = num4;
-				if (num < this.currentClip.loopStart)
-				{
-					this.ProcessEvents(num, this.currentClip.loopStart - 1, 1);
-					this.ProcessEvents(this.currentClip.loopStart - 1, num3, 1);
-				}
-				else if (num3 < num)
-				{
-					this.ProcessEvents(num, this.currentClip.frames.Length - 1, 1);
-					this.ProcessEvents(this.currentClip.loopStart - 1, num3, 1);
-				}
-				else
-				{
-					this.ProcessEvents(num, num3, 1);
-				}
-			}
-			else
+			if (num3 < this.currentClip.loopStart)
 			{
 				this.SetFrameInternal(num3);
 				this.ProcessEvents(num, num3, 1);
+				return;
 			}
-			break;
+			this.SetFrameInternal(num4);
+			num3 = num4;
+			if (num < this.currentClip.loopStart)
+			{
+				this.ProcessEvents(num, this.currentClip.loopStart - 1, 1);
+				this.ProcessEvents(this.currentClip.loopStart - 1, num3, 1);
+				return;
+			}
+			if (num3 < num)
+			{
+				this.ProcessEvents(num, this.currentClip.frames.Length - 1, 1);
+				this.ProcessEvents(this.currentClip.loopStart - 1, num3, 1);
+				return;
+			}
+			this.ProcessEvents(num, num3, 1);
+			return;
 		}
 		case tk2dSpriteAnimationClip.WrapMode.Once:
 		{
@@ -503,17 +503,15 @@ public class tk2dSpriteAnimator : MonoBehaviour
 				this.state &= (tk2dSpriteAnimator.State)(-2);
 				this.ProcessEvents(num, this.currentClip.frames.Length - 1, 1);
 				this.OnAnimationCompleted();
+				return;
 			}
-			else
-			{
-				this.SetFrameInternal(num5);
-				this.ProcessEvents(num, num5, 1);
-			}
+			this.SetFrameInternal(num5);
+			this.ProcessEvents(num, num5, 1);
 			break;
 		}
 		case tk2dSpriteAnimationClip.WrapMode.PingPong:
 		{
-			int num6 = ((this.currentClip.frames.Length <= 1) ? 0 : ((int)this.clipTime % (this.currentClip.frames.Length + this.currentClip.frames.Length - 2)));
+			int num6 = ((this.currentClip.frames.Length > 1) ? ((int)this.clipTime % (this.currentClip.frames.Length + this.currentClip.frames.Length - 2)) : 0);
 			int num7 = 1;
 			if (num6 >= this.currentClip.frames.Length)
 			{
@@ -526,8 +524,12 @@ public class tk2dSpriteAnimator : MonoBehaviour
 			}
 			this.SetFrameInternal(num6);
 			this.ProcessEvents(num, num6, num7);
-			break;
+			return;
 		}
+		case tk2dSpriteAnimationClip.WrapMode.RandomFrame:
+			break;
+		default:
+			return;
 		}
 	}
 

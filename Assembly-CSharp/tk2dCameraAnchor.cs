@@ -137,11 +137,11 @@ public class tk2dCameraAnchor : MonoBehaviour
 		}
 		float num = 1f;
 		Vector3 localPosition = this.myTransform.localPosition;
-		tk2dCamera tk2dCamera = ((!(this.AnchorTk2dCamera != null) || this.AnchorTk2dCamera.CameraSettings.projection == tk2dCameraSettings.ProjectionType.Perspective) ? null : this.AnchorTk2dCamera);
+		tk2dCamera tk2dCamera = ((this.AnchorTk2dCamera != null && this.AnchorTk2dCamera.CameraSettings.projection != tk2dCameraSettings.ProjectionType.Perspective) ? this.AnchorTk2dCamera : null);
 		Rect rect = default(Rect);
 		if (tk2dCamera != null)
 		{
-			rect = ((!this.anchorToNativeBounds) ? tk2dCamera.ScreenExtents : tk2dCamera.NativeScreenExtents);
+			rect = (this.anchorToNativeBounds ? tk2dCamera.NativeScreenExtents : tk2dCamera.ScreenExtents);
 			num = tk2dCamera.GetSizeAtDistance(1f);
 		}
 		else
@@ -192,15 +192,12 @@ public class tk2dCameraAnchor : MonoBehaviour
 			if (this.myTransform.position != vector2)
 			{
 				this.myTransform.position = vector2;
+				return;
 			}
 		}
-		else
+		else if (this.myTransform.localPosition != vector)
 		{
-			Vector3 localPosition2 = this.myTransform.localPosition;
-			if (localPosition2 != vector)
-			{
-				this.myTransform.localPosition = vector;
-			}
+			this.myTransform.localPosition = vector;
 		}
 	}
 

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class tk2dUITime
 {
-	private static double lastRealTime;
+	private static double lastRealTime = 0.0;
 
 	private static float _deltaTime = 0.016666668f;
 

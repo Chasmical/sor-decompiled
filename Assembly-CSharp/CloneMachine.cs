@@ -108,11 +108,9 @@ public class CloneMachine : ObjectReal
 		if (this.streamingModified || !base.hackable || this.hacked || this.itemsCloned != 0 || this.peopleCloned != 0)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -200,6 +198,7 @@ public class CloneMachine : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else
@@ -215,57 +214,53 @@ public class CloneMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (!(buttonText == "CloneItem"))
 		{
-			if (buttonText == "CloneItem")
-			{
-				if (this.itemsCloned >= this.itemLimit)
-				{
-					this.interactingAgent.SayDialogue("CloneMachineOut");
-					this.gc.audioHandler.Play(this, "CantDo");
-					base.StopInteraction();
-				}
-				else
-				{
-					this.itemsClonedClient = this.itemsCloned;
-					base.ShowUseOn("CloneItem");
-				}
-				return;
-			}
 			if (buttonText == "CloneSelf")
 			{
-				if (this.interactingAgent.CanHaveMoreFollowers(true))
+				if (this.interactingAgent.CanHaveMoreFollowers(true) && base.moneySuccess(buttonPrice))
 				{
-					if (base.moneySuccess(buttonPrice))
-					{
-						this.CloneSelf(this.interactingAgent);
-					}
+					this.CloneSelf(this.interactingAgent);
 				}
 				base.StopInteraction();
 				return;
 			}
-			if (buttonText == "CloneRandomPerson")
+			if (!(buttonText == "CloneRandomPerson"))
 			{
-				bool flag = false;
-				if (this.hiredHackerHacking)
-				{
-					flag = true;
-				}
-				if (this.interactingAgent.CanHaveMoreFollowers(true, false, flag))
-				{
-					this.CloneRandomPerson(this.interactingAgent);
-				}
 				base.StopInteraction();
 				return;
 			}
+			bool flag = false;
+			if (this.hiredHackerHacking)
+			{
+				flag = true;
+			}
+			if (this.interactingAgent.CanHaveMoreFollowers(true, false, flag))
+			{
+				this.CloneRandomPerson(this.interactingAgent);
+			}
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		else
+		{
+			if (this.itemsCloned >= this.itemLimit)
+			{
+				this.interactingAgent.SayDialogue("CloneMachineOut");
+				this.gc.audioHandler.Play(this, "CantDo");
+				base.StopInteraction();
+				return;
+			}
+			this.itemsClonedClient = this.itemsCloned;
+			base.ShowUseOn("CloneItem");
+			return;
+		}
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "CloneSelf"))
 			{
@@ -273,7 +268,8 @@ public class CloneMachine : ObjectReal
 				{
 					if (myAction == "IncreaseItemsCloned")
 					{
-						this.itemsCloned++;
+						int itemsCloned = this.itemsCloned;
+						this.itemsCloned = itemsCloned + 1;
 					}
 				}
 				else
@@ -294,11 +290,9 @@ public class CloneMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.ClonePerson("Self", causerAgent);
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CloneSelf");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CloneSelf");
 	}
 
 	public void CloneRandomPerson(Agent causerAgent)
@@ -311,11 +305,9 @@ public class CloneMachine : ObjectReal
 				base.hackable = false;
 			}
 			this.hacked = true;
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CloneRandomPerson");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CloneRandomPerson");
 	}
 
 	public void ClonePerson(string personType, Agent causerAgent)
@@ -387,11 +379,19 @@ public class CloneMachine : ObjectReal
 			list.Add("Musician");
 			list.Add("Clerk");
 			list.Add("Firefighter");
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.peopleCloned);
+			if (this.gc.streamingWorld)
+			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID + this.peopleCloned);
+			}
+			else
+			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.peopleCloned);
+			}
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
-			this.peopleCloned++;
+			int peopleCloned = this.peopleCloned;
+			this.peopleCloned = peopleCloned + 1;
 		}
-		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);
+		this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);
 		base.PlayAnim("MachineOperate", causerAgent);
 	}
 
@@ -448,7 +448,8 @@ public class CloneMachine : ObjectReal
 					this.interactingAgent.inventory.AddItem(invItem);
 					this.interactingAgent.SayDialogue("CloneMachineItem");
 					base.PlayAnim("MachineOperate", this.interactingAgent);
-					this.itemsCloned++;
+					int itemsCloned = this.itemsCloned;
+					this.itemsCloned = itemsCloned + 1;
 					this.itemsClonedClient++;
 					if (!this.gc.serverPlayer)
 					{

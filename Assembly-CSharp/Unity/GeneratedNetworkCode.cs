@@ -2360,6 +2360,21 @@ namespace Unity
 			return array;
 		}
 
+		public static float[] _ReadArraySingle_None(NetworkReader reader)
+		{
+			int num = (int)reader.ReadUInt16();
+			if (num == 0)
+			{
+				return new float[0];
+			}
+			float[] array = new float[num];
+			for (int i = 0; i < num; i++)
+			{
+				array[i] = reader.ReadSingle();
+			}
+			return array;
+		}
+
 		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
 		{
 			if (value == null)
@@ -2428,7 +2443,7 @@ namespace Unity
 			}
 		}
 
-		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		public static void _WriteArraySingle_None(NetworkWriter writer, float[] value)
 		{
 			if (value == null)
 			{
@@ -2440,12 +2455,12 @@ namespace Unity
 			ushort num2 = 0;
 			while ((int)num2 < value.Length)
 			{
-				writer.WritePackedUInt32((uint)value[(int)num2]);
+				writer.Write(value[(int)num2]);
 				num2 += 1;
 			}
 		}
 
-		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		public static void _WriteArraySingle_None(NetworkWriter writer, float[] value)
 		{
 			if (value == null)
 			{
@@ -2457,7 +2472,7 @@ namespace Unity
 			ushort num2 = 0;
 			while ((int)num2 < value.Length)
 			{
-				writer.WritePackedUInt32((uint)value[(int)num2]);
+				writer.Write(value[(int)num2]);
 				num2 += 1;
 			}
 		}
@@ -2647,7 +2662,7 @@ namespace Unity
 			}
 		}
 
-		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		public static void _WriteArraySingle_None(NetworkWriter writer, float[] value)
 		{
 			if (value == null)
 			{
@@ -2659,12 +2674,12 @@ namespace Unity
 			ushort num2 = 0;
 			while ((int)num2 < value.Length)
 			{
-				writer.WritePackedUInt32((uint)value[(int)num2]);
+				writer.Write(value[(int)num2]);
 				num2 += 1;
 			}
 		}
 
-		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		public static void _WriteArraySingle_None(NetworkWriter writer, float[] value)
 		{
 			if (value == null)
 			{
@@ -2676,7 +2691,7 @@ namespace Unity
 			ushort num2 = 0;
 			while ((int)num2 < value.Length)
 			{
-				writer.WritePackedUInt32((uint)value[(int)num2]);
+				writer.Write(value[(int)num2]);
 				num2 += 1;
 			}
 		}
@@ -2764,21 +2779,6 @@ namespace Unity
 				writer.Write(value[(int)num2]);
 				num2 += 1;
 			}
-		}
-
-		public static float[] _ReadArraySingle_None(NetworkReader reader)
-		{
-			int num = (int)reader.ReadUInt16();
-			if (num == 0)
-			{
-				return new float[0];
-			}
-			float[] array = new float[num];
-			for (int i = 0; i < num; i++)
-			{
-				array[i] = reader.ReadSingle();
-			}
-			return array;
 		}
 
 		public static void _WriteArraySingle_None(NetworkWriter writer, float[] value)

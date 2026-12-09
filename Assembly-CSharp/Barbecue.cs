@@ -59,11 +59,9 @@ public class Barbecue : ObjectReal
 		if (this.streamingModified || this.burntOut || this.fudGrilled != 0 || this.ora.hasParticleEffect)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -104,11 +102,9 @@ public class Barbecue : ObjectReal
 		if (!this.ora.hasParticleEffect)
 		{
 			this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
+			return;
 		}
-		else
-		{
-			this.CreateFireParticles();
-		}
+		this.CreateFireParticles();
 	}
 
 	public override void Interact(Agent agent)
@@ -123,46 +119,45 @@ public class Barbecue : ObjectReal
 		if (this.burntOut)
 		{
 			this.interactingAgent.SayDialogue("BarbecueBurntOut");
+			return;
 		}
-		else if (this.ora.hasParticleEffect)
+		if (this.ora.hasParticleEffect)
 		{
 			if (this.interactingAgent.inventory.HasItem("Fud"))
 			{
 				this.buttons.Add("GrillFud");
+				return;
 			}
-			else
-			{
-				this.interactingAgent.SayDialogue("CantGrillFud");
-			}
-		}
-		else if (this.interactingAgent.inventory.HasItem("CigaretteLighter"))
-		{
-			this.buttons.Add("LightBarbecue");
+			this.interactingAgent.SayDialogue("CantGrillFud");
+			return;
 		}
 		else
 		{
+			if (this.interactingAgent.inventory.HasItem("CigaretteLighter"))
+			{
+				this.buttons.Add("LightBarbecue");
+				return;
+			}
 			this.interactingAgent.SayDialogue("CantOperateBarbecue");
+			return;
 		}
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "LightBarbecue")
 		{
-			if (buttonText == "LightBarbecue")
-			{
-				this.StartFireInObject();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "GrillFud")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "Grilling"));
-				return;
-			}
+			this.StartFireInObject();
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "GrillFud"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "Grilling"));
 	}
 
 	public override void FinishedOperating()
@@ -174,7 +169,7 @@ public class Barbecue : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "StartFireInObject"))
 			{
@@ -223,6 +218,7 @@ public class Barbecue : ObjectReal
 				{
 					this.CreateFireParticles();
 					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "CreateFireParticles");
+					return;
 				}
 			}
 			else
@@ -267,6 +263,7 @@ public class Barbecue : ObjectReal
 				{
 					this.burntOut = true;
 					this.StopFireInObject(null);
+					return;
 				}
 			}
 			else

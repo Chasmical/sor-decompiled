@@ -41,7 +41,8 @@ public class GoalRobotFollow : Goal
 				this.agent.SetOpponent(agent);
 			}
 		}
-		for (int j = 0; j < this.gc.agentList.Count; j++)
+		int j = 0;
+		while (j < this.gc.agentList.Count)
 		{
 			if (this.gc.agentList[j].hologram && !this.gc.agentList[j].disappeared)
 			{
@@ -49,8 +50,13 @@ public class GoalRobotFollow : Goal
 				{
 					this.followingAgent = this.gc.agentList[j];
 					this.agent.SetOpponent(this.gc.agentList[j]);
+					break;
 				}
 				break;
+			}
+			else
+			{
+				j++;
 			}
 		}
 		if (this.agent.pathing == 0)
@@ -63,7 +69,7 @@ public class GoalRobotFollow : Goal
 			{
 				this.agent.gun.StartCoroutine(this.agent.gun.CheckAttackDelay());
 			}
-			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty))
+			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(""))
 			{
 				this.agent.movement.PathStop();
 				this.brain.RemoveAllSubgoals(this);
@@ -75,7 +81,7 @@ public class GoalRobotFollow : Goal
 			{
 				this.agent.melee.Attack(this.followingAgent);
 			}
-			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= 0.64f && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty))
+			if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= 0.64f && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(""))
 			{
 				this.agent.movement.PathStop();
 				this.brain.RemoveAllSubgoals(this);

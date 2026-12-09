@@ -113,8 +113,9 @@ public class WallDestroyDetector : MonoBehaviour
 			if (this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls2"))
 			{
 				this.breakSpeedModifier = 2;
+				return;
 			}
-			else if (this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls"))
+			if (this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls"))
 			{
 				this.breakSpeedModifier = 8;
 			}
@@ -170,8 +171,9 @@ public class WallDestroyDetector : MonoBehaviour
 					num = this.revertingMagnitude;
 				}
 				this.SetBreakModifier(num);
-				if (this.gc.serverPlayer || this.agent.isPlayer == 0)
+				if (!this.gc.serverPlayer)
 				{
+					int isPlayer = this.agent.isPlayer;
 				}
 				if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && this.agent.recentlyKnockedBack <= 1.6f && !flag)
 				{
@@ -195,9 +197,7 @@ public class WallDestroyDetector : MonoBehaviour
 							if (this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward && !flag && !isRaycast)
 							{
 								this.agent.rb.velocity = this.agent.curWallDestroyVelocity;
-								if (this.rb.simulated)
-								{
-								}
+								bool simulated = this.rb.simulated;
 							}
 							this.tilesDestroyed = true;
 							this.gc.audioHandler.Play(this.agent, "WallDestroy");
@@ -242,6 +242,7 @@ public class WallDestroyDetector : MonoBehaviour
 								this.agent.go.layer = 20;
 								this.DisableIfPossible();
 								base.StartCoroutine(this.RevertWallDestroyDetector(true));
+								return;
 							}
 						}
 					}
@@ -272,6 +273,7 @@ public class WallDestroyDetector : MonoBehaviour
 								this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
 								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
 								this.gc.ScreenShake(0.25f, 120f, this.agent.tr.position, this.agent);
+								return;
 							}
 						}
 					}
@@ -300,8 +302,7 @@ public class WallDestroyDetector : MonoBehaviour
 				bool flag2 = true;
 				if (objectReal.objectName == "Door")
 				{
-					Door door = (Door)objectReal;
-					if (door.doorType == "Hard")
+					if (((Door)objectReal).doorType == "Hard")
 					{
 						flag2 = false;
 					}
@@ -377,19 +378,18 @@ public class WallDestroyDetector : MonoBehaviour
 						if (this.agent.rigidBody2D.velocity.magnitude > (float)(17 - this.breakSpeedModifier))
 						{
 							this.gc.OwnCheck(this.agent, other.gameObject, "AgentBody", 1);
+							return;
 						}
-						else
-						{
-							this.gc.OwnCheck(this.agent, other.gameObject, "Normal", 0);
-						}
+						this.gc.OwnCheck(this.agent, other.gameObject, "Normal", 0);
+						return;
 					}
 				}
 				else if (this.agent.agentSpriteTransform.localScale.x != 3f && !flag && !flag2)
 				{
 					this.agent.agentHelperTr.localPosition = new Vector3(-0.72f, 0f, 0f);
-					TileData tileData4 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
+					this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
 					this.agent.agentHelperTr.localPosition = new Vector3(0.48f, 0f, 0f);
-					TileData tileData5 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
+					this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
 					if (!this.agent.testingNewWallDestroy || !isSmallerDetector || this.agent.go.layer != 20)
 					{
 						this.wallsStop = true;
@@ -409,6 +409,7 @@ public class WallDestroyDetector : MonoBehaviour
 						this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
 						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
 						this.gc.ScreenShake(0.25f, 120f, this.agent.tr.position, this.agent);
+						return;
 					}
 				}
 			}

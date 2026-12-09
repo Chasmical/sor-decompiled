@@ -163,13 +163,13 @@ public class SecurityCam : ObjectReal
 		{
 			this.initialRotation = 0f;
 		}
-		if (this.targets != string.Empty)
+		if (this.targets != "")
 		{
-			this.targets = string.Empty;
+			this.targets = "";
 		}
-		if (this.securityType != string.Empty)
+		if (this.securityType != "")
 		{
-			this.securityType = string.Empty;
+			this.securityType = "";
 		}
 		this.agentsPreviouslyInView = false;
 		this.countdownToNoise = 0f;
@@ -190,11 +190,9 @@ public class SecurityCam : ObjectReal
 		if (this.streamingModified || this.targets != "NonOwners")
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -284,62 +282,59 @@ public class SecurityCam : ObjectReal
 			}
 			base.StartCoroutine(this.MyUpdate());
 			string direction = base.direction;
-			if (direction != null)
+			if (!(direction == "N"))
 			{
-				if (!(direction == "N"))
+				if (!(direction == "S"))
 				{
-					if (!(direction == "S"))
+					if (!(direction == "E"))
 					{
-						if (!(direction == "E"))
+						if (direction == "W")
 						{
-							if (direction == "W")
-							{
-								this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
-								this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
-							}
-						}
-						else
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
+							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
 						}
 					}
 					else
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-						if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
-							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
-						}
-						else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
-							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
-						}
-						else
-						{
-							this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.14f, this.tr.position.z);
-						}
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
 					}
 				}
 				else
 				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
 					if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
-						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 					}
 					else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
-						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
+						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 					}
 					else
 					{
-						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
+						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.14f, this.tr.position.z);
 					}
+				}
+			}
+			else
+			{
+				this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
+				{
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+					this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+				}
+				else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
+				{
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
+					this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+				}
+				else
+				{
+					this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
 				}
 			}
 			if (this.gc.serverPlayer)
@@ -386,11 +381,9 @@ public class SecurityCam : ObjectReal
 			{
 				this.interactingAgent.SayDialogue("CantUseTech");
 				base.StopInteraction();
+				return;
 			}
-			else
-			{
-				base.ShowObjectButtons();
-			}
+			base.ShowObjectButtons();
 		}
 	}
 
@@ -408,8 +401,9 @@ public class SecurityCam : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			base.ShowObjectButtons();
+			return;
 		}
-		else if (this.operatingBarType == "TurningOffSecurityCam")
+		if (this.operatingBarType == "TurningOffSecurityCam")
 		{
 			if (this.gc.percentChance(this.FindDisarmPercentage(true)))
 			{
@@ -422,12 +416,10 @@ public class SecurityCam : ObjectReal
 					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOff");
 				}
 				base.StopInteraction();
+				return;
 			}
-			else
-			{
-				this.FailToDisable();
-				base.StopInteraction();
-			}
+			this.FailToDisable();
+			base.StopInteraction();
 		}
 	}
 
@@ -444,7 +436,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.buttons.Add("TurnCameraOn");
 			}
-			this.buttonsExtra.Add(string.Empty);
+			this.buttonsExtra.Add("");
 			this.buttons.Add("CamerasCaptureOwners");
 			if (this.targets == "Owners")
 			{
@@ -452,7 +444,7 @@ public class SecurityCam : ObjectReal
 			}
 			else
 			{
-				this.buttonsExtra.Add(string.Empty);
+				this.buttonsExtra.Add("");
 			}
 			this.buttons.Add("CamerasCaptureNonOwners");
 			if (this.targets == "NonOwners")
@@ -461,7 +453,7 @@ public class SecurityCam : ObjectReal
 			}
 			else
 			{
-				this.buttonsExtra.Add(string.Empty);
+				this.buttonsExtra.Add("");
 			}
 			this.buttons.Add("CamerasCaptureEveryone");
 			if (this.targets == "Everyone")
@@ -470,12 +462,13 @@ public class SecurityCam : ObjectReal
 			}
 			else
 			{
-				this.buttonsExtra.Add(string.Empty);
+				this.buttonsExtra.Add("");
 			}
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
-				this.buttonsExtra.Add(string.Empty);
+				this.buttonsExtra.Add("");
+				return;
 			}
 		}
 		else
@@ -488,69 +481,116 @@ public class SecurityCam : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		switch (buttonText)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
+		if (num <= 2432075221U)
 		{
-		case "TurnCameraOff":
-			if (this.gc.serverPlayer)
+			if (num <= 1088811380U)
 			{
-				this.MakeNonFunctional(null);
+				if (num != 1015817219U)
+				{
+					if (num == 1088811380U)
+					{
+						if (buttonText == "TurnCameraOn")
+						{
+							this.MakeFunctional();
+							if (!this.gc.serverPlayer)
+							{
+								this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOn");
+							}
+							base.RefreshButtons();
+							return;
+						}
+					}
+				}
+				else if (buttonText == "AttemptTurnOffSecurityCam")
+				{
+					base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "TurningOffSecurityCam"));
+					return;
+				}
 			}
-			else
+			else if (num != 1273434318U)
 			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOff");
+				if (num == 2432075221U)
+				{
+					if (buttonText == "CamerasCaptureAllies")
+					{
+						this.targets = "Allies";
+						if (!this.gc.serverPlayer)
+						{
+							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureAllies");
+						}
+						base.RefreshButtons();
+						return;
+					}
+				}
 			}
-			base.RefreshButtons();
-			return;
-		case "TurnCameraOn":
-			this.MakeFunctional();
-			if (!this.gc.serverPlayer)
+			else if (buttonText == "TurnCameraOff")
 			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOn");
+				if (this.gc.serverPlayer)
+				{
+					this.MakeNonFunctional(null);
+				}
+				else
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOff");
+				}
+				base.RefreshButtons();
+				return;
 			}
-			base.RefreshButtons();
-			return;
-		case "CamerasCaptureEveryone":
-			this.targets = "Everyone";
-			if (!this.gc.serverPlayer)
+		}
+		else if (num <= 3210127206U)
+		{
+			if (num != 3195530763U)
 			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEveryone");
+				if (num == 3210127206U)
+				{
+					if (buttonText == "CamerasCaptureNonOwners")
+					{
+						this.targets = "NonOwners";
+						if (!this.gc.serverPlayer)
+						{
+							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureNonOwners");
+						}
+						base.RefreshButtons();
+						return;
+					}
+				}
 			}
-			base.RefreshButtons();
-			return;
-		case "CamerasCaptureAllies":
-			this.targets = "Allies";
-			if (!this.gc.serverPlayer)
+			else if (buttonText == "CamerasCaptureOwners")
 			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureAllies");
+				this.targets = "Owners";
+				if (!this.gc.serverPlayer)
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureOwners");
+				}
+				base.RefreshButtons();
+				return;
 			}
-			base.RefreshButtons();
-			return;
-		case "CamerasCaptureEnemies":
+		}
+		else if (num != 3867826337U)
+		{
+			if (num == 4233918426U)
+			{
+				if (buttonText == "CamerasCaptureEveryone")
+				{
+					this.targets = "Everyone";
+					if (!this.gc.serverPlayer)
+					{
+						this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEveryone");
+					}
+					base.RefreshButtons();
+					return;
+				}
+			}
+		}
+		else if (buttonText == "CamerasCaptureEnemies")
+		{
 			this.targets = "Enemies";
 			if (!this.gc.serverPlayer)
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEnemies");
 			}
 			base.RefreshButtons();
-			return;
-		case "CamerasCaptureOwners":
-			this.targets = "Owners";
-			if (!this.gc.serverPlayer)
-			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureOwners");
-			}
-			base.RefreshButtons();
-			return;
-		case "CamerasCaptureNonOwners":
-			this.targets = "NonOwners";
-			if (!this.gc.serverPlayer)
-			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureNonOwners");
-			}
-			base.RefreshButtons();
-			return;
-		case "AttemptTurnOffSecurityCam":
-			base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "TurningOffSecurityCam"));
 			return;
 		}
 		base.StopInteraction();
@@ -559,67 +599,97 @@ public class SecurityCam : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
-			if (SecurityCam.<>f__switch$map95 == null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
+			if (num <= 2384530611U)
 			{
-				SecurityCam.<>f__switch$map95 = new Dictionary<string, int>(11)
+				if (num <= 1088811380U)
 				{
-					{ "TurnCameraOff", 0 },
-					{ "TurnCameraOn", 1 },
-					{ "CamerasCaptureEveryone", 2 },
-					{ "CamerasCaptureAllies", 3 },
-					{ "CamerasCaptureEnemies", 4 },
-					{ "CamerasCaptureOwners", 5 },
-					{ "CamerasCaptureNonOwners", 6 },
-					{ "FailToDisable", 7 },
-					{ "SpawnParticles", 8 },
-					{ "RemoveParticles", 9 },
-					{ "RemoveThenSpawnParticles", 10 }
-				};
-			}
-			int num;
-			if (SecurityCam.<>f__switch$map95.TryGetValue(myAction, out num))
-			{
-				switch (num)
-				{
-				case 0:
-					this.MakeNonFunctional(null);
-					break;
-				case 1:
-					this.MakeFunctional();
-					break;
-				case 2:
-					this.targets = "Everyone";
-					break;
-				case 3:
-					this.targets = "Allies";
-					break;
-				case 4:
-					this.targets = "Enemies";
-					break;
-				case 5:
-					this.targets = "Owners";
-					break;
-				case 6:
-					this.targets = "NonOwners";
-					break;
-				case 7:
-					this.FailToDisable();
-					break;
-				case 8:
-					base.functional = true;
-					this.SpawnParticles(false);
-					break;
-				case 9:
-					base.functional = false;
-					this.RemoveParticles(true, false);
-					break;
-				case 10:
-					base.functional = true;
-					this.RemoveThenSpawnParticles(extraString);
-					break;
+					if (num != 209401164U)
+					{
+						if (num == 1088811380U)
+						{
+							if (myAction == "TurnCameraOn")
+							{
+								this.MakeFunctional();
+							}
+						}
+					}
+					else if (myAction == "RemoveParticles")
+					{
+						base.functional = false;
+						this.RemoveParticles(true, false);
+					}
 				}
+				else if (num != 1273434318U)
+				{
+					if (num != 1972487368U)
+					{
+						if (num == 2384530611U)
+						{
+							if (myAction == "SpawnParticles")
+							{
+								base.functional = true;
+								this.SpawnParticles(false);
+							}
+						}
+					}
+					else if (myAction == "FailToDisable")
+					{
+						this.FailToDisable();
+					}
+				}
+				else if (myAction == "TurnCameraOff")
+				{
+					this.MakeNonFunctional(null);
+				}
+			}
+			else if (num <= 3195530763U)
+			{
+				if (num != 2432075221U)
+				{
+					if (num != 2953716348U)
+					{
+						if (num == 3195530763U)
+						{
+							if (myAction == "CamerasCaptureOwners")
+							{
+								this.targets = "Owners";
+							}
+						}
+					}
+					else if (myAction == "RemoveThenSpawnParticles")
+					{
+						base.functional = true;
+						this.RemoveThenSpawnParticles(extraString);
+					}
+				}
+				else if (myAction == "CamerasCaptureAllies")
+				{
+					this.targets = "Allies";
+				}
+			}
+			else if (num != 3210127206U)
+			{
+				if (num != 3867826337U)
+				{
+					if (num == 4233918426U)
+					{
+						if (myAction == "CamerasCaptureEveryone")
+						{
+							this.targets = "Everyone";
+						}
+					}
+				}
+				else if (myAction == "CamerasCaptureEnemies")
+				{
+					this.targets = "Enemies";
+				}
+			}
+			else if (myAction == "CamerasCaptureNonOwners")
+			{
+				this.targets = "NonOwners";
 			}
 		}
 		this.noMoreObjectActions = false;
@@ -637,11 +707,9 @@ public class SecurityCam : ObjectReal
 			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 			this.gc.spawnerMain.SpawnNoise(this.interactingAgent.tr.position, 4f, this, "Alarm", this.interactingAgent);
 			this.gc.OwnCheck(this.interactingAgent, base.gameObject, "Security", 0);
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "FailToDisable");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "FailToDisable");
 	}
 
 	public void ToggleFunctional()
@@ -649,11 +717,9 @@ public class SecurityCam : ObjectReal
 		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
+			return;
 		}
-		else
-		{
-			this.MakeFunctional();
-		}
+		this.MakeFunctional();
 	}
 
 	public void SwitchOn()
@@ -714,9 +780,7 @@ public class SecurityCam : ObjectReal
 
 	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject, float myDist)
 	{
-		Vector2 vector = playfieldObject.tr.position - this.tr.position;
-		float num = Vector2.Angle(vector, this.tr.right);
-		return num < 25f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+		return Vector2.Angle(playfieldObject.tr.position - this.tr.position, this.tr.right) < 25f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
 	}
 
 	public Vector2 FindStoppingPoint(int beamNum)
@@ -902,8 +966,7 @@ public class SecurityCam : ObjectReal
 	public void RotateCamera()
 	{
 		Vector3 localEulerAngles = this.tr.localEulerAngles;
-		bool flag = false;
-		if (flag)
+		if (false)
 		{
 			float num = 0.5f;
 			float num2 = this.initialRotation - Mathf.Sin(num * Time.realtimeSinceStartup) * 45f;
@@ -1015,8 +1078,7 @@ public class SecurityCam : ObjectReal
 		Transform transform2 = this.particlesTr[i];
 		ParticleSystem particleSystem = this.particleSystems[i];
 		transform.position = this.curPosition;
-		Vector2 vector = this.FindStoppingPoint(i);
-		if (vector != Vector2.zero)
+		if (this.FindStoppingPoint(i) != Vector2.zero)
 		{
 			transform.localScale = new Vector3(transform.localScale.x, this.stoppingPointDistance / 2f, transform.localScale.z);
 			particleSystem.emission.rateOverTime = this.stoppingPointDistance * 50f;
@@ -1074,17 +1136,15 @@ public class SecurityCam : ObjectReal
 						}
 					}
 				}
+				return;
 			}
-			else
+			for (int m = 0; m < this.gc.loadLevel.levelSizeAxis * 16; m++)
 			{
-				for (int m = 0; m < this.gc.loadLevel.levelSizeAxis * 16; m++)
+				for (int n = 0; n < this.gc.loadLevel.levelSizeAxis * 16; n++)
 				{
-					for (int n = 0; n < this.gc.loadLevel.levelSizeAxis * 16; n++)
+					if (this.gc.tileInfo.tileArray[m, n].prison == base.prisonObject && this.gc.tileInfo.tileArray[m, n].chunkID == base.startingChunk)
 					{
-						if (this.gc.tileInfo.tileArray[m, n].prison == base.prisonObject && this.gc.tileInfo.tileArray[m, n].chunkID == base.startingChunk)
-						{
-							this.gc.tileInfo.tileArray[m, n].prisonOpened = true;
-						}
+						this.gc.tileInfo.tileArray[m, n].prisonOpened = true;
 					}
 				}
 			}
@@ -1101,14 +1161,12 @@ public class SecurityCam : ObjectReal
 		{
 			this.rb.simulated = true;
 			this.objectSprite.rb.simulated = true;
+			return;
 		}
-		else
-		{
-			this.rb.simulated = false;
-			this.objectSprite.rb.simulated = false;
-			this.rb.Sleep();
-			this.objectSprite.rb.Sleep();
-		}
+		this.rb.simulated = false;
+		this.objectSprite.rb.simulated = false;
+		this.rb.Sleep();
+		this.objectSprite.rb.Sleep();
 	}
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
@@ -1176,6 +1234,7 @@ public class SecurityCam : ObjectReal
 				if (this.countdownToNoise > 0f)
 				{
 					this.countdownToNoise -= Time.deltaTime;
+					return;
 				}
 			}
 			else
@@ -1297,12 +1356,12 @@ public class SecurityCam : ObjectReal
 				if (!this.agentsPreviouslyInView && this.agentsInView.Count > 0)
 				{
 					this.agentsPreviouslyInView = true;
-					this.RemoveThenSpawnParticles(string.Empty);
+					this.RemoveThenSpawnParticles("");
 				}
 				else if (this.agentsPreviouslyInView && this.agentsInView.Count == 0)
 				{
 					this.agentsPreviouslyInView = false;
-					this.RemoveThenSpawnParticles(string.Empty);
+					this.RemoveThenSpawnParticles("");
 				}
 			}
 			yield return new WaitForSeconds(0.1f);

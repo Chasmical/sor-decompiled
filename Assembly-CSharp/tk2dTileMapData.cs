@@ -72,19 +72,14 @@ public class tk2dTileMapData : ScriptableObject
 	public void GetTileOffset(out float x, out float y)
 	{
 		tk2dTileMapData.TileType tileType = this.tileType;
-		if (tileType != tk2dTileMapData.TileType.Isometric)
-		{
-			if (tileType != tk2dTileMapData.TileType.Rectangular)
-			{
-			}
-			x = 0f;
-			y = 0f;
-		}
-		else
+		if (tileType != tk2dTileMapData.TileType.Rectangular && tileType == tk2dTileMapData.TileType.Isometric)
 		{
 			x = 0.5f;
 			y = 0f;
+			return;
 		}
+		x = 0f;
+		y = 0f;
 	}
 
 	private void InitLayers()

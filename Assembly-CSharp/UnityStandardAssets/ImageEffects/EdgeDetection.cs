@@ -56,8 +56,9 @@ namespace UnityStandardAssets.ImageEffects
 			if (this.mode == EdgeDetection.EdgeDetectMode.SobelDepth || this.mode == EdgeDetection.EdgeDetectMode.SobelDepthThin)
 			{
 				base.GetComponent<Camera>().depthTextureMode |= DepthTextureMode.Depth;
+				return;
 			}
-			else if (this.mode == EdgeDetection.EdgeDetectMode.TriangleDepthNormals || this.mode == EdgeDetection.EdgeDetectMode.RobertsCrossDepthNormals)
+			if (this.mode == EdgeDetection.EdgeDetectMode.TriangleDepthNormals || this.mode == EdgeDetection.EdgeDetectMode.RobertsCrossDepthNormals)
 			{
 				base.GetComponent<Camera>().depthTextureMode |= DepthTextureMode.DepthNormals;
 			}

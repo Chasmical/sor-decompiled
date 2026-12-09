@@ -30,7 +30,7 @@ public class OnScreenLog : MonoBehaviour
 		style.alignment = TextAnchor.UpperLeft;
 		style.wordWrap = false;
 		float num = 0f;
-		string text = string.Empty;
+		string text = "";
 		foreach (string text2 in OnScreenLog.log)
 		{
 			text = text + " " + text2;

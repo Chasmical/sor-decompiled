@@ -67,7 +67,7 @@ public class MailChimpCore : MonoBehaviour
 		this.options["email_address"] = email;
 		this.options["merge_vars[FNAME]"] = firstname;
 		this.options["merge_vars[LNAME]"] = lastname;
-		if (this.groupValue != string.Empty && this.groupingsName != string.Empty)
+		if (this.groupValue != "" && this.groupingsName != "")
 		{
 			this.options["merge_vars[GROUPINGS][0][name]"] = this.groupingsName;
 			this.options["merge_vars[GROUPINGS][0][groups]"] = this.groupValue;
@@ -96,24 +96,10 @@ public class MailChimpCore : MonoBehaviour
 			this.method = "lists";
 			this.cb = delegate(XmlDocument response)
 			{
-				XmlNodeList elementsByTagName = response.GetElementsByTagName("struct");
-				IEnumerator enumerator = elementsByTagName.GetEnumerator();
-				try
+				foreach (object obj in response.GetElementsByTagName("struct"))
 				{
-					while (enumerator.MoveNext())
-					{
-						object obj = enumerator.Current;
-						XmlNode xmlNode = (XmlNode)obj;
-						Debug.Log(xmlNode.SelectNodes("id")[0].InnerText + " // " + xmlNode.SelectNodes("name")[0].InnerText);
-					}
-				}
-				finally
-				{
-					IDisposable disposable;
-					if ((disposable = enumerator as IDisposable) != null)
-					{
-						disposable.Dispose();
-					}
+					XmlNode xmlNode = (XmlNode)obj;
+					Debug.Log(xmlNode.SelectNodes("id")[0].InnerText + " // " + xmlNode.SelectNodes("name")[0].InnerText);
 				}
 			};
 			base.StartCoroutine("Finish");
@@ -136,38 +122,24 @@ public class MailChimpCore : MonoBehaviour
 			Debug.Log("Exception");
 			throw new Exception("Cannot call MailChimp without an API Key. Sorry.");
 		}
-		string requestUrl = MailChimpCore.uri.Replace("<dc>", this.dataCenter) + this.method;
-		Debug.Log("To Request URL " + requestUrl);
-		WWWForm post = new WWWForm();
-		IDictionaryEnumerator enumerator = this.options.GetEnumerator();
-		try
+		string text = MailChimpCore.uri.Replace("<dc>", this.dataCenter) + this.method;
+		Debug.Log("To Request URL " + text);
+		WWWForm wwwform = new WWWForm();
+		foreach (object obj in this.options)
 		{
-			while (enumerator.MoveNext())
-			{
-				object obj = enumerator.Current;
-				DictionaryEntry dictionaryEntry = (DictionaryEntry)obj;
-				post.AddField(dictionaryEntry.Key.ToString(), dictionaryEntry.Value.ToString());
-			}
+			DictionaryEntry dictionaryEntry = (DictionaryEntry)obj;
+			wwwform.AddField(dictionaryEntry.Key.ToString(), dictionaryEntry.Value.ToString());
 		}
-		finally
-		{
-			IDisposable disposable;
-			if ((disposable = enumerator as IDisposable) != null)
-			{
-				disposable.Dispose();
-			}
-		}
-		post.AddField("apikey", this.apiKey);
+		wwwform.AddField("apikey", this.apiKey);
 		if (this.listId != null)
 		{
-			post.AddField("id", this.listId);
+			wwwform.AddField("id", this.listId);
 		}
-		WWW connection = new WWW(requestUrl, post);
+		WWW connection = new WWW(text, wwwform);
 		yield return connection;
-		XmlDocument doc = new XmlDocument();
-		doc.LoadXml(connection.text);
-		XmlNodeList errors = doc.GetElementsByTagName("error");
-		if (errors.Count > 0)
+		XmlDocument xmlDocument = new XmlDocument();
+		xmlDocument.LoadXml(connection.text);
+		if (xmlDocument.GetElementsByTagName("error").Count > 0)
 		{
 			this.isErrored = true;
 		}
@@ -176,7 +148,7 @@ public class MailChimpCore : MonoBehaviour
 			this.isErrored = false;
 		}
 		Debug.Log(connection.text);
-		this.cb(doc);
+		this.cb(xmlDocument);
 		yield break;
 	}
 

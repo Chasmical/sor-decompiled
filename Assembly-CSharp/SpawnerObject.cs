@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -34,11 +35,14 @@ public class SpawnerObject : Spawner
 		if (this.gc.levelTheme == 1 && objectRealName == "Generator" && (chunk.description == "Hideout" || chunk.description == "Factory"))
 		{
 			bool flag = true;
-			foreach (ObjectReal objectReal in this.gc.objectRealList)
+			using (List<ObjectReal>.Enumerator enumerator = this.gc.objectRealList.GetEnumerator())
 			{
-				if (objectReal.objectName == "Generator2")
+				while (enumerator.MoveNext())
 				{
-					flag = false;
+					if (enumerator.Current.objectName == "Generator2")
+					{
+						flag = false;
+					}
 				}
 			}
 			if (flag)
@@ -63,8 +67,7 @@ public class SpawnerObject : Spawner
 		int num = 0;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			ObjectReal objectReal2 = this.gc.objectRealList[i];
-			if (objectReal2.objectName == objectRealName)
+			if (this.gc.objectRealList[i].objectName == objectRealName)
 			{
 				num++;
 			}
@@ -183,11 +186,11 @@ public class SpawnerObject : Spawner
 				}
 				component.AdjustZ();
 				string text2 = "N";
-				if (this.direction == string.Empty && (component.objectName == "Door" || component.objectName == "Window"))
+				if (this.direction == "" && (component.objectName == "Door" || component.objectName == "Window"))
 				{
 					Debug.LogError(string.Concat(new object[] { "Direction Missing for ", component, " in ", chunk }));
 				}
-				else if (this.direction == string.Empty && component.faceAwayFromWalls)
+				else if (this.direction == "" && component.faceAwayFromWalls)
 				{
 					this.skipRotations = true;
 					int num5;
@@ -210,7 +213,7 @@ public class SpawnerObject : Spawner
 						this.direction = "W";
 					}
 				}
-				else if (this.direction == string.Empty && component.faceAwayFromWallsFlipEW)
+				else if (this.direction == "" && component.faceAwayFromWallsFlipEW)
 				{
 					this.skipRotations = true;
 					int num7;
@@ -235,37 +238,41 @@ public class SpawnerObject : Spawner
 						component.transform.localScale = new Vector3(-component.transform.localScale.x, component.transform.localScale.y, component.transform.localScale.z);
 					}
 				}
-				else if (this.direction == string.Empty)
+				else if (this.direction == "")
 				{
 					this.skipRotations = true;
 				}
-				string text3 = this.direction;
-				if (text3 != null)
+				string colliderSize = this.direction;
+				if (!(colliderSize == "N"))
 				{
-					if (text3 == "N")
+					if (!(colliderSize == "S"))
 					{
-						text2 = "N";
-						goto IL_0AC8;
+						if (!(colliderSize == "E"))
+						{
+							if (!(colliderSize == "W"))
+							{
+								text2 = "S";
+							}
+							else
+							{
+								text2 = "W";
+							}
+						}
+						else
+						{
+							text2 = "E";
+						}
 					}
-					if (text3 == "S")
+					else
 					{
 						text2 = "S";
-						goto IL_0AC8;
-					}
-					if (text3 == "E")
-					{
-						text2 = "E";
-						goto IL_0AC8;
-					}
-					if (text3 == "W")
-					{
-						text2 = "W";
-						goto IL_0AC8;
 					}
 				}
-				text2 = "S";
-				IL_0AC8:
-				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
+				else
+				{
+					text2 = "N";
+				}
+				if (chunk.chunkDirX == "Reverse" && !this.skipRotations)
 				{
 					if (!(text2 == "N"))
 					{
@@ -293,7 +300,7 @@ public class SpawnerObject : Spawner
 						text2 = "N";
 					}
 				}
-				if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
+				if (chunk.chunkDirY == "Reverse" && !this.skipRotations)
 				{
 					if (!(text2 == "N"))
 					{
@@ -321,7 +328,7 @@ public class SpawnerObject : Spawner
 						text2 = "S";
 					}
 				}
-				if (chunk.chunkRotate == 1 && !this.skipRotations && text2 != null)
+				if (chunk.chunkRotate == 1 && !this.skipRotations)
 				{
 					if (!(text2 == "N"))
 					{
@@ -349,7 +356,7 @@ public class SpawnerObject : Spawner
 						text2 = "W";
 					}
 				}
-				if (this.direction != string.Empty && !this.skipRotations && !component.fourDirection && text2 == "W")
+				if (this.direction != "" && !this.skipRotations && !component.fourDirection && text2 == "W")
 				{
 					component.transform.localScale = new Vector3(-component.transform.localScale.x, component.transform.localScale.y, component.transform.localScale.z);
 				}
@@ -367,21 +374,36 @@ public class SpawnerObject : Spawner
 				try
 				{
 					BoxCollider2D component2 = component.transform.GetChild(0).GetComponent<BoxCollider2D>();
-					string colliderSize = component.colliderSize;
-					if (colliderSize != null)
+					colliderSize = component.colliderSize;
+					if (!(colliderSize == "Wide"))
 					{
-						if (colliderSize == "Wide")
+						if (!(colliderSize == "Long"))
 						{
-							if (boxCollider2D != null)
+							if (!(colliderSize == "Huge"))
 							{
-								boxCollider2D.size = new Vector2(0.64f, 0.24f);
-								boxCollider2D.offset = new Vector2(0f, 0.04f);
+								if (boxCollider2D != null)
+								{
+									boxCollider2D.size = new Vector2(0.4f, 0.28f);
+									boxCollider2D.offset = new Vector2(0f, 0.06f);
+								}
+								component2.size = new Vector2(0.56f, 0.56f);
+								component2.offset = new Vector2(0f, 0f);
 							}
-							component2.size = new Vector2(0.56f, 0.64f);
-							component2.offset = new Vector2(0f, 0f);
-							goto IL_1001;
+							else
+							{
+								if (boxCollider2D != null)
+								{
+									boxCollider2D.size = new Vector2(1.04f, 0.68f);
+									boxCollider2D.offset = new Vector2(0f, 0.02f);
+								}
+								component2.size = new Vector2(1.12f, 1.12f);
+								component2.offset = new Vector2(0f, 0f);
+								Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
+								component.transform.position = vector2;
+								component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+							}
 						}
-						if (colliderSize == "Long")
+						else
 						{
 							if (boxCollider2D != null)
 							{
@@ -390,31 +412,18 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_1001;
-						}
-						if (colliderSize == "Huge")
-						{
-							if (boxCollider2D != null)
-							{
-								boxCollider2D.size = new Vector2(1.04f, 0.68f);
-								boxCollider2D.offset = new Vector2(0f, 0.02f);
-							}
-							component2.size = new Vector2(1.12f, 1.12f);
-							component2.offset = new Vector2(0f, 0f);
-							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
-							component.transform.position = vector2;
-							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_1001;
 						}
 					}
-					if (boxCollider2D != null)
+					else
 					{
-						boxCollider2D.size = new Vector2(0.4f, 0.28f);
-						boxCollider2D.offset = new Vector2(0f, 0.06f);
+						if (boxCollider2D != null)
+						{
+							boxCollider2D.size = new Vector2(0.64f, 0.24f);
+							boxCollider2D.offset = new Vector2(0f, 0.04f);
+						}
+						component2.size = new Vector2(0.56f, 0.64f);
+						component2.offset = new Vector2(0f, 0f);
 					}
-					component2.size = new Vector2(0.56f, 0.56f);
-					component2.offset = new Vector2(0f, 0f);
-					IL_1001:;
 				}
 				catch
 				{
@@ -503,7 +512,7 @@ public class SpawnerObject : Spawner
 				}
 				Vector3 zero = Vector3.zero;
 				Vector3 zero2 = Vector3.zero;
-				if ((component.objectName == "Door" || component.objectName == "Window") && text2 != null)
+				if (component.objectName == "Door" || component.objectName == "Window")
 				{
 					if (!(text2 == "N"))
 					{
@@ -526,7 +535,7 @@ public class SpawnerObject : Spawner
 						else
 						{
 							zero = new Vector3(base.transform.position.x, base.transform.position.y - 0.64f, component.transform.position.z);
-							zero2 = new Vector3(base.transform.position.x, base.transform.position.y, component.transform.position.z);
+							zero2 = new Vector3(base.transform.position.x, base.transform.position.y + 0f, component.transform.position.z);
 						}
 					}
 					else
@@ -538,22 +547,16 @@ public class SpawnerObject : Spawner
 				component.direction = text2;
 				if (component.objectName == "Door")
 				{
-					Door door = (Door)component;
-					door.SpawnActions(zero, zero2, this.ownedByID, this.startingChunk, text2, this.extraVar, boxCollider2D, this.tilemapWalls);
+					((Door)component).SpawnActions(zero, zero2, this.ownedByID, this.startingChunk, text2, this.extraVar, boxCollider2D, this.tilemapWalls);
 				}
 				if (component.objectName == "Window")
 				{
-					Window window = (Window)component;
-					window.SpawnActions(zero, zero2, this.ownedByID, this.startingChunk, text2, this.extraVar, boxCollider2D, this.tilemapWalls);
+					((Window)component).SpawnActions(zero, zero2, this.ownedByID, this.startingChunk, text2, this.extraVar, boxCollider2D, this.tilemapWalls);
 				}
-				if (component.spr != null && component.objectName != "Door" && component.objectName != "Window")
+				if (component.spr != null && component.objectName != "Door" && component.objectName != "Window" && (int)(component.spr.GetBounds().size.y * 100f) == 79)
 				{
-					int num11 = (int)(component.spr.GetBounds().size.y * 100f);
-					if (num11 == 79)
-					{
-						component.tr.position = new Vector3(component.tr.position.x, component.tr.position.y + 0.08f, component.tr.position.z);
-						boxCollider2D.offset = new Vector2(boxCollider2D.offset.x, boxCollider2D.offset.y - 0.08f);
-					}
+					component.tr.position = new Vector3(component.tr.position.x, component.tr.position.y + 0.08f, component.tr.position.z);
+					boxCollider2D.offset = new Vector2(boxCollider2D.offset.x, boxCollider2D.offset.y - 0.08f);
 				}
 				if (component.blocksView)
 				{

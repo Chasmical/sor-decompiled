@@ -45,7 +45,8 @@ public class GoalListenToJokeNPC : Goal
 		}
 		this.agent.needsCurAngle = true;
 		this.agent.curAngle = this.agent.tr.eulerAngles.z;
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		int i = 0;
+		while (i < this.gc.agentList.Count)
 		{
 			Agent agent = this.gc.agentList[i];
 			if (agent.startingChunk == this.agent.startingChunk && agent.defaultGoalCode == goalType.Joke)
@@ -54,8 +55,13 @@ public class GoalListenToJokeNPC : Goal
 				if (agent.dead)
 				{
 					this.agent.SetDefaultGoal("WanderFar");
+					return;
 				}
 				break;
+			}
+			else
+			{
+				i++;
 			}
 		}
 	}
@@ -76,17 +82,16 @@ public class GoalListenToJokeNPC : Goal
 		if (this.agent.listeningToAgentsJokeNPC == null)
 		{
 			this.agent.SetDefaultGoal("WanderFar");
+			return;
 		}
-		else if (this.agent.listeningToAgentsJokeNPC.dead)
+		if (this.agent.listeningToAgentsJokeNPC.dead)
 		{
 			if (this.agent.sitAndListenToJoke)
 			{
 				this.agent.SetDefaultGoal("Sit");
+				return;
 			}
-			else
-			{
-				this.agent.SetDefaultGoal("WanderFar");
-			}
+			this.agent.SetDefaultGoal("WanderFar");
 		}
 	}
 

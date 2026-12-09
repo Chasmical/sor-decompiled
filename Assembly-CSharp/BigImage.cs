@@ -39,7 +39,7 @@ public class BigImage : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.myImage = base.transform.Find("Image").GetComponent<Image>();
-		this.myText.text = string.Empty;
+		this.myText.text = "";
 		this.backgroundImage = base.transform.Find("Background").GetComponent<Image>();
 		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
 		this.backgroundImageSize = this.backgroundImage.GetComponent<RectTransform>().sizeDelta;
@@ -59,7 +59,7 @@ public class BigImage : MonoBehaviour
 		{
 			base.transform.Find("ScrollViewBigImage").gameObject.SetActive(true);
 			base.transform.Find("ScrollbarBigImage").gameObject.SetActive(true);
-			this.myText.text = string.Empty;
+			this.myText.text = "";
 			this.myText = base.transform.Find("ScrollViewBigImage").transform.Find("DetailsText").GetComponent<Text>();
 			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = new Vector2(this.backgroundImage.GetComponent<RectTransform>().sizeDelta.x, 504f);
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(this.panelEdges.GetComponent<RectTransform>().sizeDelta.x, 504f);
@@ -80,7 +80,7 @@ public class BigImage : MonoBehaviour
 		{
 			base.transform.Find("ScrollViewBigImage").gameObject.SetActive(false);
 			base.transform.Find("ScrollbarBigImage").gameObject.SetActive(false);
-			this.myText.text = string.Empty;
+			this.myText.text = "";
 			this.myText = base.transform.Find("Text").GetComponent<Text>();
 			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = this.backgroundImageSize;
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = this.panelEdgesSize;

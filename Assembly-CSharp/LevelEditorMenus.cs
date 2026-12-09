@@ -65,8 +65,8 @@ public class LevelEditorMenus : MonoBehaviour
 
 	public void PressedCampaignEditorButton()
 	{
-		this.SetCampaignName(string.Empty);
-		this.SetCampaignDescription(string.Empty);
+		this.SetCampaignName("");
+		this.SetCampaignDescription("");
 		this.SetNumLevels(0);
 		this.levelNameList.Clear();
 		this.levelThemeList.Clear();
@@ -94,7 +94,7 @@ public class LevelEditorMenus : MonoBehaviour
 	public void EnteredNumLevels()
 	{
 		this.SetNumLevels(0);
-		if (this.numLevelsField.text != string.Empty)
+		if (this.numLevelsField.text != "")
 		{
 			this.SetNumLevels(int.Parse(this.numLevelsField.text));
 		}
@@ -120,11 +120,9 @@ public class LevelEditorMenus : MonoBehaviour
 		if (this.userCreated)
 		{
 			this.userCreated = false;
+			return;
 		}
-		else
-		{
-			this.userCreated = true;
-		}
+		this.userCreated = true;
 	}
 
 	public void PressedDecreaseLevelRandomized()

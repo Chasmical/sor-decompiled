@@ -67,11 +67,9 @@ public class Chair : ObjectReal
 			if (this.sitterAgent.sitAndListenToJoke)
 			{
 				this.sitterAgent.sitAndListenToJoke = false;
+				return;
 			}
-			else
-			{
-				this.sitterAgent.SetDefaultGoal("Guard");
-			}
+			this.sitterAgent.SetDefaultGoal("Guard");
 		}
 	}
 
@@ -102,26 +100,22 @@ public class Chair : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (this.hasSitterAgent)
-		{
-			if (this.sitterAgent.oma.sittingDir != 0)
-			{
-				this.tempNoInteractions = true;
-				this.tempNoMeleeHits = true;
-				this.pickUppable = false;
-			}
-			else
-			{
-				this.tempNoInteractions = false;
-				this.tempNoMeleeHits = false;
-				this.pickUppable = true;
-			}
-		}
-		else
+		if (!this.hasSitterAgent)
 		{
 			this.tempNoInteractions = false;
 			this.tempNoMeleeHits = false;
 			this.pickUppable = true;
+			return;
 		}
+		if (this.sitterAgent.oma.sittingDir != 0)
+		{
+			this.tempNoInteractions = true;
+			this.tempNoMeleeHits = true;
+			this.pickUppable = false;
+			return;
+		}
+		this.tempNoInteractions = false;
+		this.tempNoMeleeHits = false;
+		this.pickUppable = true;
 	}
 }

@@ -89,8 +89,8 @@ public class DialogueBox : MonoBehaviour
 		this.finished = false;
 		yield return new WaitForSeconds(textSpeed * Time.timeScale);
 		this.interrupted = false;
-		this.textNormal.text = string.Empty;
-		this.textFull.text = string.Empty;
+		this.textNormal.text = "";
+		this.textFull.text = "";
 		if (myAgent == null)
 		{
 			this.bigSlot.SetActive(false);
@@ -111,15 +111,17 @@ public class DialogueBox : MonoBehaviour
 		}
 		this.writingText = true;
 		this.dialogueCrawlSoundCoroutine = this.gc.StartCoroutine(this.PlayDialogueCrawlSound());
-		for (int i = 0; i <= myDialog.Length; i++)
+		int num2;
+		for (int i = 0; i <= myDialog.Length; i = num2 + 1)
 		{
-			int numLetters = (int)Mathf.Ceil(Time.deltaTime * 60f);
-			for (int j = 0; j < numLetters; j++)
+			int num = (int)Mathf.Ceil(Time.deltaTime * 60f);
+			for (int j = 0; j < num; j++)
 			{
 				this.myText.text = myDialog.Substring(0, i);
-				if (j < numLetters - 1 && i < myDialog.Length)
+				if (j < num - 1 && i < myDialog.Length)
 				{
-					i++;
+					num2 = i;
+					i = num2 + 1;
 				}
 			}
 			if (this.moveTextToEnd || this.interrupted)
@@ -127,6 +129,7 @@ public class DialogueBox : MonoBehaviour
 				break;
 			}
 			yield return new WaitForSeconds(textSpeed * Time.timeScale);
+			num2 = i;
 		}
 		if (!this.interrupted)
 		{
@@ -175,25 +178,21 @@ public class DialogueBox : MonoBehaviour
 		this.writingText = false;
 		this.previousTalkingAgent = this.talkingAgent;
 		this.talkingAgent = null;
-		if (!this.gc.levelTransitioning)
+		if (this.gc.levelTransitioning || this.gc.loadLevel.restartingGame)
 		{
-			if (!this.gc.loadLevel.restartingGame)
+			try
 			{
-				return;
+				if (this.dialogueCrawlSoundCoroutine != null)
+				{
+					base.StopCoroutine(this.dialogueCrawlSoundCoroutine);
+				}
+				this.dialogueCrawlSoundCoroutine = null;
 			}
-		}
-		try
-		{
-			if (this.dialogueCrawlSoundCoroutine != null)
+			catch
 			{
-				base.StopCoroutine(this.dialogueCrawlSoundCoroutine);
 			}
-			this.dialogueCrawlSoundCoroutine = null;
+			base.StopAllCoroutines();
 		}
-		catch
-		{
-		}
-		base.StopAllCoroutines();
 	}
 
 	public void ShowSlotAgent(Agent myAgent)
@@ -224,7 +223,7 @@ public class DialogueBox : MonoBehaviour
 		Vector2 vector = new Vector2(this.gr.hairDic[hairType + "SE"].bounds.size.x * 100f, this.gr.hairDic[hairType + "SE"].bounds.size.y * 100f);
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		string facialHairType = myAgent.agentHitboxScript.facialHairType;
-		if (facialHairType == string.Empty || facialHairType == "None")
+		if (facialHairType == "" || facialHairType == "None")
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 		}
@@ -247,20 +246,24 @@ public class DialogueBox : MonoBehaviour
 			this.slotAgent.transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = myAgent.agentHitboxScript.legsColor;
 		}
 		bool flag = false;
-		foreach (RandomElement randomElement in myAgent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+		using (List<RandomElement>.Enumerator enumerator = myAgent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList.GetEnumerator())
 		{
-			if (randomElement.rName == myAgent.agentHitboxScript.hairType)
+			while (enumerator.MoveNext())
 			{
-				flag = true;
-				break;
+				if (enumerator.Current.rName == myAgent.agentHitboxScript.hairType)
+				{
+					flag = true;
+					break;
+				}
 			}
 		}
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
 		if (myAgent.inventory.equippedArmorHead == null && myAgent.inventory.defaultArmorHead == null)
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(false);
+			return;
 		}
-		else if (myAgent.inventory.equippedArmorHead == null && myAgent.inventory.defaultArmorHead != null)
+		if (myAgent.inventory.equippedArmorHead == null && myAgent.inventory.defaultArmorHead != null)
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
 			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = this.gr.headPiecesDic[myAgent.inventory.defaultArmorHead.invItemName + "S"];
@@ -293,10 +296,12 @@ public class DialogueBox : MonoBehaviour
 			if (myAgent.inventory.defaultArmorHead.cantShowHairAtAll)
 			{
 				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
+				return;
 			}
-			else if (flag && myAgent.inventory.defaultArmorHead.cantShowHair)
+			if (flag && myAgent.inventory.defaultArmorHead.cantShowHair)
 			{
 				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[myAgent.agentHitboxScript.hairType + "S_U"];
+				return;
 			}
 		}
 		else
@@ -332,8 +337,9 @@ public class DialogueBox : MonoBehaviour
 			if (myAgent.inventory.equippedArmorHead.cantShowHairAtAll)
 			{
 				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
+				return;
 			}
-			else if (flag && myAgent.inventory.equippedArmorHead.cantShowHair)
+			if (flag && myAgent.inventory.equippedArmorHead.cantShowHair)
 			{
 				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[myAgent.agentHitboxScript.hairType + "S_U"];
 			}
@@ -359,45 +365,43 @@ public class DialogueBox : MonoBehaviour
 			this.instructionText1.rectTransform.localPosition = new Vector3(-214f, localPosition.y, localPosition.z);
 			this.instructionText1.alignment = TextAnchor.UpperRight;
 			this.instructionTextImage1.gameObject.SetActive(false);
+			return;
+		}
+		ControllerMap controllerMap;
+		if (this.gc.cinematics.cinematicPlayer.isPlayer == 1)
+		{
+			controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, this.gc.sessionDataBig.joystickAssignments[0], "Gamepad");
+		}
+		else if ((this.gc.debugMode && this.gc.playerAgent.controllerTypeSpecific == "Keyboard") || this.gc.sessionDataBig.player1Controller == "Keyboard")
+		{
+			controllerMap = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, this.gc.sessionDataBig.joystickAssignments[1], "Gamepad");
 		}
 		else
 		{
-			ControllerMap controllerMap;
-			if (this.gc.cinematics.cinematicPlayer.isPlayer == 1)
+			controllerMap = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, this.gc.sessionDataBig.joystickAssignments[1], "Gamepad");
+		}
+		List<string> list2 = new List<string>();
+		try
+		{
+			this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
+			if (controllerMap != null)
 			{
-				controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, this.gc.sessionDataBig.joystickAssignments[0], "Gamepad");
-			}
-			else if ((this.gc.debugMode && this.gc.playerAgent.controllerTypeSpecific == "Keyboard") || this.gc.sessionDataBig.player1Controller == "Keyboard")
-			{
-				controllerMap = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, this.gc.sessionDataBig.joystickAssignments[1], "Gamepad");
-			}
-			else
-			{
-				controllerMap = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, this.gc.sessionDataBig.joystickAssignments[1], "Gamepad");
-			}
-			List<string> list2 = new List<string>();
-			try
-			{
-				this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
-				if (controllerMap != null)
+				foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
 				{
-					foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
-					{
-						list2.Add(actionElementMap2.elementIdentifierName);
-					}
+					list2.Add(actionElementMap2.elementIdentifierName);
 				}
 			}
-			catch
-			{
-				Debug.LogError("Failed to load buttons");
-			}
-			this.instructionText.gameObject.SetActive(true);
-			this.instructionText1.text = this.gc.nameDB.GetName("Continue", "Interface");
-			Vector3 localPosition2 = this.instructionText1.rectTransform.localPosition;
-			this.instructionText1.rectTransform.localPosition = new Vector3(-258f, localPosition2.y, localPosition2.z);
-			this.instructionText1.alignment = TextAnchor.UpperRight;
-			this.instructionTextImage1.gameObject.SetActive(true);
 		}
+		catch
+		{
+			Debug.LogError("Failed to load buttons");
+		}
+		this.instructionText.gameObject.SetActive(true);
+		this.instructionText1.text = this.gc.nameDB.GetName("Continue", "Interface");
+		Vector3 localPosition2 = this.instructionText1.rectTransform.localPosition;
+		this.instructionText1.rectTransform.localPosition = new Vector3(-258f, localPosition2.y, localPosition2.z);
+		this.instructionText1.alignment = TextAnchor.UpperRight;
+		this.instructionTextImage1.gameObject.SetActive(true);
 	}
 
 	private void Update()
@@ -467,8 +471,9 @@ public class DialogueBox : MonoBehaviour
 				{
 					base.transform.localPosition = new Vector3(-306f, base.transform.localPosition.y, base.transform.localPosition.z);
 					this.chatLogShifted = true;
+					return;
 				}
-				else if (!this.gc.chatLog.scrollView.activeSelf && this.chatLogShifted)
+				if (!this.gc.chatLog.scrollView.activeSelf && this.chatLogShifted)
 				{
 					base.transform.localPosition = new Vector3(0f, base.transform.localPosition.y, base.transform.localPosition.z);
 					this.chatLogShifted = false;

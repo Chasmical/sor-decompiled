@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIUpDownHoverButton")]
@@ -18,7 +17,7 @@ public class tk2dUIUpDownHoverButton : tk2dUIBaseItemControl
 
 	private bool isHover;
 
-	public string SendMessageOnToggleOverMethodName = string.Empty;
+	public string SendMessageOnToggleOverMethodName = "";
 
 	public bool UseOnReleaseInsteadOfOnUp
 	{
@@ -80,7 +79,6 @@ public class tk2dUIUpDownHoverButton : tk2dUIBaseItemControl
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIUpDownHoverButton> OnToggleOver;
 
 	private void Start()
@@ -182,12 +180,10 @@ public class tk2dUIUpDownHoverButton : tk2dUIBaseItemControl
 		if (this.downStateGO == this.hoverOverStateGO)
 		{
 			tk2dUIBaseItemControl.ChangeGameObjectActiveStateWithNullCheck(this.downStateGO, this.isDown || this.isHover);
+			return;
 		}
-		else
-		{
-			tk2dUIBaseItemControl.ChangeGameObjectActiveStateWithNullCheck(this.downStateGO, this.isDown);
-			tk2dUIBaseItemControl.ChangeGameObjectActiveStateWithNullCheck(this.hoverOverStateGO, this.isHover);
-		}
+		tk2dUIBaseItemControl.ChangeGameObjectActiveStateWithNullCheck(this.downStateGO, this.isDown);
+		tk2dUIBaseItemControl.ChangeGameObjectActiveStateWithNullCheck(this.hoverOverStateGO, this.isHover);
 	}
 
 	public void InternalSetUseOnReleaseInsteadOfOnUp(bool state)

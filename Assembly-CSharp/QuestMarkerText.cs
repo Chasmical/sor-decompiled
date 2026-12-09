@@ -90,23 +90,22 @@ public class QuestMarkerText : NetworkBehaviour
 		this.NetworkquestMarkerID = NetworkInstanceId.Invalid;
 		this.reallyStarted = false;
 		this.NetworkcontrolledByServer = false;
-		this.NetworkcurrentText = string.Empty;
-		this.previousText = string.Empty;
+		this.NetworkcurrentText = "";
+		this.previousText = "";
 		this.isBigQuest = false;
-		this.bigQuestType = string.Empty;
+		this.bigQuestType = "";
 	}
 
 	private IEnumerator ClientWaitToStart()
 	{
-		GameObject myGo = null;
 		do
 		{
 			if (this.questMarker == null)
 			{
-				myGo = ClientScene.FindLocalObject(this.questMarkerID);
-				if (myGo != null)
+				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerID);
+				if (gameObject != null)
 				{
-					this.questMarker = myGo.GetComponent<QuestMarker>();
+					this.questMarker = gameObject.GetComponent<QuestMarker>();
 				}
 			}
 			yield return new WaitForSeconds(0.1f);
@@ -137,109 +136,187 @@ public class QuestMarkerText : NetworkBehaviour
 		this.canvas = base.GetComponent<Canvas>();
 		this.canvas.overrideSorting = true;
 		this.canvas.sortingOrder = -1;
-		if (this.questMarker.homeBaseMarkerType != string.Empty)
+		if (this.questMarker.homeBaseMarkerType != "")
 		{
 			this.myText.text = this.gc.nameDB.GetName(this.questMarker.homeBaseMarkerType, "Interface");
 			return;
 		}
 		string questType = this.quest.questType;
-		switch (questType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(questType);
+		if (num <= 1299621093U)
 		{
-		case "Kill":
-			this.SetText("KillMarker");
-			break;
-		case "KillAll":
-			this.SetText("KillAllMarker");
-			break;
-		case "KillAndRetrieve":
-			if (this.quest.triggerPoint == 0)
+			if (num <= 737074361U)
 			{
-				this.SetText("KillAndRetrieveMarker");
+				if (num <= 321077238U)
+				{
+					if (num != 24605961U)
+					{
+						if (num == 321077238U)
+						{
+							if (questType == "DestroyAndRetrieve")
+							{
+								if (this.quest.triggerPoint == 0)
+								{
+									this.SetText("DestroyAndRetrieveMarker");
+								}
+								else
+								{
+									this.SetText("RetrieveMarker");
+								}
+							}
+						}
+					}
+					else if (questType == "PlantItem")
+					{
+						this.SetText("PlantItemMarker");
+					}
+				}
+				else if (num != 637477804U)
+				{
+					if (num == 737074361U)
+					{
+						if (questType == "Kill")
+						{
+							this.SetText("KillMarker");
+						}
+					}
+				}
+				else if (questType == "Rescue")
+				{
+					if (this.questMarker.myObject == this.quest.questTarget1)
+					{
+						this.SetText("RescueMarker");
+					}
+					else
+					{
+						this.myText.text = "";
+					}
+				}
 			}
-			else
+			else if (num <= 748805737U)
 			{
-				this.SetText("KillAndRetrieveMarker");
+				if (num != 740927535U)
+				{
+					if (num == 748805737U)
+					{
+						if (questType == "Retrieve")
+						{
+							this.SetText("RetrieveMarker");
+						}
+					}
+				}
+				else if (questType == "UseAll")
+				{
+					this.SetText("UseAllMarker");
+				}
 			}
-			break;
-		case "Destroy":
-			this.SetText("DestroyMarker");
-			break;
-		case "DestroyAll":
-			this.SetText("DestroyMarker");
-			break;
-		case "DestroyAndRetrieve":
-			if (this.quest.triggerPoint == 0)
+			else if (num != 778721476U)
 			{
-				this.SetText("DestroyAndRetrieveMarker");
+				if (num == 1299621093U)
+				{
+					if (questType == "Destroy")
+					{
+						this.SetText("DestroyMarker");
+					}
+				}
 			}
-			else
+			else if (questType == "DestroyAll")
 			{
-				this.SetText("RetrieveMarker");
+				this.SetText("DestroyMarker");
 			}
-			break;
-		case "FreeSlave":
-			this.SetText("FreeSlaveMarker");
-			break;
-		case "GiveStatusEffect":
-			this.SetText("GiveStatusEffectMarker");
-			break;
-		case "PrisonBreak":
-			this.SetText("PrisonBreakMarker");
-			break;
-		case "PlantItem":
-			this.SetText("PlantItemMarker");
-			break;
-		case "Rescue":
-			if (this.questMarker.myObject == this.quest.questTarget1)
+		}
+		else if (num <= 2624426747U)
+		{
+			if (num <= 1758578471U)
 			{
-				this.SetText("RescueMarker");
+				if (num != 1593263083U)
+				{
+					if (num == 1758578471U)
+					{
+						if (questType == "FindBombs")
+						{
+							this.SetText("FindBombsMarker");
+						}
+					}
+				}
+				else if (questType == "MayorQuest")
+				{
+					if (this.quest.triggerPoint == 0 || this.quest.triggerPoint == 1)
+					{
+						this.SetText("MayorQuestMarker");
+					}
+					else
+					{
+						this.SetText("PodiumQuestMarker");
+					}
+				}
 			}
-			else
+			else if (num != 1968442976U)
 			{
-				this.myText.text = string.Empty;
+				if (num == 2624426747U)
+				{
+					if (questType == "GiveStatusEffect")
+					{
+						this.SetText("GiveStatusEffectMarker");
+					}
+				}
 			}
-			break;
-		case "Retrieve":
-			this.SetText("RetrieveMarker");
-			break;
-		case "UseObject":
+			else if (questType == "KillAll")
+			{
+				this.SetText("KillAllMarker");
+			}
+		}
+		else if (num <= 3858897898U)
+		{
+			if (num != 3145842578U)
+			{
+				if (num == 3858897898U)
+				{
+					if (questType == "KillAndRetrieve")
+					{
+						if (this.quest.triggerPoint == 0)
+						{
+							this.SetText("KillAndRetrieveMarker");
+						}
+						else
+						{
+							this.SetText("KillAndRetrieveMarker");
+						}
+					}
+				}
+			}
+			else if (questType == "FreeSlave")
+			{
+				this.SetText("FreeSlaveMarker");
+			}
+		}
+		else if (num != 3859108611U)
+		{
+			if (num == 3907636557U)
+			{
+				if (questType == "PrisonBreak")
+				{
+					this.SetText("PrisonBreakMarker");
+				}
+			}
+		}
+		else if (questType == "UseObject")
+		{
 			this.SetText("UseObjectMarker");
-			break;
-		case "UseAll":
-			this.SetText("UseAllMarker");
-			break;
-		case "FindBombs":
-			this.SetText("FindBombsMarker");
-			break;
-		case "MayorQuest":
-			if (this.quest.triggerPoint == 0 || this.quest.triggerPoint == 1)
-			{
-				this.SetText("MayorQuestMarker");
-			}
-			else
-			{
-				this.SetText("PodiumQuestMarker");
-			}
-			break;
 		}
 		if (this.isBigQuest)
 		{
-			this.SetText(string.Empty);
-			string text = this.bigQuestType;
-			if (text != null)
-			{
-				if (!(text == "Gangbanger"))
-				{
-				}
-			}
+			this.SetText("");
+			questType = this.bigQuestType;
+			questType == "Gangbanger";
 		}
 	}
 
 	public void SetText(string newText)
 	{
-		if (newText == string.Empty)
+		if (newText == "")
 		{
-			this.myText.text = string.Empty;
+			this.myText.text = "";
 		}
 		else
 		{
@@ -266,7 +343,7 @@ public class QuestMarkerText : NetworkBehaviour
 			{
 				this.canvasGroup.alpha = 1f;
 			}
-			else if (this.questMarker.homeBaseMarkerType != string.Empty && this.questMarker.homeBaseMarkerType != null)
+			else if (this.questMarker.homeBaseMarkerType != "" && this.questMarker.homeBaseMarkerType != null)
 			{
 				this.canvasGroup.alpha = 1f;
 			}
@@ -404,5 +481,9 @@ public class QuestMarkerText : NetworkBehaviour
 		{
 			this.currentText = reader.ReadString();
 		}
+	}
+
+	public override void PreStartClient()
+	{
 	}
 }

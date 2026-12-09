@@ -70,7 +70,7 @@ public class AsteroidPlayer : MonoBehaviour
 		{
 			this.headlightOn = !this.headlightOn;
 		}
-		this.headlight.intensity = Mathf.Clamp(this.headlight.intensity + ((!this.headlightOn) ? (-1f) : 1f) * 30f * Time.deltaTime, 0f, this.headlightIntensity);
+		this.headlight.intensity = Mathf.Clamp(this.headlight.intensity + (this.headlightOn ? 1f : (-1f)) * 30f * Time.deltaTime, 0f, this.headlightIntensity);
 		if (this.engineGlow != null)
 		{
 			this.engineGlow.intensity = this.engineGlowIntensity * Mathf.Abs(axis2) * (Mathf.PerlinNoise(0f, Time.time * 20f) / 4f + 0.75f);

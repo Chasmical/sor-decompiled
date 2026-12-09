@@ -114,7 +114,7 @@ public class Gas : PlayfieldObject
 		this.clientDestroyed = false;
 		this.particlesFading = false;
 		this.sourceObject = null;
-		this.gasEffect = string.Empty;
+		this.gasEffect = "";
 		base.startingChunk = 0;
 		this.startingChunkReal = null;
 		this.hasStartingChunkReal = false;
@@ -231,11 +231,14 @@ public class Gas : PlayfieldObject
 			foreach (string text in this.contents)
 			{
 				bool flag2 = false;
-				foreach (StatusEffect statusEffect in myAgent.statusEffects.StatusEffectList)
+				using (List<StatusEffect>.Enumerator enumerator2 = myAgent.statusEffects.StatusEffectList.GetEnumerator())
 				{
-					if (statusEffect.statusEffectName == text)
+					while (enumerator2.MoveNext())
 					{
-						flag2 = true;
+						if (enumerator2.Current.statusEffectName == text)
+						{
+							flag2 = true;
+						}
 					}
 				}
 				if (!flag2 && myAgent.movement.HasLOSPosition360(this.tr.position))
@@ -271,6 +274,7 @@ public class Gas : PlayfieldObject
 				if (this.timeLeft <= 0f)
 				{
 					this.StopGas();
+					return;
 				}
 			}
 		}

@@ -557,7 +557,7 @@ public class SessionDataBig : MonoBehaviour
 			this.customCharacterSlotsDetails = new List<SaveCharacterData>();
 			for (int n = 0; n < 16; n++)
 			{
-				this.customCharacterSlots.Add(string.Empty);
+				this.customCharacterSlots.Add("");
 				this.customCharacterSlotsDetails.Add(new SaveCharacterData());
 			}
 			if (this.joystickAssignments == null || GameController.gameController.debugMode)
@@ -588,11 +588,9 @@ public class SessionDataBig : MonoBehaviour
 				this.autoEquipWeapons = true;
 				this.slowMotionMenus = true;
 				this.slowMotionCinematic = true;
+				return;
 			}
-			else
-			{
-				this.musicOn = true;
-			}
+			this.musicOn = true;
 		}
 	}
 
@@ -702,7 +700,7 @@ public class SessionDataBig : MonoBehaviour
 
 	public string GetSaveSlotText()
 	{
-		if (GameController.gameController.usingUWP)
+		if (GameController.gameController.usingUWP || GameController.gameController.usingGDK)
 		{
 			if (this.saveSlot == 0)
 			{
@@ -714,7 +712,7 @@ public class SessionDataBig : MonoBehaviour
 		{
 			if (this.saveSlot <= 1)
 			{
-				return string.Empty;
+				return "";
 			}
 			return this.saveSlot + "_";
 		}

@@ -48,11 +48,11 @@ public class SaveConfigs : MonoBehaviour
 				}
 				if (!Directory.Exists(text))
 				{
-					DirectoryInfo directoryInfo = Directory.CreateDirectory(text);
+					Directory.CreateDirectory(text);
 				}
 				if (!Directory.Exists(text + "/CloudData/" + this.configType + "/"))
 				{
-					DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/CloudData/" + this.configType + "/");
+					Directory.CreateDirectory(text + "/CloudData/" + this.configType + "/");
 				}
 				if (!Directory.Exists(text + "/CloudData/" + this.configType + "/"))
 				{
@@ -100,6 +100,10 @@ public class SaveConfigs : MonoBehaviour
 					base.StartCoroutine(this.BackupConfig(text, this.nameChosen, configSaveData));
 				}
 				this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }));
+				if (this.gc.usingGDK)
+				{
+					this.gc.gdkFunctions.SaveData(configSaveData, "RC_" + this.nameChosen, "RC_" + this.nameChosen, binaryFormatter);
+				}
 			}
 		}
 		catch
@@ -193,19 +197,24 @@ public class SaveConfigs : MonoBehaviour
 		{
 			this.loadedConfig = false;
 			this.gc.consoleFunctions.LoadData("RC_" + configName, "LoadConfig", secondTry);
+			return;
 		}
-		else if (this.gc.usingUWP)
+		if (this.gc.usingUWP)
 		{
-			this.gc.uwpFunctions.LoadData("RC_" + configName, this.gc.mainGUI.scrollingMenuScript.menuType, secondTry, 0, string.Empty, "RC_" + configName);
+			this.gc.uwpFunctions.LoadData("RC_" + configName, this.gc.mainGUI.scrollingMenuScript.menuType, secondTry, 0, "", "RC_" + configName);
+			return;
 		}
-		else if (File.Exists(text + text2))
+		if (this.gc.usingGDK)
+		{
+			this.gc.gdkFunctions.LoadData("RC_" + configName, this.gc.mainGUI.scrollingMenuScript.menuType, secondTry, 0, "", "RC_" + configName);
+			return;
+		}
+		if (File.Exists(text + text2))
 		{
 			this.LoadConfig2(configName, secondTry, true, null);
+			return;
 		}
-		else
-		{
-			this.LoadConfig2(configName, secondTry, false, null);
-		}
+		this.LoadConfig2(configName, secondTry, false, null);
 	}
 
 	private IEnumerator BackupConfig(string myDataPath, string nameChosen, ConfigSaveData data)
@@ -249,7 +258,7 @@ public class SaveConfigs : MonoBehaviour
 			FileStream fileStream = null;
 			try
 			{
-				if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
+				if ((this.gc.consoleVersion || this.gc.usingUWP || mySaveObject != null) && !this.gc.fakeConsole)
 				{
 					configSaveData = (ConfigSaveData)mySaveObject;
 				}
@@ -276,7 +285,7 @@ public class SaveConfigs : MonoBehaviour
 					catch
 					{
 					}
-					this.gc.unlocks.CopyToCorrupted(text2, configName + ".dat", string.Empty);
+					this.gc.unlocks.CopyToCorrupted(text2, configName + ".dat", "");
 					this.LoadConfig(configName, true);
 				}
 				else
@@ -292,7 +301,7 @@ public class SaveConfigs : MonoBehaviour
 					catch
 					{
 					}
-					this.gc.unlocks.CopyToCorrupted(text2, configName + "2.dat", string.Empty);
+					this.gc.unlocks.CopyToCorrupted(text2, configName + "2.dat", "");
 				}
 			}
 		}
@@ -320,8 +329,9 @@ public class SaveConfigs : MonoBehaviour
 					}
 				}
 			}
+			return;
 		}
-		else if (this.configType == "TraitConfigs")
+		if (this.configType == "TraitConfigs")
 		{
 			for (int l = 0; l < this.gc.sessionDataBig.traitUnlocks.Count; l++)
 			{
@@ -337,8 +347,9 @@ public class SaveConfigs : MonoBehaviour
 					}
 				}
 			}
+			return;
 		}
-		else if (this.configType == "MutatorConfigs")
+		if (this.configType == "MutatorConfigs")
 		{
 			this.gc.challenges.Clear();
 			this.gc.originalChallenges.Clear();
@@ -354,7 +365,7 @@ public class SaveConfigs : MonoBehaviour
 			this.gc.mainGUI.characterSelectScript.RefreshSuperSpecials();
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.SendChatAnnouncement("LoadedNewChallenges", string.Empty, string.Empty);
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("LoadedNewChallenges", "", "");
 				this.gc.playerAgent.objectMult.LoadedMutators();
 			}
 			this.gc.sessionDataBig.challenges = this.gc.challenges;
@@ -369,68 +380,25 @@ public class SaveConfigs : MonoBehaviour
 		if (this.gc.usingUWP)
 		{
 			this.gc.uwpFunctions.DeleteIndividualDataUWP("RC_" + this.curDeleting);
+			return;
 		}
-		else
+		if (this.gc.usingGDK)
 		{
-			string text2 = Application.persistentDataPath;
-			if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
-			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
-			}
-			File.Delete(string.Concat(new string[] { text2, "/CloudData/", this.configType, "/", text, ".dat" }));
+			this.gc.gdkFunctions.DeleteIndividualDataGDK("RC_" + this.curDeleting, "playerSlot_1");
+			return;
 		}
+		string text2 = Application.persistentDataPath;
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+		{
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		File.Delete(string.Concat(new string[] { text2, "/CloudData/", this.configType, "/", text, ".dat" }));
 	}
 
 	public void OpenLoadConfig(string myConfigType)
 	{
 		this.configType = myConfigType;
-		if (this.gc.consoleVersion)
-		{
-			this.dataList.Clear();
-			if (myConfigType != null)
-			{
-				if (!(myConfigType == "RewardConfigs"))
-				{
-					if (!(myConfigType == "TraitConfigs"))
-					{
-						if (myConfigType == "MutatorConfigs")
-						{
-							for (int i = 0; i < this.gc.sessionDataBig.mutatorConfigConsoleList.Length; i++)
-							{
-								List<string> list = this.gc.sessionDataBig.mutatorConfigConsoleList[i];
-								ConfigSaveData configSaveData = new ConfigSaveData();
-								configSaveData.configName = this.gc.nameDB.GetName("ConfigNum", "Interface") + " #" + (i + 1);
-								configSaveData.activeElements = list;
-								this.dataList.Add(configSaveData);
-							}
-						}
-					}
-					else
-					{
-						for (int j = 0; j < this.gc.sessionDataBig.traitConfigConsoleList.Length; j++)
-						{
-							List<string> list2 = this.gc.sessionDataBig.traitConfigConsoleList[j];
-							ConfigSaveData configSaveData2 = new ConfigSaveData();
-							configSaveData2.configName = this.gc.nameDB.GetName("ConfigNum", "Interface") + " #" + (j + 1);
-							configSaveData2.activeElements = list2;
-							this.dataList.Add(configSaveData2);
-						}
-					}
-				}
-				else
-				{
-					for (int k = 0; k < this.gc.sessionDataBig.rewardConfigConsoleList.Length; k++)
-					{
-						List<string> list3 = this.gc.sessionDataBig.rewardConfigConsoleList[k];
-						ConfigSaveData configSaveData3 = new ConfigSaveData();
-						configSaveData3.configName = this.gc.nameDB.GetName("ConfigNum", "Interface") + " #" + (k + 1);
-						configSaveData3.activeElements = list3;
-						this.dataList.Add(configSaveData3);
-					}
-				}
-			}
-		}
-		else
+		if (!this.gc.consoleVersion)
 		{
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion || this.gc.fakeConsole)
@@ -438,51 +406,102 @@ public class SaveConfigs : MonoBehaviour
 				if (this.gc.usingUWP)
 				{
 					this.dataList.Clear();
-					for (int l = 0; l < this.gc.uwpFunctions.fileNamesMultiple.Count; l++)
+					for (int i = 0; i < this.gc.uwpFunctions.fileNamesMultiple.Count; i++)
 					{
-						if (this.gc.uwpFunctions.fileNamesMultiple[l].Contains("RC_"))
+						if (this.gc.uwpFunctions.fileNamesMultiple[i].Contains("RC_"))
 						{
-							ConfigSaveData configSaveData4 = (ConfigSaveData)this.gc.uwpFunctions.fileObjectsMultiple[l];
-							if (configSaveData4.configType == this.gc.mainGUI.scrollingMenuScript.menuType)
+							ConfigSaveData configSaveData = (ConfigSaveData)this.gc.uwpFunctions.fileObjectsMultiple[i];
+							if (configSaveData.configType == this.gc.mainGUI.scrollingMenuScript.menuType)
 							{
-								this.dataList.Add(configSaveData4);
+								this.dataList.Add(configSaveData);
 							}
 						}
 					}
+					return;
 				}
-				else
+				if (this.gc.usingGDK)
 				{
-					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+					this.dataList.Clear();
+					for (int j = 0; j < this.gc.gdkFunctions.fileNamesMultiple.Count; j++)
 					{
-						text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
-					}
-					if (!Directory.Exists(text + "/CloudData/" + this.configType + "/"))
-					{
-						DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/" + this.configType + "/");
-					}
-					DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/" + this.configType + "/");
-					FileInfo[] files = directoryInfo2.GetFiles();
-					this.dataList = new List<ConfigSaveData>();
-					for (int m = 0; m < files.Length; m++)
-					{
-						string text2 = files[m].Name.ToString();
-						if (File.Exists(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 })))
+						if (this.gc.gdkFunctions.fileNamesMultiple[j].Contains("RC_"))
 						{
-							try
+							ConfigSaveData configSaveData2 = (ConfigSaveData)this.gc.gdkFunctions.fileObjectsMultiple[j];
+							if (configSaveData2.configType == this.gc.mainGUI.scrollingMenuScript.menuType)
 							{
-								BinaryFormatter binaryFormatter = new BinaryFormatter();
-								FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 }), FileMode.Open);
-								this.dataList.Add((ConfigSaveData)binaryFormatter.Deserialize(fileStream));
-								fileStream.Close();
+								this.dataList.Add(configSaveData2);
 							}
-							catch
-							{
-								Debug.LogError("Couldn't load config data!");
-							}
+						}
+					}
+					return;
+				}
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+				{
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				}
+				if (!Directory.Exists(text + "/CloudData/" + this.configType + "/"))
+				{
+					Directory.CreateDirectory(text + "/CloudData/" + this.configType + "/");
+				}
+				FileInfo[] files = new DirectoryInfo(text + "/CloudData/" + this.configType + "/").GetFiles();
+				this.dataList = new List<ConfigSaveData>();
+				for (int k = 0; k < files.Length; k++)
+				{
+					string text2 = files[k].Name.ToString();
+					if (File.Exists(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 })))
+					{
+						try
+						{
+							BinaryFormatter binaryFormatter = new BinaryFormatter();
+							FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", text2 }), FileMode.Open);
+							this.dataList.Add((ConfigSaveData)binaryFormatter.Deserialize(fileStream));
+							fileStream.Close();
+						}
+						catch
+						{
+							Debug.LogError("Couldn't load config data!");
 						}
 					}
 				}
 			}
+			return;
+		}
+		this.dataList.Clear();
+		if (myConfigType == "RewardConfigs")
+		{
+			for (int l = 0; l < this.gc.sessionDataBig.rewardConfigConsoleList.Length; l++)
+			{
+				List<string> list = this.gc.sessionDataBig.rewardConfigConsoleList[l];
+				ConfigSaveData configSaveData3 = new ConfigSaveData();
+				configSaveData3.configName = this.gc.nameDB.GetName("ConfigNum", "Interface") + " #" + (l + 1);
+				configSaveData3.activeElements = list;
+				this.dataList.Add(configSaveData3);
+			}
+			return;
+		}
+		if (myConfigType == "TraitConfigs")
+		{
+			for (int m = 0; m < this.gc.sessionDataBig.traitConfigConsoleList.Length; m++)
+			{
+				List<string> list2 = this.gc.sessionDataBig.traitConfigConsoleList[m];
+				ConfigSaveData configSaveData4 = new ConfigSaveData();
+				configSaveData4.configName = this.gc.nameDB.GetName("ConfigNum", "Interface") + " #" + (m + 1);
+				configSaveData4.activeElements = list2;
+				this.dataList.Add(configSaveData4);
+			}
+			return;
+		}
+		if (!(myConfigType == "MutatorConfigs"))
+		{
+			return;
+		}
+		for (int n = 0; n < this.gc.sessionDataBig.mutatorConfigConsoleList.Length; n++)
+		{
+			List<string> list3 = this.gc.sessionDataBig.mutatorConfigConsoleList[n];
+			ConfigSaveData configSaveData5 = new ConfigSaveData();
+			configSaveData5.configName = this.gc.nameDB.GetName("ConfigNum", "Interface") + " #" + (n + 1);
+			configSaveData5.activeElements = list3;
+			this.dataList.Add(configSaveData5);
 		}
 	}
 }

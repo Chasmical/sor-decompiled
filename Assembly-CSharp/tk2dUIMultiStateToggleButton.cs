@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIMultiStateToggleButton")]
@@ -11,9 +10,8 @@ public class tk2dUIMultiStateToggleButton : tk2dUIBaseItemControl
 
 	private int index;
 
-	public string SendMessageOnStateToggleMethodName = string.Empty;
+	public string SendMessageOnStateToggleMethodName = "";
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIMultiStateToggleButton> OnStateToggle;
 
 	public int Index
@@ -89,19 +87,17 @@ public class tk2dUIMultiStateToggleButton : tk2dUIBaseItemControl
 		if (this.Index + 1 >= this.states.Length)
 		{
 			this.Index = 0;
+			return;
 		}
-		else
-		{
-			this.Index++;
-		}
+		int num = this.Index;
+		this.Index = num + 1;
 	}
 
 	private void SetState()
 	{
 		for (int i = 0; i < this.states.Length; i++)
 		{
-			GameObject gameObject = this.states[i];
-			if (gameObject != null)
+			if (this.states[i] != null)
 			{
 				if (i != this.index)
 				{

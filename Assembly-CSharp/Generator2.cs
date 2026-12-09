@@ -100,11 +100,9 @@ public class Generator2 : ObjectReal
 		if (this.timer > 0f || this.startedFlashing)
 		{
 			base.StopInteraction();
+			return;
 		}
-		else
-		{
-			base.ShowObjectButtons();
-		}
+		base.ShowObjectButtons();
 	}
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
@@ -133,6 +131,7 @@ public class Generator2 : ObjectReal
 			{
 				this.buttons.Add("UseWrenchToDetonate");
 				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+				return;
 			}
 		}
 		else
@@ -144,13 +143,10 @@ public class Generator2 : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "UseWrenchToDetonate")
 		{
-			if (buttonText == "UseWrenchToDetonate")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
-				return;
-			}
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -158,12 +154,9 @@ public class Generator2 : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "UseWrenchToDetonate")
 		{
-			if (myAction == "UseWrenchToDetonate")
-			{
-				this.UseWrenchToDetonate();
-			}
+			this.UseWrenchToDetonate();
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -171,13 +164,10 @@ public class Generator2 : ObjectReal
 	public override void FinishedOperating()
 	{
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null)
+		if (invItemName == "Wrench")
 		{
-			if (invItemName == "Wrench")
-			{
-				this.UseWrenchToDetonate();
-				base.StopInteraction();
-			}
+			this.UseWrenchToDetonate();
+			base.StopInteraction();
 		}
 	}
 
@@ -190,20 +180,18 @@ public class Generator2 : ObjectReal
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 			this.interactingAgent.skillPoints.AddPoints("TamperGeneratorPoints");
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+			return;
 		}
-		else
-		{
-			base.functional = false;
-			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDetonate");
-		}
+		base.functional = false;
+		this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDetonate");
 	}
 
 	public void Countdown()
 	{
 		if (!this.gc.cinematic)
 		{
-			string text = this.timeCountdownClock + string.Empty;
+			string text = string.Concat(this.timeCountdownClock);
 			if (this.timeCountdownClock > 0 && !base.destroyed && !this.destroying)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
@@ -224,9 +212,7 @@ public class Generator2 : ObjectReal
 			this.savedDamagerObject = damagerObject;
 			this.AboutToExplode(damagerObject);
 		}
-		if (damageAmount >= (float)base.damageThreshold)
-		{
-		}
+		float num = (float)base.damageThreshold;
 	}
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
@@ -241,8 +227,7 @@ public class Generator2 : ObjectReal
 		{
 			this.spawnedExplosion = true;
 			Debug.Log("Spawn Generator2 Explosion");
-			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Huge", false, -1, false, true);
-			explosion.noOwnCheck = true;
+			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Huge", false, -1, false, true).noOwnCheck = true;
 		}
 		this.gc.audioHandler.Stop(this, "GeneratorHiss");
 	}

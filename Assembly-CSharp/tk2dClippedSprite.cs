@@ -137,10 +137,10 @@ public class tk2dClippedSprite : tk2dBaseSprite
 	protected void SetGeometry(Vector3[] vertices, Vector2[] uvs)
 	{
 		tk2dSpriteDefinition currentSprite = base.CurrentSprite;
-		float num = ((!(this.boxCollider != null)) ? 0f : this.boxCollider.center.z);
-		float num2 = ((!(this.boxCollider != null)) ? 0.5f : (this.boxCollider.size.z * 0.5f));
+		float num = ((this.boxCollider != null) ? this.boxCollider.center.z : 0f);
+		float num2 = ((this.boxCollider != null) ? (this.boxCollider.size.z * 0.5f) : 0.5f);
 		tk2dSpriteGeomGen.SetClippedSpriteGeom(this.meshVertices, this.meshUvs, 0, out this.boundsCenter, out this.boundsExtents, currentSprite, this._scale, this._clipBottomLeft, this._clipTopRight, num, num2);
-		if (this.meshNormals.Length > 0 || this.meshTangents.Length > 0)
+		if (this.meshNormals.Length != 0 || this.meshTangents.Length != 0)
 		{
 			tk2dSpriteGeomGen.SetSpriteVertexNormals(this.meshVertices, this.meshVertices[0], this.meshVertices[3], currentSprite.normals, currentSprite.tangents, this.meshNormals, this.meshTangents);
 		}
@@ -161,11 +161,11 @@ public class tk2dClippedSprite : tk2dBaseSprite
 		this.meshColors = new Color32[4];
 		this.meshNormals = new Vector3[0];
 		this.meshTangents = new Vector4[0];
-		if (currentSprite.normals != null && currentSprite.normals.Length > 0)
+		if (currentSprite.normals != null && currentSprite.normals.Length != 0)
 		{
 			this.meshNormals = new Vector3[4];
 		}
-		if (currentSprite.tangents != null && currentSprite.tangents.Length > 0)
+		if (currentSprite.tangents != null && currentSprite.tangents.Length != 0)
 		{
 			this.meshTangents = new Vector4[4];
 		}
@@ -216,12 +216,10 @@ public class tk2dClippedSprite : tk2dBaseSprite
 		if (this.meshColors == null || this.meshColors.Length == 0)
 		{
 			this.Build();
+			return;
 		}
-		else
-		{
-			this.SetColors(this.meshColors);
-			this.mesh.colors32 = this.meshColors;
-		}
+		this.SetColors(this.meshColors);
+		this.mesh.colors32 = this.meshColors;
 	}
 
 	protected void UpdateGeometryImpl()
@@ -229,17 +227,15 @@ public class tk2dClippedSprite : tk2dBaseSprite
 		if (this.meshVertices == null || this.meshVertices.Length == 0)
 		{
 			this.Build();
+			return;
 		}
-		else
-		{
-			this.SetGeometry(this.meshVertices, this.meshUvs);
-			this.mesh.vertices = this.meshVertices;
-			this.mesh.uv = this.meshUvs;
-			this.mesh.normals = this.meshNormals;
-			this.mesh.tangents = this.meshTangents;
-			this.mesh.RecalculateBounds();
-			this.mesh.bounds = tk2dBaseSprite.AdjustedMeshBounds(this.mesh.bounds, this.renderLayer);
-		}
+		this.SetGeometry(this.meshVertices, this.meshUvs);
+		this.mesh.vertices = this.meshVertices;
+		this.mesh.uv = this.meshUvs;
+		this.mesh.normals = this.meshNormals;
+		this.mesh.tangents = this.meshTangents;
+		this.mesh.RecalculateBounds();
+		this.mesh.bounds = tk2dBaseSprite.AdjustedMeshBounds(this.mesh.bounds, this.renderLayer);
 	}
 
 	protected override void UpdateCollider()
@@ -252,6 +248,7 @@ public class tk2dClippedSprite : tk2dBaseSprite
 				{
 					this.boxCollider.size = 2f * this.boundsExtents;
 					this.boxCollider.center = this.boundsCenter;
+					return;
 				}
 			}
 			else if (base.CurrentSprite.physicsEngine == tk2dSpriteDefinition.PhysicsEngine.Physics2D && this.boxCollider2D != null)
@@ -287,25 +284,24 @@ public class tk2dClippedSprite : tk2dBaseSprite
 		tk2dSpriteDefinition currentSprite = base.CurrentSprite;
 		Vector3 vector = new Vector3(Mathf.Abs(this._scale.x), Mathf.Abs(this._scale.y), Mathf.Abs(this._scale.z));
 		Vector3 vector2 = Vector3.Scale(currentSprite.untrimmedBoundsData[0], this._scale) - 0.5f * Vector3.Scale(currentSprite.untrimmedBoundsData[1], vector);
-		Vector3 vector3 = Vector3.Scale(currentSprite.untrimmedBoundsData[1], vector);
-		Vector3 vector4 = vector3 + dMax - dMin;
-		vector4.x /= currentSprite.untrimmedBoundsData[1].x;
-		vector4.y /= currentSprite.untrimmedBoundsData[1].y;
-		if (currentSprite.untrimmedBoundsData[1].x * vector4.x < currentSprite.texelSize.x * num && vector4.x < vector.x)
+		Vector3 vector3 = Vector3.Scale(currentSprite.untrimmedBoundsData[1], vector) + dMax - dMin;
+		vector3.x /= currentSprite.untrimmedBoundsData[1].x;
+		vector3.y /= currentSprite.untrimmedBoundsData[1].y;
+		if (currentSprite.untrimmedBoundsData[1].x * vector3.x < currentSprite.texelSize.x * num && vector3.x < vector.x)
 		{
 			dMin.x = 0f;
-			vector4.x = vector.x;
+			vector3.x = vector.x;
 		}
-		if (currentSprite.untrimmedBoundsData[1].y * vector4.y < currentSprite.texelSize.y * num && vector4.y < vector.y)
+		if (currentSprite.untrimmedBoundsData[1].y * vector3.y < currentSprite.texelSize.y * num && vector3.y < vector.y)
 		{
 			dMin.y = 0f;
-			vector4.y = vector.y;
+			vector3.y = vector.y;
 		}
-		Vector2 vector5 = new Vector3((!Mathf.Approximately(vector.x, 0f)) ? (vector4.x / vector.x) : 0f, (!Mathf.Approximately(vector.y, 0f)) ? (vector4.y / vector.y) : 0f);
-		Vector3 vector6 = new Vector3(vector2.x * vector5.x, vector2.y * vector5.y);
-		Vector3 vector7 = dMin + vector2 - vector6;
-		vector7.z = 0f;
-		base.transform.position = base.transform.TransformPoint(vector7);
-		base.scale = new Vector3(this._scale.x * vector5.x, this._scale.y * vector5.y, this._scale.z);
+		Vector2 vector4 = new Vector3(Mathf.Approximately(vector.x, 0f) ? 0f : (vector3.x / vector.x), Mathf.Approximately(vector.y, 0f) ? 0f : (vector3.y / vector.y));
+		Vector3 vector5 = new Vector3(vector2.x * vector4.x, vector2.y * vector4.y);
+		Vector3 vector6 = dMin + vector2 - vector5;
+		vector6.z = 0f;
+		base.transform.position = base.transform.TransformPoint(vector6);
+		base.scale = new Vector3(this._scale.x * vector4.x, this._scale.y * vector4.y, this._scale.z);
 	}
 }

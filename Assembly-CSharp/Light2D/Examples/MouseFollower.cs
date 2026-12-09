@@ -22,6 +22,7 @@ namespace Light2D.Examples
 				{
 					float num = vector.AngleZ();
 					base.transform.rotation = Quaternion.Euler(0f, 0f, num);
+					return;
 				}
 			}
 			else

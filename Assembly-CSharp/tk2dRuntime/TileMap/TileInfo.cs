@@ -5,7 +5,7 @@ namespace tk2dRuntime.TileMap
 	[Serializable]
 	public class TileInfo
 	{
-		public string stringVal = string.Empty;
+		public string stringVal = "";
 
 		public int intVal;
 

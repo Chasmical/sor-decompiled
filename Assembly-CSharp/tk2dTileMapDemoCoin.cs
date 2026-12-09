@@ -11,11 +11,9 @@ public class tk2dTileMapDemoCoin : MonoBehaviour
 		{
 			Debug.LogError("Coin - Assign animator in the inspector before proceeding.");
 			base.enabled = false;
+			return;
 		}
-		else
-		{
-			this.animator.enabled = false;
-		}
+		this.animator.enabled = false;
 	}
 
 	private void OnBecameInvisible()

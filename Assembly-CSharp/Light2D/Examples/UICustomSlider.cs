@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 
 namespace Light2D.Examples
 {
-	public class UICustomSlider : MonoBehaviour, IDragHandler, IEndDragHandler, IEventSystemHandler
+	public class UICustomSlider : MonoBehaviour, IDragHandler, IEventSystemHandler, IEndDragHandler
 	{
 		[SerializeField]
 		private Vector2 _minPos;
@@ -27,9 +27,9 @@ namespace Light2D.Examples
 			bool flag = vector2.sqrMagnitude < (vector2 - (this._maxPos - this._minPos)).sqrMagnitude;
 			if ((vector2 - vector).sqrMagnitude > vector.sqrMagnitude)
 			{
-				vector2 = ((!flag) ? (this._maxPos - this._minPos) : Vector2.zero);
+				vector2 = (flag ? Vector2.zero : (this._maxPos - this._minPos));
 			}
-			this.Value = (vector2 - vector).magnitude / vector.magnitude * (float)((!flag) ? 1 : (-1));
+			this.Value = (vector2 - vector).magnitude / vector.magnitude * (float)(flag ? (-1) : 1);
 			vector2 += this._minPos;
 			base.transform.position = vector2;
 		}

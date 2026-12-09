@@ -761,10 +761,11 @@ public class PoolsScene : MonoBehaviour
 	private IEnumerator DoInstantiate()
 	{
 		float maxChunkTime = 0.02f;
-		float chunkStartTime = Time.realtimeSinceStartup;
-		int countInThisFrame = 0;
+		float num = Time.realtimeSinceStartup;
+		int num2 = 0;
 		Vector3 spawnPosition = new Vector3(-100f, -100f, 0f);
-		for (int i = 0; i < this.numWallTypes; i++)
+		int num3;
+		for (int i = 0; i < this.numWallTypes; i = num3 + 1)
 		{
 			GameObject myPrefab = null;
 			switch (i)
@@ -870,20 +871,22 @@ public class PoolsScene : MonoBehaviour
 				}
 				break;
 			}
-			for (int j = 0; j < this.wallInitial[i]; j++)
+			for (int j = 0; j < this.wallInitial[i]; j = num3 + 1)
 			{
 				this.wallList[i].Add(global::UnityEngine.Object.Instantiate<GameObject>(myPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
 				this.wallList[i][j].SetActive(false);
 				this.wallCount[i]++;
-				countInThisFrame++;
-				float currentTime = Time.realtimeSinceStartup;
-				if (currentTime - chunkStartTime > maxChunkTime)
+				num2++;
+				if (Time.realtimeSinceStartup - num > maxChunkTime)
 				{
 					yield return null;
-					chunkStartTime = Time.realtimeSinceStartup;
-					countInThisFrame = 0;
+					num = Time.realtimeSinceStartup;
+					num2 = 0;
 				}
+				num3 = j;
 			}
+			myPrefab = null;
+			num3 = i;
 		}
 		yield return null;
 		this.poolLoaded = true;
@@ -2122,23 +2125,9 @@ public class PoolsScene : MonoBehaviour
 	{
 		if (this.gc.levelEditing)
 		{
-			IEnumerator enumerator = this.wallsPoolTr.GetEnumerator();
-			try
+			foreach (object obj in this.wallsPoolTr)
 			{
-				while (enumerator.MoveNext())
-				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					global::UnityEngine.Object.Destroy(transform.gameObject);
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
-				}
+				global::UnityEngine.Object.Destroy(((Transform)obj).gameObject);
 			}
 			this.SetupWalls();
 			this.gc.wallsList.Clear();
@@ -2608,7 +2597,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public string GetObjectPrefabName(string objectType, Vector2 myPos, string dir, int extraVar)
+	public string GetObjectPrefabName(string objectType, Vector2 myPos, string dir, int extraVar, WorldDataObject worldData, int elementPosition)
 	{
 		if ((this.gc.objectVars.objectVarDic[objectType].fourDirection || objectType == "LockdownWall") && (dir == "E" || dir == "W"))
 		{
@@ -2660,116 +2649,110 @@ public class PoolsScene : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.streamingWorld)
+		if (!this.gc.streamingWorld)
 		{
-			if (objectType != null)
+			return objectType;
+		}
+		if (!(objectType == "Bars"))
+		{
+			if (!(objectType == "BarbedWire"))
 			{
-				if (!(objectType == "Bars"))
+				if (!(objectType == "Counter"))
 				{
-					if (!(objectType == "BarbedWire"))
+					if (!(objectType == "Shelf"))
 					{
-						if (!(objectType == "Counter"))
-						{
-							if (objectType == "Shelf")
-							{
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.56f, 0.64f))
-								{
-									return "Shelf";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
-								{
-									return "ShelfB";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.4f))
-								{
-									return "ShelfC";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.13f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.38f))
-								{
-									return "ShelfD";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.04f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.16f))
-								{
-									return "ShelfE";
-								}
-								return "Shelf";
-							}
-						}
-						else
-						{
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.02f) && this.gc.objectVars.curColliderSize == new Vector2(0.64f, 0.12f))
-							{
-								return "Counter";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.12f))
-							{
-								return "CounterB";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.64f))
-							{
-								return "CounterC";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.1f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.36f))
-							{
-								return "CounterD";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.32f))
-							{
-								return "CounterE";
-							}
-							return "Counter";
-						}
+						return objectType;
 					}
-					else
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.56f, 0.64f))
 					{
-						if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
-						{
-							return "BarbedWireB";
-						}
-						return "BarbedWire";
+						return "Shelf";
 					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+					{
+						return "ShelfB";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.4f))
+					{
+						return "ShelfC";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.13f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.38f))
+					{
+						return "ShelfD";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.04f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.16f))
+					{
+						return "ShelfE";
+					}
+					return "Shelf";
 				}
 				else
 				{
-					if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+					if (worldData != null && elementPosition != -99)
 					{
-						return "BarsB";
+						return worldData.stringList[elementPosition];
 					}
-					return "Bars";
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.02f) && this.gc.objectVars.curColliderSize == new Vector2(0.64f, 0.12f))
+					{
+						return "Counter";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.12f))
+					{
+						return "CounterB";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.64f))
+					{
+						return "CounterC";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.1f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.36f))
+					{
+						return "CounterD";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.32f))
+					{
+						return "CounterE";
+					}
+					return "Counter";
 				}
 			}
-			return objectType;
+			else
+			{
+				if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+				{
+					return "BarbedWireB";
+				}
+				return "BarbedWire";
+			}
 		}
-		return objectType;
+		else
+		{
+			if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+			{
+				return "BarsB";
+			}
+			return "Bars";
+		}
 	}
 
 	public GameObject SpawnObjectReal(string objectRealName, GameObject objectRealPrefab, Vector3 spawnPosition)
 	{
 		GameObject gameObject = null;
 		ObjectRealPool objectRealPool = null;
-		if (this.gc.multiplayerMode)
+		if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
 		{
-			if (!(this.gc.levelType == "HomeBase"))
-			{
-				if (!this.gc.justCameFromHomeBase)
-				{
-					goto IL_006E;
-				}
-			}
 			try
 			{
 				objectRealPool = this.objectRealLocalPoolDic[objectRealName];
+				goto IL_0081;
 			}
 			catch
 			{
 				objectRealPool = new ObjectRealPool();
 				this.objectRealLocalPoolDic.Add(objectRealName, objectRealPool);
+				goto IL_0081;
 			}
-			goto IL_0099;
 		}
 		try
 		{
-			IL_006E:
 			objectRealPool = this.objectRealPoolDic[objectRealName];
 		}
 		catch
@@ -2777,7 +2760,7 @@ public class PoolsScene : MonoBehaviour
 			objectRealPool = new ObjectRealPool();
 			this.objectRealPoolDic.Add(objectRealName, objectRealPool);
 		}
-		IL_0099:
+		IL_0081:
 		bool flag = false;
 		ObjectReal objectReal = null;
 		if (objectRealPool.objectIterator >= objectRealPool.objectCount)
@@ -2788,8 +2771,9 @@ public class PoolsScene : MonoBehaviour
 			objectRealPool.objectRealList.Add(objectReal);
 			objectRealPool.objectCount++;
 			flag = true;
-			if (!this.gc.loadComplete || this.gc.streamingWorld)
+			if (this.gc.loadComplete)
 			{
+				bool streamingWorld = this.gc.streamingWorld;
 			}
 		}
 		if (!flag)
@@ -3096,12 +3080,10 @@ public class PoolsScene : MonoBehaviour
 		if (this.gc.streamingWorld)
 		{
 			this.ResetObjectRealStreamingExtras(myObjectReal, objectRealPool);
+			return;
 		}
-		else
-		{
-			objectRealPool.objectRealList.Remove(myObjectReal);
-			objectRealPool.objectRealList.Insert(objectRealPool.objectRealList.Count, myObjectReal);
-		}
+		objectRealPool.objectRealList.Remove(myObjectReal);
+		objectRealPool.objectRealList.Insert(objectRealPool.objectRealList.Count, myObjectReal);
 	}
 
 	public void TransferObjectRealPool(ObjectReal myObjectReal, string originalObjectType, string newObjectType)
@@ -3305,10 +3287,10 @@ public class PoolsScene : MonoBehaviour
 	private IEnumerator CheckForPlayerAgent(GameObject myObject)
 	{
 		yield return new WaitForEndOfFrame();
-		Agent myAgent = myObject.GetComponent<Agent>();
-		if (myAgent.playerColor != 0)
+		Agent component = myObject.GetComponent<Agent>();
+		if (component.playerColor != 0)
 		{
-			this.agentList.Remove(myAgent);
+			this.agentList.Remove(component);
 			this.agentListGo.Remove(myObject);
 			if (this.agentIterator > 0)
 			{
@@ -3324,29 +3306,28 @@ public class PoolsScene : MonoBehaviour
 
 	private IEnumerator DoInstantiateAgents()
 	{
-		List<Agent> initialAgentList = new List<Agent>();
+		List<Agent> list = new List<Agent>();
 		for (int i = 0; i < 50; i++)
 		{
-			GameObject gameObject = this.SpawnAgent("ObjectAgent", new Vector3(5f, 5f, 0f));
-			Agent component = gameObject.GetComponent<Agent>();
+			Agent component = this.SpawnAgent("ObjectAgent", new Vector3(5f, 5f, 0f)).GetComponent<Agent>();
 			component.initializingForPool = true;
-			initialAgentList.Add(component);
+			list.Add(component);
 		}
-		for (int j = 0; j < initialAgentList.Count; j++)
+		for (int j = 0; j < list.Count; j++)
 		{
-			this.ResetAgent(initialAgentList[j]);
-			this.gc.agentList.Remove(initialAgentList[j]);
-			this.gc.agentListWithBackups.Remove(initialAgentList[j]);
-			this.gc.agentDic.Remove(initialAgentList[j].agentID);
-			this.gc.agentDicWithBackups.Remove(initialAgentList[j].agentID);
-			this.gc.lastSawAgentList.Remove(initialAgentList[j]);
-			this.gc.deadAgentList.Remove(initialAgentList[j]);
-			this.gc.activeBrainAgentList.Remove(initialAgentList[j]);
-			this.gc.activeBrainAgentListIDs.Remove(initialAgentList[j].agentID);
-			this.gc.agentFixedUpdateList.Remove(initialAgentList[j]);
+			this.ResetAgent(list[j]);
+			this.gc.agentList.Remove(list[j]);
+			this.gc.agentListWithBackups.Remove(list[j]);
+			this.gc.agentDic.Remove(list[j].agentID);
+			this.gc.agentDicWithBackups.Remove(list[j].agentID);
+			this.gc.lastSawAgentList.Remove(list[j]);
+			this.gc.deadAgentList.Remove(list[j]);
+			this.gc.activeBrainAgentList.Remove(list[j]);
+			this.gc.activeBrainAgentListIDs.Remove(list[j].agentID);
+			this.gc.agentFixedUpdateList.Remove(list[j]);
 			try
 			{
-				this.gc.loadLevel.AIOffsetGroups[initialAgentList[j].myAIOffsetGroup].Remove(initialAgentList[j]);
+				this.gc.loadLevel.AIOffsetGroups[list[j].myAIOffsetGroup].Remove(list[j]);
 			}
 			catch
 			{
@@ -3369,16 +3350,18 @@ public class PoolsScene : MonoBehaviour
 			this.objectAgentList.Insert(this.objectAgentList.Count, myAgent);
 			this.objectAgentListGo.Remove(myAgent.go);
 			this.objectAgentListGo.Insert(this.objectAgentListGo.Count, myAgent.go);
+			return;
 		}
-		else if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
+		if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
 		{
 			this.ResetAgent(myAgent);
 			this.agentLocalList.Remove(myAgent);
 			this.agentLocalList.Insert(this.agentLocalList.Count, myAgent);
 			this.agentLocalListGo.Remove(myAgent.go);
 			this.agentLocalListGo.Insert(this.agentLocalListGo.Count, myAgent.go);
+			return;
 		}
-		else if (this.gc.serverPlayer && this.gc.multiplayerMode && this.gc.loadComplete)
+		if (this.gc.serverPlayer && this.gc.multiplayerMode && this.gc.loadComplete)
 		{
 			if (!myAgent.waitingToRemove)
 			{
@@ -3386,6 +3369,7 @@ public class PoolsScene : MonoBehaviour
 				myAgent.statusEffects.Disappear(false, true);
 				myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
 				base.StartCoroutine(this.WaitToRemoveAgent(myAgent));
+				return;
 			}
 		}
 		else if (!this.gc.multiplayerMode && !this.gc.levelTransitioning && this.gc.loadComplete)
@@ -3395,6 +3379,7 @@ public class PoolsScene : MonoBehaviour
 				myAgent.waitingToRemove = true;
 				myAgent.statusEffects.Disappear(false, true);
 				base.StartCoroutine(this.WaitToRemoveAgentLocal(myAgent));
+				return;
 			}
 		}
 		else
@@ -3405,13 +3390,15 @@ public class PoolsScene : MonoBehaviour
 
 	private IEnumerator WaitToRemoveAgent(Agent myAgent)
 	{
-		for (int i = 0; i < 10; i++)
+		int num;
+		for (int i = 0; i < 10; i = num + 1)
 		{
 			yield return new WaitForSeconds(1f);
 			if (!this.gc.loadComplete || this.gc.levelTransitioning)
 			{
 				break;
 			}
+			num = i;
 		}
 		if (this.gc.loadComplete && !this.gc.levelTransitioning && myAgent.waitingToRemove)
 		{
@@ -3422,13 +3409,15 @@ public class PoolsScene : MonoBehaviour
 
 	private IEnumerator WaitToRemoveAgentLocal(Agent myAgent)
 	{
-		for (int i = 0; i < 5; i++)
+		int num;
+		for (int i = 0; i < 5; i = num + 1)
 		{
 			yield return new WaitForSeconds(1f);
 			if (!this.gc.loadComplete || this.gc.levelTransitioning)
 			{
 				break;
 			}
+			num = i;
 		}
 		if (this.gc.loadComplete && !this.gc.levelTransitioning && myAgent.waitingToRemove)
 		{
@@ -3484,11 +3473,54 @@ public class PoolsScene : MonoBehaviour
 		{
 			try
 			{
-				if (this.agentList[i].startingChunk == chunkID)
+				Agent agent = this.agentList[i];
+				bool flag = false;
+				bool flag2 = false;
+				bool flag3 = false;
+				if (agent.startingChunkWander != 0)
 				{
-					this.agentList[i].brainUpdate.TurnOnCollision();
-					this.ResetAgent(this.agentList[i]);
-					list.Add(this.agentList[i]);
+					flag2 = true;
+					if (this.gc.tileInfo.GetTileData(agent.curPosition).chunkID == chunkID)
+					{
+						flag = true;
+						agent.startingChunkWander = chunkID;
+						agent.originalPosReal = agent.curPosition;
+						TileData tileData = this.gc.tileInfo.GetTileData32(agent.curPosition);
+						agent.originalSpawnerPos = new Vector2((float)tileData.posX, (float)tileData.posY);
+					}
+				}
+				if (!flag2 && agent.curTileData != null)
+				{
+					int num2 = (int)((agent.curPosition.x + 0.01f) / 10.24f);
+					int num3 = (int)((agent.curPosition.y + 0.01f) / 10.24f);
+					if (agent.originalPosReal.x < 0f)
+					{
+						num2--;
+					}
+					if (agent.originalPosReal.y < 0f)
+					{
+						num3--;
+					}
+					int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num2);
+					int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num3);
+					for (int j = 0; j < this.gc.streamingWorldController.tilemaps.Count; j++)
+					{
+						Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[j].worldChunkPos;
+						this.gc.streamingWorldController.tilemaps[j].chunk.transform.position;
+						if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2) && agent.startingChunk == chunkID && this.gc.streamingWorldController.tilemaps[j].chunkID != chunkID)
+						{
+							flag3 = true;
+							Debug.LogError("Don't disappear: " + agent);
+							break;
+						}
+					}
+				}
+				if (((agent.startingChunk == chunkID && !flag2) || flag) && !flag3)
+				{
+					agent.CheckSaveWorldData();
+					agent.brainUpdate.TurnOnCollision();
+					this.ResetAgent(agent);
+					list.Add(agent);
 				}
 			}
 			catch
@@ -3496,51 +3528,56 @@ public class PoolsScene : MonoBehaviour
 				Debug.LogError("Error in ResetPoolAgentChunk: " + this.agentList[i]);
 			}
 		}
-		for (int j = 0; j < list.Count; j++)
+		for (int k = 0; k < list.Count; k++)
 		{
-			this.agentList.Remove(list[j]);
-			this.agentList.Insert(this.agentList.Count, list[j]);
-			this.agentListGo.Remove(list[j].go);
-			this.agentListGo.Insert(this.agentListGo.Count, list[j].go);
-			if (this.gc.agentList.Contains(list[j]))
+			this.agentList.Remove(list[k]);
+			this.agentList.Insert(this.agentList.Count, list[k]);
+			this.agentListGo.Remove(list[k].go);
+			this.agentListGo.Insert(this.agentListGo.Count, list[k].go);
+			if (this.gc.agentList.Contains(list[k]))
 			{
-				this.gc.playfieldObjectDic.Remove(list[j].UID);
-				this.gc.agentDic.Remove(list[j].agentID);
-				this.gc.agentList.Remove(list[j]);
-				this.gc.activeBrainAgentList.Remove(list[j]);
-				this.gc.activeBrainAgentListIDs.Remove(list[j].agentID);
-				this.gc.agentFixedUpdateList.Remove(list[j]);
-				this.gc.lastSawAgentList.Remove(list[j]);
-				this.gc.deadAgentList.Remove(list[j]);
-				this.gc.quests.RemoveAgentFromQuestLists(list[j]);
-				this.gc.quests.bigQuestObjectList.Remove(list[j]);
+				this.ResetAgentRemoveFromLists(list[k]);
 			}
 		}
-		num = this.objectAgentIterator;
+		int num4 = this.objectAgentIterator;
 		List<Agent> list2 = new List<Agent>();
-		for (int k = 0; k < this.objectAgentList.Count; k++)
+		for (int l = 0; l < this.objectAgentList.Count; l++)
 		{
 			try
 			{
-				if (this.objectAgentList[k].startingChunk == chunkID)
+				if (this.objectAgentList[l].startingChunk == chunkID)
 				{
-					this.ResetAgent(this.objectAgentList[k]);
-					list2.Add(this.objectAgentList[k]);
+					this.ResetAgent(this.objectAgentList[l]);
+					list2.Add(this.objectAgentList[l]);
 				}
 			}
 			catch
 			{
-				Debug.LogError("Error in ResetPoolAgentChunk2: " + this.objectAgentList[k]);
+				Debug.LogError("Error in ResetPoolAgentChunk2: " + this.objectAgentList[l]);
 			}
 		}
-		for (int l = 0; l < list2.Count; l++)
+		for (int m = 0; m < list2.Count; m++)
 		{
-			this.objectAgentList.Remove(list2[l]);
-			this.objectAgentList.Insert(this.objectAgentList.Count, list2[l]);
-			this.objectAgentListGo.Remove(list2[l].go);
-			this.objectAgentListGo.Insert(this.objectAgentListGo.Count, list2[l].go);
+			this.objectAgentList.Remove(list2[m]);
+			this.objectAgentList.Insert(this.objectAgentList.Count, list2[m]);
+			this.objectAgentListGo.Remove(list2[m].go);
+			this.objectAgentListGo.Insert(this.objectAgentListGo.Count, list2[m].go);
 		}
 		this.resettingPoolAgentChunk = false;
+	}
+
+	public void ResetAgentRemoveFromLists(Agent myAgent)
+	{
+		this.gc.playfieldObjectDic.Remove(myAgent.UID);
+		this.gc.agentDic.Remove(myAgent.agentID);
+		this.gc.agentList.Remove(myAgent);
+		this.gc.activeBrainAgentList.Remove(myAgent);
+		this.gc.activeBrainAgentListIDs.Remove(myAgent.agentID);
+		this.gc.agentFixedUpdateList.Remove(myAgent);
+		this.gc.lastSawAgentList.Remove(myAgent);
+		this.gc.deadAgentList.Remove(myAgent);
+		this.gc.quests.RemoveAgentFromQuestLists(myAgent);
+		this.gc.quests.bigQuestObjectList.Remove(myAgent);
 	}
 
 	public void ResetLocalPoolAgent()
@@ -3567,6 +3604,7 @@ public class PoolsScene : MonoBehaviour
 			if (this.objectAgentIterator > 0)
 			{
 				this.objectAgentIterator--;
+				return;
 			}
 		}
 		else
@@ -3730,20 +3768,24 @@ public class PoolsScene : MonoBehaviour
 
 	private IEnumerator WaitToRemovePlayfieldObject(GameObject obj)
 	{
-		for (int i = 0; i < 10; i++)
+		int num;
+		for (int i = 0; i < 10; i = num + 1)
 		{
 			yield return new WaitForSeconds(1f);
 			if (!this.gc.loadComplete || this.gc.levelTransitioning)
 			{
 				break;
 			}
+			num = i;
 		}
 		try
 		{
 			ObjectPool.RecycleLate(obj);
+			yield break;
 		}
 		catch
 		{
+			yield break;
 		}
 		yield break;
 	}
@@ -3755,7 +3797,7 @@ public class PoolsScene : MonoBehaviour
 			Debug.LogError("Tried to spawn Agent after disconnect");
 			return null;
 		}
-		return this.SpawnAgent(string.Empty, position);
+		return this.SpawnAgent("", position);
 	}
 
 	public void UnSpawnAgentClient(GameObject spawned)
@@ -3766,8 +3808,9 @@ public class PoolsScene : MonoBehaviour
 			if (component.playerColor != 0)
 			{
 				global::UnityEngine.Object.Destroy(spawned);
+				return;
 			}
-			else if (component.gameObject.activeSelf)
+			if (component.gameObject.activeSelf)
 			{
 				component.DestroyMe();
 			}
@@ -3911,7 +3954,7 @@ public class PoolsScene : MonoBehaviour
 		if (!this.gc.loadLevel.quittingToMainMenu)
 		{
 			ObjectReal component = spawned.GetComponent<ObjectReal>();
-			if (component.objectName != string.Empty)
+			if (component.objectName != "")
 			{
 				this.RemoveObjectReal(component);
 			}

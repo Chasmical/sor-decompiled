@@ -17,7 +17,11 @@ namespace Rewired.UI.ControlMapper
 		{
 			get
 			{
-				return (!(this._label != null)) ? string.Empty : this._label.text;
+				if (!(this._label != null))
+				{
+					return string.Empty;
+				}
+				return this._label.text;
 			}
 			set
 			{

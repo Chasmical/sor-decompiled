@@ -50,17 +50,13 @@ public class Brain : MonoBehaviour
 		}
 		if (goal.SubGoals.Count == 0 && !goal.baseGoal)
 		{
-			if (goal.parentGoal == null)
-			{
-			}
+			Goal parentGoal = goal.parentGoal;
 			goal.goalState = "Completed";
 			goal.goalStateCode = goalStatus.Completed;
+			return;
 		}
-		else
-		{
-			goal.goalState = "Active";
-			goal.goalStateCode = goalStatus.Active;
-		}
+		goal.goalState = "Active";
+		goal.goalStateCode = goalStatus.Active;
 	}
 
 	public void AddSubgoal(Goal goal, Goal subGoal)
@@ -87,7 +83,7 @@ public class Brain : MonoBehaviour
 			if (goal2.goalName == type)
 			{
 				goal.SubGoals.Remove(goal2);
-				break;
+				return;
 			}
 		}
 	}
@@ -165,8 +161,9 @@ public class Brain : MonoBehaviour
 
 	public string ProcessSubgoals2(List<Goal> myGoals)
 	{
-		if (myGoals.Count == 0 || myGoals[0].goalStateCode == goalStatus.Failed || myGoals[0].goalStateCode == goalStatus.Completed)
+		if (myGoals.Count != 0 && myGoals[0].goalStateCode != goalStatus.Failed)
 		{
+			goalStatus goalStateCode = myGoals[0].goalStateCode;
 		}
 		if (myGoals.Count == 0)
 		{
@@ -192,7 +189,7 @@ public class Brain : MonoBehaviour
 			if (goal.goalName == goalName)
 			{
 				myGoals.Remove(goal);
-				break;
+				return;
 			}
 		}
 	}
@@ -209,16 +206,12 @@ public class Brain : MonoBehaviour
 
 	public void ReactivateIfFailed2(List<Goal> myGoals)
 	{
-		if (myGoals[0].goalStateCode == goalStatus.Failed)
-		{
-		}
+		goalStatus goalStateCode = myGoals[0].goalStateCode;
 	}
 
 	public void ActivateIfInactive2(List<Goal> myGoals)
 	{
-		if (myGoals[0].goalStateCode == goalStatus.Inactive)
-		{
-		}
+		goalStatus goalStateCode = myGoals[0].goalStateCode;
 	}
 
 	public void CreateSubgoalArray2(List<Goal> myGoals)

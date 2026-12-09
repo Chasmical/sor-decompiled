@@ -52,7 +52,7 @@ public class SpawnerLight : Spawner
 		if (this.gc.lightingType == "Med" && this.lightSizeMedX != 0 && this.lightSizeMedY != 0)
 		{
 			string text = "N";
-			if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
+			if (chunk.chunkDirX == "Reverse" && !this.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -80,7 +80,7 @@ public class SpawnerLight : Spawner
 					text = "N";
 				}
 			}
-			if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text != null)
+			if (chunk.chunkDirY == "Reverse" && !this.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -108,7 +108,7 @@ public class SpawnerLight : Spawner
 					text = "S";
 				}
 			}
-			if (chunk.chunkRotate == 1 && !this.skipRotations && text != null)
+			if (chunk.chunkRotate == 1 && !this.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -143,8 +143,7 @@ public class SpawnerLight : Spawner
 				this.lightSizeMedY = num;
 			}
 		}
-		bool flag = false;
-		if (flag)
+		if (false)
 		{
 			this.objectRealPrefab = this.gr.objectPrefabDic["LightObject"];
 			GameObject gameObject = this.gc.poolsScene.SpawnObjectReal("LightObject", this.objectRealPrefab, vector);
@@ -164,9 +163,7 @@ public class SpawnerLight : Spawner
 			LightReal component2 = gameObject2.GetComponent<LightReal>();
 			this.gc.spawnerMain.SetLightRealDetails(component2, gameObject2, this.startingChunk, chunk, this.lightSize, this.lightSizeMedX, this.lightSizeMedY, lightRealName);
 		}
-		if (this.gc.multiplayerMode)
-		{
-		}
+		bool multiplayerMode = this.gc.multiplayerMode;
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}

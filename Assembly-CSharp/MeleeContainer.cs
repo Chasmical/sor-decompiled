@@ -15,12 +15,9 @@ public class MeleeContainer : MonoBehaviour
 
 	public void stopMeleeAnim()
 	{
-		if (!this.melee.successfullyBackstabbed && !this.melee.successfullySleepKilled)
+		if (!this.melee.successfullyBackstabbed && !this.melee.successfullySleepKilled && (this.melee.agent.isPlayer == 0 || this.melee.agent.localPlayer) && !this.melee.agent.oma.superSpecialAbility && !this.melee.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 		{
-			if ((this.melee.agent.isPlayer == 0 || this.melee.agent.localPlayer) && !this.melee.agent.oma.superSpecialAbility && !this.melee.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
-			{
-				this.melee.agent.statusEffects.RemoveInvisibleLimited();
-			}
+			this.melee.agent.statusEffects.RemoveInvisibleLimited();
 		}
 		this.melee.meleeHitbox.SetDisabled();
 	}

@@ -62,11 +62,11 @@ public class MailScript : MonoBehaviour
 
 	private string getCaptcha(int passLength)
 	{
-		string text = string.Empty;
+		string text = "";
 		for (int i = 0; i < passLength; i++)
 		{
 			int num = global::UnityEngine.Random.Range(1, "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789".Length);
-			text += "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789"[num];
+			text += "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789"[num].ToString();
 		}
 		return text;
 	}
@@ -84,33 +84,33 @@ public class MailScript : MonoBehaviour
 
 	private IEnumerator submitForm(string email, string message, string subject, string name, string captcha, string enteredCaptcha)
 	{
-		bool error = false;
+		bool flag = false;
 		this.isRunning = true;
 		if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(subject) || string.IsNullOrEmpty(message) || string.IsNullOrEmpty(captcha))
 		{
 			this.uploadReturn = SendResult.FIELDS_EMPTY;
-			error = true;
+			flag = true;
 		}
 		else if (!MailUtils.checkEmailAddress(email))
 		{
 			this.uploadReturn = SendResult.INVALID_EMAIL;
-			error = true;
+			flag = true;
 		}
 		else if (!captcha.Equals(enteredCaptcha, StringComparison.InvariantCultureIgnoreCase))
 		{
 			this.uploadReturn = SendResult.CAPTCHA_NOT_MATCH;
-			error = true;
+			flag = true;
 		}
-		if (!error)
+		if (!flag)
 		{
-			string hash = MailUtils.getMD5(email + subject + "SecretKey");
-			WWWForm form = new WWWForm();
-			form.AddField("email", WWW.EscapeURL(email));
-			form.AddField("message", WWW.EscapeURL(message));
-			form.AddField("subject", WWW.EscapeURL(subject));
-			form.AddField("name", WWW.EscapeURL(name));
-			form.AddField("hash", WWW.EscapeURL(hash));
-			WWW www = new WWW("https://localhost/MailScript.php", form);
+			string md = MailUtils.getMD5(email + subject + "SecretKey");
+			WWWForm wwwform = new WWWForm();
+			wwwform.AddField("email", WWW.EscapeURL(email));
+			wwwform.AddField("message", WWW.EscapeURL(message));
+			wwwform.AddField("subject", WWW.EscapeURL(subject));
+			wwwform.AddField("name", WWW.EscapeURL(name));
+			wwwform.AddField("hash", WWW.EscapeURL(md));
+			WWW www = new WWW("https://localhost/MailScript.php", wwwform);
 			yield return www;
 			if (string.IsNullOrEmpty(www.error))
 			{
@@ -121,6 +121,7 @@ public class MailScript : MonoBehaviour
 				this.uploadReturn = SendResult.OTHER;
 				Debug.LogError(www.error);
 			}
+			www = null;
 		}
 		this.updateStatus();
 		this.isRunning = false;
@@ -139,23 +140,23 @@ public class MailScript : MonoBehaviour
 		case SendResult.INVALID_EMAIL:
 			this.statusText.text = "Invalid E-Mail";
 			this.emailField.transform.GetComponent<Image>().color = this.errorColor;
-			break;
+			return;
 		case SendResult.FIELDS_EMPTY:
 			this.statusText.text = "All fields must be filled in";
-			break;
+			return;
 		case SendResult.SUCCESSFUL:
 			this.statusText.text = "Successfully sent";
 			this.submitButton.transform.GetComponent<Image>().color = Color.green;
 			this.playWoosh();
 			this.sent = true;
-			break;
+			return;
 		case SendResult.CAPTCHA_NOT_MATCH:
 			this.statusText.text = "Captcha does not match";
 			this.captchaField.transform.GetComponent<Image>().color = this.errorColor;
-			break;
+			return;
 		default:
 			this.statusText.text = "An error has occurred";
-			break;
+			return;
 		}
 	}
 

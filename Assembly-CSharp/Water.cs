@@ -138,103 +138,14 @@ public class Water : PlayfieldObject
 
 	public void SpreadPoisonStart(InvItem item, bool doClean, Agent myCauserAgent)
 	{
-		if (this.gc.serverPlayer)
+		if (!this.gc.serverPlayer)
 		{
-			string text = string.Empty;
-			if (doClean)
-			{
-				this.causerAgent = null;
-				TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-				this.SpreadPoison(tileData.posX, tileData.posY, true, "Clean");
-				this.gc.tileInfo.tilemapFloors4.Build();
-				this.gc.playerAgent.objectMult.ChangeLakeColor(this, "Clean");
-				for (int i = 0; i < this.waterTiles.Count; i++)
-				{
-					for (int j = 0; j < this.gc.tileInfo.changedLakeColorTiles.Count; j++)
-					{
-						if (this.waterTiles[i] == this.gc.tileInfo.changedLakeColorTiles[j])
-						{
-							this.gc.tileInfo.changedLakeColor.RemoveAt(j);
-						}
-					}
-					this.gc.tileInfo.changedLakeColorTiles.Remove(this.waterTiles[i]);
-					this.gc.tileInfo.tileArray[(int)this.waterTiles[i].x, (int)this.waterTiles[i].y].poisonWaterType.Clear();
-				}
-			}
-			else if (item == null)
-			{
-				this.causerAgent = myCauserAgent;
-				TileData tileData2 = this.gc.tileInfo.GetTileData(this.tr.position);
-				this.SpreadPoison(tileData2.posX, tileData2.posY, true, text);
-			}
-			else
-			{
-				if (item.invItemName.Contains("Syringe") || item.invItemName == "Cocktail")
-				{
-					text = item.contents[0];
-					this.EffectCountdown(item.contents[0], "Syringe");
-				}
-				else if (item.itemType == "Consumable" && item.Categories.Contains("Drugs"))
-				{
-					text = item.statusEffect;
-					this.EffectCountdown(item.statusEffect, "Effect");
-				}
-				else if (item.itemType == "Consumable" && item.Categories.Contains("Temp"))
-				{
-					text = item.statusEffect;
-					this.EffectCountdown(item.statusEffect, "PermEffect");
-				}
-				this.causerAgent = myCauserAgent;
-				TileData tileData3 = this.gc.tileInfo.GetTileData(this.tr.position);
-				this.SpreadPoison(tileData3.posX, tileData3.posY, true, text);
-				this.gc.tileInfo.tilemapFloors4.Build();
-				for (int k = 0; k < this.waterTiles.Count; k++)
-				{
-					this.gc.tileInfo.tileArray[(int)this.waterTiles[k].x, (int)this.waterTiles[k].y].poisonWaterType.Clear();
-				}
-				for (int l = 0; l < this.waterTiles.Count; l++)
-				{
-					int tile = this.gc.tileInfo.tilemapFloors4.GetTile((int)this.waterTiles[l].x, (int)this.waterTiles[l].y, 0);
-					byte b = 0;
-					if ((tile >= 688 && tile <= 711) || (tile >= 1024 && tile <= 1043))
-					{
-						b = 0;
-					}
-					else if ((tile >= 776 && tile <= 799) || (tile >= 1284 && tile <= 1303))
-					{
-						b = 1;
-					}
-					else if (tile >= 800 && tile <= 823)
-					{
-						b = 2;
-					}
-					bool flag = false;
-					for (int m = 0; m < this.gc.tileInfo.changedLakeColorTiles.Count; m++)
-					{
-						if (this.gc.tileInfo.changedLakeColorTiles[m].x == this.waterTiles[l].x && this.gc.tileInfo.changedLakeColorTiles[m].y == this.waterTiles[l].y)
-						{
-							this.gc.tileInfo.changedLakeColor[m] = b;
-							flag = true;
-							break;
-						}
-					}
-					if (!flag)
-					{
-						this.gc.tileInfo.changedLakeColorTiles.Add(new Vector2(this.waterTiles[l].x, this.waterTiles[l].y));
-						this.gc.tileInfo.changedLakeColor.Add(b);
-					}
-				}
-				this.gc.playerAgent.objectMult.ChangeLakeColor(this, text);
-			}
-		}
-		else
-		{
-			string empty = string.Empty;
+			string text = "";
 			Debug.Log("SPREADPOISON");
 			if (item == null)
 			{
-				TileData tileData4 = this.gc.tileInfo.GetTileData(this.tr.position);
-				this.SpreadPoison(tileData4.posX, tileData4.posY, true, empty);
+				TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+				this.SpreadPoison(tileData.posX, tileData.posY, true, text);
 			}
 			else if (item.invItemName.Contains("Syringe") || item.invItemName == "Cocktail")
 			{
@@ -245,7 +156,93 @@ public class Water : PlayfieldObject
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, item.invItemName);
 			}
 			this.gc.tileInfo.tilemapFloors4.Build();
+			return;
 		}
+		string text2 = "";
+		if (doClean)
+		{
+			this.causerAgent = null;
+			TileData tileData2 = this.gc.tileInfo.GetTileData(this.tr.position);
+			this.SpreadPoison(tileData2.posX, tileData2.posY, true, "Clean");
+			this.gc.tileInfo.tilemapFloors4.Build();
+			this.gc.playerAgent.objectMult.ChangeLakeColor(this, "Clean");
+			for (int i = 0; i < this.waterTiles.Count; i++)
+			{
+				for (int j = 0; j < this.gc.tileInfo.changedLakeColorTiles.Count; j++)
+				{
+					if (this.waterTiles[i] == this.gc.tileInfo.changedLakeColorTiles[j])
+					{
+						this.gc.tileInfo.changedLakeColor.RemoveAt(j);
+					}
+				}
+				this.gc.tileInfo.changedLakeColorTiles.Remove(this.waterTiles[i]);
+				this.gc.tileInfo.tileArray[(int)this.waterTiles[i].x, (int)this.waterTiles[i].y].poisonWaterType.Clear();
+			}
+			return;
+		}
+		if (item == null)
+		{
+			this.causerAgent = myCauserAgent;
+			TileData tileData3 = this.gc.tileInfo.GetTileData(this.tr.position);
+			this.SpreadPoison(tileData3.posX, tileData3.posY, true, text2);
+			return;
+		}
+		if (item.invItemName.Contains("Syringe") || item.invItemName == "Cocktail")
+		{
+			text2 = item.contents[0];
+			this.EffectCountdown(item.contents[0], "Syringe");
+		}
+		else if (item.itemType == "Consumable" && item.Categories.Contains("Drugs"))
+		{
+			text2 = item.statusEffect;
+			this.EffectCountdown(item.statusEffect, "Effect");
+		}
+		else if (item.itemType == "Consumable" && item.Categories.Contains("Temp"))
+		{
+			text2 = item.statusEffect;
+			this.EffectCountdown(item.statusEffect, "PermEffect");
+		}
+		this.causerAgent = myCauserAgent;
+		TileData tileData4 = this.gc.tileInfo.GetTileData(this.tr.position);
+		this.SpreadPoison(tileData4.posX, tileData4.posY, true, text2);
+		this.gc.tileInfo.tilemapFloors4.Build();
+		for (int k = 0; k < this.waterTiles.Count; k++)
+		{
+			this.gc.tileInfo.tileArray[(int)this.waterTiles[k].x, (int)this.waterTiles[k].y].poisonWaterType.Clear();
+		}
+		for (int l = 0; l < this.waterTiles.Count; l++)
+		{
+			int tile = this.gc.tileInfo.tilemapFloors4.GetTile((int)this.waterTiles[l].x, (int)this.waterTiles[l].y, 0);
+			byte b = 0;
+			if ((tile >= 688 && tile <= 711) || (tile >= 1024 && tile <= 1043))
+			{
+				b = 0;
+			}
+			else if ((tile >= 776 && tile <= 799) || (tile >= 1284 && tile <= 1303))
+			{
+				b = 1;
+			}
+			else if (tile >= 800 && tile <= 823)
+			{
+				b = 2;
+			}
+			bool flag = false;
+			for (int m = 0; m < this.gc.tileInfo.changedLakeColorTiles.Count; m++)
+			{
+				if (this.gc.tileInfo.changedLakeColorTiles[m].x == this.waterTiles[l].x && this.gc.tileInfo.changedLakeColorTiles[m].y == this.waterTiles[l].y)
+				{
+					this.gc.tileInfo.changedLakeColor[m] = b;
+					flag = true;
+					break;
+				}
+			}
+			if (!flag)
+			{
+				this.gc.tileInfo.changedLakeColorTiles.Add(new Vector2(this.waterTiles[l].x, this.waterTiles[l].y));
+				this.gc.tileInfo.changedLakeColor.Add(b);
+			}
+		}
+		this.gc.playerAgent.objectMult.ChangeLakeColor(this, text2);
 	}
 
 	public void SpreadPoison(int posX, int posY, bool firstSpread, string effectType)
@@ -284,7 +281,7 @@ public class Water : PlayfieldObject
 					flag = true;
 				}
 			}
-			else if (effectType == string.Empty)
+			else if (effectType == "")
 			{
 				if (((tile >= 688 && tile <= 711) || (tile >= 1024 && tile <= 1043)) && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake)
 				{

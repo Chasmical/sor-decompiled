@@ -64,27 +64,25 @@ namespace Rewired.UI.ControlMapper
 				{
 					cancelCallback();
 				};
+				return;
 			}
-			else
+			EventTrigger eventTrigger = this.slider.GetComponent<EventTrigger>();
+			if (eventTrigger == null)
 			{
-				EventTrigger eventTrigger = this.slider.GetComponent<EventTrigger>();
-				if (eventTrigger == null)
-				{
-					eventTrigger = this.slider.gameObject.AddComponent<EventTrigger>();
-				}
-				EventTrigger.Entry entry = new EventTrigger.Entry();
-				entry.callback = new EventTrigger.TriggerEvent();
-				entry.eventID = EventTriggerType.Cancel;
-				entry.callback.AddListener(delegate(BaseEventData data)
-				{
-					cancelCallback();
-				});
-				if (eventTrigger.triggers == null)
-				{
-					eventTrigger.triggers = new List<EventTrigger.Entry>();
-				}
-				eventTrigger.triggers.Add(entry);
+				eventTrigger = this.slider.gameObject.AddComponent<EventTrigger>();
 			}
+			EventTrigger.Entry entry = new EventTrigger.Entry();
+			entry.callback = new EventTrigger.TriggerEvent();
+			entry.eventID = EventTriggerType.Cancel;
+			entry.callback.AddListener(delegate(BaseEventData data)
+			{
+				cancelCallback();
+			});
+			if (eventTrigger.triggers == null)
+			{
+				eventTrigger.triggers = new List<EventTrigger.Entry>();
+			}
+			eventTrigger.triggers.Add(entry);
 		}
 	}
 }

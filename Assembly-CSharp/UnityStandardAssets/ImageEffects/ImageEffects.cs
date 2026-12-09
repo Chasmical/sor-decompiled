@@ -8,8 +8,7 @@ namespace UnityStandardAssets.ImageEffects
 	{
 		public static void RenderDistortion(Material material, RenderTexture source, RenderTexture destination, float angle, Vector2 center, Vector2 radius)
 		{
-			bool flag = source.texelSize.y < 0f;
-			if (flag)
+			if (source.texelSize.y < 0f)
 			{
 				center.y = 1f - center.y;
 				angle = -angle;

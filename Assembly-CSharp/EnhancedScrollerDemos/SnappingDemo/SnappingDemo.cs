@@ -53,7 +53,7 @@ namespace EnhancedScrollerDemos.SnappingDemo
 			}
 			set
 			{
-				this._credits = ((value >= 0) ? value : 0);
+				this._credits = ((value < 0) ? 0 : value);
 				this.creditsText.text = string.Format("{0:n0}", this._credits);
 				this.pullLeverButton.gameObject.SetActive(this._credits > 0);
 			}
@@ -69,24 +69,24 @@ namespace EnhancedScrollerDemos.SnappingDemo
 			{
 				this._gameState = value;
 				SnappingDemo.GameStateEnum gameState = this._gameState;
-				if (gameState != SnappingDemo.GameStateEnum.Playing)
+				if (gameState == SnappingDemo.GameStateEnum.Playing)
 				{
-					if (gameState == SnappingDemo.GameStateEnum.GameOver)
+					SlotController[] slotControllers = this._slotControllers;
+					for (int i = 0; i < slotControllers.Length; i++)
 					{
-						this.playingPanel.SetActive(false);
-						this.gameOverPanel.SetActive(true);
-					}
-				}
-				else
-				{
-					foreach (SlotController slotController in this._slotControllers)
-					{
-						slotController.scroller.snapping = true;
+						slotControllers[i].scroller.snapping = true;
 					}
 					this.Credits = this.startingCredits;
 					this.playingPanel.SetActive(true);
 					this.gameOverPanel.SetActive(false);
+					return;
 				}
+				if (gameState != SnappingDemo.GameStateEnum.GameOver)
+				{
+					return;
+				}
+				this.playingPanel.SetActive(false);
+				this.gameOverPanel.SetActive(true);
 			}
 		}
 
@@ -95,17 +95,19 @@ namespace EnhancedScrollerDemos.SnappingDemo
 			this.GameState = SnappingDemo.GameStateEnum.Initializing;
 			this._slotControllers = base.gameObject.GetComponentsInChildren<SlotController>();
 			this._snappedDataIndices = new int[this._slotControllers.Length];
-			foreach (SlotController slotController in this._slotControllers)
+			SlotController[] slotControllers = this._slotControllers;
+			for (int i = 0; i < slotControllers.Length; i++)
 			{
-				slotController.scroller.scrollerSnapped = new ScrollerSnappedDelegate(this.ScrollerSnapped);
+				slotControllers[i].scroller.scrollerSnapped = new ScrollerSnappedDelegate(this.ScrollerSnapped);
 			}
 		}
 
 		private void Start()
 		{
-			foreach (SlotController slotController in this._slotControllers)
+			SlotController[] slotControllers = this._slotControllers;
+			for (int i = 0; i < slotControllers.Length; i++)
 			{
-				slotController.Reload(this.slotSprites);
+				slotControllers[i].Reload(this.slotSprites);
 			}
 		}
 
@@ -120,11 +122,13 @@ namespace EnhancedScrollerDemos.SnappingDemo
 		public void PullLeverButton_OnClick()
 		{
 			this._snapCount = 0;
-			this.Credits--;
+			int i = this.Credits;
+			this.Credits = i - 1;
 			this.pullLeverButton.interactable = false;
-			foreach (SlotController slotController in this._slotControllers)
+			SlotController[] slotControllers = this._slotControllers;
+			for (i = 0; i < slotControllers.Length; i++)
 			{
-				slotController.AddVelocity(((global::UnityEngine.Random.Range(0f, 1f) <= 0.5f) ? (-1f) : 1f) * global::UnityEngine.Random.Range(this.minVelocity, this.maxVelocity));
+				slotControllers[i].AddVelocity(((global::UnityEngine.Random.Range(0f, 1f) > 0.5f) ? 1f : (-1f)) * global::UnityEngine.Random.Range(this.minVelocity, this.maxVelocity));
 			}
 		}
 

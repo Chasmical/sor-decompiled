@@ -3,8 +3,8 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Sprite/tk2dTiledSprite")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
+[RequireComponent(typeof(MeshFilter))]
 public class tk2dTiledSprite : tk2dBaseSprite
 {
 	private Mesh mesh;
@@ -143,19 +143,19 @@ public class tk2dTiledSprite : tk2dBaseSprite
 		}
 		this.meshNormals = new Vector3[0];
 		this.meshTangents = new Vector4[0];
-		if (currentSprite.normals != null && currentSprite.normals.Length > 0)
+		if (currentSprite.normals != null && currentSprite.normals.Length != 0)
 		{
 			this.meshNormals = new Vector3[num];
 		}
-		if (currentSprite.tangents != null && currentSprite.tangents.Length > 0)
+		if (currentSprite.tangents != null && currentSprite.tangents.Length != 0)
 		{
 			this.meshTangents = new Vector4[num];
 		}
-		float num3 = ((!(this.boxCollider != null)) ? 0f : this.boxCollider.center.z);
-		float num4 = ((!(this.boxCollider != null)) ? 0.5f : (this.boxCollider.size.z * 0.5f));
+		float num3 = ((this.boxCollider != null) ? this.boxCollider.center.z : 0f);
+		float num4 = ((this.boxCollider != null) ? (this.boxCollider.size.z * 0.5f) : 0.5f);
 		tk2dSpriteGeomGen.SetTiledSpriteGeom(this.meshVertices, this.meshUvs, 0, out this.boundsCenter, out this.boundsExtents, currentSprite, this._scale, this.dimensions, this.anchor, num3, num4);
 		tk2dSpriteGeomGen.SetTiledSpriteIndices(this.meshIndices, 0, 0, currentSprite, this.dimensions);
-		if (this.meshNormals.Length > 0 || this.meshTangents.Length > 0)
+		if (this.meshNormals.Length != 0 || this.meshTangents.Length != 0)
 		{
 			Vector3 vector = new Vector3(currentSprite.positions[0].x * this.dimensions.x * currentSprite.texelSize.x * base.scale.x, currentSprite.positions[0].y * this.dimensions.y * currentSprite.texelSize.y * base.scale.y);
 			Vector3 vector2 = new Vector3(currentSprite.positions[3].x * this.dimensions.x * currentSprite.texelSize.x * base.scale.x, currentSprite.positions[3].y * this.dimensions.y * currentSprite.texelSize.y * base.scale.y);
@@ -205,12 +205,10 @@ public class tk2dTiledSprite : tk2dBaseSprite
 		if (this.meshColors == null || this.meshColors.Length == 0)
 		{
 			this.Build();
+			return;
 		}
-		else
-		{
-			this.SetColors(this.meshColors);
-			this.mesh.colors32 = this.meshColors;
-		}
+		this.SetColors(this.meshColors);
+		this.mesh.colors32 = this.meshColors;
 	}
 
 	protected void UpdateGeometryImpl()
@@ -228,6 +226,7 @@ public class tk2dTiledSprite : tk2dBaseSprite
 				{
 					this.boxCollider.size = 2f * this.boundsExtents;
 					this.boxCollider.center = this.boundsCenter;
+					return;
 				}
 			}
 			else if (base.CurrentSprite.physicsEngine == tk2dSpriteDefinition.PhysicsEngine.Physics2D && this.boxCollider2D != null)
@@ -308,7 +307,7 @@ public class tk2dTiledSprite : tk2dBaseSprite
 			dMin.y = 0f;
 			vector4.y = this._scale.y;
 		}
-		Vector2 vector5 = new Vector3((!Mathf.Approximately(this._scale.x, 0f)) ? (vector4.x / this._scale.x) : 0f, (!Mathf.Approximately(this._scale.y, 0f)) ? (vector4.y / this._scale.y) : 0f);
+		Vector2 vector5 = new Vector3(Mathf.Approximately(this._scale.x, 0f) ? 0f : (vector4.x / this._scale.x), Mathf.Approximately(this._scale.y, 0f) ? 0f : (vector4.y / this._scale.y));
 		Vector3 vector6 = new Vector3(vector3.x * vector5.x, vector3.y * vector5.y);
 		Vector3 vector7 = dMin + vector3 - vector6;
 		vector7.z = 0f;

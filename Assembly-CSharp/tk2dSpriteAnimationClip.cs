@@ -58,7 +58,7 @@ public class tk2dSpriteAnimationClip
 
 	public void Clear()
 	{
-		this.name = string.Empty;
+		this.name = "";
 		this.frames = new tk2dSpriteAnimationFrame[0];
 		this.fps = 30f;
 		this.loopStart = 0;

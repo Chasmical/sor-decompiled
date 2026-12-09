@@ -81,13 +81,11 @@ public class Ending : MonoBehaviour
 			this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox2").GetComponent<DialogueBox>();
 			this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
 			this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
+			return;
 		}
-		else
-		{
-			this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox").GetComponent<DialogueBox>();
-			this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
-			this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
-		}
+		this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox").GetComponent<DialogueBox>();
+		this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
+		this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
 	}
 
 	public void StartCinematicsClient(Agent myWinnerAgent)
@@ -210,7 +208,8 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgentList[i].statusEffects.ExitBox(false);
 			}
 		}
-		for (int j = 0; j < this.gc.agentList.Count; j++)
+		int j = 0;
+		while (j < this.gc.agentList.Count)
 		{
 			Agent agent = this.gc.agentList[j];
 			if (agent.isMayor)
@@ -218,8 +217,13 @@ public class Ending : MonoBehaviour
 				if (agent.slaveOwners.Count > 0 && !agent.dead)
 				{
 					this.SetMayorTurnover("Enslaved");
+					break;
 				}
 				break;
+			}
+			else
+			{
+				j++;
 			}
 		}
 		if (this.gc.serverPlayer)
@@ -246,8 +250,7 @@ public class Ending : MonoBehaviour
 				}
 				else if (objectReal.objectName == "FireHydrant" && !objectReal.destroyed)
 				{
-					FireHydrant fireHydrant = (FireHydrant)objectReal;
-					fireHydrant.MakeNonFunctional(null);
+					((FireHydrant)objectReal).MakeNonFunctional(null);
 				}
 			}
 			while (this.gc.firesList.Count > 0)
@@ -289,6 +292,10 @@ public class Ending : MonoBehaviour
 			if (this.gc.agentList[n].dizzy)
 			{
 				this.gc.agentList[n].statusEffects.RemoveStatusEffect("Dizzy");
+			}
+			if (this.gc.agentList[n].frozen)
+			{
+				this.gc.agentList[n].statusEffects.RemoveStatusEffect("Frozen");
 			}
 		}
 		for (int num = 0; num < this.gc.objectRealList.Count; num++)
@@ -359,14 +366,14 @@ public class Ending : MonoBehaviour
 		{
 			this.winnerAgent.objectMult.CallRpcStartEndingCinematic();
 		}
-		Podium myPodium = null;
+		Podium podium = null;
 		Vector3 myPodiumPos = Vector3.zero;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			if (this.gc.objectRealList[i].objectName == "Podium")
 			{
-				myPodium = (Podium)this.gc.objectRealList[i];
-				myPodiumPos = myPodium.tr.position;
+				podium = (Podium)this.gc.objectRealList[i];
+				myPodiumPos = podium.tr.position;
 				break;
 			}
 		}
@@ -374,7 +381,7 @@ public class Ending : MonoBehaviour
 		{
 			this.winnerAgent.tr.position = new Vector3(myPodiumPos.x, myPodiumPos.y + 0.32f, this.winnerAgent.tr.position.z);
 		}
-		this.gc.cinematics.cameraFocus = myPodium.cameraFocus;
+		this.gc.cinematics.cameraFocus = podium.cameraFocus;
 		if (this.gc.serverPlayer && this.winnerAgent.agentName == "Bouncer")
 		{
 			for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -467,8 +474,12 @@ public class Ending : MonoBehaviour
 		{
 			if (this.crowdAgents.Count != 0)
 			{
-				while (this.crowdAgentsListening.Count < 3 && timeWaiting < timeLimitWaiting)
+				while (this.crowdAgentsListening.Count < 3)
 				{
+					if (timeWaiting >= timeLimitWaiting)
+					{
+						break;
+					}
 					timeWaiting += Time.deltaTime;
 					yield return null;
 				}
@@ -543,385 +554,854 @@ public class Ending : MonoBehaviour
 				changedName = true;
 			}
 			string agentName = this.winnerAgent.agentName;
-			switch (agentName)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(agentName);
+			Agent musicianAgent;
+			if (num <= 1470281313U)
 			{
-			case "Alien":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(1);
-				if (this.randomCrowdPerson1 != null)
+				if (num <= 571505763U)
 				{
-					this.randomCrowdPerson1.SayDialogue(false, "AlienCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "AlienCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "AlienCrowdWin3");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Assassin":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Athlete":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.FindRandomCrowdPeople(2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "AthleteCrowdWin1");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "AthleteCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.FindRandomCrowdPeople(2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "AthleteCrowdWin1");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "AthleteCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(7f);
-				this.FindRandomCrowdPeople(2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "AthleteCrowdWin1");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "AthleteCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime);
-				break;
-			case "Bartender":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(3f);
-				this.FindRandomCrowdPeople(2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "BartenderCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(3f);
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "BartenderCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(7f);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Bouncer":
-			{
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				Agent musicianAgent = null;
-				for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
-				{
-					if (this.gc.agentList[num2].agentName == "Musician" && this.gc.agentList[num2].employer == this.winnerAgent)
+					if (num <= 151230708U)
 					{
-						musicianAgent = this.gc.agentList[num2];
+						if (num <= 99373740U)
+						{
+							if (num != 91979255U)
+							{
+								if (num == 99373740U)
+								{
+									if (agentName == "Alien")
+									{
+										this.winnerAgent.SayDialogue(false, "Win1");
+										yield return new WaitForSeconds(dialogTime2);
+										this.FindRandomCrowdPeople(1);
+										if (this.randomCrowdPerson1 != null)
+										{
+											this.randomCrowdPerson1.SayDialogue(false, "AlienCrowdWin1");
+										}
+										yield return new WaitForSeconds(dialogTime2);
+										this.winnerAgent.SayDialogue(false, "Win2");
+										yield return new WaitForSeconds(dialogTime2);
+										if (this.randomCrowdPerson1 != null)
+										{
+											this.randomCrowdPerson1.SayDialogue(false, "AlienCrowdWin2");
+										}
+										yield return new WaitForSeconds(dialogTime2);
+										this.winnerAgent.SayDialogue(false, "Win3");
+										yield return new WaitForSeconds(dialogTime2);
+										if (this.randomCrowdPerson1 != null)
+										{
+											this.randomCrowdPerson1.SayDialogue(false, "AlienCrowdWin3");
+										}
+										yield return new WaitForSeconds(dialogTime2);
+									}
+								}
+							}
+							else if (agentName == "Gangbanger")
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win2");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win3");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win4");
+								yield return new WaitForSeconds(dialogTime2);
+							}
+						}
+						else if (num != 106374267U)
+						{
+							if (num == 151230708U)
+							{
+								if (agentName == "Courier")
+								{
+									this.winnerAgent.SayDialogue(false, "Win1");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win2");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win3");
+									yield return new WaitForSeconds(dialogTime2);
+									this.FindRandomCrowdPeople(1);
+									if (this.randomCrowdPerson1 != null)
+									{
+										this.randomCrowdPerson1.SayDialogue(false, "CourierCrowdWin1");
+									}
+									yield return new WaitForSeconds(dialogTime2);
+									this.winnerAgent.SayDialogue(false, "Win4");
+									yield return new WaitForSeconds(dialogTime2);
+								}
+							}
+						}
+						else if (agentName == "Shopkeeper")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(dialogTime2);
+							this.FindRandomCrowdPeople(3);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "ShopkeeperCrowdWin1");
+							}
+							yield return new WaitForSeconds(dialogTime);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "ShopkeeperCrowdWin2");
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(dialogTime2);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "ShopkeeperCrowdWin3");
+							}
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "ShopkeeperCrowdWin3");
+							}
+							if (this.randomCrowdPerson3 != null)
+							{
+								this.randomCrowdPerson3.SayDialogue(false, "ShopkeeperCrowdWin3");
+							}
+							yield return new WaitForSeconds(dialogTime);
+						}
+					}
+					else if (num <= 346169229U)
+					{
+						if (num != 210446469U)
+						{
+							if (num == 346169229U)
+							{
+								if (agentName == "Vampire")
+								{
+									this.winnerAgent.SayDialogue(false, "Win1");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win2");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win3");
+									yield return new WaitForSeconds(dialogTime);
+									this.FindRandomCrowdPeople(3);
+									if (this.randomCrowdPerson1 != null)
+									{
+										this.randomCrowdPerson1.SayDialogue(false, "VampireCrowdWin1");
+									}
+									yield return new WaitForSeconds(2f);
+									if (this.randomCrowdPerson2 != null)
+									{
+										this.randomCrowdPerson2.SayDialogue(false, "VampireCrowdWin2");
+									}
+									yield return new WaitForSeconds(2f);
+									if (this.randomCrowdPerson3 != null)
+									{
+										this.randomCrowdPerson3.SayDialogue(false, "VampireCrowdWin3");
+									}
+									yield return new WaitForSeconds(dialogTime);
+								}
+							}
+						}
+						else if (agentName == "Gorilla")
+						{
+							if (this.winnerAgent.inventory.HasItem("Translator") || !this.winnerAgent.statusEffects.hasTrait("CantSpeakEnglish"))
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(dialogTime);
+								this.FindRandomCrowdPeople(3);
+								if (this.randomCrowdPerson1 != null)
+								{
+									this.randomCrowdPerson1.SayDialogue(false, "GorillaCrowdWin1");
+								}
+								yield return new WaitForSeconds(dialogTime2);
+								if (!this.winnerAgent.statusEffects.hasTrait("CantSpeakEnglish"))
+								{
+									this.winnerAgent.SayDialogue(false, "Win8");
+								}
+								else
+								{
+									this.winnerAgent.SayDialogue(false, "Win5");
+								}
+								yield return new WaitForSeconds(dialogTime2);
+								if (this.randomCrowdPerson1 != null)
+								{
+									this.randomCrowdPerson1.SayDialogue(false, "GorillaCrowdWin2");
+								}
+								yield return new WaitForSeconds(dialogTime2);
+								this.winnerAgent.SayDialogue(false, "Win6");
+								yield return new WaitForSeconds(dialogTime2);
+								if (this.randomCrowdPerson1 != null)
+								{
+									this.randomCrowdPerson1.SayDialogue(false, "GorillaCrowdWin3");
+								}
+								yield return new WaitForSeconds(dialogTime2);
+								this.winnerAgent.SayDialogue(false, "Win7");
+								yield return new WaitForSeconds(dialogTime2);
+							}
+							else
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(3f);
+								this.FindRandomCrowdPeople(3);
+								if (this.randomCrowdPerson1 != null && this.randomCrowdPerson1.agentName != "Gorilla")
+								{
+									this.randomCrowdPerson1.SayDialogue(false, "QuestionMarks");
+								}
+								if (this.randomCrowdPerson2 != null && this.randomCrowdPerson2.agentName != "Gorilla")
+								{
+									this.randomCrowdPerson2.SayDialogue(false, "QuestionMarks");
+								}
+								if (this.randomCrowdPerson3 != null && this.randomCrowdPerson3.agentName != "Gorilla")
+								{
+									this.randomCrowdPerson3.SayDialogue(false, "QuestionMarks");
+								}
+								yield return new WaitForSeconds(3f);
+								this.winnerAgent.SayDialogue(false, "Win2");
+								yield return new WaitForSeconds(dialogTime2);
+								this.winnerAgent.SayDialogue(false, "Win3");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win4");
+								yield return new WaitForSeconds(dialogTime2);
+							}
+						}
+					}
+					else if (num != 523596165U)
+					{
+						if (num == 571505763U)
+						{
+							if (agentName == "Thief")
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win2");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win3");
+								yield return new WaitForSeconds(dialogTime2);
+							}
+						}
+					}
+					else if (agentName == "Businessman")
+					{
+						this.winnerAgent.SayDialogue(false, "Win1");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win2");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win3");
+						yield return new WaitForSeconds(dialogTime2);
+						this.FindRandomCrowdPeople(1);
+						if (this.randomCrowdPerson1 != null)
+						{
+							this.randomCrowdPerson1.SayDialogue(false, "BusinessmanCrowdWin1");
+						}
+						yield return new WaitForSeconds(dialogTime);
+						if (this.randomCrowdPerson1 != null)
+						{
+							this.randomCrowdPerson1.SayDialogue(false, "BusinessmanCrowdWin2");
+						}
+						yield return new WaitForSeconds(dialogTime2);
+						this.winnerAgent.SayDialogue(false, "Win4");
+						yield return new WaitForSeconds(dialogTime2);
 					}
 				}
-				if (musicianAgent == null)
+				else if (num <= 1166091524U)
 				{
-					for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
+					if (num <= 799226801U)
 					{
-						if (this.gc.agentList[num3].agentName == "Musician")
+						if (num != 648649119U)
 						{
-							musicianAgent = this.gc.agentList[num3];
+							if (num == 799226801U)
+							{
+								if (agentName == "Mafia")
+								{
+									this.winnerAgent.SayDialogue(false, "Win1");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win2");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win3");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win4");
+									yield return new WaitForSeconds(dialogTime2);
+									this.FindRandomCrowdPeople(3);
+									if (this.randomCrowdPerson1 != null)
+									{
+										this.randomCrowdPerson1.SayDialogue(false, "MafiaCrowdWin1");
+									}
+									yield return new WaitForSeconds(dialogTime2);
+									this.winnerAgent.SayDialogue(false, "Win5");
+									yield return new WaitForSeconds(dialogTime2);
+								}
+							}
+						}
+						else if (agentName == "Hacker")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win4");
+							yield return new WaitForSeconds(7f);
+							this.FindRandomCrowdPeople(3);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "HackerCrowdWin1");
+							}
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "HackerCrowdWin2");
+							}
+							if (this.randomCrowdPerson3 != null)
+							{
+								this.randomCrowdPerson3.SayDialogue(false, "HackerCrowdWin3");
+							}
+							yield return new WaitForSeconds(dialogTime);
+						}
+					}
+					else if (num != 1126405965U)
+					{
+						if (num == 1166091524U)
+						{
+							if (agentName == "Assassin")
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win2");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win3");
+								yield return new WaitForSeconds(dialogTime2);
+							}
+						}
+					}
+					else if (agentName == "Demolitionist")
+					{
+						this.winnerAgent.SayDialogue(false, "Win1");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win2");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win3");
+						yield return new WaitForSeconds(dialogTime2);
+						this.FindRandomCrowdPeople(1);
+						if (this.randomCrowdPerson1 != null)
+						{
+							this.randomCrowdPerson1.SayDialogue(false, "DemolitionistCrowdWin1");
+						}
+						yield return new WaitForSeconds(dialogTime2);
+						this.winnerAgent.SayDialogue(false, "Win4");
+						yield return new WaitForSeconds(dialogTime2);
+					}
+				}
+				else if (num <= 1449583599U)
+				{
+					if (num != 1224854243U)
+					{
+						if (num == 1449583599U)
+						{
+							if (agentName == "GangbangerB")
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win2");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win3");
+								yield return new WaitForSeconds(dialogTime2);
+							}
+						}
+					}
+					else if (agentName == "Hobo")
+					{
+						this.winnerAgent.SayDialogue(false, "Win1");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win2");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win3");
+						yield return new WaitForSeconds(dialogTime);
+						yield return new WaitForSeconds(2f);
+						this.winnerAgent.SayDialogue(false, "Win4");
+						yield return new WaitForSeconds(dialogTime2);
+					}
+				}
+				else if (num != 1462935646U)
+				{
+					if (num == 1470281313U)
+					{
+						if (agentName == "ShapeShifter")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win4");
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win5");
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win6");
+							yield return new WaitForSeconds(dialogTime2);
 						}
 					}
 				}
-				if (musicianAgent != null)
-				{
-					musicianAgent.SayDialogue(false, "Win1");
-				}
-				yield return new WaitForSeconds(dialogTime);
-				if (musicianAgent != null)
-				{
-					musicianAgent.SayDialogue(false, "Win2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			}
-			case "Businessman":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(1);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "BusinessmanCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "BusinessmanCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Cannibal":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(1);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "CannibalCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "CannibalCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "CannibalCrowdWin3");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Comedian":
-			{
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "ComedianCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(2f);
-				for (int num4 = 0; num4 < this.crowdAgentsListening.Count; num4++)
-				{
-					this.crowdAgentsListening[num4].SayDialogue(false, "Laugh_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }));
-				}
-				this.gc.audioHandler.Play(this.winnerAgent, "AgentLaugh");
-				yield return new WaitForSeconds(dialogTime);
-				break;
-			}
-			case "Cop":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Courier":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(1);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "CourierCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Demolitionist":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(1);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "DemolitionistCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Doctor":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "DoctorCrowdWin1");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "DoctorCrowdWin2");
-				}
-				if (this.randomCrowdPerson3 != null)
-				{
-					this.randomCrowdPerson3.SayDialogue(false, "DoctorCrowdWin3");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "DoctorCrowdWin4");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "DoctorCrowdWin5");
-				}
-				if (this.randomCrowdPerson3 != null)
-				{
-					this.randomCrowdPerson3.SayDialogue(false, "DoctorCrowdWin6");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Firefighter":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Gangbanger":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "GangbangerB":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Gorilla":
-				if (this.winnerAgent.inventory.HasItem("Translator") || !this.winnerAgent.statusEffects.hasTrait("CantSpeakEnglish"))
+				else if (agentName == "RobotPlayer")
 				{
 					this.winnerAgent.SayDialogue(false, "Win1");
 					yield return new WaitForSeconds(dialogTime);
-					this.FindRandomCrowdPeople(3);
-					if (this.randomCrowdPerson1 != null)
-					{
-						this.randomCrowdPerson1.SayDialogue(false, "GorillaCrowdWin1");
-					}
-					yield return new WaitForSeconds(dialogTime2);
-					if (!this.winnerAgent.statusEffects.hasTrait("CantSpeakEnglish"))
-					{
-						this.winnerAgent.SayDialogue(false, "Win8");
-					}
-					else
-					{
-						this.winnerAgent.SayDialogue(false, "Win5");
-					}
-					yield return new WaitForSeconds(dialogTime2);
-					if (this.randomCrowdPerson1 != null)
-					{
-						this.randomCrowdPerson1.SayDialogue(false, "GorillaCrowdWin2");
-					}
-					yield return new WaitForSeconds(dialogTime2);
-					this.winnerAgent.SayDialogue(false, "Win6");
-					yield return new WaitForSeconds(dialogTime2);
-					if (this.randomCrowdPerson1 != null)
-					{
-						this.randomCrowdPerson1.SayDialogue(false, "GorillaCrowdWin3");
-					}
-					yield return new WaitForSeconds(dialogTime2);
-					this.winnerAgent.SayDialogue(false, "Win7");
-					yield return new WaitForSeconds(dialogTime2);
-				}
-				else
-				{
-					this.winnerAgent.SayDialogue(false, "Win1");
-					yield return new WaitForSeconds(3f);
-					this.FindRandomCrowdPeople(3);
-					if (this.randomCrowdPerson1 != null && this.randomCrowdPerson1.agentName != "Gorilla")
-					{
-						this.randomCrowdPerson1.SayDialogue(false, "QuestionMarks");
-					}
-					if (this.randomCrowdPerson2 != null && this.randomCrowdPerson2.agentName != "Gorilla")
-					{
-						this.randomCrowdPerson2.SayDialogue(false, "QuestionMarks");
-					}
-					if (this.randomCrowdPerson3 != null && this.randomCrowdPerson3.agentName != "Gorilla")
-					{
-						this.randomCrowdPerson3.SayDialogue(false, "QuestionMarks");
-					}
-					yield return new WaitForSeconds(3f);
 					this.winnerAgent.SayDialogue(false, "Win2");
 					yield return new WaitForSeconds(dialogTime2);
+					this.FindRandomCrowdPeople(3);
+					if (this.randomCrowdPerson1 != null)
+					{
+						this.randomCrowdPerson1.SayDialogue(false, "RobotPlayerCrowdWin1");
+					}
+					yield return new WaitForSeconds(dialogTime2);
 					this.winnerAgent.SayDialogue(false, "Win3");
+					yield return new WaitForSeconds(dialogTime2);
+					if (this.randomCrowdPerson1 != null)
+					{
+						this.randomCrowdPerson1.SayDialogue(false, "RobotPlayerCrowdWin2");
+					}
+					yield return new WaitForSeconds(dialogTime2);
+					this.winnerAgent.SayDialogue(false, "Win4");
 					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win5");
+					yield return new WaitForSeconds(dialogTime2);
+				}
+			}
+			else if (num <= 2203525375U)
+			{
+				if (num <= 1710937162U)
+				{
+					if (num <= 1628995317U)
+					{
+						if (num != 1516942752U)
+						{
+							if (num == 1628995317U)
+							{
+								if (agentName == "Cop")
+								{
+									this.winnerAgent.SayDialogue(false, "Win1");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win2");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win3");
+									yield return new WaitForSeconds(dialogTime);
+									this.winnerAgent.SayDialogue(false, "Win4");
+									yield return new WaitForSeconds(dialogTime2);
+								}
+							}
+						}
+						else if (agentName == "Athlete")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.FindRandomCrowdPeople(2);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "AthleteCrowdWin1");
+							}
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "AthleteCrowdWin2");
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(dialogTime);
+							this.FindRandomCrowdPeople(2);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "AthleteCrowdWin1");
+							}
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "AthleteCrowdWin2");
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win4");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win5");
+							yield return new WaitForSeconds(7f);
+							this.FindRandomCrowdPeople(2);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "AthleteCrowdWin1");
+							}
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "AthleteCrowdWin2");
+							}
+							yield return new WaitForSeconds(dialogTime);
+						}
+					}
+					else if (num != 1634587502U)
+					{
+						if (num == 1710937162U)
+						{
+							if (agentName == "MechPilot")
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win2");
+								yield return new WaitForSeconds(dialogTime2);
+								this.FindRandomCrowdPeople(1);
+								if (this.randomCrowdPerson1 != null)
+								{
+									this.randomCrowdPerson1.SayDialogue(false, "MechPilotCrowdWin1");
+								}
+								yield return new WaitForSeconds(dialogTime2);
+								this.winnerAgent.SayDialogue(false, "Win3");
+								yield return new WaitForSeconds(dialogTime2);
+								this.randomCrowdPerson1.SayDialogue(false, "MechPilotCrowdWin2");
+								yield return new WaitForSeconds(dialogTime2);
+								this.winnerAgent.SayDialogue(false, "Win4");
+								yield return new WaitForSeconds(dialogTime2);
+								this.randomCrowdPerson1.SayDialogue(false, "MechPilotCrowdWin3");
+								yield return new WaitForSeconds(dialogTime2);
+								this.winnerAgent.SayDialogue(false, "Win5");
+								yield return new WaitForSeconds(dialogTime2);
+							}
+						}
+					}
+					else if (agentName == "Firefighter")
+					{
+						this.winnerAgent.SayDialogue(false, "Win1");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win2");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win3");
+						yield return new WaitForSeconds(dialogTime2);
+					}
+				}
+				else if (num <= 1990038965U)
+				{
+					if (num != 1714463558U)
+					{
+						if (num == 1990038965U)
+						{
+							if (agentName == "Comedian")
+							{
+								this.winnerAgent.SayDialogue(false, "Win1");
+								yield return new WaitForSeconds(dialogTime);
+								this.winnerAgent.SayDialogue(false, "Win2");
+								yield return new WaitForSeconds(dialogTime2);
+								this.FindRandomCrowdPeople(3);
+								if (this.randomCrowdPerson1 != null)
+								{
+									this.randomCrowdPerson1.SayDialogue(false, "ComedianCrowdWin1");
+								}
+								yield return new WaitForSeconds(dialogTime2);
+								this.winnerAgent.SayDialogue(false, "Win3");
+								yield return new WaitForSeconds(2f);
+								for (int num2 = 0; num2 < this.crowdAgentsListening.Count; num2++)
+								{
+									this.crowdAgentsListening[num2].SayDialogue(false, "Laugh_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }));
+								}
+								this.gc.audioHandler.Play(this.winnerAgent, "AgentLaugh");
+								yield return new WaitForSeconds(dialogTime);
+							}
+						}
+					}
+					else if (agentName == "Slavemaster")
+					{
+						this.winnerAgent.SayDialogue(false, "Win1");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win2");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win3");
+						yield return new WaitForSeconds(dialogTime2);
+					}
+				}
+				else if (num != 2139093395U)
+				{
+					if (num == 2203525375U)
+					{
+						if (agentName == "Zombie")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win4");
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win5");
+							yield return new WaitForSeconds(dialogTime2);
+							for (int num3 = 0; num3 < this.crowdAgentsListening.Count; num3++)
+							{
+								if (this.crowdAgentsListening[num3].agentName != "Zombie")
+								{
+									this.crowdAgentsListening[num3].SayDialogue(false, "ZombieCrowdWin" + this.gc.Choose<int>(1, 2, new int[] { 3 }));
+								}
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win6");
+							yield return new WaitForSeconds(dialogTime2);
+						}
+					}
+				}
+				else if (agentName == "Cannibal")
+				{
+					this.winnerAgent.SayDialogue(false, "Win1");
+					yield return new WaitForSeconds(dialogTime2);
+					this.winnerAgent.SayDialogue(false, "Win2");
+					yield return new WaitForSeconds(dialogTime2);
+					this.FindRandomCrowdPeople(1);
+					if (this.randomCrowdPerson1 != null)
+					{
+						this.randomCrowdPerson1.SayDialogue(false, "CannibalCrowdWin1");
+					}
+					yield return new WaitForSeconds(dialogTime2);
+					this.winnerAgent.SayDialogue(false, "Win3");
+					yield return new WaitForSeconds(dialogTime2);
+					this.winnerAgent.SayDialogue(false, "Win4");
+					yield return new WaitForSeconds(dialogTime2);
+					if (this.randomCrowdPerson1 != null)
+					{
+						this.randomCrowdPerson1.SayDialogue(false, "CannibalCrowdWin2");
+					}
+					yield return new WaitForSeconds(dialogTime2);
+					this.winnerAgent.SayDialogue(false, "Win5");
+					yield return new WaitForSeconds(dialogTime2);
+					if (this.randomCrowdPerson1 != null)
+					{
+						this.randomCrowdPerson1.SayDialogue(false, "CannibalCrowdWin3");
+					}
+					yield return new WaitForSeconds(dialogTime2);
+				}
+			}
+			else if (num <= 3007604652U)
+			{
+				if (num <= 2502277006U)
+				{
+					if (num != 2445658930U)
+					{
+						if (num == 2502277006U)
+						{
+							if (!(agentName == "Custom"))
+							{
+							}
+						}
+					}
+					else if (agentName == "Doctor")
+					{
+						this.winnerAgent.SayDialogue(false, "Win1");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win2");
+						yield return new WaitForSeconds(dialogTime);
+						this.winnerAgent.SayDialogue(false, "Win3");
+						yield return new WaitForSeconds(dialogTime2);
+						this.FindRandomCrowdPeople(3);
+						if (this.randomCrowdPerson1 != null)
+						{
+							this.randomCrowdPerson1.SayDialogue(false, "DoctorCrowdWin1");
+						}
+						if (this.randomCrowdPerson2 != null)
+						{
+							this.randomCrowdPerson2.SayDialogue(false, "DoctorCrowdWin2");
+						}
+						if (this.randomCrowdPerson3 != null)
+						{
+							this.randomCrowdPerson3.SayDialogue(false, "DoctorCrowdWin3");
+						}
+						yield return new WaitForSeconds(dialogTime2);
+						this.winnerAgent.SayDialogue(false, "Win4");
+						yield return new WaitForSeconds(dialogTime2);
+						if (this.randomCrowdPerson1 != null)
+						{
+							this.randomCrowdPerson1.SayDialogue(false, "DoctorCrowdWin4");
+						}
+						if (this.randomCrowdPerson2 != null)
+						{
+							this.randomCrowdPerson2.SayDialogue(false, "DoctorCrowdWin5");
+						}
+						if (this.randomCrowdPerson3 != null)
+						{
+							this.randomCrowdPerson3.SayDialogue(false, "DoctorCrowdWin6");
+						}
+						yield return new WaitForSeconds(dialogTime2);
+						this.winnerAgent.SayDialogue(false, "Win5");
+						yield return new WaitForSeconds(dialogTime2);
+					}
+				}
+				else if (num != 2714643965U)
+				{
+					if (num == 3007604652U)
+					{
+						if (agentName == "Bartender")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(3f);
+							this.FindRandomCrowdPeople(2);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "BartenderCrowdWin1");
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(3f);
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "BartenderCrowdWin2");
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win4");
+							yield return new WaitForSeconds(7f);
+							this.winnerAgent.SayDialogue(false, "Win5");
+							yield return new WaitForSeconds(dialogTime2);
+						}
+					}
+				}
+				else if (agentName == "Bouncer")
+				{
+					this.winnerAgent.SayDialogue(false, "Win1");
+					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win2");
+					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win3");
+					yield return new WaitForSeconds(dialogTime2);
+					musicianAgent = null;
+					for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
+					{
+						if (this.gc.agentList[num4].agentName == "Musician" && this.gc.agentList[num4].employer == this.winnerAgent)
+						{
+							musicianAgent = this.gc.agentList[num4];
+						}
+					}
+					if (musicianAgent == null)
+					{
+						for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+						{
+							if (this.gc.agentList[num5].agentName == "Musician")
+							{
+								musicianAgent = this.gc.agentList[num5];
+							}
+						}
+					}
+					if (musicianAgent != null)
+					{
+						musicianAgent.SayDialogue(false, "Win1");
+					}
+					yield return new WaitForSeconds(dialogTime);
+					if (musicianAgent != null)
+					{
+						musicianAgent.SayDialogue(false, "Win2");
+					}
+					yield return new WaitForSeconds(dialogTime2);
 					this.winnerAgent.SayDialogue(false, "Win4");
 					yield return new WaitForSeconds(dialogTime2);
 				}
-				break;
-			case "Guard":
+			}
+			else if (num <= 3447164501U)
+			{
+				if (num != 3045026972U)
+				{
+					if (num == 3447164501U)
+					{
+						if (agentName == "Soldier")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win4");
+							yield return new WaitForSeconds(dialogTime2);
+						}
+					}
+				}
+				else if (agentName == "Werewolf")
+				{
+					this.winnerAgent.SayDialogue(false, "Win1");
+					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win2");
+					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win3");
+					yield return new WaitForSeconds(dialogTime2);
+					this.winnerAgent.SayDialogue(false, "Win4");
+					yield return new WaitForSeconds(dialogTime);
+					for (int num6 = 0; num6 < this.crowdAgentsListening.Count; num6++)
+					{
+						this.crowdAgentsListening[num6].SayDialogue(false, "Laugh_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }));
+					}
+					this.gc.audioHandler.Play(this.winnerAgent, "AgentLaugh");
+					yield return new WaitForSeconds(3f);
+					this.winnerAgent.SayDialogue(false, "Win5");
+					yield return new WaitForSeconds(dialogTime);
+				}
+			}
+			else if (num != 3515770382U)
+			{
+				if (num != 3705551377U)
+				{
+					if (num == 3843132479U)
+					{
+						if (agentName == "Wrestler")
+						{
+							this.winnerAgent.SayDialogue(false, "Win1");
+							yield return new WaitForSeconds(dialogTime);
+							this.winnerAgent.SayDialogue(false, "Win2");
+							yield return new WaitForSeconds(dialogTime);
+							this.FindRandomCrowdPeople(3);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "WrestlerCrowdWin1");
+							}
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "WrestlerCrowdWin1");
+							}
+							if (this.randomCrowdPerson3 != null)
+							{
+								this.randomCrowdPerson3.SayDialogue(false, "WrestlerCrowdWin1");
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win3");
+							yield return new WaitForSeconds(dialogTime);
+							this.FindRandomCrowdPeople(3);
+							if (this.randomCrowdPerson1 != null)
+							{
+								this.randomCrowdPerson1.SayDialogue(false, "WrestlerCrowdWin2");
+							}
+							if (this.randomCrowdPerson2 != null)
+							{
+								this.randomCrowdPerson2.SayDialogue(false, "WrestlerCrowdWin2");
+							}
+							if (this.randomCrowdPerson3 != null)
+							{
+								this.randomCrowdPerson3.SayDialogue(false, "WrestlerCrowdWin2");
+							}
+							yield return new WaitForSeconds(dialogTime2);
+							this.winnerAgent.SayDialogue(false, "Win4");
+							yield return new WaitForSeconds(dialogTime2);
+						}
+					}
+				}
+				else if (agentName == "Scientist")
+				{
+					this.winnerAgent.SayDialogue(false, "Win1");
+					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win2");
+					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win3");
+					yield return new WaitForSeconds(dialogTime);
+					this.winnerAgent.SayDialogue(false, "Win4");
+					yield return new WaitForSeconds(dialogTime);
+					this.FindRandomCrowdPeople(2);
+					if (this.randomCrowdPerson1 != null)
+					{
+						this.randomCrowdPerson1.SayDialogue(false, "ScientistCrowdWin1");
+					}
+					if (this.randomCrowdPerson2 != null)
+					{
+						this.randomCrowdPerson2.SayDialogue(false, "ScientistCrowdWin2");
+					}
+					yield return new WaitForSeconds(dialogTime2);
+					this.winnerAgent.SayDialogue(false, "Win5");
+					yield return new WaitForSeconds(dialogTime2);
+				}
+			}
+			else if (agentName == "Guard")
+			{
 				this.winnerAgent.SayDialogue(false, "Win1");
 				yield return new WaitForSeconds(dialogTime);
 				this.winnerAgent.SayDialogue(false, "Win2");
@@ -936,306 +1416,8 @@ public class Ending : MonoBehaviour
 				yield return new WaitForSeconds(dialogTime2);
 				this.winnerAgent.SayDialogue(false, "Win4");
 				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Hacker":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(7f);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "HackerCrowdWin1");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "HackerCrowdWin2");
-				}
-				if (this.randomCrowdPerson3 != null)
-				{
-					this.randomCrowdPerson3.SayDialogue(false, "HackerCrowdWin3");
-				}
-				yield return new WaitForSeconds(dialogTime);
-				break;
-			case "Hobo":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				yield return new WaitForSeconds(2f);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Mafia":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "MafiaCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "MechPilot":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(1);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "MechPilotCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.randomCrowdPerson1.SayDialogue(false, "MechPilotCrowdWin2");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				this.randomCrowdPerson1.SayDialogue(false, "MechPilotCrowdWin3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "RobotPlayer":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "RobotPlayerCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "RobotPlayerCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Scientist":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime);
-				this.FindRandomCrowdPeople(2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "ScientistCrowdWin1");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "ScientistCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "ShapeShifter":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win6");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Shopkeeper":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime2);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "ShopkeeperCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "ShopkeeperCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "ShopkeeperCrowdWin3");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "ShopkeeperCrowdWin3");
-				}
-				if (this.randomCrowdPerson3 != null)
-				{
-					this.randomCrowdPerson3.SayDialogue(false, "ShopkeeperCrowdWin3");
-				}
-				yield return new WaitForSeconds(dialogTime);
-				break;
-			case "Slavemaster":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Soldier":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Thief":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Vampire":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "VampireCrowdWin1");
-				}
-				yield return new WaitForSeconds(2f);
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "VampireCrowdWin2");
-				}
-				yield return new WaitForSeconds(2f);
-				if (this.randomCrowdPerson3 != null)
-				{
-					this.randomCrowdPerson3.SayDialogue(false, "VampireCrowdWin3");
-				}
-				yield return new WaitForSeconds(dialogTime);
-				break;
-			case "Werewolf":
-			{
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime);
-				for (int num5 = 0; num5 < this.crowdAgentsListening.Count; num5++)
-				{
-					this.crowdAgentsListening[num5].SayDialogue(false, "Laugh_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }));
-				}
-				this.gc.audioHandler.Play(this.winnerAgent, "AgentLaugh");
-				yield return new WaitForSeconds(3f);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime);
-				break;
 			}
-			case "Wrestler":
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "WrestlerCrowdWin1");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "WrestlerCrowdWin1");
-				}
-				if (this.randomCrowdPerson3 != null)
-				{
-					this.randomCrowdPerson3.SayDialogue(false, "WrestlerCrowdWin1");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime);
-				this.FindRandomCrowdPeople(3);
-				if (this.randomCrowdPerson1 != null)
-				{
-					this.randomCrowdPerson1.SayDialogue(false, "WrestlerCrowdWin2");
-				}
-				if (this.randomCrowdPerson2 != null)
-				{
-					this.randomCrowdPerson2.SayDialogue(false, "WrestlerCrowdWin2");
-				}
-				if (this.randomCrowdPerson3 != null)
-				{
-					this.randomCrowdPerson3.SayDialogue(false, "WrestlerCrowdWin2");
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			case "Zombie":
-			{
-				this.winnerAgent.SayDialogue(false, "Win1");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win2");
-				yield return new WaitForSeconds(dialogTime);
-				this.winnerAgent.SayDialogue(false, "Win3");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win4");
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win5");
-				yield return new WaitForSeconds(dialogTime2);
-				for (int num6 = 0; num6 < this.crowdAgentsListening.Count; num6++)
-				{
-					if (this.crowdAgentsListening[num6].agentName != "Zombie")
-					{
-						this.crowdAgentsListening[num6].SayDialogue(false, "ZombieCrowdWin" + this.gc.Choose<int>(1, 2, new int[] { 3 }));
-					}
-				}
-				yield return new WaitForSeconds(dialogTime2);
-				this.winnerAgent.SayDialogue(false, "Win6");
-				yield return new WaitForSeconds(dialogTime2);
-				break;
-			}
-			}
+			musicianAgent = null;
 			if (changedName)
 			{
 				if (this.winnerAgent.agentName == "Cop")
@@ -1250,10 +1432,10 @@ public class Ending : MonoBehaviour
 		}
 		this.SetDialogueBox("Large");
 		this.gc.mainGUI.ShowDialogueBox();
-		string myTurnover = this.winnerAgent.oma.convertIntToMayorTurnover(this.winnerAgent.oma.mayorTurnover);
-		if (myTurnover != string.Empty && myTurnover != null)
+		string text = this.winnerAgent.oma.convertIntToMayorTurnover(this.winnerAgent.oma.mayorTurnover);
+		if (text != "" && text != null)
 		{
-			this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Ending" + myTurnover, "Dialogue")));
+			this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Ending" + text, "Dialogue")));
 			while (!this.gc.dialogueBox.finished)
 			{
 				yield return null;
@@ -1381,12 +1563,12 @@ public class Ending : MonoBehaviour
 						base.StopCoroutine(this.endingCoroutine2);
 					}
 					this.gc.mainGUI.HideDialogueBox();
-					Vector3 myPodiumPos = Vector3.zero;
+					Vector3 zero = Vector3.zero;
 					for (int i = 0; i < this.gc.objectRealList.Count; i++)
 					{
 						if (this.gc.objectRealList[i].objectName == "Podium")
 						{
-							Podium myPodium = (Podium)this.gc.objectRealList[i];
+							Podium podium = (Podium)this.gc.objectRealList[i];
 							break;
 						}
 					}
@@ -1639,10 +1821,12 @@ public class Ending : MonoBehaviour
 		{
 			yield return null;
 		}
-		for (int i = 0; i < 10; i++)
+		int num;
+		for (int i = 0; i < 10; i = num + 1)
 		{
 			myWalkingAgent.movement.RotateToObject(this.winnerAgent.gameObject);
 			yield return null;
+			num = i;
 		}
 		this.crowdAgentsListening.Add(myWalkingAgent);
 		myWalkingAgent.oma.endingCrowdAgent = 2;
@@ -1657,25 +1841,31 @@ public class Ending : MonoBehaviour
 			if (this.gc.serverPlayer)
 			{
 				this.gc.playerAgent.objectMult.CallRpcFinishLevelAll();
+				return;
 			}
 		}
-		else if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+		else
 		{
-			this.gc.exitPoint.FinishLevel(this.gc.playerAgent);
-		}
-		else if (this.gc.coopMode)
-		{
-			this.gc.exitPoint.FinishLevel(this.gc.playerAgent);
-			this.gc.exitPoint.FinishLevel(this.gc.playerAgent2);
-		}
-		else if (this.gc.fourPlayerMode)
-		{
-			this.gc.exitPoint.FinishLevel(this.gc.playerAgent);
-			this.gc.exitPoint.FinishLevel(this.gc.playerAgent2);
-			this.gc.exitPoint.FinishLevel(this.gc.playerAgent3);
-			if (!this.gc.sessionDataBig.threePlayer)
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 			{
-				this.gc.exitPoint.FinishLevel(this.gc.playerAgent4);
+				this.gc.exitPoint.FinishLevel(this.gc.playerAgent);
+				return;
+			}
+			if (this.gc.coopMode)
+			{
+				this.gc.exitPoint.FinishLevel(this.gc.playerAgent);
+				this.gc.exitPoint.FinishLevel(this.gc.playerAgent2);
+				return;
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.exitPoint.FinishLevel(this.gc.playerAgent);
+				this.gc.exitPoint.FinishLevel(this.gc.playerAgent2);
+				this.gc.exitPoint.FinishLevel(this.gc.playerAgent3);
+				if (!this.gc.sessionDataBig.threePlayer)
+				{
+					this.gc.exitPoint.FinishLevel(this.gc.playerAgent4);
+				}
 			}
 		}
 	}
@@ -1811,6 +2001,7 @@ public class Ending : MonoBehaviour
 			if (myTurnover == "BoughtHat")
 			{
 				this.gc.playerAgent.objectMult.CallCmdSetMayorTurnover(myTurnover);
+				return;
 			}
 		}
 		else

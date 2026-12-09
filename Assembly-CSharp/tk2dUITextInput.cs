@@ -45,9 +45,9 @@ public class tk2dUITextInput : MonoBehaviour
 
 	public Action<tk2dUITextInput> OnTextChange;
 
-	public string SendMessageOnTextChangeMethodName = string.Empty;
+	public string SendMessageOnTextChangeMethodName = "";
 
-	private string text = string.Empty;
+	private string text = "";
 
 	public tk2dUILayout LayoutItem
 	{
@@ -181,8 +181,9 @@ public class tk2dUITextInput : MonoBehaviour
 		if (!this.IsFocus && focus)
 		{
 			this.InputSelected();
+			return;
 		}
-		else if (this.IsFocus && !focus)
+		if (this.IsFocus && !focus)
 		{
 			this.InputDeselected();
 		}
@@ -193,8 +194,8 @@ public class tk2dUITextInput : MonoBehaviour
 		if (this.isPasswordField)
 		{
 			int length = modifiedText.Length;
-			char c = ((this.passwordChar.Length <= 0) ? '*' : this.passwordChar[0]);
-			modifiedText = string.Empty;
+			char c = ((this.passwordChar.Length > 0) ? this.passwordChar[0] : '*');
+			modifiedText = "";
 			modifiedText = modifiedText.PadRight(length, c);
 		}
 		this.inputLabel.text = modifiedText;
@@ -208,11 +209,9 @@ public class tk2dUITextInput : MonoBehaviour
 		if (modifiedText.Length == 0 && !this.listenForKeyboardText)
 		{
 			this.ShowDisplayText();
+			return;
 		}
-		else
-		{
-			this.HideDisplayText();
-		}
+		this.HideDisplayText();
 	}
 
 	private void ListenForKeyboardTextUpdate()
@@ -229,13 +228,10 @@ public class tk2dUITextInput : MonoBehaviour
 					flag = true;
 				}
 			}
-			else if (c != "\n"[0] && c != "\r"[0])
+			else if (c != "\n"[0] && c != "\r"[0] && c != '\t' && c != '\u001b')
 			{
-				if (c != '\t' && c != '\u001b')
-				{
-					text += c;
-					flag = true;
-				}
+				text += c.ToString();
+				flag = true;
 			}
 		}
 		if (flag)
@@ -362,7 +358,7 @@ public class tk2dUITextInput : MonoBehaviour
 	{
 		this.fieldLength += dMax.x - dMin.x;
 		string text = this.text;
-		this.text = string.Empty;
+		this.text = "";
 		this.Text = text;
 	}
 }

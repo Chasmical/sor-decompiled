@@ -100,20 +100,16 @@ public class MovieScreen : ObjectReal
 		{
 			this.SetMovieScreenSpriteClient();
 		}
-		bool firstScreen = true;
+		bool flag = true;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (this.gc.objectRealList[i].isMovieScreen && this.gc.objectRealList[i])
+			if (this.gc.objectRealList[i].isMovieScreen && this.gc.objectRealList[i] && ((MovieScreen)this.gc.objectRealList[i]).isFirstAnimator)
 			{
-				MovieScreen movieScreen = (MovieScreen)this.gc.objectRealList[i];
-				if (movieScreen.isFirstAnimator)
-				{
-					firstScreen = false;
-					break;
-				}
+				flag = false;
+				break;
 			}
 		}
-		if (firstScreen)
+		if (flag)
 		{
 			this.isFirstAnimator = true;
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
@@ -249,28 +245,33 @@ public class MovieScreen : ObjectReal
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEW");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEW2");
+			return;
 		}
-		else if (base.startingObjectSprite == "MovieScreenNS")
+		if (base.startingObjectSprite == "MovieScreenNS")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNS");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNS2");
+			return;
 		}
-		else if (base.startingObjectSprite == "MovieScreenEWEndW")
+		if (base.startingObjectSprite == "MovieScreenEWEndW")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEWEndW");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEWEndW2");
+			return;
 		}
-		else if (base.startingObjectSprite == "MovieScreenEWEndE")
+		if (base.startingObjectSprite == "MovieScreenEWEndE")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEWEndE");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEWEndE2");
+			return;
 		}
-		else if (base.startingObjectSprite == "MovieScreenNSEndS")
+		if (base.startingObjectSprite == "MovieScreenNSEndS")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNSEndS");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNSEndS2");
+			return;
 		}
-		else if (base.startingObjectSprite == "MovieScreenNSEndN")
+		if (base.startingObjectSprite == "MovieScreenNSEndN")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNSEndN");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNSEndN2");

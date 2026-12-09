@@ -33,8 +33,9 @@ public class ChestBasic : ObjectReal
 	{
 		base.Start();
 		base.MinimapDisplay();
-		if (!(this.gc.levelType != "Tutorial") || this.gc.levelType != "HomeBase")
+		if (this.gc.levelType != "Tutorial")
 		{
+			this.gc.levelType != "HomeBase";
 		}
 	}
 

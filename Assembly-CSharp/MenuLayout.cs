@@ -33,17 +33,17 @@ public class MenuLayout
 
 	private IScreen owner;
 
+	public IScreen GetOwner()
+	{
+		return this.owner;
+	}
+
 	public MenuLayout(IScreen screen, int itemWidth, int itemFontSize)
 	{
 		this.owner = screen;
 		this.numItems = 0;
 		this.width = itemWidth;
 		this.fontSize = itemFontSize;
-	}
-
-	public IScreen GetOwner()
-	{
-		return this.owner;
 	}
 
 	public void DoLayout()
@@ -148,7 +148,7 @@ public class MenuLayout
 	private bool AddButton(string text, bool enabled = true, bool selected = false)
 	{
 		GUI.enabled = enabled;
-		bool flag = GUI.Button(this.GetRect(), text, (!selected) ? this.style : this.styleSelected);
+		bool flag = GUI.Button(this.GetRect(), text, selected ? this.styleSelected : this.style);
 		this.y += this.height + this.ySpace;
 		return flag;
 	}

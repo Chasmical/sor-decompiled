@@ -82,11 +82,9 @@ public class SatelliteDish : ObjectReal
 		if (this.streamingModified || !base.hackable || this.adjustedSatellite || this.broadcasted || this.broadcastedHappy)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -168,6 +166,7 @@ public class SatelliteDish : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else if (this.interactingAgent.inventory.HasItem("Wrench") && !this.adjustedSatellite)
@@ -176,6 +175,7 @@ public class SatelliteDish : ObjectReal
 			{
 				this.buttons.Add("UseWrenchToAdjustSatellite");
 				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+				return;
 			}
 		}
 		else
@@ -187,27 +187,24 @@ public class SatelliteDish : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "AdjustSatellite")
 		{
-			if (buttonText == "AdjustSatellite")
-			{
-				this.AdjustSatellite(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "UseWrenchToAdjustSatellite")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
-				return;
-			}
+			this.AdjustSatellite(this.interactingAgent);
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "UseWrenchToAdjustSatellite"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "UseWrenchToAdjustSatellite"))
 			{
@@ -243,18 +240,13 @@ public class SatelliteDish : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			base.ShowObjectButtons();
+			return;
 		}
-		else
+		string invItemName = this.operatingItem.invItemName;
+		if (invItemName == "Wrench")
 		{
-			string invItemName = this.operatingItem.invItemName;
-			if (invItemName != null)
-			{
-				if (invItemName == "Wrench")
-				{
-					this.UseWrenchToAdjustSatellite();
-					base.StopInteraction();
-				}
-			}
+			this.UseWrenchToAdjustSatellite();
+			base.StopInteraction();
 		}
 	}
 
@@ -266,12 +258,10 @@ public class SatelliteDish : ObjectReal
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 			this.interactingAgent.skillPoints.AddPoints("TamperSatelliteDishPoints");
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+			return;
 		}
-		else
-		{
-			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToAdjustSatellite");
-		}
+		this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToAdjustSatellite");
 	}
 
 	public void AdjustSatellite(Agent causerAgent)
@@ -285,11 +275,9 @@ public class SatelliteDish : ObjectReal
 				base.hackable = false;
 			}
 			base.interactable = false;
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "AdjustSatellite");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "AdjustSatellite");
 	}
 
 	public void SatelliteBroadcast()
@@ -323,7 +311,7 @@ public class SatelliteDish : ObjectReal
 				{
 					vector = vector5;
 				}
-				Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, "Alien", "SatelliteDish", null);
+				this.gc.spawnerMain.SpawnAgent(vector, this, "Alien", "SatelliteDish", null);
 				this.gc.unlocks.DoUnlockEarly("FoundAlien", "Extra");
 				if (this.gc.multiplayerMode)
 				{
@@ -332,12 +320,10 @@ public class SatelliteDish : ObjectReal
 			}
 			this.broadcasted = true;
 			this.gc.audioHandler.Play(this, "SatelliteBroadcast");
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
-			this.broadcasted = true;
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
+		this.broadcasted = true;
 	}
 
 	public void SatelliteBroadcastHappy()
@@ -380,12 +366,10 @@ public class SatelliteDish : ObjectReal
 			}
 			this.broadcastedHappy = true;
 			this.gc.audioHandler.Play(this, "SatelliteBroadcast");
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
-			this.broadcastedHappy = true;
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
+		this.broadcastedHappy = true;
 	}
 
 	public void MakeAgentHappy(Agent myAgent)

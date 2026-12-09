@@ -142,9 +142,7 @@ public class AgentSecurityBeams : MonoBehaviour
 
 	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject, float myDist)
 	{
-		Vector2 vector = playfieldObject.tr.position - this.tr.position;
-		float num = Vector2.Angle(vector, this.tr.right);
-		return num < 25f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+		return Vector2.Angle(playfieldObject.tr.position - this.tr.position, this.tr.right) < 25f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
 	}
 
 	public Vector2 FindStoppingPoint(int beamNum)
@@ -311,42 +309,15 @@ public class AgentSecurityBeams : MonoBehaviour
 		if (this.gc.levelTransitioning)
 		{
 			List<GameObject> list = new List<GameObject>();
-			IEnumerator enumerator = this.beamsObject.GetEnumerator();
-			try
+			foreach (object obj in this.beamsObject)
 			{
-				while (enumerator.MoveNext())
+				foreach (object obj2 in ((Transform)obj))
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					IEnumerator enumerator2 = transform.GetEnumerator();
-					try
+					Transform transform = (Transform)obj2;
+					if (transform.GetComponent<ParticleEffect>() != null)
 					{
-						while (enumerator2.MoveNext())
-						{
-							object obj2 = enumerator2.Current;
-							Transform transform2 = (Transform)obj2;
-							if (transform2.GetComponent<ParticleEffect>() != null)
-							{
-								list.Add(transform2.gameObject);
-							}
-						}
+						list.Add(transform.gameObject);
 					}
-					finally
-					{
-						IDisposable disposable;
-						if ((disposable = enumerator2 as IDisposable) != null)
-						{
-							disposable.Dispose();
-						}
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable2;
-				if ((disposable2 = enumerator as IDisposable) != null)
-				{
-					disposable2.Dispose();
 				}
 			}
 			for (int j = 0; j < list.Count; j++)
@@ -487,8 +458,7 @@ public class AgentSecurityBeams : MonoBehaviour
 					if (this.gc.agentList[i].copBotAccosting == this.agent.agentID)
 					{
 						this.gc.agentList[i].copBotAccosting = -1;
-						Relationship relationship = this.agent.relationships.GetRelationship(this.gc.agentList[i]);
-						relationship.annoyedCountdown = 10f;
+						this.agent.relationships.GetRelationship(this.gc.agentList[i]).annoyedCountdown = 10f;
 						this.gc.agentList[i].objectMult.SetCopBotAccostingOff();
 					}
 				}
@@ -518,38 +488,35 @@ public class AgentSecurityBeams : MonoBehaviour
 			if (this.rogueVisionOn && this.agent.rogueVisionInvisible)
 			{
 				this.RemoveParticles(true, false);
+				return;
 			}
-			else
+			try
 			{
-				try
+				this.SpawnParticles(false);
+				this.particleShapeTimer++;
+				if (this.particleShapeTimer % 4 == 0)
 				{
-					this.SpawnParticles(false);
-					this.particleShapeTimer++;
-					if (this.particleShapeTimer % 4 == 0)
+					int num = this.particleShapeTimer / 4;
+					this.RotateParticles(num);
+					this.FindParticleShape(num);
+					if (this.particleShapeTimer == this.numBeams * 4 - 4)
 					{
-						int num = this.particleShapeTimer / 4;
-						this.RotateParticles(num);
-						this.FindParticleShape(num);
-						if (this.particleShapeTimer == this.numBeams * 4 - 4)
-						{
-							this.particleShapeTimer = -1;
-						}
-					}
-					if (this.countdownToNoise > 0f)
-					{
-						this.countdownToNoise -= Time.deltaTime;
+						this.particleShapeTimer = -1;
 					}
 				}
-				catch
+				if (this.countdownToNoise > 0f)
 				{
-					Debug.LogError("AgentSecurityBeams ParticleUpdate Error: " + this.agent);
+					this.countdownToNoise -= Time.deltaTime;
 				}
+				return;
+			}
+			catch
+			{
+				Debug.LogError("AgentSecurityBeams ParticleUpdate Error: " + this.agent);
+				return;
 			}
 		}
-		else
-		{
-			this.RemoveParticles(true, false);
-		}
+		this.RemoveParticles(true, false);
 	}
 
 	public bool CheckAccost(Agent myAgent)
@@ -661,7 +628,7 @@ public class AgentSecurityBeams : MonoBehaviour
 			myAgent.copBotAccosting = this.agent.agentID;
 			this.agent.doingMugging = myAgent.agentID;
 			this.countdownToNoise = 1f;
-			this.RemoveThenSpawnParticles(string.Empty);
+			this.RemoveThenSpawnParticles("");
 		}
 	}
 
@@ -685,8 +652,7 @@ public class AgentSecurityBeams : MonoBehaviour
 	{
 		this.agent.relationships.SetRelHate(otherAgent, 5);
 		otherAgent.copBotAccosting = -1;
-		Relationship relationship = this.agent.relationships.GetRelationship(otherAgent);
-		relationship.annoyedCountdown = 10f;
+		this.agent.relationships.GetRelationship(otherAgent).annoyedCountdown = 10f;
 		this.agent.objectMult.SetCopBotAccostingOff();
 		this.agent.doingMugging = -1;
 		this.agent.SayDialogue("DroppedItemAccosting", true);

@@ -23,7 +23,7 @@ namespace Light2D.Examples
 
 		private void Update()
 		{
-			this.AutoRotator.TargetAngle = ((!this.Release) ? this.HiddenAngle : this.ReleasedAngle);
+			this.AutoRotator.TargetAngle = (this.Release ? this.ReleasedAngle : this.HiddenAngle);
 		}
 	}
 }

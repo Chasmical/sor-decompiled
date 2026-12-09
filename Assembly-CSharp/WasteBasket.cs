@@ -84,23 +84,18 @@ public class WasteBasket : ObjectReal
 			this.PlantItem(this.interactingAgent);
 			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
 			base.StopInteraction();
+			return;
 		}
-		else
-		{
-			this.interactingAgent.SayDialogue("CantPlant");
-			base.StopInteraction();
-		}
+		this.interactingAgent.SayDialogue("CantPlant");
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "PlantItem")
 		{
-			if (myAction == "PlantItem")
-			{
-				this.PlantItem(causerAgent);
-			}
+			this.PlantItem(causerAgent);
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -134,14 +129,12 @@ public class WasteBasket : ObjectReal
 				base.UseObjectForQuest(this.lastHitByAgent);
 				base.interactable = false;
 				this.objectSprite.SetHighlight("Off");
+				return;
 			}
-			else
-			{
-				base.interactable = false;
-				this.itemPlanted = true;
-				this.objectSprite.SetHighlight("Off");
-				causerAgent.objectMult.ObjectAction(this.objectNetID, "PlantItem");
-			}
+			base.interactable = false;
+			this.itemPlanted = true;
+			this.objectSprite.SetHighlight("Off");
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "PlantItem");
 		}
 	}
 

@@ -28,7 +28,7 @@ public class BasicAgent : MonoBehaviour
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 	}
 
-	public void Spawn(SpawnerBasic spawner, string agentName, Vector2 myPos, Vector2 myScale)
+	public void Spawn(SpawnerBasic spawner, string agentName, Vector2 myPos, Vector2 myScale, Chunk startingChunkReal)
 	{
 		if (this.gc.streamingWorld)
 		{
@@ -49,7 +49,7 @@ public class BasicAgent : MonoBehaviour
 		{
 			myPos = new Vector2(myPos.x - 0.64f, myPos.y - 0.64f);
 		}
-		Chunk startingChunkReal = spawner.startingChunkReal;
+		Vector2 vector = myPos;
 		SaveCharacterData saveCharacterData = null;
 		if (startingChunkReal.customCharacterList != null)
 		{
@@ -64,23 +64,27 @@ public class BasicAgent : MonoBehaviour
 		}
 		if ((agentName == "Gangbanger" || agentName == "GangbangerB") && !startingChunkReal.userCreated)
 		{
-			for (int j = 0; j < this.gc.agentList.Count; j++)
+			int j = 0;
+			while (j < this.gc.agentList.Count)
 			{
 				Agent agent = this.gc.agentList[j];
 				if (((agentName == "Gangbanger" && agent.agentName == "GangbangerB") || (agentName == "GangbangerB" && agent.agentName == "Gangbanger")) && agent.startingChunk == spawner.startingChunk)
 				{
-					if (this.gc.percentChance(66))
+					if (!this.gc.percentChance(66))
 					{
-						if (agentName == "Gangbanger")
-						{
-							agentName = "GangbangerB";
-						}
-						else
-						{
-							agentName = "Gangbanger";
-						}
+						break;
 					}
+					if (agentName == "Gangbanger")
+					{
+						agentName = "GangbangerB";
+						break;
+					}
+					agentName = "Gangbanger";
 					break;
+				}
+				else
+				{
+					j++;
 				}
 			}
 		}
@@ -130,15 +134,15 @@ public class BasicAgent : MonoBehaviour
 		{
 			agentName = "Guard2";
 		}
-		Vector3 vector = new Vector3(myPos.x, myPos.y, 0f);
+		Vector3 vector2 = new Vector3(myPos.x, myPos.y, 0f);
 		GameObject gameObject = null;
 		if (this.gc.agentPools)
 		{
-			gameObject = this.gc.poolsScene.SpawnAgent(agentName, vector);
+			gameObject = this.gc.poolsScene.SpawnAgent(agentName, vector2);
 		}
 		else
 		{
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.agentPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.agentPrefab, vector2, Quaternion.Euler(0f, 0f, 0f));
 		}
 		Agent component = gameObject.GetComponent<Agent>();
 		gameObject.name = string.Concat(new object[] { agentName, " (", component.UID, ")" });
@@ -170,6 +174,7 @@ public class BasicAgent : MonoBehaviour
 		component.startingSector = startingChunkReal.sector;
 		component.chunkFunctionType = startingChunkReal.functionType;
 		component.startingPosition = myPos;
+		component.originalPosReal = vector;
 		component.scenarioChoice = spawner.scenarioChoice;
 		component.extraVar = spawner.extraVar;
 		try
@@ -187,22 +192,61 @@ public class BasicAgent : MonoBehaviour
 		component.spawnedInChunk = true;
 		if (this.gc.streamingWorld)
 		{
+			int num2 = -99;
+			int num3 = (int)((myPos.x + 0.32f) / 0.64f);
+			int num4 = (int)((myPos.y + 0.32f) / 0.64f);
+			this.gc.tileInfo.GetTileArray(num3, num4);
+			if (this.gc.tileInfo.curStreamingTileArray == null)
+			{
+				num3--;
+				this.gc.tileInfo.GetTileArray(num3, num4);
+				if (this.gc.tileInfo.curStreamingTileArray == null)
+				{
+					num3++;
+					num4--;
+					this.gc.tileInfo.GetTileArray(num3, num4);
+					if (this.gc.tileInfo.curStreamingTileArray == null)
+					{
+						num3--;
+						this.gc.tileInfo.GetTileArray(num3, num4);
+						if (this.gc.tileInfo.curStreamingTileArray == null)
+						{
+							Debug.LogError(string.Concat(new object[] { "Error spawning BasicAgent: ", agentName, " - ", num3, ",", num4 }));
+							return;
+						}
+					}
+				}
+			}
+			StreamingTileArray curStreamingTileArray = this.gc.tileInfo.curStreamingTileArray;
+			TileData tileData2 = this.gc.tileInfo.GetTileData32(myPos);
+			Vector2 vector3 = new Vector2((float)tileData2.posX, (float)tileData2.posY);
+			component.originalSpawnerPos = vector3;
+			WorldDataAgent chunkWorldDataAgent = this.gc.saveLoadStreaming.GetChunkWorldDataAgent((int)curStreamingTileArray.worldChunkPos.x, (int)curStreamingTileArray.worldChunkPos.y);
+			if (chunkWorldDataAgent != null)
+			{
+				num2 = this.gc.saveLoadStreaming.GetObjectElementInWorldDataAgent(chunkWorldDataAgent, (float)tileData2.posX, (float)tileData2.posY);
+			}
+			if (num2 != -99)
+			{
+				component.LoadWorldData(chunkWorldDataAgent, num2);
+			}
 			component.streamingChunkObjectID = this.gc.streamingWorldController.streamingChunkObjectID;
+			this.gc.tileInfo.curStreamingTileArray = null;
+			this.gc.streamingWorldController.agentsInChunkList.Add(component);
 		}
 		component.SetTraversable("Normal");
 		if (this.gc.scaledDown)
 		{
 			component.tr.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
-		int num2 = 0;
-		string text = string.Empty;
-		if (spawner.direction == string.Empty)
+		int num5 = 0;
+		if (spawner.direction == "")
 		{
 			spawner.skipRotations = true;
-			int num3;
-			int num4;
-			this.tilemapWalls.GetTileAtPosition(new Vector2(myPos.x, myPos.y), out num3, out num4);
-			if (num3 > 157 || num4 > 157)
+			int num6;
+			int num7;
+			this.tilemapWalls.GetTileAtPosition(new Vector2(myPos.x, myPos.y), out num6, out num7);
+			if (num6 > 157 || num7 > 157)
 			{
 				Debug.LogError(component + " out of bounds in " + component.startingChunkReal);
 				spawner.spawned = true;
@@ -225,7 +269,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				spawner.direction += "W";
 			}
-			if (spawner.direction == string.Empty)
+			if (spawner.direction == "")
 			{
 				if (this.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y + 0.64f)).wallMaterial == wallMaterialType.None)
 				{
@@ -246,208 +290,252 @@ public class BasicAgent : MonoBehaviour
 			}
 		}
 		string direction = spawner.direction;
-		switch (direction)
+		uint num8 = <PrivateImplementationDetails>.ComputeStringHash(direction);
+		string text;
+		if (num8 <= 1778557231U)
 		{
-		case "N":
-			text = "N";
-			goto IL_100E;
-		case "S":
-			text = "S";
-			goto IL_100E;
-		case "E":
-			text = "E";
-			goto IL_100E;
-		case "W":
+			if (num8 <= 702965234U)
+			{
+				if (num8 != 635854758U)
+				{
+					if (num8 != 701244021U)
+					{
+						if (num8 == 702965234U)
+						{
+							if (direction == "NW")
+							{
+								int num9 = global::UnityEngine.Random.Range(0, 2);
+								if (num9 == 0)
+								{
+									text = "N";
+									goto IL_1170;
+								}
+								if (num9 != 1)
+								{
+									text = "N";
+									goto IL_1170;
+								}
+								text = "W";
+								goto IL_1170;
+							}
+						}
+					}
+					else if (direction == "EW")
+					{
+						int num9 = global::UnityEngine.Random.Range(0, 2);
+						if (num9 == 0)
+						{
+							text = "E";
+							goto IL_1170;
+						}
+						if (num9 != 1)
+						{
+							text = "E";
+							goto IL_1170;
+						}
+						text = "W";
+						goto IL_1170;
+					}
+				}
+				else if (direction == "NS")
+				{
+					int num9 = global::UnityEngine.Random.Range(0, 2);
+					if (num9 == 0)
+					{
+						text = "N";
+						goto IL_1170;
+					}
+					if (num9 != 1)
+					{
+						text = "N";
+						goto IL_1170;
+					}
+					text = "S";
+					goto IL_1170;
+				}
+			}
+			else if (num8 <= 1241613430U)
+			{
+				if (num8 != 937851900U)
+				{
+					if (num8 == 1241613430U)
+					{
+						if (direction == "SEW")
+						{
+							switch (global::UnityEngine.Random.Range(0, 3))
+							{
+							case 0:
+								text = "S";
+								goto IL_1170;
+							case 1:
+								text = "E";
+								goto IL_1170;
+							case 2:
+								text = "W";
+								goto IL_1170;
+							default:
+								text = "S";
+								goto IL_1170;
+							}
+						}
+					}
+				}
+				else if (direction == "NE")
+				{
+					int num9 = global::UnityEngine.Random.Range(0, 2);
+					if (num9 == 0)
+					{
+						text = "N";
+						goto IL_1170;
+					}
+					if (num9 != 1)
+					{
+						text = "N";
+						goto IL_1170;
+					}
+					text = "E";
+					goto IL_1170;
+				}
+			}
+			else if (num8 != 1543670565U)
+			{
+				if (num8 == 1778557231U)
+				{
+					if (direction == "SW")
+					{
+						int num9 = global::UnityEngine.Random.Range(0, 2);
+						if (num9 == 0)
+						{
+							text = "S";
+							goto IL_1170;
+						}
+						if (num9 != 1)
+						{
+							text = "S";
+							goto IL_1170;
+						}
+						text = "W";
+						goto IL_1170;
+					}
+				}
+			}
+			else if (direction == "SE")
+			{
+				int num9 = global::UnityEngine.Random.Range(0, 2);
+				if (num9 == 0)
+				{
+					text = "S";
+					goto IL_1170;
+				}
+				if (num9 != 1)
+				{
+					text = "S";
+					goto IL_1170;
+				}
+				text = "E";
+				goto IL_1170;
+			}
+		}
+		else if (num8 <= 2866064945U)
+		{
+			if (num8 != 2359882329U)
+			{
+				if (num8 != 2594768995U)
+				{
+					if (num8 == 2866064945U)
+					{
+						if (direction == "NEW")
+						{
+							switch (global::UnityEngine.Random.Range(0, 3))
+							{
+							case 0:
+								text = "N";
+								goto IL_1170;
+							case 1:
+								text = "E";
+								goto IL_1170;
+							case 2:
+								text = "W";
+								goto IL_1170;
+							default:
+								text = "N";
+								goto IL_1170;
+							}
+						}
+					}
+				}
+				else if (direction == "NSW")
+				{
+					switch (global::UnityEngine.Random.Range(0, 3))
+					{
+					case 0:
+						text = "N";
+						goto IL_1170;
+					case 1:
+						text = "S";
+						goto IL_1170;
+					case 2:
+						text = "W";
+						goto IL_1170;
+					default:
+						text = "N";
+						goto IL_1170;
+					}
+				}
+			}
+			else if (direction == "NSE")
+			{
+				switch (global::UnityEngine.Random.Range(0, 3))
+				{
+				case 0:
+					text = "N";
+					goto IL_1170;
+				case 1:
+					text = "S";
+					goto IL_1170;
+				case 2:
+					text = "E";
+					goto IL_1170;
+				default:
+					text = "N";
+					goto IL_1170;
+				}
+			}
+		}
+		else if (num8 <= 3406561745U)
+		{
+			if (num8 != 3222007936U)
+			{
+				if (num8 == 3406561745U)
+				{
+					if (direction == "N")
+					{
+						text = "N";
+						goto IL_1170;
+					}
+				}
+			}
+			else if (direction == "E")
+			{
+				text = "E";
+				goto IL_1170;
+			}
+		}
+		else if (num8 != 3524005078U)
+		{
+			if (num8 == 3591115554U)
+			{
+				if (direction == "S")
+				{
+					text = "S";
+					goto IL_1170;
+				}
+			}
+		}
+		else if (direction == "W")
+		{
 			text = "W";
-			goto IL_100E;
-		case "NSE":
-			switch (global::UnityEngine.Random.Range(0, 3))
-			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "S";
-				break;
-			case 2:
-				text = "E";
-				break;
-			default:
-				text = "N";
-				break;
-			}
-			goto IL_100E;
-		case "NSW":
-			switch (global::UnityEngine.Random.Range(0, 3))
-			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "S";
-				break;
-			case 2:
-				text = "W";
-				break;
-			default:
-				text = "N";
-				break;
-			}
-			goto IL_100E;
-		case "NEW":
-			switch (global::UnityEngine.Random.Range(0, 3))
-			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "E";
-				break;
-			case 2:
-				text = "W";
-				break;
-			default:
-				text = "N";
-				break;
-			}
-			goto IL_100E;
-		case "SEW":
-			switch (global::UnityEngine.Random.Range(0, 3))
-			{
-			case 0:
-				text = "S";
-				break;
-			case 1:
-				text = "E";
-				break;
-			case 2:
-				text = "W";
-				break;
-			default:
-				text = "S";
-				break;
-			}
-			goto IL_100E;
-		case "NE":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "N";
-				}
-				else
-				{
-					text = "E";
-				}
-			}
-			else
-			{
-				text = "N";
-			}
-			goto IL_100E;
-		}
-		case "NW":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "N";
-				}
-				else
-				{
-					text = "W";
-				}
-			}
-			else
-			{
-				text = "N";
-			}
-			goto IL_100E;
-		}
-		case "SE":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "S";
-				}
-				else
-				{
-					text = "E";
-				}
-			}
-			else
-			{
-				text = "S";
-			}
-			goto IL_100E;
-		}
-		case "SW":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "S";
-				}
-				else
-				{
-					text = "W";
-				}
-			}
-			else
-			{
-				text = "S";
-			}
-			goto IL_100E;
-		}
-		case "NS":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "N";
-				}
-				else
-				{
-					text = "S";
-				}
-			}
-			else
-			{
-				text = "N";
-			}
-			goto IL_100E;
-		}
-		case "EW":
-		{
-			int num6 = global::UnityEngine.Random.Range(0, 2);
-			if (num6 != 0)
-			{
-				if (num6 != 1)
-				{
-					text = "E";
-				}
-				else
-				{
-					text = "W";
-				}
-			}
-			else
-			{
-				text = "E";
-			}
-			goto IL_100E;
-		}
+			goto IL_1170;
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
 		{
@@ -467,8 +555,8 @@ public class BasicAgent : MonoBehaviour
 			text = "N";
 			break;
 		}
-		IL_100E:
-		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
+		IL_1170:
+		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations)
 		{
 			if (!(text == "N"))
 			{
@@ -496,7 +584,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 			}
 		}
-		if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations && text != null)
+		if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations)
 		{
 			if (!(text == "N"))
 			{
@@ -524,7 +612,7 @@ public class BasicAgent : MonoBehaviour
 				text = "S";
 			}
 		}
-		if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations && text != null)
+		if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations)
 		{
 			if (!(text == "N"))
 			{
@@ -552,37 +640,37 @@ public class BasicAgent : MonoBehaviour
 				text = "W";
 			}
 		}
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
+					if (text == "W")
 					{
-						if (text == "W")
-						{
-							num2 = 180;
-						}
-					}
-					else
-					{
-						num2 = 0;
+						num5 = 180;
 					}
 				}
 				else
 				{
-					num2 = 270;
+					num5 = 0;
 				}
 			}
 			else
 			{
-				num2 = 90;
+				num5 = 270;
 			}
 		}
-		component.startingDir = text;
-		component.transform.GetComponent<Movement>().RotateToAngleTransform((float)num2);
-		component.startingAngle = num2;
+		else
+		{
+			num5 = 90;
+		}
+		if (!component.dead || !this.gc.streamingWorld)
+		{
+			component.startingDir = text;
+			component.transform.GetComponent<Movement>().RotateToAngleTransform((float)num5);
+			component.startingAngle = num5;
+		}
 		if (this.gc.multiplayerMode)
 		{
 			if (!component.objectMult.didSetRelPlayer2)

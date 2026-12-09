@@ -140,146 +140,653 @@ public class MeleeColliders : MonoBehaviour
 	{
 		this.myScale = this.meleeTr.localScale.x;
 		string animClass = this.melee.animClass;
-		switch (animClass)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(animClass);
+		if (num <= 1634178241U)
 		{
-		case "Fist":
-			this.tr.position = this.arm1Tr.position;
-			if (this.fistTr.localEulerAngles.z != 0f)
+			if (num <= 1362497906U)
 			{
-				this.fistTr.localEulerAngles = Vector3.zero;
+				if (num != 735694647U)
+				{
+					if (num != 1362497906U)
+					{
+						return;
+					}
+					if (!(animClass == "FistLunge"))
+					{
+						return;
+					}
+					this.tr.position = this.arm1Tr.position;
+					if (this.fistTr.localEulerAngles.z != 0f)
+					{
+						this.fistTr.localEulerAngles = Vector3.zero;
+					}
+					if (this.myScale < 1.3f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.3f && this.myScale < 1.5f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.5f && this.myScale < 1.7f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.7f && this.myScale < 1.9f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.9f && this.myScale < 2.1f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(true);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.1f && this.myScale < 2.3f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(true);
+						this.fistCollider6.SetActive(true);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.3f && this.myScale < 2.5f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(true);
+						this.fistCollider6.SetActive(true);
+						this.fistCollider7.SetActive(true);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.5f && this.myScale < 2.7f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(true);
+						this.fistCollider6.SetActive(true);
+						this.fistCollider7.SetActive(true);
+						this.fistCollider8.SetActive(true);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.7f && this.myScale < 2.9f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(true);
+						this.fistCollider6.SetActive(true);
+						this.fistCollider7.SetActive(true);
+						this.fistCollider8.SetActive(true);
+						this.fistCollider9.SetActive(true);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.9f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(true);
+						this.fistCollider6.SetActive(true);
+						this.fistCollider7.SetActive(true);
+						this.fistCollider8.SetActive(true);
+						this.fistCollider9.SetActive(true);
+						this.fistCollider10.SetActive(true);
+						return;
+					}
+				}
+				else
+				{
+					if (!(animClass == "Fist"))
+					{
+						return;
+					}
+					this.tr.position = this.arm1Tr.position;
+					if (this.fistTr.localEulerAngles.z != 0f)
+					{
+						this.fistTr.localEulerAngles = Vector3.zero;
+					}
+					if (this.myScale < 1.3f)
+					{
+						this.fistCollider1.SetActive(true);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.3f && this.myScale < 1.5f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(true);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.5f && this.myScale < 1.7f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(true);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.7f && this.myScale < 1.9f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(true);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 1.9f && this.myScale < 2.1f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(true);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.1f && this.myScale < 2.3f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(true);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.3f && this.myScale < 2.5f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(true);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.5f && this.myScale < 2.7f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(true);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.7f && this.myScale < 2.9f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(true);
+						this.fistCollider10.SetActive(false);
+						return;
+					}
+					if (this.myScale >= 2.9f)
+					{
+						this.fistCollider1.SetActive(false);
+						this.fistCollider2.SetActive(false);
+						this.fistCollider3.SetActive(false);
+						this.fistCollider4.SetActive(false);
+						this.fistCollider5.SetActive(false);
+						this.fistCollider6.SetActive(false);
+						this.fistCollider7.SetActive(false);
+						this.fistCollider8.SetActive(false);
+						this.fistCollider9.SetActive(false);
+						this.fistCollider10.SetActive(true);
+						return;
+					}
+				}
 			}
-			if (this.myScale < 1.3f)
+			else if (num != 1510039273U)
 			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
+				if (num != 1634178241U)
+				{
+					return;
+				}
+				if (!(animClass == "Stab"))
+				{
+					return;
+				}
+				this.tr.position = this.meleeHitboxTr.position;
+				if (this.myScale < 1.15f)
+				{
+					this.stabCollider1.SetActive(true);
+					this.stabCollider2.SetActive(false);
+					this.stabCollider3.SetActive(false);
+					this.stabCollider4.SetActive(false);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.15f && this.myScale < 1.25f)
+				{
+					this.stabCollider1.SetActive(false);
+					this.stabCollider2.SetActive(true);
+					this.stabCollider3.SetActive(false);
+					this.stabCollider4.SetActive(false);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.25f && this.myScale < 1.35f)
+				{
+					this.stabCollider1.SetActive(false);
+					this.stabCollider2.SetActive(false);
+					this.stabCollider3.SetActive(true);
+					this.stabCollider4.SetActive(false);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.35f && this.myScale < 1.45f)
+				{
+					this.stabCollider1.SetActive(false);
+					this.stabCollider2.SetActive(false);
+					this.stabCollider3.SetActive(false);
+					this.stabCollider4.SetActive(true);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.45f)
+				{
+					this.stabCollider1.SetActive(false);
+					this.stabCollider2.SetActive(false);
+					this.stabCollider3.SetActive(false);
+					this.stabCollider4.SetActive(false);
+					this.stabCollider5.SetActive(true);
+					return;
+				}
 			}
-			else if (this.myScale >= 1.3f && this.myScale < 1.5f)
+			else
 			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
+				if (!(animClass == "Swing"))
+				{
+					return;
+				}
+				this.tr.position = this.arm1Tr.position;
+				if (this.myScale < 1.15f)
+				{
+					this.swingCollider1.SetActive(true);
+					this.swingCollider2.SetActive(false);
+					this.swingCollider3.SetActive(false);
+					this.swingCollider4.SetActive(false);
+					this.swingCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.15f && this.myScale < 1.25f)
+				{
+					this.swingCollider1.SetActive(false);
+					this.swingCollider2.SetActive(true);
+					this.swingCollider3.SetActive(false);
+					this.swingCollider4.SetActive(false);
+					this.swingCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.25f && this.myScale < 1.35f)
+				{
+					this.swingCollider1.SetActive(false);
+					this.swingCollider2.SetActive(false);
+					this.swingCollider3.SetActive(true);
+					this.swingCollider4.SetActive(false);
+					this.swingCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.35f && this.myScale < 1.45f)
+				{
+					this.swingCollider1.SetActive(false);
+					this.swingCollider2.SetActive(false);
+					this.swingCollider3.SetActive(false);
+					this.swingCollider4.SetActive(true);
+					this.swingCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.45f)
+				{
+					this.swingCollider1.SetActive(false);
+					this.swingCollider2.SetActive(false);
+					this.swingCollider3.SetActive(false);
+					this.swingCollider4.SetActive(false);
+					this.swingCollider5.SetActive(true);
+					return;
+				}
 			}
-			else if (this.myScale >= 1.5f && this.myScale < 1.7f)
+		}
+		else if (num <= 2101442008U)
+		{
+			if (num != 1829690253U)
 			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
+				if (num != 2101442008U)
+				{
+					return;
+				}
+				if (!(animClass == "StabLunge"))
+				{
+					return;
+				}
+				this.tr.position = this.meleeHitboxTr.position;
+				if (this.myScale < 1.15f)
+				{
+					this.stabCollider1.SetActive(true);
+					this.stabCollider2.SetActive(false);
+					this.stabCollider3.SetActive(false);
+					this.stabCollider4.SetActive(false);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.15f && this.myScale < 1.25f)
+				{
+					this.stabCollider1.SetActive(true);
+					this.stabCollider2.SetActive(true);
+					this.stabCollider3.SetActive(false);
+					this.stabCollider4.SetActive(false);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.25f && this.myScale < 1.35f)
+				{
+					this.stabCollider1.SetActive(true);
+					this.stabCollider2.SetActive(true);
+					this.stabCollider3.SetActive(true);
+					this.stabCollider4.SetActive(false);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.35f && this.myScale < 1.45f)
+				{
+					this.stabCollider1.SetActive(true);
+					this.stabCollider2.SetActive(true);
+					this.stabCollider3.SetActive(true);
+					this.stabCollider4.SetActive(true);
+					this.stabCollider5.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.45f)
+				{
+					this.stabCollider1.SetActive(true);
+					this.stabCollider2.SetActive(true);
+					this.stabCollider3.SetActive(true);
+					this.stabCollider4.SetActive(true);
+					this.stabCollider5.SetActive(true);
+					return;
+				}
 			}
-			else if (this.myScale >= 1.7f && this.myScale < 1.9f)
+			else
 			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
+				if (!(animClass == "ClawLunge"))
+				{
+					return;
+				}
+				this.tr.position = this.arm1Tr.position;
+				if (this.fistTr.localEulerAngles.z != 315f)
+				{
+					this.fistTr.localEulerAngles = new Vector3(0f, 0f, 315f);
+				}
+				if (this.myScale < 1.3f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(false);
+					this.fistCollider3.SetActive(false);
+					this.fistCollider4.SetActive(false);
+					this.fistCollider5.SetActive(false);
+					this.fistCollider6.SetActive(false);
+					this.fistCollider7.SetActive(false);
+					this.fistCollider8.SetActive(false);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.3f && this.myScale < 1.5f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(false);
+					this.fistCollider4.SetActive(false);
+					this.fistCollider5.SetActive(false);
+					this.fistCollider6.SetActive(false);
+					this.fistCollider7.SetActive(false);
+					this.fistCollider8.SetActive(false);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.5f && this.myScale < 1.7f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(false);
+					this.fistCollider5.SetActive(false);
+					this.fistCollider6.SetActive(false);
+					this.fistCollider7.SetActive(false);
+					this.fistCollider8.SetActive(false);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.7f && this.myScale < 1.9f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(true);
+					this.fistCollider5.SetActive(false);
+					this.fistCollider6.SetActive(false);
+					this.fistCollider7.SetActive(false);
+					this.fistCollider8.SetActive(false);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 1.9f && this.myScale < 2.1f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(true);
+					this.fistCollider5.SetActive(true);
+					this.fistCollider6.SetActive(false);
+					this.fistCollider7.SetActive(false);
+					this.fistCollider8.SetActive(false);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 2.1f && this.myScale < 2.3f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(true);
+					this.fistCollider5.SetActive(true);
+					this.fistCollider6.SetActive(true);
+					this.fistCollider7.SetActive(false);
+					this.fistCollider8.SetActive(false);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 2.3f && this.myScale < 2.5f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(true);
+					this.fistCollider5.SetActive(true);
+					this.fistCollider6.SetActive(true);
+					this.fistCollider7.SetActive(true);
+					this.fistCollider8.SetActive(false);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 2.5f && this.myScale < 2.7f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(true);
+					this.fistCollider5.SetActive(true);
+					this.fistCollider6.SetActive(true);
+					this.fistCollider7.SetActive(true);
+					this.fistCollider8.SetActive(true);
+					this.fistCollider9.SetActive(false);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 2.7f && this.myScale < 2.9f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(true);
+					this.fistCollider5.SetActive(true);
+					this.fistCollider6.SetActive(true);
+					this.fistCollider7.SetActive(true);
+					this.fistCollider8.SetActive(true);
+					this.fistCollider9.SetActive(true);
+					this.fistCollider10.SetActive(false);
+					return;
+				}
+				if (this.myScale >= 2.9f)
+				{
+					this.fistCollider1.SetActive(true);
+					this.fistCollider2.SetActive(true);
+					this.fistCollider3.SetActive(true);
+					this.fistCollider4.SetActive(true);
+					this.fistCollider5.SetActive(true);
+					this.fistCollider6.SetActive(true);
+					this.fistCollider7.SetActive(true);
+					this.fistCollider8.SetActive(true);
+					this.fistCollider9.SetActive(true);
+					this.fistCollider10.SetActive(true);
+					return;
+				}
 			}
-			else if (this.myScale >= 1.9f && this.myScale < 2.1f)
+		}
+		else if (num != 2618527024U)
+		{
+			if (num != 3360772482U)
 			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 2.1f && this.myScale < 2.3f)
+			if (!(animClass == "Claw"))
 			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 2.3f && this.myScale < 2.5f)
-			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.5f && this.myScale < 2.7f)
-			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(true);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.7f && this.myScale < 2.9f)
-			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(true);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.9f)
-			{
-				this.fistCollider1.SetActive(false);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(true);
-			}
-			break;
-		case "Claw":
 			this.tr.position = this.arm1Tr.position;
 			if (this.fistTr.localEulerAngles.z != 315f)
 			{
@@ -297,8 +804,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.3f && this.myScale < 1.5f)
+			if (this.myScale >= 1.3f && this.myScale < 1.5f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(true);
@@ -310,8 +818,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.5f && this.myScale < 1.7f)
+			if (this.myScale >= 1.5f && this.myScale < 1.7f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -323,8 +832,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.7f && this.myScale < 1.9f)
+			if (this.myScale >= 1.7f && this.myScale < 1.9f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -336,8 +846,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.9f && this.myScale < 2.1f)
+			if (this.myScale >= 1.9f && this.myScale < 2.1f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -349,8 +860,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 2.1f && this.myScale < 2.3f)
+			if (this.myScale >= 2.1f && this.myScale < 2.3f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -362,8 +874,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 2.3f && this.myScale < 2.5f)
+			if (this.myScale >= 2.3f && this.myScale < 2.5f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -375,8 +888,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 2.5f && this.myScale < 2.7f)
+			if (this.myScale >= 2.5f && this.myScale < 2.7f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -388,8 +902,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(true);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 2.7f && this.myScale < 2.9f)
+			if (this.myScale >= 2.7f && this.myScale < 2.9f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -401,8 +916,9 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(true);
 				this.fistCollider10.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 2.9f)
+			if (this.myScale >= 2.9f)
 			{
 				this.fistCollider1.SetActive(false);
 				this.fistCollider2.SetActive(false);
@@ -414,52 +930,15 @@ public class MeleeColliders : MonoBehaviour
 				this.fistCollider8.SetActive(false);
 				this.fistCollider9.SetActive(false);
 				this.fistCollider10.SetActive(true);
+				return;
 			}
-			break;
-		case "Stab":
-			this.tr.position = this.meleeHitboxTr.position;
-			if (this.myScale < 1.15f)
+		}
+		else
+		{
+			if (!(animClass == "SwingLunge"))
 			{
-				this.stabCollider1.SetActive(true);
-				this.stabCollider2.SetActive(false);
-				this.stabCollider3.SetActive(false);
-				this.stabCollider4.SetActive(false);
-				this.stabCollider5.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.15f && this.myScale < 1.25f)
-			{
-				this.stabCollider1.SetActive(false);
-				this.stabCollider2.SetActive(true);
-				this.stabCollider3.SetActive(false);
-				this.stabCollider4.SetActive(false);
-				this.stabCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.25f && this.myScale < 1.35f)
-			{
-				this.stabCollider1.SetActive(false);
-				this.stabCollider2.SetActive(false);
-				this.stabCollider3.SetActive(true);
-				this.stabCollider4.SetActive(false);
-				this.stabCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.35f && this.myScale < 1.45f)
-			{
-				this.stabCollider1.SetActive(false);
-				this.stabCollider2.SetActive(false);
-				this.stabCollider3.SetActive(false);
-				this.stabCollider4.SetActive(true);
-				this.stabCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.45f)
-			{
-				this.stabCollider1.SetActive(false);
-				this.stabCollider2.SetActive(false);
-				this.stabCollider3.SetActive(false);
-				this.stabCollider4.SetActive(false);
-				this.stabCollider5.SetActive(true);
-			}
-			break;
-		case "Swing":
 			this.tr.position = this.arm1Tr.position;
 			if (this.myScale < 1.15f)
 			{
@@ -468,392 +947,36 @@ public class MeleeColliders : MonoBehaviour
 				this.swingCollider3.SetActive(false);
 				this.swingCollider4.SetActive(false);
 				this.swingCollider5.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.15f && this.myScale < 1.25f)
-			{
-				this.swingCollider1.SetActive(false);
-				this.swingCollider2.SetActive(true);
-				this.swingCollider3.SetActive(false);
-				this.swingCollider4.SetActive(false);
-				this.swingCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.25f && this.myScale < 1.35f)
-			{
-				this.swingCollider1.SetActive(false);
-				this.swingCollider2.SetActive(false);
-				this.swingCollider3.SetActive(true);
-				this.swingCollider4.SetActive(false);
-				this.swingCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.35f && this.myScale < 1.45f)
-			{
-				this.swingCollider1.SetActive(false);
-				this.swingCollider2.SetActive(false);
-				this.swingCollider3.SetActive(false);
-				this.swingCollider4.SetActive(true);
-				this.swingCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.45f)
-			{
-				this.swingCollider1.SetActive(false);
-				this.swingCollider2.SetActive(false);
-				this.swingCollider3.SetActive(false);
-				this.swingCollider4.SetActive(false);
-				this.swingCollider5.SetActive(true);
-			}
-			break;
-		case "FistLunge":
-			this.tr.position = this.arm1Tr.position;
-			if (this.fistTr.localEulerAngles.z != 0f)
-			{
-				this.fistTr.localEulerAngles = Vector3.zero;
-			}
-			if (this.myScale < 1.3f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.3f && this.myScale < 1.5f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.5f && this.myScale < 1.7f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.7f && this.myScale < 1.9f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.9f && this.myScale < 2.1f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.1f && this.myScale < 2.3f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.3f && this.myScale < 2.5f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.5f && this.myScale < 2.7f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(true);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.7f && this.myScale < 2.9f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(true);
-				this.fistCollider9.SetActive(true);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.9f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(true);
-				this.fistCollider9.SetActive(true);
-				this.fistCollider10.SetActive(true);
-			}
-			break;
-		case "ClawLunge":
-			this.tr.position = this.arm1Tr.position;
-			if (this.fistTr.localEulerAngles.z != 315f)
-			{
-				this.fistTr.localEulerAngles = new Vector3(0f, 0f, 315f);
-			}
-			if (this.myScale < 1.3f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(false);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.3f && this.myScale < 1.5f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(false);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.5f && this.myScale < 1.7f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(false);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.7f && this.myScale < 1.9f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(false);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 1.9f && this.myScale < 2.1f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(false);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.1f && this.myScale < 2.3f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(false);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.3f && this.myScale < 2.5f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(false);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.5f && this.myScale < 2.7f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(true);
-				this.fistCollider9.SetActive(false);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.7f && this.myScale < 2.9f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(true);
-				this.fistCollider9.SetActive(true);
-				this.fistCollider10.SetActive(false);
-			}
-			else if (this.myScale >= 2.9f)
-			{
-				this.fistCollider1.SetActive(true);
-				this.fistCollider2.SetActive(true);
-				this.fistCollider3.SetActive(true);
-				this.fistCollider4.SetActive(true);
-				this.fistCollider5.SetActive(true);
-				this.fistCollider6.SetActive(true);
-				this.fistCollider7.SetActive(true);
-				this.fistCollider8.SetActive(true);
-				this.fistCollider9.SetActive(true);
-				this.fistCollider10.SetActive(true);
-			}
-			break;
-		case "StabLunge":
-			this.tr.position = this.meleeHitboxTr.position;
-			if (this.myScale < 1.15f)
-			{
-				this.stabCollider1.SetActive(true);
-				this.stabCollider2.SetActive(false);
-				this.stabCollider3.SetActive(false);
-				this.stabCollider4.SetActive(false);
-				this.stabCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.15f && this.myScale < 1.25f)
-			{
-				this.stabCollider1.SetActive(true);
-				this.stabCollider2.SetActive(true);
-				this.stabCollider3.SetActive(false);
-				this.stabCollider4.SetActive(false);
-				this.stabCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.25f && this.myScale < 1.35f)
-			{
-				this.stabCollider1.SetActive(true);
-				this.stabCollider2.SetActive(true);
-				this.stabCollider3.SetActive(true);
-				this.stabCollider4.SetActive(false);
-				this.stabCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.35f && this.myScale < 1.45f)
-			{
-				this.stabCollider1.SetActive(true);
-				this.stabCollider2.SetActive(true);
-				this.stabCollider3.SetActive(true);
-				this.stabCollider4.SetActive(true);
-				this.stabCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.45f)
-			{
-				this.stabCollider1.SetActive(true);
-				this.stabCollider2.SetActive(true);
-				this.stabCollider3.SetActive(true);
-				this.stabCollider4.SetActive(true);
-				this.stabCollider5.SetActive(true);
-			}
-			break;
-		case "SwingLunge":
-			this.tr.position = this.arm1Tr.position;
-			if (this.myScale < 1.15f)
-			{
-				this.swingCollider1.SetActive(true);
-				this.swingCollider2.SetActive(false);
-				this.swingCollider3.SetActive(false);
-				this.swingCollider4.SetActive(false);
-				this.swingCollider5.SetActive(false);
-			}
-			else if (this.myScale >= 1.15f && this.myScale < 1.25f)
+			if (this.myScale >= 1.15f && this.myScale < 1.25f)
 			{
 				this.swingCollider1.SetActive(true);
 				this.swingCollider2.SetActive(true);
 				this.swingCollider3.SetActive(false);
 				this.swingCollider4.SetActive(false);
 				this.swingCollider5.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.25f && this.myScale < 1.35f)
+			if (this.myScale >= 1.25f && this.myScale < 1.35f)
 			{
 				this.swingCollider1.SetActive(true);
 				this.swingCollider2.SetActive(true);
 				this.swingCollider3.SetActive(true);
 				this.swingCollider4.SetActive(false);
 				this.swingCollider5.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.35f && this.myScale < 1.45f)
+			if (this.myScale >= 1.35f && this.myScale < 1.45f)
 			{
 				this.swingCollider1.SetActive(true);
 				this.swingCollider2.SetActive(true);
 				this.swingCollider3.SetActive(true);
 				this.swingCollider4.SetActive(true);
 				this.swingCollider5.SetActive(false);
+				return;
 			}
-			else if (this.myScale >= 1.45f)
+			if (this.myScale >= 1.45f)
 			{
 				this.swingCollider1.SetActive(true);
 				this.swingCollider2.SetActive(true);
@@ -861,7 +984,6 @@ public class MeleeColliders : MonoBehaviour
 				this.swingCollider4.SetActive(true);
 				this.swingCollider5.SetActive(true);
 			}
-			break;
 		}
 	}
 }

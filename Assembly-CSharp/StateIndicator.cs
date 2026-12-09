@@ -122,10 +122,7 @@ public class StateIndicator : MonoBehaviour
 			this.canvasGroup = base.GetComponent<CanvasGroup>();
 		}
 		this.canvasGroup.alpha = 1f;
-		if (this.doTempAwake)
-		{
-			return;
-		}
+		bool flag = this.doTempAwake;
 	}
 
 	private void OnDisable()
@@ -211,83 +208,203 @@ public class StateIndicator : MonoBehaviour
 				return;
 			}
 		}
-		if (myAnim != "NoAnim" && myAnim != string.Empty && !base.gameObject.activeSelf)
+		if (myAnim != "NoAnim" && myAnim != "" && !base.gameObject.activeSelf)
 		{
 			base.gameObject.SetActive(true);
 		}
 		this.useDizzyStars = false;
 		this.useElectrocuted = false;
 		this.particleEffect = null;
-		switch (myAnim)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myAnim);
+		if (num <= 2054821890U)
 		{
-		case "NoAnim":
-			this.animator.Play("NoAnim", -1, 0f);
-			break;
-		case "StartBattle":
-			this.image.sprite = this.startBattleSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 2f;
-			this.animator.Play("StartBattle", -1, 0f);
-			break;
-		case "Flee":
-			this.image.sprite = this.fleeSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 4f;
-			this.animator.Play("Flee", -1, 0f);
-			break;
-		case "MusicNotes":
-			this.image.sprite = this.musicNotesSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 2f;
-			this.animator.Play("SleepZAnim", -1, 0f);
-			break;
-		case "HighVolume":
-			this.image.sprite = this.highVolumeSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 2f;
-			this.animator.Play("HighVolume", -1, 0f);
-			break;
-		case "HighVolumeRepeating":
-			this.image.sprite = this.highVolumeSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 2f;
-			this.animator.Play("HighVolumeRepeating", -1, 0f);
-			break;
-		case "Search":
-			this.image.sprite = this.searchSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 2f;
-			this.animator.Play("Search", -1, 0f);
-			break;
-		case "SearchStatic":
-			this.image.sprite = this.searchSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 2f;
-			this.animator.Play("SearchStatic", -1, 0f);
-			break;
-		case "Sleep":
-			this.image.sprite = this.sleepSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 1f;
-			this.animator.Play("SleepZAnim", -1, 0f);
-			break;
-		case "DizzyStars":
-			this.useDizzyStars = true;
-			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
-			this.dizzyStars1.transform.localScale = Vector3.one;
-			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
-			this.dizzyStars1.transform.GetChild(0).localPosition = new Vector3(30f, 0f, 0f);
-			this.dizzyStars1.transform.GetChild(1).localPosition = new Vector3(-30f, 0f, 0f);
-			this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
-			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
-			this.dizzyStars2.transform.localScale = Vector3.one;
-			this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
-			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
-			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
-			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
-			this.image.enabled = true;
-			break;
-		case "DizzyStarsHigh":
+			if (num <= 799419560U)
+			{
+				if (num != 43094083U)
+				{
+					if (num != 240024604U)
+					{
+						if (num == 799419560U)
+						{
+							if (myAnim == "Sleep")
+							{
+								this.image.sprite = this.sleepSpr;
+								this.image.color = Color.white;
+								this.animator.speed = 1f;
+								this.animator.Play("SleepZAnim", -1, 0f);
+							}
+						}
+					}
+					else if (myAnim == "Electrocuted")
+					{
+						this.useElectrocuted = true;
+						Agent component = this.playfieldObject.GetComponent<Agent>();
+						this.particleEffect = component.SpawnParticleEffect("Electrocution", new Vector3(component.tr.position.x, component.tr.position.y + 0.1f, component.tr.position.z)).GetComponent<ParticleEffect>();
+					}
+				}
+				else if (myAnim == "NoAnim")
+				{
+					this.animator.Play("NoAnim", -1, 0f);
+				}
+			}
+			else if (num <= 1694210425U)
+			{
+				if (num != 1611542561U)
+				{
+					if (num == 1694210425U)
+					{
+						if (myAnim == "WerewolfAwareness")
+						{
+							this.image.sprite = this.werewolfAwarenessSpr;
+							this.image.color = Color.white;
+							this.animator.speed = 2f;
+							this.animator.Play("HighVolume", -1, 0f);
+						}
+					}
+				}
+				else if (myAnim == "Flee")
+				{
+					this.image.sprite = this.fleeSpr;
+					this.image.color = Color.white;
+					this.animator.speed = 4f;
+					this.animator.Play("Flee", -1, 0f);
+				}
+			}
+			else if (num != 2051501906U)
+			{
+				if (num == 2054821890U)
+				{
+					if (myAnim == "DizzyStars")
+					{
+						this.useDizzyStars = true;
+						this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
+						this.dizzyStars1.transform.localScale = Vector3.one;
+						this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
+						this.dizzyStars1.transform.GetChild(0).localPosition = new Vector3(30f, 0f, 0f);
+						this.dizzyStars1.transform.GetChild(1).localPosition = new Vector3(-30f, 0f, 0f);
+						this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
+						this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
+						this.dizzyStars2.transform.localScale = Vector3.one;
+						this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
+						this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
+						this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
+						this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
+						this.image.enabled = true;
+					}
+				}
+			}
+			else if (myAnim == "DizzyBStarsHigh")
+			{
+				this.useDizzyStars = true;
+				this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
+				this.dizzyStars1.transform.localScale = Vector3.one;
+				this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
+				this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
+				this.dizzyStars1.transform.GetChild(0).localPosition = new Vector3(30f, 0f, 0f);
+				this.dizzyStars1.transform.GetChild(1).localPosition = new Vector3(-30f, 0f, 0f);
+				this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
+				this.dizzyStars2.transform.localScale = Vector3.one;
+				this.dizzyStars2.transform.localPosition = new Vector3(0f, -10f, 0f);
+				this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
+				this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
+				this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
+				this.image.enabled = true;
+			}
+		}
+		else if (num <= 3326517961U)
+		{
+			if (num <= 2625765247U)
+			{
+				if (num != 2215021944U)
+				{
+					if (num == 2625765247U)
+					{
+						if (myAnim == "SearchStatic")
+						{
+							this.image.sprite = this.searchSpr;
+							this.image.color = Color.white;
+							this.animator.speed = 2f;
+							this.animator.Play("SearchStatic", -1, 0f);
+						}
+					}
+				}
+				else if (myAnim == "HighVolumeRepeating")
+				{
+					this.image.sprite = this.highVolumeSpr;
+					this.image.color = Color.white;
+					this.animator.speed = 2f;
+					this.animator.Play("HighVolumeRepeating", -1, 0f);
+				}
+			}
+			else if (num != 2989652141U)
+			{
+				if (num == 3326517961U)
+				{
+					if (myAnim == "Search")
+					{
+						this.image.sprite = this.searchSpr;
+						this.image.color = Color.white;
+						this.animator.speed = 2f;
+						this.animator.Play("Search", -1, 0f);
+					}
+				}
+			}
+			else if (myAnim == "StartBattle")
+			{
+				this.image.sprite = this.startBattleSpr;
+				this.image.color = Color.white;
+				this.animator.speed = 2f;
+				this.animator.Play("StartBattle", -1, 0f);
+			}
+		}
+		else if (num <= 3554834743U)
+		{
+			if (num != 3492573993U)
+			{
+				if (num == 3554834743U)
+				{
+					if (myAnim == "HighVolume")
+					{
+						this.image.sprite = this.highVolumeSpr;
+						this.image.color = Color.white;
+						this.animator.speed = 2f;
+						this.animator.Play("HighVolume", -1, 0f);
+					}
+				}
+			}
+			else if (myAnim == "MusicNotes")
+			{
+				this.image.sprite = this.musicNotesSpr;
+				this.image.color = Color.white;
+				this.animator.speed = 2f;
+				this.animator.Play("SleepZAnim", -1, 0f);
+			}
+		}
+		else if (num != 3796119898U)
+		{
+			if (num == 4037205450U)
+			{
+				if (myAnim == "DizzyBStars")
+				{
+					this.useDizzyStars = true;
+					this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
+					this.dizzyStars1.transform.localScale = Vector3.one;
+					this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
+					this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
+					this.dizzyStars1.transform.GetChild(0).localPosition = new Vector3(30f, 0f, 0f);
+					this.dizzyStars1.transform.GetChild(1).localPosition = new Vector3(-30f, 0f, 0f);
+					this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
+					this.dizzyStars2.transform.localScale = Vector3.one;
+					this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
+					this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
+					this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
+					this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
+					this.image.enabled = true;
+				}
+			}
+		}
+		else if (myAnim == "DizzyStarsHigh")
+		{
 			this.useDizzyStars = true;
 			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
@@ -302,54 +419,8 @@ public class StateIndicator : MonoBehaviour
 			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
 			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
 			this.image.enabled = true;
-			break;
-		case "DizzyBStars":
-			this.useDizzyStars = true;
-			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
-			this.dizzyStars1.transform.localScale = Vector3.one;
-			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
-			this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
-			this.dizzyStars1.transform.GetChild(0).localPosition = new Vector3(30f, 0f, 0f);
-			this.dizzyStars1.transform.GetChild(1).localPosition = new Vector3(-30f, 0f, 0f);
-			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
-			this.dizzyStars2.transform.localScale = Vector3.one;
-			this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
-			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
-			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
-			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
-			this.image.enabled = true;
-			break;
-		case "DizzyBStarsHigh":
-			this.useDizzyStars = true;
-			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
-			this.dizzyStars1.transform.localScale = Vector3.one;
-			this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
-			this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
-			this.dizzyStars1.transform.GetChild(0).localPosition = new Vector3(30f, 0f, 0f);
-			this.dizzyStars1.transform.GetChild(1).localPosition = new Vector3(-30f, 0f, 0f);
-			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
-			this.dizzyStars2.transform.localScale = Vector3.one;
-			this.dizzyStars2.transform.localPosition = new Vector3(0f, -10f, 0f);
-			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
-			this.dizzyStars2.transform.GetChild(0).localPosition = new Vector3(0f, 10f, 0f);
-			this.dizzyStars2.transform.GetChild(1).localPosition = new Vector3(0f, -10f, 0f);
-			this.image.enabled = true;
-			break;
-		case "WerewolfAwareness":
-			this.image.sprite = this.werewolfAwarenessSpr;
-			this.image.color = Color.white;
-			this.animator.speed = 2f;
-			this.animator.Play("HighVolume", -1, 0f);
-			break;
-		case "Electrocuted":
-		{
-			this.useElectrocuted = true;
-			Agent component = this.playfieldObject.GetComponent<Agent>();
-			this.particleEffect = component.SpawnParticleEffect("Electrocution", new Vector3(component.tr.position.x, component.tr.position.y + 0.1f, component.tr.position.z)).GetComponent<ParticleEffect>();
-			break;
 		}
-		}
-		if (this.gc.challenges.Contains("RogueVision") && this.playfieldObject != null && this.playfieldObject.playfieldObjectAgent != null && this.curAnim != "NoAnim" && this.curAnim != string.Empty && this.curAnim != "Sleep" && this.curAnim != "StartBattle")
+		if (this.gc.challenges.Contains("RogueVision") && this.playfieldObject != null && this.playfieldObject.playfieldObjectAgent != null && this.curAnim != "NoAnim" && this.curAnim != "" && this.curAnim != "Sleep" && this.curAnim != "StartBattle")
 		{
 			this.rogueVision = true;
 			this.RogueVisionCheck();
@@ -404,7 +475,7 @@ public class StateIndicator : MonoBehaviour
 			global::UnityEngine.Object.Destroy(this.dizzyStars1);
 			global::UnityEngine.Object.Destroy(this.dizzyStars2);
 		}
-		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.prevAnim != string.Empty && this.prevAnim != "NoAnim" && this.prevAnim != "StartBattle" && this.prevAnim != "Flee" && this.prevAnim != "HighVolume" && this.prevAnim != "WerewolfAwareness")
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.prevAnim != "" && this.prevAnim != "NoAnim" && this.prevAnim != "StartBattle" && this.prevAnim != "Flee" && this.prevAnim != "HighVolume" && this.prevAnim != "WerewolfAwareness")
 		{
 			this.playfieldObject.objectMultPlayfield.StateIndicatorOff();
 		}
@@ -413,12 +484,12 @@ public class StateIndicator : MonoBehaviour
 
 	public void RogueVisionCheck()
 	{
-		Agent playfieldObjectAgent = this.playfieldObject.playfieldObjectAgent;
-		if (playfieldObjectAgent.rogueVisionInvisible)
+		if (this.playfieldObject.playfieldObjectAgent.rogueVisionInvisible)
 		{
 			if (this.canvasGroup.alpha == 1f)
 			{
 				this.canvasGroup.alpha = 0f;
+				return;
 			}
 		}
 		else if (this.canvasGroup.alpha == 0f)

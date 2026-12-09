@@ -107,12 +107,14 @@ public class Fader : MonoBehaviour
 			if (this.gc.loadLevel.restartingGame)
 			{
 				this.gc.loadLevel.RestartGame2();
+				return;
 			}
-			else if (this.gc.loadLevel.continueGame)
+			if (this.gc.loadLevel.continueGame)
 			{
 				this.gc.StartCoroutine(this.gc.loadLevel.ContinueGame2());
+				return;
 			}
-			else if (this.gc.loadLevel.switchingLevel)
+			if (this.gc.loadLevel.switchingLevel)
 			{
 				this.gc.loadLevel.LoadLevel2();
 			}
@@ -234,6 +236,7 @@ public class Fader : MonoBehaviour
 					{
 						this.gc.playerAgent.deathMethod = "GiantBomb";
 						this.gc.playerAgent.deathKiller = "Self";
+						return;
 					}
 				}
 				else if (!this.gc.playerAgent.ghost)

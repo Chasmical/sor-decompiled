@@ -8,6 +8,35 @@ namespace Light2D.Examples
 
 		public uint z;
 
+		public ulong longSeed
+		{
+			get
+			{
+				return ((ulong)this.w << 32) + (ulong)this.z;
+			}
+			set
+			{
+				this.w = (uint)(value >> 32);
+				this.z = (uint)value;
+			}
+		}
+
+		public int seed
+		{
+			set
+			{
+				this.w = (uint)value;
+			}
+		}
+
+		public float value
+		{
+			get
+			{
+				return this.GetUniformF();
+			}
+		}
+
 		public SimpleRNG()
 		{
 			this.w = 521288629U;
@@ -38,35 +67,6 @@ namespace Light2D.Examples
 		{
 		}
 
-		public ulong longSeed
-		{
-			get
-			{
-				return ((ulong)this.w << 32) + (ulong)this.z;
-			}
-			set
-			{
-				this.w = (uint)(value >> 32);
-				this.z = (uint)value;
-			}
-		}
-
-		public int seed
-		{
-			set
-			{
-				this.w = (uint)value;
-			}
-		}
-
-		public float value
-		{
-			get
-			{
-				return this.GetUniformF();
-			}
-		}
-
 		public static SimpleRNG FromSystemTime()
 		{
 			long num = DateTime.Now.ToFileTime();
@@ -75,8 +75,7 @@ namespace Light2D.Examples
 
 		public double GetUniform()
 		{
-			uint @uint = this.GetUint();
-			return (@uint + 1.0) * 2.328306435454494E-10;
+			return (this.GetUint() + 1.0) * 2.328306435454494E-10;
 		}
 
 		public float GetUniformF()
@@ -119,8 +118,7 @@ namespace Light2D.Examples
 		{
 			if (standardDeviation <= 0.0)
 			{
-				string text = string.Format("Shape must be positive. Received {0}.", standardDeviation);
-				throw new ArgumentOutOfRangeException(text);
+				throw new ArgumentOutOfRangeException(string.Format("Shape must be positive. Received {0}.", standardDeviation));
 			}
 			return mean + standardDeviation * this.GetNormal();
 		}
@@ -134,8 +132,7 @@ namespace Light2D.Examples
 		{
 			if (mean <= 0.0)
 			{
-				string text = string.Format("Mean must be positive. Received {0}.", mean);
-				throw new ArgumentOutOfRangeException(text);
+				throw new ArgumentOutOfRangeException(string.Format("Mean must be positive. Received {0}.", mean));
 			}
 			return mean * this.GetExponential();
 		}
@@ -147,28 +144,26 @@ namespace Light2D.Examples
 				double num = shape - 0.3333333333333333;
 				double num2 = 1.0 / Math.Sqrt(9.0 * num);
 				double num3;
-				double uniform;
-				double num4;
-				do
+				for (;;)
 				{
-					double normal;
-					do
+					double normal = this.GetNormal();
+					num3 = 1.0 + num2 * normal;
+					if (num3 > 0.0)
 					{
-						normal = this.GetNormal();
-						num3 = 1.0 + num2 * normal;
+						num3 = num3 * num3 * num3;
+						double uniform = this.GetUniform();
+						double num4 = normal * normal;
+						if (uniform < 1.0 - 0.0331 * num4 * num4 || Math.Log(uniform) < 0.5 * num4 + num * (1.0 - num3 + Math.Log(num3)))
+						{
+							break;
+						}
 					}
-					while (num3 <= 0.0);
-					num3 = num3 * num3 * num3;
-					uniform = this.GetUniform();
-					num4 = normal * normal;
 				}
-				while (uniform >= 1.0 - 0.0331 * num4 * num4 && Math.Log(uniform) >= 0.5 * num4 + num * (1.0 - num3 + Math.Log(num3)));
 				return scale * num * num3;
 			}
 			if (shape <= 0.0)
 			{
-				string text = string.Format("Shape must be positive. Received {0}.", shape);
-				throw new ArgumentOutOfRangeException(text);
+				throw new ArgumentOutOfRangeException(string.Format("Shape must be positive. Received {0}.", shape));
 			}
 			double gamma = this.GetGamma(shape + 1.0, 1.0);
 			double uniform2 = this.GetUniform();
@@ -189,8 +184,7 @@ namespace Light2D.Examples
 		{
 			if (shape <= 0.0 || scale <= 0.0)
 			{
-				string text = string.Format("Shape and scale parameters must be positive. Recieved shape {0} and scale{1}.", shape, scale);
-				throw new ArgumentOutOfRangeException(text);
+				throw new ArgumentOutOfRangeException(string.Format("Shape and scale parameters must be positive. Recieved shape {0} and scale{1}.", shape, scale));
 			}
 			return scale * Math.Pow(-Math.Log(this.GetUniform()), 1.0 / shape);
 		}
@@ -199,8 +193,7 @@ namespace Light2D.Examples
 		{
 			if (scale <= 0.0)
 			{
-				string text = string.Format("Scale must be positive. Received {0}.", scale);
-				throw new ArgumentException(text);
+				throw new ArgumentException(string.Format("Scale must be positive. Received {0}.", scale));
 			}
 			double uniform = this.GetUniform();
 			return median + scale * Math.Tan(3.141592653589793 * (uniform - 0.5));
@@ -210,8 +203,7 @@ namespace Light2D.Examples
 		{
 			if (degreesOfFreedom <= 0.0)
 			{
-				string text = string.Format("Degrees of freedom must be positive. Received {0}.", degreesOfFreedom);
-				throw new ArgumentException(text);
+				throw new ArgumentException(string.Format("Degrees of freedom must be positive. Received {0}.", degreesOfFreedom));
 			}
 			double normal = this.GetNormal();
 			double chiSquare = this.GetChiSquare(degreesOfFreedom);
@@ -221,7 +213,11 @@ namespace Light2D.Examples
 		public double GetLaplace(double mean, double scale)
 		{
 			double uniform = this.GetUniform();
-			return (uniform >= 0.5) ? (mean - scale * Math.Log(2.0 * (1.0 - uniform))) : (mean + scale * Math.Log(2.0 * uniform));
+			if (uniform >= 0.5)
+			{
+				return mean - scale * Math.Log(2.0 * (1.0 - uniform));
+			}
+			return mean + scale * Math.Log(2.0 * uniform);
 		}
 
 		public double GetLogNormal(double mu, double sigma)
@@ -233,8 +229,7 @@ namespace Light2D.Examples
 		{
 			if (a <= 0.0 || b <= 0.0)
 			{
-				string text = string.Format("Beta parameters must be positive. Received {0} and {1}.", a, b);
-				throw new ArgumentOutOfRangeException(text);
+				throw new ArgumentOutOfRangeException(string.Format("Beta parameters must be positive. Received {0} and {1}.", a, b));
 			}
 			double gamma = this.GetGamma(a, 1.0);
 			double gamma2 = this.GetGamma(b, 1.0);

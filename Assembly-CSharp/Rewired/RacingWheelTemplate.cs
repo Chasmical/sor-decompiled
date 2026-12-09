@@ -98,11 +98,6 @@ namespace Rewired
 
 		public const int elementId_dPad = 45;
 
-		public RacingWheelTemplate(object payload)
-			: base(payload)
-		{
-		}
-
 		IControllerTemplateAxis IRacingWheelTemplate.wheel
 		{
 			get
@@ -437,6 +432,11 @@ namespace Rewired
 			{
 				return base.GetElement<IControllerTemplateDPad>(45);
 			}
+		}
+
+		public RacingWheelTemplate(object payload)
+			: base(payload)
+		{
 		}
 	}
 }

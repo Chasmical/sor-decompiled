@@ -62,22 +62,26 @@ public class SelectableHelper : MonoBehaviour
 			if (base.transform.parent.transform.parent.transform.parent.name == "Player1")
 			{
 				base.StartCoroutine(this.WaitForPlayerAgent());
+				return;
 			}
-			else if (this.gc.coopMode)
+			if (this.gc.coopMode)
 			{
 				base.StartCoroutine(this.WaitForPlayerAgent2());
+				return;
 			}
-			else if (this.gc.fourPlayerMode)
+			if (this.gc.fourPlayerMode)
 			{
 				if (base.transform.parent.transform.parent.transform.parent.name == "Player2")
 				{
 					base.StartCoroutine(this.WaitForPlayerAgent2());
+					return;
 				}
-				else if (base.transform.parent.transform.parent.transform.parent.name == "Player3")
+				if (base.transform.parent.transform.parent.transform.parent.name == "Player3")
 				{
 					base.StartCoroutine(this.WaitForPlayerAgent3());
+					return;
 				}
-				else if (base.transform.parent.transform.parent.transform.parent.name == "Player4")
+				if (base.transform.parent.transform.parent.transform.parent.name == "Player4")
 				{
 					base.StartCoroutine(this.WaitForPlayerAgent4());
 				}
@@ -168,33 +172,30 @@ public class SelectableHelper : MonoBehaviour
 						if (this.gc.playerAgent2.mainGUI.curSelected == this.selectable)
 						{
 							this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+							return;
 						}
-						else
-						{
-							this.image.color = new Color32(0, 36, 9, byte.MaxValue);
-						}
+						this.image.color = new Color32(0, 36, 9, byte.MaxValue);
+						return;
 					}
 					else if (this.gc.playerAgent3 == this.agent && this.gc.playerAgent3.mainGUI.curSelected != null)
 					{
 						if (this.gc.playerAgent3.mainGUI.curSelected == this.selectable)
 						{
 							this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+							return;
 						}
-						else
-						{
-							this.image.color = new Color32(53, 0, 29, byte.MaxValue);
-						}
+						this.image.color = new Color32(53, 0, 29, byte.MaxValue);
+						return;
 					}
 					else if (this.gc.playerAgent4 == this.agent && this.gc.playerAgent4.mainGUI.curSelected != null)
 					{
 						if (this.gc.playerAgent4.mainGUI.curSelected == this.selectable)
 						{
 							this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+							return;
 						}
-						else
-						{
-							this.image.color = new Color32(53, 38, 0, byte.MaxValue);
-						}
+						this.image.color = new Color32(53, 38, 0, byte.MaxValue);
+						return;
 					}
 				}
 			}
@@ -214,22 +215,26 @@ public class SelectableHelper : MonoBehaviour
 				if (base.transform.parent.transform.parent.transform.parent.name == "Player1")
 				{
 					base.StartCoroutine(this.WaitForPlayerAgent());
+					return;
 				}
-				else if (this.gc.coopMode)
+				if (this.gc.coopMode)
 				{
 					base.StartCoroutine(this.WaitForPlayerAgent2());
+					return;
 				}
-				else if (this.gc.fourPlayerMode)
+				if (this.gc.fourPlayerMode)
 				{
 					if (base.transform.parent.transform.parent.transform.parent.name == "Player2")
 					{
 						base.StartCoroutine(this.WaitForPlayerAgent2());
+						return;
 					}
-					else if (base.transform.parent.transform.parent.transform.parent.name == "Player3")
+					if (base.transform.parent.transform.parent.transform.parent.name == "Player3")
 					{
 						base.StartCoroutine(this.WaitForPlayerAgent3());
+						return;
 					}
-					else if (base.transform.parent.transform.parent.transform.parent.name == "Player4")
+					if (base.transform.parent.transform.parent.transform.parent.name == "Player4")
 					{
 						base.StartCoroutine(this.WaitForPlayerAgent4());
 					}

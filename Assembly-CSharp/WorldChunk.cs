@@ -15,4 +15,6 @@ public class WorldChunk
 	public int chunkCorner;
 
 	public int difficultyLevel;
+
+	public bool spawnedWanderers;
 }

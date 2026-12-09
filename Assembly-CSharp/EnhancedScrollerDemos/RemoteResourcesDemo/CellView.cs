@@ -19,8 +19,8 @@ namespace EnhancedScrollerDemos.RemoteResourcesDemo
 
 		public IEnumerator LoadRemoteImage(Data data)
 		{
-			string path = data.imageUrl;
-			WWW www = new WWW(path);
+			string imageUrl = data.imageUrl;
+			WWW www = new WWW(imageUrl);
 			yield return www;
 			this.cellImage.sprite = Sprite.Create(www.texture, new Rect(0f, 0f, data.imageDimensions.x, data.imageDimensions.y), new Vector2(0f, 0f), data.imageDimensions.x);
 			yield break;

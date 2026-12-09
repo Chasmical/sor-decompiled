@@ -55,12 +55,14 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				Debug.Log("Noise shaders are not set up! Disabling noise effect.");
 				base.enabled = false;
+				return;
 			}
-			else if (!this.shaderRGB.isSupported)
+			if (!this.shaderRGB.isSupported)
 			{
 				base.enabled = false;
+				return;
 			}
-			else if (!this.shaderYUV.isSupported)
+			if (!this.shaderYUV.isSupported)
 			{
 				this.rgbFallback = true;
 			}
@@ -80,7 +82,11 @@ namespace UnityStandardAssets.ImageEffects
 					this.m_MaterialYUV = new Material(this.shaderYUV);
 					this.m_MaterialYUV.hideFlags = HideFlags.HideAndDontSave;
 				}
-				return (this.rgbFallback || this.monochrome) ? this.m_MaterialRGB : this.m_MaterialYUV;
+				if (this.rgbFallback || this.monochrome)
+				{
+					return this.m_MaterialRGB;
+				}
+				return this.m_MaterialYUV;
 			}
 		}
 

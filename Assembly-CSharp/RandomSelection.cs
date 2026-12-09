@@ -57,8 +57,9 @@ public class RandomSelection : MonoBehaviour
 		{
 			this.randomListTable = this.gc.sessionData.randomListTable;
 			this.randomListTableStatic = this.gc.sessionData.randomListTableStatic;
+			return;
 		}
-		else if (!this.setupRandomness)
+		if (!this.setupRandomness)
 		{
 			if (this.gc.sessionData.gotData && this.gc.multiplayerMode && this.gc.sessionData.randomListTable.Count != 0)
 			{
@@ -96,8 +97,8 @@ public class RandomSelection : MonoBehaviour
 
 	public string RandomSelect(string rName, string rCategory)
 	{
-		string text = string.Empty;
-		string text2 = string.Empty;
+		string text = "";
+		string text2 = "";
 		RandomList randomList = this.randomListTable[rName];
 		if (rCategory != "Items" && randomList.rCategory == "Items" && randomList.rObjectType != "Item")
 		{
@@ -118,36 +119,36 @@ public class RandomSelection : MonoBehaviour
 				try
 				{
 					text = this.RandomSelect(text2, rCategory);
+					goto IL_0165;
 				}
 				catch
 				{
+					goto IL_0165;
 				}
 			}
-			else
+			text = randomList.elementList[0].rName;
+			text2 = randomList.elementList[0].rName;
+			randomList.elementList.RemoveAt(0);
+			if (randomList.elementList.Count == 0)
 			{
-				text = randomList.elementList[0].rName;
-				text2 = randomList.elementList[0].rName;
-				randomList.elementList.RemoveAt(0);
-				if (randomList.elementList.Count == 0)
+				foreach (RandomElement randomElement in randomList.elementListDefinition)
 				{
-					foreach (RandomElement randomElement in randomList.elementListDefinition)
+					for (int i = 0; i < randomElement.rChance; i++)
 					{
-						for (int i = 0; i < randomElement.rChance; i++)
-						{
-							randomList.elementList.Insert(global::UnityEngine.Random.Range(0, randomList.elementList.Count + 1), randomElement);
-						}
+						randomList.elementList.Insert(global::UnityEngine.Random.Range(0, randomList.elementList.Count + 1), randomElement);
 					}
 				}
-				try
-				{
-					text = this.RandomSelect(text2, rCategory);
-				}
-				catch
-				{
-				}
+			}
+			try
+			{
+				text = this.RandomSelect(text2, rCategory);
+			}
+			catch
+			{
 			}
 		}
-		if (text2 == string.Empty)
+		IL_0165:
+		if (text2 == "")
 		{
 			text = rName;
 		}
@@ -190,8 +191,7 @@ public class RandomSelection : MonoBehaviour
 		}
 		if (!this.dontAddToStatic)
 		{
-			RandomList randomList = this.gc.rnd.randomListTableStatic[rList.rName];
-			randomList.elementList.Add(randomElement);
+			this.gc.rnd.randomListTableStatic[rList.rName].elementList.Add(randomElement);
 		}
 		return randomElement;
 	}
@@ -201,7 +201,7 @@ public class RandomSelection : MonoBehaviour
 		RandomList randomList = this.CreateRandomList("Test", "Basic", "Object");
 		this.CreateRandomElement(randomList, "TrashCan", 30);
 		this.CreateRandomElement(randomList, "Computer", 30);
-		randomList = this.CreateRandomList(string.Empty, "Basic", "Object");
+		randomList = this.CreateRandomList("", "Basic", "Object");
 		this.CreateRandomElement(randomList, "Normal", 30);
 	}
 }

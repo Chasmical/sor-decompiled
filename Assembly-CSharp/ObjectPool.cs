@@ -47,7 +47,7 @@ public sealed class ObjectPool : MonoBehaviour
 		{
 			ObjectPool.instance.startupPoolsCreated = true;
 			ObjectPool.StartupPool[] array = ObjectPool.instance.startupPools;
-			if (array != null && array.Length > 0)
+			if (array != null && array.Length != 0)
 			{
 				for (int i = 0; i < array.Length; i++)
 				{
@@ -81,8 +81,9 @@ public sealed class ObjectPool : MonoBehaviour
 							gameObject.transform.position = new Vector2(-100f, -100f);
 							list.Add(gameObject);
 						}
+						return;
 					}
-					else if (prefab.GetComponent<StatusText>())
+					if (prefab.GetComponent<StatusText>())
 					{
 						Transform transform2 = GameObject.Find("StatusEffectTextNest").transform;
 						while (list.Count < initialPoolSize)
@@ -92,8 +93,9 @@ public sealed class ObjectPool : MonoBehaviour
 							gameObject2.transform.SetParent(transform2);
 							list.Add(gameObject2);
 						}
+						return;
 					}
-					else if (prefab.GetComponent<StateIndicator>())
+					if (prefab.GetComponent<StateIndicator>())
 					{
 						Transform transform3 = GameObject.Find("StateIndicatorNest").transform;
 						while (list.Count < initialPoolSize)
@@ -103,8 +105,9 @@ public sealed class ObjectPool : MonoBehaviour
 							gameObject3.transform.SetParent(transform3);
 							list.Add(gameObject3);
 						}
+						return;
 					}
-					else if (prefab.GetComponent<Danger>())
+					if (prefab.GetComponent<Danger>())
 					{
 						Transform transform4 = ObjectPool.instance.transform;
 						while (list.Count < initialPoolSize)
@@ -113,8 +116,9 @@ public sealed class ObjectPool : MonoBehaviour
 							gameObject4.transform.position = new Vector2(-100f, -100f);
 							list.Add(gameObject4);
 						}
+						return;
 					}
-					else if (prefab.GetComponent<SoundHelper>())
+					if (prefab.GetComponent<SoundHelper>())
 					{
 						Transform transform5 = ObjectPool.instance.transform;
 						while (list.Count < initialPoolSize)
@@ -123,80 +127,82 @@ public sealed class ObjectPool : MonoBehaviour
 							gameObject5.transform.position = new Vector2(-100f, -100f);
 							list.Add(gameObject5);
 						}
+						return;
 					}
-					else
-					{
-						bool activeSelf = prefab.activeSelf;
-						prefab.SetActive(false);
-						Transform transform6 = ObjectPool.instance.transform;
-						while (list.Count < initialPoolSize)
-						{
-							GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
-							list.Add(gameObject6);
-						}
-						prefab.SetActive(activeSelf);
-					}
-				}
-				else if (prefab.GetComponent<StatusText>())
-				{
-					Transform transform7 = GameObject.Find("StatusEffectTextNest").transform;
+					bool activeSelf = prefab.activeSelf;
+					prefab.SetActive(false);
+					Transform transform6 = ObjectPool.instance.transform;
 					while (list.Count < initialPoolSize)
 					{
-						GameObject gameObject7 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
-						gameObject7.transform.position = new Vector2(-100f, -100f);
-						gameObject7.transform.SetParent(transform7);
-						list.Add(gameObject7);
-						StatusText component = gameObject7.GetComponent<StatusText>();
-						component.hasSetParent = true;
+						GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+						list.Add(gameObject6);
 					}
-				}
-				else if (prefab.GetComponent<ObjectInfo>())
-				{
-					Transform transform8 = ObjectPool.gc.objectInfoNestP1.transform;
-					while (list.Count < initialPoolSize)
-					{
-						GameObject gameObject8 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
-						gameObject8.transform.position = new Vector2(-100f, -100f);
-						gameObject8.transform.SetParent(transform8);
-						list.Add(gameObject8);
-						ObjectInfo component2 = gameObject8.GetComponent<ObjectInfo>();
-						component2.canvas.enabled = false;
-						component2.isActive = false;
-						component2.fakeActive = false;
-						component2.hasSetParent = true;
-					}
-				}
-				else if (prefab.GetComponent<TalkText>())
-				{
-					Transform transform9 = GameObject.Find("TalkTextNest").transform;
-					while (list.Count < initialPoolSize)
-					{
-						GameObject gameObject9 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
-						gameObject9.transform.position = new Vector2(-100f, -100f);
-						gameObject9.transform.SetParent(transform9);
-						list.Add(gameObject9);
-						TalkText component3 = gameObject9.GetComponent<TalkText>();
-						component3.canvas.enabled = false;
-						component3.isActive = false;
-						component3.fakeActive = false;
-						component3.setTalkTextTime = false;
-						component3.textTimer = 3f;
-						component3.hasSetParent = true;
-					}
-				}
-				else if (prefab.GetComponent<LightTemp>())
-				{
-					Transform transform10 = ObjectPool.instance.transform;
-					while (list.Count < initialPoolSize)
-					{
-						GameObject gameObject10 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
-						gameObject10.transform.position = new Vector2(-100f, -100f);
-						gameObject10.transform.SetParent(transform10);
-						list.Add(gameObject10);
-					}
+					prefab.SetActive(activeSelf);
+					return;
 				}
 				else
 				{
+					if (prefab.GetComponent<StatusText>())
+					{
+						Transform transform7 = GameObject.Find("StatusEffectTextNest").transform;
+						while (list.Count < initialPoolSize)
+						{
+							GameObject gameObject7 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							gameObject7.transform.position = new Vector2(-100f, -100f);
+							gameObject7.transform.SetParent(transform7);
+							list.Add(gameObject7);
+							gameObject7.GetComponent<StatusText>().hasSetParent = true;
+						}
+						return;
+					}
+					if (prefab.GetComponent<ObjectInfo>())
+					{
+						Transform transform8 = ObjectPool.gc.objectInfoNestP1.transform;
+						while (list.Count < initialPoolSize)
+						{
+							GameObject gameObject8 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							gameObject8.transform.position = new Vector2(-100f, -100f);
+							gameObject8.transform.SetParent(transform8);
+							list.Add(gameObject8);
+							ObjectInfo component = gameObject8.GetComponent<ObjectInfo>();
+							component.canvas.enabled = false;
+							component.isActive = false;
+							component.fakeActive = false;
+							component.hasSetParent = true;
+						}
+						return;
+					}
+					if (prefab.GetComponent<TalkText>())
+					{
+						Transform transform9 = GameObject.Find("TalkTextNest").transform;
+						while (list.Count < initialPoolSize)
+						{
+							GameObject gameObject9 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							gameObject9.transform.position = new Vector2(-100f, -100f);
+							gameObject9.transform.SetParent(transform9);
+							list.Add(gameObject9);
+							TalkText component2 = gameObject9.GetComponent<TalkText>();
+							component2.canvas.enabled = false;
+							component2.isActive = false;
+							component2.fakeActive = false;
+							component2.setTalkTextTime = false;
+							component2.textTimer = 3f;
+							component2.hasSetParent = true;
+						}
+						return;
+					}
+					if (prefab.GetComponent<LightTemp>())
+					{
+						Transform transform10 = ObjectPool.instance.transform;
+						while (list.Count < initialPoolSize)
+						{
+							GameObject gameObject10 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							gameObject10.transform.position = new Vector2(-100f, -100f);
+							gameObject10.transform.SetParent(transform10);
+							list.Add(gameObject10);
+						}
+						return;
+					}
 					bool activeSelf2 = prefab.activeSelf;
 					prefab.SetActive(false);
 					Transform transform11 = ObjectPool.instance.transform;
@@ -218,16 +224,16 @@ public sealed class ObjectPool : MonoBehaviour
 						}
 						else if (gameObject11.GetComponent<StateIndicator>())
 						{
-							StateIndicator component4 = gameObject11.GetComponent<StateIndicator>();
-							component4.RealAwake();
+							StateIndicator component3 = gameObject11.GetComponent<StateIndicator>();
+							component3.RealAwake();
 							gameObject11.transform.SetParent(GameObject.Find("StateIndicatorNest").transform);
-							component4.hasSetParent = true;
+							component3.hasSetParent = true;
 						}
 						else if (gameObject11.GetComponent<AgentHealthBar>())
 						{
-							AgentHealthBar component5 = gameObject11.GetComponent<AgentHealthBar>();
+							AgentHealthBar component4 = gameObject11.GetComponent<AgentHealthBar>();
 							gameObject11.transform.SetParent(GameObject.Find("AgentHealthBarNest").transform);
-							component5.hasSetParent = true;
+							component4.hasSetParent = true;
 						}
 						else if (gameObject11.GetComponent<LightTemp>())
 						{
@@ -288,7 +294,6 @@ public sealed class ObjectPool : MonoBehaviour
 	{
 		List<GameObject> list;
 		GameObject gameObject;
-		Transform transform;
 		if (ObjectPool.instance.pooledObjects.TryGetValue(prefab, out list))
 		{
 			gameObject = null;
@@ -296,124 +301,133 @@ public sealed class ObjectPool : MonoBehaviour
 			{
 				if (ObjectPool.gc.activePooling)
 				{
-					if (prefab.GetComponent<Bullet>() || prefab.GetComponent<Noise>() || prefab.GetComponent<Item>())
+					if (!prefab.GetComponent<Bullet>() && !prefab.GetComponent<Noise>())
 					{
-						while (gameObject == null && list.Count > 0)
+						if (!prefab.GetComponent<Item>())
 						{
-							gameObject = list[0];
-							list.RemoveAt(0);
-						}
-						if (gameObject != null)
-						{
-							transform = gameObject.transform;
-							transform.localPosition = position;
-							transform.localRotation = rotation;
-							gameObject.GetComponent<PlayfieldObject>().FakeSetActive();
-							ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
-							return gameObject;
+							if (prefab.GetComponent<StatusText>())
+							{
+								while (gameObject == null && list.Count > 0)
+								{
+									gameObject = list[0];
+									list.RemoveAt(0);
+								}
+								if (gameObject != null)
+								{
+									Transform transform = gameObject.transform;
+									transform.localPosition = position;
+									transform.localRotation = rotation;
+									gameObject.GetComponent<StatusText>().FakeSetActive();
+									ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+									return gameObject;
+								}
+								goto IL_0699;
+							}
+							else if (prefab.GetComponent<StateIndicator>())
+							{
+								while (gameObject == null && list.Count > 0)
+								{
+									gameObject = list[0];
+									list.RemoveAt(0);
+								}
+								if (gameObject != null)
+								{
+									Transform transform2 = gameObject.transform;
+									transform2.localPosition = position;
+									transform2.localRotation = rotation;
+									gameObject.GetComponent<StateIndicator>().FakeSetActive();
+									ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+									return gameObject;
+								}
+								goto IL_0699;
+							}
+							else if (prefab.GetComponent<LightTemp>())
+							{
+								while (gameObject == null && list.Count > 0)
+								{
+									gameObject = list[0];
+									list.RemoveAt(0);
+								}
+								if (gameObject != null)
+								{
+									Transform transform3 = gameObject.transform;
+									transform3.localPosition = position;
+									transform3.localRotation = rotation;
+									gameObject.GetComponent<LightTemp>().FakeSetActive();
+									ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+									return gameObject;
+								}
+								goto IL_0699;
+							}
+							else if (prefab.GetComponent<Danger>())
+							{
+								while (gameObject == null && list.Count > 0)
+								{
+									gameObject = list[0];
+									list.RemoveAt(0);
+								}
+								if (gameObject != null)
+								{
+									Transform transform4 = gameObject.transform;
+									transform4.localPosition = position;
+									transform4.localRotation = rotation;
+									gameObject.GetComponent<Danger>().FakeSetActive();
+									ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+									return gameObject;
+								}
+								goto IL_0699;
+							}
+							else if (prefab.GetComponent<SoundHelper>())
+							{
+								while (gameObject == null && list.Count > 0)
+								{
+									gameObject = list[0];
+									list.RemoveAt(0);
+								}
+								if (gameObject != null)
+								{
+									Transform transform5 = gameObject.transform;
+									transform5.localPosition = position;
+									transform5.localRotation = rotation;
+									gameObject.GetComponent<SoundHelper>().FakeSetActive();
+									ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+									return gameObject;
+								}
+								goto IL_0699;
+							}
+							else
+							{
+								while (gameObject == null && list.Count > 0)
+								{
+									gameObject = list[0];
+									list.RemoveAt(0);
+								}
+								if (gameObject != null)
+								{
+									Transform transform6 = gameObject.transform;
+									transform6.localPosition = position;
+									transform6.localRotation = rotation;
+									gameObject.SetActive(true);
+									ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+									return gameObject;
+								}
+								goto IL_0699;
+							}
 						}
 					}
-					else if (prefab.GetComponent<StatusText>())
+					while (gameObject == null && list.Count > 0)
 					{
-						while (gameObject == null && list.Count > 0)
-						{
-							gameObject = list[0];
-							list.RemoveAt(0);
-						}
-						if (gameObject != null)
-						{
-							transform = gameObject.transform;
-							transform.localPosition = position;
-							transform.localRotation = rotation;
-							gameObject.GetComponent<StatusText>().FakeSetActive();
-							ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
-							return gameObject;
-						}
+						gameObject = list[0];
+						list.RemoveAt(0);
 					}
-					else if (prefab.GetComponent<StateIndicator>())
+					if (gameObject != null)
 					{
-						while (gameObject == null && list.Count > 0)
-						{
-							gameObject = list[0];
-							list.RemoveAt(0);
-						}
-						if (gameObject != null)
-						{
-							transform = gameObject.transform;
-							transform.localPosition = position;
-							transform.localRotation = rotation;
-							gameObject.GetComponent<StateIndicator>().FakeSetActive();
-							ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
-							return gameObject;
-						}
-					}
-					else if (prefab.GetComponent<LightTemp>())
-					{
-						while (gameObject == null && list.Count > 0)
-						{
-							gameObject = list[0];
-							list.RemoveAt(0);
-						}
-						if (gameObject != null)
-						{
-							transform = gameObject.transform;
-							transform.localPosition = position;
-							transform.localRotation = rotation;
-							gameObject.GetComponent<LightTemp>().FakeSetActive();
-							ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
-							return gameObject;
-						}
-					}
-					else if (prefab.GetComponent<Danger>())
-					{
-						while (gameObject == null && list.Count > 0)
-						{
-							gameObject = list[0];
-							list.RemoveAt(0);
-						}
-						if (gameObject != null)
-						{
-							transform = gameObject.transform;
-							transform.localPosition = position;
-							transform.localRotation = rotation;
-							gameObject.GetComponent<Danger>().FakeSetActive();
-							ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
-							return gameObject;
-						}
-					}
-					else if (prefab.GetComponent<SoundHelper>())
-					{
-						while (gameObject == null && list.Count > 0)
-						{
-							gameObject = list[0];
-							list.RemoveAt(0);
-						}
-						if (gameObject != null)
-						{
-							transform = gameObject.transform;
-							transform.localPosition = position;
-							transform.localRotation = rotation;
-							gameObject.GetComponent<SoundHelper>().FakeSetActive();
-							ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
-							return gameObject;
-						}
-					}
-					else
-					{
-						while (gameObject == null && list.Count > 0)
-						{
-							gameObject = list[0];
-							list.RemoveAt(0);
-						}
-						if (gameObject != null)
-						{
-							transform = gameObject.transform;
-							transform.localPosition = position;
-							transform.localRotation = rotation;
-							gameObject.SetActive(true);
-							ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
-							return gameObject;
-						}
+						Transform transform7 = gameObject.transform;
+						transform7.localPosition = position;
+						transform7.localRotation = rotation;
+						gameObject.GetComponent<PlayfieldObject>().FakeSetActive();
+						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+						return gameObject;
 					}
 				}
 				else if (prefab.CompareTag("StatusText"))
@@ -425,9 +439,9 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.localPosition = position;
-						transform.localRotation = rotation;
+						Transform transform8 = gameObject.transform;
+						transform8.localPosition = position;
+						transform8.localRotation = rotation;
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
 					}
@@ -441,9 +455,9 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.localPosition = position;
-						transform.localRotation = rotation;
+						Transform transform9 = gameObject.transform;
+						transform9.localPosition = position;
+						transform9.localRotation = rotation;
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						ObjectInfo component = gameObject.GetComponent<ObjectInfo>();
 						component.canvas.enabled = true;
@@ -461,9 +475,9 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.localPosition = position;
-						transform.localRotation = rotation;
+						Transform transform10 = gameObject.transform;
+						transform10.localPosition = position;
+						transform10.localRotation = rotation;
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						TalkText component2 = gameObject.GetComponent<TalkText>();
 						component2.canvas.enabled = true;
@@ -483,9 +497,9 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.localPosition = position;
-						transform.localRotation = rotation;
+						Transform transform11 = gameObject.transform;
+						transform11.localPosition = position;
+						transform11.localRotation = rotation;
 						gameObject.SetActive(true);
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
@@ -500,9 +514,9 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.localPosition = position;
-						transform.localRotation = rotation;
+						Transform transform12 = gameObject.transform;
+						transform12.localPosition = position;
+						transform12.localRotation = rotation;
 						gameObject.SetActive(true);
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
@@ -517,8 +531,7 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.position = position;
+						gameObject.transform.position = position;
 						gameObject.SetActive(true);
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
@@ -533,9 +546,9 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.position = position;
-						transform.rotation = rotation;
+						Transform transform13 = gameObject.transform;
+						transform13.position = position;
+						transform13.rotation = rotation;
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
 					}
@@ -549,19 +562,20 @@ public sealed class ObjectPool : MonoBehaviour
 					}
 					if (gameObject != null)
 					{
-						transform = gameObject.transform;
-						transform.localPosition = position;
-						transform.localRotation = rotation;
+						Transform transform14 = gameObject.transform;
+						transform14.localPosition = position;
+						transform14.localRotation = rotation;
 						gameObject.SetActive(true);
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
 					}
 				}
 			}
+			IL_0699:
 			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
-			transform = gameObject.transform;
-			transform.localPosition = position;
-			transform.localRotation = rotation;
+			Transform transform15 = gameObject.transform;
+			transform15.localPosition = position;
+			transform15.localRotation = rotation;
 			ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 			if (prefab.CompareTag("Item"))
 			{
@@ -574,9 +588,9 @@ public sealed class ObjectPool : MonoBehaviour
 			return gameObject;
 		}
 		gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
-		transform = gameObject.GetComponent<Transform>();
-		transform.localPosition = position;
-		transform.localRotation = rotation;
+		Transform component3 = gameObject.GetComponent<Transform>();
+		component3.localPosition = position;
+		component3.localRotation = rotation;
 		return gameObject;
 	}
 
@@ -616,15 +630,13 @@ public sealed class ObjectPool : MonoBehaviour
 		if (ObjectPool.instance.spawnedObjects.TryGetValue(obj, out gameObject))
 		{
 			ObjectPool.Recycle(obj, gameObject);
+			return;
 		}
-		else
+		if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
 		{
-			if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
-			{
-				Debug.LogError("Destroy Object: " + obj);
-			}
-			global::UnityEngine.Object.Destroy(obj);
+			Debug.LogError("Destroy Object: " + obj);
 		}
+		global::UnityEngine.Object.Destroy(obj);
 	}
 
 	private static void Recycle(GameObject obj, GameObject prefab)
@@ -636,118 +648,132 @@ public sealed class ObjectPool : MonoBehaviour
 				obj.GetComponent<PlayfieldObject>().FakeSetInactive();
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
+				return;
 			}
-			else if (prefab.GetComponent<StatusText>())
+			if (prefab.GetComponent<StatusText>())
 			{
 				obj.GetComponent<StatusText>().FakeSetInactive();
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
+				return;
 			}
-			else if (prefab.GetComponent<StateIndicator>())
+			if (prefab.GetComponent<StateIndicator>())
 			{
 				obj.GetComponent<StateIndicator>().FakeSetInactive();
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
+				return;
 			}
-			else if (prefab.GetComponent<LightTemp>())
+			if (prefab.GetComponent<LightTemp>())
 			{
 				obj.GetComponent<LightTemp>().FakeSetInactive();
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
 				obj.transform.SetParent(ObjectPool.instance.transform);
+				return;
 			}
-			else if (prefab.GetComponent<Danger>())
+			if (prefab.GetComponent<Danger>())
 			{
 				obj.GetComponent<Danger>().FakeSetInactive();
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
+				return;
 			}
-			else if (prefab.GetComponent<SoundHelper>())
+			if (prefab.GetComponent<SoundHelper>())
 			{
 				obj.GetComponent<SoundHelper>().FakeSetInactive();
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
+				return;
 			}
-			else
+			ObjectPool.instance.pooledObjects[prefab].Add(obj);
+			ObjectPool.instance.spawnedObjects.Remove(obj);
+			obj.SetActive(false);
+			return;
+		}
+		else
+		{
+			if (prefab.CompareTag("StatusText"))
+			{
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				return;
+			}
+			if (prefab.CompareTag("ObjectInfo"))
+			{
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				ObjectInfo component = obj.GetComponent<ObjectInfo>();
+				component.canvas.enabled = false;
+				component.isActive = false;
+				component.fakeActive = false;
+				return;
+			}
+			if (prefab.CompareTag("TalkText"))
+			{
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				TalkText component2 = obj.GetComponent<TalkText>();
+				component2.canvas.enabled = false;
+				component2.isActive = false;
+				component2.fakeActive = false;
+				component2.setTalkTextTime = false;
+				component2.textTimer = 3f;
+				return;
+			}
+			if (prefab.CompareTag("StateIndicator"))
 			{
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
 				obj.SetActive(false);
+				return;
 			}
-		}
-		else if (prefab.CompareTag("StatusText"))
-		{
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-		}
-		else if (prefab.CompareTag("ObjectInfo"))
-		{
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-			ObjectInfo component = obj.GetComponent<ObjectInfo>();
-			component.canvas.enabled = false;
-			component.isActive = false;
-			component.fakeActive = false;
-		}
-		else if (prefab.CompareTag("TalkText"))
-		{
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-			TalkText component2 = obj.GetComponent<TalkText>();
-			component2.canvas.enabled = false;
-			component2.isActive = false;
-			component2.fakeActive = false;
-			component2.setTalkTextTime = false;
-			component2.textTimer = 3f;
-		}
-		else if (prefab.CompareTag("StateIndicator"))
-		{
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-			obj.SetActive(false);
-		}
-		else if (prefab.CompareTag("AgentHealthBar"))
-		{
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-			obj.transform.SetParent(ObjectPool.gc.agentHealthBarNest.transform);
-			obj.SetActive(false);
-		}
-		else if (prefab.CompareTag("UIAnim"))
-		{
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-			obj.SetActive(false);
-		}
-		else if (prefab.CompareTag("LightTemp"))
-		{
-			obj.GetComponent<LightTemp>().FakeSetInactive();
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-			obj.transform.SetParent(ObjectPool.instance.transform);
-		}
-		else if (prefab.CompareTag("Item") || prefab.CompareTag("Fire") || prefab.CompareTag("Gas"))
-		{
-			if (ObjectPool.gc.multiplayerMode && !ObjectPool.gc.levelTransitioning)
+			if (prefab.CompareTag("AgentHealthBar"))
 			{
-				ObjectPool.gc.poolsScene.RemovePlayfieldObject(obj);
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				obj.transform.SetParent(ObjectPool.gc.agentHealthBarNest.transform);
+				obj.SetActive(false);
+				return;
 			}
-			else
+			if (prefab.CompareTag("UIAnim"))
 			{
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				obj.SetActive(false);
+				return;
+			}
+			if (prefab.CompareTag("LightTemp"))
+			{
+				obj.GetComponent<LightTemp>().FakeSetInactive();
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				obj.transform.SetParent(ObjectPool.instance.transform);
+				return;
+			}
+			if (prefab.CompareTag("Item") || prefab.CompareTag("Fire") || prefab.CompareTag("Gas"))
+			{
+				if (ObjectPool.gc.multiplayerMode && !ObjectPool.gc.levelTransitioning)
+				{
+					ObjectPool.gc.poolsScene.RemovePlayfieldObject(obj);
+					return;
+				}
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
 				obj.SetActive(false);
 				if (ObjectPool.gc.multiplayerMode && ObjectPool.gc.serverPlayer)
 				{
 					NetworkServer.UnSpawn(obj);
+					return;
 				}
 			}
-		}
-		else
-		{
-			ObjectPool.instance.pooledObjects[prefab].Add(obj);
-			ObjectPool.instance.spawnedObjects.Remove(obj);
-			obj.SetActive(false);
+			else
+			{
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				obj.SetActive(false);
+			}
+			return;
 		}
 	}
 
@@ -762,6 +788,7 @@ public sealed class ObjectPool : MonoBehaviour
 			if (ObjectPool.gc.multiplayerMode && ObjectPool.gc.serverPlayer)
 			{
 				NetworkServer.UnSpawn(obj);
+				return;
 			}
 		}
 		else

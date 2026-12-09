@@ -89,8 +89,7 @@ public class DoorHelper2 : ObjectReal
 				}
 				Vector3 vector = new Vector3(component.tr.position.x + num, component.tr.position.y + num3, component.tr.position.z);
 				Vector3 vector2 = new Vector3(this.tr.position.x + num, this.tr.position.y + num2, this.tr.position.z);
-				TileData tileData = this.gc.tileInfo.GetTileData(vector);
-				if ((tileData.owner != base.owner || this.door.wasLocked) && this.gc.serverPlayer)
+				if ((this.gc.tileInfo.GetTileData(vector).owner != base.owner || this.door.wasLocked) && this.gc.serverPlayer)
 				{
 					this.gc.spawnerMain.SpawnNoise(vector2, 0.2f, null, null, component);
 				}
@@ -149,12 +148,10 @@ public class DoorHelper2 : ObjectReal
 			if (this.hasTryToCloseDoorAgent)
 			{
 				base.StartCoroutine(this.CloseDoorNextFrame());
+				return;
 			}
-			else
-			{
-				this.tryToCloseDoorAgent = null;
-				this.hasTryToCloseDoorAgent = false;
-			}
+			this.tryToCloseDoorAgent = null;
+			this.hasTryToCloseDoorAgent = false;
 		}
 	}
 }

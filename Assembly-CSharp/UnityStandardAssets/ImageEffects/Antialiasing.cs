@@ -116,44 +116,48 @@ namespace UnityStandardAssets.ImageEffects
 				this.materialFXAAIII.SetFloat("_EdgeThreshold", this.edgeThreshold);
 				this.materialFXAAIII.SetFloat("_EdgeSharpness", this.edgeSharpness);
 				Graphics.Blit(source, destination, this.materialFXAAIII);
+				return;
 			}
-			else if (this.mode == AAMode.FXAA1PresetB && this.materialFXAAPreset3 != null)
+			if (this.mode == AAMode.FXAA1PresetB && this.materialFXAAPreset3 != null)
 			{
 				Graphics.Blit(source, destination, this.materialFXAAPreset3);
+				return;
 			}
-			else if (this.mode == AAMode.FXAA1PresetA && this.materialFXAAPreset2 != null)
+			if (this.mode == AAMode.FXAA1PresetA && this.materialFXAAPreset2 != null)
 			{
 				source.anisoLevel = 4;
 				Graphics.Blit(source, destination, this.materialFXAAPreset2);
 				source.anisoLevel = 0;
+				return;
 			}
-			else if (this.mode == AAMode.FXAA2 && this.materialFXAAII != null)
+			if (this.mode == AAMode.FXAA2 && this.materialFXAAII != null)
 			{
 				Graphics.Blit(source, destination, this.materialFXAAII);
+				return;
 			}
-			else if (this.mode == AAMode.SSAA && this.ssaa != null)
+			if (this.mode == AAMode.SSAA && this.ssaa != null)
 			{
 				Graphics.Blit(source, destination, this.ssaa);
+				return;
 			}
-			else if (this.mode == AAMode.DLAA && this.dlaa != null)
+			if (this.mode == AAMode.DLAA && this.dlaa != null)
 			{
 				source.anisoLevel = 0;
 				RenderTexture temporary = RenderTexture.GetTemporary(source.width, source.height);
 				Graphics.Blit(source, temporary, this.dlaa, 0);
-				Graphics.Blit(temporary, destination, this.dlaa, (!this.dlaaSharp) ? 1 : 2);
+				Graphics.Blit(temporary, destination, this.dlaa, this.dlaaSharp ? 2 : 1);
 				RenderTexture.ReleaseTemporary(temporary);
+				return;
 			}
-			else if (this.mode == AAMode.NFAA && this.nfaa != null)
+			if (this.mode == AAMode.NFAA && this.nfaa != null)
 			{
 				source.anisoLevel = 0;
 				this.nfaa.SetFloat("_OffsetScale", this.offsetScale);
 				this.nfaa.SetFloat("_BlurRadius", this.blurRadius);
-				Graphics.Blit(source, destination, this.nfaa, (!this.showGeneratedNormals) ? 0 : 1);
+				Graphics.Blit(source, destination, this.nfaa, this.showGeneratedNormals ? 1 : 0);
+				return;
 			}
-			else
-			{
-				Graphics.Blit(source, destination);
-			}
+			Graphics.Blit(source, destination);
 		}
 	}
 }

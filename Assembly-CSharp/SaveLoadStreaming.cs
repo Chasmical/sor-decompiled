@@ -69,13 +69,19 @@ public class SaveLoadStreaming : MonoBehaviour
 				worldDataWall.yList.Add(tileDataPosY);
 				worldDataWall.destroyedList.Add(destroy);
 				worldDataWall.wallTypeList.Add(wallType);
+				return;
 			}
-			else
-			{
-				worldDataWall.destroyedList[num3] = destroy;
-				worldDataWall.wallTypeList[num3] = wallType;
-			}
+			worldDataWall.destroyedList[num3] = destroy;
+			worldDataWall.wallTypeList[num3] = wallType;
 		}
+	}
+
+	public void RemoveWall(WorldDataWall worldData, int elementNum)
+	{
+		worldData.xList.RemoveAt(elementNum);
+		worldData.yList.RemoveAt(elementNum);
+		worldData.destroyedList.RemoveAt(elementNum);
+		worldData.wallTypeList.RemoveAt(elementNum);
 	}
 
 	public void UpdateTileFloor(float floorTileRealPosX, float floorTileRealPosY, int tileDataPosX, int tileDataPosY, bool destroy, floorMaterialType floorType)
@@ -119,13 +125,19 @@ public class SaveLoadStreaming : MonoBehaviour
 				worldDataFloor.yList.Add(tileDataPosY);
 				worldDataFloor.destroyedList.Add(destroy);
 				worldDataFloor.floorTypeList.Add(floorType);
+				return;
 			}
-			else
-			{
-				worldDataFloor.destroyedList[num3] = destroy;
-				worldDataFloor.floorTypeList[num3] = floorType;
-			}
+			worldDataFloor.destroyedList[num3] = destroy;
+			worldDataFloor.floorTypeList[num3] = floorType;
 		}
+	}
+
+	public void RemoveFloor(WorldDataFloor worldData, int elementNum)
+	{
+		worldData.xList.RemoveAt(elementNum);
+		worldData.yList.RemoveAt(elementNum);
+		worldData.destroyedList.RemoveAt(elementNum);
+		worldData.floorTypeList.RemoveAt(elementNum);
 	}
 
 	public void UpdateTileObject(ObjectReal myObject)
@@ -133,8 +145,8 @@ public class SaveLoadStreaming : MonoBehaviour
 		if (this.gc.streamingWorld)
 		{
 			myObject.streamingModified = true;
-			int num = (int)(myObject.originalPosReal.x / 10.24f);
-			int num2 = (int)(myObject.originalPosReal.y / 10.24f);
+			int num = (int)((myObject.originalPosReal.x + 0.01f) / 10.24f);
+			int num2 = (int)((myObject.originalPosReal.y + 0.01f) / 10.24f);
 			if (myObject.originalPosReal.x < 0f)
 			{
 				num--;
@@ -145,12 +157,14 @@ public class SaveLoadStreaming : MonoBehaviour
 			}
 			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
 			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
-			int num3 = (int)myObject.originalSpawnerPos.x;
-			int num4 = (int)myObject.originalSpawnerPos.y;
+			float num3 = myObject.originalSpawnerPos.x;
+			float num4 = myObject.originalSpawnerPos.y;
 			Debug.LogError(string.Concat(new object[]
 			{
 				"SAVE OBJECT: ",
 				myObject,
+				" - ",
+				myObject.originalPosReal,
 				" - ",
 				myObject.originalSpawnerPos.x,
 				",",
@@ -160,7 +174,7 @@ public class SaveLoadStreaming : MonoBehaviour
 				",",
 				worldChunkPos2,
 				" - ",
-				myObject.destroying,
+				myObject.destroying.ToString(),
 				" - ",
 				myObject.damageTotal
 			}));
@@ -174,12 +188,28 @@ public class SaveLoadStreaming : MonoBehaviour
 			{
 				this.allWorldDataObject[text] = worldDataObject;
 			}
-			int num5 = -1;
-			for (int i = 0; i < worldDataObject.xList.Count; i++)
+			Vector2 zero = Vector2.zero;
+			if (myObject.playerAdded)
 			{
-				if (num3 == worldDataObject.xList[i] && num4 == worldDataObject.yList[i])
+				for (int i = 0; i < this.gc.streamingWorldController.tilemaps.Count; i++)
 				{
-					num5 = i;
+					Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
+					Vector2 vector = this.gc.streamingWorldController.tilemaps[i].chunk.transform.position;
+					if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+					{
+						Vector2 vector2 = new Vector2(myObject.originalPosReal.x - vector.x, myObject.originalPosReal.y - vector.y);
+						num3 = vector2.x;
+						num4 = vector2.y;
+						break;
+					}
+				}
+			}
+			int num5 = -1;
+			for (int j = 0; j < worldDataObject.xList.Count; j++)
+			{
+				if (num3 == worldDataObject.xList[j] && num4 == worldDataObject.yList[j])
+				{
+					num5 = j;
 					break;
 				}
 			}
@@ -199,28 +229,42 @@ public class SaveLoadStreaming : MonoBehaviour
 				worldDataObject.boolList2.Add(false);
 				worldDataObject.boolList3.Add(false);
 				worldDataObject.boolList4.Add(false);
-				worldDataObject.stringList.Add(string.Empty);
+				worldDataObject.stringList.Add("");
+				worldDataObject.stringList2.Add("");
 				myObject.SaveWorldData(worldDataObject, worldDataObject.xList.Count - 1);
+				return;
 			}
-			else
-			{
-				worldDataObject.objectNameList[num5] = myObject.objectName;
-				worldDataObject.destroyedList[num5] = myObject.destroying;
-				worldDataObject.disappearedList[num5] = myObject.notInOriginalLocation;
-				worldDataObject.functionalList[num5] = myObject.functional;
-				worldDataObject.playerAddedList[num5] = myObject.playerAdded;
-				worldDataObject.damageTotalList[num5] = (int)myObject.damageTotal;
-				myObject.SaveWorldData(worldDataObject, num5);
-			}
+			myObject.SaveWorldData(worldDataObject, num5);
 		}
+	}
+
+	public void RemoveObject(WorldDataObject worldData, int elementNum)
+	{
+		worldData.xList.RemoveAt(elementNum);
+		worldData.yList.RemoveAt(elementNum);
+		worldData.objectNameList.RemoveAt(elementNum);
+		worldData.destroyedList.RemoveAt(elementNum);
+		worldData.disappearedList.RemoveAt(elementNum);
+		worldData.functionalList.RemoveAt(elementNum);
+		worldData.playerAddedList.RemoveAt(elementNum);
+		worldData.damageTotalList.RemoveAt(elementNum);
+		worldData.intList.RemoveAt(elementNum);
+		worldData.intList2.RemoveAt(elementNum);
+		worldData.boolList.RemoveAt(elementNum);
+		worldData.boolList2.RemoveAt(elementNum);
+		worldData.boolList3.RemoveAt(elementNum);
+		worldData.boolList4.RemoveAt(elementNum);
+		worldData.stringList.RemoveAt(elementNum);
+		worldData.stringList2.RemoveAt(elementNum);
 	}
 
 	public void UpdateTileAgent(Agent myAgent)
 	{
 		if (this.gc.streamingWorld)
 		{
-			int num = (int)(myAgent.originalPosReal.x / 10.24f);
-			int num2 = (int)(myAgent.originalPosReal.y / 10.24f);
+			myAgent.streamingModified = true;
+			int num = (int)((myAgent.originalPosReal.x + 0.01f) / 10.24f);
+			int num2 = (int)((myAgent.originalPosReal.y + 0.01f) / 10.24f);
 			if (myAgent.originalPosReal.x < 0f)
 			{
 				num--;
@@ -231,11 +275,15 @@ public class SaveLoadStreaming : MonoBehaviour
 			}
 			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
 			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
-			int num3 = (int)myAgent.originalSpawnerPos.x;
-			int num4 = (int)myAgent.originalSpawnerPos.y;
+			float num3 = myAgent.originalSpawnerPos.x;
+			float num4 = myAgent.originalSpawnerPos.y;
 			Debug.LogError(string.Concat(new object[]
 			{
 				"SAVE AGENT: ",
+				myAgent,
+				" - ",
+				myAgent.originalPosReal,
+				" - ",
 				myAgent.originalSpawnerPos.x,
 				",",
 				myAgent.originalSpawnerPos.y,
@@ -254,34 +302,112 @@ public class SaveLoadStreaming : MonoBehaviour
 			{
 				this.allWorldDataAgent[text] = worldDataAgent;
 			}
-			int num5 = -1;
-			for (int i = 0; i < worldDataAgent.xList.Count; i++)
+			Vector2 zero = Vector2.zero;
+			if (myAgent.startingChunkWander != 0)
 			{
-				if (num3 == worldDataAgent.xList[i] && num4 == worldDataAgent.yList[i])
+				bool flag = false;
+				for (int i = 0; i < this.gc.streamingWorldController.tilemaps.Count; i++)
 				{
-					num5 = i;
+					Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
+					Vector2 vector = this.gc.streamingWorldController.tilemaps[i].chunk.transform.position;
+					if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+					{
+						Vector2 vector2 = new Vector2(myAgent.originalPosReal.x - vector.x, myAgent.originalPosReal.y - vector.y);
+						num3 = vector2.x;
+						num4 = vector2.y;
+						flag = true;
+						break;
+					}
+				}
+				if (!flag)
+				{
+					for (int j = 0; j < this.gc.streamingWorldController.removedTilemaps.Count; j++)
+					{
+						Vector2 worldChunkPos4 = this.gc.streamingWorldController.removedTilemaps[j].worldChunkPos;
+						Vector2 vector3 = this.gc.streamingWorldController.removedTilemaps[j].chunk.transform.position;
+						if (worldChunkPos4 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+						{
+							Vector2 vector4 = new Vector2(myAgent.originalPosReal.x - vector3.x, myAgent.originalPosReal.y - vector3.y);
+							num3 = vector4.x;
+							num4 = vector4.y;
+							break;
+						}
+					}
+				}
+				int num5 = 0;
+				bool flag2;
+				do
+				{
+					flag2 = false;
+					for (int k = 0; k < worldDataAgent.xList.Count; k++)
+					{
+						if (num3 == worldDataAgent.xList[k])
+						{
+							for (int l = 0; l < worldDataAgent.yList.Count; l++)
+							{
+								if (num4 == worldDataAgent.yList[l])
+								{
+									flag2 = true;
+									num3 += 0.01f;
+									break;
+								}
+							}
+						}
+					}
+					num5++;
+				}
+				while (flag2 && num5 < 50);
+			}
+			int num6 = -1;
+			for (int m = 0; m < worldDataAgent.xList.Count; m++)
+			{
+				if (num3 == worldDataAgent.xList[m] && num4 == worldDataAgent.yList[m])
+				{
+					num6 = m;
 					break;
 				}
 			}
-			if (num5 == -1)
+			if (num6 == -1)
 			{
 				worldDataAgent.xList.Add(num3);
 				worldDataAgent.yList.Add(num4);
-				worldDataAgent.deadList.Add(myAgent.dead);
+				worldDataAgent.agentNameList.Add("");
+				worldDataAgent.deadList.Add(false);
+				worldDataAgent.disappearedList.Add(false);
+				worldDataAgent.healthList.Add(0);
+				worldDataAgent.wandererList.Add(false);
+				worldDataAgent.angleList.Add(0);
+				worldDataAgent.relsList.Add(new AgentRels());
+				worldDataAgent.originalPosList.Add(Vector2.zero);
+				worldDataAgent.newPosList.Add(Vector2.zero);
+				myAgent.SaveWorldData(worldDataAgent, worldDataAgent.xList.Count - 1);
+				return;
 			}
-			else
-			{
-				worldDataAgent.deadList[num5] = myAgent.dead;
-			}
+			myAgent.SaveWorldData(worldDataAgent, num6);
 		}
+	}
+
+	public void RemoveAgent(WorldDataAgent worldData, int elementNum)
+	{
+		worldData.xList.RemoveAt(elementNum);
+		worldData.yList.RemoveAt(elementNum);
+		worldData.agentNameList.RemoveAt(elementNum);
+		worldData.deadList.RemoveAt(elementNum);
+		worldData.disappearedList.RemoveAt(elementNum);
+		worldData.healthList.RemoveAt(elementNum);
+		worldData.wandererList.RemoveAt(elementNum);
+		worldData.angleList.RemoveAt(elementNum);
+		worldData.relsList.RemoveAt(elementNum);
+		worldData.originalPosList.RemoveAt(elementNum);
+		worldData.newPosList.RemoveAt(elementNum);
 	}
 
 	public void UpdateTileItem(Item myItem, bool destroying)
 	{
 		if (this.gc.streamingWorld)
 		{
-			int num = (int)(myItem.streamingSavePos.x / 10.24f);
-			int num2 = (int)(myItem.streamingSavePos.y / 10.24f);
+			int num = (int)((myItem.streamingSavePos.x + 0.01f) / 10.24f);
+			int num2 = (int)((myItem.streamingSavePos.y + 0.01f) / 10.24f);
 			if (myItem.streamingSavePos.x < 0f)
 			{
 				num--;
@@ -293,18 +419,36 @@ public class SaveLoadStreaming : MonoBehaviour
 			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
 			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
 			Chunk chunk = null;
-			for (int i = 0; i < this.gc.streamingWorldController.chunksLoaded.Count; i++)
+			Vector2 zero = Vector2.zero;
+			bool flag = false;
+			for (int i = 0; i < this.gc.streamingWorldController.tilemaps.Count; i++)
 			{
-				Chunk chunk2 = this.gc.streamingWorldController.chunksLoaded[i];
-				if (chunk2.worldChunkPos == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+				Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
+				Vector2 vector = this.gc.streamingWorldController.tilemaps[i].chunk.transform.position;
+				if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
 				{
-					chunk = chunk2;
+					chunk = this.gc.streamingWorldController.tilemaps[i].chunk;
+					zero = new Vector2(myItem.streamingSavePos.x - vector.x, myItem.streamingSavePos.y - vector.y);
+					flag = true;
 					break;
+				}
+			}
+			if (!flag)
+			{
+				for (int j = 0; j < this.gc.streamingWorldController.removedTilemaps.Count; j++)
+				{
+					Vector2 worldChunkPos4 = this.gc.streamingWorldController.removedTilemaps[j].worldChunkPos;
+					Vector2 vector2 = this.gc.streamingWorldController.removedTilemaps[j].chunk.transform.position;
+					if (worldChunkPos4 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+					{
+						chunk = this.gc.streamingWorldController.removedTilemaps[j].chunk;
+						zero = new Vector2(myItem.streamingSavePos.x - vector2.x, myItem.streamingSavePos.y - vector2.y);
+						break;
+					}
 				}
 			}
 			if (chunk != null)
 			{
-				Vector2 vector = new Vector2(myItem.streamingSavePos.x - chunk.transform.position.x, myItem.streamingSavePos.y - chunk.transform.position.y);
 				Debug.LogError(string.Concat(new object[]
 				{
 					"SAVE ITEM: ",
@@ -314,10 +458,14 @@ public class SaveLoadStreaming : MonoBehaviour
 					" - ",
 					worldChunkPos,
 					",",
-					worldChunkPos2
+					worldChunkPos2,
+					" - ",
+					zero.x,
+					",",
+					zero.y
 				}));
-				float x = vector.x;
-				float y = vector.y;
+				float x = zero.x;
+				float y = zero.y;
 				string text = worldChunkPos.ToString() + "," + worldChunkPos2.ToString();
 				WorldDataItem worldDataItem = new WorldDataItem();
 				if (this.allWorldDataItem.ContainsKey(text))
@@ -329,11 +477,11 @@ public class SaveLoadStreaming : MonoBehaviour
 					this.allWorldDataItem[text] = worldDataItem;
 				}
 				int num3 = -1;
-				for (int j = 0; j < worldDataItem.xList.Count; j++)
+				for (int k = 0; k < worldDataItem.xList.Count; k++)
 				{
-					if (x == worldDataItem.xList[j] && y == worldDataItem.yList[j])
+					if (x == worldDataItem.xList[k] && y == worldDataItem.yList[k])
 					{
-						num3 = j;
+						num3 = k;
 						break;
 					}
 				}
@@ -345,17 +493,19 @@ public class SaveLoadStreaming : MonoBehaviour
 						worldDataItem.yList.RemoveAt(num3);
 						worldDataItem.itemNameList.RemoveAt(num3);
 						worldDataItem.itemCountList.RemoveAt(num3);
+						return;
 					}
-				}
-				else if (num3 == -1)
-				{
-					worldDataItem.xList.Add(x);
-					worldDataItem.yList.Add(y);
-					worldDataItem.itemNameList.Add(myItem.itemName);
-					worldDataItem.itemCountList.Add(myItem.itemCount);
 				}
 				else
 				{
+					if (num3 == -1)
+					{
+						worldDataItem.xList.Add(x);
+						worldDataItem.yList.Add(y);
+						worldDataItem.itemNameList.Add(myItem.itemName);
+						worldDataItem.itemCountList.Add(myItem.itemCount);
+						return;
+					}
 					worldDataItem.itemNameList[num3] = myItem.itemName;
 					worldDataItem.itemCountList[num3] = myItem.itemCount;
 				}
@@ -363,12 +513,20 @@ public class SaveLoadStreaming : MonoBehaviour
 		}
 	}
 
+	public void RemoveObject(WorldDataItem worldData, int elementNum)
+	{
+		worldData.xList.RemoveAt(elementNum);
+		worldData.yList.RemoveAt(elementNum);
+		worldData.itemNameList.RemoveAt(elementNum);
+		worldData.itemCountList.RemoveAt(elementNum);
+	}
+
 	public void UpdateTileLight(float lightTileRealPosX, float lightTileRealPosY, int tileDataPosX, int tileDataPosY, bool destroy)
 	{
 		if (this.gc.streamingWorld)
 		{
-			int num = (int)(lightTileRealPosX / 10.24f);
-			int num2 = (int)(lightTileRealPosY / 10.24f);
+			int num = (int)((lightTileRealPosX + 0.01f) / 10.24f);
+			int num2 = (int)((lightTileRealPosY + 0.01f) / 10.24f);
 			if (lightTileRealPosX < 0f)
 			{
 				num--;
@@ -403,11 +561,9 @@ public class SaveLoadStreaming : MonoBehaviour
 				worldDataLight.xList.Add(tileDataPosX);
 				worldDataLight.yList.Add(tileDataPosY);
 				worldDataLight.destroyedList.Add(destroy);
+				return;
 			}
-			else
-			{
-				worldDataLight.destroyedList[num3] = destroy;
-			}
+			worldDataLight.destroyedList[num3] = destroy;
 		}
 	}
 
@@ -495,7 +651,7 @@ public class SaveLoadStreaming : MonoBehaviour
 		return -99;
 	}
 
-	public int GetObjectElementInWorldDataObject(WorldDataObject worldData, int objectPosX, int objectPosY)
+	public int GetObjectElementInWorldDataObject(WorldDataObject worldData, float objectPosX, float objectPosY)
 	{
 		for (int i = 0; i < worldData.xList.Count; i++)
 		{
@@ -507,7 +663,7 @@ public class SaveLoadStreaming : MonoBehaviour
 		return -99;
 	}
 
-	public int GetObjectElementInWorldDataAgent(WorldDataAgent worldData, int agentPosX, int agentPosY)
+	public int GetObjectElementInWorldDataAgent(WorldDataAgent worldData, float agentPosX, float agentPosY)
 	{
 		for (int i = 0; i < worldData.xList.Count; i++)
 		{
@@ -519,11 +675,11 @@ public class SaveLoadStreaming : MonoBehaviour
 		return -99;
 	}
 
-	public int GetObjectElementInWorldDataItem(WorldDataItem worldData, int itemPosX, int itemPosY)
+	public int GetObjectElementInWorldDataItem(WorldDataItem worldData, float itemPosX, float itemPosY)
 	{
 		for (int i = 0; i < worldData.xList.Count; i++)
 		{
-			if (worldData.xList[i] == (float)itemPosX && worldData.yList[i] == (float)itemPosY)
+			if (worldData.xList[i] == itemPosX && worldData.yList[i] == itemPosY)
 			{
 				return i;
 			}
@@ -584,8 +740,8 @@ public class SaveLoadStreaming : MonoBehaviour
 			worldDataObject.intList[i] = global::UnityEngine.Random.Range(0, 100);
 			for (int j = 0; j < 10; j++)
 			{
-				worldDataObject.xList.Add(4);
-				worldDataObject.yList.Add(4);
+				worldDataObject.xList.Add(4f);
+				worldDataObject.yList.Add(4f);
 				worldDataObject.stringList.Add("testString");
 				worldDataObject.destroyedList.Add(true);
 				worldDataObject.damageTotalList.Add(1);

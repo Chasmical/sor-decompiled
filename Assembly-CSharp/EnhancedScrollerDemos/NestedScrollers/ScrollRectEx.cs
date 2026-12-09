@@ -42,11 +42,9 @@ namespace EnhancedScrollerDemos.NestedScrollers
 				{
 					parent.OnDrag(eventData);
 				});
+				return;
 			}
-			else
-			{
-				base.OnDrag(eventData);
-			}
+			base.OnDrag(eventData);
 		}
 
 		public override void OnBeginDrag(PointerEventData eventData)
@@ -69,11 +67,9 @@ namespace EnhancedScrollerDemos.NestedScrollers
 				{
 					parent.OnBeginDrag(eventData);
 				});
+				return;
 			}
-			else
-			{
-				base.OnBeginDrag(eventData);
-			}
+			base.OnBeginDrag(eventData);
 		}
 
 		public override void OnEndDrag(PointerEventData eventData)

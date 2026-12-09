@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class XboxLiveExample : MonoBehaviour
 {
-	private string debugText = string.Empty;
+	private string debugText = "";
 
 	private void Start()
 	{

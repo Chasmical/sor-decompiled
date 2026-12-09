@@ -44,9 +44,9 @@ public class tk2dUIDemo2Controller : tk2dUIBaseDemoController
 		}
 		this.allowButtonPress = false;
 		this.currRect = (this.currRect + 1) % this.rectMin.Length;
-		Vector3 min = this.rectMin[this.currRect];
-		Vector3 max = this.rectMax[this.currRect];
-		yield return base.StartCoroutine(base.coResizeLayout(this.windowLayout, min, max, 0.15f));
+		Vector3 vector = this.rectMin[this.currRect];
+		Vector3 vector2 = this.rectMax[this.currRect];
+		yield return base.StartCoroutine(base.coResizeLayout(this.windowLayout, vector, vector2, 0.15f));
 		this.allowButtonPress = true;
 		yield break;
 	}

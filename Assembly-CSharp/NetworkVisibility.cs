@@ -75,4 +75,8 @@ public class NetworkVisibility : NetworkBehaviour
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 	}
+
+	public override void PreStartClient()
+	{
+	}
 }

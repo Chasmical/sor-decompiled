@@ -60,23 +60,28 @@ namespace Light2D
 
 		public static IEnumerable<T> ForEach<T>(this IEnumerable<T> enumerable, Action<T> action)
 		{
-			foreach (T obj in enumerable)
+			foreach (T t in enumerable)
 			{
-				action(obj);
-				yield return obj;
+				action(t);
+				yield return t;
 			}
+			IEnumerator<T> enumerator = null;
+			yield break;
 			yield break;
 		}
 
 		public static IEnumerable<T> ForEach<T>(this IEnumerable<T> enumerable, Action<T, int> action)
 		{
 			int i = 0;
-			foreach (T obj in enumerable)
+			foreach (T t in enumerable)
 			{
-				action(obj, i);
-				yield return obj;
-				i++;
+				action(t, i);
+				yield return t;
+				int num = i;
+				i = num + 1;
 			}
+			IEnumerator<T> enumerator = null;
+			yield break;
 			yield break;
 		}
 
@@ -87,59 +92,50 @@ namespace Light2D
 
 		public static IEnumerable<GameObject> GetChildRecursive(this GameObject root)
 		{
-			IEnumerator enumerator = root.transform.GetEnumerator();
-			try
+			foreach (object obj in root.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				GameObject cgo = transform.gameObject;
+				yield return cgo;
+				foreach (GameObject gameObject in cgo.GetChildRecursive())
 				{
-					object obj = enumerator.Current;
-					Transform child = (Transform)obj;
-					GameObject cgo = child.gameObject;
-					yield return cgo;
-					foreach (GameObject gameObject in cgo.GetChildRecursive())
-					{
-						yield return gameObject;
-					}
+					yield return gameObject;
 				}
+				IEnumerator<GameObject> enumerator2 = null;
+				cgo = null;
 			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
-				}
-			}
+			IEnumerator enumerator = null;
+			yield break;
 			yield break;
 		}
 
 		public static Rigidbody2D GetRigidbodyUnderCursor()
 		{
-			Vector2 mousePosInUnits = Util.GetMousePosInUnits();
-			Collider2D collider2D = Physics2D.OverlapPoint(mousePosInUnits);
-			return (!(collider2D != null)) ? null : collider2D.attachedRigidbody;
+			Collider2D collider2D = Physics2D.OverlapPoint(Util.GetMousePosInUnits());
+			if (!(collider2D != null))
+			{
+				return null;
+			}
+			return collider2D.attachedRigidbody;
 		}
 
 		public static Vector2 GetMousePosInUnits()
 		{
 			Vector3 mousePosition = Input.mousePosition;
 			Camera main = Camera.main;
-			Vector3 vector = main.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, -main.transform.position.z));
-			return vector;
+			return main.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, -main.transform.position.z));
 		}
 
 		public static Vector2 ScreenToWorld(Vector2 screen)
 		{
 			Camera main = Camera.main;
-			Vector3 vector = main.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -main.transform.position.z));
-			return vector;
+			return main.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -main.transform.position.z));
 		}
 
 		public static Vector2 WorldToScreen(Vector2 screen)
 		{
 			Camera main = Camera.main;
-			Vector3 vector = main.WorldToScreenPoint(new Vector3(screen.x, screen.y, -main.transform.position.z));
-			return vector;
+			return main.WorldToScreenPoint(new Vector3(screen.x, screen.y, -main.transform.position.z));
 		}
 
 		public static GameObject Instantiate(GameObject prefab)
@@ -367,34 +363,30 @@ namespace Light2D
 
 		public static T Deserialize<T>(string path) where T : class
 		{
-			T t2;
+			T t;
 			using (FileStream fileStream = File.OpenRead(path))
 			{
-				XmlSerializer xmlSerializer = new XmlSerializer(typeof(T));
-				T t = xmlSerializer.Deserialize(fileStream) as T;
-				t2 = t;
+				t = new XmlSerializer(typeof(T)).Deserialize(fileStream) as T;
 			}
-			return t2;
+			return t;
 		}
 
 		public static T Deserialize<T>(byte[] data)
 		{
-			T t2;
+			T t;
 			try
 			{
 				using (MemoryStream memoryStream = new MemoryStream(data))
 				{
-					XmlSerializer xmlSerializer = new XmlSerializer(typeof(T));
-					T t = (T)((object)xmlSerializer.Deserialize(memoryStream));
-					t2 = t;
+					t = (T)((object)new XmlSerializer(typeof(T)).Deserialize(memoryStream));
 				}
 			}
 			catch (Exception ex)
 			{
 				Debug.LogError(ex);
-				t2 = default(T);
+				t = default(T);
 			}
-			return t2;
+			return t;
 		}
 
 		public static int IndexOfMin<T>(this List<T> list, Func<T, float> pred)
@@ -466,10 +458,9 @@ namespace Light2D
 
 		public static float DistToLine(this Vector2 c, Vector2 a, Vector2 b)
 		{
-			Vector2 vector = new Vector2(b.y - a.y, a.x - b.x);
-			Vector2 normalized = vector.normalized;
-			Vector2 vector2 = c - a;
-			return Vector2.Dot(normalized, vector2);
+			Vector2 normalized = new Vector2(b.y - a.y, a.x - b.x).normalized;
+			Vector2 vector = c - a;
+			return Vector2.Dot(normalized, vector);
 		}
 
 		public static bool GetTouchByFingerId(int fingerId, out Touch resultTouch)
@@ -503,7 +494,11 @@ namespace Light2D
 				{
 					return angle;
 				}
-				return (angle <= (min + max) / 2f) ? max : min;
+				if (angle <= (min + max) / 2f)
+				{
+					return max;
+				}
+				return min;
 			}
 			else
 			{
@@ -511,32 +506,27 @@ namespace Light2D
 				{
 					return angle;
 				}
-				return (angle >= min) ? max : min;
+				if (angle >= min)
+				{
+					return max;
+				}
+				return min;
 			}
 		}
 
 		public static int Hash<T>(T v1, T v2, T v3, T v4)
 		{
-			int num = 23;
-			num = num * 31 + v1.GetHashCode();
-			num = num * 31 + v2.GetHashCode();
-			num = num * 31 + v3.GetHashCode();
-			return num * 31 + v4.GetHashCode();
+			return (((23 * 31 + v1.GetHashCode()) * 31 + v2.GetHashCode()) * 31 + v3.GetHashCode()) * 31 + v4.GetHashCode();
 		}
 
 		public static int Hash<T>(T v1, T v2, T v3)
 		{
-			int num = 23;
-			num = num * 31 + v1.GetHashCode();
-			num = num * 31 + v2.GetHashCode();
-			return num * 31 + v3.GetHashCode();
+			return ((23 * 31 + v1.GetHashCode()) * 31 + v2.GetHashCode()) * 31 + v3.GetHashCode();
 		}
 
 		public static int Hash<T>(T v1, T v2)
 		{
-			int num = 23;
-			num = num * 31 + v1.GetHashCode();
-			return num * 31 + v2.GetHashCode();
+			return (23 * 31 + v1.GetHashCode()) * 31 + v2.GetHashCode();
 		}
 
 		public static int Hash<T>(params T[] els)
@@ -588,10 +578,9 @@ namespace Light2D
 
 		public static Vector4 EncodeFloatRGBA(float v)
 		{
-			Vector3 vector = new Vector3(1f, 255f, 65025f);
-			Vector3 vector2 = vector * v;
-			vector2 = new Vector3(vector2.x - Mathf.Floor(vector2.x), vector2.y - Mathf.Floor(vector2.y), vector2.z - Mathf.Floor(vector2.z));
-			return vector2;
+			Vector3 vector = new Vector3(1f, 255f, 65025f) * v;
+			vector = new Vector3(vector.x - Mathf.Floor(vector.x), vector.y - Mathf.Floor(vector.y), vector.z - Mathf.Floor(vector.z));
+			return vector;
 		}
 
 		public static bool FastEquals(this Matrix4x4 m1, Matrix4x4 m2)

@@ -38,11 +38,30 @@ namespace G2USample
 		public string GetStringDataByIndex(int index)
 		{
 			string text = string.Empty;
-			if (index != 0)
+			switch (index)
 			{
-				if (index != 1)
+			case 0:
+				text = this._en.ToString();
+				break;
+			case 1:
+				text = this._es.ToString();
+				break;
+			case 2:
+				text = this._fr.ToString();
+				break;
+			}
+			return text;
+		}
+
+		public string GetStringData(string colID)
+		{
+			string text = string.Empty;
+			string text2 = colID.ToLower();
+			if (!(text2 == "en"))
+			{
+				if (!(text2 == "es"))
 				{
-					if (index == 2)
+					if (text2 == "fr")
 					{
 						text = this._fr.ToString();
 					}
@@ -59,40 +78,9 @@ namespace G2USample
 			return text;
 		}
 
-		public string GetStringData(string colID)
-		{
-			string text = string.Empty;
-			string text2 = colID.ToLower();
-			if (text2 != null)
-			{
-				if (!(text2 == "en"))
-				{
-					if (!(text2 == "es"))
-					{
-						if (text2 == "fr")
-						{
-							text = this._fr.ToString();
-						}
-					}
-					else
-					{
-						text = this._es.ToString();
-					}
-				}
-				else
-				{
-					text = this._en.ToString();
-				}
-			}
-			return text;
-		}
-
 		public override string ToString()
 		{
-			string text = string.Empty;
-			text = text + "{en : " + this._en.ToString() + "} ";
-			text = text + "{es : " + this._es.ToString() + "} ";
-			return text + "{fr : " + this._fr.ToString() + "} ";
+			return string.Empty + "{en : " + this._en.ToString() + "} " + "{es : " + this._es.ToString() + "} " + "{fr : " + this._fr.ToString() + "} ";
 		}
 	}
 }

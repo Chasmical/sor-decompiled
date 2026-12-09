@@ -50,11 +50,9 @@ namespace Google2u
 			if (int.TryParse(__AccuracyInDegrees, out num4))
 			{
 				this._AccuracyInDegrees = num4;
+				return;
 			}
-			else
-			{
-				Debug.LogError("Failed To Convert _AccuracyInDegrees string: " + __AccuracyInDegrees + " to int");
-			}
+			Debug.LogError("Failed To Convert _AccuracyInDegrees string: " + __AccuracyInDegrees + " to int");
 		}
 
 		public int Length
@@ -101,52 +99,44 @@ namespace Google2u
 		{
 			string text = string.Empty;
 			string text2 = colID.ToLower();
-			if (text2 != null)
+			if (!(text2 == "Name"))
 			{
-				if (!(text2 == "Name"))
+				if (!(text2 == "Damage"))
 				{
-					if (!(text2 == "Damage"))
+					if (!(text2 == "Speed"))
 					{
-						if (!(text2 == "Speed"))
+						if (!(text2 == "Cooldown"))
 						{
-							if (!(text2 == "Cooldown"))
+							if (text2 == "AccuracyInDegrees")
 							{
-								if (text2 == "AccuracyInDegrees")
-								{
-									text = this._AccuracyInDegrees.ToString();
-								}
-							}
-							else
-							{
-								text = this._Cooldown.ToString();
+								text = this._AccuracyInDegrees.ToString();
 							}
 						}
 						else
 						{
-							text = this._Speed.ToString();
+							text = this._Cooldown.ToString();
 						}
 					}
 					else
 					{
-						text = this._Damage.ToString();
+						text = this._Speed.ToString();
 					}
 				}
 				else
 				{
-					text = this._Name.ToString();
+					text = this._Damage.ToString();
 				}
+			}
+			else
+			{
+				text = this._Name.ToString();
 			}
 			return text;
 		}
 
 		public override string ToString()
 		{
-			string text = string.Empty;
-			text = text + "{Name : " + this._Name.ToString() + "} ";
-			text = text + "{Damage : " + this._Damage.ToString() + "} ";
-			text = text + "{Speed : " + this._Speed.ToString() + "} ";
-			text = text + "{Cooldown : " + this._Cooldown.ToString() + "} ";
-			return text + "{AccuracyInDegrees : " + this._AccuracyInDegrees.ToString() + "} ";
+			return string.Empty + "{Name : " + this._Name.ToString() + "} " + "{Damage : " + this._Damage.ToString() + "} " + "{Speed : " + this._Speed.ToString() + "} " + "{Cooldown : " + this._Cooldown.ToString() + "} " + "{AccuracyInDegrees : " + this._AccuracyInDegrees.ToString() + "} ";
 		}
 	}
 }

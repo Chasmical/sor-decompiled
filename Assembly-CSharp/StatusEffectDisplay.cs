@@ -245,10 +245,12 @@ public class StatusEffectDisplay : MonoBehaviour
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
 				statusEffectDisplayPiece.myText.alignment = TextAnchor.UpperLeft;
+				return;
 			}
-			else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
+			if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 			{
 				statusEffectDisplayPiece.myText.alignment = TextAnchor.UpperRight;
+				return;
 			}
 		}
 		else
@@ -261,8 +263,9 @@ public class StatusEffectDisplay : MonoBehaviour
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
 				statusEffectDisplayPiece.myText.alignment = TextAnchor.LowerLeft;
+				return;
 			}
-			else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
+			if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 			{
 				statusEffectDisplayPiece.myText.alignment = TextAnchor.LowerRight;
 			}
@@ -282,13 +285,13 @@ public class StatusEffectDisplay : MonoBehaviour
 				if ((this.textPieces[i].statusEffect == myStatusEffect || this.textPieces[i].statusEffect.statusEffectName == myStatusEffect.statusEffectName) && !this.textPieces[i].isDone)
 				{
 					this.textPieces[i].isDone = true;
-					break;
+					return;
 				}
 			}
 			else if (myTrait != null && (this.textPieces[i].trait == myTrait || this.textPieces[i].trait.traitName == myTrait.traitName) && !this.textPieces[i].isDone)
 			{
 				this.textPieces[i].isDone = true;
-				break;
+				return;
 			}
 		}
 	}
@@ -328,7 +331,7 @@ public class StatusEffectDisplay : MonoBehaviour
 		for (int i = 0; i < this.textPieces.Count; i++)
 		{
 			string text = this.textPieces[i].myText.text;
-			this.textPieces[i].myText.text = string.Empty;
+			this.textPieces[i].myText.text = "";
 			if (this.gc.levelType != "HomeBase")
 			{
 				if (!this.textPieces[i].isTrait)
@@ -361,11 +364,10 @@ public class StatusEffectDisplay : MonoBehaviour
 						}
 						if (statusEffect.statusEffectName.Contains("InDebt"))
 						{
-							Text myText6 = this.textPieces[i].myText;
-							string text2 = myText6.text;
-							myText6.text = string.Concat(new object[]
+							Text text2 = this.textPieces[i].myText;
+							text2.text = string.Concat(new object[]
 							{
-								text2,
+								text2.text,
 								" <color=white>$",
 								this.agent.CalculateDebt(),
 								"</color>"
@@ -373,11 +375,10 @@ public class StatusEffectDisplay : MonoBehaviour
 						}
 						else if (statusEffect.statusEffectName == "Revenue")
 						{
-							Text myText7 = this.textPieces[i].myText;
-							string text2 = myText7.text;
-							myText7.text = string.Concat(new object[]
+							Text text2 = this.textPieces[i].myText;
+							text2.text = string.Concat(new object[]
 							{
-								text2,
+								text2.text,
 								" <color=white>$",
 								this.gc.sessionData.revenueAmount[this.agent.isPlayer - 1],
 								"</color>"
@@ -385,11 +386,10 @@ public class StatusEffectDisplay : MonoBehaviour
 						}
 						else if (statusEffect.statusEffectName == "OweCops1")
 						{
-							Text myText8 = this.textPieces[i].myText;
-							string text2 = myText8.text;
-							myText8.text = string.Concat(new object[]
+							Text text2 = this.textPieces[i].myText;
+							text2.text = string.Concat(new object[]
 							{
-								text2,
+								text2.text,
 								" <color=white>$",
 								this.agent.determineMoneyCost("PayCops1"),
 								"</color>"
@@ -397,11 +397,10 @@ public class StatusEffectDisplay : MonoBehaviour
 						}
 						else if (statusEffect.statusEffectName == "OweCops2")
 						{
-							Text myText9 = this.textPieces[i].myText;
-							string text2 = myText9.text;
-							myText9.text = string.Concat(new object[]
+							Text text2 = this.textPieces[i].myText;
+							text2.text = string.Concat(new object[]
 							{
-								text2,
+								text2.text,
 								" <color=white>$",
 								this.agent.determineMoneyCost("PayCops2"),
 								"</color>"
@@ -429,8 +428,8 @@ public class StatusEffectDisplay : MonoBehaviour
 					if (!flag)
 					{
 						string name2 = this.gc.nameDB.GetName(trait.traitName, "StatusEffect");
-						Text myText10 = this.textPieces[i].myText;
-						myText10.text = myText10.text + "<color=cyan>" + name2 + "</color>";
+						Text myText6 = this.textPieces[i].myText;
+						myText6.text = myText6.text + "<color=cyan>" + name2 + "</color>";
 					}
 				}
 			}
@@ -439,61 +438,63 @@ public class StatusEffectDisplay : MonoBehaviour
 
 	public void RefreshStatusEffectTextOld()
 	{
-		this.statusEffectText.text = string.Empty;
+		this.statusEffectText.text = "";
 		if (this.gc.levelType != "HomeBase")
 		{
 			if (base.name == "StatusEffectDisplay")
 			{
-				foreach (StatusEffect statusEffect in this.statusEffects.StatusEffectList)
+				using (List<StatusEffect>.Enumerator enumerator = this.statusEffects.StatusEffectList.GetEnumerator())
 				{
-					if (statusEffect.prevTime != statusEffect.curTime || !statusEffect.onDisplay)
+					while (enumerator.MoveNext())
 					{
-						string name = this.gc.nameDB.GetName(statusEffect.statusEffectName, "StatusEffect");
-						Text text = this.statusEffectText;
-						text.text = text.text + "<color=magenta>" + name;
-						if (statusEffect.curTime >= 10)
+						StatusEffect statusEffect = enumerator.Current;
+						if (statusEffect.prevTime != statusEffect.curTime || !statusEffect.onDisplay)
 						{
-							Text text2 = this.statusEffectText;
-							text2.text += " </color><color=white>";
+							string name = this.gc.nameDB.GetName(statusEffect.statusEffectName, "StatusEffect");
+							Text text = this.statusEffectText;
+							text.text = text.text + "<color=magenta>" + name;
+							if (statusEffect.curTime >= 10)
+							{
+								Text text2 = this.statusEffectText;
+								text2.text += " </color><color=white>";
+							}
+							else
+							{
+								Text text3 = this.statusEffectText;
+								text3.text += " </color><color=red>";
+							}
+							if (statusEffect.infiniteTime)
+							{
+								Text text4 = this.statusEffectText;
+								text4.text += "</color>\n";
+							}
+							else
+							{
+								Text text5 = this.statusEffectText;
+								text5.text = text5.text + (statusEffect.curTime + 1) + "</color>\n";
+							}
+							statusEffect.onDisplay = true;
 						}
-						else
-						{
-							Text text3 = this.statusEffectText;
-							text3.text += " </color><color=red>";
-						}
-						if (statusEffect.infiniteTime)
-						{
-							Text text4 = this.statusEffectText;
-							text4.text += "</color>\n";
-						}
-						else
-						{
-							Text text5 = this.statusEffectText;
-							text5.text = text5.text + (statusEffect.curTime + 1) + "</color>\n";
-						}
-						statusEffect.onDisplay = true;
 					}
+					return;
 				}
 			}
-			else
+			foreach (Trait trait in this.statusEffects.TraitList)
 			{
-				foreach (Trait trait in this.statusEffects.TraitList)
+				bool flag = false;
+				if (!trait.addedInGame)
 				{
-					bool flag = false;
-					if (!trait.addedInGame)
-					{
-						flag = true;
-					}
-					if (this.statusEffects.hasStatusEffect(trait.traitName))
-					{
-						flag = true;
-					}
-					if (!flag)
-					{
-						string name2 = this.gc.nameDB.GetName(trait.traitName, "StatusEffect");
-						Text text6 = this.statusEffectText;
-						text6.text = text6.text + "<color=cyan>" + name2 + "</color>\n";
-					}
+					flag = true;
+				}
+				if (this.statusEffects.hasStatusEffect(trait.traitName))
+				{
+					flag = true;
+				}
+				if (!flag)
+				{
+					string name2 = this.gc.nameDB.GetName(trait.traitName, "StatusEffect");
+					Text text6 = this.statusEffectText;
+					text6.text = text6.text + "<color=cyan>" + name2 + "</color>\n";
 				}
 			}
 		}

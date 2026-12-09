@@ -3,9 +3,9 @@
 [Serializable]
 public class tk2dResourceTocEntry
 {
-	public string resourceGUID = string.Empty;
+	public string resourceGUID = "";
 
-	public string assetName = string.Empty;
+	public string assetName = "";
 
-	public string assetGUID = string.Empty;
+	public string assetGUID = "";
 }

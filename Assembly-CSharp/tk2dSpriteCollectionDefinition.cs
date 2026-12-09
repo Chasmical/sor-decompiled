@@ -5,7 +5,7 @@ using UnityEngine;
 [Serializable]
 public class tk2dSpriteCollectionDefinition
 {
-	public string name = string.Empty;
+	public string name = "";
 
 	public bool disableTrimming;
 
@@ -452,7 +452,7 @@ public class tk2dSpriteCollectionDefinition
 	[Serializable]
 	public class ColliderData
 	{
-		public string name = string.Empty;
+		public string name = "";
 
 		public tk2dSpriteCollectionDefinition.ColliderData.Type type;
 

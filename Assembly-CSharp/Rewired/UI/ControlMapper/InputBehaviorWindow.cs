@@ -115,11 +115,9 @@ namespace Rewired.UI.ControlMapper
 			if (this.buttonCallbacks.ContainsKey((int)buttonIdentifier))
 			{
 				this.buttonCallbacks[(int)buttonIdentifier] = callback;
+				return;
 			}
-			else
-			{
-				this.buttonCallbacks.Add((int)buttonIdentifier, callback);
-			}
+			this.buttonCallbacks.Add((int)buttonIdentifier, callback);
 		}
 
 		public override void Cancel()
@@ -226,7 +224,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				cancelCallback(inputBehaviorId, cId);
 			});
-			string text = ((!string.IsNullOrEmpty(overrideTitle)) ? overrideTitle : defaultTitle);
+			string text = (string.IsNullOrEmpty(overrideTitle) ? defaultTitle : overrideTitle);
 			if (!string.IsNullOrEmpty(text))
 			{
 				uisliderControl.showTitle = true;
@@ -268,14 +266,6 @@ namespace Rewired.UI.ControlMapper
 
 			private InputBehavior copyOfOriginal;
 
-			public InputBehaviorInfo(InputBehavior inputBehavior, UIControlSet controlSet, Dictionary<int, InputBehaviorWindow.PropertyType> idToProperty)
-			{
-				this._inputBehavior = inputBehavior;
-				this._controlSet = controlSet;
-				this.idToProperty = idToProperty;
-				this.copyOfOriginal = new InputBehavior(inputBehavior);
-			}
-
 			public InputBehavior inputBehavior
 			{
 				get
@@ -290,6 +280,14 @@ namespace Rewired.UI.ControlMapper
 				{
 					return this._controlSet;
 				}
+			}
+
+			public InputBehaviorInfo(InputBehavior inputBehavior, UIControlSet controlSet, Dictionary<int, InputBehaviorWindow.PropertyType> idToProperty)
+			{
+				this._inputBehavior = inputBehavior;
+				this._controlSet = controlSet;
+				this.idToProperty = idToProperty;
+				this.copyOfOriginal = new InputBehavior(inputBehavior);
 			}
 
 			public void RestorePreviousData()
@@ -307,15 +305,16 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (propertyType != InputBehaviorWindow.PropertyType.JoystickAxisSensitivity)
 				{
-					if (propertyType == InputBehaviorWindow.PropertyType.MouseXYAxisSensitivity)
+					if (propertyType != InputBehaviorWindow.PropertyType.MouseXYAxisSensitivity)
 					{
-						float mouseXYAxisSensitivity = this.copyOfOriginal.mouseXYAxisSensitivity;
-						this._inputBehavior.mouseXYAxisSensitivity = mouseXYAxisSensitivity;
-						UISliderControl control = this._controlSet.GetControl<UISliderControl>(controlId);
-						if (control != null)
-						{
-							control.slider.value = mouseXYAxisSensitivity;
-						}
+						return;
+					}
+					float mouseXYAxisSensitivity = this.copyOfOriginal.mouseXYAxisSensitivity;
+					this._inputBehavior.mouseXYAxisSensitivity = mouseXYAxisSensitivity;
+					UISliderControl control = this._controlSet.GetControl<UISliderControl>(controlId);
+					if (control != null)
+					{
+						control.slider.value = mouseXYAxisSensitivity;
 					}
 				}
 				else
@@ -326,6 +325,7 @@ namespace Rewired.UI.ControlMapper
 					if (control2 != null)
 					{
 						control2.slider.value = joystickAxisSensitivity;
+						return;
 					}
 				}
 			}

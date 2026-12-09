@@ -115,7 +115,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				bloomScreenBlendMode = BloomScreenBlendMode.Add;
 			}
-			RenderTextureFormat renderTextureFormat = ((!this.doHdr) ? RenderTextureFormat.Default : RenderTextureFormat.ARGBHalf);
+			RenderTextureFormat renderTextureFormat = (this.doHdr ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default);
 			RenderTexture temporary = RenderTexture.GetTemporary(source.width / 2, source.height / 2, 0, renderTextureFormat);
 			RenderTexture temporary2 = RenderTexture.GetTemporary(source.width / 4, source.height / 4, 0, renderTextureFormat);
 			RenderTexture temporary3 = RenderTexture.GetTemporary(source.width / 4, source.height / 4, 0, renderTextureFormat);
@@ -135,7 +135,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				float num3 = (1f + (float)i * 0.5f) * this.sepBlurSpread;
 				this.separableBlurMaterial.SetVector("offsets", new Vector4(0f, num3 * num2, 0f, 0f));
-				RenderTexture renderTexture = ((i != 0) ? temporary2 : temporary3);
+				RenderTexture renderTexture = ((i == 0) ? temporary3 : temporary2);
 				Graphics.Blit(renderTexture, temporary4, this.separableBlurMaterial);
 				renderTexture.DiscardContents();
 				this.separableBlurMaterial.SetVector("offsets", new Vector4(num3 / num * num2, 0f, 0f, 0f));
@@ -248,12 +248,10 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				this.screenBlend.SetTexture("_ColorBuffer", this.lensFlareVignetteMask);
 				Graphics.Blit(from, to, this.screenBlend, 3);
+				return;
 			}
-			else
-			{
-				this.vignetteMaterial.SetFloat("vignetteIntensity", amount);
-				Graphics.Blit(from, to, this.vignetteMaterial);
-			}
+			this.vignetteMaterial.SetFloat("vignetteIntensity", amount);
+			Graphics.Blit(from, to, this.vignetteMaterial);
 		}
 	}
 }

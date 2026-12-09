@@ -743,14 +743,14 @@ public class ObjectVars : MonoBehaviour
 		this.objectVarDic.Add("WindowHelper", objectVar);
 	}
 
-	public Vector2 SetPosSizeEarly(SpawnerBasic mySpawner)
+	public Vector2 SetPosSizeEarly(SpawnerBasic mySpawner, Chunk startingChunkReal)
 	{
 		if (mySpawner.spawnerName == "Counter")
 		{
 			List<SpawnerBasic> list = new List<SpawnerBasic>();
-			for (int i = 0; i < mySpawner.startingChunkReal.spawnerList.Count; i++)
+			for (int i = 0; i < startingChunkReal.spawnerList.Count; i++)
 			{
-				SpawnerBasic spawnerBasic = mySpawner.startingChunkReal.spawnerList[i];
+				SpawnerBasic spawnerBasic = startingChunkReal.spawnerList[i];
 				if (spawnerBasic.spawnerName == "Counter")
 				{
 					list.Add(spawnerBasic);
@@ -771,8 +771,7 @@ public class ObjectVars : MonoBehaviour
 		{
 			SpawnerBasic spawnerBasic = this.gc.streamingWorldController.spawnerListOther[i];
 			Vector2 vector = this.gc.streamingWorldController.spawnerListOtherPositions[i];
-			Vector2 vector2 = new Vector2(newPosX, newPosY);
-			if (vector2 == vector && spawnerBasic.spawnerName == colliderType)
+			if (new Vector2(newPosX, newPosY) == vector && spawnerBasic.spawnerName == colliderType)
 			{
 				return true;
 			}
@@ -819,153 +818,185 @@ public class ObjectVars : MonoBehaviour
 		{
 			originalPos = new Vector2(-originalPos.y, originalPos.x);
 		}
-		switch (objectName)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(objectName);
+		if (num <= 2954451427U)
 		{
-		case "Bars":
-			if (this.ColliderExistPos(originalPos.x, originalPos.y + 1f, objectName) || this.ColliderExistPos(originalPos.x, originalPos.y - 1f, objectName))
+			if (num != 508022386U)
 			{
-				zero = new Vector2(0f, 0.24f);
-				this.curColliderSize = new Vector2(0.24f, 0.64f);
-			}
-			else if (this.WallColliderExist(originalPosReal.x, originalPosReal.y + 0.64f) || this.WallColliderExist(originalPosReal.x, originalPosReal.y - 0.64f))
-			{
-				zero = new Vector2(0f, 0.24f);
-				this.curColliderSize = new Vector2(0.24f, 0.64f);
-			}
-			break;
-		case "BarbedWire":
-			if (this.ColliderExistPos(originalPos.x, originalPos.y + 1f, objectName) || this.ColliderExistPos(originalPos.x, originalPos.y - 1f, objectName))
-			{
-				zero = new Vector2(0f, 0.24f);
-				this.curColliderSize = new Vector2(0.24f, 0.64f);
-			}
-			else if (this.WallColliderExist(originalPosReal.x, originalPosReal.y + 0.64f) || this.WallColliderExist(originalPosReal.x, originalPosReal.y - 0.64f))
-			{
-				zero = new Vector2(0f, 0.24f);
-				this.curColliderSize = new Vector2(0.24f, 0.64f);
-			}
-			break;
-		case "Counter":
-			if (!this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && !this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName) && !this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName) && !this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, 0.02f);
-				this.curColliderSize = new Vector2(0.64f, 0.12f);
-			}
-			else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, 0.02f);
-				this.curColliderSize = new Vector2(0.64f, 0.12f);
-			}
-			else if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, 0f);
-				this.curColliderSize = new Vector2(0.36f, 0.64f);
-			}
-			else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, -0.1f);
-				this.curColliderSize = new Vector2(0.36f, 0.36f);
-			}
-			else if (this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, -0.1f);
-				this.curColliderSize = new Vector2(0.36f, 0.36f);
-			}
-			else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, 0.12f);
-				this.curColliderSize = new Vector2(0.36f, 0.32f);
-			}
-			else if (this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, 0.12f);
-				this.curColliderSize = new Vector2(0.36f, 0.32f);
-			}
-			else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, 0.02f);
-				this.curColliderSize = new Vector2(0.64f, 0.12f);
-				if (this.WallColliderExist(originalPosReal.x - 0.64f, originalPosReal.y))
+				if (num != 2295680585U)
 				{
-					zero = new Vector2(-0.06f, 0f);
+					if (num == 2954451427U)
+					{
+						if (objectName == "Shelf")
+						{
+							if (dir == "E" || dir == "W")
+							{
+								if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
+								{
+									this.curColliderOffset = new Vector2(0f, 0f);
+									this.curColliderSize = new Vector2(0.24f, 0.64f);
+								}
+								else if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
+								{
+									this.curColliderOffset = new Vector2(0f, 0.12f);
+									this.curColliderSize = new Vector2(0.24f, 0.4f);
+								}
+								else if (this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
+								{
+									this.curColliderOffset = new Vector2(0f, -0.13f);
+									this.curColliderSize = new Vector2(0.24f, 0.38f);
+								}
+								else
+								{
+									this.curColliderOffset = new Vector2(0f, 0.04f);
+									this.curColliderSize = new Vector2(0.24f, 0.16f);
+								}
+							}
+							else
+							{
+								this.curColliderOffset = new Vector2(0f, 0f);
+								this.curColliderSize = new Vector2(0.56f, 0.64f);
+							}
+						}
+					}
+				}
+				else if (objectName == "Door")
+				{
+					if (!(dir == "N") && !(dir == "S"))
+					{
+						zero = new Vector2(0f, 0.28f);
+					}
 				}
 			}
-			else if (this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName))
+			else if (objectName == "LockdownWall")
 			{
-				this.curColliderOffset = new Vector2(0f, 0.02f);
-				this.curColliderSize = new Vector2(0.64f, 0.12f);
-				if (this.WallColliderExist(originalPosReal.x + 0.64f, originalPosReal.y))
+				zero = new Vector2(0f, 0.24f);
+			}
+		}
+		else if (num <= 3884331517U)
+		{
+			if (num != 2998535019U)
+			{
+				if (num == 3884331517U)
 				{
-					zero = new Vector2(0.06f, 0f);
+					if (objectName == "Window")
+					{
+						if (!(dir == "N") && !(dir == "S"))
+						{
+							zero = new Vector2(0f, 0.28f);
+						}
+					}
 				}
 			}
-			else if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
+			else if (objectName == "Bars")
 			{
-				this.curColliderOffset = new Vector2(0f, 0.12f);
-				this.curColliderSize = new Vector2(0.36f, 0.32f);
-				if (this.WallColliderExist(originalPosReal.x, originalPosReal.y - 0.64f))
+				if (this.ColliderExistPos(originalPos.x, originalPos.y + 1f, objectName) || this.ColliderExistPos(originalPos.x, originalPos.y - 1f, objectName))
 				{
-					this.curColliderOffset = new Vector2(0f, 0f);
-					this.curColliderSize = new Vector2(0.36f, 0.64f);
-				}
-			}
-			else if (this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
-			{
-				this.curColliderOffset = new Vector2(0f, -0.1f);
-				this.curColliderSize = new Vector2(0.36f, 0.36f);
-				if (this.WallColliderExist(originalPosReal.x, originalPosReal.y + 0.64f))
-				{
-					zero = new Vector2(0f, 0.06f);
-					this.curColliderOffset = new Vector2(0f, 0f);
-					this.curColliderSize = new Vector2(0.36f, 0.64f);
-				}
-			}
-			break;
-		case "Door":
-			if (!(dir == "N") && !(dir == "S"))
-			{
-				zero = new Vector2(0f, 0.28f);
-			}
-			break;
-		case "Window":
-			if (!(dir == "N") && !(dir == "S"))
-			{
-				zero = new Vector2(0f, 0.28f);
-			}
-			break;
-		case "LockdownWall":
-			zero = new Vector2(0f, 0.24f);
-			break;
-		case "Shelf":
-			if (dir == "E" || dir == "W")
-			{
-				if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
-				{
-					this.curColliderOffset = new Vector2(0f, 0f);
+					zero = new Vector2(0f, 0.24f);
 					this.curColliderSize = new Vector2(0.24f, 0.64f);
 				}
-				else if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
+				else if (this.WallColliderExist(originalPosReal.x, originalPosReal.y + 0.64f) || this.WallColliderExist(originalPosReal.x, originalPosReal.y - 0.64f))
 				{
-					this.curColliderOffset = new Vector2(0f, 0.12f);
-					this.curColliderSize = new Vector2(0.24f, 0.4f);
-				}
-				else if (this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
-				{
-					this.curColliderOffset = new Vector2(0f, -0.13f);
-					this.curColliderSize = new Vector2(0.24f, 0.38f);
-				}
-				else
-				{
-					this.curColliderOffset = new Vector2(0f, 0.04f);
-					this.curColliderSize = new Vector2(0.24f, 0.16f);
+					zero = new Vector2(0f, 0.24f);
+					this.curColliderSize = new Vector2(0.24f, 0.64f);
 				}
 			}
-			else
+		}
+		else if (num != 3890724716U)
+		{
+			if (num == 4228854723U)
 			{
-				this.curColliderOffset = new Vector2(0f, 0f);
-				this.curColliderSize = new Vector2(0.56f, 0.64f);
+				if (objectName == "Counter")
+				{
+					if (!this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && !this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName) && !this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName) && !this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0.02f);
+						this.curColliderSize = new Vector2(0.64f, 0.12f);
+					}
+					else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0.02f);
+						this.curColliderSize = new Vector2(0.64f, 0.12f);
+					}
+					else if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0f);
+						this.curColliderSize = new Vector2(0.36f, 0.64f);
+					}
+					else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, -0.1f);
+						this.curColliderSize = new Vector2(0.36f, 0.36f);
+					}
+					else if (this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, -0.1f);
+						this.curColliderSize = new Vector2(0.36f, 0.36f);
+					}
+					else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0.12f);
+						this.curColliderSize = new Vector2(0.36f, 0.32f);
+					}
+					else if (this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName) && this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0.12f);
+						this.curColliderSize = new Vector2(0.36f, 0.32f);
+					}
+					else if (this.ColliderExist(originalPos.x + 64f, originalPos.y, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0.02f);
+						this.curColliderSize = new Vector2(0.64f, 0.12f);
+						if (this.WallColliderExist(originalPosReal.x - 0.64f, originalPosReal.y))
+						{
+							zero = new Vector2(-0.06f, 0f);
+						}
+					}
+					else if (this.ColliderExist(originalPos.x - 64f, originalPos.y, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0.02f);
+						this.curColliderSize = new Vector2(0.64f, 0.12f);
+						if (this.WallColliderExist(originalPosReal.x + 0.64f, originalPosReal.y))
+						{
+							zero = new Vector2(0.06f, 0f);
+						}
+					}
+					else if (this.ColliderExist(originalPos.x, originalPos.y + 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, 0.12f);
+						this.curColliderSize = new Vector2(0.36f, 0.32f);
+						if (this.WallColliderExist(originalPosReal.x, originalPosReal.y - 0.64f))
+						{
+							this.curColliderOffset = new Vector2(0f, 0f);
+							this.curColliderSize = new Vector2(0.36f, 0.64f);
+						}
+					}
+					else if (this.ColliderExist(originalPos.x, originalPos.y - 64f, objectName))
+					{
+						this.curColliderOffset = new Vector2(0f, -0.1f);
+						this.curColliderSize = new Vector2(0.36f, 0.36f);
+						if (this.WallColliderExist(originalPosReal.x, originalPosReal.y + 0.64f))
+						{
+							zero = new Vector2(0f, 0.06f);
+							this.curColliderOffset = new Vector2(0f, 0f);
+							this.curColliderSize = new Vector2(0.36f, 0.64f);
+						}
+					}
+				}
 			}
-			break;
+		}
+		else if (objectName == "BarbedWire")
+		{
+			if (this.ColliderExistPos(originalPos.x, originalPos.y + 1f, objectName) || this.ColliderExistPos(originalPos.x, originalPos.y - 1f, objectName))
+			{
+				zero = new Vector2(0f, 0.24f);
+				this.curColliderSize = new Vector2(0.24f, 0.64f);
+			}
+			else if (this.WallColliderExist(originalPosReal.x, originalPosReal.y + 0.64f) || this.WallColliderExist(originalPosReal.x, originalPosReal.y - 0.64f))
+			{
+				zero = new Vector2(0f, 0.24f);
+				this.curColliderSize = new Vector2(0.24f, 0.64f);
+			}
 		}
 		if (this.objectVarDic[objectName].moveUpSlightly)
 		{

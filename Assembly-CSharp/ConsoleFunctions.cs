@@ -37,8 +37,8 @@ public class ConsoleFunctions : MonoBehaviour
 	public void DismissVirtualKeyboard()
 	{
 		bool flag = false;
-		string empty = string.Empty;
-		this.gc.menuGUI.DismissVirtualKeyboard(flag, empty);
+		string text = "";
+		this.gc.menuGUI.DismissVirtualKeyboard(flag, text);
 	}
 
 	public void SaveData(object saveData, string saveFileName)
@@ -47,12 +47,12 @@ public class ConsoleFunctions : MonoBehaviour
 
 	public void LoadData(string myBlobName, string myPurposeName, bool secondTry)
 	{
-		this.LoadData(myBlobName, myPurposeName, secondTry, 0, string.Empty);
+		this.LoadData(myBlobName, myPurposeName, secondTry, 0, "");
 	}
 
 	public void LoadData(string myBlobName, string myPurposeName, bool secondTry, int myExtraNum)
 	{
-		this.LoadData(myBlobName, myPurposeName, secondTry, myExtraNum, string.Empty);
+		this.LoadData(myBlobName, myPurposeName, secondTry, myExtraNum, "");
 	}
 
 	public void LoadData(string myBlobName, string myPurposeName, bool secondTry, string myExtraString)
@@ -98,13 +98,13 @@ public class ConsoleFunctions : MonoBehaviour
 
 	public void ChangeUserMidGame()
 	{
-		string empty = string.Empty;
-		this.gc.menuGUI.ChangeUserMidGame(empty);
+		string text = "";
+		this.gc.menuGUI.ChangeUserMidGame(text);
 	}
 
 	public string GetUserName()
 	{
-		return string.Empty;
+		return "";
 	}
 
 	public string GetLanguage()
@@ -136,11 +136,6 @@ public class ConsoleFunctions : MonoBehaviour
 
 	public void InitializeMultiplayer()
 	{
-		this.gc.networkManagerExtra.connectDirectly = false;
-		this.gc.networkManagerExtra.connectPunchthrough = false;
-		this.gc.networkManagerExtra.connectRelay = false;
-		this.gc.networkManagerExtra.autoConnectToFacilitator = false;
-		this.gc.networkManagerExtra.useUnityMatchmaking = false;
 	}
 
 	public void StartHost(string matchName, int matchSize, string matchPassword)
@@ -149,7 +144,6 @@ public class ConsoleFunctions : MonoBehaviour
 
 	public void MatchCreated(bool success, string extendedInfo, MatchInfo myMatchInfo)
 	{
-		this.gc.networkManagerExtra.OnMatchCreate(success, extendedInfo, myMatchInfo);
 	}
 
 	public void StartClient(string myPublicIP, string myInternalIP, ulong myGuid, NetworkID myMatchID, string externalIPv6, string localIPv6, string myPassword)
@@ -158,7 +152,6 @@ public class ConsoleFunctions : MonoBehaviour
 
 	public void MatchJoined(bool success, string extendedInfo, MatchInfo myMatchInfo)
 	{
-		this.gc.networkManagerExtra.OnMatchJoined(success, extendedInfo, myMatchInfo);
 	}
 
 	public void CreateLobby(int savedMatchSize)
@@ -167,7 +160,6 @@ public class ConsoleFunctions : MonoBehaviour
 
 	public void LobbyCreated()
 	{
-		this.gc.networkManagerExtra.CreatedLobby();
 	}
 
 	public void SetLobbyData(string myKey, string myVal)
@@ -192,7 +184,7 @@ public class ConsoleFunctions : MonoBehaviour
 
 	public string GetLobbyData(int matchID, string dataType)
 	{
-		return string.Empty;
+		return "";
 	}
 
 	public int LobbyHasFriends(int matchID)

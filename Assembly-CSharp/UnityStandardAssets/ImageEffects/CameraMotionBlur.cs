@@ -142,7 +142,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				this.StartFrame();
 			}
-			RenderTextureFormat renderTextureFormat = ((!SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf)) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.RGHalf);
+			RenderTextureFormat renderTextureFormat = (SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf) ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf);
 			RenderTexture temporary = RenderTexture.GetTemporary(CameraMotionBlur.divRoundUp(source.width, this.velocityDownsample), CameraMotionBlur.divRoundUp(source.height, this.velocityDownsample), 0, renderTextureFormat);
 			this.maxVelocity = Mathf.Max(2f, this.maxVelocity);
 			float num = this.maxVelocity;
@@ -243,7 +243,7 @@ namespace UnityStandardAssets.ImageEffects
 				{
 					camera.targetTexture = temporary;
 					camera.cullingMask = this.excludeLayers;
-					camera.RenderWithShader(this.replacementClear, string.Empty);
+					camera.RenderWithShader(this.replacementClear, "");
 				}
 			}
 			if (!this.preview && Time.frameCount != this.prevFrameCount)

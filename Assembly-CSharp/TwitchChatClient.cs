@@ -146,11 +146,9 @@ public class TwitchChatClient : MonoBehaviour
 		if (string.IsNullOrEmpty(this._userName) || string.IsNullOrEmpty(this._oAuthPassword))
 		{
 			Debug.LogWarning("A valid user name and OAuth password must be provided to receive whispers. Ensure the _userName and _oAuthPassword members in TwitchChatClient are initialized.", this);
+			return;
 		}
-		else
-		{
-			this._internalClient.EnableWhispers(this._userName, this._oAuthPassword);
-		}
+		this._internalClient.EnableWhispers(this._userName, this._oAuthPassword);
 	}
 
 	public void AddWhisperListener(WhisperMessageNotificationDelegate func)
@@ -188,7 +186,7 @@ public class TwitchChatClient : MonoBehaviour
 		TwitchChatClient._singleton = this;
 		this._internalClient = TwitchChatClientInternal.singleton;
 		this._internalClient.Awake();
-		if (this._autoJoinChannels != null && this._autoJoinChannels.Length > 0)
+		if (this._autoJoinChannels != null && this._autoJoinChannels.Length != 0)
 		{
 			foreach (string text in this._autoJoinChannels)
 			{

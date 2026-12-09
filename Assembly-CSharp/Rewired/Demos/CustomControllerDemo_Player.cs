@@ -47,8 +47,7 @@ namespace Rewired.Demos
 			if (this.player.GetButtonDown("Fire"))
 			{
 				Vector3 vector2 = Vector3.Scale(new Vector3(1f, 0f, 0f), base.transform.right);
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.bulletPrefab, base.transform.position + vector2, Quaternion.identity);
-				gameObject.GetComponent<Rigidbody>().velocity = new Vector3(this.bulletSpeed * base.transform.right.x, 0f, 0f);
+				global::UnityEngine.Object.Instantiate<GameObject>(this.bulletPrefab, base.transform.position + vector2, Quaternion.identity).GetComponent<Rigidbody>().velocity = new Vector3(this.bulletSpeed * base.transform.right.x, 0f, 0f);
 			}
 			if (this.player.GetButtonDown("Change Color"))
 			{

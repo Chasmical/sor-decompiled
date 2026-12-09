@@ -33,9 +33,10 @@ namespace Light2D.Examples
 
 		private void Update()
 		{
-			foreach (ParticleSystem particleSystem in this._allParticles)
+			ParticleSystem[] allParticles = this._allParticles;
+			for (int i = 0; i < allParticles.Length; i++)
 			{
-				particleSystem.enableEmission = this.IsEnabled && this.ForcePercent >= global::UnityEngine.Random.value;
+				allParticles[i].enableEmission = this.IsEnabled && this.ForcePercent >= global::UnityEngine.Random.value;
 			}
 		}
 

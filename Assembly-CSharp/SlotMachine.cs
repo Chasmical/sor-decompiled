@@ -53,11 +53,9 @@ public class SlotMachine : ObjectReal
 		if (this.streamingModified || SlotMachine.numPlays != 0 || this.advantage != 0)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -162,6 +160,7 @@ public class SlotMachine : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else
@@ -178,38 +177,35 @@ public class SlotMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "Play5")
 		{
-			if (buttonText == "Play5")
-			{
-				this.Gamble(5);
-				return;
-			}
-			if (buttonText == "Play20")
-			{
-				this.Gamble(20);
-				return;
-			}
-			if (buttonText == "Play50")
-			{
-				this.Gamble(50);
-				return;
-			}
-			if (buttonText == "IncreaseSlotMachineOdds")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.IncreaseSlotMachineOdds(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			this.Gamble(5);
+			return;
 		}
+		if (buttonText == "Play20")
+		{
+			this.Gamble(20);
+			return;
+		}
+		if (buttonText == "Play50")
+		{
+			this.Gamble(50);
+			return;
+		}
+		if (!(buttonText == "IncreaseSlotMachineOdds"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.IncreaseSlotMachineOdds(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "IncreaseSlotMachineOdds"))
 			{
@@ -241,6 +237,7 @@ public class SlotMachine : ObjectReal
 			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.hackable = false;
+				return;
 			}
 		}
 		else
@@ -257,6 +254,7 @@ public class SlotMachine : ObjectReal
 			if (SlotMachine.numPlays >= SlotMachine.numPlaysPossible && !this.gc.challenges.Contains("NoLimits"))
 			{
 				this.MakeAllMachinesNonFunctional();
+				return;
 			}
 		}
 		else
@@ -277,12 +275,10 @@ public class SlotMachine : ObjectReal
 					objectReal.MakeNonFunctional(null);
 				}
 			}
+			return;
 		}
-		else
-		{
-			base.functional = false;
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "MakeAllMachinesNonFunctional");
-		}
+		base.functional = false;
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "MakeAllMachinesNonFunctional");
 	}
 
 	public void Gamble(int gambleAmt)
@@ -290,35 +286,30 @@ public class SlotMachine : ObjectReal
 		if (!base.moneySuccess(gambleAmt))
 		{
 			base.StopInteraction();
+			return;
 		}
-		else
+		this.IncreaseNumPlays();
+		this.objectInvDatabase.money.invItemCount += gambleAmt;
+		int num = 48;
+		num += this.advantage;
+		if (num > 72)
 		{
-			this.IncreaseNumPlays();
-			this.objectInvDatabase.money.invItemCount += gambleAmt;
-			int num = 48;
-			num += this.advantage;
-			if (num > 72)
-			{
-				num = 72;
-			}
-			num = this.interactingAgent.DetermineLuck(num, "SlotMachine", true);
-			bool flag = this.gc.percentChance(num);
-			if (flag)
-			{
-				this.interactingAgent.inventory.AddItem("Money", gambleAmt * 2);
-				this.objectInvDatabase.SubtractFromItemCount(this.objectInvDatabase.money, gambleAmt * 2);
-				this.interactingAgent.SayDialogue("SlotMachineWon");
-				base.PlayAnim("MachineOperate", this.interactingAgent);
-				this.gc.audioHandler.Play(this, "Win");
-				base.StopInteraction();
-			}
-			else
-			{
-				this.interactingAgent.SayDialogue("SlotMachineLost");
-				this.gc.audioHandler.Play(this, "Fail");
-				base.StopInteraction();
-			}
+			num = 72;
 		}
+		num = this.interactingAgent.DetermineLuck(num, "SlotMachine", true);
+		if (this.gc.percentChance(num))
+		{
+			this.interactingAgent.inventory.AddItem("Money", gambleAmt * 2);
+			this.objectInvDatabase.SubtractFromItemCount(this.objectInvDatabase.money, gambleAmt * 2);
+			this.interactingAgent.SayDialogue("SlotMachineWon");
+			base.PlayAnim("MachineOperate", this.interactingAgent);
+			this.gc.audioHandler.Play(this, "Win");
+			base.StopInteraction();
+			return;
+		}
+		this.interactingAgent.SayDialogue("SlotMachineLost");
+		this.gc.audioHandler.Play(this, "Fail");
+		base.StopInteraction();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -327,9 +318,7 @@ public class SlotMachine : ObjectReal
 		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-		}
-		else if (damageAmount >= 5f)
-		{
+			return;
 		}
 	}
 }

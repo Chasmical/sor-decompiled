@@ -16,7 +16,7 @@ public class MailingList : MonoBehaviour
 
 	public string groupValue;
 
-	public string loadLevelOnSuccess = string.Empty;
+	public string loadLevelOnSuccess = "";
 
 	private Text infoText;
 
@@ -67,44 +67,38 @@ public class MailingList : MonoBehaviour
 			mc.dataCenter = this.dataCenter;
 			mc.groupValue = this.groupValue;
 			mc.groupingsName = this.groupingsName;
-			mc.Subscribe(string.Empty, string.Empty, this.emailText.text, delegate(XmlDocument doc)
+			mc.Subscribe("", "", this.emailText.text, delegate(XmlDocument doc)
 			{
-				if (mc.isErrored)
-				{
-					XmlNodeList elementsByTagName = doc.GetElementsByTagName("code");
-					int num = 0;
-					if (elementsByTagName.Count > 0)
-					{
-						num = int.Parse(elementsByTagName[0].InnerText);
-					}
-					if (num != 214)
-					{
-						this.StartCoroutine(this.Alert("There was a problem with your submission, try again later.", null));
-					}
-					else
-					{
-						this.StartCoroutine(this.Alert("According to our records, you're already registered. Kickass.", null));
-					}
-				}
-				else
+				if (!mc.isErrored)
 				{
 					this.isDrawn = false;
 					this.form.SetActive(false);
 					this.StartCoroutine(this.Alert("You are awesome (and good looking.) We'll be in touch.", delegate
 					{
-						if (!(this.loadLevelOnSuccess != string.Empty))
+						if (!(this.loadLevelOnSuccess != ""))
 						{
 							this.isDrawn = false;
 							this.form.SetActive(false);
 						}
 					}));
+					return;
 				}
+				XmlNodeList elementsByTagName = doc.GetElementsByTagName("code");
+				int num = 0;
+				if (elementsByTagName.Count > 0)
+				{
+					num = int.Parse(elementsByTagName[0].InnerText);
+				}
+				if (num == 214)
+				{
+					this.StartCoroutine(this.Alert("According to our records, you're already registered. Kickass.", null));
+					return;
+				}
+				this.StartCoroutine(this.Alert("There was a problem with your submission, try again later.", null));
 			});
+			return;
 		}
-		else
-		{
-			base.StartCoroutine(this.Alert("Please enter a valid email address.", null));
-		}
+		base.StartCoroutine(this.Alert("Please enter a valid email address.", null));
 	}
 
 	public delegate void Callback();

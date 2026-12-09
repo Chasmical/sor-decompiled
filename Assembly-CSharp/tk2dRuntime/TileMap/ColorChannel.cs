@@ -87,11 +87,11 @@ namespace tk2dRuntime.TileMap
 			int num = this.divX + 1;
 			int num2 = Mathf.Max(x - 1, 0) / this.divX;
 			int num3 = Mathf.Max(y - 1, 0) / this.divY;
-			ColorChunk colorChunk = this.GetChunk(num2, num3, true);
+			ColorChunk chunk = this.GetChunk(num2, num3, true);
 			int num4 = x - num2 * this.divX;
 			int num5 = y - num3 * this.divY;
-			colorChunk.colors[num5 * num + num4] = color;
-			colorChunk.Dirty = true;
+			chunk.colors[num5 * num + num4] = color;
+			chunk.Dirty = true;
 			bool flag = false;
 			bool flag2 = false;
 			if (x != 0 && x % this.divX == 0 && num2 + 1 < this.numColumns)
@@ -105,30 +105,30 @@ namespace tk2dRuntime.TileMap
 			if (flag)
 			{
 				int num6 = num2 + 1;
-				colorChunk = this.GetChunk(num6, num3, true);
+				ColorChunk chunk2 = this.GetChunk(num6, num3, true);
 				num4 = x - num6 * this.divX;
 				num5 = y - num3 * this.divY;
-				colorChunk.colors[num5 * num + num4] = color;
-				colorChunk.Dirty = true;
+				chunk2.colors[num5 * num + num4] = color;
+				chunk2.Dirty = true;
 			}
 			if (flag2)
 			{
 				int num7 = num3 + 1;
-				colorChunk = this.GetChunk(num2, num7, true);
+				ColorChunk chunk3 = this.GetChunk(num2, num7, true);
 				num4 = x - num2 * this.divX;
 				num5 = y - num7 * this.divY;
-				colorChunk.colors[num5 * num + num4] = color;
-				colorChunk.Dirty = true;
+				chunk3.colors[num5 * num + num4] = color;
+				chunk3.Dirty = true;
 			}
 			if (flag && flag2)
 			{
 				int num8 = num2 + 1;
 				int num9 = num3 + 1;
-				colorChunk = this.GetChunk(num8, num9, true);
+				ColorChunk chunk4 = this.GetChunk(num8, num9, true);
 				num4 = x - num8 * this.divX;
 				num5 = y - num9 * this.divY;
-				colorChunk.colors[num5 * num + num4] = color;
-				colorChunk.Dirty = true;
+				chunk4.colors[num5 * num + num4] = color;
+				chunk4.Dirty = true;
 			}
 		}
 
@@ -162,9 +162,10 @@ namespace tk2dRuntime.TileMap
 
 		public void ClearDirtyFlag()
 		{
-			foreach (ColorChunk colorChunk in this.chunks)
+			ColorChunk[] array = this.chunks;
+			for (int i = 0; i < array.Length; i++)
 			{
-				colorChunk.Dirty = false;
+				array[i].Dirty = false;
 			}
 		}
 
@@ -233,7 +234,7 @@ namespace tk2dRuntime.TileMap
 				int num = 0;
 				foreach (ColorChunk colorChunk in this.chunks)
 				{
-					if (colorChunk != null && colorChunk.colors != null && colorChunk.colors.Length > 0)
+					if (colorChunk != null && colorChunk.colors != null && colorChunk.colors.Length != 0)
 					{
 						num++;
 					}

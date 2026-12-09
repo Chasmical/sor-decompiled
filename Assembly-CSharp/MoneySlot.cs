@@ -80,6 +80,7 @@ public class MoneySlot : MonoBehaviour
 			{
 				this.moneyText.text = this.database.money.invItemCount.ToString();
 				this.previousMoneyCount = this.database.money.invItemCount;
+				return;
 			}
 		}
 		else

@@ -43,28 +43,33 @@ public class GoalDoJob : Goal
 				goalFollow.followingAgent = this.agent.following;
 			}
 			this.brain.AddSubgoal(this, goalFollow);
+			return;
 		}
-		else if (this.curJob == "Ruckus")
+		if (this.curJob == "Ruckus")
 		{
 			GoalRuckus goalRuckus = new GoalRuckus();
 			this.brain.AddSubgoal(this, goalRuckus);
+			return;
 		}
-		else if (this.curJob == "LockpickDoor")
+		if (this.curJob == "LockpickDoor")
 		{
 			GoalLockpickDoor goalLockpickDoor = new GoalLockpickDoor();
 			this.brain.AddSubgoal(this, goalLockpickDoor);
+			return;
 		}
-		else if (this.curJob == "HackSomething")
+		if (this.curJob == "HackSomething")
 		{
 			GoalHackSomething goalHackSomething = new GoalHackSomething();
 			this.brain.AddSubgoal(this, goalHackSomething);
+			return;
 		}
-		else if (this.curJob == "UseToilet" || this.curJob == "GetSupplies" || this.curJob == "GetDrugs" || this.curJob == "GetDrink" || this.curJob == "UseATM")
+		if (this.curJob == "UseToilet" || this.curJob == "GetSupplies" || this.curJob == "GetDrugs" || this.curJob == "GetDrink" || this.curJob == "UseATM")
 		{
 			GoalBodyguardedDesire goalBodyguardedDesire = new GoalBodyguardedDesire();
 			this.brain.AddSubgoal(this, goalBodyguardedDesire);
+			return;
 		}
-		else if (this.curJob == "GoHere")
+		if (this.curJob == "GoHere")
 		{
 			if (this.agent.slaveOwners.Count > 0)
 			{
@@ -76,8 +81,9 @@ public class GoalDoJob : Goal
 			GoalPause goalPause = new GoalPause();
 			goalPause.pauseTime = 9999999f;
 			this.brain.AddSubgoal(this, goalPause);
+			return;
 		}
-		else if (this.curJob == "Attack")
+		if (this.curJob == "Attack")
 		{
 			this.agent.relationships.SetRel(this.agent.assignedAgent, "Hateful");
 			this.agent.relationships.SetRelHate(this.agent.assignedAgent, 25);
@@ -96,13 +102,11 @@ public class GoalDoJob : Goal
 				GoalPathToObject goalPathToObject = new GoalPathToObject();
 				goalPathToObject.pathToObject = this.agent.assignedAgent.assignedObjectReal.objectAgent;
 				this.brain.AddSubgoal(this, goalPathToObject);
+				return;
 			}
-			else
-			{
-				GoalPathToAgent goalPathToAgent = new GoalPathToAgent();
-				goalPathToAgent.pathToAgent = this.agent.assignedAgent;
-				this.brain.AddSubgoal(this, goalPathToAgent);
-			}
+			GoalPathToAgent goalPathToAgent = new GoalPathToAgent();
+			goalPathToAgent.pathToAgent = this.agent.assignedAgent;
+			this.brain.AddSubgoal(this, goalPathToAgent);
 		}
 	}
 
@@ -114,15 +118,16 @@ public class GoalDoJob : Goal
 		if (this.agent.pathing == 2 && (this.curJob == "Attack" || this.curJob == "Ruckus" || this.curJob == "GoHere"))
 		{
 			this.brain.RemoveAllSubgoals(this);
-			this.agent.job = string.Empty;
+			this.agent.job = "";
 			this.agent.jobCode = jobType.None;
-			this.agent.jobBig = string.Empty;
+			this.agent.jobBig = "";
 			this.agent.jobBigCode = jobType.None;
 			this.agent.SayDialogue("CantPath");
 			if (this.agent.assignedAgent != null && this.agent.assignedAgent.objectAgent)
 			{
 				this.agent.relationships.SetRel(this.agent.assignedAgent, "Neutral");
 				this.agent.relationships.SetRelHate(this.agent.assignedAgent, 0);
+				return;
 			}
 		}
 		else if (this.assignedPos != Vector3.zero && this.agent.blockedByDoor == null && this.agent.finalDestPosition == Vector3.zero)
@@ -139,14 +144,14 @@ public class GoalDoJob : Goal
 		{
 			this.agent.StartCoroutine(this.agent.JobTransition());
 		}
-		if (this.agent.following != null && this.agent.job == string.Empty)
+		if (this.agent.following != null && this.agent.job == "")
 		{
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;
 		}
 		else
 		{
-			this.agent.job = string.Empty;
+			this.agent.job = "";
 			this.agent.jobCode = jobType.None;
 		}
 		if (this.curJob == "Attack" && this.agent.curTraversable != "Normal")

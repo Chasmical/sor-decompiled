@@ -110,6 +110,7 @@ public class PlayerIndicator : MonoBehaviour
 			if (this.lerpAmount < 1f)
 			{
 				this.lerpAmount += 0.01f;
+				return;
 			}
 		}
 		else

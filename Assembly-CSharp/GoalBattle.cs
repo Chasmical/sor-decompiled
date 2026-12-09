@@ -27,7 +27,6 @@ public class GoalBattle : Goal
 	{
 		base.Activate();
 		bool flag = false;
-		string empty = string.Empty;
 		this.relationship = this.agent.relationships.GetRelationship(this.battlingAgent);
 		if (!flag)
 		{
@@ -68,7 +67,14 @@ public class GoalBattle : Goal
 				this.timeInCombat++;
 				if (!this.agent.oma.combatTookDrugs && this.timeInCombat > this.takeDrugsThreshold)
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+					if (this.gc.streamingWorld)
+					{
+						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
+					}
+					else
+					{
+						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+					}
 					string text = this.agent.statusEffects.ChooseRandomDrugDealerStatusEffect();
 					this.agent.statusEffects.AddStatusEffect(text);
 					this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", "Syringe", "Item");
@@ -120,32 +126,34 @@ public class GoalBattle : Goal
 			}
 			if (!this.relationship.HasLOS("360"))
 			{
-				foreach (KeyValuePair<int, Noise> keyValuePair in this.gc.noiseDic)
+				using (Dictionary<int, Noise>.Enumerator enumerator = this.gc.noiseDic.GetEnumerator())
 				{
-					Noise value = keyValuePair.Value;
-					if (value.state == 0 && value.searchAgentSource == this.battlingAgent && !value.dontAttract && value.type != "WindowHelper" && value.type != "DoorHelper")
+					while (enumerator.MoveNext())
 					{
-						bool flag3 = true;
-						if (this.gc.lockdown && (this.gc.tileInfo.DifferentLockdownZones(value.curTileData, this.agent.curTileData) || this.gc.tileInfo.DifferentLockdownZones(this.battlingAgent.curTileData, this.agent.curTileData)))
+						KeyValuePair<int, Noise> keyValuePair = enumerator.Current;
+						Noise value = keyValuePair.Value;
+						if (value.state == 0 && value.searchAgentSource == this.battlingAgent && !value.dontAttract && value.type != "WindowHelper" && value.type != "DoorHelper")
 						{
-							flag3 = false;
-						}
-						if (Vector2.Distance(this.agent.tr.position, value.tr.position) < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked") && flag3)
-						{
-							this.numSearches = 3;
-							this.relationship.lastSawPosition = value.tr.position;
-							break;
+							bool flag3 = true;
+							if (this.gc.lockdown && (this.gc.tileInfo.DifferentLockdownZones(value.curTileData, this.agent.curTileData) || this.gc.tileInfo.DifferentLockdownZones(this.battlingAgent.curTileData, this.agent.curTileData)))
+							{
+								flag3 = false;
+							}
+							if (Vector2.Distance(this.agent.tr.position, value.tr.position) < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked") && flag3)
+							{
+								this.numSearches = 3;
+								this.relationship.lastSawPosition = value.tr.position;
+								break;
+							}
 						}
 					}
+					return;
 				}
 			}
-			else
-			{
-				this.numSearches = 3;
-				this.onSearch = false;
-				this.agent.combat.onSearch = false;
-				this.agent.combat.clientSaysStop = false;
-			}
+			this.numSearches = 3;
+			this.onSearch = false;
+			this.agent.combat.onSearch = false;
+			this.agent.combat.clientSaysStop = false;
 		}
 	}
 

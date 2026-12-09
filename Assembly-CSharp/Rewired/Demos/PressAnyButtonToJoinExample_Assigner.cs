@@ -22,17 +22,14 @@ namespace Rewired.Demos
 			for (int i = 0; i < joysticks.Count; i++)
 			{
 				Joystick joystick = joysticks[i];
-				if (!ReInput.controllers.IsControllerAssigned(joystick.type, joystick.id))
+				if (!ReInput.controllers.IsControllerAssigned(joystick.type, joystick.id) && joystick.GetAnyButtonDown())
 				{
-					if (joystick.GetAnyButtonDown())
+					Player player = this.FindPlayerWithoutJoystick();
+					if (player == null)
 					{
-						Player player = this.FindPlayerWithoutJoystick();
-						if (player == null)
-						{
-							return;
-						}
-						player.controllers.AddController(joystick, false);
+						return;
 					}
+					player.controllers.AddController(joystick, false);
 				}
 			}
 			if (this.DoAllPlayersHaveJoysticks())

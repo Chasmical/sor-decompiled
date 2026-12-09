@@ -383,8 +383,7 @@ namespace Rewired.UI.ControlMapper
 				return null;
 			}
 			buttonInfo = gameObject.GetComponent<ButtonInfo>();
-			Button component = gameObject.GetComponent<Button>();
-			if (component == null)
+			if (gameObject.GetComponent<Button>() == null)
 			{
 				Debug.Log("Button prefab is missing Button component!");
 				return null;

@@ -73,9 +73,7 @@ public class VendorCart : ObjectReal
 		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-		}
-		else if (damageAmount >= 15f)
-		{
+			return;
 		}
 	}
 }

@@ -37,7 +37,7 @@ public class SteamGog : MonoBehaviour
 		{
 			return !(GalaxyManager.Instance == null) && GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().SignedIn();
 		}
-		if (this.gc.usingUWP)
+		if (this.gc.usingUWP || this.gc.usingGDK)
 		{
 			return true;
 		}
@@ -78,6 +78,10 @@ public class SteamGog : MonoBehaviour
 				{
 					Debug.Log("Attempting to load DLC by checking UWP");
 				}
+				else if (this.gc.usingGDK)
+				{
+					Debug.Log("Attempting to load DLC by checking GDK");
+				}
 				if (this.gc.sessionDataBig.usingSteamReal)
 				{
 					Debug.Log("Attempting to load DLC by checking Steam");
@@ -89,13 +93,7 @@ public class SteamGog : MonoBehaviour
 				}
 			}
 			bool flag = File.Exists(Path.GetFullPath(".") + "/Character Pack/CharacterPack.dat");
-			Debug.Log(string.Concat(new object[]
-			{
-				"Checking folder for DLC: ",
-				Path.GetFullPath("."),
-				"/Character Pack/: ",
-				flag
-			}));
+			Debug.Log("Checking folder for DLC: " + Path.GetFullPath(".") + "/Character Pack/: " + flag.ToString());
 			if (flag)
 			{
 				Debug.Log("Loaded Character Pack DLC (Folder)");
@@ -104,26 +102,14 @@ public class SteamGog : MonoBehaviour
 			if (this.gc.macVersion)
 			{
 				flag = File.Exists(Path.GetFullPath(".") + "/StreetsOfRogueMac.app/Character Pack/CharacterPack.dat");
-				Debug.Log(string.Concat(new object[]
-				{
-					"Checking folder for DLC (Mac Special Folder 1): ",
-					Path.GetFullPath("."),
-					"/StreetsOfRogueMac.app/Character Pack/: ",
-					flag
-				}));
+				Debug.Log("Checking folder for DLC (Mac Special Folder 1): " + Path.GetFullPath(".") + "/StreetsOfRogueMac.app/Character Pack/: " + flag.ToString());
 				if (flag)
 				{
 					Debug.Log("Loaded Character Pack DLC (Folder)");
 					return true;
 				}
 				flag = File.Exists(Path.GetFullPath(".") + "/Streets of Rogue.app/Character Pack/CharacterPack.dat");
-				Debug.Log(string.Concat(new object[]
-				{
-					"Checking folder for DLC (Mac Special Folder 2): ",
-					Path.GetFullPath("."),
-					"/Streets of Rogue.app/Character Pack/: ",
-					flag
-				}));
+				Debug.Log("Checking folder for DLC (Mac Special Folder 2): " + Path.GetFullPath(".") + "/Streets of Rogue.app/Character Pack/: " + flag.ToString());
 				if (flag)
 				{
 					Debug.Log("Loaded Character Pack DLC (Folder)");
@@ -143,14 +129,21 @@ public class SteamGog : MonoBehaviour
 		}
 		if (!this.gc.usingUWP)
 		{
-			try
+			if (!this.gc.usingGDK)
 			{
-				return SteamManager.Initialized;
+				try
+				{
+					return SteamManager.Initialized;
+				}
+				catch
+				{
+				}
+				return false;
 			}
-			catch
+			if (this.gc.gdkFunctions.xboxSdk != null && this.gc.gdkFunctions.xboxSdk.myGamerTag != "" && this.gc.gdkFunctions.xboxSdk.myGamerTag != null)
 			{
+				return true;
 			}
-			return false;
 		}
 		return false;
 	}
@@ -170,12 +163,19 @@ public class SteamGog : MonoBehaviour
 		}
 		if (!this.gc.usingUWP)
 		{
-			if (this.gc.sessionDataBig.usingSteam)
+			if (this.gc.usingGDK)
+			{
+				if (this.gc.gdkFunctions.xboxSdk != null)
+				{
+					return this.gc.gdkFunctions.xboxSdk.myGamerTag;
+				}
+			}
+			else if (this.gc.sessionDataBig.usingSteam)
 			{
 				return SteamFriends.GetPersonaName();
 			}
 		}
-		return string.Empty;
+		return "";
 	}
 
 	public void CreateLobby(int maxMembers)
@@ -233,13 +233,20 @@ public class SteamGog : MonoBehaviour
 			{
 				Debug.LogError(string.Concat(new object[] { "GetLobbyData Error: ", id, " - ", key, " - ", error }));
 			}
-			return string.Empty;
+			return "";
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingGDK)
 		{
-			return SteamMatchmaking.GetLobbyData((CSteamID)id, key);
+			try
+			{
+				return SteamMatchmaking.GetLobbyData((CSteamID)id, key);
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[] { "GetLobbyData Error 2: ", id, " - ", key }));
+			}
 		}
-		return string.Empty;
+		return "";
 	}
 
 	public ulong GetLobbyByIndex(int indexNum)
@@ -328,7 +335,7 @@ public class SteamGog : MonoBehaviour
 			try
 			{
 				GalaxyInstance.Matchmaking().AddRequestLobbyListResultCountFilter(250U);
-				if (this.lobbyListKeyFilter != string.Empty && this.lobbyListKeyFilter != null && this.lobbyListValueFilter != string.Empty && this.lobbyListValueFilter != null)
+				if (this.lobbyListKeyFilter != "" && this.lobbyListKeyFilter != null && this.lobbyListValueFilter != "" && this.lobbyListValueFilter != null)
 				{
 					GalaxyInstance.Matchmaking().AddRequestLobbyListStringFilter(this.lobbyListKeyFilter, this.lobbyListValueFilter, LobbyComparisonType.LOBBY_COMPARISON_TYPE_EQUAL);
 				}
@@ -358,17 +365,17 @@ public class SteamGog : MonoBehaviour
 			{
 				Debug.LogError("GetCurrentGameLanguage Error: " + error);
 			}
-			return string.Empty;
+			return "";
 		}
-		if (this.gc.usingUWP)
+		if (this.gc.usingUWP || this.gc.usingGDK)
 		{
-			return string.Empty;
+			return "";
 		}
 		if (!this.gc.consoleVersion)
 		{
 			return SteamApps.GetCurrentGameLanguage();
 		}
-		return string.Empty;
+		return "";
 	}
 
 	public ulong GetID()
@@ -387,6 +394,10 @@ public class SteamGog : MonoBehaviour
 		}
 		if (!this.gc.usingUWP)
 		{
+			if (this.gc.usingGDK)
+			{
+				return this.gc.gdkFunctions.GetUserID();
+			}
 			if (this.gc.sessionDataBig.usingSteam)
 			{
 				return SteamUser.GetSteamID().m_SteamID;
@@ -411,6 +422,11 @@ public class SteamGog : MonoBehaviour
 		}
 		if (!this.gc.usingUWP)
 		{
+			if (this.gc.usingGDK)
+			{
+				this.gc.gdkFunctions.SetAchievement(achievementName);
+				return;
+			}
 			if (this.gc.sessionDataBig.usingSteam)
 			{
 				SteamUserStats.SetAchievement(achievementName);
@@ -432,12 +448,9 @@ public class SteamGog : MonoBehaviour
 			}
 			return;
 		}
-		if (!this.gc.usingUWP)
+		if (!this.gc.usingUWP && !this.gc.usingGDK && this.gc.sessionDataBig.usingSteam)
 		{
-			if (this.gc.sessionDataBig.usingSteam)
-			{
-				SteamUserStats.ClearAchievement(achievementName);
-			}
+			SteamUserStats.ClearAchievement(achievementName);
 		}
 	}
 
@@ -455,12 +468,9 @@ public class SteamGog : MonoBehaviour
 			}
 			return;
 		}
-		if (!this.gc.usingUWP)
+		if (!this.gc.usingUWP && !this.gc.usingGDK && this.gc.sessionDataBig.usingSteam)
 		{
-			if (this.gc.sessionDataBig.usingSteam)
-			{
-				SteamUserStats.StoreStats();
-			}
+			SteamUserStats.StoreStats();
 		}
 	}
 
@@ -531,7 +541,7 @@ public class SteamGog : MonoBehaviour
 
 	public void OnEnable()
 	{
-		if (!this.gc.usingUWP)
+		if (!this.gc.usingUWP && !this.gc.usingGDK)
 		{
 			this.Callback_ItemInstalled = Callback<ItemInstalled_t>.Create(new Callback<ItemInstalled_t>.DispatchDelegate(this.OnItemInstalled));
 			this.Callresult_createItemResult = CallResult<CreateItemResult_t>.Create(new CallResult<CreateItemResult_t>.APIDispatchDelegate(this.OnCreateItemResult));
@@ -552,15 +562,14 @@ public class SteamGog : MonoBehaviour
 			Debug.LogError("CREATEITEM");
 			SteamAPICall_t steamAPICall_t = SteamUGC.CreateItem(appId_t, EWorkshopFileType.k_EWorkshopFileTypeFirst);
 			this.Callresult_createItemResult.Set(steamAPICall_t, null);
+			return;
 		}
-		else if (this.gc.levelEditing)
+		if (this.gc.levelEditing)
 		{
 			this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
+			return;
 		}
-		else
-		{
-			this.gc.mainGUI.characterCreationScript.WorkshopFail("NotLoggedIntoSteam");
-		}
+		this.gc.mainGUI.characterCreationScript.WorkshopFail("NotLoggedIntoSteam");
 	}
 
 	private void OnCreateItemResult(CreateItemResult_t result, bool bIOFailure)
@@ -575,11 +584,10 @@ public class SteamGog : MonoBehaviour
 				if (this.gc.levelEditing)
 				{
 					this.gc.levelEditor.WorkshopFail("NeedWorkshopAgreeTos");
+					return;
 				}
-				else
-				{
-					this.gc.mainGUI.characterCreationScript.WorkshopFail("NeedWorkshopAgreeTos");
-				}
+				this.gc.mainGUI.characterCreationScript.WorkshopFail("NeedWorkshopAgreeTos");
+				return;
 			}
 			else
 			{
@@ -596,14 +604,13 @@ public class SteamGog : MonoBehaviour
 						this.gc.levelEditor.SaveChunkPack(true);
 					}
 					this.gc.levelEditor.SubmitWorkshopContent2();
+					return;
 				}
-				else
-				{
-					this.gc.mainGUI.characterCreationScript.curPublishedFileID = this.myFileId;
-					this.gc.mainGUI.characterCreationScript.SaveCharacter();
-					this.gc.mainGUI.characterSelectScript.AddCustomCharacter(this.gc.mainGUI.characterCreationScript.slotNumber);
-					this.gc.mainGUI.characterCreationScript.SubmitWorkshopContent2();
-				}
+				this.gc.mainGUI.characterCreationScript.curPublishedFileID = this.myFileId;
+				this.gc.mainGUI.characterCreationScript.SaveCharacter();
+				this.gc.mainGUI.characterSelectScript.AddCustomCharacter(this.gc.mainGUI.characterCreationScript.slotNumber);
+				this.gc.mainGUI.characterCreationScript.SubmitWorkshopContent2();
+				return;
 			}
 		}
 		else
@@ -612,11 +619,10 @@ public class SteamGog : MonoBehaviour
 			if (this.gc.levelEditing)
 			{
 				this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+				return;
 			}
-			else
-			{
-				this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
-			}
+			this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
+			return;
 		}
 	}
 
@@ -633,28 +639,31 @@ public class SteamGog : MonoBehaviour
 				if (this.gc.levelEditing)
 				{
 					this.gc.levelEditor.SubmitWorkshopContent3();
+					return;
 				}
-				else
-				{
-					this.gc.mainGUI.characterCreationScript.SubmitWorkshopContent3();
-				}
-			}
-			else if (this.gc.levelEditing)
-			{
-				this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+				this.gc.mainGUI.characterCreationScript.SubmitWorkshopContent3();
+				return;
 			}
 			else
 			{
+				if (this.gc.levelEditing)
+				{
+					this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+					return;
+				}
 				this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
+				return;
 			}
-		}
-		else if (this.gc.levelEditing)
-		{
-			this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
 		}
 		else
 		{
+			if (this.gc.levelEditing)
+			{
+				this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
+				return;
+			}
 			this.gc.mainGUI.characterCreationScript.WorkshopFail("NotLoggedIntoSteam");
+			return;
 		}
 	}
 
@@ -662,7 +671,7 @@ public class SteamGog : MonoBehaviour
 	{
 		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam && this.myFileId != PublishedFileId_t.Invalid && this.ugcUpdateHandle.m_UGCUpdateHandle != 0UL)
 		{
-			SteamAPICall_t steamAPICall_t = SteamUGC.SubmitItemUpdate(this.ugcUpdateHandle, string.Empty);
+			SteamAPICall_t steamAPICall_t = SteamUGC.SubmitItemUpdate(this.ugcUpdateHandle, "");
 			this.Callresult_submitItemUpdateResult.Set(steamAPICall_t, null);
 		}
 	}
@@ -675,11 +684,10 @@ public class SteamGog : MonoBehaviour
 			if (this.gc.levelEditing)
 			{
 				this.gc.levelEditor.FinishedWorkshopSubmit();
+				return;
 			}
-			else
-			{
-				this.gc.mainGUI.characterCreationScript.FinishedWorkshopSubmit();
-			}
+			this.gc.mainGUI.characterCreationScript.FinishedWorkshopSubmit();
+			return;
 		}
 		else
 		{
@@ -687,11 +695,10 @@ public class SteamGog : MonoBehaviour
 			if (this.gc.levelEditing)
 			{
 				this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+				return;
 			}
-			else
-			{
-				this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
-			}
+			this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
+			return;
 		}
 	}
 
@@ -782,7 +789,7 @@ public class SteamGog : MonoBehaviour
 				SteamUGC.GetSubscribedItems(array, numSubscribedItems);
 				Debug.Log("Got Workshop Items: " + numSubscribedItems);
 				string text = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP && !this.gc.usingGDK)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 				}
@@ -800,12 +807,11 @@ public class SteamGog : MonoBehaviour
 					uint num2;
 					SteamUGC.GetItemInstallInfo(publishedFileId_t, out num, out text2, 1024U, out num2);
 					Debug.Log(string.Concat(new object[] { "Workshop File Info 2: ", num, " - ", text2, " - ", num2 }));
-					DirectoryInfo directoryInfo = new DirectoryInfo(text2);
-					FileInfo[] files = directoryInfo.GetFiles();
+					FileInfo[] files = new DirectoryInfo(text2).GetFiles();
 					FileInfo fileInfo = null;
-					if (files.Length > 0)
+					if (files.Length != 0)
 					{
-						string text3 = string.Empty;
+						string text3 = "";
 						string text4 = "/CampaignDownloads/";
 						foreach (FileInfo fileInfo2 in files)
 						{
@@ -837,7 +843,7 @@ public class SteamGog : MonoBehaviour
 									}
 									catch
 									{
-										text4 = string.Empty;
+										text4 = "";
 									}
 								}
 								fileInfo = fileInfo2;
@@ -845,17 +851,17 @@ public class SteamGog : MonoBehaviour
 								break;
 							}
 						}
-						if (text4 == string.Empty)
+						if (text4 == "")
 						{
 							Debug.LogError("Couldn't figure out file type");
 						}
-						else if (text3 == string.Empty)
+						else if (text3 == "")
 						{
 							Debug.LogError("Couldn't find .dat file");
 						}
 						else
 						{
-							text3 = fileInfo.Name.Replace(".dat", string.Empty);
+							text3 = fileInfo.Name.Replace(".dat", "");
 							if (!Directory.Exists(text + text4))
 							{
 								Directory.CreateDirectory(text + text4);

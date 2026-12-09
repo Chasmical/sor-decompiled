@@ -8,7 +8,7 @@ public class tk2dTextMeshData
 
 	public tk2dFontData font;
 
-	public string text = string.Empty;
+	public string text = "";
 
 	public Color color = Color.white;
 

@@ -68,7 +68,10 @@ public class LightReal : MonoBehaviour
 		this.playerAgent4 = this.gc.playerAgent4;
 		this.myLight = base.GetComponent<Light>();
 		this.myMeshRenderer = base.GetComponent<MeshRenderer>();
-		this.lightRealID = this.gc.lightRealCount++;
+		GameController gameController = this.gc;
+		int lightRealCount = gameController.lightRealCount;
+		gameController.lightRealCount = lightRealCount + 1;
+		this.lightRealID = lightRealCount;
 		try
 		{
 			this.fancyLight = this.tr.GetComponentInChildren<LightSprite>();
@@ -119,7 +122,7 @@ public class LightReal : MonoBehaviour
 			{
 				if (this.gc.tileInfo.IsIndoors(this.tr.position))
 				{
-					string text = string.Empty;
+					string text = "";
 					if (this.startingChunkReal != null)
 					{
 						text = this.startingChunkReal.description;

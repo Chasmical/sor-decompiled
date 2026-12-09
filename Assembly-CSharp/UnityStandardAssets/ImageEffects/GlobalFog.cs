@@ -78,7 +78,7 @@ namespace UnityStandardAssets.ImageEffects
 			identity.SetRow(3, vector6);
 			Vector3 position = transform.position;
 			float num3 = position.y - this.height;
-			float num4 = ((num3 > 0f) ? 0f : 1f);
+			float num4 = ((num3 <= 0f) ? 1f : 0f);
 			this.fogMaterial.SetMatrix("_FrustumCornersWS", identity);
 			this.fogMaterial.SetVector("_CameraWS", position);
 			this.fogMaterial.SetVector("_HeightParams", new Vector4(this.height, num3, num4, this.heightDensity * 0.5f));
@@ -88,15 +88,15 @@ namespace UnityStandardAssets.ImageEffects
 			float fogStartDistance = RenderSettings.fogStartDistance;
 			float fogEndDistance = RenderSettings.fogEndDistance;
 			bool flag = fogMode == FogMode.Linear;
-			float num5 = ((!flag) ? 0f : (fogEndDistance - fogStartDistance));
-			float num6 = ((Mathf.Abs(num5) <= 0.0001f) ? 0f : (1f / num5));
+			float num5 = (flag ? (fogEndDistance - fogStartDistance) : 0f);
+			float num6 = ((Mathf.Abs(num5) > 0.0001f) ? (1f / num5) : 0f);
 			Vector4 vector7;
 			vector7.x = fogDensity * 1.2011224f;
 			vector7.y = fogDensity * 1.442695f;
-			vector7.z = ((!flag) ? 0f : (-num6));
-			vector7.w = ((!flag) ? 0f : (fogEndDistance * num6));
+			vector7.z = (flag ? (-num6) : 0f);
+			vector7.w = (flag ? (fogEndDistance * num6) : 0f);
 			this.fogMaterial.SetVector("_SceneFogParams", vector7);
-			this.fogMaterial.SetVector("_SceneFogMode", new Vector4((float)fogMode, (float)((!this.useRadialDistance) ? 0 : 1), 0f, 0f));
+			this.fogMaterial.SetVector("_SceneFogMode", new Vector4((float)fogMode, (float)(this.useRadialDistance ? 1 : 0), 0f, 0f));
 			int num7;
 			if (this.distanceFog && this.heightFog)
 			{

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using tk2dRuntime;
 using UnityEngine;
 
@@ -53,7 +52,6 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dBaseSprite> SpriteChanged;
 
 	private void InitInstance()
@@ -139,7 +137,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		set
 		{
-			this.scale = new Vector3(Mathf.Abs(this._scale.x) * (float)((!value) ? 1 : (-1)), this._scale.y, this._scale.z);
+			this.scale = new Vector3(Mathf.Abs(this._scale.x) * (float)(value ? (-1) : 1), this._scale.y, this._scale.z);
 		}
 	}
 
@@ -151,7 +149,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		set
 		{
-			this.scale = new Vector3(this._scale.x, Mathf.Abs(this._scale.y) * (float)((!value) ? 1 : (-1)), this._scale.z);
+			this.scale = new Vector3(this._scale.x, Mathf.Abs(this._scale.y) * (float)(value ? (-1) : 1), this._scale.z);
 		}
 	}
 
@@ -201,7 +199,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		else
 		{
-			global::UnityEngine.Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
+			Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
 		}
 		return spriteIdByName != -1;
 	}
@@ -232,7 +230,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		else
 		{
-			global::UnityEngine.Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
+			Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
 		}
 		return spriteIdByName != -1;
 	}
@@ -245,7 +243,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		{
 			if (this.Collection.version < 2)
 			{
-				global::UnityEngine.Debug.LogError("Need to rebuild sprite collection.");
+				Debug.LogError("Need to rebuild sprite collection.");
 			}
 			float num2 = base.transform.position.z - tk2dCamera.transform.position.z;
 			float num3 = this.Collection.invOrthoSize * this.Collection.halfTargetHeight;
@@ -266,7 +264,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		else
 		{
-			global::UnityEngine.Debug.LogError("Main camera not found.");
+			Debug.LogError("Main camera not found.");
 		}
 		this.scale = new Vector3(Mathf.Sign(this.scale.x) * num, Mathf.Sign(this.scale.y) * num, Mathf.Sign(this.scale.z) * num);
 	}
@@ -303,8 +301,8 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		int spriteIdByName = spriteCollection.GetSpriteIdByName(spriteName, -1);
 		if (spriteIdByName == -1)
 		{
-			global::UnityEngine.Debug.LogError(string.Format("Unable to find sprite named {0} in sprite collection {1}", spriteName, spriteCollection.spriteCollectionName));
-			return (T)((object)null);
+			Debug.LogError(string.Format("Unable to find sprite named {0} in sprite collection {1}", spriteName, spriteCollection.spriteCollectionName));
+			return default(T);
 		}
 		return tk2dBaseSprite.AddComponent<T>(go, spriteCollection, spriteIdByName);
 	}
@@ -391,7 +389,11 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 	public tk2dSpriteDefinition GetCurrentSpriteDef()
 	{
 		this.InitInstance();
-		return (!(this.collectionInst == null)) ? this.collectionInst.spriteDefinitions[this._spriteId] : null;
+		if (!(this.collectionInst == null))
+		{
+			return this.collectionInst.spriteDefinitions[this._spriteId];
+		}
+		return null;
 	}
 
 	public tk2dSpriteDefinition CurrentSprite
@@ -399,7 +401,11 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		get
 		{
 			this.InitInstance();
-			return (!(this.collectionInst == null)) ? this.collectionInst.spriteDefinitions[this._spriteId] : null;
+			if (!(this.collectionInst == null))
+			{
+				return this.collectionInst.spriteDefinitions[this._spriteId];
+			}
+			return null;
 		}
 	}
 
@@ -431,14 +437,13 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 				{
 					this.boxCollider.center = new Vector3(tk2dSpriteDefinition.colliderVertices[0].x * this._scale.x, tk2dSpriteDefinition.colliderVertices[0].y * this._scale.y, tk2dSpriteDefinition.colliderVertices[0].z * this._scale.z);
 					this.boxCollider.size = new Vector3(Mathf.Abs(2f * tk2dSpriteDefinition.colliderVertices[1].x * this._scale.x), Mathf.Abs(2f * tk2dSpriteDefinition.colliderVertices[1].y * this._scale.y), Mathf.Abs(2f * tk2dSpriteDefinition.colliderVertices[1].z * this._scale.z));
+					return;
 				}
-				else if (tk2dSpriteDefinition.colliderType != tk2dSpriteDefinition.ColliderType.Unset)
+				if (tk2dSpriteDefinition.colliderType != tk2dSpriteDefinition.ColliderType.Unset && this.boxCollider != null)
 				{
-					if (this.boxCollider != null)
-					{
-						this.boxCollider.center = new Vector3(0f, 0f, -100000f);
-						this.boxCollider.size = Vector3.zero;
-					}
+					this.boxCollider.center = new Vector3(0f, 0f, -100000f);
+					this.boxCollider.size = Vector3.zero;
+					return;
 				}
 			}
 		}
@@ -480,8 +485,9 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 				}
 				this.boxCollider2D.offset = new Vector2(tk2dSpriteDefinition.colliderVertices[0].x * this._scale.x, tk2dSpriteDefinition.colliderVertices[0].y * this._scale.y);
 				this.boxCollider2D.size = new Vector2(Mathf.Abs(2f * tk2dSpriteDefinition.colliderVertices[1].x * this._scale.x), Mathf.Abs(2f * tk2dSpriteDefinition.colliderVertices[1].y * this._scale.y));
+				return;
 			}
-			else if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Mesh)
+			if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Mesh)
 			{
 				if (this.boxCollider2D != null && this.boxCollider2D.enabled)
 				{
@@ -567,8 +573,9 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 						this.edgeCollider2D[num4].enabled = false;
 					}
 				}
+				return;
 			}
-			else if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.None)
+			if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.None)
 			{
 				if (this.boxCollider2D != null && this.boxCollider2D.enabled)
 				{
@@ -637,7 +644,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 				}
 				this.meshColliderMesh.vertices = this.meshColliderPositions;
 				float num = this._scale.x * this._scale.y * this._scale.z;
-				this.meshColliderMesh.triangles = ((num < 0f) ? tk2dSpriteDefinition.colliderIndicesBack : tk2dSpriteDefinition.colliderIndicesFwd);
+				this.meshColliderMesh.triangles = ((num >= 0f) ? tk2dSpriteDefinition.colliderIndicesFwd : tk2dSpriteDefinition.colliderIndicesBack);
 				this.meshCollider.sharedMesh = this.meshColliderMesh;
 				this.meshCollider.convex = tk2dSpriteDefinition.colliderConvex;
 				if (base.GetComponent<Rigidbody>())
@@ -647,11 +654,12 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 			}
 			else if (tk2dSpriteDefinition.colliderType != tk2dSpriteDefinition.ColliderType.None && Application.isPlaying)
 			{
-				global::UnityEngine.Debug.LogError("Invalid mesh collider on sprite '" + base.name + "', please remove and try again.");
+				Debug.LogError("Invalid mesh collider on sprite '" + base.name + "', please remove and try again.");
 			}
 			this.UpdateCollider();
+			return;
 		}
-		else if (tk2dSpriteDefinition.physicsEngine == tk2dSpriteDefinition.PhysicsEngine.Physics2D)
+		if (tk2dSpriteDefinition.physicsEngine == tk2dSpriteDefinition.PhysicsEngine.Physics2D)
 		{
 			this.UpdateCollider();
 		}
@@ -683,6 +691,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 			if (this.boxCollider == null)
 			{
 				this.boxCollider = base.gameObject.AddComponent<BoxCollider>();
+				return;
 			}
 		}
 		else if (this.CurrentSprite.physicsEngine == tk2dSpriteDefinition.PhysicsEngine.Physics2D)

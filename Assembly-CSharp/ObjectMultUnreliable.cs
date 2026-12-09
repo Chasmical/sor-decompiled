@@ -73,8 +73,7 @@ public class ObjectMultUnreliable : NetworkBehaviour
 			{
 				return;
 			}
-			bool flag = this.IsPositionChanged();
-			if (flag)
+			if (this.IsPositionChanged())
 			{
 				this.CallCmdSendPosition(base.transform.position);
 				this.Network_lastPosition = base.transform.position;
@@ -226,5 +225,9 @@ public class ObjectMultUnreliable : NetworkBehaviour
 		{
 			this._lastPosition = reader.ReadVector2();
 		}
+	}
+
+	public override void PreStartClient()
+	{
 	}
 }

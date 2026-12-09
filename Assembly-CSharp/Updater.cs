@@ -177,33 +177,28 @@ public class Updater : MonoBehaviour
 					{
 						Debug.LogError("Error in StatusEffectsUpdate: " + agent);
 					}
-					if (!agent.brain.active && !agent.dead)
-					{
-						if (this.gc.serverPlayer)
-						{
-							goto IL_03F8;
-						}
-					}
-					try
-					{
-						agent.AgentUpdate();
-					}
-					catch
-					{
-						Debug.LogError("Error in AgentUpdate: " + agent);
-					}
-					if (this.gc.loadComplete && !agent.oma.notReadyToEnterLevel)
+					if (agent.brain.active || agent.dead || !this.gc.serverPlayer)
 					{
 						try
 						{
-							agent.melee.meleeHitbox.MeleeHitboxUpdate();
+							agent.AgentUpdate();
 						}
 						catch
 						{
-							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
+							Debug.LogError("Error in AgentUpdate: " + agent);
+						}
+						if (this.gc.loadComplete && !agent.oma.notReadyToEnterLevel)
+						{
+							try
+							{
+								agent.melee.meleeHitbox.MeleeHitboxUpdate();
+							}
+							catch
+							{
+								Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
+							}
 						}
 					}
-					IL_03F8:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();
@@ -297,6 +292,7 @@ public class Updater : MonoBehaviour
 			if (myAgent.brain.active)
 			{
 				myAgent.dangerWasEnabled = true;
+				return;
 			}
 		}
 		else if (myAgent.dangerWasEnabled && !myAgent.brain.active)
@@ -528,6 +524,10 @@ public class Updater : MonoBehaviour
 					if (agent.agentHealthBarIsActive)
 					{
 						agent.agentHealthBar.LateUpdateAgentHealthBar();
+					}
+					if (this.gc.streamingWorld && agent.isPlayer == 0)
+					{
+						agent.StreamingWanderUpdate();
 					}
 				}
 			}

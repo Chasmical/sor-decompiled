@@ -74,7 +74,7 @@ public class tk2dFontData : MonoBehaviour
 				if (this.hasPlatformData)
 				{
 					string currentPlatform = tk2dSystem.CurrentPlatform;
-					string text = string.Empty;
+					string text = "";
 					for (int i = 0; i < this.fontPlatforms.Length; i++)
 					{
 						if (this.fontPlatforms[i] == currentPlatform)
@@ -103,26 +103,25 @@ public class tk2dFontData : MonoBehaviour
 	{
 		if (this.needMaterialInstance)
 		{
-			if (this.spriteCollection)
-			{
-				tk2dSpriteCollectionData inst = this.spriteCollection.inst;
-				for (int i = 0; i < inst.materials.Length; i++)
-				{
-					if (inst.materials[i] == this.material)
-					{
-						this.materialInst = inst.materialInsts[i];
-						break;
-					}
-				}
-				if (this.materialInst == null && !this.needMaterialInstance)
-				{
-					Debug.LogError("Fatal error - font from sprite collection is has an invalid material");
-				}
-			}
-			else
+			if (!this.spriteCollection)
 			{
 				this.materialInst = global::UnityEngine.Object.Instantiate<Material>(this.material);
 				this.materialInst.hideFlags = HideFlags.DontSave;
+				return;
+			}
+			tk2dSpriteCollectionData inst = this.spriteCollection.inst;
+			for (int i = 0; i < inst.materials.Length; i++)
+			{
+				if (inst.materials[i] == this.material)
+				{
+					this.materialInst = inst.materialInsts[i];
+					break;
+				}
+			}
+			if (this.materialInst == null && !this.needMaterialInstance)
+			{
+				Debug.LogError("Fatal error - font from sprite collection is has an invalid material");
+				return;
 			}
 		}
 		else

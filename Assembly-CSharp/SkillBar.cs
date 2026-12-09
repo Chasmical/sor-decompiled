@@ -96,9 +96,7 @@ public class SkillBar : MonoBehaviour
 			Transform transform2 = this.skillBarDynamicText.transform.parent.transform;
 			transform2.localPosition = new Vector3(245f, transform2.localPosition.y, transform2.localPosition.z);
 		}
-		if (this.agent.isPlayer == 3)
-		{
-		}
+		int isPlayer = this.agent.isPlayer;
 		if (this.agent.isPlayer == 4)
 		{
 			this.skillBarDynamicText.alignment = TextAnchor.UpperRight;
@@ -112,13 +110,11 @@ public class SkillBar : MonoBehaviour
 			base.GetComponent<CanvasGroup>().alpha = 0f;
 			this.skillBarLevelNum.GetComponent<CanvasGroup>().alpha = 0f;
 			this.skillText.GetComponent<CanvasGroup>().alpha = 0f;
+			return;
 		}
-		else
-		{
-			base.GetComponent<CanvasGroup>().alpha = 1f;
-			this.skillBarLevelNum.GetComponent<CanvasGroup>().alpha = 1f;
-			this.skillText.GetComponent<CanvasGroup>().alpha = 1f;
-		}
+		base.GetComponent<CanvasGroup>().alpha = 1f;
+		this.skillBarLevelNum.GetComponent<CanvasGroup>().alpha = 1f;
+		this.skillText.GetComponent<CanvasGroup>().alpha = 1f;
 	}
 
 	public void RealAwakeB()
@@ -160,12 +156,14 @@ public class SkillBar : MonoBehaviour
 		this.SetBarNormal();
 		if (newLevel)
 		{
-			for (int i = 0; i < 15; i++)
+			int num;
+			for (int i = 0; i < 15; i = num + 1)
 			{
 				yield return null;
 				this.SetBarWhite();
 				yield return null;
 				this.SetBarNormal();
+				num = i;
 			}
 			this.noChanges = false;
 		}
@@ -201,7 +199,7 @@ public class SkillBar : MonoBehaviour
 			"/",
 			num3
 		});
-		this.skillBarLevelNum.text = string.Empty + num;
+		this.skillBarLevelNum.text = string.Concat(num);
 	}
 
 	public void StartAnim(int myPoints, string pointsType, Color32 myColor)
@@ -225,10 +223,12 @@ public class SkillBar : MonoBehaviour
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
 				this.animator.Play("SkillPoints", -1, 0f);
+				return;
 			}
-			else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
+			if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 			{
 				this.animator.Play("SkillPoints2", -1, 0f);
+				return;
 			}
 		}
 		else
@@ -255,36 +255,38 @@ public class SkillBar : MonoBehaviour
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
 				this.animator.Play("SkillPoints", -1, 0f);
+				return;
 			}
-			else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
+			if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 			{
 				this.animator.Play("SkillPoints2", -1, 0f);
+				return;
 			}
 		}
 		else
 		{
 			this.animator.enabled = false;
-			this.skillBarDynamicText.text = string.Empty;
+			this.skillBarDynamicText.text = "";
 		}
 	}
 
 	public void SetSkillBar()
 	{
 		int num = this.gc.sessionData.skillLevel[this.agent.isPlayer];
-		int num2 = this.gc.sessionData.skillPoints[this.agent.isPlayer];
+		float num2 = (float)this.gc.sessionData.skillPoints[this.agent.isPlayer];
 		int num3 = this.agent.skillPoints.findLevelThreshold(num);
 		int num4 = this.agent.skillPoints.findLevelThreshold(num - 1);
-		float num5 = (float)(num2 - num4) / (float)(num3 - num4);
+		float num5 = (num2 - (float)num4) / (float)(num3 - num4);
 		this.dTr.localScale = new Vector3(num5, this.dTr.localScale.y, this.dTr.localScale.z);
 	}
 
 	public void SkillBarChange()
 	{
 		int num = this.gc.sessionData.skillLevel[this.agent.isPlayer];
-		int num2 = this.gc.sessionData.skillPoints[this.agent.isPlayer];
+		float num2 = (float)this.gc.sessionData.skillPoints[this.agent.isPlayer];
 		int num3 = this.agent.skillPoints.findLevelThreshold(num);
 		int num4 = this.agent.skillPoints.findLevelThreshold(num - 1);
-		float num5 = (float)(num2 - num4) / (float)(num3 - num4);
+		float num5 = (num2 - (float)num4) / (float)(num3 - num4);
 		float num6 = Mathf.Lerp(this.dTr.localScale.x, num5 * 1f, 0.2f);
 		this.dTr.localScale = new Vector3(num6, this.dTr.localScale.y, this.dTr.localScale.z);
 		if (this.dTr.localScale.x <= num5 * 1f + 0.001f && this.dTr.localScale.x >= num5 * 1f - 0.001f)

@@ -3,7 +3,7 @@
 [Serializable]
 public class tk2dAssetPlatform
 {
-	public string name = string.Empty;
+	public string name = "";
 
 	public float scale = 1f;
 

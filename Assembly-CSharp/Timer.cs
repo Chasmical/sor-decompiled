@@ -32,27 +32,27 @@ public class Timer : MonoBehaviour
 			float num = this.gc.stats.timeTakenTotal + this.gc.sessionData.timeTakenTotal;
 			int num2 = (int)((num - Mathf.Floor(num)) * 100f);
 			int num3 = (int)(num % 60f);
-			num /= 60f;
-			int num4 = (int)(num % 60f);
-			num /= 60f;
-			int num5 = (int)(num % 24f);
-			num /= 24f;
-			string text = num5.ToString("00");
-			string text2 = num4.ToString("00");
+			float num4 = num / 60f;
+			int num5 = (int)(num4 % 60f);
+			float num6 = num4 / 60f;
+			int num7 = (int)(num6 % 24f);
+			float num8 = num6 / 24f;
+			string text = num7.ToString("00");
+			string text2 = num5.ToString("00");
 			string text3 = num3.ToString("00");
 			string text4 = num2.ToString("00");
-			float num6 = this.timeTakenLevel;
-			int num7 = (int)((num6 - Mathf.Floor(num6)) * 100f);
-			int num8 = (int)(num6 % 60f);
-			num6 /= 60f;
-			int num9 = (int)(num6 % 60f);
-			num6 /= 60f;
-			int num10 = (int)(num6 % 24f);
-			num6 /= 24f;
-			string text5 = num10.ToString("00");
-			string text6 = num9.ToString("00");
-			string text7 = num8.ToString("00");
-			string text8 = num7.ToString("00");
+			float num9 = this.timeTakenLevel;
+			int num10 = (int)((num9 - Mathf.Floor(num9)) * 100f);
+			int num11 = (int)(num9 % 60f);
+			float num12 = num9 / 60f;
+			int num13 = (int)(num12 % 60f);
+			float num14 = num12 / 60f;
+			int num15 = (int)(num14 % 24f);
+			float num16 = num14 / 24f;
+			string text5 = num15.ToString("00");
+			string text6 = num13.ToString("00");
+			string text7 = num11.ToString("00");
+			string text8 = num10.ToString("00");
 			this.myText.text = string.Concat(new string[] { text5, ":", text6, ":", text7, ":", text8 });
 			if (this.gc.playerControl.SomeoneOpenedQuestSheet())
 			{
@@ -65,11 +65,10 @@ public class Timer : MonoBehaviour
 				text10.text += "\n";
 			}
 			Text text11 = this.myText;
-			string text12 = text11.text;
-			text11.text = string.Concat(new string[] { text12, "(", text, ":", text2, ":", text3, ":", text4, ")" });
+			text11.text = string.Concat(new string[] { text11.text, "(", text, ":", text2, ":", text3, ":", text4, ")" });
 			if (this.gc.mainGUI.openedCharacterSelect)
 			{
-				this.myText.text = string.Empty;
+				this.myText.text = "";
 			}
 			if (this.speedRunDeath && text6 == "04" && text7 == "00" && !this.reachedTimeLimit && this.gc.serverPlayer)
 			{
@@ -96,11 +95,10 @@ public class Timer : MonoBehaviour
 					if (this.gc.splitScreen)
 					{
 						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 0f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						return;
 					}
-					else
-					{
-						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(275f, 266f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
-					}
+					this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(275f, 266f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					return;
 				}
 				else
 				{

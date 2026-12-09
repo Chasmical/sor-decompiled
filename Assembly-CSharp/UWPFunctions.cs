@@ -47,7 +47,7 @@ public class UWPFunctions : MonoBehaviour
 
 	public void SaveData(object saveData, string saveFileName)
 	{
-		this.SaveData(saveData, saveFileName, string.Empty);
+		this.SaveData(saveData, saveFileName, "");
 	}
 
 	public void SaveData(object saveData, string saveFileName, string saveFileContainer)
@@ -59,22 +59,22 @@ public class UWPFunctions : MonoBehaviour
 
 	public void LoadData(string myBlobName, string myPurposeName, bool secondTry)
 	{
-		this.LoadData(myBlobName, myPurposeName, secondTry, 0, string.Empty, string.Empty);
+		this.LoadData(myBlobName, myPurposeName, secondTry, 0, "", "");
 	}
 
 	public void LoadData(string myBlobName, string myPurposeName, bool secondTry, int myExtraNum)
 	{
-		this.LoadData(myBlobName, myPurposeName, secondTry, myExtraNum, string.Empty, string.Empty);
+		this.LoadData(myBlobName, myPurposeName, secondTry, myExtraNum, "", "");
 	}
 
 	public void LoadData(string myBlobName, string myPurposeName, bool secondTry, string myExtraString)
 	{
-		this.LoadData(myBlobName, myPurposeName, secondTry, 0, myExtraString, string.Empty);
+		this.LoadData(myBlobName, myPurposeName, secondTry, 0, myExtraString, "");
 	}
 
 	public void LoadData(string myBlobName, string myPurposeName, bool secondTry, int extraNum, string myExtraString)
 	{
-		this.LoadData(myBlobName, myPurposeName, secondTry, extraNum, myExtraString, string.Empty);
+		this.LoadData(myBlobName, myPurposeName, secondTry, extraNum, myExtraString, "");
 	}
 
 	public void LoadData(string loadFileName, string purposeName, bool secondTry, int extraNum, string extraString, string loadFileContainer)
@@ -103,8 +103,7 @@ public class UWPFunctions : MonoBehaviour
 	public object ConvertBytesToObject(byte[] blobLoadResult)
 	{
 		MemoryStream memoryStream = new MemoryStream(blobLoadResult);
-		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		return binaryFormatter.Deserialize(memoryStream);
+		return new BinaryFormatter().Deserialize(memoryStream);
 	}
 
 	public void LoadDataCompleted(object o, string loadedFileName, string purposeName, bool secondTry, int extraNum, string extraString)
@@ -129,7 +128,7 @@ public class UWPFunctions : MonoBehaviour
 		{
 			return;
 		}
-		string achievementId = this.GetAchievementId(achievementName);
+		this.GetAchievementId(achievementName);
 	}
 
 	public void ClearAchievement(string achievementName)

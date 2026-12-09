@@ -81,11 +81,9 @@ public class SwitchFloor : ObjectReal
 		if (this.streamingModified || this.switchOn)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -161,12 +159,9 @@ public class SwitchFloor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "SwitchOn")
 		{
-			if (myAction == "SwitchOn")
-			{
-				this.SwitchOn(causerAgent);
-			}
+			this.SwitchOn(causerAgent);
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -194,7 +189,14 @@ public class SwitchFloor : ObjectReal
 	public void FindPos()
 	{
 		bool flag = false;
-		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+		if (this.gc.streamingWorld)
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+		}
+		else
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+		}
 		while (!flag && this.stepCountE < 100)
 		{
 			this.stepCountE++;
@@ -257,7 +259,7 @@ public class SwitchFloor : ObjectReal
 				}
 				else
 				{
-					text = this.gc.Choose<string>("Crusher", "SawBlade", new string[0]);
+					text = this.gc.Choose<string>("Crusher", "SawBlade", Array.Empty<string>());
 				}
 			}
 			else if (this.stepCountE + this.stepCountW <= 4)
@@ -266,7 +268,7 @@ public class SwitchFloor : ObjectReal
 			}
 			else
 			{
-				text = this.gc.Choose<string>("Crusher", "SawBlade", new string[0]);
+				text = this.gc.Choose<string>("Crusher", "SawBlade", Array.Empty<string>());
 			}
 		}
 		else if (this.moveNS)
@@ -325,33 +327,30 @@ public class SwitchFloor : ObjectReal
 				zero2 = new Vector3(this.tr.position.x, this.tr.position.y - 1.28f, this.tr.position.z);
 			}
 		}
-		else if (myDir != null)
+		else if (!(myDir == "N"))
 		{
-			if (!(myDir == "N"))
+			if (!(myDir == "S"))
 			{
-				if (!(myDir == "S"))
+				if (!(myDir == "E"))
 				{
-					if (!(myDir == "E"))
+					if (myDir == "W")
 					{
-						if (myDir == "W")
-						{
-							zero = new Vector3(this.originalPosition.x - (float)(this.stepCountW - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
-						}
-					}
-					else
-					{
-						zero = new Vector3(this.originalPosition.x + (float)(this.stepCountE - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
+						zero = new Vector3(this.originalPosition.x - (float)(this.stepCountW - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
 					}
 				}
 				else
 				{
-					zero = new Vector3(this.originalPosition.x, this.originalPosition.y - ((float)(this.stepCountS - 1) * 0.64f - 0.16f), this.originalPosition.z);
+					zero = new Vector3(this.originalPosition.x + (float)(this.stepCountE - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
 				}
 			}
 			else
 			{
-				zero = new Vector3(this.originalPosition.x, this.originalPosition.y + (float)(this.stepCountN - 1) * 0.64f, this.originalPosition.z);
+				zero = new Vector3(this.originalPosition.x, this.originalPosition.y - ((float)(this.stepCountS - 1) * 0.64f - 0.16f), this.originalPosition.z);
 			}
+		}
+		else
+		{
+			zero = new Vector3(this.originalPosition.x, this.originalPosition.y + (float)(this.stepCountN - 1) * 0.64f, this.originalPosition.z);
 		}
 		for (int i = 0; i < num; i++)
 		{
@@ -476,11 +475,9 @@ public class SwitchFloor : ObjectReal
 			if (collidingObject.playfieldObjectType == "Agent")
 			{
 				this.OperateCreatedTraps((Agent)collidingObject);
+				return;
 			}
-			else
-			{
-				this.OperateCreatedTraps(null);
-			}
+			this.OperateCreatedTraps(null);
 		}
 	}
 
@@ -507,15 +504,13 @@ public class SwitchFloor : ObjectReal
 					Debug.LogError("OperateCreatedTraps Error (missing GameObject): " + this.myTraps[i]);
 				}
 			}
+			return;
 		}
-		else
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
-			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			if (this.gc.objectRealList[j].trapSwitch == this.objectNetID)
 			{
-				if (this.gc.objectRealList[j].trapSwitch == this.objectNetID)
-				{
-					this.gc.objectRealList[j].Trap(myAgent);
-				}
+				this.gc.objectRealList[j].Trap(myAgent);
 			}
 		}
 	}

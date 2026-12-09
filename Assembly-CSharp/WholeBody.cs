@@ -18,26 +18,25 @@ public class WholeBody : MonoBehaviour
 	{
 		if (this.damagerItem == null)
 		{
-			if (this.agent.localPlayer || !this.gc.serverPlayer || this.agent.isPlayer == 0)
+			if (!this.agent.localPlayer && this.gc.serverPlayer)
 			{
+				int isPlayer = this.agent.isPlayer;
 			}
 			this.gc.audioHandler.Play(this.agent, "ChargeLand");
+			return;
 		}
-		else
+		if (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0))
 		{
-			if (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0))
-			{
-				this.agent.slippedOnBananaPeel = true;
-				this.damagerItem.otherDamageMode = true;
-				this.agent.Damage(this.damagerItem);
-				this.damagerItem.otherDamageMode = false;
-			}
-			if (this.gc.tutorial)
-			{
-				this.gc.tutorial.BananaPeeledResistanceLeader(this.agent);
-			}
-			this.gc.audioHandler.Play(this.agent, "SlipLand");
+			this.agent.slippedOnBananaPeel = true;
+			this.damagerItem.otherDamageMode = true;
+			this.agent.Damage(this.damagerItem);
+			this.damagerItem.otherDamageMode = false;
 		}
+		if (this.gc.tutorial)
+		{
+			this.gc.tutorial.BananaPeeledResistanceLeader(this.agent);
+		}
+		this.gc.audioHandler.Play(this.agent, "SlipLand");
 	}
 
 	public void GetUpFromGround()

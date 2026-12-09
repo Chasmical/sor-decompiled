@@ -69,11 +69,9 @@ public class tk2dUITweenItem : tk2dUIBaseItemControl
 				if (this.useOnReleaseInsteadOfOnUp)
 				{
 					this.uiItem.OnRelease -= this.ButtonUp;
+					return;
 				}
-				else
-				{
-					this.uiItem.OnUp -= this.ButtonUp;
-				}
+				this.uiItem.OnUp -= this.ButtonUp;
 			}
 		}
 	}
@@ -83,17 +81,15 @@ public class tk2dUITweenItem : tk2dUIBaseItemControl
 		if (this.tweenDuration <= 0f)
 		{
 			base.transform.localScale = this.onDownScale;
+			return;
 		}
-		else
+		base.transform.localScale = this.onUpScale;
+		this.tweenTargetScale = this.onDownScale;
+		this.tweenStartingScale = base.transform.localScale;
+		if (!this.internalTweenInProgress)
 		{
-			base.transform.localScale = this.onUpScale;
-			this.tweenTargetScale = this.onDownScale;
-			this.tweenStartingScale = base.transform.localScale;
-			if (!this.internalTweenInProgress)
-			{
-				base.StartCoroutine(this.ScaleTween());
-				this.internalTweenInProgress = true;
-			}
+			base.StartCoroutine(this.ScaleTween());
+			this.internalTweenInProgress = true;
 		}
 	}
 
@@ -102,16 +98,14 @@ public class tk2dUITweenItem : tk2dUIBaseItemControl
 		if (this.tweenDuration <= 0f)
 		{
 			base.transform.localScale = this.onUpScale;
+			return;
 		}
-		else
+		this.tweenTargetScale = this.onUpScale;
+		this.tweenStartingScale = base.transform.localScale;
+		if (!this.internalTweenInProgress)
 		{
-			this.tweenTargetScale = this.onUpScale;
-			this.tweenStartingScale = base.transform.localScale;
-			if (!this.internalTweenInProgress)
-			{
-				base.StartCoroutine(this.ScaleTween());
-				this.internalTweenInProgress = true;
-			}
+			base.StartCoroutine(this.ScaleTween());
+			this.internalTweenInProgress = true;
 		}
 	}
 

@@ -103,7 +103,7 @@ public class tk2dAnimatedSprite : tk2dSprite
 		if (this.animationCompleteDelegate != null)
 		{
 			int num = -1;
-			tk2dSpriteAnimationClip[] array = ((!(anim.Library != null)) ? null : anim.Library.clips);
+			tk2dSpriteAnimationClip[] array = ((anim.Library != null) ? anim.Library.clips : null);
 			if (array != null)
 			{
 				for (int i = 0; i < array.Length; i++)

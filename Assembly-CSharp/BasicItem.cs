@@ -28,7 +28,7 @@ public class BasicItem : MonoBehaviour
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 	}
 
-	public void Spawn(SpawnerBasic spawner, string itemName, Vector2 myPos, Vector2 myScale)
+	public void Spawn(SpawnerBasic spawner, string itemName, Vector2 myPos, Vector2 myScale, Chunk startingChunkReal)
 	{
 		if (!this.gc.serverPlayer)
 		{

@@ -121,7 +121,7 @@ public class GalaxyManager : MonoBehaviour
 			this.achievementRetrieveListener = new GalaxyManager.UserStatsAndAchievementsRetrieveListener();
 		}
 		Debug.Log("ListenersInit");
-		if (!this.gc.usingUWP)
+		if (!this.gc.usingUWP && !this.gc.usingGDK)
 		{
 			this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse));
 		}
@@ -178,11 +178,7 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (!this.gc.usingGog)
 			{
-				if (this.gc.usingUWP)
-				{
-					Debug.Log("UWP Galaxy Sign In");
-				}
-				else if (SteamManager.Initialized)
+				if (!this.gc.usingUWP && !this.gc.usingGDK && SteamManager.Initialized)
 				{
 					Debug.Log("Steam Galaxy Sign In");
 					SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
@@ -206,7 +202,8 @@ public class GalaxyManager : MonoBehaviour
 	{
 		Debug.Log("Initializing Galaxy SDK...");
 		bool isSignedIn = false;
-		for (int i = 1; i <= 20; i++)
+		int num;
+		for (int i = 1; i <= 20; i = num + 1)
 		{
 			if (GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyManager.Instance.IsSignedIn(true))
 			{
@@ -218,6 +215,7 @@ public class GalaxyManager : MonoBehaviour
 				break;
 			}
 			yield return new WaitForSeconds(0.1f);
+			num = i;
 		}
 		if (!isSignedIn)
 		{
@@ -242,17 +240,17 @@ public class GalaxyManager : MonoBehaviour
 	private IEnumerator Testt()
 	{
 		yield return new WaitForSeconds(1f);
-		Debug.Log("OnEncryptedAppTicketResponse 2: " + GalaxyInstance.User().IsLoggedOn());
+		Debug.Log("OnEncryptedAppTicketResponse 2: " + GalaxyInstance.User().IsLoggedOn().ToString());
 		yield break;
 	}
 
 	private IEnumerator Testt2()
 	{
 		yield return new WaitForSeconds(1f);
-		byte[] k_unSecretData = BitConverter.GetBytes(21572);
-		SteamAPICall_t handle = SteamUser.RequestEncryptedAppTicket(k_unSecretData, k_unSecretData.Length);
-		this.OnEncryptedAppTicketResponseCallResult.Set(handle, null);
-		Debug.LogError(string.Concat(new object[] { "SteamUser.RequestEncryptedAppTicket(", k_unSecretData, ", ", k_unSecretData.Length, ") : ", handle }));
+		byte[] bytes = BitConverter.GetBytes(21572);
+		SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(bytes, bytes.Length);
+		this.OnEncryptedAppTicketResponseCallResult.Set(steamAPICall_t, null);
+		Debug.LogError(string.Concat(new object[] { "SteamUser.RequestEncryptedAppTicket(", bytes, ", ", bytes.Length, ") : ", steamAPICall_t }));
 		yield break;
 	}
 
@@ -265,9 +263,9 @@ public class GalaxyManager : MonoBehaviour
 		Debug.LogError(string.Concat(new object[]
 		{
 			"RESPONSE: ",
-			GalaxyInstance.User().IsLoggedOn(),
+			GalaxyInstance.User().IsLoggedOn().ToString(),
 			" - ",
-			encryptedAppTicket,
+			encryptedAppTicket.ToString(),
 			" - ",
 			array,
 			" - ",
@@ -297,7 +295,7 @@ public class GalaxyManager : MonoBehaviour
 		Debug.Log(string.Concat(new object[]
 		{
 			"OnEncryptedAppTicketResponse: ",
-			GalaxyInstance.User().IsLoggedOn(),
+			GalaxyInstance.User().IsLoggedOn().ToString(),
 			" -  - ",
 			pCallback.m_eResult,
 			" - ",
@@ -319,7 +317,7 @@ public class GalaxyManager : MonoBehaviour
 			flag = GalaxyInstance.User().SignedIn();
 			if (!silent)
 			{
-				Debug.Log("User SignedIn: " + flag);
+				Debug.Log("User SignedIn: " + flag.ToString());
 			}
 		}
 		catch (GalaxyInstance.Error error)
@@ -344,7 +342,7 @@ public class GalaxyManager : MonoBehaviour
 			flag = GalaxyInstance.User().IsLoggedOn();
 			if (!silent)
 			{
-				Debug.Log("User logged on: " + flag);
+				Debug.Log("User logged on: " + flag.ToString());
 			}
 		}
 		catch (GalaxyInstance.Error error)
@@ -364,7 +362,13 @@ public class GalaxyManager : MonoBehaviour
 		try
 		{
 			flag = GalaxyInstance.Apps().IsDlcInstalled(productID);
-			Debug.Log(string.Concat(new object[] { "DLC ", productID, " installed ", flag }));
+			Debug.Log(string.Concat(new object[]
+			{
+				"DLC ",
+				productID,
+				" installed ",
+				flag.ToString()
+			}));
 		}
 		catch (GalaxyInstance.Error error)
 		{
@@ -397,9 +401,9 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (this.myGc.usingGog && !GameController.gameController.debugControls)
 			{
-				if (this.myGc.usingUWP)
+				if (this.myGc.usingUWP || this.myGc.usingGDK)
 				{
-					Debug.LogError("Reverting to using UWP A");
+					Debug.LogError("Reverting to using UWP/GDK A");
 					this.myGc.usingGog = false;
 				}
 				else if (SteamManager.Initialized)
@@ -417,9 +421,9 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (this.myGc.usingGog && !this.myGc.debugControls)
 			{
-				if (this.myGc.usingUWP)
+				if (this.myGc.usingUWP || this.myGc.usingGDK)
 				{
-					Debug.LogError("Reverting to using UWP B");
+					Debug.LogError("Reverting to using UWP/GDK B");
 					this.myGc.usingGog = false;
 				}
 				else if (SteamManager.Initialized)
@@ -436,9 +440,9 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (this.myGc.usingGog && !this.myGc.debugControls)
 			{
-				if (this.myGc.usingUWP)
+				if (this.myGc.usingUWP || this.myGc.usingGDK)
 				{
-					Debug.LogError("Reverting to using UWP C");
+					Debug.LogError("Reverting to using UWP/GDK C");
 					this.myGc.usingGog = false;
 				}
 				else if (SteamManager.Initialized)
@@ -468,7 +472,7 @@ public class GalaxyManager : MonoBehaviour
 			{
 				Debug.Log("Lobby created -- SUCCESS!");
 			}
-			GameController.gameController.networkManagerExtra.OnLobbyCreatedGog(lobbyID.GetRealID());
+			GameController.gameController.networkManagerUWP.OnLobbyCreatedGog(lobbyID.GetRealID());
 		}
 	}
 
@@ -484,7 +488,7 @@ public class GalaxyManager : MonoBehaviour
 			{
 				Debug.LogWarning("OnLobbyList failure reason: " + result);
 			}
-			GameController.gameController.networkManagerExtra.OnGetLobbiesListGog(count);
+			GameController.gameController.networkManagerUWP.OnGetLobbiesListGog(count);
 		}
 	}
 
@@ -507,7 +511,7 @@ public class GalaxyManager : MonoBehaviour
 				Debug.LogError("Unspecified error");
 				break;
 			}
-			GameController.gameController.networkManagerExtra.OnLobbyEnteredGog(lobbyID.GetRealID());
+			GameController.gameController.networkManagerUWP.OnLobbyEnteredGog(lobbyID.GetRealID());
 		}
 	}
 
@@ -517,7 +521,7 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (memberID == new GalaxyID(0UL))
 			{
-				GameController.gameController.networkManagerExtra.OnGetLobbyInfoGog(lobbyID.GetRealID());
+				GameController.gameController.networkManagerUWP.OnGetLobbyInfoGog(lobbyID.GetRealID());
 			}
 		}
 	}

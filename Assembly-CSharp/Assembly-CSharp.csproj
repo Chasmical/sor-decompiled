@@ -8,7 +8,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Assembly-CSharp</RootNamespace>
     <AssemblyName>Assembly-CSharp</AssemblyName>
-    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -43,14 +43,14 @@
     <Reference Include="cInput">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\cInput.dll</HintPath>
     </Reference>
+    <Reference Include="com.unity.multiplayer-hlapi.Runtime">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\com.unity.multiplayer-hlapi.Runtime.dll</HintPath>
+    </Reference>
     <Reference Include="GalaxyCSharp">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\GalaxyCSharp.dll</HintPath>
     </Reference>
-    <Reference Include="NATTraversalForUNET">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\NATTraversalForUNET.dll</HintPath>
-    </Reference>
-    <Reference Include="Open.Nat">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Open.Nat.dll</HintPath>
+    <Reference Include="netstandard">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\netstandard.dll</HintPath>
     </Reference>
     <Reference Include="Rewired_Core">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Rewired_Core.dll</HintPath>
@@ -58,20 +58,8 @@
     <Reference Include="SonyPS4SavedGames">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\SonyPS4SavedGames.dll</HintPath>
     </Reference>
-    <Reference Include="System">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Core">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Xml">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.Xml.dll</HintPath>
-    </Reference>
     <Reference Include="TwitchChatter">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\TwitchChatter.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.AIModule">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.AIModule.dll</HintPath>
@@ -91,8 +79,8 @@
     <Reference Include="UnityEngine.IMGUIModule">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
     </Reference>
-    <Reference Include="UnityEngine.Networking">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.Networking.dll</HintPath>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.ParticleSystemModule">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.ParticleSystemModule.dll</HintPath>
@@ -127,6 +115,9 @@
     <Reference Include="UnityEngine.VideoModule">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.VideoModule.dll</HintPath>
     </Reference>
+    <Reference Include="XGamingRuntime">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\XGamingRuntime.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <AppDesigner Include="Properties\" />
@@ -138,6 +129,7 @@
     <Compile Include="AgentHitbox.cs" />
     <Compile Include="AgentInteractions.cs" />
     <Compile Include="AgentMouseBox.cs" />
+    <Compile Include="AgentRels.cs" />
     <Compile Include="AgentSecurityBeams.cs" />
     <Compile Include="AirConditioner.cs" />
     <Compile Include="AlarmButton.cs" />
@@ -319,9 +311,6 @@
     <Compile Include="EnhancedUI\SmallList.cs" />
     <Compile Include="EquippedItemSlot.cs" />
     <Compile Include="EventTriggerFloor.cs" />
-    <Compile Include="ExampleMatchUp.cs" />
-    <Compile Include="ExampleMigrationManager.cs" />
-    <Compile Include="ExampleNetworkManager.cs" />
     <Compile Include="ExitPoint.cs" />
     <Compile Include="ExplodingBarrel.cs" />
     <Compile Include="Explosion.cs" />
@@ -358,8 +347,10 @@
     <Compile Include="GalaxyManager.cs" />
     <Compile Include="GameController.cs" />
     <Compile Include="GameResources.cs" />
+    <Compile Include="GameSaveSampleLogic.cs" />
     <Compile Include="Gas.cs" />
     <Compile Include="GasVent.cs" />
+    <Compile Include="GDKFunctions.cs" />
     <Compile Include="Generator.cs" />
     <Compile Include="Generator2.cs" />
     <Compile Include="Goal.cs" />
@@ -454,7 +445,6 @@
     <Compile Include="Google2u\UnlockNameDB.cs" />
     <Compile Include="Google2u\UnlockNameDBRow.cs" />
     <Compile Include="Gravestone.cs" />
-    <Compile Include="GUILabelFromText.cs" />
     <Compile Include="Gun.cs" />
     <Compile Include="GunContainer.cs" />
     <Compile Include="HealthBar.cs" />
@@ -561,6 +551,7 @@
     <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\GameSaveStatus.cs" />
     <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\StorageContainerInfo.cs" />
     <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\StorageContainerQueryResult.cs" />
+    <Compile Include="Microsoft\Xbox\XboxSdk.cs" />
     <Compile Include="Mine.cs" />
     <Compile Include="MineCart.cs" />
     <Compile Include="Minimap.cs" />
@@ -570,16 +561,12 @@
     <Compile Include="Movement.cs" />
     <Compile Include="Movie.cs" />
     <Compile Include="MovieScreen.cs" />
-    <Compile Include="MsgType.cs" />
     <Compile Include="MultFailSafes.cs" />
     <Compile Include="Multiplayer.cs" />
     <Compile Include="MyInputModule.cs" />
     <Compile Include="NameDB.cs" />
-    <Compile Include="NATHelperTester.cs" />
-    <Compile Include="NATTraversal\ExamplePlayer.cs" />
     <Compile Include="NavAgent.cs" />
     <Compile Include="NetworkManagerB.cs" />
-    <Compile Include="NetworkManagerExtra.cs" />
     <Compile Include="NetworkManagerUWP.cs" />
     <Compile Include="NetworkVisibility.cs" />
     <Compile Include="NetworkVisibility2.cs" />
@@ -1017,6 +1004,7 @@
     <Compile Include="UnityStandardAssets\ImageEffects\Vortex.cs" />
     <Compile Include="Unity\GeneratedNetworkCode.cs" />
     <Compile Include="Unlock.cs" />
+    <Compile Include="UnlockAchievementSampleLogic.cs" />
     <Compile Include="Unlocker.cs" />
     <Compile Include="Unlocks.cs" />
     <Compile Include="UnlockSaveData.cs" />

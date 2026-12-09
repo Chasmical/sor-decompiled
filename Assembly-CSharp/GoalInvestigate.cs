@@ -62,8 +62,7 @@ public class GoalInvestigate : Goal
 		this.brain.ReactivateIfFailed(this);
 		if (this.agent.pathing == 1 && this.agent.investigation == 1)
 		{
-			float num = Vector2.Distance(this.agent.tr.position, this.investigatePosition);
-			if (num <= 1f)
+			if (Vector2.Distance(this.agent.tr.position, this.investigatePosition) <= 1f)
 			{
 				this.brain.TerminateSubgoalType(this, "PathTo");
 				this.brain.RemoveSubgoalType(this, "PathTo");
@@ -121,7 +120,7 @@ public class GoalInvestigate : Goal
 				this.brain.AddSubgoal(this, goalPathTo2);
 			}
 		}
-		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && !this.agent.guardSequence && this.agent.relationships.GetRelationship(this.agent.investigationTarget).HasLOS(string.Empty) && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
+		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && !this.agent.guardSequence && this.agent.relationships.GetRelationship(this.agent.investigationTarget).HasLOS("") && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
 		{
 			this.brain.TerminateSubgoalType(this, "PathTo");
 			this.brain.RemoveSubgoalType(this, "PathTo");
@@ -137,7 +136,7 @@ public class GoalInvestigate : Goal
 				this.brain.AddSubgoal(this, goalPathTo3);
 			}
 		}
-		TileData tileData = this.gc.tileInfo.GetTileData(this.searchPosition);
+		this.gc.tileInfo.GetTileData(this.searchPosition);
 		if (this.agent.investigation == 3 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) <= 0.64f)
 		{
 			this.agent.investigation = 4;

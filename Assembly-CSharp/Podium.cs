@@ -78,13 +78,10 @@ public class Podium : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "MakeSpeech")
 		{
-			if (buttonText == "MakeSpeech")
-			{
-				this.MakeSpeech(this.interactingAgent);
-				return;
-			}
+			this.MakeSpeech(this.interactingAgent);
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -92,12 +89,9 @@ public class Podium : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "MakeSpeech")
 		{
-			if (myAction == "MakeSpeech")
-			{
-				this.MakeSpeech(causerAgent);
-			}
+			this.MakeSpeech(causerAgent);
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -126,7 +120,7 @@ public class Podium : ObjectReal
 		}
 		if (speechAgent.localPlayer && this.gc.multiplayerMode)
 		{
-			speechAgent.objectMult.SendChatAnnouncement("WonGame", speechAgent.playerUniqueID, string.Empty);
+			speechAgent.objectMult.SendChatAnnouncement("WonGame", speechAgent.playerUniqueID, "");
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -144,11 +138,9 @@ public class Podium : ObjectReal
 				}
 			}
 			this.gc.ending.StartCinematics(speechAgent);
+			return;
 		}
-		else
-		{
-			speechAgent.objectMult.ObjectAction(this.objectNetID, "MakeSpeech");
-			this.gc.ending.StartCinematicsClient(speechAgent);
-		}
+		speechAgent.objectMult.ObjectAction(this.objectNetID, "MakeSpeech");
+		this.gc.ending.StartCinematicsClient(speechAgent);
 	}
 }

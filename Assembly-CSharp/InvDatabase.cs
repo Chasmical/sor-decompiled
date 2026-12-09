@@ -130,7 +130,7 @@ public class InvDatabase : MonoBehaviour
 		this.equippedArmor = null;
 		this.equippedArmorHead = null;
 		this.defaultArmorHead = null;
-		this.startingHeadPiece = string.Empty;
+		this.startingHeadPiece = "";
 		this.addingStartingHeadPiece = false;
 		this.addingStartingArmor = false;
 		this.invInterface = null;
@@ -144,7 +144,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.equippedWeapon = null;
 			this.lastEquippedWeapon = null;
-			this.lastEquippedWeaponType = string.Empty;
+			this.lastEquippedWeaponType = "";
 		}
 		this.justPlayedPickup = false;
 		this.createdInventory = false;
@@ -175,7 +175,7 @@ public class InvDatabase : MonoBehaviour
 		this.equippedArmor = null;
 		this.equippedArmorHead = null;
 		this.defaultArmorHead = null;
-		this.startingHeadPiece = string.Empty;
+		this.startingHeadPiece = "";
 		this.fist = new InvItem();
 		this.fist.invItemName = "Fist";
 		this.fist.SetupDetails(false);
@@ -304,30 +304,17 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			IEnumerator enumerator = this.weaponSelectionGO.transform.GetEnumerator();
-			try
+			foreach (object obj in this.weaponSelectionGO.transform)
 			{
-				while (enumerator.MoveNext())
+				Transform transform = (Transform)obj;
+				if (transform.name != "WeaponSelectBox")
 				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.name != "WeaponSelectBox")
-					{
-						this.weaponSelectImageList.Add(transform.GetComponent<WeaponSelectImage>());
-						transform.GetComponent<WeaponSelectImage>().agent = this.agent;
-					}
-					else
-					{
-						this.weaponSelectText = transform.transform.Find("Text").GetComponent<Text>();
-					}
+					this.weaponSelectImageList.Add(transform.GetComponent<WeaponSelectImage>());
+					transform.GetComponent<WeaponSelectImage>().agent = this.agent;
 				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
+				else
 				{
-					disposable.Dispose();
+					this.weaponSelectText = transform.transform.Find("Text").GetComponent<Text>();
 				}
 			}
 		}
@@ -345,8 +332,9 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.AddAgentTestItems();
 		}
-		if (!base.CompareTag("ObjectReal") || this.objectReal.objectName == "TrashCan")
+		if (base.CompareTag("ObjectReal"))
 		{
+			this.objectReal.objectName == "TrashCan";
 		}
 		if (base.CompareTag("SpecialInvDatabase") && this.agent != null)
 		{
@@ -398,16 +386,19 @@ public class InvDatabase : MonoBehaviour
 		if (this.agent == this.gc.playerAgent)
 		{
 			this.buffDisplay = this.gc.nonClickableGUI.GetComponentInChildren<BuffDisplay>();
+			return;
 		}
-		else if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.agent == this.gc.playerAgent2)
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.agent == this.gc.playerAgent2)
 		{
 			this.buffDisplay = this.gc.nonClickableGUI2.GetComponentInChildren<BuffDisplay>();
+			return;
 		}
-		else if (this.gc.fourPlayerMode && this.agent == this.gc.playerAgent3)
+		if (this.gc.fourPlayerMode && this.agent == this.gc.playerAgent3)
 		{
 			this.buffDisplay = this.gc.nonClickableGUI3.GetComponentInChildren<BuffDisplay>();
+			return;
 		}
-		else if (this.gc.fourPlayerMode && this.agent == this.gc.playerAgent4)
+		if (this.gc.fourPlayerMode && this.agent == this.gc.playerAgent4)
 		{
 			this.buffDisplay = this.gc.nonClickableGUI4.GetComponentInChildren<BuffDisplay>();
 		}
@@ -442,11 +433,10 @@ public class InvDatabase : MonoBehaviour
 					this.AddItem("ItemTeleporter", 1);
 				}
 			}
-			if (this.agent.isPlayer == 0)
-			{
-			}
+			int isPlayer = this.agent.isPlayer;
+			return;
 		}
-		else if (base.CompareTag("Agent") && (this.gc.debugControls || this.gc.wasLevelEditingChunk || this.gc.wasLevelEditingLevel || this.gc.wasLevelEditingCampaign) && this.agent.isPlayer > 0 && this.agent.localPlayer && !this.HasItem("ItemTeleporter"))
+		if (base.CompareTag("Agent") && (this.gc.debugControls || this.gc.wasLevelEditingChunk || this.gc.wasLevelEditingLevel || this.gc.wasLevelEditingCampaign) && this.agent.isPlayer > 0 && this.agent.localPlayer && !this.HasItem("ItemTeleporter"))
 		{
 			this.AddItem("ItemTeleporter", 1);
 		}
@@ -523,23 +513,22 @@ public class InvDatabase : MonoBehaviour
 					{
 						this.sortedUseItemList[n].RevertInvItem();
 					}
+					return;
 				}
-				else
+				if (this.gc.streamingWorld)
 				{
-					if (this.gc.streamingWorld)
-					{
-						this.sortedItemList.Clear();
-						this.sortedUseItemList.Clear();
-					}
-					for (int num = 0; num < this.playerInvSlots + this.toolbarSlots; num++)
-					{
-						this.sortedItemList.Add(new InvItem());
-					}
-					for (int num2 = 0; num2 < this.playerInvSlots + this.toolbarSlots; num2++)
-					{
-						this.sortedUseItemList.Add(new InvItem());
-					}
+					this.sortedItemList.Clear();
+					this.sortedUseItemList.Clear();
 				}
+				for (int num = 0; num < this.playerInvSlots + this.toolbarSlots; num++)
+				{
+					this.sortedItemList.Add(new InvItem());
+				}
+				for (int num2 = 0; num2 < this.playerInvSlots + this.toolbarSlots; num2++)
+				{
+					this.sortedUseItemList.Add(new InvItem());
+				}
+				return;
 			}
 			else if (base.CompareTag("ObjectReal"))
 			{
@@ -564,6 +553,7 @@ public class InvDatabase : MonoBehaviour
 				if (this.gc.streamingWorld)
 				{
 					this.createdInventoryInitial = 3;
+					return;
 				}
 			}
 			else if (base.CompareTag("SpecialInvDatabase"))
@@ -621,55 +611,59 @@ public class InvDatabase : MonoBehaviour
 					{
 					}
 				}
+				return;
 			}
-			else
+			for (int j = 0; j < this.npcInvSlots; j++)
 			{
-				for (int j = 0; j < this.npcInvSlots; j++)
+				try
 				{
-					try
+					if (this.gc.streamingWorld)
 					{
-						if (this.gc.streamingWorld)
-						{
-							this.InvItemList[j].RevertInvItem();
-						}
-						else
-						{
-							this.InvItemList[j] = new InvItem();
-						}
+						this.InvItemList[j].RevertInvItem();
 					}
-					catch
+					else
 					{
+						this.InvItemList[j] = new InvItem();
 					}
 				}
+				catch
+				{
+				}
 			}
+			return;
 		}
-		else if (base.CompareTag("ObjectReal"))
+		else
 		{
-			for (int k = 0; k < this.chestInvSlots; k++)
+			if (base.CompareTag("ObjectReal"))
 			{
-				if (this.gc.streamingWorld)
+				for (int k = 0; k < this.chestInvSlots; k++)
 				{
-					this.InvItemList[k].RevertInvItem();
+					if (this.gc.streamingWorld)
+					{
+						this.InvItemList[k].RevertInvItem();
+					}
+					else
+					{
+						this.InvItemList[k] = new InvItem();
+					}
 				}
-				else
+				return;
+			}
+			if (base.CompareTag("SpecialInvDatabase"))
+			{
+				for (int l = 0; l < this.npcInvSlots; l++)
 				{
-					this.InvItemList[k] = new InvItem();
+					if (this.gc.streamingWorld)
+					{
+						this.InvItemList[l].RevertInvItem();
+					}
+					else
+					{
+						this.InvItemList[l] = new InvItem();
+					}
 				}
 			}
-		}
-		else if (base.CompareTag("SpecialInvDatabase"))
-		{
-			for (int l = 0; l < this.npcInvSlots; l++)
-			{
-				if (this.gc.streamingWorld)
-				{
-					this.InvItemList[l].RevertInvItem();
-				}
-				else
-				{
-					this.InvItemList[l] = new InvItem();
-				}
-			}
+			return;
 		}
 	}
 
@@ -831,7 +825,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "MayorOffice")
 		{
-			InvItem invItem4 = this.AddItem("MayorBadge", 1);
+			this.AddItem("MayorBadge", 1);
 			this.agent.oma.hasMayorBadge = true;
 			num++;
 		}
@@ -846,7 +840,7 @@ public class InvDatabase : MonoBehaviour
 			num3 = int.Parse(this.rnd.RandomSelect("AgentSecondItemChance", "Others"));
 			num2 = int.Parse(this.rnd.RandomSelect("AgentThirdItemChance", "Others"));
 		}
-		if ((this.agent.extraVarString == string.Empty || this.agent.extraVarString == null || this.agent.extraVarString == "Randomized") && (this.agent.extraVarString2 == string.Empty || this.agent.extraVarString2 == null || this.agent.extraVarString2 == "Randomized") && (this.agent.extraVarString3 == string.Empty || this.agent.extraVarString3 == null || this.agent.extraVarString3 == "Randomized"))
+		if ((this.agent.extraVarString == "" || this.agent.extraVarString == null || this.agent.extraVarString == "Randomized") && (this.agent.extraVarString2 == "" || this.agent.extraVarString2 == null || this.agent.extraVarString2 == "Randomized") && (this.agent.extraVarString3 == "" || this.agent.extraVarString3 == null || this.agent.extraVarString3 == "Randomized"))
 		{
 			this.AddRandWeapon();
 			num++;
@@ -870,24 +864,25 @@ public class InvDatabase : MonoBehaviour
 			{
 				this.AddItem("Money", num4);
 			}
-			if (this.startingHeadPiece != string.Empty)
+			if (this.startingHeadPiece != "")
 			{
 				this.AddStartingHeadPiece(this.startingHeadPiece);
+				return;
 			}
 		}
 		else
 		{
-			if (this.agent.extraVarString != string.Empty && this.agent.extraVarString != null && this.agent.extraVarString != "Randomized" && this.agent.extraVarString != "None")
+			if (this.agent.extraVarString != "" && this.agent.extraVarString != null && this.agent.extraVarString != "Randomized" && this.agent.extraVarString != "None")
 			{
 				string text3 = this.SwapWeaponTypes(this.agent.extraVarString);
 				this.AddItemReal(text3);
 			}
-			if (this.agent.extraVarString2 != string.Empty && this.agent.extraVarString2 != null && this.agent.extraVarString2 != "Randomized" && this.agent.extraVarString2 != "None")
+			if (this.agent.extraVarString2 != "" && this.agent.extraVarString2 != null && this.agent.extraVarString2 != "Randomized" && this.agent.extraVarString2 != "None")
 			{
 				string text4 = this.SwapWeaponTypes(this.agent.extraVarString2);
 				this.AddItemReal(text4);
 			}
-			if (this.agent.extraVarString3 != string.Empty && this.agent.extraVarString3 != null && this.agent.extraVarString3 != "Randomized" && this.agent.extraVarString3 != "None")
+			if (this.agent.extraVarString3 != "" && this.agent.extraVarString3 != null && this.agent.extraVarString3 != "Randomized" && this.agent.extraVarString3 != "None")
 			{
 				string text5 = this.SwapWeaponTypes(this.agent.extraVarString3);
 				this.AddItemReal(text5);
@@ -914,17 +909,17 @@ public class InvDatabase : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			bool flag = false;
-			if (component.ora.chestItem1 != string.Empty && component.ora.chestItem1 != null)
+			if (component.ora.chestItem1 != "" && component.ora.chestItem1 != null)
 			{
 				this.AddItem(component.ora.chestItem1, 1);
 				flag = true;
 			}
-			if (component.ora.chestItem2 != string.Empty && component.ora.chestItem2 != null)
+			if (component.ora.chestItem2 != "" && component.ora.chestItem2 != null)
 			{
 				this.AddItem(component.ora.chestItem2, 1);
 				flag = true;
 			}
-			if (component.ora.chestItem3 != string.Empty && component.ora.chestItem3 != null)
+			if (component.ora.chestItem3 != "" && component.ora.chestItem3 != null)
 			{
 				this.AddItem(component.ora.chestItem3, 1);
 				flag = true;
@@ -941,7 +936,7 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem = null;
 		InvItem invItem2 = null;
 		InvItem invItem3 = null;
-		if (component.objectName == "Crate" && component.GetComponent<Crate>().supplyCrate != string.Empty)
+		if (component.objectName == "Crate" && component.GetComponent<Crate>().supplyCrate != "")
 		{
 			component.GetComponent<Crate>().AddSupplies();
 			return;
@@ -963,6 +958,7 @@ public class InvDatabase : MonoBehaviour
 				invItem5.invItemCount = 1;
 				invItem5.SetupDetails(false);
 				this.AddItem(invItem5);
+				return;
 			}
 		}
 		else
@@ -972,7 +968,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				flag3 = true;
 			}
-			if ((component.extraVarString == string.Empty || component.extraVarString == null) && (component.extraVarString2 == string.Empty || component.extraVarString2 == null) && (component.extraVarString3 == string.Empty || component.extraVarString3 == null))
+			if ((component.extraVarString == "" || component.extraVarString == null) && (component.extraVarString2 == "" || component.extraVarString2 == null) && (component.extraVarString3 == "" || component.extraVarString3 == null))
 			{
 				if (!afterQuestAssigned && !flag3)
 				{
@@ -1002,7 +998,7 @@ public class InvDatabase : MonoBehaviour
 			}
 			else
 			{
-				if (component.extraVarString != string.Empty && component.extraVarString != null)
+				if (component.extraVarString != "" && component.extraVarString != null)
 				{
 					string text = this.SwapWeaponTypes(component.extraVarString);
 					invItem = this.AddItemReal(text);
@@ -1011,7 +1007,7 @@ public class InvDatabase : MonoBehaviour
 						invItem.stealable = true;
 					}
 				}
-				if (component.extraVarString2 != string.Empty && component.extraVarString2 != null)
+				if (component.extraVarString2 != "" && component.extraVarString2 != null)
 				{
 					string text2 = this.SwapWeaponTypes(component.extraVarString2);
 					invItem2 = this.AddItemReal(text2);
@@ -1020,7 +1016,7 @@ public class InvDatabase : MonoBehaviour
 						invItem2.stealable = true;
 					}
 				}
-				if (component.extraVarString3 != string.Empty && component.extraVarString3 != null)
+				if (component.extraVarString3 != "" && component.extraVarString3 != null)
 				{
 					string text3 = this.SwapWeaponTypes(component.extraVarString3);
 					invItem3 = this.AddItemReal(text3);
@@ -1063,12 +1059,9 @@ public class InvDatabase : MonoBehaviour
 				invItem3.ownerID = component.owner;
 			}
 			bool flag4 = true;
-			if (!(component.objectName == "Lamp"))
+			if (!(component.objectName == "Lamp") && component.objectName == "Gravestone" && this.gc.percentChance(75))
 			{
-				if (component.objectName == "Gravestone" && this.gc.percentChance(75))
-				{
-					flag4 = false;
-				}
+				flag4 = false;
 			}
 			if (invItem == null && invItem2 == null && invItem3 == null && flag4 && !flag2)
 			{
@@ -1103,8 +1096,9 @@ public class InvDatabase : MonoBehaviour
 				invItem.invItemCount = 1;
 				invItem.SetupDetails(false);
 				this.AddItem(invItem);
+				return;
 			}
-			else if (this.objectReal != null)
+			if (this.objectReal != null)
 			{
 				if (this.objectReal.objectName == "LoadoutMachine")
 				{
@@ -1216,6 +1210,7 @@ public class InvDatabase : MonoBehaviour
 								}
 							}
 						}
+						return;
 					}
 				}
 				else if (this.objectReal.objectName == "ATMMachine")
@@ -1223,7 +1218,7 @@ public class InvDatabase : MonoBehaviour
 					if (this.gc.sessionDataBig.storedItem != null)
 					{
 						InvItem item = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem);
-						if (item != null && item.invItemName != string.Empty && item.invItemName != null)
+						if (item != null && item.invItemName != "" && item.invItemName != null)
 						{
 							this.AddItem(item);
 						}
@@ -1231,7 +1226,7 @@ public class InvDatabase : MonoBehaviour
 					if (this.gc.sessionDataBig.storedItem2 != null)
 					{
 						InvItem item2 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem2);
-						if (item2 != null && item2.invItemName != string.Empty && item2.invItemName != null)
+						if (item2 != null && item2.invItemName != "" && item2.invItemName != null)
 						{
 							this.AddItem(item2);
 						}
@@ -1239,7 +1234,7 @@ public class InvDatabase : MonoBehaviour
 					if (this.gc.sessionDataBig.storedItem3 != null)
 					{
 						InvItem item3 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem3);
-						if (item3 != null && item3.invItemName != string.Empty && item3.invItemName != null)
+						if (item3 != null && item3.invItemName != "" && item3.invItemName != null)
 						{
 							this.AddItem(item3);
 						}
@@ -1247,7 +1242,7 @@ public class InvDatabase : MonoBehaviour
 					if (this.gc.sessionDataBig.storedItem4 != null)
 					{
 						InvItem item4 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem4);
-						if (item4 != null && item4.invItemName != string.Empty && item4.invItemName != null)
+						if (item4 != null && item4.invItemName != "" && item4.invItemName != null)
 						{
 							this.AddItem(item4);
 						}
@@ -1255,9 +1250,10 @@ public class InvDatabase : MonoBehaviour
 					if (this.gc.sessionDataBig.storedItem5 != null)
 					{
 						InvItem item5 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem5);
-						if (item5 != null && item5.invItemName != string.Empty && item5.invItemName != null)
+						if (item5 != null && item5.invItemName != "" && item5.invItemName != null)
 						{
 							this.AddItem(item5);
+							return;
 						}
 					}
 				}
@@ -1268,12 +1264,9 @@ public class InvDatabase : MonoBehaviour
 				if (this.agent != null)
 				{
 					string agentName = this.agent.agentName;
-					if (agentName != null)
+					if (agentName == "Bartender")
 					{
-						if (agentName == "Bartender")
-						{
-							num2 = global::UnityEngine.Random.Range(3, 6);
-						}
+						num2 = global::UnityEngine.Random.Range(3, 6);
 					}
 					if (this.agent.clonedAgent)
 					{
@@ -1283,7 +1276,7 @@ public class InvDatabase : MonoBehaviour
 				for (int m = 0; m < num2; m++)
 				{
 					this.DontPlayPickupSounds(true);
-					this.AddRandItem(string.Empty);
+					this.AddRandItem("");
 				}
 			}
 		}
@@ -1291,8 +1284,8 @@ public class InvDatabase : MonoBehaviour
 
 	public InvItem AddRandItem(string itemNum)
 	{
-		string text = string.Empty;
-		string text2 = string.Empty;
+		string text = "";
+		string text2 = "";
 		if (base.CompareTag("Agent"))
 		{
 			text = this.agent.agentName + itemNum;
@@ -1359,7 +1352,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				text2 = this.rnd.RandomSelect(text, "Items");
 				text2 = this.SwapWeaponTypes(text2);
-				if (text2 != string.Empty)
+				if (text2 != "")
 				{
 					flag = true;
 				}
@@ -1386,7 +1379,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			text2 = "Empty";
 		}
-		if (text2 != "Empty" && text2 != string.Empty)
+		if (text2 != "Empty" && text2 != "")
 		{
 			return this.AddItemReal(text2);
 		}
@@ -1445,60 +1438,62 @@ public class InvDatabase : MonoBehaviour
 		{
 			num2 = 2;
 		}
-		for (int i = 0; i < num2; i++)
+		int i = 0;
+		while (i < num2)
 		{
 			invItem = null;
 			string text = "Empty";
-			if (i == 0)
+			if (i != 0)
 			{
-				if (this.agent.warZoneAgent)
+				goto IL_0215;
+			}
+			if (this.agent.warZoneAgent)
+			{
+				if (!this.agent.butlerBot)
 				{
-					if (!this.agent.butlerBot)
-					{
-						text = this.rnd.RandomSelect(this.agent.agentName + "WeaponWarZone", "AgentWeapons");
-					}
-				}
-				else if (this.agent.bountyHunter)
-				{
-					text = this.rnd.RandomSelect("BountyHunterWeapon" + num, "AgentWeapons");
-				}
-				else if (this.agent.guardSequence)
-				{
-					text = this.rnd.RandomSelect("InvaderWeapon" + num, "AgentWeapons");
-				}
-				else if (this.agent.mechPilotTarget)
-				{
-					text = this.rnd.RandomSelect("MechPilotTargetWeapon" + num, "AgentWeapons");
-				}
-				else if (this.agent.agentName != "Custom")
-				{
-					try
-					{
-						text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
-					}
-					catch
-					{
-						Debug.LogError(string.Concat(new object[]
-						{
-							"Error finding weapon for agent: ",
-							this.agent,
-							" - ",
-							this.agent.agentName
-						}));
-						text = "Empty";
-					}
+					text = this.rnd.RandomSelect(this.agent.agentName + "WeaponWarZone", "AgentWeapons");
 				}
 			}
-			else
+			else if (this.agent.bountyHunter)
 			{
-				text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + 1, "AgentWeapons");
+				text = this.rnd.RandomSelect("BountyHunterWeapon" + num, "AgentWeapons");
 			}
+			else if (this.agent.guardSequence)
+			{
+				text = this.rnd.RandomSelect("InvaderWeapon" + num, "AgentWeapons");
+			}
+			else if (this.agent.mechPilotTarget)
+			{
+				text = this.rnd.RandomSelect("MechPilotTargetWeapon" + num, "AgentWeapons");
+			}
+			else if (this.agent.agentName != "Custom")
+			{
+				try
+				{
+					text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
+					goto IL_0242;
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[]
+					{
+						"Error finding weapon for agent: ",
+						this.agent,
+						" - ",
+						this.agent.agentName
+					}));
+					text = "Empty";
+					goto IL_0242;
+				}
+				goto IL_0215;
+			}
+			IL_0242:
 			text = this.SwapWeaponTypes(text);
 			if (this.gc.challenges.Contains("RocketLaunchers") && this.agent.agentName != "Robot" && this.agent.agentName != "ButlerBot" && !this.agent.arenaBattler)
 			{
 				text = "RocketLauncher";
 			}
-			if (text != "Empty" && text != string.Empty)
+			if (text != "Empty" && text != "")
 			{
 				invItem = this.AddItem(text, 1);
 				int num3;
@@ -1515,8 +1510,7 @@ public class InvDatabase : MonoBehaviour
 				}
 				else if (invItem.itemType == "WeaponProjectile" && base.CompareTag("Agent"))
 				{
-					float num4 = (float)int.Parse(this.rnd.RandomSelect("AgentProjectileBullets", "Others"));
-					float num5 = num4 / 10f;
+					float num4 = (float)int.Parse(this.rnd.RandomSelect("AgentProjectileBullets", "Others")) / 10f;
 					if (this.gc.challenges.Contains("InfiniteAmmo"))
 					{
 						num3 = invItem.initCount;
@@ -1531,7 +1525,7 @@ public class InvDatabase : MonoBehaviour
 					}
 					else
 					{
-						num3 = (int)((float)invItem.initCountAI * num5);
+						num3 = (int)((float)invItem.initCountAI * num4);
 					}
 				}
 				else
@@ -1540,13 +1534,18 @@ public class InvDatabase : MonoBehaviour
 				}
 				invItem.invItemCount = num3;
 			}
+			i++;
+			continue;
+			IL_0215:
+			text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + 1, "AgentWeapons");
+			goto IL_0242;
 		}
 		return invItem;
 	}
 
 	public int FindMoneyAmt(bool afterQuestAssigned)
 	{
-		string text = string.Empty;
+		string text = "";
 		if (base.CompareTag("Agent"))
 		{
 			text = this.agent.moneyTier.ToString();
@@ -1555,7 +1554,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			text = this.objectReal.chestMoneyTier.ToString();
 		}
-		string text2 = string.Empty;
+		string text2 = "";
 		try
 		{
 			text2 = this.rnd.RandomSelect("MoneyTier" + text, "Items");
@@ -1569,47 +1568,44 @@ public class InvDatabase : MonoBehaviour
 			text2 = "MoneyAmt0";
 		}
 		int num = 0;
-		if (text2 != null)
+		if (!(text2 == "MoneyAmt0"))
 		{
-			if (!(text2 == "MoneyAmt0"))
+			if (!(text2 == "MoneyAmt1"))
 			{
-				if (!(text2 == "MoneyAmt1"))
+				if (!(text2 == "MoneyAmt2"))
 				{
-					if (!(text2 == "MoneyAmt2"))
+					if (!(text2 == "MoneyAmt3"))
 					{
-						if (!(text2 == "MoneyAmt3"))
+						if (!(text2 == "MoneyAmt4"))
 						{
-							if (!(text2 == "MoneyAmt4"))
+							if (text2 == "MoneyAmt5")
 							{
-								if (text2 == "MoneyAmt5")
-								{
-									num = global::UnityEngine.Random.Range(41, 61);
-								}
-							}
-							else
-							{
-								num = global::UnityEngine.Random.Range(26, 41);
+								num = global::UnityEngine.Random.Range(41, 61);
 							}
 						}
 						else
 						{
-							num = global::UnityEngine.Random.Range(11, 26);
+							num = global::UnityEngine.Random.Range(26, 41);
 						}
 					}
 					else
 					{
-						num = global::UnityEngine.Random.Range(6, 11);
+						num = global::UnityEngine.Random.Range(11, 26);
 					}
 				}
 				else
 				{
-					num = global::UnityEngine.Random.Range(1, 6);
+					num = global::UnityEngine.Random.Range(6, 11);
 				}
 			}
 			else
 			{
-				num = 0;
+				num = global::UnityEngine.Random.Range(1, 6);
 			}
+		}
+		else
+		{
+			num = 0;
 		}
 		if (afterQuestAssigned)
 		{
@@ -1659,79 +1655,266 @@ public class InvDatabase : MonoBehaviour
 				{
 					return originalItem;
 				}
-				switch (originalItem)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
+				if (num <= 1892656820U)
 				{
-				case "MachineGun":
+					if (num <= 626195061U)
+					{
+						if (num <= 383921422U)
+						{
+							if (num != 141218842U)
+							{
+								if (num == 383921422U)
+								{
+									if (originalItem == "FreezeRay")
+									{
+										return "Sword";
+									}
+								}
+							}
+							else if (originalItem == "BFG")
+							{
+								return "Knife";
+							}
+						}
+						else if (num != 557795617U)
+						{
+							if (num == 626195061U)
+							{
+								if (originalItem == "Shotgun")
+								{
+									return "Sword";
+								}
+							}
+						}
+						else if (originalItem == "RocketLauncher")
+						{
+							return "Sledgehammer";
+						}
+					}
+					else if (num <= 950799972U)
+					{
+						if (num != 731742070U)
+						{
+							if (num == 950799972U)
+							{
+								if (originalItem == "Taser")
+								{
+									return "Knife";
+								}
+							}
+						}
+						else if (originalItem == "Pistol")
+						{
+							return "BaseballBat";
+						}
+					}
+					else if (num != 1183256710U)
+					{
+						if (num == 1892656820U)
+						{
+							if (originalItem == "ShrinkRay")
+							{
+								return "Sword";
+							}
+						}
+					}
+					else if (originalItem == "LaserGun")
+					{
+						return "Sword";
+					}
+				}
+				else if (num <= 3042427187U)
+				{
+					if (num <= 2423464380U)
+					{
+						if (num != 2112484714U)
+						{
+							if (num == 2423464380U)
+							{
+								if (originalItem == "MachineGun")
+								{
+									return "Sword";
+								}
+							}
+						}
+						else if (originalItem == "LeafBlower")
+						{
+							return "Sledgehammer";
+						}
+					}
+					else if (num != 2534471568U)
+					{
+						if (num == 3042427187U)
+						{
+							if (originalItem == "GuidedMissileLauncher")
+							{
+								return "Knife";
+							}
+						}
+					}
+					else if (originalItem == "SniperRifle")
+					{
+						return "Knife";
+					}
+				}
+				else if (num <= 3371870767U)
+				{
+					if (num != 3292238774U)
+					{
+						if (num == 3371870767U)
+						{
+							if (originalItem == "Flamethrower")
+							{
+								return "Sledgehammer";
+							}
+						}
+					}
+					else if (originalItem == "Revolver")
+					{
+						return "Sword";
+					}
+				}
+				else if (num != 3956415794U)
+				{
+					if (num != 4072388139U)
+					{
+						if (num == 4171928941U)
+						{
+							if (originalItem == "GhostBlaster")
+							{
+								return "Sword";
+							}
+						}
+					}
+					else if (originalItem == "TranquilizerGun")
+					{
+						return "Knife";
+					}
+				}
+				else if (originalItem == "FireExtinguisher")
+				{
 					return "Sword";
-				case "LaserGun":
-					return "Sword";
-				case "Pistol":
-					return "BaseballBat";
-				case "RocketLauncher":
-					return "Sledgehammer";
-				case "Shotgun":
-					return "Sword";
-				case "Revolver":
-					return "Sword";
-				case "TranquilizerGun":
-					return "Knife";
-				case "Taser":
-					return "Knife";
-				case "Flamethrower":
-					return "Sledgehammer";
-				case "FireExtinguisher":
-					return "Sword";
-				case "FreezeRay":
-					return "Sword";
-				case "ShrinkRay":
-					return "Sword";
-				case "GhostBlaster":
-					return "Sword";
-				case "LeafBlower":
-					return "Sledgehammer";
-				case "BFG":
-					return "Knife";
-				case "GuidedMissileLauncher":
-					return "Knife";
-				case "SniperRifle":
-					return "Knife";
 				}
 				if (invItem.Categories.Contains("GunAccessory") && invItem.invItemName != "BombMaker")
 				{
-					return string.Empty;
+					return "";
 				}
 			}
 			else if (this.gc.challenges.Contains("NoMelee"))
 			{
-				switch (originalItem)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
+				if (num <= 2587637399U)
 				{
-				case "Axe":
-					return "Shotgun";
-				case "BaseballBat":
-					return "Pistol";
-				case "Chainsaw":
-					return "MachineGun";
-				case "ChloroformHankie":
-					return "Pistol";
-				case "Crowbar":
-					return "Pistol";
-				case "PlasmaSword":
-					return "Shotgun";
-				case "FlamingSword":
-					return "Shotgun";
-				case "Handcuffs":
-					return "Pistol";
-				case "Knife":
-					return "Pistol";
-				case "PoliceBaton":
-					return "Pistol";
-				case "Shovel":
-					return "Pistol";
-				case "Sledgehammer":
-					return "MachineGun";
-				case "Sword":
-					return "Shotgun";
-				case "Wrench":
+					if (num <= 1011320423U)
+					{
+						if (num != 213595888U)
+						{
+							if (num != 264454281U)
+							{
+								if (num == 1011320423U)
+								{
+									if (originalItem == "Crowbar")
+									{
+										return "Pistol";
+									}
+								}
+							}
+							else if (originalItem == "Sledgehammer")
+							{
+								return "MachineGun";
+							}
+						}
+						else if (originalItem == "ChloroformHankie")
+						{
+							return "Pistol";
+						}
+					}
+					else if (num <= 1933255657U)
+					{
+						if (num != 1132362106U)
+						{
+							if (num == 1933255657U)
+							{
+								if (originalItem == "Handcuffs")
+								{
+									return "Pistol";
+								}
+							}
+						}
+						else if (originalItem == "Knife")
+						{
+							return "Pistol";
+						}
+					}
+					else if (num != 2037134567U)
+					{
+						if (num == 2587637399U)
+						{
+							if (originalItem == "Chainsaw")
+							{
+								return "MachineGun";
+							}
+						}
+					}
+					else if (originalItem == "PoliceBaton")
+					{
+						return "Pistol";
+					}
+				}
+				else if (num <= 3076743958U)
+				{
+					if (num != 2665595067U)
+					{
+						if (num != 2805208460U)
+						{
+							if (num == 3076743958U)
+							{
+								if (originalItem == "Shovel")
+								{
+									return "Pistol";
+								}
+							}
+						}
+						else if (originalItem == "PlasmaSword")
+						{
+							return "Shotgun";
+						}
+					}
+					else if (originalItem == "Axe")
+					{
+						return "Shotgun";
+					}
+				}
+				else if (num <= 3440297014U)
+				{
+					if (num != 3175587640U)
+					{
+						if (num == 3440297014U)
+						{
+							if (originalItem == "Sword")
+							{
+								return "Shotgun";
+							}
+						}
+					}
+					else if (originalItem == "FlamingSword")
+					{
+						return "Shotgun";
+					}
+				}
+				else if (num != 3777641808U)
+				{
+					if (num == 3899362068U)
+					{
+						if (originalItem == "Wrench")
+						{
+							return "Pistol";
+						}
+					}
+				}
+				else if (originalItem == "BaseballBat")
+				{
 					return "Pistol";
 				}
 				InvItem invItem2 = new InvItem();
@@ -1739,7 +1922,7 @@ public class InvDatabase : MonoBehaviour
 				invItem2.SetupDetails(false);
 				if (invItem2.Categories.Contains("MeleeAccessory"))
 				{
-					return string.Empty;
+					return "";
 				}
 			}
 			return originalItem;
@@ -1753,7 +1936,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		if ((invItem3.itemType == "WeaponProjectile" || invItem3.itemType == "WeaponMelee" || invItem3.Categories.Contains("GunAccessory") || invItem3.Categories.Contains("MeleeAccessory")) && invItem3.invItemName != "StealingGlove" && !invItem3.Categories.Contains("NotRealWeapons") && invItem3.invItemName != "WaterPistol" && invItem3.invItemName != "WaterCannon")
 		{
-			return string.Empty;
+			return "";
 		}
 		return originalItem;
 	}
@@ -1792,7 +1975,7 @@ public class InvDatabase : MonoBehaviour
 		if (((this.agent.isPlayer >= 1 && this.gc.levelType == "Normal") || this.agent.name == "DummyAgent") && !base.name.Contains("BackupAgent") && !this.agent.possessing && !this.agent.transforming)
 		{
 			itemName = this.SwapWeaponTypes(itemName);
-			if (itemName != "Empty" && itemName != string.Empty)
+			if (itemName != "Empty" && itemName != "")
 			{
 				InvItem invItem = this.AddItem(itemName, itemCount);
 				invItem.startingItem = true;
@@ -1842,7 +2025,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void AddStartingHeadPiece(string itemName, bool mustAddHeadPiece)
 	{
-		if (itemName == string.Empty || itemName == null)
+		if (itemName == "" || itemName == null)
 		{
 			return;
 		}
@@ -2007,6 +2190,7 @@ public class InvDatabase : MonoBehaviour
 			if (this.gc.sessionDataBig.characterStartingItems1 != null && !this.gc.sessionDataBig.characterStartingItems1.Contains(itemName))
 			{
 				this.gc.sessionDataBig.characterStartingItems1.Add(itemName);
+				return;
 			}
 		}
 		else if (this.agent.isPlayer == 2)
@@ -2014,6 +2198,7 @@ public class InvDatabase : MonoBehaviour
 			if (this.gc.sessionDataBig.characterStartingItems2 != null && !this.gc.sessionDataBig.characterStartingItems2.Contains(itemName))
 			{
 				this.gc.sessionDataBig.characterStartingItems2.Add(itemName);
+				return;
 			}
 		}
 		else if (this.agent.isPlayer == 3)
@@ -2021,6 +2206,7 @@ public class InvDatabase : MonoBehaviour
 			if (this.gc.sessionDataBig.characterStartingItems3 != null && !this.gc.sessionDataBig.characterStartingItems3.Contains(itemName))
 			{
 				this.gc.sessionDataBig.characterStartingItems3.Add(itemName);
+				return;
 			}
 		}
 		else if (this.agent.isPlayer == 4 && this.gc.sessionDataBig.characterStartingItems4 != null && !this.gc.sessionDataBig.characterStartingItems4.Contains(itemName))
@@ -2034,7 +2220,7 @@ public class InvDatabase : MonoBehaviour
 		this.gc.mainGUI.invInterface.DirtySlots();
 		for (int i = this.playerInvSlots; i < this.playerInvSlots + this.toolbarSlots; i++)
 		{
-			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
+			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == "")
 			{
 				this.InvItemList[i] = this.InvItemList[slotNum];
 				this.InvItemList[i].agent = this.agent;
@@ -2043,7 +2229,7 @@ public class InvDatabase : MonoBehaviour
 				{
 					for (int j = this.playerInvSlots; j < this.playerInvSlots + this.toolbarSlots; j++)
 					{
-						if (this.sortedItemList[j].invItemName == null || this.sortedItemList[j].invItemName == string.Empty)
+						if (this.sortedItemList[j].invItemName == null || this.sortedItemList[j].invItemName == "")
 						{
 							this.sortedItemList[j] = this.InvItemList[slotNum];
 							this.sortedItemList[j].agent = this.agent;
@@ -2067,11 +2253,9 @@ public class InvDatabase : MonoBehaviour
 		if (myItem.invItemName == "Money")
 		{
 			this.gc.audioHandler.Play(myObject, "BuyItem");
+			return;
 		}
-		else
-		{
-			this.gc.audioHandler.Play(myObject, "SelectItem");
-		}
+		this.gc.audioHandler.Play(myObject, "SelectItem");
 	}
 
 	public void MoveItemToToolbarSlot(int slotNum, int toolbarSlotNum)
@@ -2080,14 +2264,14 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem = null;
 		if (InvSlot.autoSort && this.invInterface != null)
 		{
-			if (!this.sortedItemList[slotNum].questItem && this.sortedItemList[slotNum].itemType != "Combine" && !this.sortedItemList[slotNum].Categories.Contains("NonUsableTool") && !this.sortedItemList[slotNum].Categories.Contains("Passive") && this.sortedItemList[slotNum].invItemName != string.Empty && this.sortedItemList[slotNum].invItemName != null)
+			if (!this.sortedItemList[slotNum].questItem && this.sortedItemList[slotNum].itemType != "Combine" && !this.sortedItemList[slotNum].Categories.Contains("NonUsableTool") && !this.sortedItemList[slotNum].Categories.Contains("Passive") && this.sortedItemList[slotNum].invItemName != "" && this.sortedItemList[slotNum].invItemName != null)
 			{
 				if (!this.justPlayedPickup && !this.dontPlayPickupSound)
 				{
 					this.PlayPickupSound(this.agent, this.sortedItemList[slotNum]);
 					base.StartCoroutine(this.JustPlayedPickupTimer());
 				}
-				if (this.sortedItemList[toolbarSlotNum].invItemName != null && this.sortedItemList[toolbarSlotNum].invItemName != string.Empty && this.sortedItemList[slotNum].invItemName != null && this.sortedItemList[slotNum].invItemName != string.Empty)
+				if (this.sortedItemList[toolbarSlotNum].invItemName != null && this.sortedItemList[toolbarSlotNum].invItemName != "" && this.sortedItemList[slotNum].invItemName != null && this.sortedItemList[slotNum].invItemName != "")
 				{
 					invItem = this.sortedItemList[toolbarSlotNum];
 				}
@@ -2099,14 +2283,14 @@ public class InvDatabase : MonoBehaviour
 				this.sortedItemList[toolbarSlotNum].autoSortToolbarSlot = toolbarSlotNum - 20;
 			}
 		}
-		else if (!this.InvItemList[slotNum].questItem && this.InvItemList[slotNum].itemType != "Combine" && !this.InvItemList[slotNum].Categories.Contains("NonUsableTool") && !this.InvItemList[slotNum].Categories.Contains("Passive") && this.InvItemList[slotNum].invItemName != string.Empty && this.InvItemList[slotNum].invItemName != null)
+		else if (!this.InvItemList[slotNum].questItem && this.InvItemList[slotNum].itemType != "Combine" && !this.InvItemList[slotNum].Categories.Contains("NonUsableTool") && !this.InvItemList[slotNum].Categories.Contains("Passive") && this.InvItemList[slotNum].invItemName != "" && this.InvItemList[slotNum].invItemName != null)
 		{
 			if (!this.justPlayedPickup && !this.dontPlayPickupSound)
 			{
 				this.PlayPickupSound(this.agent, this.InvItemList[slotNum]);
 				base.StartCoroutine(this.JustPlayedPickupTimer());
 			}
-			if (this.InvItemList[toolbarSlotNum].invItemName != null && this.InvItemList[toolbarSlotNum].invItemName != string.Empty && this.InvItemList[slotNum].invItemName != null && this.InvItemList[slotNum].invItemName != string.Empty)
+			if (this.InvItemList[toolbarSlotNum].invItemName != null && this.InvItemList[toolbarSlotNum].invItemName != "" && this.InvItemList[slotNum].invItemName != null && this.InvItemList[slotNum].invItemName != "")
 			{
 				invItem = this.InvItemList[toolbarSlotNum];
 			}
@@ -2129,19 +2313,17 @@ public class InvDatabase : MonoBehaviour
 				this.InvItemList[slotNum].agent = this.agent;
 				this.InvItemList[slotNum].database = this;
 				this.MoneyCheck();
+				return;
 			}
-			else
+			for (int i = 0; i < this.playerInvSlots; i++)
 			{
-				for (int i = 0; i < this.playerInvSlots; i++)
+				if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == "")
 				{
-					if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
-					{
-						this.InvItemList[i] = invItem;
-						this.InvItemList[i].agent = this.agent;
-						this.InvItemList[i].database = this;
-						this.MoneyCheck();
-						break;
-					}
+					this.InvItemList[i] = invItem;
+					this.InvItemList[i].agent = this.agent;
+					this.InvItemList[i].database = this;
+					this.MoneyCheck();
+					return;
 				}
 			}
 		}
@@ -2153,9 +2335,10 @@ public class InvDatabase : MonoBehaviour
 		bool flag = false;
 		if (InvSlot.autoSort && this.invInterface != null)
 		{
-			for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
+			int i = 0;
+			while (i < this.playerInvSlots + this.toolbarSlots)
 			{
-				if (this.sortedItemList[i].invItemName == null || this.sortedItemList[i].invItemName == string.Empty)
+				if (this.sortedItemList[i].invItemName == null || this.sortedItemList[i].invItemName == "")
 				{
 					this.sortedItemList[i] = this.sortedItemList[slotNum];
 					this.sortedItemList[i].agent = this.agent;
@@ -2164,12 +2347,14 @@ public class InvDatabase : MonoBehaviour
 					if (i >= 20)
 					{
 						this.sortedItemList[i].autoSortToolbarSlot = i - 20;
+						break;
 					}
-					else
-					{
-						this.sortedItemList[i].autoSortToolbarSlot = -1;
-					}
+					this.sortedItemList[i].autoSortToolbarSlot = -1;
 					break;
+				}
+				else
+				{
+					i++;
 				}
 			}
 		}
@@ -2177,7 +2362,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			for (int j = 0; j < this.playerInvSlots + this.toolbarSlots; j++)
 			{
-				if (this.InvItemList[j].invItemName == null || this.InvItemList[j].invItemName == string.Empty)
+				if (this.InvItemList[j].invItemName == null || this.InvItemList[j].invItemName == "")
 				{
 					this.InvItemList[j] = this.InvItemList[slotNum];
 					this.InvItemList[j].agent = this.agent;
@@ -2198,7 +2383,7 @@ public class InvDatabase : MonoBehaviour
 		this.gc.mainGUI.invInterface.DirtySlots();
 		foreach (InvItem invItem in otherAgent.inventory.InvItemList)
 		{
-			if (invItem != null && invItem.invItemName != string.Empty && invItem.invItemName != null)
+			if (invItem != null && invItem.invItemName != "" && invItem.invItemName != null)
 			{
 				if (!this.agent.inventory.hasEmptySlotForItem(invItem) && invItem.invItemName == "SlaveHelmet")
 				{
@@ -2492,6 +2677,7 @@ public class InvDatabase : MonoBehaviour
 						if (showAnim)
 						{
 							base.StartCoroutine(this.EquipItemAnim(this.InvItemList[i]));
+							break;
 						}
 						break;
 					}
@@ -2502,7 +2688,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			for (int n = 0; n < this.InvItemList.Count; n++)
 			{
-				if (this.InvItemList[n].invItemName == null || this.InvItemList[n].invItemName == string.Empty)
+				if (this.InvItemList[n].invItemName == null || this.InvItemList[n].invItemName == "")
 				{
 					this.InvItemList[n] = item;
 					this.InvItemList[n].agent = this.agent;
@@ -2515,7 +2701,7 @@ public class InvDatabase : MonoBehaviour
 					{
 						for (int num3 = 0; num3 < this.InvItemList.Count; num3++)
 						{
-							if (this.sortedItemList[num3].invItemName == null || this.sortedItemList[num3].invItemName == string.Empty)
+							if (this.sortedItemList[num3].invItemName == null || this.sortedItemList[num3].invItemName == "")
 							{
 								this.sortedItemList[num3] = item;
 								this.sortedItemList[num3].agent = this.agent;
@@ -2670,7 +2856,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				for (int k = 0; k < this.InvItemList.Count; k++)
 				{
-					if (this.InvItemList[k].invItemName == null || this.InvItemList[k].invItemName == string.Empty)
+					if (this.InvItemList[k].invItemName == null || this.InvItemList[k].invItemName == "")
 					{
 						flag2 = true;
 						break;
@@ -2710,7 +2896,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
+			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == "")
 			{
 				return true;
 			}
@@ -2723,7 +2909,7 @@ public class InvDatabase : MonoBehaviour
 		int num = 0;
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
+			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == "")
 			{
 				num++;
 			}
@@ -2735,7 +2921,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if (this.InvItemList[i].invItemName != null && this.InvItemList[i].invItemName != string.Empty)
+			if (this.InvItemList[i].invItemName != null && this.InvItemList[i].invItemName != "")
 			{
 				return false;
 			}
@@ -2755,17 +2941,22 @@ public class InvDatabase : MonoBehaviour
 
 	public Item DropItem(InvItem item)
 	{
-		return this.DropItem(item, false, Vector2.zero);
+		return this.DropItem(item, false, Vector2.zero, false);
 	}
 
 	public Item DropItem(InvItem item, bool actionsAfterDrop)
 	{
-		return this.DropItem(item, actionsAfterDrop, Vector2.zero);
+		return this.DropItem(item, actionsAfterDrop, Vector2.zero, false);
 	}
 
 	public Item DropItem(InvItem item, bool actionsAfterDrop, Vector2 teleportingItemLocation)
 	{
-		if (this.agent.localPlayer && !this.HasItem(item.invItemName))
+		return this.DropItem(item, actionsAfterDrop, teleportingItemLocation, false);
+	}
+
+	public Item DropItem(InvItem item, bool actionsAfterDrop, Vector2 teleportingItemLocation, bool specialCaseDrop)
+	{
+		if (this.agent.localPlayer && !specialCaseDrop && !this.HasItem(item.invItemName))
 		{
 			return null;
 		}
@@ -2976,7 +3167,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				invItem = otherAgent.inventory.AddItem(myItem.invItemName, 1, myItem.contents, myItem.chunks, myItem.sectors, -1, true, false, 0, myItem.itemNetID, false, string.Empty, false, 0, false, 0, 0, -1, 0, 0, false);
+				invItem = otherAgent.inventory.AddItem(myItem.invItemName, 1, myItem.contents, myItem.chunks, myItem.sectors, -1, true, false, 0, myItem.itemNetID, false, "", false, 0, false, 0, 0, -1, 0, 0, false);
 			}
 			if (invItem != null)
 			{
@@ -3124,67 +3315,61 @@ public class InvDatabase : MonoBehaviour
 	public void SpecificWeaponsOut(InvItem myItem)
 	{
 		string invItemName = myItem.invItemName;
-		if (invItemName != null)
+		if (invItemName == "WaterPistol")
 		{
-			if (!(invItemName == "WaterPistol"))
+			myItem.contents.Clear();
+			myItem.itemType = "Combine";
+			myItem.isWeapon = false;
+			return;
+		}
+		if (invItemName == "FireExtinguisher")
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				if (!(invItemName == "FireExtinguisher"))
+				Agent agent = this.gc.agentList[i];
+				if (agent.objectAgent)
 				{
-					if (invItemName == "WaterCannon")
+					bool flag = false;
+					if (agent.hasObjectAgentFire)
 					{
-						for (int i = 0; i < this.gc.agentList.Count; i++)
-						{
-							Agent agent = this.gc.agentList[i];
-							if (agent.objectAgent)
-							{
-								bool flag = false;
-								if (agent.hasObjectAgentFire)
-								{
-									flag = true;
-								}
-								else if (agent.assignedObjectReal.ora.onFire)
-								{
-									flag = true;
-								}
-								if (flag)
-								{
-									this.agent.relationships.SetRel(agent, "Neutral");
-									this.agent.relationships.SetRelHate(agent, 0);
-								}
-							}
-						}
+						flag = true;
 					}
-				}
-				else
-				{
-					for (int j = 0; j < this.gc.agentList.Count; j++)
+					else if (agent.assignedObjectReal.ora.onFire)
 					{
-						Agent agent2 = this.gc.agentList[j];
-						if (agent2.objectAgent)
-						{
-							bool flag2 = false;
-							if (agent2.hasObjectAgentFire)
-							{
-								flag2 = true;
-							}
-							else if (agent2.assignedObjectReal.ora.onFire)
-							{
-								flag2 = true;
-							}
-							if (flag2)
-							{
-								this.agent.relationships.SetRel(agent2, "Neutral");
-								this.agent.relationships.SetRelHate(agent2, 0);
-							}
-						}
+						flag = true;
+					}
+					if (flag)
+					{
+						this.agent.relationships.SetRel(agent, "Neutral");
+						this.agent.relationships.SetRelHate(agent, 0);
 					}
 				}
 			}
-			else
+			return;
+		}
+		if (!(invItemName == "WaterCannon"))
+		{
+			return;
+		}
+		for (int j = 0; j < this.gc.agentList.Count; j++)
+		{
+			Agent agent2 = this.gc.agentList[j];
+			if (agent2.objectAgent)
 			{
-				myItem.contents.Clear();
-				myItem.itemType = "Combine";
-				myItem.isWeapon = false;
+				bool flag2 = false;
+				if (agent2.hasObjectAgentFire)
+				{
+					flag2 = true;
+				}
+				else if (agent2.assignedObjectReal.ora.onFire)
+				{
+					flag2 = true;
+				}
+				if (flag2)
+				{
+					this.agent.relationships.SetRel(agent2, "Neutral");
+					this.agent.relationships.SetRelHate(agent2, 0);
+				}
 			}
 		}
 	}
@@ -3200,58 +3385,46 @@ public class InvDatabase : MonoBehaviour
 		bool flag4 = false;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
-			if (!(invItem2.invItemName == "WaterPistol"))
+			if (!(invItem2.invItemName == "WaterPistol") && (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped)) && ((!invItem2.isArmor && !(invItem2.invItemName == "SlaveHelmet")) || (this.agent.isPlayer != 0 && !invItem2.equipped) || !(invItem2.invItemName != "MayorBadge")) && !invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent) && (this.agent.isPlayer == 0 || playerStealing || !invItem2.thiefCantSteal))
 			{
-				if (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped))
+				if (invItem2.invItemName == "MayorBadge")
 				{
-					if ((!invItem2.isArmor && !(invItem2.invItemName == "SlaveHelmet")) || (this.agent.isPlayer != 0 && !invItem2.equipped) || !(invItem2.invItemName != "MayorBadge"))
+					if (playerStealing)
 					{
-						if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
-						{
-							if (this.agent.isPlayer == 0 || playerStealing || !invItem2.thiefCantSteal)
-							{
-								if (invItem2.invItemName == "MayorBadge")
-								{
-									if (playerStealing)
-									{
-										flag4 = true;
-									}
-								}
-								else if (invItem2.questItem)
-								{
-									if (playerStealing)
-									{
-										text = invItem2.invItemName;
-									}
-								}
-								else if (invItem2.invItemName == "SafeCombination")
-								{
-									if (playerStealing)
-									{
-										flag = true;
-									}
-								}
-								else if (invItem2.invItemName == "Key")
-								{
-									if (playerStealing)
-									{
-										flag2 = true;
-									}
-								}
-								else if (invItem2.isArmorHead && invItem2.equipped && invItem2.invItemName != "SlaveHelmet")
-								{
-									if (playerStealing)
-									{
-										flag3 = true;
-									}
-								}
-								else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
-								{
-									list.Add(invItem2);
-								}
-							}
-						}
+						flag4 = true;
 					}
+				}
+				else if (invItem2.questItem)
+				{
+					if (playerStealing)
+					{
+						text = invItem2.invItemName;
+					}
+				}
+				else if (invItem2.invItemName == "SafeCombination")
+				{
+					if (playerStealing)
+					{
+						flag = true;
+					}
+				}
+				else if (invItem2.invItemName == "Key")
+				{
+					if (playerStealing)
+					{
+						flag2 = true;
+					}
+				}
+				else if (invItem2.isArmorHead && invItem2.equipped && invItem2.invItemName != "SlaveHelmet")
+				{
+					if (playerStealing)
+					{
+						flag3 = true;
+					}
+				}
+				else if (invItem2.invItemName != "" && invItem2.invItemName != null)
+				{
+					list.Add(invItem2);
 				}
 			}
 		}
@@ -3341,13 +3514,14 @@ public class InvDatabase : MonoBehaviour
 			this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfArmor", invItem.invItemName, "Item");
 			if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 			{
-				this.agent.objectMultPlayfield.SpawnStatusText("OutOfArmor", invItem.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
+				this.agent.objectMultPlayfield.SpawnStatusText("OutOfArmor", invItem.invItemName, "Item", this.agent.objectNetID, "", "");
 			}
 			if (armorType == "Normal")
 			{
 				this.ChooseArmor(invItemName);
+				return;
 			}
-			else if (armorType == "Head")
+			if (armorType == "Head")
 			{
 				this.ChooseArmorHead(invItemName);
 			}
@@ -3396,7 +3570,7 @@ public class InvDatabase : MonoBehaviour
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myMelee.invItemName, "Item");
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myMelee.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myMelee.invItemName, "Item", this.agent.objectNetID, "", "");
 				}
 				this.DestroyItem(myMelee);
 				if (myMelee.canFix)
@@ -3512,15 +3686,15 @@ public class InvDatabase : MonoBehaviour
 			yield return null;
 		}
 		while (this.agent.melee.attackAnimPlaying);
-		InvItem myMelee = this.equippedWeapon;
-		if (myMelee.canFix)
+		InvItem invItem = this.equippedWeapon;
+		if (invItem.canFix)
 		{
 			this.ChooseWeapon();
 		}
 		else
 		{
 			this.ChooseWeapon();
-			this.DestroyItem(myMelee);
+			this.DestroyItem(invItem);
 		}
 		yield break;
 	}
@@ -3634,7 +3808,7 @@ public class InvDatabase : MonoBehaviour
 		int num = 0;
 		if (this.gc.serverPlayer)
 		{
-			if (thrownItemName != string.Empty)
+			if (thrownItemName != "")
 			{
 				InvItem invItem2 = new InvItem();
 				invItem2.invItemName = thrownItemName;
@@ -3644,6 +3818,7 @@ public class InvDatabase : MonoBehaviour
 				{
 					item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem2, this.agent.hoistingObject, base.GetComponent<Agent>());
 					num = invItem2.throwDistance;
+					goto IL_01E3;
 				}
 				catch
 				{
@@ -3652,49 +3827,47 @@ public class InvDatabase : MonoBehaviour
 					return null;
 				}
 			}
-			else
+			if (invItem.invItemName == "TossItem" && this.agent.hoistingObject == null)
 			{
-				if (invItem.invItemName == "TossItem" && this.agent.hoistingObject == null)
-				{
-					Debug.LogError("ThrowWeapon Safeguard 1");
-					try
-					{
-						if (item != null)
-						{
-							item.DestroyMe();
-						}
-					}
-					catch
-					{
-					}
-					this.agent.isHoisting = false;
-					this.EquipWeapon(this.fist, false);
-					return null;
-				}
+				Debug.LogError("ThrowWeapon Safeguard 1");
 				try
 				{
-					item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem, this.agent.hoistingObject, base.GetComponent<Agent>());
-					num = invItem.throwDistance;
+					if (item != null)
+					{
+						item.DestroyMe();
+					}
 				}
 				catch
 				{
-					Debug.LogError("ThrowWeapon Safeguard 4");
-					try
-					{
-						if (item != null)
-						{
-							item.DestroyMe();
-						}
-					}
-					catch
-					{
-					}
-					this.agent.hoistingObject = null;
-					this.agent.isHoisting = false;
-					this.EquipWeapon(this.fist, false);
-					return null;
 				}
+				this.agent.isHoisting = false;
+				this.EquipWeapon(this.fist, false);
+				return null;
 			}
+			try
+			{
+				item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem, this.agent.hoistingObject, base.GetComponent<Agent>());
+				num = invItem.throwDistance;
+			}
+			catch
+			{
+				Debug.LogError("ThrowWeapon Safeguard 4");
+				try
+				{
+					if (item != null)
+					{
+						item.DestroyMe();
+					}
+				}
+				catch
+				{
+				}
+				this.agent.hoistingObject = null;
+				this.agent.isHoisting = false;
+				this.EquipWeapon(this.fist, false);
+				return null;
+			}
+			IL_01E3:
 			try
 			{
 				item.thrower = item.owner;
@@ -3743,60 +3916,60 @@ public class InvDatabase : MonoBehaviour
 				}
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
-					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
+					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemName, "Item", this.agent.objectNetID, "", "");
 				}
 				this.SubtractFromItemCount(invItem, 1);
 				flag = true;
+				goto IL_0533;
 			}
-			else
+			try
 			{
+				flag3 = true;
+				flag2 = true;
+				if (this.gc.serverPlayer)
+				{
+					item.itemObject = this.agent.hoistingObject;
+					item.hasItemObject = true;
+					item.mouseable = false;
+				}
+				this.agent.hoistingObject = null;
+				this.agent.isHoisting = false;
+				this.agent.agentHitboxScript.heldItem2Renderer.sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+				this.agent.agentHitboxScript.heldItem2.SetSprite(this.gc.spawnerMain.itemSprites, this.agent.melee.meleeSprite.GetSpriteIdByName(invItem.spriteName));
+				if (invItem.particleSystem != null && this.gc.serverPlayer)
+				{
+					Vector3 localPosition = invItem.particleSystem.transform.localPosition;
+					invItem.particleSystem.transform.SetParent(item.transform);
+					invItem.particleSystem.transform.localPosition = localPosition;
+					invItem.particleSystem.transform.localEulerAngles = Vector3.zero;
+				}
+				goto IL_0533;
+			}
+			catch
+			{
+				Debug.LogError("ThrowWeapon Safeguard 6");
 				try
 				{
-					flag3 = true;
-					flag2 = true;
-					if (this.gc.serverPlayer)
+					if (item != null)
 					{
-						item.itemObject = this.agent.hoistingObject;
-						item.hasItemObject = true;
-						item.mouseable = false;
-					}
-					this.agent.hoistingObject = null;
-					this.agent.isHoisting = false;
-					this.agent.agentHitboxScript.heldItem2Renderer.sharedMaterial = this.gc.spawnerMain.itemsMaterial;
-					this.agent.agentHitboxScript.heldItem2.SetSprite(this.gc.spawnerMain.itemSprites, this.agent.melee.meleeSprite.GetSpriteIdByName(invItem.spriteName));
-					if (invItem.particleSystem != null && this.gc.serverPlayer)
-					{
-						Vector3 localPosition = invItem.particleSystem.transform.localPosition;
-						invItem.particleSystem.transform.SetParent(item.transform);
-						invItem.particleSystem.transform.localPosition = localPosition;
-						invItem.particleSystem.transform.localEulerAngles = Vector3.zero;
+						item.DestroyMe();
 					}
 				}
 				catch
 				{
-					Debug.LogError("ThrowWeapon Safeguard 6");
-					try
-					{
-						if (item != null)
-						{
-							item.DestroyMe();
-						}
-					}
-					catch
-					{
-					}
-					this.agent.hoistingObject = null;
-					this.agent.isHoisting = false;
-					this.EquipWeapon(this.fist, false);
-					return null;
 				}
+				this.agent.hoistingObject = null;
+				this.agent.isHoisting = false;
+				this.EquipWeapon(this.fist, false);
+				return null;
 			}
 		}
-		else if (invItem.invItemName != "TossItem")
+		if (invItem.invItemName != "TossItem")
 		{
 			this.SubtractFromItemCount(invItem, 1);
 			flag = true;
 		}
+		IL_0533:
 		if (this.gc.serverPlayer)
 		{
 			Movement component = item.GetComponent<Movement>();
@@ -3940,15 +4113,15 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (slotNum == 0)
 			{
-				this.objectReal.ora.NetworkchestItem1 = string.Empty;
+				this.objectReal.ora.NetworkchestItem1 = "";
 			}
 			else if (slotNum == 1)
 			{
-				this.objectReal.ora.NetworkchestItem2 = string.Empty;
+				this.objectReal.ora.NetworkchestItem2 = "";
 			}
 			else if (slotNum == 2)
 			{
-				this.objectReal.ora.NetworkchestItem3 = string.Empty;
+				this.objectReal.ora.NetworkchestItem3 = "";
 			}
 		}
 		if (toolbarMove && slotNum >= this.playerInvSlots && slotNum < this.playerInvSlots + this.toolbarSlots)
@@ -4067,15 +4240,15 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (num == 0)
 			{
-				this.objectReal.ora.NetworkchestItem1 = string.Empty;
+				this.objectReal.ora.NetworkchestItem1 = "";
 			}
 			else if (num == 1)
 			{
-				this.objectReal.ora.NetworkchestItem2 = string.Empty;
+				this.objectReal.ora.NetworkchestItem2 = "";
 			}
 			else if (num == 2)
 			{
-				this.objectReal.ora.NetworkchestItem3 = string.Empty;
+				this.objectReal.ora.NetworkchestItem3 = "";
 			}
 		}
 		if (toolbarMove && !flag && num >= this.playerInvSlots && num < this.playerInvSlots + this.toolbarSlots)
@@ -4193,10 +4366,12 @@ public class InvDatabase : MonoBehaviour
 					this.agent.objectMult.EquipItem(item, sfx);
 				}
 				this.agent.melee.refreshWeapon = true;
+				return;
 			}
-			else if (this.agent.isPlayer != 0 && this.agent.localPlayer && item != this.fist)
+			if (this.agent.isPlayer != 0 && this.agent.localPlayer && item != this.fist)
 			{
 				this.gc.audioHandler.Play(this.agent, "CantDo");
+				return;
 			}
 		}
 		else
@@ -4275,7 +4450,7 @@ public class InvDatabase : MonoBehaviour
 				this.gc.audioHandler.Play(this.agent, "EquipArmor");
 			}
 			item.itemFunctions.EquipArmor(item, this.agent);
-			this.agent.agentHitboxScript.prevDir = string.Empty;
+			this.agent.agentHitboxScript.prevDir = "";
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 			{
 				this.buffDisplay.AddArmor("Armor");
@@ -4332,7 +4507,7 @@ public class InvDatabase : MonoBehaviour
 				this.gc.audioHandler.Play(this.agent, "EquipArmor");
 			}
 			item.itemFunctions.EquipArmor(item, this.agent);
-			this.agent.agentHitboxScript.prevDir = string.Empty;
+			this.agent.agentHitboxScript.prevDir = "";
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 			{
 				this.buffDisplay.AddArmor("ArmorHead");
@@ -4504,7 +4679,7 @@ public class InvDatabase : MonoBehaviour
 					this.agent.oma.equippedArmor = 0;
 				}
 				invItem.itemFunctions.UnequipArmor(invItem, this.agent);
-				this.agent.agentHitboxScript.prevDir = string.Empty;
+				this.agent.agentHitboxScript.prevDir = "";
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
 					this.buffDisplay.RemoveArmor("Armor");
@@ -4599,7 +4774,7 @@ public class InvDatabase : MonoBehaviour
 					this.agent.oma.equippedArmorHead = 0;
 				}
 				invItem.itemFunctions.UnequipArmor(invItem, this.agent);
-				this.agent.agentHitboxScript.prevDir = string.Empty;
+				this.agent.agentHitboxScript.prevDir = "";
 				this.agent.agentHitboxScript.SetWBSprites();
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
@@ -4660,12 +4835,12 @@ public class InvDatabase : MonoBehaviour
 		if (this.gc.loadComplete)
 		{
 			yield return null;
-			bool canContinue = true;
+			bool flag = true;
 			if (this.agent != null && !this.agent.localPlayer)
 			{
-				canContinue = false;
+				flag = false;
 			}
-			if (canContinue && item.slotNum != -1)
+			if (flag && item.slotNum != -1)
 			{
 				InvSlot invSlot = this.agent.mainGUI.invInterface.Slots[item.slotNum];
 				if (!this.agent.worldSpaceGUI.openedUseOn)
@@ -4693,55 +4868,61 @@ public class InvDatabase : MonoBehaviour
 	{
 		if (this.gc.loadComplete)
 		{
-			foreach (WeaponSelectImage weaponSelectImage in this.weaponSelectImageList)
+			using (List<WeaponSelectImage>.Enumerator enumerator = this.weaponSelectImageList.GetEnumerator())
 			{
-				if (weaponSelectImage.curPos == 0)
+				while (enumerator.MoveNext())
 				{
-					int num = 0;
-					foreach (InvItem invItem in this.weaponList)
+					if (enumerator.Current.curPos == 0)
 					{
-						if (invItem == this.equippedWeapon)
+						int num = 0;
+						using (List<InvItem>.Enumerator enumerator2 = this.weaponList.GetEnumerator())
 						{
-							break;
+							while (enumerator2.MoveNext())
+							{
+								if (enumerator2.Current == this.equippedWeapon)
+								{
+									break;
+								}
+								num++;
+							}
 						}
-						num++;
+						int num2 = 4;
+						int num3 = num;
+						this.weaponSelectImageList.Sort();
+						for (int i = 0; i < 5; i++)
+						{
+							if (num2 > 8)
+							{
+								num2 = 0;
+							}
+							if (num >= this.weaponList.Count)
+							{
+								num = 0;
+							}
+							this.weaponSelectImageList[num2].item = this.weaponList[num];
+							this.weaponSelectImageList[num2].SwitchImage();
+							num2++;
+							num++;
+						}
+						num2 = 3;
+						num = num3 - 1;
+						for (int j = 8; j > 4; j--)
+						{
+							if (num2 < 0)
+							{
+								num2 = 8;
+							}
+							if (num < 0)
+							{
+								num = this.weaponList.Count - 1;
+							}
+							this.weaponSelectImageList[num2].item = this.weaponList[num];
+							this.weaponSelectImageList[num2].SwitchImage();
+							num2--;
+							num--;
+						}
+						break;
 					}
-					int num2 = 4;
-					int num3 = num;
-					this.weaponSelectImageList.Sort();
-					for (int i = 0; i < 5; i++)
-					{
-						if (num2 > 8)
-						{
-							num2 = 0;
-						}
-						if (num >= this.weaponList.Count)
-						{
-							num = 0;
-						}
-						this.weaponSelectImageList[num2].item = this.weaponList[num];
-						this.weaponSelectImageList[num2].SwitchImage();
-						num2++;
-						num++;
-					}
-					num2 = 3;
-					num = num3 - 1;
-					for (int j = 8; j > 4; j--)
-					{
-						if (num2 < 0)
-						{
-							num2 = 8;
-						}
-						if (num < 0)
-						{
-							num = this.weaponList.Count - 1;
-						}
-						this.weaponSelectImageList[num2].item = this.weaponList[num];
-						this.weaponSelectImageList[num2].SwitchImage();
-						num2--;
-						num--;
-					}
-					break;
 				}
 			}
 		}
@@ -4754,176 +4935,176 @@ public class InvDatabase : MonoBehaviour
 			if (this.agent.melee.attackAnimPlaying)
 			{
 				base.StartCoroutine(this.CycleWeaponAfterAttack(type));
+				return;
 			}
-			else
+			if (!this.cycledWeapon)
 			{
-				if (!this.cycledWeapon)
+				this.cycledWeapon = true;
+				this.cycleWeapon("Down");
+				this.cycleWeapon("Up");
+			}
+			if (!this.agent.dead && !this.agent.ghost)
+			{
+				this.UpdateWeaponList();
+				int num = 0;
+				using (List<InvItem>.Enumerator enumerator = this.weaponList.GetEnumerator())
 				{
-					this.cycledWeapon = true;
-					this.cycleWeapon("Down");
-					this.cycleWeapon("Up");
-				}
-				if (!this.agent.dead && !this.agent.ghost)
-				{
-					this.UpdateWeaponList();
-					int num = 0;
-					foreach (InvItem invItem in this.weaponList)
+					while (enumerator.MoveNext())
 					{
-						if (invItem.invItemName == this.equippedWeapon.invItemName)
+						if (enumerator.Current.invItemName == this.equippedWeapon.invItemName)
 						{
 							break;
 						}
 						num++;
 					}
-					if (type == "Up")
+				}
+				if (type == "Up")
+				{
+					foreach (WeaponSelectImage weaponSelectImage in this.weaponSelectImageList)
 					{
-						foreach (WeaponSelectImage weaponSelectImage in this.weaponSelectImageList)
-						{
-							weaponSelectImage.SelectUp();
-						}
-						if (num == 0)
-						{
-							try
-							{
-								this.EquipWeapon(this.weaponList[this.weaponList.Count - 1]);
-							}
-							catch
-							{
-								Debug.LogError(string.Concat(new object[]
-								{
-									"1 - weaponIndex: ",
-									num,
-									" weaponList.Count: ",
-									this.weaponList.Count
-								}));
-								this.gc.audioHandler.Play(this.agent, "EquipWeapon");
-							}
-						}
-						else
-						{
-							try
-							{
-								this.EquipWeapon(this.weaponList[num - 1]);
-							}
-							catch
-							{
-								Debug.LogError(string.Concat(new object[]
-								{
-									"2 - weaponIndex: ",
-									num,
-									" weaponList.Count: ",
-									this.weaponList.Count
-								}));
-								this.gc.audioHandler.Play(this.agent, "EquipWeapon");
-							}
-						}
-						this.UpdateWeaponSelectImages();
+						weaponSelectImage.SelectUp();
 					}
-					if (type == "Down")
+					if (num == 0)
 					{
-						foreach (WeaponSelectImage weaponSelectImage2 in this.weaponSelectImageList)
+						try
 						{
-							weaponSelectImage2.SelectDown();
+							this.EquipWeapon(this.weaponList[this.weaponList.Count - 1]);
+							goto IL_01FD;
 						}
-						if (num == this.weaponList.Count - 1)
+						catch
 						{
-							this.EquipWeapon(this.weaponList[0]);
-						}
-						else
-						{
-							try
+							Debug.LogError(string.Concat(new object[]
 							{
-								this.EquipWeapon(this.weaponList[num + 1]);
-							}
-							catch
-							{
-								Debug.LogError(string.Concat(new object[]
-								{
-									"3 - weaponIndex: ",
-									num,
-									" weaponList.Count: ",
-									this.weaponList.Count
-								}));
-								this.gc.audioHandler.Play(this.agent, "EquipWeapon");
-							}
+								"1 - weaponIndex: ",
+								num,
+								" weaponList.Count: ",
+								this.weaponList.Count
+							}));
+							this.gc.audioHandler.Play(this.agent, "EquipWeapon");
+							goto IL_01FD;
 						}
-						this.UpdateWeaponSelectImages();
 					}
-					this.weaponSelectText.text = this.equippedWeapon.invItemRealName;
-					bool flag = false;
-					if (flag)
+					try
 					{
-						int num2 = 0;
-						if (this.equippedWeapon == this.fist)
+						this.EquipWeapon(this.weaponList[num - 1]);
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[]
 						{
-							if (type == "Up")
-							{
-								num2 = this.playerInvSlots + this.toolbarSlots;
-							}
-							else if (type == "Down")
-							{
-								num2 = this.playerInvSlots - 1;
-							}
-						}
-						else
+							"2 - weaponIndex: ",
+							num,
+							" weaponList.Count: ",
+							this.weaponList.Count
+						}));
+						this.gc.audioHandler.Play(this.agent, "EquipWeapon");
+					}
+					IL_01FD:
+					this.UpdateWeaponSelectImages();
+				}
+				if (type == "Down")
+				{
+					foreach (WeaponSelectImage weaponSelectImage2 in this.weaponSelectImageList)
+					{
+						weaponSelectImage2.SelectDown();
+					}
+					if (num == this.weaponList.Count - 1)
+					{
+						this.EquipWeapon(this.weaponList[0]);
+					}
+					else
+					{
+						try
 						{
-							for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
-							{
-								if (this.InvItemList[i] == this.equippedWeapon)
-								{
-									if (type == "Up")
-									{
-										num2 = i;
-									}
-									else if (type == "Down")
-									{
-										num2 = i;
-										if (i < this.playerInvSlots)
-										{
-											num2 = this.playerInvSlots;
-										}
-									}
-								}
-							}
+							this.EquipWeapon(this.weaponList[num + 1]);
 						}
-						bool flag2 = false;
+						catch
+						{
+							Debug.LogError(string.Concat(new object[]
+							{
+								"3 - weaponIndex: ",
+								num,
+								" weaponList.Count: ",
+								this.weaponList.Count
+							}));
+							this.gc.audioHandler.Play(this.agent, "EquipWeapon");
+						}
+					}
+					this.UpdateWeaponSelectImages();
+				}
+				this.weaponSelectText.text = this.equippedWeapon.invItemRealName;
+				if (false)
+				{
+					int num2 = 0;
+					if (this.equippedWeapon == this.fist)
+					{
 						if (type == "Up")
 						{
-							int j = num2;
-							while (j >= this.playerInvSlots)
-							{
-								j--;
-								if (this.InvItemList[j].isWeapon && this.InvItemList[j].invItemCount > 0)
-								{
-									this.EquipWeapon(this.InvItemList[j]);
-									flag2 = true;
-									break;
-								}
-							}
+							num2 = this.playerInvSlots + this.toolbarSlots;
 						}
 						else if (type == "Down")
 						{
-							int k = num2;
-							while (k < this.playerInvSlots + this.toolbarSlots - 1)
+							num2 = this.playerInvSlots - 1;
+						}
+					}
+					else
+					{
+						for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
+						{
+							if (this.InvItemList[i] == this.equippedWeapon)
 							{
-								k++;
-								if (this.InvItemList[k].isWeapon && this.InvItemList[k].invItemCount > 0)
+								if (type == "Up")
 								{
-									this.EquipWeapon(this.InvItemList[k]);
-									flag2 = true;
-									break;
+									num2 = i;
+								}
+								else if (type == "Down")
+								{
+									num2 = i;
+									if (i < this.playerInvSlots)
+									{
+										num2 = this.playerInvSlots;
+									}
 								}
 							}
 						}
-						if (!flag2)
+					}
+					bool flag = false;
+					if (type == "Up")
+					{
+						int j = num2;
+						while (j >= this.playerInvSlots)
 						{
-							this.UnequipWeapon();
+							j--;
+							if (this.InvItemList[j].isWeapon && this.InvItemList[j].invItemCount > 0)
+							{
+								this.EquipWeapon(this.InvItemList[j]);
+								flag = true;
+								break;
+							}
 						}
 					}
-					if (this.gc.levelType == "Tutorial")
+					else if (type == "Down")
 					{
-						this.gc.tutorial.CycleWeapon();
+						int k = num2;
+						while (k < this.playerInvSlots + this.toolbarSlots - 1)
+						{
+							k++;
+							if (this.InvItemList[k].isWeapon && this.InvItemList[k].invItemCount > 0)
+							{
+								this.EquipWeapon(this.InvItemList[k]);
+								flag = true;
+								break;
+							}
+						}
 					}
+					if (!flag)
+					{
+						this.UnequipWeapon();
+					}
+				}
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.gc.tutorial.CycleWeapon();
 				}
 			}
 		}
@@ -5035,20 +5216,19 @@ public class InvDatabase : MonoBehaviour
 		if (invItem != null && (this.agent.isPlayer <= 0 || !(this.equippedWeapon.itemType == "WeaponMelee") || this.equippedWeapon == this.fist) && !this.equippedWeapon.Categories.Contains("NonViolent"))
 		{
 			this.EquipWeapon(invItem);
+			return;
 		}
-		else if (invItem2 != null)
+		if (invItem2 != null)
 		{
 			this.EquipWeapon(invItem2);
+			return;
 		}
-		else
-		{
-			this.EquipWeapon(this.fist);
-		}
+		this.EquipWeapon(this.fist);
 	}
 
 	public void ChooseArmor()
 	{
-		this.ChooseArmor(string.Empty);
+		this.ChooseArmor("");
 	}
 
 	public void ChooseArmor(string previousArmorName)
@@ -5076,7 +5256,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void ChooseArmorHead()
 	{
-		this.ChooseArmorHead(string.Empty);
+		this.ChooseArmorHead("");
 	}
 
 	public void ChooseArmorHead(string previousArmorName)
@@ -5116,31 +5296,32 @@ public class InvDatabase : MonoBehaviour
 				if (invItem.invItemName == "OilContainer")
 				{
 					int num = (int)(this.agent.healthMax - this.agent.health);
-					int num2 = (int)this.agent.health;
+					float health = this.agent.health;
 					int invItemCount = invItem.invItemCount;
-					float num3 = 1.5f;
+					float num2 = 1.5f;
 					if (this.agent.statusEffects.hasTrait("OilRestoresMoreHealth") || this.agent.oma.superSpecialAbility)
 					{
-						num3 = 3f;
+						num2 = 3f;
 					}
-					num = (int)((float)num / num3);
-					if (num > 0)
+					num = (int)((float)num / num2);
+					if (num <= 0)
 					{
-						if (invItemCount > 0)
+						return;
+					}
+					if (invItemCount > 0)
+					{
+						if (num >= invItemCount)
 						{
-							if (num >= invItemCount)
-							{
-								this.agent.statusEffects.ChangeHealth((float)invItemCount * num3);
-								invItem.invItemCount = 0;
-							}
-							else if (num < invItemCount)
-							{
-								this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
-								invItem.invItemCount -= num;
-							}
-							this.gc.audioHandler.Play(this.agent, "OilChangeHealth");
-							this.gc.mainGUI.invInterface.DirtySlots();
+							this.agent.statusEffects.ChangeHealth((float)invItemCount * num2);
+							invItem.invItemCount = 0;
 						}
+						else if (num < invItemCount)
+						{
+							this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
+							invItem.invItemCount -= num;
+						}
+						this.gc.audioHandler.Play(this.agent, "OilChangeHealth");
+						this.gc.mainGUI.invInterface.DirtySlots();
 					}
 					return;
 				}
@@ -5159,8 +5340,8 @@ public class InvDatabase : MonoBehaviour
 		}
 		InvItem invItem2 = null;
 		InvItem invItem3 = null;
-		int num4 = 0;
-		int num5 = 9999;
+		int num3 = 0;
+		int num4 = 9999;
 		if (this.agent.health != this.agent.healthMax)
 		{
 			bool flag = false;
@@ -5168,119 +5349,123 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (this.gc.challenges.Contains("LowHealth"))
 				{
-					foreach (InvItem invItem4 in list)
+					using (List<InvItem>.Enumerator enumerator = list.GetEnumerator())
 					{
-						if (!invItem4.Categories.Contains("Alcohol"))
+						while (enumerator.MoveNext())
 						{
-							int num6 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
-							flag = true;
-							if (this.agent.health <= this.agent.healthMax - (float)num6)
+							InvItem invItem4 = enumerator.Current;
+							if (!invItem4.Categories.Contains("Alcohol"))
 							{
-								if (num6 > num4)
+								int num5 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
+								flag = true;
+								if (this.agent.health <= this.agent.healthMax - (float)num5)
 								{
-									invItem2 = invItem4;
-									num4 = num6;
+									if (num5 > num3)
+									{
+										invItem2 = invItem4;
+										num3 = num5;
+									}
+								}
+								else if (num5 < num4)
+								{
+									invItem3 = invItem4;
+									num4 = num5;
 								}
 							}
-							else if (num6 < num5)
-							{
-								invItem3 = invItem4;
-								num5 = num6;
-							}
 						}
+						goto IL_040B;
 					}
 				}
-				else
+				foreach (InvItem invItem5 in list)
 				{
-					foreach (InvItem invItem5 in list)
+					if (!invItem5.Categories.Contains("Alcohol"))
 					{
-						if (!invItem5.Categories.Contains("Alcohol"))
+						int num6 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
+						flag = true;
+						if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num3)
 						{
-							int num7 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
-							flag = true;
-							if (this.agent.health <= this.agent.healthMax - (float)num7 && num7 > num4)
-							{
-								invItem2 = invItem5;
-								num4 = num7;
-							}
+							invItem2 = invItem5;
+							num3 = num6;
 						}
 					}
 				}
 			}
+			IL_040B:
 			if (!flag)
 			{
 				if (this.gc.challenges.Contains("LowHealth"))
 				{
-					foreach (InvItem invItem6 in list)
+					using (List<InvItem>.Enumerator enumerator = list.GetEnumerator())
 					{
-						int num8 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
-						bool flag2 = false;
-						if (num4 == num8 && num4 != 0)
+						while (enumerator.MoveNext())
 						{
-							if (invItem6.Categories.Contains("Alcohol"))
+							InvItem invItem6 = enumerator.Current;
+							int num7 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
+							bool flag2 = false;
+							if (num3 == num7 && num3 != 0)
 							{
-								flag2 = true;
-							}
-							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
-							{
-								invItem2 = null;
-								num4 = 0;
-							}
-						}
-						if (!flag2)
-						{
-							if (this.agent.health <= this.agent.healthMax - (float)num8)
-							{
-								if (num8 > num4)
+								if (invItem6.Categories.Contains("Alcohol"))
 								{
-									invItem2 = invItem6;
-									num4 = num8;
+									flag2 = true;
+								}
+								if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
+								{
+									invItem2 = null;
+									num3 = 0;
 								}
 							}
-							else if (num8 < num5)
+							if (!flag2)
 							{
-								invItem3 = invItem6;
-								num5 = num8;
+								if (this.agent.health <= this.agent.healthMax - (float)num7)
+								{
+									if (num7 > num3)
+									{
+										invItem2 = invItem6;
+										num3 = num7;
+									}
+								}
+								else if (num7 < num4)
+								{
+									invItem3 = invItem6;
+									num4 = num7;
+								}
 							}
 						}
+						goto IL_0598;
 					}
 				}
-				else
+				foreach (InvItem invItem7 in list)
 				{
-					foreach (InvItem invItem7 in list)
+					int num8 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
+					bool flag3 = false;
+					if (num3 == num8 && num3 != 0)
 					{
-						int num9 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
-						bool flag3 = false;
-						if (num4 == num9 && num4 != 0)
+						if (invItem7.Categories.Contains("Alcohol"))
 						{
-							if (invItem7.Categories.Contains("Alcohol"))
-							{
-								flag3 = true;
-							}
-							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
-							{
-								invItem2 = null;
-								num4 = 0;
-							}
+							flag3 = true;
 						}
-						if (!flag3)
+						if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
 						{
-							if (this.agent.health <= this.agent.healthMax - (float)num9 && num9 > num4)
-							{
-								invItem2 = invItem7;
-								num4 = num9;
-							}
+							invItem2 = null;
+							num3 = 0;
 						}
+					}
+					if (!flag3 && this.agent.health <= this.agent.healthMax - (float)num8 && num8 > num3)
+					{
+						invItem2 = invItem7;
+						num3 = num8;
 					}
 				}
 			}
 		}
+		IL_0598:
 		if (invItem2 != null)
 		{
 			this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem2.invItemName, "Item");
 			invItem2.UseItem();
+			return;
 		}
-		else if (invItem3 != null)
+		if (invItem3 != null)
 		{
 			this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem3.invItemName, "Item");
 			invItem3.UseItem();
@@ -5303,8 +5488,9 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (invItem.invItemName == "Money")
 			{
-				if (!(this.agent != null) || this.agent.isPlayer != 0)
+				if (this.agent != null)
 				{
+					int isPlayer = this.agent.isPlayer;
 				}
 				this.money = invItem;
 				flag = true;
@@ -5319,11 +5505,9 @@ public class InvDatabase : MonoBehaviour
 			if (this.StealItem(true, true) == null)
 			{
 				this.agent.objectMultAgent.emptyInventoryPickpocket = true;
+				return;
 			}
-			else
-			{
-				this.agent.objectMultAgent.emptyInventoryPickpocket = false;
-			}
+			this.agent.objectMultAgent.emptyInventoryPickpocket = false;
 		}
 	}
 
@@ -5379,8 +5563,8 @@ public class InvDatabase : MonoBehaviour
 					{
 						invItem.isWeapon = true;
 						invItem.Categories.Remove("Usable");
-						invItem.cantDropSpecificCharacter = string.Empty;
-						invItem.characterExclusiveSpecificCharacter = string.Empty;
+						invItem.cantDropSpecificCharacter = "";
+						invItem.characterExclusiveSpecificCharacter = "";
 					}
 				}
 			}
@@ -5608,29 +5792,19 @@ public class InvDatabase : MonoBehaviour
 			yield return new WaitForEndOfFrame();
 		}
 		this.updatingWeaponList = false;
-		if (this.agent.statusEffects.hasTrait("CantUseGuns"))
-		{
-		}
-		if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
-		{
-		}
-		if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
-		{
-		}
-		if (this.agent.statusEffects.hasTrait("CantAttack"))
-		{
-		}
-		if (this.agent.statusEffects.hasTrait("AttacksOneDamage"))
-		{
-		}
+		this.agent.statusEffects.hasTrait("CantUseGuns");
+		this.agent.statusEffects.hasTrait("CantUseWeapons");
+		this.agent.statusEffects.hasTrait("CantUseWeapons2");
+		this.agent.statusEffects.hasTrait("CantAttack");
+		this.agent.statusEffects.hasTrait("AttacksOneDamage");
 		this.weaponList.Clear();
 		this.weaponList.Add(this.fist);
-		List<string> currentWeaponList = new List<string>();
+		List<string> list = new List<string>();
 		foreach (InvItem invItem in this.InvItemList)
 		{
-			if (invItem.isWeapon && invItem.invItemCount > 0 && this.DetermineIfCanUseWeapon(invItem) && !currentWeaponList.Contains(invItem.invItemName))
+			if (invItem.isWeapon && invItem.invItemCount > 0 && this.DetermineIfCanUseWeapon(invItem) && !list.Contains(invItem.invItemName))
 			{
-				currentWeaponList.Add(invItem.invItemName);
+				list.Add(invItem.invItemName);
 				this.weaponList.Add(invItem);
 			}
 		}
@@ -5649,11 +5823,9 @@ public class InvDatabase : MonoBehaviour
 		if (this.hasEmptySlotForItem(invItem))
 		{
 			this.AddItem(invItem);
+			return;
 		}
-		else
-		{
-			this.DropNewItem(invItem);
-		}
+		this.DropNewItem(invItem);
 	}
 
 	public void AddItemOrDrop(InvItem item)
@@ -5666,11 +5838,9 @@ public class InvDatabase : MonoBehaviour
 		if (this.hasEmptySlotForItem(item))
 		{
 			this.AddItem(item, fromClientOrServer);
+			return;
 		}
-		else
-		{
-			this.DropNewItem(item);
-		}
+		this.DropNewItem(item);
 	}
 
 	public InvItem AddItem(InvItem item)
@@ -5699,7 +5869,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			num = global::UnityEngine.Random.Range(10000, 100000);
 		}
-		return this.AddItem(itemName, itemCount, null, null, null, -1, false, false, 0, num, false, string.Empty, false, 0, false, 0, 0, -1, 0, 0, false);
+		return this.AddItem(itemName, itemCount, null, null, null, -1, false, false, 0, num, false, "", false, 0, false, 0, 0, -1, 0, 0, false);
 	}
 
 	public void DontPlayPickupSounds(bool yesNo)
@@ -5892,6 +6062,7 @@ public class InvDatabase : MonoBehaviour
 						{
 							this.InvItemList[slotNumber] = this.InvItemList[i];
 							this.DestroyItem(i, false);
+							break;
 						}
 						break;
 					}

@@ -72,7 +72,11 @@ public class tk2dSpriteSheetSource
 	{
 		get
 		{
-			return (!(this.texture != null)) ? "New Sprite Sheet" : this.texture.name;
+			if (!(this.texture != null))
+			{
+				return "New Sprite Sheet";
+			}
+			return this.texture.name;
 		}
 	}
 

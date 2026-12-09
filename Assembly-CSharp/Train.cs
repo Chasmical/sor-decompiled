@@ -68,7 +68,7 @@ public class Train : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.movementDirection = string.Empty;
+		this.movementDirection = "";
 		if (this.originalPosition != Vector3.zero)
 		{
 			this.originalPosition = Vector3.zero;
@@ -189,7 +189,7 @@ public class Train : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "RecalibratePosition"))
 			{
@@ -226,20 +226,17 @@ public class Train : ObjectReal
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
 		float num = 35f;
 		float num2 = 2f;
-		if (!(base.direction == "N"))
+		if (!(base.direction == "N") && !(base.direction == "S"))
 		{
-			if (!(base.direction == "S"))
+			if (base.direction == "E")
 			{
-				if (base.direction == "E")
-				{
-					danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
-					this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x + num / 2f - 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
-				}
-				else if (base.direction == "W")
-				{
-					danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
-					this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x - num / 2f + 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
-				}
+				danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
+				this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x + num / 2f - 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
+			}
+			else if (base.direction == "W")
+			{
+				danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
+				this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x - num / 2f + 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
 			}
 		}
 		if (!this.gc.streamingWorld)
@@ -439,16 +436,19 @@ public class Train : ObjectReal
 			if (this.movementDirection == "N")
 			{
 				this.movementDirection = "S";
+				return;
 			}
-			else if (this.movementDirection == "S")
+			if (this.movementDirection == "S")
 			{
 				this.movementDirection = "N";
+				return;
 			}
-			else if (this.movementDirection == "E")
+			if (this.movementDirection == "E")
 			{
 				this.movementDirection = "W";
+				return;
 			}
-			else if (this.movementDirection == "W")
+			if (this.movementDirection == "W")
 			{
 				this.movementDirection = "E";
 			}
@@ -495,37 +495,34 @@ public class Train : ObjectReal
 	{
 		Vector3 position = this.tr.position;
 		string text = this.movementDirection;
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
+					if (text == "W")
 					{
-						if (text == "W")
-						{
-							float num = position.x - Time.deltaTime * 15f;
-							this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
-						}
-					}
-					else
-					{
-						float num = position.x + Time.deltaTime * 15f;
+						float num = position.x - Time.deltaTime * 15f;
 						this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 					}
 				}
 				else
 				{
-					float num = position.y - Time.deltaTime * 15f;
-					this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
+					float num = position.x + Time.deltaTime * 15f;
+					this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 				}
 			}
 			else
 			{
-				float num = position.y + Time.deltaTime * 15f;
+				float num = position.y - Time.deltaTime * 15f;
 				this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 			}
+		}
+		else
+		{
+			float num = position.y + Time.deltaTime * 15f;
+			this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 		}
 		if (this.movementDirection == "E")
 		{

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Computer : ObjectReal
@@ -146,14 +145,14 @@ public class Computer : ObjectReal
 
 	private IEnumerator SetAnimationFrames()
 	{
-		while (base.direction == string.Empty)
+		while (base.direction == "")
 		{
 			yield return null;
 		}
 		if (base.direction != "N")
 		{
 			this.doAnimate = true;
-			string text = string.Empty;
+			string text = "";
 			if (base.direction == "E" || base.direction == "W")
 			{
 				text = base.direction;
@@ -196,12 +195,10 @@ public class Computer : ObjectReal
 			{
 				this.interactingAgent.SayDialogue("CantUseTech");
 				base.StopInteraction();
+				return;
 			}
-			else
-			{
-				base.ShowObjectButtons();
-				this.hackingToolUsed = false;
-			}
+			base.ShowObjectButtons();
+			this.hackingToolUsed = false;
 		}
 	}
 
@@ -262,8 +259,7 @@ public class Computer : ObjectReal
 			{
 				if (objectReal2.objectName == "LaserEmitter")
 				{
-					LaserEmitter laserEmitter = (LaserEmitter)objectReal2;
-					if ((laserEmitter.emittingLaser || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
+					if ((((LaserEmitter)objectReal2).emittingLaser || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
 						flag3 = false;
@@ -276,8 +272,7 @@ public class Computer : ObjectReal
 				}
 				else if (objectReal2.objectName == "SwitchFloor")
 				{
-					SwitchFloor switchFloor = (SwitchFloor)objectReal2;
-					if ((!switchFloor.switchOn || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
+					if ((!((SwitchFloor)objectReal2).switchOn || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
 						flag3 = false;
@@ -307,20 +302,17 @@ public class Computer : ObjectReal
 		{
 			this.buttons.Add("OpenDoors");
 		}
-		else if (flag || flag2)
+		else
 		{
+			bool flag4 = !flag && flag2;
 		}
 		for (int k = 0; k < this.gc.objectRealList.Count; k++)
 		{
 			ObjectReal objectReal3 = this.gc.objectRealList[k];
-			if (objectReal3.objectName == "Safe" && !this.justUnlockedSafe && (base.startingChunk == objectReal3.startingChunk || (base.startingSector == objectReal3.startingSector && base.startingSector != 0)))
+			if (objectReal3.objectName == "Safe" && !this.justUnlockedSafe && (base.startingChunk == objectReal3.startingChunk || (base.startingSector == objectReal3.startingSector && base.startingSector != 0)) && ((Safe)objectReal3).locked)
 			{
-				Safe safe = (Safe)objectReal3;
-				if (safe.locked)
-				{
-					this.buttons.Add("UnlockSafe");
-					break;
-				}
+				this.buttons.Add("UnlockSafe");
+				break;
 			}
 		}
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
@@ -365,7 +357,8 @@ public class Computer : ObjectReal
 				break;
 			}
 		}
-		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		int num = 0;
+		while (num < this.gc.objectRealList.Count)
 		{
 			ObjectReal objectReal7 = this.gc.objectRealList[num];
 			if (objectReal7.objectName == "SatelliteDish" && (base.startingChunk == objectReal7.startingChunk || (base.startingSector == objectReal7.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
@@ -378,8 +371,13 @@ public class Computer : ObjectReal
 				if (!satelliteDish.broadcastedHappy)
 				{
 					this.buttons.Add("SatelliteBroadcastHappy");
+					break;
 				}
 				break;
+			}
+			else
+			{
+				num++;
 			}
 		}
 		if (this.interactingAgent.bigQuest == "Hacker" && this.interactingAgent.oma.bigQuestObjectCount == 0 && !this.justInstalledMalware)
@@ -396,88 +394,186 @@ public class Computer : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		switch (buttonText)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
+		if (num <= 893091728U)
 		{
-		case "ReadEmail":
-			this.interactingAgent.SayDialogue("ComputerCheckEmail");
-			base.RefreshButtons();
-			return;
-		case "OpenDoors":
-			this.OpenDoors(this.interactingAgent);
-			base.RefreshButtons();
-			if (this.gc.levelType == "Tutorial")
+			if (num <= 375063980U)
 			{
-				this.openedTutorialDoor = true;
-				this.gc.tutorial.TargetSomething();
-			}
-			return;
-		case "CloseDoors":
-			this.CloseDoors(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "PoisonWater":
-			this.PoisonWater(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "ReleaseGas":
-		{
-			bool flag = false;
-			for (int i = 0; i < this.gc.gasesList.Count; i++)
-			{
-				Gas gas = this.gc.gasesList[i];
-				if (base.startingChunk == gas.startingChunk)
+				if (num <= 134955807U)
 				{
-					this.interactingAgent.SayDialogue("AlreadyGassing");
-					flag = true;
-					break;
+					if (num != 60315517U)
+					{
+						if (num == 134955807U)
+						{
+							if (buttonText == "InstallMalware")
+							{
+								this.InstallMalware(this.interactingAgent);
+								base.RefreshButtons();
+								return;
+							}
+						}
+					}
+					else if (buttonText == "UseOn")
+					{
+						return;
+					}
+				}
+				else if (num != 142137799U)
+				{
+					if (num == 375063980U)
+					{
+						if (buttonText == "TurnOnSecuritySystem")
+						{
+							this.TurnOnSecuritySystem(this.interactingAgent);
+							base.RefreshButtons();
+							return;
+						}
+					}
+				}
+				else if (buttonText == "ReleaseGas")
+				{
+					bool flag = false;
+					for (int i = 0; i < this.gc.gasesList.Count; i++)
+					{
+						Gas gas = this.gc.gasesList[i];
+						if (base.startingChunk == gas.startingChunk)
+						{
+							this.interactingAgent.SayDialogue("AlreadyGassing");
+							flag = true;
+							break;
+						}
+					}
+					if (!flag)
+					{
+						this.ReleaseGas(this.interactingAgent);
+					}
+					base.RefreshButtons();
+					return;
 				}
 			}
-			if (!flag)
+			else if (num <= 843698670U)
 			{
-				this.ReleaseGas(this.interactingAgent);
+				if (num != 836363216U)
+				{
+					if (num == 843698670U)
+					{
+						if (buttonText == "OperateCrushers")
+						{
+							this.OperateCrushers(this.interactingAgent);
+							base.RefreshButtons();
+							return;
+						}
+					}
+				}
+				else if (buttonText == "CloseDoors")
+				{
+					this.CloseDoors(this.interactingAgent);
+					base.RefreshButtons();
+					return;
+				}
 			}
-			base.RefreshButtons();
-			return;
+			else if (num != 873977507U)
+			{
+				if (num == 893091728U)
+				{
+					if (buttonText == "TurnOffGas")
+					{
+						this.TurnOffGas(this.interactingAgent);
+						base.RefreshButtons();
+						return;
+					}
+				}
+			}
+			else if (buttonText == "OpenTrapDoors")
+			{
+				this.OpenTrapDoors(this.interactingAgent);
+				base.RefreshButtons();
+				return;
+			}
 		}
-		case "TurnOffGas":
-			this.TurnOffGas(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "OpenTrapDoors":
-			this.OpenTrapDoors(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "OperateCrushers":
-			this.OperateCrushers(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "SatelliteBroadcast":
-			this.SatelliteBroadcast(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "SatelliteBroadcastHappy":
-			this.SatelliteBroadcastHappy(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "TurnOffSecuritySystem":
-			this.TurnOffSecuritySystem(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "TurnOnSecuritySystem":
-			this.TurnOnSecuritySystem(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "UnlockSafe":
-			this.UnlockSafe(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "UseOn":
-			return;
-		case "InstallMalware":
-			this.InstallMalware(this.interactingAgent);
-			base.RefreshButtons();
-			return;
-		case "HackElection":
+		else if (num <= 2296024978U)
+		{
+			if (num <= 1612085165U)
+			{
+				if (num != 1167116743U)
+				{
+					if (num == 1612085165U)
+					{
+						if (buttonText == "SatelliteBroadcast")
+						{
+							this.SatelliteBroadcast(this.interactingAgent);
+							base.RefreshButtons();
+							return;
+						}
+					}
+				}
+				else if (buttonText == "ReadEmail")
+				{
+					this.interactingAgent.SayDialogue("ComputerCheckEmail");
+					base.RefreshButtons();
+					return;
+				}
+			}
+			else if (num != 1842375968U)
+			{
+				if (num == 2296024978U)
+				{
+					if (buttonText == "OpenDoors")
+					{
+						this.OpenDoors(this.interactingAgent);
+						base.RefreshButtons();
+						if (this.gc.levelType == "Tutorial")
+						{
+							this.openedTutorialDoor = true;
+							this.gc.tutorial.TargetSomething();
+							return;
+						}
+						return;
+					}
+				}
+			}
+			else if (buttonText == "TurnOffSecuritySystem")
+			{
+				this.TurnOffSecuritySystem(this.interactingAgent);
+				base.RefreshButtons();
+				return;
+			}
+		}
+		else if (num <= 2522037513U)
+		{
+			if (num != 2399958652U)
+			{
+				if (num == 2522037513U)
+				{
+					if (buttonText == "SatelliteBroadcastHappy")
+					{
+						this.SatelliteBroadcastHappy(this.interactingAgent);
+						base.RefreshButtons();
+						return;
+					}
+				}
+			}
+			else if (buttonText == "PoisonWater")
+			{
+				this.PoisonWater(this.interactingAgent);
+				base.RefreshButtons();
+				return;
+			}
+		}
+		else if (num != 2567840607U)
+		{
+			if (num == 2753216968U)
+			{
+				if (buttonText == "UnlockSafe")
+				{
+					this.UnlockSafe(this.interactingAgent);
+					base.RefreshButtons();
+					return;
+				}
+			}
+		}
+		else if (buttonText == "HackElection")
+		{
 			this.HackElection(this.interactingAgent);
 			base.RefreshButtons();
 			return;
@@ -509,18 +605,17 @@ public class Computer : ObjectReal
 			}
 			door.Unlock();
 			door.OpenDoor(this.gc.playerAgent, true);
+			return;
 		}
-		else if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer)
 		{
 			base.SwitchLinkOperate("Doors", "Off", causerAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "OpenDoors");
-			this.justOpenedDoors = true;
-			base.StartCoroutine(this.JustDidAction());
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "OpenDoors");
+		this.justOpenedDoors = true;
+		base.StartCoroutine(this.JustDidAction());
 	}
 
 	public void CloseDoors(Agent causerAgent)
@@ -529,11 +624,9 @@ public class Computer : ObjectReal
 		{
 			base.SwitchLinkOperate("Doors", "On", causerAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "CloseDoors");
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "CloseDoors");
 	}
 
 	public void PoisonWater(Agent causerAgent)
@@ -606,18 +699,15 @@ public class Computer : ObjectReal
 			}
 			base.SwitchLinkOperate("GasVents", null, causerAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "ReleaseGas");
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "ReleaseGas");
-			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			ObjectReal objectReal2 = this.gc.objectRealList[j];
+			if (objectReal2.objectName == "GasVent" && base.startingChunk == objectReal2.startingChunk)
 			{
-				ObjectReal objectReal2 = this.gc.objectRealList[j];
-				if (objectReal2.objectName == "GasVent" && base.startingChunk == objectReal2.startingChunk)
-				{
-					GasVent gasVent2 = (GasVent)objectReal2;
-					gasVent2.releasedGas = true;
-				}
+				((GasVent)objectReal2).releasedGas = true;
 			}
 		}
 	}
@@ -639,20 +729,18 @@ public class Computer : ObjectReal
 				}
 			}
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOffGas");
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOffGas");
-			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			ObjectReal objectReal2 = this.gc.objectRealList[j];
+			if (objectReal2.objectName == "GasVent" && base.startingChunk == objectReal2.startingChunk)
 			{
-				ObjectReal objectReal2 = this.gc.objectRealList[j];
-				if (objectReal2.objectName == "GasVent" && base.startingChunk == objectReal2.startingChunk)
+				GasVent gasVent2 = (GasVent)objectReal2;
+				if (!gasVent2.stoppedGas)
 				{
-					GasVent gasVent2 = (GasVent)objectReal2;
-					if (!gasVent2.stoppedGas)
-					{
-						gasVent2.TurnOffGas();
-					}
+					gasVent2.TurnOffGas();
 				}
 			}
 		}
@@ -664,11 +752,9 @@ public class Computer : ObjectReal
 		{
 			base.SwitchLinkOperate("TrapDoors", null, causerAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "OpenTrapDoors");
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "OpenTrapDoors");
 	}
 
 	public void OperateCrushers(Agent causerAgent)
@@ -677,11 +763,9 @@ public class Computer : ObjectReal
 		{
 			base.SwitchLinkOperate("CrushersOperate", null, causerAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "OperateCrushers");
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "OperateCrushers");
 	}
 
 	public void SatelliteBroadcast(Agent causerAgent)
@@ -693,25 +777,21 @@ public class Computer : ObjectReal
 				ObjectReal objectReal = this.gc.objectRealList[i];
 				if (objectReal.objectName == "SatelliteDish" && (base.startingChunk == objectReal.startingChunk || (base.startingSector == objectReal.startingSector && base.startingSector != 0)))
 				{
-					SatelliteDish satelliteDish = (SatelliteDish)objectReal;
-					satelliteDish.SatelliteBroadcast();
+					((SatelliteDish)objectReal).SatelliteBroadcast();
 					break;
 				}
 			}
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
-			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			ObjectReal objectReal2 = this.gc.objectRealList[j];
+			if (objectReal2.objectName == "SatelliteDish" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
 			{
-				ObjectReal objectReal2 = this.gc.objectRealList[j];
-				if (objectReal2.objectName == "SatelliteDish" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
-				{
-					SatelliteDish satelliteDish2 = (SatelliteDish)objectReal2;
-					satelliteDish2.broadcasted = true;
-					break;
-				}
+				((SatelliteDish)objectReal2).broadcasted = true;
+				return;
 			}
 		}
 	}
@@ -725,24 +805,20 @@ public class Computer : ObjectReal
 				ObjectReal objectReal = this.gc.objectRealList[i];
 				if (objectReal.objectName == "SatelliteDish" && (base.startingChunk == objectReal.startingChunk || (base.startingSector == objectReal.startingSector && base.startingSector != 0)))
 				{
-					SatelliteDish satelliteDish = (SatelliteDish)objectReal;
-					satelliteDish.SatelliteBroadcastHappy();
-					break;
+					((SatelliteDish)objectReal).SatelliteBroadcastHappy();
+					return;
 				}
 			}
+			return;
 		}
-		else
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
-			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			ObjectReal objectReal2 = this.gc.objectRealList[j];
+			if (objectReal2.objectName == "SatelliteDish" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
 			{
-				ObjectReal objectReal2 = this.gc.objectRealList[j];
-				if (objectReal2.objectName == "SatelliteDish" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
-				{
-					SatelliteDish satelliteDish2 = (SatelliteDish)objectReal2;
-					satelliteDish2.broadcastedHappy = true;
-					break;
-				}
+				((SatelliteDish)objectReal2).broadcastedHappy = true;
+				return;
 			}
 		}
 	}
@@ -761,13 +837,11 @@ public class Computer : ObjectReal
 			base.SwitchLinkOperate("Crushers", "Off", this.interactingAgent);
 			base.SwitchLinkOperate("FlameGrates", "Off", this.interactingAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOffSecuritySystem");
-			this.justTurnedOffSecuritySystem = true;
-			base.StartCoroutine(this.JustDidAction());
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOffSecuritySystem");
+		this.justTurnedOffSecuritySystem = true;
+		base.StartCoroutine(this.JustDidAction());
 	}
 
 	public void TurnOnSecuritySystem(Agent causerAgent)
@@ -783,13 +857,11 @@ public class Computer : ObjectReal
 			base.SwitchLinkOperate("Crushers", "On", this.interactingAgent);
 			base.SwitchLinkOperate("FlameGrates", "On", this.interactingAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOnSecuritySystem");
-			this.justTurnedOnSecuritySystem = true;
-			base.StartCoroutine(this.JustDidAction());
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOnSecuritySystem");
+		this.justTurnedOnSecuritySystem = true;
+		base.StartCoroutine(this.JustDidAction());
 	}
 
 	public void UnlockSafe(Agent causerAgent)
@@ -801,18 +873,15 @@ public class Computer : ObjectReal
 				ObjectReal objectReal = this.gc.objectRealList[i];
 				if (objectReal.objectName == "Safe" && base.startingChunk == objectReal.startingChunk)
 				{
-					Safe safe = (Safe)objectReal;
-					safe.UnlockSafe();
+					((Safe)objectReal).UnlockSafe();
 				}
 			}
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "UnlockSafe");
-			this.justUnlockedSafe = true;
-			base.StartCoroutine(this.JustDidAction());
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "UnlockSafe");
+		this.justUnlockedSafe = true;
+		base.StartCoroutine(this.JustDidAction());
 	}
 
 	public void InstallMalware(Agent causerAgent)
@@ -837,7 +906,7 @@ public class Computer : ObjectReal
 					if (this.gc.agentList[j].copBot)
 					{
 						this.gc.agentList[j].oma.securityType = this.gc.agentList[j].oma.convertSecurityTypeToInt("Laptop");
-						this.gc.agentList[j].agentSecurityBeams.RemoveThenSpawnParticles(string.Empty);
+						this.gc.agentList[j].agentSecurityBeams.RemoveThenSpawnParticles("");
 					}
 				}
 				this.gc.spawnerMain.SpawnEnforcer(causerAgent, null, this.gc.elevatorDown, "InstallMalware", this.tr.position);
@@ -849,13 +918,11 @@ public class Computer : ObjectReal
 			}
 			base.Say("CopBotsDeployed");
 			this.installedMalware = true;
+			return;
 		}
-		else
-		{
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "InstallMalware");
-			this.justInstalledMalware = true;
-			base.StartCoroutine(this.JustDidAction());
-		}
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "InstallMalware");
+		this.justInstalledMalware = true;
+		base.StartCoroutine(this.JustDidAction());
 	}
 
 	public void HackElection(Agent causerAgent)
@@ -867,12 +934,10 @@ public class Computer : ObjectReal
 			{
 				this.gc.playerAgentList[i].ChangeMainElectionScore(2);
 			}
+			return;
 		}
-		else
-		{
-			this.electionHacked = true;
-			causerAgent.objectMult.ObjectAction(this.objectNetID, "HackElection");
-		}
+		this.electionHacked = true;
+		causerAgent.objectMult.ObjectAction(this.objectNetID, "HackElection");
 	}
 
 	private IEnumerator JustDidAction()
@@ -889,76 +954,121 @@ public class Computer : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
-			if (Computer.<>f__switch$map8D == null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
+			if (num <= 893091728U)
 			{
-				Computer.<>f__switch$map8D = new Dictionary<string, int>(14)
+				if (num <= 375063980U)
 				{
-					{ "OpenDoors", 0 },
-					{ "CloseDoors", 1 },
-					{ "PoisonWater", 2 },
-					{ "ReleaseGas", 3 },
-					{ "TurnOffGas", 4 },
-					{ "OpenTrapDoors", 5 },
-					{ "OperateCrushers", 6 },
-					{ "SatelliteBroadcast", 7 },
-					{ "SatelliteBroadcastHappy", 8 },
-					{ "TurnOffSecuritySystem", 9 },
-					{ "TurnOnSecuritySystem", 10 },
-					{ "UnlockSafe", 11 },
-					{ "InstallMalware", 12 },
-					{ "HackElection", 13 }
-				};
-			}
-			int num;
-			if (Computer.<>f__switch$map8D.TryGetValue(myAction, out num))
-			{
-				switch (num)
-				{
-				case 0:
-					this.OpenDoors(causerAgent);
-					break;
-				case 1:
-					this.CloseDoors(causerAgent);
-					break;
-				case 2:
-					this.PoisonWater(causerAgent);
-					break;
-				case 3:
-					this.ReleaseGas(causerAgent);
-					break;
-				case 4:
-					this.TurnOffGas(causerAgent);
-					break;
-				case 5:
-					this.OpenTrapDoors(causerAgent);
-					break;
-				case 6:
-					this.OperateCrushers(causerAgent);
-					break;
-				case 7:
-					this.SatelliteBroadcast(causerAgent);
-					break;
-				case 8:
-					this.SatelliteBroadcastHappy(causerAgent);
-					break;
-				case 9:
-					this.TurnOffSecuritySystem(causerAgent);
-					break;
-				case 10:
-					this.TurnOnSecuritySystem(causerAgent);
-					break;
-				case 11:
-					this.UnlockSafe(causerAgent);
-					break;
-				case 12:
-					this.InstallMalware(causerAgent);
-					break;
-				case 13:
-					this.HackElection(causerAgent);
-					break;
+					if (num != 134955807U)
+					{
+						if (num != 142137799U)
+						{
+							if (num == 375063980U)
+							{
+								if (myAction == "TurnOnSecuritySystem")
+								{
+									this.TurnOnSecuritySystem(causerAgent);
+								}
+							}
+						}
+						else if (myAction == "ReleaseGas")
+						{
+							this.ReleaseGas(causerAgent);
+						}
+					}
+					else if (myAction == "InstallMalware")
+					{
+						this.InstallMalware(causerAgent);
+					}
 				}
+				else if (num <= 843698670U)
+				{
+					if (num != 836363216U)
+					{
+						if (num == 843698670U)
+						{
+							if (myAction == "OperateCrushers")
+							{
+								this.OperateCrushers(causerAgent);
+							}
+						}
+					}
+					else if (myAction == "CloseDoors")
+					{
+						this.CloseDoors(causerAgent);
+					}
+				}
+				else if (num != 873977507U)
+				{
+					if (num == 893091728U)
+					{
+						if (myAction == "TurnOffGas")
+						{
+							this.TurnOffGas(causerAgent);
+						}
+					}
+				}
+				else if (myAction == "OpenTrapDoors")
+				{
+					this.OpenTrapDoors(causerAgent);
+				}
+			}
+			else if (num <= 2296024978U)
+			{
+				if (num != 1612085165U)
+				{
+					if (num != 1842375968U)
+					{
+						if (num == 2296024978U)
+						{
+							if (myAction == "OpenDoors")
+							{
+								this.OpenDoors(causerAgent);
+							}
+						}
+					}
+					else if (myAction == "TurnOffSecuritySystem")
+					{
+						this.TurnOffSecuritySystem(causerAgent);
+					}
+				}
+				else if (myAction == "SatelliteBroadcast")
+				{
+					this.SatelliteBroadcast(causerAgent);
+				}
+			}
+			else if (num <= 2522037513U)
+			{
+				if (num != 2399958652U)
+				{
+					if (num == 2522037513U)
+					{
+						if (myAction == "SatelliteBroadcastHappy")
+						{
+							this.SatelliteBroadcastHappy(causerAgent);
+						}
+					}
+				}
+				else if (myAction == "PoisonWater")
+				{
+					this.PoisonWater(causerAgent);
+				}
+			}
+			else if (num != 2567840607U)
+			{
+				if (num == 2753216968U)
+				{
+					if (myAction == "UnlockSafe")
+					{
+						this.UnlockSafe(causerAgent);
+					}
+				}
+			}
+			else if (myAction == "HackElection")
+			{
+				this.HackElection(causerAgent);
 			}
 		}
 		this.noMoreObjectActions = false;
@@ -1044,10 +1154,9 @@ public class Computer : ObjectReal
 		if (!this.destroying && base.direction != "N" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
-			string text = string.Empty;
 			if (base.direction != "S")
 			{
-				text = base.direction;
+				string direction = base.direction;
 			}
 			if (this.animationCountdown <= 0f)
 			{

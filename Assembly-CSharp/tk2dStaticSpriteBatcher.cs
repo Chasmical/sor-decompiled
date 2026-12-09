@@ -31,7 +31,7 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 
 	public bool CheckFlag(tk2dStaticSpriteBatcher.Flags mask)
 	{
-		return (this.flags & mask) != tk2dStaticSpriteBatcher.Flags.None;
+		return (this.flags & mask) > tk2dStaticSpriteBatcher.Flags.None;
 	}
 
 	public void SetFlag(tk2dStaticSpriteBatcher.Flags mask, bool value)
@@ -67,27 +67,28 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		if (this.version < 2 && this.batchedSprites != null)
 		{
-			foreach (tk2dBatchedSprite tk2dBatchedSprite in this.batchedSprites)
+			tk2dBatchedSprite[] array = this.batchedSprites;
+			for (int i = 0; i < array.Length; i++)
 			{
-				tk2dBatchedSprite.parentId = -1;
+				array[i].parentId = -1;
 			}
 		}
 		if (this.version < 3)
 		{
 			if (this.batchedSprites != null)
 			{
-				foreach (tk2dBatchedSprite tk2dBatchedSprite2 in this.batchedSprites)
+				foreach (tk2dBatchedSprite tk2dBatchedSprite in this.batchedSprites)
 				{
-					if (tk2dBatchedSprite2.spriteId == -1)
+					if (tk2dBatchedSprite.spriteId == -1)
 					{
-						tk2dBatchedSprite2.type = tk2dBatchedSprite.Type.EmptyGameObject;
+						tk2dBatchedSprite.type = tk2dBatchedSprite.Type.EmptyGameObject;
 					}
 					else
 					{
-						tk2dBatchedSprite2.type = tk2dBatchedSprite.Type.Sprite;
-						if (tk2dBatchedSprite2.spriteCollection == null)
+						tk2dBatchedSprite.type = tk2dBatchedSprite.Type.Sprite;
+						if (tk2dBatchedSprite.spriteCollection == null)
 						{
-							tk2dBatchedSprite2.spriteCollection = this.spriteCollection;
+							tk2dBatchedSprite.spriteCollection = this.spriteCollection;
 						}
 					}
 				}
@@ -114,9 +115,10 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 	public void UpdateMatrices()
 	{
 		bool flag = false;
-		foreach (tk2dBatchedSprite tk2dBatchedSprite in this.batchedSprites)
+		tk2dBatchedSprite[] array = this.batchedSprites;
+		for (int i = 0; i < array.Length; i++)
 		{
-			if (tk2dBatchedSprite.parentId != -1)
+			if (array[i].parentId != -1)
 			{
 				flag = true;
 				break;
@@ -127,18 +129,20 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			Matrix4x4 matrix4x = default(Matrix4x4);
 			List<tk2dBatchedSprite> list = new List<tk2dBatchedSprite>(this.batchedSprites);
 			list.Sort((tk2dBatchedSprite a, tk2dBatchedSprite b) => a.parentId.CompareTo(b.parentId));
-			foreach (tk2dBatchedSprite tk2dBatchedSprite2 in list)
+			using (List<tk2dBatchedSprite>.Enumerator enumerator = list.GetEnumerator())
 			{
-				matrix4x.SetTRS(tk2dBatchedSprite2.position, tk2dBatchedSprite2.rotation, tk2dBatchedSprite2.localScale);
-				tk2dBatchedSprite2.relativeMatrix = ((tk2dBatchedSprite2.parentId != -1) ? this.batchedSprites[tk2dBatchedSprite2.parentId].relativeMatrix : Matrix4x4.identity) * matrix4x;
+				while (enumerator.MoveNext())
+				{
+					tk2dBatchedSprite tk2dBatchedSprite = enumerator.Current;
+					matrix4x.SetTRS(tk2dBatchedSprite.position, tk2dBatchedSprite.rotation, tk2dBatchedSprite.localScale);
+					tk2dBatchedSprite.relativeMatrix = ((tk2dBatchedSprite.parentId == -1) ? Matrix4x4.identity : this.batchedSprites[tk2dBatchedSprite.parentId].relativeMatrix) * matrix4x;
+				}
+				return;
 			}
 		}
-		else
+		foreach (tk2dBatchedSprite tk2dBatchedSprite2 in this.batchedSprites)
 		{
-			foreach (tk2dBatchedSprite tk2dBatchedSprite3 in this.batchedSprites)
-			{
-				tk2dBatchedSprite3.relativeMatrix.SetTRS(tk2dBatchedSprite3.position, tk2dBatchedSprite3.rotation, tk2dBatchedSprite3.localScale);
-			}
+			tk2dBatchedSprite2.relativeMatrix.SetTRS(tk2dBatchedSprite2.position, tk2dBatchedSprite2.rotation, tk2dBatchedSprite2.localScale);
 		}
 	}
 
@@ -246,8 +250,8 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			tk2dSpriteDefinition spriteDefinition = tk2dBatchedSprite.GetSpriteDefinition();
 			if (spriteDefinition != null)
 			{
-				flag |= spriteDefinition.normals != null && spriteDefinition.normals.Length > 0;
-				flag2 |= spriteDefinition.tangents != null && spriteDefinition.tangents.Length > 0;
+				flag |= spriteDefinition.normals != null && spriteDefinition.normals.Length != 0;
+				flag2 |= spriteDefinition.tangents != null && spriteDefinition.tangents.Length != 0;
 			}
 			if (tk2dBatchedSprite.type == tk2dBatchedSprite.Type.TextMesh)
 			{
@@ -307,12 +311,12 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			list3.Add(num2);
 			list4.Add(num3);
 		}
-		Vector3[] array3 = ((!flag) ? null : new Vector3[num]);
-		Vector4[] array4 = ((!flag2) ? null : new Vector4[num]);
-		Vector3[] array5 = new Vector3[num];
-		Color32[] array6 = new Color32[num];
-		Vector2[] array7 = new Vector2[num];
-		Vector2[] array8 = ((!flag3) ? null : new Vector2[num]);
+		Vector3[] array2 = (flag ? new Vector3[num] : null);
+		Vector4[] array3 = (flag2 ? new Vector4[num] : null);
+		Vector3[] array4 = new Vector3[num];
+		Color32[] array5 = new Color32[num];
+		Vector2[] array6 = new Vector2[num];
+		Vector2[] array7 = (flag3 ? new Vector2[num] : null);
 		int num4 = 0;
 		Material material = null;
 		List<int> list5 = null;
@@ -347,13 +351,13 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 					material = material2;
 					list5 = new List<int>();
 				}
-				Vector3[] array10 = new Vector3[num6];
-				Vector2[] array11 = new Vector2[num6];
-				Vector2[] array12 = ((!flag3) ? null : new Vector2[num6]);
-				Color32[] array13 = new Color32[num6];
-				Vector3[] array14 = ((!flag) ? null : new Vector3[num6]);
-				Vector4[] array15 = ((!flag2) ? null : new Vector4[num6]);
-				int[] array16 = new int[num7];
+				Vector3[] array8 = new Vector3[num6];
+				Vector2[] array9 = new Vector2[num6];
+				Vector2[] array10 = (flag3 ? new Vector2[num6] : null);
+				Color32[] array11 = new Color32[num6];
+				Vector3[] array12 = (flag ? new Vector3[num6] : null);
+				Vector4[] array13 = (flag2 ? new Vector4[num6] : null);
+				int[] array14 = new int[num7];
 				Vector3 zero = Vector3.zero;
 				Vector3 zero2 = Vector3.zero;
 				switch (tk2dBatchedSprite3.type)
@@ -361,57 +365,57 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 				case tk2dBatchedSprite.Type.Sprite:
 					if (spriteDefinition3 != null)
 					{
-						tk2dSpriteGeomGen.SetSpriteGeom(array10, array11, array14, array15, 0, spriteDefinition3, Vector3.one);
-						tk2dSpriteGeomGen.SetSpriteIndices(array16, 0, num4, spriteDefinition3);
+						tk2dSpriteGeomGen.SetSpriteGeom(array8, array9, array12, array13, 0, spriteDefinition3, Vector3.one);
+						tk2dSpriteGeomGen.SetSpriteIndices(array14, 0, num4, spriteDefinition3);
 					}
 					break;
 				case tk2dBatchedSprite.Type.TiledSprite:
 					if (spriteDefinition3 != null)
 					{
-						tk2dSpriteGeomGen.SetTiledSpriteGeom(array10, array11, 0, out zero, out zero2, spriteDefinition3, Vector3.one, tk2dBatchedSprite3.Dimensions, tk2dBatchedSprite3.anchor, tk2dBatchedSprite3.BoxColliderOffsetZ, tk2dBatchedSprite3.BoxColliderExtentZ);
-						tk2dSpriteGeomGen.SetTiledSpriteIndices(array16, 0, num4, spriteDefinition3, tk2dBatchedSprite3.Dimensions);
+						tk2dSpriteGeomGen.SetTiledSpriteGeom(array8, array9, 0, out zero, out zero2, spriteDefinition3, Vector3.one, tk2dBatchedSprite3.Dimensions, tk2dBatchedSprite3.anchor, tk2dBatchedSprite3.BoxColliderOffsetZ, tk2dBatchedSprite3.BoxColliderExtentZ);
+						tk2dSpriteGeomGen.SetTiledSpriteIndices(array14, 0, num4, spriteDefinition3, tk2dBatchedSprite3.Dimensions);
 					}
 					break;
 				case tk2dBatchedSprite.Type.SlicedSprite:
 					if (spriteDefinition3 != null)
 					{
-						tk2dSpriteGeomGen.SetSlicedSpriteGeom(array10, array11, 0, out zero, out zero2, spriteDefinition3, Vector3.one, tk2dBatchedSprite3.Dimensions, tk2dBatchedSprite3.SlicedSpriteBorderBottomLeft, tk2dBatchedSprite3.SlicedSpriteBorderTopRight, tk2dBatchedSprite3.anchor, tk2dBatchedSprite3.BoxColliderOffsetZ, tk2dBatchedSprite3.BoxColliderExtentZ);
-						tk2dSpriteGeomGen.SetSlicedSpriteIndices(array16, 0, num4, spriteDefinition3, tk2dBatchedSprite3.CheckFlag(tk2dBatchedSprite.Flags.SlicedSprite_BorderOnly));
+						tk2dSpriteGeomGen.SetSlicedSpriteGeom(array8, array9, 0, out zero, out zero2, spriteDefinition3, Vector3.one, tk2dBatchedSprite3.Dimensions, tk2dBatchedSprite3.SlicedSpriteBorderBottomLeft, tk2dBatchedSprite3.SlicedSpriteBorderTopRight, tk2dBatchedSprite3.anchor, tk2dBatchedSprite3.BoxColliderOffsetZ, tk2dBatchedSprite3.BoxColliderExtentZ);
+						tk2dSpriteGeomGen.SetSlicedSpriteIndices(array14, 0, num4, spriteDefinition3, tk2dBatchedSprite3.CheckFlag(tk2dBatchedSprite.Flags.SlicedSprite_BorderOnly));
 					}
 					break;
 				case tk2dBatchedSprite.Type.ClippedSprite:
 					if (spriteDefinition3 != null)
 					{
-						tk2dSpriteGeomGen.SetClippedSpriteGeom(array10, array11, 0, out zero, out zero2, spriteDefinition3, Vector3.one, tk2dBatchedSprite3.ClippedSpriteRegionBottomLeft, tk2dBatchedSprite3.ClippedSpriteRegionTopRight, tk2dBatchedSprite3.BoxColliderOffsetZ, tk2dBatchedSprite3.BoxColliderExtentZ);
-						tk2dSpriteGeomGen.SetClippedSpriteIndices(array16, 0, num4, spriteDefinition3);
+						tk2dSpriteGeomGen.SetClippedSpriteGeom(array8, array9, 0, out zero, out zero2, spriteDefinition3, Vector3.one, tk2dBatchedSprite3.ClippedSpriteRegionBottomLeft, tk2dBatchedSprite3.ClippedSpriteRegionTopRight, tk2dBatchedSprite3.BoxColliderOffsetZ, tk2dBatchedSprite3.BoxColliderExtentZ);
+						tk2dSpriteGeomGen.SetClippedSpriteIndices(array14, 0, num4, spriteDefinition3);
 					}
 					break;
 				case tk2dBatchedSprite.Type.TextMesh:
 				{
 					tk2dTextMeshData tk2dTextMeshData3 = this.allTextMeshData[tk2dBatchedSprite3.xRefId];
 					tk2dTextGeomGen.GeomData geomData = tk2dTextGeomGen.Data(tk2dTextMeshData3, tk2dTextMeshData3.font.inst, tk2dBatchedSprite3.FormattedText);
-					int num8 = tk2dTextGeomGen.SetTextMeshGeom(array10, array11, array12, array13, 0, geomData);
+					int num8 = tk2dTextGeomGen.SetTextMeshGeom(array8, array9, array10, array11, 0, geomData);
 					if (!geomData.fontInst.isPacked)
 					{
 						Color32 color = tk2dTextMeshData3.color;
-						Color32 color2 = ((!tk2dTextMeshData3.useGradient) ? tk2dTextMeshData3.color : tk2dTextMeshData3.color2);
-						for (int l = 0; l < array13.Length; l++)
+						Color32 color2 = (tk2dTextMeshData3.useGradient ? tk2dTextMeshData3.color2 : tk2dTextMeshData3.color);
+						for (int j = 0; j < array11.Length; j++)
 						{
-							Color32 color3 = ((l % 4 >= 2) ? color2 : color);
-							byte b = array13[l].r * color3.r / byte.MaxValue;
-							byte b2 = array13[l].g * color3.g / byte.MaxValue;
-							byte b3 = array13[l].b * color3.b / byte.MaxValue;
-							byte b4 = array13[l].a * color3.a / byte.MaxValue;
+							Color32 color3 = ((j % 4 < 2) ? color : color2);
+							byte b = array11[j].r * color3.r / byte.MaxValue;
+							byte b2 = array11[j].g * color3.g / byte.MaxValue;
+							byte b3 = array11[j].b * color3.b / byte.MaxValue;
+							byte b4 = array11[j].a * color3.a / byte.MaxValue;
 							if (geomData.fontInst.premultipliedAlpha)
 							{
 								b = b * b4 / byte.MaxValue;
 								b2 = b2 * b4 / byte.MaxValue;
 								b3 = b3 * b4 / byte.MaxValue;
 							}
-							array13[l] = new Color32(b, b2, b3, b4);
+							array11[j] = new Color32(b, b2, b3, b4);
 						}
 					}
-					tk2dTextGeomGen.SetTextMeshIndices(array16, 0, num4, geomData, num8);
+					tk2dTextGeomGen.SetTextMeshIndices(array14, 0, num4, geomData, num8);
 					break;
 				}
 				}
@@ -420,36 +424,36 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 				if (num6 > 0 && tk2dBatchedSprite3.type != tk2dBatchedSprite.Type.TextMesh)
 				{
 					bool flag5 = tk2dBatchedSprite3.spriteCollection != null && tk2dBatchedSprite3.spriteCollection.premultipliedAlpha;
-					tk2dSpriteGeomGen.SetSpriteColors(array13, 0, num6, tk2dBatchedSprite3.color, flag5);
+					tk2dSpriteGeomGen.SetSpriteColors(array11, 0, num6, tk2dBatchedSprite3.color, flag5);
 				}
 				Matrix4x4 matrix4x = identity * tk2dBatchedSprite3.relativeMatrix;
-				for (int m = 0; m < num6; m++)
+				for (int k = 0; k < num6; k++)
 				{
-					Vector3 vector = Vector3.Scale(array10[m], tk2dBatchedSprite3.baseScale);
+					Vector3 vector = Vector3.Scale(array8[k], tk2dBatchedSprite3.baseScale);
 					vector = matrix4x.MultiplyPoint(vector);
 					if (flag4)
 					{
 						vector.z = 0f;
 					}
-					array5[num4 + m] = vector;
-					array7[num4 + m] = array11[m];
+					array4[num4 + k] = vector;
+					array6[num4 + k] = array9[k];
 					if (flag3)
 					{
-						array8[num4 + m] = array12[m];
+						array7[num4 + k] = array10[k];
 					}
-					array6[num4 + m] = array13[m];
+					array5[num4 + k] = array11[k];
 					if (flag)
 					{
-						array3[num4 + m] = tk2dBatchedSprite3.rotation * array14[m];
+						array2[num4 + k] = tk2dBatchedSprite3.rotation * array12[k];
 					}
 					if (flag2)
 					{
-						Vector3 vector2 = new Vector3(array15[m].x, array15[m].y, array15[m].z);
+						Vector3 vector2 = new Vector3(array13[k].x, array13[k].y, array13[k].z);
 						vector2 = tk2dBatchedSprite3.rotation * vector2;
-						array4[num4 + m] = new Vector4(vector2.x, vector2.y, vector2.z, array15[m].w);
+						array3[num4 + k] = new Vector4(vector2.x, vector2.y, vector2.z, array13[k].w);
 					}
 				}
-				list5.AddRange(array16);
+				list5.AddRange(array14);
 				num4 += num6;
 				num5++;
 			}
@@ -461,25 +465,25 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		if (this.mesh)
 		{
-			this.mesh.vertices = array5;
-			this.mesh.uv = array7;
+			this.mesh.vertices = array4;
+			this.mesh.uv = array6;
 			if (flag3)
 			{
-				this.mesh.uv2 = array8;
+				this.mesh.uv2 = array7;
 			}
-			this.mesh.colors32 = array6;
+			this.mesh.colors32 = array5;
 			if (flag)
 			{
-				this.mesh.normals = array3;
+				this.mesh.normals = array2;
 			}
 			if (flag2)
 			{
-				this.mesh.tangents = array4;
+				this.mesh.tangents = array3;
 			}
 			this.mesh.subMeshCount = list2.Count;
-			for (int n = 0; n < list2.Count; n++)
+			for (int l = 0; l < list2.Count; l++)
 			{
-				this.mesh.SetTriangles(list2[n].ToArray(), n);
+				this.mesh.SetTriangles(list2[l].ToArray(), l);
 			}
 			this.mesh.RecalculateBounds();
 		}
@@ -503,9 +507,10 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 		EdgeCollider2D[] components = base.GetComponents<EdgeCollider2D>();
 		if (!this.CheckFlag(tk2dStaticSpriteBatcher.Flags.GenerateCollider))
 		{
-			foreach (EdgeCollider2D edgeCollider2D in components)
+			EdgeCollider2D[] array = components;
+			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.Destroy(edgeCollider2D);
+				global::UnityEngine.Object.Destroy(array[i]);
 			}
 		}
 		if (!this.CheckFlag(tk2dStaticSpriteBatcher.Flags.GenerateCollider))
@@ -573,17 +578,19 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			{
 				global::UnityEngine.Object.Destroy(component);
 			}
-			foreach (EdgeCollider2D edgeCollider2D2 in components)
+			EdgeCollider2D[] array = components;
+			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.Destroy(edgeCollider2D2);
+				global::UnityEngine.Object.Destroy(array[i]);
 			}
 			return;
 		}
 		if (flag2)
 		{
-			foreach (EdgeCollider2D edgeCollider2D3 in components)
+			EdgeCollider2D[] array = components;
+			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.Destroy(edgeCollider2D3);
+				global::UnityEngine.Object.Destroy(array[i]);
 			}
 		}
 		else
@@ -600,11 +607,9 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 		if (flag2)
 		{
 			this.BuildPhysicsMesh3D(component, flag, num2, num);
+			return;
 		}
-		else
-		{
-			this.BuildPhysicsMesh2D(components, num3);
-		}
+		this.BuildPhysicsMesh2D(components, num3);
 	}
 
 	private void BuildPhysicsMesh2D(EdgeCollider2D[] edgeColliders, int numEdgeColliders)
@@ -674,22 +679,22 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			{
 				foreach (tk2dCollider2DData tk2dCollider2DData in spriteDefinition.edgeCollider2D)
 				{
-					Vector2[] array4 = new Vector2[tk2dCollider2DData.points.Length];
+					Vector2[] array5 = new Vector2[tk2dCollider2DData.points.Length];
 					for (int n = 0; n < tk2dCollider2DData.points.Length; n++)
 					{
-						array4[n] = matrix4x.MultiplyPoint(tk2dCollider2DData.points[n]);
+						array5[n] = matrix4x.MultiplyPoint(tk2dCollider2DData.points[n]);
 					}
-					edgeColliders[num2].points = array4;
+					edgeColliders[num2].points = array5;
 				}
 				foreach (tk2dCollider2DData tk2dCollider2DData2 in spriteDefinition.polygonCollider2D)
 				{
-					Vector2[] array5 = new Vector2[tk2dCollider2DData2.points.Length + 1];
-					for (int num4 = 0; num4 < tk2dCollider2DData2.points.Length; num4++)
+					Vector2[] array6 = new Vector2[tk2dCollider2DData2.points.Length + 1];
+					for (int num3 = 0; num3 < tk2dCollider2DData2.points.Length; num3++)
 					{
-						array5[num4] = matrix4x.MultiplyPoint(tk2dCollider2DData2.points[num4]);
+						array6[num3] = matrix4x.MultiplyPoint(tk2dCollider2DData2.points[num3]);
 					}
-					array5[tk2dCollider2DData2.points.Length] = array5[0];
-					edgeColliders[num2].points = array5;
+					array6[tk2dCollider2DData2.points.Length] = array6[0];
+					edgeColliders[num2].points = array6;
 				}
 				num2++;
 			}

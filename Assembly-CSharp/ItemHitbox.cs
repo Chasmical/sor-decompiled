@@ -79,12 +79,11 @@ public class ItemHitbox : MonoBehaviour
 								this.item.itemHitbox.objectList.Add(component.itemHitbox.gameObject);
 								component.itemHitbox.objectList.Add(this.item.itemHitbox.gameObject);
 								this.item.movement.KnockBack(component.gameObject, component.rb.velocity.magnitude / 4f * 100f, component);
+								return;
 							}
-							else
-							{
-								component.itemHitbox.objectList.Add(this.item.itemHitbox.gameObject);
-								this.item.itemHitbox.objectList.Add(component.itemHitbox.gameObject);
-							}
+							component.itemHitbox.objectList.Add(this.item.itemHitbox.gameObject);
+							this.item.itemHitbox.objectList.Add(component.itemHitbox.gameObject);
+							return;
 						}
 					}
 				}
@@ -150,14 +149,14 @@ public class ItemHitbox : MonoBehaviour
 
 	public void SetRandomWreckage()
 	{
-		string text = string.Empty;
+		string text = "";
 		if (this.item.wallType == "WallCave" || this.item.wallType == "WallGlass" || this.item.wallType == "WallHedge")
 		{
-			text = string.Empty;
+			text = "";
 		}
 		else if (this.item.gc.levelTheme == 0)
 		{
-			text = string.Empty;
+			text = "";
 		}
 		else if (this.item.gc.levelTheme == 1)
 		{
@@ -191,20 +190,24 @@ public class ItemHitbox : MonoBehaviour
 		if (this.item.gc.tileInfo.IsOverlapping(transform.position, "Hole") || this.item.gc.tileInfo.IsOverlapping(transform.position, "Water"))
 		{
 			this.DestroyMe();
+			return;
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x + 0.32f, transform.position.y), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x + 0.32f, transform.position.y), "Water"))
+		if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x + 0.32f, transform.position.y), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x + 0.32f, transform.position.y), "Water"))
 		{
 			this.DestroyMe();
+			return;
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x - 0.32f, transform.position.y), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x - 0.32f, transform.position.y), "Water"))
+		if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x - 0.32f, transform.position.y), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x - 0.32f, transform.position.y), "Water"))
 		{
 			this.DestroyMe();
+			return;
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y + 0.32f), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y + 0.32f), "Water"))
+		if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y + 0.32f), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y + 0.32f), "Water"))
 		{
 			this.DestroyMe();
+			return;
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y - 0.32f), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y - 0.32f), "Water"))
+		if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y - 0.32f), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y - 0.32f), "Water"))
 		{
 			this.DestroyMe();
 		}
@@ -217,13 +220,7 @@ public class ItemHitbox : MonoBehaviour
 
 	public void DestroyMe()
 	{
-		Debug.Log(string.Concat(new object[]
-		{
-			"ItemHitbox DestroyMe ",
-			this.item.go.activeSelf,
-			" - ",
-			this.item.destroySafeguard
-		}));
+		Debug.Log("ItemHitbox DestroyMe " + this.item.go.activeSelf.ToString() + " - " + this.item.destroySafeguard.ToString());
 		this.item.DestroyMe();
 	}
 }

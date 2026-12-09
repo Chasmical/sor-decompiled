@@ -26,7 +26,7 @@ public class tk2dUIDemo3Controller : tk2dUIBaseDemoController
 
 	public void ToggleCase(tk2dUIToggleButton button)
 	{
-		float num = (float)((!button.IsOn) ? 0 : (-66));
+		float num = (float)(button.IsOn ? (-66) : 0);
 		base.StartCoroutine(base.coTweenAngle(button.transform, num, 0.5f));
 	}
 
@@ -49,9 +49,9 @@ public class tk2dUIDemo3Controller : tk2dUIBaseDemoController
 
 	private IEnumerator coHideOverlay()
 	{
-		Vector3 v = this.overlayRestPosition;
-		v.y = -2.5f;
-		yield return base.StartCoroutine(base.coMove(this.overlayInterface, v, 0.15f));
+		Vector3 vector = this.overlayRestPosition;
+		vector.y = -2.5f;
+		yield return base.StartCoroutine(base.coMove(this.overlayInterface, vector, 0.15f));
 		this.HideOverlay();
 		yield break;
 	}

@@ -21,29 +21,28 @@ public class GoalCannibalizeReal : Goal
 	{
 		base.Process();
 		this.agent.movement.RotateToAgent(this.agent.cannibalizingTarget);
-		if (!this.currentlyCannibalizing)
+		if (this.currentlyCannibalizing)
 		{
-			if (this.agent.cannibalizingTarget.hasGettingBitByAgent || Vector2.Distance(this.agent.tr.position, this.agent.cannibalizingTarget.tr.position) > 0.8f)
+			if (this.currentlyCannibalizing && !this.agent.hasBitingAgent)
 			{
 				this.brain.RemoveAllSubgoals(this);
 				base.SetGoalState("Completed");
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 			}
-			else
-			{
-				this.agent.statusEffects.StartCannibalizing(this.agent.cannibalizingTarget);
-				this.agent.StartCoroutine(this.agent.statusEffects.Cannibalize(this.agent.cannibalizingTarget));
-				this.currentlyCannibalizing = true;
-				this.agent.currentlyCannibalizing = true;
-				this.agent.movement.PathStop();
-			}
+			return;
 		}
-		else if (this.currentlyCannibalizing && !this.agent.hasBitingAgent)
+		if (this.agent.cannibalizingTarget.hasGettingBitByAgent || Vector2.Distance(this.agent.tr.position, this.agent.cannibalizingTarget.tr.position) > 0.8f)
 		{
 			this.brain.RemoveAllSubgoals(this);
 			base.SetGoalState("Completed");
 			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+			return;
 		}
+		this.agent.statusEffects.StartCannibalizing(this.agent.cannibalizingTarget);
+		this.agent.StartCoroutine(this.agent.statusEffects.Cannibalize(this.agent.cannibalizingTarget));
+		this.currentlyCannibalizing = true;
+		this.agent.currentlyCannibalizing = true;
+		this.agent.movement.PathStop();
 	}
 
 	public override void Terminate()

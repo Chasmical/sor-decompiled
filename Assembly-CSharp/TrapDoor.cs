@@ -88,8 +88,7 @@ public class TrapDoor : ObjectReal
 		base.ObjectCollide(collidingObject, isTrigger);
 		if (collidingObject.CompareTag("Agent"))
 		{
-			Agent agent = (Agent)collidingObject;
-			agent.overHole = true;
+			((Agent)collidingObject).overHole = true;
 		}
 	}
 
@@ -123,14 +122,11 @@ public class TrapDoor : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		if (buttonText == "OpenTrapDoor")
 		{
-			if (buttonText == "OpenTrapDoor")
-			{
-				this.OpenTrapDoor(false, false, true);
-				base.StopInteraction();
-				return;
-			}
+			this.OpenTrapDoor(false, false, true);
+			base.StopInteraction();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -138,18 +134,15 @@ public class TrapDoor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "OpenTrapDoor")
 		{
-			if (myAction == "OpenTrapDoor")
+			if (extraString == "DoOnClients")
 			{
-				if (extraString == "DoOnClients")
-				{
-					this.OpenTrapDoor(true, false, false);
-				}
-				else
-				{
-					this.OpenTrapDoor(false, false, false);
-				}
+				this.OpenTrapDoor(true, false, false);
+			}
+			else
+			{
+				this.OpenTrapDoor(false, false, false);
 			}
 		}
 		this.noMoreObjectActions = false;
@@ -178,8 +171,7 @@ public class TrapDoor : ObjectReal
 			this.gc.audioHandler.Play(this, "TrapDoorClose");
 			try
 			{
-				GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", base.transform.position, 0f);
-				gameObject.transform.localScale = new Vector3(5f, 5f, 5f);
+				this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", base.transform.position, 0f).transform.localScale = new Vector3(5f, 5f, 5f);
 			}
 			catch
 			{
@@ -198,8 +190,9 @@ public class TrapDoor : ObjectReal
 			if (this.gc.serverPlayer)
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "OpenTrapDoor", "DoOnClients");
+				return;
 			}
-			else if (canSendCmd)
+			if (canSendCmd)
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "OpenTrapDoor");
 			}

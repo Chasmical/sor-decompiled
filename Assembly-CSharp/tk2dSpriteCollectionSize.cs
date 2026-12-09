@@ -88,13 +88,11 @@ public class tk2dSpriteCollectionSize
 		{
 			this.type = tk2dSpriteCollectionSize.Type.PixelsPerMeter;
 			this.pixelsPerMeter = 1f;
+			return;
 		}
-		else
-		{
-			this.type = tk2dSpriteCollectionSize.Type.Explicit;
-			this.height = targetHeight;
-			this.orthoSize = orthoSize;
-		}
+		this.type = tk2dSpriteCollectionSize.Type.Explicit;
+		this.height = targetHeight;
+		this.orthoSize = orthoSize;
 	}
 
 	public void CopyFrom(tk2dSpriteCollectionSize source)

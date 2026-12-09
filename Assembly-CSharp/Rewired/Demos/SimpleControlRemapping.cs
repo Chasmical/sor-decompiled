@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -136,49 +135,21 @@ namespace Rewired.Demos
 
 		private void InitializeUI()
 		{
-			IEnumerator enumerator = this.actionGroupTransform.GetEnumerator();
-			try
+			foreach (object obj in this.actionGroupTransform)
 			{
-				while (enumerator.MoveNext())
-				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					global::UnityEngine.Object.Destroy(transform.gameObject);
-				}
+				global::UnityEngine.Object.Destroy(((Transform)obj).gameObject);
 			}
-			finally
+			foreach (object obj2 in this.fieldGroupTransform)
 			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
-				}
-			}
-			IEnumerator enumerator2 = this.fieldGroupTransform.GetEnumerator();
-			try
-			{
-				while (enumerator2.MoveNext())
-				{
-					object obj2 = enumerator2.Current;
-					Transform transform2 = (Transform)obj2;
-					global::UnityEngine.Object.Destroy(transform2.gameObject);
-				}
-			}
-			finally
-			{
-				IDisposable disposable2;
-				if ((disposable2 = enumerator2 as IDisposable) != null)
-				{
-					disposable2.Dispose();
-				}
+				global::UnityEngine.Object.Destroy(((Transform)obj2).gameObject);
 			}
 			foreach (InputAction inputAction in ReInput.mapping.Actions)
 			{
 				if (inputAction.type == InputActionType.Axis)
 				{
 					this.CreateUIRow(inputAction, AxisRange.Full, inputAction.descriptiveName);
-					this.CreateUIRow(inputAction, AxisRange.Positive, string.IsNullOrEmpty(inputAction.positiveDescriptiveName) ? (inputAction.descriptiveName + " +") : inputAction.positiveDescriptiveName);
-					this.CreateUIRow(inputAction, AxisRange.Negative, string.IsNullOrEmpty(inputAction.negativeDescriptiveName) ? (inputAction.descriptiveName + " -") : inputAction.negativeDescriptiveName);
+					this.CreateUIRow(inputAction, AxisRange.Positive, (!string.IsNullOrEmpty(inputAction.positiveDescriptiveName)) ? inputAction.positiveDescriptiveName : (inputAction.descriptiveName + " +"));
+					this.CreateUIRow(inputAction, AxisRange.Negative, (!string.IsNullOrEmpty(inputAction.negativeDescriptiveName)) ? inputAction.negativeDescriptiveName : (inputAction.descriptiveName + " -"));
 				}
 				else if (inputAction.type == InputActionType.Button)
 				{

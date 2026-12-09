@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/Core/tk2dUILayout")]
@@ -22,7 +21,6 @@ public class tk2dUILayout : MonoBehaviour
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<Vector3, Vector3> OnReshape;
 
 	private void Reset()
@@ -78,10 +76,10 @@ public class tk2dUILayout : MonoBehaviour
 			Vector3 vector4 = -vector2;
 			if (updateChildren)
 			{
-				vector3.x += ((!tk2dUILayoutItem2.snapLeft) ? ((!tk2dUILayoutItem2.snapRight) ? 0f : dMax.x) : dMin.x);
-				vector3.y += ((!tk2dUILayoutItem2.snapBottom) ? ((!tk2dUILayoutItem2.snapTop) ? 0f : dMax.y) : dMin.y);
-				vector4.x += ((!tk2dUILayoutItem2.snapRight) ? ((!tk2dUILayoutItem2.snapLeft) ? 0f : dMin.x) : dMax.x);
-				vector4.y += ((!tk2dUILayoutItem2.snapTop) ? ((!tk2dUILayoutItem2.snapBottom) ? 0f : dMin.y) : dMax.y);
+				vector3.x += (tk2dUILayoutItem2.snapLeft ? dMin.x : (tk2dUILayoutItem2.snapRight ? dMax.x : 0f));
+				vector3.y += (tk2dUILayoutItem2.snapBottom ? dMin.y : (tk2dUILayoutItem2.snapTop ? dMax.y : 0f));
+				vector4.x += (tk2dUILayoutItem2.snapRight ? dMax.x : (tk2dUILayoutItem2.snapLeft ? dMin.x : 0f));
+				vector4.y += (tk2dUILayoutItem2.snapTop ? dMax.y : (tk2dUILayoutItem2.snapBottom ? dMin.y : 0f));
 			}
 			if (tk2dUILayoutItem2.sprite != null || tk2dUILayoutItem2.UIMask != null || tk2dUILayoutItem2.layout != null)
 			{

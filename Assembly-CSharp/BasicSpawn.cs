@@ -42,7 +42,7 @@ public class BasicSpawn : MonoBehaviour
 		this.basicPatrolPoint = base.GetComponent<BasicPatrolPoint>();
 	}
 
-	public void DetermineSpawnType(SpawnerBasic spawnerBasic)
+	public void DetermineSpawnType(SpawnerBasic spawnerBasic, Chunk startingChunkReal)
 	{
 		bool flag = false;
 		bool flag2 = true;
@@ -55,25 +55,20 @@ public class BasicSpawn : MonoBehaviour
 		{
 			spawnerBasic.scenarioChunk = "ScenarioDifficulty";
 		}
-		if (spawnerBasic.scenarioYes == 0 && spawnerBasic.scenarioChunk != string.Empty)
+		if (spawnerBasic.scenarioYes == 0 && spawnerBasic.scenarioChunk != "")
 		{
 			string text;
-			bool flag3;
-			do
+			for (;;)
 			{
-				if (spawnerBasic.scenarioChunk == "Hideout")
-				{
-					Chunk startingChunkReal = spawnerBasic.startingChunkReal;
-				}
+				spawnerBasic.scenarioChunk == "Hideout";
 				if (spawnerBasic.scenarioChunk == "ScenarioDifficulty")
 				{
-					Chunk startingChunkReal2 = spawnerBasic.startingChunkReal;
 					int num = this.gc.sessionDataBig.curLevelEndless;
 					if (this.gc.customLevel && this.gc.loadLevel.customLevel.levelDifficulty != 0)
 					{
 						num = this.gc.loadLevel.customLevel.levelDifficulty;
 					}
-					if (startingChunkReal2.giveQuest > 0)
+					if (startingChunkReal.giveQuest > 0)
 					{
 						this.questChunksCreated++;
 						int num2 = 0;
@@ -95,13 +90,13 @@ public class BasicSpawn : MonoBehaviour
 						{
 							num3 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num3, "Quest_", startingChunkReal2.giveQuest }), "Scenarios");
+						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num3, "Quest_", startingChunkReal.giveQuest }), "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
 						}
 					}
-					else if (this.gc.staticChunk != string.Empty && !this.gc.streamingWorld)
+					else if (this.gc.staticChunk != "" && !this.gc.streamingWorld)
 					{
 						Debug.Log("Scenario Difficulty: " + this.gc.staticChunkDifficulty);
 						text = "ScenarioDifficulty" + this.gc.staticChunkDifficulty;
@@ -169,29 +164,40 @@ public class BasicSpawn : MonoBehaviour
 							patrolPoint.scenarioChoice = text;
 						}
 					}
-					foreach (SpawnerBasic spawnerBasic2 in list)
+					using (List<SpawnerBasic>.Enumerator enumerator = list.GetEnumerator())
 					{
-						if (spawnerBasic2.startingChunk == spawnerBasic.startingChunk && spawnerBasic2.scenarioChunk == string.Empty)
+						while (enumerator.MoveNext())
 						{
-							spawnerBasic2.scenarioChoice = text;
+							SpawnerBasic spawnerBasic2 = enumerator.Current;
+							if (spawnerBasic2.startingChunk == spawnerBasic.startingChunk && spawnerBasic2.scenarioChunk == "")
+							{
+								spawnerBasic2.scenarioChoice = text;
+							}
 						}
+						goto IL_04D4;
 					}
+					goto IL_04B0;
 				}
-				else
+				goto IL_04B0;
+				IL_04D4:
+				bool flag3 = true;
+				if (flag3)
 				{
-					try
-					{
-						text = this.rnd.RandomSelect(spawnerBasic.scenarioChunk, "Scenarios");
-					}
-					catch
-					{
-						text = spawnerBasic.scenarioChunk;
-					}
+					break;
 				}
-				flag3 = true;
+				continue;
+				IL_04B0:
+				try
+				{
+					text = this.rnd.RandomSelect(spawnerBasic.scenarioChunk, "Scenarios");
+				}
+				catch
+				{
+					text = spawnerBasic.scenarioChunk;
+				}
+				goto IL_04D4;
 			}
-			while (!flag3);
-			if (this.gc.scenario != string.Empty)
+			if (this.gc.scenario != "")
 			{
 				text = this.gc.scenario;
 			}
@@ -222,7 +228,7 @@ public class BasicSpawn : MonoBehaviour
 				}
 			}
 		}
-		if (spawnerBasic.scenarioYes2 == 0 && spawnerBasic.scenarioScene != string.Empty)
+		if (spawnerBasic.scenarioYes2 == 0 && spawnerBasic.scenarioScene != "")
 		{
 			bool flag4 = false;
 			string text;
@@ -242,7 +248,7 @@ public class BasicSpawn : MonoBehaviour
 				}
 			}
 			while (!flag4);
-			if (this.gc.scenario != string.Empty)
+			if (this.gc.scenario != "")
 			{
 				text = this.gc.scenario;
 			}
@@ -289,21 +295,20 @@ public class BasicSpawn : MonoBehaviour
 		}
 		if (spawnerBasic.spawnerName == "ImportantObject")
 		{
-			Chunk startingChunkReal3 = spawnerBasic.startingChunkReal;
-			if (!startingChunkReal3.chestAdded)
+			if (!startingChunkReal.chestAdded)
 			{
 				spawnerBasic.spawnerName = "ChestGood";
-				startingChunkReal3.chestAdded = true;
+				startingChunkReal.chestAdded = true;
 			}
 			else
 			{
 				spawnerBasic.spawnerName = "ImportantObjectNoChests";
 			}
 		}
-		string text2 = string.Empty;
+		string text2 = "";
 		if (spawnerBasic.spawnerName == "SpawnerAgent" || spawnerBasic.spawnerName == "SpawnerFloor" || spawnerBasic.spawnerName == "SpawnerItem" || spawnerBasic.spawnerName == "SpawnerObject" || spawnerBasic.spawnerName == "SpawnerPatrolPoint" || spawnerBasic.spawnerName == "SpawnerWall" || spawnerBasic.spawnerName == "SpawnerLight")
 		{
-			spawnerBasic.type = string.Empty;
+			spawnerBasic.type = "";
 		}
 		else
 		{
@@ -311,20 +316,16 @@ public class BasicSpawn : MonoBehaviour
 		}
 		if (this.gc.levelTheme == 1)
 		{
-			if (spawnerBasic.spawnerName == "HideoutAgent" && spawnerBasic.startingChunkReal.description == "Hideout")
+			if (spawnerBasic.spawnerName == "HideoutAgent" && startingChunkReal.description == "Hideout")
 			{
 				spawnerBasic.type = "HideoutAgentIndustrial";
 			}
 		}
 		else if (this.gc.levelTheme == 2)
 		{
-			if (spawnerBasic.spawnerName == "ShadyInteriorLight")
+			if (spawnerBasic.spawnerName == "ShadyInteriorLight" && (startingChunkReal.description == "Hideout" || startingChunkReal.description == "Factory"))
 			{
-				Chunk startingChunkReal4 = spawnerBasic.startingChunkReal;
-				if (startingChunkReal4.description == "Hideout" || startingChunkReal4.description == "Factory")
-				{
-					spawnerBasic.type = "ShadyInteriorLightLevel3";
-				}
+				spawnerBasic.type = "ShadyInteriorLightLevel3";
 			}
 		}
 		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && spawnerBasic.spawnerName == "Bartender")
@@ -355,19 +356,17 @@ public class BasicSpawn : MonoBehaviour
 		}
 		else if (spawnerBasic.type == "SlumsAgent")
 		{
-			Chunk startingChunkReal5 = spawnerBasic.startingChunkReal;
 			if (this.gc.levelTheme == 3)
 			{
 				spawnerBasic.type = "DowntownAgent";
 			}
-			else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && startingChunkReal5.description != "DeportationCenter" && startingChunkReal5.description != "Zoo")
+			else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && startingChunkReal.description != "DeportationCenter" && startingChunkReal.description != "Zoo")
 			{
 				spawnerBasic.type = "UptownAgent";
 			}
 		}
 		else if (spawnerBasic.type == "DowntownAgent")
 		{
-			Chunk startingChunkReal6 = spawnerBasic.startingChunkReal;
 			if (this.gc.levelTheme == 1)
 			{
 				spawnerBasic.type = "SlumsAgent";
@@ -379,7 +378,6 @@ public class BasicSpawn : MonoBehaviour
 		}
 		else if (spawnerBasic.type == "UptownAgent")
 		{
-			Chunk startingChunkReal7 = spawnerBasic.startingChunkReal;
 			if (this.gc.levelTheme == 1)
 			{
 				spawnerBasic.type = "SlumsAgent";
@@ -389,18 +387,14 @@ public class BasicSpawn : MonoBehaviour
 				spawnerBasic.type = "DowntownAgent";
 			}
 		}
-		else if (spawnerBasic.type == "Hooligans" && (this.gc.levelTheme == 4 || this.gc.levelTheme == 5))
+		else if (spawnerBasic.type == "Hooligans" && (this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && startingChunkReal.description != "DeportationCenter" && startingChunkReal.description != "Zoo" && startingChunkReal.description != "PoliceStation")
 		{
-			Chunk startingChunkReal8 = spawnerBasic.startingChunkReal;
-			if (startingChunkReal8.description != "DeportationCenter" && startingChunkReal8.description != "Zoo" && startingChunkReal8.description != "PoliceStation")
-			{
-				spawnerBasic.type = "UptownAgent";
-			}
+			spawnerBasic.type = "UptownAgent";
 		}
 		if (flag)
 		{
 			bool flag5 = false;
-			if (spawnerBasic.mustSpawn != string.Empty)
+			if (spawnerBasic.mustSpawn != "")
 			{
 				text2 = spawnerBasic.mustSpawn;
 			}
@@ -419,7 +413,7 @@ public class BasicSpawn : MonoBehaviour
 						}
 						else if (spawnerBasic.type == "LawWorkers")
 						{
-							text2 = this.gc.Choose<string>("Cop", "Cop2", new string[0]);
+							text2 = this.gc.Choose<string>("Cop", "Cop2", Array.Empty<string>());
 						}
 						else
 						{
@@ -431,7 +425,7 @@ public class BasicSpawn : MonoBehaviour
 						text2 = spawnerBasic.type;
 					}
 					flag6 = true;
-					if (spawnerBasic.oneOfEachChunk != 0 || !(spawnerBasic.oneOfEachScene == string.Empty))
+					if (spawnerBasic.oneOfEachChunk != 0 || (!(spawnerBasic.oneOfEachScene == "") && !this.gc.streamingWorld))
 					{
 						foreach (OneOfEachTracker oneOfEachTracker in this.loadLevel.oneOfEachList)
 						{
@@ -439,7 +433,7 @@ public class BasicSpawn : MonoBehaviour
 							{
 								flag6 = false;
 							}
-							else if (spawnerBasic.oneOfEachScene != string.Empty && oneOfEachTracker.sceneOOE == spawnerBasic.oneOfEachScene && oneOfEachTracker.ObjectName == text2)
+							else if (spawnerBasic.oneOfEachScene != "" && oneOfEachTracker.sceneOOE == spawnerBasic.oneOfEachScene && oneOfEachTracker.ObjectName == text2 && !this.gc.streamingWorld)
 							{
 								flag6 = false;
 							}
@@ -451,7 +445,7 @@ public class BasicSpawn : MonoBehaviour
 				{
 					flag5 = true;
 				}
-				else if (spawnerBasic.oneOfEachChunk != 0 || spawnerBasic.oneOfEachScene != string.Empty)
+				else if (spawnerBasic.oneOfEachChunk != 0 || (spawnerBasic.oneOfEachScene != "" && !this.gc.streamingWorld))
 				{
 					OneOfEachTracker oneOfEachTracker2 = new OneOfEachTracker();
 					oneOfEachTracker2.ObjectName = text2;
@@ -471,7 +465,7 @@ public class BasicSpawn : MonoBehaviour
 					}
 				}
 			}
-			if (!(spawnerBasic.allOrNothingScene == string.Empty) || spawnerBasic.allOrNothingYes2 != 0)
+			if (!(spawnerBasic.allOrNothingScene == "") || spawnerBasic.allOrNothingYes2 != 0)
 			{
 				foreach (SpawnerBasic spawnerBasic6 in list)
 				{
@@ -483,7 +477,7 @@ public class BasicSpawn : MonoBehaviour
 			}
 			if (spawnerBasic.multipleInChunk == 0 && !flag5)
 			{
-				this.Spawn(spawnerBasic, text2);
+				this.Spawn(spawnerBasic, text2, startingChunkReal);
 			}
 			else if (!flag5)
 			{
@@ -494,17 +488,22 @@ public class BasicSpawn : MonoBehaviour
 						spawnerBasic7.mustSpawn = text2;
 					}
 				}
-				this.Spawn(spawnerBasic, text2);
+				this.Spawn(spawnerBasic, text2, startingChunkReal);
 			}
-			foreach (SpawnerBasic spawnerBasic8 in list)
+			using (List<SpawnerBasic>.Enumerator enumerator = list.GetEnumerator())
 			{
-				if (!spawnerBasic8.spawned && spawnerBasic8.multipleInScene != string.Empty && spawnerBasic8.multipleInScene != "0" && spawnerBasic8.multipleInScene == spawnerBasic.multipleInScene && spawnerBasic8.spawnerType == spawnerBasic.spawnerType)
+				while (enumerator.MoveNext())
 				{
-					spawnerBasic8.mustSpawn = text2;
+					SpawnerBasic spawnerBasic8 = enumerator.Current;
+					if (!spawnerBasic8.spawned && spawnerBasic8.multipleInScene != "" && spawnerBasic8.multipleInScene != "0" && spawnerBasic8.multipleInScene == spawnerBasic.multipleInScene && spawnerBasic8.spawnerType == spawnerBasic.spawnerType)
+					{
+						spawnerBasic8.mustSpawn = text2;
+					}
 				}
+				return;
 			}
 		}
-		else if (flag2)
+		if (flag2)
 		{
 			if (spawnerBasic.allOrNothingChunk != 0)
 			{
@@ -516,7 +515,7 @@ public class BasicSpawn : MonoBehaviour
 					}
 				}
 			}
-			if (spawnerBasic.allOrNothingScene != string.Empty)
+			if (spawnerBasic.allOrNothingScene != "")
 			{
 				foreach (SpawnerBasic spawnerBasic10 in list)
 				{
@@ -529,15 +528,12 @@ public class BasicSpawn : MonoBehaviour
 		}
 	}
 
-	public void Spawn(SpawnerBasic spawnerBasic, string spawnerName)
+	public void Spawn(SpawnerBasic spawnerBasic, string spawnerName, Chunk startingChunkReal)
 	{
 		Vector2 vector = Vector2.zero;
 		Vector2 vector2 = new Vector2(spawnerBasic.myScaleX, spawnerBasic.myScaleY);
-		Chunk startingChunkReal = spawnerBasic.startingChunkReal;
 		Vector2 vector3 = new Vector2(spawnerBasic.myPosX, spawnerBasic.myPosY) / 64f * 0.64f;
-		if (spawnerBasic.levelEditorSpawner)
-		{
-		}
+		bool levelEditorSpawner = spawnerBasic.levelEditorSpawner;
 		if (startingChunkReal.chunkDirX == "Reverse" && !spawnerBasic.skipRotations)
 		{
 			vector3 = new Vector2(-vector3.x, vector3.y);
@@ -551,31 +547,92 @@ public class BasicSpawn : MonoBehaviour
 			vector3 = new Vector2(-vector3.y, vector3.x);
 			vector2 = new Vector2(vector2.y, vector2.x);
 		}
-		vector = new Vector2(spawnerBasic.startingChunkReal.transform.position.x, spawnerBasic.startingChunkReal.transform.position.y) + vector3;
+		vector = new Vector2(startingChunkReal.transform.position.x, startingChunkReal.transform.position.y) + vector3;
 		string spawnerType = spawnerBasic.spawnerType;
-		switch (spawnerType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(spawnerType);
+		if (num <= 701293109U)
 		{
-		case "Wall":
-			this.basicWall.Spawn(spawnerBasic, spawnerName, vector, vector2);
-			break;
-		case "Floor":
-			this.basicFloor.Spawn(spawnerBasic, spawnerName, vector, vector2);
-			break;
-		case "Agent":
-			this.basicAgent.Spawn(spawnerBasic, spawnerName, vector, vector2);
-			break;
-		case "Object":
-			this.basicObject.Spawn(spawnerBasic, spawnerName, vector, vector2);
-			break;
-		case "Item":
-			this.basicItem.Spawn(spawnerBasic, spawnerName, vector, vector2);
-			break;
-		case "Light":
-			this.basicLight.Spawn(spawnerBasic, spawnerName, vector, vector2);
-			break;
-		case "PatrolPoint":
-			this.basicPatrolPoint.Spawn(spawnerBasic, spawnerName, vector, vector2);
-			break;
+			if (num != 47067171U)
+			{
+				if (num != 526680070U)
+				{
+					if (num != 701293109U)
+					{
+						return;
+					}
+					if (!(spawnerType == "Wall"))
+					{
+						return;
+					}
+					this.basicWall.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+					return;
+				}
+				else
+				{
+					if (!(spawnerType == "Item"))
+					{
+						return;
+					}
+					this.basicItem.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+					return;
+				}
+			}
+			else
+			{
+				if (!(spawnerType == "PatrolPoint"))
+				{
+					return;
+				}
+				this.basicPatrolPoint.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+				return;
+			}
+		}
+		else if (num <= 2329082063U)
+		{
+			if (num != 1587810493U)
+			{
+				if (num != 2329082063U)
+				{
+					return;
+				}
+				if (!(spawnerType == "Light"))
+				{
+					return;
+				}
+				this.basicLight.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+				return;
+			}
+			else
+			{
+				if (!(spawnerType == "Floor"))
+				{
+					return;
+				}
+				this.basicFloor.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+				return;
+			}
+		}
+		else if (num != 3851314394U)
+		{
+			if (num != 4121228870U)
+			{
+				return;
+			}
+			if (!(spawnerType == "Agent"))
+			{
+				return;
+			}
+			this.basicAgent.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+			return;
+		}
+		else
+		{
+			if (!(spawnerType == "Object"))
+			{
+				return;
+			}
+			this.basicObject.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+			return;
 		}
 	}
 }

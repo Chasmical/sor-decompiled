@@ -49,6 +49,7 @@ public class GoalDance : Goal
 			if (!this.agent.dancing)
 			{
 				this.agent.dancing = true;
+				return;
 			}
 		}
 		else if (this.agent.dancing)

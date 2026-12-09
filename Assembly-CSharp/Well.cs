@@ -54,7 +54,7 @@ public class Well : ObjectReal
 				if (this.gc.objectRealList[i].objectName == "Well" && this.gc.objectRealList[i] != this)
 				{
 					base.RemoveMe();
-					break;
+					return;
 				}
 			}
 		}
@@ -68,11 +68,9 @@ public class Well : ObjectReal
 			this.interactingAgent.SayDialogue("CantTossAnotherCoin");
 			this.gc.audioHandler.Play(this, "CantDo");
 			base.StopInteraction();
+			return;
 		}
-		else
-		{
-			base.ShowObjectButtons();
-		}
+		base.ShowObjectButtons();
 	}
 
 	public override void DetermineButtons()
@@ -87,28 +85,25 @@ public class Well : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "TossCoin")
 		{
-			if (buttonText == "TossCoin")
+			if (base.moneySuccess(buttonPrice))
 			{
-				if (base.moneySuccess(buttonPrice))
-				{
-					Debug.Log("Tossed Coin");
-					this.tossedAgents.Add(this.interactingAgent);
-				}
-				base.StopInteraction();
-				return;
+				Debug.Log("Tossed Coin");
+				this.tossedAgents.Add(this.interactingAgent);
 			}
-			if (buttonText == "TossCoin2")
-			{
-				if (base.moneySuccess(buttonPrice))
-				{
-					this.tossedAgents.Add(this.interactingAgent);
-					this.interactingAgent.statusEffects.AddStatusEffect("FeelingLucky", true, true);
-				}
-				base.StopInteraction();
-				return;
-			}
+			base.StopInteraction();
+			return;
+		}
+		if (!(buttonText == "TossCoin2"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		if (base.moneySuccess(buttonPrice))
+		{
+			this.tossedAgents.Add(this.interactingAgent);
+			this.interactingAgent.statusEffects.AddStatusEffect("FeelingLucky", true, true);
 		}
 		base.StopInteraction();
 	}

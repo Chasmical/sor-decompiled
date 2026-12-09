@@ -48,7 +48,7 @@ public class DoorHelper : ObjectReal
 		if (other.CompareTag("Agent"))
 		{
 			Agent component = other.GetComponent<Agent>();
-			if (this.gc.serverPlayer && component.isPlayer == 0 && component.pathing == 1 && component.job == string.Empty && component.canWarn == null && component.mostRecentGoalCode != goalType.Battle && this.door != null && this.door.doorCooldown <= 0f && this.door.open && !component.movement.HasLOSPositionNormal(this.door.tr.position) && this.door.extraVar != 9 && this.door.extraVar != 10 && ((this.door.owner == component.ownerID && this.door.startingChunk == component.startingChunk) || component.mostRecentGoalCode == goalType.Flee || component.mostRecentGoalCode == goalType.WanderInOwnedProperty))
+			if (this.gc.serverPlayer && component.isPlayer == 0 && component.pathing == 1 && component.job == "" && component.canWarn == null && component.mostRecentGoalCode != goalType.Battle && this.door != null && this.door.doorCooldown <= 0f && this.door.open && !component.movement.HasLOSPositionNormal(this.door.tr.position) && this.door.extraVar != 9 && this.door.extraVar != 10 && ((this.door.owner == component.ownerID && this.door.startingChunk == component.startingChunk) || component.mostRecentGoalCode == goalType.Flee || component.mostRecentGoalCode == goalType.WanderInOwnedProperty))
 			{
 				DoorHelper2 component2 = this.door.doorHelper2.GetComponent<DoorHelper2>();
 				if (component2.tryToCloseDoorAgent == null)

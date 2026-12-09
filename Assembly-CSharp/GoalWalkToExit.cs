@@ -29,11 +29,9 @@ public class GoalWalkToExit : Goal
 		{
 			this.startedIndoors = true;
 			this.agent.SetTraversable("AttackFlee");
+			return;
 		}
-		else
-		{
-			this.agent.SetTraversable("Normal");
-		}
+		this.agent.SetTraversable("Normal");
 	}
 
 	public override void Process()
@@ -62,6 +60,7 @@ public class GoalWalkToExit : Goal
 				this.agent.slaveOwners.Clear();
 				this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
 				this.agent.inventory.ClearInventory(true);
+				return;
 			}
 		}
 		else if (this.agent.pathing == 2)

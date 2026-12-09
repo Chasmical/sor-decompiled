@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIToggleButton")]
@@ -16,9 +15,8 @@ public class tk2dUIToggleButton : tk2dUIBaseItemControl
 
 	private bool isInToggleGroup;
 
-	public string SendMessageOnToggleMethodName = string.Empty;
+	public string SendMessageOnToggleMethodName = "";
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIToggleButton> OnToggle;
 
 	public bool IsOn

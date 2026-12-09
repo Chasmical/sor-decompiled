@@ -140,11 +140,6 @@ namespace Rewired
 
 		public const int elementId_stick = 54;
 
-		public SixDofControllerTemplate(object payload)
-			: base(payload)
-		{
-		}
-
 		IControllerTemplateAxis ISixDofControllerTemplate.extraAxis1
 		{
 			get
@@ -471,6 +466,11 @@ namespace Rewired
 			{
 				return base.GetElement<IControllerTemplateStick6D>(54);
 			}
+		}
+
+		public SixDofControllerTemplate(object payload)
+			: base(payload)
+		{
 		}
 	}
 }

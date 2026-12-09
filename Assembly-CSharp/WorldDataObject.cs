@@ -4,9 +4,9 @@ using System.Collections.Generic;
 [Serializable]
 public class WorldDataObject
 {
-	public List<int> xList = new List<int>();
+	public List<float> xList = new List<float>();
 
-	public List<int> yList = new List<int>();
+	public List<float> yList = new List<float>();
 
 	public List<string> objectNameList = new List<string>();
 
@@ -19,6 +19,8 @@ public class WorldDataObject
 	public List<int> intList2 = new List<int>();
 
 	public List<string> stringList = new List<string>();
+
+	public List<string> stringList2 = new List<string>();
 
 	public List<bool> boolList = new List<bool>();
 

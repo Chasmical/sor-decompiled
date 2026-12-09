@@ -45,7 +45,7 @@ namespace Light2D.Examples
 
 		private void UpdateColors()
 		{
-			Color color = ((this.LightColors.Length != 0) ? this.LightColors[this._currColorIndex] : Color.white);
+			Color color = ((this.LightColors.Length == 0) ? Color.white : this.LightColors[this._currColorIndex]);
 			for (int i = 0; i < this.ColoredLights.Length; i++)
 			{
 				this.ColoredLights[i].Color = color.WithAlpha(this.ColoredLights[i].Color.a);

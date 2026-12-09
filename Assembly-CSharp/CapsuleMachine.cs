@@ -83,11 +83,9 @@ public class CapsuleMachine : ObjectReal
 		if (this.streamingModified || !base.hackable || this.hacked || this.numPurchases != 0)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -133,11 +131,9 @@ public class CapsuleMachine : ObjectReal
 			{
 				this.interactingAgent.SayDialogue("ObjectBroken");
 				base.StopInteraction();
+				return;
 			}
-			else
-			{
-				base.ShowObjectButtons();
-			}
+			base.ShowObjectButtons();
 		}
 	}
 
@@ -181,6 +177,7 @@ public class CapsuleMachine : ObjectReal
 			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
+				return;
 			}
 		}
 		else
@@ -194,28 +191,25 @@ public class CapsuleMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "SpawnCapsuleItem")
 		{
-			if (buttonText == "SpawnCapsuleItem")
-			{
-				this.SpawnCapsuleItem();
-				return;
-			}
-			if (buttonText == "LowerCapsuleMachinePrice")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.LowerCapsuleMachinePrice(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			this.SpawnCapsuleItem();
+			return;
 		}
+		if (!(buttonText == "LowerCapsuleMachinePrice"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.LowerCapsuleMachinePrice(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "LowerCapsuleMachinePrice"))
 			{
@@ -240,6 +234,7 @@ public class CapsuleMachine : ObjectReal
 			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.hackable = false;
+				return;
 			}
 		}
 		else
@@ -252,12 +247,11 @@ public class CapsuleMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.numPurchases++;
+			int numPurchases = this.numPurchases;
+			this.numPurchases = numPurchases + 1;
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseNumPurchases");
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseNumPurchases");
 	}
 
 	public override void CollectPart()
@@ -286,39 +280,45 @@ public class CapsuleMachine : ObjectReal
 		{
 			this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
 			base.StopInteraction();
+			return;
 		}
-		else if (!base.moneySuccess(base.determineMoneyCost("CapsuleMachine")))
+		if (!base.moneySuccess(base.determineMoneyCost("CapsuleMachine")))
 		{
 			base.StopInteraction();
+			return;
 		}
-		else
+		InvItem invItem = new InvItem();
+		int num = 0;
+		bool flag = false;
+		while (num < 300 && (!(invItem.invItemName != "") || invItem.invItemName == null || flag))
 		{
-			InvItem invItem = new InvItem();
-			int num = 0;
-			bool flag = false;
-			while (num < 300 && (!(invItem.invItemName != string.Empty) || invItem.invItemName == null || flag))
+			flag = false;
+			if (this.gc.streamingWorld)
 			{
-				flag = false;
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.numPurchases);
-				invItem.invItemName = this.gc.randomSelection.RandomSelect("DefaultChallenge", "Items");
-				if (this.gc.quests.ItemRemovedFromGame(invItem.invItemName))
-				{
-					invItem.invItemName = string.Empty;
-				}
-				invItem.invItemName = this.interactingAgent.agentInvDatabase.SwapWeaponTypes(invItem.invItemName);
-				if (this.interactingAgent.inventory.HasItem(invItem.invItemName))
-				{
-					flag = true;
-				}
-				num++;
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID + this.numPurchases);
 			}
-			invItem.ItemSetup(true);
-			invItem.invItemCount = invItem.rewardCount;
-			invItem.ShowPickingUpText(this.interactingAgent);
-			this.interactingAgent.inventory.AddItem(invItem);
-			this.IncreaseNumPurchases();
-			base.PlayAnim("MachineOperate", this.interactingAgent);
-			base.StopInteraction();
+			else
+			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.numPurchases);
+			}
+			invItem.invItemName = this.gc.randomSelection.RandomSelect("DefaultChallenge", "Items");
+			if (this.gc.quests.ItemRemovedFromGame(invItem.invItemName))
+			{
+				invItem.invItemName = "";
+			}
+			invItem.invItemName = this.interactingAgent.agentInvDatabase.SwapWeaponTypes(invItem.invItemName);
+			if (this.interactingAgent.inventory.HasItem(invItem.invItemName))
+			{
+				flag = true;
+			}
+			num++;
 		}
+		invItem.ItemSetup(true);
+		invItem.invItemCount = invItem.rewardCount;
+		invItem.ShowPickingUpText(this.interactingAgent);
+		this.interactingAgent.inventory.AddItem(invItem);
+		this.IncreaseNumPurchases();
+		base.PlayAnim("MachineOperate", this.interactingAgent);
+		base.StopInteraction();
 	}
 }

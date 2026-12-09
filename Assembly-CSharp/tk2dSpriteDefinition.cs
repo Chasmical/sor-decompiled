@@ -114,7 +114,7 @@ public class tk2dSpriteDefinition
 	[Serializable]
 	public class AttachPoint
 	{
-		public string name = string.Empty;
+		public string name = "";
 
 		public Vector3 position = Vector3.zero;
 

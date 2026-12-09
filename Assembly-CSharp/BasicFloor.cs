@@ -37,7 +37,7 @@ public class BasicFloor : MonoBehaviour
 		this.tilemapFloors4 = this.tileInfo.tilemapFloors4;
 	}
 
-	public void Spawn(SpawnerBasic spawner, string floorName, Vector2 myPos, Vector2 myScale)
+	public void Spawn(SpawnerBasic spawner, string floorName, Vector2 myPos, Vector2 myScale, Chunk startingChunkReal)
 	{
 		if (this.gc.levelTheme == 2 && floorName == "FlamePit")
 		{
@@ -58,8 +58,7 @@ public class BasicFloor : MonoBehaviour
 		}
 		for (float num7 = num + 0.32f; num7 < num2; num7 += 0.64f)
 		{
-			float num8 = num3 + 0.32f;
-			while (num8 < num4)
+			for (float num8 = num3 + 0.32f; num8 < num4; num8 += 0.64f)
 			{
 				int num9 = 0;
 				num7 = Mathf.Round(num7 * 100f) / 100f;
@@ -88,321 +87,607 @@ public class BasicFloor : MonoBehaviour
 				}
 				if (num5 > 159 || num6 > 159)
 				{
-					Debug.LogError(this + " (Floor) out of bounds in " + spawner.startingChunkReal);
+					Debug.LogError(this + " (Floor) out of bounds in " + startingChunkReal);
 					spawner.spawned = true;
 					return;
 				}
 				floorMaterialType floorMaterialType = floorMaterialType.None;
-				switch (floorName)
+				uint num14 = <PrivateImplementationDetails>.ComputeStringHash(floorName);
+				if (num14 <= 1818234084U)
 				{
-
-					num9 = 0;
-					floorMaterialType = floorMaterialType.None;
-					break;
-				case "Normal":
-					if (this.gc.levelTheme == 3 || this.gc.levelTheme == 5)
+					if (num14 <= 897951752U)
 					{
-						num9 = 924;
-					}
-					else if (this.gc.levelTheme == 4)
-					{
-						num9 = 1184;
-					}
-					else
-					{
-						num9 = 110;
-					}
-					floorMaterialType = floorMaterialType.Normal;
-					break;
-				case "MetalFloor":
-					num9 = 86;
-					floorMaterialType = floorMaterialType.MetalFloor;
-					break;
-				case "GreyTile":
-					num9 = 13;
-					floorMaterialType = floorMaterialType.GreyTile;
-					break;
-				case "PurpleRug":
-					num9 = 556;
-					floorMaterialType = floorMaterialType.PurpleRug;
-					break;
-				case "BlueRug":
-					num9 = 252;
-					floorMaterialType = floorMaterialType.BlueRug;
-					break;
-				case "DarkBlueRug":
-					num9 = 272;
-					floorMaterialType = floorMaterialType.DarkBlueRug;
-					break;
-				case "GreenRug":
-					num9 = 212;
-					floorMaterialType = floorMaterialType.GreenRug;
-					break;
-				case "RedRug":
-					num9 = 232;
-					floorMaterialType = floorMaterialType.RedRug;
-					break;
-				case "BathroomTile":
-					num9 = 46;
-					floorMaterialType = floorMaterialType.BathroomTile;
-					break;
-				case "Checkerboard":
-					num9 = 66;
-					floorMaterialType = floorMaterialType.Checkerboard;
-					break;
-				case "Checkerboard2":
-					num9 = 1356;
-					floorMaterialType = floorMaterialType.Checkerboard2;
-					break;
-				case "OfficeFloor":
-					num9 = 456;
-					floorMaterialType = floorMaterialType.OfficeFloor;
-					break;
-				case "CasinoFloor":
-					num9 = 152;
-					floorMaterialType = floorMaterialType.CasinoFloor;
-					break;
-				case "HideoutFloor":
-					num9 = 172;
-					if (this.gc.levelTheme == 1)
-					{
-						num9 = 476;
-					}
-					floorMaterialType = floorMaterialType.HideoutFloor;
-					break;
-				case "BankFloor":
-					if (this.gc.levelTheme == 5)
-					{
-						num9 = 1356;
-					}
-					else
-					{
-						num9 = 172;
-					}
-					floorMaterialType = floorMaterialType.BankFloor;
-					break;
-				case "HospitalFloor":
-					num9 = 436;
-					floorMaterialType = floorMaterialType.HospitalFloor;
-					break;
-				case "ArmoryFloor":
-					num9 = 172;
-					floorMaterialType = floorMaterialType.ArmoryFloor;
-					break;
-				case "PoliceStationFloor":
-					num9 = 172;
-					floorMaterialType = floorMaterialType.PoliceStationFloor;
-					break;
-				case "FactoryFloor":
-					num9 = 476;
-					floorMaterialType = floorMaterialType.FactoryFloor;
-					break;
-				case "DrugDenFloor":
-					num9 = 496;
-					floorMaterialType = floorMaterialType.DrugDenFloor;
-					break;
-				case "PrisonFloor":
-					num9 = 536;
-					floorMaterialType = floorMaterialType.PrisonFloor;
-					break;
-				case "CaveFloor":
-					num9 = 736;
-					floorMaterialType = floorMaterialType.CaveFloor;
-					break;
-				case "DirtFloor":
-					num9 = 756;
-					floorMaterialType = floorMaterialType.DirtFloor;
-					break;
-				case "Bathhouse":
-					num9 = 824;
-					floorMaterialType = floorMaterialType.Bathhouse;
-					break;
-				case "DanceFloor":
-					num9 = 844;
-					floorMaterialType = floorMaterialType.DanceFloor;
-					break;
-				case "Gym":
-					num9 = 864;
-					floorMaterialType = floorMaterialType.Gym;
-					break;
-				case "Mall":
-					num9 = 884;
-					floorMaterialType = floorMaterialType.Mall;
-					break;
-				case "Posh":
-					num9 = 904;
-					floorMaterialType = floorMaterialType.Posh;
-					break;
-				case "WoodClean":
-					num9 = 924;
-					floorMaterialType = floorMaterialType.WoodClean;
-					break;
-				case "WoodSlats":
-					num9 = 944;
-					floorMaterialType = floorMaterialType.WoodSlats;
-					break;
-				case "Bridge":
-					floorMaterialType = floorMaterialType.Bridge;
-					array[num5, num6].bridge = true;
-					break;
-				case "IceRink":
-					num9 = 984;
-					array[num5, num6].ice = true;
-					floorMaterialType = floorMaterialType.IceRink;
-					break;
-				case "Pool":
-					num9 = 1024;
-					array[num5, num6].water = true;
-					spawner.floorLayer = 2;
-					floorMaterialType = floorMaterialType.Pool;
-					list3.Add(new Vector2((float)num5, (float)num6));
-					break;
-				case "Canal":
-					if (!this.gc.canalHoles)
-					{
-						num9 = 1004;
-						array[num5, num6].water = true;
-						spawner.floorLayer = 0;
-						floorMaterialType = floorMaterialType.Canal;
-					}
-					else
-					{
-						num9 = 1144;
-						TileData tileData = array[num5, num6];
-						tileData.hole = true;
-						this.tilemapFloors.SetTile(num5, num6, 0, 1);
-						tileData.floorMaterialOffset = num9;
-						tileData.floorMaterial = floorMaterialType.Hole;
-						spawner.floorLayer = 0;
-					}
-					break;
-				case "CityParkFloor":
-					if (this.gc.levelTheme == 3)
-					{
-						num9 = 1416;
-					}
-					else if (this.gc.levelTheme == 5)
-					{
-						num9 = 1396;
-					}
-					else
-					{
-						num9 = 1044;
-					}
-					floorMaterialType = floorMaterialType.CityParkFloor;
-					break;
-				case "CleanTiles":
-					num9 = 1064;
-					floorMaterialType = floorMaterialType.CleanTiles;
-					break;
-				case "DirtyTiles":
-					num9 = 1084;
-					floorMaterialType = floorMaterialType.DirtyTiles;
-					break;
-				case "DanceFloorRaised":
-					num9 = 1124;
-					floorMaterialType = floorMaterialType.DanceFloorRaised;
-					break;
-				case "CleanTilesRaised":
-					num9 = 1104;
-					floorMaterialType = floorMaterialType.CleanTilesRaised;
-					break;
-				case "SmallTiles":
-					num9 = 1164;
-					floorMaterialType = floorMaterialType.SmallTiles;
-					break;
-				case "ElectronicPlates":
-					num9 = 1184;
-					floorMaterialType = floorMaterialType.ElectronicPlates;
-					break;
-				case "SolidPlates":
-					num9 = 1204;
-					floorMaterialType = floorMaterialType.SolidPlates;
-					break;
-				case "Facility":
-					num9 = 1224;
-					floorMaterialType = floorMaterialType.Facility;
-					break;
-				case "MetalPlates":
-					num9 = 1244;
-					floorMaterialType = floorMaterialType.MetalPlates;
-					break;
-				case "Muted":
-					num9 = 1264;
-					floorMaterialType = floorMaterialType.Muted;
-					break;
-				case "Hole":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4 && this.gc.levelTheme != 5 && (!spawner.startingChunkReal.userCreated || !(spawner.startingChunkReal.description != "Hideout")))
-					{
-						return;
-					}
-					num9 = 192;
-					array[num5, num6].hole = true;
-					spawner.floorLayer = 2;
-					floorMaterialType = floorMaterialType.Hole;
-					break;
-				case "FlamePit":
-					if (this.gc.levelTheme != 1 && (!spawner.startingChunkReal.userCreated || !(spawner.startingChunkReal.description != "Hideout")))
-					{
-						return;
-					}
-					if (this.gc.serverPlayer)
-					{
-						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), null, "FlameGrate");
-						objectReal.extraVar = 1;
-						objectReal.startingChunkReal = spawner.startingChunkReal;
-						if (spawner.startingChunkReal != null)
+						if (num14 <= 254252433U)
 						{
-							objectReal.hasStartingChunkReal = true;
+							if (num14 <= 165498750U)
+							{
+								if (num14 != 52268674U)
+								{
+									if (num14 != 67859187U)
+									{
+										if (num14 == 165498750U)
+										{
+											if (floorName == "ArenaFloor")
+											{
+												num9 = 712;
+												array[num5, num6].arenaFloor = true;
+											}
+										}
+									}
+									else if (floorName == "CleanTilesRaised")
+									{
+										num9 = 1104;
+										floorMaterialType = floorMaterialType.CleanTilesRaised;
+									}
+								}
+								else if (floorName == "Checkerboard2")
+								{
+									num9 = 1356;
+									floorMaterialType = floorMaterialType.Checkerboard2;
+								}
+							}
+							else if (num14 != 189025099U)
+							{
+								if (num14 != 218253403U)
+								{
+									if (num14 == 254252433U)
+									{
+										if (floorName == "WoodClean")
+										{
+											num9 = 924;
+											floorMaterialType = floorMaterialType.WoodClean;
+										}
+									}
+								}
+								else if (floorName == "HideoutFloor")
+								{
+									num9 = 172;
+									if (this.gc.levelTheme == 1)
+									{
+										num9 = 476;
+									}
+									floorMaterialType = floorMaterialType.HideoutFloor;
+								}
+							}
+							else if (floorName == "CleanTiles")
+							{
+								num9 = 1064;
+								floorMaterialType = floorMaterialType.CleanTiles;
+							}
+						}
+						else if (num14 <= 513043802U)
+						{
+							if (num14 != 402416612U)
+							{
+								if (num14 != 437112945U)
+								{
+									if (num14 == 513043802U)
+									{
+										if (floorName == "ClearFloor2")
+										{
+											floorMaterialType = floorMaterialType.ClearFloor;
+										}
+									}
+								}
+								else if (floorName == "SmallTiles")
+								{
+									num9 = 1164;
+									floorMaterialType = floorMaterialType.SmallTiles;
+								}
+							}
+							else if (floorName == "CasinoFloor")
+							{
+								num9 = 152;
+								floorMaterialType = floorMaterialType.CasinoFloor;
+							}
+						}
+						else if (num14 <= 787650411U)
+						{
+							if (num14 != 618204947U)
+							{
+								if (num14 == 787650411U)
+								{
+									if (floorName == "Hole")
+									{
+										if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4 && this.gc.levelTheme != 5 && (!startingChunkReal.userCreated || !(startingChunkReal.description != "Hideout")))
+										{
+											return;
+										}
+										num9 = 192;
+										array[num5, num6].hole = true;
+										spawner.floorLayer = 2;
+										floorMaterialType = floorMaterialType.Hole;
+									}
+								}
+							}
+							else if (floorName == "PurpleRug")
+							{
+								num9 = 556;
+								floorMaterialType = floorMaterialType.PurpleRug;
+							}
+						}
+						else if (num14 != 806979124U)
+						{
+							if (num14 == 897951752U)
+							{
+								if (floorName == "DrugDenFloor")
+								{
+									num9 = 496;
+									floorMaterialType = floorMaterialType.DrugDenFloor;
+								}
+							}
+						}
+						else if (floorName == "DirtyTiles")
+						{
+							num9 = 1084;
+							floorMaterialType = floorMaterialType.DirtyTiles;
 						}
 					}
-					spawner.floorLayer = -1;
-					array[num5, num6].dangerousToWalk = true;
-					floorMaterialType = floorMaterialType.FlamePit;
-					break;
-				case "ConveyorBelt":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme != 3 || !(spawner.startingChunkReal.description == "Mall")) && (!spawner.startingChunkReal.userCreated || !(spawner.startingChunkReal.description != "Hideout")))
+					else if (num14 <= 1460109857U)
 					{
-						return;
+						if (num14 <= 1082511305U)
+						{
+							if (num14 != 901913932U)
+							{
+								if (num14 != 972091741U)
+								{
+									if (num14 == 1082511305U)
+									{
+										if (floorName == "BrickIndoor")
+										{
+											num9 = 1376;
+											floorMaterialType = floorMaterialType.BrickIndoor;
+										}
+									}
+								}
+								else if (floorName == "FlamePit")
+								{
+									if (this.gc.levelTheme != 1 && (!startingChunkReal.userCreated || !(startingChunkReal.description != "Hideout")))
+									{
+										return;
+									}
+									if (this.gc.serverPlayer)
+									{
+										ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), null, "FlameGrate");
+										objectReal.extraVar = 1;
+										objectReal.startingChunkReal = startingChunkReal;
+										if (startingChunkReal != null)
+										{
+											objectReal.hasStartingChunkReal = true;
+										}
+									}
+									spawner.floorLayer = -1;
+									array[num5, num6].dangerousToWalk = true;
+									floorMaterialType = floorMaterialType.FlamePit;
+								}
+							}
+							else if (floorName == "ClearFloor")
+							{
+								floorMaterialType = floorMaterialType.ClearFloor;
+							}
+						}
+						else if (num14 <= 1367164187U)
+						{
+							if (num14 != 1355086750U)
+							{
+								if (num14 == 1367164187U)
+								{
+									if (floorName == "Mall")
+									{
+										num9 = 884;
+										floorMaterialType = floorMaterialType.Mall;
+									}
+								}
+							}
+							else if (floorName == "DanceFloorRaised")
+							{
+								num9 = 1124;
+								floorMaterialType = floorMaterialType.DanceFloorRaised;
+							}
+						}
+						else if (num14 != 1403901537U)
+						{
+							if (num14 == 1460109857U)
+							{
+								if (floorName == "OfficeFloor")
+								{
+									num9 = 456;
+									floorMaterialType = floorMaterialType.OfficeFloor;
+								}
+							}
+						}
+						else if (floorName == "MetalPlates")
+						{
+							num9 = 1244;
+							floorMaterialType = floorMaterialType.MetalPlates;
+						}
 					}
-					num9 = 628;
-					array[num5, num6].conveyorBelt = true;
-					list.Add(array[num5, num6]);
-					list2.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.conveyorBeltImagePrefab, new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), Quaternion.Euler(0f, 0f, 0f)));
-					spawner.floorLayer = 2;
-					floorMaterialType = floorMaterialType.ConveyorBelt;
-					break;
-				case "Water":
-					num9 = 688;
-					array[num5, num6].water = true;
-					array[num5, num6].organic = true;
-					spawner.floorLayer = 2;
-					floorMaterialType = floorMaterialType.Water;
-					list3.Add(new Vector2((float)num5, (float)num6));
-					break;
-				case "Ice":
-					num9 = 712;
-					array[num5, num6].ice = true;
-					array[num5, num6].organic = true;
-					spawner.floorLayer = 2;
-					floorMaterialType = floorMaterialType.Ice;
-					break;
-				case "ArenaFloor":
-					num9 = 712;
-					array[num5, num6].arenaFloor = true;
-					break;
-				case "BrickIndoor":
-					num9 = 1376;
-					floorMaterialType = floorMaterialType.BrickIndoor;
-					break;
-				case "ClearFloor":
-					floorMaterialType = floorMaterialType.ClearFloor;
-					break;
-				case "ClearFloor2":
-					floorMaterialType = floorMaterialType.ClearFloor;
-					break;
+					else if (num14 <= 1596125142U)
+					{
+						if (num14 != 1490954098U)
+						{
+							if (num14 != 1539189662U)
+							{
+								if (num14 == 1596125142U)
+								{
+									if (floorName == "ElectronicPlates")
+									{
+										num9 = 1184;
+										floorMaterialType = floorMaterialType.ElectronicPlates;
+									}
+								}
+							}
+							else if (floorName == "RedRug")
+							{
+								num9 = 232;
+								floorMaterialType = floorMaterialType.RedRug;
+							}
+						}
+						else if (floorName == "Normal")
+						{
+							if (this.gc.levelTheme == 3 || this.gc.levelTheme == 5)
+							{
+								num9 = 924;
+							}
+							else if (this.gc.levelTheme == 4)
+							{
+								num9 = 1184;
+							}
+							else
+							{
+								num9 = 110;
+							}
+							floorMaterialType = floorMaterialType.Normal;
+						}
+					}
+					else if (num14 <= 1718579518U)
+					{
+						if (num14 != 1652927625U)
+						{
+							if (num14 == 1718579518U)
+							{
+								if (floorName == "GreenRug")
+								{
+									num9 = 212;
+									floorMaterialType = floorMaterialType.GreenRug;
+								}
+							}
+						}
+						else if (floorName == "SolidPlates")
+						{
+							num9 = 1204;
+							floorMaterialType = floorMaterialType.SolidPlates;
+						}
+					}
+					else if (num14 != 1771158778U)
+					{
+						if (num14 == 1818234084U)
+						{
+							if (floorName == "Bathhouse")
+							{
+								num9 = 824;
+								floorMaterialType = floorMaterialType.Bathhouse;
+							}
+						}
+					}
+					else if (floorName == "MetalFloor")
+					{
+						num9 = 86;
+						floorMaterialType = floorMaterialType.MetalFloor;
+					}
 				}
-				IL_0DF3:
+				else if (num14 <= 2831163851U)
+				{
+					if (num14 <= 2299846656U)
+					{
+						if (num14 <= 2139095816U)
+						{
+							if (num14 != 2076307702U)
+							{
+								if (num14 != 2113392772U)
+								{
+									if (num14 == 2139095816U)
+									{
+										if (floorName == "PrisonFloor")
+										{
+											num9 = 536;
+											floorMaterialType = floorMaterialType.PrisonFloor;
+										}
+									}
+								}
+								else if (floorName == "Checkerboard")
+								{
+									num9 = 66;
+									floorMaterialType = floorMaterialType.Checkerboard;
+								}
+							}
+							else if (floorName == "IceRink")
+							{
+								num9 = 984;
+								array[num5, num6].ice = true;
+								floorMaterialType = floorMaterialType.IceRink;
+							}
+						}
+						else if (num14 <= 2177518981U)
+						{
+							if (num14 != 2166136261U)
+							{
+								if (num14 == 2177518981U)
+								{
+									if (floorName == "ConveyorBelt")
+									{
+										if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme != 3 || !(startingChunkReal.description == "Mall")) && (!startingChunkReal.userCreated || !(startingChunkReal.description != "Hideout")))
+										{
+											return;
+										}
+										num9 = 628;
+										array[num5, num6].conveyorBelt = true;
+										list.Add(array[num5, num6]);
+										list2.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.conveyorBeltImagePrefab, new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), Quaternion.Euler(0f, 0f, 0f)));
+										spawner.floorLayer = 2;
+										floorMaterialType = floorMaterialType.ConveyorBelt;
+									}
+								}
+							}
+							else if (floorName != null)
+							{
+								if (floorName.Length == 0)
+								{
+									num9 = 0;
+									floorMaterialType = floorMaterialType.None;
+								}
+							}
+						}
+						else if (num14 != 2261389733U)
+						{
+							if (num14 == 2299846656U)
+							{
+								if (floorName == "Canal")
+								{
+									if (!this.gc.canalHoles)
+									{
+										num9 = 1004;
+										array[num5, num6].water = true;
+										spawner.floorLayer = 0;
+										floorMaterialType = floorMaterialType.Canal;
+									}
+									else
+									{
+										num9 = 1144;
+										TileData tileData = array[num5, num6];
+										tileData.hole = true;
+										this.tilemapFloors.SetTile(num5, num6, 0, 1);
+										tileData.floorMaterialOffset = num9;
+										tileData.floorMaterial = floorMaterialType.Hole;
+										spawner.floorLayer = 0;
+									}
+								}
+							}
+						}
+						else if (floorName == "FactoryFloor")
+						{
+							num9 = 476;
+							floorMaterialType = floorMaterialType.FactoryFloor;
+						}
+					}
+					else if (num14 <= 2454907322U)
+					{
+						if (num14 != 2350041748U)
+						{
+							if (num14 != 2377549183U)
+							{
+								if (num14 == 2454907322U)
+								{
+									if (floorName == "DanceFloor")
+									{
+										num9 = 844;
+										floorMaterialType = floorMaterialType.DanceFloor;
+									}
+								}
+							}
+							else if (floorName == "HospitalFloor")
+							{
+								num9 = 436;
+								floorMaterialType = floorMaterialType.HospitalFloor;
+							}
+						}
+						else if (floorName == "CityParkFloor")
+						{
+							if (this.gc.levelTheme == 3)
+							{
+								num9 = 1416;
+							}
+							else if (this.gc.levelTheme == 5)
+							{
+								num9 = 1396;
+							}
+							else
+							{
+								num9 = 1044;
+							}
+							floorMaterialType = floorMaterialType.CityParkFloor;
+						}
+					}
+					else if (num14 <= 2648559392U)
+					{
+						if (num14 != 2492018734U)
+						{
+							if (num14 == 2648559392U)
+							{
+								if (floorName == "Gym")
+								{
+									num9 = 864;
+									floorMaterialType = floorMaterialType.Gym;
+								}
+							}
+						}
+						else if (floorName == "CaveFloor")
+						{
+							num9 = 736;
+							floorMaterialType = floorMaterialType.CaveFloor;
+						}
+					}
+					else if (num14 != 2722002328U)
+					{
+						if (num14 == 2831163851U)
+						{
+							if (floorName == "ArmoryFloor")
+							{
+								num9 = 172;
+								floorMaterialType = floorMaterialType.ArmoryFloor;
+							}
+						}
+					}
+					else if (floorName == "Facility")
+					{
+						num9 = 1224;
+						floorMaterialType = floorMaterialType.Facility;
+					}
+				}
+				else if (num14 <= 3593819824U)
+				{
+					if (num14 <= 3141381387U)
+					{
+						if (num14 != 2891495042U)
+						{
+							if (num14 != 2986347453U)
+							{
+								if (num14 == 3141381387U)
+								{
+									if (floorName == "BankFloor")
+									{
+										if (this.gc.levelTheme == 5)
+										{
+											num9 = 1356;
+										}
+										else
+										{
+											num9 = 172;
+										}
+										floorMaterialType = floorMaterialType.BankFloor;
+									}
+								}
+							}
+							else if (floorName == "BlueRug")
+							{
+								num9 = 252;
+								floorMaterialType = floorMaterialType.BlueRug;
+							}
+						}
+						else if (floorName == "GreyTile")
+						{
+							num9 = 13;
+							floorMaterialType = floorMaterialType.GreyTile;
+						}
+					}
+					else if (num14 <= 3575277104U)
+					{
+						if (num14 != 3569837395U)
+						{
+							if (num14 == 3575277104U)
+							{
+								if (floorName == "Muted")
+								{
+									num9 = 1264;
+									floorMaterialType = floorMaterialType.Muted;
+								}
+							}
+						}
+						else if (floorName == "Posh")
+						{
+							num9 = 904;
+							floorMaterialType = floorMaterialType.Posh;
+						}
+					}
+					else if (num14 != 3580699424U)
+					{
+						if (num14 == 3593819824U)
+						{
+							if (floorName == "Water")
+							{
+								num9 = 688;
+								array[num5, num6].water = true;
+								array[num5, num6].organic = true;
+								spawner.floorLayer = 2;
+								floorMaterialType = floorMaterialType.Water;
+								list3.Add(new Vector2((float)num5, (float)num6));
+							}
+						}
+					}
+					else if (floorName == "Ice")
+					{
+						num9 = 712;
+						array[num5, num6].ice = true;
+						array[num5, num6].organic = true;
+						spawner.floorLayer = 2;
+						floorMaterialType = floorMaterialType.Ice;
+					}
+				}
+				else if (num14 <= 3723107414U)
+				{
+					if (num14 != 3625141040U)
+					{
+						if (num14 != 3646548189U)
+						{
+							if (num14 == 3723107414U)
+							{
+								if (floorName == "DirtFloor")
+								{
+									num9 = 756;
+									floorMaterialType = floorMaterialType.DirtFloor;
+								}
+							}
+						}
+						else if (floorName == "DarkBlueRug")
+						{
+							num9 = 272;
+							floorMaterialType = floorMaterialType.DarkBlueRug;
+						}
+					}
+					else if (floorName == "Bridge")
+					{
+						floorMaterialType = floorMaterialType.Bridge;
+						array[num5, num6].bridge = true;
+					}
+				}
+				else if (num14 <= 4173140131U)
+				{
+					if (num14 != 3811379713U)
+					{
+						if (num14 == 4173140131U)
+						{
+							if (floorName == "Pool")
+							{
+								num9 = 1024;
+								array[num5, num6].water = true;
+								spawner.floorLayer = 2;
+								floorMaterialType = floorMaterialType.Pool;
+								list3.Add(new Vector2((float)num5, (float)num6));
+							}
+						}
+					}
+					else if (floorName == "PoliceStationFloor")
+					{
+						num9 = 172;
+						floorMaterialType = floorMaterialType.PoliceStationFloor;
+					}
+				}
+				else if (num14 != 4198897059U)
+				{
+					if (num14 == 4278808183U)
+					{
+						if (floorName == "BathroomTile")
+						{
+							num9 = 46;
+							floorMaterialType = floorMaterialType.BathroomTile;
+						}
+					}
+				}
+				else if (floorName == "WoodSlats")
+				{
+					num9 = 944;
+					floorMaterialType = floorMaterialType.WoodSlats;
+				}
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -444,109 +729,75 @@ public class BasicFloor : MonoBehaviour
 						}
 					}
 				}
-				num8 += 0.64f;
-				continue;
-				goto IL_0DF3;
 			}
 		}
 		spawner.spawned = true;
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
 		{
 			this.gc.spawnerMain.StartCoroutine(this.gc.spawnerMain.SpawnHoleLate(null, myPos, myScale, Quaternion.Euler(0f, 0f, 0f), true, false));
+			return;
 		}
-		else if (floorName == "Water" || floorName == "Canal" || floorName == "Pool")
+		if (floorName == "Water" || floorName == "Canal" || floorName == "Pool")
 		{
-			Chunk startingChunkReal = spawner.startingChunkReal;
 			Water water = this.gc.spawnerMain.SpawnWater(null, myPos, myScale, base.transform.rotation, true, startingChunkReal);
 			for (int i = 0; i < list3.Count; i++)
 			{
 				this.tileInfo.tileArray[(int)list3[i].x, (int)list3[i].y].waterReal = water;
 				this.tileInfo.tileArray[(int)list3[i].x, (int)list3[i].y].waterRealID = water.UID;
 			}
+			return;
 		}
-		else if (!(floorName == "Ice"))
+		if (!(floorName == "Ice") && !(floorName == "Bridge") && !(floorName == "CityParkFloor"))
 		{
-			if (!(floorName == "Bridge") && !(floorName == "CityParkFloor"))
+			if (floorName == "ConveyorBelt")
 			{
-				if (floorName == "ConveyorBelt")
+				string direction = spawner.direction;
+				string text;
+				if (!(direction == "N"))
 				{
-					Chunk startingChunkReal2 = spawner.startingChunkReal;
-					string direction = spawner.direction;
-					string text;
-					if (direction != null)
+					if (!(direction == "S"))
 					{
-						if (direction == "N")
+						if (!(direction == "E"))
 						{
-							text = "N";
-							goto IL_122C;
-						}
-						if (direction == "S")
-						{
-							text = "S";
-							goto IL_122C;
-						}
-						if (direction == "E")
-						{
-							text = "E";
-							goto IL_122C;
-						}
-						if (direction == "W")
-						{
-							text = "W";
-							goto IL_122C;
-						}
-					}
-					text = "S";
-					IL_122C:
-					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
-					{
-						if (!(text == "N"))
-						{
-							if (!(text == "S"))
+							if (!(direction == "W"))
 							{
-								if (!(text == "E"))
-								{
-									if (text == "W")
-									{
-										text = "E";
-									}
-								}
-								else
-								{
-									text = "W";
-								}
+								text = "S";
 							}
 							else
 							{
-								text = "S";
+								text = "W";
 							}
 						}
 						else
 						{
-							text = "N";
+							text = "E";
 						}
 					}
-					if (startingChunkReal2.chunkDirY == "Reverse" && !spawner.skipRotations && text != null)
+					else
 					{
-						if (!(text == "N"))
+						text = "S";
+					}
+				}
+				else
+				{
+					text = "N";
+				}
+				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations)
+				{
+					if (!(text == "N"))
+					{
+						if (!(text == "S"))
 						{
-							if (!(text == "S"))
+							if (!(text == "E"))
 							{
-								if (!(text == "E"))
-								{
-									if (text == "W")
-									{
-										text = "W";
-									}
-								}
-								else
+								if (text == "W")
 								{
 									text = "E";
 								}
 							}
 							else
 							{
-								text = "N";
+								text = "W";
 							}
 						}
 						else
@@ -554,22 +805,22 @@ public class BasicFloor : MonoBehaviour
 							text = "S";
 						}
 					}
-					if (startingChunkReal2.chunkRotate == 1 && !spawner.skipRotations && text != null)
+					else
 					{
-						if (!(text == "N"))
+						text = "N";
+					}
+				}
+				if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations)
+				{
+					if (!(text == "N"))
+					{
+						if (!(text == "S"))
 						{
-							if (!(text == "S"))
+							if (!(text == "E"))
 							{
-								if (!(text == "E"))
+								if (text == "W")
 								{
-									if (text == "W")
-									{
-										text = "S";
-									}
-								}
-								else
-								{
-									text = "N";
+									text = "W";
 								}
 							}
 							else
@@ -579,65 +830,95 @@ public class BasicFloor : MonoBehaviour
 						}
 						else
 						{
-							text = "W";
+							text = "N";
 						}
 					}
-					GameObject gameObject = this.gc.spawnerMain.SpawnConveyorBelt(null, myPos, myScale, base.transform.rotation, text, true, startingChunkReal2).gameObject;
-					ConveyorBelt component = gameObject.GetComponent<ConveyorBelt>();
-					for (int j = 0; j < list.Count; j++)
+					else
 					{
-						list[j].direction = text;
-						list2[j].transform.SetParent(gameObject.transform);
-						component.imageList.Add(list2[j]);
+						text = "S";
 					}
+				}
+				if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations)
+				{
+					if (!(text == "N"))
+					{
+						if (!(text == "S"))
+						{
+							if (!(text == "E"))
+							{
+								if (text == "W")
+								{
+									text = "S";
+								}
+							}
+							else
+							{
+								text = "N";
+							}
+						}
+						else
+						{
+							text = "E";
+						}
+					}
+					else
+					{
+						text = "W";
+					}
+				}
+				GameObject gameObject = this.gc.spawnerMain.SpawnConveyorBelt(null, myPos, myScale, base.transform.rotation, text, true, startingChunkReal).gameObject;
+				ConveyorBelt component = gameObject.GetComponent<ConveyorBelt>();
+				for (int j = 0; j < list.Count; j++)
+				{
+					list[j].direction = text;
+					list2[j].transform.SetParent(gameObject.transform);
+					component.imageList.Add(list2[j]);
+				}
+				return;
+			}
+			if (spawner.ownerID != 0 && spawner.ownedByID == 0)
+			{
+				spawner.ownedByID = spawner.ownerID;
+			}
+			else if (spawner.ownedByID == 0)
+			{
+				spawner.ownedByID = 1;
+			}
+			if (spawner.ownedByID != 0 && !this.gc.streamingWorld)
+			{
+				Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
+				GameObject gameObject2;
+				if (this.gc.streamingWorld)
+				{
+					if (this.gc.streamingWorldController.ownerPropertyIterator >= this.gc.streamingWorldController.ownerPropertyCount)
+					{
+						gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+						this.gc.streamingWorldController.ownerPropertyList.Add(gameObject2);
+						this.gc.streamingWorldController.ownerPropertyCount++;
+					}
+					this.gc.streamingWorldController.ownerPropertyList[this.gc.streamingWorldController.ownerPropertyIterator].SetActive(true);
+					gameObject2 = this.gc.streamingWorldController.ownerPropertyList[this.gc.streamingWorldController.ownerPropertyIterator];
+					if (gameObject2.transform.position != vector)
+					{
+						gameObject2.transform.position = vector;
+					}
+					this.gc.streamingWorldController.ownerPropertyIterator++;
 				}
 				else
 				{
-					if (spawner.ownerID != 0 && spawner.ownedByID == 0)
-					{
-						spawner.ownedByID = spawner.ownerID;
-					}
-					else if (spawner.ownedByID == 0)
-					{
-						spawner.ownedByID = 1;
-					}
-					if (spawner.ownedByID != 0 && !this.gc.streamingWorld)
-					{
-						Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
-						GameObject gameObject2;
-						if (this.gc.streamingWorld)
-						{
-							if (this.gc.streamingWorldController.ownerPropertyIterator >= this.gc.streamingWorldController.ownerPropertyCount)
-							{
-								gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-								this.gc.streamingWorldController.ownerPropertyList.Add(gameObject2);
-								this.gc.streamingWorldController.ownerPropertyCount++;
-							}
-							this.gc.streamingWorldController.ownerPropertyList[this.gc.streamingWorldController.ownerPropertyIterator].SetActive(true);
-							gameObject2 = this.gc.streamingWorldController.ownerPropertyList[this.gc.streamingWorldController.ownerPropertyIterator];
-							if (gameObject2.transform.position != vector)
-							{
-								gameObject2.transform.position = vector;
-							}
-							this.gc.streamingWorldController.ownerPropertyIterator++;
-						}
-						else
-						{
-							gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-						}
-						BoxCollider2D component2 = gameObject2.GetComponent<BoxCollider2D>();
-						if (base.transform.rotation.z > 0f)
-						{
-							component2.size = new Vector2(myScale.y * 0.64f, myScale.x * 0.64f);
-						}
-						else
-						{
-							component2.size = new Vector2(myScale.x * 0.64f, myScale.y * 0.64f);
-						}
-						gameObject2.transform.SetParent(this.gc.floorPenaltiesNest.transform);
-						this.gc.ownerPropertyList.Add(gameObject2);
-					}
+					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
 				}
+				BoxCollider2D component2 = gameObject2.GetComponent<BoxCollider2D>();
+				if (base.transform.rotation.z > 0f)
+				{
+					component2.size = new Vector2(myScale.y * 0.64f, myScale.x * 0.64f);
+				}
+				else
+				{
+					component2.size = new Vector2(myScale.x * 0.64f, myScale.y * 0.64f);
+				}
+				gameObject2.transform.SetParent(this.gc.floorPenaltiesNest.transform);
+				this.gc.ownerPropertyList.Add(gameObject2);
 			}
 		}
 	}

@@ -61,17 +61,19 @@ public class tk2dUIDemo5Controller : tk2dUIBaseDemoController
 		float x = this.lastListItem.transform.localPosition.x;
 		float w = (this.prefabItem.GetMaxBounds() - this.prefabItem.GetMinBounds()).x;
 		int numToAdd = global::UnityEngine.Random.Range(1, 5);
-		for (int i = 0; i < numToAdd; i++)
+		int num;
+		for (int i = 0; i < numToAdd; i = num)
 		{
-			tk2dUILayout layout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
-			layout.transform.parent = this.manualScrollableArea.contentContainer.transform;
-			layout.transform.localPosition = new Vector3(x, 0f, 0f);
-			base.DoSetActive(layout.transform, true);
-			this.CustomizeListObject(layout.transform);
+			tk2dUILayout tk2dUILayout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
+			tk2dUILayout.transform.parent = this.manualScrollableArea.contentContainer.transform;
+			tk2dUILayout.transform.localPosition = new Vector3(x, 0f, 0f);
+			base.DoSetActive(tk2dUILayout.transform, true);
+			this.CustomizeListObject(tk2dUILayout.transform);
 			x += w;
 			this.lastListItem.transform.localPosition = new Vector3(x, this.lastListItem.transform.localPosition.y, 0f);
 			this.manualScrollableArea.ContentLength = x + (this.lastListItem.GetMaxBounds() - this.lastListItem.GetMinBounds()).x;
 			yield return new WaitForSeconds(0.2f);
+			num = i + 1;
 		}
 		yield break;
 	}
@@ -79,13 +81,15 @@ public class tk2dUIDemo5Controller : tk2dUIBaseDemoController
 	private IEnumerator AddSomeItemsAuto()
 	{
 		int numToAdd = global::UnityEngine.Random.Range(1, 5);
-		for (int i = 0; i < numToAdd; i++)
+		int num;
+		for (int i = 0; i < numToAdd; i = num)
 		{
-			tk2dUILayout layout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
-			this.autoScrollableArea.ContentLayoutContainer.AddLayoutAtIndex(layout, tk2dUILayoutItem.FixedSizeLayoutItem(), this.autoScrollableArea.ContentLayoutContainer.ItemCount - 1);
-			base.DoSetActive(layout.transform, true);
-			this.CustomizeListObject(layout.transform);
+			tk2dUILayout tk2dUILayout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
+			this.autoScrollableArea.ContentLayoutContainer.AddLayoutAtIndex(tk2dUILayout, tk2dUILayoutItem.FixedSizeLayoutItem(), this.autoScrollableArea.ContentLayoutContainer.ItemCount - 1);
+			base.DoSetActive(tk2dUILayout.transform, true);
+			this.CustomizeListObject(tk2dUILayout.transform);
 			yield return new WaitForSeconds(0.2f);
+			num = i + 1;
 		}
 		yield break;
 	}

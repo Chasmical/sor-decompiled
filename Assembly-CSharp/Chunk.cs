@@ -7,11 +7,11 @@ public class Chunk : MonoBehaviour
 {
 	public int shape;
 
-	public string challenge = string.Empty;
+	public string challenge = "";
 
-	public string description = string.Empty;
+	public string description = "";
 
-	public string functionType = string.Empty;
+	public string functionType = "";
 
 	public int chunkID;
 

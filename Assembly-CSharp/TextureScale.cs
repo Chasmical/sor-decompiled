@@ -60,9 +60,7 @@ public class TextureScale
 			for (i = 0; i < num - 1; i++)
 			{
 				threadData = new TextureScale.ThreadData(num2 * i, num2 * (i + 1));
-				ParameterizedThreadStart parameterizedThreadStart = ((!useBilinear) ? new ParameterizedThreadStart(TextureScale.PointScale) : new ParameterizedThreadStart(TextureScale.BilinearScale));
-				Thread thread = new Thread(parameterizedThreadStart);
-				thread.Start(threadData);
+				new Thread(useBilinear ? new ParameterizedThreadStart(TextureScale.BilinearScale) : new ParameterizedThreadStart(TextureScale.PointScale)).Start(threadData);
 			}
 			threadData = new TextureScale.ThreadData(num2 * i, newHeight);
 			if (useBilinear)

@@ -73,8 +73,9 @@ public class EquippedItemSlot : MonoBehaviour
 			{
 				this.extraSlotImage.gameObject.SetActive(true);
 				this.extraSlotImage.sprite = this.gc.playerControl.buttonLT;
+				return;
 			}
-			else if (this.slotType == "WeaponSlot")
+			if (this.slotType == "WeaponSlot")
 			{
 				this.extraSlotImage.gameObject.SetActive(true);
 				this.extraSlotImage.sprite = this.gc.playerControl.buttonRT;
@@ -109,121 +110,7 @@ public class EquippedItemSlot : MonoBehaviour
 		{
 			return;
 		}
-		if (this.database.equippedWeapon != null)
-		{
-			string text = this.slotType;
-			if (text != null)
-			{
-				if (!(text == "WeaponSlot"))
-				{
-					if (!(text == "ArmorSlot"))
-					{
-						if (!(text == "ArmorHeadSlot"))
-						{
-							if (text == "SpecialAbilitySlot")
-							{
-								this.item = this.database.equippedSpecialAbility;
-							}
-						}
-						else
-						{
-							this.item = this.database.equippedArmorHead;
-						}
-					}
-					else
-					{
-						this.item = this.database.equippedArmor;
-					}
-				}
-				else
-				{
-					this.item = this.database.equippedWeapon;
-				}
-			}
-			if (this.item == null)
-			{
-				if (this.itemImage.enabled)
-				{
-					this.itemImage.enabled = false;
-				}
-				return;
-			}
-			if (!this.itemImage.enabled)
-			{
-				this.itemImage.enabled = true;
-			}
-			this.itemImage.sprite = this.item.itemIcon;
-			if ((this.slotType == "WeaponSlot" && (this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponThrown" || this.item.itemType == "WeaponMelee") && this.item.invItemName != "Fist") || (this.slotType == "ArmorSlot" && this.item.isArmor) || (this.slotType == "ArmorHeadSlot" && this.item.isArmorHead) || (this.slotType == "SpecialAbilitySlot" && this.item.stackable))
-			{
-				if (this.item.invItemCount != this.previousCount || !this.countText.enabled)
-				{
-					this.countText.text = this.item.invItemCount.ToString();
-				}
-				if (this.item.noCountText)
-				{
-					this.countText.text = string.Empty;
-				}
-				if (!this.countText.enabled)
-				{
-					this.countText.enabled = true;
-				}
-				if (this.item.rechargeAmount > 0)
-				{
-					if (this.item.invItemCount > 1)
-					{
-						this.countText.color = Color.red;
-						this.countText.rectTransform.localScale = new Vector3(0.2f, 0.2f, 1f);
-						if (this.item.invItemCount == this.item.rechargeAmount && this.item.rechargeAmount - 1 != this.previousCount)
-						{
-							this.countText.text = (this.item.rechargeAmount - 1).ToString();
-						}
-						if (this.item.invItemCount < this.previousCount)
-						{
-							int num = int.Parse(this.countText.text);
-							num--;
-							this.countText.text = string.Empty + num;
-						}
-					}
-					else if (this.countText.enabled)
-					{
-						this.countText.enabled = false;
-					}
-				}
-				else if (this.item.lowCountThreshold >= this.item.invItemCount)
-				{
-					if (this.slotType == "SpecialAbilitySlot" && this.item.invItemCount == 0 && this.item.itemType != "WeaponProjectile" && this.item.invItemName != "ProtectiveShell")
-					{
-						this.countText.rectTransform.localScale = new Vector3(0f, 0f, 0f);
-					}
-					else
-					{
-						if (!this.flashing)
-						{
-							this.countText.color = Color.red;
-						}
-						this.countText.rectTransform.localScale = new Vector3(0.2f, 0.2f, 1f);
-						if (this.item.invItemCount < this.previousCount && this.slotType != "SpecialAbilitySlot")
-						{
-							base.StartCoroutine(this.itemCountFlash());
-						}
-					}
-				}
-				else
-				{
-					if (!this.flashing)
-					{
-						this.countText.color = Color.white;
-					}
-					this.countText.rectTransform.localScale = new Vector3(0.15f, 0.15f, 1f);
-				}
-			}
-			else if (this.countText.enabled)
-			{
-				this.countText.enabled = false;
-			}
-			this.previousCount = this.item.invItemCount;
-		}
-		else
+		if (this.database.equippedWeapon == null)
 		{
 			this.item = null;
 			if (this.itemImage.enabled)
@@ -234,6 +121,115 @@ public class EquippedItemSlot : MonoBehaviour
 			{
 				this.countText.enabled = false;
 			}
+			return;
 		}
+		string text = this.slotType;
+		if (!(text == "WeaponSlot"))
+		{
+			if (!(text == "ArmorSlot"))
+			{
+				if (!(text == "ArmorHeadSlot"))
+				{
+					if (text == "SpecialAbilitySlot")
+					{
+						this.item = this.database.equippedSpecialAbility;
+					}
+				}
+				else
+				{
+					this.item = this.database.equippedArmorHead;
+				}
+			}
+			else
+			{
+				this.item = this.database.equippedArmor;
+			}
+		}
+		else
+		{
+			this.item = this.database.equippedWeapon;
+		}
+		if (this.item == null)
+		{
+			if (this.itemImage.enabled)
+			{
+				this.itemImage.enabled = false;
+			}
+			return;
+		}
+		if (!this.itemImage.enabled)
+		{
+			this.itemImage.enabled = true;
+		}
+		this.itemImage.sprite = this.item.itemIcon;
+		if ((this.slotType == "WeaponSlot" && (this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponThrown" || this.item.itemType == "WeaponMelee") && this.item.invItemName != "Fist") || (this.slotType == "ArmorSlot" && this.item.isArmor) || (this.slotType == "ArmorHeadSlot" && this.item.isArmorHead) || (this.slotType == "SpecialAbilitySlot" && this.item.stackable))
+		{
+			if (this.item.invItemCount != this.previousCount || !this.countText.enabled)
+			{
+				this.countText.text = this.item.invItemCount.ToString();
+			}
+			if (this.item.noCountText)
+			{
+				this.countText.text = "";
+			}
+			if (!this.countText.enabled)
+			{
+				this.countText.enabled = true;
+			}
+			if (this.item.rechargeAmount > 0)
+			{
+				if (this.item.invItemCount > 1)
+				{
+					this.countText.color = Color.red;
+					this.countText.rectTransform.localScale = new Vector3(0.2f, 0.2f, 1f);
+					if (this.item.invItemCount == this.item.rechargeAmount && this.item.rechargeAmount - 1 != this.previousCount)
+					{
+						this.countText.text = (this.item.rechargeAmount - 1).ToString();
+					}
+					if (this.item.invItemCount < this.previousCount)
+					{
+						int num = int.Parse(this.countText.text);
+						num--;
+						this.countText.text = string.Concat(num);
+					}
+				}
+				else if (this.countText.enabled)
+				{
+					this.countText.enabled = false;
+				}
+			}
+			else if (this.item.lowCountThreshold >= this.item.invItemCount)
+			{
+				if (this.slotType == "SpecialAbilitySlot" && this.item.invItemCount == 0 && this.item.itemType != "WeaponProjectile" && this.item.invItemName != "ProtectiveShell")
+				{
+					this.countText.rectTransform.localScale = new Vector3(0f, 0f, 0f);
+				}
+				else
+				{
+					if (!this.flashing)
+					{
+						this.countText.color = Color.red;
+					}
+					this.countText.rectTransform.localScale = new Vector3(0.2f, 0.2f, 1f);
+					if (this.item.invItemCount < this.previousCount && this.slotType != "SpecialAbilitySlot")
+					{
+						base.StartCoroutine(this.itemCountFlash());
+					}
+				}
+			}
+			else
+			{
+				if (!this.flashing)
+				{
+					this.countText.color = Color.white;
+				}
+				this.countText.rectTransform.localScale = new Vector3(0.15f, 0.15f, 1f);
+			}
+		}
+		else if (this.countText.enabled)
+		{
+			this.countText.enabled = false;
+		}
+		this.previousCount = this.item.invItemCount;
 	}
 }

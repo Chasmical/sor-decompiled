@@ -57,7 +57,7 @@ namespace UnityStandardAssets.ImageEffects
 			RenderTexture renderTexture = RenderTexture.GetTemporary(num2, num3, 0, source.format);
 			renderTexture.filterMode = FilterMode.Bilinear;
 			Graphics.Blit(source, renderTexture, this.blurMaterial, 0);
-			int num4 = ((this.blurType != BlurOptimized.BlurType.StandardGauss) ? 2 : 0);
+			int num4 = ((this.blurType == BlurOptimized.BlurType.StandardGauss) ? 0 : 2);
 			for (int i = 0; i < this.blurIterations; i++)
 			{
 				float num5 = (float)i * 1f;

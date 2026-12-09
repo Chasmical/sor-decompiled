@@ -160,11 +160,6 @@ namespace Rewired
 
 		public const int elementId_rightGripHat = 76;
 
-		public FlightYokeTemplate(object payload)
-			: base(payload)
-		{
-		}
-
 		IControllerTemplateButton IFlightYokeTemplate.leftPaddle
 		{
 			get
@@ -555,6 +550,11 @@ namespace Rewired
 			{
 				return base.GetElement<IControllerTemplateHat>(76);
 			}
+		}
+
+		public FlightYokeTemplate(object payload)
+			: base(payload)
+		{
 		}
 	}
 }

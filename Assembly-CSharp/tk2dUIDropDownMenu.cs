@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIDropDownMenu")]
@@ -23,7 +22,7 @@ public class tk2dUIDropDownMenu : MonoBehaviour
 
 	private List<string> itemList = new List<string>();
 
-	public string SendMessageOnSelectedItemChangeMethodName = string.Empty;
+	public string SendMessageOnSelectedItemChangeMethodName = "";
 
 	private int index;
 
@@ -51,7 +50,6 @@ public class tk2dUIDropDownMenu : MonoBehaviour
 		}
 	}
 
-	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnSelectedItemChange;
 
 	public int Index
@@ -75,7 +73,7 @@ public class tk2dUIDropDownMenu : MonoBehaviour
 			{
 				return this.itemList[this.index];
 			}
-			return string.Empty;
+			return "";
 		}
 	}
 
@@ -191,7 +189,7 @@ public class tk2dUIDropDownMenu : MonoBehaviour
 		}
 		else
 		{
-			this.selectedTextMesh.text = string.Empty;
+			this.selectedTextMesh.text = "";
 			this.selectedTextMesh.Commit();
 		}
 		if (this.OnSelectedItemChange != null)
@@ -234,11 +232,9 @@ public class tk2dUIDropDownMenu : MonoBehaviour
 		if (this.isExpanded)
 		{
 			this.CollapseList();
+			return;
 		}
-		else
-		{
-			this.ExpandList();
-		}
+		this.ExpandList();
 	}
 
 	private void ExpandList()

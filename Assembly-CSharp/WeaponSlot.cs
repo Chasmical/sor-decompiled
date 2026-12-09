@@ -77,12 +77,10 @@ public class WeaponSlot : MonoBehaviour
 				this.countText.enabled = false;
 			}
 			this.previousCount = this.item.invItemCount;
+			return;
 		}
-		else
-		{
-			this.item = null;
-			this.itemImage.enabled = false;
-			this.countText.enabled = false;
-		}
+		this.item = null;
+		this.itemImage.enabled = false;
+		this.countText.enabled = false;
 	}
 }

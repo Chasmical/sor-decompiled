@@ -55,11 +55,9 @@ namespace EnhancedScrollerDemos.JumpToDemo
 			{
 				this.vScroller.JumpToDataIndex(num, this.scrollerOffsetSlider.value, this.cellOffsetSlider.value, this.useSpacingToggle.isOn, this.vScrollerTweenType, this.vScrollerTweenTime, null, EnhancedScroller.LoopJumpDirectionEnum.Down);
 				this.hScroller.JumpToDataIndex(num, this.scrollerOffsetSlider.value, this.cellOffsetSlider.value, this.useSpacingToggle.isOn, this.hScrollerTweenType, this.hScrollerTweenTime, null, EnhancedScroller.LoopJumpDirectionEnum.Closest);
+				return;
 			}
-			else
-			{
-				Debug.LogWarning("The jump value you entered is not a number.");
-			}
+			Debug.LogWarning("The jump value you entered is not a number.");
 		}
 
 		public int GetNumberOfCells(EnhancedScroller scroller)
@@ -69,11 +67,15 @@ namespace EnhancedScrollerDemos.JumpToDemo
 
 		public float GetCellViewSize(EnhancedScroller scroller, int dataIndex)
 		{
-			if (scroller == this.vScroller)
+			if (!(scroller == this.vScroller))
 			{
-				return (dataIndex % 2 != 0) ? 100f : 30f;
+				return 200f;
 			}
-			return 200f;
+			if (dataIndex % 2 != 0)
+			{
+				return 100f;
+			}
+			return 30f;
 		}
 
 		public EnhancedScrollerCellView GetCellView(EnhancedScroller scroller, int dataIndex, int cellIndex)

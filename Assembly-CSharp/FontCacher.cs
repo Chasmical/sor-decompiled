@@ -21,8 +21,7 @@ public class FontCacher : MonoBehaviour
 	protected IEnumerator CacheFont()
 	{
 		string text = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_+=~`[]{}|\\:;\"'<>,.?/ ";
-		Font font = this.TextField.font;
-		font.RequestCharactersInTexture(text, this.TextField.fontSize, this.TextField.fontStyle);
+		this.TextField.font.RequestCharactersInTexture(text, this.TextField.fontSize, this.TextField.fontStyle);
 		yield break;
 	}
 }

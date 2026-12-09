@@ -26,11 +26,9 @@ public class GoalPatrol : Goal
 		if (this.agent.runBackToPosition || this.agent.goBackToPosition)
 		{
 			this.agent.SetTraversable("IgnoreFireSpewer");
+			return;
 		}
-		else
-		{
-			this.agent.SetTraversable("Normal");
-		}
+		this.agent.SetTraversable("Normal");
 	}
 
 	public override void Process()
@@ -61,6 +59,7 @@ public class GoalPatrol : Goal
 				if (this.agent.curPatrolPoint > this.agent.totalPatrolPoints)
 				{
 					this.agent.curPatrolPoint = 1;
+					return;
 				}
 			}
 			else

@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
+public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler
 {
 	private GameController gc;
 
@@ -257,7 +257,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		if (this.gc.coopMode)
 		{
-			this.mainGUIID = this.gc.mainGUICount++;
+			GameController gameController = this.gc;
+			int num = gameController.mainGUICount;
+			gameController.mainGUICount = num + 1;
+			this.mainGUIID = num;
 			if (this.mainGUIID == 0)
 			{
 				this.agent = this.gc.playerAgent2;
@@ -269,7 +272,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (this.gc.fourPlayerMode)
 		{
-			this.mainGUIID = this.gc.mainGUICount++;
+			GameController gameController2 = this.gc;
+			int num = gameController2.mainGUICount;
+			gameController2.mainGUICount = num + 1;
+			this.mainGUIID = num;
 			if (base.name == "MainGUI")
 			{
 				this.agent = this.gc.playerAgent;
@@ -512,7 +518,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.agent.isPlayer == 1)
 		{
 			Color32 color = new Color32(33, 73, 101, byte.MaxValue);
-			Color32 color2 = new Color32(77, 159, byte.MaxValue, byte.MaxValue);
+			new Color32(77, 159, byte.MaxValue, byte.MaxValue);
 			this.invContent.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color;
 			this.toolbar.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color;
 			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").GetComponent<Image>().color = color;
@@ -520,21 +526,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		else if (this.agent.isPlayer == 3)
 		{
-			Color32 color3 = new Color32(101, 33, 99, byte.MaxValue);
-			Color32 color4 = new Color32(byte.MaxValue, 77, 147, byte.MaxValue);
+			Color32 color2 = new Color32(101, 33, 99, byte.MaxValue);
+			new Color32(byte.MaxValue, 77, 147, byte.MaxValue);
+			this.invContent.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color2;
+			this.toolbar.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color2;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").GetComponent<Image>().color = color2;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").GetComponent<Image>().color = color2;
+		}
+		if (this.agent.isPlayer == 4)
+		{
+			Color32 color3 = new Color32(101, 88, 33, byte.MaxValue);
+			new Color32(byte.MaxValue, 199, 77, byte.MaxValue);
 			this.invContent.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color3;
 			this.toolbar.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color3;
 			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").GetComponent<Image>().color = color3;
 			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").GetComponent<Image>().color = color3;
-		}
-		if (this.agent.isPlayer == 4)
-		{
-			Color32 color5 = new Color32(101, 88, 33, byte.MaxValue);
-			Color32 color6 = new Color32(byte.MaxValue, 199, 77, byte.MaxValue);
-			this.invContent.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color5;
-			this.toolbar.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color5;
-			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").GetComponent<Image>().color = color5;
-			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").GetComponent<Image>().color = color5;
 		}
 	}
 
@@ -542,7 +548,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		if (this.gc.coopMode)
 		{
-			this.mainGUIID = this.gc.mainGUICount++;
+			GameController gameController = this.gc;
+			int num = gameController.mainGUICount;
+			gameController.mainGUICount = num + 1;
+			this.mainGUIID = num;
 			if (this.mainGUIID == 0)
 			{
 				this.agent = this.gc.playerAgent2;
@@ -554,7 +563,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (this.gc.fourPlayerMode)
 		{
-			this.mainGUIID = this.gc.mainGUICount++;
+			GameController gameController2 = this.gc;
+			int num = gameController2.mainGUICount;
+			gameController2.mainGUICount = num + 1;
+			this.mainGUIID = num;
 			if (base.name == "MainGUI")
 			{
 				this.agent = this.gc.playerAgent;
@@ -818,11 +830,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			if (this.openedInventory)
 			{
 				this.HideInventory();
+				return;
 			}
-			else
-			{
-				this.ShowInventory();
-			}
+			this.ShowInventory();
 		}
 	}
 
@@ -833,11 +843,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			if (this.openedCharacterSheet)
 			{
 				this.HideCharacterSheet();
+				return;
 			}
-			else
-			{
-				this.ShowCharacterSheet();
-			}
+			this.ShowCharacterSheet();
 		}
 	}
 
@@ -848,11 +856,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			if (this.openedQuestSheet)
 			{
 				this.HideQuestSheet();
+				return;
 			}
-			else
-			{
-				this.ShowQuestSheet(null);
-			}
+			this.ShowQuestSheet(null);
 		}
 	}
 
@@ -863,26 +869,23 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			flag = false;
 		}
-		if (flag && myButton != null)
+		if (flag)
 		{
-			if (!(myButton == "Inventory"))
-			{
-				if (!(myButton == "CharacterSheet"))
-				{
-					if (myButton == "QuestSheet")
-					{
-						this.ToggleQuestSheet();
-					}
-				}
-				else
-				{
-					this.ToggleCharacterSheet();
-				}
-			}
-			else
+			if (myButton == "Inventory")
 			{
 				this.ToggleInventory();
+				return;
 			}
+			if (myButton == "CharacterSheet")
+			{
+				this.ToggleCharacterSheet();
+				return;
+			}
+			if (!(myButton == "QuestSheet"))
+			{
+				return;
+			}
+			this.ToggleQuestSheet();
 		}
 	}
 
@@ -1087,20 +1090,20 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				Debug.LogError("Failed StopInteraction");
 			}
 		}
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"HideInventory Sound Debug: ",
-			this.openedInventory,
+			this.openedInventory.ToString(),
 			" - ",
-			this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"),
+			this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface").ToString(),
 			" - ",
-			this.gc.audioHandler.soundsPlayingRecently.Contains("BeginCombine"),
+			this.gc.audioHandler.soundsPlayingRecently.Contains("BeginCombine").ToString(),
 			" - ",
-			this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem"),
+			this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem").ToString(),
 			" - ",
-			this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney"),
+			this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney").ToString(),
 			" - ",
-			this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem")
+			this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem").ToString()
 		}));
 		if (this.openedInventory && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BeginCombine") && !this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem") && !this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem"))
 		{
@@ -1463,7 +1466,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.questSheetScript.StartCoroutine(this.questSheetScript.UpdateQuestRealTime());
 		}
-		if (this.agent.bigQuest == string.Empty || this.agent.bigQuest == null)
+		if (this.agent.bigQuest == "" || this.agent.bigQuest == null)
 		{
 			this.questSheetScript.questSlot[3].GetComponent<RectTransform>().localPosition = new Vector2(681f, 87f);
 		}
@@ -1530,6 +1533,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.openedExtraInfo = true;
 				this.gc.spawnerMain.SpawnAllObjectInfo(this.agent);
 				this.gc.tutorial.OpenedInterface("ObjectInfo");
+				return;
 			}
 		}
 		else
@@ -1806,7 +1810,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.bigImage.GetComponent<GraphicRaycaster>().enabled = true;
 		}
 		this.bigImageScript.myText.text = textName;
-		if (imageName != string.Empty)
+		if (imageName != "")
 		{
 			this.bigImageScript.myImage.gameObject.SetActive(true);
 		}
@@ -1887,13 +1891,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.gc.sessionDataBig.userSetSeed = text;
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				if (this.gc.sessionDataBig.userSetSeed == string.Empty || this.gc.sessionDataBig.userSetSeed == null)
+				if (this.gc.sessionDataBig.userSetSeed == "" || this.gc.sessionDataBig.userSetSeed == null)
 				{
-					this.agent.objectMult.SendChatAnnouncement("RemovedSeed", string.Empty, string.Empty);
+					this.agent.objectMult.SendChatAnnouncement("RemovedSeed", "", "");
 				}
 				else
 				{
-					this.agent.objectMult.SendChatAnnouncement("AddedSeed", this.gc.sessionDataBig.userSetSeed, string.Empty);
+					this.agent.objectMult.SendChatAnnouncement("AddedSeed", this.gc.sessionDataBig.userSetSeed, "");
 				}
 			}
 		}
@@ -1940,7 +1944,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.bigMessage.GetComponent<GraphicRaycaster>().enabled = true;
 		}
 		this.bigMessageScript.myText.text = textName;
-		if (imageName != string.Empty)
+		if (imageName != "")
 		{
 			this.bigMessageScript.myImage.gameObject.SetActive(true);
 		}
@@ -2316,16 +2320,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.gc.sessionDataBig.elevatorLevel = -1;
 		}
-		if (!this.doingInitialCharacterSelect && !this.gc.loadCompleteEarly && this.agent.isPlayer == 1 && !this.questNotification.gameIsOver && ((this.gc.levelType == "HomeBase" && (this.gc.alphasMode || this.gc.sessionDataBig.mustSelectCharacter)) || (this.gc.multiplayerMode && (this.gc.sessionDataBig.newCharacter == string.Empty || this.gc.sessionDataBig.newCharacter == null))))
+		if (!this.doingInitialCharacterSelect && !this.gc.loadCompleteEarly && this.agent.isPlayer == 1 && !this.questNotification.gameIsOver && ((this.gc.levelType == "HomeBase" && (this.gc.alphasMode || this.gc.sessionDataBig.mustSelectCharacter)) || (this.gc.multiplayerMode && (this.gc.sessionDataBig.newCharacter == "" || this.gc.sessionDataBig.newCharacter == null))))
 		{
-			if (this.gc.multiplayerMode && (this.gc.sessionDataBig.newCharacter == string.Empty || this.gc.sessionDataBig.newCharacter == null))
+			if (this.gc.multiplayerMode && (this.gc.sessionDataBig.newCharacter == "" || this.gc.sessionDataBig.newCharacter == null))
 			{
 				int num = 1;
 				if (this.gc.loadedPlayerColor != 0)
 				{
 					num = this.gc.loadedPlayerColor;
 				}
-				if (this.gc.sessionData.agentName[num] != string.Empty && this.gc.sessionData.agentName[num] != null)
+				if (this.gc.sessionData.agentName[num] != "" && this.gc.sessionData.agentName[num] != null)
 				{
 					this.gc.sessionDataBig.newCharacter = this.gc.sessionData.agentName[num];
 					return;
@@ -2352,14 +2356,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				yield return null;
 			}
 		}
-		bool canContinue = true;
+		bool flag = true;
 		if (doingClientRestoringCharacter && !this.gc.clientRestoringCharacterFail)
 		{
 			this.doingInitialCharacterSelect = false;
-			canContinue = false;
+			flag = false;
 		}
 		this.gc.clientRestoringCharacterFail = false;
-		if (canContinue)
+		if (flag)
 		{
 			while (!this.gc.loadCompleteEarly)
 			{
@@ -2410,7 +2414,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					this.gc.spawnerMain.TransformAgent(this.agent, this.gc.sessionDataBig.newCharacter);
 					this.agent.agentHitboxScript.hasSetup = false;
 					this.agent.agentHitboxScript.StartSetup2();
-					this.agent.agentHitboxScript.prevDir = string.Empty;
+					this.agent.agentHitboxScript.prevDir = "";
 					this.gc.mainGUI.curtains.SetActive(true);
 					this.gc.mainGUI.fader.SetActive(true);
 					this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
@@ -2462,20 +2466,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 		}
 		this.curSelectedChild = 0;
-		if (this.gc.usingUWP && (type == "RewardConfigs" || type == "TraitConfigs" || type == "MutatorConfigs"))
+		if ((this.gc.usingUWP || this.gc.usingGDK) && (type == "RewardConfigs" || type == "TraitConfigs" || type == "MutatorConfigs"))
 		{
 			base.StartCoroutine(this.ShowScrollingMenuAsync(type, otherObject, myAgent));
+			return;
 		}
-		else
+		this.scrollingMenuScript.OpenScrollingMenu();
+		base.StartCoroutine(this.ShowInterfaceAnim("ScrollingMenu"));
+		base.StartCoroutine(this.scrollingMenuScript.ScrollingMenuCoroutine());
+		this.HideExtraInfoAndMinimap();
+		if (type == "FreeItems" && !this.gc.multiplayerMode)
 		{
-			this.scrollingMenuScript.OpenScrollingMenu();
-			base.StartCoroutine(this.ShowInterfaceAnim("ScrollingMenu"));
-			base.StartCoroutine(this.scrollingMenuScript.ScrollingMenuCoroutine());
-			this.HideExtraInfoAndMinimap();
-			if (type == "FreeItems" && !this.gc.multiplayerMode)
-			{
-				this.gc.mainTimeScale = 0.2f;
-			}
+			this.gc.mainTimeScale = 0.2f;
 		}
 	}
 
@@ -2484,26 +2486,53 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.gc.mainGUI.noInterfaceControlExternal = true;
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
 		this.gc.mainGUI.noInterfaceControl = true;
-		this.gc.uwpFunctions.fileNames.Clear();
-		this.gc.uwpFunctions.GetContainerInfo();
-		while (this.gc.uwpFunctions.gettingContainerInfo)
+		if (this.gc.usingUWP)
 		{
-			yield return null;
-		}
-		this.gc.uwpFunctions.fileNamesMultiple.Clear();
-		this.gc.uwpFunctions.fileObjectsMultiple.Clear();
-		this.gc.uwpFunctions.loadingMultipleData = 0;
-		for (int i = 0; i < this.gc.uwpFunctions.fileNames.Count; i++)
-		{
-			if (this.gc.uwpFunctions.fileNames[i].Contains("RC_"))
+			this.gc.uwpFunctions.fileNames.Clear();
+			this.gc.uwpFunctions.GetContainerInfo();
+			while (this.gc.uwpFunctions.gettingContainerInfo)
 			{
-				this.gc.uwpFunctions.loadingMultipleData++;
-				this.gc.uwpFunctions.LoadMultipleData(this.gc.uwpFunctions.fileNames[i], this.gc.uwpFunctions.fileNames[i]);
+				yield return null;
+			}
+			this.gc.uwpFunctions.fileNamesMultiple.Clear();
+			this.gc.uwpFunctions.fileObjectsMultiple.Clear();
+			this.gc.uwpFunctions.loadingMultipleData = 0;
+			for (int i = 0; i < this.gc.uwpFunctions.fileNames.Count; i++)
+			{
+				if (this.gc.uwpFunctions.fileNames[i].Contains("RC_"))
+				{
+					this.gc.uwpFunctions.loadingMultipleData++;
+					this.gc.uwpFunctions.LoadMultipleData(this.gc.uwpFunctions.fileNames[i], this.gc.uwpFunctions.fileNames[i]);
+				}
+			}
+			while (this.gc.uwpFunctions.loadingMultipleData > 0)
+			{
+				yield return null;
 			}
 		}
-		while (this.gc.uwpFunctions.loadingMultipleData > 0)
+		else if (this.gc.usingGDK)
 		{
-			yield return null;
+			this.gc.gdkFunctions.fileNames.Clear();
+			this.gc.gdkFunctions.GetContainerInfo();
+			while (this.gc.gdkFunctions.gettingContainerInfo)
+			{
+				yield return null;
+			}
+			this.gc.gdkFunctions.fileNamesMultiple.Clear();
+			this.gc.gdkFunctions.fileObjectsMultiple.Clear();
+			this.gc.gdkFunctions.loadingMultipleData = 0;
+			for (int j = 0; j < this.gc.gdkFunctions.fileNames.Count; j++)
+			{
+				if (this.gc.gdkFunctions.fileNames[j].Contains("RC_"))
+				{
+					this.gc.gdkFunctions.loadingMultipleData++;
+					this.gc.gdkFunctions.LoadMultipleData(this.gc.gdkFunctions.fileNames[j], type + "Light", this.gc.gdkFunctions.fileNames[j]);
+				}
+			}
+			while (this.gc.gdkFunctions.loadingMultipleData > 0)
+			{
+				yield return null;
+			}
 		}
 		this.scrollingMenuScript.OpenScrollingMenu();
 		base.StartCoroutine(this.ShowInterfaceAnim("ScrollingMenu"));
@@ -2604,11 +2633,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				this.gc.mainTimeScale = 0.2f;
 				this.openedScrollingMenuPersonalSlow = true;
+				return;
 			}
-			else
-			{
-				this.gc.mainTimeScale = this.gc.selectedTimeScale;
-			}
+			this.gc.mainTimeScale = this.gc.selectedTimeScale;
 		}
 	}
 
@@ -2711,7 +2738,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
 		this.gc.mainGUI.noInterfaceControl = true;
-		if ((this.gc.consoleVersion || this.gc.usingUWP) && !this.gc.fakeConsole)
+		if ((this.gc.consoleVersion || this.gc.usingUWP || this.gc.usingGDK) && !this.gc.fakeConsole)
 		{
 			while (!this.characterCreationScript.loadedCharacter)
 			{
@@ -2786,11 +2813,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					if (this.characterCreationScript.workshopSubmitPrompt.gameObject.activeSelf)
 					{
 						this.characterCreationScript.CloseWorkshopSubmitPrompt();
+						return;
 					}
-					else
-					{
-						this.characterCreationScript.CloseWorkshopSubmission();
-					}
+					this.characterCreationScript.CloseWorkshopSubmission();
+					return;
 				}
 				else
 				{
@@ -2866,8 +2892,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.dialogueBox.GetComponent<GraphicRaycaster>().enabled = true;
 		}
-		this.dialogueBoxScript.textNormal.text = string.Empty;
-		this.dialogueBoxScript.textFull.text = string.Empty;
+		this.dialogueBoxScript.textNormal.text = "";
+		this.dialogueBoxScript.textFull.text = "";
 		if (this.gc.levelType != "Tutorial")
 		{
 			this.dialogueBoxScript.SetupInstructionText();
@@ -2929,320 +2955,762 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					this.dialogueBox.GetComponent<CanvasGroup>().alpha = 0f;
 					this.dialogueBox.GetComponent<RectTransform>().localScale = new Vector3(0.75f, 0.75f, 1f);
+					return;
 				}
-				else
-				{
-					base.StartCoroutine(this.HideInterfaceAnim("DialogueBox"));
-				}
+				base.StartCoroutine(this.HideInterfaceAnim("DialogueBox"));
 			}
 		}
 	}
 
 	public GameObject GetInterfaceGO(string interfaceType)
 	{
-		switch (interfaceType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
+		if (num <= 1510512515U)
 		{
-		case "Inventory":
-			return this.inventory.transform.Find("Mask").transform.Find("InvContent").gameObject;
-		case "QuestSheet":
-			return this.questSheet.gameObject;
-		case "CharacterSheet":
-			return this.characterSheet.gameObject;
-		case "StatsScreen":
-			return this.statsScreen.gameObject;
-		case "ItemButtons":
-			return this.invInterface.itemButtons.gameObject;
-		case "BigImage":
-			return this.bigImage.gameObject;
-		case "SetSeed":
-			return this.setSeed.gameObject;
-		case "BigMessage":
-			return this.bigMessage.gameObject;
-		case "CreditsList":
-			return this.creditsList.gameObject;
-		case "ArcadeGUI":
-			return this.arcadeGUI.gameObject;
-		case "CharacterSelect":
-			return this.characterSelect.gameObject;
-		case "ScrollingMenu":
-			return this.scrollingMenu.gameObject;
-		case "ScrollingMenuPersonal":
-			return this.scrollingMenuPersonal.gameObject;
-		case "CharacterCreation":
-			return this.characterCreation.gameObject;
-		case "DialogueBox":
-			return this.dialogueBox.gameObject;
-		case "Minimap":
-			return this.gc.minimap.gameObject;
-		case "Chest":
-			return this.agent.worldSpaceGUI.chest;
-		case "NPCChest":
-			return this.agent.worldSpaceGUI.npcChest;
-		case "UseOn":
-			return this.agent.worldSpaceGUI.useOn;
-		case "ObjectButtons":
+			if (num <= 894680804U)
+			{
+				if (num <= 154659949U)
+				{
+					if (num != 60315517U)
+					{
+						if (num == 154659949U)
+						{
+							if (interfaceType == "OperatingBar")
+							{
+								return this.agent.operatingBar.go;
+							}
+						}
+					}
+					else if (interfaceType == "UseOn")
+					{
+						return this.agent.worldSpaceGUI.useOn;
+					}
+				}
+				else if (num != 356643921U)
+				{
+					if (num != 426897295U)
+					{
+						if (num == 894680804U)
+						{
+							if (interfaceType == "Minimap")
+							{
+								return this.gc.minimap.gameObject;
+							}
+						}
+					}
+					else if (interfaceType == "ItemButtons")
+					{
+						return this.invInterface.itemButtons.gameObject;
+					}
+				}
+				else if (interfaceType == "CreditsList")
+				{
+					return this.creditsList.gameObject;
+				}
+			}
+			else if (num <= 1124016704U)
+			{
+				if (num != 903452078U)
+				{
+					if (num != 1040536566U)
+					{
+						if (num == 1124016704U)
+						{
+							if (interfaceType == "QuestSheet")
+							{
+								return this.questSheet.gameObject;
+							}
+						}
+					}
+					else if (interfaceType == "Chest")
+					{
+						return this.agent.worldSpaceGUI.chest;
+					}
+				}
+				else if (interfaceType == "SetSeed")
+				{
+					return this.setSeed.gameObject;
+				}
+			}
+			else if (num != 1435393912U)
+			{
+				if (num != 1498389726U)
+				{
+					if (num == 1510512515U)
+					{
+						if (interfaceType == "ScrollingMenu")
+						{
+							return this.scrollingMenu.gameObject;
+						}
+					}
+				}
+				else if (interfaceType == "BigImage")
+				{
+					return this.bigImage.gameObject;
+				}
+			}
+			else if (interfaceType == "CharacterSelect")
+			{
+				return this.characterSelect.gameObject;
+			}
+		}
+		else if (num <= 2851696708U)
+		{
+			if (num <= 1920345875U)
+			{
+				if (num != 1904280917U)
+				{
+					if (num == 1920345875U)
+					{
+						if (interfaceType == "ScrollingMenuPersonal")
+						{
+							return this.scrollingMenuPersonal.gameObject;
+						}
+					}
+				}
+				else if (interfaceType == "NPCChest")
+				{
+					return this.agent.worldSpaceGUI.npcChest;
+				}
+			}
+			else if (num != 2171697849U)
+			{
+				if (num != 2514093331U)
+				{
+					if (num == 2851696708U)
+					{
+						if (interfaceType == "ArcadeGUI")
+						{
+							return this.arcadeGUI.gameObject;
+						}
+					}
+				}
+				else if (interfaceType == "CharacterSheet")
+				{
+					return this.characterSheet.gameObject;
+				}
+			}
+			else if (interfaceType == "CharacterCreation")
+			{
+				return this.characterCreation.gameObject;
+			}
+		}
+		else if (num <= 3526775240U)
+		{
+			if (num != 3024060244U)
+			{
+				if (num != 3369262303U)
+				{
+					if (num == 3526775240U)
+					{
+						if (interfaceType == "StatsScreen")
+						{
+							return this.statsScreen.gameObject;
+						}
+					}
+				}
+				else if (interfaceType == "Inventory")
+				{
+					return this.inventory.transform.Find("Mask").transform.Find("InvContent").gameObject;
+				}
+			}
+			else if (interfaceType == "DialogueBox")
+			{
+				return this.dialogueBox.gameObject;
+			}
+		}
+		else if (num != 3561368323U)
+		{
+			if (num != 3669106585U)
+			{
+				if (num == 4272569488U)
+				{
+					if (interfaceType == "BigMessage")
+					{
+						return this.bigMessage.gameObject;
+					}
+				}
+			}
+			else if (interfaceType == "ObjectNameDisplay")
+			{
+				return this.agent.worldSpaceGUI.objectNameDisplay;
+			}
+		}
+		else if (interfaceType == "ObjectButtons")
+		{
 			return this.agent.worldSpaceGUI.objectButtons;
-		case "ObjectNameDisplay":
-			return this.agent.worldSpaceGUI.objectNameDisplay;
-		case "OperatingBar":
-			return this.agent.operatingBar.go;
 		}
 		return null;
 	}
 
 	public bool IsInterfaceOpened(string interfaceType)
 	{
-		switch (interfaceType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
+		if (num <= 1510512515U)
 		{
-		case "Inventory":
-			return this.openedInventory;
-		case "QuestSheet":
-			return this.openedQuestSheet;
-		case "CharacterSheet":
-			return this.openedCharacterSheet;
-		case "StatsScreen":
-			return this.openedStatsScreen;
-		case "ItemButtons":
-			return this.openedItemButtons;
-		case "BigImage":
-			return this.openedBigImage;
-		case "SetSeed":
-			return this.openedSetSeed;
-		case "BigMessage":
-			return this.openedBigMessage;
-		case "CreditsList":
-			return this.openedCreditsList;
-		case "ArcadeGUI":
-			return this.openedArcadeGUI;
-		case "CharacterSelect":
-			return this.openedCharacterSelect;
-		case "ScrollingMenu":
-			return this.openedScrollingMenu;
-		case "ScrollingMenuPersonal":
-			return this.openedScrollingMenuPersonal;
-		case "CharacterCreation":
-			return this.openedCharacterCreation;
-		case "DialogueBox":
-			return this.openedDialogueBox;
-		case "Minimap":
-			return this.openedMinimap;
-		case "Chest":
-			return this.agent.worldSpaceGUI.openedChest;
-		case "NPCChest":
-			return this.agent.worldSpaceGUI.openedNPCChest;
-		case "UseOn":
-			return this.agent.worldSpaceGUI.openedUseOn;
-		case "ObjectButtons":
+			if (num <= 894680804U)
+			{
+				if (num <= 154659949U)
+				{
+					if (num != 60315517U)
+					{
+						if (num == 154659949U)
+						{
+							if (interfaceType == "OperatingBar")
+							{
+								return this.openedOperatingBar;
+							}
+						}
+					}
+					else if (interfaceType == "UseOn")
+					{
+						return this.agent.worldSpaceGUI.openedUseOn;
+					}
+				}
+				else if (num != 356643921U)
+				{
+					if (num != 426897295U)
+					{
+						if (num == 894680804U)
+						{
+							if (interfaceType == "Minimap")
+							{
+								return this.openedMinimap;
+							}
+						}
+					}
+					else if (interfaceType == "ItemButtons")
+					{
+						return this.openedItemButtons;
+					}
+				}
+				else if (interfaceType == "CreditsList")
+				{
+					return this.openedCreditsList;
+				}
+			}
+			else if (num <= 1124016704U)
+			{
+				if (num != 903452078U)
+				{
+					if (num != 1040536566U)
+					{
+						if (num == 1124016704U)
+						{
+							if (interfaceType == "QuestSheet")
+							{
+								return this.openedQuestSheet;
+							}
+						}
+					}
+					else if (interfaceType == "Chest")
+					{
+						return this.agent.worldSpaceGUI.openedChest;
+					}
+				}
+				else if (interfaceType == "SetSeed")
+				{
+					return this.openedSetSeed;
+				}
+			}
+			else if (num != 1435393912U)
+			{
+				if (num != 1498389726U)
+				{
+					if (num == 1510512515U)
+					{
+						if (interfaceType == "ScrollingMenu")
+						{
+							return this.openedScrollingMenu;
+						}
+					}
+				}
+				else if (interfaceType == "BigImage")
+				{
+					return this.openedBigImage;
+				}
+			}
+			else if (interfaceType == "CharacterSelect")
+			{
+				return this.openedCharacterSelect;
+			}
+		}
+		else if (num <= 2851696708U)
+		{
+			if (num <= 1920345875U)
+			{
+				if (num != 1904280917U)
+				{
+					if (num == 1920345875U)
+					{
+						if (interfaceType == "ScrollingMenuPersonal")
+						{
+							return this.openedScrollingMenuPersonal;
+						}
+					}
+				}
+				else if (interfaceType == "NPCChest")
+				{
+					return this.agent.worldSpaceGUI.openedNPCChest;
+				}
+			}
+			else if (num != 2171697849U)
+			{
+				if (num != 2514093331U)
+				{
+					if (num == 2851696708U)
+					{
+						if (interfaceType == "ArcadeGUI")
+						{
+							return this.openedArcadeGUI;
+						}
+					}
+				}
+				else if (interfaceType == "CharacterSheet")
+				{
+					return this.openedCharacterSheet;
+				}
+			}
+			else if (interfaceType == "CharacterCreation")
+			{
+				return this.openedCharacterCreation;
+			}
+		}
+		else if (num <= 3526775240U)
+		{
+			if (num != 3024060244U)
+			{
+				if (num != 3369262303U)
+				{
+					if (num == 3526775240U)
+					{
+						if (interfaceType == "StatsScreen")
+						{
+							return this.openedStatsScreen;
+						}
+					}
+				}
+				else if (interfaceType == "Inventory")
+				{
+					return this.openedInventory;
+				}
+			}
+			else if (interfaceType == "DialogueBox")
+			{
+				return this.openedDialogueBox;
+			}
+		}
+		else if (num != 3561368323U)
+		{
+			if (num != 3669106585U)
+			{
+				if (num == 4272569488U)
+				{
+					if (interfaceType == "BigMessage")
+					{
+						return this.openedBigMessage;
+					}
+				}
+			}
+			else if (interfaceType == "ObjectNameDisplay")
+			{
+				return this.agent.worldSpaceGUI.openedObjectNameDisplay;
+			}
+		}
+		else if (interfaceType == "ObjectButtons")
+		{
 			return this.agent.worldSpaceGUI.openedObjectButtons;
-		case "ObjectNameDisplay":
-			return this.agent.worldSpaceGUI.openedObjectNameDisplay;
-		case "OperatingBar":
-			return this.openedOperatingBar;
 		}
 		return false;
 	}
 
 	public void SetInterfaceActive(string interfaceType, bool active)
 	{
-		switch (interfaceType)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
+		if (num <= 1510512515U)
 		{
-		case "Inventory":
-			this.invContent.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			if (num <= 894680804U)
 			{
-				this.invContent.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "QuestSheet":
-			this.questSheetScript.canvas.enabled = active;
-			this.questSheetScript.canvasEnabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "CharacterSheet":
-			this.characterSheet.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.characterSheet.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			this.characterSheetScript.scrollRect.enabled = active;
-			if (this.characterSheetScript.statsScreen != null)
-			{
-				this.characterSheetScript.statsScreen.scrollRect.enabled = active;
-			}
-			break;
-		case "StatsScreen":
-			this.statsScreen.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.statsScreen.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			this.statsScreenScript.scrollRect.enabled = active;
-			break;
-		case "ItemButtons":
-			this.invInterface.itemButtons.SetActive(active);
-			if (!active)
-			{
-				IEnumerator enumerator = this.invInterface.itemButtons.transform.GetEnumerator();
-				try
+				if (num <= 154659949U)
 				{
-					while (enumerator.MoveNext())
+					if (num != 60315517U)
 					{
-						object obj = enumerator.Current;
-						Transform transform = (Transform)obj;
-						transform.gameObject.GetComponent<Canvas>().enabled = false;
+						if (num != 154659949U)
+						{
+							return;
+						}
+						if (!(interfaceType == "OperatingBar"))
+						{
+							return;
+						}
+						this.agent.operatingBar.go.GetComponent<Canvas>().enabled = active;
+						return;
+					}
+					else
+					{
+						if (!(interfaceType == "UseOn"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.useOn.SetActive(active);
+						return;
 					}
 				}
-				finally
+				else if (num != 356643921U)
 				{
-					IDisposable disposable;
-					if ((disposable = enumerator as IDisposable) != null)
+					if (num != 426897295U)
 					{
-						disposable.Dispose();
+						if (num != 894680804U)
+						{
+							return;
+						}
+						if (!(interfaceType == "Minimap"))
+						{
+							return;
+						}
+						this.gc.minimap.GetComponent<Canvas>().enabled = active;
+						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+						{
+							this.gc.minimap.GetComponent<GraphicRaycaster>().enabled = active;
+							return;
+						}
+						return;
+					}
+					else
+					{
+						if (!(interfaceType == "ItemButtons"))
+						{
+							return;
+						}
+						this.invInterface.itemButtons.SetActive(active);
+						if (active)
+						{
+							return;
+						}
+						using (IEnumerator enumerator = this.invInterface.itemButtons.transform.GetEnumerator())
+						{
+							while (enumerator.MoveNext())
+							{
+								object obj = enumerator.Current;
+								((Transform)obj).gameObject.GetComponent<Canvas>().enabled = false;
+							}
+							return;
+						}
 					}
 				}
+				else
+				{
+					if (!(interfaceType == "CreditsList"))
+					{
+						return;
+					}
+					this.creditsList.GetComponent<Canvas>().enabled = active;
+					return;
+				}
 			}
-			break;
-		case "BigImage":
+			else if (num <= 1124016704U)
+			{
+				if (num != 903452078U)
+				{
+					if (num != 1040536566U)
+					{
+						if (num != 1124016704U)
+						{
+							return;
+						}
+						if (!(interfaceType == "QuestSheet"))
+						{
+							return;
+						}
+						this.questSheetScript.canvas.enabled = active;
+						this.questSheetScript.canvasEnabled = active;
+						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+						{
+							this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = active;
+							return;
+						}
+						return;
+					}
+					else
+					{
+						if (!(interfaceType == "Chest"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.chest.GetComponent<Canvas>().enabled = active;
+						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+						{
+							this.agent.worldSpaceGUI.chest.GetComponent<GraphicRaycaster>().enabled = active;
+							return;
+						}
+						return;
+					}
+				}
+				else
+				{
+					if (!(interfaceType == "SetSeed"))
+					{
+						return;
+					}
+					this.setSeed.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.setSeed.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
+					}
+					return;
+				}
+			}
+			else if (num != 1435393912U)
+			{
+				if (num != 1498389726U)
+				{
+					if (num != 1510512515U)
+					{
+						return;
+					}
+					if (!(interfaceType == "ScrollingMenu"))
+					{
+						return;
+					}
+					this.scrollingMenu.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.scrollingMenu.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.scrollingMenuScript.scrollView.enabled = active;
+					return;
+				}
+				else if (!(interfaceType == "BigImage"))
+				{
+					return;
+				}
+			}
+			else
+			{
+				if (!(interfaceType == "CharacterSelect"))
+				{
+					return;
+				}
+				this.characterSelectScript.canvas.enabled = active;
+				if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+				{
+					this.characterSelect.GetComponent<GraphicRaycaster>().enabled = active;
+					return;
+				}
+				return;
+			}
 			this.bigImage.GetComponent<Canvas>().enabled = active;
 			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
 			{
 				this.bigImage.GetComponent<GraphicRaycaster>().enabled = active;
+				return;
 			}
-			break;
-		case "SetSeed":
-			this.setSeed.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+		}
+		else if (num <= 2851696708U)
+		{
+			if (num <= 1920345875U)
 			{
-				this.setSeed.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "BigMessage":
-			this.bigMessage.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.bigMessage.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "CreditsList":
-			this.creditsList.GetComponent<Canvas>().enabled = active;
-			break;
-		case "ArcadeGUI":
-			this.arcadeGUI.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.arcadeGUI.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "CharacterSelect":
-			this.characterSelectScript.canvas.enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.characterSelect.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "ScrollingMenu":
-			this.scrollingMenu.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.scrollingMenu.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			this.scrollingMenuScript.scrollView.enabled = active;
-			break;
-		case "ScrollingMenuPersonal":
-			this.scrollingMenuPersonal.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.scrollingMenuPersonal.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			this.scrollingMenuPersonalScript.scrollView.enabled = active;
-			this.scrollingMenuPersonalScript.scrollViewDetails.enabled = active;
-			break;
-		case "CharacterCreation":
-			this.characterCreation.GetComponent<Canvas>().enabled = active;
-			this.characterCreation.GetComponent<GraphicRaycaster>().enabled = active;
-			this.characterCreationScript.scrollViewLoad.enabled = active;
-			this.characterCreationScript.scrollViewTraits.enabled = active;
-			this.characterCreationScript.scrollViewItems.enabled = active;
-			this.characterCreationScript.scrollViewAbilities.enabled = active;
-			this.characterCreationScript.scrollViewBigQuests.enabled = active;
-			break;
-		case "DialogueBox":
-			this.dialogueBox.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.dialogueBox.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "Minimap":
-			this.gc.minimap.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.gc.minimap.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "Chest":
-			this.agent.worldSpaceGUI.chest.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.agent.worldSpaceGUI.chest.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "NPCChest":
-			this.agent.worldSpaceGUI.npcChest.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.agent.worldSpaceGUI.npcChest.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			break;
-		case "UseOn":
-			this.agent.worldSpaceGUI.useOn.SetActive(active);
-			break;
-		case "ObjectButtons":
-			this.agent.worldSpaceGUI.objectButtons.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.agent.worldSpaceGUI.objectButtons.GetComponent<GraphicRaycaster>().enabled = active;
-			}
-			if (!active)
-			{
-				IEnumerator enumerator2 = this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetEnumerator();
-				try
+				if (num != 1904280917U)
 				{
-					while (enumerator2.MoveNext())
+					if (num != 1920345875U)
 					{
-						object obj2 = enumerator2.Current;
-						Transform transform2 = (Transform)obj2;
-						transform2.gameObject.SetActive(false);
+						return;
 					}
-				}
-				finally
-				{
-					IDisposable disposable2;
-					if ((disposable2 = enumerator2 as IDisposable) != null)
+					if (!(interfaceType == "ScrollingMenuPersonal"))
 					{
-						disposable2.Dispose();
+						return;
+					}
+					this.scrollingMenuPersonal.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.scrollingMenuPersonal.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.scrollingMenuPersonalScript.scrollView.enabled = active;
+					this.scrollingMenuPersonalScript.scrollViewDetails.enabled = active;
+					return;
+				}
+				else
+				{
+					if (!(interfaceType == "NPCChest"))
+					{
+						return;
+					}
+					this.agent.worldSpaceGUI.npcChest.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.agent.worldSpaceGUI.npcChest.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
 					}
 				}
 			}
-			break;
-		case "ObjectNameDisplay":
-			this.agent.worldSpaceGUI.objectNameDisplay.GetComponent<Canvas>().enabled = active;
-			break;
-		case "OperatingBar":
-			this.agent.operatingBar.go.GetComponent<Canvas>().enabled = active;
-			break;
+			else if (num != 2171697849U)
+			{
+				if (num != 2514093331U)
+				{
+					if (num != 2851696708U)
+					{
+						return;
+					}
+					if (!(interfaceType == "ArcadeGUI"))
+					{
+						return;
+					}
+					this.arcadeGUI.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.arcadeGUI.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
+					}
+				}
+				else
+				{
+					if (!(interfaceType == "CharacterSheet"))
+					{
+						return;
+					}
+					this.characterSheet.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.characterSheet.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.characterSheetScript.scrollRect.enabled = active;
+					if (this.characterSheetScript.statsScreen != null)
+					{
+						this.characterSheetScript.statsScreen.scrollRect.enabled = active;
+						return;
+					}
+				}
+			}
+			else
+			{
+				if (!(interfaceType == "CharacterCreation"))
+				{
+					return;
+				}
+				this.characterCreation.GetComponent<Canvas>().enabled = active;
+				this.characterCreation.GetComponent<GraphicRaycaster>().enabled = active;
+				this.characterCreationScript.scrollViewLoad.enabled = active;
+				this.characterCreationScript.scrollViewTraits.enabled = active;
+				this.characterCreationScript.scrollViewItems.enabled = active;
+				this.characterCreationScript.scrollViewAbilities.enabled = active;
+				this.characterCreationScript.scrollViewBigQuests.enabled = active;
+				return;
+			}
+		}
+		else
+		{
+			if (num > 3526775240U)
+			{
+				if (num != 3561368323U)
+				{
+					if (num != 3669106585U)
+					{
+						if (num != 4272569488U)
+						{
+							return;
+						}
+						if (!(interfaceType == "BigMessage"))
+						{
+							return;
+						}
+						this.bigMessage.GetComponent<Canvas>().enabled = active;
+						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+						{
+							this.bigMessage.GetComponent<GraphicRaycaster>().enabled = active;
+							return;
+						}
+						return;
+					}
+					else if (!(interfaceType == "ObjectNameDisplay"))
+					{
+						return;
+					}
+				}
+				else
+				{
+					if (!(interfaceType == "ObjectButtons"))
+					{
+						return;
+					}
+					this.agent.worldSpaceGUI.objectButtons.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.agent.worldSpaceGUI.objectButtons.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					if (active)
+					{
+						return;
+					}
+					using (IEnumerator enumerator = this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetEnumerator())
+					{
+						while (enumerator.MoveNext())
+						{
+							object obj2 = enumerator.Current;
+							((Transform)obj2).gameObject.SetActive(false);
+						}
+						return;
+					}
+				}
+				this.agent.worldSpaceGUI.objectNameDisplay.GetComponent<Canvas>().enabled = active;
+				return;
+			}
+			if (num != 3024060244U)
+			{
+				if (num != 3369262303U)
+				{
+					if (num != 3526775240U)
+					{
+						return;
+					}
+					if (!(interfaceType == "StatsScreen"))
+					{
+						return;
+					}
+					this.statsScreen.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.statsScreen.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.statsScreenScript.scrollRect.enabled = active;
+					return;
+				}
+				else
+				{
+					if (!(interfaceType == "Inventory"))
+					{
+						return;
+					}
+					this.invContent.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.invContent.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
+					}
+				}
+			}
+			else
+			{
+				if (!(interfaceType == "DialogueBox"))
+				{
+					return;
+				}
+				this.dialogueBox.GetComponent<Canvas>().enabled = active;
+				if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+				{
+					this.dialogueBox.GetComponent<GraphicRaycaster>().enabled = active;
+					return;
+				}
+			}
 		}
 	}
 
 	public IEnumerator ShowInterfaceAnim(string interfaceType)
 	{
 		this.interfaceAnimsPlaying++;
-		GameObject myGameObject = this.GetInterfaceGO(interfaceType);
-		CanvasGroup myCanvasGroup = myGameObject.GetComponent<CanvasGroup>();
-		RectTransform myRectTransform = myGameObject.GetComponent<RectTransform>();
+		GameObject interfaceGO = this.GetInterfaceGO(interfaceType);
+		CanvasGroup myCanvasGroup = interfaceGO.GetComponent<CanvasGroup>();
+		RectTransform myRectTransform = interfaceGO.GetComponent<RectTransform>();
 		Canvas myCanvas = null;
 		if (interfaceType != "ItemButtons")
 		{
@@ -3307,32 +3775,33 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
 				}
+				originalPosition = default(Vector3);
+				finalPosition = default(Vector3);
 			}
 			else
 			{
-				float totalTime2 = 0.1f;
-				float elapsedTime2 = 0f;
+				float elapsedTime = 0.1f;
+				float totalTime = 0f;
 				myCanvasGroup.alpha = 0f;
-				while (elapsedTime2 < totalTime2 && this.IsInterfaceOpened(interfaceType))
+				while (totalTime < elapsedTime && this.IsInterfaceOpened(interfaceType))
 				{
 					try
 					{
 						if (Time.timeScale != 0f)
 						{
-							elapsedTime2 += Time.deltaTime * (1f / Time.timeScale);
+							totalTime += Time.deltaTime * (1f / Time.timeScale);
 						}
-						if (elapsedTime2 > totalTime2)
+						if (totalTime > elapsedTime)
 						{
-							elapsedTime2 = totalTime2;
+							totalTime = elapsedTime;
 						}
-						float num2 = elapsedTime2 / totalTime2;
-						num2 = Mathf.Sin(num2 * 3.1415927f * 0.5f);
-						myCanvasGroup.alpha = elapsedTime2 / totalTime2;
+						Mathf.Sin(totalTime / elapsedTime * 3.1415927f * 0.5f);
+						myCanvasGroup.alpha = totalTime / elapsedTime;
 					}
 					catch
 					{
 						Debug.LogError("QUEST SHEET ISSUE");
-						elapsedTime2 = totalTime2;
+						totalTime = elapsedTime;
 						myCanvasGroup.alpha = 1f;
 					}
 					yield return null;
@@ -3347,33 +3816,33 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			if (this.uiAnims)
 			{
-				float totalTime3 = 0.17f;
-				float elapsedTime3 = 0f;
-				Vector3 previousPosition = Vector3.zero;
-				Vector3 originalPosition2 = myRectTransform.anchoredPosition;
-				Vector3 finalPosition2 = Vector3.zero;
+				float totalTime = 0.17f;
+				float elapsedTime = 0f;
+				Vector3 vector = Vector3.zero;
+				Vector3 finalPosition = myRectTransform.anchoredPosition;
+				Vector3 originalPosition = Vector3.zero;
 				if (!this.gc.fourPlayerMode)
 				{
 					if (this.agent.controllerType == "Keyboard")
 					{
-						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
-						totalTime3 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime3;
+						originalPosition = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
+						totalTime = -(320.7f - (320.7f - (finalPosition.y + 107.3f))) / 320.7f * totalTime;
 					}
 					else
 					{
-						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
-						totalTime3 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime3;
+						originalPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+						totalTime = -(320.7f - (320.7f - (finalPosition.y + 107.3f))) / 320.7f * totalTime;
 					}
 				}
 				else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 				{
-					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 725f);
-					totalTime3 = -(320.7f - (320.7f + (originalPosition2.y - 725f))) / 320.7f * totalTime3;
+					originalPosition = new Vector3(myRectTransform.anchoredPosition.x, 725f);
+					totalTime = -(320.7f - (320.7f + (finalPosition.y - 725f))) / 320.7f * totalTime;
 				}
 				else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 				{
-					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
-					totalTime3 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime3;
+					originalPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
+					totalTime = -(320.7f - (320.7f - (finalPosition.y + 107.3f))) / 320.7f * totalTime;
 				}
 				if (this.gc.pixelPerfectCanvases)
 				{
@@ -3384,21 +3853,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myCanvas.pixelPerfect = false;
 					}
 				}
-				while (elapsedTime3 < totalTime3 && this.IsInterfaceOpened(interfaceType))
+				while (elapsedTime < totalTime && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime3 += Time.deltaTime * (1f / Time.timeScale);
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime3 > totalTime3)
+					if (elapsedTime > totalTime)
 					{
-						elapsedTime3 = totalTime3;
+						elapsedTime = totalTime;
 					}
-					float t = elapsedTime3 / totalTime3;
-					t = Mathf.Sin(t * 3.1415927f * 0.5f);
-					previousPosition = myRectTransform.anchoredPosition;
-					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t);
-					this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
+					float num2 = elapsedTime / totalTime;
+					num2 = Mathf.Sin(num2 * 3.1415927f * 0.5f);
+					vector = myRectTransform.anchoredPosition;
+					myRectTransform.anchoredPosition = Vector3.Lerp(finalPosition, originalPosition, num2);
+					this.panelEdgesK.localPosition += myRectTransform.localPosition - vector;
 					myCanvasGroup.alpha = 1f;
 					yield return null;
 				}
@@ -3428,24 +3897,25 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
 					}
 				}
+				finalPosition = default(Vector3);
+				originalPosition = default(Vector3);
 			}
 			else
 			{
-				float totalTime4 = 0.1f;
-				float elapsedTime4 = 0f;
-				while (elapsedTime4 < totalTime4 && this.IsInterfaceOpened(interfaceType))
+				float elapsedTime = 0.1f;
+				float totalTime = 0f;
+				while (totalTime < elapsedTime && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime4 += Time.deltaTime * (1f / Time.timeScale);
+						totalTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime4 > totalTime4)
+					if (totalTime > elapsedTime)
 					{
-						elapsedTime4 = totalTime4;
+						totalTime = elapsedTime;
 					}
-					float t2 = elapsedTime4 / totalTime4;
-					t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
-					myCanvasGroup.alpha = elapsedTime4 / totalTime4;
+					Mathf.Sin(totalTime / elapsedTime * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = totalTime / elapsedTime;
 					yield return null;
 				}
 				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
@@ -3458,10 +3928,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			if (this.uiAnims)
 			{
-				float totalTime5 = 0.17f;
-				float elapsedTime5 = 0f;
-				Vector3 originalPosition3 = myRectTransform.anchoredPosition;
-				Vector3 finalPosition3 = Vector3.zero;
+				float totalTime = 0.17f;
+				float elapsedTime = 0f;
+				Vector3 originalPosition = myRectTransform.anchoredPosition;
+				Vector3 finalPosition = Vector3.zero;
 				float rightSideXPos = 340f;
 				if (this.gc.fourPlayerMode && this.gc.arcadeMode)
 				{
@@ -3469,13 +3939,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 				{
-					finalPosition3 = new Vector3(-750f, myRectTransform.anchoredPosition.y);
-					totalTime5 = -(840f - (840f - (originalPosition3.x + 750f))) / 840f * totalTime5;
+					finalPosition = new Vector3(-750f, myRectTransform.anchoredPosition.y);
+					totalTime = -(840f - (840f - (originalPosition.x + 750f))) / 840f * totalTime;
 				}
 				else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
 				{
-					finalPosition3 = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
-					totalTime5 = (840f - (840f - (originalPosition3.x - rightSideXPos))) / 840f * totalTime5;
+					finalPosition = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
+					totalTime = (840f - (840f - (originalPosition.x - rightSideXPos))) / 840f * totalTime;
 				}
 				if (this.gc.pixelPerfectCanvases)
 				{
@@ -3486,19 +3956,19 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myCanvas.pixelPerfect = false;
 					}
 				}
-				while (elapsedTime5 < totalTime5 && this.IsInterfaceOpened(interfaceType))
+				while (elapsedTime < totalTime && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime5 += Time.deltaTime * (1f / Time.timeScale);
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime5 > totalTime5)
+					if (elapsedTime > totalTime)
 					{
-						elapsedTime5 = totalTime5;
+						elapsedTime = totalTime;
 					}
-					float t3 = elapsedTime5 / totalTime5;
-					t3 = Mathf.Sin(t3 * 3.1415927f * 0.5f);
-					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t3);
+					float num3 = elapsedTime / totalTime;
+					num3 = Mathf.Sin(num3 * 3.1415927f * 0.5f);
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, num3);
 					myCanvasGroup.alpha = 1f;
 					yield return null;
 				}
@@ -3517,24 +3987,25 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myRectTransform.anchoredPosition = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
 					}
 				}
+				originalPosition = default(Vector3);
+				finalPosition = default(Vector3);
 			}
 			else
 			{
-				float totalTime6 = 0.1f;
-				float elapsedTime6 = 0f;
-				while (elapsedTime6 < totalTime6 && this.IsInterfaceOpened(interfaceType))
+				float rightSideXPos = 0.1f;
+				float elapsedTime = 0f;
+				while (elapsedTime < rightSideXPos && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime6 += Time.deltaTime * (1f / Time.timeScale);
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime6 > totalTime6)
+					if (elapsedTime > rightSideXPos)
 					{
-						elapsedTime6 = totalTime6;
+						elapsedTime = rightSideXPos;
 					}
-					float t4 = elapsedTime6 / totalTime6;
-					t4 = Mathf.Sin(t4 * 3.1415927f * 0.5f);
-					myCanvasGroup.alpha = elapsedTime6 / totalTime6;
+					Mathf.Sin(elapsedTime / rightSideXPos * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = elapsedTime / rightSideXPos;
 					yield return null;
 				}
 				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
@@ -3562,33 +4033,34 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
 					}
 				}
-				float totalTime7 = 0.1f;
-				float elapsedTime7 = 0f;
-				Vector3 originalScale = myRectTransform.localScale;
+				float elapsedTime = 0.1f;
+				float rightSideXPos = 0f;
+				Vector3 finalPosition = myRectTransform.localScale;
 				for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 				{
-					if (!(this.gc.soundHelperList[i].clipName == "AgentTalk") || this.gc.soundHelperList[i].clipTicks == 0)
+					if (this.gc.soundHelperList[i].clipName == "AgentTalk")
 					{
+						int clipTicks = this.gc.soundHelperList[i].clipTicks;
 					}
 				}
-				Vector3 finalSize = Vector3.one;
+				Vector3 originalPosition = Vector3.one;
 				if (this.gc.fourPlayerMode && this.gc.splitScreen && (interfaceType == "OperatingBar" || interfaceType == "ObjectNameDisplay" || interfaceType == "ObjectButtons"))
 				{
-					finalSize = new Vector3(0.8f, 0.8f, 1f);
+					originalPosition = new Vector3(0.8f, 0.8f, 1f);
 				}
 				else if (this.gc.fourPlayerMode && this.gc.splitScreen && this.gc.sessionDataBig.threePlayer && interfaceType == "Minimap")
 				{
-					finalSize = new Vector3(2f, 2f, 1f);
+					originalPosition = new Vector3(2f, 2f, 1f);
 				}
 				if (interfaceType == "Minimap")
 				{
-					myGameObject.GetComponent<Canvas>().enabled = true;
+					interfaceGO.GetComponent<Canvas>().enabled = true;
 				}
 				if (this.gc.pixelPerfectCanvases)
 				{
 					if (interfaceType == "BigImage" || interfaceType == "SetSeed" || interfaceType == "BigMessage" || interfaceType == "CreditsList" || interfaceType == "ArcadeGUI" || interfaceType == "CharacterSelect" || interfaceType == "ScrollingMenu" || interfaceType == "ScrollingMenuPersonal" || interfaceType == "CharacterCreation" || interfaceType == "DialogueBox" || interfaceType == "Minimap")
 					{
-						myCanvas = myGameObject.GetComponent<Canvas>();
+						myCanvas = interfaceGO.GetComponent<Canvas>();
 					}
 					if (myCanvas != null && myCanvas.pixelPerfect)
 					{
@@ -3596,27 +4068,27 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myCanvas.pixelPerfect = false;
 					}
 				}
-				while (elapsedTime7 < totalTime7 && this.IsInterfaceOpened(interfaceType))
+				while (rightSideXPos < elapsedTime && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime7 += Time.deltaTime * (1f / Time.timeScale);
+						rightSideXPos += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime7 > totalTime7)
+					if (rightSideXPos > elapsedTime)
 					{
-						elapsedTime7 = totalTime7;
+						rightSideXPos = elapsedTime;
 					}
-					float t5 = elapsedTime7 / totalTime7;
-					t5 = Mathf.Sin(t5 * 3.1415927f * 0.5f);
+					float num4 = rightSideXPos / elapsedTime;
+					num4 = Mathf.Sin(num4 * 3.1415927f * 0.5f);
 					if (interfaceType == "ScrollingMenuPersonal")
 					{
-						myRectTransform.localScale = Vector3.Lerp(originalScale, new Vector3(0.75f, 0.75f, 1f), t5);
+						myRectTransform.localScale = Vector3.Lerp(finalPosition, new Vector3(0.75f, 0.75f, 1f), num4);
 					}
 					else
 					{
-						myRectTransform.localScale = Vector3.Lerp(originalScale, finalSize, t5);
+						myRectTransform.localScale = Vector3.Lerp(finalPosition, originalPosition, num4);
 					}
-					myCanvasGroup.alpha = elapsedTime7 / totalTime7;
+					myCanvasGroup.alpha = rightSideXPos / elapsedTime;
 					yield return null;
 				}
 				if (this.gc.pixelPerfectCanvases && myCanvas != null)
@@ -3631,38 +4103,40 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 					else
 					{
-						myRectTransform.localScale = finalSize;
+						myRectTransform.localScale = originalPosition;
 					}
 					myCanvasGroup.alpha = 1f;
 				}
+				finalPosition = default(Vector3);
+				originalPosition = default(Vector3);
 			}
 			else
 			{
-				float totalTime8 = 0.1f;
-				float elapsedTime8 = 0f;
+				float rightSideXPos = 0.1f;
+				float elapsedTime = 0f;
 				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
 				{
-					if (!(this.gc.soundHelperList[j].clipName == "AgentTalk") || this.gc.soundHelperList[j].clipTicks == 0)
+					if (this.gc.soundHelperList[j].clipName == "AgentTalk")
 					{
+						int clipTicks2 = this.gc.soundHelperList[j].clipTicks;
 					}
 				}
 				if (interfaceType == "Minimap")
 				{
-					myGameObject.GetComponent<Canvas>().enabled = true;
+					interfaceGO.GetComponent<Canvas>().enabled = true;
 				}
-				while (elapsedTime8 < totalTime8 && this.IsInterfaceOpened(interfaceType))
+				while (elapsedTime < rightSideXPos && this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime8 += Time.deltaTime * (1f / Time.timeScale);
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime8 > totalTime8)
+					if (elapsedTime > rightSideXPos)
 					{
-						elapsedTime8 = totalTime8;
+						elapsedTime = rightSideXPos;
 					}
-					float t6 = elapsedTime8 / totalTime8;
-					t6 = Mathf.Sin(t6 * 3.1415927f * 0.5f);
-					myCanvasGroup.alpha = elapsedTime8 / totalTime8;
+					Mathf.Sin(elapsedTime / rightSideXPos * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = elapsedTime / rightSideXPos;
 					yield return null;
 				}
 				if (this.IsInterfaceOpened(interfaceType) && this.gc.loadCompleteEarly)
@@ -3761,9 +4235,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public IEnumerator HideInterfaceAnim(string interfaceType)
 	{
 		this.interfaceAnimsPlaying++;
-		GameObject myGameObject = this.GetInterfaceGO(interfaceType);
-		CanvasGroup myCanvasGroup = myGameObject.GetComponent<CanvasGroup>();
-		RectTransform myRectTransform = myGameObject.GetComponent<RectTransform>();
+		GameObject interfaceGO = this.GetInterfaceGO(interfaceType);
+		CanvasGroup myCanvasGroup = interfaceGO.GetComponent<CanvasGroup>();
+		RectTransform myRectTransform = interfaceGO.GetComponent<RectTransform>();
 		if (((interfaceType == "Inventory" && !this.openedInventory) || (interfaceType == "CharacterSheet" && !this.openedCharacterSheet) || (interfaceType == "StatsScreen" && !this.openedStatsScreen) || (interfaceType == "BigImage" && !this.openedBigImage) || (interfaceType == "SetSeed" && !this.openedSetSeed) || (interfaceType == "UseOn" && !this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && !this.agent.worldSpaceGUI.openedObjectButtons) || this.openedScrollingMenuPersonalSlow) && !this.gc.pauseOnMenus && this.invInterface.draggedInvItem == null && this.invInterface.thrownItem == null && !this.showingTarget)
 		{
 			bool flag = true;
@@ -3821,33 +4295,34 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						elapsedTime = totalTime;
 					}
-					float t = elapsedTime / totalTime;
-					t = Mathf.Sin(t * 3.1415927f * 0.5f);
-					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, t);
+					float num = elapsedTime / totalTime;
+					num = Mathf.Sin(num * 3.1415927f * 0.5f);
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, num);
 					yield return null;
 				}
 				if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
 				{
 					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 				}
+				originalPosition = default(Vector3);
+				finalPosition = default(Vector3);
 			}
 			else
 			{
-				float totalTime2 = 0.1f;
-				float elapsedTime2 = 0f;
-				while (elapsedTime2 < totalTime2 && !this.IsInterfaceOpened(interfaceType))
+				float elapsedTime = 0.1f;
+				float totalTime = 0f;
+				while (totalTime < elapsedTime && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime2 += Time.deltaTime * (1f / Time.timeScale);
+						totalTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime2 > totalTime2)
+					if (totalTime > elapsedTime)
 					{
-						elapsedTime2 = totalTime2;
+						totalTime = elapsedTime;
 					}
-					float t2 = elapsedTime2 / totalTime2;
-					t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
-					myCanvasGroup.alpha = 1f - elapsedTime2 / totalTime2;
+					Mathf.Sin(totalTime / elapsedTime * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = 1f - totalTime / elapsedTime;
 					yield return null;
 				}
 				if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
@@ -3860,81 +4335,81 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			if (this.uiAnims)
 			{
-				float totalTime3 = 0.17f;
-				float elapsedTime3 = 0f;
-				Vector3 previousPosition = Vector3.zero;
-				Vector3 originalPosition2 = myRectTransform.anchoredPosition;
-				Vector3 finalPosition2 = Vector3.zero;
+				float totalTime = 0.17f;
+				float elapsedTime = 0f;
+				Vector3 vector = Vector3.zero;
+				Vector3 finalPosition = myRectTransform.anchoredPosition;
+				Vector3 originalPosition = Vector3.zero;
 				if (!this.gc.fourPlayerMode)
 				{
 					if (this.agent.controllerType == "Keyboard")
 					{
-						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -428f);
+						originalPosition = new Vector3(myRectTransform.anchoredPosition.x, -428f);
 						if (!this.gc.loadComplete)
 						{
-							myRectTransform.anchoredPosition = finalPosition2;
+							myRectTransform.anchoredPosition = originalPosition;
 						}
 						else
 						{
-							totalTime3 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime3;
+							totalTime = (320.7f + (107.3f + finalPosition.y)) / 320.7f * totalTime;
 						}
 					}
 					else
 					{
-						finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -448f);
+						originalPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 						if (!this.gc.loadComplete)
 						{
-							myRectTransform.anchoredPosition = finalPosition2;
+							myRectTransform.anchoredPosition = originalPosition;
 						}
 						else
 						{
-							totalTime3 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime3;
+							totalTime = (320.7f + (107.3f + finalPosition.y)) / 320.7f * totalTime;
 						}
 					}
 				}
 				else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 				{
-					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
+					originalPosition = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
 					if (!this.gc.loadComplete)
 					{
-						myRectTransform.anchoredPosition = finalPosition2;
+						myRectTransform.anchoredPosition = originalPosition;
 					}
 					else
 					{
-						totalTime3 = (320.7f + (725f - originalPosition2.y)) / 320.7f * totalTime3;
+						totalTime = (320.7f + (725f - finalPosition.y)) / 320.7f * totalTime;
 					}
 				}
 				else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 				{
-					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -448f);
+					originalPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 					if (!this.gc.loadComplete)
 					{
-						myRectTransform.anchoredPosition = finalPosition2;
+						myRectTransform.anchoredPosition = originalPosition;
 					}
 					else
 					{
-						totalTime3 = (320.7f + (107.3f + originalPosition2.y)) / 320.7f * totalTime3;
+						totalTime = (320.7f + (107.3f + finalPosition.y)) / 320.7f * totalTime;
 					}
 				}
 				if (this.gc.pixelPerfectCanvases)
 				{
 					this.invContent.GetComponent<Canvas>().pixelPerfect = false;
 				}
-				while (elapsedTime3 < totalTime3 && !this.IsInterfaceOpened(interfaceType))
+				while (elapsedTime < totalTime && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime3 += Time.deltaTime * (1f / Time.timeScale);
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime3 > totalTime3)
+					if (elapsedTime > totalTime)
 					{
-						elapsedTime3 = totalTime3;
+						elapsedTime = totalTime;
 					}
-					float t3 = elapsedTime3 / totalTime3;
-					t3 = Mathf.Sin(t3 * 3.1415927f * 0.5f);
-					previousPosition = myRectTransform.anchoredPosition;
-					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t3);
-					this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
+					float num2 = elapsedTime / totalTime;
+					num2 = Mathf.Sin(num2 * 3.1415927f * 0.5f);
+					vector = myRectTransform.anchoredPosition;
+					myRectTransform.anchoredPosition = Vector3.Lerp(finalPosition, originalPosition, num2);
+					this.panelEdgesK.localPosition += myRectTransform.localPosition - vector;
 					myCanvasGroup.alpha = 1f;
 					yield return null;
 				}
@@ -3960,24 +4435,25 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 				}
+				finalPosition = default(Vector3);
+				originalPosition = default(Vector3);
 			}
 			else
 			{
-				float totalTime4 = 0.1f;
-				float elapsedTime4 = 0f;
-				while (elapsedTime4 < totalTime4 && !this.IsInterfaceOpened(interfaceType))
+				float elapsedTime = 0.1f;
+				float totalTime = 0f;
+				while (totalTime < elapsedTime && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime4 += Time.deltaTime * (1f / Time.timeScale);
+						totalTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime4 > totalTime4)
+					if (totalTime > elapsedTime)
 					{
-						elapsedTime4 = totalTime4;
+						totalTime = elapsedTime;
 					}
-					float t4 = elapsedTime4 / totalTime4;
-					t4 = Mathf.Sin(t4 * 3.1415927f * 0.5f);
-					myCanvasGroup.alpha = 1f - elapsedTime4 / totalTime4;
+					Mathf.Sin(totalTime / elapsedTime * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = 1f - totalTime / elapsedTime;
 					yield return null;
 				}
 				myCanvasGroup.alpha = 0f;
@@ -3987,10 +4463,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			if (this.uiAnims)
 			{
-				float totalTime5 = 0.17f;
-				float elapsedTime5 = 0f;
-				Vector3 originalPosition3 = myRectTransform.anchoredPosition;
-				Vector3 finalPosition3 = Vector3.zero;
+				float totalTime = 0.17f;
+				float elapsedTime = 0f;
+				Vector3 originalPosition = myRectTransform.anchoredPosition;
+				Vector3 finalPosition = Vector3.zero;
 				float leftSideXPos = -1590f;
 				if (this.gc.fourPlayerMode && this.gc.arcadeMode)
 				{
@@ -3998,45 +4474,45 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 				{
-					finalPosition3 = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
+					finalPosition = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
 					if (!this.gc.loadComplete)
 					{
-						myRectTransform.anchoredPosition = finalPosition3;
+						myRectTransform.anchoredPosition = finalPosition;
 					}
 					else
 					{
-						totalTime5 = (840f + (750f + originalPosition3.x)) / 840f * totalTime5;
+						totalTime = (840f + (750f + originalPosition.x)) / 840f * totalTime;
 					}
 				}
 				else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
 				{
-					finalPosition3 = new Vector3(1180f, myRectTransform.anchoredPosition.y);
+					finalPosition = new Vector3(1180f, myRectTransform.anchoredPosition.y);
 					if (!this.gc.loadComplete)
 					{
-						myRectTransform.anchoredPosition = finalPosition3;
+						myRectTransform.anchoredPosition = finalPosition;
 					}
 					else
 					{
-						totalTime5 = (840f + (340f - originalPosition3.x)) / 840f * totalTime5;
+						totalTime = (840f + (340f - originalPosition.x)) / 840f * totalTime;
 					}
 				}
 				if (this.gc.pixelPerfectCanvases)
 				{
 					this.characterSheet.GetComponent<Canvas>().pixelPerfect = false;
 				}
-				while (elapsedTime5 < totalTime5 && !this.IsInterfaceOpened(interfaceType))
+				while (elapsedTime < totalTime && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime5 += Time.deltaTime * (1f / Time.timeScale);
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime5 > totalTime5)
+					if (elapsedTime > totalTime)
 					{
-						elapsedTime5 = totalTime5;
+						elapsedTime = totalTime;
 					}
-					float t5 = elapsedTime5 / totalTime5;
-					t5 = Mathf.Sin(t5 * 3.1415927f * 0.5f);
-					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t5);
+					float num3 = elapsedTime / totalTime;
+					num3 = Mathf.Sin(num3 * 3.1415927f * 0.5f);
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, num3);
 					myCanvasGroup.alpha = 1f;
 					yield return null;
 				}
@@ -4051,27 +4527,28 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						myRectTransform.anchoredPosition = new Vector3(1180f, myRectTransform.anchoredPosition.y);
 					}
 				}
+				originalPosition = default(Vector3);
+				finalPosition = default(Vector3);
 			}
 			else
 			{
-				float totalTime6 = 0.1f;
-				float elapsedTime6 = 0f;
-				if (!this.gc.fourPlayerMode || this.gc.arcadeMode)
+				float leftSideXPos = 0.1f;
+				float elapsedTime = 0f;
+				if (this.gc.fourPlayerMode && this.gc.arcadeMode)
 				{
 				}
-				while (elapsedTime6 < totalTime6 && !this.IsInterfaceOpened(interfaceType))
+				while (elapsedTime < leftSideXPos && !this.IsInterfaceOpened(interfaceType))
 				{
 					if (Time.timeScale != 0f)
 					{
-						elapsedTime6 += Time.deltaTime * (1f / Time.timeScale);
+						elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 					}
-					if (elapsedTime6 > totalTime6)
+					if (elapsedTime > leftSideXPos)
 					{
-						elapsedTime6 = totalTime6;
+						elapsedTime = leftSideXPos;
 					}
-					float t6 = elapsedTime6 / totalTime6;
-					t6 = Mathf.Sin(t6 * 3.1415927f * 0.5f);
-					myCanvasGroup.alpha = 1f - elapsedTime6 / totalTime6;
+					Mathf.Sin(elapsedTime / leftSideXPos * 3.1415927f * 0.5f);
+					myCanvasGroup.alpha = 1f - elapsedTime / leftSideXPos;
 					yield return null;
 				}
 				if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
@@ -4082,26 +4559,26 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		else if (this.uiAnims)
 		{
-			float totalTime7 = 0.1f;
+			float elapsedTime = 0.1f;
 			if (this.justClosedCharacterSelectMultiplayer && interfaceType == "CharacterSelect")
 			{
-				totalTime7 = 0f;
+				elapsedTime = 0f;
 				this.justClosedCharacterSelectMultiplayer = false;
 			}
-			float elapsedTime7 = 0f;
+			float leftSideXPos = 0f;
 			if (this.menuGUI.onMenu && this.menuGUI.endedGame)
 			{
-				totalTime7 = 0f;
+				elapsedTime = 0f;
 			}
-			Vector3 originalScale = myRectTransform.localScale;
-			Vector3 finalScale = new Vector3(0.75f, 0.75f, 1f);
+			Vector3 finalPosition = myRectTransform.localScale;
+			Vector3 originalPosition = new Vector3(0.75f, 0.75f, 1f);
 			if (interfaceType == "ScrollingMenuPersonal")
 			{
-				finalScale = new Vector3(0.5f, 0.5f, 1f);
+				originalPosition = new Vector3(0.5f, 0.5f, 1f);
 			}
 			else if (interfaceType == "CharacterSelect" && !this.uiAnims)
 			{
-				finalScale = new Vector3(1f, 1f, 1f);
+				originalPosition = new Vector3(1f, 1f, 1f);
 			}
 			if (!this.gc.loadComplete)
 			{
@@ -4123,27 +4600,27 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				Canvas canvas = null;
 				if (interfaceType == "BigImage" || interfaceType == "SetSeed" || interfaceType == "BigMessage" || interfaceType == "CreditsList" || interfaceType == "ArcadeGUI" || interfaceType == "CharacterSelect" || interfaceType == "ScrollingMenu" || interfaceType == "ScrollingMenuPersonal" || interfaceType == "CharacterCreation" || interfaceType == "DialogueBox" || interfaceType == "Minimap")
 				{
-					canvas = myGameObject.GetComponent<Canvas>();
+					canvas = interfaceGO.GetComponent<Canvas>();
 				}
 				if (canvas != null)
 				{
 					canvas.pixelPerfect = false;
 				}
 			}
-			while (elapsedTime7 < totalTime7 && !this.IsInterfaceOpened(interfaceType))
+			while (leftSideXPos < elapsedTime && !this.IsInterfaceOpened(interfaceType))
 			{
 				if (Time.timeScale != 0f)
 				{
-					elapsedTime7 += Time.deltaTime * (1f / Time.timeScale);
+					leftSideXPos += Time.deltaTime * (1f / Time.timeScale);
 				}
-				if (elapsedTime7 > totalTime7)
+				if (leftSideXPos > elapsedTime)
 				{
-					elapsedTime7 = totalTime7;
+					leftSideXPos = elapsedTime;
 				}
-				float t7 = elapsedTime7 / totalTime7;
-				t7 = Mathf.Sin(t7 * 3.1415927f * 0.5f);
-				myRectTransform.localScale = Vector3.Lerp(originalScale, finalScale, t7);
-				myCanvasGroup.alpha = 1f - elapsedTime7 / totalTime7;
+				float num4 = leftSideXPos / elapsedTime;
+				num4 = Mathf.Sin(num4 * 3.1415927f * 0.5f);
+				myRectTransform.localScale = Vector3.Lerp(finalPosition, originalPosition, num4);
+				myCanvasGroup.alpha = 1f - leftSideXPos / elapsedTime;
 				yield return null;
 			}
 			if (!this.IsInterfaceOpened(interfaceType))
@@ -4171,7 +4648,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				myCanvasGroup.alpha = 0f;
 				if (interfaceType == "ObjectNameDisplay")
 				{
-					this.agent.worldSpaceGUI.objectNameDisplayText.text = string.Empty;
+					this.agent.worldSpaceGUI.objectNameDisplayText.text = "";
 					this.agent.worldSpaceGUI.objectNameDisplayTextRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayTextRect.sizeDelta.y);
 					this.agent.worldSpaceGUI.objectNameDisplayBackgroundRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayBackgroundRect.sizeDelta.y);
 					this.agent.worldSpaceGUI.objectNameDisplayPanelEdgesRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayPanelEdgesRect.sizeDelta.y);
@@ -4179,19 +4656,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					this.agent.wasInteractingFar = false;
 				}
 			}
+			finalPosition = default(Vector3);
+			originalPosition = default(Vector3);
 		}
 		else
 		{
-			float totalTime8 = 0.1f;
+			float leftSideXPos = 0.1f;
 			if (this.justClosedCharacterSelectMultiplayer && interfaceType == "CharacterSelect")
 			{
-				totalTime8 = 0f;
+				leftSideXPos = 0f;
 				this.justClosedCharacterSelectMultiplayer = false;
 			}
-			float elapsedTime8 = 0f;
+			float elapsedTime = 0f;
 			if (this.menuGUI.onMenu && this.menuGUI.endedGame)
 			{
-				totalTime8 = 0f;
+				leftSideXPos = 0f;
 			}
 			if (!this.gc.loadComplete)
 			{
@@ -4204,19 +4683,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					myRectTransform.localScale = new Vector3(1f, 1f, 1f);
 				}
 			}
-			while (elapsedTime8 < totalTime8 && !this.IsInterfaceOpened(interfaceType))
+			while (elapsedTime < leftSideXPos && !this.IsInterfaceOpened(interfaceType))
 			{
 				if (Time.timeScale != 0f)
 				{
-					elapsedTime8 += Time.deltaTime * (1f / Time.timeScale);
+					elapsedTime += Time.deltaTime * (1f / Time.timeScale);
 				}
-				if (elapsedTime8 > totalTime8)
+				if (elapsedTime > leftSideXPos)
 				{
-					elapsedTime8 = totalTime8;
+					elapsedTime = leftSideXPos;
 				}
-				float t8 = elapsedTime8 / totalTime8;
-				t8 = Mathf.Sin(t8 * 3.1415927f * 0.5f);
-				myCanvasGroup.alpha = 1f - elapsedTime8 / totalTime8;
+				Mathf.Sin(elapsedTime / leftSideXPos * 3.1415927f * 0.5f);
+				myCanvasGroup.alpha = 1f - elapsedTime / leftSideXPos;
 				yield return null;
 			}
 			if (!this.IsInterfaceOpened(interfaceType))
@@ -4232,7 +4710,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				myCanvasGroup.alpha = 0f;
 				if (interfaceType == "ObjectNameDisplay")
 				{
-					this.agent.worldSpaceGUI.objectNameDisplayText.text = string.Empty;
+					this.agent.worldSpaceGUI.objectNameDisplayText.text = "";
 					this.agent.worldSpaceGUI.objectNameDisplayTextRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayTextRect.sizeDelta.y);
 					this.agent.worldSpaceGUI.objectNameDisplayBackgroundRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayBackgroundRect.sizeDelta.y);
 					this.agent.worldSpaceGUI.objectNameDisplayPanelEdgesRect.sizeDelta = new Vector2(0f, this.agent.worldSpaceGUI.objectNameDisplayPanelEdgesRect.sizeDelta.y);
@@ -4241,9 +4719,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 			}
 		}
-		if (interfaceType == "ItemButtons")
-		{
-		}
+		interfaceType == "ItemButtons";
 		if (interfaceType == "ObjectButtons")
 		{
 			this.agent.worldSpaceGUI.openedObjectButtons2 = false;
@@ -4376,6 +4852,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					EventSystem.current.SetSelectedGameObject(null);
 					this.agent.worldSpaceGUI.overInterface = false;
+					return;
 				}
 			}
 		}
@@ -4669,7 +5146,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, 3);
 					}
-					string text = string.Empty;
+					string text = "";
 					if (dir == "E")
 					{
 						text = "Down";
@@ -4678,7 +5155,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						text = "Up";
 					}
-					if (text != string.Empty)
+					if (text != "")
 					{
 						if (this.curSelected.name == "SelectableHairType")
 						{
@@ -4982,8 +5459,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 							{
 								if (slotNumber3 + 5 >= 20 && slotNumber3 + 5 < 25)
 								{
-									int slotNumber4 = this.curSelected.GetComponent<InvSlot>().slotNumber;
-									num2 = slotNumber4 + 15;
+									num2 = this.curSelected.GetComponent<InvSlot>().slotNumber + 15;
 								}
 								else if (slotNumber3 >= 25)
 								{
@@ -4994,8 +5470,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 							{
 								if (slotNumber3 + 5 >= 25 && slotNumber3 + 5 < 30)
 								{
-									int slotNumber5 = this.curSelected.GetComponent<InvSlot>().slotNumber;
-									num = slotNumber5 + 10;
+									num = this.curSelected.GetComponent<InvSlot>().slotNumber + 10;
 								}
 								else if (slotNumber3 >= 25)
 								{
@@ -5116,358 +5591,44 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		Transform transform2 = GameObject.Find("QuestSlot2").transform;
 		Transform transform3 = GameObject.Find("QuestSlot3").transform;
 		Transform transform4 = GameObject.Find("QuestSlot4").transform;
-		if (name != null)
+		if (!(name == "QuestSlot1"))
 		{
-			if (!(name == "QuestSlot1"))
+			if (!(name == "QuestSlot2"))
 			{
-				if (!(name == "QuestSlot2"))
+				if (!(name == "QuestSlot3"))
 				{
-					if (!(name == "QuestSlot3"))
+					if (name == "QuestSlot4")
 					{
-						if (name == "QuestSlot4")
+						string text = this.curSelected.name;
+						if (!(text == "QuestInstructionItem1"))
 						{
-							string name2 = this.curSelected.name;
-							if (name2 != null)
+							if (!(text == "QuestInstructionItem2"))
 							{
-								if (!(name2 == "QuestInstructionItem1"))
+								if (!(text == "QuestReward1"))
 								{
-									if (!(name2 == "QuestInstructionItem2"))
-									{
-										if (!(name2 == "QuestReward1"))
-										{
-											if (name2 == "QuestReward2")
-											{
-												if (myDir != null)
-												{
-													if (!(myDir == "N"))
-													{
-														if (!(myDir == "S"))
-														{
-															if (!(myDir == "E"))
-															{
-																if (myDir == "W")
-																{
-																	this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
-																}
-															}
-														}
-													}
-													else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
-													{
-														this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
-													}
-													else
-													{
-														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-													}
-												}
-											}
-										}
-										else if (myDir != null)
-										{
-											if (!(myDir == "N"))
-											{
-												if (!(myDir == "S"))
-												{
-													if (!(myDir == "E"))
-													{
-														if (myDir == "W")
-														{
-															this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-														}
-													}
-													else
-													{
-														this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
-													}
-												}
-											}
-											else
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-									}
-									else if (myDir != null)
+									if (text == "QuestReward2")
 									{
 										if (!(myDir == "N"))
 										{
-											if (!(myDir == "S"))
-											{
-												if (!(myDir == "E"))
-												{
-													if (myDir == "W")
-													{
-														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-													}
-												}
-											}
-											else if (transform4.Find("QuestReward2").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
-											}
-											else
-											{
-												this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
-											}
-										}
-									}
-								}
-								else if (myDir != null)
-								{
-									if (!(myDir == "N"))
-									{
-										if (!(myDir == "S"))
-										{
-											if (!(myDir == "E"))
+											if (!(myDir == "S") && !(myDir == "E"))
 											{
 												if (myDir == "W")
 												{
-													this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+													this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
 												}
 											}
-											else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
-											}
+										}
+										else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
+										{
+											this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
 										}
 										else
-										{
-											this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
-										}
-									}
-								}
-							}
-						}
-					}
-					else
-					{
-						string name3 = this.curSelected.name;
-						if (name3 != null)
-						{
-							if (!(name3 == "QuestInstructionItem1"))
-							{
-								if (!(name3 == "QuestInstructionItem2"))
-								{
-									if (!(name3 == "QuestReward1"))
-									{
-										if (name3 == "QuestReward2")
-										{
-											if (myDir != null)
-											{
-												if (!(myDir == "N"))
-												{
-													if (!(myDir == "S"))
-													{
-														if (!(myDir == "E"))
-														{
-															if (myDir == "W")
-															{
-																this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
-															}
-														}
-														else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-														{
-															this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-														}
-													}
-												}
-												else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
-												}
-												else
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-										}
-									}
-									else if (myDir != null)
-									{
-										if (!(myDir == "N"))
-										{
-											if (!(myDir == "S"))
-											{
-												if (!(myDir == "E"))
-												{
-													if (!(myDir == "W"))
-													{
-													}
-												}
-												else if (transform3.Find("QuestReward2").gameObject.activeSelf)
-												{
-													this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
-												}
-												else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-												{
-													this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-										}
-										else
-										{
-											this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-										}
-									}
-								}
-								else if (myDir != null)
-								{
-									if (!(myDir == "N"))
-									{
-										if (!(myDir == "S"))
-										{
-											if (!(myDir == "E"))
-											{
-												if (myDir == "W")
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-										else if (transform3.Find("QuestReward2").gameObject.activeSelf)
-										{
-											this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
-										}
-										else
-										{
-											this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
-										}
-									}
-									else if (transform2.Find("QuestReward2").gameObject.activeSelf)
-									{
-										this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
-									}
-									else
-									{
-										this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-									}
-								}
-							}
-							else if (myDir != null)
-							{
-								if (!(myDir == "N"))
-								{
-									if (!(myDir == "S"))
-									{
-										if (!(myDir == "E"))
-										{
-											if (!(myDir == "W"))
-											{
-											}
-										}
-										else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
-										{
-											this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
-										}
-										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 										{
 											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
-									else
-									{
-										this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
-									}
 								}
-								else
-								{
-									this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-								}
-							}
-						}
-					}
-				}
-				else
-				{
-					string name4 = this.curSelected.name;
-					if (name4 != null)
-					{
-						if (!(name4 == "QuestInstructionItem1"))
-						{
-							if (!(name4 == "QuestInstructionItem2"))
-							{
-								if (!(name4 == "QuestReward1"))
-								{
-									if (name4 == "QuestReward2")
-									{
-										if (myDir != null)
-										{
-											if (!(myDir == "N"))
-											{
-												if (!(myDir == "S"))
-												{
-													if (!(myDir == "E"))
-													{
-														if (myDir == "W")
-														{
-															this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-														}
-													}
-													else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-													{
-														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-													}
-												}
-												else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
-												}
-												else
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-											else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
-											{
-												this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
-											}
-											else
-											{
-												this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-									}
-								}
-								else if (myDir != null)
-								{
-									if (!(myDir == "N"))
-									{
-										if (!(myDir == "S"))
-										{
-											if (!(myDir == "E"))
-											{
-												if (!(myDir == "W"))
-												{
-												}
-											}
-											else if (transform2.Find("QuestReward2").gameObject.activeSelf)
-											{
-												this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
-											}
-											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-										else
-										{
-											this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-										}
-									}
-									else
-									{
-										this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
-									}
-								}
-							}
-							else if (myDir != null)
-							{
-								if (!(myDir == "N"))
+								else if (!(myDir == "N"))
 								{
 									if (!(myDir == "S"))
 									{
@@ -5475,36 +5636,104 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 										{
 											if (myDir == "W")
 											{
-												this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
-										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+										else
+										{
+											this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
+										}
+									}
+								}
+								else
+								{
+									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+							else if (!(myDir == "N"))
+							{
+								if (!(myDir == "S"))
+								{
+									if (!(myDir == "E"))
+									{
+										if (myDir == "W")
 										{
 											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
-									else if (transform2.Find("QuestReward2").gameObject.activeSelf)
-									{
-										this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
-									}
-									else
-									{
-										this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-									}
 								}
-								else if (transform.Find("QuestReward2").gameObject.activeSelf)
+								else if (transform4.Find("QuestReward2").gameObject.activeSelf)
 								{
-									this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+									this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
 								}
 								else
 								{
-									this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+									this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
 								}
 							}
 						}
-						else if (myDir != null)
+						else if (!(myDir == "N"))
 						{
-							if (!(myDir == "N"))
+							if (!(myDir == "S"))
+							{
+								if (!(myDir == "E"))
+								{
+									if (myDir == "W")
+									{
+										this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+								else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
+								{
+									this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
+								}
+							}
+							else
+							{
+								this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
+							}
+						}
+					}
+				}
+				else
+				{
+					string text = this.curSelected.name;
+					if (!(text == "QuestInstructionItem1"))
+					{
+						if (!(text == "QuestInstructionItem2"))
+						{
+							if (!(text == "QuestReward1"))
+							{
+								if (text == "QuestReward2")
+								{
+									if (!(myDir == "N"))
+									{
+										if (!(myDir == "S"))
+										{
+											if (!(myDir == "E"))
+											{
+												if (myDir == "W")
+												{
+													this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
+												}
+											}
+											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+											{
+												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+											}
+										}
+									}
+									else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
+									}
+									else
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+							}
+							else if (!(myDir == "N"))
 							{
 								if (!(myDir == "S"))
 								{
@@ -5514,107 +5743,95 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 										{
 										}
 									}
-									else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
+									else if (transform3.Find("QuestReward2").gameObject.activeSelf)
 									{
-										this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
+										this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
 									}
 									else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 									{
 										this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 									}
 								}
-								else
-								{
-									this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-								}
 							}
 							else
 							{
-								this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+								this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 							}
 						}
+						else if (!(myDir == "N"))
+						{
+							if (!(myDir == "S"))
+							{
+								if (!(myDir == "E"))
+								{
+									if (myDir == "W")
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+								else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+								{
+									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+							else if (transform3.Find("QuestReward2").gameObject.activeSelf)
+							{
+								this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
+							}
+							else
+							{
+								this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
+							}
+						}
+						else if (transform2.Find("QuestReward2").gameObject.activeSelf)
+						{
+							this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
+						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+						}
+					}
+					else if (!(myDir == "N"))
+					{
+						if (!(myDir == "S"))
+						{
+							if (!(myDir == "E"))
+							{
+								if (!(myDir == "W"))
+								{
+								}
+							}
+							else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
+							{
+								this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
+							}
+							else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+							{
+								this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else
+						{
+							this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
+						}
+					}
+					else
+					{
+						this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
 					}
 				}
 			}
 			else
 			{
-				string name5 = this.curSelected.name;
-				if (name5 != null)
+				string text = this.curSelected.name;
+				if (!(text == "QuestInstructionItem1"))
 				{
-					if (!(name5 == "QuestInstructionItem1"))
+					if (!(text == "QuestInstructionItem2"))
 					{
-						if (!(name5 == "QuestInstructionItem2"))
+						if (!(text == "QuestReward1"))
 						{
-							if (!(name5 == "QuestReward1"))
-							{
-								if (!(name5 == "QuestReward2"))
-								{
-									if (name5 == "FakeSlot")
-									{
-										if (myDir != null)
-										{
-											if (!(myDir == "N"))
-											{
-												if (!(myDir == "S"))
-												{
-													if (!(myDir == "E"))
-													{
-														if (myDir == "W")
-														{
-															this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-														}
-													}
-													else
-													{
-														this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-													}
-												}
-												else
-												{
-													this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-											else
-											{
-												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-									}
-								}
-								else if (myDir != null)
-								{
-									if (!(myDir == "N"))
-									{
-										if (!(myDir == "S"))
-										{
-											if (!(myDir == "E"))
-											{
-												if (myDir == "W")
-												{
-													this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
-												}
-											}
-											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-										else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
-										{
-											this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
-										}
-										else
-										{
-											this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
-										}
-									}
-									else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
-									{
-										this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
-									}
-								}
-							}
-							else if (myDir != null)
+							if (text == "QuestReward2")
 							{
 								if (!(myDir == "N"))
 								{
@@ -5622,62 +5839,36 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 									{
 										if (!(myDir == "E"))
 										{
-											if (!(myDir == "W"))
+											if (myDir == "W")
 											{
+												this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
 											}
-										}
-										else if (transform.Find("QuestReward2").gameObject.activeSelf)
-										{
-											this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
 										}
 										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 										{
 											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
+									else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
+									}
 									else
 									{
-										this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+										this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 									}
+								}
+								else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
+								{
+									this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
 								}
 								else
 								{
-									this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
 								}
 							}
 						}
-						else if (myDir != null)
-						{
-							if (!(myDir == "N"))
-							{
-								if (!(myDir == "S"))
-								{
-									if (!(myDir == "E"))
-									{
-										if (myDir == "W")
-										{
-											this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-										}
-									}
-									else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-									{
-										this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-									}
-								}
-								else if (transform.Find("QuestReward2").gameObject.activeSelf)
-								{
-									this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
-								}
-								else
-								{
-									this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
-								}
-							}
-						}
-					}
-					else if (myDir != null)
-					{
-						if (!(myDir == "N"))
+						else if (!(myDir == "N"))
 						{
 							if (!(myDir == "S"))
 							{
@@ -5687,9 +5878,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 									{
 									}
 								}
-								else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
+								else if (transform2.Find("QuestReward2").gameObject.activeSelf)
 								{
-									this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
+									this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
 								}
 								else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 								{
@@ -5698,10 +5889,225 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 							}
 							else
 							{
-								this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+								this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 							}
 						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
 					}
+					else if (!(myDir == "N"))
+					{
+						if (!(myDir == "S"))
+						{
+							if (!(myDir == "E"))
+							{
+								if (myDir == "W")
+								{
+									this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+							else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+							{
+								this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else if (transform2.Find("QuestReward2").gameObject.activeSelf)
+						{
+							this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
+						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+						}
+					}
+					else if (transform.Find("QuestReward2").gameObject.activeSelf)
+					{
+						this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+					}
+					else
+					{
+						this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+					}
+				}
+				else if (!(myDir == "N"))
+				{
+					if (!(myDir == "S"))
+					{
+						if (!(myDir == "E"))
+						{
+							if (!(myDir == "W"))
+							{
+							}
+						}
+						else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
+						{
+							this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
+						}
+						else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+						{
+							this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
+					}
+					else
+					{
+						this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+					}
+				}
+				else
+				{
+					this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+				}
+			}
+		}
+		else
+		{
+			string text = this.curSelected.name;
+			if (!(text == "QuestInstructionItem1"))
+			{
+				if (!(text == "QuestInstructionItem2"))
+				{
+					if (!(text == "QuestReward1"))
+					{
+						if (!(text == "QuestReward2"))
+						{
+							if (text == "FakeSlot")
+							{
+								if (!(myDir == "N"))
+								{
+									if (!(myDir == "S"))
+									{
+										if (!(myDir == "E"))
+										{
+											if (myDir == "W")
+											{
+												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+											}
+										}
+										else
+										{
+											this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+										}
+									}
+									else
+									{
+										this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+								else
+								{
+									this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+						}
+						else if (!(myDir == "N"))
+						{
+							if (!(myDir == "S"))
+							{
+								if (!(myDir == "E"))
+								{
+									if (myDir == "W")
+									{
+										this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+									}
+								}
+								else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+								{
+									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+							else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
+							{
+								this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
+							}
+							else
+							{
+								this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
+						{
+							this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
+						}
+					}
+					else if (!(myDir == "N"))
+					{
+						if (!(myDir == "S"))
+						{
+							if (!(myDir == "E"))
+							{
+								if (!(myDir == "W"))
+								{
+								}
+							}
+							else if (transform.Find("QuestReward2").gameObject.activeSelf)
+							{
+								this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+							}
+							else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+							{
+								this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
+					}
+					else
+					{
+						this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+					}
+				}
+				else if (!(myDir == "N"))
+				{
+					if (!(myDir == "S"))
+					{
+						if (!(myDir == "E"))
+						{
+							if (myDir == "W")
+							{
+								this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+						{
+							this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
+					}
+					else if (transform.Find("QuestReward2").gameObject.activeSelf)
+					{
+						this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+					}
+					else
+					{
+						this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+					}
+				}
+			}
+			else if (!(myDir == "N"))
+			{
+				if (!(myDir == "S"))
+				{
+					if (!(myDir == "E"))
+					{
+						if (!(myDir == "W"))
+						{
+						}
+					}
+					else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
+					{
+						this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
+					}
+					else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+					{
+						this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+					}
+				}
+				else
+				{
+					this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
 				}
 			}
 		}
@@ -5772,22 +6178,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.alreadyPressing2 = false;
 			}
 		}
-		if (!this.agent.worldSpaceGUI.openedObjectButtons)
+		if (this.agent.worldSpaceGUI.openedObjectButtons)
 		{
-			string analogNEWS2 = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
-			if (analogNEWS2 == "N" || analogNEWS2 == "S")
-			{
-				this.alreadyPressing = true;
-			}
-			else
+			if (!this.alreadyPressing2)
 			{
 				this.alreadyPressing = false;
 			}
+			return;
 		}
-		else if (!this.alreadyPressing2)
+		string analogNEWS2 = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
+		if (analogNEWS2 == "N" || analogNEWS2 == "S")
 		{
-			this.alreadyPressing = false;
+			this.alreadyPressing = true;
+			return;
 		}
+		this.alreadyPressing = false;
 	}
 
 	public void GamepadNav()
@@ -5804,37 +6209,33 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
+						if ((this.openedScrollingMenuPersonal && this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ") && this.scrollingMenuPersonalScript.menuType == "CharacterSelect") || ((this.openedScrollingMenuPersonal || this.openedScrollingMenu) && this.interfaceAnimPlaying) || (this.openedCharacterCreation && (this.characterCreationScript.agent != this.agent || this.characterCreationScript.selectedSpace == "BasicDetails" || this.characterCreationScript.selectedSpace == "Attributes" || this.characterCreationScript.selectedSpace == "Appearance")))
 						{
-							if ((!this.openedScrollingMenuPersonal && !this.openedScrollingMenu) || !this.interfaceAnimPlaying)
+							goto IL_028F;
+						}
+						try
+						{
+							Selectable selectable = this.findSelectable("N");
+							if (this.curSelected != selectable)
 							{
-								if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
-								{
-									try
-									{
-										Selectable selectable = this.findSelectable("N");
-										if (this.curSelected != selectable)
-										{
-											this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-										}
-										if (this.curSelected != selectable)
-										{
-											this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-										}
-										this.curSelected = selectable;
-										this.CharacterCreationCurSelected();
-									}
-									catch
-									{
-										Debug.LogError("Selection Error N");
-									}
-								}
+								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 							}
+							if (this.curSelected != selectable)
+							{
+								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+							}
+							this.curSelected = selectable;
+							this.CharacterCreationCurSelected();
+							goto IL_028F;
+						}
+						catch
+						{
+							Debug.LogError("Selection Error N");
+							goto IL_028F;
 						}
 					}
-					else if (this.openedQuestSheet)
-					{
-					}
+					bool flag = this.openedQuestSheet;
+					IL_028F:
 					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
 					{
 						this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
@@ -5852,33 +6253,29 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
+						if ((this.openedScrollingMenuPersonal && this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ") && this.scrollingMenuPersonalScript.menuType == "CharacterSelect") || ((this.openedScrollingMenuPersonal || this.openedScrollingMenu) && this.interfaceAnimPlaying) || (this.openedCharacterCreation && (this.characterCreationScript.agent != this.agent || this.characterCreationScript.selectedSpace == "BasicDetails" || this.characterCreationScript.selectedSpace == "Attributes" || this.characterCreationScript.selectedSpace == "Appearance")))
 						{
-							if ((!this.openedScrollingMenuPersonal && !this.openedScrollingMenu) || !this.interfaceAnimPlaying)
+							goto IL_0577;
+						}
+						try
+						{
+							Selectable selectable2 = this.findSelectable("S");
+							if (this.curSelected != selectable2)
 							{
-								if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
-								{
-									try
-									{
-										Selectable selectable2 = this.findSelectable("S");
-										if (this.curSelected != selectable2)
-										{
-											this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-										}
-										this.curSelected = selectable2;
-										this.CharacterCreationCurSelected();
-									}
-									catch
-									{
-										Debug.LogError("Selection Error S");
-									}
-								}
+								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 							}
+							this.curSelected = selectable2;
+							this.CharacterCreationCurSelected();
+							goto IL_0577;
+						}
+						catch
+						{
+							Debug.LogError("Selection Error S");
+							goto IL_0577;
 						}
 					}
-					else if (this.openedQuestSheet)
-					{
-					}
+					bool flag2 = this.openedQuestSheet;
+					IL_0577:
 					this.invInterface.transparentInventory = false;
 					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
 					{
@@ -5897,35 +6294,29 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+						if ((this.openedCharacterCreation && (this.characterCreationScript.agent != this.agent || this.characterCreationScript.selectedSpace == "BasicDetails" || this.characterCreationScript.selectedSpace == "Attributes" || this.characterCreationScript.selectedSpace == "Appearance")) || (this.openedCharacterCreation && !(this.characterCreationScript.selectedSpace == "CancelPrompt") && !(this.characterCreationScript.selectedSpace == "SavePrompt") && !(this.characterCreationScript.selectedSpace == "DeletePrompt")))
 						{
-							if (this.openedCharacterCreation && !(this.characterCreationScript.selectedSpace == "CancelPrompt") && !(this.characterCreationScript.selectedSpace == "SavePrompt"))
-							{
-								if (!(this.characterCreationScript.selectedSpace == "DeletePrompt"))
-								{
-									goto IL_08CD;
-								}
-							}
-							try
-							{
-								Selectable selectable3 = this.findSelectable("W");
-								if (this.curSelected != selectable3)
-								{
-									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-								}
-								this.curSelected = selectable3;
-								this.CharacterCreationCurSelected();
-							}
-							catch
-							{
-								Debug.LogError("Selection Error W");
-							}
+							goto IL_07EE;
 						}
-						IL_08CD:;
+						try
+						{
+							Selectable selectable3 = this.findSelectable("W");
+							if (this.curSelected != selectable3)
+							{
+								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+							}
+							this.curSelected = selectable3;
+							this.CharacterCreationCurSelected();
+							goto IL_07EE;
+						}
+						catch
+						{
+							Debug.LogError("Selection Error W");
+							goto IL_07EE;
+						}
 					}
-					else if (this.openedQuestSheet)
-					{
-					}
+					bool flag3 = this.openedQuestSheet;
+					IL_07EE:
 					this.invInterface.transparentInventory = false;
 					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
 					{
@@ -5944,35 +6335,29 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+						if ((this.openedCharacterCreation && (this.characterCreationScript.agent != this.agent || this.characterCreationScript.selectedSpace == "BasicDetails" || this.characterCreationScript.selectedSpace == "Attributes" || this.characterCreationScript.selectedSpace == "Appearance")) || (this.openedCharacterCreation && !(this.characterCreationScript.selectedSpace == "CancelPrompt") && !(this.characterCreationScript.selectedSpace == "SavePrompt") && !(this.characterCreationScript.selectedSpace == "DeletePrompt")))
 						{
-							if (this.openedCharacterCreation && !(this.characterCreationScript.selectedSpace == "CancelPrompt") && !(this.characterCreationScript.selectedSpace == "SavePrompt"))
-							{
-								if (!(this.characterCreationScript.selectedSpace == "DeletePrompt"))
-								{
-									goto IL_0B87;
-								}
-							}
-							try
-							{
-								Selectable selectable4 = this.findSelectable("E");
-								if (this.curSelected != selectable4)
-								{
-									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-								}
-								this.curSelected = selectable4;
-								this.CharacterCreationCurSelected();
-							}
-							catch
-							{
-								Debug.LogError("Selection Error E");
-							}
+							goto IL_0A65;
 						}
-						IL_0B87:;
+						try
+						{
+							Selectable selectable4 = this.findSelectable("E");
+							if (this.curSelected != selectable4)
+							{
+								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+							}
+							this.curSelected = selectable4;
+							this.CharacterCreationCurSelected();
+							goto IL_0A65;
+						}
+						catch
+						{
+							Debug.LogError("Selection Error E");
+							goto IL_0A65;
+						}
 					}
-					else if (this.openedQuestSheet)
-					{
-					}
+					bool flag4 = this.openedQuestSheet;
+					IL_0A65:
 					this.invInterface.transparentInventory = false;
 					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
 					{
@@ -6002,7 +6387,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						{
 							this.invInterface.SetTooltipPosition("High", "Under");
 						}
-						if (component.item.invItemName != string.Empty)
+						if (component.item.invItemName != "")
 						{
 							component.invInterface.ShowTooltip(Vector3.zero, component);
 						}
@@ -6024,7 +6409,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 					if (this.invInterface.draggedInvItem != null && component.item != null && this.agent.controllerType != "Keyboard")
 					{
-						if (this.invInterface.draggedInvItem.CombineItems(component.item, component.slotNumber, string.Empty, this.agent))
+						if (this.invInterface.draggedInvItem.CombineItems(component.item, component.slotNumber, "", this.agent))
 						{
 							this.invInterface.draggedItemImage.sprite = this.invInterface.targetHighlightSprite;
 						}
@@ -6124,22 +6509,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.alreadyPressing2 = false;
 		}
-		if (!this.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && (!this.openedScrollingMenu || !(this.scrollingMenuScript.agent == this.agent)) && (!this.openedCharacterCreation || !(this.characterCreationScript.agent == this.agent)) && (!this.openedScrollingMenuPersonal || !(this.scrollingMenuPersonalScript.agent == this.agent)) && (!this.openedCharacterSelect || this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+		if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 		{
-			string analogNEWS2 = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
-			if (analogNEWS2 == "N" || analogNEWS2 == "S" || analogNEWS2 == "E" || analogNEWS2 == "W")
-			{
-				this.alreadyPressing = true;
-			}
-			else
+			if (!this.alreadyPressing2)
 			{
 				this.alreadyPressing = false;
 			}
+			return;
 		}
-		else if (!this.alreadyPressing2)
+		string analogNEWS2 = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
+		if (analogNEWS2 == "N" || analogNEWS2 == "S" || analogNEWS2 == "E" || analogNEWS2 == "W")
 		{
-			this.alreadyPressing = false;
+			this.alreadyPressing = true;
+			return;
 		}
+		this.alreadyPressing = false;
 	}
 
 	public void CharacterCreationCurSelected()
@@ -6147,20 +6531,71 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.openedCharacterCreation)
 		{
 			string selectedSpace = this.characterCreationScript.selectedSpace;
-			switch (selectedSpace)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(selectedSpace);
+			if (num <= 1429762865U)
 			{
-			case "Traits":
-				this.characterCreationScript.curSelectedTraits = this.curSelected;
-				break;
-			case "Items":
+				if (num == 822184863U)
+				{
+					selectedSpace == "Appearance";
+					return;
+				}
+				if (num != 1410078509U)
+				{
+					if (num != 1429762865U)
+					{
+						return;
+					}
+					if (!(selectedSpace == "BigQuest"))
+					{
+						return;
+					}
+					this.characterCreationScript.curSelectedBigQuests = this.curSelected;
+				}
+				else
+				{
+					if (!(selectedSpace == "Abilities"))
+					{
+						return;
+					}
+					this.characterCreationScript.curSelectedAbilities = this.curSelected;
+					return;
+				}
+			}
+			else if (num <= 3430864052U)
+			{
+				if (num == 2176831917U)
+				{
+					selectedSpace == "BasicDetails";
+					return;
+				}
+				if (num != 3430864052U)
+				{
+					return;
+				}
+				selectedSpace == "Attributes";
+				return;
+			}
+			else if (num != 3505326888U)
+			{
+				if (num != 3761649711U)
+				{
+					return;
+				}
+				if (!(selectedSpace == "Items"))
+				{
+					return;
+				}
 				this.characterCreationScript.curSelectedItems = this.curSelected;
-				break;
-			case "Abilities":
-				this.characterCreationScript.curSelectedAbilities = this.curSelected;
-				break;
-			case "BigQuest":
-				this.characterCreationScript.curSelectedBigQuests = this.curSelected;
-				break;
+				return;
+			}
+			else
+			{
+				if (!(selectedSpace == "Traits"))
+				{
+					return;
+				}
+				this.characterCreationScript.curSelectedTraits = this.curSelected;
+				return;
 			}
 		}
 	}

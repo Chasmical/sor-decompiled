@@ -33,7 +33,7 @@ public class BigMessage : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.myImage = base.transform.Find("Image").GetComponent<Image>();
-		this.myText.text = string.Empty;
+		this.myText.text = "";
 		this.instructionText = base.transform.Find("InstructionText").transform;
 		this.instructionText1 = this.instructionText.Find("InstructionText1").GetComponent<Text>();
 		this.instructionTextImage1 = this.instructionText.Find("InstructionTextImage1").GetComponent<Image>();

@@ -45,7 +45,7 @@ public class GoalPathToLastSawAgent : Goal
 		{
 			base.SetGoalState("Failed");
 		}
-		if (this.agent.pathing == 1 && this.rel.HasLOS(string.Empty))
+		if (this.agent.pathing == 1 && this.rel.HasLOS(""))
 		{
 			this.brain.TerminateSubgoalType(this.parentGoal, "PathToLastSawAgent");
 			this.brain.RemoveSubgoalType(this.parentGoal, "PathToLastSawAgent");

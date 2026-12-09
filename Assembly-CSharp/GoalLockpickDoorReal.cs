@@ -25,8 +25,9 @@ public class GoalLockpickDoorReal : Goal
 			this.gc.audioHandler.StopOnClients(this.agent, "Operating");
 			this.agent.isOperating = false;
 			base.SetGoalState("Failed");
+			return;
 		}
-		else if (this.agent.goalDetails.goalTimer <= 0f)
+		if (this.agent.goalDetails.goalTimer <= 0f)
 		{
 			base.SetGoalState("Completed");
 		}

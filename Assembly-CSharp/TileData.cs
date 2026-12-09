@@ -63,7 +63,7 @@ public class TileData
 
 	public int waterRealID;
 
-	public string direction = string.Empty;
+	public string direction = "";
 
 	public int owner;
 

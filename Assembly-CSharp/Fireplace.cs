@@ -30,11 +30,9 @@ public class Fireplace : ObjectReal
 		if (this.streamingModified || !this.ora.hasParticleEffect)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -83,17 +81,15 @@ public class Fireplace : ObjectReal
 		if (!this.ora.hasParticleEffect)
 		{
 			this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
+			return;
 		}
-		else
-		{
-			this.CreateFireParticles();
-		}
+		this.CreateFireParticles();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "StartFireInObject"))
 			{
@@ -136,6 +132,7 @@ public class Fireplace : ObjectReal
 			{
 				this.CreateFireParticles();
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "CreateFireParticles");
+				return;
 			}
 		}
 		else

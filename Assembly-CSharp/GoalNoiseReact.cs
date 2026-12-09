@@ -39,19 +39,22 @@ public class GoalNoiseReact : Goal
 			flag7 = true;
 			this.noise.playfieldObject.GetComponent<Agent>().statusEffects.jokeAgents.Add(this.agent);
 			this.agent.listeningToAgentsJoke = this.noise.playfieldObject.GetComponent<Agent>();
-			this.agent.Say(string.Empty);
+			this.agent.Say("");
 		}
 		this.agent.SetTraversable("IgnoreFireSpewer");
 		this.agent.goBackToPosition = true;
-		if (this.agent.job == string.Empty)
+		if (this.agent.job == "")
 		{
 			if (this.noise.noiseCrimes.Count > 0)
 			{
-				foreach (NoiseCrime noiseCrime in this.noise.noiseCrimes)
+				using (List<NoiseCrime>.Enumerator enumerator = this.noise.noiseCrimes.GetEnumerator())
 				{
-					if (noiseCrime.victim == this.agent && this.agent.prisoner == 0)
+					while (enumerator.MoveNext())
 					{
-						flag6 = true;
+						if (enumerator.Current.victim == this.agent && this.agent.prisoner == 0)
+						{
+							flag6 = true;
+						}
 					}
 				}
 			}
@@ -84,8 +87,7 @@ public class GoalNoiseReact : Goal
 			else if (this.noise.type == "WindowHelper" && this.noise.windowHelperAgent == this.agent)
 			{
 				GoalPathTo goalPathTo2 = new GoalPathTo();
-				WindowHelper windowHelper = (WindowHelper)this.noise.playfieldObject;
-				Window window = windowHelper.window;
+				Window window = ((WindowHelper)this.noise.playfieldObject).window;
 				try
 				{
 					goalPathTo2.pathToPosition = window.windowHelper.tr.position;
@@ -149,7 +151,7 @@ public class GoalNoiseReact : Goal
 				flag5 = true;
 			}
 			bool flag10 = false;
-			if (!flag6 && (this.agent.modVigilant == 1 || this.agent.modVigilant == 3) && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!flag8 || this.agent.modVigilant == 3) && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor && !this.agent.haunted)
+			if (!flag6 && (this.agent.modVigilant == 1 || this.agent.modVigilant == 3) && this.agent.job == "" && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!flag8 || this.agent.modVigilant == 3) && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor && !this.agent.haunted)
 			{
 				flag10 = true;
 				GoalCurious goalCurious = new GoalCurious();
@@ -165,7 +167,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag6 && this.agent.modVigilant == 2 && tileData3.owner == this.agent.ownerID && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && !flag8 && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor && !this.agent.haunted)
+			if (!flag6 && this.agent.modVigilant == 2 && tileData3.owner == this.agent.ownerID && this.agent.job == "" && this.agent.prisoner == 0 && !this.agent.arenaBattler && !flag8 && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor && !this.agent.haunted)
 			{
 				flag10 = true;
 				GoalCurious goalCurious2 = new GoalCurious();
@@ -181,7 +183,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag6 && ((this.noise.volume == 3f && !flag2 && !flag8 && this.gc.levelFeeling != "Lockdown") || flag7) && this.agent.modVigilant != 1 && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!this.agent.dontLeavePost || flag9) && !flag4 && !flag3 && !flag5 && !tileData3.arenaFloor)
+			if (!flag6 && ((this.noise.volume == 3f && !flag2 && !flag8 && this.gc.levelFeeling != "Lockdown") || flag7) && this.agent.modVigilant != 1 && this.agent.job == "" && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!this.agent.dontLeavePost || flag9) && !flag4 && !flag3 && !flag5 && !tileData3.arenaFloor)
 			{
 				flag10 = true;
 				GoalCurious goalCurious3 = new GoalCurious();
@@ -197,7 +199,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag10 && !flag6 && this.noise.volume == 4f && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!this.agent.dontLeavePost || flag9) && !flag5 && !tileData3.arenaFloor)
+			if (!flag10 && !flag6 && this.noise.volume == 4f && this.agent.job == "" && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!this.agent.dontLeavePost || flag9) && !flag5 && !tileData3.arenaFloor)
 			{
 				GoalCurious goalCurious4 = new GoalCurious();
 				goalCurious4.curiousPosition = this.noisePosition;
@@ -212,7 +214,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag10 && this.noise.searchAgentSource != null && this.agent.modToughness > 0 && this.agent.modVigilant > 0 && this.agent.job == string.Empty && this.agent.prisoner == 0 && !flag4 && !flag5 && !tileData3.arenaFloor)
+			if (!flag10 && this.noise.searchAgentSource != null && this.agent.modToughness > 0 && this.agent.modVigilant > 0 && this.agent.job == "" && this.agent.prisoner == 0 && !flag4 && !flag5 && !tileData3.arenaFloor)
 			{
 				bool flag11 = false;
 				for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -237,15 +239,12 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (this.noise.noiseCrimes.Count > 0)
-			{
-			}
+			int count = this.noise.noiseCrimes.Count;
 			if (this.agent.job != "Follow" && !flag2)
 			{
 				if (flag3)
 				{
-					WindowHelper windowHelper2 = (WindowHelper)this.noise.playfieldObject;
-					Window window2 = windowHelper2.window;
+					Window window2 = ((WindowHelper)this.noise.playfieldObject).window;
 					GoalRotateToPosition goalRotateToPosition = new GoalRotateToPosition();
 					try
 					{
@@ -292,15 +291,12 @@ public class GoalNoiseReact : Goal
 		}
 		else
 		{
-			if (this.noise.noiseCrimes.Count > 0)
-			{
-			}
+			int count2 = this.noise.noiseCrimes.Count;
 			if (this.agent.job != "Follow" && !flag2)
 			{
 				if (flag3)
 				{
-					WindowHelper windowHelper3 = (WindowHelper)this.noise.playfieldObject;
-					Window window3 = windowHelper3.window;
+					Window window3 = ((WindowHelper)this.noise.playfieldObject).window;
 					GoalRotateToPosition goalRotateToPosition4 = new GoalRotateToPosition();
 					try
 					{
@@ -366,14 +362,10 @@ public class GoalNoiseReact : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.noise.type != "DoorHelper" && this.noise.type != "WindowHelper")
+		if (this.noise.type != "DoorHelper" && this.noise.type != "WindowHelper" && Vector2.Distance(this.agent.tr.position, this.noisePosition) <= 4f && this.agent.movement.HasLOSPositionNormal(this.noisePosition) && this.noise.type != "Joke")
 		{
-			float num = Vector2.Distance(this.agent.tr.position, this.noisePosition);
-			if (num <= 4f && this.agent.movement.HasLOSPositionNormal(this.noisePosition) && this.noise.type != "Joke")
-			{
-				this.brain.TerminateSubgoalType(this, "Curious");
-				this.brain.RemoveSubgoalType(this, "Curious");
-			}
+			this.brain.TerminateSubgoalType(this, "Curious");
+			this.brain.RemoveSubgoalType(this, "Curious");
 		}
 		if (this.agent.modLeashes == 1 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) > 20f)
 		{
@@ -451,23 +443,26 @@ public class GoalNoiseReact : Goal
 			}
 			if (!relationship.HasLOS("360"))
 			{
-				foreach (KeyValuePair<int, Noise> keyValuePair in this.gc.noiseDic)
+				using (Dictionary<int, Noise>.Enumerator enumerator = this.gc.noiseDic.GetEnumerator())
 				{
-					Noise value = keyValuePair.Value;
-					if (value.state == 0 && value.searchAgentSource == this.noise.searchAgentSource && !value.dontAttract && value.type != "WindowHelper" && value.type != "DoorHelper" && value != this.noise && Vector2.Distance(this.agent.tr.position, value.tr.position) < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange))
+					while (enumerator.MoveNext())
 					{
-						this.numSearches = 3;
-						relationship.lastSawPosition = value.tr.position;
-						break;
+						KeyValuePair<int, Noise> keyValuePair = enumerator.Current;
+						Noise value = keyValuePair.Value;
+						if (value.state == 0 && value.searchAgentSource == this.noise.searchAgentSource && !value.dontAttract && value.type != "WindowHelper" && value.type != "DoorHelper" && value != this.noise && Vector2.Distance(this.agent.tr.position, value.tr.position) < Mathf.Clamp(value.noiseDistance, 0f, this.agent.hearingRange))
+						{
+							this.numSearches = 3;
+							relationship.lastSawPosition = value.tr.position;
+							break;
+						}
 					}
+					goto IL_05A8;
 				}
 			}
-			else
-			{
-				this.numSearches = 3;
-				this.onSearch = false;
-			}
+			this.numSearches = 3;
+			this.onSearch = false;
 		}
+		IL_05A8:
 		if (this.waitCyclesThenStop >= 2)
 		{
 			this.noise.agentsHeard.Add(this.agent);

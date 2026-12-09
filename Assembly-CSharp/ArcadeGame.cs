@@ -47,11 +47,9 @@ public class ArcadeGame : ObjectReal
 		if (this.streamingModified || this.isHighVolume)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -121,14 +119,11 @@ public class ArcadeGame : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		if (buttonText == "IncreaseVolume")
 		{
-			if (buttonText == "IncreaseVolume")
-			{
-				this.IncreaseVolume();
-				base.RefreshButtons();
-				return;
-			}
+			this.IncreaseVolume();
+			base.RefreshButtons();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -136,12 +131,9 @@ public class ArcadeGame : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "IncreaseVolume")
 		{
-			if (myAction == "IncreaseVolume")
-			{
-				this.IncreaseVolume();
-			}
+			this.IncreaseVolume();
 		}
 		this.noMoreObjectActions = false;
 	}
@@ -152,57 +144,53 @@ public class ArcadeGame : ObjectReal
 		{
 			base.StartCoroutine(this.HighVolume());
 			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolumeRepeating");
+			return;
 		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseVolume");
-			this.isHighVolume = true;
-		}
+		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseVolume");
+		this.isHighVolume = true;
 	}
 
 	private IEnumerator HighVolume()
 	{
 		this.isHighVolume = true;
 		this.gc.audioHandler.Play(this, "HighVolume");
-		for (int i = 0; i < 4; i++)
+		int num3;
+		for (int i = 0; i < 4; i = num3 + 1)
 		{
 			if (base.functional && !base.destroyed)
 			{
 				float num = 0f;
 				float num2 = 0f;
 				string direction = base.direction;
-				if (direction != null)
+				if (!(direction == "N"))
 				{
-					if (!(direction == "N"))
+					if (!(direction == "S"))
 					{
-						if (!(direction == "S"))
+						if (!(direction == "E"))
 						{
-							if (!(direction == "E"))
+							if (direction == "W")
 							{
-								if (direction == "W")
-								{
-									num = -0.32f;
-								}
-							}
-							else
-							{
-								num = 0.32f;
+								num = -0.32f;
 							}
 						}
 						else
 						{
-							num2 = -0.32f;
+							num = 0.32f;
 						}
 					}
 					else
 					{
-						num2 = 0.32f;
+						num2 = -0.32f;
 					}
 				}
-				Noise noise = this.gc.spawnerMain.SpawnNoise(new Vector3(this.tr.position.x + num, this.tr.position.y + num2, this.tr.position.z), 3f, this, "Attract");
-				noise.distraction = true;
+				else
+				{
+					num2 = 0.32f;
+				}
+				this.gc.spawnerMain.SpawnNoise(new Vector3(this.tr.position.x + num, this.tr.position.y + num2, this.tr.position.z), 3f, this, "Attract").distraction = true;
 			}
 			yield return new WaitForSeconds(1f);
+			num3 = i;
 		}
 		if (this.stateIndicator != null)
 		{

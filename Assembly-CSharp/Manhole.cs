@@ -67,11 +67,9 @@ public class Manhole : ObjectReal
 		if (this.streamingModified || this.opened)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
+			return;
 		}
-		else
-		{
-			base.CheckSaveWorldData();
-		}
+		base.CheckSaveWorldData();
 	}
 
 	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
@@ -117,13 +115,13 @@ public class Manhole : ObjectReal
 		{
 			base.StartCoroutine(this.SetLightingLater());
 		}
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.futureHole = true;
+		this.gc.tileInfo.GetTileData(this.tr.position).futureHole = true;
 		if (this.gc.serverPlayer && this.gc.levelFeeling == "WarZone")
 		{
 			base.StartCoroutine(this.HoleAppearAfterLoad());
+			return;
 		}
-		else if (!this.gc.serverPlayer && this.normalHole)
+		if (!this.gc.serverPlayer && this.normalHole)
 		{
 			this.objectRealRealName = this.gc.nameDB.GetName("Hole", "Object");
 		}
@@ -189,12 +187,9 @@ public class Manhole : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions && myAction == "HoleAppear")
 		{
-			if (myAction == "HoleAppear")
-			{
-				this.HoleAppear();
-			}
+			this.HoleAppear();
 		}
 		this.noMoreObjectActions = false;
 	}

@@ -57,9 +57,7 @@ public class SlimePuddle : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.serverPlayer)
-		{
-		}
+		bool serverPlayer = this.gc.serverPlayer;
 		if (!this.gc.streamingWorld)
 		{
 			this.objectCollider.offset = new Vector2(0f, 0f);
