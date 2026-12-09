@@ -1614,7 +1614,7 @@ public class AgentInteractions
 			}
 			return;
 		case "InvestMoney":
-			if (!agent.moneySuccess(buttonPrice))
+			if (!agent.moneySuccess(buttonPrice, false))
 			{
 				agent.StopInteraction();
 			}
@@ -1625,7 +1625,7 @@ public class AgentInteractions
 			}
 			return;
 		case "InvestMoney2":
-			if (!agent.moneySuccess(buttonPrice))
+			if (!agent.moneySuccess(buttonPrice, false))
 			{
 				agent.StopInteraction();
 			}
@@ -1636,7 +1636,7 @@ public class AgentInteractions
 			}
 			return;
 		case "InvestMoney3":
-			if (!agent.moneySuccess(buttonPrice))
+			if (!agent.moneySuccess(buttonPrice, false))
 			{
 				agent.StopInteraction();
 			}
@@ -4941,7 +4941,11 @@ public class AgentInteractions
 		invItem.invItemName = "Money";
 		invItem.ItemSetup(true);
 		invItem.invItemCount = num2;
-		if (interactingAgent.gaveBlood >= 3)
+		if (interactingAgent.shapeShifter)
+		{
+			agent.SayDialogue("CantGiveBloodPossessing");
+		}
+		else if (interactingAgent.gaveBlood >= 3)
 		{
 			agent.SayDialogue("GaveEnoughBlood");
 		}

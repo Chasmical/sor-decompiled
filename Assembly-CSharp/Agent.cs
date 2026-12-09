@@ -8234,7 +8234,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.isBigQuestObject && (this.bigQuestType == "Gangbanger" || this.bigQuestType == "GangbangerB" || this.bigQuestType == "Vampire" || this.bigQuestType == "Assassin"))
 		{
-			return false;
+			return true;
 		}
 		if (flag2 || flag3)
 		{

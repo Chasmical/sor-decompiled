@@ -195,6 +195,7 @@ public class SwitchBasic : ObjectReal
 				{
 					if (!this.countdownSwitchToggled)
 					{
+						this.gc.spawnerMain.SpawnStatusText(this, "Countdown", this.gc.nameDB.GetName("SwitchCountdownStart", "Interface"));
 						for (int i = 0; i < this.gc.objectRealList.Count; i++)
 						{
 							ObjectReal objectReal = this.gc.objectRealList[i];

@@ -169,6 +169,7 @@ public class Barbecue : ObjectReal
 		invItem2.SetupDetails(false);
 		invItem2.invItemCount = invItemCount;
 		this.interactingAgent.inventory.AddItem(invItem2);
+		invItem2.ShowPickingUpText(this.interactingAgent);
 	}
 
 	public void CreateFireParticles()

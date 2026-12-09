@@ -383,7 +383,7 @@ public class SpawnerMain : MonoBehaviour
 		this.wreckagePrefab.CreatePool(100);
 		this.wreckage2Prefab.CreatePool(400);
 		this.noisePrefab.CreatePool(100);
-		this.dangerPrefab.CreatePool(40);
+		this.dangerPrefab.CreatePool(60);
 		this.dangerBoxColliderPrefab.CreatePool(20);
 		this.floorDecalPrefab.CreatePool(50);
 		this.lightTempPrefab.CreatePool(80);

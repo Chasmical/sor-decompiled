@@ -655,6 +655,7 @@ public class BrainUpdate : MonoBehaviour
 												this.agent.SetDefaultGoal("Bite");
 												this.agent.SetBitingTarget(agent9);
 												this.agent.losCheckAtIntervals = false;
+												this.agent.noEnforcerAlert = true;
 												break;
 											}
 										}

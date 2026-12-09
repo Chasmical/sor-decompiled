@@ -123,6 +123,7 @@ public class SpawnerObject : Spawner
 				this.gc.objectRealListAnimator.Remove(component);
 				this.gc.objectRealListAnimatedSprite.Remove(component);
 				this.gc.objectRealListUpdate.Remove(component);
+				this.gc.objectRealListWithDestroyed.Remove(component);
 				this.gc.quests.RemoveObjectFromQuestLists(component);
 				component.graphUpdateScene.Apply();
 				if (this.gc.objectPools)
@@ -236,26 +237,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_0A51;
+						goto IL_0A64;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_0A51;
+						goto IL_0A64;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_0A51;
+						goto IL_0A64;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_0A51;
+						goto IL_0A64;
 					}
 				}
 				text2 = "S";
-				IL_0A51:
+				IL_0A64:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -370,7 +371,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0F8A;
+							goto IL_0F9D;
 						}
 						if (colliderSize == "Long")
 						{
@@ -381,7 +382,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0F8A;
+							goto IL_0F9D;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -395,7 +396,7 @@ public class SpawnerObject : Spawner
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0F8A;
+							goto IL_0F9D;
 						}
 					}
 					if (boxCollider2D != null)
@@ -405,7 +406,7 @@ public class SpawnerObject : Spawner
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0F8A:;
+					IL_0F9D:;
 				}
 				catch
 				{

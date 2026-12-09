@@ -65,7 +65,7 @@ public class SaveLoad : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 28");
 		this.buildsToBeCleared.Add("Free 31");
 		this.buildsToBeCleared.Add("Free 36");
-		this.buildsToBeCleared.Add("Free 54");
+		this.buildsToBeCleared.Add("Free 55");
 		this.controlsToBeCleared.Add("IGF Alpha");
 		this.controlsToBeCleared.Add("Alpha 2");
 		this.controlsToBeCleared.Add("Alpha 3");
@@ -104,7 +104,7 @@ public class SaveLoad : MonoBehaviour
 		this.controlsToBeCleared.Add("Free 28");
 		this.controlsToBeCleared.Add("Free 31");
 		this.controlsToBeCleared.Add("Free 36");
-		this.controlsToBeCleared.Add("Free 54");
+		this.controlsToBeCleared.Add("Free 55");
 		this.controlsToBeCleared.Add("Alpha 20");
 		this.controlsToBeCleared.Add("Alpha 20b");
 		this.controlsToBeCleared.Add("Alpha 20c");

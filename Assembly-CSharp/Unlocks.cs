@@ -398,7 +398,7 @@ public class Unlocks : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 28");
 		this.buildsToBeCleared.Add("Free 31");
 		this.buildsToBeCleared.Add("Free 36");
-		this.buildsToBeCleared.Add("Free 54");
+		this.buildsToBeCleared.Add("Free 55");
 		this.resetCertainAbilities.Add("Alpha 29");
 		this.resetCertainAbilities.Add("Alpha 29b");
 		this.resetCertainAbilities.Add("Alpha 29c");

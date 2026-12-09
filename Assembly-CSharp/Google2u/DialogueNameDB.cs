@@ -75,7 +75,8 @@ namespace Google2u
 			"NA_NoReasonToUse", "Sign_Uptown", "Sign_Uptown2", "Sign_Uptown3", "Sign_Uptown4", "Alien_Interact_1", "Alien_NonEnglish", "NA_FundedResearch", "NA_FundedResearchSelf", "NA_PutMoneyTowardHome",
 			"NA_PutMoneyTowardHomeSelf", "NA_PromotedToSupercop", "NA_CuredAddiction", "NA_FightChallenge", "NA_FightChallenge2", "NA_NotFair", "CopBot_Interact_1", "NA_CantMakeSpeech", "NA_MugMayor", "NA_CantTeleportMayor",
 			"NA_CantPutMoreMoneyTowardHome", "NA_CantGrillFud", "NA_CantOperateBarbecue", "ATMInstruction", "ATMItemStored", "Clerk_CantGiveBlood", "Clerk_GaveBlood", "Clerk_GaveEnoughBlood", "Clerk_BoughtHotelKey", "Sign_InvestMoney",
-			"Sign_InvestMoney2", "Sign_InvestMoney3", "NA_CantUseNecronomicon", "NA_RescueStart2", "NA_StockPrice", "ATMBeep", "OfficeDrone_OfferedOfficeDrone", "OfficeDrone_InteractB_1", "hfghgfh", "hjytut"
+			"Sign_InvestMoney2", "Sign_InvestMoney3", "NA_CantUseNecronomicon", "NA_RescueStart2", "NA_StockPrice", "ATMBeep", "OfficeDrone_OfferedOfficeDrone", "OfficeDrone_InteractB_1", "Clerk_CantGiveBloodPossessing", "hfghgfh",
+			"hjytut"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -826,6 +827,7 @@ namespace Google2u
 			ATMBeep,
 			OfficeDrone_OfferedOfficeDrone,
 			OfficeDrone_InteractB_1,
+			Clerk_CantGiveBloodPossessing,
 			hfghgfh,
 			hjytut
 		}

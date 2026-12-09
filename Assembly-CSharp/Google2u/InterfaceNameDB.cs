@@ -132,7 +132,7 @@ namespace Google2u
 			"Research", "PutMoneyTowardHome", "InfectedWith", "Withdrawals", "Sell", "ElevatorGoUp", "LevelClear", "BigQuestIncomplete", "ScrollFaster", "LockpickDoor",
 			"HackSomething", "FirstSaveNotification", "GrillFud", "LightBarbecue", "Grilling", "TossCoin2", "SatelliteBroadcastHappy", "StoreItem", "RetrieveStoredItem", "GiveBlood",
 			"BuyKeyHotel", "InvestMoney", "InvestMoney2", "InvestMoney3", "WithdrawInvestment", "FlushYourself", "PurgeStatusEffects", "RescueMarker4", "FailTimeUp", "OfferOfficeDrone",
-			"SpitOutMoney", "CantEndGame", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
+			"SpitOutMoney", "CantEndGame", "SwitchCountdownStart", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1447,6 +1447,7 @@ namespace Google2u
 			OfferOfficeDrone,
 			SpitOutMoney,
 			CantEndGame,
+			SwitchCountdownStart,
 			yyuyuyuyu,
 			bvbnbb,
 			aartrrsdrf,

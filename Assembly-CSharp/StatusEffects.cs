@@ -1918,8 +1918,19 @@ public class StatusEffects : MonoBehaviour
 					if (agent3 != justHitByAgent && !agent3.dead)
 					{
 						Relationship relationship = agent3.relationships.RelDic[justHitByAgent.UID];
-						if ((((agent3.movement.HasLOSObject360(justHitByAgent) || (agent3.gang == this.agent.gang && this.agent.gang != 0)) && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !justHitByAgent.invisible && agent3.isPlayer == 0 && !agent3.isBigQuestObject && !agent3.ghost && !agent3.objectAgent && !agent3.zombified && !agent3.inhuman && !agent3.dead) || (agent3.gang == this.agent.gang && this.agent.gang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent3.dead)) && !agent3.QuestInvolvementFull())
+						if ((((agent3.movement.HasLOSObject360(justHitByAgent) || (agent3.gang == this.agent.gang && this.agent.gang != 0)) && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !justHitByAgent.invisible && agent3.isPlayer == 0 && !agent3.isBigQuestObject && !agent3.ghost && !agent3.objectAgent && !agent3.zombified && !agent3.inhuman && !agent3.objectMultExtra.hidden && !agent3.dead && this.agent.deathMethod != "Tranquilized") || (agent3.gang == this.agent.gang && this.agent.gang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent3.dead && this.agent.deathMethod != "Tranquilized")) && !agent3.QuestInvolvementFull())
 						{
+							Debug.LogError(string.Concat(new object[]
+							{
+								"AGENT: ",
+								justHitByAgent,
+								" - ",
+								agent3,
+								" - ",
+								agent3.movement.HasLOSObject360(justHitByAgent),
+								" - ",
+								this.agent.deathMethod
+							}));
 							agent3.objectMultExtraVars.NetworkassassinTargetExtra = true;
 							if (!this.gc.quests.bigQuestObjectList.Contains(agent3))
 							{

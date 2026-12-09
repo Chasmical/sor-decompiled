@@ -2984,6 +2984,7 @@ public class PlayfieldObject : NetworkBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
+		bool flag4 = true;
 		switch (transactionType)
 		{
 		case "AgentItemSale":
@@ -3122,12 +3123,15 @@ public class PlayfieldObject : NetworkBehaviour
 			break;
 		case "Investment":
 			num = (float)this.gc.FindStockMoney(50);
+			flag4 = false;
 			break;
 		case "Investment2":
 			num = (float)this.gc.FindStockMoney(100);
+			flag4 = false;
 			break;
 		case "Investment3":
 			num = (float)this.gc.FindStockMoney(200);
+			flag4 = false;
 			break;
 		case "BuyKey":
 			num = 40f;
@@ -3174,7 +3178,7 @@ public class PlayfieldObject : NetworkBehaviour
 				num *= 0.75f;
 			}
 			Agent agent = (Agent)this;
-			if (agent.isPlayer == 0)
+			if (agent.isPlayer == 0 && flag4)
 			{
 				string rel = agent.relationships.GetRel(this.interactingAgent);
 				if (rel == "Friendly")
@@ -3486,9 +3490,9 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						stoppedOperating = true;
 					}
+					timeToUnlock -= Time.deltaTime;
 					if (doOwnCheck)
 					{
-						timeToUnlock -= Time.deltaTime;
 						timeToOwnCheck -= Time.deltaTime;
 						if (timeToOwnCheck <= 0f)
 						{
@@ -3710,6 +3714,11 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool moneySuccess(int moneyAmt)
 	{
+		return this.moneySuccess(moneyAmt, true);
+	}
+
+	public bool moneySuccess(int moneyAmt, bool countTowardStats)
+	{
 		if (moneyAmt == 6789)
 		{
 			if (!this.interactingAgent.inventory.HasItem("Banana"))
@@ -3762,11 +3771,14 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			this.gc.audioHandler.Play(this.mainGUI.agent, "BuyItem");
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.money, moneyAmt);
-			if (this.interactingAgent.isPlayer > 0)
+			if (countTowardStats)
 			{
-				this.gc.sessionData.endStats[this.interactingAgent.isPlayer].moneySpent += moneyAmt;
+				if (this.interactingAgent.isPlayer > 0)
+				{
+					this.gc.sessionData.endStats[this.interactingAgent.isPlayer].moneySpent += moneyAmt;
+				}
+				this.gc.unlocks.DoUnlockProgress("Shopkeeper", "Agent", moneyAmt);
 			}
-			this.gc.unlocks.DoUnlockProgress("Shopkeeper", "Agent", moneyAmt);
 			return true;
 		}
 	}
