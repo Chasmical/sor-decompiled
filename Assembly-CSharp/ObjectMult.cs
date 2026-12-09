@@ -8045,7 +8045,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "DiedPlayer":
 		{
@@ -8082,7 +8082,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "DiedOther":
 		{
@@ -8115,7 +8115,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "DiedSelf":
 		{
@@ -8148,7 +8148,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "KnockedOutAgent":
 		{
@@ -8185,7 +8185,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "KnockedOutPlayer":
 		{
@@ -8222,7 +8222,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "KnockedOutOther":
 		{
@@ -8255,7 +8255,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "KnockedOutSelf":
 		{
@@ -8288,11 +8288,11 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		case "Suicided":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
-			goto IL_2698;
+			goto IL_277A;
 		case "RevivedAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -8310,7 +8310,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "AcceptedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -8324,7 +8324,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.nameDB.GetName(myMessage2, "Interface"),
 				"\"</color>"
 			});
-			goto IL_2698;
+			goto IL_277A;
 		case "CompletedQuest":
 			if (this.gc.multiplayerMode && myMessage3 == "Nugget")
 			{
@@ -8374,7 +8374,7 @@ public class ObjectMult : ObjectMultPlayfield
 					text2 = string.Concat(new object[] { text4, " (", myMessage4, ")" });
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "FailedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -8386,14 +8386,38 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.nameDB.GetName(myMessage3, "Interface"),
 				"</color>"
 			});
-			goto IL_2698;
+			goto IL_277A;
+		case "CompletedBigQuest":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_CompletedBigQuest", "Interface"),
+				"</color>"
+			});
+			goto IL_277A;
+		case "FailedBigQuest":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_FailedBigQuest", "Interface"),
+				"</color>"
+			});
+			goto IL_277A;
 		case "AllQuestsComplete":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
 			if (this.agent != this.gc.playerAgent)
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "JoinedGame":
 			text2 = string.Concat(new string[]
 			{
@@ -8409,7 +8433,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "JoinedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -8425,7 +8449,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "LeftGame":
 			text2 = string.Concat(new string[]
 			{
@@ -8446,7 +8470,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "SelectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -8479,7 +8503,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "DeselectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -8503,7 +8527,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				base.StartCoroutine(this.ExceedCheckLate());
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "WantsToGo":
 			text2 = string.Concat(new string[]
 			{
@@ -8581,7 +8605,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "NeedsMoreTime":
 			text2 = string.Concat(new string[]
 			{
@@ -8597,7 +8621,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "FinishedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -8613,7 +8637,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "LevelUp":
 			text2 = string.Concat(new string[]
 			{
@@ -8631,7 +8655,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "ReadyForNextLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -8647,7 +8671,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "ChoseTrait":
 			text2 = string.Concat(new string[]
 			{
@@ -8668,7 +8692,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			base.StartCoroutine(this.DoPauseLevelEndCountdowns());
-			goto IL_2698;
+			goto IL_277A;
 		case "KickedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -8691,7 +8715,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "KickedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -8708,7 +8732,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "BannedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -8731,7 +8755,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "BannedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -8748,7 +8772,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "ChangedPVPMode":
 			text2 = string.Concat(new string[]
 			{
@@ -8769,7 +8793,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.pvp = true;
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "AddedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -8802,7 +8826,7 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "RemovedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -8835,7 +8859,7 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "ClearedAllChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -8863,7 +8887,7 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 				}
 			}
-			goto IL_2698;
+			goto IL_277A;
 		case "LoadedNewChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -8875,7 +8899,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.nameDB.GetName("MultMsg_LoadedNewChallenges", "Interface"),
 				"</color>"
 			});
-			goto IL_2698;
+			goto IL_277A;
 		case "AddedSeed":
 			text2 = string.Concat(new string[]
 			{
@@ -8891,7 +8915,7 @@ public class ObjectMult : ObjectMultPlayfield
 			});
 			this.gc.sessionDataBig.userSetSeed = myMessage2;
 			this.gc.SetDailyRunText();
-			goto IL_2698;
+			goto IL_277A;
 		case "RemovedSeed":
 			text2 = string.Concat(new string[]
 			{
@@ -8905,7 +8929,7 @@ public class ObjectMult : ObjectMultPlayfield
 			});
 			this.gc.sessionDataBig.userSetSeed = string.Empty;
 			this.gc.SetDailyRunText();
-			goto IL_2698;
+			goto IL_277A;
 		case "WaitingForTwitchVoteDisasters":
 			text2 = string.Concat(new string[]
 			{
@@ -8918,7 +8942,7 @@ public class ObjectMult : ObjectMultPlayfield
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_2698;
+			goto IL_277A;
 		case "WaitingForTwitchVoteTraits":
 			text2 = string.Concat(new string[]
 			{
@@ -8931,7 +8955,7 @@ public class ObjectMult : ObjectMultPlayfield
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_2698;
+			goto IL_277A;
 		case "ChoseDisaster":
 			text2 = string.Concat(new string[]
 			{
@@ -8950,7 +8974,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			base.StartCoroutine(this.DoPauseLevelEndCountdowns());
-			goto IL_2698;
+			goto IL_277A;
 		case "WonGame":
 			text2 = string.Concat(new string[]
 			{
@@ -8966,10 +8990,10 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_2698;
+			goto IL_277A;
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
-		IL_2698:
+		IL_277A:
 		Debug.Log(text2);
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
@@ -9561,12 +9585,23 @@ public class ObjectMult : ObjectMultPlayfield
 		while (otherAgentGo == null && timeWaited < 5f);
 		if (otherAgentGo != null)
 		{
-			Agent component = otherAgentGo.GetComponent<Agent>();
+			Agent otherAgent = otherAgentGo.GetComponent<Agent>();
+			if (!this.agent.didStartReal || !otherAgent.didStartReal)
+			{
+				do
+				{
+					if (!this.agent.didStartReal || !otherAgent.didStartReal)
+					{
+						yield return null;
+					}
+				}
+				while (!this.agent.didStartReal || !otherAgent.didStartReal);
+			}
 			if (justHitByAgent3)
 			{
 				this.agent.justHitByAgent3 = true;
 			}
-			this.agent.relationships.SetRel(component, newRel, true);
+			this.agent.relationships.SetRel(otherAgent, newRel, true);
 			this.agent.justHitByAgent3 = false;
 		}
 		yield break;
@@ -12115,7 +12150,7 @@ public class ObjectMult : ObjectMultPlayfield
 					{
 						array[i] = this.gc.sessionDataBig.customData1.traits[i];
 					}
-					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array, null, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed);
+					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array, null, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed, this.gc.sessionDataBig.customData1.bigQuest);
 				}
 				else
 				{
@@ -12131,11 +12166,11 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				if (!this.gc.mainGUI.doingInitialCharacterSelect)
 				{
-					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, null, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed);
+					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, null, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed, this.gc.sessionDataBig.customData1.bigQuest);
 				}
 				else
 				{
-					this.CallCmdCharacterSelectedInitialCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed);
+					this.CallCmdCharacterSelectedInitialCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed, this.gc.sessionDataBig.customData1.bigQuest);
 				}
 			}
 			else if (!this.gc.mainGUI.doingInitialCharacterSelect)
@@ -12177,7 +12212,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (this.agent.agentName == "Custom")
 		{
-			this.CallCmdCharacterSelectedCustom(this.agent.agentName, this.gc.sessionData.customCharacterData[playerColor].characterName, this.gc.sessionData.customCharacterData[playerColor].bodyType, this.gc.sessionData.customCharacterData[playerColor].bodyColorName, this.gc.sessionData.customCharacterData[playerColor].hairType, this.gc.sessionData.customCharacterData[playerColor].hairColorName, this.gc.sessionData.customCharacterData[playerColor].facialHair, this.gc.sessionData.customCharacterData[playerColor].skinColorName, this.gc.sessionData.customCharacterData[playerColor].legsColorName, this.gc.sessionData.customCharacterData[playerColor].eyesType, this.gc.sessionData.customCharacterData[playerColor].eyesColorName, this.gc.sessionData.customCharacterData[playerColor].startingHeadPiece, this.gc.sessionData.customCharacterData[playerColor].exceededPoints, array, array3, this.gc.sessionData.customCharacterData[playerColor].strength, this.gc.sessionData.customCharacterData[playerColor].endurance, this.gc.sessionData.customCharacterData[playerColor].accuracy, this.gc.sessionData.customCharacterData[playerColor].speed);
+			this.CallCmdCharacterSelectedCustom(this.agent.agentName, this.gc.sessionData.customCharacterData[playerColor].characterName, this.gc.sessionData.customCharacterData[playerColor].bodyType, this.gc.sessionData.customCharacterData[playerColor].bodyColorName, this.gc.sessionData.customCharacterData[playerColor].hairType, this.gc.sessionData.customCharacterData[playerColor].hairColorName, this.gc.sessionData.customCharacterData[playerColor].facialHair, this.gc.sessionData.customCharacterData[playerColor].skinColorName, this.gc.sessionData.customCharacterData[playerColor].legsColorName, this.gc.sessionData.customCharacterData[playerColor].eyesType, this.gc.sessionData.customCharacterData[playerColor].eyesColorName, this.gc.sessionData.customCharacterData[playerColor].startingHeadPiece, this.gc.sessionData.customCharacterData[playerColor].exceededPoints, array, array3, this.gc.sessionData.customCharacterData[playerColor].strength, this.gc.sessionData.customCharacterData[playerColor].endurance, this.gc.sessionData.customCharacterData[playerColor].accuracy, this.gc.sessionData.customCharacterData[playerColor].speed, this.gc.sessionData.customCharacterData[playerColor].bigQuest);
 		}
 		else
 		{
@@ -12235,13 +12270,13 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
+	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed, string bigQuest)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.agent.multNextCharacter = characterName;
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray, strength, endurance, accuracy, speed);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray, strength, endurance, accuracy, speed, bigQuest);
 		}
 	}
 
@@ -12257,12 +12292,12 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, int strength, int endurance, int accuracy, int speed)
+	public void CmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, int strength, int endurance, int accuracy, int speed, string bigQuest)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, null, strength, endurance, accuracy, speed);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, null, strength, endurance, accuracy, speed, bigQuest);
 		}
 	}
 
@@ -12291,7 +12326,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
+	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed, string bigQuest)
 	{
 		if (characterName == string.Empty)
 		{
@@ -12318,6 +12353,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.agent.customCharacterData.eyesColorName = eyesColorName;
 		this.agent.customCharacterData.startingHeadPiece = startingHeadPiece;
 		this.agent.customCharacterData.exceededPoints = exceededPoints;
+		this.agent.customCharacterData.bigQuest = bigQuest;
 		this.agent.customCharacterData.strength = strength;
 		this.agent.customCharacterData.endurance = endurance;
 		this.agent.customCharacterData.accuracy = accuracy;
@@ -13389,6 +13425,7 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
 				}
+				this.agent.customCharacterData.bigQuest = this.agent.bigQuest;
 				this.agent.customCharacterData.strength = this.agent.strengthStatMod;
 				this.agent.customCharacterData.endurance = this.agent.enduranceStatMod;
 				this.agent.customCharacterData.accuracy = this.agent.accuracyStatMod;
@@ -14494,6 +14531,7 @@ public class ObjectMult : ObjectMultPlayfield
 								{
 									this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
 								}
+								this.agent.customCharacterData.bigQuest = this.agent.bigQuest;
 								this.agent.customCharacterData.strength = this.agent.strengthStatMod;
 								this.agent.customCharacterData.endurance = this.agent.enduranceStatMod;
 								this.agent.customCharacterData.accuracy = this.agent.accuracyStatMod;
@@ -16542,7 +16580,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdCharacterSelectedCustom called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadString());
 	}
 
 	protected static void InvokeCmdCmdCharacterSelectedInitial(NetworkBehaviour obj, NetworkReader reader)
@@ -16562,7 +16600,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdCharacterSelectedInitialCustom called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedInitialCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdCharacterSelectedInitialCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadString());
 	}
 
 	protected static void InvokeCmdCmdForceShowCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
@@ -20234,7 +20272,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelected");
 	}
 
-	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
+	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed, string bigQuest)
 	{
 		if (!NetworkClient.active)
 		{
@@ -20243,7 +20281,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray, strength, endurance, accuracy, speed);
+			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray, strength, endurance, accuracy, speed, bigQuest);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -20270,6 +20308,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)endurance);
 		networkWriter.WritePackedUInt32((uint)accuracy);
 		networkWriter.WritePackedUInt32((uint)speed);
+		networkWriter.Write(bigQuest);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedCustom");
 	}
 
@@ -20295,7 +20334,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitial");
 	}
 
-	public void CallCmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, int strength, int endurance, int accuracy, int speed)
+	public void CallCmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, int strength, int endurance, int accuracy, int speed, string bigQuest)
 	{
 		if (!NetworkClient.active)
 		{
@@ -20304,7 +20343,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedInitialCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, strength, endurance, accuracy, speed);
+			this.CmdCharacterSelectedInitialCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, strength, endurance, accuracy, speed, bigQuest);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -20330,6 +20369,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)endurance);
 		networkWriter.WritePackedUInt32((uint)accuracy);
 		networkWriter.WritePackedUInt32((uint)speed);
+		networkWriter.Write(bigQuest);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitialCustom");
 	}
 
@@ -22150,7 +22190,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcCharacterSelectedCustom called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadString());
 	}
 
 	protected static void InvokeRpcRpcCharactersExceed(NetworkBehaviour obj, NetworkReader reader)
@@ -24923,7 +24963,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelected");
 	}
 
-	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
+	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed, string bigQuest)
 	{
 		if (!NetworkServer.active)
 		{
@@ -24954,6 +24994,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)endurance);
 		networkWriter.WritePackedUInt32((uint)accuracy);
 		networkWriter.WritePackedUInt32((uint)speed);
+		networkWriter.Write(bigQuest);
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelectedCustom");
 	}
 

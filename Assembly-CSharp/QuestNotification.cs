@@ -741,14 +741,22 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.showingBigQuestCompleteMessage = true;
 				this.showingWinMessage = true;
-				string text3 = string.Concat(new string[]
+				string text3 = string.Empty;
+				if (this.gc.playerAgent.agentName == "Custom")
 				{
-					this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
-				});
+					text3 = this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue") + "\n\n" + this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue");
+				}
+				else
+				{
+					text3 = string.Concat(new string[]
+					{
+						this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
+						"\n\n",
+						this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
+						"\n\n",
+						this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
+					});
+				}
 				this.gc.mainGUI.ShowBigMessage(text3, string.Empty, string.Empty, null);
 				this.showedBigQuestCompleteMessage = true;
 				this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
@@ -1371,14 +1379,48 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (this.showingBigQuestCompleteMessage && !this.showedBigQuestCompleteMessage)
 			{
-				string text = string.Concat(new string[]
+				bool flag = true;
+				Debug.LogError("1");
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
-					this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
-				});
+					bool flag2 = false;
+					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+					{
+						Agent agent = this.gc.playerAgentList[i];
+						if (agent.localPlayer && agent.finishedBigQuestRun)
+						{
+							flag2 = true;
+							if (agent.agentName != "Custom")
+							{
+								flag = false;
+							}
+						}
+					}
+					if (!flag2)
+					{
+						flag = false;
+					}
+				}
+				else if (this.gc.playerAgent.agentName != "Custom")
+				{
+					flag = false;
+				}
+				string text = string.Empty;
+				if (flag)
+				{
+					text = this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue") + "\n\n" + this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue");
+				}
+				else
+				{
+					text = string.Concat(new string[]
+					{
+						this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
+						"\n\n",
+						this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
+						"\n\n",
+						this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
+					});
+				}
 				this.gc.mainGUI.ShowBigMessage(text, string.Empty, string.Empty, null);
 				this.showedBigQuestCompleteMessage = true;
 			}

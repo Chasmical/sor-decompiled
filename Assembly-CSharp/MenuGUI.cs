@@ -42,6 +42,10 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject creditsMenuContent;
 
+	public GameObject customContentMenu;
+
+	public GameObject customContentMenuContent;
+
 	public GameObject multiplayerMenu;
 
 	public GameObject multiplayerMenuContent;
@@ -473,6 +477,8 @@ public class MenuGUI : MonoBehaviour
 			this.dailyRunScreenContent = this.dailyRunScreen.transform.Find("ScrollView").transform.Find("Content").gameObject;
 			this.creditsMenu = base.transform.Find("CreditsMenu").gameObject;
 			this.creditsMenuContent = this.creditsMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.customContentMenu = base.transform.Find("CustomContentMenu").gameObject;
+			this.customContentMenuContent = this.customContentMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
 			this.multiplayerMenu = base.transform.Find("MultiplayerMenu").gameObject;
 			this.multiplayerMenuContent = this.multiplayerMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
 			this.multiplayerHost = base.transform.Find("MultiplayerHost").gameObject;
@@ -1152,6 +1158,7 @@ public class MenuGUI : MonoBehaviour
 			this.gameStartMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("GameStartMenu", "Interface") + " -";
 			this.dailyRunScreen.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("DailyRun", "Interface") + " -";
 			this.creditsMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("CreditsMenu", "Interface") + " -";
+			this.customContentMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("CustomContentMenu", "Interface") + " -";
 			this.multiplayerMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerMenu", "Interface") + " -";
 			this.multiplayerHost.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerHost", "Interface") + " -";
 			this.multiplayerJoin.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerJoin", "Interface") + " -";
@@ -2340,6 +2347,7 @@ public class MenuGUI : MonoBehaviour
 		list.Add(this.gc.unlocks.GetUnlock("InfiniteAmmo", "Challenge"));
 		list.Add(this.gc.unlocks.GetUnlock("InfiniteAmmoNormalWeapons", "Challenge"));
 		list.Add(this.gc.unlocks.GetUnlock("InfiniteMeleeDurability", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("HalfHealth", "Challenge"));
 		list.Add(this.gc.unlocks.GetUnlock("FullHealth", "Challenge"));
 		list.Add(this.gc.unlocks.GetUnlock("EveryoneHatesYou", "Challenge"));
 		list.Add(this.gc.unlocks.GetUnlock("SpeedUp", "Challenge"));
@@ -2610,6 +2618,48 @@ public class MenuGUI : MonoBehaviour
 		if (this.gameStartMenuContent != null)
 		{
 			this.curSelected = (this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>());
+		}
+	}
+
+	public void OpenCustomContentMenu()
+	{
+		this.customContentMenu.SetActive(true);
+		this.instructionText = this.customContentMenu.transform.Find("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.customContentMenuContent.transform.Find("LoadCampaignButton").GetComponent<Selectable>();
+	}
+
+	public void CloseCustomContentMenu()
+	{
+		if (this.customContentMenu != null)
+		{
+			this.customContentMenu.SetActive(false);
+			IEnumerator enumerator = this.customContentMenuContent.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.GetComponent<MenuButtonHelper>())
+					{
+						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+		}
+		if (this.gameStartMenuContent != null)
+		{
+			this.curSelected = this.gameStartMenuContent.transform.Find("CustomContentMenuButton").GetComponent<Selectable>();
 		}
 	}
 
@@ -5399,6 +5449,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.CloseMultiplayerMenu();
 		}
+		else if (this.customContentMenu.activeSelf)
+		{
+			this.CloseCustomContentMenu();
+		}
 		else if (this.creditsMenu.activeSelf)
 		{
 			this.CloseCreditsMenu();
@@ -5512,6 +5566,22 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.OpenCreditsMenu();
+	}
+
+	public void PressedCustomContentMenu()
+	{
+		if (!this.gc.freeVersion)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		}
+		if (!this.gc.freeVersion)
+		{
+			this.OpenCustomContentMenu();
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+		}
 	}
 
 	public void PressedMultiplayerMenu()
@@ -11236,6 +11306,12 @@ public class MenuGUI : MonoBehaviour
 		this.CloseCreditsMenu();
 	}
 
+	public void PressedCloseCustomContentMenu()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseCustomContentMenu();
+	}
+
 	public void PressedCloseMultiplayerMenu()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
@@ -12898,6 +12974,10 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.curSelected = this.creditsMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
+				else if (text2 == "CustomContentMenu")
+				{
+					this.curSelected = this.customContentMenuContent.transform.Find(text).GetComponent<Selectable>();
+				}
 				else if (text2 == "MultiplayerMenu")
 				{
 					this.curSelected = this.multiplayerMenuContent.transform.Find(text).GetComponent<Selectable>();
@@ -13926,6 +14006,10 @@ public class MenuGUI : MonoBehaviour
 				else if (text2 == "CreditsMenu")
 				{
 					this.curSelected = this.creditsMenuContent.transform.Find(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "CustomContentMenu")
+				{
+					this.curSelected = this.customContentMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerMenu")
 				{

@@ -171,6 +171,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _explosiveStimulatorRunning;
 
+	public bool _emptyInventory;
+
 	public int _sittingDir;
 
 	public int _healthMax;
@@ -2581,6 +2583,20 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4261412863U) | (Convert.ToUInt32(value) << 25));
 			this._explosiveStimulatorRunning = value;
+		}
+	}
+
+	public bool emptyInventory
+	{
+		get
+		{
+			this.emptyInventory = ((this.boolsPack2 >> 26) & 1U) != 0U;
+			return ((this.boolsPack2 >> 26) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4227858431U) | (Convert.ToUInt32(value) << 26));
+			this._emptyInventory = value;
 		}
 	}
 

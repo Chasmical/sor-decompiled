@@ -2542,6 +2542,10 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.pressedStats[i] = true;
 							}
+							if (this.rewiredPlayer[i].GetButtonDown(this.questsStr[i]))
+							{
+								this.pressedQuests[i] = true;
+							}
 						}
 					}
 					this.invInterface[i].preventRightClicks = false;

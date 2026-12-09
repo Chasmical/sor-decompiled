@@ -2782,6 +2782,7 @@ public class ObjectReal : PlayfieldObject
 			if (base.objectName == "Door")
 			{
 				Door door = (Door)this;
+				door.doorDetonatorAgent = causerAgent;
 				door.DoorDetonatorExplode();
 			}
 			else if (base.objectName == "Generator" || base.objectName == "Generator2" || base.objectName == "Mine")

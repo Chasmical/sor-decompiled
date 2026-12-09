@@ -130,7 +130,7 @@ public class Unlock : IComparable<Unlock>
 			this.unlockDescriptionType = "Description";
 			break;
 		case "BigQuest":
-			this.unlockNameType = "Interface";
+			this.unlockNameType = "Unlock";
 			this.unlockDescriptionType = "Description";
 			break;
 		case "Loadout":
@@ -157,6 +157,10 @@ public class Unlock : IComparable<Unlock>
 		GameController gameController = GameController.gameController;
 		if (gameController.mainGUI.openedCharacterCreation)
 		{
+			if (this.unlockNameType == "Agent")
+			{
+				return gameController.nameDB.GetName(this.unlockName, "Agent").CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, "Agent"));
+			}
 			if (gameController.mainGUI.characterCreationScript.sortByName)
 			{
 				return gameController.nameDB.GetName(this.unlockName, this.unlockNameType).CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType));

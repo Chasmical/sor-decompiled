@@ -1543,7 +1543,7 @@ public class Movement : MonoBehaviour
 				try
 				{
 					ObjectReal objectReal2 = raycastHit2D.collider.GetComponent<ObjectSprite>().objectReal;
-					if (objectReal2.objectName == "Laser" && !this.agent.statusEffects.hasTrait("IgnoreLasers"))
+					if (objectReal2.objectName == "Laser" && !this.agent.statusEffects.hasTrait("IgnoreLasers") && !this.agent.statusEffects.hasTrait("DontTriggerFloorHazards"))
 					{
 						if (objectReal2.GetComponent<Laser>().laserEmitter.securityType == "MetalDetector")
 						{

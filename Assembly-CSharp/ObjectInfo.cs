@@ -292,20 +292,22 @@ public class ObjectInfo : MonoBehaviour
 				}
 				relStatus relCode = this.otherAgent.relationships.GetRelCode(this.myAgent);
 				bool flag4 = false;
-				if (this.myAgent.enforcer)
+				bool flag5 = false;
+				if (this.myAgent.enforcer || this.myAgent.bigQuest == "Cop")
 				{
 					flag4 = this.otherAgent.statusEffects.IsInnocent(this.myAgent);
+					flag5 = true;
 				}
 				this.myText2.text = string.Empty;
 				this.myText3.text = string.Empty;
 				this.myText4.text = string.Empty;
-				bool flag5;
+				bool flag6;
 				if (relCode == relStatus.Hostile)
 				{
 					this.myText2.color = Color.red;
 					this.myText2.text = "(" + InvInterface.hatefulName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag5 = false;
+					flag6 = false;
 					flag = true;
 					flag2 = false;
 					flag3 = false;
@@ -315,7 +317,7 @@ public class ObjectInfo : MonoBehaviour
 					this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 					this.myText2.text = "(" + InvInterface.annoyedName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag5 = false;
+					flag6 = false;
 					flag = true;
 					flag2 = false;
 					flag3 = false;
@@ -325,7 +327,7 @@ public class ObjectInfo : MonoBehaviour
 					this.myText2.color = Color.cyan;
 					this.myText2.text = "(" + InvInterface.friendlyName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag5 = false;
+					flag6 = false;
 					flag = true;
 					flag2 = false;
 					flag3 = false;
@@ -335,7 +337,7 @@ public class ObjectInfo : MonoBehaviour
 					this.myText2.color = Color.cyan;
 					this.myText2.text = "(" + InvInterface.loyalName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag5 = false;
+					flag6 = false;
 					flag = true;
 					flag2 = false;
 					flag3 = false;
@@ -345,7 +347,7 @@ public class ObjectInfo : MonoBehaviour
 					this.myText2.color = Color.green;
 					this.myText2.text = "(" + InvInterface.alignedName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag5 = false;
+					flag6 = false;
 					flag = true;
 					flag2 = false;
 					flag3 = false;
@@ -355,7 +357,7 @@ public class ObjectInfo : MonoBehaviour
 					this.myText2.color = Color.green;
 					this.myText2.text = "(" + InvInterface.submissiveName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag5 = false;
+					flag6 = false;
 					flag = true;
 					flag2 = false;
 					flag3 = false;
@@ -364,7 +366,7 @@ public class ObjectInfo : MonoBehaviour
 				{
 					this.myText2.text = string.Empty;
 					this.myBackgroundRect = this.backgroundRect;
-					flag5 = true;
+					flag6 = true;
 					flag = false;
 					flag2 = false;
 					flag3 = false;
@@ -383,7 +385,7 @@ public class ObjectInfo : MonoBehaviour
 							this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
 						}
 						this.myBackgroundRect = this.backgroundRect3;
-						flag5 = false;
+						flag6 = false;
 						flag = false;
 						flag2 = true;
 						flag3 = false;
@@ -400,20 +402,20 @@ public class ObjectInfo : MonoBehaviour
 							this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
 						}
 						this.myBackgroundRect = this.backgroundRect2;
-						flag5 = false;
+						flag6 = false;
 						flag = true;
 						flag2 = false;
 						flag3 = false;
 					}
 				}
-				if (this.myAgent.enforcer && !flag4)
+				if (flag5 && !flag4)
 				{
 					if (flag2)
 					{
 						this.myText4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 						this.myText4.text = "(" + InvInterface.guiltyName + ")";
 						this.myBackgroundRect = this.backgroundRect4;
-						flag5 = false;
+						flag6 = false;
 						flag = false;
 						flag2 = false;
 						flag3 = true;
@@ -423,7 +425,7 @@ public class ObjectInfo : MonoBehaviour
 						this.myText3.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 						this.myText3.text = "(" + InvInterface.guiltyName + ")";
 						this.myBackgroundRect = this.backgroundRect3;
-						flag5 = false;
+						flag6 = false;
 						flag = false;
 						flag2 = true;
 						flag3 = false;
@@ -433,17 +435,55 @@ public class ObjectInfo : MonoBehaviour
 						this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 						this.myText2.text = "(" + InvInterface.guiltyName + ")";
 						this.myBackgroundRect = this.backgroundRect2;
-						flag5 = false;
+						flag6 = false;
 						flag = true;
 						flag2 = false;
 						flag3 = false;
 					}
 				}
-				if (this.backgroundGo.activeSelf && !flag5)
+				if (this.myAgent.statusEffects.hasSpecialAbility("StealingGlove") && this.otherAgent.pickpocketedTimes > 0 && this.otherAgent.isPlayer == 0 && this.otherAgent.objectMultAgent.emptyInventory)
+				{
+					if (flag3)
+					{
+						Text text = this.myText4;
+						text.text = text.text + " <color=white>" + InvInterface.emptyName + "</color>";
+					}
+					else if (flag2)
+					{
+						this.myText4.color = Color.white;
+						this.myText4.text = InvInterface.emptyName;
+						this.myBackgroundRect = this.backgroundRect4;
+						flag6 = false;
+						flag = false;
+						flag2 = false;
+						flag3 = true;
+					}
+					else if (flag)
+					{
+						this.myText3.color = Color.white;
+						this.myText3.text = InvInterface.emptyName;
+						this.myBackgroundRect = this.backgroundRect3;
+						flag6 = false;
+						flag = false;
+						flag2 = true;
+						flag3 = false;
+					}
+					else
+					{
+						this.myText2.color = Color.white;
+						this.myText2.text = InvInterface.emptyName;
+						this.myBackgroundRect = this.backgroundRect2;
+						flag6 = false;
+						flag = true;
+						flag2 = false;
+						flag3 = false;
+					}
+				}
+				if (this.backgroundGo.activeSelf && !flag6)
 				{
 					this.backgroundGo.SetActive(false);
 				}
-				else if (!this.backgroundGo.activeSelf && flag5)
+				else if (!this.backgroundGo.activeSelf && flag6)
 				{
 					this.backgroundGo.SetActive(true);
 				}

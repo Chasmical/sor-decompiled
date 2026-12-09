@@ -413,13 +413,25 @@ public class Noise : PlayfieldObject
 						{
 							if (noiseCrime.strikes == 0)
 							{
-								noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
-								noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal2, 5);
+								if (!noiseCrime.criminal.statusEffects.hasTrait("NoOwnCheckOnBreak"))
+								{
+									noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal, 5);
+								}
+								if (!noiseCrime.criminal2.statusEffects.hasTrait("NoOwnCheckOnBreak"))
+								{
+									noiseCrime.victim.relationships.SetRelHate(noiseCrime.criminal2, 5);
+								}
 							}
 							else if (noiseCrime.strikes > 0)
 							{
-								noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal, noiseCrime.strikes);
-								noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal2, noiseCrime.strikes);
+								if (!noiseCrime.criminal.statusEffects.hasTrait("NoOwnCheckOnBreak"))
+								{
+									noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal, noiseCrime.strikes);
+								}
+								if (!noiseCrime.criminal2.statusEffects.hasTrait("NoOwnCheckOnBreak"))
+								{
+									noiseCrime.victim.relationships.SetStrikes(noiseCrime.criminal2, noiseCrime.strikes);
+								}
 							}
 							this.noiseCrimes.Remove(noiseCrime);
 							if (this.noiseCrimes.Count == 0)

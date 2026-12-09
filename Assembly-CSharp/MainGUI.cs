@@ -2631,6 +2631,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterCreationScript.scrollViewTraits.enabled = true;
 		this.characterCreationScript.scrollViewItems.enabled = true;
 		this.characterCreationScript.scrollViewAbilities.enabled = true;
+		this.characterCreationScript.scrollViewBigQuests.enabled = true;
 		this.characterCreationScript.agent = this.agent;
 		this.characterCreationScript.otherObject = otherObject;
 		this.characterCreationScript.agent = myAgent;
@@ -2673,6 +2674,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterCreationScript.scrollViewTraits.enabled = true;
 		this.characterCreationScript.scrollViewItems.enabled = true;
 		this.characterCreationScript.scrollViewAbilities.enabled = true;
+		this.characterCreationScript.scrollViewBigQuests.enabled = true;
 		base.StartCoroutine(this.characterCreationScript.ScrollingMenuCoroutine());
 		this.HideExtraInfoAndMinimap();
 		this.gc.SetCursorVisible(true);
@@ -2754,6 +2756,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.characterCreationScript.scrollViewTraits.enabled = false;
 			this.characterCreationScript.scrollViewItems.enabled = false;
 			this.characterCreationScript.scrollViewAbilities.enabled = false;
+			this.characterCreationScript.scrollViewBigQuests.enabled = false;
 			if (this.gc.multiplayerMode && this.openedCharacterSelect)
 			{
 				this.gc.chatLog.OpenedChatNoInput();
@@ -3087,6 +3090,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.characterCreationScript.scrollViewTraits.enabled = active;
 			this.characterCreationScript.scrollViewItems.enabled = active;
 			this.characterCreationScript.scrollViewAbilities.enabled = active;
+			this.characterCreationScript.scrollViewBigQuests.enabled = active;
 			break;
 		case "DialogueBox":
 			this.dialogueBox.GetComponent<Canvas>().enabled = active;
@@ -4555,6 +4559,27 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 							return this.characterCreationScript.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
 						}
 						return this.characterCreationScript.contentAbilities.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
+					}
+					else if (this.characterCreationScript.selectedSpace == "BigQuest")
+					{
+						int num8 = (int)this.characterCreationScript.numButtonsBigQuests;
+						if (this.characterCreationScript.canPressButtons)
+						{
+							if (dir == "N")
+							{
+								this.curSelectedChild = Mathf.Clamp(this.characterCreationScript.curSelectedChildBigQuests - 1, 0, num8 - 1);
+							}
+							if (dir == "S")
+							{
+								this.curSelectedChild = Mathf.Clamp(this.characterCreationScript.curSelectedChildBigQuests + 1, 0, num8 - 1);
+							}
+							this.characterCreationScript.curSelectedChildBigQuests = this.curSelectedChild;
+						}
+						if (this.scrollingMenuScript.usingEfficientScroller)
+						{
+							return this.characterCreationScript.scrollerControllerBigQuests.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
+						}
+						return this.characterCreationScript.contentBigQuests.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 					}
 				}
 				else if (this.curSelected.name.Contains("Selectable"))
@@ -6045,35 +6070,20 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.openedCharacterCreation)
 		{
 			string selectedSpace = this.characterCreationScript.selectedSpace;
-			if (selectedSpace != null)
+			switch (selectedSpace)
 			{
-				if (!(selectedSpace == "BasicDetails"))
-				{
-					if (!(selectedSpace == "Appearance"))
-					{
-						if (!(selectedSpace == "Attributes"))
-						{
-							if (!(selectedSpace == "Traits"))
-							{
-								if (!(selectedSpace == "Items"))
-								{
-									if (selectedSpace == "Abilities")
-									{
-										this.characterCreationScript.curSelectedAbilities = this.curSelected;
-									}
-								}
-								else
-								{
-									this.characterCreationScript.curSelectedItems = this.curSelected;
-								}
-							}
-							else
-							{
-								this.characterCreationScript.curSelectedTraits = this.curSelected;
-							}
-						}
-					}
-				}
+			case "Traits":
+				this.characterCreationScript.curSelectedTraits = this.curSelected;
+				break;
+			case "Items":
+				this.characterCreationScript.curSelectedItems = this.curSelected;
+				break;
+			case "Abilities":
+				this.characterCreationScript.curSelectedAbilities = this.curSelected;
+				break;
+			case "BigQuest":
+				this.characterCreationScript.curSelectedBigQuests = this.curSelected;
+				break;
 			}
 		}
 	}

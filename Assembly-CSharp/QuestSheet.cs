@@ -127,6 +127,8 @@ public class QuestSheet : MonoBehaviour
 
 	public int timeOnQuestSheet;
 
+	public bool flashingTeleportMessage;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -275,6 +277,20 @@ public class QuestSheet : MonoBehaviour
 				Debug.LogError("Failed to load buttons");
 			}
 			this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
+			if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null)
+			{
+				Text text = this.instructionText1;
+				string text2 = text.text;
+				text.text = string.Concat(new string[]
+				{
+					text2,
+					" (",
+					this.gc.nameDB.GetName("Disaster", "Interface"),
+					": ",
+					this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "_Name", "Interface"),
+					")"
+				});
+			}
 		}
 		else
 		{
@@ -295,11 +311,26 @@ public class QuestSheet : MonoBehaviour
 			this.instructionTextImage1.enabled = false;
 			this.instructionTextImage2.enabled = false;
 			this.instructionTextImage3.enabled = false;
+			if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null)
+			{
+				Text text3 = this.instructionText1;
+				string text2 = text3.text;
+				text3.text = string.Concat(new string[]
+				{
+					text2,
+					" (",
+					this.gc.nameDB.GetName("Disaster", "Interface"),
+					": ",
+					this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "_Name", "Interface"),
+					")"
+				});
+			}
 		}
 	}
 
 	public void FlashTeleportMessage()
 	{
+		this.flashingTeleportMessage = true;
 		this.instructionText1.color = Color.white;
 		base.StartCoroutine(this.FlashTeleportMessage2());
 	}
@@ -309,7 +340,9 @@ public class QuestSheet : MonoBehaviour
 		yield return null;
 		yield return null;
 		yield return null;
+		this.flashingTeleportMessage = false;
 		this.instructionText1.color = Color.red;
+		this.SetupInstructionText();
 		yield break;
 	}
 
@@ -320,6 +353,10 @@ public class QuestSheet : MonoBehaviour
 		{
 			this.UpdateQuest();
 			this.questSlotBig.GetQuestInfo();
+			if (!this.flashingTeleportMessage)
+			{
+				this.SetupInstructionText();
+			}
 			yield return new WaitForSeconds(0.3f);
 		}
 		yield break;

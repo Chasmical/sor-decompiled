@@ -1553,7 +1553,7 @@ public class BulletHitbox : MonoBehaviour
 		if (!this.myBullet.fakeDestroyed && ((other.CompareTag("Wall") && this.myBullet.bulletType != bulletStatus.GhostBlaster) || (other.CompareTag("ObjectRealSprite") && this.myBullet.bulletType == bulletStatus.LeafBlower)))
 		{
 			bool flag = true;
-			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front") && this.myBullet.bulletType != bulletStatus.Fire)
+			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front") && this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Revolver)
 			{
 				flag = false;
 			}

@@ -213,6 +213,12 @@ public class Generator : ObjectReal
 		}
 	}
 
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		this.savedDamagerObject = damagerObject;
+		base.DestroyMe(damagerObject);
+	}
+
 	public override void DestroyMe3()
 	{
 		if (this.gc.serverPlayer && !this.spawnedExplosion)

@@ -312,7 +312,7 @@ public class Clock : MonoBehaviour
 				}
 			}
 			float num2 = 0f;
-			if ((this.gc.challenges.Contains("SpeedRun") || this.gc.challenges.Contains("SpeedRun2")) && !this.gc.playerControl.SomeoneOpenedQuestSheet())
+			if ((this.gc.challenges.Contains("SpeedRun") || this.gc.challenges.Contains("SpeedRun2") || this.gc.sessionDataBig.timerOn) && !this.gc.playerControl.SomeoneOpenedQuestSheet())
 			{
 				num2 = -40f;
 			}

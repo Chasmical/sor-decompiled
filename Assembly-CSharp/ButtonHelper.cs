@@ -51,6 +51,10 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 
 	public ChunkData chunkData;
 
+	public LevelData levelData;
+
+	public CampaignData campaignData;
+
 	public ScrollingMenu scrollingMenu;
 
 	public CharacterCreation characterCreation;
@@ -308,7 +312,7 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 		}
 		else if (this.gc.levelEditing)
 		{
-			this.gc.levelEditor.PressedChunkButton(this);
+			this.gc.levelEditor.PressedScrollingMenuButton(this);
 		}
 		else
 		{
@@ -411,6 +415,10 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 		else if (this.characterCreation != null)
 		{
 			this.characterCreation.ShowDetails(this);
+		}
+		else if (this.gc.levelEditing)
+		{
+			this.gc.levelEditor.ShowDetails(this);
 		}
 		else if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.interactionHelper.interactionObjectReal.buttonsHaveTooltips)
 		{
@@ -613,47 +621,29 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 	{
 		base.RefreshCellView();
 		string text = this.menuType;
-		if (text != null)
+		switch (text)
 		{
-			if (!(text == "ScrollingMenu"))
-			{
-				if (!(text == "Load"))
-				{
-					if (!(text == "Traits"))
-					{
-						if (!(text == "Items"))
-						{
-							if (!(text == "Abilities"))
-							{
-								if (text == "LevelEditorLoad")
-								{
-									this.RefreshContent(this.gc.levelEditor.buttonsDataLoad[this.dataIndex]);
-								}
-							}
-							else
-							{
-								this.RefreshContent(this.characterCreation.buttonsDataAbilities[this.dataIndex]);
-							}
-						}
-						else
-						{
-							this.RefreshContent(this.characterCreation.buttonsDataItems[this.dataIndex]);
-						}
-					}
-					else
-					{
-						this.RefreshContent(this.characterCreation.buttonsDataTraits[this.dataIndex]);
-					}
-				}
-				else
-				{
-					this.RefreshContent(this.characterCreation.buttonsDataLoad[this.dataIndex]);
-				}
-			}
-			else
-			{
-				this.RefreshContent(this.scrollingMenu.buttonsData[this.dataIndex]);
-			}
+		case "ScrollingMenu":
+			this.RefreshContent(this.scrollingMenu.buttonsData[this.dataIndex]);
+			break;
+		case "Load":
+			this.RefreshContent(this.characterCreation.buttonsDataLoad[this.dataIndex]);
+			break;
+		case "Traits":
+			this.RefreshContent(this.characterCreation.buttonsDataTraits[this.dataIndex]);
+			break;
+		case "Items":
+			this.RefreshContent(this.characterCreation.buttonsDataItems[this.dataIndex]);
+			break;
+		case "Abilities":
+			this.RefreshContent(this.characterCreation.buttonsDataAbilities[this.dataIndex]);
+			break;
+		case "BigQuest":
+			this.RefreshContent(this.characterCreation.buttonsDataBigQuests[this.dataIndex]);
+			break;
+		case "LevelEditorLoad":
+			this.RefreshContent(this.gc.levelEditor.buttonsDataLoad[this.dataIndex]);
+			break;
 		}
 	}
 
@@ -693,6 +683,8 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 		this.myText.text = myData.buttonText;
 		this.saveCharacterData = myData.saveCharacterData;
 		this.chunkData = myData.chunkData;
+		this.levelData = myData.levelData;
+		this.campaignData = myData.campaignData;
 		if (myData.highlightedSprite == null)
 		{
 			myData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButton;

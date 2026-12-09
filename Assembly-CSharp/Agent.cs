@@ -649,6 +649,8 @@ public class Agent : PlayfieldObject
 
 	public bool haunted;
 
+	public bool finishedBigQuestRun;
+
 	public int pickpocketedTimes;
 
 	public int justPlayedJumpIntoWater;
@@ -962,6 +964,8 @@ public class Agent : PlayfieldObject
 	public bool halfEndurancePlus;
 
 	public bool halfEndurancePlus2;
+
+	public bool halfEndurancePlus3;
 
 	public bool chargingForward;
 
@@ -1836,6 +1840,7 @@ public class Agent : PlayfieldObject
 		this.barrelMonkey = false;
 		this.clonedAgent = false;
 		this.haunted = false;
+		this.finishedBigQuestRun = false;
 		this.pickpocketedTimes = 0;
 		this.justPlayedJumpIntoWater = 0;
 		this.stunLocked = 0;
@@ -2012,6 +2017,7 @@ public class Agent : PlayfieldObject
 		this.halfEndurance = false;
 		this.halfEndurancePlus = false;
 		this.halfEndurancePlus2 = false;
+		this.halfEndurancePlus3 = false;
 		this.chargingForward = false;
 		this.bouncy = false;
 		this.setupStats = false;
@@ -3348,6 +3354,11 @@ public class Agent : PlayfieldObject
 		{
 			this.normalEndurance = true;
 		}
+		else if (this.gc.challenges.Contains("HalfHealth"))
+		{
+			this.halfEndurance = true;
+			this.normalEndurance = false;
+		}
 		else
 		{
 			this.normalEndurance = false;
@@ -3366,6 +3377,10 @@ public class Agent : PlayfieldObject
 				{
 					this.statusEffects.GiveSpecialAbility(this.customCharacterData.specialAbility);
 				}
+				if (this.customCharacterData.bigQuest != string.Empty && this.customCharacterData.bigQuest != null)
+				{
+					this.bigQuest = this.customCharacterData.bigQuest;
+				}
 				if (!this.transforming && !this.wasTransforming)
 				{
 					foreach (string text in this.customCharacterData.traits)
@@ -3377,6 +3392,10 @@ public class Agent : PlayfieldObject
 				{
 					this.inventory.AddItemPlayerStart("Depossessor", 0);
 					this.shapeShifter = true;
+				}
+				if (this.bigQuest == "Scientist")
+				{
+					this.inventory.AddItemPlayerStart("ResearchGun", 0);
 				}
 				foreach (string text2 in this.customCharacterData.items)
 				{
@@ -4077,7 +4096,10 @@ public class Agent : PlayfieldObject
 					this.SetSpeed(1);
 					this.statusEffects.AddTrait("MoreSkillPoints2");
 					this.statusEffects.AddTrait("MoreTraitChoices");
-					this.statusEffects.AddTrait("IncreaseStatEvery2Levels");
+					if (!this.possessing)
+					{
+						this.statusEffects.AddTrait("IncreaseStatEvery2Levels");
+					}
 					this.modMeleeSkill = 0;
 					this.modGunSkill = 0;
 					this.modToughness = 0;
@@ -5736,7 +5758,7 @@ public class Agent : PlayfieldObject
 		{
 			this.healthMax = (float)(80 + this.enduranceStatMod * 20);
 		}
-		if (((this.isPlayer == 0 && !this.normalEndurance && !this.halfEndurance && !this.halfEndurancePlus && !this.halfEndurancePlus2) || (this.possessing && !this.normalEndurance)) && !this.isBackup)
+		if (((this.isPlayer == 0 && !this.normalEndurance && !this.halfEndurance && !this.halfEndurancePlus && !this.halfEndurancePlus2 && !this.halfEndurancePlus3) || (this.possessing && !this.normalEndurance)) && !this.isBackup && !this.gc.challenges.Contains("HalfHealth"))
 		{
 			this.healthMax = Mathf.Round(this.healthMax / 3f);
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
@@ -5763,6 +5785,14 @@ public class Agent : PlayfieldObject
 		else if (this.halfEndurancePlus2 && !this.normalEndurance)
 		{
 			this.healthMax = Mathf.Round(this.healthMax / 1.3f);
+			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
+			{
+				this.healthMax = Mathf.Round(this.healthMax / 2f);
+			}
+		}
+		else if (this.halfEndurancePlus3 && !this.normalEndurance)
+		{
+			this.healthMax = Mathf.Round(this.healthMax / 1.15f);
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
 			{
 				this.healthMax = Mathf.Round(this.healthMax / 2f);
@@ -6947,6 +6977,10 @@ public class Agent : PlayfieldObject
 		{
 			return true;
 		}
+		if (this.statusEffects.hasStatusEffect("HearingBlocked"))
+		{
+			return false;
+		}
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
@@ -7104,7 +7138,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map11 == null)
 			{
-				Agent.<>f__switch$map11 = new Dictionary<string, int>(83)
+				Agent.<>f__switch$map11 = new Dictionary<string, int>(85)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -7188,7 +7222,9 @@ public class Agent : PlayfieldObject
 					{ "BribeMayorElevator", 79 },
 					{ "MayorGiveHat", 80 },
 					{ "UseBodySwapper", 81 },
-					{ "UseWalkieTalkie", 82 }
+					{ "UseWalkieTalkie", 82 },
+					{ "BouncerTurnOffLaserEmitter", 83 },
+					{ "BuyRound", 84 }
 				};
 			}
 			int num;
@@ -7444,6 +7480,12 @@ public class Agent : PlayfieldObject
 					break;
 				case 82:
 					this.agentInteractions.UseWalkieTalkie(this, causerAgent);
+					break;
+				case 83:
+					this.agentInteractions.BouncerTurnOffLaserEmitter(this, causerAgent);
+					break;
+				case 84:
+					this.agentInteractions.BuyRound(this, causerAgent);
 					break;
 				}
 			}
@@ -7899,6 +7941,10 @@ public class Agent : PlayfieldObject
 	public string CanTeleport(bool sayDialogue)
 	{
 		string text = "Yes";
+		if (this.dead || this.FellInHole() || this.gc.mainGUI.menuGUI.onMenu || this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] != 0 || this.gc.playerControl.cantPressGameplayButtonsPB[this.isPlayer - 1] != 0)
+		{
+			text = "CantTeleportWhileIncapacitated";
+		}
 		if (!this.statusEffects.hasTrait("TeleportAnytime"))
 		{
 			for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -10119,6 +10165,7 @@ public class Agent : PlayfieldObject
 				this.dead = false;
 				this.bodyVanished = false;
 				this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
+				this.melee.meleeHitbox.SetDisabled();
 				this.SetOverHole(false);
 				this.fellInHole = false;
 				this.fellInHoleLocal = false;
@@ -10260,7 +10307,7 @@ public class Agent : PlayfieldObject
 		{
 			return true;
 		}
-		if ((otherAgent.arsonist && this.firefighter) || (otherAgent.firefighter && this.arsonist))
+		if ((otherAgent.arsonist && (this.firefighter || this.bigQuest == "Firefighter")) || ((otherAgent.firefighter || otherAgent.bigQuest == "Firefighter") && this.arsonist))
 		{
 			return true;
 		}
@@ -10448,7 +10495,7 @@ public class Agent : PlayfieldObject
 							bool flag2 = false;
 							for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 							{
-								if (this.gc.playerAgentList[j].firefighter && this.gc.playerAgentList[j].localPlayer)
+								if ((this.gc.playerAgentList[j].firefighter || this.gc.playerAgentList[j].bigQuest == "Firefighter") && this.gc.playerAgentList[j].localPlayer)
 								{
 									flag2 = true;
 									break;
@@ -11259,7 +11306,15 @@ public class Agent : PlayfieldObject
 					}
 					if (!flag5)
 					{
-						this.statusEffects.AddStatusEffectSpecial(text, null, this.curTileData.waterReal.causerAgent, false);
+						bool flag6 = true;
+						if (this.statusEffects.hasStatusEffect("BlockDebuffs") && this.statusEffects.IsAntidoteEffect(text))
+						{
+							flag6 = !this.gc.syringesIdentified.Contains(text);
+						}
+						if (flag6)
+						{
+							this.statusEffects.AddStatusEffectSpecial(text, null, this.curTileData.waterReal.causerAgent, false);
+						}
 						if (this.curTileData.waterReal != null)
 						{
 							for (int i = 0; i < this.curTileData.waterReal.syringeContents.Count; i++)
@@ -11295,23 +11350,23 @@ public class Agent : PlayfieldObject
 				foreach (string text2 in this.curTileData.waterReal.effectContents)
 				{
 					flag4 = true;
-					bool flag6 = false;
+					bool flag7 = false;
 					foreach (StatusEffect statusEffect2 in this.statusEffects.StatusEffectList)
 					{
 						if (statusEffect2.statusEffectName == text2)
 						{
-							flag6 = true;
+							flag7 = true;
 						}
 					}
 					if (this.preventStatusEffects)
 					{
-						flag6 = true;
+						flag7 = true;
 					}
 					if (this.recentlyAddedStatusEffect)
 					{
-						flag6 = true;
+						flag7 = true;
 					}
-					if (!flag6)
+					if (!flag7 && (!this.statusEffects.hasStatusEffect("BlockDebuffs") || !this.statusEffects.IsAntidoteEffect(text2)))
 					{
 						if (this.gc.multiplayer && this.gc.serverPlayer && this.playerColor != 0 && !this.localPlayer)
 						{
@@ -11384,12 +11439,12 @@ public class Agent : PlayfieldObject
 				{
 					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Glass || this.curTileData.wallMaterial == wallMaterialType.LockdownWall)
 					{
-						bool flag7 = false;
+						bool flag8 = false;
 						if (this.curTileData.posY != 0 && this.gc.tileInfo.tileArray[this.curTileData.posX, this.curTileData.posY - 1].destroyedWindow)
 						{
-							flag7 = true;
+							flag8 = true;
 						}
-						if (!flag7)
+						if (!flag8)
 						{
 							this.overWall = true;
 							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp))

@@ -961,6 +961,10 @@ public class Item : PlayfieldObject
 
 	private void OnCollisionEnter2D(Collision2D other)
 	{
+		if (!this.gc.loadComplete)
+		{
+			return;
+		}
 		this.SetCanHitOwner();
 		if (this.rb.velocity.magnitude > 0.001f && !this.justSpilled && this.isRealItem)
 		{

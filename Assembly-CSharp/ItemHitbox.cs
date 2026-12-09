@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class ItemHitbox : MonoBehaviour
 {
+	private GameController gc;
+
 	public Item item;
 
 	public List<GameObject> objectList = new List<GameObject>();
@@ -12,6 +14,7 @@ public class ItemHitbox : MonoBehaviour
 
 	private void Awake()
 	{
+		this.gc = GameController.gameController;
 		this.item = base.transform.parent.GetComponent<Item>();
 		this.animator = base.GetComponent<Animator>();
 	}
@@ -23,6 +26,10 @@ public class ItemHitbox : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
+		if (!this.gc.loadComplete)
+		{
+			return;
+		}
 		if (this.item.isRealItem)
 		{
 			if (other.CompareTag("ItemImage"))

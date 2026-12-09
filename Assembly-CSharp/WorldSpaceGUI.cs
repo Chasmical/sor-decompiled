@@ -1136,6 +1136,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			{
 				this.mainGUI.invInterface.tooltipButtonImage2[i].sprite = this.gc.playerControl.buttonDPad;
 				this.mainGUI.invInterface.tooltipButtonImage3[i].sprite = this.gc.playerControl.buttonRT;
+				this.mainGUI.invInterface.tooltipButtonImage4[i].sprite = this.gc.playerControl.buttonLT;
 				this.mainGUI.invInterface.tooltipButtonImage[i].sprite = this.gc.playerControl.buttonA;
 			}
 			this.didSetTooltipImages = true;

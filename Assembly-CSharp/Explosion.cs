@@ -931,7 +931,7 @@ public class Explosion : PlayfieldObject
 						return;
 					}
 				}
-				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser")))
+				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
 				{
 					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{

@@ -312,7 +312,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 				{
 					flag2 = true;
 				}
-				if (((!flag && this.gc.sessionDataBig.curLevel == 15) || (flag && this.gc.sessionDataBig.curLevel == 10)) && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
+				if (((!flag && this.gc.sessionDataBig.curLevel == 15) || (flag && this.gc.sessionDataBig.curLevel == 10)) && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 				{
 					flag3 = true;
 				}
@@ -329,7 +329,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					{
 						flag2 = true;
 					}
-					if (this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
+					if (this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 					{
 						flag3 = true;
 					}
@@ -349,7 +349,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			else if (this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
 			{
 				flag2 = true;
-				if (this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
+				if (this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 				{
 					flag3 = true;
 				}
@@ -382,12 +382,13 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (flag3)
 			{
+				this.agent.finishedBigQuestRun = true;
 				this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
-				if (!this.gc.challenges.Contains("Sandbox"))
+				if (!this.gc.challenges.Contains("Sandbox") && !this.gc.unlocks.CharactersExceed())
 				{
-					this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
+					this.gc.unlocks.DoUnlock(this.agent.bigQuest + "_BQ", "BigQuest");
 					this.gc.unlocks.DoUnlock("CompleteAnyBigQuest", "Extra");
-					base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.agentName + "_BQ", this.agent));
+					base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.bigQuest + "_BQ", this.agent));
 				}
 				this.agent.oma.superSpecialAbility = true;
 				if (!this.gc.serverPlayer)

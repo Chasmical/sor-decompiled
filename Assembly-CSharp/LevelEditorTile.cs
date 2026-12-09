@@ -74,11 +74,23 @@ public class LevelEditorTile
 
 	public int onlyMed;
 
+	public int rotation;
+
+	public int directionX;
+
+	public int directionY;
+
 	public string scenarioChunk;
 
 	public string scenarioChoice;
 
 	public bool spawnDifficulty1;
+
+	public int chunkID;
+
+	public int chunkShape;
+
+	public bool chunkMainTile;
 
 	public int groupNum;
 }

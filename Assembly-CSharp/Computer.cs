@@ -820,6 +820,7 @@ public class Computer : ObjectReal
 				this.gc.spawnerMain.SpawnEnforcer(causerAgent, null, this.gc.elevatorDown, "InstallMalware", this.tr.position);
 				this.gc.spawnerMain.SpawnEnforcer(causerAgent, null, this.gc.elevatorUp, "InstallMalware", this.tr.position);
 			}
+			base.Say("CopBotsDeployed");
 			this.installedMalware = true;
 		}
 		else
@@ -863,9 +864,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map70 == null)
+			if (Computer.<>f__switch$map7B == null)
 			{
-				Computer.<>f__switch$map70 = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map7B = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -884,7 +885,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map70.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map7B.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

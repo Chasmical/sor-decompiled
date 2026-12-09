@@ -3095,9 +3095,13 @@ public class Quests : MonoBehaviour
 				agent.startingPosition = agent.tr.position;
 				agent.startingAngle = (int)agent.tr.eulerAngles.z;
 				agent.settingNewHealth = true;
-				agent.halfEndurance = false;
+				if (!this.gc.challenges.Contains("HalfHealth"))
+				{
+					agent.halfEndurance = false;
+				}
 				agent.halfEndurancePlus = false;
 				agent.halfEndurancePlus2 = false;
+				agent.halfEndurancePlus3 = false;
 				agent.SetEndurance(agent.enduranceStatMod);
 				agent.StartCoroutine(agent.SetHealthDelay(agent.healthMax));
 				agent.oma.rescuingForQuest = false;
@@ -5290,16 +5294,14 @@ public class Quests : MonoBehaviour
 	public bool CanHaveBigQuest(Agent myAgent)
 	{
 		string text = string.Empty;
-		bool flag = false;
 		if (myAgent != null)
 		{
 			text = myAgent.agentName;
 			if (myAgent.statusEffects.customShapeShifter)
 			{
-				flag = true;
 			}
 		}
-		return !this.gc.arcadeMode && !this.gc.demoMode && !this.gc.freeVersion && !(text == "Custom") && !this.gc.challenges.Contains("NewCharacterEveryLevel") && !flag && !(this.gc.levelType == "HomeBase") && !(this.gc.levelType == "Tutorial") && this.gc.levelTheme != 5;
+		return !this.gc.arcadeMode && !this.gc.demoMode && !this.gc.freeVersion && !this.gc.challenges.Contains("NewCharacterEveryLevel") && !(this.gc.levelType == "HomeBase") && !(this.gc.levelType == "Tutorial") && this.gc.levelTheme != 5;
 	}
 
 	public bool CheckIfBigQuestObject(PlayfieldObject myObject)
@@ -5839,6 +5841,10 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Businessman":
+			if (myPlayer.agentName == "Custom" && !myPlayer.statusEffects.hasTrait("Addict"))
+			{
+				return false;
+			}
 			if (myPlayer.oma.bigQuestObjectCount < 2)
 			{
 				return true;
@@ -6013,6 +6019,10 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Businessman":
+			if (myPlayer.agentName == "Custom" && !myPlayer.statusEffects.hasTrait("Addict"))
+			{
+				return false;
+			}
 			if (flag)
 			{
 				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 3 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
@@ -6205,6 +6215,10 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Businessman":
+			if (myPlayer.agentName == "Custom" && !myPlayer.statusEffects.hasTrait("Addict"))
+			{
+				return false;
+			}
 			if (flag)
 			{
 				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 15 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
@@ -8002,6 +8016,7 @@ public class Quests : MonoBehaviour
 		{
 			if (myPlayer.bigQuest != "Doctor" && myPlayer.bigQuest != "Businessman" && myPlayer.bigQuest != "Firefighter" && (myPlayer.localPlayer || (myPlayer.readyToEnterLevel && !myPlayer.justSpawnedMult)) && !myPlayer.finishedLevel)
 			{
+				myPlayer.objectMult.SendChatAnnouncement("CompletedBigQuest", string.Empty, string.Empty);
 				if (slower)
 				{
 					this.gc.spawnerMain.SpawnStatusText(myPlayer, "BigQuestCompletedSlower", "BigQuest", "Interface");
@@ -8022,6 +8037,7 @@ public class Quests : MonoBehaviour
 		yield return new WaitForSeconds(0.5f);
 		if (myPlayer.failingBigQuestLevel)
 		{
+			myPlayer.objectMult.SendChatAnnouncement("FailedBigQuest", string.Empty, string.Empty);
 			this.SpawnBigQuestFailedText2(myPlayer, false);
 		}
 		yield break;

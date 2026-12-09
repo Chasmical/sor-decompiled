@@ -38,6 +38,8 @@ public class Gas : PlayfieldObject
 
 	public ObjectMultGas objectMultGas;
 
+	public bool playerInGas;
+
 	public bool destroying
 	{
 		get
@@ -117,6 +119,7 @@ public class Gas : PlayfieldObject
 		this.startingChunkReal = null;
 		this.hasStartingChunkReal = false;
 		this.neverGoAway = false;
+		this.playerInGas = false;
 		if (!this.gc.serverPlayer)
 		{
 			this.SetParticles();
@@ -176,7 +179,21 @@ public class Gas : PlayfieldObject
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			this.agentsInGas.Remove(component);
+			this.CheckPlayerInGas();
 		}
+	}
+
+	public void CheckPlayerInGas()
+	{
+		for (int i = 0; i < this.agentsInGas.Count; i++)
+		{
+			if (this.agentsInGas[i].isPlayer != 0)
+			{
+				this.playerInGas = true;
+				return;
+			}
+		}
+		this.playerInGas = false;
 	}
 
 	public void EnterRange(GameObject myObject)
@@ -198,26 +215,40 @@ public class Gas : PlayfieldObject
 			}
 			this.agentsInGas.Add(component);
 			this.GasAgent(component);
+			this.CheckPlayerInGas();
 		}
 	}
 
 	public void GasAgent(Agent myAgent)
 	{
-		if (!myAgent.statusEffects.hasTrait("ResistGas") && !myAgent.dead && !myAgent.ghost && !myAgent.objectAgent && !myAgent.hologram && !this.gc.cinematic)
+		bool flag = true;
+		if (myAgent.isPlayer != 0 && Vector2.Distance(myAgent.tr.position, this.tr.position) > 0.84f)
+		{
+			flag = false;
+		}
+		if (!myAgent.statusEffects.hasTrait("ResistGas") && !myAgent.dead && !myAgent.ghost && !myAgent.objectAgent && !myAgent.hologram && !this.gc.cinematic && flag)
 		{
 			foreach (string text in this.contents)
 			{
-				bool flag = false;
+				bool flag2 = false;
 				foreach (StatusEffect statusEffect in myAgent.statusEffects.StatusEffectList)
 				{
 					if (statusEffect.statusEffectName == text)
 					{
-						flag = true;
+						flag2 = true;
 					}
 				}
-				if (!flag && myAgent.movement.HasLOSPosition360(this.tr.position))
+				if (!flag2 && myAgent.movement.HasLOSPosition360(this.tr.position))
 				{
-					myAgent.statusEffects.AddStatusEffectSpecial(text, null, this.agent, false);
+					bool flag3 = true;
+					if (myAgent.statusEffects.hasStatusEffect("BlockDebuffs") && myAgent.statusEffects.IsAntidoteEffect(text))
+					{
+						flag3 = this.syringe != null && !this.gc.syringesIdentified.Contains(text);
+					}
+					if (flag3)
+					{
+						myAgent.statusEffects.AddStatusEffectSpecial(text, null, this.agent, false);
+					}
 					if (this.syringe != null)
 					{
 						this.agent.statusEffects.IdentifySyringe(this.syringe.contents[0]);
@@ -259,6 +290,7 @@ public class Gas : PlayfieldObject
 			this.particles.GetComponent<ParticleSystem>().Stop();
 			base.StartCoroutine(this.ParticlesFaded());
 			this.agentsInGas.Clear();
+			this.playerInGas = false;
 		}
 	}
 
@@ -279,6 +311,10 @@ public class Gas : PlayfieldObject
 		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
 		this.tr.position = vector;
 		this.canCheck = false;
+		if (this.playerInGas && this.timeUntilCheck > 0.1f)
+		{
+			this.timeUntilCheck = 0.1f;
+		}
 		this.timeUntilCheck -= Time.deltaTime;
 		if (this.timeUntilCheck <= 0f)
 		{
@@ -288,7 +324,7 @@ public class Gas : PlayfieldObject
 			for (int i = 0; i < this.agentsInGas.Count; i++)
 			{
 				this.GasAgent(this.agentsInGas[i]);
-				if (Vector2.Distance(this.tr.position, this.agentsInGas[i].tr.position) > 1f)
+				if (Vector2.Distance(this.tr.position, this.agentsInGas[i].tr.position) > 1.4f)
 				{
 					list.Add(this.agentsInGas[i]);
 				}
@@ -296,6 +332,10 @@ public class Gas : PlayfieldObject
 			for (int j = 0; j < list.Count; j++)
 			{
 				this.agentsInGas.Remove(list[j]);
+			}
+			if (list.Count > 0)
+			{
+				this.CheckPlayerInGas();
 			}
 		}
 	}

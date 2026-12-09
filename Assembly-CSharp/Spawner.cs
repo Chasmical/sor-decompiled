@@ -396,7 +396,7 @@ public class Spawner : MonoBehaviour
 		{
 			for (int m = 0; m < 5; m++)
 			{
-				if (this.gc.sessionData.agentName[m] == "Gorilla")
+				if (this.gc.sessionData.bigQuest[m] == "Gorilla")
 				{
 					this.type = "Gorilla";
 					flag = true;

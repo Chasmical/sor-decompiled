@@ -212,9 +212,9 @@ public class NameDB : MonoBehaviour
 	{
 		if (type != null)
 		{
-			if (NameDB.<>f__switch$map5B == null)
+			if (NameDB.<>f__switch$map66 == null)
 			{
-				NameDB.<>f__switch$map5B = new Dictionary<string, int>(8)
+				NameDB.<>f__switch$map66 = new Dictionary<string, int>(8)
 				{
 					{ "Agent", 0 },
 					{ "Item", 1 },
@@ -227,7 +227,7 @@ public class NameDB : MonoBehaviour
 				};
 			}
 			int num;
-			if (NameDB.<>f__switch$map5B.TryGetValue(type, out num))
+			if (NameDB.<>f__switch$map66.TryGetValue(type, out num))
 			{
 				switch (num)
 				{

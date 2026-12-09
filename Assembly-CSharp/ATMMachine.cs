@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class ATMMachine : ObjectReal
 {
+	public bool destroyingItem;
+
 	public bool didSpitOutMoney
 	{
 		get
@@ -36,6 +38,7 @@ public class ATMMachine : ObjectReal
 	{
 		base.RevertAllVars();
 		this.didSpitOutMoney = false;
+		this.destroyingItem = false;
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -139,6 +142,9 @@ public class ATMMachine : ObjectReal
 				this.buttons.Add("RetrieveStoredItem");
 				this.buttonPrices.Add(0);
 				this.buttonsExtra.Add(string.Empty);
+				this.buttons.Add("DestroyStoredItem");
+				this.buttonPrices.Add(0);
+				this.buttonsExtra.Add(string.Empty);
 				flag = true;
 			}
 			if (this.interactingAgent.statusEffects.hasStatusEffect("InDebt") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt2") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
@@ -172,6 +178,11 @@ public class ATMMachine : ObjectReal
 			base.Say("ATMInstruction");
 			return;
 		case "RetrieveStoredItem":
+			this.destroyingItem = false;
+			base.ShowNPCChest();
+			return;
+		case "DestroyStoredItem":
+			this.destroyingItem = true;
 			base.ShowNPCChest();
 			return;
 		case "PayBackDebt":

@@ -478,7 +478,14 @@ public class Relationships : MonoBehaviour
 				}
 			}
 		}
+		base.StartCoroutine(this.ResetAllRelationships2());
+	}
+
+	private IEnumerator ResetAllRelationships2()
+	{
+		yield return new WaitForSeconds(0.1f);
 		this.resettingAllRelationships = false;
+		yield break;
 	}
 
 	public void CopyRelationships(Agent otherAgent)
@@ -2619,11 +2626,25 @@ public class Relationships : MonoBehaviour
 				{
 					if (interactingAgent.statusEffects.hasTrait("FollowersExtraHealth"))
 					{
-						this.agent.halfEndurancePlus = true;
+						if (!this.gc.challenges.Contains("HalfHealth"))
+						{
+							this.agent.halfEndurancePlus = true;
+						}
+						else
+						{
+							this.agent.halfEndurancePlus2 = true;
+						}
 					}
 					else if (interactingAgent.statusEffects.hasTrait("FollowersExtraHealth2"))
 					{
-						this.agent.halfEndurancePlus2 = true;
+						if (!this.gc.challenges.Contains("HalfHealth"))
+						{
+							this.agent.halfEndurancePlus2 = true;
+						}
+						else
+						{
+							this.agent.halfEndurancePlus3 = true;
+						}
 					}
 					else
 					{
@@ -2695,9 +2716,13 @@ public class Relationships : MonoBehaviour
 
 	public void LeaveParty(Agent interactingAgent)
 	{
-		this.agent.halfEndurance = false;
+		if (!this.gc.challenges.Contains("HalfHealth"))
+		{
+			this.agent.halfEndurance = false;
+		}
 		this.agent.halfEndurancePlus = false;
 		this.agent.halfEndurancePlus2 = false;
+		this.agent.halfEndurancePlus3 = false;
 		this.agent.SetEndurance(this.agent.enduranceStatMod);
 		if (this.agent.agentHealthBar != null)
 		{

@@ -2607,7 +2607,7 @@ public class InvDatabase : MonoBehaviour
 			}
 			InvItem invItem = new InvItem();
 			invItem.invItemName = item.invItemName;
-			invItem.invItemCount = 1;
+			invItem.invItemCount = amount;
 			invItem.contents = item.contents;
 			invItem.itemType = item.itemType;
 			invItem.isWeapon = item.isWeapon;
@@ -4944,6 +4944,17 @@ public class InvDatabase : MonoBehaviour
 		if (!flag)
 		{
 			this.money = this.moneyEmpty;
+		}
+		if (this.agent != null && this.gc.serverPlayer)
+		{
+			if (this.isEmpty())
+			{
+				this.agent.objectMultAgent.emptyInventory = true;
+			}
+			else
+			{
+				this.agent.objectMultAgent.emptyInventory = false;
+			}
 		}
 	}
 

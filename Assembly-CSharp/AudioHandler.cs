@@ -2301,6 +2301,11 @@ public class AudioHandler : MonoBehaviour
 			case "ItemFallInHole":
 				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
 				break;
+			case "ItemFallInHoleATM":
+				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
+				flag2 = true;
+				flag3 = true;
+				break;
 			case "ItemFallInHoleSmall":
 				num4 = 18;
 				break;
@@ -3248,7 +3253,7 @@ public class AudioHandler : MonoBehaviour
 		{
 			soundHelper.audioSource.outputAudioMixerGroup = this.threeDSounds;
 		}
-		if (!twoDSound && !noSlowdown && Time.timeScale > 0f && Time.timeScale <= 1f)
+		if (!twoDSound && !noSlowdown && Time.timeScale > 0f && Time.timeScale < 0.8f)
 		{
 			pitch *= Time.timeScale;
 		}

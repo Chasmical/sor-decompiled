@@ -1126,9 +1126,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map73 == null)
+			if (Door.<>f__switch$map7E == null)
 			{
-				Door.<>f__switch$map73 = new Dictionary<string, int>(12)
+				Door.<>f__switch$map7E = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -1145,7 +1145,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map73.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map7E.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -2147,9 +2147,10 @@ public class Door : ObjectReal
 		if (Door.freerAgent != null)
 		{
 			Agent agent = null;
+			string rel = myAgent.relationships.GetRel(Door.freerAgent);
 			if (myAgent.agentName == "Gorilla" || myAgent.agentName == "Gangbanger" || myAgent.agentName == "GangbangerB")
 			{
-				if (Door.freerAgent.agentName == myAgent.agentName && Door.freerAgent.isPlayer > 0)
+				if ((Door.freerAgent.agentName == myAgent.agentName || (myAgent.agentName == "Gorilla" && Door.freerAgent.bigQuest == "Gorilla")) && Door.freerAgent.isPlayer > 0)
 				{
 					agent = Door.freerAgent;
 				}
@@ -2168,23 +2169,26 @@ public class Door : ObjectReal
 				}
 				if (agent != null)
 				{
-					if (Door.playerFreed && !myAgent.dead && myAgent.isPlayer == 0 && !teleporting)
+					relStatus relCode = myAgent.relationships.GetRelCode(agent);
+					if (relCode != relStatus.Hostile)
 					{
-						myAgent.SayDialogue("Rescue");
-					}
-					if (agent.CanHaveMoreFollowers(false))
-					{
-						myAgent.relationships.JoinParty(agent);
-						myAgent.job = "Follow";
-						myAgent.jobCode = jobType.Follow;
-						myAgent.SetFollowing(agent);
-						myAgent.SetEmployer(agent);
-						myAgent.SetTraversable(string.Empty);
-						myAgent.killsForEmployer = 0;
+						if (Door.playerFreed && !myAgent.dead && myAgent.isPlayer == 0 && !teleporting)
+						{
+							myAgent.SayDialogue("Rescue");
+						}
+						if (agent.CanHaveMoreFollowers(false))
+						{
+							myAgent.relationships.JoinParty(agent);
+							myAgent.job = "Follow";
+							myAgent.jobCode = jobType.Follow;
+							myAgent.SetFollowing(agent);
+							myAgent.SetEmployer(agent);
+							myAgent.SetTraversable(string.Empty);
+							myAgent.killsForEmployer = 0;
+						}
 					}
 				}
 			}
-			string rel = myAgent.relationships.GetRel(Door.freerAgent);
 			if ((rel == "Neutral" || rel == "Friendly") && !myAgent.dead)
 			{
 				myAgent.relationships.SetRel(Door.freerAgent, "Loyal");

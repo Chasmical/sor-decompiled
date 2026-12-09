@@ -1241,7 +1241,7 @@ public class SaveGame : MonoBehaviour
 
 	private IEnumerator BackupSavedGame(string myDataPath, string saveSlot, SaveGameData data, string saveName)
 	{
-		yield return new WaitForSeconds(1f);
+		yield return new WaitForSeconds(1.5f);
 		BinaryFormatter bf = new BinaryFormatter();
 		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
 		bf.Serialize(file, data);
@@ -1739,6 +1739,11 @@ public class SaveGame : MonoBehaviour
 				}
 			}
 		}
+		else if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+		{
+			Debug.Log("Failed to Load SavedGame (File Not Found), Trying Backup");
+			this.Load(true, isMultiplayer);
+		}
 	}
 
 	public void LoadClient(bool secondTry)
@@ -1790,6 +1795,11 @@ public class SaveGame : MonoBehaviour
 					Debug.LogError("Failed to Load Saved Game!");
 				}
 			}
+		}
+		else if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
+		{
+			Debug.LogError("Failed to Load SavedGameClient (File Not Found), Trying Backup");
+			this.LoadClient(true);
 		}
 	}
 

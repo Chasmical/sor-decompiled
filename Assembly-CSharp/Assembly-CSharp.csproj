@@ -193,6 +193,7 @@
     <Compile Include="buttonType.cs" />
     <Compile Include="CameraHelper.cs" />
     <Compile Include="CameraScript.cs" />
+    <Compile Include="CampaignData.cs" />
     <Compile Include="Campfire.cs" />
     <Compile Include="CapsuleMachine.cs" />
     <Compile Include="Chair.cs" />
@@ -479,7 +480,9 @@
     <Compile Include="Lamp.cs" />
     <Compile Include="Laser.cs" />
     <Compile Include="LaserEmitter.cs" />
+    <Compile Include="LevelData.cs" />
     <Compile Include="LevelEditor.cs" />
+    <Compile Include="LevelEditorMenus.cs" />
     <Compile Include="LevelEditorTile.cs" />
     <Compile Include="LevelFeelings.cs" />
     <Compile Include="LevelTransition.cs" />

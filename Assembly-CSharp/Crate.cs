@@ -19,6 +19,18 @@ public class Crate : ObjectReal
 		}
 	}
 
+	public bool locked
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -26,15 +38,16 @@ public class Crate : ObjectReal
 		this.chestReal = true;
 		base.damageThreshold = 15;
 		this.destroyableForQuest = true;
-		base.interactable = false;
 		this.pickUppable = false;
 		this.customShadow = true;
+		this.locked = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
 		this.supplyCrate = string.Empty;
+		this.locked = true;
 		this.scientistForBigQuest = null;
 	}
 
@@ -61,6 +74,87 @@ public class Crate : ObjectReal
 		{
 			this.noOwnCheck = true;
 		}
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		if (this.locked)
+		{
+			base.ShowObjectButtons();
+		}
+		else
+		{
+			base.ShowChest();
+			base.TreasureBonus(this.interactingAgent);
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.interactingAgent.inventory.HasItem("Crowbar"))
+		{
+			if (!this.startedFlashing)
+			{
+				this.buttons.Add("UseCrowbar");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
+			}
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("CantOpenDoor");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "UseCrowbar")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Crowbar"), 2f, true, "Opening"));
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void FinishedOperating()
+	{
+		string invItemName = this.operatingItem.invItemName;
+		if (invItemName != null)
+		{
+			if (invItemName == "Crowbar")
+			{
+				this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 30);
+				this.UnlockCrate();
+				base.ShowChest();
+			}
+		}
+	}
+
+	public void UnlockCrate()
+	{
+		this.locked = false;
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "Unlock");
+		}
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "Unlock")
+			{
+				this.UnlockCrate();
+			}
+		}
+		this.noMoreObjectActions = false;
 	}
 
 	public void AddSuppliesLate()

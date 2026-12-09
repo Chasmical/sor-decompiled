@@ -1421,7 +1421,7 @@ public class StatusEffects : MonoBehaviour
 
 	public bool KillerIsRival()
 	{
-		return (this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.originalWerewolf) || (this.agent.killedByAgent.originalWerewolf && this.agent.agentName == "Vampire") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.oma.secretWerewolf) || (this.agent.killedByAgent.oma.secretWerewolf && this.agent.agentName == "Vampire");
+		return (this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.originalWerewolf) || (this.agent.killedByAgent.originalWerewolf && this.agent.agentName == "Vampire") || (this.agent.killedByAgent.agentName == "Vampire" && this.agent.oma.secretWerewolf) || (this.agent.killedByAgent.oma.secretWerewolf && this.agent.agentName == "Vampire") || (this.agent.killedByAgent.agentName == "Cannibal" && this.agent.agentName == "Soldier") || (this.agent.killedByAgent.agentName == "Soldier" && this.agent.agentName == "Cannibal");
 	}
 
 	public void RealKillRepercussions(bool killedOnClient)
@@ -3928,7 +3928,7 @@ public class StatusEffects : MonoBehaviour
 		return statusEffectName == "Fast" || statusEffectName == "Strength" || statusEffectName == "RegenerateHealth" || statusEffectName == "AlwaysCrit" || statusEffectName == "Invisible" || statusEffectName == "Resurrection" || statusEffectName == "ElectroTouch" || statusEffectName == "Accurate" || statusEffectName == "Giant" || statusEffectName == "Invincible";
 	}
 
-	private bool IsAntidoteEffect(string statusEffectName)
+	public bool IsAntidoteEffect(string statusEffectName)
 	{
 		return statusEffectName == "Acid" || statusEffectName == "BadVision" || statusEffectName == "Confused" || statusEffectName == "Cyanide" || statusEffectName == "DecreaseAllStats" || statusEffectName == "Dizzy" || statusEffectName == "DizzyB" || statusEffectName == "Enraged" || statusEffectName == "FeelingUnlucky" || statusEffectName == "Slow" || statusEffectName == "Frozen" || statusEffectName == "HearingBlocked" || statusEffectName == "Nicotine" || statusEffectName == "Paralyzed" || statusEffectName == "Shrunk" || statusEffectName == "Tranquilized" || statusEffectName == "Poisoned" || statusEffectName == "Electrocuted" || statusEffectName == "Weak";
 	}
@@ -5025,9 +5025,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.dontHate = false;
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$mapB2 == null)
+			if (StatusEffects.<>f__switch$mapC0 == null)
 			{
-				StatusEffects.<>f__switch$mapB2 = new Dictionary<string, int>(35)
+				StatusEffects.<>f__switch$mapC0 = new Dictionary<string, int>(35)
 				{
 					{ "Accurate", 0 },
 					{ "AlwaysCrit", 1 },
@@ -5067,7 +5067,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$mapB2.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$mapC0.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -5323,7 +5323,17 @@ public class StatusEffects : MonoBehaviour
 					}
 					if (this.agent.localPlayer)
 					{
+						bool flag2 = false;
+						if (this.agent.mainGUI.openedQuestSheet)
+						{
+							flag2 = true;
+							this.agent.mainGUI.openedQuestSheet = false;
+						}
 						this.agent.mainGUI.HideEverything();
+						if (flag2)
+						{
+							this.agent.mainGUI.openedQuestSheet = true;
+						}
 						this.agent.worldSpaceGUI.HideEverything();
 						this.agent.mainGUI.invInterface.HideTarget();
 						this.gc.playerControl.SetCantPressGameplayButtons("Enraged", 1, this.agent.isPlayer - 1);
@@ -7021,7 +7031,17 @@ public class StatusEffects : MonoBehaviour
 		this.agent.movement.StopChargingForward();
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
+			bool flag = false;
+			if (this.agent.mainGUI.openedQuestSheet)
+			{
+				flag = true;
+				this.agent.mainGUI.openedQuestSheet = false;
+			}
 			this.agent.mainGUI.HideEverything();
+			if (flag)
+			{
+				this.agent.mainGUI.openedQuestSheet = true;
+			}
 			this.agent.worldSpaceGUI.HideEverything();
 			this.agent.mainGUI.invInterface.HideTarget();
 			this.gc.playerControl.SetCantPressGameplayButtons(cantPressButtonsType, 1, this.agent.isPlayer - 1);

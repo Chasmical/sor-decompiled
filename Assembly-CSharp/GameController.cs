@@ -4274,7 +4274,12 @@ public class GameController : MonoBehaviour
 				{
 					if (Time.timeScale > 0f && !soundHelper.noSlowdown && !soundHelper.twoDSound)
 					{
-						soundHelper.audioSource.pitch = soundHelper.originalPitch * Mathf.Clamp(Time.timeScale, 0f, 1f);
+						float num = Mathf.Clamp(Time.timeScale, 0f, 1f);
+						if (Time.timeScale >= 0.8f)
+						{
+							num = 1f;
+						}
+						soundHelper.audioSource.pitch = soundHelper.originalPitch * num;
 					}
 				}
 				if (Time.timeScale >= 1f)

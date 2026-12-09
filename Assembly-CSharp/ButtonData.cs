@@ -58,4 +58,8 @@ public class ButtonData
 	public SaveCharacterData saveCharacterData;
 
 	public ChunkData chunkData;
+
+	public LevelData levelData;
+
+	public CampaignData campaignData;
 }

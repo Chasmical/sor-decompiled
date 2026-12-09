@@ -296,7 +296,7 @@ public class Laser : ObjectReal
 					return;
 				}
 			}
-			if (!component.ghost && !component.objectAgent && !component.hologram && !component.statusEffects.hasTrait("IgnoreLasers"))
+			if (!component.ghost && !component.objectAgent && !component.hologram && !component.statusEffects.hasTrait("IgnoreLasers") && !component.statusEffects.hasTrait("DontTriggerFloorHazards"))
 			{
 				this.laserEmitter.TripLaser(component, false);
 			}
@@ -346,7 +346,7 @@ public class Laser : ObjectReal
 					return;
 				}
 			}
-			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && agent.movement.HasLOSObject360(this))
+			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && !agent.statusEffects.hasTrait("DontTriggerFloorHazards") && agent.movement.HasLOSObject360(this))
 			{
 				this.laserEmitter.TripLaser(agent, false);
 			}

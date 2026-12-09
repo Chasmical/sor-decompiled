@@ -136,9 +136,9 @@ public class BasicWall : MonoBehaviour
 					{
 						goto IL_08C9;
 					}
-					if (BasicWall.<>f__switch$map9F == null)
+					if (BasicWall.<>f__switch$mapAD == null)
 					{
-						BasicWall.<>f__switch$map9F = new Dictionary<string, int>(10)
+						BasicWall.<>f__switch$mapAD = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -156,7 +156,7 @@ public class BasicWall : MonoBehaviour
 						};
 					}
 					int num17;
-					if (!BasicWall.<>f__switch$map9F.TryGetValue(wallName, out num17))
+					if (!BasicWall.<>f__switch$mapAD.TryGetValue(wallName, out num17))
 					{
 						goto IL_08C9;
 					}

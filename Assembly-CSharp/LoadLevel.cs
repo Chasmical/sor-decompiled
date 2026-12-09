@@ -5992,7 +5992,7 @@ public class LoadLevel : MonoBehaviour
 							bool flag = true;
 							for (int num4 = 0; num4 < 5; num4++)
 							{
-								if (this.gc.sessionData.agentName[num4] == "Gorilla" && agent.agentName == "Gorilla")
+								if (this.gc.sessionData.bigQuest[num4] == "Gorilla" && agent.agentName == "Gorilla")
 								{
 									flag = false;
 									for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
@@ -6606,6 +6606,10 @@ public class LoadLevel : MonoBehaviour
 		if (this.gc.challenges.Contains("SpeedUp") && this.gc.levelType == "Normal")
 		{
 			this.gc.selectedTimeScale = 1.3f;
+		}
+		else if (this.gc.challenges.Contains("SlowDown") && this.gc.levelType == "Normal")
+		{
+			this.gc.selectedTimeScale = 0.8f;
 		}
 		else
 		{

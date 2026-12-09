@@ -95,46 +95,58 @@ public class GoalDetails : MonoBehaviour
 		}
 		if (this.goalTimer <= 0f)
 		{
-			if (this.agent.assignedObject != null)
+			if (Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) <= 0.92f)
 			{
-				if (this.agent.assignedObject.objectName == "Door")
+				if (this.agent.assignedObject != null)
 				{
-					Door door = (Door)this.agent.assignedObject;
-					if (door.locked && !door.open)
+					if (this.agent.assignedObject.objectName == "Door")
 					{
-						door.Unlock();
-						door.OpenDoor(this.agent);
+						Door door = (Door)this.agent.assignedObject;
+						if (door.locked && !door.open)
+						{
+							door.Unlock();
+							door.OpenDoor(this.agent);
+						}
 					}
+					else if (this.agent.assignedObject.objectName == "Window")
+					{
+						Window window = (Window)this.agent.assignedObject;
+						window.FinishWindowCutter(this.agent);
+					}
+					this.agent.isOperating = false;
+					this.gc.audioHandler.StopOnClients(this.agent, "Operating");
 				}
-				else if (this.agent.assignedObject.objectName == "Window")
+				bool flag = true;
+				if (this.agent.employer != null && (this.agent.relationships.GetRel(this.agent.employer) == "Aligned" || this.agent.relationships.GetRel(this.agent.employer) == "Submissive"))
 				{
-					Window window = (Window)this.agent.assignedObject;
-					window.FinishWindowCutter(this.agent);
+					flag = false;
 				}
-				this.agent.isOperating = false;
-				this.gc.audioHandler.StopOnClients(this.agent, "Operating");
-			}
-			bool flag = true;
-			if (this.agent.employer != null && (this.agent.relationships.GetRel(this.agent.employer) == "Aligned" || this.agent.relationships.GetRel(this.agent.employer) == "Submissive"))
-			{
-				flag = false;
-			}
-			if (flag)
-			{
-				this.agent.SetEmployer(null);
-				this.agent.SetTraversable(string.Empty);
-				this.agent.SetFollowing(null);
-				this.agent.oma.cantDoMoreTasks = false;
+				if (flag)
+				{
+					this.agent.SetEmployer(null);
+					this.agent.SetTraversable(string.Empty);
+					this.agent.SetFollowing(null);
+					this.agent.oma.cantDoMoreTasks = false;
+				}
+				else
+				{
+					this.agent.job = "Follow";
+					this.agent.jobCode = jobType.Follow;
+					this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
+					this.agent.oma.cantDoMoreTasks = true;
+				}
+				this.goalTimer = 9999f;
+				this.goalTimer2 = 5f;
 			}
 			else
 			{
 				this.agent.job = "Follow";
 				this.agent.jobCode = jobType.Follow;
 				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
-				this.agent.oma.cantDoMoreTasks = true;
+				this.goalTimer = 9999f;
+				this.goalTimer2 = 5f;
+				this.agent.SayDialogue("CantPath");
 			}
-			this.goalTimer = 9999f;
-			this.goalTimer2 = 5f;
 		}
 	}
 

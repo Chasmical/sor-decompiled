@@ -4269,6 +4269,29 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			flag2 = true;
 			break;
+		case "BuyRound":
+			num *= 10f;
+			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+			{
+				num *= 0.3f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
+			{
+				if (this.interactingAgent.oma.superSpecialAbility)
+				{
+					num *= 0.4f;
+				}
+				else
+				{
+					num *= 0.65f;
+				}
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
+			{
+				num *= 1.25f;
+			}
+			flag2 = true;
+			break;
 		case "LoadoutMachine":
 			if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.oma.superSpecialAbility)
 			{

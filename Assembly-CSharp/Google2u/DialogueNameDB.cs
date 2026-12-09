@@ -110,7 +110,8 @@ namespace Google2u
 			"Generic_FleeBattle_10", "Protip_40", "Protip_41", "Protip_42", "Protip_43", "Protip_44", "Protip_45", "Protip_46", "Protip_47", "Protip_48",
 			"Protip_49", "Protip_50", "Protip_51", "Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese", "Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese",
 			"NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2", "Tut_UseItemInToolbarJDirectional_3", "ResistanceLeader_Interact_1", "NA_WontEatCyanide", "NA_CantUseTimeBomb", "NA_CantUseMonkeyBarrel", "NA_CantUseExplosiveStimulator", "NA_CantUseExplosiveStimulator2",
-			"NA_CantUseFireworks", "NA_CantUseWalkieTalkie", "NA_HealedBlood", "NA_GaveBloodBag", "NA_NeedDoctorForBloodBag", "NA_CantUseBooUrn", "NA_CantUseBooUrn2", "NA_CantSetConfig", "Doctor_GaveEnoughBlood", "N_CopBotAnnoyed",
+			"NA_CantUseFireworks", "NA_CantUseWalkieTalkie", "NA_HealedBlood", "NA_GaveBloodBag", "NA_NeedDoctorForBloodBag", "NA_CantUseBooUrn", "NA_CantUseBooUrn2", "NA_CantSetConfig", "Doctor_GaveEnoughBlood", "NA_CantUseResurrectionShampoo",
+			"NA_GorillaCrowdWin1", "Gorilla_Win5", "NA_GorillaCrowdWin2", "Gorilla_Win6", "NA_GorillaCrowdWin3", "Gorilla_Win7", "CopBotsDeployed", "NA_CantHear", "ButlerBot_Interact_1", "N_CopBotAnnoyed",
 			"N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese"
 		};
 
@@ -1213,6 +1214,16 @@ namespace Google2u
 			NA_CantUseBooUrn2,
 			NA_CantSetConfig,
 			Doctor_GaveEnoughBlood,
+			NA_CantUseResurrectionShampoo,
+			NA_GorillaCrowdWin1,
+			Gorilla_Win5,
+			NA_GorillaCrowdWin2,
+			Gorilla_Win6,
+			NA_GorillaCrowdWin3,
+			Gorilla_Win7,
+			CopBotsDeployed,
+			NA_CantHear,
+			ButlerBot_Interact_1,
 			N_CopBotAnnoyed,
 			N_CopBotAnnoyed2,
 			NA_CantUseWalkieTalkie_Chinese

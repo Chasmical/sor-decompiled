@@ -320,7 +320,7 @@ public class BasicSpawn : MonoBehaviour
 		{
 			for (int m = 0; m < 5; m++)
 			{
-				if (this.gc.sessionData.agentName[m] == "Gorilla")
+				if (this.gc.sessionData.bigQuest[m] == "Gorilla")
 				{
 					spawnerBasic.type = "Gorilla";
 					flag = true;

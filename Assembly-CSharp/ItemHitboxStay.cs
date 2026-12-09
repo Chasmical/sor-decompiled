@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class ItemHitboxStay : MonoBehaviour
 {
+	private GameController gc;
+
 	public Item item;
 
 	public List<GameObject> objectList = new List<GameObject>();
@@ -12,12 +14,17 @@ public class ItemHitboxStay : MonoBehaviour
 
 	private void Awake()
 	{
+		this.gc = GameController.gameController;
 		this.item = base.transform.parent.GetComponent<Item>();
 		this.animator = base.GetComponent<Animator>();
 	}
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
+		if (!this.gc.loadComplete)
+		{
+			return;
+		}
 		if (this.item.isRealItem && !this.item.isFactoryItem && other.CompareTag("AgentSprite") && ((this.item.rb.velocity.magnitude < 4f && this.item.gc.serverPlayer) || !this.item.airborne))
 		{
 			Agent agent = other.GetComponent<AgentColliderBox>().objectSprite.agent;

@@ -3633,4 +3633,9 @@ public class InvItem : IComparable<InvItem>
 	{
 		return (this.Categories.Contains("Weapons") && !this.Categories.Contains("GunAccessory") && !this.Categories.Contains("NotRealWeapons") && this.itemType != "Wearable" && !this.CantDrop(myAgent)) || this.itemType == "WeaponThrown";
 	}
+
+	public bool CanSplitStack()
+	{
+		return this.stackable && !this.hasCharges && this.invItemCount > 1 && this.weaponCode != weaponType.WeaponMelee && this.weaponCode != weaponType.WeaponProjectile && !this.isArmor && (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode);
+	}
 }

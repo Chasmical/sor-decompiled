@@ -15,7 +15,7 @@ public class BulletCollider : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (!this.myBullet.destroying)
+		if (!this.myBullet.destroying && this.gc.loadComplete)
 		{
 			this.CollideWithWall(other);
 		}
@@ -23,7 +23,7 @@ public class BulletCollider : MonoBehaviour
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (!this.myBullet.destroying && this.myBullet.needsOnTriggerStay)
+		if (!this.myBullet.destroying && this.myBullet.needsOnTriggerStay && this.gc.loadComplete)
 		{
 			this.CollideWithWall(other);
 		}

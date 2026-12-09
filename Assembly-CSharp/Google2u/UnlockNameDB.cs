@@ -42,8 +42,8 @@ namespace Google2u
 			"D_PutResurrectionInWater", "HaveFourStatusEffects", "D_HaveFourStatusEffects", "EnslaveSlavemaster", "D_EnslaveSlavemaster", "WinArenaFight", "D_WinArenaFight", "KillEveryoneInLevel", "D_KillEveryoneInLevel", "AskNPCLeaveLevel",
 			"D_AskNPCLeaveLevel", "ElectrocuteInWater", "D_ElectrocuteInWater", "KillWithGravestone", "D_KillWithGravestone", "GiveCyanideCocktail", "D_GiveCyanideCocktail", "CompleteLevel6", "D_CompleteLevel6", "WinElection",
 			"D_WinElection", "KillMayor", "D_KillMayor", "NonViolentWin", "D_NonViolentWin", "BadEnding", "D_BadEnding", "CompleteAnyBigQuest", "D_CompleteAnyBigQuest", "NonOverpoweredCharacters",
-			"Extinguish", "NoCops_Chinese", "D_NoCops_Chinese", "D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "BQC_Cannibal_Chinese", "CannibalsDontAttack_Chinese", "D_CannibalsDontAttack_Chinese", "ReRollLoadouts", "D_ReRollLoadouts",
-			"SpeedRun2", "D_SpeedRun2", "trgf", "uuujgh"
+			"Extinguish", "Disaster", "NoCops_Chinese", "D_NoCops_Chinese", "D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "BQC_Cannibal_Chinese", "CannibalsDontAttack_Chinese", "D_CannibalsDontAttack_Chinese", "ReRollLoadouts",
+			"D_ReRollLoadouts", "SpeedRun2", "D_SpeedRun2", "SlowDown", "D_SlowDown", "HalfHealth", "D_HalfHealth", "trgf", "uuujgh"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -457,6 +457,7 @@ namespace Google2u
 			D_CompleteAnyBigQuest,
 			NonOverpoweredCharacters,
 			Extinguish,
+			Disaster,
 			NoCops_Chinese,
 			D_NoCops_Chinese,
 			D2_Cannibal_BQ_Chinese,
@@ -468,6 +469,10 @@ namespace Google2u
 			D_ReRollLoadouts,
 			SpeedRun2,
 			D_SpeedRun2,
+			SlowDown,
+			D_SlowDown,
+			HalfHealth,
+			D_HalfHealth,
 			trgf,
 			uuujgh
 		}
