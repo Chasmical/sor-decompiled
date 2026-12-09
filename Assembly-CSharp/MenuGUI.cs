@@ -708,6 +708,19 @@ public class MenuGUI : MonoBehaviour
 			this.followButtons.transform.Find("Troubleshooting").transform.localPosition = new Vector2(0.1087799f, -66f);
 			this.followButtons.transform.Find("DLCBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
 		}
+		if (this.gc.usingSteamDeck)
+		{
+			base.transform.Find("FollowButtons").transform.Find("SteamButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("WebsiteButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("Forums").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("TwitterButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("WikiButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("Discord").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("FacebookButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("DevlogButton").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("Troubleshooting").gameObject.SetActive(false);
+			base.transform.Find("FollowButtons").transform.Find("LatestDevlogButton").gameObject.SetActive(false);
+		}
 		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
 		this.mainInstructionText = base.transform.Find("InstructionText").transform;
 		this.mainInstructionText1 = this.mainInstructionText.Find("InstructionText1").GetComponent<Text>();
@@ -1375,7 +1388,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void DisplayLatestDevlog()
 	{
-		if (this.gc.sessionDataBig.checkedNewBuild != 2)
+		if (this.gc.sessionDataBig.checkedNewBuild != 2 && !this.gc.usingSteamDeck)
 		{
 			this.latestDevlogButton.gameObject.SetActive(true);
 			this.latestDevlogButton.transform.Find("Text").GetComponent<Text>().text = "Devlog Updated " + this.gc.sessionDataBig.latestDevlog;
@@ -1650,7 +1663,25 @@ public class MenuGUI : MonoBehaviour
 			}
 			else if (text != "")
 			{
-				this.OpenFirstControllerSelect();
+				if (this.gc.usingSteamDeck)
+				{
+					if (this.gc.sessionDataBig.player1Controller != "Gamepad")
+					{
+						this.IncreaseControllerType();
+					}
+					this.gc.saveLoad.SaveSettings();
+					this.gc.saveLoad.SaveTechSettings(true);
+					if (!this.gc.sessionDataBig.finishedTutorial)
+					{
+						this.blackScreen.SetActive(true);
+						this.blackScreenCanvasGroup.alpha = 1f;
+					}
+					base.StartCoroutine(this.CloseFirstControllerSelectConsole2());
+				}
+				else
+				{
+					this.OpenFirstControllerSelect();
+				}
 			}
 			else
 			{
@@ -2129,150 +2160,173 @@ public class MenuGUI : MonoBehaviour
 	{
 		string text = "";
 		uint num = 32U;
-		if ((this.gc.sessionDataBig.usingSteam && !this.gc.usingGog) || this.gc.consoleVersion)
+		try
 		{
-			string text2 = this.virtualKeyboardType;
-			if (text2 != null)
+			if ((this.gc.sessionDataBig.usingSteam && !this.gc.usingGog) || this.gc.consoleVersion)
 			{
-				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-				if (num2 <= 2249787657U)
+				string text2 = this.virtualKeyboardType;
+				if (text2 != null)
 				{
-					if (num2 <= 1000499801U)
+					uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num2 <= 2249787657U)
 					{
-						if (num2 != 903452078U)
+						if (num2 <= 1414124761U)
 						{
-							if (num2 != 971800864U)
+							if (num2 <= 971800864U)
 							{
-								if (num2 == 1000499801U)
+								if (num2 != 903452078U)
 								{
-									if (text2 == "HostPlayerNameButton")
+									if (num2 == 971800864U)
 									{
-										text = GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text;
+										if (text2 == "ClientPlayerNameButton")
+										{
+											text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+										}
+									}
+								}
+								else if (text2 == "SetSeed")
+								{
+									text = this.gc.mainGUI.setSeedScript.setSeedInputField.text;
+								}
+							}
+							else if (num2 != 1000499801U)
+							{
+								if (num2 == 1414124761U)
+								{
+									if (text2 == "LANHostPortButton")
+									{
+										text = GameObject.Find("LANHostPortField").GetComponent<InputField>().text;
 									}
 								}
 							}
-							else if (text2 == "ClientPlayerNameButton")
+							else if (text2 == "HostPlayerNameButton")
 							{
-								text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+								text = GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text;
 							}
 						}
-						else if (text2 == "SetSeed")
+						else if (num2 <= 1903248944U)
 						{
-							text = this.gc.mainGUI.setSeedScript.setSeedInputField.text;
-						}
-					}
-					else if (num2 <= 1814357638U)
-					{
-						if (num2 != 1414124761U)
-						{
-							if (num2 == 1814357638U)
+							if (num2 != 1814357638U)
 							{
-								if (text2 == "LANPlayerNameButton")
+								if (num2 == 1903248944U)
 								{
-									text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
+									if (text2 == "EnterPassword")
+									{
+										text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
+									}
+								}
+							}
+							else if (text2 == "LANPlayerNameButton")
+							{
+								text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
+							}
+						}
+						else if (num2 != 2218020976U)
+						{
+							if (num2 == 2249787657U)
+							{
+								if (text2 == "TwitchChannelButton")
+								{
+									text = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
 								}
 							}
 						}
-						else if (text2 == "LANHostPortButton")
+						else if (text2 == "EnterFileName")
 						{
-							text = GameObject.Find("LANHostPortField").GetComponent<InputField>().text;
+							text = GameObject.Find("ConfigEntryField").GetComponent<InputField>().text;
 						}
 					}
-					else if (num2 != 1903248944U)
+					else if (num2 <= 2837665157U)
 					{
-						if (num2 == 2249787657U)
+						if (num2 <= 2532811085U)
 						{
-							if (text2 == "TwitchChannelButton")
+							if (num2 != 2421891546U)
 							{
-								text = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
+								if (num2 == 2532811085U)
+								{
+									if (text2 == "TwitchOAuthButton")
+									{
+										text = GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text;
+									}
+								}
+							}
+							else if (text2 == "CharacterDescription")
+							{
+								text = GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text;
 							}
 						}
-					}
-					else if (text2 == "EnterPassword")
-					{
-						text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
-					}
-				}
-				else if (num2 <= 2837665157U)
-				{
-					if (num2 <= 2532811085U)
-					{
-						if (num2 != 2421891546U)
+						else if (num2 != 2578947817U)
 						{
-							if (num2 == 2532811085U)
+							if (num2 == 2837665157U)
 							{
-								if (text2 == "TwitchOAuthButton")
+								if (text2 == "TwitchNameButton")
 								{
-									text = GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text;
+									text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
 								}
 							}
 						}
-						else if (text2 == "CharacterDescription")
+						else if (text2 == "LANClientAddressButton")
 						{
-							text = GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text;
+							text = GameObject.Find("LANClientAddressField").GetComponent<InputField>().text;
 						}
 					}
-					else if (num2 != 2578947817U)
+					else if (num2 <= 3480861574U)
 					{
-						if (num2 == 2837665157U)
+						if (num2 != 3075642492U)
 						{
-							if (text2 == "TwitchNameButton")
+							if (num2 == 3480861574U)
 							{
-								text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
+								if (text2 == "HostPasswordButton")
+								{
+									text = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
+								}
 							}
 						}
-					}
-					else if (text2 == "LANClientAddressButton")
-					{
-						text = GameObject.Find("LANClientAddressField").GetComponent<InputField>().text;
-					}
-				}
-				else if (num2 <= 3480861574U)
-				{
-					if (num2 != 3075642492U)
-					{
-						if (num2 == 3480861574U)
+						else if (text2 == "LANClientPortButton")
 						{
-							if (text2 == "HostPasswordButton")
+							text = GameObject.Find("LANClientPortField").GetComponent<InputField>().text;
+						}
+					}
+					else if (num2 != 3702818845U)
+					{
+						if (num2 != 4213885000U)
+						{
+							if (num2 == 4236958739U)
 							{
-								text = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
+								if (text2 == "CharacterName")
+								{
+									text = GameObject.Find("CharacterNameField").GetComponent<InputField>().text;
+								}
 							}
 						}
-					}
-					else if (text2 == "LANClientPortButton")
-					{
-						text = GameObject.Find("LANClientPortField").GetComponent<InputField>().text;
-					}
-				}
-				else if (num2 != 4213885000U)
-				{
-					if (num2 == 4236958739U)
-					{
-						if (text2 == "CharacterName")
+						else if (text2 == "HostNameButton")
 						{
-							text = GameObject.Find("CharacterNameField").GetComponent<InputField>().text;
+							text = GameObject.Find("HostNameField").GetComponent<InputField>().text;
+							num = 12U;
 						}
 					}
-				}
-				else if (text2 == "HostNameButton")
-				{
-					text = GameObject.Find("HostNameField").GetComponent<InputField>().text;
-					num = 12U;
+					else if (text2 == "MultFilterSpecific")
+					{
+						text = this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+					}
 				}
 			}
+			bool flag = false;
+			if (this.gc.consoleVersion)
+			{
+				flag = this.gc.consoleFunctions.AccessVirtualKeyboard(this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
+			}
+			else if (!this.gc.usingUWP && !this.gc.usingGDK && this.gc.sessionDataBig.usingSteam && !this.gc.usingGog && !this.gc.usingUWP && !this.gc.usingGDK && SteamManager.Initialized)
+			{
+				flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
+			}
+			if (flag)
+			{
+				this.accessingVirtualKeyboard = true;
+			}
 		}
-		bool flag = false;
-		if (this.gc.consoleVersion)
+		catch
 		{
-			flag = this.gc.consoleFunctions.AccessVirtualKeyboard(this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
-		}
-		else if (!this.gc.usingUWP && !this.gc.usingGDK && this.gc.sessionDataBig.usingSteam && !this.gc.usingGog && !this.gc.usingUWP && !this.gc.usingGDK && SteamManager.Initialized)
-		{
-			flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
-		}
-		if (flag)
-		{
-			this.accessingVirtualKeyboard = true;
 		}
 	}
 
@@ -2291,125 +2345,168 @@ public class MenuGUI : MonoBehaviour
 
 	public void DismissVirtualKeyboard(bool submitted, string returnedText)
 	{
-		if (submitted)
+		try
 		{
-			string text = this.virtualKeyboardType;
-			if (text != null)
+			if (submitted)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-				if (num <= 1903248944U)
+				string text = this.virtualKeyboardType;
+				if (text != null)
 				{
-					if (num <= 1000499801U)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num <= 2249787657U)
 					{
-						if (num != 903452078U)
+						if (num <= 1414124761U)
 						{
-							if (num != 971800864U)
+							if (num <= 971800864U)
 							{
-								if (num == 1000499801U)
+								if (num != 903452078U)
 								{
-									if (text == "HostPlayerNameButton")
+									if (num == 971800864U)
 									{
-										GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = returnedText;
+										if (text == "ClientPlayerNameButton")
+										{
+											this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = returnedText;
+										}
+									}
+								}
+								else if (text == "SetSeed")
+								{
+									this.gc.mainGUI.setSeedScript.setSeedInputField.text = returnedText;
+								}
+							}
+							else if (num != 1000499801U)
+							{
+								if (num == 1414124761U)
+								{
+									if (text == "LANHostPortButton")
+									{
+										GameObject.Find("LANHostPortField").GetComponent<InputField>().text = returnedText;
 									}
 								}
 							}
-							else if (text == "ClientPlayerNameButton")
+							else if (text == "HostPlayerNameButton")
 							{
-								this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = returnedText;
+								GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = returnedText;
 							}
 						}
-						else if (text == "SetSeed")
+						else if (num <= 1903248944U)
 						{
-							this.gc.mainGUI.setSeedScript.setSeedInputField.text = returnedText;
-						}
-					}
-					else if (num != 1414124761U)
-					{
-						if (num != 1814357638U)
-						{
-							if (num == 1903248944U)
+							if (num != 1814357638U)
 							{
-								if (text == "EnterPassword")
+								if (num == 1903248944U)
 								{
-									GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = returnedText;
-									this.PressedSubmitPasswordButtonA();
+									if (text == "EnterPassword")
+									{
+										GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = returnedText;
+										this.PressedSubmitPasswordButtonA();
+									}
+								}
+							}
+							else if (text == "LANPlayerNameButton")
+							{
+								GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = returnedText;
+							}
+						}
+						else if (num != 2218020976U)
+						{
+							if (num == 2249787657U)
+							{
+								if (text == "TwitchChannelButton")
+								{
+									GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = returnedText;
 								}
 							}
 						}
-						else if (text == "LANPlayerNameButton")
+						else if (text == "EnterFileName")
 						{
-							GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = returnedText;
+							GameObject.Find("ConfigEntryField").GetComponent<InputField>().text = returnedText;
 						}
 					}
-					else if (text == "LANHostPortButton")
+					else if (num <= 2837665157U)
 					{
-						GameObject.Find("LANHostPortField").GetComponent<InputField>().text = returnedText;
-					}
-				}
-				else if (num <= 2578947817U)
-				{
-					if (num != 2249787657U)
-					{
-						if (num != 2532811085U)
+						if (num <= 2532811085U)
 						{
-							if (num == 2578947817U)
+							if (num != 2421891546U)
 							{
-								if (text == "LANClientAddressButton")
+								if (num == 2532811085U)
 								{
-									GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = returnedText;
+									if (text == "TwitchOAuthButton")
+									{
+										GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = returnedText;
+									}
+								}
+							}
+							else if (text == "CharacterDescription")
+							{
+								GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text = returnedText;
+							}
+						}
+						else if (num != 2578947817U)
+						{
+							if (num == 2837665157U)
+							{
+								if (text == "TwitchNameButton")
+								{
+									GameObject.Find("TwitchNameField").GetComponent<InputField>().text = returnedText;
 								}
 							}
 						}
-						else if (text == "TwitchOAuthButton")
+						else if (text == "LANClientAddressButton")
 						{
-							GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = returnedText;
+							GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = returnedText;
 						}
 					}
-					else if (text == "TwitchChannelButton")
+					else if (num <= 3480861574U)
 					{
-						GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = returnedText;
-					}
-				}
-				else if (num <= 3075642492U)
-				{
-					if (num != 2837665157U)
-					{
-						if (num == 3075642492U)
+						if (num != 3075642492U)
 						{
-							if (text == "LANClientPortButton")
+							if (num == 3480861574U)
 							{
-								GameObject.Find("LANClientPortField").GetComponent<InputField>().text = returnedText;
+								if (text == "HostPasswordButton")
+								{
+									GameObject.Find("HostPasswordField").GetComponent<InputField>().text = returnedText;
+								}
 							}
 						}
+						else if (text == "LANClientPortButton")
+						{
+							GameObject.Find("LANClientPortField").GetComponent<InputField>().text = returnedText;
+						}
 					}
-					else if (text == "TwitchNameButton")
+					else if (num != 3702818845U)
 					{
-						GameObject.Find("TwitchNameField").GetComponent<InputField>().text = returnedText;
-					}
-				}
-				else if (num != 3480861574U)
-				{
-					if (num == 4213885000U)
-					{
-						if (text == "HostNameButton")
+						if (num != 4213885000U)
+						{
+							if (num == 4236958739U)
+							{
+								if (text == "CharacterName")
+								{
+									GameObject.Find("CharacterNameField").GetComponent<InputField>().text = returnedText;
+								}
+							}
+						}
+						else if (text == "HostNameButton")
 						{
 							GameObject.Find("HostNameField").GetComponent<InputField>().text = returnedText;
 						}
 					}
+					else if (text == "MultFilterSpecific")
+					{
+						this.multiplayerJoinContent.transform.Find("MultFilterSpecific").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = returnedText;
+					}
 				}
-				else if (text == "HostPasswordButton")
+			}
+			else
+			{
+				string text = this.virtualKeyboardType;
+				if (text != null && text == "EnterPassword")
 				{
-					GameObject.Find("HostPasswordField").GetComponent<InputField>().text = returnedText;
+					this.ClosePasswordEntry();
 				}
 			}
 		}
-		else
+		catch
 		{
-			string text = this.virtualKeyboardType;
-			if (text != null && text == "EnterPassword")
-			{
-				this.ClosePasswordEntry();
-			}
 		}
 		this.gc.StartCoroutine(this.StopAccessingVirtualKeyboard());
 	}
@@ -2812,7 +2909,7 @@ public class MenuGUI : MonoBehaviour
 		this.instructionText.text = "";
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.customContentMenuContent.transform.Find("LoadCampaignButton").GetComponent<Selectable>();
-		if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK || this.gc.usingGDK)
+		if (this.gc.usingUWP || this.gc.usingUWPFake || this.gc.usingGDK || this.gc.usingGDK || this.gc.usingSteamDeck)
 		{
 			this.customContentMenu.transform.Find("WorkshopButtonButton").gameObject.SetActive(false);
 		}
@@ -4674,6 +4771,10 @@ public class MenuGUI : MonoBehaviour
 		GameObject.Find("TwitchNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
 		GameObject.Find("TwitchChannelField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
 		GameObject.Find("TwitchOAuthField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchOAuth", "Interface");
+		if (this.gc.usingSteamDeck)
+		{
+			GameObject.Find("TwitchOAuthWebsiteButtonButton").SetActive(false);
+		}
 		if (this.gc.sessionDataBig.twitchName != "")
 		{
 			GameObject.Find("TwitchNameField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchName;
@@ -5554,6 +5655,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenFirstControllerSelect()
 	{
+		Debug.LogError("OPIE");
 		if (this.gc.linuxVersion)
 		{
 			this.SetResolution(1024, 768, false);
@@ -6304,6 +6406,11 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedOpenLevelEditor()
 	{
+		if (this.gc.usingSteamDeck)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.gc.loadLevel.QuitToMainMenu();
 		this.gc.sessionDataBig.levelEditing = true;
@@ -13606,6 +13713,11 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedFeedbackButton()
 	{
+		if (this.gc.usingSteamDeck)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		if (this.gc.demoMode)
 		{

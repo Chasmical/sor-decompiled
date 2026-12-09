@@ -103,6 +103,8 @@ public class GameController : MonoBehaviour
 
 	public bool usingUWPFake;
 
+	public bool usingSteamDeck;
+
 	public bool dcContent;
 
 	public bool streamingWorld;
@@ -1141,6 +1143,11 @@ public class GameController : MonoBehaviour
 		{
 			this.sessionDataBig.usingSteamReal = true;
 			Debug.Log("Using Steam");
+			if (SteamUtils.IsSteamRunningOnSteamDeck())
+			{
+				this.usingSteamDeck = true;
+				Debug.Log("Using Steam Deck");
+			}
 		}
 		else
 		{

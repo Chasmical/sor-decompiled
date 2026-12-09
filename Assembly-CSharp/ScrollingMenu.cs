@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Steamworks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -695,6 +696,11 @@ public class ScrollingMenu : MonoBehaviour
 			this.instructionTextB2.text = "";
 			this.instructionTextB3.text = "";
 		}
+		bool flag = false;
+		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingGog && !this.gc.usingUWP && !this.gc.usingGDK && SteamManager.Initialized && SteamUtils.IsSteamInBigPictureMode())
+		{
+			flag = true;
+		}
 		this.titleText.color = Color.white;
 		string text = this.menuType;
 		if (text != null)
@@ -722,7 +728,7 @@ public class ScrollingMenu : MonoBehaviour
 									this.moneySlot.RealStart();
 									this.GetTraitsUpgradeTrait();
 									this.numButtons = (float)this.customTraitList.Count;
-									goto IL_1795;
+									goto IL_19D2;
 								}
 							}
 						}
@@ -737,7 +743,7 @@ public class ScrollingMenu : MonoBehaviour
 							}
 							this.numButtons = (float)this.gc.sessionDataBig.freeItemUnlocks.Count;
 							this.SortUnlocks(this.gc.sessionDataBig.freeItemUnlocks, "Item");
-							goto IL_1795;
+							goto IL_19D2;
 						}
 					}
 					else if (num != 750550885U)
@@ -754,7 +760,7 @@ public class ScrollingMenu : MonoBehaviour
 									this.configButtons.SetActive(false);
 								}
 								this.numButtons = (float)Unlock.achievementCount;
-								goto IL_1795;
+								goto IL_19D2;
 							}
 						}
 					}
@@ -773,13 +779,23 @@ public class ScrollingMenu : MonoBehaviour
 							this.configButtons.transform.Find("ConfigEntryField").gameObject.SetActive(false);
 							this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(false);
 							this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+							this.configButtons.transform.Find("InstructionTextVirtualKeyboard").gameObject.SetActive(false);
 							this.numButtons = (float)this.gc.saveConfigs.dataList.Count;
-							goto IL_1795;
+							goto IL_19D2;
 						}
 						this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
 						this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+						if (this.gc.playerAgent.controllerType == "Keyboard" || !flag)
+						{
+							this.configButtons.transform.Find("InstructionTextVirtualKeyboard").gameObject.SetActive(false);
+						}
+						else
+						{
+							this.configButtons.transform.Find("InstructionTextVirtualKeyboard").Find("InstructionText").GetComponent<Text>()
+								.text = this.gc.nameDB.GetName("Keyboard", "Interface");
+						}
 						this.numButtons = (float)(this.gc.saveConfigs.dataList.Count + 1);
-						goto IL_1795;
+						goto IL_19D2;
 					}
 				}
 				else if (num <= 1450212900U)
@@ -800,7 +816,7 @@ public class ScrollingMenu : MonoBehaviour
 								this.moneySlot.RealStart();
 								this.GetTraitsChangeTraitRandom();
 								this.numButtons = (float)this.customTraitList.Count;
-								goto IL_1795;
+								goto IL_19D2;
 							}
 						}
 					}
@@ -818,7 +834,7 @@ public class ScrollingMenu : MonoBehaviour
 						this.scrollBarDetails.value = 1f;
 						this.detailsText.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, this.MinDetailsScroll);
 						this.controlInstructions.SetActive(true);
-						goto IL_1795;
+						goto IL_19D2;
 					}
 				}
 				else if (num != 1889933848U)
@@ -847,7 +863,7 @@ public class ScrollingMenu : MonoBehaviour
 							}
 							this.numButtons = (float)this.gc.sessionDataBig.traitUnlocks.Count;
 							this.SortUnlocks(this.gc.sessionDataBig.traitUnlocks, "Trait");
-							goto IL_1795;
+							goto IL_19D2;
 						}
 					}
 				}
@@ -866,13 +882,23 @@ public class ScrollingMenu : MonoBehaviour
 						this.configButtons.transform.Find("ConfigEntryField").gameObject.SetActive(false);
 						this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(false);
 						this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+						this.configButtons.transform.Find("InstructionTextVirtualKeyboard").gameObject.SetActive(false);
 						this.numButtons = (float)this.gc.saveConfigs.dataList.Count;
-						goto IL_1795;
+						goto IL_19D2;
 					}
 					this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
 					this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !flag)
+					{
+						this.configButtons.transform.Find("InstructionTextVirtualKeyboard").gameObject.SetActive(false);
+					}
+					else
+					{
+						this.configButtons.transform.Find("InstructionTextVirtualKeyboard").Find("InstructionText").GetComponent<Text>()
+							.text = this.gc.nameDB.GetName("Keyboard", "Interface");
+					}
 					this.numButtons = (float)(this.gc.saveConfigs.dataList.Count + 1);
-					goto IL_1795;
+					goto IL_19D2;
 				}
 			}
 			else if (num <= 3111496771U)
@@ -898,13 +924,23 @@ public class ScrollingMenu : MonoBehaviour
 									this.configButtons.transform.Find("ConfigEntryField").gameObject.SetActive(false);
 									this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(false);
 									this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+									this.configButtons.transform.Find("InstructionTextVirtualKeyboard").gameObject.SetActive(false);
 									this.numButtons = (float)this.gc.saveConfigs.dataList.Count;
-									goto IL_1795;
+									goto IL_19D2;
 								}
 								this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
 								this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+								if (this.gc.playerAgent.controllerType == "Keyboard" || !flag)
+								{
+									this.configButtons.transform.Find("InstructionTextVirtualKeyboard").gameObject.SetActive(false);
+								}
+								else
+								{
+									this.configButtons.transform.Find("InstructionTextVirtualKeyboard").Find("InstructionText").GetComponent<Text>()
+										.text = this.gc.nameDB.GetName("Keyboard", "Interface");
+								}
 								this.numButtons = (float)(this.gc.saveConfigs.dataList.Count + 1);
-								goto IL_1795;
+								goto IL_19D2;
 							}
 						}
 					}
@@ -918,7 +954,7 @@ public class ScrollingMenu : MonoBehaviour
 							this.configButtons.SetActive(false);
 						}
 						this.numButtons = 3f;
-						goto IL_1795;
+						goto IL_19D2;
 					}
 				}
 				else if (num != 2737092183U)
@@ -937,7 +973,7 @@ public class ScrollingMenu : MonoBehaviour
 							this.moneySlot.RealStart();
 							this.GetTraitsRemoveTrait();
 							this.numButtons = (float)this.customTraitList.Count;
-							goto IL_1795;
+							goto IL_19D2;
 						}
 					}
 				}
@@ -952,7 +988,7 @@ public class ScrollingMenu : MonoBehaviour
 					}
 					this.numButtons = (float)(this.gc.sessionDataBig.challengeUnlocks.Count + 1);
 					this.SortUnlocks(this.gc.sessionDataBig.challengeUnlocks, "Challenge");
-					goto IL_1795;
+					goto IL_19D2;
 				}
 			}
 			else if (num <= 3459260496U)
@@ -1021,7 +1057,7 @@ public class ScrollingMenu : MonoBehaviour
 							this.SortUnlocks(this.loadoutList, "Loadout");
 							this.gc.mainGUI.scrollingMenuScript.loadingLoadouts = false;
 							this.numButtons = 6f;
-							goto IL_1795;
+							goto IL_19D2;
 						}
 					}
 				}
@@ -1035,7 +1071,7 @@ public class ScrollingMenu : MonoBehaviour
 						this.configButtons.SetActive(false);
 					}
 					this.numButtons = (float)Unlock.floorCount;
-					goto IL_1795;
+					goto IL_19D2;
 				}
 			}
 			else if (num != 3505326888U)
@@ -1077,7 +1113,7 @@ public class ScrollingMenu : MonoBehaviour
 								this.configButtons.SetActive(false);
 							}
 							this.numButtons = 4f;
-							goto IL_1795;
+							goto IL_19D2;
 						}
 					}
 				}
@@ -1103,7 +1139,7 @@ public class ScrollingMenu : MonoBehaviour
 					}
 					this.numButtons = (float)this.gc.sessionDataBig.itemUnlocks.Count;
 					this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
-					goto IL_1795;
+					goto IL_19D2;
 				}
 			}
 			else if (text == "Traits")
@@ -1149,31 +1185,33 @@ public class ScrollingMenu : MonoBehaviour
 				if (this.agent.statusEffects.hasTrait("MoreTraitChoices2"))
 				{
 					this.numButtons = 7f;
-					goto IL_1795;
+					goto IL_19D2;
 				}
 				if (this.agent.statusEffects.hasTrait("MoreTraitChoices"))
 				{
 					this.numButtons = 5f;
-					goto IL_1795;
+					goto IL_19D2;
 				}
 				this.numButtons = 3f;
-				goto IL_1795;
+				goto IL_19D2;
 			}
 		}
 		this.numButtons = 24f;
-		IL_1795:
+		IL_19D2:
 		if (this.menuType == "RewardConfigs" || this.menuType == "TraitConfigs" || this.menuType == "MutatorConfigs")
 		{
 			Image component = this.configButtons.transform.Find("LoadConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
 			Image component2 = this.configButtons.transform.Find("SaveConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
 			Image component3 = this.configButtons.transform.Find("DeleteConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
 			Image component4 = this.configButtons.transform.Find("ReallyDeleteConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
+			Image component5 = this.configButtons.transform.Find("InstructionTextVirtualKeyboard").transform.Find("InstructionTextImage").GetComponent<Image>();
 			if (this.gc.playerAgent.controllerType == "Keyboard")
 			{
 				component.gameObject.SetActive(false);
 				component2.gameObject.SetActive(false);
 				component3.gameObject.SetActive(false);
 				component4.gameObject.SetActive(false);
+				component5.gameObject.SetActive(false);
 			}
 			else if (this.gc.switchVersion)
 			{
@@ -1181,6 +1219,7 @@ public class ScrollingMenu : MonoBehaviour
 				component2.sprite = this.gc.playerControl.buttonX;
 				component3.sprite = this.gc.playerControl.buttonY;
 				component4.sprite = this.gc.playerControl.buttonY;
+				component5.gameObject.SetActive(false);
 			}
 			else
 			{
@@ -1188,6 +1227,14 @@ public class ScrollingMenu : MonoBehaviour
 				component2.sprite = this.gc.playerControl.buttonY;
 				component3.sprite = this.gc.playerControl.buttonX;
 				component4.sprite = this.gc.playerControl.buttonX;
+				if (this.gc.consoleVersion || !flag)
+				{
+					component5.gameObject.SetActive(false);
+				}
+				else
+				{
+					component5.sprite = this.gc.playerControl.buttonBack;
+				}
 			}
 		}
 		if (this.numButtons <= this.numButtonsOnScreen)
@@ -1238,9 +1285,9 @@ public class ScrollingMenu : MonoBehaviour
 		this.smallLevelFeelingList.Clear();
 		float num2 = -(this.yOffset / 2f);
 		this.totalSize = this.numButtons * this.yOffset;
-		RectTransform component5 = this.content.GetComponent<RectTransform>();
-		component5.sizeDelta = new Vector2(component5.rect.width, this.totalSize);
-		bool flag = false;
+		RectTransform component6 = this.content.GetComponent<RectTransform>();
+		component6.sizeDelta = new Vector2(component6.rect.width, this.totalSize);
+		bool flag2 = false;
 		base.StartCoroutine(this.MakeButtonsVisible());
 		if (this.menuType == "Traits")
 		{
@@ -1512,9 +1559,9 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					int num5 = 0;
 					Unlock unlock = this.FindTrait(num3);
-					if (!flag)
+					if (!flag2)
 					{
-						flag = true;
+						flag2 = true;
 					}
 					if (num5 == 500 || unlock == null)
 					{
@@ -1545,19 +1592,19 @@ public class ScrollingMenu : MonoBehaviour
 								if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == "" || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != "")
 								{
 									base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
-									goto IL_281B;
+									goto IL_2AD6;
 								}
 								base.StartCoroutine(this.NextLevelDelay());
-								goto IL_281B;
+								goto IL_2AD6;
 							}
 							else
 							{
 								if (this.gc.coopMode || this.gc.fourPlayerMode)
 								{
 									base.StartCoroutine(this.PersonalMenuDelay());
-									goto IL_281B;
+									goto IL_2AD6;
 								}
-								goto IL_281B;
+								goto IL_2AD6;
 							}
 						}
 					}
@@ -1576,16 +1623,16 @@ public class ScrollingMenu : MonoBehaviour
 					buttonData2.interactable = true;
 				}
 			}
-			IL_281B:
+			IL_2AD6:
 			num3++;
 			num4++;
 		}
-		bool flag2 = false;
+		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
 		{
-			flag2 = true;
+			flag3 = true;
 		}
-		if ((((this.menuType == "Traits" && this.gc.sessionDataBig.twitchTraits) || (this.menuType == "Rewards" && this.gc.sessionDataBig.twitchRewards) || (this.menuType == "LevelFeelings" && this.gc.sessionDataBig.twitchLevelFeelings)) && this.gc.sessionDataBig.twitchOn) || flag2)
+		if ((((this.menuType == "Traits" && this.gc.sessionDataBig.twitchTraits) || (this.menuType == "Rewards" && this.gc.sessionDataBig.twitchRewards) || (this.menuType == "LevelFeelings" && this.gc.sessionDataBig.twitchLevelFeelings)) && this.gc.sessionDataBig.twitchOn) || flag3)
 		{
 			this.twitchCountdownOn = true;
 			this.twitchCountdownWasOn = true;
@@ -5501,6 +5548,12 @@ public class ScrollingMenu : MonoBehaviour
 					return;
 				}
 				this.PressedDeleteConfigButton();
+				return;
+			}
+			else if (this.gc.playerControl.pressButtonDown("StatsJ", this.gc.playerAgent) && this.gc.playerAgent.controllerType != "Keyboard")
+			{
+				this.gc.menuGUI.virtualKeyboardType = "EnterFileName";
+				this.gc.menuGUI.AccessVirtualKeyboard();
 			}
 		}
 	}

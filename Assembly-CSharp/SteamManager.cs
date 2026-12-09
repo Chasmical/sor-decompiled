@@ -1,20 +1,21 @@
 ﻿using System;
 using System.Text;
+using AOT;
 using Steamworks;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public class SteamManager : MonoBehaviour
 {
-	private static SteamManager s_instance;
+	protected static bool s_EverInitialized;
 
-	private static bool s_EverInialized;
+	protected static SteamManager s_instance;
 
-	private bool m_bInitialized;
+	protected bool m_bInitialized;
 
-	private SteamAPIWarningMessageHook_t m_SteamAPIWarningMessageHook;
+	protected SteamAPIWarningMessageHook_t m_SteamAPIWarningMessageHook;
 
-	private static SteamManager Instance
+	protected static SteamManager Instance
 	{
 		get
 		{
@@ -34,12 +35,20 @@ public class SteamManager : MonoBehaviour
 		}
 	}
 
-	private static void SteamAPIDebugTextHook(int nSeverity, StringBuilder pchDebugText)
+	[global::AOT.MonoPInvokeCallback(typeof(SteamAPIWarningMessageHook_t))]
+	protected static void SteamAPIDebugTextHook(int nSeverity, StringBuilder pchDebugText)
 	{
 		Debug.LogWarning(pchDebugText);
 	}
 
-	private void Awake()
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void InitOnPlayMode()
+	{
+		SteamManager.s_EverInitialized = false;
+		SteamManager.s_instance = null;
+	}
+
+	protected virtual void Awake()
 	{
 		if (SteamManager.s_instance != null)
 		{
@@ -47,7 +56,7 @@ public class SteamManager : MonoBehaviour
 			return;
 		}
 		SteamManager.s_instance = this;
-		if (SteamManager.s_EverInialized)
+		if (SteamManager.s_EverInitialized)
 		{
 			throw new Exception("Tried to Initialize the SteamAPI twice in one session!");
 		}
@@ -64,6 +73,7 @@ public class SteamManager : MonoBehaviour
 		{
 			if (SteamAPI.RestartAppIfNecessary(AppId_t.Invalid))
 			{
+				Debug.Log("[Steamworks.NET] Shutting down because RestartAppIfNecessary returned true. Steam will restart the application.");
 				Application.Quit();
 				return;
 			}
@@ -82,10 +92,10 @@ public class SteamManager : MonoBehaviour
 			Debug.LogError("[Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", this);
 			return;
 		}
-		SteamManager.s_EverInialized = true;
+		SteamManager.s_EverInitialized = true;
 	}
 
-	private void OnEnable()
+	protected virtual void OnEnable()
 	{
 		if (SteamManager.s_instance == null)
 		{
@@ -102,7 +112,7 @@ public class SteamManager : MonoBehaviour
 		}
 	}
 
-	private void OnDestroy()
+	protected virtual void OnDestroy()
 	{
 		if (SteamManager.s_instance != this)
 		{
@@ -116,7 +126,7 @@ public class SteamManager : MonoBehaviour
 		SteamAPI.Shutdown();
 	}
 
-	private void Update()
+	protected virtual void Update()
 	{
 		if (!this.m_bInitialized)
 		{

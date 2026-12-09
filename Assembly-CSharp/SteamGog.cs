@@ -863,7 +863,7 @@ public class SteamGog : MonoBehaviour
 		{
 			string text = "steam://url/CommunityFilePage/";
 			PublishedFileId_t publishedFileId_t = this.myFileId;
-			SteamFriends.ActivateGameOverlayToWebPage(text + publishedFileId_t.ToString());
+			SteamFriends.ActivateGameOverlayToWebPage(text + publishedFileId_t.ToString(), EActivateGameOverlayToWebPageMode.k_EActivateGameOverlayToWebPageMode_Default);
 		}
 	}
 
