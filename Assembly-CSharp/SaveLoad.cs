@@ -153,63 +153,69 @@ public class SaveLoad : MonoBehaviour
 		}
 		try
 		{
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
-			if (!File.Exists(Application.persistentDataPath + "/CloudData/GameSettings.dat"))
+			SettingsSaveData settingsSaveData = new SettingsSaveData();
+			settingsSaveData.musicVolume = this.gc.sessionDataBig.musicVolume;
+			settingsSaveData.SFXVolume = this.gc.sessionDataBig.SFXVolume;
+			settingsSaveData.gameLanguage = this.gc.sessionDataBig.gameLanguage;
+			settingsSaveData.screenShakeDisabled = this.gc.sessionDataBig.screenShakeDisabled;
+			settingsSaveData.freezeFramesDisabled = this.gc.sessionDataBig.freezeFramesDisabled;
+			settingsSaveData.damageNumbersDisabled = this.gc.sessionDataBig.damageNumbersDisabled;
+			settingsSaveData.objectGlowDisabled = this.gc.sessionDataBig.objectGlowDisabled;
+			settingsSaveData.autoSortInventory = this.gc.sessionDataBig.autoSortInventory;
+			settingsSaveData.autoAim = this.gc.sessionDataBig.autoAim;
+			settingsSaveData.pvp = this.gc.sessionDataBig.pvp;
+			settingsSaveData.slowMotionMenus = this.gc.sessionDataBig.slowMotionMenus;
+			settingsSaveData.slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic;
+			settingsSaveData.autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons;
+			settingsSaveData.bloodEnabled = this.gc.sessionDataBig.bloodEnabled;
+			settingsSaveData.alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled;
+			settingsSaveData.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+			settingsSaveData.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
+			settingsSaveData.cameraSpeedKeyboard = this.gc.sessionDataBig.cameraSpeedKeyboard;
+			settingsSaveData.cameraSpeedG1 = this.gc.sessionDataBig.cameraSpeedG1;
+			settingsSaveData.cameraSpeedG2 = this.gc.sessionDataBig.cameraSpeedG2;
+			settingsSaveData.cameraSpeedG3 = this.gc.sessionDataBig.cameraSpeedG3;
+			settingsSaveData.cameraSpeedG4 = this.gc.sessionDataBig.cameraSpeedG4;
+			settingsSaveData.vibrationG1 = this.gc.sessionDataBig.vibrationG1;
+			settingsSaveData.vibrationG2 = this.gc.sessionDataBig.vibrationG2;
+			settingsSaveData.vibrationG3 = this.gc.sessionDataBig.vibrationG3;
+			settingsSaveData.vibrationG4 = this.gc.sessionDataBig.vibrationG4;
+			settingsSaveData.buttonImagesG1 = this.gc.sessionDataBig.buttonImagesG1;
+			settingsSaveData.buttonImagesG2 = this.gc.sessionDataBig.buttonImagesG2;
+			settingsSaveData.buttonImagesG3 = this.gc.sessionDataBig.buttonImagesG3;
+			settingsSaveData.buttonImagesG4 = this.gc.sessionDataBig.buttonImagesG4;
+			settingsSaveData.swapMouseButtons = this.gc.sessionDataBig.swapMouseButtons;
+			settingsSaveData.minimapSetting = this.gc.sessionDataBig.minimapSetting;
+			settingsSaveData.twitchOn = this.gc.sessionDataBig.twitchOn;
+			settingsSaveData.twitchName = this.gc.sessionDataBig.twitchName;
+			settingsSaveData.twitchChannel = this.gc.sessionDataBig.twitchChannel;
+			settingsSaveData.twitchOAuth = this.gc.sessionDataBig.twitchOAuth;
+			settingsSaveData.twitchVoteDuration = this.gc.sessionDataBig.twitchVoteDuration;
+			settingsSaveData.twitchTraits = this.gc.sessionDataBig.twitchTraits;
+			settingsSaveData.twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings;
+			settingsSaveData.twitchRewards = this.gc.sessionDataBig.twitchRewards;
+			settingsSaveData.fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn;
+			settingsSaveData.regionSetting = this.gc.sessionDataBig.regionSetting;
+			settingsSaveData.joystickAssignments = this.gc.sessionDataBig.joystickAssignments;
+			settingsSaveData.proTips = this.gc.sessionDataBig.proTips;
+			settingsSaveData.earlyProTips = this.gc.sessionDataBig.earlyProTips;
+			settingsSaveData.finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips;
+			if (this.gc.switchVersion)
 			{
-				File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+				this.gc.switchSaveLoad.SaveSettings(settingsSaveData);
 			}
-			binaryFormatter.Serialize(fileStream, new SettingsSaveData
+			else
 			{
-				musicVolume = this.gc.sessionDataBig.musicVolume,
-				SFXVolume = this.gc.sessionDataBig.SFXVolume,
-				gameLanguage = this.gc.sessionDataBig.gameLanguage,
-				screenShakeDisabled = this.gc.sessionDataBig.screenShakeDisabled,
-				freezeFramesDisabled = this.gc.sessionDataBig.freezeFramesDisabled,
-				damageNumbersDisabled = this.gc.sessionDataBig.damageNumbersDisabled,
-				objectGlowDisabled = this.gc.sessionDataBig.objectGlowDisabled,
-				autoSortInventory = this.gc.sessionDataBig.autoSortInventory,
-				autoAim = this.gc.sessionDataBig.autoAim,
-				pvp = this.gc.sessionDataBig.pvp,
-				slowMotionMenus = this.gc.sessionDataBig.slowMotionMenus,
-				slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic,
-				autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons,
-				bloodEnabled = this.gc.sessionDataBig.bloodEnabled,
-				alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled,
-				splitScreenMode = this.gc.sessionDataBig.splitScreenMode,
-				splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer,
-				cameraSpeedKeyboard = this.gc.sessionDataBig.cameraSpeedKeyboard,
-				cameraSpeedG1 = this.gc.sessionDataBig.cameraSpeedG1,
-				cameraSpeedG2 = this.gc.sessionDataBig.cameraSpeedG2,
-				cameraSpeedG3 = this.gc.sessionDataBig.cameraSpeedG3,
-				cameraSpeedG4 = this.gc.sessionDataBig.cameraSpeedG4,
-				vibrationG1 = this.gc.sessionDataBig.vibrationG1,
-				vibrationG2 = this.gc.sessionDataBig.vibrationG2,
-				vibrationG3 = this.gc.sessionDataBig.vibrationG3,
-				vibrationG4 = this.gc.sessionDataBig.vibrationG4,
-				buttonImagesG1 = this.gc.sessionDataBig.buttonImagesG1,
-				buttonImagesG2 = this.gc.sessionDataBig.buttonImagesG2,
-				buttonImagesG3 = this.gc.sessionDataBig.buttonImagesG3,
-				buttonImagesG4 = this.gc.sessionDataBig.buttonImagesG4,
-				swapMouseButtons = this.gc.sessionDataBig.swapMouseButtons,
-				minimapSetting = this.gc.sessionDataBig.minimapSetting,
-				twitchOn = this.gc.sessionDataBig.twitchOn,
-				twitchName = this.gc.sessionDataBig.twitchName,
-				twitchChannel = this.gc.sessionDataBig.twitchChannel,
-				twitchOAuth = this.gc.sessionDataBig.twitchOAuth,
-				twitchVoteDuration = this.gc.sessionDataBig.twitchVoteDuration,
-				twitchTraits = this.gc.sessionDataBig.twitchTraits,
-				twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings,
-				twitchRewards = this.gc.sessionDataBig.twitchRewards,
-				fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn,
-				regionSetting = this.gc.sessionDataBig.regionSetting,
-				joystickAssignments = this.gc.sessionDataBig.joystickAssignments,
-				proTips = this.gc.sessionDataBig.proTips,
-				earlyProTips = this.gc.sessionDataBig.earlyProTips,
-				finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips
-			});
-			fileStream.Close();
-			File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameSettings.dat", Application.persistentDataPath + "/CloudData/BackupGameSettings.dat");
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+				if (!File.Exists(Application.persistentDataPath + "/CloudData/GameSettings.dat"))
+				{
+					File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+				}
+				binaryFormatter.Serialize(fileStream, settingsSaveData);
+				fileStream.Close();
+				File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameSettings.dat", Application.persistentDataPath + "/CloudData/BackupGameSettings.dat");
+			}
 		}
 		catch
 		{
@@ -231,12 +237,6 @@ public class SaveLoad : MonoBehaviour
 		}
 		try
 		{
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Create(Application.persistentDataPath + "/Temp.dat");
-			if (!File.Exists(Application.persistentDataPath + "/TechSettings.dat"))
-			{
-				File.Create(Application.persistentDataPath + "/TechSettings.dat");
-			}
 			TechSettingsSaveData techSettingsSaveData = new TechSettingsSaveData();
 			if (firstTime || this.gc.sessionDataBig.setupFirstTime)
 			{
@@ -254,9 +254,22 @@ public class SaveLoad : MonoBehaviour
 			techSettingsSaveData.player1Gamepad = this.gc.sessionDataBig.player1Gamepad;
 			techSettingsSaveData.player2Gamepad = this.gc.sessionDataBig.player2Gamepad;
 			techSettingsSaveData.currentVersion = this.gc.version;
-			binaryFormatter.Serialize(fileStream, techSettingsSaveData);
-			fileStream.Close();
-			File.Replace(Application.persistentDataPath + "/Temp.dat", Application.persistentDataPath + "/TechSettings.dat", Application.persistentDataPath + "/BackupTechSettings.dat");
+			if (this.gc.switchVersion)
+			{
+				this.gc.switchSaveLoad.SaveTechSettings(techSettingsSaveData);
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(Application.persistentDataPath + "/Temp.dat");
+				if (!File.Exists(Application.persistentDataPath + "/TechSettings.dat"))
+				{
+					File.Create(Application.persistentDataPath + "/TechSettings.dat");
+				}
+				binaryFormatter.Serialize(fileStream, techSettingsSaveData);
+				fileStream.Close();
+				File.Replace(Application.persistentDataPath + "/Temp.dat", Application.persistentDataPath + "/TechSettings.dat", Application.persistentDataPath + "/BackupTechSettings.dat");
+			}
 		}
 		catch
 		{
@@ -271,10 +284,18 @@ public class SaveLoad : MonoBehaviour
 		{
 			try
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/GameSettings.dat", FileMode.Open);
-				SettingsSaveData settingsSaveData = (SettingsSaveData)binaryFormatter.Deserialize(fileStream);
-				fileStream.Close();
+				SettingsSaveData settingsSaveData;
+				if (this.gc.switchVersion)
+				{
+					settingsSaveData = this.gc.switchSaveLoad.LoadSettings();
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/GameSettings.dat", FileMode.Open);
+					settingsSaveData = (SettingsSaveData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
+				}
 				this.gc.sessionDataBig.musicVolume = settingsSaveData.musicVolume;
 				this.gc.sessionDataBig.SFXVolume = settingsSaveData.SFXVolume;
 				this.gc.sessionDataBig.gameLanguage = settingsSaveData.gameLanguage;
@@ -341,10 +362,18 @@ public class SaveLoad : MonoBehaviour
 		{
 			try
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(Application.persistentDataPath + "/TechSettings.dat", FileMode.Open);
-				TechSettingsSaveData techSettingsSaveData = (TechSettingsSaveData)binaryFormatter.Deserialize(fileStream);
-				fileStream.Close();
+				TechSettingsSaveData techSettingsSaveData;
+				if (this.gc.switchVersion)
+				{
+					techSettingsSaveData = this.gc.switchSaveLoad.LoadTechSettings();
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(Application.persistentDataPath + "/TechSettings.dat", FileMode.Open);
+					techSettingsSaveData = (TechSettingsSaveData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
+				}
 				this.gc.sessionDataBig.setupFirstTime = techSettingsSaveData.setupFirstTime;
 				this.gc.sessionDataBig.lightingType = techSettingsSaveData.lightingType;
 				this.gc.sessionDataBig.vSyncEnabled = techSettingsSaveData.vSyncEnabled;
@@ -493,60 +522,68 @@ public class SaveLoad : MonoBehaviour
 		Debug.Log("CreateSettings -1");
 		try
 		{
-			Debug.Log("CreateSettings 1");
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
-			Debug.Log("CreateSettings 2");
-			binaryFormatter.Serialize(fileStream, new SettingsSaveData
+			SettingsSaveData settingsSaveData = new SettingsSaveData();
+			settingsSaveData.musicVolume = 60;
+			settingsSaveData.SFXVolume = 70;
+			settingsSaveData.gameLanguage = string.Empty;
+			settingsSaveData.screenShakeDisabled = false;
+			settingsSaveData.freezeFramesDisabled = false;
+			settingsSaveData.damageNumbersDisabled = false;
+			settingsSaveData.objectGlowDisabled = false;
+			settingsSaveData.autoSortInventory = true;
+			settingsSaveData.autoAim = "Full";
+			settingsSaveData.pvp = true;
+			settingsSaveData.slowMotionMenus = true;
+			settingsSaveData.slowMotionCinematic = true;
+			settingsSaveData.autoEquipWeapons = true;
+			settingsSaveData.bloodEnabled = true;
+			settingsSaveData.alienFXEnabled = true;
+			settingsSaveData.splitScreenMode = "FullAndSplit";
+			settingsSaveData.splitScreenModeFourPlayer = "Full";
+			settingsSaveData.cameraSpeedKeyboard = 0.1f;
+			settingsSaveData.cameraSpeedG1 = 0.025f;
+			settingsSaveData.cameraSpeedG2 = 0.025f;
+			settingsSaveData.cameraSpeedG3 = 0.025f;
+			settingsSaveData.cameraSpeedG4 = 0.025f;
+			settingsSaveData.vibrationG1 = 100;
+			settingsSaveData.vibrationG2 = 100;
+			settingsSaveData.vibrationG3 = 100;
+			settingsSaveData.vibrationG4 = 100;
+			settingsSaveData.buttonImagesG1 = "Recommended";
+			settingsSaveData.buttonImagesG2 = "Recommended";
+			settingsSaveData.buttonImagesG3 = "Recommended";
+			settingsSaveData.buttonImagesG4 = "Recommended";
+			settingsSaveData.swapMouseButtons = false;
+			settingsSaveData.minimapSetting = "AlwaysOn";
+			settingsSaveData.twitchOn = false;
+			settingsSaveData.twitchName = string.Empty;
+			settingsSaveData.twitchChannel = string.Empty;
+			settingsSaveData.twitchOAuth = string.Empty;
+			settingsSaveData.twitchVoteDuration = 30;
+			settingsSaveData.twitchTraits = true;
+			settingsSaveData.twitchLevelFeelings = true;
+			settingsSaveData.twitchRewards = true;
+			settingsSaveData.fanTranslationsOn = false;
+			settingsSaveData.regionSetting = "Far";
+			settingsSaveData.joystickAssignments = new List<int>();
+			settingsSaveData.joystickAssignments.Add(0);
+			settingsSaveData.joystickAssignments.Add(0);
+			settingsSaveData.joystickAssignments.Add(1);
+			settingsSaveData.joystickAssignments.Add(2);
+			settingsSaveData.joystickAssignments.Add(3);
+			if (this.gc.switchVersion)
 			{
-				musicVolume = 60,
-				SFXVolume = 70,
-				gameLanguage = string.Empty,
-				screenShakeDisabled = false,
-				freezeFramesDisabled = false,
-				damageNumbersDisabled = false,
-				objectGlowDisabled = false,
-				autoSortInventory = true,
-				autoAim = "Full",
-				pvp = true,
-				slowMotionMenus = true,
-				slowMotionCinematic = true,
-				autoEquipWeapons = true,
-				bloodEnabled = true,
-				alienFXEnabled = true,
-				splitScreenMode = "FullAndSplit",
-				splitScreenModeFourPlayer = "Full",
-				cameraSpeedKeyboard = 0.1f,
-				cameraSpeedG1 = 0.025f,
-				cameraSpeedG2 = 0.025f,
-				cameraSpeedG3 = 0.025f,
-				cameraSpeedG4 = 0.025f,
-				vibrationG1 = 100,
-				vibrationG2 = 100,
-				vibrationG3 = 100,
-				vibrationG4 = 100,
-				buttonImagesG1 = "Recommended",
-				buttonImagesG2 = "Recommended",
-				buttonImagesG3 = "Recommended",
-				buttonImagesG4 = "Recommended",
-				swapMouseButtons = false,
-				minimapSetting = "AlwaysOn",
-				twitchOn = false,
-				twitchName = string.Empty,
-				twitchChannel = string.Empty,
-				twitchOAuth = string.Empty,
-				twitchVoteDuration = 30,
-				twitchTraits = true,
-				twitchLevelFeelings = true,
-				twitchRewards = true,
-				fanTranslationsOn = false,
-				regionSetting = "Far",
-				joystickAssignments = new List<int>(),
-				joystickAssignments = { 0, 0, 1, 2, 3 }
-			});
-			Debug.Log("CreateSettings 3");
-			fileStream.Close();
-			Debug.Log("CreateSettings 4");
+				this.gc.switchSaveLoad.CreateSettingsFile(settingsSaveData);
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+				binaryFormatter.Serialize(fileStream, settingsSaveData);
+				Debug.Log("CreateSettings 3");
+				fileStream.Close();
+				Debug.Log("CreateSettings 4");
+			}
 			this.LoadSettings();
 		}
 		catch
@@ -562,10 +599,6 @@ public class SaveLoad : MonoBehaviour
 		this.gc = GameController.gameController;
 		try
 		{
-			Debug.Log("CreateTechSettings 1");
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Create(Application.persistentDataPath + "/TechSettings.dat");
-			Debug.Log("CreateTechSettings 2");
 			TechSettingsSaveData techSettingsSaveData = new TechSettingsSaveData();
 			techSettingsSaveData.lightingType = "Full";
 			techSettingsSaveData.vSyncEnabled = true;
@@ -582,10 +615,17 @@ public class SaveLoad : MonoBehaviour
 				num++;
 			}
 			techSettingsSaveData.currentVersion = this.gc.version;
-			binaryFormatter.Serialize(fileStream, techSettingsSaveData);
-			Debug.Log("CreateTechSettings 3");
-			fileStream.Close();
-			Debug.Log("CreateTechSettings 4");
+			if (this.gc.switchVersion)
+			{
+				this.gc.switchSaveLoad.CreateTechSettingsFile(techSettingsSaveData);
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(Application.persistentDataPath + "/TechSettings.dat");
+				binaryFormatter.Serialize(fileStream, techSettingsSaveData);
+				fileStream.Close();
+			}
 		}
 		catch
 		{

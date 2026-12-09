@@ -74,7 +74,6 @@ public class FireSpewer : ObjectReal
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		this.agentsCanMove = true;
-		this.originalPosition = this.tr.position;
 		if (this.gc.levelType == "Tutorial")
 		{
 			this.spawnChanceSpecial = false;
@@ -94,6 +93,7 @@ public class FireSpewer : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		this.originalPosition = this.tr.position;
 		if (this.extraVar == 1)
 		{
 			this.BecomeMovingObject();

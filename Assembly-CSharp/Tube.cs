@@ -69,7 +69,6 @@ public class Tube : ObjectReal
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		this.agentsCanMove = true;
-		this.originalPosition = this.tr.position;
 		this.eastLimit = 99999f;
 		this.northLimit = 99999f;
 		this.objectCollider.enabled = false;
@@ -84,6 +83,7 @@ public class Tube : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = this.direction;
 		if (direction != null)

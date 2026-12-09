@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 [Serializable]
-internal class SettingsSaveData
+public class SettingsSaveData
 {
 	public int musicVolume;
 

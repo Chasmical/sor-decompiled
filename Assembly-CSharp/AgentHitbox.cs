@@ -2676,6 +2676,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void Landed()
 	{
+		this.agent.agentSpriteAnimator.cullingMode = AnimatorCullingMode.CullCompletely;
 		TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
 		if (tileData.water)
 		{

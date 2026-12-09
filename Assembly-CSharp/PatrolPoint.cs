@@ -9,6 +9,8 @@ public class PatrolPoint : PlayfieldObject
 
 	private void Start()
 	{
+		this.originalLocation = this.tr.position;
+		this.curPosition = this.tr.position;
 	}
 
 	private void UNetVersion()

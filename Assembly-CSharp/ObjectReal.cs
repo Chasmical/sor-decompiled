@@ -324,6 +324,8 @@ public class ObjectReal : PlayfieldObject
 
 	protected virtual void Start()
 	{
+		this.originalLocation = this.tr.position;
+		this.curPosition = this.tr.position;
 		if (this.gc.multiplayerMode && base.GetComponent<NetworkIdentity>() != null)
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;

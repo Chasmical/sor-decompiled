@@ -1260,6 +1260,16 @@ public class Gun : MonoBehaviour
 		else if (this.agent.brain.active && this.meshRenderer.enabled && Time.timeScale != 0f)
 		{
 			this.AimGun();
+			Vector3 eulerAngles = this.tr.eulerAngles;
+			Vector3 position = this.tr.position;
+			if (eulerAngles.z >= 22.5f && eulerAngles.z < 157.5f)
+			{
+				this.tr.position = new Vector3(position.x, position.y, this.agent.objectSprite.tr.position.z + 0.0001f);
+			}
+			else
+			{
+				this.tr.position = new Vector3(position.x, position.y, this.agent.objectSprite.tr.position.z - 0.0001f);
+			}
 		}
 		this.dontAttackOneFrame = false;
 	}

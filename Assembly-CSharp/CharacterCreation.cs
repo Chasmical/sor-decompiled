@@ -4294,14 +4294,18 @@ public class CharacterCreation : MonoBehaviour
 			spriteState2.highlightedSprite = component2.solidObjectButton;
 			component2.button.spriteState = spriteState2;
 			component2.button.interactable = true;
-			if (File.Exists(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" })))
+			SaveCharacterData saveCharacterData = null;
+			if (this.gc.switchVersion)
+			{
+				saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(component2.scrollingButtonType);
+			}
+			else if (File.Exists(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" })))
 			{
 				try
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Open(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" }), FileMode.Open);
-					SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
-					component2.saveCharacterData = saveCharacterData;
+					saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
 				catch
@@ -4309,6 +4313,7 @@ public class CharacterCreation : MonoBehaviour
 					Debug.LogError("Couldn't load character data!");
 				}
 			}
+			component2.saveCharacterData = saveCharacterData;
 			num2++;
 		}
 		if (this.buttonsLoad.Count > 0 && this.agent.controllerType == "Gamepad")
@@ -4627,17 +4632,6 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = null;
-				if (!File.Exists(string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" })))
-				{
-					flag = true;
-					fileStream = File.Create(string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
-				}
-				else
-				{
-					fileStream = File.Create(text + "/Characters/" + this.nameChosen + "/Temp.dat");
-				}
 				SaveCharacterData saveCharacterData = new SaveCharacterData();
 				saveCharacterData.characterName = this.nameChosen;
 				saveCharacterData.characterDescription = this.descriptionChosen;
@@ -4672,11 +4666,29 @@ public class CharacterCreation : MonoBehaviour
 				{
 					saveCharacterData.exceededPoints = false;
 				}
-				binaryFormatter.Serialize(fileStream, saveCharacterData);
-				fileStream.Close();
-				if (!flag)
+				if (this.gc.switchVersion)
 				{
-					File.Replace(text + "/Characters/" + this.nameChosen + "/Temp.dat", string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }), string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/Backup", this.nameChosen, ".dat" }));
+					this.gc.switchSaveLoad.SaveCharacter(saveCharacterData, this.nameChosen);
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream;
+					if (!File.Exists(string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" })))
+					{
+						flag = true;
+						fileStream = File.Create(string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
+					}
+					else
+					{
+						fileStream = File.Create(text + "/Characters/" + this.nameChosen + "/Temp.dat");
+					}
+					binaryFormatter.Serialize(fileStream, saveCharacterData);
+					fileStream.Close();
+					if (!flag)
+					{
+						File.Replace(text + "/Characters/" + this.nameChosen + "/Temp.dat", string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }), string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/Backup", this.nameChosen, ".dat" }));
+					}
 				}
 				this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
 				this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber] = saveCharacterData;
@@ -4696,22 +4708,29 @@ public class CharacterCreation : MonoBehaviour
 		this.gc = GameController.gameController;
 		string text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		text2 += "/Streets of Rogue";
-		if (File.Exists(string.Concat(new string[] { text2, "/Characters/", text, "/", text, ".dat" })))
+		SaveCharacterData saveCharacterData = null;
+		if (this.gc.switchVersion)
+		{
+			saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(text);
+		}
+		else if (File.Exists(string.Concat(new string[] { text2, "/Characters/", text, "/", text, ".dat" })))
 		{
 			try
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/Characters/", text, "/", text, ".dat" }), FileMode.Open);
-				SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
-				this.gc.sessionDataBig.customCharacterSlotsDetails[slotNum] = saveCharacterData;
-				return true;
 			}
 			catch
 			{
 				Debug.LogError("Couldn't load character data!");
 			}
-			return false;
+		}
+		if (saveCharacterData != null)
+		{
+			this.gc.sessionDataBig.customCharacterSlotsDetails[slotNum] = saveCharacterData;
+			return true;
 		}
 		return false;
 	}
@@ -4721,129 +4740,137 @@ public class CharacterCreation : MonoBehaviour
 		this.gc = GameController.gameController;
 		string text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		text += "/Streets of Rogue";
-		if (File.Exists(string.Concat(new string[] { text, "/Characters/", characterName, "/", characterName, ".dat" })))
+		SaveCharacterData saveCharacterData = null;
+		if (this.gc.switchVersion)
+		{
+			saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(characterName);
+		}
+		else if (File.Exists(string.Concat(new string[] { text, "/Characters/", characterName, "/", characterName, ".dat" })))
 		{
 			try
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Open(string.Concat(new string[] { text, "/Characters/", characterName, "/", characterName, ".dat" }), FileMode.Open);
-				SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
-				this.nameChosen = saveCharacterData.characterName;
-				this.descriptionChosen = saveCharacterData.characterDescription;
-				this.bodyType = saveCharacterData.bodyType;
-				this.bodyColor = saveCharacterData.bodyColorName;
-				this.hairType = saveCharacterData.hairType;
-				this.hairColor = saveCharacterData.hairColorName;
-				this.facialHair = saveCharacterData.facialHair;
-				this.skinColor = saveCharacterData.skinColorName;
-				this.legsColor = saveCharacterData.legsColorName;
-				this.eyesType = saveCharacterData.eyesType;
-				this.eyesColor = saveCharacterData.eyesColorName;
-				this.startingHeadPiece = saveCharacterData.startingHeadPiece;
-				this.endurance = saveCharacterData.endurance;
-				this.strength = saveCharacterData.strength;
-				this.accuracy = saveCharacterData.accuracy;
-				this.speed = saveCharacterData.speed;
-				this.traitsChosen.Clear();
-				this.itemsChosen.Clear();
-				foreach (string text2 in saveCharacterData.traits)
-				{
-					this.traitsChosen.Add(this.gc.unlocks.GetUnlock(text2, "Trait"));
-				}
-				foreach (string text3 in saveCharacterData.items)
-				{
-					this.itemsChosen.Add(this.gc.unlocks.GetUnlock(text3, "Item"));
-				}
-				this.abilityChosen = saveCharacterData.specialAbility;
-				if (this.eyesType == string.Empty || this.eyesType == null)
-				{
-					this.eyesType = "Eyes";
-				}
-				if (this.eyesColor == string.Empty || this.eyesColor == null)
-				{
-					this.eyesColor = "White";
-				}
-				this.characterNameField.text = this.nameChosen;
-				this.descriptionField.text = this.descriptionChosen;
-				this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
-				this.strengthTextAmount.text = string.Empty + (this.strength + 1);
-				this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
-				this.speedTextAmount.text = string.Empty + (this.speed + 1);
-				this.ShowSlotAgent();
-				foreach (ButtonHelper buttonHelper in this.buttonsTraits)
-				{
-					buttonHelper.scrollingHighlighted = false;
-					buttonHelper.scrollingHighlighted2 = false;
-					buttonHelper.scrollingHighlighted3 = false;
-					SpriteState spriteState = default(SpriteState);
-					spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-					buttonHelper.button.spriteState = spriteState;
-					buttonHelper.button.interactable = true;
-				}
-				foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
-				{
-					buttonHelper2.scrollingHighlighted = false;
-					buttonHelper2.scrollingHighlighted2 = false;
-					buttonHelper2.scrollingHighlighted3 = false;
-					SpriteState spriteState2 = default(SpriteState);
-					spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
-					buttonHelper2.button.spriteState = spriteState2;
-					buttonHelper2.button.interactable = true;
-				}
-				foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
-				{
-					buttonHelper3.scrollingHighlighted = false;
-					buttonHelper3.scrollingHighlighted2 = false;
-					buttonHelper3.scrollingHighlighted3 = false;
-					SpriteState spriteState3 = default(SpriteState);
-					spriteState3.highlightedSprite = buttonHelper3.solidObjectButton;
-					buttonHelper3.button.spriteState = spriteState3;
-					buttonHelper3.button.interactable = true;
-				}
-				foreach (ButtonHelper buttonHelper4 in this.buttonsTraits)
-				{
-					foreach (Unlock unlock in this.traitsChosen)
-					{
-						if (unlock.unlockName == buttonHelper4.scrollingButtonType)
-						{
-							buttonHelper4.scrollingHighlighted = true;
-							SpriteState spriteState4 = default(SpriteState);
-							spriteState4.highlightedSprite = buttonHelper4.solidObjectButtonSelected;
-							buttonHelper4.button.spriteState = spriteState4;
-						}
-					}
-				}
-				foreach (ButtonHelper buttonHelper5 in this.buttonsItems)
-				{
-					foreach (Unlock unlock2 in this.itemsChosen)
-					{
-						if (unlock2.unlockName == buttonHelper5.scrollingButtonType)
-						{
-							buttonHelper5.scrollingHighlighted = true;
-							SpriteState spriteState5 = default(SpriteState);
-							spriteState5.highlightedSprite = buttonHelper5.solidObjectButtonSelected;
-							buttonHelper5.button.spriteState = spriteState5;
-						}
-					}
-				}
-				foreach (ButtonHelper buttonHelper6 in this.buttonsAbilities)
-				{
-					if (this.abilityChosen == buttonHelper6.scrollingButtonType)
-					{
-						buttonHelper6.scrollingHighlighted = true;
-						SpriteState spriteState6 = default(SpriteState);
-						spriteState6.highlightedSprite = buttonHelper6.solidObjectButtonSelected;
-						buttonHelper6.button.spriteState = spriteState6;
-					}
-				}
-				this.CreatePointTallyText();
 			}
 			catch
 			{
 				Debug.LogError("Couldn't load character data!");
 				this.OpenNotification("CantLoadCharacterData");
 			}
+		}
+		if (saveCharacterData != null)
+		{
+			this.nameChosen = saveCharacterData.characterName;
+			this.descriptionChosen = saveCharacterData.characterDescription;
+			this.bodyType = saveCharacterData.bodyType;
+			this.bodyColor = saveCharacterData.bodyColorName;
+			this.hairType = saveCharacterData.hairType;
+			this.hairColor = saveCharacterData.hairColorName;
+			this.facialHair = saveCharacterData.facialHair;
+			this.skinColor = saveCharacterData.skinColorName;
+			this.legsColor = saveCharacterData.legsColorName;
+			this.eyesType = saveCharacterData.eyesType;
+			this.eyesColor = saveCharacterData.eyesColorName;
+			this.startingHeadPiece = saveCharacterData.startingHeadPiece;
+			this.endurance = saveCharacterData.endurance;
+			this.strength = saveCharacterData.strength;
+			this.accuracy = saveCharacterData.accuracy;
+			this.speed = saveCharacterData.speed;
+			this.traitsChosen.Clear();
+			this.itemsChosen.Clear();
+			foreach (string text2 in saveCharacterData.traits)
+			{
+				this.traitsChosen.Add(this.gc.unlocks.GetUnlock(text2, "Trait"));
+			}
+			foreach (string text3 in saveCharacterData.items)
+			{
+				this.itemsChosen.Add(this.gc.unlocks.GetUnlock(text3, "Item"));
+			}
+			this.abilityChosen = saveCharacterData.specialAbility;
+			if (this.eyesType == string.Empty || this.eyesType == null)
+			{
+				this.eyesType = "Eyes";
+			}
+			if (this.eyesColor == string.Empty || this.eyesColor == null)
+			{
+				this.eyesColor = "White";
+			}
+			this.characterNameField.text = this.nameChosen;
+			this.descriptionField.text = this.descriptionChosen;
+			this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
+			this.strengthTextAmount.text = string.Empty + (this.strength + 1);
+			this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
+			this.speedTextAmount.text = string.Empty + (this.speed + 1);
+			this.ShowSlotAgent();
+			foreach (ButtonHelper buttonHelper in this.buttonsTraits)
+			{
+				buttonHelper.scrollingHighlighted = false;
+				buttonHelper.scrollingHighlighted2 = false;
+				buttonHelper.scrollingHighlighted3 = false;
+				SpriteState spriteState = default(SpriteState);
+				spriteState.highlightedSprite = buttonHelper.solidObjectButton;
+				buttonHelper.button.spriteState = spriteState;
+				buttonHelper.button.interactable = true;
+			}
+			foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
+			{
+				buttonHelper2.scrollingHighlighted = false;
+				buttonHelper2.scrollingHighlighted2 = false;
+				buttonHelper2.scrollingHighlighted3 = false;
+				SpriteState spriteState2 = default(SpriteState);
+				spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
+				buttonHelper2.button.spriteState = spriteState2;
+				buttonHelper2.button.interactable = true;
+			}
+			foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
+			{
+				buttonHelper3.scrollingHighlighted = false;
+				buttonHelper3.scrollingHighlighted2 = false;
+				buttonHelper3.scrollingHighlighted3 = false;
+				SpriteState spriteState3 = default(SpriteState);
+				spriteState3.highlightedSprite = buttonHelper3.solidObjectButton;
+				buttonHelper3.button.spriteState = spriteState3;
+				buttonHelper3.button.interactable = true;
+			}
+			foreach (ButtonHelper buttonHelper4 in this.buttonsTraits)
+			{
+				foreach (Unlock unlock in this.traitsChosen)
+				{
+					if (unlock.unlockName == buttonHelper4.scrollingButtonType)
+					{
+						buttonHelper4.scrollingHighlighted = true;
+						SpriteState spriteState4 = default(SpriteState);
+						spriteState4.highlightedSprite = buttonHelper4.solidObjectButtonSelected;
+						buttonHelper4.button.spriteState = spriteState4;
+					}
+				}
+			}
+			foreach (ButtonHelper buttonHelper5 in this.buttonsItems)
+			{
+				foreach (Unlock unlock2 in this.itemsChosen)
+				{
+					if (unlock2.unlockName == buttonHelper5.scrollingButtonType)
+					{
+						buttonHelper5.scrollingHighlighted = true;
+						SpriteState spriteState5 = default(SpriteState);
+						spriteState5.highlightedSprite = buttonHelper5.solidObjectButtonSelected;
+						buttonHelper5.button.spriteState = spriteState5;
+					}
+				}
+			}
+			foreach (ButtonHelper buttonHelper6 in this.buttonsAbilities)
+			{
+				if (this.abilityChosen == buttonHelper6.scrollingButtonType)
+				{
+					buttonHelper6.scrollingHighlighted = true;
+					SpriteState spriteState6 = default(SpriteState);
+					spriteState6.highlightedSprite = buttonHelper6.solidObjectButtonSelected;
+					buttonHelper6.button.spriteState = spriteState6;
+				}
+			}
+			this.CreatePointTallyText();
 		}
 	}
 

@@ -1377,6 +1377,8 @@ public class Agent : PlayfieldObject
 
 	public void StartReal()
 	{
+		this.originalLocation = this.tr.position;
+		this.curPosition = this.tr.position;
 		this.currentlySettingUpStats = true;
 		if (this.gc.multiplayerMode)
 		{
@@ -5928,10 +5930,12 @@ public class Agent : PlayfieldObject
 		if (myGettingArrestedByAgent == null)
 		{
 			this.hasGettingArrestedByAgent = false;
+			this.melee.meleeContainerAnim.enabled = false;
 		}
 		else
 		{
 			this.hasGettingArrestedByAgent = true;
+			this.melee.meleeContainerAnim.enabled = true;
 		}
 		this.gettingArrestedByAgent = myGettingArrestedByAgent;
 	}
@@ -5966,7 +5970,7 @@ public class Agent : PlayfieldObject
 
 	public bool AgentOnCamera()
 	{
-		if (this.isPlayer != 0)
+		if (this.isPlayer != 0 || !this.gc.serverPlayer)
 		{
 			this.onCamera = true;
 			return true;
@@ -6666,15 +6670,11 @@ public class Agent : PlayfieldObject
 		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0) || (!this.gc.serverPlayer && !this.localPlayer && (!this.gc.clientControlling || this.isPlayer != 0))))
 		{
 			Quaternion quaternion = Quaternion.Euler(new Vector3(0f, 0f, this.movement.FindRotationFromByte(this.syncAngle)));
-			if (this.agentName == "Guard")
-			{
-				Debug.Log(quaternion);
-			}
 			this.tr.rotation = quaternion;
-			return;
 		}
 		if (this.jumped)
 		{
+			this.agentSpriteAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 			this.agentSpriteAnimator.enabled = true;
 			this.agentSpriteAnimator.Play("AgentSpriteJump");
 		}

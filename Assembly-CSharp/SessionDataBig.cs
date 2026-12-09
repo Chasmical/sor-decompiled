@@ -329,6 +329,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool usingSteam;
 
+	public bool initializedSwitch;
+
 	public SaveCharacterData[] homeBaseCustomCharacter;
 
 	public CSteamID inviteLobby;

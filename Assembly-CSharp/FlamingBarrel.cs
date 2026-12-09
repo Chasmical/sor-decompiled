@@ -11,7 +11,6 @@ public class FlamingBarrel : ObjectReal
 		base.Awake();
 		base.NetworkdamageThreshold = 5;
 		base.Networkinteractable = false;
-		this.StartFireInObject();
 		this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
 		base.NetworknoLight = true;
 		base.NetworkfireProof = true;
@@ -20,6 +19,12 @@ public class FlamingBarrel : ObjectReal
 		this.aimAtObject = true;
 		this.canStartFireInObject = true;
 		this.ambientAudio = "FlamingBarrelCrackle";
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		this.StartFireInObject();
 	}
 
 	public override void StartFireInObject()

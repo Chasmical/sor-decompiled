@@ -291,13 +291,19 @@ public class SaveGame : MonoBehaviour
 				}
 				else
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
-					binaryFormatter.Serialize(fileStream, new SaveGameData
+					SaveGameData saveGameData = new SaveGameData();
+					saveGameData.invalidate = true;
+					if (this.gc.switchVersion)
 					{
-						invalidate = true
-					});
-					fileStream.Close();
+						this.gc.switchSaveLoad.InvalidateSaveGame(saveGameData);
+					}
+					else
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+						binaryFormatter.Serialize(fileStream, saveGameData);
+						fileStream.Close();
+					}
 				}
 			}
 			catch
@@ -311,9 +317,18 @@ public class SaveGame : MonoBehaviour
 	{
 		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
 		{
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
-			SaveGameData saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+			SaveGameData saveGameData;
+			if (this.gc.switchVersion)
+			{
+				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
+				saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+				fileStream.Close();
+			}
 			if (saveGameData.multiplayerMode)
 			{
 				this.isValidMultiplayerCheck = true;
@@ -322,7 +337,6 @@ public class SaveGame : MonoBehaviour
 			{
 				this.isValidMultiplayerCheck = false;
 			}
-			fileStream.Close();
 			if (!saveGameData.invalidate)
 			{
 				return true;
@@ -351,12 +365,6 @@ public class SaveGame : MonoBehaviour
 				}
 				else
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
-					if (!File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
-					{
-						File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
-					}
 					SaveGameData saveGameData = new SaveGameData();
 					saveGameData.randomSeedLetter = this.gc.sessionData.randomSeedLetter;
 					saveGameData.randomSeedNum = this.gc.sessionData.randomSeedNum;
@@ -500,9 +508,22 @@ public class SaveGame : MonoBehaviour
 					saveGameData.multiplayerMode = this.gc.sessionDataBig.multiplayerMode;
 					saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
 					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
-					binaryFormatter.Serialize(fileStream, saveGameData);
-					fileStream.Close();
-					File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/SavedGame.dat", Application.persistentDataPath + "/CloudData/BackupSavedGame.dat");
+					if (this.gc.switchVersion)
+					{
+						this.gc.switchSaveLoad.SaveGame(saveGameData);
+					}
+					else
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+						if (!File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+						{
+							File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+						}
+						binaryFormatter.Serialize(fileStream, saveGameData);
+						fileStream.Close();
+						File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/SavedGame.dat", Application.persistentDataPath + "/CloudData/BackupSavedGame.dat");
+					}
 				}
 			}
 			catch
@@ -517,10 +538,18 @@ public class SaveGame : MonoBehaviour
 		this.gc = GameController.gameController;
 		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
 		{
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
-			SaveGameData saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
-			fileStream.Close();
+			SaveGameData saveGameData;
+			if (this.gc.switchVersion)
+			{
+				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
+				saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+				fileStream.Close();
+			}
 			this.gc.sessionData.randomSeedLetter = saveGameData.randomSeedLetter;
 			this.gc.sessionData.randomSeedNum = saveGameData.randomSeedNum;
 			this.gc.sessionData.filled = saveGameData.filled;

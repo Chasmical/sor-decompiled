@@ -716,7 +716,11 @@
     <Compile Include="SteamScript.cs" />
     <Compile Include="Stove.cs" />
     <Compile Include="SwitchBasic.cs" />
+    <Compile Include="SwitchControls.cs" />
     <Compile Include="SwitchFloor.cs" />
+    <Compile Include="SwitchMenus.cs" />
+    <Compile Include="SwitchSaveLoad.cs" />
+    <Compile Include="SwitchStartup.cs" />
     <Compile Include="SyringeReference.cs" />
     <Compile Include="Table.cs" />
     <Compile Include="TableBig.cs" />

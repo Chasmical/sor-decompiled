@@ -60,10 +60,6 @@ public class SawBlade : ObjectReal
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
-		if (this.gc.serverPlayer)
-		{
-			this.NetworkoriginalPosition = this.tr.position;
-		}
 		this.movingObject = true;
 		this.movementDirection = "S";
 		this.usingObjectColliderChild = true;
@@ -88,6 +84,10 @@ public class SawBlade : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.serverPlayer)
+		{
+			this.NetworkoriginalPosition = this.tr.position;
+		}
 		float num = 0f;
 		string direction = this.direction;
 		if (direction != null)

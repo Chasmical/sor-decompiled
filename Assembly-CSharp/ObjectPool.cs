@@ -479,7 +479,7 @@ public sealed class ObjectPool : MonoBehaviour
 		}
 		else
 		{
-			if (ObjectPool.gc.debugMode)
+			if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
 			{
 				Debug.LogError("Destroy Object: " + obj);
 			}

@@ -54,7 +54,6 @@ public class FireballSpitter : ObjectReal
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		this.agentsCanMove = true;
-		this.originalPosition = this.tr.position;
 		this.objectCollider.enabled = false;
 		this.bulletsCanPass = true;
 		if (this.gc.levelTheme != 1)
@@ -67,6 +66,7 @@ public class FireballSpitter : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = this.direction;
 		if (direction != null)

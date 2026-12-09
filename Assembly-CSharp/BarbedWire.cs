@@ -15,8 +15,6 @@ public class BarbedWire : ObjectReal
 		base.NetworknoLight = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = wallSideType.Bars;
 		base.NetworkdamageAccumulates = true;
 		base.NetworkdamageThreshold = 15;
 		base.NetworkhazardDamage = 5;
@@ -29,60 +27,67 @@ public class BarbedWire : ObjectReal
 		this.objectWall = true;
 		BarbedWire.recentlyHitAgents = new List<Agent>();
 		this.noStrikesIfDestroyed = true;
-		int num = 0;
-		int num2 = 0;
-		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		this.gc.tileInfo.tileArray[num, num2].wallMaterial = wallMaterialType.BarbedWire;
 		this.alwaysVisibleRogueVision = true;
-		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "BarbedWire");
-		if (gameObject != null && gameObject != base.gameObject)
-		{
-			base.RemoveMe();
-		}
 	}
 
 	protected override void Start()
 	{
 		base.Start();
-		if ((!this.gc.serverPlayer && this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall")) || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		tileData.wallSide = wallSideType.Bars;
+		int num = 0;
+		int num2 = 0;
+		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+		this.gc.tileInfo.tileArray[num, num2].wallMaterial = wallMaterialType.BarbedWire;
+		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "BarbedWire");
+		bool flag = false;
+		if (gameObject != null && gameObject != base.gameObject)
 		{
-			base.SetObjectSprite("BarbedWireNS20");
-			this.objectCollider.offset = new Vector2(0f, 0f);
-			this.objectCollider.size = new Vector2(0.24f, 0.64f);
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+			flag = true;
+			base.RemoveMe();
 		}
-		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "BarbedWire") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "BarbedWire"))
+		if (!flag)
 		{
-			base.SetObjectSprite("BarbedWireNS20");
-			this.objectCollider.offset = new Vector2(0f, 0f);
-			this.objectCollider.size = new Vector2(0.24f, 0.64f);
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-		}
-		else if (this.direction == "E" || this.direction == "W")
-		{
-			base.SetObjectSprite("BarbedWireNS20");
-			this.objectCollider.offset = new Vector2(0f, 0f);
-			this.objectCollider.size = new Vector2(0.24f, 0.64f);
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-		}
-		else
-		{
-			this.objectCollider.size = new Vector2(0.64f, 0.2f);
-			this.objectCollider.offset = new Vector2(0f, 0.02f);
-		}
-		base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-		base.NetworkstartingBoxColliderSize = this.objectCollider.size;
-		this.counterAgent = null;
-		for (int i = 0; i < this.gc.agentList.Count; i++)
-		{
-			Agent agent = this.gc.agentList[i];
-			if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f)
+			if ((!this.gc.serverPlayer && this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall")) || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
 			{
-				this.counterAgent = agent;
-				break;
+				base.SetObjectSprite("BarbedWireNS20");
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectCollider.size = new Vector2(0.24f, 0.64f);
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
 			}
+			else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "BarbedWire") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "BarbedWire"))
+			{
+				base.SetObjectSprite("BarbedWireNS20");
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectCollider.size = new Vector2(0.24f, 0.64f);
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+			}
+			else if (this.direction == "E" || this.direction == "W")
+			{
+				base.SetObjectSprite("BarbedWireNS20");
+				this.objectCollider.offset = new Vector2(0f, 0f);
+				this.objectCollider.size = new Vector2(0.24f, 0.64f);
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+			}
+			else
+			{
+				this.objectCollider.size = new Vector2(0.64f, 0.2f);
+				this.objectCollider.offset = new Vector2(0f, 0.02f);
+			}
+			base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
+			base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+			this.counterAgent = null;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f)
+				{
+					this.counterAgent = agent;
+					break;
+				}
+			}
+			base.AdjustZ();
 		}
-		base.AdjustZ();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

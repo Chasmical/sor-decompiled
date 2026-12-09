@@ -152,6 +152,10 @@ public class Updater : MonoBehaviour
 
 	public void UpdateItems()
 	{
+		if (!this.gc.loadComplete)
+		{
+			return;
+		}
 		List<Item> itemList = this.gc.itemList;
 		for (int i = 0; i < itemList.Count; i++)
 		{

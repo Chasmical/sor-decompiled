@@ -157,6 +157,8 @@ public class Fire : PlayfieldObject
 
 	private void Start()
 	{
+		this.originalLocation = this.tr.position;
+		this.curPosition = this.tr.position;
 		this.tileInfo = GameController.gameController.tileInfo;
 		base.NetworkobjectName = "Fire";
 		if (this.gc.multiplayerMode)
@@ -165,8 +167,11 @@ public class Fire : PlayfieldObject
 			if (!this.gc.serverPlayer && this.burningObjectID != NetworkInstanceId.Invalid)
 			{
 				this.burningObject = ClientScene.FindLocalObject(this.burningObjectID);
-				this.hasBurningObject = true;
-				this.DetermineBurningObjectType();
+				if (this.burningObject != null)
+				{
+					this.hasBurningObject = true;
+					this.DetermineBurningObjectType();
+				}
 			}
 		}
 	}
@@ -594,8 +599,16 @@ public class Fire : PlayfieldObject
 			this.clientDestroyed = true;
 			this.DestroyMe();
 		}
-		else if (this.gc.serverPlayer || this.destroying || this.burningObject != null)
+		else if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)
 		{
+			if (this.burningObjectAgent || this.burningObjectItem)
+			{
+				this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
+			}
+			else
+			{
+				this.tr.position = this.burningObject.transform.position;
+			}
 		}
 	}
 

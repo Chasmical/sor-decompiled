@@ -1708,6 +1708,21 @@ public class ObjectSprite : MonoBehaviour
 					if (this.curHighlight[0] != "Normal")
 					{
 						this.SetRenderer("Off");
+						if (this.frozen)
+						{
+							this.agentColorDirty = true;
+						}
+					}
+					else if (this.agent != null)
+					{
+						if (this.playFieldObject.objectName == "Doctor")
+						{
+							Debug.LogError("HM " + this.agent.hasBitingAgent);
+						}
+						if (this.agent.hasGettingBitByAgent)
+						{
+							this.SetRenderer("Off");
+						}
 					}
 				}
 				else
@@ -1754,9 +1769,20 @@ public class ObjectSprite : MonoBehaviour
 			if (this.flashTime >= 0f && Time.timeScale > 0f)
 			{
 				this.flashTime -= Time.deltaTime * (1f / Time.timeScale);
-				if (this.flashTime < 0f && this.curHighlight[0] != "Normal" && this.curHighlight[1] != "Normal")
+				if (this.flashTime < 0f)
 				{
-					this.SetRenderer("Off");
+					if (this.curHighlight[0] != "Normal" && this.curHighlight[1] != "Normal")
+					{
+						this.SetRenderer("Off");
+						if (this.frozen)
+						{
+							this.agentColorDirty = true;
+						}
+					}
+					else if (this.agent != null && this.agent.hasGettingBitByAgent)
+					{
+						this.SetRenderer("Off");
+					}
 				}
 			}
 			else if (this.flashingRepeatedly)

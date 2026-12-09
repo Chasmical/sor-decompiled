@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 [Serializable]
-internal class UnlockSaveData
+public class UnlockSaveData
 {
 	public List<Unlock> unlocks = new List<Unlock>();
 

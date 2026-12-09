@@ -2727,7 +2727,10 @@ public class InvDatabase : MonoBehaviour
 
 	public void EquipWeapon(InvItem item, bool sfx)
 	{
-		this.gc.mainGUI.invInterface.DirtySlots();
+		if (this.gc.mainGUI.invInterface != null)
+		{
+			this.gc.mainGUI.invInterface.DirtySlots();
+		}
 		if (item == null)
 		{
 			item = this.fist;
@@ -2950,7 +2953,10 @@ public class InvDatabase : MonoBehaviour
 
 	public void UnequipWeapon(bool sfx, bool dontUnequipMulti)
 	{
-		this.gc.mainGUI.invInterface.DirtySlots();
+		if (this.gc.mainGUI.invInterface != null)
+		{
+			this.gc.mainGUI.invInterface.DirtySlots();
+		}
 		if (this.agent != null)
 		{
 			bool flag = true;

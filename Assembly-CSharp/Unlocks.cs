@@ -239,12 +239,6 @@ public class Unlocks : MonoBehaviour
 			else
 			{
 				this.gc = GameController.gameController;
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
-				if (!File.Exists(Application.persistentDataPath + "/CloudData/GameUnlocks.dat"))
-				{
-					File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
-				}
 				UnlockSaveData unlockSaveData = new UnlockSaveData();
 				unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
 				unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
@@ -257,9 +251,22 @@ public class Unlocks : MonoBehaviour
 				unlockSaveData.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
 				unlockSaveData.currentVersion = this.gc.version;
 				Debug.Log("SAVE UNLOCK DATA");
-				binaryFormatter.Serialize(fileStream, unlockSaveData);
-				fileStream.Close();
-				File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameUnlocks.dat", Application.persistentDataPath + "/CloudData/BackupGameUnlocks.dat");
+				if (this.gc.switchVersion)
+				{
+					this.gc.switchSaveLoad.SaveUnlocks(unlockSaveData);
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+					if (!File.Exists(Application.persistentDataPath + "/CloudData/GameUnlocks.dat"))
+					{
+						File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
+					}
+					binaryFormatter.Serialize(fileStream, unlockSaveData);
+					fileStream.Close();
+					File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameUnlocks.dat", Application.persistentDataPath + "/CloudData/BackupGameUnlocks.dat");
+				}
 			}
 		}
 		catch
@@ -329,9 +336,18 @@ public class Unlocks : MonoBehaviour
 		{
 			try
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/GameUnlocks.dat", FileMode.Open);
-				UnlockSaveData unlockSaveData = (UnlockSaveData)binaryFormatter.Deserialize(fileStream);
+				UnlockSaveData unlockSaveData;
+				if (this.gc.switchVersion)
+				{
+					unlockSaveData = this.gc.switchSaveLoad.LoadUnlocks();
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/GameUnlocks.dat", FileMode.Open);
+					unlockSaveData = (UnlockSaveData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
+				}
 				this.tempUnlocks = unlockSaveData.unlocks;
 				string currentVersion = unlockSaveData.currentVersion;
 				if (currentVersion != this.gc.version && (this.buildsToBeCleared.Contains(currentVersion) || currentVersion == null))
@@ -367,7 +383,6 @@ public class Unlocks : MonoBehaviour
 						this.gc.sessionDataBig.nuggets = 50;
 					}
 				}
-				fileStream.Close();
 				this.LoadInitialUnlocks();
 				if (currentVersion != this.gc.version)
 				{
@@ -384,8 +399,6 @@ public class Unlocks : MonoBehaviour
 		{
 			try
 			{
-				BinaryFormatter binaryFormatter2 = new BinaryFormatter();
-				FileStream fileStream2 = File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
 				UnlockSaveData unlockSaveData2 = new UnlockSaveData();
 				this.LoadInitialUnlocks();
 				unlockSaveData2.unlocks = this.gc.sessionDataBig.unlocks;
@@ -398,8 +411,17 @@ public class Unlocks : MonoBehaviour
 				unlockSaveData2.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
 				unlockSaveData2.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
 				unlockSaveData2.currentVersion = this.gc.version;
-				binaryFormatter2.Serialize(fileStream2, unlockSaveData2);
-				fileStream2.Close();
+				if (this.gc.switchVersion)
+				{
+					this.gc.switchSaveLoad.DoInitialUnlocks(unlockSaveData2);
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					FileStream fileStream2 = File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
+					binaryFormatter2.Serialize(fileStream2, unlockSaveData2);
+					fileStream2.Close();
+				}
 				this.LoadUnlockData();
 			}
 			catch
@@ -412,8 +434,15 @@ public class Unlocks : MonoBehaviour
 
 	public void DeleteUnlockData()
 	{
-		File.Delete(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
-		File.Delete(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+		if (this.gc.switchVersion)
+		{
+			this.gc.switchSaveLoad.DeleteUnlockData();
+		}
+		else
+		{
+			File.Delete(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
+			File.Delete(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+		}
 		this.gc.sessionDataBig.loaded = false;
 		SessionDataBig.sessionDataBig = null;
 		global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);

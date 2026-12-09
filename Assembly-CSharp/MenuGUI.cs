@@ -744,6 +744,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gamepadTextInputDismissed = Callback<GamepadTextInputDismissed_t>.Create(new Callback<GamepadTextInputDismissed_t>.DispatchDelegate(this.OnGamepadTextInputDismissed));
 		}
+		else if (this.gc.switchVersion)
+		{
+			this.gamepadTextInputDismissed = Callback<GamepadTextInputDismissed_t>.Create(new Callback<GamepadTextInputDismissed_t>.DispatchDelegate(this.OnGamepadTextInputDismissed));
+		}
 	}
 
 	private IEnumerator StartDemoInitial()
@@ -1303,10 +1307,10 @@ public class MenuGUI : MonoBehaviour
 
 	public void AccessVirtualKeyboard()
 	{
-		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		string text = string.Empty;
+		uint num = 32U;
+		if (this.gc.sessionDataBig.usingSteam || this.gc.switchVersion)
 		{
-			string text = string.Empty;
-			uint num = 32U;
 			string text2 = this.virtualKeyboardType;
 			switch (text2)
 			{
@@ -1354,70 +1358,90 @@ public class MenuGUI : MonoBehaviour
 				text = GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text;
 				break;
 			}
-			bool flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
-			if (flag)
+		}
+		bool flag = false;
+		if (this.gc.sessionDataBig.usingSteam)
+		{
+			if (SteamManager.Initialized)
 			{
-				this.accessingVirtualKeyboard = true;
+				flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
 			}
+		}
+		else if (this.gc.switchVersion)
+		{
+			flag = this.gc.switchMenus.AccessVirtualKeyboard(this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
+		}
+		if (flag)
+		{
+			this.accessingVirtualKeyboard = true;
 		}
 	}
 
 	private void OnGamepadTextInputDismissed(GamepadTextInputDismissed_t pCallback)
 	{
-		Debug.Log(string.Concat(new object[] { "[", 714, " - GamepadTextInputDismissed] - ", pCallback.m_bSubmitted, " -- ", pCallback.m_unSubmittedText }));
+		bool flag = false;
+		string empty = string.Empty;
 		if (pCallback.m_bSubmitted)
 		{
 			uint enteredGamepadTextLength = SteamUtils.GetEnteredGamepadTextLength();
-			string text;
-			bool enteredGamepadTextInput = SteamUtils.GetEnteredGamepadTextInput(out text, 32U);
-			string text2 = this.virtualKeyboardType;
-			switch (text2)
+			bool enteredGamepadTextInput = SteamUtils.GetEnteredGamepadTextInput(out empty, 32U);
+			flag = true;
+		}
+		this.DismissVirtualKeyboard(flag, empty);
+	}
+
+	public void DismissVirtualKeyboard(bool submitted, string returnedText)
+	{
+		if (submitted)
+		{
+			string text = this.virtualKeyboardType;
+			switch (text)
 			{
 			case "HostNameButton":
-				GameObject.Find("HostNameField").GetComponent<InputField>().text = text;
+				GameObject.Find("HostNameField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "HostPlayerNameButton":
-				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = text;
+				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "HostPasswordButton":
-				GameObject.Find("HostPasswordField").GetComponent<InputField>().text = text;
+				GameObject.Find("HostPasswordField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "ClientPlayerNameButton":
-				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = text;
+				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "LANPlayerNameButton":
-				GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = text;
+				GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "LANHostPortButton":
-				GameObject.Find("LANHostPortField").GetComponent<InputField>().text = text;
+				GameObject.Find("LANHostPortField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "LANClientAddressButton":
-				GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = text;
+				GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "LANClientPortButton":
-				GameObject.Find("LANClientPortField").GetComponent<InputField>().text = text;
+				GameObject.Find("LANClientPortField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "TwitchNameButton":
-				GameObject.Find("TwitchNameField").GetComponent<InputField>().text = text;
+				GameObject.Find("TwitchNameField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "TwitchChannelButton":
-				GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = text;
+				GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "TwitchOAuthButton":
-				GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = text;
+				GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = returnedText;
 				break;
 			case "EnterPassword":
-				GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = text;
+				GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = returnedText;
 				this.PressedSubmitPasswordButton();
 				break;
 			}
 		}
 		else
 		{
-			string text3 = this.virtualKeyboardType;
-			if (text3 != null)
+			string text2 = this.virtualKeyboardType;
+			if (text2 != null)
 			{
-				if (text3 == "EnterPassword")
+				if (text2 == "EnterPassword")
 				{
 					this.ClosePasswordEntry();
 				}

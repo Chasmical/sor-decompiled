@@ -30,6 +30,8 @@ public class Hole : PlayfieldObject
 
 	private void Start()
 	{
+		this.originalLocation = this.tr.position;
+		this.curPosition = this.tr.position;
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		base.NetworkobjectName = "Hole";
 	}

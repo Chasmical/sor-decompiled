@@ -540,7 +540,7 @@ public class QuestMarker : NetworkBehaviour
 		if (this.giver)
 		{
 		}
-		if (this.quest.questStatusCode != this.curQuestStatusCode || this.previousDiscovered != this.quest.discovered || this.previousPlayerSeen != this.playerSeen || this.specialQuestCheck)
+		if (this.quest.questStatusCode != this.curQuestStatusCode || this.previousDiscovered != this.quest.discovered || this.previousPlayerSeen != this.playerSeen || this.specialQuestCheck || !this.gc.serverPlayer)
 		{
 			if (this.quest.questStatusCode == questStatusType.NotAccepted && this.giver && this.playerSeen)
 			{

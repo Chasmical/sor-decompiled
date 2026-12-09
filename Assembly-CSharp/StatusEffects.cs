@@ -7511,6 +7511,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.agent.melee.specialLunge = true;
 					this.agent.melee.CheckAttack(false);
+					this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 					this.gc.audioHandler.Play(this.agent, "LungeSwing");
 				}
 				break;
@@ -7578,6 +7579,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.melee.CheckAttack(false);
 						this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
 						this.gc.audioHandler.Play(this.agent, "LungeSwing");
+						this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 					}
 				}
 				else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > 0.7f)

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 [Serializable]
-internal class SaveGameData
+public class SaveGameData
 {
 	public bool invalidate;
 

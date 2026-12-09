@@ -1,7 +1,7 @@
 ﻿using System;
 
 [Serializable]
-internal class TechSettingsSaveData
+public class TechSettingsSaveData
 {
 	public bool setupFirstTime;
 

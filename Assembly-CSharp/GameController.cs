@@ -58,8 +58,6 @@ public class GameController : MonoBehaviour
 
 	public bool player1Joy;
 
-	public bool player2Joy;
-
 	public bool startInHomeBase;
 
 	public string levelType;
@@ -89,6 +87,8 @@ public class GameController : MonoBehaviour
 	public bool level5Ready;
 
 	public int __________________;
+
+	public bool player2Joy;
 
 	public float musicVolume;
 
@@ -329,6 +329,14 @@ public class GameController : MonoBehaviour
 	public List<SyringeReference> syringeReferences = new List<SyringeReference>();
 
 	public List<string> syringeColorsAvailable = new List<string>();
+
+	public SwitchStartup switchStartup;
+
+	public SwitchControls switchControls;
+
+	public SwitchMenus switchMenus;
+
+	public SwitchSaveLoad switchSaveLoad;
 
 	public string floorName;
 
@@ -650,10 +658,33 @@ public class GameController : MonoBehaviour
 		}
 		this.gameResources.gc = this;
 		this.updater = base.GetComponent<Updater>();
-		this.rnd = base.GetComponent<RandomSelection>();
-		this.loadLevel = base.GetComponent<LoadLevel>();
 		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
+		if (!this.debugMode)
+		{
+			this.coopMode = false;
+			this.multiplayerMode = false;
+			this.fourPlayerMode = false;
+			this.player1Joy = false;
+			this.startInHomeBase = false;
+		}
+		if (this.switchVersion)
+		{
+			this.consoleVersion = true;
+			GameObject gameObject = GameObject.Find("SwitchFunctions");
+			this.switchStartup = gameObject.GetComponent<SwitchStartup>();
+			this.switchControls = gameObject.GetComponent<SwitchControls>();
+			this.switchMenus = gameObject.GetComponent<SwitchMenus>();
+			this.switchSaveLoad = gameObject.GetComponent<SwitchSaveLoad>();
+			if (!this.sessionDataBig.initializedSwitch)
+			{
+				this.switchStartup.InitializeSwitch();
+				this.sessionDataBig.initializedSwitch = true;
+			}
+			this.switchStartup.InitializeScene();
+		}
+		this.rnd = base.GetComponent<RandomSelection>();
+		this.loadLevel = base.GetComponent<LoadLevel>();
 		this.saveLoad = base.GetComponent<SaveLoad>();
 		this.saveGame = base.GetComponent<SaveGame>();
 		this.unlocks = base.GetComponent<Unlocks>();
@@ -734,15 +765,15 @@ public class GameController : MonoBehaviour
 		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
 		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
 		this.dailyRunText = GameObject.Find("DailyRunText").GetComponent<Text>();
-		GameObject gameObject = GameObject.Find("Google2uDatabase").gameObject;
-		this.AgentNames = gameObject.GetComponent<AgentNameDB>();
-		this.ItemNames = gameObject.GetComponent<ItemNameDB>();
-		this.ObjectNames = gameObject.GetComponent<ObjectNameDB>();
-		this.StatusEffectNames = gameObject.GetComponent<StatusEffectNameDB>();
-		this.InterfaceNames = gameObject.GetComponent<InterfaceNameDB>();
-		this.DialogueNames = gameObject.GetComponent<DialogueNameDB>();
-		this.DescriptionNames = gameObject.GetComponent<DescriptionNameDB>();
-		this.UnlockNames = gameObject.GetComponent<UnlockNameDB>();
+		GameObject gameObject2 = GameObject.Find("Google2uDatabase").gameObject;
+		this.AgentNames = gameObject2.GetComponent<AgentNameDB>();
+		this.ItemNames = gameObject2.GetComponent<ItemNameDB>();
+		this.ObjectNames = gameObject2.GetComponent<ObjectNameDB>();
+		this.StatusEffectNames = gameObject2.GetComponent<StatusEffectNameDB>();
+		this.InterfaceNames = gameObject2.GetComponent<InterfaceNameDB>();
+		this.DialogueNames = gameObject2.GetComponent<DialogueNameDB>();
+		this.DescriptionNames = gameObject2.GetComponent<DescriptionNameDB>();
+		this.UnlockNames = gameObject2.GetComponent<UnlockNameDB>();
 		this.movie = this.mainGUI.transform.Find("Movie").GetComponent<Movie>();
 		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
 		this.agentsNest = GameObject.Find("Agents");
@@ -798,6 +829,10 @@ public class GameController : MonoBehaviour
 			if (this.consoleVersion)
 			{
 				this.sessionDataBig.gameLanguage = "english";
+				if (this.switchVersion)
+				{
+					this.switchStartup.SetInitialLanguage();
+				}
 			}
 			else if (SteamManager.Initialized)
 			{
@@ -869,18 +904,18 @@ public class GameController : MonoBehaviour
 		if (this.multiplayerMode && this.debugMode)
 		{
 			Debug.Log("Instantiate NetworkManager (GameController)");
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
-			gameObject2.name = "NetworkManager";
-			gameObject2.GetComponent<NetworkManagerExtra>().RealAwake();
+			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
+			gameObject3.name = "NetworkManager";
+			gameObject3.GetComponent<NetworkManagerExtra>().RealAwake();
 		}
 		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
 		{
 			if (GameObject.Find("NetworkManager") == null)
 			{
 				Debug.Log("Instantiate NetworkManager (GameController)");
-				GameObject gameObject3 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
-				gameObject3.name = "NetworkManager";
-				gameObject3.GetComponent<NetworkManagerExtra>().RealAwake();
+				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
+				gameObject4.name = "NetworkManager";
+				gameObject4.GetComponent<NetworkManagerExtra>().RealAwake();
 			}
 			this.menuGUI.titleScreen = true;
 			this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
@@ -904,10 +939,10 @@ public class GameController : MonoBehaviour
 		Debug.Log("GC Network Manager Setup");
 		if (NetworkManagerExtra.networkManagerExtra == null)
 		{
-			GameObject gameObject4 = GameObject.Find("NetworkManager");
-			if (gameObject4 != null)
+			GameObject gameObject5 = GameObject.Find("NetworkManager");
+			if (gameObject5 != null)
 			{
-				this.networkManagerExtra = gameObject4.GetComponent<NetworkManagerExtra>();
+				this.networkManagerExtra = gameObject5.GetComponent<NetworkManagerExtra>();
 			}
 		}
 		else
@@ -2539,17 +2574,11 @@ public class GameController : MonoBehaviour
 		Debug.Log("2");
 		if (Application.platform == RuntimePlatform.XboxOne)
 		{
-			Debug.Log("3");
 			DataPlatformPlugin.InitializePlugin(0);
-			Debug.Log("4");
 			StorageManager.Create();
-			Debug.Log("5");
 			StreamingInstallManager.Create(0);
-			Debug.Log("6");
 			TextSystemsManager.Create(0);
-			Debug.Log("7");
 			UsersManager.Create(0);
-			Debug.Log("8");
 		}
 	}
 

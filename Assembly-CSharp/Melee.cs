@@ -905,6 +905,10 @@ public class Melee : PlayfieldObject
 		this.visibleMelee = null;
 		this.throwing = false;
 		this.meleeContainerAnim.enabled = false;
+		if (!this.agent.bouncy)
+		{
+			this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+		}
 	}
 
 	public void CheckAttack(bool specialAbility)

@@ -39,7 +39,6 @@ public class SwitchFloor : ObjectReal
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
-		this.originalPosition = this.tr.position;
 		base.StartCoroutine(base.FindTraps());
 		this.alwaysVisibleRogueVision = true;
 		if (this.gc.levelType == "Tutorial")
@@ -67,6 +66,7 @@ public class SwitchFloor : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		this.originalPosition = this.tr.position;
 		if (this.gc.serverPlayer)
 		{
 			this.FindPos();

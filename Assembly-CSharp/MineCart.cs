@@ -39,10 +39,6 @@ public class MineCart : ObjectReal
 		this.noInterest = true;
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
-		if (this.gc.serverPlayer)
-		{
-			this.NetworkoriginalPosition = this.tr.position;
-		}
 		this.collidersDontDisappear = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
@@ -56,6 +52,10 @@ public class MineCart : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.serverPlayer)
+		{
+			this.NetworkoriginalPosition = this.tr.position;
+		}
 		this.movementDirection = this.direction;
 		if (this.gc.serverPlayer)
 		{

@@ -77,6 +77,8 @@ public class Gas : PlayfieldObject
 
 	private void Start()
 	{
+		this.originalLocation = this.tr.position;
+		this.curPosition = this.tr.position;
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		base.NetworkobjectName = "Gas";
 		if (this.gc.multiplayerMode)

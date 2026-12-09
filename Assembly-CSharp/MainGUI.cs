@@ -2108,10 +2108,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.openedCharacterCreation = true;
 		this.characterCreation.GetComponent<Canvas>().enabled = true;
-		if (this.gc.playerAgent.controllerType == "Keyboard")
-		{
-			this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
-		}
+		this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
 		this.characterCreationScript.scrollViewLoad.enabled = true;
 		this.characterCreationScript.scrollViewTraits.enabled = true;
 		this.characterCreationScript.scrollViewItems.enabled = true;
@@ -2134,10 +2131,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.curSelectedChild = 0;
 		this.characterCreationScript.OpenCharacterCreation();
 		this.characterCreation.GetComponent<Canvas>().enabled = true;
-		if (this.gc.playerAgent.controllerType == "Keyboard")
-		{
-			this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
-		}
+		this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
 		this.characterCreationScript.scrollViewLoad.enabled = true;
 		this.characterCreationScript.scrollViewTraits.enabled = true;
 		this.characterCreationScript.scrollViewItems.enabled = true;
@@ -2507,10 +2501,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			break;
 		case "CharacterCreation":
 			this.characterCreation.GetComponent<Canvas>().enabled = active;
-			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-			{
-				this.characterCreation.GetComponent<GraphicRaycaster>().enabled = active;
-			}
+			this.characterCreation.GetComponent<GraphicRaycaster>().enabled = active;
 			this.characterCreationScript.scrollViewLoad.enabled = active;
 			this.characterCreationScript.scrollViewTraits.enabled = active;
 			this.characterCreationScript.scrollViewItems.enabled = active;

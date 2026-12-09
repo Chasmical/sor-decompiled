@@ -35,7 +35,6 @@ public class FireHydrant : ObjectReal
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
-		this.originalPosition = this.tr.position;
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.aimAtObject = true;
@@ -46,6 +45,7 @@ public class FireHydrant : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		this.originalPosition = this.tr.position;
 	}
 
 	public void SetupDangerStart()

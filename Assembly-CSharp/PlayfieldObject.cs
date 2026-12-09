@@ -340,8 +340,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.objectInfo = new ObjectInfo[4];
 		this.visibleToMultPlayer = new bool[4];
-		this.originalLocation = this.tr.position;
-		this.curPosition = this.tr.position;
 		this.Networkfunctional = true;
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
 		{
@@ -1602,6 +1600,7 @@ public class PlayfieldObject : NetworkBehaviour
 			if (!this.onCamera)
 			{
 				this.objectSprite.flashTime = 0f;
+				this.objectSprite.SetRenderer("Off");
 				this.objectSprite.RefreshRenderer();
 			}
 			ObjectReal myObjectReal = (ObjectReal)this;
