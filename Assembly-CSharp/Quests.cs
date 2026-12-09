@@ -6629,7 +6629,6 @@ public class Quests : MonoBehaviour
 								if (!this.gc.objectRealListWithDestroyed[num15].destroyed && this.gc.objectRealListWithDestroyed[num15].functional)
 								{
 									flag4 = true;
-									break;
 								}
 							}
 						}

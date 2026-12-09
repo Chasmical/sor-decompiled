@@ -41,7 +41,6 @@ public class Timer : MonoBehaviour
 			string text2 = num4.ToString("00");
 			string text3 = num3.ToString("00");
 			string text4 = num2.ToString("00");
-			this.myText.text = string.Concat(new string[] { text, ":", text2, ":", text3, ":", text4 });
 			float num6 = this.timeTakenLevel;
 			int num7 = (int)((num6 - Mathf.Floor(num6)) * 100f);
 			int num8 = (int)(num6 % 60f);
@@ -54,6 +53,7 @@ public class Timer : MonoBehaviour
 			string text6 = num9.ToString("00");
 			string text7 = num8.ToString("00");
 			string text8 = num7.ToString("00");
+			this.myText.text = string.Concat(new string[] { text5, ":", text6, ":", text7, ":", text8 });
 			if (this.gc.playerControl.SomeoneOpenedQuestSheet())
 			{
 				Text text9 = this.myText;
@@ -66,7 +66,7 @@ public class Timer : MonoBehaviour
 			}
 			Text text11 = this.myText;
 			string text12 = text11.text;
-			text11.text = string.Concat(new string[] { text12, text5, ":", text6, ":", text7, ":", text8 });
+			text11.text = string.Concat(new string[] { text12, "(", text, ":", text2, ":", text3, ":", text4, ")" });
 			if (this.gc.mainGUI.openedCharacterSelect)
 			{
 				this.myText.text = string.Empty;

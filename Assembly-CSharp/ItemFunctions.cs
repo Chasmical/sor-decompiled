@@ -2030,7 +2030,7 @@ public class ItemFunctions
 					return true;
 				}
 			}
-			if (item.invItemName == "AccuracyMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AccuracyMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer")
+			if (item.invItemName == "AccuracyMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AccuracyMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && otherItem.invItemName != "ResearchGun")
 			{
 				if (combineType == "Combine")
 				{
@@ -2055,7 +2055,7 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "AmmoCapacityMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AmmoCapacityMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && item.invItemName != "OilContainer" && item.invItemName != "Taser" && otherItem.invItemName != "Taser")
+			if (item.invItemName == "AmmoCapacityMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("AmmoCapacityMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && item.invItemName != "OilContainer" && item.invItemName != "Taser" && otherItem.invItemName != "Taser" && item.invItemName != "ResearchGun" && otherItem.invItemName != "ResearchGun")
 			{
 				if (combineType == "Combine")
 				{
@@ -2080,7 +2080,7 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "RateOfFireMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("RateOfFireMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && item.invItemName != "Taser" && otherItem.invItemName != "Taser" && !item.rapidFire && !otherItem.rapidFire)
+			if (item.invItemName == "RateOfFireMod" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("RateOfFireMod") && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && item.invItemName != "Taser" && otherItem.invItemName != "Taser" && !item.rapidFire && !otherItem.rapidFire && item.invItemName != "ResearchGun" && otherItem.invItemName != "ResearchGun")
 			{
 				if (combineType == "Combine")
 				{

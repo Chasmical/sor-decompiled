@@ -1256,8 +1256,10 @@ public class Unlocks : MonoBehaviour
 		unlock2.unavailable = true;
 		unlock = new Unlock("SpeedRun", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("SpeedRun2");
 		unlock = new Unlock("SpeedRun2", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("SpeedRun");
 		if (this.gc.releaseReady)
 		{
 			unlock = new Unlock("ZombiesWelcome", "Challenge", true);
@@ -2110,6 +2112,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("MoreFollowers");
 		unlock6.cancellations.Add("ZombieArmy");
 		unlock6.cancellations.Add("LowCostJobs");
+		unlock6.cancellations.Add("Unlikeable");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Negative");
 		unlock6.categories.Add("Social");
@@ -2311,6 +2314,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Suspicious");
 		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.cancellations.Add("Naked");
+		unlock6.cancellations.Add("NoFollowers");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Negative");
 		unlock6.categories.Add("Social");

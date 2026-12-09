@@ -5262,6 +5262,24 @@ public class StatusEffects : MonoBehaviour
 			case "BadVision":
 				this.agent.LOSRange = 1.68f;
 				break;
+			case "CantUseGuns":
+				if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+				{
+					this.agent.inventory.UnequipWeapon();
+				}
+				break;
+			case "CantUseWeapons":
+				if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+				{
+					this.agent.inventory.UnequipWeapon();
+				}
+				break;
+			case "CantUseWeapons2":
+				if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+				{
+					this.agent.inventory.UnequipWeapon();
+				}
+				break;
 			case "Confused":
 				this.agent.confused = true;
 				break;

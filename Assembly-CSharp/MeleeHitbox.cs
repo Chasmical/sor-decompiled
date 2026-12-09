@@ -624,6 +624,7 @@ public class MeleeHitbox : MonoBehaviour
 							invItem2.invItemName = invItem.invItemName;
 							invItem2.SetupDetails(false);
 							invItem2.invItemCount = num;
+							invItem2.maxAmmo = invItem.maxAmmo;
 							invItem2.contents.Clear();
 							for (int j = 0; j < invItem.contents.Count; j++)
 							{
